@@ -7,7 +7,7 @@
 
 @section('content')
 {{-- <div class="page-body"> --}}
-  <div class="container-xl">
+  <div class="container-fluid">
     <div class="card">
       <div class="row g-0">
         <div class="col-3 d-md-block border-end">
@@ -20,12 +20,11 @@
                 @if(auser()->avatar)
                   <img class="avatar avatar-xl me-3"
                   id="attachment-img-tag"
-                  src="/{{ auser()->avatar }}"
-                  {{-- src="{{route('account.users.retrieve', auser()->uuid) }}"  --}}
+                  src="{{ getSftpFile(auser()->avatar) }}"
                   height="40" width="40">
                 @else
                   <span class="avatar avatar-xl me-3"
-                  id="attachment-avatar-tag">{{auser()->initialName()}}</span>
+                  id="attachment-avatar-tag">{{ auser()->initialName() }}</span>
                 @endif
               <div>
                 <form id="upload-avatar-form" action="{{ route('account.uploadAvatar') }}" method="post" enctype="multipart/form-data">
@@ -154,6 +153,7 @@
         $('#upload-avatar-form').hide();
       },
       success: function(response) {
+        $('#attachment-img-tag').attr('src', response.path);
         Swal.fire({
           icon: response.success? 'success' : 'error',
           title: response.success? 'Upload Successful' : 'Upload Failed',

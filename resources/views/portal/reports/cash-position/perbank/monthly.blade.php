@@ -27,7 +27,7 @@
                     @endphp
                     <td data-column="bank-ending">
                       <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
-                        {{ decimy($beginBalances[$formattedMonthEnd][$ba->id]['balance']) }}
+                        {{ numReport($beginBalances[$formattedMonthEnd][$ba->id]['balance']) }}
                       </span>
                     </td>
                   @endforeach
@@ -41,7 +41,7 @@
                     @endphp
                     <td data-column="bank-ending">
                       <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
-                        {{ decimy($depositBalances[$formattedMonthEnd][$ba->id]['balance']) }}
+                        {{ numReport($depositBalances[$formattedMonthEnd][$ba->id]['balance']) }}
                       </span>
                     </td>
                   @endforeach
@@ -55,7 +55,7 @@
                     @endphp
                     <td data-column="bank-ending">
                       <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
-                        {{ decimy($withdrawalBalances[$formattedMonthEnd][$ba->id]['balance']) }}
+                        {{ numReport($withdrawalBalances[$formattedMonthEnd][$ba->id]['balance']) }}
                       </span>
                     </td>
                   @endforeach
@@ -69,7 +69,7 @@
                     @endphp
                     <td data-column="bank-ending">
                       <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
-                        {{ decimy($monthBalances[$formattedMonthEnd][$ba->id]['balance']) }}
+                        {{ numReport($monthBalances[$formattedMonthEnd][$ba->id]['balance']) }}
                       </span>
                     </td>
                   @endforeach

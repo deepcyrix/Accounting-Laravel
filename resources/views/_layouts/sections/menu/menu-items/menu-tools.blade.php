@@ -29,9 +29,8 @@
   <div class="nav-item dropdown">
     <a href="#" class="nav-link d-flex lh-1 text-reset p-0" data-bs-toggle="dropdown" aria-label="Open user menu">
       @if(auser()->avatar)
-        <img class="avatar avatar-sm rounded-circle" 
-        src="/{{ auser()->avatar }}" 
-        {{-- src="{{route('account.users.retrieve', auser()->uuid) }}"  --}}
+        <img class="avatar avatar-sm rounded-circle"
+        src="{{ getSftpFile(auser()->avatar) }}"
         height="40" width="40"/>
       @else
         <span class="avatar avatar-sm rounded-circle"
@@ -43,9 +42,6 @@
       </div>
     </a>
     <div class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
-      {{-- <a href="#" class="dropdown-item">Set status</a> --}}
-      {{-- <a href="#" class="dropdown-item">Profile & account</a> --}}
-      {{-- <div class="dropdown-divider"></div> --}}
       <a href="{{ route('account.profile') }}" class="dropdown-item {{ activeMenu('account.profile') }}"><i class="ti ti-settings me-1"></i>Profile & account</a>
         @auth
           <a class="dropdown-item" href="{{ route('logout') }}" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">

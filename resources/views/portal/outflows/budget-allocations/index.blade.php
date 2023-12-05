@@ -17,20 +17,19 @@
       @can('create budgetallocations')
       <a href="{{ route('portal.budget-allocations.create') }}" class="btn btn-primary store-record">
         <i class="ti ti-plus icon"></i>
-        New Budget Allocation
+        Add New
       </a>
       @endcan
-      @canany(['delete budgetallocations','restore budgetallocations','permanent-delete budgetallocations'])
-      <a id="archive-btn" href="{{ route('portal.budget-allocations.archives') }}" id="archive-btn" class="btn btn-outline-primary">
-        <i class="ti ti-archive icon"></i>
-        Archive
-      </a>
-      @endcanany
       @canany(['batch-delete budgetallocations','export budgetallocations'])
       @include('_partials.drop-actions', ['xlxs' => route('portal.reports.budget-xlsx')])
       @endcanany
-      <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon ms-1"></i>
+      <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon mx-0"></i>
       </a>
+      @canany(['delete budgetallocations','restore budgetallocations','permanent-delete budgetallocations'])
+      <a id="archive-btn" href="{{ route('portal.budget-allocations.archives') }}" id="archive-btn" class="btn btn-outline-primary">
+        <i class="ti ti-archive icon mx-0"></i>
+      </a>
+      @endcanany
     </div>
   </div>
 @endsection

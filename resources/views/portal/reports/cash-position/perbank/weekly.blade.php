@@ -25,7 +25,7 @@
               @endphp
               <td data-column="bank-ending">
                 <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
-                  {{ decimy($beginBalances[$formattedWeekEnd][$ba->id]['balance']) }}
+                  {{ numReport($beginBalances[$formattedWeekEnd][$ba->id]['balance']) }}
                 </span>
               </td>
             @endforeach
@@ -39,7 +39,7 @@
               @endphp
               <td data-column="bank-ending">
                 <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
-                  {{ decimy($depositBalances[$formattedWeekEnd][$ba->id]['balance']) }}
+                  {{ numReport($depositBalances[$formattedWeekEnd][$ba->id]['balance']) }}
                 </span>
               </td>
             @endforeach
@@ -53,7 +53,7 @@
               @endphp
               <td data-column="bank-ending">
                 <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
-                  {{ decimy($withdrawalBalances[$formattedWeekEnd][$ba->id]['balance']) }}
+                  {{ numReport($withdrawalBalances[$formattedWeekEnd][$ba->id]['balance']) }}
                 </span>
               </td>
             @endforeach
@@ -67,7 +67,7 @@
               @endphp
               <td data-column="bank-ending">
                 <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
-                  {{ decimy($weekBalances[$formattedWeekEnd][$ba->id]['balance']) }}
+                  {{ numReport($weekBalances[$formattedWeekEnd][$ba->id]['balance']) }}
                 </span>
               </td>
             @endforeach

@@ -17,22 +17,23 @@
       @can('create invoices')
       <a href="{{ route('portal.progress-billing-invoices.create') }}" id="create-btn" class="btn btn-primary store-record">
         <i class="ti ti-plus icon"></i>
-        New Progress Billing Invoice
+        Add New
       </a>
       @endcan
-      @canany(['delete invoices','restore invoices','permanent-delete invoices'])
-      <a id="archive-btn" href="{{ route('portal.progress-billing-invoices.archives') }}" class="btn btn-outline-primary">
-        <i class="ti ti-archive icon"></i>
-        Archive
-      </a>
-      @endcanany
       @canany(['batch-delete invoices','export invoices'])
       @include('_partials.drop-actions', [
         'xlxs' => route('portal.reports.invoices-xlsx')
       ])
       @endcanany
-      <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon ms-1"></i>
+      <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon mx-0"></i>
       </a>
+      @canany(['delete invoices','restore invoices','permanent-delete invoices'])
+      <a id="archive-btn" href="{{ route('portal.progress-billing-invoices.archives') }}" class="btn btn-outline-primary">
+        <i class="ti ti-archive icon mx-0"></i>
+      </a>
+      @endcanany
+      
+     
     </div>
   </div>
 @endsection

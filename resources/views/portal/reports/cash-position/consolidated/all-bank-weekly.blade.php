@@ -90,7 +90,7 @@
           @endphp
         @endif
         <td data-column="bank-date">
-          {{ decimy($bankBalance->beginning_balance) }}
+          {{ numReport($bankBalance->beginning_balance) }}
         </td>
       @endforeach
       @if ($currentYear)
@@ -122,7 +122,7 @@
           @endphp
         @endif
         <td data-column="bank-date">
-          {{ decimy($bankBalance->deposits) }}
+          {{ numReport($bankBalance->deposits) }}
         </td>
       @endforeach
       @if ($currentYear)
@@ -154,7 +154,7 @@
           @endphp
         @endif
         <td data-column="bank-date">
-          {{ decimy($bankBalance->withdrawals) }}
+          {{ numReport($bankBalance->withdrawals) }}
         </td>
       @endforeach
       @if ($currentYear)
@@ -186,7 +186,7 @@
           @endphp
         @endif
         <td data-column="bank-date">
-          {{ decimy($bankBalance->ending_balance) }}
+          {{ numReport($bankBalance->ending_balance) }}
         </td>
       @endforeach
       @if ($currentYear)

@@ -332,7 +332,7 @@ class BaseOrderController extends Controller
     public function upload(Request $request, $cipher)
     {
         $request->validate([
-            'entity_upload_file' => 'required|file|max:5120|mimes:pdf',
+            'entity_upload_file' => 'required|file|max:10240|mimes:pdf',
         ]);
         $this->uploadForm($cipher);
 
@@ -655,11 +655,13 @@ class BaseOrderController extends Controller
             $uuid = Str::uuid();
             if (request()->hasFile('entity_upload_file')) {
                 $file = request()->file('entity_upload_file');
-                $filename = str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+                $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
+                $filename = $order->organization->code . "/$this->kbModulePlural/$order->code/ff/" . $basicName;
                 $path = $filename;
-                $path = $file->storeAs($this->kbModulePlural . '/' . $order->organization->code, $path);
+                storeSftpFile($path, $file);
+
                 $media = new MediaFile([
-                    'name' => $filename,
+                    'name' => $basicName,
                     'uuid' => $uuid,
                     'attachment' => $path,
                     'type' => 'ff',

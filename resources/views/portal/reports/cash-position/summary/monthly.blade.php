@@ -30,7 +30,7 @@
             @endphp
             <td data-column="bank-ending">
               <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
-                {{ decimy($monthBalances[$formattedMonthEnd][$ba->id]['balance']) }}
+                {{ numReport($monthBalances[$formattedMonthEnd][$ba->id]['balance']) }}
               </span>
             </td>
           @endforeach
@@ -47,7 +47,7 @@
           @php
             $formattedMonthEnd = $month->copy()->endOfMonth()->format('Y-m-d');
           @endphp
-          {{ decimy($totalBalances[$formattedMonthEnd]) ?? '-' }}
+          {{ numReport($totalBalances[$formattedMonthEnd]) ?? '-' }}
         </td>
       @endforeach
     </tr>

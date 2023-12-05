@@ -294,6 +294,15 @@ function kebabToPascal($kebab)
     return singularize(str_replace('-', '', ucwords($kebab, '-')));
 }
 
+function pascalToKebab($str)
+{
+    $pattern = '/(?<!^)([A-Z])/';
+    $kebabCase = strtolower(preg_replace($pattern, '-$1', $str));
+    $trimmed = ltrim($kebabCase, '-');
+
+    return Str::plural($trimmed);
+}
+
 function kebabToSubModule($kebab)
 {
     $kebab = str_replace('-vouchers', '', $kebab);
@@ -528,8 +537,8 @@ function formatFileSize($sizeInBytes)
  */
 function getFileSize($path)
 {
-    if (Storage::disk('local')->exists($path)) {
-        $fileSizeBytes = Storage::disk('local')->size($path);
+    if (Storage::disk('sftp')->exists($path)) {
+        $fileSizeBytes = Storage::disk('sftp')->size($path);
 
         return formatFileSize($fileSizeBytes);
     } else {

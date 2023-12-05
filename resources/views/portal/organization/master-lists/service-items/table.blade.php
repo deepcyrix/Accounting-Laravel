@@ -9,7 +9,7 @@
           {{-- <th class="dtheader">Category</th> --}}
           <th class="dtheader text-end">Amount</th>
           <th class="dtheader">Unit</th>
-          <th class="dtheader">Duration</th>
+          <th class="dtheader text-end">Duration</th>
           <th class="dtheader">Kind</th>
           <th class="dtheader">VAT Type</th>
           {{-- <th class="dtheader">Availability</th> --}}
@@ -32,7 +32,7 @@
           {{-- <td>{{ $item->category }}</td> --}}
           <td class="text-end">{{ monefy($item->amount) }}</td>
           <td>{{ $item->unit }}</td>
-          <td>{{ $item->duration }}</td>
+          <td class="text-end">{{ $item->duration }}</td>
           <td>{{ $item->kind == 'exvat'? 'Ex VAT': 'Inc VAT' }}</td>
           <td>{{ $item->vat_type }}</td>
           {{-- <td>{{ $item->availability }}</td> --}}
@@ -40,7 +40,7 @@
           <td class="text-center">{{ $item->created_at->diffForHumans() }}</td>
           <td class="text-center">
             <span class="text-nowrap">
-              <a class="me-1 update-record" id="item-edit" data-id="{{ $item->id }}" data-bs-toggle="modal" data-bs-target="#service-item-create-modal"><i class="ti ti-edit"></i>
+              <a class="me-1 update-service" id="item-edit" data-id="{{ $item->id }}" data-bs-toggle="modal" data-bs-target="#modal-edit-service"><i class="ti ti-edit"></i>
               </a>
               <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.service-items.destroy', $item->id) }}"><i class="ti ti-trash"></i>
               </a>

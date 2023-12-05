@@ -26,8 +26,9 @@ class BankTransactionController extends Controller
 
         $latestAcct = BankAccount::organizationWide()->active()->latest()->first();
         if (!$latestAcct) {
-            return redirect()->route('portal.bank-accounts.index')
-            ->with('info', 'Please create Bank Account first..');
+            return redirect()
+                ->route('portal.bank-accounts.index')
+                ->withInfo('Please create Bank Account first..');
         }
 
         return redirect()
@@ -49,8 +50,9 @@ class BankTransactionController extends Controller
         $latestAcct = BankAccount::organizationWide()->whereId(vaultout($id))->first();
 
         if (!$latestAcct) {
-            return redirect()->route('portal.bank-accounts.index')
-            ->with('info', 'Please create Bank Account first..');
+            return redirect()
+                ->route('portal.bank-accounts.index')
+                ->withInfo('Please create Bank Account first..');
         }
 
         if ($latestAcct->balances && $latestAcct->balances->count() > 1) {
@@ -105,20 +107,23 @@ class BankTransactionController extends Controller
         $requestDate = Carbon::parse($request->date);
         if ($confirmedEntry) {
             //case: balance for date has been confirmed, abort new transaction entry for this date
-            return redirect()->back()
-                    ->withDanger('Cannot create entry when entered date has confirmed balance already.');
+            return redirect()
+                ->back()
+                ->withDanger('Cannot create entry when entered date has confirmed balance already.');
         }
 
         if ($beginningEntry) {
             $beginningDate = Carbon::parse($beginningEntry->date);
             //case: request date should be greater than or equal to beginning balance date
             if ($beginningDate > $requestDate) {
-                return redirect()->back()
+                return redirect()
+                    ->back()
                     ->withDanger('Cannot create entry when entered date is less than beginning balance date');
             }
             //case: transaction type is withdrawal and balance is zero
             if ($request->txntype == 'withdrawal' && $beginningEntry->balance == 0) {
-                return redirect()->back()
+                return redirect()
+                    ->back()
                     ->withDanger('Cannot create withdraw entry when beginning balance is 0.00');
             }
             //case: create first running entry when there is none
@@ -136,7 +141,8 @@ class BankTransactionController extends Controller
             if ($runningEntry) {
                 //case: transaction type is withdrawal and balance is zero
                 if ($request->txntype == 'withdrawal' && $runningEntry->balance == 0) {
-                    return redirect()->back()
+                    return redirect()
+                        ->back()
                         ->withDanger('Cannot create withdraw entry when running balance is 0.00');
                 }
                 //case: when there is latest running entry, update it
@@ -144,7 +150,8 @@ class BankTransactionController extends Controller
                 $runningEntry->save();
             }
         } else {
-            return redirect()->back()
+            return redirect()
+                ->back()
                 ->withDanger('Cannot create entry when beginning balance date is invalid.');
         }
 
@@ -167,15 +174,16 @@ class BankTransactionController extends Controller
             foreach ($request->file('source_doc') as $file) {
                 $uuid = Str::uuid();
                 $btsd = $bt->attachments()->whereType('ff')->first();
-                if ($btsd && Storage::disk('attachments')->exists($btsd->attachment)) {
-                    Storage::disk('attachments')->delete($btsd->attachment);
+                if($btsd && sftpFileExists($btsd->attachment)) {
+                    deleteSftpFile($btsd->attachment);
                 }
-
-                $filename = $organization->code . '/source-docs/ff/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+                $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
+                $filename = $organization->code . '/source-docs/ff/' . $basicName;
                 $path = $filename;
-                $path = $file->storeAs('attachments', $path);
+                storeSftpFile($path, $file);
+
                 $media = new MediaFile([
-                    'name' => $filename,
+                    'name' => $basicName,
                     'uuid' => $uuid,
                     'attachment' => $path,
                     'type' => 'ff',
@@ -212,14 +220,16 @@ class BankTransactionController extends Controller
             foreach ($request->file('source_doc') as $file) {
                 $uuid = Str::uuid();
                 $btsd = $bt->attachments()->whereType('ff')->first();
-                if ($btsd && Storage::disk('attachments')->exists($btsd->attachment)) {
-                    Storage::disk('attachments')->delete($btsd->attachment);
+                if ($btsd && sftpFileExists($btsd->attachment)) {
+                    deleteSftpFile($btsd->attachment);
                 }
-                $filename = $organization->code . '/source-docs/ff/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+                $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
+                $filename = $organization->code . '/source-docs/ff/' . $basicName;
                 $path = $filename;
-                $path = $file->storeAs('attachments', $path);
+                storeSftpFile($path, $file);
+
                 $media = new MediaFile([
-                    'name' => $filename,
+                    'name' => $basicName,
                     'uuid' => $uuid,
                     'attachment' => $path,
                     'type' => 'ff',
@@ -248,7 +258,9 @@ class BankTransactionController extends Controller
             ->dateWide($bt->date) //get runing entry by date
             ->whereStatus('confirmed')->latest()->first();
         if ($confirmedEntry) {
-            return redirect()->route('portal.bank-transactions.index')->with('warning', 'Cannot Delete Transaction when confirmed');
+            return redirect()
+                ->route('portal.bank-transactions.index')
+                ->withWarning('Cannot Delete Transaction when confirmed');
         }
         $runningEntry = BankBalance::accountWide($bt->bankAccount->id)
             ->dateWide($bt->date) //get runing entry by date
@@ -263,7 +275,9 @@ class BankTransactionController extends Controller
         $runningEntry->balance = $replaceBalance->balance ?? 0;
         $runningEntry->save();
 
-        return redirect()->route('portal.bank-transactions.index')->with('success', 'Successfully Deleted Bank Transaction');
+        return redirect()
+            ->route('portal.bank-transactions.index')
+            ->withSuccess('Successfully Deleted Bank Transaction');
     }
 
     public function batchDelete(BulkActionsRequest $request)
@@ -276,8 +290,9 @@ class BankTransactionController extends Controller
             $bt->delete();
         }
 
-        return redirect()->route('portal.bank-transactions.index')
-            ->with('success', 'Selected entries have been deleted!');
+        return redirect()
+            ->route('portal.bank-transactions.index')
+            ->withSuccess('Selected entries have been deleted!');
     }
 
     public function fetchDayTransactions($acct, $date)
@@ -319,11 +334,13 @@ class BankTransactionController extends Controller
 
                 if (request()->hasFile('entity_upload_file')) {
                     $file = request()->file('entity_upload_file');
-                    $filename = $bt->organization->code . '/bank-transaction/sf/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+                    $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
+                    $filename = $bt->organization->code . '/bank-transactions/sf/' . $basicName;
                     $path = $filename;
-                    $path = $file->storeAs('attachments', $path);
+                    storeSftpFile($path, $file);
+
                     $media = new MediaFile([
-                        'name' => $filename,
+                        'name' => $basicName,
                         'uuid' => $uuid,
                         'attachment' => $path,
                         'type' => 'sf',
@@ -379,11 +396,12 @@ class BankTransactionController extends Controller
                 $bs->save();
                 if (request()->hasFile('entity_upload_file')) {
                     $file = request()->file('entity_upload_file');
-                    $filename = $bt->organization->code . '/bank-statements/sf/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+                    $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
+                    $filename = $bt->organization->code . '/bank-statements/sf/' . $basicName;
                     $path = $filename;
-                    $path = $file->storeAs('attachments', $path);
+                    storeSftpFile($path, $file);
                     $media = new MediaFile([
-                        'name' => $filename,
+                        'name' => $basicName,
                         'uuid' => $uuid,
                         'attachment' => $path,
                         'type' => 'sf',
@@ -472,9 +490,9 @@ class BankTransactionController extends Controller
             $missingHeaders = array_diff($requiredHeaders, array_keys($headers));
 
             if (count($missingHeaders) > 0) {
-                session()->flash('danger', 'Invalid file format. Missing headers: ' . implode(', ', $missingHeaders));
-
-                return redirect()->back();
+                return redirect()
+                    ->back()
+                    ->withDanger('Invalid file format. Missing headers: ' . implode(', ', $missingHeaders));
             }
 
             $bankAccount = BankAccount::find(vaultout($request->bank_account_id));

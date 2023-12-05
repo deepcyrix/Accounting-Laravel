@@ -1,11 +1,10 @@
 <script>
   $(document).ready(function() {
       function updateMaskedInput($input) {
-          var inputValue = $input.val().replace(/,/g, '');
+          var inputValue = $input.val().replace(/[^\d.]/g, '');
           var formattedValue = formatNumber(inputValue);
 
           $input.val(formattedValue);
-
           var hiddenInputId = $input.data('hidden-input');
           $('#' + hiddenInputId).val(inputValue);
       }
@@ -18,14 +17,13 @@
 
       function updateDisplayedCost($input) {
           var maskedNumberValue = $input.val();
-
           if (maskedNumberValue !== '') {
-              var inputValue = maskedNumberValue.replace(/,/g, '');
+              var inputValue = maskedNumberValue.replace(/[^\d.]/g, '');
               var formattedValue = formatNumber(inputValue);
               $input.val(formattedValue);
 
               var hiddenInputId = $input.data('hidden-input');
-              $('#' + hiddenInputId).val(inputValue);
+              $('#' + hiddenInputId).val(inputValue);          
           }
       }
 

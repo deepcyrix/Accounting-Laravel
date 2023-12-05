@@ -46,7 +46,7 @@
                       <tr>
                         <td class="col-3 trlabel no-bb ps-2">Requested By:<x-req /></td>
                         <td class="col-9 p-1 no-bb">
-                          <input type="text" class="form-control @error('requestor') is-invalid @enderror" name="requestor" value="{{ old('requestor') }}" size="40" placeholder="Enter requestor name.." required>
+                          <input type="text" class="form-control @error('requestor') is-invalid @enderror" name="requestor" value="{{ old('requestor') }}"  placeholder="Enter requestor name.." required>
                           @error('requestor')
                             <span class="invalid-feedback" role="alert">
                               <strong>{{ $message }}</strong>
@@ -57,7 +57,7 @@
                       <tr>
                         <td class="col-3 trlabel ps-2 no-bb">Request Date:<x-req /></td>
                         <td class="col-9 p-1 no-bb">
-                          <input type="date" class="form-control @error('request_date') is-invalid @enderror" name="request_date" size="40" required value="{{ date('Y-m-d') }}">
+                          <input type="date" class="form-control @error('request_date') is-invalid @enderror" name="request_date"  required value="{{ date('Y-m-d') }}">
                           @error('request_date')
                             <span class="invalid-feedback" role="alert">
                               <strong>{{ $message }}</strong>
@@ -68,7 +68,7 @@
                       <tr>
                         <td class="col-3 trlabel ps-2 no-bb">Purpose:<x-req /></td>
                         <td class="col-9 p-1 no-bb">
-                          <input type="text" class="form-control @error('purpose') is-invalid @enderror" name="purpose" value="{{ old('purpose') }}" size="40" placeholder="Enter purpose.." required>
+                          <input type="text" class="form-control @error('purpose') is-invalid @enderror" name="purpose" value="{{ old('purpose') }}"  placeholder="Enter purpose.." required>
                           @error('purpose')
                             <span class="invalid-feedback" role="alert">
                               <strong>{{ $message }}</strong>

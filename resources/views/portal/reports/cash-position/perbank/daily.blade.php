@@ -10,7 +10,7 @@
             @foreach ($dateRange as $day)
               <th class="latest" data-column="bank-date">{{ date("M d", strtotime($day)) }}</th>
             @endforeach
-            
+
           </tr>
         </thead>
         <tbody>
@@ -23,7 +23,7 @@
               @endphp
               <td data-column="bank-ending">
                 <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
-                  {{ decimy($beginBalances[$formattedDay][$ba->id]['balance']) }}
+                  {{ numReport($beginBalances[$formattedDay][$ba->id]['balance']) }}
                 </span>
               </td>
             @endforeach
@@ -37,7 +37,7 @@
               @endphp
               <td data-column="bank-ending">
                 <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
-                  {{ decimy($depositBalances[$formattedDay][$ba->id]['balance']) }}
+                  {{ numReport($depositBalances[$formattedDay][$ba->id]['balance']) }}
                 </span>
               </td>
             @endforeach
@@ -51,14 +51,14 @@
               @endphp
               <td data-column="bank-ending">
                 <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
-                  {{ decimy($withdrawalBalances[$formattedDay][$ba->id]['balance']) }}
+                  {{ numReport($withdrawalBalances[$formattedDay][$ba->id]['balance']) }}
                 </span>
               </td>
             @endforeach
           </tr>
           <tr>
             <th data-column="bank-account" class="vertical-header-column">Ending Balance</th>
-            
+
             @foreach ($dateRange as $day)
               @php
                 $formattedDay = $day->format('Y-m-d');
@@ -66,7 +66,7 @@
               @endphp
               <td data-column="bank-ending">
                 <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
-                  {{ decimy($dayBalances[$formattedDay][$ba->id]['balance']) }}
+                  {{ numReport($dayBalances[$formattedDay][$ba->id]['balance']) }}
                 </span>
               </td>
             @endforeach

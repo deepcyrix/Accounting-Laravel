@@ -9,6 +9,7 @@ use App\Http\Requests\Invoices\InvoiceUpdateRequest;
 use App\Models\Activity;
 use App\Models\Customer;
 use App\Models\DefaultSignatory;
+use App\Models\Inflows\ContractTerm;
 use App\Models\Inflows\Downpayment;
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\InvoiceItem;
@@ -280,7 +281,7 @@ class BaseInvoiceController extends Controller
     {
         $organization = $this->getOrganization();
         $decipher = vaultout($cipher);
-        $invoice = $this->moduleClass::where('code', $decipher)->first();
+        $invoice = $this->moduleClass::where('code', $decipher)->with('histories')->first();
         $project = $invoice->project;
         $for_unbilled = 0;
         if ($this->kbModulePlural == 'progress-billing-invoices') {
@@ -384,15 +385,18 @@ class BaseInvoiceController extends Controller
         if ($invoice) {
             $uuid = Str::uuid();
             if (request()->hasFile('entity_upload_file')) {
+                $ftype = $isForm ? 'ff' : 'sf';
                 $file = request()->file('entity_upload_file');
-                $filename = str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+                $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
+                $filename = $invoice->organization->code . "/$this->kbModulePlural/$invoice->code/$ftype/" . $basicName;
                 $path = $filename;
-                $path = $file->storeAs($this->kbModulePlural . '/' . $invoice->organization->code, $path);
+                storeSftpFile($path, $file);
+
                 $media = new MediaFile([
-                    'name' => $filename,
+                    'name' => $basicName,
                     'uuid' => $uuid,
                     'attachment' => $path,
-                    'type' => $isForm ? 'ff' : 'sf',
+                    'type' => $ftype,
                     'remarks' => $remarks,
                     'creator_id' => auser()->id,
                 ]);
@@ -588,48 +592,26 @@ class BaseInvoiceController extends Controller
                         throw new \Exception("$this->ucModuleSingle percent complete will exceed 100%.");
                     }
 
-                    $projectTerm = Project::findOrFail($request->project_id);
-                    $term = $projectTerm
-                        ->terms()
-                        ->where('percentage', $invs->quantity)
-                        ->where('invoice_id', '!=', $invoice->id)
-                        ->orWhere('invoice_id', null)
-                        ->orderBy('created_at', 'asc')
-                        ->first();
+                    // $projectTerm = Project::findOrFail($request->project_id);
+                    // $term = $projectTerm
+                    //     ->terms()
+                    //     ->where('percentage', $invs->quantity)
+                    //     ->where('invoice_id', '!=', $invoice->id)
+                    //     ->orWhere('invoice_id', null)
+                    //     ->orderBy('created_at', 'asc')
+                    //     ->get();
+                    $term = ContractTerm::find($invs->percentage);
                     if ($term) {
                         $term->invoice_id = $invoice->id;
                         $term->save();
                     }
-
-                    // $invoiceCount = Invoice::where('project_id', $request->project_id)->count();
-                    // if($invoiceCount > 0) {
-                    //     $projectTerm = Project::findOrFail($request->project_id)
-                    //     ->terms()
-                    //     ->skip($invoiceCount)
-                    //     ->first();
-                    // } else {
-                    //     $projectTerm = Project::findOrFail($request->project_id)
-                    //     ->terms()
-                    //     ->first();
-                    // }
-
-                    // if (!$projectTerm) {
-                    //     throw new \Exception("$this->ucModuleSingle project term not found.");
-                    // }
-                    // $expectedPercentage = $projectTerm->percentage;
-
-                    // dd($expectedPercentage, $invs->quantity);
-
-                    // if($expectedPercentage != $invs->quantity) {
-                    //     throw new \Exception("$this->ucModuleSingle project term not equal with current progress billing percentage.");
-                    // }
                 }
 
                 $invi = new InvoiceItem();
                 $invi->invoice_id = $invoice->id;
                 $invi->item = $invs->item;
                 $invi->description = $invs->description;
-                $invi->qty = $invs->quantity;
+                $invi->qty = isset($term) ? $term->percentage : $invs->quantity;
                 $invi->unit_cost = $invs->unit_cost;
                 $invi->subtotal = $invs->subtotal;
                 $invi->vat_type = $invs->vat_type;
@@ -664,12 +646,13 @@ class BaseInvoiceController extends Controller
                     }
 
                     $projectTerm = Project::findOrFail($request->project_id);
-                    $term = $projectTerm
-                        ->terms()
-                        ->where('percentage', $invs->quantity)
-                        ->where('invoice_id', null)
-                        ->orderBy('created_at', 'asc')
-                        ->first();
+                    // $term = $projectTerm
+                    //     ->terms()
+                    //     ->where('percentage', $invs->quantity)
+                    //     ->where('invoice_id', null)
+                    //     ->orderBy('created_at', 'asc')
+                    //     ->first();
+                    $term = ContractTerm::find($invs->percentage);
                     $currentTerm = $projectTerm
                         ->terms()
                         ->where('invoice_id', $invoice->id)

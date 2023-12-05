@@ -107,17 +107,19 @@ class BaseLiquidationController extends Controller
             if ($request->has($strFile)) {
                 if ($request->hasFile($strFile)) {
                     foreach ($lq->attachments()->whereType('sf') as $lqsf) {
-                        if (Storage::disk('attachments')->exists($lqsf->attachment)) {
-                            Storage::disk('attachments')->delete($lqsf->attachment);
+                        if($lqsf && sftpFileExists($lqsf->attachment)) {
+                            deleteSftpFile($lqsf->attachment);
                         }
                     }
+
                     $file = request()->file($strFile);
-                    $filename = $advanceEntry->organization->code . "/$this->kbModulePlural/sf/" . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+                    $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
+                    $filename = $advanceEntry->organization->code . "/$this->kbModulePlural/$advanceEntry->code/sf/" . $basicName;
                     $path = $filename;
-                    $path = $file->storeAs('attachments', $path);
+                    storeSftpFile($path, $file);
 
                     $media = new MediaFile([
-                        'name' => $filename,
+                        'name' => $basicName,
                         'uuid' => $uuid,
                         'attachment' => $path,
                         'type' => 'sf',

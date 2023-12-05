@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/forms/ckeditor4.css') }}">
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css') }}">
 <link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
+@include('_partials.solarform-style')
 <style type="text/css">
   /* Chrome, Safari, Edge, Opera */
   input::-webkit-outer-spin-button,
@@ -144,7 +145,7 @@
                         <span class="input-icon-addon" style="width:10px">
                           ₱
                         </span>
-                        <input class="form-control display_cost" data-bind="value: displayCost, event: { input: updateMaskedNumber }" data-cy="amount" />
+                        <input class="maskedInput form-control display_cost" data-bind="value: displayCost, event: { input: updateMaskedNumber }" data-cy="amount"/>
                           <input type="hidden" data-bind='value: unit_cost, valueUpdate: "afterkeydown"' name="unit_cost">
                       </div>
                       <i id="vat-sales-info"><small><i class="ti ti-info-circle"></i> If VAT type is VAT Sales, include tax on amount.</small></i>
@@ -232,7 +233,8 @@
                     </div>
                     <hr class="mb-3 mt-3" />
                     <div class="d-flex justify-content-between">
-                      <input type="hidden" name="totalDue" data-bind='value: amtDueTotal()' required>
+                      <input type="hidden" name="totalDue" data-bind='value: grandTotal()' required>
+                      <input type="hidden" name="total_lewt" data-bind='value: amtDueTotal()' required>
                       <span class="w-px-100"><strong>Total Amount Due For Withholding Tax Agent</strong></span>
                       <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(amtDueTotal())'></span>
                     </div>
@@ -377,7 +379,7 @@ var ItemLine = function() {
   self.unit_cost = ko.observable(1.0);
   self.updateMaskedNumber = function (data, event) {
       var inputElement = event.target; // Get the current input element
-      var inputValue = inputElement.value.replace(/,/g, '');
+      var inputValue = inputElement.value.replace(/[^\d.]/g, '');
       var formattedValue = self.formatNumber(inputValue);
 
       self.maskedNumber(formattedValue);

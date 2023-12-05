@@ -1,6 +1,6 @@
 @extends('_layouts.portal')
 
-@section('title', $organization->name. ' Customers')
+@section('title',' Customers')
 
 @section('page-styles')
 <meta name="csrf-token" content="{{ csrf_token() }}">
@@ -32,7 +32,7 @@
               <div class="d-flex align-items-center">
                 <a class="store-customer btn btn-primary store-record me-2" data-bs-toggle="modal" data-bs-target="#modal-create">
                     <i class="ti ti-plus icon"></i>
-                  Add Customer
+                  Add New
                 </a>
                 <a data-bs-toggle="modal" data-bs-target="#entity-import"
                 class="btn btn-outline-primary me-2">
@@ -103,6 +103,7 @@
 
 @section('vendor-scripts')
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="{{ asset('doi/js/vendors/regex.js') }}"></script>
 @include('_partials.modals.customer-create-js')
 @endsection
 
@@ -170,6 +171,49 @@
 
   $(document).on('click','#form-submit-btn', function(){
     window.location.reload();
+  });
+</script>
+<script>
+  $('#country').change(function () {
+    var name = this.value
+    var region = $('#region')
+    var city = $('#city')
+    $.get(route('api.world.states', name), function (data) {
+      region
+        .find('option')
+        .remove()
+        .end()
+        .append('<option disabled selected> --SELECT REGION-- </option>')
+      city
+        .find('option')
+        .remove()
+        .end()
+        .append('<option disabled selected> --SELECT CITY-- </option>')
+      data.forEach(element => {
+        region.append(
+          $('<option></option').attr('id', 'region-option').val(element.name).html(element.name)
+        )
+      });
+    })
+  })
+
+  $('#region').change(function () {
+    var name = this.value
+    var country = $('#country').find(':selected').val()
+    var city = $('#city')
+
+    $.get(route('api.world.cities', {country: country, state: name}), function (data) {
+      city
+        .find('option')
+        .remove()
+        .end()
+        .append('<option disabled selected> --SELECT CITY-- </option>')
+      data.forEach(element => {
+        city.append(
+          $('<option></option').attr('id', 'city-option').val(element.name).html(element.name)
+        )
+      });
+    });
   });
 </script>
 @endsection

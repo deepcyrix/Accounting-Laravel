@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/forms/ckeditor4.css') }}">
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css') }}">
 <link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
+@include('_partials.solarform-style')
 <style type="text/css">
   /* Chrome, Safari, Edge, Opera */
   input::-webkit-outer-spin-button,
@@ -237,7 +238,8 @@
                       </div>
                     <hr class="mb-3 mt-3" />
                     <div class="d-flex justify-content-between">
-                      <input type="hidden" name="totalDue" data-bind='value: amtDueTotal()' required>
+                      <input type="hidden" name="totalDue" data-bind='value: grandTotal()' required>
+                      <input type="hidden" name="total_lewt" data-bind='value: amtDueTotal()' required>
                       <span class="w-px-100"><strong>Total Amount Due For Withholding Tax Agent</strong></span>
                       <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(amtDueTotal())'></span>
                     </div>
@@ -360,6 +362,34 @@ var ItemLine = function() {
     required: {message:'Item Name is required '} ,
   });
   self.itemText = ko.observable();
+
+  self.item.subscribe(function (serviceItemId) {
+    if (serviceItemId) {
+      $.ajax({
+        url: '/get-service-details/' + serviceItemId,
+        method: 'GET',
+        dataType: 'json',
+        success: function (data) {
+          self.itemText(data.itemText);
+          self.description(data.description);
+          self.vat_type(data.vat_type);
+          self.breakdowns.removeAll();
+          if (data.breakdowns && data.breakdowns.length > 0) {
+            data.breakdowns.forEach(function (breakdown) {
+              var newBreakdown = new ItemBreakdown();
+              newBreakdown.brk_desc(breakdown.description);
+              newBreakdown.brk_qty(breakdown.qty);
+              self.breakdowns.push(newBreakdown);
+            });
+          }
+        },
+        error: function (error) {
+          console.error(error);
+        }
+      });
+    }
+  });
+
   self.description = ko.observable().extend({
     required: {message:'Item Description is required '} ,
   });
@@ -565,12 +595,12 @@ var ItemTotal = function() {
 
   self.addLine = function() {
     self.lines.push(new ItemLine());
-    var projID = $('#project-select').val();
-    if (projID) {
-      getServiceItems(projID);
-    } else {
-      getServiceItems();
-    }
+    // var projID = $('#project-select').val();
+    // if (projID) {
+    //   getServiceItems(projID);
+    // } else {
+    //   getServiceItems();
+    // }
     setTimeout(function () {
       $('.serviceselect').select2({
         dropdownAutoWidth: true,

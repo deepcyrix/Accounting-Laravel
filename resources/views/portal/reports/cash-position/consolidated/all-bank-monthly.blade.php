@@ -12,7 +12,7 @@
       <th data-column="bank-account">Beginning Balance</th>
       @foreach ($allBankBalances->groupBy(function($item) { return date('M Y', strtotime($item->date)); }) as $date => $data)
         <td data-column="bank-date">
-          {{ decimy($data->pluck('beginning_balance')->sum()) }}
+          {{ numReport($data->pluck('beginning_balance')->sum()) }}
         </td>
       @endforeach
     </tr>
@@ -20,7 +20,7 @@
       <th data-column="bank-account" class="vertical-header-column">Total Deposits</th>
       @foreach ($allBankBalances->groupBy(function($item) { return date('M Y', strtotime($item->date)); }) as $date => $data)
         <td data-column="bank-date">
-          {{ decimy($data->pluck('deposits')->sum()) }}
+          {{ numReport($data->pluck('deposits')->sum()) }}
         </td>
       @endforeach
     </tr>
@@ -28,7 +28,7 @@
       <th data-column="bank-account" class="vertical-header-column">Total Withdrawals</th>
       @foreach ($allBankBalances->groupBy(function($item) { return date('M Y', strtotime($item->date)); }) as $date => $data)
         <td data-column="bank-date">
-          {{ decimy($data->pluck('withdrawals')->sum()) }}
+          {{ numReport($data->pluck('withdrawals')->sum()) }}
         </td>
       @endforeach
     </tr>
@@ -36,7 +36,7 @@
       <th data-column="bank-account" class="vertical-header-column">Ending Balance</th>
       @foreach ($allBankBalances->groupBy(function($item) { return date('M Y', strtotime($item->date)); }) as $date => $data)
         <td data-column="bank-date">
-          {{ decimy($data->pluck('ending_balance')->sum()) }}
+          {{ numReport($data->pluck('ending_balance')->sum()) }}
         </td>
       @endforeach
     </tr>

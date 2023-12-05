@@ -151,7 +151,7 @@
                           <span class="input-icon-addon" style="width:10px">
                             ₱
                           </span>
-                          <input class="form-control display_cost" data-bind="value: displayCost, event: { input: updateMaskedNumber }" />
+                          <input class="maskedInput form-control display_cost" data-bind="value: displayCost, event: { input: updateMaskedNumber }" />
                           <input type="hidden" data-bind='value: unit_cost, valueUpdate: "afterkeydown"' name="unit_cost">
                         </div>
                       </td>
@@ -313,7 +313,7 @@ var ItemLine = function() {
   self.unit_cost = ko.observable(1);
   self.updateMaskedNumber = function (data, event) {
       var inputElement = event.target; // Get the current input element
-      var inputValue = inputElement.value.replace(/,/g, '');
+      var inputValue = inputElement.value.replace(/[^\d.]/g, '');
       var formattedValue = self.formatNumber(inputValue);
 
       self.maskedNumber(formattedValue);
@@ -401,12 +401,12 @@ var ItemTotal = function() {
 
   self.addLine = function() {
     self.lines.push(new ItemLine());
-    var projID = $('#project-select').val();
-    if (projID) {
-      getServiceItems(projID);
-    } else {
-      getServiceItems();
-    }
+    // var projID = $('#project-select').val();
+    // if (projID) {
+    //   getServiceItems(projID);
+    // } else {
+    //   getServiceItems();
+    // }
     setTimeout(function () {
       $('.serviceselect').select2({
         dropdownAutoWidth: true,

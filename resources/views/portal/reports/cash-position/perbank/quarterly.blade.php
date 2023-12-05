@@ -30,7 +30,7 @@
               @endphp
               <td data-column="bank-ending">
                 <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
-                  {{ decimy($beginBalances[$formattedQuarterEnd][$ba->id]['balance']) }}
+                  {{ numReport($beginBalances[$formattedQuarterEnd][$ba->id]['balance']) }}
                 </span>
               </td>
             @endforeach
@@ -44,7 +44,7 @@
               @endphp
               <td data-column="bank-ending">
                 <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
-                  {{ decimy($depositBalances[$formattedQuarterEnd][$ba->id]['balance']) }}
+                  {{ numReport($depositBalances[$formattedQuarterEnd][$ba->id]['balance']) }}
                 </span>
               </td>
             @endforeach
@@ -58,7 +58,7 @@
               @endphp
               <td data-column="bank-ending">
                 <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
-                  {{ decimy($withdrawalBalances[$formattedQuarterEnd][$ba->id]['balance']) }}
+                  {{ numReport($withdrawalBalances[$formattedQuarterEnd][$ba->id]['balance']) }}
                 </span>
               </td>
             @endforeach
@@ -72,7 +72,7 @@
               @endphp
               <td data-column="bank-ending">
                 <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
-                  {{ decimy($quarterBalances[$formattedQuarterEnd][$ba->id]['balance']) }}
+                  {{ numReport($quarterBalances[$formattedQuarterEnd][$ba->id]['balance']) }}
                 </span>
               </td>
             @endforeach

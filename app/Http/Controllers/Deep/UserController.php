@@ -330,9 +330,11 @@ class UserController extends Controller
     {
         $user = User::whereUuid($uuid)->firstOrFail();
         if ($user->avatar != null) {
-            $pathToFile = getDynamicFile($user->avatar);
+            $pathToFile = getSftpFile($user->avatar);
 
-            return response()->download($pathToFile, null, [], null);
+            return redirect()->away($pathToFile);
+
+        // return response()->download($pathToFile, null, [], null);
         } else {
             $pathToFile = public_path() . '/doi/assets/branding/fw-logo-icon.png';
 

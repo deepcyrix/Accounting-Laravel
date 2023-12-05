@@ -32,7 +32,7 @@
             {{ $item->customer ? ucwords($item->customer?->entry) : '-' }}
           </td>
           <td style="max-width: 300px;" class="text-end">
-            {{ accting_format($item->total) }}
+            {{ numReport($item->total) }}
           </td>
           <td>
             {{ date('M d, Y', strtotime($item->due_date)) }}
@@ -41,7 +41,7 @@
             @php
               $amount = $item->total - $item->ptd;
             @endphp
-            {{ accting_format($amount) }}
+            {{ numReport($amount) }}
           </td>
           <td class="text-center">
             {{ isPastDue($item->due_date, request()->reportDate?? date('Y-m-d')) ? daysPastDue($item->due_date, request()->reportDate?? date('Y-m-d')) : 0 }}
@@ -51,21 +51,21 @@
               $currentDate = Carbon\Carbon::parse(request()->reportDate ?? date('Y-m-d'));
               $dueDate = Carbon\Carbon::parse($item->due_date);
             @endphp
-            {{ $dueDate->diffInDays($currentDate) <= 30 ? accting_format($item->total) : ''}}
+            {{ $dueDate->diffInDays($currentDate) <= 30 ? numReport($item->total) : ''}}
           </td>
           <td class="text-end">
             @if ($dueDate->diffInDays($currentDate) > 30 && $dueDate->diffInDays($currentDate) <=60 )
-              {{ accting_format($item->total) }}
+              {{ numReport($item->total) }}
             @endif
           </td>
           <td class="text-end">
 
             @if ($dueDate->diffInDays($currentDate) > 60 && $dueDate->diffInDays($currentDate) <=90 )
-              {{ accting_format($item->total) }}
+              {{ numReport($item->total) }}
             @endif
           </td>
           <td class="text-end">
-            {{ $dueDate->diffInDays($currentDate) > 90 ? accting_format($item->total) : ''}}
+            {{ $dueDate->diffInDays($currentDate) > 90 ? numReport($item->total) : ''}}
           </td>
           <td id="grand-total" class="text-end">
             <div class="ar-total-amt">

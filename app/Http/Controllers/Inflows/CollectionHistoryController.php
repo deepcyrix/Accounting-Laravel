@@ -27,16 +27,19 @@ class CollectionHistoryController extends Controller
         $invoice = Invoice::whereCode(vaultout($request->cipher))->firstOrFail();
         if ($invoice) {
             $ch = CollectionHistory::create([
-                'invoice_id' => $invoice->id,
+                // 'invoice_id' => $invoice->id,
+                'customer_id' => $invoice->customer->id ?? null,
                 'date' => $request->date,
                 'type' => $request->type,
                 'amount' => $request->amount,
                 'reference' => $request->reference,
                 'remarks' => $request->remarks,
+                'credit' => $request->credit,
             ]);
-            $balanceLeft = floatval($invoice->balance) - floatval($ch->amount);
+            $invoice->histories()->attach($ch->id, ['amount' => $request->amount_paid]);
+            $balanceLeft = floatval($invoice->balance) - floatval($request->amount_paid);
             $invoice->collection_status = 'partial';
-            $invoice->ptd = floatval($invoice->ptd) + floatval($ch->amount);
+            $invoice->ptd = $invoice->histories->sum('pivot.amount');
             $invoice->balance = $balanceLeft;
             $invoice->save();
 
@@ -48,6 +51,7 @@ class CollectionHistoryController extends Controller
             tracelog($invoice, 'set to partially collected');
 
             if ($balanceLeft <= 0) {
+                $invoice->ptd = $invoice->histories->sum('pivot.amount');
                 $invoice->collection_status = 'paid';
                 $invoice->balance = 0;
                 $invoice->save();
@@ -64,6 +68,86 @@ class CollectionHistoryController extends Controller
             return redirect()
                 ->route(userSide() . '.' . $request->inv_type . '.show', $request->cipher)
                 ->withSuccess("Collection history for invoice #$invoice->code was added successfully!");
+        }
+    }
+
+    public function edit($cipher)
+    {
+        $decipher = vaultout($cipher);
+        $history = CollectionHistory::find($decipher);
+
+        return response()->json($history);
+    }
+
+    public function update(Request $request, $cipher)
+    {
+        $request->validate([
+            'cipher' => 'required|string',
+            'date' => 'required|date',
+            'amount' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/',
+            'type' => 'required|string|in:cash,others',
+            'reference' => 'required|string',
+            'remarks' => 'nullable|string',
+            'inv_type' => 'string|in:sales-invoices,service-invoices,progress-billing-invoices',
+        ]);
+        $invoice = Invoice::whereCode(vaultout($request->cipher))->firstOrFail();
+
+        if ($invoice) {
+            $decipher = vaultout($cipher);
+            $ch = CollectionHistory::find($decipher);
+            $invoice->histories()->detach($ch);
+            // $ch->invoice_id = $invoice->id;
+            $ch->customer_id = $invoice->customer->id ?? null;
+            $ch->date = $request->date;
+            $ch->type = $request->type;
+            $ch->amount = $request->amount;
+            $ch->reference = $request->reference;
+            $ch->remarks = $request->remarks;
+            $ch->credit = $request->credit;
+            $ch->save();
+
+            // $invoice->histories()->save($ch);
+            $invoice->histories()->attach($ch->id, ['amount' => $request->amount_paid]);
+            $balanceLeft = floatval($invoice->total) - floatval($invoice->histories->sum('pivot.amount'));
+            $invoice->collection_status = 'partial';
+            // $invoice->ptd = floatval($invoice->ptd) + floatval($ch->amount);
+            $invoice->ptd = $invoice->histories->sum('pivot.amount');
+            $invoice->balance = $balanceLeft;
+            $invoice->save();
+
+            if ($invoice->ptd > $balanceLeft) {
+                $invoice->ptd = floatval($invoice->histories->sum('amount')) - floatval($invoice->histories->sum('credit'));
+                $invoice->save();
+            }
+
+            if ($balanceLeft != 0 && $invoice->currentStatus()->name == 'Fully collected') {
+                // $current = $invoice->currentStatus();
+                // $invoice->statusFlags()->where('id',$current->id)->dissociate();
+                $status = new StatusFlag([
+                    'name' => 'Partially collected',
+                    'remarks' => "Invoice was set to partially collected with reference ID $ch->reference",
+                ]);
+                $invoice->statusFlags()->save($status);
+                tracelog($invoice, 'set to partially collected');
+            }
+
+            if ($balanceLeft <= 0) {
+                $invoice->collection_status = 'paid';
+                $invoice->balance = 0;
+                $invoice->save();
+
+                $status = new StatusFlag([
+                    'name' => 'Fully collected',
+                    'remarks' => 'Invoice was set to fully collected',
+                ]);
+                $invoice->statusFlags()->save($status);
+                tracelog($invoice, 'set to fully collected');
+                // Notification::send($invoice->creator, new StatusChangedNotification($invoice));
+            }
+
+            return redirect()
+                ->route(userSide() . '.' . $request->inv_type . '.show', $request->cipher)
+                ->withSuccess("Collection history for invoice #$invoice->code was updated successfully!");
         }
     }
 }

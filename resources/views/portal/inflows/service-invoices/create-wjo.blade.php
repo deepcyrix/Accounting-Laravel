@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/forms/ckeditor4.css') }}">
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css') }}">
 <link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
+@include('_partials.solarform-style')
 <style type="text/css">
   /* Chrome, Safari, Edge, Opera */
   input::-webkit-outer-spin-button,
@@ -113,15 +114,15 @@
                         </span>
                       @enderror
                       <table>
-                        <tbody class="sv-breakdowns" data-bind="foreach: breakdowns">
+                        <tbody data-bind="foreach: breakdowns">
                             <tr>
                               <td>
                                 <input placeholder="description" data-bind='value: brk_desc'
-                                class="brkdescription form-control form-control-sm d-inline" style="width: 100%" />
+                                class="form-control form-control-sm d-inline" style="width: 100%" />
                               </td>
                               <td>
                                 <input type="text" placeholder="quantity" data-bind='value: brk_qty'
-                                class="brkqty form-control form-control-sm d-inline" style="width: 100%"
+                                class="form-control form-control-sm d-inline" style="width: 100%"
                                 onkeypress="validateInput(event)" />
                               </td>
                               <td class="text-center">
@@ -145,7 +146,7 @@
                         <span class="input-icon-addon" style="width:10px">
                           ₱
                         </span>
-                        <input type="number" data-bind='value: unit_cost, valueUpdate: "afterkeydown"' class="form-control @error('unit_cost') is-invalid @enderror" placeholder="Unit Cost" value="0.00" step="0.1">
+                        <input type="number" data-bind='value: unit_cost, valueUpdate: "afterkeydown"' class="form-control regexInput @error('unit_cost') is-invalid @enderror" placeholder="Unit Cost" value="0.00" step="0.1">
                         @error('unit_cost')
                           <span class="invalid-feedback" role="alert">
                             <strong>{{ $message }}</strong>
@@ -236,7 +237,8 @@
                     </div>
                     <hr class="mb-3 mt-3" />
                     <div class="d-flex justify-content-between">
-                      <input type="hidden" name="totalDue" data-bind='value: amtDueTotal()' required>
+                      <input type="hidden" name="totalDue" data-bind='value: grandTotal()' required>
+                      <input type="hidden" name="total_lewt" data-bind='value: amtDueTotal()' required>
                       <span class="w-px-100"><strong>Total Amount Due For Withholding Tax Agent</strong></span>
                       <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(amtDueTotal())'></span>
                     </div>
@@ -284,11 +286,13 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/knockout-validation/2.0.4/knockout.validation.js"></script>
   <script src="{{ asset('doi/js/vendors/editor/ckeditor4-full/ckeditor.js') }}"></script>
   <script src="{{ asset('doi/js/vendors/jquery.repeater.min.js') }}"></script>
+  <script src="{{ asset ('doi/js/vendors/regex.js') }}"></script>
   @include('_partials.order-service-items')
   @include('_partials.modals.customer-project-js')
 @endsection
 
 @section('page-scripts')
+{{-- @include('_partials.amount-masking-js') --}}
 @include('_partials.jshelpers.strings')
 @include('_partials.validation-js')
 @include('_partials.signatories.create-page-js', [
@@ -544,12 +548,12 @@ var ItemTotal = function() {
 
   self.addLine = function() {
     self.lines.push(new ItemLine());
-    var projID = $('#project-select').val();
-    if (projID) {
-      getServiceItems(projID);
-    } else {
-      getServiceItems();
-    }
+    // var projID = $('#project-select').val();
+    // if (projID) {
+    //   getServiceItems(projID);
+    // } else {
+    //   getServiceItems();
+    // }
   };
   self.removeLine = function(line) { self.lines.remove(line) };
 
@@ -600,10 +604,10 @@ var ItemTotal = function() {
           });
         }
         else {
-          toastr.error(uniqueMessages,'Please check your submission.', { "progressBar": true, positionClass: 'toast-top-center' });
+          toastr.warning(uniqueMessages,'Please check your submission.', { "progressBar": true, positionClass: 'toast-top-center' });
         }
       } else {
-        toastr.error('Total amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
+        toastr.warning('Total amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
       }
     }
 
@@ -638,10 +642,10 @@ var ItemTotal = function() {
           });
       }
       else {
-        toastr.error(uniqueMessages,'Please check your submission.', { "progressBar": true, positionClass: 'toast-top-center' });
+        toastr.warning(uniqueMessages,'Please check your submission.', { "progressBar": true, positionClass: 'toast-top-center' });
       }
       } else {
-        toastr.error('Total amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
+        toastr.warning('Total amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
       }
     }
 

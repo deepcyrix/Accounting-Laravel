@@ -22,7 +22,7 @@
               @endphp
               <td data-column="bank-ending">
                 <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
-                  {{ decimy($beginBalances[$formattedYearEnd][$ba->id]['balance']) }}
+                  {{ numReport($beginBalances[$formattedYearEnd][$ba->id]['balance']) }}
                 </span>
               </td>
             @endforeach
@@ -36,7 +36,7 @@
               @endphp
               <td data-column="bank-ending">
                 <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
-                  {{ decimy($depositBalances[$formattedYearEnd][$ba->id]['balance']) }}
+                  {{ numReport($depositBalances[$formattedYearEnd][$ba->id]['balance']) }}
                 </span>
               </td>
             @endforeach
@@ -50,7 +50,7 @@
               @endphp
               <td data-column="bank-ending">
                 <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
-                  {{ decimy($withdrawalBalances[$formattedYearEnd][$ba->id]['balance']) }}
+                  {{ numReport($withdrawalBalances[$formattedYearEnd][$ba->id]['balance']) }}
                 </span>
               </td>
             @endforeach
@@ -64,7 +64,7 @@
               @endphp
               <td data-column="bank-ending">
                 <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
-                  {{ decimy($yearBalances[$formattedYearEnd][$ba->id]['balance']) }}
+                  {{ numReport($yearBalances[$formattedYearEnd][$ba->id]['balance']) }}
                 </span>
               </td>
             @endforeach

@@ -1,9 +1,8 @@
 <div class="invoice-to px-4">
-  {{-- <p class="fw-bold fs-3 mb-1 subtitle">Customer:</p> --}}
   <p id="customer-name" class="fw-bold mb-1">{{ $customer->entry }}</p>
   <div class="mb-1">
-    <span class="me-1">Address:</span>
     @if($customer->billingAddress())
+      <span class="me-1">Address:</span>
       <span id="customer-address1" class="fw-semibold">
         {{ $customer->billingAddress()->line }}
       </span>
@@ -11,6 +10,7 @@
         {{ $customer->billingAddress()->city . ', ' . $customer->billingAddress()->region . ', ' . $customer->billingAddress()->zip . ' ' . $customer->billingAddress()->country; }}
       </div>
     @elseif($customer->primaryAddress())
+    <span class="me-1">Address:</span>
     <span id="customer-address1" class="fw-semibold">
       {{ $customer->primaryAddress()->line }}
     </span>
@@ -19,23 +19,26 @@
     </div>
     @else
     <span id="customer-address1" class="fw-semibold">
-      None
+      {{-- None --}}
     </span>
-    {{-- <div id="customer-address2" class="fw-semibold" style="">
-      None
-    </div> --}}
     @endif
   </div>
+  @if($customer->tin)
   <div class="mb-1">
       <span class="me-1">TIN:</span>
       <span id="customer-tin">{{ $customer->tin }}</span>
   </div>
+  @endif
+  @if($customer->email)
   <div class="mb-1">
       <span class="me-1">Email:</span>
       <span id="customer-email">{{ $customer->email }}</span>
   </div>
+  @endif
+  @if($customer->contact_num)
   <div class="mb-1">
       <span class="me-1">Contact:</span>
       <span id="customer-contact">{{ $customer->contact_num }}</span>
   </div>
+  @endif
 </div>

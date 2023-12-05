@@ -31,8 +31,9 @@ class BankTransactionController extends Controller
 
         $latestAcct = BankAccount::organizationWide()->active()->latest()->first();
         if (!$latestAcct) {
-            return redirect()->route('deep.bank-accounts.index')
-            ->with('info', 'Please create Bank Account first..');
+            return redirect()
+                ->route('deep.bank-accounts.index')
+                ->withInfo('Please create Bank Account first..');
         }
 
         if ($request->has('bank_account_id')) {
@@ -138,15 +139,16 @@ class BankTransactionController extends Controller
             foreach ($request->file('source_doc') as $file) {
                 $uuid = Str::uuid();
                 $btsd = $bt->attachments()->whereType('ff')->first();
-                if ($btsd && Storage::disk('attachments')->exists($btsd->attachment)) {
-                    Storage::disk('attachments')->delete($btsd->attachment);
+                if ($btsd && sftpFileExists($btsd->attachment)) {
+                    deleteSftpFile($btsd->attachment);
                 }
-
-                $filename = $organization->code . '/source-docs/ff/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+                $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
+                $filename = $organization->code . '/source-docs/ff/' . $basicName;
                 $path = $filename;
-                $path = $file->storeAs('attachments', $path);
+                storeSftpFile($path, $file);
+
                 $media = new MediaFile([
-                    'name' => $filename,
+                    'name' => $basicName,
                     'uuid' => $uuid,
                     'attachment' => $path,
                     'type' => 'ff',
@@ -180,14 +182,16 @@ class BankTransactionController extends Controller
             foreach ($request->file('source_doc') as $file) {
                 $uuid = Str::uuid();
                 $btsd = $bt->attachments()->whereType('ff')->first();
-                if ($btsd && Storage::disk('attachments')->exists($btsd->attachment)) {
-                    Storage::disk('attachments')->delete($btsd->attachment);
+                if ($btsd && sftpFileExists($btsd->attachment)) {
+                    deleteSftpFile($btsd->attachment);
                 }
-                $filename = $organization->code . '/source-docs/ff/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+                $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
+                $filename = $organization->code . '/source-docs/ff/' . $basicName;
                 $path = $filename;
-                $path = $file->storeAs('attachments', $path);
+                storeSftpFile($path, $file);
+
                 $media = new MediaFile([
-                    'name' => $filename,
+                    'name' => $basicName,
                     'uuid' => $uuid,
                     'attachment' => $path,
                     'type' => 'ff',
@@ -332,11 +336,13 @@ class BankTransactionController extends Controller
 
                 if (request()->hasFile('entity_upload_file')) {
                     $file = request()->file('entity_upload_file');
-                    $filename = $bt->organization->code . '/bank-transaction/sf/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+                    $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
+                    $filename = $bt->organization->code . '/bank-transactions/sf/' . $basicName;
                     $path = $filename;
-                    $path = $file->storeAs('attachments', $path);
+                    storeSftpFile($path, $file);
+
                     $media = new MediaFile([
-                        'name' => $filename,
+                        'name' => $basicName,
                         'uuid' => $uuid,
                         'attachment' => $path,
                         'type' => 'sf',
@@ -390,11 +396,12 @@ class BankTransactionController extends Controller
                 $bs->save();
                 if (request()->hasFile('entity_upload_file')) {
                     $file = request()->file('entity_upload_file');
-                    $filename = $bt->organization->code . '/bank-statements/sf/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+                    $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
+                    $filename = $bt->organization->code . '/bank-statements/sf/' . $basicName;
                     $path = $filename;
-                    $path = $file->storeAs('attachments', $path);
+                    storeSftpFile($path, $file);
                     $media = new MediaFile([
-                        'name' => $filename,
+                        'name' => $basicName,
                         'uuid' => $uuid,
                         'attachment' => $path,
                         'type' => 'sf',
@@ -482,9 +489,9 @@ class BankTransactionController extends Controller
             $missingHeaders = array_diff($requiredHeaders, array_keys($headers));
 
             if (count($missingHeaders) > 0) {
-                session()->flash('danger', 'Invalid file format. Missing headers: ' . implode(', ', $missingHeaders));
-
-                return redirect()->back();
+                return redirect()
+                    ->back()
+                    ->withDanger('Invalid file format. Missing headers: ' . implode(', ', $missingHeaders));
             }
 
             $bankAccount = BankAccount::find(vaultout($request->bank_account_id));
@@ -549,9 +556,9 @@ class BankTransactionController extends Controller
                 return $bankTransaction;
             });
 
-            session()->flash('success', 'Bank Transaction data has been imported! Existing entries were updated!');
-
-            return redirect()->route('portal.bank-transactions.index', $request->bank_account_id);
+            return redirect()
+                ->route('deep.bank-transactions.index', $request->bank_account_id)
+                ->withSuccess('Bank Transaction data has been imported! Existing entries were updated!');
         }
     }
 }

@@ -141,13 +141,14 @@ class FundTransactionController extends Controller
             foreach ($request->file('source_doc') as $file) {
                 $uuid = Str::uuid();
                 $btsd = $ft->attachments()->whereType('ff')->first();
-                if ($btsd && Storage::disk('attachments')->exists($btsd->attachment)) {
-                    Storage::disk('attachments')->delete($btsd->attachment);
+                if ($btsd && sftpFileExists($btsd->attachment)) {
+                    deleteSftpFile($btsd->attachment);
                 }
-
-                $filename = $organization->code . '/source-docs/ff/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+                $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
+                $filename = $organization->code . '/source-docs/ff/' . $basicName;
                 $path = $filename;
-                $path = $file->storeAs('attachments', $path);
+                storeSftpFile($path, $file);
+
                 $media = new MediaFile([
                     'name' => $filename,
                     'uuid' => $uuid,
@@ -186,12 +187,14 @@ class FundTransactionController extends Controller
             foreach ($request->file('source_doc') as $file) {
                 $uuid = Str::uuid();
                 $btsd = $ft->attachments()->whereType('ff')->first();
-                if ($btsd && Storage::disk('attachments')->exists($btsd->attachment)) {
-                    Storage::disk('attachments')->delete($btsd->attachment);
+                if ($btsd && sftpFileExists($btsd->attachment)) {
+                    deleteSftpFile($btsd->attachment);
                 }
-                $filename = $organization->code . '/source-docs/ff/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+                $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
+                $filename = $organization->code . '/source-docs/ff/' . $basicName;
                 $path = $filename;
-                $path = $file->storeAs('attachments', $path);
+                storeSftpFile($path, $file);
+
                 $media = new MediaFile([
                     'name' => $filename,
                     'uuid' => $uuid,
@@ -219,7 +222,9 @@ class FundTransactionController extends Controller
 
         FundTransaction::find($id)->delete();
 
-        return redirect()->route('deep.fund-transactions.index')->with('success', 'Successfully Deleted Fund Transaction');
+        return redirect()
+            ->route('deep.fund-transactions.index')
+            ->withSuccess('Successfully Deleted Fund Transaction');
     }
 
     public function batchDelete(Request $request)
@@ -344,9 +349,9 @@ class FundTransactionController extends Controller
 
                 if (request()->hasFile('entity_upload_file')) {
                     $file = request()->file('entity_upload_file');
-                    $filename = $bt->organization->code . '/fund-transaction/sf/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+                    $filename = $bt->organization->code . '/fund-transactions/sf/' . $basicName;
                     $path = $filename;
-                    $path = $file->storeAs('attachments', $path);
+                    storeSftpFile($path, $file);
                     $media = new MediaFile([
                         'name' => $filename,
                         'uuid' => $uuid,
@@ -404,9 +409,11 @@ class FundTransactionController extends Controller
                 $bs->save();
                 if (request()->hasFile('entity_upload_file')) {
                     $file = request()->file('entity_upload_file');
-                    $filename = $bt->organization->code . '/fund-statements/sf/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+                    $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
+                    $filename = $bt->organization->code . '/fund-statements/sf/' . $basicName;
                     $path = $filename;
-                    $path = $file->storeAs('attachments', $path);
+                    storeSftpFile($path, $file);
+
                     $media = new MediaFile([
                         'name' => $filename,
                         'uuid' => $uuid,
@@ -562,9 +569,9 @@ class FundTransactionController extends Controller
                 return $fundTransaction;
             });
 
-            session()->flash('success', 'Fund Transaction data has been imported! Existing entries were updated!');
-
-            return redirect()->route('deep.fund-transactions.index', $request->fund_account_id);
+            return redirect()
+                ->route('deep.fund-transactions.index', $request->fund_account_id)
+                ->withSuccess('Fund Transaction data has been imported! Existing entries were updated!');
         }
     }
 }

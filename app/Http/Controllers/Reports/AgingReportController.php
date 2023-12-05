@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Portal\Reports;
+namespace App\Http\Controllers\Reports;
 
 use App\Http\Controllers\Controller;
 use App\Models\Customer;
@@ -12,7 +12,7 @@ class AgingReportController extends Controller
 {
     public function index()
     {
-        return redirect()->route('portal.aging-reports.detailedReport');
+        return redirect()->route(userside(). '.aging-reports.detailedReport');
     }
 
     public function detailedReport(Request $request)
@@ -62,10 +62,10 @@ class AgingReportController extends Controller
         $more_ninety = $invoiceRep->where('due_date', '<', $ninetyDaysAgo)->sum('total');
 
         if ($request->ajax()) {
-            return view('portal.reports.aging-report.detailed.table', compact('invoices'));
+            return view(userside(). '.reports.aging-report.detailed.table', compact('invoices'));
         }
 
-        return view('portal.reports.aging-report.detailed.index', compact(
+        return view(userside(). '.reports.aging-report.detailed.index', compact(
             'organization',
             'breadcrumbs',
             'invoices',
@@ -129,10 +129,10 @@ class AgingReportController extends Controller
         $grand_total = $invoiceRep->sum('total');
 
         if ($request->ajax()) {
-            return view('portal.reports.aging-report.per-customer.table', compact('customers'));
+            return view(userside(). '.reports.aging-report.per-customer.table', compact('customers'));
         }
 
-        return view('portal.reports.aging-report.per-customer.index', compact(
+        return view(userside(). '.reports.aging-report.per-customer.index', compact(
             'organization',
             'breadcrumbs',
             'customers',
@@ -154,27 +154,49 @@ class AgingReportController extends Controller
         ];
 
         $search = $request->get('search', '');
+        $reportDate = request()->reportDate ? date('Y-m-d', strtotime(request()->reportDate)) : date('Y-m-d');
         $customers = Customer::organizationWide()
             ->search($search)
             ->with([
-                'invoices' => function ($query) {
-                    $query->where('due_date', '<=', Carbon::now());
+                'invoices' => function ($query) use($reportDate){
+                    $query->where('due_date', '<=', $reportDate);
+                    // $query->where('due_date', '<=', Carbon::now());
                     $query->whereIn('collection_status', ['unpaid', 'partial']);
                 },
             ])
             ->get();
         $person = null;
+        $request->session()->forget('customer');
 
-        if ($request->has('customer')) {
-            $person = Customer::find($request->customer);
-            $request->session()->put('customer', $person->id);
+        $startdate = Carbon::now()->subMonths(2);
+        $enddate = Carbon::now();
+
+        if($request->has('datesx')){
+            $ranges = explode(' - ', $request->datesx);
+            $startdate = Carbon::createFromFormat('m/d/Y', $ranges[0]);
+            $enddate = Carbon::createFromFormat('m/d/Y', $ranges[1]);
+
+            if ($request->has('customer')) {
+                $person = Customer::where('id',$request->customer)
+                    ->with([
+                        'invoices' => function ($query) use($reportDate,$startdate,$enddate){
+                            $query->where('due_date', '<=', $reportDate);
+                            $query->whereIn('collection_status', ['unpaid', 'partial']);
+                            $query->whereBetween('due_date', [$startdate->startOfDay(), $enddate->endOfDay()]);
+                        },
+                    ])
+                    ->first();
+                $request->session()->put('customer', $person->id);
+            }
         }
 
-        return view('portal.reports.aging-report.statement.index', compact(
+        return view(userside(). '.reports.aging-report.statement.index', compact(
             'organization',
             'breadcrumbs',
             'customers',
-            'person'
+            'person',
+            'startdate',
+            'enddate'
         ));
     }
 }

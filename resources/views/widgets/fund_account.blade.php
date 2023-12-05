@@ -3,32 +3,41 @@
     <a href="#" class="card card-sm border-0 p-0">
       <div class="card-body p-2">
         <div class="row align-items-center">
-          <div class="col text-center">
+          <div class="col-auto ps-3">
+            <span class="avatar avatar-sm fs-3"><i class="ti ti-files me-1"></i></span>
+          </div>
+          <div class="col">
             <div class="subheader">Total Entries</div>
-            <div class="fw-bold fs-2"><i class="ti ti-files me-1"></i>{{ $total }}</div>
+            <div class="fw-bold fs-2">{{ $total }}</div>
           </div>
         </div>
       </div>
     </a>
   </div>
-  <div class="col-sm-6 col-lg-2">
+  <div class="col-sm-6 col-lg-auto">
     <a href="#" class="card card-sm border-0 p-0">
       <div class="card-body p-2">
         <div class="row align-items-center">
-          <div class="col text-center">
-            <div class="subheader">Balance Primary Currency</div>
+          <div class="col-auto ps-3">
+            <span class="avatar avatar-sm fs-3"><i class="ti ti-currency me-1"></i></span>
+          </div>
+          <div class="col">
+            <div class="subheader pe-2">Balance Primary Currency</div>
             <div class="fw-bold fs-2">{{ auser()->organization->getPrimaryCurrency() }} {{ $primary ?? "999999" }}</div>
           </div>
         </div>
       </div>
     </a>
   </div>
-  <div class="col-sm-6 col-lg-2">
+  <div class="col-sm-6 col-lg-auto">
     <a href="#" class="card card-sm border-0 p-0">
       <div class="card-body p-2">
         <div class="row align-items-center">
-          <div class="col text-center">
-            <div class="subheader">Balance Secondary Currency</div>
+          <div class="col ps-2">
+            <span class="avatar avatar-sm fs-3"><i class="ti ti-currency me-1"></i></span>
+          </div>
+          <div class="col-auto">
+            <div class="subheader pe-2">Balance Secondary Currency</div>
             <div class="fw-bold fs-2">{{ auser()->organization->getSecondaryCurrency() }} {{ $secondary ?? "999999" }}</div>
           </div>
         </div>

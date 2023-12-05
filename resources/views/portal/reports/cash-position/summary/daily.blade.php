@@ -25,7 +25,7 @@
             @endphp
             <td data-column="bank-ending">
               <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
-                {{ decimy($dayBalances[$formattedDay][$ba->id]['balance']) }}
+                {{ numReport($dayBalances[$formattedDay][$ba->id]['balance']) }}
               </span>
             </td>
           @endforeach
@@ -42,7 +42,7 @@
               $formattedDay = $day->format('Y-m-d');
           @endphp
           <td data-column="bank-ending">
-              {{ decimy($totalBalances[$formattedDay]) ?? '-' }}
+              {{ numReport($totalBalances[$formattedDay]) ?? '-' }}
           </td>
       @endforeach
     </tr>

@@ -38,6 +38,11 @@ class ProfileController extends Controller
         return view('auth.two-factor-auth.recovery-code');
     }
 
+    public function feedback()
+    {
+        return view('account.feedback');
+    }
+
     public function uploadAvatar(Request $request)
     {
         $validatedData = $request->validate([
@@ -51,16 +56,22 @@ class ProfileController extends Controller
         }
         if (request()->hasFile('avatar')) {
             if ($user->avatar) {
-                deleteLocalFile($user->avatar);
+                deleteSftpFile($user->avatar);
             }
             $file = request()->file('avatar');
-            $filename = str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+            $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
+            $filename = 'avatars/' . $basicName;
             $path = $filename;
-            $path = $file->storeAs('avatars', $path, 'public');
+            storeSftpFile($path, $file);
             $user->avatar = $path;
         }
         $user->save();
 
-        return response()->json(['success' => true, 'message' => 'File uploaded successfully']);
+        return response()
+            ->json([
+                'success' => true,
+                'path' => getSftpFile($path),
+                'message' => 'File uploaded successfully'
+            ]);
     }
 }

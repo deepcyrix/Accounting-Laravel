@@ -54,6 +54,7 @@ Route::group(['prefix'=>'account', 'as'=>'account.', 'middleware'=> ['auth', 've
     Route::get('/settings/2fa', [ProfileController::class, 'twoFactorAuth'])->name('2fa');
     Route::get('/settings/smtp', [ProfileController::class, 'smtp'])->name('smtp');
     Route::post('/settings/avatar-upload', [ProfileController::class, 'uploadAvatar'])->name('uploadAvatar');
+    Route::get('feedback', [ProfileController::class, 'feedback'])->name('feedback');
 
     //Activity Log
     Route::get('/settings/activity-logs', [ProfileController::class, 'activityLogs'])->name('activityLogs');

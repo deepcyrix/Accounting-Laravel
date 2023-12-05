@@ -175,7 +175,7 @@
                       </tr>
                       <tr>
                         <td class="col-4 trlabel ps-2">Payee Name:<br><i class="trnorm"><small>(Who will receive the payment? i.e., Name on Check)</small></i></td>
-                        <td class="col-8 p-2">
+                        <td class="col-8 p-1">
                           @include('_partials.forms.fields.vendors-dropdown')
                         </td>
                       </tr>

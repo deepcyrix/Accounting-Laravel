@@ -1,6 +1,6 @@
 @extends('_layouts.portal')
 
-@section('title', $organization->name. ' Vendors')
+@section('title','Vendors')
 
 @section('page-styles')
 <meta name="csrf-token" content="{{ csrf_token() }}">
@@ -33,7 +33,7 @@
                 <a class="store-vendor btn btn-primary store-record me-2" data-bs-toggle="modal" data-bs-target="#modal-vendor-create"
                   href="#">
                     <i class="ti ti-tag icon"></i>
-                  Add Vendor
+                  Add New
                 </a>
                 <a data-bs-toggle="modal" data-bs-target="#entity-import"
                 class="btn btn-outline-primary me-2">

@@ -7,7 +7,7 @@
 
 @section('page-styles')
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/timeline.css') }}">
-<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css')}}"> 
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css')}}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
 @endsection
 
@@ -169,6 +169,9 @@
     <div class="col-md-12 col-lg-3">
       <div class="row">
         <div class="col-md-6 col-lg-12">
+          @php
+            $ptd_new = $invoice->histories->sum('pivot.amount');
+          @endphp
           @switch($invoice->currentStatus()->name)
             @case('Draft')
               @include('_particles.inflows-cta.sales-draft', [
@@ -184,7 +187,8 @@
                       @csrf
                       <div class="d-grid gap-2">
                         <a data-bs-toggle="offcanvas" href="#history-add" role="button" aria-controls="offcanvasEnd"
-                          href="#" class="btn btn-primary store-record">
+                          href="#" class="btn btn-primary store-record"
+                          data-ptd="{{ $ptd_new }}">
                             <i class="ti ti-file-plus icon"></i>
                           Add Collection History
                         </a>
@@ -206,7 +210,8 @@
                     @csrf
                     <div class="d-grid gap-2">
                       <a data-bs-toggle="offcanvas" href="#history-add" role="button" aria-controls="offcanvasEnd"
-                        href="#" class="btn btn-primary store-record">
+                        href="#" class="btn btn-primary store-record"
+                        data-ptd="{{ $ptd_new }}">
                           <i class="ti ti-file-plus icon"></i>
                         Add Collection History
                       </a>
@@ -278,6 +283,7 @@
     $('#form-title').text('New Collection History');
 
     offcanvas.attr('action', url);
+    offcanvas.find('input[id=ptd]').val($(this).data('ptd'));
     offcanvas.find('input[name=_method]').val('POST');``
 
     $(':input','#offcanvas-form')

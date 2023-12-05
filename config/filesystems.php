@@ -13,7 +13,7 @@ return [
     |
     */
 
-    'default' => env('FILESYSTEM_DRIVER', 'local'),
+    'default' => env('FILESYSTEM_DRIVER', 'sftp'),
 
     /*
     |--------------------------------------------------------------------------
@@ -31,26 +31,46 @@ return [
     'disks' => [
 
         'local' => [
-            'driver' => 'local',
+            'driver' => 'sftp',
             'root' => storage_path('app'),
         ],
 
         'logos' => [
-            'driver' => 'local',
+            'driver' => 'sftp',
             'root' => storage_path('app/logos'),
             'url' => env('APP_URL') . '/storage',
             'visibility' => 'private',
         ],
 
+        'sftp' => [
+            'driver' => 'sftp',
+            'host' => env('SFTP_HOST'),
+            'port' => env('SFTP_PORT', 22),
+            'username' => env('SFTP_USERNAME'),
+            'password' => env('SFTP_PASSWORD'),
+            'root' => env('SFTP_ROOT'),
+            'visibility' => 'public',
+            'permissions' => [
+                'file' => [
+                    'public' => 0755, //0664
+                    'private' => 0755,
+                ],
+                'dir' => [
+                    'public' => 0755,
+                    'private' => 0755,
+                ],
+            ],
+        ],
+
         'attachments' => [
-            'driver' => 'local',
+            'driver' => 'sftp',
             'root' => storage_path('app/attachments'),
             'url' => env('APP_URL') . '/storage',
             'visibility' => 'private',
         ],
 
         'public' => [
-            'driver' => 'local',
+            'driver' => 'sftp',
             'root' => storage_path('app/public'),
             'url' => env('APP_URL') . '/storage',
             'visibility' => 'public',

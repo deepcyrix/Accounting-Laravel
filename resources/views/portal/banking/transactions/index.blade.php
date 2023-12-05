@@ -1088,6 +1088,7 @@ $('#sel_year').on('change', function (data) {
       });
       this.on("success", function (file, response) {
         this.removeAllFiles(true);
+        window.location.reload();
         toastr.success('Successfully Uploaded Bank Statement', 'Success!', { "progressBar": true });
         $('#uploadFile').modal('hide');
         $(':input','#upload-bank')

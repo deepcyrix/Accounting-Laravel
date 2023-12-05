@@ -20,8 +20,7 @@ class Organization extends Model
     public function getPrimaryAddressAttribute()
     {
         $primary = $this->addresses()->whereType('primary')->first();
-
-        return $primary ? $primary->entry : 'No Primary Address..';
+        return $primary ? $primary->entry : '';
     }
 
     public function getPrimaryAttribute()

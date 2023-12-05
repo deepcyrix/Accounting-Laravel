@@ -9,6 +9,7 @@ use App\Models\Inflows\ServiceItem;
 use App\Models\Inflows\ServiceItemBreakdown;
 use App\Models\Project;
 use Exception;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 class ServiceItemController extends Controller
@@ -46,19 +47,25 @@ class ServiceItemController extends Controller
             DB::commit();
             if ($request->project_cipher) {
                 return redirect()
-                ->route('portal.projects.show', $request->project_cipher)
-                ->withSuccess('Service Item Breakdowns saved successfully!');
+                    ->route('portal.projects.show', $request->project_cipher)
+                    ->withSuccess('Service Item and Breakdowns saved successfully!');
+            } else {
+                return redirect()
+                    ->route('portal.master-lists.service-items')
+                    ->withSuccess('Service Item and Breakdowns saved successfully!');
             }
 
-            return redirect()
-                ->route('portal.master-lists.service-items')
-                ->withSuccess('Service Item added successfully!');
         } catch (Exception $e) {
             DB::rollBack();
-
-            return redirect()
-                ->route('portal.master-lists.service-items')
-                ->withDanger($e.'Something went wrong please try again');
+            if ($request->project_cipher) {
+                return redirect()
+                    ->route('portal.projects.show', $request->project_cipher)
+                    ->withDanger('Service Item not saved..');
+            } else {
+                return redirect()
+                    ->route('portal.master-lists.service-items')
+                    ->withDanger('Service Item not saved..');
+            }
         }
 
     }
@@ -93,8 +100,9 @@ class ServiceItemController extends Controller
             $serviceItem->category = $request->project_id ? 'project' : 'service';
             $serviceItem->save();
 
+
             $serviceItem->breakdowns->each(fn ($breakdown) => $breakdown->delete());
-            $count = count($request->service_breakdown_group);
+            $count = count($request->service_breakdown_group) ?? 0;
             for ($i = 0; $i < $count; $i++) {
                 $serviceBreakdown = new ServiceItemBreakdown();
                 $serviceBreakdown->service_item_id = $serviceItem->id;
@@ -105,15 +113,27 @@ class ServiceItemController extends Controller
 
             DB::commit();
 
-            return redirect()
-                ->route('portal.master-lists.service-items')
-                ->withSuccess('Service Item updated successfully!');
+            if ($request->project_cipher) {
+                return redirect()
+                    ->route('portal.projects.show', $request->project_cipher)
+                    ->withSuccess('Service Item and Breakdowns saved successfully!');
+            } else {
+                return redirect()
+                    ->route('portal.master-lists.service-items')
+                    ->withSuccess('Service Item and Breakdowns saved successfully!');
+            }
         } catch (Exception $e) {
             DB::rollBack();
 
-            return redirect()
-                ->route('portal.master-lists.service-items')
-                ->withDanger($e.'Something went wrong please try again');
+            if ($request->project_cipher) {
+                return redirect()
+                    ->route('portal.projects.show', $request->project_cipher)
+                    ->withDanger('Service Item not saved..');
+            } else {
+                return redirect()
+                    ->route('portal.master-lists.service-items')
+                    ->withDanger('Service Item not saved..');
+            }
         }
 
 

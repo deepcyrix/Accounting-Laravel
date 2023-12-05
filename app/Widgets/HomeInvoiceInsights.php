@@ -24,14 +24,19 @@ class HomeInvoiceInsights extends AbstractWidget
         $today = date('Y-m-d');
         $invoices = Invoice::organizationWide()
             ->sortable()
-            ->where('due_date', '<=', $today)
-            ->whereIn('collection_status', ['unpaid', 'partial'])
             ->orderBy('due_date')
             ->get();
         $invoiceCount = $invoices->count();
         $gross_amount = $invoices->sum('total');
         $paid_amount = $invoices->sum('ptd');
         $unpaid_amount = $gross_amount - $paid_amount;
+
+        // $invoices = Invoice::organizationWide()
+        //     ->sortable()
+        //     ->where('due_date', '<=', $today)
+        //     ->whereIn('collection_status', ['unpaid', 'partial'])
+        //     ->orderBy('due_date')
+        //     ->get();
 
         $reportDate = Carbon::parse($today);
         $thirtyDaysAgo = $reportDate->copy()->subDays(30);
