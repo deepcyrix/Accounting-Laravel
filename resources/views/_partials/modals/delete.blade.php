@@ -1,4 +1,4 @@
-<div class="modal modal-blur fade" id="entity-delete" tabindex="-1" role="dialog" aria-hidden="true">
+<div class="modal modal-blur fade" id="entity-delete" tabindex="-1" role="dialog" aria-hidden="true" data-cy="entity-delete">
   <div class="modal-dialog modal-sm" role="document">
     <div class="modal-content">
       <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -21,7 +21,7 @@
               <form id="entity-delete-form" method="POST">
                 @csrf
                 @method('DELETE')
-                <button type="submit" class="btn btn-danger w-100">
+                <button type="submit" class="btn btn-danger w-100" data-cy="entity-delete-confirm">
                   Delete
                 </button>
               </form>

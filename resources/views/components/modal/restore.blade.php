@@ -27,7 +27,7 @@
             <div class="col">
               <form id="{{$form}}" method="GET">
                 @csrf
-                <button type="submit" class="btn btn-primary w-100">
+                <button type="submit" class="btn btn-primary w-100" data-cy="entity-restore-confirm">
                   Restore
                 </button>
               </form>

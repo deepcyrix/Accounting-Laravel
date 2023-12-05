@@ -6,11 +6,26 @@ describe('service invoices', () => {
     })
 
     it('displays invoice index', () => {
+        cy.getByData('page-title').should('exist').contains('Sales Invoices')
     });
 
-    it('create invoice as draft')
+    it('create invoice as draft', () => {
+        cy.getByData('service-invoice-create').click({force: true});
+        cy.visit('/portal/inflows/service-invoices/create');
 
-    it('create invoice as client')
+        cy.getByData('customer-dropdown-select').select('Test Customer', {force: true})
+        cy.getByData('project-dropdown-select').select('New Era University', {force: true})
+
+        cy.getByData('item').type('Item 1');
+        cy.getByData('vat_type').select('VAT Sales', {force: true})
+        cy.getByData('description').type('Item Description')
+        cy.getByData('quantity').clear().type('20', {force: true})
+        cy.getByData('amount').clear().type('100', {force: true})
+    })
+
+    it('create invoice as client', () => {
+
+    })
 
     it('create invoice with many items')
 

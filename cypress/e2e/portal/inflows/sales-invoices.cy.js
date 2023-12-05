@@ -104,7 +104,7 @@ describe('sales invoices', () => {
     cy.get('.cke_wysiwyg_frame').type('Public Notes', {force: true})
     cy.getByData('atc-select').select('WI010: 5%', {force: true})
 
-    cy.getByData('submit-btn').click()
+    cy.getByData('draft-btn').click()
     cy.get('.swal2-confirm').click()
     cy.assertSuccessToast('Sales Invoice saved!')
   })
@@ -126,7 +126,7 @@ describe('sales invoices', () => {
     cy.get('.cke_wysiwyg_frame').type('Public Notes', {force: true})
     cy.getByData('atc-select').select('WI010: 5%', {force: true})
 
-    cy.getByData('submit-btn').click()
+    cy.getByData('draft-btn').click()
     cy.get('.swal2-confirm').click()
     cy.assertSuccessToast('Sales Invoice saved!')
   })
@@ -152,7 +152,7 @@ describe('sales invoices', () => {
     cy.assertSuccessToast('Sales Invoice saved!')
   })
 
-  it.only('create invoice with signatories', () => {
+  it('create invoice with signatories', () => {
     cy.getByData('sales-invoice-create').click({force: true});
     cy.assertRedirect('/portal/inflows/sales-invoices/create');
 
@@ -182,34 +182,131 @@ describe('sales invoices', () => {
     cy.assertSuccessToast('Sales Invoice saved!')
   })
 
-  it('cannot update when invoice status is mark as sent to client', () => {
-
+  it('update when status is draft', () => {
+    cy.getByData('sales-invoice-update-btn').first().click();
+    cy.assertRedirectFrom('/portal/inflows/sales-invoices')
+    cy.getByData('page-title').should('exist').contains('Edit Sales Invoice')
+    cy.getByData('item').first().clear().type('Item 2');
+    cy.getByData('submit-btn').click()
+    cy.get('.swal2-confirm').click()
+    cy.assertSuccessToast('Sales Invoice saved!')
   })
 
-  it('update when status is draft')
+  it('update add item breakdown', () => {
+    cy.getByData('sales-invoice-update-btn').first().click();
+    cy.assertRedirectFrom('/portal/inflows/sales-invoices')
+    cy.getByData('page-title').should('exist').contains('Edit Sales Invoice')
+    cy.getByData('add-item').click()
 
-  it('update add item breakdown')
+    cy.getByData('item').last().type('Item 1');
+    cy.getByData('vat_type').last().select('VAT Sales', {force: true})
+    cy.getByData('description').last().type('Item Description')
+    cy.getByData('quantity').last().clear().type('20', {force: true})
+    cy.getByData('amount').last().clear().type('100', {force: true})
+    cy.getByData('brk_qty').last().type('1')
+    cy.getByData('brk_desc').last().type('brk desc')
 
-  it('update remove item breakdown')
+    cy.getByData('submit-btn').click()
+    cy.get('.swal2-confirm').click()
+    cy.assertSuccessToast('Sales Invoice saved!')
+  })
 
-  it('remove item breakdown on create')
+  it('update remove item breakdown', () => {
+    cy.getByData('sales-invoice-update-btn').first().click();
+    cy.assertRedirectFrom('/portal/inflows/sales-invoices')
+    cy.getByData('page-title').should('exist').contains('Edit Sales Invoice')
+    cy.getByData('add-item').click()
 
-  it('update add signatories')
+    cy.getByData('item').last().type('Item 1');
+    cy.getByData('vat_type').last().select('VAT Sales', {force: true})
+    cy.getByData('description').last().type('Item Description')
+    cy.getByData('quantity').last().clear().type('20', {force: true})
+    cy.getByData('amount').last().clear().type('100', {force: true})
+    cy.getByData('brk_qty').last().type('1')
+    cy.getByData('brk_desc').last().type('brk desc')
 
-  it('remove signatories')
+    cy.getByData('draft-btn').click()
+    cy.get('.swal2-confirm').click()
+    cy.assertSuccessToast('Sales Invoice saved!')
 
-  it('delete invoice')
+    cy.getByData('edit-show-btn').click()
+    cy.getByData('remove-item').eq(1).click()
+    cy.get('.swal2-confirm').click()
+    cy.getByData('draft-btn').click()
+    cy.get('.swal2-confirm').click()
+    cy.assertSuccessToast('Sales Invoice saved!')
+  })
 
-  it('ensure that deleted invoices is on archive')
+  it('update add signatories', () => {
+    cy.getByData('sales-invoice-update-btn').first().click();
+    cy.assertRedirectFrom('/portal/inflows/sales-invoices')
+    cy.getByData('page-title').should('exist').contains('Edit Sales Invoice')
 
-  it('can permanently delete archive invoice')
+    cy.getByData('signatories-edit-btn').click({force: true})
+    cy.getByData('signatories-add-btn').click({force: true})
+    cy.getByData('signatories-title').eq(1).type('Signatory title', {force: true})
+    cy.getByData('signatories-name').eq(1).type('Signatory name')
+    cy.getByData('signatories-position').eq(1).type('Signatory position')
+    cy.getByData('signatories-done-btn').click()
 
-  it('can restore archived invoice')
+    cy.assertWarningToast('Signatory changes are updated but not yet saved unless the Sales Invoice document is saved..')
 
-  it('ensure that restored invoice is active')
+    cy.getByData('draft-btn').click()
+    cy.get('.swal2-confirm').click()
+    cy.assertSuccessToast('Sales Invoice saved!')
+  })
 
-  it('can reset forms on create')
+  it('remove signatories', () => {
+    cy.getByData('sales-invoice-update-btn').first().click();
+    cy.assertRedirectFrom('/portal/inflows/sales-invoices')
+    cy.getByData('page-title').should('exist').contains('Edit Sales Invoice')
 
+    cy.getByData('signatories-edit-btn').click({force: true})
+    cy.getByData('signatories-remove-btn').first().click({force: true})
+    cy.get('#remove-signatory').click({force: true})
+
+    cy.assertSuccessToast('Signatory item removed successfully')
+  })
+
+  it('delete invoice', () => {
+    cy.getByData('sales-invoice-delete-btn').first().click();
+    cy.getByData('entity-delete').should('exist')
+    cy.getByData('entity-delete-confirm').click()
+    cy.assertSuccessToast('Sales Invoice entry deleted!')
+  })
+
+  it('ensure that deleted invoices is on archive', () => {
+    cy.visit('/portal/inflows/sales-invoices/archives')
+    cy.getByData('sales-invoice-entries').should('have.length.greaterThan', 0);
+  })
+
+  it('can permanently delete archive invoice', () => {
+    cy.getByData('sales-invoice-delete-btn').first().click();
+    cy.getByData('entity-delete').should('exist')
+    cy.getByData('entity-delete-confirm').click()
+    cy.assertSuccessToast('Sales Invoice entry deleted!')
+
+    cy.visit('/portal/inflows/sales-invoices/archives')
+    cy.getByData('sales-invoice-entries').should('have.length.greaterThan', 0);
+
+    cy.getByData('permanent-delete-btn').first().click()
+    cy.getByData('entity-delete-confirm').click()
+    cy.assertSuccessToast('Sales Invoice entry deleted!')
+  })
+
+  it('can restore archived invoice', () => {
+    cy.getByData('sales-invoice-delete-btn').first().click();
+    cy.getByData('entity-delete').should('exist')
+    cy.getByData('entity-delete-confirm').click()
+    cy.assertSuccessToast('Sales Invoice entry deleted!')
+
+    cy.visit('/portal/inflows/sales-invoices/archives')
+    cy.getByData('sales-invoice-entries').should('have.length.greaterThan', 0);
+
+    cy.getByData('restore-btn').first().click()
+    cy.getByData('entity-restore-confirm').click({force: true})
+    cy.assertSuccessToast('Sales Invoice entry has been restored successfully!')
+  })
 })
 
 // it('displays list of invoices', () => {
