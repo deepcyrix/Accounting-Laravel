@@ -1,6 +1,6 @@
 @extends('_layouts.portal')
 
-@section('title', 'Cash Vouchers')
+@section('title', 'Archived Cash Vouchers')
 
 @section('vendor-styles')
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-second-style.css')}}">

@@ -1,6 +1,6 @@
 @extends('_layouts.portal')
 
-@section('title', 'Acknowledgement Receipts')
+@section('title', 'Archived Acknowledgement Receipts')
 
 @section('vendor-styles')
 <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />

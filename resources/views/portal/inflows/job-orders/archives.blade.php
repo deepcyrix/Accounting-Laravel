@@ -1,6 +1,6 @@
 @extends('_layouts.portal')
 
-@section('title', 'Job Orders')
+@section('title', 'Archived Job Orders')
 
 @section('vendor-styles')
 <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
