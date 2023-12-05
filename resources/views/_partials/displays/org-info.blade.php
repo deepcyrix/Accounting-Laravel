@@ -19,7 +19,7 @@
       @if($organization->primary)
         {!! $organization->primary->form_address !!}
       @else
-        <div>No primary address</div>
+        {{-- <div>No primary address</div> --}}
       @endif
     </div>
   </div>
