@@ -20,17 +20,16 @@
         Add New
       </a>
       @endcan
-      @canany(['delete salesorders','restore salesorders','permanent-delete salesorders'])
-      <a id="archive-btn" href="{{ route('portal.job-orders.archives') }}" id="archive-btn" class="btn btn-outline-primary">
-        <i class="ti ti-archive icon"></i>
-        Archive
-      </a>
-      @endcanany
       @canany(['batch-delete salesorders','export salesorders'])
       @include('_partials.drop-actions', ['xlxs' => route('portal.reports.sales-xlsx')])
       @endcanany
-      <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon ms-1"></i>
+      <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon mx-0"></i>
       </a>
+      @canany(['delete salesorders','restore salesorders','permanent-delete salesorders'])
+      <a id="archive-btn" href="{{ route('portal.job-orders.archives') }}" id="archive-btn" class="btn btn-outline-primary">
+        <i class="ti ti-archive icon mx-0"></i>
+      </a>
+      @endcanany
     </div>
   </div>
 @endsection

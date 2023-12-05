@@ -20,17 +20,16 @@
         Add New
       </a>
       @endcan
-      @canany(['delete pettycashvouchers','restore pettycashvouchers','permanent-delete pettycashvouchers'])
-      <a href="{{ route('portal.petty-cash-vouchers.archives') }}" id="archive-btn" class="btn btn-outline-primary">
-        <i class="ti ti-archive icon"></i>
-        Archive
-      </a>
-      @endcanany
       @canany(['batch-delete pettycashvouchers','export pettycashvouchers'])
       @include('_partials.drop-actions', ['xlxs' => route('portal.reports.pcv-xlsx')])
       @endcanany
-      <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon ms-1"></i>
+      <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon mx-0"></i>
       </a>
+      @canany(['delete pettycashvouchers','restore pettycashvouchers','permanent-delete pettycashvouchers'])
+      <a href="{{ route('portal.petty-cash-vouchers.archives') }}" id="archive-btn" class="btn btn-outline-primary">
+        <i class="ti ti-archive icon mx-0"></i>
+      </a>
+      @endcanany
     </div>
   </div>
 @endsection

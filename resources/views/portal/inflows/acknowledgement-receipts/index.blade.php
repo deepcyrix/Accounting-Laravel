@@ -20,18 +20,17 @@
         Add New
       </a>
       @endcan
-      @canany(['delete acknowledgmentreceipts','restore acknowledgmentreceipts','permanent-delete acknowledgmentreceipts'])
-      <a href="{{ route('portal.acknowledgement-receipts.archives') }}" id="archive-btn" class="btn btn-outline-primary">
-        <i class="ti ti-archive icon"></i>
-        Archive
-      </a>
-      @endcanany
       @canany(['batch-delete acknowledgmentreceipts','export acknowledgmentreceipts'])
       @include('_partials.drop-actions', [
         'xlxs' => route('portal.reports.receipts-xlsx')
       ])
       @endcanany
       @include('_partials.filter-anchor')
+      @canany(['delete acknowledgmentreceipts','restore acknowledgmentreceipts','permanent-delete acknowledgmentreceipts'])
+      <a href="{{ route('portal.acknowledgement-receipts.archives') }}" id="archive-btn" class="btn btn-outline-primary">
+        <i class="ti ti-archive icon mx-0"></i>
+      </a>
+      @endcanany
     </div>
   </div>
 @endsection
