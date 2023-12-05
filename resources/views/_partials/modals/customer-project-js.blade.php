@@ -229,7 +229,7 @@
               // value: term.percentage,
               value: term.id,
               text: prefix + ": " + term.percentage + "%",
-              selected: term.invoice_id !== null,
+              // selected: term.invoice_id !== null,
               disabled: term.invoice_id !== null,
               'data-id': term.id
             }));

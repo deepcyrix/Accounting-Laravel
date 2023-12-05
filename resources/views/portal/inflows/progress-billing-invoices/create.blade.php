@@ -169,17 +169,18 @@
                   </tbody>
                 </table> --}}
               </div>
+              <div class="mb-3 mt-1">
+                @livewire('p-b-i-repeater')
+              </div>
               <div class="row">
                 <div class="col-12">
-                  <button type="button" class="btn btn-primary me-1" data-bind='click: addLine'>Add Item</button>
+                  {{-- <button type="button" class="btn btn-primary me-1" data-bind='click: addLine'>Add Item</button> --}}
                   <a id="service_anchor" class="d-none" href="{{ route('portal.master-lists.service-items') }}" target="_blank">
                     <i class="ti ti-external-link"></i> Manage Service Items
                   </a>
                 </div>
               </div>
-              <div class="mb-3 mt-1">
-                @livewire('p-b-i-repeater')
-              </div>
+
               <hr class="my-2 mx-n4" />
               <div class="row py-sm-3">
                 <div class="col-md-6 mb-md-0 mb-1">
@@ -189,7 +190,7 @@
                   </div>
                 </div>
                 <div class="col-md-6 d-flex justify-content-end">
-                  <div class="invoice-calculations ms-5">
+                  {{-- <div class="invoice-calculations ms-5">
                     <div class="d-flex justify-content-between mb-2">
                       <input type="hidden" name="invStatus" data-bind='value: invStatus'>
                       <input type="hidden" name="invLines" data-bind='value: invItems' required>
@@ -258,7 +259,8 @@
                       <span class="w-px-100"><strong>Balance</strong></span>
                       <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(grandTotal())'></span>
                     </div>
-                  </div>
+                  </div> --}}
+                  @livewire('invoice-breakdown')
                 </div>
               </div>
               @include('_partials.signatories.create-page')

@@ -12,7 +12,7 @@
               <th style="background: #fff; color: #206bc4;">Percentage</th>
               <th style="background: #fff; color: #206bc4;" class="text-end">Subtotal</th>
               {{-- <th style="background: #fff; color: #206bc4;">Subtotal</th> --}}
-              <th class="text-center" style="background: #fff; color: #206bc4;" width='10%'>Actions</th>
+              {{-- <th class="text-center" style="background: #fff; color: #206bc4;" width='10%'>Actions</th> --}}
             </thead>
             <tbody wire:sortable="updateOrder" class="repeater">
               @foreach($itemArray as $itemIndex => $item)
@@ -83,50 +83,67 @@
                   <td>
                     <select id="termSelect" class="form-control termSelect"
                     wire:model="itemArray.{{ $itemIndex }}.percentage"
+                    wire:change="autoFill({{ $itemIndex }})"
                     readonly>
                       <!-- dynamic elements -->
                       <option value="" disabled selected>Select %</option>
+                      @foreach ($termArray as $index => $term)
+                        @php
+                          $prefix = 'PB';
+                          if ($index === 0) {
+                            $prefix = 'DP';
+                          } else if ($index === count($termArray) - 1) {
+                              $prefix = 'FB';
+                          }
+                          if ($prefix === 'PB') {
+                            $prefix = "PB".($index + 1);
+                          }
+                        @endphp
+                        <option value="{{ $term->id }}"
+                        {{ $term->invoice_id !== null ? "disabled" : "" }}>
+                          {{ $prefix . ": ". $term->percentage."%" }}
+                        </option>
+                      @endforeach
                     </select>
                   </td>
                   <td>
-                    <input type="hidden" value="{{ $item['subtotal'] }}">
-                    <h4 class="mt-2 text-end">{{ number_format($item['subtotal'],2,'.',',') ?? 0 }} </h4>
-                    {{-- <input type="text" class="form-control" value="{{ $item['subtotal'] }}" readonly> --}}
+                    <div class="input-icon">
+                      <span class="input-icon-addon" style="width:10px">
+                        ₱
+                      </span>
+                      <input class="unitcost form-control"
+                      wire:model="itemArray.{{ $itemIndex }}.unit_cost_display" readonly/>
+                      <input type="hidden" class="unitcost" id="unitCost" name="amount"
+                      wire:model="itemArray.{{ $itemIndex }}.unit_cost" />
+                    </div>
+                    <i id="vat-sales-info"><small><i class="ti ti-info-circle"></i> ExVAT.</small></i>
                   </td>
-                  <td>
+                  {{-- <td>
                     <button wire:click.prevent="removeItem({{ $itemIndex }})" class="btn btn-icon btn-ghost-danger" type="button">
                       <i class="ti ti-trash icon"></i>
                     </button>
-                    {{-- <button class="btn-drag">
-                    <i class="ti ti-menu-2 icon"></i>
-                    </button> --}}
-                  </td>
+                  </td> --}}
                 </tr>
               @endforeach
-              {{-- <tr>
-                <td colspan="4" style="text-align: right; padding-right:5em;">
-                  <span style="color: rgb(42, 91, 152); font-size: 20px;">Total: <span>{{ $total }}</span></span>
-                </td>
-              </tr> --}}
             </tbody>
-            <tfoot>
+            {{-- <tfoot>
               <td colspan="4" class="text-end">Total Amount:</td>
               <td class="text-end">
                 <h4 style="border-bottom-style: double;">{{ number_format($total, 2, '.', ',') }}</h4>
                 <input type="hidden" name="total_amount" id="total_amount" value="{{ $total }}">
               </td>
               <td></td>
-            </tfoot>
+            </tfoot> --}}
           </table>
         </div>
         <input type="text" name="so_lines" value="{{ json_encode($itemArray) }}">
-        <div class="d-flex variants-option">
+        {{-- <div class="d-flex variants-option">
           <a href="#" class="btn btn-sm-new-variation btn-outline-primary" wire:click.prevent="addrowDefault">
             <!-- Download SVG icon from http://tabler-icons.io/i/brand-facebook -->
             <i class="ti ti-square-rounded-plus icon"></i>
             New Line
           </a>
-        </div>
+        </div> --}}
 
       </div>
     </div>
