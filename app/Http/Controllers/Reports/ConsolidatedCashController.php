@@ -19,7 +19,8 @@ class ConsolidatedCashController extends Controller
                 DB::raw('MAX(CASE WHEN bank_balances.status = "running" THEN bank_balances.balance END) as running_balance'),
                 DB::raw('MAX(CASE WHEN bank_balances.status = "confirmed" THEN bank_balances.balance END) as ending_balance'),
                 DB::raw('SUM(bank_transactions.withdrawal) as withdrawals'),
-                DB::raw('SUM(bank_transactions.deposit) as deposits')
+                DB::raw('SUM(bank_transactions.deposit) as deposits'),
+                DB::raw('MIN(bank_balances.balance) as beginning_balance')
             )
             ->leftJoin('bank_transactions', function ($join) {
                 $join->on('bank_transactions.bank_account_id', '=', 'bank_balances.bank_account_id')
@@ -153,13 +154,15 @@ class ConsolidatedCashController extends Controller
                 DB::raw('MAX(CASE WHEN bank_balances.status = "running" THEN bank_balances.balance END) as running_balance'),
                 DB::raw('MAX(CASE WHEN bank_balances.status = "confirmed" THEN bank_balances.balance END) as ending_balance'),
                 DB::raw('SUM(bank_transactions.withdrawal) as withdrawals'),
-                DB::raw('SUM(bank_transactions.deposit) as deposits')
+                DB::raw('SUM(bank_transactions.deposit) as deposits'),
+                DB::raw('MIN(bank_balances.balance) as beginning_balance')
             )
             ->leftJoin('bank_transactions', function ($join) {
                 $join->on('bank_transactions.bank_account_id', '=', 'bank_balances.bank_account_id')
                      ->on('bank_transactions.date', '=', 'bank_balances.date');
             })
             ->where('bank_balances.date', '>=', $date)
+            ->groupBy('bank_balances.date')
             ->groupBy('bank_balances.bank_account_id', 'bank_balances.date')
             ->get();
 
