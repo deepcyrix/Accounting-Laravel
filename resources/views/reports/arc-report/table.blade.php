@@ -1,0 +1,148 @@
+
+<div class="card mb-3">
+  <div class="table-responsive">
+    <table class="table card-table table-vcenter text-nowrap">
+      <thead>
+        <tr>
+          <th class="dtheader">@sortablelink('code','ProjectID')<x-sorter/></th>
+          <th class="dtheader">@sortablelink('name','Name')<x-sorter/></th>
+          <th class="dtheader">@sortablelink('customer_id','Customer')<x-sorter/></th>
+          <th class="dtheader">Contract ID<x-sorter/></th>
+          <th class="dtheader">Contract Tax Type<x-sorter/></th>
+          <th class="dtheader">Contract Date<x-sorter/></th>
+          <th class="dtheader text-end">Unit Price ex.VAT</th>
+          <th class="dtheader text-end">Unit Price VAT</th>
+          <th class="dtheader text-end">Contract Price</th>
+          <th class="dtheader text-end">Invoice Ex. of VAT</th>
+          <th class="dtheader text-end">Invoice VAT</th>
+          <th class="dtheader text-end">Invoice Amount</th>
+          <th class="dtheader text-end">Collection</th>
+          <th class="dtheader text-end">CWT(2%)</th>
+          <th class="dtheader text-end">Amount Collected</th>
+          <th class="dtheader text-end">Tax Credit Receivable</th>
+          <th class="dtheader text-end">AR per Invoice <br />(billed, not yet collected)</th>
+          <th class="dtheader text-end">Unbilled Amount Per Contract  <br />(for billing, not yet collected)</th>
+          <th class="dtheader text-wrap">Expected Date of Collection</th>
+          <th class="dtheader text-end">Percentage of  <br /> Completion</th>
+          <th class="dtheader">Remarks</th>
+          <th class="dtheader">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @forelse($projects as $project)
+        <tr>
+          <td class="text-primary">
+            <a class="show-record" href="{{ route('portal.projects.show', vaultin($project->code)) }}">
+              PRJ{{ $project->code }}
+            </a>
+          </td>
+          <td class="text-start">{{ strtoupper($project->name) }}</td>
+          <td class="text-start">{{ strtoupper($project->customer?->entry) }}</td>
+          <td class="text-start">CTR{{ $project->customer?->code }}</td>
+          <td>{{ strtoupper($project->tax_type ?? 'No info') }}</td>
+          <td>
+            {{ $project->contract_date? date('M d, Y', strtotime($project->contract_date)):'-' }}
+          </td>
+          <td class="text-end">{{ numReport($project->exvat) }}</td>
+          <td class="text-end">{{ numReport($project->vat) }}</td>
+          <td class="text-end">{{ numReport($project->amount) }}</td>
+          <td class="text-end">{{ numReport($project->invoices?->sum('subtotal_sales')) }}</td>
+          <td class="text-end">{{ numReport($project->invoices?->sum('vat')) }}</td>
+          <td class="text-end">{{ numReport($project->invoices?->sum('total')) }}</td>
+          <td class="text-end">
+            {{ numReport($projectCollection[$project->id]) }}
+          </td>
+          <td class="text-end">
+            {{ numReport($projectCwt[$project->id]) }}
+          </td>
+          <td class="text-end">
+            {{ numReport($projectCollected[$project->id]) }}
+          </td>
+          <td class="text-end">{{ numReport($projectTcr[$project->id]) }}</td>
+          <td class="text-end">
+            {{ numReport(floatval($project->invoices?->sum('total')) - floatval($project->invoices?->sum('ptd'))) }}
+          </td>
+          <td class="text-end">
+            {{ numReport($project->amount - $project->invoices?->sum('total')) }}
+          </td>
+          <td></td>
+          <td class="text-end">{{ numReport($projectPercent[$project->id]) }}%</td>
+          <td class="text-wrap"></td>
+          <td class="w-1 p-0 text-center">
+            <span class="text-nowrap">
+              <a class="me-1 update-record" data-bs-toggle="modal" data-bs-target="#modal-edit-arc" role="button">
+                <i class="ti ti-edit"></i>
+              </a>
+            </span>
+          </td>
+        </tr>
+        @empty
+        <tr>
+          <td colspan="14" class="text-center">
+            @include('_partials.empty-table')
+          </td>
+        </tr>
+        @endforelse
+      </tbody>
+      @php
+        $totalSum = $projects->flatMap(function ($project) { return $project->invoices->pluck('total'); })->sum();
+        $totalPtd = $projects->flatMap(function ($project) { return $project->invoices->pluck('ptd'); })->sum();
+        $totalUnbilled = floatval($projects->sum('amount')) - floatval($projects->flatMap(function ($project) { return $project->invoices->pluck('total'); })->sum());
+        $totalBilled = floatval($totalSum) - floatval($totalPtd);
+      @endphp
+      <tfoot id="ar-detailed" class="ar-totals-footer text-end">
+        <tr>
+          <td colspan="6" class="subheader fs-5 text-end"><span class="pe-4">T o t a l </span></td>
+          <td class="ar-total">
+            <div class="ar-total-amt">{{ numReport($projects->sum('exvat')) }}</div>
+          </td>
+          <td class="ar-total"><div class="ar-total-amt">{{ numReport($projects->sum('vat')) }}</div></td>
+          <td class="ar-total">
+            <div class="ar-total-amt">{{ numReport($projects->sum('amount')) }}</div>
+          </td>
+          <td class="ar-total">
+            <div class="ar-total-amt">
+              {{ numReport($projects->flatMap(function ($project) { return $project->invoices->pluck('subtotal_sales'); })->sum()) }}
+            </div>
+          </td>
+          <td class="ar-total">
+            <div class="ar-total-amt">
+              {{ numReport($projects->flatMap(function ($project) { return $project->invoices->pluck('vat'); })->sum()) }}
+            </div>
+          </td>
+          <td class="ar-total">
+            <div class="ar-total-amt">
+              {{ numReport($totalSum) }}
+            </div>
+          </td>
+          <td class="ar-total">
+            <div class="ar-total-amt">{{ numReport(array_sum($projectCollection)) }}</div>
+          </td>
+          <td class="ar-total">
+            <div class="ar-total-amt">{{ numReport(array_sum($projectCwt)) }}</div>
+          </td>
+          <td class="ar-total">
+            <div class="ar-total-amt">{{ numReport(array_sum($projectCollected)) }}</div>
+          </td>
+          <td class="ar-total">
+            <div class="ar-total-amt">
+              {{ numReport(array_sum($projectTcr)) }}
+            </div>
+          </td>
+          <td class="ar-total">
+            <div class="ar-total-amt">
+              {{ numReport($totalBilled) }}
+            </div>
+          </td>
+          <td class="ar-total">
+            <div class="ar-total-amt">
+              {{ numReport($totalUnbilled) }}
+            </div>
+          </td>
+          <td></td>
+          <td></td>
+        </tr>
+      </tfoot>
+    </table>
+    </div>
+</div>

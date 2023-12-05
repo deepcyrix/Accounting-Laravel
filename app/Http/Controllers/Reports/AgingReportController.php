@@ -12,7 +12,7 @@ class AgingReportController extends Controller
 {
     public function index()
     {
-        return redirect()->route(userside(). '.aging-reports.detailedReport');
+        return redirect()->route(userside().'.aging-reports.detailedReport');
     }
 
     public function detailedReport(Request $request)
@@ -62,10 +62,10 @@ class AgingReportController extends Controller
         $more_ninety = $invoiceRep->where('due_date', '<', $ninetyDaysAgo)->sum('total');
 
         if ($request->ajax()) {
-            return view(userside(). '.reports.aging-report.detailed.table', compact('invoices'));
+            return view('reports.aging-report.detailed.table', compact('invoices'));
         }
 
-        return view(userside(). '.reports.aging-report.detailed.index', compact(
+        return view('reports.aging-report.detailed.index', compact(
             'organization',
             'breadcrumbs',
             'invoices',
@@ -129,10 +129,10 @@ class AgingReportController extends Controller
         $grand_total = $invoiceRep->sum('total');
 
         if ($request->ajax()) {
-            return view(userside(). '.reports.aging-report.per-customer.table', compact('customers'));
+            return view('reports.aging-report.per-customer.table', compact('customers'));
         }
 
-        return view(userside(). '.reports.aging-report.per-customer.index', compact(
+        return view('reports.aging-report.per-customer.index', compact(
             'organization',
             'breadcrumbs',
             'customers',
@@ -190,7 +190,7 @@ class AgingReportController extends Controller
             }
         }
 
-        return view(userside(). '.reports.aging-report.statement.index', compact(
+        return view('reports.aging-report.statement.index', compact(
             'organization',
             'breadcrumbs',
             'customers',

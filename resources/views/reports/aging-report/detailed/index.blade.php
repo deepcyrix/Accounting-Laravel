@@ -1,0 +1,76 @@
+@extends('_layouts.'.userside())
+
+@section('title', $organization->name. ' Aging Report')
+
+@section('page-styles')
+<meta name="csrf-token" content="{{ csrf_token() }}">
+<link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/tabs.css') }}">
+<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/date-range-picker.css') }}" />
+@include('reports.aging-report.ar-layout')
+@endsection
+
+@section('header-actions')
+<div class="d-flex col-auto ms-auto align-items-center">
+  <div>@include('_partials.forms.search')</div>
+  <form class="d-flex d-inline">
+    <div class="ps-2">
+      <div class="input-icon">
+        <span class="input-icon-addon">
+          <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><rect x="4" y="5" width="16" height="16" rx="2" /><line x1="16" y1="3" x2="16" y2="7" /><line x1="8" y1="3" x2="8" y2="7" /><line x1="4" y1="11" x2="20" y2="11" /><line x1="11" y1="15" x2="12" y2="15" /><line x1="12" y1="15" x2="12" y2="18" /></svg>
+        </span>
+        <input id="report-date" type="text" name="reportDate" class="form-control pull-right" value="{{ request()->reportDate?? date('M d, Y') }}" />
+      </div>
+    </div>
+    <div class="ps-2">
+      <button type="submit" id="generate-btn" class="btn btn-outline-info">
+        <i class="ti ti-report icon"></i> Generate
+      </button>
+    </div>
+  </form>
+</div>
+@endsection
+
+@section('content')
+<div class="container-fluid">
+  <div class="aging-report-tabs">
+    <ul class="nav nav-tabs-primary tabs-line mb-3">
+      <li class="nav-item ">
+        <a href="{{ route(userside(). '.aging-reports.detailedReport') }}" class="nav-link nav-link-title active">
+          Detailed
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="{{ route(userside(). '.aging-reports.perCustomer') }}" class="nav-link nav-link-title">
+          Per Customer
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="{{ route(userside(). '.aging-reports.statement') }}" class="nav-link nav-link-title">
+          Statement of Account
+        </a>
+      </li>
+    </ul>
+  </div>
+  <h3 class="fw-normal mb-2">Detailed Aging Report</h3>
+  <div id="tag_container">
+    @include('reports.aging-report.detailed.table')
+  </div>
+</div>
+@endsection
+
+@section('vendor-scripts')
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
+<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
+@endsection
+
+@section('page-scripts')
+<script>
+  $('input[name="reportDate"]').daterangepicker({
+    singleDatePicker: true,
+    showDropdowns: true,
+    locale: { format: 'MMM D, YYYY' }
+  });
+</script>
+@endsection

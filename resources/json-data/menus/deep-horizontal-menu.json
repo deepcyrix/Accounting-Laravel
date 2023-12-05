@@ -185,15 +185,31 @@
           "dropend": false,
           "url": "/deep/reports/cash-positions",
           "name": "Cash Position Report",
-          "slug": "deep.cash-positions.index",
-          "icon": "layout-grid"
+          "slug": "deep.cash-positions.index"
         },
         {
           "dropend": false,
           "url": "/deep/reports/rolling-cashflow-forecast",
-          "name": "Rolling Cashflow Forecast Report",
-          "slug": "deep.rolling-cashflow-forecast",
-          "icon": "layout-grid"
+          "name": "Rolling Cash Forecast",
+          "slug": "deep.reports.rolling-forecast"
+        },
+        {
+          "dropend": false,
+          "url": "/deep/reports/aging-reports",
+          "name": "Aging Report",
+          "slug": "deep.aging-reports.index"
+        },
+        {
+          "dropend": false,
+          "url": "/deep/reports/arc-reports",
+          "name": "ARC Report",
+          "slug": "deep.arc-reports.index"
+        },
+        {
+          "dropend": false,
+          "url": "/deep/reports/overpayments",
+          "name": "Overpayments",
+          "slug": "deep.overpayments.index"
         }
       ]
     },

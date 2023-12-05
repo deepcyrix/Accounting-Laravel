@@ -30,7 +30,7 @@ class ConsolidatedCashController extends Controller
             ->get();
 
         return response()->json([
-          'html' => view(userSide() . '.reports.cash-position.consolidated.all-bank-daily')->with(compact('allBankBalances'))->render(),
+          'html' => view('reports.cash-position.consolidated.all-bank-daily')->with(compact('allBankBalances'))->render(),
         ]);
     }
 
@@ -63,7 +63,7 @@ class ConsolidatedCashController extends Controller
         });
 
         return response()->json([
-            'html' => view(userside(). '.reports.cash-position.consolidated.all-bank-weekly')->with(compact('allBankBalances'))->render(),
+            'html' => view('reports.cash-position.consolidated.all-bank-weekly')->with(compact('allBankBalances'))->render(),
         ]);
     }
 
@@ -88,7 +88,7 @@ class ConsolidatedCashController extends Controller
             ->get();
 
         return response()->json([
-            'html' => view(userside(). '.reports.cash-position.consolidated.all-bank-monthly')->with(compact('allBankBalances'))->render(),
+            'html' => view('reports.cash-position.consolidated.all-bank-monthly')->with(compact('allBankBalances'))->render(),
         ]);
     }
 
@@ -113,7 +113,7 @@ class ConsolidatedCashController extends Controller
             ->get();
 
         return response()->json([
-          'html' => view(userside(). '.reports.cash-position.consolidated.all-bank')->with(compact('allBankBalances'))->render(),
+          'html' => view('reports.cash-position.consolidated.all-bank')->with(compact('allBankBalances'))->render(),
         ]);
     }
 
@@ -138,7 +138,7 @@ class ConsolidatedCashController extends Controller
             ->get();
 
         return response()->json([
-          'html' => view(userside(). '.reports.cash-position.consolidated.all-bank')->with(compact('allBankBalances'))->render(),
+          'html' => view('reports.cash-position.consolidated.all-bank')->with(compact('allBankBalances'))->render(),
         ]);
     }
 
@@ -171,7 +171,7 @@ class ConsolidatedCashController extends Controller
         });
 
         return response()->json([
-          'html' => view(userside(). '.reports.cash-position.consolidated.all-bank-daily')->with(compact('allBankBalances'))->render(),
+          'html' => view('reports.cash-position.consolidated.all-bank-daily')->with(compact('allBankBalances'))->render(),
         ]);
     }
 
@@ -209,7 +209,7 @@ class ConsolidatedCashController extends Controller
         });
 
         return response()->json([
-          'html' => view(userside(). '.reports.cash-position.consolidated.all-bank-weekly')->with(compact('allBankBalances'))->render(),
+          'html' => view('reports.cash-position.consolidated.all-bank-weekly')->with(compact('allBankBalances'))->render(),
         ]);
     }
 
@@ -242,7 +242,7 @@ class ConsolidatedCashController extends Controller
         });
 
         return response()->json([
-          'html' => view(userside(). '.reports.cash-position.consolidated.all-bank-monthly')->with(compact('allBankBalances'))->render(),
+          'html' => view('reports.cash-position.consolidated.all-bank-monthly')->with(compact('allBankBalances'))->render(),
         ]);
     }
 
@@ -275,7 +275,7 @@ class ConsolidatedCashController extends Controller
         });
 
         return response()->json([
-          'html' => view(userside(). '.reports.cash-position.consolidated.all-bank-quarterly')->with(compact('allBankBalances'))->render(),
+          'html' => view('reports.cash-position.consolidated.all-bank-quarterly')->with(compact('allBankBalances'))->render(),
         ]);
     }
 
@@ -308,7 +308,7 @@ class ConsolidatedCashController extends Controller
         });
 
         return response()->json([
-          'html' => view(userside(). '.reports.cash-position.consolidated.all-bank-yearly')->with(compact('allBankBalances'))->render(),
+          'html' => view('reports.cash-position.consolidated.all-bank-yearly')->with(compact('allBankBalances'))->render(),
         ]);
     }
 
@@ -343,7 +343,7 @@ class ConsolidatedCashController extends Controller
         $currency = 'USD';
 
         return response()->json([
-          'html' => view(userside(). '.reports.cash-position.consolidated.all-bank-daily')->with(compact('allBankBalances', 'currency'))->render(),
+          'html' => view('reports.cash-position.consolidated.all-bank-daily')->with(compact('allBankBalances', 'currency'))->render(),
         ]);
     }
 
@@ -376,7 +376,7 @@ class ConsolidatedCashController extends Controller
         });
 
         return response()->json([
-          'html' => view(userside(). '.reports.cash-position.consolidated.all-bank-weekly')->with(compact('allBankBalances'))->render(),
+          'html' => view('reports.cash-position.consolidated.all-bank-weekly')->with(compact('allBankBalances'))->render(),
         ]);
     }
 
@@ -409,7 +409,7 @@ class ConsolidatedCashController extends Controller
         });
 
         return response()->json([
-          'html' => view(userside(). '.reports.cash-position.consolidated.all-bank-monthly')->with(compact('allBankBalances'))->render(),
+          'html' => view('reports.cash-position.consolidated.all-bank-monthly')->with(compact('allBankBalances'))->render(),
         ]);
     }
 
@@ -442,7 +442,7 @@ class ConsolidatedCashController extends Controller
         });
 
         return response()->json([
-          'html' => view(userside(). '.reports.cash-position.consolidated.all-bank-quarterly')->with(compact('allBankBalances'))->render(),
+          'html' => view('reports.cash-position.consolidated.all-bank-quarterly')->with(compact('allBankBalances'))->render(),
         ]);
     }
 
@@ -475,7 +475,7 @@ class ConsolidatedCashController extends Controller
         });
 
         return response()->json([
-          'html' => view(userside(). '.reports.cash-position.consolidated.all-bank-yearly')->with(compact('allBankBalances'))->render(),
+          'html' => view('reports.cash-position.consolidated.all-bank-yearly')->with(compact('allBankBalances'))->render(),
         ]);
     }
 }
