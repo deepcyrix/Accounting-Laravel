@@ -121,27 +121,35 @@ Route::group(['prefix'=>'deep/inflows', 'middleware'=> ['type:deepend',
         });
     Route::resource('progress-billing-invoices', ProgressInvoiceController::class);
 
-    Route::post('/acknowledgement-receipts/batch-delete', [AcknowledgementReceiptController::class, 'batchDelete'])->name('acknowledgement-receipts.batchDelete');
-    // Route::post('/acknowledgement-receipts/{cipher}/submit', [AcknowledgementReceiptController::class, 'submit'])->name('acknowledgement-receipts.submit');
-    Route::post('/acknowledgement-receipts/{cipher}/upload', [AcknowledgementReceiptController::class, 'upload'])->name('acknowledgement-receipts.upload');
-    //Archive Receipt
-    Route::get('/acknowledgement-receipts/archives', [AcknowledgementReceiptController::class, 'archives'])->name('acknowledgement-receipts.archives');
-    Route::delete('/acknowledgement-receipts/force-delete/{id}', [AcknowledgementReceiptController::class, 'forceDelete'])->name('acknowledgement-receipts.forceDelete');
-    Route::get('/acknowledgement-receipts/restore/{id}', [AcknowledgementReceiptController::class, 'restore'])->name('acknowledgement-receipts.restore');
-    Route::post('/acknowledgement-receipts/batch-force-delete', [AcknowledgementReceiptController::class, 'batchForceDelete'])->name('acknowledgement-receipts.batchForceDelete');
-    Route::post('/acknowledgement-receipts/batch-restore', [AcknowledgementReceiptController::class, 'batchRestore'])->name('acknowledgement-receipts.batchRestore');
+    Route::controller(AcknowledgementReceiptController::class)->prefix('acknowledgement-receipts')
+    ->name('acknowledgement-receipts.')->group(function () {
+        Route::get('archives', 'archives')->name('archives');
+        Route::get('restore/{id}', 'restore')->name('restore');
+        Route::post('batch-delete', 'batchDelete')->name('batchDelete');
+        Route::delete('force-delete/{id}', 'forceDelete')->name('forceDelete');
+        Route::post('batch-force-delete', 'batchForceDelete')->name('batchForceDelete');
+        Route::post('batch-restore', 'batchRestore')->name('batchRestore');
 
-    Route::resource('acknowledgement-receipts', AcknowledgementReceiptController::class);
+        //Process
+        Route::post('/{cipher}/submit', 'submit')->name('submit');
+        Route::post('/{cipher}/upload', 'upload')->name('upload');
+        Route::get('/{cipher}/edit', 'edit')->name('edit')->middleware('check.status');
+    });
+    Route::resource('acknowledgement-receipts', AcknowledgementReceiptController::class)->except('edit');
 
-    Route::resource('other-inflows', OtherInflowController::class);
-    Route::post('/other-inflows/batch-delete', [OtherInflowController::class, 'batchDelete'])->name('other-inflows.batchDelete');
-    Route::post('/other-inflows/{cipher}/upload', [OtherInflowController::class, 'upload'])->name('other-inflows.upload');
-    Route::post('/other-inflows/{cipher}/submit', [OtherInflowController::class, 'submit'])->name('other-inflows.submit');
+    Route::controller(OtherInflowController::class)->prefix('other-inflows')
+    ->name('other-inflows.')->group(function () {
+        Route::get('archives', 'archives')->name('archives');
+        Route::get('restore/{id}', 'restore')->name('restore');
+        Route::post('batch-delete', 'batchDelete')->name('batchDelete');
+        Route::delete('force-delete/{id}', 'forceDelete')->name('forceDelete');
+        Route::post('batch-force-delete', 'batchForceDelete')->name('batchForceDelete');
+        Route::post('batch-restore', 'batchRestore')->name('batchRestore');
 
-    //Archive Other Inflow
-    Route::get('/other-inflows/archives', [OtherInflowController::class, 'archives'])->name('other-inflows.archives');
-    Route::delete('/other-inflows/force-delete/{id}', [OtherInflowController::class, 'forceDelete'])->name('other-inflows.forceDelete');
-    Route::get('/other-inflows/restore/{id}', [OtherInflowController::class, 'restore'])->name('other-inflows.restore');
-    Route::post('/other-inflows/batch-force-delete', [OtherInflowController::class, 'batchForceDelete'])->name('other-inflows.batchForceDelete');
-    Route::post('/other-inflows/batch-restore', [OtherInflowController::class, 'batchRestore'])->name('other-inflows.batchRestore');
+        //Process
+        Route::post('/{cipher}/submit', 'submit')->name('submit');
+        Route::post('/{cipher}/upload', 'upload')->name('upload');
+        Route::get('/{cipher}/edit', 'edit')->name('edit')->middleware('check.status');
+    });
+    Route::resource('other-inflows', OtherInflowController::class)->except('edit');
 });
