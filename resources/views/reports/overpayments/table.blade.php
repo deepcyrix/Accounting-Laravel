@@ -37,32 +37,6 @@
           </td>
         </tr>
         @endforelse
-        {{-- <tr>
-          <td>231122000002</td>
-          <td>Ricky Dela Cruz</td>
-          <td>Aug 12, 2023</td>
-          <td class="text-end">20000</td>
-          <td class="text-center"><a href="#" class="badge badge-outline text-pink text-capitalize fw-normal fs-6 mb-2">Refund</a></td>
-          <td></td>
-          <td class="text-center pe-3">
-            <span class="text-nowrap">
-              <a class="me-1 update-co" data-bs-toggle="modal" data-bs-target="#modal-edit-co" role="button"><i class="ti ti-edit"></i>
-              </a>
-            </span></td>
-        </tr>
-        <tr>
-          <td>231122000002</td>
-          <td>Cyrix Joshua Corpuz</td>
-          <td>Nov 25, 2023</td>
-          <td class="text-end">1</td>
-          <td class="text-center"><a href="#" class="badge badge-outline text-yellow bg-yellow-lt text-capitalize fw-normal fs-6 mb-2">Unclaimed</a></td>
-          <td></td>
-          <td class="text-center pe-3">
-            <span class="text-nowrap">
-              <a class="me-1 update-co" data-bs-toggle="modal" data-bs-target="#modal-edit-co" role="button"><i class="ti ti-edit"></i>
-              </a>
-            </span></td>
-        </tr> --}}
       </tbody>
 
       <tfoot id="ar-detailed" class="ar-totals-footer text-end">

@@ -17,11 +17,11 @@ class CashPositionController extends Controller
 
         $latestAcct = BankAccount::organizationWide()->active()->latest()->first();
         if (!$latestAcct) {
-            return redirect()->route(userSide() . '.bank-accounts.index')
+            return redirect()->route('bank-accounts.index')
             ->with('info', 'Please create Bank Account first..');
         }
 
-        return view(userSide() . '.reports.cash-position.index');
+        return view('reports.cash-position.index');
     }
 
     public function daily(Request $request)
@@ -57,7 +57,7 @@ class CashPositionController extends Controller
         }
 
         return response()->json([
-          'html' => view(userSide() . '.reports.cash-position.summary.daily')->with(compact('bankAccounts', 'dateRange', 'totalBalances', 'dayBalances'))->render(),
+          'html' => view('reports.cash-position.summary.daily')->with(compact('bankAccounts', 'dateRange', 'totalBalances', 'dayBalances'))->render(),
         ]);
     }
 
@@ -106,7 +106,7 @@ class CashPositionController extends Controller
         }
 
         return response()->json([
-          'html' => view(userSide() . '.reports.cash-position.summary.weekly')
+          'html' => view('reports.cash-position.summary.weekly')
           ->with(compact(
               'bankAccounts',
               'dateRange',
@@ -169,7 +169,7 @@ class CashPositionController extends Controller
         }
 
         return response()->json([
-          'html' => view(userSide() . '.reports.cash-position.summary.monthly')
+          'html' => view('reports.cash-position.summary.monthly')
           ->with(compact(
               'bankAccounts',
               'dateRange',
@@ -231,7 +231,7 @@ class CashPositionController extends Controller
         }
 
         return response()->json([
-            'html' => view(userSide() . '.reports.cash-position.summary.quarterly')
+            'html' => view('reports.cash-position.summary.quarterly')
             ->with(compact(
                 'bankAccounts',
                 'dateRange',
@@ -283,7 +283,7 @@ class CashPositionController extends Controller
         }
 
         return response()->json([
-          'html' => view(userSide() . '.reports.cash-position.summary.yearly')
+          'html' => view('reports.cash-position.summary.yearly')
           ->with(compact(
               'bankAccounts',
               'dateRange',
@@ -316,7 +316,7 @@ class CashPositionController extends Controller
             ->get();
 
         return response()->json([
-          'html' => view(userSide() . '.reports.cash-position.consolidated.per-bank')->with(compact('perBankBalances'))->render(),
+          'html' => view('reports.cash-position.consolidated.per-bank')->with(compact('perBankBalances'))->render(),
         ]);
     }
 
@@ -342,7 +342,7 @@ class CashPositionController extends Controller
             ->get();
 
         return response()->json([
-          'html' => view(userSide() . '.reports.cash-position.consolidated.per-bank')->with(compact('perBankBalances'))->render(),
+          'html' => view('reports.cash-position.consolidated.per-bank')->with(compact('perBankBalances'))->render(),
         ]);
     }
 
@@ -367,7 +367,7 @@ class CashPositionController extends Controller
             ->get();
 
         return response()->json([
-          'html' => view(userSide() . '.reports.cash-position.consolidated.all-bank')->with(compact('allBankBalances'))->render(),
+          'html' => view('reports.cash-position.consolidated.all-bank')->with(compact('allBankBalances'))->render(),
         ]);
     }
 
@@ -400,7 +400,7 @@ class CashPositionController extends Controller
         });
 
         return response()->json([
-          'html' => view(userSide() . '.reports.cash-position.consolidated.php-bank')->with(compact('allBankBalancesPHP'))->render(),
+          'html' => view('reports.cash-position.consolidated.php-bank')->with(compact('allBankBalancesPHP'))->render(),
         ]);
     }
 
@@ -425,7 +425,7 @@ class CashPositionController extends Controller
             ->get();
 
         return response()->json([
-          'html' => view(userSide() . '.reports.cash-position.consolidated.all-bank')->with(compact('allBankBalances'))->render(),
+          'html' => view('reports.cash-position.consolidated.all-bank')->with(compact('allBankBalances'))->render(),
         ]);
     }
 
@@ -458,7 +458,7 @@ class CashPositionController extends Controller
         });
 
         return response()->json([
-          'html' => view(userSide() . '.reports.cash-position.consolidated.php-bank')->with(compact('allBankBalancesPHP'))->render(),
+          'html' => view('reports.cash-position.consolidated.php-bank')->with(compact('allBankBalancesPHP'))->render(),
         ]);
     }
 
@@ -491,7 +491,7 @@ class CashPositionController extends Controller
         });
 
         return response()->json([
-          'html' => view(userSide() . '.reports.cash-position.consolidated.usd-bank')->with(compact('allBankBalancesUSD'))->render(),
+          'html' => view('reports.cash-position.consolidated.usd-bank')->with(compact('allBankBalancesUSD'))->render(),
         ]);
     }
 }

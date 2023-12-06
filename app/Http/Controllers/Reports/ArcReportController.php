@@ -82,7 +82,7 @@ class ArcReportController extends Controller
 
         if ($request->ajax()) {
             return view(
-                userside(). '.reports.arc-report.table',
+                'reports.arc-report.table',
                 compact(
                     'projects',
                     'projectCollection',
@@ -95,7 +95,7 @@ class ArcReportController extends Controller
             );
         }
 
-        return view(userside(). '.reports.arc-report.index', compact(
+        return view('reports.arc-report.index', compact(
             'organization',
             'breadcrumbs',
             'projects',

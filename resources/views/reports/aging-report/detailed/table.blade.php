@@ -23,7 +23,7 @@
         @forelse ($invoices as $item)
         <tr>
           <td class="text-primary">
-            <a class="show-record" href="{{ route('portal.sales-invoices.show',vaultin($item->code)) }}">{{ $item->code }}</a>
+            <a class="show-record" href="{{ route(userside(). '.sales-invoices.show',vaultin($item->code)) }}">{{ $item->code }}</a>
           </td>
           <td class="text-start">
             {{ date('M d, Y', strtotime($item->inv_date)) }}

@@ -1,6 +1,6 @@
-@extends('_layouts.portal')
+@extends('_layouts.'.userside())
 
-@section('title', 'DeepOffice Inc. Aging Report')
+@section('title', 'Cash Position Report')
 
 @section('vendor-styles')
 <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
@@ -133,30 +133,30 @@
       <ul class="nav nav-tabs-primary tabs-line" data-bs-toggle="tabs">
         <li class="nav-item ">
           <a href="#tab-summary" onclick="loadTable()" class="nav-link nav-link-title active" data-bs-toggle="tab">
-            Detailed Report
+            Cash Position Summary
           </a>
         </li>
         <li class="nav-item">
           <a href="#tab-per-bank" onclick="loadTable('daily', 'perbank')" class="nav-link nav-link-title" data-bs-toggle="tab">
-            Per Customer 
+            Cash Position (Per Bank)
           </a>
         </li>
         <li class="nav-item">
           <a href="#tab-conso" onclick="loadTable('daily', 'consolidated')" class="nav-link nav-link-title" data-bs-toggle="tab">
-            Statement of Account
+            Cash Position (Consolidated)
           </a>
         </li>
       </ul>
 
       <div class="tab-content">
         <div class="tab-pane active show" id="tab-summary">
-          @include('portal.reports.cash-position.summary')
+          @include('reports.cash-position.summary')
         </div>
         <div class="tab-pane" id="tab-per-bank">
-          @include('portal.reports.cash-position.per-bank')
+          @include('reports.cash-position.per-bank')
         </div>
         <div class="tab-pane" id="tab-conso">
-          @include('portal.reports.cash-position.consolidated')
+          @include('reports.cash-position.consolidated')
         </div>
       </div>
     </div>
@@ -212,13 +212,13 @@
     var urlPush = '';
     var tableID = '#main-table-report';
     if (tabType == 'summary'){
-      urlPush = '/portal/reports/cash-positions-' + frequencyType;
+      urlPush = '/' + '{{ userside() }}' + '/reports/cash-positions-' + frequencyType;
       tableID = '#main-table-report';
     } else if (tabType == 'perbank'){
-      urlPush = '/portal/reports/cash-positions-perbank-' + frequencyType;
+      urlPush = '/' + '{{ userside() }}' + '/reports/cash-positions-perbank-' + frequencyType;
       tableID = '#main-table-perbank-report';
     } else {
-      urlPush = '/portal/reports/cash-positions-consolidated-' + frequencyType;
+      urlPush = '/' + '{{ userside() }}' + '/reports/cash-positions-consolidated-' + frequencyType;
     }
     $('#loader').show();
     if(tabType != 'consolidated'){
@@ -249,7 +249,7 @@
   function SwitchPerBank(frequencyType)
   {
     $.ajax({
-      url: '/portal/reports/cash-positions-perbank-' + frequencyType,
+      url: '/' + '{{ userside() }}' + '/reports/cash-positions-perbank-' + frequencyType,
       type: 'GET',
       success: function(response) {
         $('#loader').hide();
@@ -265,7 +265,7 @@
   function SwitchAllBank(frequencyType)
   {
     $.ajax({
-      url: '/portal/reports/cash-positions-allbank-' + frequencyType,
+      url: '/' + '{{ userside() }}' + '/reports/cash-positions-allbank-' + frequencyType,
       type: 'GET',
       success: function(response) {
         $('#loader').hide();
@@ -281,7 +281,7 @@
   function SwitchPhpBank(frequencyType)
   {
     $.ajax({
-      url: '/portal/reports/cash-positions-phpbank-' + frequencyType,
+      url: '/' + '{{ userside() }}' + '/reports/cash-positions-phpbank-' + frequencyType,
       type: 'GET',
       success: function(response) {
         $('#loader').hide();
@@ -297,7 +297,7 @@
   function SwitchUsdBank(frequencyType)
   {
     $.ajax({
-      url: '/portal/reports/cash-positions-usdbank-' + frequencyType,
+      url: '/' + '{{ userside() }}' + '/reports/cash-positions-usdbank-' + frequencyType,
       type: 'GET',
       success: function(response) {
         $('#loader').hide();

@@ -1,4 +1,4 @@
-@extends('_layouts.deep')
+@extends('_layouts.'.userside())
 
 @section('title', $title)
 
@@ -55,8 +55,6 @@
 
 @section('content')
 	<div id="rcff-report" class="container-fluid">
-		{{-- {{ implode(', ', $rangeBefore) }}<br/>
-  	{{ implode(', ', $rangeFromNow) }} --}}
 	  <div class="row mt-2 px-2">
 	  	<div id="form-printable" class="col-lg-12">
 			  <div class="card pb-0 mb-3">
@@ -149,6 +147,11 @@
 													{{ decimy($bankBalances->where('bank_account_id', $ba->id)->where('date','>=', $date)->first()? $bankBalances->where('bank_account_id', $ba->id)->where('date','<', $date)->first()->balance : 0) }}
 												</td> --}}
 												<td class="text-end">
+
+												{{-- other currency start
+												!!! Note: this will only show on USD Bank Accounts. Arigathanks!!! --}}
+													{{-- <div class="text-muted fs-5">$1,723.32</div> --}}
+												{{-- other currency end --}}
 													{{ decimy($ba->balances()->where('date','<=', $date)->where('status','confirmed')->latest('date')->first()? $ba->balances()->where('date','<=', $date)->where('status','confirmed')->latest('date')->first()->balance : 0) }}
 												</td>
 												{{-- <td class="text-end"{{ decimy($lastEntryBalance ? $lastEntryBalance->balance : 0) }}></td> --}}
@@ -169,7 +172,9 @@
 													}
 												@endphp
 								        		{{-- <td class="text-end">{{ decimy($ba->balances()->where('date','<=', $date)->sum('balance')) }}</td> --}}
-												<td class="text-end">{{ decimy($balanceSum) }}</td>
+												<td class="text-end">
+													{{ decimy($balanceSum) }}</td>
+												</td>
 											@endforeach
 								        {{-- @endforeach --}}
 								      </tr>
@@ -199,7 +204,8 @@
 								    <tbody>
 								      <tr>
 								        <th>Cash Position/<i>Running Balance</i></th>
-			              		<td>{{ decimy($rollingCash1[0]) }}</td>
+			              		<td>
+			              		{{ decimy($rollingCash1[0]) }}</td>
 			              		<td>{{ decimy($rollingCash2[0]) }}</td>
 			              		<td>{{ decimy($rollingCash3[0]) }}</td>
 			              		<td>{{ decimy($rollingCash4[0]) }}</td>
@@ -251,12 +257,50 @@
 								       	<td>({{ decimy($rollingCash5[3]) }})</td>
 								      </tr>
 								    </tbody>
-
 								    <tbody class="summary">
 								      <tr class="grand-total">
 								        <th>
 								        	Rolling Cash Flow Forecast <span class="text-green">Surplus </span>/<span class="text-pink"> (Deficit)</span>
 								        </th>
+								        <td>
+								        	<span class="text-{{ $rollingCash1[2] > 0? 'green':'red' }}">
+								        		{{ decimy($rollingCash1[2]) }}
+								        	</span>
+								        </td>
+								        <td>
+								        	<span class="text-{{ $rollingCash2[2] > 0? 'green':'red' }}">
+								        		{{ decimy($rollingCash2[2]) }}
+								        	</span>
+								        </td>
+								        <td>
+								        	<span class="text-{{ $rollingCash3[2] > 0? 'green':'red' }}">
+								        		{{ decimy($rollingCash3[2]) }}
+								        	</span>
+								        </td>
+								        <td>
+								        	<span class="text-{{ $rollingCash4[2] > 0? 'green':'red' }}">
+								        		{{ decimy($rollingCash4[2]) }}
+								        	</span>
+								        </td>
+								        <td>
+								        	<span class="text-{{ $rollingCash5[2] > 0? 'green':'red' }}">
+								        		{{ decimy($rollingCash5[2]) }}
+								        	</span>
+								        </td>
+								      </tr>
+								    </tbody>
+								    <tbody><td class="pt-3 pb-1 bg-white"></td></tr></tbody>
+								    <tbody class="summary pt-3 mt-3">
+								      <tr>
+								       	<th>VAT Collection Reserves</th>
+								       	<td>({{ decimy($rollingCash1[3]) }})</td>
+								       	<td>({{ decimy($rollingCash2[3]) }})</td>
+								       	<td>({{ decimy($rollingCash3[3]) }})</td>
+								       	<td>({{ decimy($rollingCash4[3]) }})</td>
+								       	<td>({{ decimy($rollingCash5[3]) }})</td>
+								      </tr>
+								      <tr class="grand-total">
+								        <th>Funds Available for Working Capital</th>
 								        <td>
 								        	<span class="text-{{ $rollingCash1[2] > 0? 'green':'red' }}">
 								        		{{ decimy($rollingCash1[2]) }}
@@ -307,8 +351,8 @@
 			          <tbody>
 			          	@forelse($invoices as $invoice)
 			            <tr>
-			              <td>{{ $invoice->project->name }}</td>
-			              <td>{{ $invoice->customer->entry }}</td>
+			              <td>{{ $invoice->project?->name }}</td>
+			              <td>{{ $invoice->customer?->entry }}</td>
 			              <td>{{ $invoice->code }}</td>
 			              <td>{{ $invoice->invoiceItems->first()->description }}</td>
 			              <td>{{ ucfirst($invoice->category) }}</td>
@@ -351,8 +395,8 @@
 			          <tbody>
 			          	@forelse($otherInflows as $othInflow)
 			            <tr>
-			              <td>{{ $othInflow->project->name }}</td>
-			              <td>{{ $othInflow->customer->entry }}</td>
+			              <td>{{ $othInflow->project?->name }}</td>
+			              <td>{{ $othInflow->customer?->entry }}</td>
 			              <td>{{ $othInflow->notes }}</td>
 			              <td>{{ $othInflow->description }}</td>
 			              <td>

@@ -1,4 +1,4 @@
-@extends('_layouts.portal')
+@extends('_layouts.'.userside())
 
 @section('title', ' Overpayments')
 
@@ -8,7 +8,7 @@
 <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/date-range-picker.css') }}" />
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/modals.css') }}">
-@include('portal.reports.aging-report.ar-layout')
+@include('reports.aging-report.ar-layout')
 @endsection
 
 @section('header-actions')
@@ -19,7 +19,7 @@
   <h3 class="fw-normal mb-2">Customer Overpayments</h3>
 
   <div id="tag_container">
-    @include('portal.reports.overpayments.table')
+    @include('reports.overpayments.table')
   </div>
 </div>
 @endsection

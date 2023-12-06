@@ -1,4 +1,4 @@
-@extends('_layouts.portal')
+@extends('_layouts.'.userside())
 
 @section('title', $organization->name. ' Aging Report')
 
@@ -16,9 +16,8 @@
 
 @section('header-actions')
 <div class="d-flex col-auto ms-auto align-items-center">
- {{--  <div>@include('_partials.forms.search')</div> --}}
   <div class="ps-2 d-flex align-items-center">
-    <form action="{{ route('portal.aging-reports.statement') }}" method="GET">
+    <form action="{{ route(userside(). '.aging-reports.statement') }}" method="GET">
       <div class="row p-0">
         <div class="col">
          <select name="customer" id="" class="form-select calfselect">
@@ -47,17 +46,17 @@
   <div class="aging-report-tabs">
     <ul class="nav nav-tabs-primary tabs-line mb-3">
       <li class="nav-item ">
-        <a href="{{ route('portal.aging-reports.detailedReport') }}" class="nav-link nav-link-title">
+        <a href="{{ route(userside(). '.aging-reports.detailedReport') }}" class="nav-link nav-link-title">
           Detailed
         </a>
       </li>
       <li class="nav-item">
-        <a href="{{ route('portal.aging-reports.perCustomer') }}" class="nav-link nav-link-title">
+        <a href="{{ route(userside(). '.aging-reports.perCustomer') }}" class="nav-link nav-link-title">
           Per Customer
         </a>
       </li>
       <li class="nav-item">
-        <a href="{{ route('portal.aging-reports.statement') }}" class="nav-link nav-link-title active">
+        <a href="{{ route(userside(). '.aging-reports.statement') }}" class="nav-link nav-link-title active">
           Statement of Account
         </a>
       </li>
@@ -219,78 +218,6 @@
                 </div>
               </div>
             </section>
-
-            {{-- <section id="doc-header">
-              <div class="d-flex justify-content-between">
-                <div class="invoice-info px-4" style="margin-top:-6px;">
-                  <span class="fw-bold form-title">STATEMENT OF ACCOUNT</span>
-                  <div class="mb-2">
-                    <span class="me-1">Date Issued:</span>
-                    <span class="fw-semibold">{{ date('M d, Y') }}</span>
-                  </div>
-                  <div class="mb-2">
-                    <span class="me-1">To:</span>
-                    <span class="fw-semibold">{{ $person->entry }}</span>
-                  </div>
-
-                  <div class="mb-2">
-                    <span class="me-1">Re:</span>
-                    Statement of Account
-                  </div>
-
-                </div>
-              </div>
-            </section>
-            <section id="doc-items" class="pt-4">
-              <div class="table-responsive px-2">
-                <table id="doc-items-list" class="table border-top">
-                  <thead>
-                    <tr>
-                      <th>Code</th>
-                      <th>Date Issued</th>
-                      <th>Description</th>
-                      <th class="text-end">Unit(Qty/%)</th>
-                      <th class="text-end">Unit Price</th>
-                      <th class="text-end">Amount</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    @foreach($person->invoices as $invoice)
-                      <td colspan="14" style="background-color: rgb(217, 231, 243); left: 0px; position: sticky;" class="dtfc-fixed-left">
-                        <div class="d-flex fw-bolder">
-                          <div>
-                            {{ $invoice->code }}
-                          </div>
-                          <div class="ms-auto">
-                            {{ monefy($invoice->total) }}
-                          </div>
-                        </div>
-                      </td>
-                      @foreach ($invoice->invoiceItems as $item)
-                        <tr>
-                          <td>{{ $invoice->code }}</td>
-                          <td>{{ date('M d, Y', strtotime($invoice->inv_date)) }}</td>
-                          <td>{{ $item->description }}</td>
-                          <td class="text-end">{{ numerify($item->qty) }} {{ $invoice->category == 'progress-billing' ? '%':'Qty' }}</td>
-                          <td class="text-end">{{ monefy($item->unit_cost) }}</td>
-                          <td class="text-end">{{ monefy($item->subtotal) }}</td>
-                        </tr>
-                      @endforeach
-                    @endforeach
-                    <td colspan="14" style="background-color: rgb(217, 231, 243); left: 0px; position: sticky;" class="dtfc-fixed-left">
-                      <div class="d-flex fw-bolder">
-                        <div>
-                          Grand Total:
-                        </div>
-                        <div class="ms-auto">
-                          {{ monefy($person->invoices->sum('total')) }}
-                        </div>
-                      </div>
-                    </td>
-                  </tbody>
-                </table>
-              </div>
-            </section> --}}
           </div>
         </div>
       @endif
@@ -309,7 +236,6 @@
 
 @section('vendor-scripts')
 <script src="{{ asset('doi/js/scripts/functions/doc-loadprint.js') }}"></script>
-<script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script>
 <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script src="{{asset('doi/js/vendors/jquery.repeater.min.js')}}"></script>
 <script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>

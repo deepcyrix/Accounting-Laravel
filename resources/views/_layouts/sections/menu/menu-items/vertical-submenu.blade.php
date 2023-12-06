@@ -5,9 +5,9 @@
         @if($submenu->dropend == "true")
           <div class="dropend">
             <a class="dropdown-item dropdown-toggle" href="#" data-bs-toggle="dropdown" data-bs-auto-close="outside" role="button">
-              <span class="nav-link-icon d-md-none d-lg-inline-block">
+              {{-- <span class="nav-link-icon d-md-none d-lg-inline-block">
                 <i class="ti ti-{{ $submenu->icon }}"></i>
-              </span>
+              </span> --}}
               <span class="nav-link-title">{{ $submenu->name }}</span>
             </a>
             @if(isset($submenu->dropitems))
@@ -16,9 +16,9 @@
           </div>
         @else
           <a class="dropdown-item" href="@if(isset($submenu->url)){{asset($submenu->url)}} @endif">
-            <span class="nav-link-icon d-md-none d-lg-inline-block">
+            {{-- <span class="nav-link-icon d-md-none d-lg-inline-block">
               <i class="ti ti-{{ $submenu->icon }}"></i>
-            </span>
+            </span> --}}
             <span class="nav-link-title">{{ $submenu->name }}</span>
           </a>
         @endif

@@ -24,9 +24,9 @@ class OverpaymentController extends Controller
         })->get();
 
         if ($request->ajax()) {
-            return view(userside(). '.reports.overpayments.table', compact('invoices'));
+            return view('reports.overpayments.table', compact('invoices'));
         }
 
-        return view(userside(). '.reports.overpayments.index', compact('organization', 'breadcrumbs', 'invoices'));
+        return view('reports.overpayments.index', compact('organization', 'breadcrumbs', 'invoices'));
     }
 }

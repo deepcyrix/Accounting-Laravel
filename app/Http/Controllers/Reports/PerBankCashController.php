@@ -65,7 +65,7 @@ class PerBankCashController extends Controller
         }
 
         return response()->json([
-          'html' => view(userSide() . '.reports.cash-position.perbank.daily')
+          'html' => view('reports.cash-position.perbank.daily')
           ->with(compact(
               'bankAccounts',
               'dateRange',
@@ -136,7 +136,7 @@ class PerBankCashController extends Controller
         }
 
         return response()->json([
-            'html' => view(userSide() . '.reports.cash-position.perbank.weekly')
+            'html' => view('reports.cash-position.perbank.weekly')
             ->with(compact(
                 'bankAccounts',
                 'dateRange',
@@ -207,7 +207,7 @@ class PerBankCashController extends Controller
         }
 
         return response()->json([
-            'html' => view(userSide() . '.reports.cash-position.perbank.monthly')
+            'html' => view('reports.cash-position.perbank.monthly')
             ->with(compact(
                 'bankAccounts',
                 'dateRange',
@@ -290,7 +290,7 @@ class PerBankCashController extends Controller
         }
 
         return response()->json([
-            'html' => view(userSide() . '.reports.cash-position.perbank.quarterly')
+            'html' => view('reports.cash-position.perbank.quarterly')
             ->with(compact(
                 'bankAccounts',
                 'dateRange',
@@ -363,7 +363,7 @@ class PerBankCashController extends Controller
         }
 
         return response()->json([
-        'html' => view(userSide() . '.reports.cash-position.perbank.yearly')
+        'html' => view('reports.cash-position.perbank.yearly')
         ->with(compact(
             'bankAccounts',
             'dateRange',

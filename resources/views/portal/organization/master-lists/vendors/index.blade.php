@@ -59,7 +59,6 @@
 @include('_partials.modals.vendor-create')
 @include('_partials.modals.batch-delete', ['url' => route('portal.vendors.batchDelete')])
 @include('_partials.modals.delete', ['entity' => 'Vendor'])
-{{-- @include('_partials.modals.vendor-create-nullable') --}}
 
 <div class="modal modal-blur fade" id="entity-import" tabindex="-1" role="dialog" aria-hidden="true">
   <div class="modal-dialog modal-sm modal-dialog-centered" role="document">

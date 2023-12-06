@@ -1,4 +1,4 @@
-@extends('_layouts.portal')
+@extends('_layouts.'.userside())
 
 @section('title', $organization->name. ' Aging Report')
 
@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/tabs.css') }}">
 <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/date-range-picker.css') }}" />
-@include('portal.reports.aging-report.ar-layout')
+@include('reports.aging-report.ar-layout')
 @endsection
 
 @section('header-actions')
@@ -37,17 +37,17 @@
   <div class="aging-report-tabs">
     <ul class="nav nav-tabs-primary tabs-line mb-3">
       <li class="nav-item ">
-        <a href="{{ route('portal.aging-reports.detailedReport') }}" class="nav-link nav-link-title">
+        <a href="{{ route(userside(). '.aging-reports.detailedReport') }}" class="nav-link nav-link-title">
           Detailed
         </a>
       </li>
       <li class="nav-item">
-        <a href="{{ route('portal.aging-reports.perCustomer') }}" class="nav-link nav-link-title active">
+        <a href="{{ route(userside(). '.aging-reports.perCustomer') }}" class="nav-link nav-link-title active">
           Per Customer
         </a>
       </li>
       <li class="nav-item">
-        <a href="{{ route('portal.aging-reports.statement') }}" class="nav-link nav-link-title">
+        <a href="{{ route(userside(). '.aging-reports.statement') }}" class="nav-link nav-link-title">
           Statement of Account
         </a>
       </li>
@@ -56,7 +56,7 @@
 
   <h3 class="fw-normal mb-2">Per Customer Aging Report</h3>
   <div id="tag_container">
-    @include('portal.reports.aging-report.per-customer.table')
+    @include('reports.aging-report.per-customer.table')
   </div>
 </div>
 @endsection
