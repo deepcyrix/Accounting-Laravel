@@ -359,15 +359,18 @@
       </div>
       <div class="mb-3" id="withdrawal-div" style="display: none;">
         <label class="form-label required">Withdrawal</label>
-        <input type="number" id="withdrawal-field" step="0.01" class="form-control" name="withdrawal" placeholder="Withdrawal">
+        <input type="text" id="withdrawal-field" step="0.01" class="maskedInput form-control" placeholder="Withdrawal" data-hidden-input="amount_withdrawal">
+        <input type="hidden" id="amount_withdrawal" name="withdrawal" />
       </div>
       <div class="mb-3" id="deposit-div" style="display: none;">
         <label class="form-label required">Deposit</label>
-        <input type="number" id="deposit-field" step="0.01" class="form-control" name="deposit" placeholder="Deposit">
+        <input type="text" id="deposit-field" step="0.01" class="maskedInput form-control" placeholder="Deposit" data-hidden-input="amount_deposit">
+        <input type="hidden" id="amount_deposit" name="deposit" />
       </div>
       <div class="mb-3">
         <label class="form-label required">Balance</label>
-        <input type="number" step="0.01" id="balance" class="form-control" name="balance" placeholder="Balance">
+        <input type="text" step="0.01" id="balance-field" class="maskedInput form-control" placeholder="Balance" data-hidden-input="amount_balance">
+        <input type="hidden" id="amount_balance" name="balance" />
       </div>
       <div class="mb-3">
         <label class="form-label">Remarks</label>
@@ -811,6 +814,7 @@
 @include('_partials.modals.delete-js')
 @include('_partials.jshelpers.currency-format-js')
 @include('_partials.forms.search-js')
+@include('_partials.amount-masking-js')
 <script>
   $(".banksel").select2({
     placeholder: "Select Bank",
@@ -965,23 +969,25 @@ $('#sel_year').on('change', function (data) {
       $('input[name="date"]').val(data.formattedDate);
       $('textarea[name="desc"]').val(data.desc);
 
-
-      $('input[name="balance"]').val(data.balance);
+      $('#balance-field').val(data.balance);
+      updateMaskedInput($('#balance-field'));
       $('textarea[name="remarks"]').val(data.remarks);
       $('input[name="vat_input"]').val(data.vat_input);
       $('input[name="vat_output"]').val(data.vat_output);
       $('input[name="reference"]').val(data.reference);
       if(data.withdrawal){
         toggleWithdrawal();
-        $('input[name="withdrawal"]').val(data.withdrawal);
+        $('#withdrawal-field').val(data.withdrawal);
+        updateMaskedInput($('#withdrawal-field'));
         $('#addBankTransLabel').text('Edit Withdrawal Transaction');
-        $('input[name="deposit"]').val('');
+        $('#deposit-field').val('');
       }
       if(data.deposit){
         toggleDeposit();
-        $('input[name="deposit"]').val(data.deposit);
+        $('#deposit-field').val(data.deposit);
+        updateMaskedInput($('#deposit-field'));
         $('#addBankTransLabel').text('Edit Deposit Transaction');
-        $('input[name="withdrawal"]').val('');
+        $('#withdrawal-field').val('');
       }
     });
   });
