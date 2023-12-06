@@ -147,7 +147,7 @@
                               </tr>
                               <tr>
                                 <td class="ps-0">
-                                  <input class="cb-custom me-1" type="radio" id="txvid" name="mop" value="txv" required>
+                                  <input class="cb-custom me-1" type="radio" id="txvid" name="mop" value="txv" disabled required>
                                   <label for="txvid">Telex Voucher</label>
                                 </td>
                               </tr>

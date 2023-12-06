@@ -18,12 +18,12 @@
                 <tr class="default-pos" wire:key="{{ $itemIndex }}" valign="top">
                   <td>
                     <div class="grow-wrap">
-                      <input class="description form-control" wire:model="itemArray.{{ $itemIndex }}.item" value="{{ $item['item'] }}">
+                      <input class="description form-control" wire:model="itemArray.{{ $itemIndex }}.item" placeholder="enter item.." value="{{ $item['item'] }}">
                     </div>
                   </td>
                   <td>
                     <div class="grow-wrap">
-                      <input class="description form-control" wire:model="itemArray.{{ $itemIndex }}.description" value="{{ $item['description'] }}">
+                      <input class="description form-control" wire:model="itemArray.{{ $itemIndex }}.description" placeholder="write item description.." value="{{ $item['description'] }}">
                       <table>
                         <tbody>
                           @foreach ($item['breakdowns'] as $breakIndex => $break)
@@ -51,11 +51,11 @@
                     </div>
                   </td>
                   <td>
-                    <input type="number" class="form-control" wire:model="itemArray.{{ $itemIndex }}.quantity" value="{{ $item['quantity']}}">
+                    <input type="number" class="form-control" wire:model="itemArray.{{ $itemIndex }}.quantity" placeholder="quantity" value="{{ $item['quantity']}}">
                   </td>
                   <td>
                     <input class="maskedInput form-control"
-                    data-hidden-input="unit_cost" placeholder="Amount" required
+                    data-hidden-input="unit_cost" placeholder="0.00" required
                     wire:model="itemArray.{{ $itemIndex }}.unit_cost_display" value="{{ $item['unit_cost'] }}"/>
 
                     <input type="hidden" id="unit_cost" name="unit_cost"
