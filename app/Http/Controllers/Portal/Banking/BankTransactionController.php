@@ -67,6 +67,8 @@ class BankTransactionController extends Controller
         $year = $request->query('year') ?? date('Y');
 
         $bankAccounts = BankAccount::organizationWide()->active()->get();
+        session()->put('bank_account_id', $bankAcctId);
+        session()->put('xyear', $year);
 
         $search = $request->get('search', '');
         $perPage = $request->get('perPage', 20);
