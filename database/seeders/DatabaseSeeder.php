@@ -19,6 +19,7 @@ class DatabaseSeeder extends Seeder
         $mgr = Role::whereName('Manager')->whereActiveOrganizationId(1)->first();
         $user = Role::whereName('User')->whereActiveOrganizationId(1)->first();
 
+        $this->call(ConversionRateSeeder::class);
         $this->call(CustomerSeeder::class);
         $this->call(VendorSeeder::class);
         $this->call(ProjectSeeder::class);

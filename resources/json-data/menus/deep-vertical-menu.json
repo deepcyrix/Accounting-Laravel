@@ -63,6 +63,13 @@
       "permission": "list addresses"
     },
     {
+      "type": "",
+      "url": "core/conversion-rates",
+      "name": "Conversion Rates",
+      "slug": "core.conversion-rates.index",
+      "icon": "map"
+    },
+    {
       "type": "url",
       "url": "{PRIMECC_URL}/core/banks",
       "name": "Banks",

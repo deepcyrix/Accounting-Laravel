@@ -59,8 +59,7 @@ class RoleController extends Controller
         $entities = Module::with('verbs')->get();
         $verbs = Verb::pluck('name');
 
-        return view(
-            'core.roles.create',
+        return view('core.roles.create',
             compact('role', 'verbs', 'entities', 'organizations', 'permissions')
         );
     }
@@ -71,8 +70,10 @@ class RoleController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function store(RoleStoreRequest $request)
+    public function store(Request $request)
     {
+        //RoleStore
+        // dd($request);
         $this->authorize('create roles');
         $role = Role::create([
             'name' => $request->role,
@@ -80,23 +81,11 @@ class RoleController extends Controller
         ]);
 
         $role->syncPermissions($request->permissions);
-
         app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
 
-        session()->flash('success', 'Role created successfully!');
-
-        return redirect()->route('core.roles.index');
-    }
-
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function show($id)
-    {
-        //
+        return redirect()
+            ->route('core.roles.index')
+            ->withSuccess('Role created successfully!');
     }
 
     /**

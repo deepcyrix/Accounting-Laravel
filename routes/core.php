@@ -3,6 +3,7 @@
 use App\Http\Controllers\Core\AddressController;
 use App\Http\Controllers\Core\BankController;
 use App\Http\Controllers\Core\CategoryController;
+use App\Http\Controllers\Core\ConversionRateController;
 use App\Http\Controllers\Core\CurrencyController;
 use App\Http\Controllers\Core\CustomerController;
 use App\Http\Controllers\Core\ExcelController;
@@ -157,6 +158,8 @@ Route::group(['prefix'=>'core', 'middleware'=> ['auth', 'verified', 'caffeinated
     Route::post('projects/ajaxUpdate', [ProjectController::class, 'ajaxUpdate'])->name('projects.ajaxUpdate');
 
     Route::resource('/addresses', AddressController::class)->except(['create', 'show']);
+    Route::resource('/conversion-rates', ConversionRateController::class)->except(['create', 'show']);
+    Route::post('/conversion-rates/batch-delete', [ConversionRateController::class, 'batchDelete'])->name('conversion-rates.batchDelete');
 
     Route::controller(AddressController::class)->prefix('addresses')
         ->name('addresses.')->group(function () {
