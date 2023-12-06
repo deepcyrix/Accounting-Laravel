@@ -101,7 +101,7 @@
                         <option value="" selected disabled>Select Item</option>
                       </select>
                       <input type="hidden" name="itemText" class="itemText" data-bind="value: itemText">
-                      <select name="vat_type" id="vat_type" class="form-control mt-1" data-bind="value: vat_type" required>
+                      <select name="vat_type" id="vat_type" class="form-control mt-1" data-bind="value: vat_type" required data-cy="vat_type">
                         <option value="" selected disabled>Select VAT Type</option>
                         <option value="VATable">VAT Sales</option>
                         <option value="VAT Zero_Rated">Zero Rated</option>
@@ -109,7 +109,7 @@
                       </select>
                     </td>
                     <td>
-                      <input type="text" name="description" data-bind='value: description' class="description form-control @error('description') is-invalid @enderror" value="{{ old('description') }}" placeholder="Enter item description.." required>
+                      <input type="text" name="description" data-bind='value: description' data-cy="description" class="description form-control @error('description') is-invalid @enderror" value="{{ old('description') }}" placeholder="Enter item description.." required>
                       @error('description')
                         <span class="invalid-feedback" role="alert">
                           <strong>{{ $message }}</strong>
@@ -119,11 +119,11 @@
                         <tbody data-bind="foreach: breakdowns">
                             <tr>
                               <td>
-                                <input placeholder="description" data-bind='value: brk_desc'
+                                <input placeholder="description" data-bind='value: brk_desc' data-cy="brk_desc"
                                 class="form-control form-control-sm d-inline" style="width: 100%" />
                               </td>
                               <td>
-                                <input type="text" placeholder="quantity" data-bind='value: brk_qty'
+                                <input type="text" placeholder="quantity" data-bind='value: brk_qty' data-cy="brk_qty"
                                 class="form-control form-control-sm d-inline" style="width: 100%"
                                 onkeypress="validateInput(event)" />
                               </td>
@@ -136,7 +136,7 @@
                     <a href='#' class="addBreakdown" data-bind='click: $root.addBreakline'>Add Breakdown</a>
                     </td>
                     <td>
-                      <input type="number" data-bind='value: quantity, valueUpdate: "afterkeydown"' class="form-control @error('quantity') is-invalid @enderror" style="width:60px;" placeholder="Quantity" min="1" step="0.1">
+                      <input type="number" data-cy="quantity" data-bind='value: quantity, valueUpdate: "afterkeydown"' class="form-control @error('quantity') is-invalid @enderror" style="width:60px;" placeholder="Quantity" min="1" step="0.1">
                         @error('quantity')
                           <span class="invalid-feedback" role="alert">
                             <strong>{{ $message }}</strong>

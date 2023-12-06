@@ -15,5 +15,6 @@ class CustomerSeeder extends Seeder
     public function run()
     {
         Customer::factory(5)->create();
+        Customer::factory()->create(['first_name' => 'Test', 'last_name' => 'Customer']);
     }
 }

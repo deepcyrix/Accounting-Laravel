@@ -17,7 +17,7 @@
       </thead>
       <tbody id="entitybody">
         @forelse ($invoices as $item)
-        <tr>
+        <tr data-cy="sales-invoice-entries">
           <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $item->id }}">
           </td>
           <td class="text-primary">
@@ -67,6 +67,7 @@
               @if($item->currentStatus()->name == 'Draft')
                 @can('update invoices')
                 <a class="me-1 update-record" data-id="{{ $item->id }}"
+                  data-cy="sales-invoice-update-btn"
                   href="
                   {{ route('portal.sales-invoices.edit',vaultin($item->code)) }}
                   "
@@ -75,7 +76,7 @@
                 @endcan
               @endif
               @can('delete invoices')
-              <a class="me-1 delete-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.sales-invoices.destroy', $item->id) }}"><i class="ti ti-trash"></i>
+              <a class="me-1 delete-record" data-cy="sales-invoice-delete-btn" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.sales-invoices.destroy', $item->id) }}"><i class="ti ti-trash"></i>
               </a>
               @endcan
             </span>
@@ -99,7 +100,8 @@
                 <a class="me-1 delete-record" href="javascript:void(0);"
                   data-url="{{ route('portal.sales-invoices.forceDelete', $item->id) }}"
                   data-bs-toggle="modal" data-bs-target="#entity-delete"
-                  data-bs-toggle="tooltip" data-bs-placement="top" title="Permanent Delete">
+                  data-bs-toggle="tooltip" data-bs-placement="top" title="Permanent Delete"
+                  data-cy="permanent-delete-btn">
                   <i class="ti ti-trash icon"></i>
                 </a>
                 @endcan
@@ -107,7 +109,8 @@
                 <a class="me-1 restore-record" href="javascript:void(0);"
                   data-url="{{ route('portal.sales-invoices.restore', $item->id) }}"
                   data-bs-toggle="modal" data-bs-target="#entity-restore"
-                  data-bs-toggle="tooltip" data-bs-placement="top" title="Restore Record">
+                  data-bs-toggle="tooltip" data-bs-placement="top" title="Restore Record"
+                  data-cy="restore-btn">
                   <i class="ti ti-repeat icon"></i>
                 </a>
                 @endcan
