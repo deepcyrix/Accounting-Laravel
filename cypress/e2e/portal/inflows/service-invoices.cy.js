@@ -13,8 +13,9 @@ describe('service invoices', () => {
         cy.getByData('service-invoice-create').click({force: true});
         cy.visit('/portal/inflows/service-invoices/create');
 
-        cy.getByData('customer-dropdown-select').select('Test Customer', {force: true})
-        cy.getByData('project-dropdown-select').select('New Era University', {force: true})
+        cy.getByData('project-dropdown-select').select(1, {force: true})
+        // cy.getByData('customer-dropdown-select').select('Test Customer', {force: true})
+        // cy.getByData('project-dropdown-select').select('New Era University', {force: true})
 
         cy.getByData('item').type('Item 1');
         cy.getByData('vat_type').select('VAT Sales', {force: true})

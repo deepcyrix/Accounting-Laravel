@@ -12,8 +12,9 @@ describe('Progress Billing Invoice CRUD', () => {
   it.only('create invoice as draft', () => {
     cy.visit('portal/inflows/progress-billing-invoices/create')
 
-    cy.getByData('customer-dropdown-select').select('Test Customer', {force: true})
-    cy.getByData('project-dropdown-select').select('New Era University', {force: true})
+    cy.getByData('project-dropdown-select').select(1, {force: true})
+    // cy.getByData('customer-dropdown-select').select('Test Customer', {force: true})
+    // cy.getByData('project-dropdown-select').select('New Era University', {force: true})
   })
 
   it('create invoice as client')

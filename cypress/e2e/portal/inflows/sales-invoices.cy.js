@@ -14,8 +14,9 @@ describe('sales invoices', () => {
     cy.getByData('sales-invoice-create').click({force: true});
     cy.assertRedirect('/portal/inflows/sales-invoices/create');
 
-    cy.getByData('customer-dropdown-select').select('Test Customer', {force: true})
-    cy.getByData('project-dropdown-select').select('New Era University', {force: true})
+    cy.getByData('project-dropdown-select').select(1, {force: true})
+    // cy.getByData('customer-dropdown-select').select('Test Customer', {force: true})
+    // cy.getByData('project-dropdown-select').select('New Era University', {force: true})
 
     cy.getByData('item').type('Item 1');
     cy.getByData('vat_type').select('VAT Sales', {force: true})
@@ -36,8 +37,9 @@ describe('sales invoices', () => {
     cy.getByData('sales-invoice-create').click({force: true});
     cy.assertRedirect('/portal/inflows/sales-invoices/create');
 
-    cy.getByData('customer-dropdown-select').select('Test Customer', {force: true})
-    cy.getByData('project-dropdown-select').select('New Era University', {force: true})
+    cy.getByData('project-dropdown-select').select(1, {force: true})
+    // cy.getByData('customer-dropdown-select').select('Test Customer', {force: true})
+    // cy.getByData('project-dropdown-select').select('New Era University', {force: true})
 
     cy.getByData('item').type('Item 1');
     cy.getByData('vat_type').select('VAT Sales', {force: true})
@@ -58,8 +60,9 @@ describe('sales invoices', () => {
     cy.getByData('sales-invoice-create').click({force: true});
     cy.assertRedirect('/portal/inflows/sales-invoices/create');
 
-    cy.getByData('customer-dropdown-select').select('Test Customer', {force: true})
-    cy.getByData('project-dropdown-select').select('New Era University', {force: true})
+    cy.getByData('project-dropdown-select').select(1, {force: true})
+    // cy.getByData('customer-dropdown-select').select('Test Customer', {force: true})
+    // cy.getByData('project-dropdown-select').select('New Era University', {force: true})
 
     cy.getByData('add-item-btn').click()
     cy.getByData('item').eq(0).type('Item 1');
@@ -87,8 +90,9 @@ describe('sales invoices', () => {
     cy.getByData('sales-invoice-create').click({force: true});
     cy.assertRedirect('/portal/inflows/sales-invoices/create');
 
-    cy.getByData('customer-dropdown-select').select('Test Customer', {force: true})
-    cy.getByData('project-dropdown-select').select('New Era University', {force: true})
+    cy.getByData('project-dropdown-select').select(1, {force: true})
+    // cy.getByData('customer-dropdown-select').select('Test Customer', {force: true})
+    // cy.getByData('project-dropdown-select').select('New Era University', {force: true})
 
     cy.getByData('item').type('Item 1');
     cy.getByData('vat_type').select('VAT Sales', {force: true})
@@ -113,8 +117,9 @@ describe('sales invoices', () => {
     cy.getByData('sales-invoice-create').click({force: true});
     cy.assertRedirect('/portal/inflows/sales-invoices/create');
 
-    cy.getByData('customer-dropdown-select').select('Test Customer', {force: true})
-    cy.getByData('project-dropdown-select').select('New Era University', {force: true})
+    cy.getByData('project-dropdown-select').select(1, {force: true})
+    // cy.getByData('customer-dropdown-select').select('Test Customer', {force: true})
+    // cy.getByData('project-dropdown-select').select('New Era University', {force: true})
 
     cy.getByData('item').type('Item 1');
     cy.getByData('vat_type').select('VAT Sales', {force: true})
@@ -135,8 +140,9 @@ describe('sales invoices', () => {
     cy.getByData('sales-invoice-create').click({force: true});
     cy.assertRedirect('/portal/inflows/sales-invoices/create');
 
-    cy.getByData('customer-dropdown-select').select('Test Customer', {force: true})
-    cy.getByData('project-dropdown-select').select('New Era University', {force: true})
+    cy.getByData('project-dropdown-select').select(1, {force: true})
+    // cy.getByData('customer-dropdown-select').select('Test Customer', {force: true})
+    // cy.getByData('project-dropdown-select').select('New Era University', {force: true})
 
     cy.getByData('item').type('Item 1');
     cy.getByData('vat_type').select('VAT Sales', {force: true})
@@ -156,8 +162,9 @@ describe('sales invoices', () => {
     cy.getByData('sales-invoice-create').click({force: true});
     cy.assertRedirect('/portal/inflows/sales-invoices/create');
 
-    cy.getByData('customer-dropdown-select').select('Test Customer', {force: true})
-    cy.getByData('project-dropdown-select').select('New Era University', {force: true})
+    cy.getByData('project-dropdown-select').select(1, {force: true})
+    // cy.getByData('customer-dropdown-select').select('Test Customer', {force: true})
+    // cy.getByData('project-dropdown-select').select('New Era University', {force: true})
 
     cy.getByData('item').type('Item 1');
     cy.getByData('vat_type').select('VAT Sales', {force: true})
