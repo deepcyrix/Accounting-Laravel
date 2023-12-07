@@ -1264,7 +1264,7 @@
 
     $('#form-title').text('Update Contract File');
     modal.attr('action', url);
-    modal.find('input[name=method]').val('PATCH');
+    modal.find('input[name=_method]').val('PATCH');
 
     $.get(route('portal.contract-files.edit', contract_id), function (data) {
       var currentContract = modal.find('#current_contract');
@@ -1308,7 +1308,7 @@
 
     $('#contract_term_title').text('Update Contract Term');
     modal.attr('action', url);
-    modal.find('input[name=method]').val('PATCH');
+    modal.find('input[name=_method]').val('PATCH');
 
     $.get(route('portal.contract-terms.edit', term_id), function (data) {
       modal.find('#term_field').val(data.term);
