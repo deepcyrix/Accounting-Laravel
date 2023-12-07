@@ -316,7 +316,6 @@
 
       if (!isValid) {
         e.preventDefault(); // Prevent form submission if any required field is empty
-        alert('Please fill in all required fields.');
       }
     });
   });
@@ -618,7 +617,7 @@ var ItemTotal = function() {
                 }
               });
               self.invStatus('draft');
-              $("#invoice-form")[0].submit();
+              document.getElementById('invoice-form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
             } else if (result.dismiss === "cancel") {
             }
           });

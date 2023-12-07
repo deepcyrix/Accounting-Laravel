@@ -7,9 +7,10 @@
         form.addEventListener('submit', function (event) {
           if (!form.checkValidity()) {
             event.preventDefault()
-            event.stopPropagation()
           }
-
+          else{
+            form.submit();
+          }
           form.classList.add('was-validated')
         }, false)
       })

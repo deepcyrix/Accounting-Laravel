@@ -106,9 +106,12 @@
                     </thead>
                   <tbody id="body-lines" data-bind="foreach: lines">
                       <td>
-                        <select name="item" class="serviceselect form-control mt-1" data-bind="value: item">
+                        <select name="item" class="serviceselect form-control mt-1" data-bind="value: item" required>
                           <option value="" selected disabled>Select Item</option>
                         </select>
+                        @include('_partials.validation', [
+                          'invalid' => 'Select an Item',
+                        ])
                       <input type="hidden" name="itemText" class="itemText" data-bind="value: itemText">
                       </td>
                       <td>
@@ -442,7 +445,7 @@ var ItemTotal = function() {
           }).then(function(result) {
           if (result.value) {
             $('#so-status').val('draft');
-            $("#so-form")[0].submit();
+            document.getElementById('so-form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
           } else if (result.dismiss === "cancel") {
           }
         });

@@ -411,7 +411,7 @@ var ItemTotal = function() {
             }).then(function(result) {
             if (result.value) {
               $('#so-status').val('draft');
-              $("#so-form")[0].submit();
+              document.getElementById('so-form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
             } else if (result.dismiss === "cancel") {
             }
           });

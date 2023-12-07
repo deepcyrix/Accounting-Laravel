@@ -1,15 +1,15 @@
 
 <div class="row">
   <div class="col">
-    <select id="customer-select" class="customerselect" name="customer_id" required data-cy="customer-dropdown-select">
+    <select id="customer-select" class="customerselect form-select" name="customer_id" required data-cy="customer-dropdown-select">
       <option value="" disabled selected>--Select Customer--</option>
     </select>
+    @include('_partials.validation', [
+      'invalid' => 'Select Customer'
+    ])
     <div class="position-absolute top-50 start-50 translate-middle d-none" id="select-loader">
       <div class="spinner-border" role="status"></div>
     </div>
-  </div>
-  <div class="col-auto d-flex align-items-center">
-    <a href="#" id="edit-link" class="update-customer" style="display: none;" data-bs-toggle="modal" data-bs-target="#modal-create" data-cy="customer-dropdown-edit"><i class="ti ti-pencil"></i> Edit</a>
   </div>
 </div>
 <p class="text-muted form-text">

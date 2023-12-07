@@ -66,7 +66,7 @@
                         <td class="col-9 p-1 no-bb">
                           <input type="date" class="form-control @error('date') is-invalid @enderror" name="date" required value="{{ date('Y-m-d') }}">
                           @error('date')
-                            <span class="invalid-feedback" role="alert">
+                            <span class="invalid-feedback">
                               <strong>{{ $message }}</strong>
                             </span>
                           @enderror
@@ -109,7 +109,7 @@
                       <td>
                         <input type="text" data-bind='value: item' class="form-control @error('item') is-invalid @enderror" name="item" value="{{ old('item') }}" placeholder="Enter item name.." required>
                         @error('item')
-                          <span class="invalid-feedback" role="alert">
+                          <span class="invalid-feedback">
                             <strong>{{ $message }}</strong>
                           </span>
                         @enderror
@@ -117,7 +117,7 @@
                       <td>
                       <input type="text" name="description" data-bind='value: description' class="description form-control @error('description') is-invalid @enderror" value="{{ old('description') }}" placeholder="Enter item description.." required>
                         @error('description')
-                          <span class="invalid-feedback" role="alert">
+                          <span class="invalid-feedback">
                             <strong>{{ $message }}</strong>
                           </span>
                         @enderror
@@ -144,7 +144,7 @@
                       <td>
                         <input type="number" data-bind='value: quantity, valueUpdate: "afterkeydown"' name="quantity" class="form-control @error('quantity') is-invalid @enderror" placeholder="Quantity" value="0.00" step="0.1">
                           @error('quantity')
-                            <span class="invalid-feedback" role="alert">
+                            <span class="invalid-feedback">
                               <strong>{{ $message }}</strong>
                             </span>
                           @enderror
@@ -253,7 +253,7 @@ $('#draft-btn').click(function() {
     }).then(function(result) {
     if (result.value) {
       $('#so-status').val('draft');
-      $("#so-form")[0].submit();
+      document.getElementById('so-form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
     } else if (result.dismiss === "cancel") {
     }
   });

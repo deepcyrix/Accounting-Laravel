@@ -65,6 +65,9 @@
                       <div class="w-100">
                           <input type="date" name="inv_date" class="form-control" value="{{ date('Y-m-d', strtotime($invoice->inv_date)) }}" />
                       </div>
+                      @include('_partials.validation', [
+                        'invalid' => 'Enter Invoice Date',
+                      ])
                     </dd>
                     <dt class="col-sm-6 mb-2 mb-sm-0 text-md-end">
                       <span class="fw-normal">Due Date:</span>
@@ -72,6 +75,9 @@
                     <dd class="col-sm-6 d-flex justify-content-md-end">
                       <div class="w-100">
                           <input type="date" name="due_date" value="{{ date('Y-m-d', strtotime($invoice->due_date)) }}" class="form-control" />
+                          @include('_partials.validation', [
+                            'invalid' => 'Enter Due Date',
+                          ])
                       </div>
                     </dd>
                     <dt class="col-sm-6 mb-2 mb-sm-0 text-md-end">
@@ -101,20 +107,24 @@
                   <tbody id="body-lines" data-bind="foreach: lines">
                     <td>
                       <input type="text" name="item" data-bind="value: item" class="form-control" required>
+                      @include('_partials.validation', [
+                        'invalid' => 'Enter Item',
+                      ])
                       <select name="vat_type" id="vat_type" class="form-control mt-1" data-bind="value: vat_type" required>
                         <option value="" selected disabled>Select VAT Type</option>
                         <option value="VATable">VAT Sales</option>
                         <option value="VAT Zero_Rated">Zero Rated</option>
                         <option value="VAT Exempt">VAT Exempt</option>
                       </select>
+                      @include('_partials.validation', [
+                        'invalid' => 'Select VAT Type',
+                      ])
                     </td>
                     <td>
                       <input type="text" name="description" data-bind='value: description' class="description form-control @error('description') is-invalid @enderror" value="{{ old('description') }}" placeholder="Enter item description.." required>
-                      @error('description')
-                        <span class="invalid-feedback" role="alert">
-                          <strong>{{ $message }}</strong>
-                        </span>
-                      @enderror
+                        @include('_partials.validation', [
+                        'invalid' => 'Enter description',
+                        ])
                       <table>
                           <tbody data-bind="foreach: breakdowns">
                             <tr>
@@ -137,11 +147,9 @@
                     </td>
                     <td>
                       <input type="number" data-bind='value: quantity, valueUpdate: "afterkeydown"' class="form-control @error('quantity') is-invalid @enderror" style="width:60px;" placeholder="Quantity" min="1" step="0.1">
-                        @error('quantity')
-                          <span class="invalid-feedback" role="alert">
-                            <strong>{{ $message }}</strong>
-                          </span>
-                        @enderror
+                      @include('_partials.validation', [
+                        'invalid' => 'Enter Quantity',
+                      ])
                     </td>
                     <td>
                       <div class="input-icon">
@@ -149,7 +157,10 @@
                           ₱
                         </span>
                         <input class="form-control display_cost" data-bind="value: displayCost, event: { input: updateMaskedNumber }" />
-                          <input type="hidden" data-bind='value: unit_cost, valueUpdate: "afterkeydown"' name="unit_cost">
+                        <input type="hidden" data-bind='value: unit_cost, valueUpdate: "afterkeydown"' name="unit_cost">
+                        @include('_partials.validation', [
+                        'invalid' => 'Enter amount',
+                      ])
                       </div>
                       <i id="vat-sales-info"><small><i class="ti ti-info-circle"></i> If VAT type is VAT Sales, include tax on amount.</small></i>
                     </td>
@@ -324,7 +335,6 @@
 
       if (!isValid) {
         e.preventDefault(); // Prevent form submission if any required field is empty
-        alert('Please fill in all required fields.');
       }
     });
   });
@@ -725,7 +735,7 @@ var ItemTotal = function() {
                 }
               });
               self.invStatus('draft');
-              $("#invoice-form")[0].submit();
+              document.getElementById('invoice-form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
             } else if (result.dismiss === "cancel") {
             }
           });

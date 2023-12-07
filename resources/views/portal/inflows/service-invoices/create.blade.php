@@ -100,6 +100,9 @@
                       <select name="item" class="serviceselect form-control mt-1" data-bind="value: item" required>
                         <option value="" selected disabled>Select Item</option>
                       </select>
+                      @include('_partials.validation', [
+                        'invalid' => 'Select Item'
+                      ])
                       <input type="hidden" name="itemText" class="itemText" data-bind="value: itemText">
                       <select name="vat_type" id="vat_type" class="form-control mt-1" data-bind="value: vat_type" required data-cy="vat_type">
                         <option value="" selected disabled>Select VAT Type</option>
@@ -107,14 +110,20 @@
                         <option value="VAT Zero_Rated">Zero Rated</option>
                         <option value="VAT Exempt">VAT Exempt</option>
                       </select>
+                      @include('_partials.validation', [
+                        'invalid' => 'Select VAT Type'
+                      ])
                     </td>
                     <td>
                       <input type="text" name="description" data-bind='value: description' data-cy="description" class="description form-control @error('description') is-invalid @enderror" value="{{ old('description') }}" placeholder="Enter item description.." required>
-                      @error('description')
+                      @include('_partials.validation', [
+                        'invalid' => 'Enter description'
+                      ])
+                      <!-- @error('description')
                         <span class="invalid-feedback" role="alert">
                           <strong>{{ $message }}</strong>
                         </span>
-                      @enderror
+                      @enderror -->
                       <table>
                         <tbody data-bind="foreach: breakdowns">
                             <tr>
@@ -125,7 +134,7 @@
                               <td>
                                 <input type="text" placeholder="quantity" data-bind='value: brk_qty' data-cy="brk_qty"
                                 class="form-control form-control-sm d-inline" style="width: 100%"
-                                onkeypress="validateInput(event)" />
+                                onkeypress="validateInput(event)" required/>
                               </td>
                               <td class="text-center">
                                 <a class="icon" href="javascript:void(0);" data-bind='click: $root.removeBreakline'><i class="ti ti-trash text-danger"></i></a>
@@ -137,11 +146,14 @@
                     </td>
                     <td>
                       <input type="number" data-cy="quantity" data-bind='value: quantity, valueUpdate: "afterkeydown"' class="form-control @error('quantity') is-invalid @enderror" style="width:60px;" placeholder="Quantity" min="1" step="0.1">
-                        @error('quantity')
+                        <!-- @error('quantity')
                           <span class="invalid-feedback" role="alert">
                             <strong>{{ $message }}</strong>
                           </span>
-                        @enderror
+                        @enderror -->
+                        @include('_partials.validation', [
+                          'invalid' => 'Enter quantity'
+                        ])
                     </td>
                     <td>
                       <div class="input-icon">
@@ -149,7 +161,10 @@
                           ₱
                         </span>
                         <input class="form-control display_cost" data-bind="value: displayCost, event: { input: updateMaskedNumber }" />
-                          <input type="hidden" data-bind='value: unit_cost, valueUpdate: "afterkeydown"' name="unit_cost">
+                        <input type="hidden" data-bind='value: unit_cost, valueUpdate: "afterkeydown"' name="unit_cost">
+                          @include('_partials.validation', [
+                            'invalid' => 'Enter Amount'
+                          ])
                       </div>
                       <i id="vat-sales-info"><small><i class="ti ti-info-circle"></i> If VAT type is VAT Sales, include tax on amount.</small></i>
                     </td>
@@ -651,7 +666,7 @@ var ItemTotal = function() {
                 }
               });
               self.invStatus('draft');
-              $("#invoice-form")[0].submit();
+              document.getElementById('invoice-form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
             } else if (result.dismiss === "cancel") {
             }
           });
