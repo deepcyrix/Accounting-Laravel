@@ -182,6 +182,17 @@ class SalesOrder extends Model
         });
         static::forceDeleted(function ($model) {
             $model->attachments()->delete();
+            foreach ($model->salesOrderItems()->withTrashed()->get() as $entry) {
+                $entry->forceDelete();
+            }
+
+            foreach ($model->signatories as $entry) {
+                $entry->forceDelete();
+            }
+
+            foreach ($model->statusFlags as $entry) {
+                $entry->delete();
+            }
         });
         //observer for model after restoring will also restore the child related data
         static::restoring(function ($model) {
