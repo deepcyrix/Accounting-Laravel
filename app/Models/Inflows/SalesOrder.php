@@ -179,6 +179,17 @@ class SalesOrder extends Model
             foreach ($model->salesOrderItems as $entry) {
                 $entry->delete();
             }
+
+            if($model->invoice){
+                $status = new StatusFlag([
+                    'name' => 'Approved by client',
+                    'remarks' => "Sales Order has been marked approved by client",
+                ]);
+                $model->statusFlags()->save($status);
+                $invoice = $model->invoice;
+                $invoice->sales_order_id = null;
+                $invoice->save();
+            }
         });
         static::forceDeleted(function ($model) {
             $model->attachments()->delete();
