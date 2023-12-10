@@ -281,6 +281,8 @@ class Invoice extends Model
                 $order->statusFlags()->save($status);
                 $model->sales_order_id = null;
                 $model->save();
+                tracelog($model, "dislinked to related order #$order->code");
+                tracelog($order, "dislinked to related invoice #$model->code");
             }
         });
         static::forceDeleted(function ($model) {

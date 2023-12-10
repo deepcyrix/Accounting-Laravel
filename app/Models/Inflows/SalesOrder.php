@@ -189,6 +189,8 @@ class SalesOrder extends Model
                 $invoice = $model->invoice;
                 $invoice->sales_order_id = null;
                 $invoice->save();
+                tracelog($model, "dislinked to related invoice #$invoice->code");
+                tracelog($invoice, "dislinked to related order #$model->code");
             }
         });
         static::forceDeleted(function ($model) {
