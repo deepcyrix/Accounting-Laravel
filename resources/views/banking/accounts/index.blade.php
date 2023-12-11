@@ -1,4 +1,4 @@
-@extends('_layouts.portal')
+@extends('_layouts.'.userside())
 
 @section('title', 'Bank Accounts')
 
@@ -21,7 +21,7 @@
         </a>
       @endcan
       @canAny(['batch-delete bankaccounts', 'export bankaccounts'])
-        @include('_partials.drop-actions', ['xlxs' => route('portal.reports.bank-accounts-xlsx')])
+        @include('_partials.drop-actions', ['xlxs' => route(userside(). '.reports.bank-accounts-xlsx')])
       @endcan
     </div>
   </div>
@@ -31,7 +31,7 @@
 <div class="container-fluid">
   @widget('bank_account')
   <div id="tag_container">
-    @include('portal.banking.bank-accounts.table')
+    @include('banking.accounts.table')
   </div>
 </div>
 @endsection
@@ -121,7 +121,7 @@
             ])
           </div>
           <div class="mb-3">
-            <label class="form-label" id="bb-label">Balance</label>
+            <label class="form-label" id="bb-label">Opening Balance</label>
             <input type="text" id="bb_balance" step="0.01" class="maskedInput form-control" name="" placeholder="Balance" value="0.00" data-hidden-input="amount_fieldx">
             <input type="hidden" id="amount_fieldx" name="balance" />
             @include('_partials.validation', [
@@ -141,7 +141,7 @@
 @endsection
 
 @section('modals')
-@include('_partials.modals.batch-delete', ['url' => route('portal.bank-accounts.batchDelete')])
+@include('_partials.modals.batch-delete', ['url' => route(userside() . '.bank-accounts.batchDelete')])
 @include('_partials.modals.delete', ['entity' => 'Bank'])
 @endsection
 
@@ -176,7 +176,7 @@
 
 <script>
   $(document).on('click', '.store-record', function () {
-    var url = route('portal.bank-accounts.store');
+    var url = route('{{ userside() }}' + '.bank-accounts.store');
     var offcanvas = $('#offcanvas-form');
 
     $('#form-title').text('Add Bank Account');
@@ -204,13 +204,13 @@
   $(document).on('click', '.update-record', function () {
     var mod_id = $(this).data('id');
     var offcanvas = $('#offcanvas-form');
-    var url = route('portal.bank-accounts.update', mod_id);
+    var url = route('{{ userside() }}' + '.bank-accounts.update', mod_id);
 
     $('#form-title').text('Edit Bank Account');
     offcanvas.attr('action', url);
     offcanvas.find('input[name=_method]').val('PATCH');
 
-    $.get(route('portal.bank-accounts.edit', mod_id), function (data) {
+    $.get(route('{{ userside() }}' + '.bank-accounts.edit', mod_id), function (data) {
       offcanvas.find('#bank_id').val(data[0].bank_id).trigger('change');
       offcanvas.find('#account_number').val(data[1]);
       offcanvas.find('#routing_number').val(data[0].routing_number);

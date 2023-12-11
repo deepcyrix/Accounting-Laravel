@@ -1,4 +1,4 @@
-@extends('_layouts.portal')
+@extends('_layouts.'.userSide())
 
 @section('title', 'Bank Transactions')
 
@@ -107,11 +107,11 @@
             <div class="row">
               <div class="col-5 me-0">
                 <div class="form-floating">
-                  <input type="hidden" name="rec_bank_account" id="rec_bank_account" value="{{ $latestAcct->id }}">
+                  <input type="hidden" name="rec_bank_account" id="rec_bank_account" value="{{ $bankAcct->id }}">
                   <select class="form-select filter-select" name="bank_account_id" id="sel_bank_account" aria-label="Select Bank Account">
                     <option value="" selected disabled>--</option>
                     @foreach($bankAccounts as $bankAcct)
-                    <option data-filter="{{$bankAcct->bank_filter}}" value="{{ vaultin($bankAcct->id) }}" {{ $latestAcct->id == $bankAcct->id? 'selected':'' }}>{{ $bankAcct->bank_filter }}</option>
+                    <option data-filter="{{$bankAcct->bank_filter}}" value="{{ vaultin($bankAcct->id) }}" {{ $bankAcct->id == vaultout(request()->bank_account_id)? 'selected':'' }}>{{ $bankAcct->bank_filter }}</option>
                     @endforeach
                   </select>
                   <label for="sel_bank_account">Bank Account</label>
@@ -188,21 +188,21 @@
         <div class="card-body d-flex flex-column">
           <div class="my-2 d-flex align-items-center">
             <div class="fw-bold" style="font-size: 0.89rem">
-              @if($latestAcct->latestEntry->status == 'confirmed')
+              @if($bankAcct->latestEntry->status == 'confirmed')
                 <span class="text-blue">Confirmed Balance:</span>
               @else
-                <span class="text-blue">{{ $latestAcct->balances()->count() > 1? 'Running': 'Beginning' }} Balance:</span>
+                <span class="text-blue">{{ $bankAcct->balances()->count() > 1? 'Running': 'Beginning' }} Balance:</span>
               @endif
               <span class="text-azure">{{ date('F j, Y', strtotime($acctDate)) }}</span>
               <a class="fs-3 edit-bal" id="view-balance-history" data-bs-toggle="modal" data-bs-target="#balance-history"><i class="ti ti-list-search" data-bs-toggle="tooltip" data-bs-placement="top" title="" data-bs-original-title="View Account Balance History"></i></a>
             </div>
             <div id="beg_bal" class="fs-3 ms-auto me-2">
-              {{ $latestAcct->currency->symbol }}
+              {{ $bankAcct->currency->symbol }}
               <span id="current_bal">{{ format2dec($acctBalance) }}
               </span>
             </div>
-            @if($latestAcct->beginning_entry)
-              <a class="fs-3 me-1 edit-bal" href="" data-bs-toggle="modal" data-bs-target="{{ $latestAcct->balances()->count() > 1? '#modal-editcb' : '#modal-editbb'}}">
+            @if($bankAcct->beginning_entry)
+              <a class="fs-3 me-1 edit-bal" href="" data-bs-toggle="modal" data-bs-target="{{ $bankAcct->balances()->count() > 1? '#modal-editcb' : '#modal-editbb'}}">
                 <i class="ti ti-edit" data-bs-toggle="tooltip" data-bs-placement="top" title="" data-bs-original-title="Edit Latest Running Balance"></i>
               </a>
             @else
@@ -238,17 +238,17 @@
                 <div class="dropdown me-1">
                   <a name="perPage" href="#" class="btn dropdown-toggle" data-bs-toggle="dropdown">Per page {{ request('perPage', '20') }}</a>
                   <div class="dropdown-menu">
-                    <a class="dropdown-item" href="{{ route('portal.bank-transactions.show', [vaultin($latestAcct->id), 'perPage' => 10]) }}">10</a>
-                    <a class="dropdown-item" href="{{ route('portal.bank-transactions.show', [vaultin($latestAcct->id), 'perPage' => 20]) }}">20</a>
-                    <a class="dropdown-item" href="{{ route('portal.bank-transactions.show', [vaultin($latestAcct->id), 'perPage' => 50]) }}">50</a>
-                    <a class="dropdown-item" href="{{ route('portal.bank-transactions.show', [vaultin($latestAcct->id), 'perPage' => 100]) }}">100</a>
+                    <a class="dropdown-item" href="{{ route(userSide(). '.bank-transactions.show', [vaultin($bankAcct->id), 'perPage' => 10]) }}">10</a>
+                    <a class="dropdown-item" href="{{ route(userSide(). '.bank-transactions.show', [vaultin($bankAcct->id), 'perPage' => 20]) }}">20</a>
+                    <a class="dropdown-item" href="{{ route(userSide(). '.bank-transactions.show', [vaultin($bankAcct->id), 'perPage' => 50]) }}">50</a>
+                    <a class="dropdown-item" href="{{ route(userSide(). '.bank-transactions.show', [vaultin($bankAcct->id), 'perPage' => 100]) }}">100</a>
                   </div>
                 </div>
                 <button type="button" class="btn btn-outline-primary mx-1" id="filter-btn">
                   <i class="ti ti-filter icon me-0"></i>
                 </button>
                 @can('export banktransactions')
-                  <a class="btn btn-outline-primary mx-1" href="{{ route('portal.reports.transactions-xlsx') }}">
+                  <a class="btn btn-outline-primary mx-1" href="{{ route(userSide(). '.reports.transactions-xlsx') }}">
                     <i class="ti ti-database-export me-1"></i> Export
                   </a>
                 @endcan
@@ -318,7 +318,7 @@
               </div>
             </div>
           </div>
-          @include('portal.banking.transactions.table')
+          @include('banking.transactions.table')
         </div>
       </div>
     </div>
@@ -336,12 +336,12 @@
     <form action="" id="update-form" method="POST" enctype="multipart/form-data">
       @csrf
       @method('PATCH')
-      <input type="hidden" name="bank_account_id" value="{{ $latestAcct->id }}">
+      <input type="hidden" name="bank_account_id" value="{{ $bankAcct->id }}">
     <div>
       <input type="hidden" name="txntype" id="txntype">
       <div class="mb-3">
         <label class="form-label">Bank Code</label>
-        <h4 class="bank_filter">{{ $latestAcct->bank_filter }}</h4>
+        <h4 class="bank_filter">{{ $bankAcct->bank_filter }}</h4>
       </div>
       <div class="mb-3">
         <label class="form-label required">Transaction Date</label>
@@ -407,12 +407,12 @@
 @endsection
 
 @section('modals')
-@include('_partials.modals.batch-delete', ['url' => route('portal.bank-transactions.batchDelete')])
+@include('_partials.modals.batch-delete', ['url' => route(userSide(). '.bank-transactions.batchDelete')])
 @include('_partials.modals.delete', ['entity' => 'Bank Transaction'])
 
 <div class="modal modal-blur fade" id="entity-import" tabindex="-1" role="dialog" aria-hidden="true">
   <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
-    <form id="batch-import-form" action="{{ route('portal.bank-transactions.import') }}" method="POST" enctype="multipart/form-data">
+    <form id="batch-import-form" action="{{ route(userSide(). '.bank-transactions.import') }}" method="POST" enctype="multipart/form-data">
     @csrf
       <div class="modal-content">
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -429,7 +429,7 @@
             <div class="input-group custom-file-button">
               <label class="input-group-text" for="inputGroupFile"><i class="ti ti-cloud-upload icon"></i></label>
               <input type="file" class="form-control" name="importfile" id="inputGroupFile">
-              <input type="hidden" name="bank_account_id" value="{{ vaultin($latestAcct->id) }}">
+              <input type="hidden" name="bank_account_id" value="{{ vaultin($bankAcct->id) }}">
             </div>
             <small class="text-muted form-text">Please upload file less than 25 MB.</small>
         </div>
@@ -463,7 +463,7 @@
       </div>
       <div class="modal-footer">
         <div class="w-100">
-          <form id="modal-confirm-form" class="needs-validation" novalidate action="{{ route('portal.bank-accounts.confirm') }}" method="POST">
+          <form id="modal-confirm-form" class="needs-validation" novalidate action="{{ route(userSide(). '.bank-accounts.confirm') }}" method="POST">
             @csrf
             <input type="hidden" name="beb_date" id="beb_date">
             <input type="hidden" name="bank_account_id" id="bank_account_idx">
@@ -513,7 +513,7 @@
       </div>
       <div class="modal-footer">
         <div class="w-100">
-          <form id="modal-unconfirm-form" action="{{ route('portal.bank-accounts.unconfirm') }}" method="POST">
+          <form id="modal-unconfirm-form" action="{{ route(userSide(). '.bank-accounts.unconfirm') }}" method="POST">
             @csrf
             <input type="hidden" name="beb_date" id="beb_datex">
             <input type="hidden" name="bank_account_id" id="bank_account_idxx">
@@ -585,13 +585,13 @@
         <h5 class="modal-title">Set Beginning Balance</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
-      <form action="{{ route('portal.bank-accounts.updateBeginning') }}" method="POST">
+      <form action="{{ route(userSide(). '.bank-accounts.updateBeginning') }}" method="POST">
         @csrf
         <div class="modal-body">
           <div class="mb-3">
             <label class="form-label">Bank Code</label>
-            <input type="hidden" name="bank_account_id" value="{{ vaultin($latestAcct->id) }}">
-            <h4 class="bank_filter">{{ $latestAcct->bank_filter }}</h4>
+            <input type="hidden" name="bank_account_id" value="{{ vaultin($bankAcct->id) }}">
+            <h4 class="bank_filter">{{ $bankAcct->bank_filter }}</h4>
           </div>
           <div class="mb-3">
             <label class="form-label required">Balance Date</label>
@@ -602,7 +602,7 @@
             </div>
           </div>
           <div class="mb-3">
-            <label class="form-label required">Balance ({{ $latestAcct->currency->iso_code }})</label>
+            <label class="form-label required">Balance ({{ $bankAcct->currency->iso_code }})</label>
             <input type="number" id="modal-bb-balance" step="0.01" class="form-control" name="balance" placeholder="Balance" value="{{ $acctBalance }}">
           </div>
         </div>
@@ -622,13 +622,13 @@
         <h5 class="modal-title">Set Current Balance</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
-      <form action="{{ route('portal.bank-accounts.updateCurrent') }}" method="POST">
+      <form action="{{ route(userSide(). '.bank-accounts.updateCurrent') }}" method="POST">
         @csrf
         <div class="modal-body">
           <div class="mb-3">
             <label class="form-label">Bank Code</label>
-            <input type="hidden" name="bank_account_id" value="{{ vaultin($latestAcct->id) }}">
-            <h4 class="bank_filter">{{ $latestAcct->bank_filter }}</h4>
+            <input type="hidden" name="bank_account_id" value="{{ vaultin($bankAcct->id) }}">
+            <h4 class="bank_filter">{{ $bankAcct->bank_filter }}</h4>
           </div>
           <div class="mb-3">
             <label class="form-label required">Balance Date</label>
@@ -639,7 +639,7 @@
             </div>
           </div>
           <div class="mb-3">
-            <label class="form-label required">Balance ({{ $latestAcct->currency->iso_code }})</label>
+            <label class="form-label required">Balance ({{ $bankAcct->currency->iso_code }})</label>
             <input type="number" id="modal-bb-balance" step="0.01" class="form-control" name="balance" placeholder="Balance" value="{{ $acctBalance }}">
           </div>
         </div>
@@ -833,15 +833,15 @@
 <script>
 
 $('#sel_bank_account').on('change', function (data) {
-  var id = $('#sel_bank_account').find(":selected").val();
-  $('#selform').attr('action', route('portal.bank-transactions.show', id))
+  var cipher = $('#sel_bank_account').find(":selected").val();
+  $('#selform').attr('action', route('{{ userSide() }}' + '.bank-transactions.index', cipher))
   $('#selform').submit()
 })
 
 $('#sel_year').on('change', function (data) {
-  var id = $('#sel_bank_account').find(":selected").val();
+  var cipher = $('#sel_bank_account').find(":selected").val();
   var year = $('#sel_year').find(":selected").val();
-  var actionUrl = route('portal.bank-transactions.show', id) + '?year=' + year;
+  var actionUrl = route('{{ userSide() }}' + '.bank-transactions.index', cipher) + '?year=' + year;
 
   $('#selform').attr('action', actionUrl)
   $('#selform').submit()
@@ -865,7 +865,7 @@ $('#sel_year').on('change', function (data) {
       modal.find('#beb_date').val(bebdate);
       modal.find('#bank_account_idx').val(bankAccount);
 
-      $.get(route('portal.bank-transactions.fetchDayTransactions', [bankAccount, bebdate]), function (data) {
+      $.get(route('{{ userSide() }}' + '.bank-transactions.fetchDayTransactions', [bankAccount, bebdate]), function (data) {
         const transactions = data.transactions;
         $('#bebdate_label').text('Transaction Date: ' + data.transactions[0].formattedDate);
         const selectElement = document.getElementById("transactionDropdown");
@@ -896,7 +896,7 @@ $('#sel_year').on('change', function (data) {
 
 <script>
   $(document).on('click', '.store-record', function () {
-    var url = route('portal.bank-transactions.store');
+    var url = route('{{ userSide() }}' + '.bank-transactions.store');
     $('input[name="_method"]').val('POST'); //Remove PATCH method
     $('#update-form').attr('action',url);
 
@@ -961,11 +961,11 @@ $('#sel_year').on('change', function (data) {
 <script>
   $(document).on('click', '.edit-record', function () {
     var id = $(this).data('id');
-    var url = route('portal.bank-transactions.update',id);
+    var url = route('{{ userSide() }}' + '.bank-transactions.update',id);
     $('#update-form').attr('action',url);
     $('#update-form').find('input[name=_method]').val('PATCH');
     //Fetch the json data
-    $.get(route('portal.bank-transactions.edit', id), function (data) {
+    $.get(route('{{ userSide() }}' + '.bank-transactions.edit', id), function (data) {
       $('input[name="date"]').val(data.formattedDate);
       $('textarea[name="desc"]').val(data.desc);
 
@@ -1017,14 +1017,14 @@ $('#sel_year').on('change', function (data) {
     $('#group_date').val($(this).data('group'));
     $('#group_datex').html($(this).data('group'));
     let bank_id = $('#cipher_code').val();
-    myDropzone.options.url = route('portal.bank-transactions.uploadStatement', bank_id);
+    myDropzone.options.url = route('{{ userSide() }}' + '.bank-transactions.uploadStatement', bank_id);
   });
 </script>
 <script>
   $(document).on('click','#datePeriod_btn',function(e){
     $('.cipher_code').val($(this).data('id'));
     let bank_id = $('.cipher_code').val();
-    myDropzone2.options.url = route('portal.bank-transactions.multipleUpload', bank_id);
+    myDropzone2.options.url = route('{{ userSide() }}' + '.bank-transactions.multipleUpload', bank_id);
 
   });
 </script>
@@ -1129,7 +1129,7 @@ $('#sel_year').on('change', function (data) {
     bank_account_id = $('#rec_bank_account').val();
     var htmlList ='';
     $.ajax({
-      url: route('portal.bank-transactions.fetchBalanceHistory'),
+      url: route('{{ userSide() }}' + '.bank-transactions.fetchBalanceHistory'),
       type: "POST",
       data:{
         bank_account_id: bank_account_id,
@@ -1182,7 +1182,7 @@ $('#sel_year').on('change', function (data) {
     bank_account_id = $('#rec_bank_account').val();
     var htmlList ='';
     $.ajax({
-      url: route('portal.bank-transactions.fetchBankStatement'),
+      url: route('{{ userSide() }}' + '.bank-transactions.fetchBankStatement'),
       type: "POST",
       data:{
         xyear: $('#sel_year').val(),
@@ -1201,7 +1201,7 @@ $('#sel_year').on('change', function (data) {
                           <h4>`+ key +`</h4>
                         </div>`
             response.grouped[key].forEach(function(item) {
-              url = route('portal.media-files.retrieve', item.uuid);
+              url = route('{{ userSide() }}' + '.media-files.retrieve', item.uuid);
               htmlList += `<div class="mb-2">
                             <a href="`+ url +`" id="bs-file-item" target="_blank">
                               <i class="ti ti-file-text me-2"></i>
