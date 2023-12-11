@@ -144,6 +144,7 @@
                             </div>
                         </td>
                       </tr>
+                      <input type="hidden" name="liquidation_flag" value="1" id="liquidation_flag">
                       @else
                       <tr>
                         <td class="col-3 trlabel ps-2 no-bb">Budget Amount:<x-req /></td>
@@ -163,7 +164,6 @@
                         </td>
                       </tr>
                       @endif
-                      <input type="hidden" name="liquidation_flag" value="1" id="liquidation_flag">
                       <input type="hidden" name="status" value="draft" id="ca_status">
                     </tbody>
                   </table>
