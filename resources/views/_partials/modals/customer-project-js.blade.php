@@ -89,8 +89,9 @@
       type: 'GET',
       url: '/get-customer-details/' + customer_id,
     }).then(function(response) {
-      var selectedOption = new Option(response.customer.entry, response.customer.id, true, true);
-      custElmt.append(selectedOption).trigger('change');
+      // var selectedOption = new Option(response.customer.entry, response.customer.id, true, true);
+      // custElmt.append(selectedOption).trigger('change');
+      custElmt.val(response.customer.id).trigger('change');
       $('#customer-details').removeClass('d-none');
       var editLink = $('#edit-link');
       if (!editLink.is(":visible")) {
