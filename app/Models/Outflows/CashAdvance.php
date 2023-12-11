@@ -155,6 +155,17 @@ class CashAdvance extends Model
             foreach ($model->liquidations as $entry) {
                 $entry->delete();
             }
+
+            if($model->paymentRequest){
+                $paymentRequest = $model->paymentRequest;
+                $model->status = 'uploaded';
+                $model->uploaded_date = date('Y-m-d H:i:s');
+                $model->payment_request_id = null;
+                $model->save();
+
+                tracelog($paymentRequest, "dislinked to related cash advance #$model->code");
+                tracelog($model, "dislinked to related Payment Request #$paymentRequest->code");
+            }
         });
 
         static::forceDeleted(function ($model) {

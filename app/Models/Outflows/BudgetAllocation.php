@@ -126,10 +126,14 @@ class BudgetAllocation extends Model
                 $entry->delete();
             }
         });
-        //observer for model in force deleting will also delete the child related data
-        // static::forceDeleted(function ($model){
-        //     $model->mediaFiles()->delete();
-        // });
+
+        static::forceDeleted(function ($model) {
+            $model->attachments()->delete();
+
+            foreach ($model->allocationItems()->withTrashed()->get() as $entry) {
+                $entry->forceDelete();
+            }
+        });
         //observer for model after restoring will also restore the child related data
         static::restoring(function ($model) {
             foreach ($model->allocationItems()->withTrashed()->get() as $entry) {
