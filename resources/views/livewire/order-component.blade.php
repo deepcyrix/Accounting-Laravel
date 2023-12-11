@@ -18,12 +18,12 @@
                 <tr class="default-pos" wire:key="{{ $itemIndex }}" valign="top">
                   <td>
                     <div class="grow-wrap">
-                      <input class="description form-control" wire:model="itemArray.{{ $itemIndex }}.item" placeholder="enter item.." value="{{ $item['item'] }}">
+                      <input class="description form-control" wire:model.live="itemArray.{{ $itemIndex }}.item" value="{{ $item['item'] }}">
                     </div>
                   </td>
                   <td>
                     <div class="grow-wrap">
-                      <input class="description form-control" wire:model="itemArray.{{ $itemIndex }}.description" placeholder="write item description.." value="{{ $item['description'] }}">
+                      <input class="description form-control" wire:model.live="itemArray.{{ $itemIndex }}.description" value="{{ $item['description'] }}">
                       <table>
                         <tbody>
                           @foreach ($item['breakdowns'] as $breakIndex => $break)
@@ -31,12 +31,12 @@
                               <td>
                                 <input placeholder="description"
                                 class="form-control form-control-sm d-inline" style="width: 100%"
-                                wire:model="itemArray.{{ $itemIndex }}.breakdowns.{{ $breakIndex }}.brk_desc" value="{{ $break['brk_desc'] }}"/>
+                                wire:model.live="itemArray.{{ $itemIndex }}.breakdowns.{{ $breakIndex }}.brk_desc" value="{{ $break['brk_desc'] }}"/>
                               </td>
                               <td>
                                 <input type="text" placeholder="quantity"
                                 class="form-control form-control-sm d-inline" style="width: 100%"
-                                wire:model="itemArray.{{ $itemIndex }}.breakdowns.{{ $breakIndex }}.brk_qty"
+                                wire:model.live="itemArray.{{ $itemIndex }}.breakdowns.{{ $breakIndex }}.brk_qty"
                                 value="{{ $break['brk_qty'] }}"
                                 />
                               </td>
@@ -51,17 +51,17 @@
                     </div>
                   </td>
                   <td>
-                    <input type="number" class="form-control" wire:model="itemArray.{{ $itemIndex }}.quantity" placeholder="quantity" value="{{ $item['quantity']}}">
+                    <input type="number" class="form-control" wire:model.live="itemArray.{{ $itemIndex }}.quantity" value="{{ $item['quantity']}}">
                   </td>
                   <td>
                     <input class="maskedInput form-control"
-                    data-hidden-input="unit_cost" placeholder="0.00" required
-                    wire:model="itemArray.{{ $itemIndex }}.unit_cost_display" value="{{ $item['unit_cost'] }}"/>
+                    data-hidden-input="unit_cost" placeholder="Amount" required
+                    wire:model.live="itemArray.{{ $itemIndex }}.unit_cost_display" value="{{ $item['unit_cost'] }}"/>
 
                     <input type="hidden" id="unit_cost" name="unit_cost"
-                    wire:model="itemArray.{{ $itemIndex }}.unit_cost"
+                    wire:model.live="itemArray.{{ $itemIndex }}.unit_cost"
                     value="{{ $item['unit_cost'] }}" />
-                    {{-- <input type="text" class="form-control" wire:model="itemArray.{{ $itemIndex }}.unit_cost" value="{{ $item['unit_cost'] }}"> --}}
+                    {{-- <input type="text" class="form-control" wire:model.live="itemArray.{{ $itemIndex }}.unit_cost" value="{{ $item['unit_cost'] }}"> --}}
                   </td>
                   <td>
                     <input type="hidden" value="{{ $item['subtotal'] }}">

@@ -174,14 +174,14 @@ class BaseInvoiceController extends Controller
         try {
             $invoice = new $this->moduleClass();
             $invoice->category = $this->getCategory();
-            if ($this->getCategory() == 'progress-billing') {
-                $isValidDownJson = Str::isJson($request->downpayments);
-                if (!$isValidDownJson) {
-                    return redirect()
-                        ->back()
-                        ->withWarning("$this->ucModuleSingle Percentage contain invalid format.");
-                }
-            }
+            // if ($this->getCategory() == 'progress-billing') {
+            //     $isValidDownJson = Str::isJson($request->downpayments);
+            //     if (!$isValidDownJson) {
+            //         return redirect()
+            //             ->back()
+            //             ->withWarning("$this->ucModuleSingle Percentage contain invalid format.");
+            //     }
+            // }
             $invoice->remarks = $request->remarks;
             $this->storeInvoice($invoice, $request);
             createSignatories($invoice, $request);

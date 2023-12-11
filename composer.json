@@ -40,7 +40,7 @@
         "laravel/tinker": "^2.5",
         "league/flysystem-aws-s3-v3": "^3.10",
         "league/flysystem-sftp-v3": "^3.0",
-        "livewire/livewire": "^2.12",
+        "livewire/livewire": "^3.0",
         "monarobase/country-list": "^3.3",
         "orangehill/iseed": "3.0.2",
         "predis/predis": "^2.2",

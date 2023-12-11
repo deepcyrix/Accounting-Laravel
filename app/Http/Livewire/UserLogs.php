@@ -10,10 +10,10 @@ class UserLogs extends Component
 {
     public $amount = 10; // initial number of data to load
 
-    public function authorize()
-    {
-        return auth()->check(); // Allow access only for authenticated users
-    }
+    // public function authorize()
+    // {
+    //     return auth()->check(); // Allow access only for authenticated users
+    // }
 
     public function render()
     {

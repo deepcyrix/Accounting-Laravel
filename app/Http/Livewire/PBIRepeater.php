@@ -18,8 +18,9 @@ class PBIRepeater extends Component
 
     public function updatedItemArray($value,$index)
     {
-        // $nestedData = explode(".", $index);
+        $nestedData = explode(".", $index);
         // $this->autoFill($nestedData[0]);
+        $this->dispatch('item-update', value: $this->itemArray[$nestedData[0]]['unit_cost'], type: $this->itemArray[$nestedData[0]]['vat_type']);
         // $this->formatUnitCost();
         // $this->calculateTotals();
     }
@@ -48,15 +49,12 @@ class PBIRepeater extends Component
             $this->itemArray[$index]['amount'] = $project->amount;
             $this->itemArray[$index]['unit_cost_display'] = $term?->amount;
             $this->itemArray[$index]['unit_cost'] = $term?->amount;
+            $this->itemArray[$index]['subtotal'] = $term?->amount;
+            $this->itemArray[$index]['quantity'] = $term?->percentage;
             $this->termArray = $project->terms;
 
-            $this->emit('item-update');
+            $this->dispatch('item-update', value: $term?->amount, type: $this->itemArray[$index]['vat_type']);
         }
-    }
-
-    public function computePercent($index)
-    {
-
     }
 
     public function addBreakRow($index)
@@ -81,6 +79,7 @@ class PBIRepeater extends Component
             'description' => '',
             'amount' => 0.00,
             'percentage' => null,
+            'quantity' => null,
             'unit_cost' => null,
             'unit_cost_display' => null,
             'subtotal' => null,

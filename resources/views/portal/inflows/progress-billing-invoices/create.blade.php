@@ -271,7 +271,7 @@
       </div>
     </div>
     <div class="col-3">
-      @include('_partials.form-group-buttons', ['hasKnockout' => true])
+      @include('_partials.form-group-buttons', ['hasKnockout' => false])
     </div>
   </div>
 </div>
@@ -319,6 +319,60 @@
 @include('_partials.forms.fields.basic-ckeditor', ['field_id' => 'public-notes-editor'])
 @include('_partials.jshelpers.currency-format-js')
 @include('_partials.amount-masking-js')
+
+<script>
+  $('#draft-btn').click(function() {
+    Swal.fire({
+      title: "Are you sure to submit form?",
+      text: "Confirm to proceed..",
+      icon: "question",
+      showCancelButton: true,
+      confirmButtonText: "Yes, submit!",
+      cancelButtonText: "No, cancel!",
+      reverseButtons: true,
+      }).then(function(result) {
+      if (result.value) {
+        $('#invStatus').val('draft');
+        $("#invoice-form")[0].submit();
+      } else if (result.dismiss === "cancel") {
+      }
+    });
+  });
+  $('#submit-btn').click(function() {
+      Swal.fire({
+        title: "Are you sure to submit form?",
+        text: "Confirm to proceed..",
+        icon: "question",
+        showCancelButton: true,
+        confirmButtonText: "Yes, submit!",
+        cancelButtonText: "No, cancel!",
+        reverseButtons: true,
+        }).then(function(result) {
+        if (result.value) {
+          $('#invStatus').val('sent');
+          $("#invoice-form")[0].submit();
+        } else if (result.dismiss === "cancel") {
+        }
+      });
+  });
+  $('#reset-btn').click(function() {
+      Swal.fire({
+        title: "Are you sure to reset form?",
+        text: "You will lose unsaved changes..",
+        icon: "question",
+        showCancelButton: true,
+        confirmButtonText: "Yes, reset!",
+        cancelButtonText: "No, cancel!",
+        reverseButtons: true,
+        }).then(function(result) {
+        if (result.value) {
+          toastr.success('Form Reset!', 'Success!', { "progressBar": true });
+          $("#invoice-form")[0].reset();
+        } else if (result.dismiss === "cancel") {
+        }
+      });
+    });
+</script>
 <script type="text/javascript">
   $(".atcselect").select2({
     dropdownAutoWidth: true,
