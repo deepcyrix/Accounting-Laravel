@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Advances\LiquidationStoreRequest;
 use App\Models\MediaFile;
 use App\Models\Outflows\Liquidation;
+use App\Models\Outflows\ProjectLiquidation;
 use App\Notifications\StatusChangedNotification;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
@@ -77,7 +78,7 @@ class BaseLiquidationController extends Controller
         for ($i = 1; $i < $count; $i++) {
             if ($request->has('lq_item_group.' . $i . '.lq_id')) {
                 $lq_id = $request->lq_item_group[$i]['lq_id'];
-                $lq = $this->moduleClass::find($lq_id);
+                $lq = $this->subModuleClass::find($lq_id);
             } else {
                 $lq = new $this->subModuleClass();
                 $lq->$advanceField = $advanceEntry->id;

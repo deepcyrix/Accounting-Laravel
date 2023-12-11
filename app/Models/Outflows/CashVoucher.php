@@ -122,13 +122,22 @@ class CashVoucher extends Model
         parent::boot();
 
         static::deleting(function ($model) {
+            foreach ($model->cashItems as $entry) {
+                $entry->delete();
+            }
         });
 
         static::forceDeleted(function ($model) {
             $model->attachments()->delete();
 
-            foreach ($model->cashItems as $entry) {
-                $entry->delete();
+            foreach ($model->cashItems()->withTrashed()->get() as $entry) {
+                $entry->forceDelete();
+            }
+        });
+
+        static::restoring(function ($model) {
+            foreach ($model->cashItems()->withTrashed()->get() as $entry) {
+                $entry->restore();
             }
         });
 

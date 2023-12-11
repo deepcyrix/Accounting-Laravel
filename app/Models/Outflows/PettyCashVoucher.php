@@ -119,11 +119,23 @@ class PettyCashVoucher extends Model
     {
         parent::boot();
 
+        static::deleting(function ($model) {
+            foreach ($model->pettyCashItems as $entry) {
+                $entry->delete();
+            }
+        });
+
         static::forceDeleted(function ($model) {
             $model->attachments()->delete();
 
-            foreach ($model->pettyCashItems as $entry) {
-                $entry->delete();
+            foreach ($model->pettyCashItems()->withTrashed()->get() as $entry) {
+                $entry->forceDelete();
+            }
+        });
+
+        static::restoring(function ($model) {
+            foreach ($model->pettyCashItems()->withTrashed()->get() as $entry) {
+                $entry->restore();
             }
         });
 

@@ -145,11 +145,17 @@ class CheckVoucher extends Model
     {
         parent::boot();
 
+        static::deleting(function ($model) {
+            foreach ($model->checkItems as $entry) {
+                $entry->delete();
+            }
+        });
+
         static::forceDeleted(function ($model) {
             $model->attachments()->delete();
 
-            foreach ($model->checkItems as $entry) {
-                $entry->delete();
+            foreach ($model->checkItems()->withTrashed()->get() as $entry) {
+                $entry->forceDelete();
             }
         });
 

@@ -645,6 +645,7 @@ class BaseCashAdvanceController extends Controller
                 ->withWarning("$this->ucModuleSingle entry cannot be restored!");
         }
         $cv->restore();
+        tracelog($cv, 'restored');
 
         return redirect()
             ->route($this->getReturnPath('archives'))
@@ -664,6 +665,7 @@ class BaseCashAdvanceController extends Controller
             }
             $lq->liquidations()->restore();
             $lq->restore();
+            tracelog($lq, 'restored');
         }
 
         return redirect()

@@ -150,5 +150,25 @@ class CashAdvance extends Model
             $num = self::withTrashed()->whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
             $model->code = date('ymd') . str_pad($num, 6, '0', STR_PAD_LEFT);
         });
+
+        static::deleting(function ($model) {
+            foreach ($model->liquidations as $entry) {
+                $entry->delete();
+            }
+        });
+
+        static::forceDeleted(function ($model) {
+            $model->attachments()->delete();
+
+            foreach ($model->liquidations()->withTrashed()->get() as $entry) {
+                $entry->forceDelete();
+            }
+        });
+
+        static::restoring(function ($model) {
+            foreach ($model->liquidations()->withTrashed()->get() as $entry) {
+                $entry->restore();
+            }
+        });
     }
 }
