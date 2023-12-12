@@ -46,5 +46,11 @@
       'icon' => 'users'
     ])
     @endcan
+    @include('_partials.sidemenu-item', [
+      'route' => 'portal.organization.users',
+      'label' => 'Users',
+      'description' => 'Manage all organization users',
+      'icon' => 'users'
+    ])
   </div>
 </div>

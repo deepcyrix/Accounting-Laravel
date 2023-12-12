@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Banking\BalanceController;
 use App\Http\Controllers\Banking\BankAccountController;
 use App\Http\Controllers\Banking\BankTransactionController;
 use Illuminate\Support\Facades\Route;
@@ -18,6 +19,11 @@ Route::group(['prefix'=>'portal/banking', 'middleware'=> ['type:clientend',
         Route::patch('{id}/toggle', 'toggleActive')->name('toggleActive');
     });
     Route::resource('bank-accounts', BankAccountController::class)->except(['create', 'show']);
+
+    Route::controller(BalanceController::class)->prefix('bank-balances')
+    ->name('bank-balances.')->group(function () {
+        Route::get('{id}/balance-history', 'index')->name('index');
+    });
 
     Route::controller(BankTransactionController::class)->prefix('bank-transactions')
     ->name('bank-transactions.')->group(function () {
