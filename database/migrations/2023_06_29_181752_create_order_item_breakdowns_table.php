@@ -21,6 +21,7 @@ return new class extends Migration {
             $table->string('description');
             $table->string('qty');
             $table->timestamps();
+            $table->softDeletes();
         });
     }
 

@@ -270,9 +270,35 @@ class Invoice extends Model
             foreach ($model->invoiceItems as $entry) {
                 $entry->delete();
             }
+
+            //Invoice will unrelated to Sales Order
+            if($model->sales_order_id != null){
+                $order = $model->salesOrder;
+                $status = new StatusFlag([
+                    'name' => 'Approved by client',
+                    'remarks' => "Sales Order has been marked approved by client",
+                ]);
+                $order->statusFlags()->save($status);
+                $model->sales_order_id = null;
+                $model->save();
+                tracelog($model, "dislinked to related order #$order->code");
+                tracelog($order, "dislinked to related invoice #$model->code");
+            }
         });
         static::forceDeleted(function ($model) {
             $model->attachments()->delete();
+
+            foreach ($model->invoiceItems()->withTrashed()->get() as $entry) {
+                $entry->forceDelete();
+            }
+
+            foreach ($model->signatories as $entry) {
+                $entry->forceDelete();
+            }
+
+            foreach ($model->statusFlags as $entry) {
+                $entry->delete();
+            }
         });
         //observer for model after restoring will also restore the child related data
         static::restoring(function ($model) {

@@ -179,9 +179,33 @@ class SalesOrder extends Model
             foreach ($model->salesOrderItems as $entry) {
                 $entry->delete();
             }
+
+            if($model->invoice){
+                $status = new StatusFlag([
+                    'name' => 'Approved by client',
+                    'remarks' => "Sales Order has been marked approved by client",
+                ]);
+                $model->statusFlags()->save($status);
+                $invoice = $model->invoice;
+                $invoice->sales_order_id = null;
+                $invoice->save();
+                tracelog($model, "dislinked to related invoice #$invoice->code");
+                tracelog($invoice, "dislinked to related order #$model->code");
+            }
         });
         static::forceDeleted(function ($model) {
             $model->attachments()->delete();
+            foreach ($model->salesOrderItems()->withTrashed()->get() as $entry) {
+                $entry->forceDelete();
+            }
+
+            foreach ($model->signatories as $entry) {
+                $entry->forceDelete();
+            }
+
+            foreach ($model->statusFlags as $entry) {
+                $entry->delete();
+            }
         });
         //observer for model after restoring will also restore the child related data
         static::restoring(function ($model) {
