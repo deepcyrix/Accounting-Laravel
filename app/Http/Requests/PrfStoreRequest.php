@@ -39,7 +39,7 @@ class PrfStoreRequest extends FormRequest
 
             'request_date' => 'required|date',
             'req_payment_date' => 'required|date',
-            'vendor_id' => 'required|exists:vendors,id',
+            'vendor_id' => 'required|exists:vendors,id,re',
             'pr_item_group' => 'required_if:request_type,re,ip|array|min:1',
             'pr_item_group.*.expense_item' => 'required_if:request_type,re,ip|string',
             'pr_item_group.*.expense_item_amt' => 'required_if:request_type,re,ip|regex:/^\d+(\.\d{1,2})?$/',
@@ -56,6 +56,7 @@ class PrfStoreRequest extends FormRequest
     public function messages()
     {
         $messages = [
+            'vendor_id.required' => 'Payee is required', 
             'project.required' => 'Project Name is required.',
             'mop.required' => 'Mode of Payment is required.',
             'mop.in' => 'Selected Mode of Payment is invalid.',

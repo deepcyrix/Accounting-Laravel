@@ -248,38 +248,12 @@
 
 <script>
   $('#draft-btn').click(function() {
-    Swal.fire({
-      title: "Are you sure to submit form?",
-      text: "Confirm to proceed..",
-      icon: "question",
-      showCancelButton: true,
-      confirmButtonText: "Yes, submit!",
-      cancelButtonText: "No, cancel!",
-      reverseButtons: true,
-      }).then(function(result) {
-      if (result.value) {
-        $('#so-status').val('draft');
-        document.getElementById('so-form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
-      } else if (result.dismiss === "cancel") {
-      }
-    });
+    $('#so-status').val('draft');
+    document.getElementById('so-form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));  
   });
   $('#submit-btn').click(function() {
-      Swal.fire({
-        title: "Are you sure to submit form?",
-        text: "Confirm to proceed..",
-        icon: "question",
-        showCancelButton: true,
-        confirmButtonText: "Yes, submit!",
-        cancelButtonText: "No, cancel!",
-        reverseButtons: true,
-        }).then(function(result) {
-        if (result.value) {
-          $('#so-status').val('sent');
-          $("#so-form")[0].submit();
-        } else if (result.dismiss === "cancel") {
-        }
-      });
+    $('#so-status').val('draft');
+    document.getElementById('so-form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
   });
 </script>
 <script type="text/javascript">

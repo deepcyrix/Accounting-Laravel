@@ -66,7 +66,7 @@
                           <input type="date" name="inv_date" class="form-control" value="{{ date('Y-m-d', strtotime($invoice->inv_date)) }}" />
                       </div>
                       @include('_partials.validation', [
-                        'invalid' => 'Enter Invoice Date',
+                        'invalid' => 'enter invoice date',
                       ])
                     </dd>
                     <dt class="col-sm-6 mb-2 mb-sm-0 text-md-end">
@@ -76,7 +76,7 @@
                       <div class="w-100">
                           <input type="date" name="due_date" value="{{ date('Y-m-d', strtotime($invoice->due_date)) }}" class="form-control" />
                           @include('_partials.validation', [
-                            'invalid' => 'Enter Due Date',
+                            'invalid' => 'enter due date',
                           ])
                       </div>
                     </dd>
@@ -110,32 +110,40 @@
                       @include('_partials.validation', [
                         'invalid' => 'Enter Item',
                       ])
-                      <select name="vat_type" id="vat_type" class="form-control mt-1" data-bind="value: vat_type" required>
-                        <option value="" selected disabled>Select VAT Type</option>
-                        <option value="VATable">VAT Sales</option>
-                        <option value="VAT Zero_Rated">Zero Rated</option>
-                        <option value="VAT Exempt">VAT Exempt</option>
-                      </select>
-                      @include('_partials.validation', [
-                        'invalid' => 'Select VAT Type',
-                      ])
+                      <div>
+                        <select name="vat_type" id="vat_type" class="form-control mt-1" data-bind="value: vat_type" required>
+                          <option value="" selected disabled>Select VAT Type</option>
+                          <option value="VATable">VAT Sales</option>
+                          <option value="VAT Zero_Rated">Zero Rated</option>
+                          <option value="VAT Exempt">VAT Exempt</option>
+                        </select>
+                        @include('_partials.validation', [
+                          'invalid' => 'Select VAT Type',
+                        ])
+                      </div>
                     </td>
                     <td>
                       <input type="text" name="description" data-bind='value: description' class="description form-control @error('description') is-invalid @enderror" value="{{ old('description') }}" placeholder="Enter item description.." required>
                         @include('_partials.validation', [
-                        'invalid' => 'Enter description',
+                        'invalid' => 'enter description',
                         ])
                       <table>
                           <tbody data-bind="foreach: breakdowns">
                             <tr>
                               <td>
                                 <input placeholder="description" data-bind='value: brk_desc'
-                                class="brkdescription form-control form-control-sm d-inline" style="width: 100%" />
+                                class="brkdescription form-control form-control-sm d-inline" style="width: 100%" required/>
+                                @include('_partials.validation', [
+                                'invalid' => 'enter description',
+                                ])
                               </td>
                               <td>
                                 <input type="text" placeholder="quantity" data-bind='value: brk_qty'
                                 class="brkqty form-control form-control-sm d-inline" style="width: 100%"
-                                onkeypress="validateInput(event)" />
+                                onkeypress="validateInput(event)" required/>
+                                @include('_partials.validation', [
+                                'invalid' => 'enter quantity',
+                                ])
                               </td>
                               <td class="text-center">
                                 <a class="icon" href="javascript:void(0);" data-bind='click: $root.removeBreakline'><i class="ti ti-trash text-danger"></i></a>
@@ -160,7 +168,7 @@
                         <input type="hidden" data-bind='value: unit_cost, valueUpdate: "afterkeydown"' name="unit_cost">
                         @include('_partials.validation', [
                         'invalid' => 'Enter amount',
-                      ])
+                        ])
                       </div>
                       <i id="vat-sales-info"><small><i class="ti ti-info-circle"></i> If VAT type is VAT Sales, include tax on amount.</small></i>
                     </td>
@@ -371,8 +379,8 @@ var ItemBreakdown = function(item){
   var self = this;
 
   self.id = ko.observable(item ? item.id : '');
-  self.brk_desc = ko.observable(item ? item.description : '').extend({ required: {message: 'Description Breakdown is required '} });
-  self.brk_qty = ko.observable(item ? item.qty : '').extend({ required: {message:'Quantity Breakdown is required '} });
+  self.brk_desc = ko.observable(item ? item.description : '')
+  self.brk_qty = ko.observable(item ? item.qty : '')
   self.errors = ko.validation.group(self);
 }
 
@@ -391,13 +399,9 @@ var ItemLine = function(invItem) {
   getServiceItems(invItem ? invItem.project_id :'',invItem ? invItem.item : '');
 
   self.id = ko.observable(invItem ? invItem.id : '');
-  self.item = ko.observable(invItem ? invItem.item : '').extend({
-    required: {message:'Item Name is required '} ,
-  });
+  self.item = ko.observable(invItem ? invItem.item : '')
   self.itemText = ko.observable(invItem ? invItem.item : '');
-  self.description = ko.observable(invItem ? invItem.description : '').extend({
-    required: {message:'Item Description is required '} ,
-  });
+  self.description = ko.observable(invItem ? invItem.description : '')
   self.quantity = ko.observable(invItem ? invItem.qty : 1);
   self.maskedNumber = ko.observable(invItem ? invItem.unit_cost : 1.0);
   self.unit_cost = ko.observable(invItem ? invItem.unit_cost : 1.0);
@@ -717,28 +721,15 @@ var ItemTotal = function() {
     var uniqueMessages = [...new Set(errorMessages.flat())];
       if(self.grandTotal() > 0){
         if (self.errors().every(function(value) { return value['length'] === 0 })) {
-          Swal.fire({
-            title: "Are you sure to save form as draft?",
-            text: "Confirm to proceed..",
-            icon: "question",
-            showCancelButton: true,
-            confirmButtonText: "Yes, submit!",
-            cancelButtonText: "No, cancel!",
-            reverseButtons: true,
-            }).then(function(result) {
-            if (result.value) {
-              var downs = $.map(self.downlines(), function(down) {
-                return {
-                  dwn_desc: down.dwn_desc(),
-                  dwn_percent: down.dwn_percent(),
-                  dwn_amt: down.dwn_amt(),
-                }
-              });
-              self.invStatus('draft');
-              document.getElementById('invoice-form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
-            } else if (result.dismiss === "cancel") {
+          var downs = $.map(self.downlines(), function(down) {
+            return {
+              dwn_desc: down.dwn_desc(),
+              dwn_percent: down.dwn_percent(),
+              dwn_amt: down.dwn_amt(),
             }
           });
+          self.invStatus('draft');
+          document.getElementById('invoice-form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
         }
         else {
           toastr.error(uniqueMessages,'Please check your submission.', { "progressBar": true, positionClass: 'toast-top-center' });

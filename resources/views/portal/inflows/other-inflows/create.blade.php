@@ -67,7 +67,10 @@
                       <tr>
                         <td class="col-4 trlabel ps-2">Description:</td>
                         <td class="col-8 p-1">
-                          <textarea class="form-control" data-bs-toggle="autosize" name="description" placeholder="Write description here..." style="overflow: hidden; overflow-wrap: break-word; resize: none; height: 56px;"></textarea>
+                          <textarea class="form-control" data-bs-toggle="autosize" name="description" placeholder="Write description here..." style="overflow: hidden; overflow-wrap: break-word; resize: none; height: 56px;" required></textarea>
+                          @include('_partials.validation', [
+                            'invalid' => 'enter description',
+                          ])
                         </td>
                       </tr>
                       <tr>
@@ -82,6 +85,9 @@
                             <option value="quarterly">Quarterly</option>
                             <option value="yearly">Yearly</option>
                           </select>
+                          @include('_partials.validation', [
+                            'invalid' => 'select frequency'
+                          ])
                         </td>
                       </tr>
                       <tr id="approx-date-tr">
@@ -94,6 +100,9 @@
                               <strong>{{ $message }}</strong>
                             </span>
                           @enderror
+                          @include('_partials.validation', [
+                            'invalid' => 'enter valid expected date'
+                          ])
                         </td>
                       </tr>
                       <tr id="approx-date-weekly-tr">
@@ -138,22 +147,22 @@
                           <div class="row mb-1" data-bind='foreach: lines'>
                             <div class="col-md-11 col-11">
                               <div class="input-group">
-                                <input size="4" type="text" data-bind='value: inflow_item' aria-label="Inflow Item" class="form-control @error('inflow_item') is-invalid @enderror" placeholder="Inflow Item">
-                                @error('inflow_item')
-                                  <span class="invalid-feedback" role="alert">
-                                    <strong>{{ $message }}</strong>
-                                  </span>
-                                @enderror
-                                <div class="input-icon">
-                                  <span class="input-icon-addon" style="width:10px">
-                                    ₱
-                                  </span>
-                                  <input type="number" data-bind='value: expected_amt, valueUpdate: "afterkeydown"' class="form-control expected_amt @error('expected_amt') is-invalid @enderror" placeholder="Amount" value="0.00" step="0.1">
-                                  @error('expected_amt')
-                                    <span class="invalid-feedback" role="alert">
-                                      <strong>{{ $message }}</strong>
-                                    </span>
-                                  @enderror
+                                <div class="flex flex-row">
+                                  <input type="text" data-bind='value: inflow_item' aria-label="Inflow Item" class="form-control @error('inflow_item') is-invalid @enderror" placeholder="Inflow Item" required>
+                                  @include('_partials.validation', [
+                                    'invalid' => 'enter inflow item'
+                                  ])
+                                </div>
+                                <div class="flex flex-row">
+                                  <div class="input-icon">
+                                      <span class="input-icon-addon" style="width:10px">
+                                        ₱
+                                      </span>
+                                      <input type="number" data-bind='value: expected_amt, valueUpdate: "afterkeydown"' class="form-control expected_amt @error('expected_amt') is-invalid @enderror" placeholder="Amount" value="0.00" step="0.1" required>
+                                      @include('_partials.validation', [
+                                        'invalid' => 'enter amount'
+                                      ])
+                                  </div>
                                 </div>
                               </div>
                             </div>
@@ -178,6 +187,7 @@
                         <td class="col-4 trlabel ps-2">Notes:<br><i class="trnorm">(add bank details, etc.)</i></td>
                         <td class="col-8 p-1">
                           <textarea class="form-control" data-bs-toggle="autosize" name="notes" placeholder="Write notes here..…" style="overflow: hidden; overflow-wrap: break-word; resize: none; height: 56px;"></textarea>
+                          @include('_partials.validation', [ ])
                         </td>
                       </tr>
                     </tbody>
@@ -392,20 +402,7 @@
 
     self.submitForm = function() {
       if(self.grandTotal() > 0){
-        Swal.fire({
-          title: "Are you sure to submit form?",
-          text: "Confirm to proceed..",
-          icon: "question",
-          showCancelButton: true,
-          confirmButtonText: "Yes, submit!",
-          cancelButtonText: "No, cancel!",
-          reverseButtons: true,
-          }).then(function(result) {
-          if (result.value) {
-            $("#oi-form")[0].submit();
-          } else if (result.dismiss === "cancel") {
-          }
-        });
+        document.getElementById('oi-form').dispatchEvent(new Event('submit'));
       } else {
         toastr.error('Invalid amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
       }
@@ -413,41 +410,15 @@
 
     self.draftForm = function() {
       if(self.grandTotal() > 0){
-        Swal.fire({
-          title: "Are you sure to submit form?",
-          text: "Confirm to proceed..",
-          icon: "question",
-          showCancelButton: true,
-          confirmButtonText: "Yes, submit!",
-          cancelButtonText: "No, cancel!",
-          reverseButtons: true,
-          }).then(function(result) {
-          if (result.value) {
-            $("#oi-form")[0].submit();
-          } else if (result.dismiss === "cancel") {
-          }
-        });
+        document.getElementById('oi-form').dispatchEvent(new Event('submit'));
       } else {
         toastr.error('Invalid amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
       }
     }
 
-    self.resetForm = function(event){
-      Swal.fire({
-        title: "Are you sure to reset form?",
-        text: "You will lose unsaved changes..",
-        icon: "question",
-        showCancelButton: true,
-        confirmButtonText: "Yes, reset!",
-        cancelButtonText: "No, cancel!",
-        reverseButtons: true,
-        }).then(function(result) {
-        if (result.value) {
-          toastr.success('Form Reset!', 'Success!', { "progressBar": true });
-          $("#oi-form")[0].reset();
-        } else if (result.dismiss === "cancel") {
-        }
-      });
+    self.resetForm = function(event){ 
+      toastr.success('Form Reset!', 'Success!', { "progressBar": true });
+      document.getElementById('oi-form').reset()
     }
   };
 

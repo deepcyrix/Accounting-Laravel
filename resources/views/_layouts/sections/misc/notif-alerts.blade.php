@@ -26,9 +26,9 @@
 @endif
 
 @if (count($errors) > 0)
-  <script type="text/javascript">
+  <!-- <script type="text/javascript">
       toastr.error('{{ $errors }}', 'Something\'s wrong!', { "progressBar": true });
-  </script>
+  </script> -->
 @endif
 
 @if (session()->has('info'))

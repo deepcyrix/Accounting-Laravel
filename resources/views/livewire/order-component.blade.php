@@ -63,15 +63,20 @@
                     ])
                   </td>
                   <td>
-                    <input class="maskedInput form-control"
-                    data-hidden-input="unit_cost" placeholder="0.00" required
-                    wire:model="itemArray.{{ $itemIndex }}.unit_cost_display" value="{{ $item['unit_cost'] }}"/>
-                    @include('_partials.validation', [
-                      'invalid' => 'Enter Unit Cost',
-                    ])
-                    <input type="hidden" id="unit_cost" name="unit_cost"
-                    wire:model="itemArray.{{ $itemIndex }}.unit_cost"
-                    value="{{ $item['unit_cost'] }}" />
+                    <div class="input-icon">
+                      <span class="input-icon-addon" style="width:10px;">
+                      ₱
+                      </span> 
+                      <input class="maskedInput form-control"
+                      data-hidden-input="unit_cost" placeholder="0.00" required
+                      wire:model="itemArray.{{ $itemIndex }}.unit_cost_display" value="{{ $item['unit_cost'] }}"/>
+                      <input type="hidden" id="unit_cost" name="unit_cost"
+                      wire:model="itemArray.{{ $itemIndex }}.unit_cost"
+                      value="{{ $item['unit_cost'] }}" />
+                      @include('_partials.validation', [
+                        'invalid' => 'Enter Unit Cost',
+                      ])
+                    </div>   
                     {{-- <input type="text" class="form-control" wire:model="itemArray.{{ $itemIndex }}.unit_cost" value="{{ $item['unit_cost'] }}"> --}}
                   </td>
                   <td>

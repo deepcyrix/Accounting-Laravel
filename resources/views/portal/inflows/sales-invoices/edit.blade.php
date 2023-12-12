@@ -63,16 +63,22 @@
                       </dt>
                       <dd class="col-sm-6 d-flex justify-content-md-end">
                       <div class="w-100">
-                          <input type="date" name="inv_date" class="form-control" value="{{ date('Y-m-d', strtotime($invoice->inv_date)) }}" />
-                        </div>
+                        <input type="date" name="inv_date" class="form-control" value="{{ date('Y-m-d', strtotime($invoice->inv_date)) }}" />
+                        @include('_partials.validation', [
+                          'invalid' => 'enter invoice date'
+                        ])
+                      </div>
                       </dd>
                       <dt class="col-sm-6 mb-2 mb-sm-0 text-md-end">
                         <span class="fw-normal">Due Date:</span>
                       </dt>
                       <dd class="col-sm-6 d-flex justify-content-md-end">
                       <div class="w-100">
-                          <input type="date" name="due_date" value="{{ date('Y-m-d', strtotime($invoice->due_date)) }}" class="form-control" />
-                        </div>
+                        <input type="date" name="due_date" value="{{ date('Y-m-d', strtotime($invoice->due_date)) }}" class="form-control" />
+                        @include('_partials.validation', [
+                          'invalid' => 'enter due date'
+                        ])
+                      </div>
                       </dd>
                       <dt class="col-sm-6 mb-2 mb-sm-0 text-md-end">
                         <span class="fw-normal">Project:</span>
@@ -100,29 +106,43 @@
                     </thead>
                   <tbody id="body-lines" data-bind="foreach: lines">
                       <td>
-                      <input type="text" name="item" data-bind="value: item" class="form-control" placeholder="Enter item name.." required data-cy="item">
-                      <select name="vat_type" id="vat_type" class="form-control mt-1" data-bind="value: vat_type" required data-cy="vat_type">
-                                  <option value="" selected disabled>Select VAT Type</option>
-                                  <option value="VATable">VAT Sales</option>
-                                  <option value="VAT Zero_Rated">Zero Rated</option>
-                                  <option value="VAT Exempt">VAT Exempt</option>
-                                </select>
-                              </td>
+                        <input type="text" name="item" data-bind="value: item" class="form-control" placeholder="Enter item name.." required data-cy="item">
+                        @include('_partials.validation', [
+                          'invalid' => 'enter item'
+                        ])
+                        <div>
+                          <select name="vat_type" id="vat_type" class="form-control mt-1" data-bind="value: vat_type" required data-cy="vat_type">
+                            <option value="" selected disabled>Select VAT Type</option>
+                            <option value="VATable">VAT Sales</option>
+                            <option value="VAT Zero_Rated">Zero Rated</option>
+                            <option value="VAT Exempt">VAT Exempt</option>
+                          </select>
+                          @include('_partials.validation', [
+                            'invalid' => 'select vat type'
+                          ])
+                        </div>
+                      </td>
                       <td>
                       <input type="text" name="description" data-cy="description" data-bind='value: description' class="description form-control @error('description') is-invalid @enderror" value="{{ old('description') }}" placeholder="Enter item description.." required>
-                        @error('description')
-                          <span class="invalid-feedback" role="alert">
-                            <strong>{{ $message }}</strong>
-                          </span>
-                        @enderror
+                        @include('_partials.validation', [
+                          'invalid' => 'enter description'
+                        ])
                         <table>
                           <tbody data-bind="foreach: breakdowns">
                               <tr>
-                                <td><input placeholder="description" data-bind='value: brk_desc' data-cy="brk_desc" class="form-control form-control-sm d-inline" style="width: 100%" /></td>
+                                <td>
+                                  <input placeholder="description" data-bind='value: brk_desc' data-cy="brk_desc" class="form-control form-control-sm d-inline" style="width: 100%" required />
+                                  @include('_partials.validation', [
+                                    'invalid' => 'enter description'
+                                  ])
+                                </td>
                                 <td>
                                   <input type="text" placeholder="quantity" data-bind='value: brk_qty' data-cy="brk_qty"
                                   class="form-control form-control-sm d-inline" style="width: 100%"
                                   onkeypress="validateInput(event)" />
+                                  @include('_partials.validation', [
+                                    'invalid' => 'enter quantity'
+                                  ])
                                 </td>
                                 <td class="text-center">
                                   <a class="icon" href="javascript:void(0);" data-bind='click: $root.removeBreakline'><i class="ti ti-trash text-danger"></i></a>
@@ -134,19 +154,20 @@
                       </td>
                       <td>
                         <input type="number" data-cy="quantity" data-bind='value: quantity, valueUpdate: "afterkeydown"' class="form-control @error('quantity') is-invalid @enderror" style="width:60px;" placeholder="Quantity" min="1" step="0.1">
-                          @error('quantity')
-                            <span class="invalid-feedback" role="alert">
-                              <strong>{{ $message }}</strong>
-                            </span>
-                          @enderror
+                        @include('_partials.validation', [
+                          'invalid' => 'enter quantity'
+                        ])
                       </td>
                       <td>
                         <div class="input-icon">
                           <span class="input-icon-addon" style="width:10px">
                             ₱
                           </span>
-                        <input class="form-control display_cost" data-bind="value: displayCost, event: { input: updateMaskedNumber }" data-cy="amount" />
+                          <input class="form-control display_cost" data-bind="value: displayCost, event: { input: updateMaskedNumber }" data-cy="amount" />
                           <input type="hidden" data-bind='value: unit_cost, valueUpdate: "afterkeydown"' name="unit_cost">
+                          @include('_partials.validation', [
+                            'invalid' => 'enter amount'
+                          ])
                         </div>
                         <i id="vat-sales-info"><small><i class="ti ti-info-circle"></i> If VAT type is VAT Sales, include tax on amount.</small></i>
                       </td>
@@ -691,28 +712,15 @@ var ItemTotal = function() {
     var uniqueMessages = [...new Set(errorMessages.flat())];
       if(self.grandTotal() > 0){
         if (self.errors().every(function(value) { return value['length'] === 0 })) {
-          Swal.fire({
-            title: "Are you sure to save form as draft?",
-            text: "Confirm to proceed..",
-            icon: "question",
-            showCancelButton: true,
-            confirmButtonText: "Yes, submit!",
-            cancelButtonText: "No, cancel!",
-            reverseButtons: true,
-            }).then(function(result) {
-            if (result.value) {
-              var downs = $.map(self.downlines(), function(down) {
-                return {
-                  dwn_desc: down.dwn_desc(),
-                  dwn_percent: down.dwn_percent(),
-                  dwn_amt: down.dwn_amt(),
-                }
-              });
-              self.invStatus('draft');
-              document.getElementById('invoice-form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
-            } else if (result.dismiss === "cancel") {
+          var downs = $.map(self.downlines(), function(down) {
+            return {
+              dwn_desc: down.dwn_desc(),
+              dwn_percent: down.dwn_percent(),
+              dwn_amt: down.dwn_amt(),
             }
           });
+          self.invStatus('draft');
+          document.getElementById('invoice-form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
         }
         else {
           toastr.error(uniqueMessages,'Please check your submission.', { "progressBar": true, positionClass: 'toast-top-center' });

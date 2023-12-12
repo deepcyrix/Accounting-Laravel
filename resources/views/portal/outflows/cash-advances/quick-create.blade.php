@@ -42,33 +42,27 @@
                         <td class="col-3 trlabel no-bb ps-2">Requested By:<x-req /></td>
                         <td class="col-9 p-1 no-bb">
                           <input type="text" class="form-control @error('requestor') is-invalid @enderror" name="requestor" value="{{ old('requestor') }}"  placeholder="Enter requestor name.." required>
-                          @error('requestor')
-                            <span class="invalid-feedback" role="alert">
-                              <strong>{{ $message }}</strong>
-                            </span>
-                          @enderror
+                          @include('_partials.validation', [
+                            'invalid' => 'enter requestor name'
+                          ])
                         </td>
                       </tr>
                       <tr>
                         <td class="col-3 trlabel ps-2 no-bb">Request Date:<x-req /></td>
                         <td class="col-9 p-1 no-bb">
                           <input type="date" class="form-control @error('request_date') is-invalid @enderror" name="request_date"  required value="{{ date('Y-m-d') }}">
-                          @error('request_date')
-                            <span class="invalid-feedback" role="alert">
-                              <strong>{{ $message }}</strong>
-                            </span>
-                          @enderror
+                          @include('_partials.validation', [
+                            'invalid' => 'enter requested date'
+                          ])
                         </td>
                       </tr>
                       <tr>
                         <td class="col-3 trlabel ps-2 no-bb">Purpose:<x-req /></td>
                         <td class="col-9 p-1 no-bb">
                           <input type="text" class="form-control @error('purpose') is-invalid @enderror" name="purpose" value="{{ old('purpose') }}"  placeholder="Enter purpose.." required>
-                          @error('purpose')
-                            <span class="invalid-feedback" role="alert">
-                              <strong>{{ $message }}</strong>
-                            </span>
-                          @enderror
+                          @include('_partials.validation', [
+                            'invalid' => 'enter the request purpose'
+                          ])
                         </td>
                       </tr>
                       <tr>
@@ -80,6 +74,9 @@
                             </span>
                             <input class="maskedInput form-control" id="budget-amount" data-hidden-input="budget_amt" min="0"  placeholder="Amount" required />
                             <input type="hidden" id="budget_amt" name="budget_amt" />
+                            @include('_partials.validation', [
+                              'invalid' => 'enter amount'
+                            ])
                           </div>
                         </td>
                       </tr>
@@ -121,40 +118,14 @@
 <script type="text/javascript" defer>
   $('#reset-btn').click(function(event) {
     event.preventDefault();
-    Swal.fire({
-      title: "Are you sure to reset form?",
-      text: "You will lose unsaved changes..",
-      icon: "question",
-      showCancelButton: true,
-      confirmButtonText: "Yes, reset!",
-      cancelButtonText: "No, cancel!",
-      reverseButtons: true,
-      }).then(function(result) {
-      if (result.value) {
-        toastr.success('Form Reset!', 'Success!', { "progressBar": true });
-        $("#ca-form")[0].reset();
-      } else if (result.dismiss === "cancel") {
-      }
-    });
+    toastr.success('Form Reset!', 'Success!', { "progressBar": true });
+    document.getElementById('ca-form').reset()
   });
   $('#draft-btn').click(function() {
     var budg_amt = parseFloat($('#budget_amt').val());
     if(budg_amt > 0){
-      Swal.fire({
-        title: "Are you sure to submit form?",
-        text: "Confirm to proceed..",
-        icon: "question",
-        showCancelButton: true,
-        confirmButtonText: "Yes, submit!",
-        cancelButtonText: "No, cancel!",
-        reverseButtons: true,
-      }).then(function(result) {
-        if (result.value) {
-          $('#ca_status').val('draft');
-          $("#ca-form")[0].submit();
-        } else if (result.dismiss === "cancel") {
-        }
-      });
+      $('#ca_status').val('draft');
+      document.getElementById('ca-form').dispatchEvent(new Event('submit'));
     } else {
       toastr.error('Budget amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
     }
@@ -162,21 +133,8 @@
   $('#submit-btn').click(function() {
     var budg_amt = parseFloat($('#budget_amt').val());
     if(budg_amt > 0){
-      Swal.fire({
-        title: "Are you sure to submit form?",
-        text: "Confirm to proceed..",
-        icon: "question",
-        showCancelButton: true,
-        confirmButtonText: "Yes, submit!",
-        cancelButtonText: "No, cancel!",
-        reverseButtons: true,
-        }).then(function(result) {
-        if (result.value) {
-          $('#ca_status').val('submitted');
-          $("#ca-form")[0].submit();
-        } else if (result.dismiss === "cancel") {
-        }
-      });
+      $('#ca_status').val('submitted');
+      document.getElementById('ca-form').dispatchEvent(new Event('submit'));
     } else {
       toastr.error('Budget amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
     }

@@ -67,21 +67,22 @@
                         <td class="col-8 p-1" id="ca_requestor_required">
                           <input type="text" class="form-control @error('requestor') is-invalid @enderror" name="requestor" value="{{ old('requestor') }}" id="requestor-input" placeholder="Enter requestor name.." required>
                           @error('requestor')
-                            <span class="invalid-feedback" role="alert">
-                              <strong>{{ $message }}</strong>
-                            </span>
+                            @include('_partials.validation', [
+                              'invalid' => $message,
+                            ])
                           @enderror
+                          @include('_partials.validation', [
+                              'invalid' => 'enter requestor name',
+                          ])
                         </td>
                       </tr>
                       <tr>
                         <td class="col-3 trlabel ps-2">Request Date:</td>
                         <td class="col-9 p-1">
                           <input type="date" class="form-control @error('request_date') is-invalid @enderror" name="request_date" required value="{{ date('Y-m-d') }}">
-                          @error('request_date')
-                            <span class="invalid-feedback" role="alert">
-                              <strong>{{ $message }}</strong>
-                            </span>
-                          @enderror
+                          @include('_partials.validation', [
+                            'invalid' => 'enter request date',
+                          ])
                         </td>
                       </tr>
                       <tr>
@@ -143,7 +144,7 @@
                                   <input class="cb-custom me-1" type="radio" id="txvid" name="mop" value="txv" required>
                                   <label for="txvid">Telex Voucher</label>
                                 </td>
-                              </tr>
+                              </tr>                           
                             </tbody>
                           </table>
                         </td>
@@ -155,22 +156,18 @@
                         </td>
                         <td class="col-8 p-1" id="ca_purpose_required">
                           <input type="text" class="form-control @error('purpose') is-invalid @enderror" name="purpose" value="{{ old('purpose') }}" placeholder="Enter purpose.." required>
-                          @error('purpose')
-                            <span class="invalid-feedback" role="alert">
-                              <strong>{{ $message }}</strong>
-                            </span>
-                          @enderror
+                          @include('_partials.validation', [
+                            'invalid' => 'enter the purpose of your request',
+                          ])
                         </td>
                       </tr>
                       <tr>
                         <td class="col-4 trlabel ps-2">Payment Required Date:</td>
                         <td class="col-8 p-1">
                           <input type="date" class="form-control @error('req_payment_date') is-invalid @enderror" name="req_payment_date" required value="{{ date('Y-m-d') }}">
-                          @error('req_payment_date')
-                            <span class="invalid-feedback" role="alert">
-                              <strong>{{ $message }}</strong>
-                            </span>
-                          @enderror
+                          @include('_partials.validation', [
+                            'invalid' => 'enter required date of payment',
+                          ])
                         </td>
                       </tr>
                       <tr>
@@ -211,30 +208,29 @@
                             <div class="row mb-1" data-repeater-item>
                               <div class="col-md-11 col-11">
                                 <div class="input-group">
-                                  <input size="4" type="text" aria-label="Expense Item" name="expense_item" class="form-control @error('expense_item') is-invalid @enderror" placeholder="Expense Item">
-                                  @error('expense_item')
-                                    <span class="invalid-feedback" role="alert">
-                                      <strong>{{ $message }}</strong>
-                                    </span>
-                                  @enderror
+                                  <div class="d-flex flex-column">
+                                    <input type="text" aria-label="Expense Item" name="expense_item" class="form-control @error('expense_item') is-invalid @enderror" placeholder="Expense Item">
+                                    @include('_partials.validation', [
+                                      'invalid' => 'enter expense item',
+                                    ])
+                                  </div>
                                   <div class="input-icon">
                                     <span class="input-icon-addon" style="width:10px">
                                       ₱
                                     </span>
-                                    <input type="number" name="expense_item_amt" class="form-control expense_item_amt @error('expense_item_amt') is-invalid @enderror" placeholder="Amount" value="0.00" step="0.1">
-                                    @error('expense_item_amt')
-                                      <span class="invalid-feedback" role="alert">
-                                        <strong>{{ $message }}</strong>
-                                      </span>
-                                    @enderror
+                                    <input type="number" name="expense_item_amt" class="form-control expense_item_amt @error('expense_item_amt') is-invalid @enderror" placeholder="Amount" value="0.00" step="0.1" required>
+                                    @include('_partials.validation', [
+                                      'invalid' => 'enter expense item amount',
+                                    ])
                                   </div>
                                   <input size="1" type="file" name="expense_item_file" aria-label="Attachment" class="form-control mt-1 @error('expense_item_file') is-invalid @enderror" placeholder="Attachment" required>
-                                  @error('expense_item_file')
-                                    <span class="invalid-feedback" role="alert">
-                                      <strong>{{ $message }}</strong>
-                                    </span>
-                                  @enderror
-                                  <input size="1" type="text" name="expense_item_purpose" aria-label="Purpose" class="form-control mt-1" placeholder="Purpose">
+                                  @include('_partials.validation', [
+                                    'invalid' => 'file upload is required',
+                                  ])
+                                  <input size="1" type="text" name="expense_item_purpose" aria-label="Purpose" class="form-control mt-1" placeholder="Purpose" required>
+                                  @include('_partials.validation', [
+                                    'invalid' => 'write the purpose of you request',
+                                  ])
                                 </div>
                               </div>
                               <div class="col-md-1 col-1">
@@ -249,7 +245,7 @@
                               <strong>Total:</strong>
                               <strong id="total_amt_breakdown" style="border-bottom-style: double;">0.00</strong>
                               <strong id="breakdown_cta"></strong>
-                            </div>
+                          </div>
                         </td>
                       </tr>
                       <tr>
@@ -280,6 +276,9 @@
                         <td class="col-4 trlabel ps-2">Special Instructions:<br><i class="trnorm">(add bank details, etc.)</i></td>
                         <td class="col-8 p-1">
                           <textarea class="form-control" data-bs-toggle="autosize" name="instructions" placeholder="Write special instructions here..…" style="overflow: hidden; overflow-wrap: break-word; resize: none; height: 56px;"></textarea>
+                          @include('_partials.validation', [
+                            'valid' => 'Looks good!',
+                          ])
                         </td>
                       </tr>
                       <tr>
@@ -287,7 +286,7 @@
                         <td class="col-8 ps-2" id="ca_project_readonly" style="display:none;">
                           <span id="project_readonly_span"></span>
                         </td>
-                        <td class="col-8 p-2" id="ca_project_required">
+                        <td class="col-8 p-1" id="ca_project_required">
                           @include('_partials.forms.fields.projects-dropdown')
                         </td>
                       </tr>
@@ -535,32 +534,19 @@
   <script type="text/javascript" defer>
     $('#reset-btn').click(function(event) {
       event.preventDefault();
-      Swal.fire({
-        title: "Are you sure to reset form?",
-        text: "You will lose unsaved changes..",
-        icon: "question",
-        showCancelButton: true,
-        confirmButtonText: "Yes, reset!",
-        cancelButtonText: "No, cancel!",
-        reverseButtons: true,
-        }).then(function(result) {
-        if (result.value) {
-          toastr.success('Form Reset!', 'Success!', { "progressBar": true });
-          $("#prf-form")[0].reset();
-        } else if (result.dismiss === "cancel") {
-        }
-      });
+      toastr.success('Form Reset!', 'Success!', { "progressBar": true });
+      document.getElementById('prf-form').reset()
     });
     $('#draft-btn').click(function() {
       caFlag = $('#ca_selected').val();
       if(caFlag){
         $('#prf_status').val('draft');
-        $("#prf-form")[0].submit();
+        document.getElementById('prf-form').dispatchEvent(new Event('submit'));
       } else {
         var total_amt = parseFloat($('#total_amt_breakdown_inp').val());
         if(total_amt > 0){
           $('#prf_status').val('draft');
-          $("#prf-form")[0].submit();
+          document.getElementById('prf-form').dispatchEvent(new Event('submit'));
         } else {
           toastr.error('Total expense amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
         }
@@ -569,39 +555,13 @@
     $('#submit-btn').click(function() {
       caFlag = $('#ca_selected').val();
       if(caFlag){
-        Swal.fire({
-          title: "Are you sure to submit form?",
-          text: "Confirm to proceed..",
-          icon: "question",
-          showCancelButton: true,
-          confirmButtonText: "Yes, submit!",
-          cancelButtonText: "No, cancel!",
-          reverseButtons: true,
-          }).then(function(result) {
-          if (result.value) {
-            $('#prf_status').val('submitted');
-            $("#prf-form")[0].submit();
-          } else if (result.dismiss === "cancel") {
-          }
-        });
+        $('#prf_status').val('submitted');
+        document.getElementById('prf-form').dispatchEvent(new Event('submit'));
       } else {
         var total_amt = parseFloat($('#total_amt_breakdown_inp').val());
-          if(total_amt > 0){
-            Swal.fire({
-              title: "Are you sure to submit form?",
-              text: "Confirm to proceed..",
-              icon: "question",
-              showCancelButton: true,
-              confirmButtonText: "Yes, submit!",
-              cancelButtonText: "No, cancel!",
-              reverseButtons: true,
-              }).then(function(result) {
-              if (result.value) {
-                $('#prf_status').val('submitted');
-                $("#prf-form")[0].submit();
-              } else if (result.dismiss === "cancel") {
-              }
-            });
+          if(total_amt > 0){       
+            $('#prf_status').val('submitted');
+            document.getElementById('prf-form').dispatchEvent(new Event('submit'));
           } else {
             toastr.error('Total expense amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
           }

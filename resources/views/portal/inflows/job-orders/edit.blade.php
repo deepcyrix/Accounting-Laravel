@@ -66,11 +66,9 @@
                         <td class="col-3 trlabel ps-2 no-bb">Date:<x-req /></td>
                         <td class="col-9 p-1 no-bb">
                           <input type="date" class="form-control @error('date') is-invalid @enderror" name="date" required value="{{ date('Y-m-d', strtotime($order->date)) }}">
-                          @error('date')
-                            <span class="invalid-feedback" role="alert">
-                              <strong>{{ $message }}</strong>
-                            </span>
-                          @enderror
+                          @include('_partials.validation', [
+                            'invalid' => 'Enter date',
+                          ])
                         </td>
                       </tr>
                       <input type="hidden" id="so-status" name="status" value="{{ $order->currentStatus()->name }}">
@@ -109,30 +107,32 @@
                     <tbody data-bind='foreach: lines'>
                       <td>
                         <input type="text" data-bind='value: item' class="form-control @error('item') is-invalid @enderror" name="item" value="{{ old('item') }}" placeholder="Enter item name.." required>
-                        @error('item')
-                          <span class="invalid-feedback" role="alert">
-                            <strong>{{ $message }}</strong>
-                          </span>
-                        @enderror
+                        @include('_partials.validation', [
+                          'invalid' => 'enter item'
+                        ])
                       </td>
                       <td>
                         <input type="text" data-bind='value: description' class="form-control @error('description') is-invalid @enderror" name="description" value="{{ old('item') }}" placeholder="Enter item description.." required>
-                        @error('description')
-                          <span class="invalid-feedback" role="alert">
-                            <strong>{{ $message }}</strong>
-                          </span>
-                        @enderror
+                        @include('_partials.validation', [
+                          'invalid' => 'enter description',
+                        ])
                         <table>
                           <tbody data-bind="foreach: breakdowns">
                               <tr>
                                 <td>
                                   <input placeholder="description" data-bind='value: brk_desc'
                                   class="form-control form-control-sm d-inline" style="width: 100%" />
+                                  @include('_partials.validation', [
+                                    'invalid' => 'enter description',
+                                  ])
                                 </td>
                                 <td>
                                   <input type="text" placeholder="quantity" data-bind='value: brk_qty'
                                   class="form-control form-control-sm d-inline" style="width: 100%"
-                                  onkeypress="validateInput(event)" />
+                                  onkeypress="validateInput(event)" required/>
+                                  @include('_partials.validation', [
+                                    'invalid' => 'enter quantity',
+                                  ])
                                 </td>
                                 <td class="text-center">
                                   <a class="icon" href="javascript:void(0);" data-bind='click: $root.removeBreakline'><i class="ti ti-trash text-danger"></i></a>
@@ -144,11 +144,9 @@
                       </td>
                       <td>
                         <input type="number" data-bind='value: quantity, valueUpdate: "afterkeydown"' name="quantity" class="form-control @error('quantity') is-invalid @enderror" placeholder="Quantity" min="1" step="0.1">
-                          @error('quantity')
-                            <span class="invalid-feedback" role="alert">
-                              <strong>{{ $message }}</strong>
-                            </span>
-                          @enderror
+                        @include('_partials.validation', [
+                          'invalid' => 'enter quantity',
+                        ])
                       </td>
                       <td>
                         <div class="input-icon">
@@ -157,6 +155,9 @@
                           </span>
                           <input class="form-control display_cost" data-bind="value: displayCost, event: { input: updateMaskedNumber }" />
                           <input type="hidden" data-bind='value: unit_cost, valueUpdate: "afterkeydown"' name="unit_cost">
+                          @include('_partials.validation', [
+                            'invalid' => 'enter unit cost',
+                          ])
                         </div>
                       </td>
                       <td>
@@ -400,21 +401,8 @@ var ItemTotal = function() {
       var uniqueMessages = [...new Set(errorMessages.flat())];
       if(self.grandTotal() > 0){
         if (self.errors().every(function(value) { return value['length'] === 0 })) {
-          Swal.fire({
-            title: "Are you sure to save form as draft?",
-            text: "Confirm to proceed..",
-            icon: "question",
-            showCancelButton: true,
-            confirmButtonText: "Yes, submit!",
-            cancelButtonText: "No, cancel!",
-            reverseButtons: true,
-            }).then(function(result) {
-            if (result.value) {
-              $('#so-status').val('draft');
-              document.getElementById('so-form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
-            } else if (result.dismiss === "cancel") {
-            }
-          });
+          $('#so-status').val('draft');
+          document.getElementById('so-form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
         }
         else{
           toastr.error(uniqueMessages,'Please check your submission.', { "progressBar": true, positionClass: 'toast-top-center' });
@@ -427,21 +415,8 @@ var ItemTotal = function() {
     self.submitForm = function() {
       if(self.grandTotal() > 0){
         if (self.errors().every(function(value) { return value['length'] === 0 })) {
-          Swal.fire({
-            title: "Are you sure to submit form?",
-            text: "Confirm to proceed..",
-            icon: "question",
-            showCancelButton: true,
-            confirmButtonText: "Yes, submit!",
-            cancelButtonText: "No, cancel!",
-            reverseButtons: true,
-            }).then(function(result) {
-            if (result.value) {
-              $('#so-status').val('sent');
-              $("#so-form")[0].submit();
-            } else if (result.dismiss === "cancel") {
-            }
-          });
+          $('#so-status').val('sent');
+          document.getElementById('so-form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
         }
         else{
           toastr.error(uniqueMessages,'Please check your submission.', { "progressBar": true, positionClass: 'toast-top-center' });
