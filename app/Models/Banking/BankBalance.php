@@ -5,11 +5,13 @@ namespace App\Models\Banking;
 use App\Models\Scopes\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Kyslik\ColumnSortable\Sortable;
 
 class BankBalance extends Model
 {
     use HasFactory;
     use Searchable;
+    use Sortable;
 
     protected $fillable = [
         'organization_id',
@@ -22,12 +24,7 @@ class BankBalance extends Model
     ];
 
     protected $searchableFields = ['*'];
-
     protected $table = 'bank_balances';
-
-    protected $casts = [
-        // 'date' => 'date',
-    ];
 
     public function bankAccount()
     {
