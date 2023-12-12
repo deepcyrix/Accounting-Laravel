@@ -555,7 +555,7 @@
                             <a class="me-1 update-service" data-id="{{ $serviceItem->id }}"  href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#modal-edit-service" role="button">
                               <i class="ti ti-edit"></i>
                             </a>
-                            <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.contract-terms.destroy', $serviceItem->id) }}"><i class="ti ti-trash text-danger"></i>
+                            <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.service-items.destroy', $serviceItem->id) }}"><i class="ti ti-trash text-danger"></i>
                             </a>
                           </span>
                         </td>
@@ -1361,7 +1361,7 @@
     var modal = $('#service-form');
     var url = route('portal.service-items.update', mod_id);
 
-    $('#form-title').text('Edit Bank');
+    $('#form-title').text('Edit Service Item');
     modal.attr('action', url);
     modal.find('input[name=_method]').val('PATCH');
 
@@ -1371,6 +1371,7 @@
       modal.find('#service-unit').val(data.service_item.unit);
       modal.find('#service-duration').val(data.service_item.duration);
       modal.find('#service-amount').val(data.service_item.amount);
+      modal.find('#service-amountx').val(data.service_item.amount);
       modal.find('#service-kind').val(data.service_item.kind);
       modal.find('#service-vat-type').val(data.service_item.vat_type);
       modal.find('#form-submit-btn').text('UPDATE');

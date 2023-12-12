@@ -31,6 +31,32 @@ class ServiceItemStoreRequest extends FormRequest
             'amount' => 'nullable|numeric|regex:/^\d+(\.\d{1,2})?$/',
             'kind' => ['required', 'string', 'in:exvat,incvat'],
             'vat_type' => ['required', 'string', 'in:VATable,VAT Zero_Rated,VAT Exempt,Non-VAT'],
+            'service_breakdown_group' => ['nullable', 'array'],
+            'service_breakdown_group.*.breakdown_description' => ['nullable', 'max:255'],
+            'service_breakdown_group.*.qty' => ['nullable', 'max:255'],
         ];
+    }
+
+    public function messages()
+    {
+        return [
+            'service_breakdown_group.*.breakdown_description.max' => 'Please limit the breakdown description to 255 characters.',
+            'service_breakdown_group.*.quantity.max' => 'Please limit the breakdown quantity to 255 characters.',
+        ];
+    }
+
+    public function hasServiceBreakdownGroup()
+    {
+        $serviceBreakdown = $this->service_breakdown_group;
+
+        if($serviceBreakdown == null) {
+            return false;
+        }
+
+        if(is_array($serviceBreakdown) && count($serviceBreakdown) > 0) {
+            return true;
+        }
+
+        return false;
     }
 }

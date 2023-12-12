@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\ServiceItemStoreRequest;
 use App\Http\Requests\ServiceItemUpdateRequest;
 use App\Models\Inflows\ServiceItem;
-use App\Models\Inflows\ServiceItemBreakdown;
 use App\Models\Project;
 use Exception;
 use Illuminate\Support\Facades\DB;
@@ -34,13 +33,13 @@ class ServiceItemController extends Controller
             }
             $serviceItem->save();
 
-            $count = $request->service_breakdown_group ? count($request->service_breakdown_group) : 0;
-            for ($i = 0; $i < $count; $i++) {
-                $serviceBreakdown = new ServiceItemBreakdown();
-                $serviceBreakdown->service_item_id = $serviceItem->id;
-                $serviceBreakdown->description = $request->service_breakdown_group[$i]['breakdown_description'];
-                $serviceBreakdown->qty = $request->service_breakdown_group[$i]['qty'];
-                $serviceBreakdown->save();
+            if($request->hasServiceBreakdownGroup()) {
+                collect($request->service_breakdown_group)->map(function ($item) use($serviceItem) {
+                    $serviceItem->breakdowns()->create([
+                        'description' => $item['breakdown_description'],
+                        'qty' => $item['qty']
+                    ]);
+                });
             }
 
             DB::commit();
@@ -55,6 +54,7 @@ class ServiceItemController extends Controller
             }
         } catch (Exception $e) {
             DB::rollBack();
+
             if ($request->project_cipher) {
                 return redirect()
                     ->route('portal.projects.show', $request->project_cipher)
@@ -76,6 +76,7 @@ class ServiceItemController extends Controller
 
     public function update(ServiceItemUpdateRequest $request, $id)
     {
+        /** @var \App\Models\Inflows\ServiceItem $serviceItem */
         $serviceItem = ServiceItem::find($id);
         if (!$serviceItem) {
             return redirect()
@@ -97,14 +98,15 @@ class ServiceItemController extends Controller
             $serviceItem->category = $request->project_id ? 'project' : 'service';
             $serviceItem->save();
 
-            $serviceItem->breakdowns->each(fn ($breakdown) => $breakdown->delete());
-            $count = count($request->service_breakdown_group) ?? 0;
-            for ($i = 0; $i < $count; $i++) {
-                $serviceBreakdown = new ServiceItemBreakdown();
-                $serviceBreakdown->service_item_id = $serviceItem->id;
-                $serviceBreakdown->description = $request->service_breakdown_group[$i]['breakdown_description'];
-                $serviceBreakdown->qty = $request->service_breakdown_group[$i]['qty'];
-                $serviceBreakdown->save();
+            $serviceItem->breakdowns()->delete();
+
+            if($request->hasServiceBreakdownGroup()) {
+                collect($request->service_breakdown_group)->map(function ($item) use($serviceItem) {
+                    $serviceItem->breakdowns()->create([
+                        'description' => $item['breakdown_description'],
+                        'qty' => $item['qty']
+                    ]);
+                });
             }
 
             DB::commit();
@@ -119,6 +121,7 @@ class ServiceItemController extends Controller
                     ->withSuccess('Service Item and Breakdowns saved successfully!');
             }
         } catch (Exception $e) {
+            throw $e;
             DB::rollBack();
 
             if ($request->project_cipher) {
@@ -135,7 +138,10 @@ class ServiceItemController extends Controller
 
     public function destroy($id)
     {
-        $si = ServiceItem::find($id)->delete();
+        $si = ServiceItem::findOrFail($id);
+
+        $si->breakdowns()->delete();
+        $si->delete();
 
         return redirect()->route('portal.master-lists.service-items')
             ->with('success', 'Successfully deleted service item');
