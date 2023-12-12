@@ -1313,7 +1313,7 @@
     $.get(route('portal.contract-terms.edit', term_id), function (data) {
       modal.find('#term_field').val(data.term);
       modal.find('#percentage_field').val(data.percentage);
-      modal.find('#amount_field').val(data.amount);
+      modal.find('#amount_field').val(data.amount).trigger('input');
       modal.find('#term_remarks_field').val(data.remarks);
       modal.find('#contract_term_submit').text('Save changes');
     });
