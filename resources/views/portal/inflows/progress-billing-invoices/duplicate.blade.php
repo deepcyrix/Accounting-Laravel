@@ -300,7 +300,8 @@
                       optionsCaption: 'Select..',
                       optionsValue: 'id',
                       value:atcPercent,
-                      event: { change: clearSelection }">
+                      event: { change: clearSelection },
+                      optionsAfterRender: setOptionRate">
                       </select>
                     </div>
                     <div class="d-flex justify-content-end mb-2">
@@ -663,13 +664,23 @@
       return rtn.toFixed(2);
     });
 
+      self.setOptionRate = function(option, item) {
+      if(item && item.decimal_rate){
+        ko.applyBindingsToNode(option, {
+          attr: {
+              'data-rate': item.decimal_rate
+          }
+        });
+      }
+    }
     self.lessEwt = ko.pureComputed(function (){
       var rtn = self.subtotalSales();
       num = self.atcPercent();
-      var atc = $('.atcselect option:selected').text();
-      const numx = parseInt(atc.split(": ")[1]);
-      if(numx){
-        less = rtn * ( numx /100);
+      var atc = $('.atcselect option:selected').data('rate');
+      // const numx = parseInt(atc.split(": ")[1]);
+      if(atc){
+        // less = rtn * ( numx /100);
+        less = rtn * atc;
       }
       else{
         less = 0;
