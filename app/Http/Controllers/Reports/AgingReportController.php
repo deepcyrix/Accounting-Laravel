@@ -12,7 +12,7 @@ class AgingReportController extends Controller
 {
     public function index()
     {
-        return redirect()->route(userside().'.aging-reports.detailedReport');
+        return redirect()->route(userside() . '.aging-reports.detailedReport');
     }
 
     public function detailedReport(Request $request)
@@ -158,7 +158,7 @@ class AgingReportController extends Controller
         $customers = Customer::organizationWide()
             ->search($search)
             ->with([
-                'invoices' => function ($query) use($reportDate){
+                'invoices' => function ($query) use ($reportDate) {
                     $query->where('due_date', '<=', $reportDate);
                     // $query->where('due_date', '<=', Carbon::now());
                     $query->whereIn('collection_status', ['unpaid', 'partial']);
@@ -171,15 +171,15 @@ class AgingReportController extends Controller
         $startdate = Carbon::now()->subMonths(2);
         $enddate = Carbon::now();
 
-        if($request->has('datesx')){
+        if ($request->has('datesx')) {
             $ranges = explode(' - ', $request->datesx);
             $startdate = Carbon::createFromFormat('m/d/Y', $ranges[0]);
             $enddate = Carbon::createFromFormat('m/d/Y', $ranges[1]);
 
             if ($request->has('customer')) {
-                $person = Customer::where('id',$request->customer)
+                $person = Customer::where('id', $request->customer)
                     ->with([
-                        'invoices' => function ($query) use($reportDate,$startdate,$enddate){
+                        'invoices' => function ($query) use ($reportDate, $startdate, $enddate) {
                             $query->where('due_date', '<=', $reportDate);
                             $query->whereIn('collection_status', ['unpaid', 'partial']);
                             $query->whereBetween('due_date', [$startdate->startOfDay(), $enddate->endOfDay()]);

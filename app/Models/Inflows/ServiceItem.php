@@ -5,7 +5,6 @@ namespace App\Models\Inflows;
 use App\Models\Project;
 use App\Models\Scopes\Searchable;
 use App\Models\User;
-use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 

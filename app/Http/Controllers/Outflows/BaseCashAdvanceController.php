@@ -17,7 +17,6 @@ use App\Notifications\StatusChangedNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class BaseCashAdvanceController extends Controller
@@ -438,7 +437,7 @@ class BaseCashAdvanceController extends Controller
                 $uuid = Str::uuid();
                 if (request()->hasFile('entity_upload_file')) {
                     $caff = $advanceEntry->attachments()->whereType('ff')->first();
-                    if($caff && sftpFileExists($caff->attachment)) {
+                    if ($caff && sftpFileExists($caff->attachment)) {
                         deleteSftpFile($caff->attachment);
                     }
                     $file = request()->file('entity_upload_file');

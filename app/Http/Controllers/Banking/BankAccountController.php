@@ -44,7 +44,8 @@ class BankAccountController extends Controller
             return view('banking.accounts.table', compact('bankAccounts'));
         }
 
-        return view('banking.accounts.index',
+        return view(
+            'banking.accounts.index',
             compact('breadcrumbs', 'banks', 'bankAccounts', 'accountTypes', 'currencies')
         );
     }

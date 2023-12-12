@@ -124,7 +124,7 @@ class PettyCashVoucher extends Model
                 $entry->delete();
             }
 
-            if($model->paymentRequest){
+            if ($model->paymentRequest) {
                 $paymentRequest = $model->paymentRequest;
                 $model->payment_request_id = null;
                 $model->save();

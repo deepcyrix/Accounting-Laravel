@@ -33,7 +33,7 @@ class BankTransactionController extends Controller
         $breadcrumbs = [
             ['link' => '/', 'name'=>'Home'],
             ['name' => $organization->name],
-            ['link' => route(userside().'.bank-accounts.index'), 'name' => 'Banks Accounts'],
+            ['link' => route(userside() . '.bank-accounts.index'), 'name' => 'Banks Accounts'],
             ['name' => 'Bank Transactions for Account ' . $bankAcct->label],
         ];
 
@@ -46,7 +46,7 @@ class BankTransactionController extends Controller
 
         if (!$bankAcct) {
             return redirect()
-                ->route(userside().'.bank-accounts.index')
+                ->route(userside() . '.bank-accounts.index')
                 ->withInfo('Please create Bank Account first..');
         }
 
@@ -76,7 +76,8 @@ class BankTransactionController extends Controller
             return view('banking.transactions.table', ['transactions' => $transactions]);
         }
 
-        return view('banking.transactions.index',
+        return view(
+            'banking.transactions.index',
             compact('breadcrumbs', 'organization', 'bankAccounts', 'bankAcct', 'acctDate', 'acctBalance', 'year', 'transactions')
         );
     }
@@ -165,7 +166,7 @@ class BankTransactionController extends Controller
             foreach ($request->file('source_doc') as $file) {
                 $uuid = Str::uuid();
                 $btsd = $bt->attachments()->whereType('ff')->first();
-                if($btsd && sftpFileExists($btsd->attachment)) {
+                if ($btsd && sftpFileExists($btsd->attachment)) {
                     deleteSftpFile($btsd->attachment);
                 }
                 $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
@@ -236,7 +237,7 @@ class BankTransactionController extends Controller
         $bb->balance = $request->balance;
         $bb->save();
 
-        return redirect()->route(userside().'.bank-transactions.index')
+        return redirect()->route(userside() . '.bank-transactions.index')
             ->withSuccess('Successfully Updated Bank Transaction');
     }
 
@@ -250,7 +251,7 @@ class BankTransactionController extends Controller
             ->whereStatus('confirmed')->latest()->first();
         if ($confirmedEntry) {
             return redirect()
-                ->route(userside().'.bank-transactions.index')
+                ->route(userside() . '.bank-transactions.index')
                 ->withWarning('Cannot Delete Transaction when confirmed');
         }
         $runningEntry = BankBalance::accountWide($bt->bankAccount->id)
@@ -267,7 +268,7 @@ class BankTransactionController extends Controller
         $runningEntry->save();
 
         return redirect()
-            ->route(userside().'.bank-transactions.index')
+            ->route(userside() . '.bank-transactions.index')
             ->withSuccess('Successfully Deleted Bank Transaction');
     }
 
@@ -282,7 +283,7 @@ class BankTransactionController extends Controller
         }
 
         return redirect()
-            ->route(userside().'.bank-transactions.index')
+            ->route(userside() . '.bank-transactions.index')
             ->withSuccess('Selected entries have been deleted!');
     }
 
@@ -618,7 +619,7 @@ class BankTransactionController extends Controller
                 session()->flash('warning', 'No Data has been uploaded');
             }
 
-            return redirect()->route(userside().'.bank-transactions.index', $request->bank_account_id);
+            return redirect()->route(userside() . '.bank-transactions.index', $request->bank_account_id);
         }
     }
 }

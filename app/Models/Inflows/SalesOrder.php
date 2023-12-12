@@ -180,10 +180,10 @@ class SalesOrder extends Model
                 $entry->delete();
             }
 
-            if($model->invoice){
+            if ($model->invoice) {
                 $status = new StatusFlag([
                     'name' => 'Approved by client',
-                    'remarks' => "Sales Order has been marked approved by client",
+                    'remarks' => 'Sales Order has been marked approved by client',
                 ]);
                 $model->statusFlags()->save($status);
                 $invoice = $model->invoice;

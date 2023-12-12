@@ -115,7 +115,7 @@ function ucwordsWithHyphens($str)
     }, $str);
 }
 
-/**
+/*
  * Converts the given balance to its equivalent in USD if the currency is not USD.
  *
  * @param string $currencyIsoCode The ISO code of the currency.

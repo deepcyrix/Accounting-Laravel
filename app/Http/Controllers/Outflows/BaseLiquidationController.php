@@ -9,7 +9,6 @@ use App\Models\Outflows\Liquidation;
 use App\Models\Outflows\ProjectLiquidation;
 use App\Notifications\StatusChangedNotification;
 use Illuminate\Support\Facades\Notification;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class BaseLiquidationController extends Controller
@@ -108,7 +107,7 @@ class BaseLiquidationController extends Controller
             if ($request->has($strFile)) {
                 if ($request->hasFile($strFile)) {
                     foreach ($lq->attachments()->whereType('sf') as $lqsf) {
-                        if($lqsf && sftpFileExists($lqsf->attachment)) {
+                        if ($lqsf && sftpFileExists($lqsf->attachment)) {
                             deleteSftpFile($lqsf->attachment);
                         }
                     }

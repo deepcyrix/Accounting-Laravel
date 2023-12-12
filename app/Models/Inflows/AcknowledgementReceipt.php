@@ -124,7 +124,6 @@ class AcknowledgementReceipt extends Model
         });
 
         static::deleting(function ($model) {
-
         });
         static::forceDeleted(function ($model) {
             $model->attachments()->delete();
@@ -135,7 +134,6 @@ class AcknowledgementReceipt extends Model
 
         //observer for model after restoring will also restore the child related data
         static::restoring(function ($model) {
-
         });
     }
 }

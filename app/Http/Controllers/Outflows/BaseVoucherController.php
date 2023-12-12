@@ -14,7 +14,6 @@ use App\Notifications\StatusChangedNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class BaseVoucherController extends Controller
@@ -168,7 +167,7 @@ class BaseVoucherController extends Controller
                         $uuid = Str::uuid();
                         if ($request->hasFile($strFile)) {
                             foreach ($ci->attachments()->whereType('sf') as $cisf) {
-                                if($cisf && sftpFileExists($cisf->attachment)) {
+                                if ($cisf && sftpFileExists($cisf->attachment)) {
                                     deleteSftpFile($cisf->attachment);
                                 }
                             }
@@ -324,7 +323,7 @@ class BaseVoucherController extends Controller
                         $uuid = Str::uuid();
                         if ($request->hasFile($strFile)) {
                             foreach ($ci->attachments()->whereType('sf') as $cisf) {
-                                if($cisf && sftpFileExists($cisf->attachment)) {
+                                if ($cisf && sftpFileExists($cisf->attachment)) {
                                     deleteSftpFile($cisf->attachment);
                                 }
                             }
@@ -456,7 +455,7 @@ class BaseVoucherController extends Controller
             $voucher->save();
             if (request()->hasFile('entity_upload_file')) {
                 $cvff = $voucher->attachments()->whereType('ff')->first();
-                if($cvff && sftpFileExists($cvff->attachment)) {
+                if ($cvff && sftpFileExists($cvff->attachment)) {
                     deleteSftpFile($cvff->attachment);
                 }
                 $file = request()->file('entity_upload_file');

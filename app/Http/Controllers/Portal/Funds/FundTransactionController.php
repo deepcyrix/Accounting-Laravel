@@ -165,7 +165,7 @@ class FundTransactionController extends Controller
             foreach ($request->file('source_doc') as $file) {
                 $uuid = Str::uuid();
                 $btsd = $ft->attachments()->whereType('ff')->first();
-                if($btsd && sftpFileExists($btsd->attachment)) {
+                if ($btsd && sftpFileExists($btsd->attachment)) {
                     deleteSftpFile($btsd->attachment);
                 }
                 $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
@@ -211,7 +211,7 @@ class FundTransactionController extends Controller
             foreach ($request->file('source_doc') as $file) {
                 $uuid = Str::uuid();
                 $btsd = $ft->attachments()->whereType('ff')->first();
-                if($btsd && sftpFileExists($btsd->attachment)) {
+                if ($btsd && sftpFileExists($btsd->attachment)) {
                     deleteSftpFile($btsd->attachment);
                 }
                 $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();

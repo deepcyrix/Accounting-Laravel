@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Reports;
 
 use App\Http\Controllers\Controller;
-use App\Models\ConversionRate;
 use App\Models\Banking\BankAccount;
 use App\Policies\CashPositionPolicy;
 use Carbon\Carbon;
@@ -44,6 +43,7 @@ class CashPositionController extends Controller
             $formattedDay = $day->format('Y-m-d'); // Format the day as string
             $totalBalances[$formattedDay] = $bankAccounts->sum(function ($ba) use ($formattedDay) {
                 $balance = $ba->balances->where('date', $formattedDay)->sortBy('status')->first();
+
                 return rateCheck($ba->currency->iso_code, $balance->balance ?? 0, $formattedDay);
             });
 
@@ -67,7 +67,6 @@ class CashPositionController extends Controller
         $startDate = now()->subWeeks(25)->startOfWeek()->toDateString(); // Start from 25 weeks ago
         $endDate = now()->toDateString();
         $dateRange = Carbon::parse($startDate)->weeksUntil($endDate)->toArray();
-
 
         $bankAccounts = BankAccount::organizationWide()
             ->with([

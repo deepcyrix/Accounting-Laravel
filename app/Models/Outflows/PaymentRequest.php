@@ -216,7 +216,7 @@ class PaymentRequest extends Model
 
         //observer for model after soft deleting will also delete the child related data
         static::deleting(function ($model) {
-            foreach ($model->paymentRequestItems as $entry){
+            foreach ($model->paymentRequestItems as $entry) {
                 $entry->delete();
             }
             //Only applicable in Has One instance s
@@ -226,7 +226,7 @@ class PaymentRequest extends Model
                 'cashVoucher',
                 'pettyCashVoucher',
                 'projectCashAdvance',
-                'telexVoucher'
+                'telexVoucher',
                 // Add other child models here
             ];
 
@@ -263,7 +263,7 @@ class PaymentRequest extends Model
                 'cashVoucher',
                 'pettyCashVoucher',
                 'projectCashAdvance',
-                'telexVoucher'
+                'telexVoucher',
                 // Add other child models here
             ];
 

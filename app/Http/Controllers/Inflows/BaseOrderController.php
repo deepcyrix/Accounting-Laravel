@@ -291,7 +291,7 @@ class BaseOrderController extends Controller
         $order = $this->moduleClass::organizationWide()->withTrashed()->find($id);
         $this->authorize('restore', $order, $this->moduleClass);
         // $order->withoutEvents(function () use ($order) {
-            $order->restore();
+        $order->restore();
         // });
         tracelog($order, 'restored');
 

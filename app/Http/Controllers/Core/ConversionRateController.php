@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Core;
 use App\Http\Controllers\Controller;
 // use App\Http\Requests\AddressStoreRequest;
 // use App\Http\Requests\AddressUpdateRequest;
-use App\Http\Requests\BulkActionsRequest;
 use App\Models\ConversionRate;
 use Illuminate\Http\Request;
 
@@ -29,8 +28,10 @@ class ConversionRateController extends Controller
             return view('core.conversion-rates.table', compact('conversionRates'));
         }
 
-        return view('core.conversion-rates.index',
-            compact('breadcrumbs', 'conversionRates', 'search'));
+        return view(
+            'core.conversion-rates.index',
+            compact('breadcrumbs', 'conversionRates', 'search')
+        );
     }
 
     public function store(Request $request)
@@ -38,7 +39,7 @@ class ConversionRateController extends Controller
         ConversionRate::create([
             'date' => $request->date,
             'amount' => $request->amount,
-            'remarks' => $request->remarks
+            'remarks' => $request->remarks,
         ]);
 
         return redirect()

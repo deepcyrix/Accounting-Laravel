@@ -9,7 +9,6 @@ use App\Models\Inflows\ServiceItem;
 use App\Models\Inflows\ServiceItemBreakdown;
 use App\Models\Project;
 use Exception;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 class ServiceItemController extends Controller
@@ -54,7 +53,6 @@ class ServiceItemController extends Controller
                     ->route('portal.master-lists.service-items')
                     ->withSuccess('Service Item and Breakdowns saved successfully!');
             }
-
         } catch (Exception $e) {
             DB::rollBack();
             if ($request->project_cipher) {
@@ -67,7 +65,6 @@ class ServiceItemController extends Controller
                     ->withDanger('Service Item not saved..');
             }
         }
-
     }
 
     public function edit($id)
@@ -99,7 +96,6 @@ class ServiceItemController extends Controller
             $serviceItem->modified_by = auser()->id;
             $serviceItem->category = $request->project_id ? 'project' : 'service';
             $serviceItem->save();
-
 
             $serviceItem->breakdowns->each(fn ($breakdown) => $breakdown->delete());
             $count = count($request->service_breakdown_group) ?? 0;
@@ -135,9 +131,6 @@ class ServiceItemController extends Controller
                     ->withDanger('Service Item not saved..');
             }
         }
-
-
-
     }
 
     public function destroy($id)

@@ -71,7 +71,7 @@ class ProfileController extends Controller
             ->json([
                 'success' => true,
                 'path' => getSftpFile($path),
-                'message' => 'File uploaded successfully'
+                'message' => 'File uploaded successfully',
             ]);
     }
 }

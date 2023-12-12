@@ -154,7 +154,7 @@ class OtherInflow extends Model
         });
 
         static::deleting(function ($model) {
-            foreach($model->items as $entry){
+            foreach ($model->items as $entry) {
                 $entry->delete();
             }
         });
@@ -164,14 +164,14 @@ class OtherInflow extends Model
                 $entry->forceDelete();
             }
 
-            foreach($model->items as $entry){
+            foreach ($model->items as $entry) {
                 $entry->forceDelete();
             }
         });
 
         //observer for model after restoring will also restore the child related data
         static::restoring(function ($model) {
-            foreach($model->items()->withTrashed()->get() as $entry){
+            foreach ($model->items()->withTrashed()->get() as $entry) {
                 $entry->restore();
             }
         });

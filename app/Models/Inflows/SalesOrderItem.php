@@ -55,7 +55,7 @@ class SalesOrderItem extends Model
         });
 
         static::forceDeleted(function ($model) {
-            foreach($model->itemBreakdowns()->withTrashed()->get() as $entry){
+            foreach ($model->itemBreakdowns()->withTrashed()->get() as $entry) {
                 $entry->forceDelete();
             }
         });

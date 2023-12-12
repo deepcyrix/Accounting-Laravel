@@ -272,11 +272,11 @@ class Invoice extends Model
             }
 
             //Invoice will unrelated to Sales Order
-            if($model->sales_order_id != null){
+            if ($model->sales_order_id != null) {
                 $order = $model->salesOrder;
                 $status = new StatusFlag([
                     'name' => 'Approved by client',
-                    'remarks' => "Sales Order has been marked approved by client",
+                    'remarks' => 'Sales Order has been marked approved by client',
                 ]);
                 $order->statusFlags()->save($status);
                 $model->sales_order_id = null;
