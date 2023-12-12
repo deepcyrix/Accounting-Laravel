@@ -662,22 +662,10 @@ var ItemTotal = function() {
     }
 
     self.resetForm = function(){
-      Swal.fire({
-        title: "Are you sure to reset form?",
-        text: "You will lose unsaved changes..",
-        icon: "question",
-        showCancelButton: true,
-        confirmButtonText: "Yes, reset!",
-        cancelButtonText: "No, cancel!",
-        reverseButtons: true,
-        }).then(function(result) {
-        if (result.value) {
-          toastr.success('Form Reset!', 'Success!', { "progressBar": true });
-          $("#invoice-form")[0].reset();
-        } else if (result.dismiss === "cancel") {
-        }
-      });
+      toastr.success('Form Reset!', 'Success!', { "progressBar": true });
+      document.getElementById('invoice-form').reset();
     }
+    
     self.clearSelection = function() {
       // Check if the selected option is the default caption
       if (self.atcPercent() === 0) {

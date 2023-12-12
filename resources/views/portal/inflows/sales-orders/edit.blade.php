@@ -255,6 +255,10 @@
     $('#so-status').val('draft');
     document.getElementById('so-form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
   });
+  $('#reset-btn').click(function() {
+    toastr.success('Form Reset!', 'Success!', { "progressBar": true });
+    document.getElementById('so-form').reset()
+  });
 </script>
 <script type="text/javascript">
 function validateInput(event) {

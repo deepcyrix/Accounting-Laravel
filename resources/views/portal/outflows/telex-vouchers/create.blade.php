@@ -19,7 +19,7 @@
     <div class="row mb-3">
       <div class="col-9">
         <div class="card">
-          <form class="project-repeater" id="cv-form" action="{{ route('portal.telex-vouchers.store') }}" method="POST" enctype="multipart/form-data">
+          <form class="project-repeater needs-validation" novalidate id="cv-form" action="{{ route('portal.telex-vouchers.store') }}" method="POST" enctype="multipart/form-data">
             @csrf
             <div class="card-body">
               @include('_partials.displays.org-info', ['organization' => $organization])
@@ -47,12 +47,18 @@
                     <label class="form-label col-3">Paid to</label>
                     <div class="col">
                       @include('_partials.forms.fields.vendors-dropdown')
+                      @include('_partials.validation', [
+                        'invalid' => "enter vendor's name"
+                      ])
                     </div>
                   </div>
                   <div class="form-group row">
                     <label class="form-label col-3">Address</label>
                     <div class="col">
-                      <input type="text" name="address" class="form-control form-control-sm">
+                      <input type="text" name="address" class="form-control form-control-sm" required>
+                      @include('_partials.validation', [
+                        'invalid' => "enter address"
+                      ])
                     </div>
                   </div>
                 </div>
@@ -67,7 +73,10 @@
                   <div class="form-group row">
                     <label class="form-label col col-3">Date: </label>
                     <div class="col">
-                      <input type="date" name="request_date" class="form-control form-control-sm" id="datepicker-2" value=""/>
+                      <input type="date" name="request_date" class="form-control form-control-sm" id="datepicker-2" value="" required/>
+                      @include('_partials.validation', [
+                        'invalid' => "enter request date"
+                      ])
                     </div>
                   </div>
                 </div>
@@ -87,24 +96,20 @@
                   <tbody>
                     <tr data-repeater-item>
                       <td class="p-2">
-                        <input type="text" aria-label="Particular Item" name="particular_item" class="form-control @error('particular_item') is-invalid @enderror" placeholder="Particular Item">
-                        @error('particular_item')
-                          <span class="invalid-feedback" role="alert">
-                            <strong>{{ $message }}</strong>
-                          </span>
-                        @enderror
+                        <input type="text" aria-label="Particular Item" name="particular_item" class="form-control @error('particular_item') is-invalid @enderror" placeholder="Particular Item" required>
+                        @include('_partials.validation', [
+                          'invalid' => "enter item"
+                        ])
                       </td>
                       <td class="py-2 ps-2">
                         <div class="input-icon">
                           <span class="input-icon-addon" style="width:10px">
                             &#x20B1;
                           </span>
-                          <input type="number" name="particular_amt" class="form-control particular_amt @error('particular_amt') is-invalid @enderror text-end" placeholder="Amount" value="0.00" step="0.1" style="padding-right:1.5em">
-                          @error('particular_amt')
-                            <span class="invalid-feedback" role="alert">
-                              <strong>{{ $message }}</strong>
-                            </span>
-                          @enderror
+                          <input type="number" name="particular_amt" class="form-control particular_amt @error('particular_amt') is-invalid @enderror text-end" placeholder="Amount" value="0.00" step="0.01" style="padding-right:1.5em" required>
+                          @include('_partials.validation', [
+                            'invalid' => "enter amount"
+                          ])
                         </div>
                       </td>
                       <td class="py-2">
@@ -138,7 +143,10 @@
                 <div class="col-lg-6 col-sm-12 order-1 order-md-2">
                   <p>
                       RECEIVED from
-                      <input type="text" name="receiver" class="form-control form-control-sm d-inline" style="width: 75%">
+                      <input type="text" name="receiver" class="form-control form-control-sm d-inline" style="width: 75%" required>
+                      @include('_partials.validation', [
+                        'invalid' => "enter received from"
+                      ])
                       in full payment of amount describe above.
                   </p>
                 </div>
@@ -250,28 +258,15 @@
   <script type="text/javascript" defer>
     $('#reset-btn').click(function(event) {
       event.preventDefault();
-      Swal.fire({
-        title: "Are you sure to reset form?",
-        text: "You will lose unsaved changes..",
-        icon: "question",
-        showCancelButton: true,
-        confirmButtonText: "Yes, reset!",
-        cancelButtonText: "No, cancel!",
-        reverseButtons: true,
-        }).then(function(result) {
-        if (result.value) {
-          toastr.success('Form Reset!', 'Success!', { "progressBar": true });
-          $("#cv-form")[0].reset();
-        } else if (result.dismiss === "cancel") {
-        }
-      });
+      toastr.success('Form Reset!', 'Success!', { "progressBar": true });
+      document.getElementById('cv-form').reset()
     });
 
     $('#draft-btn').click(function() {
       var total_amt = parseFloat($('#total_amt').val());
       if(total_amt > 0){
         $('#cv_status').val('draft');
-        $("#cv-form")[0].submit();
+        document.getElementById('cv-form').dispatchEvent(new Event('submit'));
       } else {
         toastr.error('Total amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
       }
@@ -280,21 +275,8 @@
     $('#submit-btn').click(function() {
       var total_amt = parseFloat($('#total_amt').val());
       if(total_amt > 0){
-        Swal.fire({
-          title: "Are you sure to submit form?",
-          text: "Confirm to proceed..",
-          icon: "question",
-          showCancelButton: true,
-          confirmButtonText: "Yes, submit!",
-          cancelButtonText: "No, cancel!",
-          reverseButtons: true,
-          }).then(function(result) {
-          if (result.value) {
-            $('#cv_status').val('submitted');
-            $("#cv-form")[0].submit();
-          } else if (result.dismiss === "cancel") {
-          }
-        });
+        $('#cv_status').val('submitted');
+        document.getElementById('cv-form').dispatchEvent(new Event('submit'));
       } else {
         toastr.error('Total amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
       }

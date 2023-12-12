@@ -649,6 +649,7 @@ var ItemTotal = function() {
   })
 
   self.draftForm = function() {
+    
       var errorMessages = self.errors().map(function(error) {
         return error['messages'];
       });
@@ -672,29 +673,16 @@ var ItemTotal = function() {
       });
       var uniqueMessages = [...new Set(errorMessages.flat())];
       if(self.grandTotal() > 0){
-        if (self.errors().every(function(value) { return value['length'] === 0 })) {
-          Swal.fire({
-            title: "Are you sure to submit form?",
-            text: "Confirm to proceed..",
-            icon: "question",
-            showCancelButton: true,
-            confirmButtonText: "Yes, submit!",
-            cancelButtonText: "No, cancel!",
-            reverseButtons: true,
-            }).then(function(result) {
-            if (result.value) {
-              var downs = $.map(self.downlines(), function(down) {
-                return {
-                  dwn_desc: down.dwn_desc(),
-                  dwn_percent: down.dwn_percent(),
-                  dwn_amt: down.dwn_amt(),
-                }
-              });
-              self.invStatus('sent');
-              $("#invoice-form")[0].submit();
-            } else if (result.dismiss === "cancel") {
+        if (self.errors().every(function(value) { return value['length'] === 0 })) { 
+          var downs = $.map(self.downlines(), function(down) {
+            return {
+              dwn_desc: down.dwn_desc(),
+              dwn_percent: down.dwn_percent(),
+              dwn_amt: down.dwn_amt(),
             }
           });
+          self.invStatus('sent');
+          document.getElementById('invoice-form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
       }
       else {
         toastr.warning(uniqueMessages,'Please check your submission.', { "progressBar": true, positionClass: 'toast-top-center' });
@@ -705,22 +693,10 @@ var ItemTotal = function() {
     }
 
     self.resetForm = function(){
-      Swal.fire({
-        title: "Are you sure to reset form?",
-        text: "You will lose unsaved changes..",
-        icon: "question",
-        showCancelButton: true,
-        confirmButtonText: "Yes, reset!",
-        cancelButtonText: "No, cancel!",
-        reverseButtons: true,
-        }).then(function(result) {
-        if (result.value) {
-          toastr.success('Form Reset!', 'Success!', { "progressBar": true });
-          $("#invoice-form")[0].reset();
-        } else if (result.dismiss === "cancel") {
-        }
-      });
+      toastr.success('Form Reset!', 'Success!', { "progressBar": true });
+      document.getElementById('invoice-form').reset()
     }
+    
     self.clearSelection = function() {
       // Check if the selected option is the default caption
       if (self.atcPercent() === 0) {

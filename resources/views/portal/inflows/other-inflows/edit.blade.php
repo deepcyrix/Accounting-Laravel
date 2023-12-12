@@ -444,21 +444,8 @@ dr@extends('_layouts.portal')
 
     self.submitForm = function() {
       if(self.grandTotal() > 0){
-        Swal.fire({
-          title: "Are you sure to submit form?",
-          text: "Confirm to proceed..",
-          icon: "question",
-          showCancelButton: true,
-          confirmButtonText: "Yes, submit!",
-          cancelButtonText: "No, cancel!",
-          reverseButtons: true,
-          }).then(function(result) {
-          if (result.value) {
-            $('#prf_status').val('submitted');
-            document.getElementById('oi-form').dispatchEvent(new Event('submit'));
-          } else if (result.dismiss === "cancel") {
-          }
-        });
+        $('#prf_status').val('submitted');
+        document.getElementById('oi-form').dispatchEvent(new Event('submit'));
       } else {
         toastr.error('Invalid amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
       }

@@ -45,6 +45,9 @@
                         </td>
                         <td class="col-8 p-1" id="ca_project_required">
                           @include('_partials.forms.fields.projects-dropdown')
+                          @include('_partials.validation', [
+                            'invalid' => 'select projects'
+                          ])
                         </td>
                       </tr>
                       <tr>
@@ -52,6 +55,9 @@
                         <td class="col-8 p-1">
                           <div class="position-relative">
                             @include('_partials.forms.fields.vendors-dropdown')
+                            @include('_partials.validation', [
+                              'invalid' => 'select vendor'
+                            ])
                             <div class="position-absolute top-50 start-50 translate-middle d-none" id="select-loader">
                               <div class="spinner-border" role="status"></div>
                             </div>
@@ -68,11 +74,9 @@
                           name="requestor" value="{{ $ba->requestor ?? old('requestor') }}" id="requestor-input"
                           placeholder="Enter requestor name.."
                           required>
-                          @error('requestor')
-                            <span class="invalid-feedback" role="alert">
-                              <strong>{{ $message }}</strong>
-                            </span>
-                          @enderror
+                          @include('_partials.validation', [
+                            'invalid' => "enter requestor's name"
+                          ])
                         </td>
                       </tr>
                       <tr>
@@ -80,11 +84,9 @@
                         <td class="col-8 p-1">
                           <input type="date" class="form-control @error('request_date') is-invalid @enderror" name="request_date" required
                           value="{{ $ba->request_date ?? date('Y-m-d') }}">
-                          @error('request_date')
-                            <span class="invalid-feedback" role="alert">
-                              <strong>{{ $message }}</strong>
-                            </span>
-                          @enderror
+                          @include('_partials.validation', [
+                            'invalid' => 'enter request date'
+                          ])
                         </td>
                       </tr>
                       <tr>
@@ -99,6 +101,9 @@
                             <option value="quarterly" {{ $ba->frequency == 'quarterly' ? 'selected':''}}>Quarterly</option>
                             <option value="yearly" {{ $ba->frequency == 'yearly' ? 'selected':''}}>Yearly</option>
                           </select>
+                          @include('_partials.validation', [
+                            'invalid' => 'select frequency'
+                          ])
                         </td>
                       </tr>
                       <tr id="approx-tr">
@@ -106,22 +111,18 @@
                         <td class="col-8 p-1">
                           <input type="date" class="form-control @error('approx_date') is-invalid @enderror" name="approx_date" required
                           value="{{ $ba->approx_date ??date('Y-m-d') }}">
-                          @error('approx_date')
-                            <span class="invalid-feedback" role="alert">
-                              <strong>{{ $message }}</strong>
-                            </span>
-                          @enderror
+                          @include('_partials.validation', [
+                            'invalid' => 'enter approximate date'
+                          ])
                         </td>
                       </tr>
                       <tr id="period-tr" style="display: none;">
                         <td class="col-4 trlabel ps-2">Applicable Period:</td>
                         <td class="col-8 p-1">
                           <input type="text" id="reportrangex" class="form-control @error('range_date') is-invalid @enderror" name="range_date" required>
-                          @error('range_date')
-                            <span class="invalid-feedback" role="alert">
-                              <strong>{{ $message }}</strong>
-                            </span>
-                          @enderror
+                          @include('_partials.validation', [
+                            'invalid' => 'enter applicable date'
+                          ])
                         </td>
                       </tr>
                       <tr>
@@ -132,11 +133,9 @@
                         <td class="col-8 p-1" id="ca_purpose_required">
                           <input type="text" class="form-control @error('purpose') is-invalid @enderror" name="purpose"
                           value="{{ $ba->purpose ?? old('purpose') }}" placeholder="Enter purpose.." required>
-                          @error('purpose')
-                            <span class="invalid-feedback" role="alert">
-                              <strong>{{ $message }}</strong>
-                            </span>
-                          @enderror
+                          @include('_partials.validation', [
+                            'invalid' => 'enter purpose'
+                          ])
                         </td>
                       </tr>
                       <tr>
@@ -152,21 +151,17 @@
                             <div class="col-md-11 col-11">
                               <div class="input-group">
                                 <input size="4" type="text" data-bind='value: budget_item' aria-label="Expense Item" name="budget_item" class="form-control @error('budget_item') is-invalid @enderror" placeholder="Expense Item">
-                                @error('budget_item')
-                                  <span class="invalid-feedback" role="alert">
-                                    <strong>{{ $message }}</strong>
-                                  </span>
-                                @enderror
+                                @include('_partials.validation', [
+                                  'invalid' => 'enter item'
+                                ])
                                 <div class="input-icon">
                                   <span class="input-icon-addon" style="width:10px">
                                     ₱
                                   </span>
                                   <input type="number" data-bind='value: budget_amt, valueUpdate: "afterkeydown"' name="budget_amt" class="form-control budget_amt @error('budget_amt') is-invalid @enderror" placeholder="Amount" value="0.00" step="0.1">
-                                  @error('budget_amt')
-                                    <span class="invalid-feedback" role="alert">
-                                      <strong>{{ $message }}</strong>
-                                    </span>
-                                  @enderror
+                                  @include('_partials.validation', [
+                                    'invalid' => 'enter amount'
+                                  ])
                                 </div>
                               </div>
                             </div>
@@ -189,6 +184,8 @@
                         <td class="col-4 trlabel ps-2">Notes:<br><i class="trnorm">(add bank details, etc.)</i></td>
                         <td class="col-8 p-1">
                           <textarea class="form-control" data-bs-toggle="autosize" name="notes" placeholder="Write notes here..…" style="overflow: hidden; overflow-wrap: break-word; resize: none; height: 56px;">{{$ba->notes}}</textarea>
+                          @include('_partials.validation', [
+                          ])
                         </td>
                       </tr>
                       <input type="hidden" name="status" value="draft" id="prf_status">
@@ -453,21 +450,8 @@
 
     self.submitForm = function() {
       if(self.grandTotal() > 0){
-        Swal.fire({
-          title: "Are you sure to submit form?",
-          text: "Confirm to proceed..",
-          icon: "question",
-          showCancelButton: true,
-          confirmButtonText: "Yes, submit!",
-          cancelButtonText: "No, cancel!",
-          reverseButtons: true,
-          }).then(function(result) {
-          if (result.value) {
-          $('#prf_status').val('submitted');
-            $("#prf-form")[0].submit();
-          } else if (result.dismiss === "cancel") {
-          }
-        });
+        $('#prf_status').val('submitted');
+        document.getElementById('prf-form').dispatchEvent(new Event('submit'));
       } else {
         toastr.error('Invalid amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
       }
@@ -475,42 +459,16 @@
 
     self.draftForm = function() {
       if(self.grandTotal() > 0){
-        Swal.fire({
-          title: "Are you sure to submit form?",
-          text: "Confirm to proceed..",
-          icon: "question",
-          showCancelButton: true,
-          confirmButtonText: "Yes, submit!",
-          cancelButtonText: "No, cancel!",
-          reverseButtons: true,
-          }).then(function(result) {
-          if (result.value) {
-          $('#prf_status').val('draft');
-            $("#prf-form")[0].submit();
-          } else if (result.dismiss === "cancel") {
-          }
-        });
+        $('#prf_status').val('draft');
+        document.getElementById('prf-form').dispatchEvent(new Event('submit'));
       } else {
         toastr.error('Invalid amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
       }
     }
 
     self.resetForm = function(event){
-      Swal.fire({
-        title: "Are you sure to reset form?",
-        text: "You will lose unsaved changes..",
-        icon: "question",
-        showCancelButton: true,
-        confirmButtonText: "Yes, reset!",
-        cancelButtonText: "No, cancel!",
-        reverseButtons: true,
-        }).then(function(result) {
-        if (result.value) {
-          toastr.success('Form Reset!', 'Success!', { "progressBar": true });
-          $("#prf-form")[0].reset();
-        } else if (result.dismiss === "cancel") {
-        }
-      });
+      toastr.success('Form Reset!', 'Success!', { "progressBar": true });
+      document.getElementById('prf-form').reset()
     }
   };
 

@@ -150,8 +150,8 @@
                         ])
                       </td>
                       <td>
-                        <div class="input-icon">
-                          <span class="input-icon-addon" style="width:10px;">
+                        <div class="input-group">
+                          <span class="input-group-text" style="height: 36px; background-color: transparent">
                             ₱
                           </span>
                           <input class="maskedInput form-control display_cost" data-bind="value: displayCost, event: { input: updateMaskedNumber }" />
@@ -467,21 +467,8 @@ var ItemTotal = function() {
   }
 
   self.resetForm = function(event){
-    Swal.fire({
-      title: "Are you sure to reset form?",
-      text: "You will lose unsaved changes..",
-      icon: "question",
-      showCancelButton: true,
-      confirmButtonText: "Yes, reset!",
-      cancelButtonText: "No, cancel!",
-      reverseButtons: true,
-      }).then(function(result) {
-      if (result.value) {
-        toastr.success('Form Reset!', 'Success!', { "progressBar": true });
-        $("#so-form")[0].reset();
-      } else if (result.dismiss === "cancel") {
-      }
-    });
+    toastr.success('Form Reset!', 'Success!', { "progressBar": true });
+    document.getElementById('so-form').reset();
   }
 };
 

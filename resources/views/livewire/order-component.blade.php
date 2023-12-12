@@ -63,8 +63,8 @@
                     ])
                   </td>
                   <td>
-                    <div class="input-icon">
-                      <span class="input-icon-addon" style="width:10px;">
+                    <div class="input-group">
+                      <span class="input-group-text" style="height: 36px; background-color: transparent;">
                       ₱
                       </span> 
                       <input class="maskedInput form-control"
