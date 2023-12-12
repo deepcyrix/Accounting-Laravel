@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Reports;
 
 use App\Http\Controllers\Controller;
+use App\Models\ConversionRate;
 use App\Models\Banking\BankAccount;
 use App\Policies\CashPositionPolicy;
 use Carbon\Carbon;
@@ -37,20 +38,20 @@ class CashPositionController extends Controller
                 },
             ])
             ->get();
-        //->where('date', '>=', now()->subDays(30)->toDateString())
         $totalBalances = [];
         $dayBalances = [];
         foreach ($dateRange as $day) {
             $formattedDay = $day->format('Y-m-d'); // Format the day as string
             $totalBalances[$formattedDay] = $bankAccounts->sum(function ($ba) use ($formattedDay) {
-                return $ba->balances->where('date', $formattedDay)->sortBy('status')->first()->balance ?? 0;
+                $balance = $ba->balances->where('date', $formattedDay)->sortBy('status')->first();
+                return rateCheck($ba->currency->iso_code, $balance->balance ?? 0, $formattedDay);
             });
 
             foreach ($bankAccounts as $ba) {
                 $balance = $ba->balances->where('date', $formattedDay)->sortBy('status')->first();
                 $dayBalance[$ba->id] = [
-                    'balance' => $balance ? $balance->balance : null,
-                    'status' => $balance ? $balance->status : null,
+                    'balance' => rateCheck($ba->currency->iso_code, $balance->balance ?? null, $formattedDay),
+                    'status' => $balance?->status ?? null,
                 ];
             }
             $dayBalances[$formattedDay] = $dayBalance;
@@ -65,8 +66,8 @@ class CashPositionController extends Controller
     {
         $startDate = now()->subWeeks(25)->startOfWeek()->toDateString(); // Start from 25 weeks ago
         $endDate = now()->toDateString();
-
         $dateRange = Carbon::parse($startDate)->weeksUntil($endDate)->toArray();
+
 
         $bankAccounts = BankAccount::organizationWide()
             ->with([
@@ -78,20 +79,24 @@ class CashPositionController extends Controller
 
         $totalBalances = [];
         $weekBalances = [];
+
         foreach ($dateRange as $week) {
             $formattedWeekEnd = $week->copy()->endOfWeek()->format('Y-m-d'); // End of the week
             foreach ($bankAccounts as $ba) {
                 $latestBalance = $ba->balances->where('date', '=', $formattedWeekEnd)->first();
-                $totalBalances[$formattedWeekEnd] = ($totalBalances[$formattedWeekEnd] ?? 0) + ($latestBalance ? $latestBalance->balance : 0);
+                $totalBalances[$formattedWeekEnd] = ($totalBalances[$formattedWeekEnd] ?? 0) + ($latestBalance ? rateCheck($ba->currency->iso_code, $latestBalance->balance, $formattedWeekEnd) : 0);
 
                 $balance = $ba->balances->where('date', $formattedWeekEnd)->sortBy('status')->first();
                 $weekBalance[$ba->id] = [
-                    'balance' => $balance ? $balance->balance : null,
+                    'balance' => $balance ? rateCheck($ba->currency->iso_code, $balance->balance, $formattedWeekEnd) : null,
                     'status' => $balance ? $balance->status : null,
                 ];
             }
+
             $weekBalances[$formattedWeekEnd] = $weekBalance;
         }
+
+        dd($weekBalances);
 
         $uniqueYears = [];
         $yearCounts = [];

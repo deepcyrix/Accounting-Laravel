@@ -67,7 +67,7 @@
       "url": "core/conversion-rates",
       "name": "Conversion Rates",
       "slug": "core.conversion-rates.index",
-      "icon": "map"
+      "icon": "scale"
     },
     {
       "type": "url",
