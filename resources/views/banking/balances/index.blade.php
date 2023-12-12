@@ -14,10 +14,10 @@
     <div class="btn-list">
       @include('_partials.forms.search')
       @can('create bankaccounts')
-        <a data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd"
-        href="#" class="btn btn-primary store-record">
-        <i class="ti ti-plus icon"></i>
-          Add New
+        <a data-bs-toggle="modal" href="#modal-confirm-beb" role="button"
+        href="#" class="btn btn-warning store-record">
+        <i class="ti ti-refresh-alert icon"></i>
+          Sync
         </a>
       @endcan
     </div>
@@ -33,6 +33,38 @@
 @endsection
 
 @section('offcanvas')
+<div class="modal modal-blur fade" id="modal-confirm-beb" tabindex="-1" role="dialog" aria-hidden="true">
+  <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
+    <div class="modal-content">
+      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      <div class="modal-status bg-success"></div>
+      <div class="modal-body text-center py-4">
+        <svg xmlns="http://www.w3.org/2000/svg" class="icon mb-2 text-green icon-lg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><circle cx="12" cy="12" r="9" /><path d="M9 12l2 2l4 -4" /></svg>
+        <h3>Are you sure you want to sync date balances?</h3>
+        <div class="text-muted">Kindly check and confirm all entries before closing this bank date transactions.</div>
+      </div>
+      <div class="modal-footer">
+        <div class="w-100">
+          <form id="modal-confirm-form" class="needs-validation" novalidate action="{{ route(userSide(). '.bank-balances.sync', $cipher) }}" method="POST">
+            @csrf
+            <div class="row">
+              <div class="col-auto">
+                <a href="#" class="btn w-100" data-bs-dismiss="modal">
+                  Cancel
+                </a>
+             </div>
+              <div class="col">
+                <button type="submit" id="modal-confirm-btn" class="btn btn-success w-100">
+                Yes, override entries
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 <div class="offcanvas offcanvas-end" tabindex="-1" id="entity-add" aria-labelledby="offcanvasEndLabel">
   <div class="offcanvas-header">
       <h2 class="offcanvas-title" id="offcanvasEndLabel"><i class="ti ti-building-bank me-1"></i><span id="form-title">Add Bank Balance</span></h2>

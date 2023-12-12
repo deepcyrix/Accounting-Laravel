@@ -29,14 +29,51 @@ class BalanceController extends Controller
             ->accountWide($bankAccount->id)
             ->search($search)
             ->sortable()
-            ->latest()
-            ->paginate(10)
+            ->orderBy('date', 'desc')
+            ->paginate(20)
             ->withQueryString();
 
         if ($request->ajax()) {
             return view('banking.balances.table', compact('balances'));
         }
 
-        return view('banking.balances.index', compact('breadcrumbs', 'balances'));
+        return view('banking.balances.index', compact('breadcrumbs', 'cipher', 'balances'));
+    }
+
+    public function sync($cipher)
+    {
+        $this->authorize('view-any', BankAccount::class);
+        $account = BankAccount::find(vaultout($cipher));
+
+        $startTransaction = $account->beginning_entry;
+        $latestDate = Carbon::parse($startTransaction->date);
+        $currentDate = Carbon::now();
+
+        while ($latestDate->lessThanOrEqualTo($currentDate)) {
+            $latestDateFormatted = $latestDate->format('Y-m-d');
+            $latestTransaction = $account->balances()->where('date', '<=', $latestDateFormatted)
+            ->latest('date')->first();
+            $latestDatebalanceEntry = BankBalance::accountWide($account->id)
+                ->dateWide($latestDateFormatted)->get();
+            if ($latestDatebalanceEntry->where('status', 'running')->count() > 1) {
+                foreach ($latestDatebalanceEntry as $entry) {
+                    $entry->delete();
+                }
+            }
+            if ($latestDatebalanceEntry->count() == 0) {
+                $bb = BankBalance::create([
+                    'organization_id' => $account->organization_id,
+                    'bank_account_id' => $account->id,
+                    'date' => $latestDateFormatted,
+                    'balance' => $latestTransaction->balance,
+                    'status' => 'running',
+                ]);
+            }
+            $latestDate->addDays(1);
+        }
+
+        return redirect()
+            ->route(userSide(). '.bank-balances.index', $cipher)
+            ->withSuccess('Bank balance history synced to date..');
     }
 }
