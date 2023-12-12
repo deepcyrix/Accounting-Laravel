@@ -434,6 +434,7 @@ class BaseVoucherController extends Controller
         $voucher = $this->moduleClass::findOrFail($id);
         $this->authorize('delete', $voucher, $this->moduleClass);
         $voucher->delete();
+        tracelog($voucher, 'delete');
 
         return redirect()
             ->route($this->getReturnPath('index'))
@@ -600,6 +601,7 @@ class BaseVoucherController extends Controller
                 ->withWarning("$this->ucModuleSingle entry cannot be restored!");
         }
         $voucher->restore();
+        tracelog($voucher, 'restored');
 
         return redirect()
             ->route($this->getReturnPath('archives'))
@@ -618,6 +620,7 @@ class BaseVoucherController extends Controller
                     ->withWarning("$this->ucModuleSingle entry $lq->code cannot be restored!");
             }
             $lq->restore();
+            tracelog($lq, 'restored');
         }
 
         return redirect()

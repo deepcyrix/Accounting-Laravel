@@ -7,11 +7,13 @@ use App\Models\Organization;
 use App\Models\Scopes\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class PaymentRequestItem extends Model
 {
     use HasFactory;
     use Searchable;
+    use SoftDeletes;
 
     protected $fillable = [
         'payment_request_id',
@@ -62,6 +64,10 @@ class PaymentRequestItem extends Model
     public static function boot()
     {
         parent::boot();
+
+        static::forceDeleted(function ($model) {
+            $model->attachments()->delete();
+        });
 
         static::creating(function ($model) {
             $num = self::where('payment_request_id', $model->payment_request_id)->whereDate('created_at', '=', date('Y-m-d'))->count() + 1;
