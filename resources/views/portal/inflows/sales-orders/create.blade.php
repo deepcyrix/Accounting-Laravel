@@ -66,7 +66,7 @@
                         <td class="col-9 p-1 no-bb">
                           <input type="date" class="form-control @error('date') is-invalid @enderror" name="date" required value="{{ date('Y-m-d') }}">
                           @error('date')
-                            <span class="invalid-feedback" role="alert">
+                            <span class="invalid-feedback">
                               <strong>{{ $message }}</strong>
                             </span>
                           @enderror
@@ -109,7 +109,7 @@
                       <td>
                         <input type="text" data-bind='value: item' class="form-control @error('item') is-invalid @enderror" name="item" value="{{ old('item') }}" placeholder="Enter item name.." required>
                         @error('item')
-                          <span class="invalid-feedback" role="alert">
+                          <span class="invalid-feedback">
                             <strong>{{ $message }}</strong>
                           </span>
                         @enderror
@@ -117,7 +117,7 @@
                       <td>
                       <input type="text" name="description" data-bind='value: description' class="description form-control @error('description') is-invalid @enderror" value="{{ old('description') }}" placeholder="Enter item description.." required>
                         @error('description')
-                          <span class="invalid-feedback" role="alert">
+                          <span class="invalid-feedback">
                             <strong>{{ $message }}</strong>
                           </span>
                         @enderror
@@ -144,14 +144,14 @@
                       <td>
                         <input type="number" data-bind='value: quantity, valueUpdate: "afterkeydown"' name="quantity" class="form-control @error('quantity') is-invalid @enderror" placeholder="Quantity" value="0.00" step="0.1">
                           @error('quantity')
-                            <span class="invalid-feedback" role="alert">
+                            <span class="invalid-feedback">
                               <strong>{{ $message }}</strong>
                             </span>
                           @enderror
                       </td>
                       <td>
-                        <div class="input-icon">
-                          <span class="input-icon-addon" style="width:10px">
+                        <div class="input-group">
+                          <span class="input-group-text" style="width:10px">
                             ₱
                           </span>
                           <input class="form-control display_cost" data-bind="value: displayCost, event: { input: updateMaskedNumber }" />
@@ -241,40 +241,18 @@
 @include('_partials.jshelpers.currency-format-js')
 
 <script>
-$('#draft-btn').click(function() {
-  Swal.fire({
-    title: "Are you sure to submit form?",
-    text: "Confirm to proceed..",
-    icon: "question",
-    showCancelButton: true,
-    confirmButtonText: "Yes, submit!",
-    cancelButtonText: "No, cancel!",
-    reverseButtons: true,
-    }).then(function(result) {
-    if (result.value) {
-      $('#so-status').val('draft');
-      $("#so-form")[0].submit();
-    } else if (result.dismiss === "cancel") {
-    }
+  $('#draft-btn').click(function() {
+    $('#so-status').val('draft');
+    document.getElementById('so-form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));  
   });
-});
-$('#submit-btn').click(function() {
-    Swal.fire({
-      title: "Are you sure to submit form?",
-      text: "Confirm to proceed..",
-      icon: "question",
-      showCancelButton: true,
-      confirmButtonText: "Yes, submit!",
-      cancelButtonText: "No, cancel!",
-      reverseButtons: true,
-      }).then(function(result) {
-      if (result.value) {
-        $('#so-status').val('sent');
-        $("#so-form")[0].submit();
-      } else if (result.dismiss === "cancel") {
-      }
-    });
-});
+  $('#submit-btn').click(function() {
+    $('#so-status').val('draft');
+    document.getElementById('so-form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+  });
+  $('#reset-btn').click(function() {
+    toastr.success('Form Reset!', 'Success!', { "progressBar": true });
+    document.getElementById('so-form').reset()
+  });
 </script>
 <script type="text/javascript">
 function validateInput(event) {
@@ -430,21 +408,8 @@ var ItemTotal = function() {
     var uniqueMessages = [...new Set(errorMessages.flat())];
     if(self.grandTotal() > 0){
       if (self.errors().every(function(value) { return value['length'] === 0 })) {
-        Swal.fire({
-          title: "Are you sure to save form as draft?",
-          text: "Confirm to proceed..",
-          icon: "question",
-          showCancelButton: true,
-          confirmButtonText: "Yes, submit!",
-          cancelButtonText: "No, cancel!",
-          reverseButtons: true,
-          }).then(function(result) {
-          if (result.value) {
-            $('#so-status').val('draft');
-            $("#so-form")[0].submit();
-          } else if (result.dismiss === "cancel") {
-          }
-        });
+        $('#so-status').val('draft');
+        document.getElementById('so-form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));  
       }
       else{
         toastr.error(uniqueMessages,'Please check your submission.', { "progressBar": true, positionClass: 'toast-top-center' });
@@ -461,21 +426,8 @@ var ItemTotal = function() {
     var uniqueMessages = [...new Set(errorMessages.flat())];
     if(self.grandTotal() > 0){
       if (self.errors().every(function(value) { return value['length'] === 0 })) {
-        Swal.fire({
-          title: "Are you sure to submit form?",
-          text: "Confirm to proceed..",
-          icon: "question",
-          showCancelButton: true,
-          confirmButtonText: "Yes, submit!",
-          cancelButtonText: "No, cancel!",
-          reverseButtons: true,
-          }).then(function(result) {
-          if (result.value) {
-            $('#so-status').val('sent');
-            $("#so-form")[0].submit();
-          } else if (result.dismiss === "cancel") {
-          }
-        });
+        $('#so-status').val('sent');
+        document.getElementById('so-form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));  
       }
       else{
         toastr.error(uniqueMessages,'Please check your submission.', { "progressBar": true, positionClass: 'toast-top-center' });

@@ -41,33 +41,27 @@
                         <td class="col-3 trlabel no-bb ps-2">Requested By:<x-req /></td>
                         <td class="col-9 p-1 no-bb">
                           <input type="text" class="form-control @error('requestor') is-invalid @enderror" name="requestor" value="{{ $advanceEntry->requestor ?? old('requestor') }}"  placeholder="Enter requestor name.." required>
-                          @error('requestor')
-                            <span class="invalid-feedback" role="alert">
-                              <strong>{{ $message }}</strong>
-                            </span>
-                          @enderror
+                          @include('_partials.validation', [
+                            'invalid' => 'enter requestor name'
+                          ])
                         </td>
                       </tr>
                       <tr>
                         <td class="col-3 trlabel ps-2 no-bb">Request Date:<x-req /></td>
                         <td class="col-9 p-1 no-bb">
-                          <input type="date" class="form-control @error('request_date') is-invalid @enderror" name="request_date"  required value="{{ $advanceEntry->request_date ?? date('Y-m-d') }}">
-                          @error('applied_date')
-                            <span class="invalid-feedback" role="alert">
-                              <strong>{{ $message }}</strong>
-                            </span>
-                          @enderror
+                          <input type="date" class="form-control @error('request_date') is-invalid @enderror" name="request_date" value="{{ $advanceEntry->request_date ?? date('Y-m-d') }}" required>
+                          @include('_partials.validation', [
+                            'invalid' => 'enter the date of request'
+                          ])
                         </td>
                       </tr>
                       <tr>
                         <td class="col-3 trlabel ps-2 no-bb">Purpose:<x-req /></td>
                         <td class="col-9 p-1 no-bb">
-                          <input type="text" class="form-control @error('purpose') is-invalid @enderror" name="purpose" value="{{ $advanceEntry->purpose ?? old('purpose') }}"  placeholder="Enter purpose..">
-                          @error('purpose')
-                            <span class="invalid-feedback" role="alert">
-                              <strong>{{ $message }}</strong>
-                            </span>
-                          @enderror
+                          <input type="text" class="form-control @error('purpose') is-invalid @enderror" name="purpose" value="{{ $advanceEntry->purpose ?? old('purpose') }}"  placeholder="Enter purpose.." required>
+                          @include('_partials.validation', [
+                            'invalid' => 'enter purpose of the request'
+                          ])
                         </td>
                       </tr>
                       @if(count($advanceEntry->liquidations) > 0)
@@ -86,13 +80,11 @@
                                 <div class="row">
                                   <div class="col-4">
                                     <div class="form-floating mb-1">
-                                      <input type="text" class="form-control lq_budget_item @error('lq_budget_item') is-invalid @enderror" name="lq_budget_item" autocomplete="off" value="{{ $lq->budget_item }}">
+                                      <input type="text" class="form-control lq_budget_item @error('lq_budget_item') is-invalid @enderror" name="lq_budget_item" autocomplete="off" value="{{ $lq->budget_item }}" required>
                                       <label for="lq_budget_item">Budget Item <x-req /></label>
-                                      @error('lq_budget_item')
-                                          <span class="invalid-feedback" role="alert">
-                                            <strong>{{ $message }}</strong>
-                                          </span>
-                                        @enderror
+                                      @include('_partials.validation', [
+                                        'invalid' => 'enter budget item'
+                                      ])
                                     </div>
                                   </div>
                                   <div class="col-4">
@@ -100,24 +92,20 @@
                                       <span class="input-icon-addon mt-3" style="width:10px;">
                                         ₱
                                         </span>
-                                      <input type="number" class="form-control lq_budget_amt @error('lq_budget_amt') is-invalid @enderror" name="lq_budget_amt" autocomplete="off" value="{{ $lq->budget_amt }}">
+                                      <input type="number" class="form-control lq_budget_amt @error('lq_budget_amt') is-invalid @enderror" name="lq_budget_amt" autocomplete="off" value="{{ $lq->budget_amt }}" required>
                                       <label for="lq_budget_amt">Budget Amount <x-req /></label>
-                                      @error('lq_budget_amt')
-                                          <span class="invalid-feedback" role="alert">
-                                            <strong>{{ $message }}</strong>
-                                          </span>
-                                        @enderror
+                                      @include('_partials.validation', [
+                                        'invalid' => 'enter budget amount'
+                                      ])
                                     </div>
                                   </div>
                                   <div class="col-4">
                                     <div class="form-floating mb-1">
-                                      <input type="text" class="form-control lq_purpose @error('lq_purpose') is-invalid @enderror" name="lq_purpose" autocomplete="off" value="{{ $lq->purpose }}">
+                                      <input type="text" class="form-control lq_purpose @error('lq_purpose') is-invalid @enderror" name="lq_purpose" autocomplete="off" value="{{ $lq->purpose }}" required>
                                       <label for="lq_purpose">Purpose <x-req /></label>
-                                      @error('lq_purpose')
-                                          <span class="invalid-feedback" role="alert">
-                                            <strong>{{ $message }}</strong>
-                                          </span>
-                                        @enderror
+                                      @include('_partials.validation', [
+                                        'invalid' => 'enter purpose'
+                                      ])
                                     </div>
                                   </div>
                                 </div>
@@ -267,27 +255,14 @@
 <script type="text/javascript" defer>
   $('#reset-btn').click(function(event) {
     event.preventDefault();
-    Swal.fire({
-      title: "Are you sure to reset form?",
-      text: "You will lose unsaved changes..",
-      icon: "question",
-      showCancelButton: true,
-      confirmButtonText: "Yes, reset!",
-      cancelButtonText: "No, cancel!",
-      reverseButtons: true,
-      }).then(function(result) {
-      if (result.value) {
-        toastr.success('Form Reset!', 'Success!', { "progressBar": true });
-        $("#ca-form")[0].reset();
-      } else if (result.dismiss === "cancel") {
-      }
-    });
+    toastr.success('Form Reset!', 'Success!', { "progressBar": true });
+    document.getElementById('ca-form').reset()
   });
   $('#draft-btn').click(function() {
     var budg_amt = parseFloat($('#budget_amt').val());
     if(budg_amt > 0){
       $('#ca_status').val('draft');
-      $("#ca-form")[0].submit();
+      document.getElementById('ca-form').dispatchEvent(new Event('submit'));
     } else {
       toastr.error('Budget amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
     }
@@ -295,21 +270,8 @@
   $('#submit-btn').click(function() {
     var budg_amt = parseFloat($('#budget_amt').val());
     if(budg_amt > 0){
-      Swal.fire({
-        title: "Are you sure to submit form?",
-        text: "Confirm to proceed..",
-        icon: "question",
-        showCancelButton: true,
-        confirmButtonText: "Yes, submit!",
-        cancelButtonText: "No, cancel!",
-        reverseButtons: true,
-        }).then(function(result) {
-        if (result.value) {
-          $('#ca_status').val('submitted');
-          $("#ca-form")[0].submit();
-        } else if (result.dismiss === "cancel") {
-        }
-      });
+      $('#ca_status').val('submitted');
+      document.getElementById('ca-form').dispatchEvent(new Event('submit'));
     } else {
       toastr.error('Budget amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
     }

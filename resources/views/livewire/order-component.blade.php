@@ -18,12 +18,18 @@
                 <tr class="default-pos" wire:key="{{ $itemIndex }}" valign="top">
                   <td>
                     <div class="grow-wrap">
-                      <input class="description form-control" wire:model="itemArray.{{ $itemIndex }}.item" placeholder="enter item.." value="{{ $item['item'] }}">
+                      <input class="description form-control" wire:model="itemArray.{{ $itemIndex }}.item" value="{{ $item['item'] }}" required>
+                      @include('_partials.validation', [
+                      'invalid' => 'Enter Item',
+                    ])
                     </div>
                   </td>
                   <td>
                     <div class="grow-wrap">
-                      <input class="description form-control" wire:model="itemArray.{{ $itemIndex }}.description" placeholder="write item description.." value="{{ $item['description'] }}">
+                      <input class="description form-control" wire:model="itemArray.{{ $itemIndex }}.description" value="{{ $item['description'] }}" required>
+                      @include('_partials.validation', [
+                      'invalid' => 'Enter Description',
+                    ])
                       <table>
                         <tbody>
                           @foreach ($item['breakdowns'] as $breakIndex => $break)
@@ -51,16 +57,26 @@
                     </div>
                   </td>
                   <td>
-                    <input type="number" class="form-control" wire:model="itemArray.{{ $itemIndex }}.quantity" placeholder="quantity" value="{{ $item['quantity']}}">
+                    <input type="number" class="form-control" wire:model="itemArray.{{ $itemIndex }}.quantity" value="{{ $item['quantity']}}" required>
+                    @include('_partials.validation', [
+                      'invalid' => 'Enter Quantity',
+                    ])
                   </td>
                   <td>
-                    <input class="maskedInput form-control"
-                    data-hidden-input="unit_cost" placeholder="0.00" required
-                    wire:model="itemArray.{{ $itemIndex }}.unit_cost_display" value="{{ $item['unit_cost'] }}"/>
-
-                    <input type="hidden" id="unit_cost" name="unit_cost"
-                    wire:model="itemArray.{{ $itemIndex }}.unit_cost"
-                    value="{{ $item['unit_cost'] }}" />
+                    <div class="input-group">
+                      <span class="input-group-text" style="height: 36px; background-color: transparent;">
+                      ₱
+                      </span> 
+                      <input class="maskedInput form-control"
+                      data-hidden-input="unit_cost" placeholder="0.00" required
+                      wire:model="itemArray.{{ $itemIndex }}.unit_cost_display" value="{{ $item['unit_cost'] }}"/>
+                      <input type="hidden" id="unit_cost" name="unit_cost"
+                      wire:model="itemArray.{{ $itemIndex }}.unit_cost"
+                      value="{{ $item['unit_cost'] }}" />
+                      @include('_partials.validation', [
+                        'invalid' => 'Enter Unit Cost',
+                      ])
+                    </div>   
                     {{-- <input type="text" class="form-control" wire:model="itemArray.{{ $itemIndex }}.unit_cost" value="{{ $item['unit_cost'] }}"> --}}
                   </td>
                   <td>

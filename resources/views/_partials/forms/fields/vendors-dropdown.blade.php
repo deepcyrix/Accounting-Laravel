@@ -3,6 +3,9 @@
     <select id="vendor-select" class="vendorselect form-select" name="vendor_id" required>
       <option value="" disabled selected>--Select Payee--</option>
     </select>
+      @include('_partials.validation', [
+        'invalid' => 'Select Payee',
+      ])
     <div class="position-absolute top-50 start-50 translate-middle d-none" id="select-loader">
       <div class="spinner-border" role="status"></div>
     </div>

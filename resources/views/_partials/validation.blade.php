@@ -1,6 +1,6 @@
-<div class="valid-feedback">
+<span class="valid-feedback">
   {{ isset($valid)? $valid : 'Looks good!' }}
-</div>
-<div class="invalid-feedback">
+</span>
+<span class="invalid-feedback">
   {{ isset($invalid)? 'Please '. $invalid : 'Missing data!' }}
-</div>
+</span>

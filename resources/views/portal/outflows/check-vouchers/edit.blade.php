@@ -19,7 +19,7 @@
     <div class="row mb-3">
       <div class="col-9">
         <div class="card">
-          <form class="project-repeater" id="cv-form" action="{{ route('portal.check-vouchers.update',vaultin($voucher->code)) }}" method="POST" enctype="multipart/form-data">
+          <form class="project-repeater needs-validation" novalidate id="cv-form" action="{{ route('portal.check-vouchers.update',vaultin($voucher->code)) }}" method="POST" enctype="multipart/form-data">
             @csrf
             @method('PATCh')
             <div class="card-body">
@@ -31,6 +31,9 @@
                       <label class="form-label col-2 my-auto text-uppercase">Payee</label>
                       <div class="col">
                         @include('_partials.forms.fields.vendors-dropdown')
+                        @include('_partials.validation', [
+                          'invalid' => 'select payee name'
+                        ])
                       </div>
                     </div>
                   </div>
@@ -47,7 +50,10 @@
                     <label class="form-label col col-3">Date: </label>
                     <div class="col">
                       <input type="date" name="request_date" class="form-control form-control-sm"
-                      id="datepicker-2" value="{{ $voucher->request_date ?? date('Y-m-d') }}"/>
+                      id="datepicker-2" value="{{ $voucher->request_date ?? date('Y-m-d') }}" required/>
+                      @include('_partials.validation', [
+                        'invalid' => 'enter date'
+                      ])
                     </div>
                   </div>
                 </div>
@@ -71,12 +77,10 @@
                       <td class="p-2">
                         <input type="text" aria-label="Particular Item" name="particular_item"
                         class="form-control @error('particular_item') is-invalid @enderror"
-                        placeholder="Item" value="{{ $item->name }}">
-                        @error('particular_item')
-                          <span class="invalid-feedback" role="alert">
-                            <strong>{{ $message }}</strong>
-                          </span>
-                        @enderror
+                        placeholder="Item" value="{{ $item->name }}" required>
+                        @include('_partials.validation', [
+                          'invalid' => 'enter item'
+                        ])
                       </td>
                       <td class="py-2 ps-2">
                         <div class="input-icon">
@@ -85,12 +89,10 @@
                           </span>
                           <input type="number" name="particular_amt" class="form-control particular_amt
                           @error('particular_amt') is-invalid @enderror text-end" placeholder="Amount"
-                          value="{{ $item->amt }}" step="0.1" style="padding-right:1.5em">
-                          @error('particular_amt')
-                            <span class="invalid-feedback" role="alert">
-                              <strong>{{ $message }}</strong>
-                            </span>
-                          @enderror
+                          value="{{ $item->amt }}" step="0.1" style="padding-right:1.5em" required>
+                          @include('_partials.validation', [
+                            'invalid' => 'enter amount'
+                          ])
                         </div>
                       </td>
                       <td class="py-2">
@@ -142,21 +144,33 @@
                           </option>
                         @endforeach
                       </select>
+                      @include('_partials.validation', [
+                        'invalid' => 'select bank'
+                      ])
                     </div>
 
                     <label class="form-label col-3">Check No.</label>
                     <div class="col-lg-9 col-sm-12 mb-1">
-                      <input type="text" name="check_num" class="form-control" value="{{ $voucher->check_num }}">
+                      <input type="text" name="check_num" class="form-control" value="{{ $voucher->check_num }}" required>
+                      @include('_partials.validation', [
+                        'invalid' => 'enter date'
+                      ])
                     </div>
                     <label class="form-label col-3">Date</label>
                     <div class="col-lg-9 col-sm-12">
-                      <input type="date" name="check_date" class="form-control mb-3" value="{{ $voucher->check_date ?? date('Y-m-d') }}">
+                      <input type="date" name="check_date" class="form-control mb-3" value="{{ $voucher->check_date ?? date('Y-m-d') }}" required>
+                      @include('_partials.validation', [
+                        'invalid' => 'enter check #'
+                      ])
                     </div>
                   </div>
 
                   <div class="mb-3">
                     <label class="form-label">Received Payment By:</label>
-                    <input type="text" class="form-control" name="receiver" value="{{ $voucher->receiver }}">
+                    <input type="text" class="form-control" name="receiver" value="{{ $voucher->receiver }}" required>
+                    @include('_partials.validation', [
+                      'invalid' => 'enter received by'
+                    ])
                   </div>
                 </div>
               </div>
@@ -274,28 +288,15 @@
   <script type="text/javascript" defer>
     $('#reset-btn').click(function(event) {
       event.preventDefault();
-      Swal.fire({
-        title: "Are you sure to reset form?",
-        text: "You will lose unsaved changes..",
-        icon: "question",
-        showCancelButton: true,
-        confirmButtonText: "Yes, reset!",
-        cancelButtonText: "No, cancel!",
-        reverseButtons: true,
-        }).then(function(result) {
-        if (result.value) {
-          toastr.success('Form Reset!', 'Success!', { "progressBar": true });
-          $("#cv-form")[0].reset();
-        } else if (result.dismiss === "cancel") {
-        }
-      });
+      toastr.success('Form Reset!', 'Success!', { "progressBar": true });
+      document.getElementById('cv-form').reset()
     });
 
     $('#draft-btn').click(function() {
       var total_amt = parseFloat($('#total_amt').val());
       if(total_amt > 0){
         $('#cv_status').val('draft');
-          $("#cv-form")[0].submit();
+        document.getElementById('cv-form').dispatchEvent(new Event('submit'));
       } else {
         toastr.error('Total amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
       }
@@ -304,21 +305,8 @@
     $('#submit-btn').click(function() {
       var total_amt = parseFloat($('#total_amt').val());
       if(total_amt > 0){
-        Swal.fire({
-          title: "Are you sure to submit form?",
-          text: "Confirm to proceed..",
-          icon: "question",
-          showCancelButton: true,
-          confirmButtonText: "Yes, submit!",
-          cancelButtonText: "No, cancel!",
-          reverseButtons: true,
-          }).then(function(result) {
-          if (result.value) {
-            $('#cv_status').val('submitted');
-            $("#cv-form")[0].submit();
-          } else if (result.dismiss === "cancel") {
-          }
-        });
+        $('#cv_status').val('submitted');
+        document.getElementById('cv-form').dispatchEvent(new Event('submit'));
       } else {
         toastr.error('Total amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
       }
