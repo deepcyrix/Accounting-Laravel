@@ -6,9 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Advances\LiquidationStoreRequest;
 use App\Models\MediaFile;
 use App\Models\Outflows\Liquidation;
+use App\Models\Outflows\ProjectLiquidation;
 use App\Notifications\StatusChangedNotification;
 use Illuminate\Support\Facades\Notification;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class BaseLiquidationController extends Controller
@@ -77,7 +77,7 @@ class BaseLiquidationController extends Controller
         for ($i = 1; $i < $count; $i++) {
             if ($request->has('lq_item_group.' . $i . '.lq_id')) {
                 $lq_id = $request->lq_item_group[$i]['lq_id'];
-                $lq = $this->moduleClass::find($lq_id);
+                $lq = $this->subModuleClass::find($lq_id);
             } else {
                 $lq = new $this->subModuleClass();
                 $lq->$advanceField = $advanceEntry->id;
@@ -107,7 +107,7 @@ class BaseLiquidationController extends Controller
             if ($request->has($strFile)) {
                 if ($request->hasFile($strFile)) {
                     foreach ($lq->attachments()->whereType('sf') as $lqsf) {
-                        if($lqsf && sftpFileExists($lqsf->attachment)) {
+                        if ($lqsf && sftpFileExists($lqsf->attachment)) {
                             deleteSftpFile($lqsf->attachment);
                         }
                     }

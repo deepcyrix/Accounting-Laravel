@@ -216,6 +216,9 @@ class PaymentRequest extends Model
 
         //observer for model after soft deleting will also delete the child related data
         static::deleting(function ($model) {
+            foreach ($model->paymentRequestItems as $entry) {
+                $entry->delete();
+            }
             //Only applicable in Has One instance s
             $relationships = [
                 'checkVoucher',
@@ -223,6 +226,7 @@ class PaymentRequest extends Model
                 'cashVoucher',
                 'pettyCashVoucher',
                 'projectCashAdvance',
+                'telexVoucher',
                 // Add other child models here
             ];
 
@@ -231,7 +235,14 @@ class PaymentRequest extends Model
                     $relatedModel = $model->{$relationship};
 
                     if ($relatedModel) {
-                        $relatedModel->delete();
+                        $relatedModel->payment_request_id = null;
+                        $relatedModel->save();
+                        $status = new StatusFlag([
+                            'name' => 'Approved/Uploaded PDF',
+                        ]);
+                        $model->statusFlags()->save($status);
+                        tracelog($model, "dislinked to related $relationship #$relatedModel->code");
+                        tracelog($relatedModel, "dislinked to related Payment Request #$model->code");
                     }
                 }
             }
@@ -239,8 +250,8 @@ class PaymentRequest extends Model
         static::forceDeleted(function ($model) {
             $model->attachments()->delete();
             //applicable for Has Many
-            foreach ($model->paymentRequestItems() as $entry) {
-                $entry->delete();
+            foreach ($model->paymentRequestItems()->withTrashed()->get() as $entry) {
+                $entry->forceDelete();
             }
         });
         //observer for model after restoring will also restore the child related data
@@ -252,6 +263,7 @@ class PaymentRequest extends Model
                 'cashVoucher',
                 'pettyCashVoucher',
                 'projectCashAdvance',
+                'telexVoucher',
                 // Add other child models here
             ];
 

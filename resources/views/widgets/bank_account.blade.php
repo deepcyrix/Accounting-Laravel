@@ -29,7 +29,7 @@
       </div>
     </a>
   </div>
-  <div class="col-sm-6 col-lg-auto">
+  {{-- <div class="col-sm-6 col-lg-auto">
     <a href="#" class="card card-sm border-0 p-0">
       <div class="card-body p-2">
         <div class="row align-items-center">
@@ -58,5 +58,5 @@
         </div>
       </div>
     </a>
-  </div>
+  </div> --}}
 </div>

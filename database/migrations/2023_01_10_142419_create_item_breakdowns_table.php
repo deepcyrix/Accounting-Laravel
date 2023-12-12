@@ -20,6 +20,7 @@ return new class extends Migration {
                 ->onDelete('cascade');
             $table->string('description');
             $table->string('qty');
+            $table->softDeletes();
             $table->timestamps();
         });
     }

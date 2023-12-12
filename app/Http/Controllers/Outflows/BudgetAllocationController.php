@@ -16,7 +16,6 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class BudgetAllocationController extends Controller
@@ -324,7 +323,7 @@ class BudgetAllocationController extends Controller
                 $uuid = Str::uuid();
                 if (request()->hasFile('entity_upload_file')) {
                     $baff = $ba->attachments()->whereType('ff')->first();
-                    if($baff && sftpFileExists($baff->attachment)) {
+                    if ($baff && sftpFileExists($baff->attachment)) {
                         deleteSftpFile($baff->attachment);
                     }
                     $file = request()->file('entity_upload_file');

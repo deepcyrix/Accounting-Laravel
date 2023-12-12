@@ -30,7 +30,7 @@
           @include('_partials.displays.org-info', ['organization' => $organization])
 
           <section id="doc-title">
-            <h1 class="text-center">PAYMENT REQUEST FORMM</h1>
+            <h1 class="text-center">PAYMENT REQUEST FORM</h1>
             <div id="doc-id" class="text-center mb-3"><strong>PRF No. <u>{{ $pr->code }}</u></strong></div>
           </section>
 
@@ -425,7 +425,7 @@
                   @case('cav')
                     @if($pr->cashVoucher)
                       @include('_partials.displays.span-check', ['log' => 'Related Cash Voucher exists'])
-                      @if($pr->cashVoucher->status == 'approved')
+                      @if($pr->cashVoucher->status != 'approved')
                         @include('_partials.displays.span-check', ['log' => 'Related Cash Voucher is closed'])
                       @else
                         @include('_partials.displays.span-x', ['log' => 'Related Cash Voucher is not closed'])
@@ -449,7 +449,7 @@
                   @case('pcv')
                     @if($pr->pettyCashVoucher)
                       @include('_partials.displays.span-check', ['log' => 'Related Petty Cash Voucher exists'])
-                      @if($pr->pettyCashVoucher->status == 'closed')
+                      @if($pr->pettyCashVoucher->status != 'closed')
                         @include('_partials.displays.span-x', ['log' => 'Related Petty Cash Voucher is not closed'])
                       @else
                         @include('_partials.displays.span-check', ['log' => 'Related Petty Cash Voucher is closed'])
@@ -461,7 +461,7 @@
                   @case('txv')
                     @if($pr->telexVoucher)
                       @include('_partials.displays.span-check', ['log' => 'Related Telex Voucher exists'])
-                      @if($pr->telexVoucher->status == 'closed')
+                      @if($pr->telexVoucher->status != 'closed')
                         @include('_partials.displays.span-x', ['log' => 'Related Telex Voucher is not closed'])
                       @else
                         @include('_partials.displays.span-check', ['log' => 'Related TelexVoucher is closed'])

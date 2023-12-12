@@ -140,7 +140,7 @@ Route::group(['prefix'=>'portal/inflows', 'middleware'=> ['web', 'type:clientend
         //Process
         Route::post('/{cipher}/submit', 'submit')->name('submit');
         Route::post('/{cipher}/upload', 'upload')->name('upload');
-        Route::get('/{cipher}/edit', 'edit')->name('edit')->middleware('check.status');
+        Route::get('/{cipher}/edit', 'edit')->name('edit');
     });
     Route::resource('acknowledgement-receipts', AcknowledgementReceiptController::class)->except('edit');
 
@@ -156,7 +156,7 @@ Route::group(['prefix'=>'portal/inflows', 'middleware'=> ['web', 'type:clientend
         //Process
         Route::post('/{cipher}/submit', 'submit')->name('submit');
         Route::post('/{cipher}/upload', 'upload')->name('upload');
-        Route::get('/{cipher}/edit', 'edit')->name('edit')->middleware('check.status');
+        Route::get('/{cipher}/edit', 'edit')->name('edit');
     });
     Route::resource('other-inflows', OtherInflowController::class)->except('edit');
 });

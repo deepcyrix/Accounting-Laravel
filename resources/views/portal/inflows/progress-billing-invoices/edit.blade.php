@@ -534,7 +534,7 @@
         //rtn = self.unit_cost() * self.quantity();
         rtn = self.unit_cost();
       }
-      return rtn;
+      return parseFloat(rtn);
     });
 
     self.zeroRated = ko.computed(function() {
@@ -543,7 +543,7 @@
         //rtn = self.unit_cost() * self.quantity();
         rtn = self.unit_cost();
       }
-      return rtn;
+      return parseFloat(rtn);
     });
     self.vatTotal = ko.computed(function() {
         var rtn = 0;
@@ -551,7 +551,7 @@
           //rtn = self.unit_cost() * self.quantity() * (12/112);
           rtn = self.unit_cost() * (12/112);
         }
-        return rtn;
+        return parseFloat(rtn);
       });
   };
   var taxcodes = @json($taxcodes);

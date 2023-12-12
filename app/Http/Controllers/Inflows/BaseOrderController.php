@@ -145,6 +145,7 @@ class BaseOrderController extends Controller
             $order->delete();
         }
         $salesOrder->delete();
+        tracelog($salesOrder, 'deleted');
 
         return redirect()->route($this->getReturnPath('index'))
                 ->withSuccess("$this->ucModuleSingle entry deleted!");
@@ -247,6 +248,7 @@ class BaseOrderController extends Controller
         $orders = $this->moduleClass::find($bulkids);
         foreach ($orders as $order) {
             $order->salesOrderItems()->delete();
+            tracelog($order, 'deleted');
             $order->delete();
         }
 
@@ -288,9 +290,10 @@ class BaseOrderController extends Controller
     {
         $order = $this->moduleClass::organizationWide()->withTrashed()->find($id);
         $this->authorize('restore', $order, $this->moduleClass);
-        $order->withoutEvents(function () use ($order) {
-            $order->restore();
-        });
+        // $order->withoutEvents(function () use ($order) {
+        $order->restore();
+        // });
+        tracelog($order, 'restored');
 
         return redirect()
             ->route($this->getReturnPath('archives'))
@@ -305,6 +308,7 @@ class BaseOrderController extends Controller
         foreach ($orders as $order) {
             $order->salesOrderItems()->restore();
             $order->restore();
+            tracelog($order, 'restored');
         }
 
         return redirect()
@@ -600,7 +604,7 @@ class BaseOrderController extends Controller
                 'remarks' => "$this->ucModuleSingle draft updated",
             ]);
             $order->statusFlags()->save($status);
-            tracelog($order, 'sent to client for review');
+            tracelog($order, 'drafted');
         } else {
             $status = new StatusFlag([
                 'name' => 'Sent to client',

@@ -1,7 +1,7 @@
 <?php
 
-use App\Http\Controllers\Portal\Banking\BankAccountController;
-use App\Http\Controllers\Portal\Banking\BankTransactionController;
+use App\Http\Controllers\Banking\BankAccountController;
+use App\Http\Controllers\Banking\BankTransactionController;
 use Illuminate\Support\Facades\Route;
 
 Route::group(['prefix'=>'portal/banking', 'middleware'=> ['type:clientend',
@@ -21,6 +21,8 @@ Route::group(['prefix'=>'portal/banking', 'middleware'=> ['type:clientend',
 
     Route::controller(BankTransactionController::class)->prefix('bank-transactions')
     ->name('bank-transactions.')->group(function () {
+        Route::get('/{cipher?}', 'index')->name('index');
+
         Route::post('fetch/balance-history', 'fetchBalanceHistory')->name('fetchBalanceHistory');
 
         Route::get('confirm/{account}/fetch/{date}/daytransactions', 'fetchDayTransactions')->name('fetchDayTransactions');
@@ -31,5 +33,5 @@ Route::group(['prefix'=>'portal/banking', 'middleware'=> ['type:clientend',
         Route::post('batch-delete', 'batchDelete')->name('batchDelete');
     });
 
-    Route::resource('bank-transactions', BankTransactionController::class)->except(['create']);
+    Route::resource('bank-transactions', BankTransactionController::class)->except(['index', 'create']);
 });

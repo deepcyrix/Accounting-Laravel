@@ -44,4 +44,29 @@ class InvoiceItem extends Model
     {
         return $this->hasMany(ItemBreakdown::class);
     }
+
+    public static function boot()
+    {
+        parent::boot();
+
+        //observer for model after soft deleting will also delete the child related data
+        static::deleting(function ($model) {
+            foreach ($model->itemBreakdowns as $entry) {
+                $entry->delete();
+            }
+        });
+
+        static::forceDeleted(function ($model) {
+            foreach ($model->itemBreakdowns()->withTrashed()->get() as $entry) {
+                $entry->forceDelete();
+            }
+        });
+
+        //observer for model after restoring will also restore the child related data
+        static::restoring(function ($model) {
+            foreach ($model->itemBreakdowns()->withTrashed()->get() as $entry) {
+                $entry->restore();
+            }
+        });
+    }
 }

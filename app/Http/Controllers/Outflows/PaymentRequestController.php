@@ -26,7 +26,6 @@ use App\Notifications\StatusChangedNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class PaymentRequestController extends Controller
@@ -755,7 +754,7 @@ class PaymentRequestController extends Controller
                 $uuid = Str::uuid();
                 if (request()->hasFile('entity_upload_file')) {
                     $prff = $pr->attachments()->whereType('ff')->first();
-                    if($prff && sftpFileExists($prff->attachment)) {
+                    if ($prff && sftpFileExists($prff->attachment)) {
                         deleteSftpFile($prff->attachment);
                     }
                     $file = request()->file('entity_upload_file');
@@ -809,7 +808,7 @@ class PaymentRequestController extends Controller
                 $uuid = Str::uuid();
                 if (request()->hasFile('entity_upload_file')) {
                     $prff = $pr->getWtFile();
-                    if($prff && sftpFileExists($prff->attachment)) {
+                    if ($prff && sftpFileExists($prff->attachment)) {
                         deleteSftpFile($prff->attachment);
                     }
                     $file = request()->file('entity_upload_file');
@@ -863,7 +862,7 @@ class PaymentRequestController extends Controller
                 $uuid = Str::uuid();
                 if (request()->hasFile('entity_upload_file')) {
                     $prff = $pr->getEwtFile();
-                    if($prff && sftpFileExists($prff->attachment)) {
+                    if ($prff && sftpFileExists($prff->attachment)) {
                         deleteSftpFile($prff->attachment);
                     }
                     $file = request()->file('entity_upload_file');

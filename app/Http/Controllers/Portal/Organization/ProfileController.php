@@ -31,11 +31,12 @@ class ProfileController extends Controller
             $organization->logo = $path;
         }
         $organization->save();
+
         return response()
             ->json([
                 'success' => true,
                 'path' => getSftpFile($path),
-                'message' => 'File uploaded successfully'
+                'message' => 'File uploaded successfully',
             ]);
     }
 
@@ -62,11 +63,12 @@ class ProfileController extends Controller
             $organization->icon_logo = $path;
         }
         $organization->save();
+
         return response()
             ->json([
                 'success' => true,
                 'path' => getSftpFile($path),
-                'message' => 'File uploaded successfully'
+                'message' => 'File uploaded successfully',
             ]);
     }
 }

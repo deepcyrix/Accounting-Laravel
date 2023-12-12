@@ -122,5 +122,18 @@ class AcknowledgementReceipt extends Model
             $num = self::withTrashed()->whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
             $model->code = date('ymd') . str_pad($num, 6, '0', STR_PAD_LEFT);
         });
+
+        static::deleting(function ($model) {
+        });
+        static::forceDeleted(function ($model) {
+            $model->attachments()->delete();
+            foreach ($model->signatories as $entry) {
+                $entry->forceDelete();
+            }
+        });
+
+        //observer for model after restoring will also restore the child related data
+        static::restoring(function ($model) {
+        });
     }
 }

@@ -150,5 +150,36 @@ class CashAdvance extends Model
             $num = self::withTrashed()->whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
             $model->code = date('ymd') . str_pad($num, 6, '0', STR_PAD_LEFT);
         });
+
+        static::deleting(function ($model) {
+            foreach ($model->liquidations as $entry) {
+                $entry->delete();
+            }
+
+            if ($model->paymentRequest) {
+                $paymentRequest = $model->paymentRequest;
+                $model->status = 'uploaded';
+                $model->uploaded_date = date('Y-m-d H:i:s');
+                $model->payment_request_id = null;
+                $model->save();
+
+                tracelog($paymentRequest, "dislinked to related cash advance #$model->code");
+                tracelog($model, "dislinked to related Payment Request #$paymentRequest->code");
+            }
+        });
+
+        static::forceDeleted(function ($model) {
+            $model->attachments()->delete();
+
+            foreach ($model->liquidations()->withTrashed()->get() as $entry) {
+                $entry->forceDelete();
+            }
+        });
+
+        static::restoring(function ($model) {
+            foreach ($model->liquidations()->withTrashed()->get() as $entry) {
+                $entry->restore();
+            }
+        });
     }
 }

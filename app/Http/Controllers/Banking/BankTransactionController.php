@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Portal\Banking;
+namespace App\Http\Controllers\Banking;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\BankTransactionStoreRequest;
@@ -20,55 +20,45 @@ use Storage;
 
 class BankTransactionController extends Controller
 {
-    public function index()
+    public function index(Request $request, $cipher = null)
     {
         $this->authorize('view-any', BankTransaction::class);
-
-        $latestAcct = BankAccount::organizationWide()->active()->latest()->first();
-        if (!$latestAcct) {
-            return redirect()
-                ->route('portal.bank-accounts.index')
-                ->withInfo('Please create Bank Account first..');
+        $organization = auser()->organization;
+        if ($cipher != null) {
+            $bankAcct = BankAccount::find(vaultout($cipher));
+        } else {
+            $bankAcct = BankAccount::organizationWide()->active()->latest()->first();
         }
 
-        return redirect()
-            ->route('portal.bank-transactions.show', vaultin($latestAcct->id));
-    }
-
-    public function show(Request $request, $id)
-    {
-        $this->authorize('view-any', BankTransaction::class);
-
-        $organization = auser()->organization;
         $breadcrumbs = [
             ['link' => '/', 'name'=>'Home'],
             ['name' => $organization->name],
-            ['link' => '/portal/banking/bank-accounts', 'name' => 'Banks Accounts'],
-            ['name' => 'Bank Transactions'],
+            ['link' => route(userside() . '.bank-accounts.index'), 'name' => 'Banks Accounts'],
+            ['name' => 'Bank Transactions for Account ' . $bankAcct->label],
         ];
 
-        $latestAcct = BankAccount::organizationWide()->whereId(vaultout($id))->first();
+        $bankAcctId = $bankAcct->id;
+        $year = $request->query('year') ?? date('Y');
 
-        if (!$latestAcct) {
+        session()->forget(['bank_account_id', 'xyear']);
+        session()->put('bank_account_id', $bankAcctId);
+        session()->put('xyear', $year);
+
+        if (!$bankAcct) {
             return redirect()
-                ->route('portal.bank-accounts.index')
+                ->route(userside() . '.bank-accounts.index')
                 ->withInfo('Please create Bank Account first..');
         }
 
-        if ($latestAcct->balances && $latestAcct->balances->count() > 1) {
-            $acctDate = $latestAcct->latest_entry->date;
-            $acctBalance = $latestAcct->latest_entry->balance;
+        if ($bankAcct->balances && $bankAcct->balances->count() > 1) {
+            $acctDate = $bankAcct->latest_entry->date;
+            $acctBalance = $bankAcct->latest_entry->balance;
         } else {
-            $acctDate = $latestAcct->beginning_entry->date;
-            $acctBalance = $latestAcct->beginning_entry->balance;
+            $acctDate = $bankAcct->beginning_entry->date;
+            $acctBalance = $bankAcct->beginning_entry->balance;
         }
 
-        $bankAcctId = $latestAcct->id;
-        $year = $request->query('year') ?? date('Y');
-
         $bankAccounts = BankAccount::organizationWide()->active()->get();
-        session()->put('bank_account_id', $bankAcctId);
-        session()->put('xyear', $year);
 
         $search = $request->get('search', '');
         $perPage = $request->get('perPage', 20);
@@ -83,12 +73,12 @@ class BankTransactionController extends Controller
         $transactions->setCollection($transactions->groupBy('viewDate'));
 
         if ($request->ajax()) {
-            return view('portal.banking.transactions.table', ['transactions' => $transactions]);
+            return view('banking.transactions.table', ['transactions' => $transactions]);
         }
 
         return view(
-            'portal.banking.transactions.index',
-            compact('breadcrumbs', 'organization', 'bankAccounts', 'latestAcct', 'acctDate', 'acctBalance', 'year', 'transactions')
+            'banking.transactions.index',
+            compact('breadcrumbs', 'organization', 'bankAccounts', 'bankAcct', 'acctDate', 'acctBalance', 'year', 'transactions')
         );
     }
 
@@ -176,7 +166,7 @@ class BankTransactionController extends Controller
             foreach ($request->file('source_doc') as $file) {
                 $uuid = Str::uuid();
                 $btsd = $bt->attachments()->whereType('ff')->first();
-                if($btsd && sftpFileExists($btsd->attachment)) {
+                if ($btsd && sftpFileExists($btsd->attachment)) {
                     deleteSftpFile($btsd->attachment);
                 }
                 $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
@@ -247,7 +237,7 @@ class BankTransactionController extends Controller
         $bb->balance = $request->balance;
         $bb->save();
 
-        return redirect()->route('portal.bank-transactions.index')
+        return redirect()->route(userside() . '.bank-transactions.index')
             ->withSuccess('Successfully Updated Bank Transaction');
     }
 
@@ -261,7 +251,7 @@ class BankTransactionController extends Controller
             ->whereStatus('confirmed')->latest()->first();
         if ($confirmedEntry) {
             return redirect()
-                ->route('portal.bank-transactions.index')
+                ->route(userside() . '.bank-transactions.index')
                 ->withWarning('Cannot Delete Transaction when confirmed');
         }
         $runningEntry = BankBalance::accountWide($bt->bankAccount->id)
@@ -278,7 +268,7 @@ class BankTransactionController extends Controller
         $runningEntry->save();
 
         return redirect()
-            ->route('portal.bank-transactions.index')
+            ->route(userside() . '.bank-transactions.index')
             ->withSuccess('Successfully Deleted Bank Transaction');
     }
 
@@ -293,7 +283,7 @@ class BankTransactionController extends Controller
         }
 
         return redirect()
-            ->route('portal.bank-transactions.index')
+            ->route(userside() . '.bank-transactions.index')
             ->withSuccess('Selected entries have been deleted!');
     }
 
@@ -629,7 +619,7 @@ class BankTransactionController extends Controller
                 session()->flash('warning', 'No Data has been uploaded');
             }
 
-            return redirect()->route('portal.bank-transactions.index', $request->bank_account_id);
+            return redirect()->route(userside() . '.bank-transactions.index', $request->bank_account_id);
         }
     }
 }

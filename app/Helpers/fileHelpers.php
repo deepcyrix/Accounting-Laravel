@@ -1,6 +1,5 @@
 <?php
 
-use App\Facades\Compressor;
 use Illuminate\Support\Facades\Storage;
 
 /**
@@ -127,5 +126,6 @@ function compressPDF($file)
             // return false; // Compression failed
         }
     }
+
     return false; // File is not a PDF, no compression performed
 }

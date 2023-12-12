@@ -119,11 +119,32 @@ class PettyCashVoucher extends Model
     {
         parent::boot();
 
+        static::deleting(function ($model) {
+            foreach ($model->pettyCashItems as $entry) {
+                $entry->delete();
+            }
+
+            if ($model->paymentRequest) {
+                $paymentRequest = $model->paymentRequest;
+                $model->payment_request_id = null;
+                $model->save();
+
+                tracelog($paymentRequest, "dislinked to related petty cash voucher #$model->code");
+                tracelog($model, "dislinked to related Payment Request #$paymentRequest->code");
+            }
+        });
+
         static::forceDeleted(function ($model) {
             $model->attachments()->delete();
 
-            foreach ($model->pettyCashItems as $entry) {
-                $entry->delete();
+            foreach ($model->pettyCashItems()->withTrashed()->get() as $entry) {
+                $entry->forceDelete();
+            }
+        });
+
+        static::restoring(function ($model) {
+            foreach ($model->pettyCashItems()->withTrashed()->get() as $entry) {
+                $entry->restore();
             }
         });
 

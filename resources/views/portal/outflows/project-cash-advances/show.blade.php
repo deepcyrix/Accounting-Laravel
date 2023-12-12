@@ -264,7 +264,7 @@
             <div class="card-body row m-1">
               <label class="form-label">For CALF Closing Requirements</label>
               @include('_partials.displays.span-check', ['log' => 'Payment Request exists'])
-              @if($advanceEntry->reimbursement || $advanceEntry->cashReturn)
+              @if($advanceEntry->reimbursement || $advanceEntry->cashReturn || $advanceEntry->variance_value == 0)
                 @include('_partials.displays.span-check', ['log' => 'Cash Return/Reimbursement exists'])
               @else
                 @include('_partials.displays.span-x', ['log' => 'Cash Return/Reimbursement does not exist'])
@@ -274,7 +274,7 @@
         @endif
 
         @if($advanceEntry->status == 'liquidated' && $advanceEntry->paymentRequest && $advanceEntry->paymentRequest->status == 'Closed' && $advanceEntry->liquidations->whereNotNull('actual_amt')->count() > 0)
-          @if($advanceEntry->reimbursement || $advanceEntry->cashReturn)
+          @if($advanceEntry->reimbursement || $advanceEntry->cashReturn || $advanceEntry->variance_value == 0)
             @include('_partials.forms.approve-entry', [
               'url' => route('portal.project-cash-advances.approve', $cipher)
             ])

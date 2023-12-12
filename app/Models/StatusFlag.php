@@ -25,7 +25,7 @@ class StatusFlag extends Model
     {
         parent::boot();
         static::deleting(function ($model) {
-            $model->flaggable->delete();
+            // $model->flaggable->delete();
         });
     }
 }

@@ -6,11 +6,13 @@ use App\Models\MediaFile;
 use App\Models\Scopes\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class PettyCashItem extends Model
 {
     use HasFactory;
     use Searchable;
+    use SoftDeletes;
 
     protected $fillable = [
         'petty_cash_voucher_id',
@@ -44,7 +46,7 @@ class PettyCashItem extends Model
     {
         parent::boot();
 
-        static::deleting(function ($model) {
+        static::forceDeleted(function ($model) {
             $model->attachments()->delete();
         });
 

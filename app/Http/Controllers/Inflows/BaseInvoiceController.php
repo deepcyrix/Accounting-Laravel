@@ -281,7 +281,7 @@ class BaseInvoiceController extends Controller
     {
         $organization = $this->getOrganization();
         $decipher = vaultout($cipher);
-        $invoice = $this->moduleClass::where('code', $decipher)->with('histories')->first();
+        $invoice = $this->moduleClass::where('code', $decipher)->with('histories')->firstOrFail();
         $project = $invoice->project;
         $for_unbilled = 0;
         if ($this->kbModulePlural == 'progress-billing-invoices') {
@@ -329,6 +329,7 @@ class BaseInvoiceController extends Controller
             ->findOrFail($id);
         $this->authorize('delete', $invoice, $this->moduleClass);
         $invoice->delete();
+        tracelog($invoice, 'deleted');
 
         return redirect()
             ->route($this->getReturnPath('index'))
@@ -342,6 +343,7 @@ class BaseInvoiceController extends Controller
         $invoices = $this->moduleClass::find($bulkids);
         foreach ($invoices as $invoice) {
             $invoice->delete();
+            tracelog($invoice, 'deleted');
         }
 
         return redirect()
@@ -497,6 +499,7 @@ class BaseInvoiceController extends Controller
         $invoice = $this->moduleClass::organizationWide()->withTrashed()->find($id);
         $this->authorize('restore', $invoice, $this->moduleClass);
         $invoice->restore();
+        tracelog($invoice, 'restored');
 
         return redirect()
             ->route($this->getReturnPath('archives'))
@@ -510,6 +513,7 @@ class BaseInvoiceController extends Controller
         $invoices = $this->moduleClass::withTrashed()->find($bulkids);
         foreach ($invoices as $invoice) {
             $invoice->restore();
+            tracelog($invoice, 'restored');
         }
 
         return redirect()

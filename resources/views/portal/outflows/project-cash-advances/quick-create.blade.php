@@ -41,11 +41,7 @@
                       <tr>
                         <td class="col-3 trlabel no-bb ps-2">Project Name:<x-req /></td>
                         <td class="col-9 p-1 no-bb">
-                          <select id="project-select" name="project_id" class="form-control">
-                            @foreach($projects as $project)
-                              <option value="{{ $project->id }}">{{ $project->name }}</option>
-                            @endforeach
-                          </select>
+                          @include('_partials.forms.fields.projects-dropdown')
                         </td>
                       </tr>
                       <tr>
@@ -116,10 +112,31 @@
   </div>
 @endsection
 
+@section('modals')
+  @include('_partials.modals.confirm', [
+    'modalId' => 'modal-remove-repeater-item',
+    'modalTitle' => 'You are about to remove this signatory',
+    'subline' => 'Are you sure you want to remove this item?',
+    'submitBtnId' => 'remove-signatory',
+    'submitBtnLabel' => 'Remove Signatory',
+    'center' => false
+  ])
+  @include('_partials.modals.confirm', [
+    'modalId' => 'modal-confirm',
+    'modalTitle' => 'Your changes are not yet saved',
+    'subline' => 'Are you sure you want to exit without saving your changes?',
+    'submitBtnId' => 'exit-nosave',
+    'submitBtnLabel' => 'Exit without saving',
+    'center' => true
+  ])
+  @include('_partials.modals.project-create')
+@endsection
+
 @section('vendor-scripts')
   <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="//cdnjs.cloudflare.com/ajax/libs/numeral.js/2.0.6/numeral.min.js"></script>
   <script src="{{asset('doi/js/vendors/jquery.repeater.min.js')}}"></script>
+  @include('_partials.modals.project-create-js')
 @endsection
 
 @section('page-scripts')
@@ -128,12 +145,7 @@
   'module' => 'project-cash-advances'
 ])
 @include('_partials.amount-masking-js')
-<script>
-  $("#project-select").select2({
-    placeholder: "Select Projects..",
-    tags: true
-  });
-</script>
+
 <script type="text/javascript" defer>
   $('#reset-btn').click(function(event) {
     event.preventDefault();

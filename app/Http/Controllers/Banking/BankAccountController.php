@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Portal\Banking;
+namespace App\Http\Controllers\Banking;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\BankAccountStoreRequest;
@@ -41,11 +41,11 @@ class BankAccountController extends Controller
             ->withQueryString();
 
         if ($request->ajax()) {
-            return view('portal.banking.bank-accounts.table', compact('bankAccounts'));
+            return view('banking.accounts.table', compact('bankAccounts'));
         }
 
         return view(
-            'portal.banking.bank-accounts.index',
+            'banking.accounts.index',
             compact('breadcrumbs', 'banks', 'bankAccounts', 'accountTypes', 'currencies')
         );
     }
@@ -77,7 +77,7 @@ class BankAccountController extends Controller
                 'remarks' => 'beginning balance',
             ]);
 
-        return redirect()->route('portal.bank-transactions.index')
+        return redirect()->route('bank-transactions.index')
             ->withSuccess('Successfully Created Bank Account');
     }
 
@@ -104,7 +104,7 @@ class BankAccountController extends Controller
             $bb->save();
         }
 
-        return redirect()->route('portal.bank-accounts.index')
+        return redirect()->route('bank-accounts.index')
             ->withSuccess('Successfully Updated Bank Account');
     }
 
@@ -114,7 +114,7 @@ class BankAccountController extends Controller
 
         BankAccount::find($id)->delete();
 
-        return redirect()->route('portal.bank-accounts.index')
+        return redirect()->route('bank-accounts.index')
             ->withSuccess('Successfully Deleted Bank Account');
     }
 
@@ -243,7 +243,7 @@ class BankAccountController extends Controller
         $bulkids = explode(',', $request->bulkids);
         BankAccount::whereIn('id', $bulkids)->delete();
 
-        return redirect()->route('portal.bank-accounts.index')
+        return redirect()->route('bank-accounts.index')
             ->withSuccess('Selected entries have been deleted!');
     }
 
@@ -310,7 +310,7 @@ class BankAccountController extends Controller
 
         $msg = 'Bank account ' . $ba->bank_filter . ' has been ' . ($ba->is_active ? 'reactivated' : 'closed') . '!';
 
-        return redirect()->route('portal.bank-accounts.index')
+        return redirect()->route('bank-accounts.index')
             ->withSuccess($msg);
     }
 }
