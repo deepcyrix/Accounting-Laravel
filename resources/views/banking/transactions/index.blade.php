@@ -110,8 +110,8 @@
                   <input type="hidden" name="rec_bank_account" id="rec_bank_account" value="{{ $bankAcct->id }}">
                   <select class="form-select filter-select" name="bank_account_id" id="sel_bank_account" aria-label="Select Bank Account">
                     <option value="" selected disabled>--</option>
-                    @foreach($bankAccounts as $bankAcct)
-                    <option data-filter="{{$bankAcct->bank_filter}}" value="{{ vaultin($bankAcct->id) }}" {{ $bankAcct->id == vaultout(request()->bank_account_id)? 'selected':'' }}>{{ $bankAcct->bank_filter }}</option>
+                    @foreach($bankAccounts as $acct)
+                    <option data-filter="{{$acct->bank_filter}}" value="{{ vaultin($acct->id) }}" {{ $acct->id == $bankAcct->id? 'selected':'' }}>{{ $acct->bank_filter }}</option>
                     @endforeach
                   </select>
                   <label for="sel_bank_account">Bank Account</label>

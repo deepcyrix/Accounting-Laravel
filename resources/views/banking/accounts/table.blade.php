@@ -45,7 +45,7 @@
             </a>
             <ul class="dropdown-menu dropdown-menu-end">
               @can('view banktransactions')
-              <li><a class="dropdown-item" href="/{{ userside() }}/banking/bank-transactions?bank_account_id={{ vaultin($bankAccount->id) }}"><i class="ti ti-file-report me-1"></i>View Transactions</a></li>
+              <li><a class="dropdown-item" href="{{ route(userside(). '.bank-transactions.index', vaultin($bankAccount->id)) }}"><i class="ti ti-file-report me-1"></i>View Transactions</a></li>
               @endcan
               <li>
                 <hr class="dropdown-divider">

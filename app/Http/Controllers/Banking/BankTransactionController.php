@@ -23,9 +23,7 @@ class BankTransactionController extends Controller
     public function index(Request $request, $cipher = null)
     {
         $this->authorize('view-any', BankTransaction::class);
-
         $organization = auser()->organization;
-
         if ($cipher != null) {
             $bankAcct = BankAccount::find(vaultout($cipher));
         } else {
@@ -38,6 +36,13 @@ class BankTransactionController extends Controller
             ['link' => route(userside().'.bank-accounts.index'), 'name' => 'Banks Accounts'],
             ['name' => 'Bank Transactions for Account ' . $bankAcct->label],
         ];
+
+        $bankAcctId = $bankAcct->id;
+        $year = $request->query('year') ?? date('Y');
+
+        session()->forget(['bank_account_id', 'xyear']);
+        session()->put('bank_account_id', $bankAcctId);
+        session()->put('xyear', $year);
 
         if (!$bankAcct) {
             return redirect()
@@ -53,12 +58,7 @@ class BankTransactionController extends Controller
             $acctBalance = $bankAcct->beginning_entry->balance;
         }
 
-        $bankAcctId = $bankAcct->id;
-        $year = $request->query('year') ?? date('Y');
-
         $bankAccounts = BankAccount::organizationWide()->active()->get();
-        session()->put('bank_account_id', $bankAcctId);
-        session()->put('xyear', $year);
 
         $search = $request->get('search', '');
         $perPage = $request->get('perPage', 20);

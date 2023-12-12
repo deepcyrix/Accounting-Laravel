@@ -161,7 +161,7 @@
     var selectedCurrency = $(this).val();
     var selectedOption = $(this).find('option:selected');
     var isoCode = selectedOption.data('iso_code') || 'PHP';
-    $('#bb-label').text('Balance (' + isoCode + ')');
+    $('#bb-label').text('Opening Balance (' + isoCode + ')');
   });
 </script>
 <script>
