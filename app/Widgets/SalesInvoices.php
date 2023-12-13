@@ -26,7 +26,7 @@ class SalesInvoices extends AbstractWidget
 
         $fullyCount = $this->queryStatusCount('Fully collected');
 
-        $taxOnHandCount = $this->queryStatusCount('Tax Certificate On-hand');
+        $taxOnHandCount = $this->queryStatusCount('Tax Certificate on-hand');
 
         return view('widgets.sales_invoices', [
             'config' => $this->config,
