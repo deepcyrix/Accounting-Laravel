@@ -151,7 +151,7 @@
                       </td>
                       <td>
                         <div class="input-group">
-                          <span class="input-group-text" style="width:10px">
+                          <span class="input-group-text">
                             ₱
                           </span>
                           <input class="form-control display_cost" data-bind="value: displayCost, event: { input: updateMaskedNumber }" />

@@ -154,11 +154,11 @@
                       <a href='#' class="addBreakdown" data-bind='click: $root.addBreakline'>Add Breakdown</a>
                     </td>
                     <td>
-                      <div class="input-icon">
-                        <span class="input-icon-addon" xstyle="width:10px">
+                      <div class="input-group">
+                        <span class="input-group-text" style="height: 36px; background-color: transparent;">
                           ₱
                         </span>
-                        <input class="maskedInput form-control" data-bind='value: $root.projectAmt()' data-hidden-input="projectAmt" value="0.00" readonly />
+                        <input class="maskedInput form-control input-rigth-radius" data-bind='value: $root.projectAmt()' data-hidden-input="projectAmt" value="0.00" readonly />
                         <input type="hidden" id="projectAmt" name="amount"/>
                       </div>
                     </td>
@@ -169,12 +169,12 @@
                       </select>
                     </td>
                     <td>
-                      <div class="input-icon">
-                        <span class="input-icon-addon" style="width:10px">
+                      <div class="input-group">
+                        <span class="input-group-text" style="height: 36px; background-color: transparent;">
                           ₱
                         </span>
                         {{-- <input type="text" data-bind="value: something, valueUpdate: 'input'"> --}}
-                        <input class="unitcost form-control" data-bind='value: unit_cost, valueUpdate: "input"' />
+                        <input class="unitcost form-control input-rigth-radius" data-bind='value: unit_cost, valueUpdate: "input"' readonly/>
                         <input type="hidden" class="unitcost" id="unitCost" name="amount" />
                         @include('_partials.validation', [
                             'invalid' => 'Enter Amount',

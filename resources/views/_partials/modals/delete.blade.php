@@ -21,7 +21,7 @@
               <form id="entity-delete-form" method="POST">
                 @csrf
                 @method('DELETE')
-                <button type="submit" class="btn btn-danger w-100" data-cy="entity-delete-confirm">
+                <button type="submit" id="delete-btn" class="btn btn-danger w-100" data-cy="entity-delete-confirm">
                   Delete
                 </button>
               </form>
@@ -32,3 +32,12 @@
     </div>
   </div>
 </div>
+
+@push('scripts')
+<script>
+ $('#delete-btn').on('click',function(e){
+  $('#delete-btn').prop('disabled', true);
+  $("#entity-delete-form").trigger( "submit" );
+ })
+</script>
+@endpush

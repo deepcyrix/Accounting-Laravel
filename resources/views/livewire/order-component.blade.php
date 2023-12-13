@@ -1,7 +1,8 @@
 
 <div class="container">
   <div class="row">
-    <div class="col-12">
+    <div class="col"></div>
+    <div class="col-10">
       <div class="card" style="border:none;">
         <div class="con">
           <table class="table">
@@ -28,23 +29,29 @@
                     <div class="grow-wrap">
                       <input class="description form-control" wire:model="itemArray.{{ $itemIndex }}.description" value="{{ $item['description'] }}" required>
                       @include('_partials.validation', [
-                      'invalid' => 'Enter Description',
-                    ])
+                        'invalid' => 'Enter Description',
+                      ])
                       <table>
                         <tbody>
                           @foreach ($item['breakdowns'] as $breakIndex => $break)
                             <tr>
                               <td>
                                 <input placeholder="description"
-                                class="form-control form-control-sm d-inline" style="width: 100%"
-                                wire:model="itemArray.{{ $itemIndex }}.breakdowns.{{ $breakIndex }}.brk_desc" value="{{ $break['brk_desc'] }}"/>
+                                class="form-control form-control-sm" style="width: 100%"
+                                wire:model="itemArray.{{ $itemIndex }}.breakdowns.{{ $breakIndex }}.brk_desc" value="{{ $break['brk_desc'] }}" required/>
+                                @include('_partials.validation', [
+                                  'invalid' => 'Enter Description',
+                                ])
                               </td>
                               <td>
                                 <input type="text" placeholder="quantity"
                                 class="form-control form-control-sm d-inline" style="width: 100%"
                                 wire:model="itemArray.{{ $itemIndex }}.breakdowns.{{ $breakIndex }}.brk_qty"
-                                value="{{ $break['brk_qty'] }}"
+                                value="{{ $break['brk_qty'] }}" required
                                 />
+                                @include('_partials.validation', [
+                                  'invalid' => 'Enter Quantity',
+                                ])
                               </td>
                               <td class="text-center">
                                 <a class="icon" href="#" wire:click.prevent="removeBreakRow({{ $itemIndex }}, {{ $breakIndex }})"><i class="ti ti-trash text-danger"></i></a>
@@ -67,9 +74,10 @@
                       <span class="input-group-text" style="height: 36px; background-color: transparent;">
                       ₱
                       </span> 
-                      <input class="maskedInput form-control"
+                      <input class="maskedInput form-control input-rigth-radius"
                       data-hidden-input="unit_cost" placeholder="0.00" required
-                      wire:model="itemArray.{{ $itemIndex }}.unit_cost_display" value="{{ $item['unit_cost'] }}"/>
+                      wire:model="itemArray.{{ $itemIndex }}.unit_cost_display" value="{{ $item['unit_cost'] }}"
+                      />
                       <input type="hidden" id="unit_cost" name="unit_cost"
                       wire:model="itemArray.{{ $itemIndex }}.unit_cost"
                       value="{{ $item['unit_cost'] }}" />
@@ -121,6 +129,7 @@
 
       </div>
     </div>
+    <div class="col"></div>
   </div>
 </div>
 

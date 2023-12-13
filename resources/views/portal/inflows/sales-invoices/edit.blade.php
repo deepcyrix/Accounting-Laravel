@@ -159,11 +159,11 @@
                         ])
                       </td>
                       <td>
-                        <div class="input-icon">
-                          <span class="input-icon-addon" style="width:10px">
+                        <div class="input-group">
+                          <span class="input-group-text" style="height: 36px; background-color: transparent;">
                             ₱
                           </span>
-                          <input class="form-control display_cost" data-bind="value: displayCost, event: { input: updateMaskedNumber }" data-cy="amount" />
+                          <input class="form-control display_cost input-rigth-radius" data-bind="value: displayCost, event: { input: updateMaskedNumber }" data-cy="amount" />
                           <input type="hidden" data-bind='value: unit_cost, valueUpdate: "afterkeydown"' name="unit_cost">
                           @include('_partials.validation', [
                             'invalid' => 'enter amount'
@@ -396,12 +396,8 @@ var ItemLine = function(invItem) {
   var self = this;
 
   self.id = ko.observable(invItem ? invItem.id : '');
-  self.item = ko.observable(invItem ? invItem.item : '').extend({
-    required: {message:'Item Name is required '} ,
-  });
-  self.description = ko.observable(invItem ? invItem.description : '').extend({
-    required: {message:'Item Description is required '} ,
-  });
+  self.item = ko.observable(invItem ? invItem.item : '')
+  self.description = ko.observable(invItem ? invItem.description : '')
   self.quantity = ko.observable(invItem ? invItem.qty : 1);
   self.maskedNumber = ko.observable(invItem ? invItem.unit_cost : 1.0);
   self.unit_cost = ko.observable(invItem ? invItem.unit_cost : 1.0);
@@ -731,7 +727,7 @@ var ItemTotal = function() {
             }
           });
           self.invStatus('draft');
-          document.getElementById('invoice-form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+          document.getElementById('invoice-form').dispatchEvent(new Event('submit'));
         }
         else {
           toastr.error(uniqueMessages,'Please check your submission.', { "progressBar": true, positionClass: 'toast-top-center' });

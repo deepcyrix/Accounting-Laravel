@@ -116,17 +116,17 @@
                         @include('_partials.validation', [
                           'invalid' => 'enter description',
                         ])
-                        <table>
+                        <table style="border-collapse: separate">
                           <tbody data-bind="foreach: breakdowns">
                               <tr>
-                                <td>
+                                <td style="padding:0px;">
                                   <input placeholder="description" data-bind='value: brk_desc'
                                   class="form-control form-control-sm d-inline" style="width: 100%" />
                                   @include('_partials.validation', [
                                     'invalid' => 'enter description',
                                   ])
                                 </td>
-                                <td>
+                                <td style="padding:0px;">
                                   <input type="text" placeholder="quantity" data-bind='value: brk_qty'
                                   class="form-control form-control-sm d-inline" style="width: 100%"
                                   onkeypress="validateInput(event)" required/>
@@ -134,7 +134,7 @@
                                     'invalid' => 'enter quantity',
                                   ])
                                 </td>
-                                <td class="text-center">
+                                <td class="text-center" style="padding:0px;">
                                   <a class="icon" href="javascript:void(0);" data-bind='click: $root.removeBreakline'><i class="ti ti-trash text-danger"></i></a>
                                 </td>
                               </tr>

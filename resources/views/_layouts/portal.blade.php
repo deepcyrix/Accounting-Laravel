@@ -26,6 +26,11 @@
     @yield('vendor-styles')
     @stack('styles')
     @yield('page-styles')
+    <style>
+      .input-rigth-radius{
+        border-radius: 0px 4px 4px 0px !important;
+      }
+    </style>
   </head>
   <body data-framework="laravel">
     <div class="page content-tblr">
