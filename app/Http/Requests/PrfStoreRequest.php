@@ -56,7 +56,7 @@ class PrfStoreRequest extends FormRequest
     public function messages()
     {
         $messages = [
-            'vendor_id.required' => 'Payee is required', 
+            'vendor_id.required' => 'Payee is required',
             'project.required' => 'Project Name is required.',
             'mop.required' => 'Mode of Payment is required.',
             'mop.in' => 'Selected Mode of Payment is invalid.',

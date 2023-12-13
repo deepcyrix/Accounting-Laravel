@@ -95,26 +95,34 @@
       });
     })
 
-    $('#project-edit').on('click', function () {
-      var id = select2Project.find(':selected').val()
-      $.get(`/get-project-details/${id}`, function (data) {
-        $('#project-name').val(data.name)
-        $('#project-start-date').val(data.formattedStart)
-        $('#project-due-date').val(data.formattedDue)
-        $('#amount').val(data.amount)
-        $('#remarks').val(data.remarks)
-      })
-      $('#project-submit-btn').html('Update Project')
-      $('#project-title').html('Update Project')
-      $('#project-create-form').attr('action', route('core.projects.ajaxUpdate'));
+    // $('#project-edit').on('click', function () {
+    //   var id = select2Project.find(':selected').val()
+    //   $.get(`/get-project-details/${id}`, function (data) {
+    //     $('#project-name').val(data.name)
+    //     $('#project-start-date').val(data.formattedStart)
+    //     $('#project-due-date').val(data.formattedDue)
+    //     $('#amount').val(data.amount)
+    //     $('#remarks').val(data.remarks)
+    //   })
+    //   $('#project-submit-btn').html('Update Project')
+    //   $('#project-title').html('Update Project')
+    //   $('#project-create-form').attr('action', route('core.projects.ajaxUpdate'));
 
-      $('<input>').attr({
-        type: 'hidden',
-        name: 'project_id',
-        value: id,
-        id: 'project-id'
-      }).appendTo('#project-create-form')
-    })
+    //   $('<input>').attr({
+    //     type: 'hidden',
+    //     name: 'project_id',
+    //     value: id,
+    //     id: 'project-id'
+    //   }).appendTo('#project-create-form')
+    // })
+
+    $("#project-edit").on('click', function(){
+      var id = select2Project.find(':selected').val();
+      $.get(`/get-project-details/${id}`, function (data) {
+        // window.location.href = `/portal/master-lists/projects?search=${data.name}`;
+        window.location.href = route('portal.projects.show',data.vaultCode)
+      });
+    });
 
     $('#project-create').on('click', function () {
       // $('#project-submit-btn').prop('disabled', false);
@@ -145,9 +153,14 @@
           $('#project-create-form')[0].reset();
           toastr.success(''+response.message, 'Success!', { "progressBar": true });
           const project_id = response.project.id;
+          const vendor_id = response.project.vendor_id;
           select2Project.empty();
           loadInitialData();
           if(project_id){
+            setDefaultProject(project_id);
+          }
+          if(vendor_id){
+            getProjects(vendor_id);
             setDefaultProject(project_id);
           }
         },

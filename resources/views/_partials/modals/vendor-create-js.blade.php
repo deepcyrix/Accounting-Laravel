@@ -1,6 +1,7 @@
 <script type = "text/javascript" >
   // Page loading related
   var select2Element = $('#vendor-select');
+  var projElmt = $('#project-select');
   var preloadedData;
   function loadInitialData() {
     $.ajax({
@@ -28,19 +29,45 @@
   loadInitialData();
   @if(isset($pr))
     setDefaultVendor({{ $pr->payee_id }})
+    getProjects({{ $pr->payee_id }});
+    setProjectFromModel();
   @endif
 
   @if(isset($voucher))
     setDefaultVendor({{ $voucher->payee_id }})
+    getProjects({{ $voucher->payee_id }});
+    setProjectFromModel();
   @endif
 
   @if(isset($advanceEntry))
     setDefaultVendor({{ $advanceEntry->vendor_id }})
+    getProjects({{ $advanceEntry->vendor_id }});
+    setProjectFromModel();
   @endif
 
   @if(isset($ba))
     setDefaultVendor({{ $ba->payee_id }})
+    getProjects({{ $ba->payee_id }});
+    setProjectFromModel();
   @endif
+
+  function getProjects(vendorId) {
+    $.ajax({
+      url: '/vendor/get-projects/' + vendorId,
+      method: 'GET',
+      dataType: 'json',
+      success: function (data) {
+        projElmt.empty();
+        projElmt.append('<option value=""></option>');
+        projElmt.select2({
+          data: data,
+          dropdownAutoWidth: true,
+          width: '100%',
+          placeholder: "Select Project",
+        });
+      }
+    });
+  }
 
   function displayResponse(response) {
     toggleVendorInfo('#span-tin', 'TIN', response.vendor.tin);
@@ -69,14 +96,52 @@
     }
   }
 
+  function setProjectFromModel()
+  {
+    @if(isset($advanceEntry))
+      setDefaultProject({{ $advanceEntry->project_id }});
+    @endif
+
+    @if(isset($order))
+      setDefaultProject({{ $order->project_id }});
+    @endif
+
+    @if(isset($invoice))
+      setDefaultProject({{ $invoice->project_id }});
+    @endif
+
+    @if(isset($ba))
+      setDefaultProject({{ $ba->project_id }});
+    @endif
+
+    @if(isset($pr))
+      setDefaultProject({{ $pr->project_id }});
+    @endif
+
+    @if(isset($ot))
+      setDefaultProject({{ $ot->project_id }});
+    @endif
+  }
+
+  function setDefaultProject($id) {
+    const project_id = $id;
+      $.ajax({
+        type: 'GET',
+        url: '/get-project-details/' + project_id,
+      }).then(function (data) {
+        projElmt.val(data.id).trigger('change');
+      });
+  }
+
   function setDefaultVendor($id) {
     const vendor_id = $id;
     $.ajax({
       type: 'GET',
       url: '/get-vendor-details/' + vendor_id,
     }).then(function(response) {
-      var selectedOption = new Option(response.vendor.entry, response.vendor.id, true, true);
-      select2Element.append(selectedOption).trigger('change');
+      // var selectedOption = new Option(response.vendor.entry, response.vendor.id, true, true);
+      // select2Element.append(selectedOption).trigger('change');
+      select2Element.val(response.vendor.id).trigger('change');
       displayResponse(response);
     });
   }
@@ -101,6 +166,20 @@
   }
   // End Page loading related
 
+  projElmt.on('change', function () {
+    var id = $(this).find(':selected').val();
+    $.ajax({
+        type: 'GET',
+        url: '/get-project-terms/' + id,
+    }).then(function (response) {
+      var vendor_id = response.project.vendor_id;
+      var drop_vendor_id = $('#vendor-select').val();
+      if(vendor_id != null || drop_vendor_id != vendor_id) {
+        setDefaultVendor(vendor_id);
+      }
+    });
+  });
+
   // Selection Changes
   $('.vendorselect').on('select2:select', function(e) {
     const selectedValue = e.params.data.id;
@@ -118,6 +197,8 @@
         console.error(error);
       }
     });
+    getProjects(selectedValue);
+    setProjectFromModel();
   });
   // End Selection Changes
 

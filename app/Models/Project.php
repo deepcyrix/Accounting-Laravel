@@ -159,6 +159,11 @@ class Project extends Model
         return $query->where('customer_id', $customerId);
     }
 
+    public function scopeVendorWide($query, $vendor_id)
+    {
+        return $query->where('vendor_id', $vendor_id);
+    }
+
     public static function boot()
     {
         parent::boot();

@@ -27,9 +27,10 @@ class ProjectStoreRequest extends FormRequest
             // 'start' => 'required|date',
             // 'due' => 'required|date',
             'name' => 'required|string',
-            'customer_id' => 'required|exists:customers,id',
-            // 'amount' => 'nullable|integer',
-            'remarks'=> 'nullable|string',
+            'type' => 'required|string|in:vendor,customer',
+            'customer_id' => 'required_if:type,customer|nullable|numeric|exists:customers,id',
+            'vendor_id' => 'required_if:type,vendor|nullable|numeric|exists:vendors,id',
+            'remarks' => 'nullable|string',
         ];
 
         return $rules;
