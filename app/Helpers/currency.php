@@ -125,16 +125,6 @@ function ucwordsWithHyphens($str)
  * @return float The converted balance in USD or the original balance if the currency is USD.
  */
 if (!function_exists('rateCheck')) {
-    // function rateCheck($currencyIsoCode, $balance, $date)
-    // {
-    //     if ($currencyIsoCode == 'USD') {
-    //         $rate = \App\Models\ConversionRate::where('date', $date)->first()?->amount ?? 1;
-    //         return floatval($balance ?? 0) * floatval($rate);
-    //     } else {
-    //         return floatval($balance ?? 0);
-    //     }
-    // }
-
     function rateCheck($currencyIsoCode, $balance, $date)
     {
         if ($currencyIsoCode == 'USD') {
