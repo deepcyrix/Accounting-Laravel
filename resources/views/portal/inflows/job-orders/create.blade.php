@@ -102,74 +102,78 @@
                         <th style="background: #fff; color: #206bc4;" width='10%'>Actions</th>
                       </tr>
                     </thead>
-                  <tbody id="body-lines" data-bind="foreach: lines">
-                      <td>
-                        <select name="item" class="serviceselect form-control mt-1" data-bind="value: item">
-                          <option value="" selected disabled>Select Item</option>
-                        </select>
-                        @include('_partials.validation', [
-                          'invalid' => 'Select an Item',
-                        ])
-                      <input type="hidden" name="itemText" class="itemText" data-bind="value: itemText">
-                      </td>
-                      <td>
-                      <input type="text" name="description" data-bind='value: description' class="description form-control @error('description') is-invalid @enderror" value="{{ old('description') }}" placeholder="Enter item description.." required>
-                      @include('_partials.validation', [
-                        'invalid' => 'enter description'
-                      ])
-                        <table>
-                          <tbody class="sv-breakdowns" data-bind="foreach: breakdowns">
-                            <tr>
-                              <td>
-                                <input placeholder="description" data-bind='value: brk_desc'
-                              class="brkdescription form-control form-control-sm d-inline" style="width: 100%" required />
-                              @include('_partials.validation', [
-                                'valid' => 'Looks good!'
-                              ])
-                              </td>
-                              <td>
-                                <input type="text" placeholder="quantity" data-bind='value: brk_qty'
-                              class="brkqty form-control form-control-sm d-inline" style="width: 100%"
-                                onkeypress="validateInput(event)" required/>
-                                @include('_partials.validation', [
-                                  'valid' => 'Looks good!'
-                                ])
-                              </td>
-                              <td class="text-center">
-                                <a class="icon" href="javascript:void(0);" data-bind='click: $root.removeBreakline'><i class="ti ti-trash text-danger"></i></a>
-                              </td>
-                            </tr>
-                          </tbody>
-                        </table>
-                    <a href='#' class="addBreakdown" data-bind='click: $root.addBreakline'>Add Breakdown</a>
-                      </td>
-                      <td>
-                        <input type="number" data-bind='value: quantity, valueUpdate: "afterkeydown"' name="quantity" class="form-control @error('quantity') is-invalid @enderror" placeholder="Quantity" min="1" step="0.1">
-                        @include('_partials.validation', [
-                          'valid' => 'Looks good!'
-                        ])
-                      </td>
-                      <td>
-                        <div class="input-group">
-                          <span class="input-group-text" style="height: 36px; background-color: transparent">
-                            ₱
-                          </span>
-                          <input class="maskedInput form-control display_cost" data-bind="value: displayCost, event: { input: updateMaskedNumber }" />
-                          <input type="hidden" data-bind='value: unit_cost, valueUpdate: "afterkeydown"' name="unit_cost">
+                    <tbody id="body-lines" class="repeater" data-bind="foreach: lines">
+                      <tr class="default-pos" valign="top">
+                        <td>
+                          <select name="item" class="serviceselect form-control mt-1" data-bind="value: item">
+                            <option value="" selected disabled>Select Item</option>
+                          </select>
+                          @include('_partials.validation', [
+                            'invalid' => 'Select an Item',
+                          ])
+                          <input type="hidden" name="itemText" class="itemText" data-bind="value: itemText">
+                        </td>
+                        <td>
+                          <div class="grow-wrap">
+                            <input type="text" name="description" data-bind='value: description' class="description form-control @error('description') is-invalid @enderror" value="{{ old('description') }}" placeholder="Enter item description.." required>
+                            @include('_partials.validation', [
+                              'invalid' => 'enter description'
+                            ])
+                            <table style="border-collapse: separate">
+                              <tbody class="sv-breakdowns" data-bind="foreach: breakdowns">
+                                <tr>
+                                  <td style="padding:0px;">
+                                    <input placeholder="description" data-bind='value: brk_desc'
+                                    class="brkdescription form-control form-control-sm" style="width: 100%" required />
+                                    @include('_partials.validation', [
+                                      'valid' => 'Looks good!'
+                                    ])
+                                  </td>
+                                  <td style="padding:0px">
+                                    <input type="text" placeholder="quantity" data-bind='value: brk_qty'
+                                    class="brkqty form-control form-control-sm d-inline" style="width: 100%"
+                                    onkeypress="validateInput(event)" required/>
+                                    @include('_partials.validation', [
+                                      'valid' => 'Looks good!'
+                                    ])
+                                  </td>
+                                  <td class="text-center" style="padding:0px">
+                                    <a class="icon" href="javascript:void(0);" data-bind='click: $root.removeBreakline'><i class="ti ti-trash text-danger"></i></a>
+                                  </td>
+                                </tr>
+                              </tbody>
+                            </table>
+                            <a href='#' class="addBreakdown" data-bind='click: $root.addBreakline'>Add Breakdown</a>
+                          </div>
+                        </td>
+                        <td>
+                          <input type="number" data-bind='value: quantity, valueUpdate: "afterkeydown"' name="quantity" class="form-control @error('quantity') is-invalid @enderror" placeholder="Quantity" min="1" step="0.1">
                           @include('_partials.validation', [
                             'valid' => 'Looks good!'
                           ])
-                        </div>
-                      </td>
-                      <td>
-                        <input type="hidden" data-bind='value: subtotal()'>
-                        <h4 class="mt-2 text-end" data-bind='text: formatCurrency(subtotal())' > </h4>
-                      </td>
-                      <td>
-                        <button data-bind='click: $parent.removeLine' class="btn btn-icon btn-ghost-danger" type="button">
-                          <i class="ti ti-trash icon"></i>
-                        </button>
-                      </td>
+                        </td>
+                        <td>
+                          <div class="input-group">
+                            <span class="input-group-text" style="height: 36px; background-color: transparent">
+                              ₱
+                            </span>
+                            <input class="maskedInput form-control input-rigth-radius display_cost" data-bind="value: displayCost, event: { input: updateMaskedNumber }"/>
+                            <input type="hidden" data-bind='value: unit_cost, valueUpdate: "afterkeydown"' name="unit_cost">
+                            @include('_partials.validation', [
+                              'valid' => 'Looks good!'
+                            ])
+                          </div>
+                        </td>
+                        <td>
+                          <input type="hidden" data-bind='value: subtotal()'>
+                          <h4 class="mt-2 text-end" data-bind='text: formatCurrency(subtotal())' > </h4>
+                        </td>
+                        <td>
+                          <button data-bind='click: $parent.removeLine' class="btn btn-icon btn-ghost-danger" type="button">
+                            <i class="ti ti-trash icon"></i>
+                          </button>
+                        </td>
+                      </tr>
                     </tbody>
                     <tfoot>
                       <td colspan="4" class="text-end">Total Amount:</td>

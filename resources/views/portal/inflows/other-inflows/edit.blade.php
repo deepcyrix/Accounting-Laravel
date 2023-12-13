@@ -1,4 +1,4 @@
-dr@extends('_layouts.portal')
+@extends('_layouts.portal')
 
 @section('title', 'Edit Other Inflow')
 
@@ -146,18 +146,18 @@ dr@extends('_layouts.portal')
                           <div class="row mb-1" data-bind='foreach: lines'>
                             <div class="col-md-11 col-11">
                               <div class="input-group">
-                                <div class="flex flex-row">
+                                <div class="flex flex-row me-1">
                                   <input type="text" data-bind='value: inflow_item' aria-label="Inflow Item" class="form-control @error('inflow_item') is-invalid @enderror" placeholder="Inflow Item">
                                   @include('_partials.validation', [
                                     'invalid' => 'enter inflow item'
                                   ])
                                 </div>
                                 <div class="flex flex-row">
-                                  <div class="input-icon">
-                                    <span class="input-icon-addon" style="width:10px">
+                                  <div class="input-group">
+                                    <span class="input-group-text" style="height: 36px; background-color: transparent;">
                                       ₱
                                     </span>
-                                    <input type="number" data-bind='value: expected_amt, valueUpdate: "afterkeydown"' class="form-control expected_amt @error('expected_amt') is-invalid @enderror" placeholder="Amount" value="0.00" step="0.1">
+                                    <input type="number" data-bind='value: expected_amt, valueUpdate: "afterkeydown"' class="form-control expected_amt @error('expected_amt') is-invalid @enderror input-rigth-radius" placeholder="Amount" value="0.00" step="0.1">
                                     @include('_partials.validation', [
                                       'invalid' => 'enter amount'
                                     ])

@@ -149,20 +149,22 @@
                           </div>
                           <div class="row mb-1" data-bind='foreach: lines'>
                             <div class="col-md-11 col-11">
-                              <div class="input-group">
-                                <input size="4" type="text" data-bind='value: budget_item' aria-label="Expense Item" name="budget_item" class="form-control @error('budget_item') is-invalid @enderror" placeholder="Expense Item">
-                                @include('_partials.validation', [
-                                  'invalid' => 'enter item'
-                                ])
-                                <div class="input-icon">
-                                  <span class="input-icon-addon" style="width:10px">
-                                    ₱
-                                  </span>
-                                  <input type="number" data-bind='value: budget_amt, valueUpdate: "afterkeydown"' name="budget_amt" class="form-control budget_amt @error('budget_amt') is-invalid @enderror" placeholder="Amount" value="0.00" step="0.1">
-                                  @include('_partials.validation', [
-                                    'invalid' => 'enter amount'
-                                  ])
-                                </div>
+                              <div class="d-flex flex-row">
+                                  <div class="d-flex flex-column me-1">
+                                    <input type="text" data-bind='value: budget_item' aria-label="Expense Item" name="budget_item" class="form-control @error('budget_item') is-invalid @enderror" placeholder="Expense Item">
+                                    @include('_partials.validation', [
+                                      'invalid' => 'enter item'
+                                    ])
+                                  </div>
+                                  <div class="input-group">
+                                    <span class="input-group-text" style="height: 36px; background-color: transparent;">
+                                      ₱
+                                    </span>
+                                    <input type="number" data-bind='value: budget_amt, valueUpdate: "afterkeydown"' name="budget_amt" class="form-control budget_amt @error('budget_amt') is-invalid @enderror input-rigth-radius" placeholder="Amount" value="0.00" step="0.1">
+                                    @include('_partials.validation', [
+                                      'invalid' => 'enter amount'
+                                    ])
+                                  </div>
                               </div>
                             </div>
                             <div class="col-md-1 col-1">

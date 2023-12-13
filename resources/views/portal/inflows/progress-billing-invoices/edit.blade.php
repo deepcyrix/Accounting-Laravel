@@ -157,18 +157,18 @@
                     <a href='#' data-bind='click: $root.addBreakline'>Add Breakdown</a>
                     </td>
                     <td>
-                      <div class="input-icon">
-                        <span class="input-icon-addon" style="width:10px">
+                      <div class="input-group">
+                        <span class="input-group-text" style="height: 36px; background-color: transparent;">
                           ₱
                         </span>
-                        <input type="number" data-bind='value: $root.projectAmt()' class="form-control money-format" pattern="^\$\d{1,3}(,\d{3})*(\.\d+)?$" data-type='currency' placeholder="Project Amount" value="0.00" step="0.1" readonly>
+                        <input type="number" data-bind='value: $root.projectAmt()' class="form-control money-format input-rigth-radius" pattern="^\$\d{1,3}(,\d{3})*(\.\d+)?$" data-type='currency' placeholder="Project Amount" value="0.00" step="0.1" readonly>
                       </div>
 
                       {{-- <input type="number" name="currency-field" id="currency-field" pattern="^\$\d{1,3}(,\d{3})*(\.\d+)?$" value="" data-type="currency" placeholder="$1,000,000.00" value="0.00" step="0.1"> --}}
 
                       {{-- <div class="input-group">
-                        <div class="input-icon">
-                          <span class="input-icon-addon" style="width:10px">
+                        <div class="input-group">
+                          <span class="input-group-text" style="height: 36px; background-color: transparent;">
                             ₱
                           </span>
                           <input type="number" data-bind='value: $root.projectAmt()' class="form-control @error('unit_cost') is-invalid @enderror" placeholder="Unit Cost" value="0.00" step="0.1" readonly>
@@ -207,13 +207,13 @@
                       </div> --}}
                     </td>
                     <td>
-                      <div class="input-icon">
-                        <span class="input-icon-addon" style="width:10px">
+                      <div class="input-group">
+                        <span class="input-group-text" style="height: 36px; background-color: transparent;">
                           ₱
                         </span>
-                        <input type="text" data-bind='value: unit_cost, valueUpdate: "afterkeydown"' data-type='currency' class="form-control money-format unitcost" placeholder="Unit Cost" value="0.00" step="0.1" readonly>
+                        <input type="text" data-bind='value: unit_cost, valueUpdate: "afterkeydown"' data-type='currency' class="form-control money-format unitcost input-rigth-radius" placeholder="Unit Cost" value="0.00" step="0.1" readonly>
                         @include('_partials.validation', [
-                            'invalid' => 'Enter Amountoo',
+                            'invalid' => 'Enter Amount',
                         ])
                       </div>
                       <i id="vat-sales-info"><small><i class="ti ti-info-circle"></i> ExVAT.</small></i>

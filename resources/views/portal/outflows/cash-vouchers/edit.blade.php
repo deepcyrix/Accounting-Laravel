@@ -109,12 +109,12 @@
                         ])
                       </td>
                       <td class="py-2 ps-2">
-                        <div class="input-icon">
-                          <span class="input-icon-addon" style="width:10px">
+                        <div class="input-group">
+                          <span class="input-group-text" style="height: 36px; background-color: transparent;">
                             &#x20B1;
                           </span>
                           <input type="number" name="particular_amt" class="form-control particular_amt
-                          @error('particular_amt') is-invalid @enderror text-end" placeholder="Amount"
+                          @error('particular_amt') is-invalid @enderror text-end input-rigth-radius" placeholder="Amount"
                           value="{{ $item->amt }}" step="0.1" style="padding-right:1.5em">
                           @include('_partials.validation', [
                             'invalid' => 'enter amount'

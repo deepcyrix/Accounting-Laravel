@@ -163,16 +163,18 @@
                           </div>
                           <div class="row mb-1" data-bind='foreach: lines'>
                             <div class="col-md-11 col-11">
-                              <div class="input-group">
-                                <input size="4" type="text" data-bind='value: budget_item' aria-label="Expense Item" class="form-control @error('budget_item') is-invalid @enderror" placeholder="Expense Item" required>
-                                @include('_partials.validation', [
-                                  'invalid' => 'enter item'
-                                ])
-                                <div class="input-icon">
-                                  <span class="input-icon-addon" style="width:10px">
+                              <div class="d-flex flex-row">
+                                <div class="d-flex flex-column me-1">
+                                  <input type="text" data-bind='value: budget_item' aria-label="Expense Item" class="form-control @error('budget_item') is-invalid @enderror" placeholder="Expense Item" required>
+                                  @include('_partials.validation', [
+                                    'invalid' => 'enter item'
+                                  ])
+                                </div>
+                                <div class="input-group">
+                                  <span class="input-group-text" style="height: 36px; background-color: transparent;">
                                     ₱
                                   </span>
-                                  <input type="number" data-bind='value: budget_amt, valueUpdate: "afterkeydown"' class="form-control budget_amt @error('budget_amt') is-invalid @enderror" placeholder="Amount" value="0.00" step="0.01" required>
+                                  <input type="number" data-bind='value: budget_amt, valueUpdate: "afterkeydown"' class="form-control budget_amt @error('budget_amt') is-invalid @enderror input-rigth-radius" placeholder="Amount" value="0.00" step="0.01" required>
                                   @include('_partials.validation', [
                                     'invalid' => 'enter amount'
                                   ])

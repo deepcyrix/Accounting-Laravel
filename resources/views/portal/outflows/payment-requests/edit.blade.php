@@ -211,30 +211,38 @@
                               <div class="row mb-1" data-repeater-item>
                                 <input type="hidden" aria-label="Particular Item" name="particular_id" value="{{ $item->id }}">
                                 <div class="col-md-11 col-11">
-                                  <div class="input-group">
-                                    <div class="d-flex flex-column">
-                                      <input type="text" aria-label="Expense Item" name="expense_item" value="{{ $item->name }}" class="form-control @error('expense_item') is-invalid @enderror" placeholder="Expense Item">
-                                      @include('_partials.validation', [
-                                        'invalid' => 'enter expense item',
-                                      ])
+                                  <div class="d-flex flex-column">
+                                    <div class="d-flex flex-row">
+                                      <div class="d-flex flex-column me-1">
+                                        <input type="text" aria-label="Expense Item" name="expense_item" value="{{ $item->name }}" class="form-control @error('expense_item') is-invalid @enderror" placeholder="Expense Item">
+                                        @include('_partials.validation', [
+                                          'invalid' => 'enter expense item',
+                                        ])
+                                      </div>
+                                      <div class="input-group">
+                                        <span class="input-group-text" style="height: 36px; background-color: transparent;">
+                                          ₱
+                                        </span>
+                                        <input type="number" name="expense_item_amt" value="{{ $item->amt }}" class="form-control expense_item_amt @error('expense_item_amt') is-invalid @enderror input-rigth-radius" placeholder="Amount" value="0.00" step="0.1">
+                                        @include('_partials.validation', [
+                                          'invalid' => 'enter expense item amount',
+                                        ])
+                                      </div>
                                     </div>
-                                    <div class="input-icon">
-                                      <span class="input-icon-addon" style="width:10px">
-                                        ₱
-                                      </span>
-                                      <input type="number" name="expense_item_amt" value="{{ $item->amt }}" class="form-control expense_item_amt @error('expense_item_amt') is-invalid @enderror" placeholder="Amount" value="0.00" step="0.1">
-                                      @include('_partials.validation', [
-                                        'invalid' => 'enter expense item amount',
-                                      ])
+                                    <div class="d-flex flex-row">
+                                      <div class="d-flex flex-column me-1">
+                                        <input size="1" type="file" name="expense_item_file" aria-label="Attachment" class="form-control mt-1 @error('expense_item_file') is-invalid @enderror" placeholder="Attachment" required>
+                                        @include('_partials.validation', [
+                                          'invalid' => 'file upload is required',
+                                        ])
+                                      </div>
+                                      <div class="d-flex flex-column">
+                                        <input type="text" name="expense_item_purpose" value="{{ $item->purpose }}" aria-label="Purpose" class="form-control mt-1" placeholder="Purpose">
+                                        @include('_partials.validation', [
+                                          'invalid' => 'write the purpose of you request',
+                                        ])
+                                      </div>
                                     </div>
-                                    <input size="1" type="file" name="expense_item_file" aria-label="Attachment" class="form-control mt-1 @error('expense_item_file') is-invalid @enderror" placeholder="Attachment" required>
-                                    @include('_partials.validation', [
-                                      'invalid' => 'file upload is required',
-                                    ])
-                                    <input size="1" type="text" name="expense_item_purpose" value="{{ $item->purpose }}" aria-label="Purpose" class="form-control mt-1" placeholder="Purpose">
-                                    @include('_partials.validation', [
-                                      'invalid' => 'write the purpose of you request',
-                                    ])
                                   </div>
                                 </div>
                                 <div class="col-md-1 col-1">

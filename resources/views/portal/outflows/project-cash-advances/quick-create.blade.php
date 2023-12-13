@@ -74,11 +74,11 @@
                       <tr>
                         <td class="col-3 trlabel ps-2 no-bb">Budget Amount:<x-req /></td>
                         <td class="col-9 p-1 no-bb">
-                          <div class="input-icon">
-                            <span class="input-icon-addon" style="width:10px">
+                          <div class="input-group">
+                            <span class="input-group-text" style="height: 36px; background-color: transparent;">
                               ₱
                             </span>
-                            <input class="maskedInput form-control" id="budget-amount" data-hidden-input="budget_amt" min="0"  placeholder="Amount" required />
+                            <input class="maskedInput form-control input-rigth-radius" id="budget-amount" data-hidden-input="budget_amt" min="0"  placeholder="Amount" required />
                             <input type="hidden" id="budget_amt" name="budget_amt" />
                             @include('_partials.validation', [
                               'invalid' => 'enter budget amount'
