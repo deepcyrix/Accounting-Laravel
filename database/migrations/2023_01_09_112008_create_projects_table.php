@@ -16,6 +16,7 @@ return new class extends Migration {
             $table->bigIncrements('id');
             $table->unsignedBigInteger('organization_id');
             $table->unsignedBigInteger('customer_id')->nullable();
+            $table->unsignedBigInteger('vendor_id')->nullable();
             $table->string('code')->unique()->index();
             $table->string('name');
             $table->string('lead')->nullable();

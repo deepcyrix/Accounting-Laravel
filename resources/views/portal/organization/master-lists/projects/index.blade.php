@@ -66,8 +66,25 @@
         <div class="modal-body">
           <div class="row">
             <div class="col-12 mb-3">
+              <label for="type" class="form-label required">Select Type</label>
+              <select name="type" class="form-select" id="type" required>
+                <option value="" selected disabled>Select ..</option>
+                <option value="vendor">For Vendor</option>
+                <option value="customer">For Customer</option>
+              </select>
+            </div>
+            <div class="col-12 mb-3" id="for-vendor" style="display: none;">
+              <label for="vendor_id" class="form-label required">For Vendor</label>
+              <select name="vendor_id" class="form-select customerselect">
+                <option value=""></option>
+                @foreach(auser()->organization?->vendors as $vendor)
+                  <option value="{{ $vendor->id }}">{{ $vendor?->entry }}</option>
+                @endforeach
+              </select>
+            </div>
+            <div class="col-12 mb-3" id="for-customer" style="display: none;">
               <label for="customer_id" class="form-label required">For Customer</label>
-              <select name="customer_id" class="form-select customerselect" id="customer-id" required>
+              <select name="customer_id" class="form-select customerselect" id="customer_id">
                 <option value=""></option>
                 @foreach(auser()->organization?->customers as $customer)
                   <option value="{{ $customer->id }}">{{ $customer?->entry }}</option>
@@ -114,24 +131,52 @@
   $('.customerselect').select2({
     dropdownAutoWidth: true,
     width: '100%',
-    placeholder: "Select Customer",
+    placeholder: "Select..",
     allowClear: true,
     dropdownParent: $('#project-create-modal')
   });
 </script>
 <script>
 
+  $(document).on('click', '.store-record', function () {
+    var url = route('portal.projects.quickCreate');
+    var modal = $('#project-create-modal');
+    var form = $('#project-create-form');
+
+    form.attr('action', url);
+    modal.find('#project-title').text('Create Project')
+    modal.find('#project-submit-btn').text('Create Project');
+    form.find('input[name=_method]').val('PATCH');
+
+    //Clears out the whole inputs in the form
+    $(':input','#project-create-modal')
+      .not(':button, :submit, :reset, :hidden')
+      .val('')
+      .prop('checked', false)
+      .prop('selected', false);
+
+    $('.customerselect').val('').trigger('change');
+  });
+
   $('.project-edit').on('click', function () {
       var id = $(this).data('id');
       var cipher = $(this).data('cipher');
       $.get(`/get-project-details/${id}`, function (data) {
-        $('#customer-id').val(data.customer_id).trigger('change');
+        if(data.customer_id){
+          $('#type').val('customer').trigger('change');
+        }
+
+        if(data.vendor_id){
+          $('#type').val('vendor').trigger('change');
+        }
+        $('#customer_id').val(data.customer_id).trigger('change');
         $('#project-name').val(data.name)
         $('#remarks').val(data.remarks)
       })
       $('#project-submit-btn').html('Update Project')
       $('#project-title').html('Update Project')
       $('#project-create-form').attr('action', route('portal.projects.quickUpdate', cipher));
+      $('#project-create-form').find('input[name=_method]').val('PATCH');
 
       $('<input>').attr({
         type: 'hidden',
@@ -141,8 +186,27 @@
       }).appendTo('#project-create-form')
   })
 
-  $(document).on('click','#project-submit-btn', function(){
-    window.location.reload();
+  // $(document).on('click','#project-submit-btn', function(){
+  //   window.location.reload();
+  // });
+</script>
+<script>
+  $(document).ready(function() {
+    $('#type').change(function() {
+        var selectedOption = $(this).val();
+        $('.customerselect').val('').trigger('change');
+        if (selectedOption === 'vendor') {
+            $('#for-vendor').show();
+            $('#for-customer').hide();
+        } else if (selectedOption === 'customer') {
+            $('#for-vendor').hide();
+            $('#for-customer').show();
+        } else {
+            $('#for-vendor').hide();
+            $('#for-customer').hide();
+        }
+    });
   });
+
 </script>
 @endsection

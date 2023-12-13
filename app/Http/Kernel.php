@@ -69,7 +69,6 @@ class Kernel extends HttpKernel
         // \Illuminate\Session\Middleware\StartSession::class,
         \App\Http\Middleware\CustomStartSession::class,
         \Illuminate\View\Middleware\ShareErrorsFromSession::class,
-        \App\Http\Middleware\MyMiddleware::class,
         \Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests::class,
         \Illuminate\Routing\Middleware\ThrottleRequests::class,
         \Illuminate\Session\Middleware\AuthenticateSession::class,

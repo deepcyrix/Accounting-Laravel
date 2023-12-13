@@ -442,7 +442,7 @@ var ItemTotal = function() {
     if(self.grandTotal() > 0){
       if (self.errors().every(function(value) { return value['length'] === 0 })) {
         $('#so-status').val('draft');
-        document.getElementById('so-form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); 
+        document.getElementById('so-form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
       }
       else{
         toastr.error(uniqueMessages,'Please check your submission.', { "progressBar": true, positionClass: 'toast-top-center' });
@@ -460,7 +460,7 @@ var ItemTotal = function() {
     if(self.grandTotal() > 0){
       if (self.errors().every(function(value) { return value['length'] === 0 })) {
         $('#so-status').val('sent');
-        document.getElementById('so-form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); 
+        document.getElementById('so-form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
       }
       else{
         toastr.error(uniqueMessages,'Please check your submission.', { "progressBar": true, positionClass: 'toast-top-center' });

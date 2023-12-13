@@ -24,6 +24,7 @@ class Project extends Model
     protected $fillable = [
         'organization_id',
         'customer_id',
+        'vendor_id',
         'code',
         'name',
         'remarks',
@@ -156,6 +157,11 @@ class Project extends Model
     public function scopeCustomerWide($query, $customerId)
     {
         return $query->where('customer_id', $customerId);
+    }
+
+    public function scopeVendorWide($query, $vendor_id)
+    {
+        return $query->where('vendor_id', $vendor_id);
     }
 
     public static function boot()

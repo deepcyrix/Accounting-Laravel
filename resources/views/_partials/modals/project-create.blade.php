@@ -10,8 +10,25 @@
         <div class="modal-body">
           <div class="row">
             <div class="col-12 mb-3">
+              <label for="type" class="form-label required">Select Type</label>
+              <select name="type" class="form-select" id="type" required>
+                <option value="" selected disabled>Select ..</option>
+                <option value="vendor">For Vendor</option>
+                <option value="customer">For Customer</option>
+              </select>
+            </div>
+            <div class="col-12 mb-3" id="for-vendor" style="display: none;">
+              <label for="vendor_id" class="form-label required">For Vendor</label>
+              <select name="vendor_id" class="form-select customerselect">
+                <option value=""></option>
+                @foreach(auser()->organization?->vendors as $vendor)
+                  <option value="{{ $vendor->id }}">{{ $vendor?->entry }}</option>
+                @endforeach
+              </select>
+            </div>
+            <div class="col-12 mb-3" id="for-customer" style="display: none;">
               <label for="customer_id" class="form-label required">For Customer</label>
-              <select name="customer_id" class="form-select customerselect" id="customerModal" required>
+              <select name="customer_id" class="form-select customerselect" id="customerModal">
                 <option value=""></option>
                 @foreach(auser()->organization?->customers as $customer)
                   <option value="{{ $customer->id }}">{{ $customer?->entry }}</option>
@@ -28,39 +45,6 @@
                 Please enter name
               </div>
             </div>
-            {{-- <div class="col mb-3">
-              <label class="form-label required" for="project-start-date">Start Date</label>
-              <input type="date" class="form-control
-                @error('start') is-invalid @enderror"
-                name="start"
-                id="project-start-date"
-                required value="{{ date('Y-m-d') }}" required>
-              <div class="valid-feedback">
-                Looks good!
-              </div>
-              <div class="invalid-feedback">
-                Please enter start date
-              </div>
-            </div>
-            <div class="col mb-3">
-              <label class="form-label" for="project-due-date">Completion Date</label>
-              <input type="date" class="form-control
-                @error('due') is-invalid @enderror"
-                name="due"
-                id="project-due-date"
-                value="{{ date('Y-m-d') }}" required>
-              <div class="valid-feedback">
-                Looks good!
-              </div>
-              <div class="invalid-feedback">
-                Please enter due date
-              </div>
-            </div> --}}
-            {{-- <div class="col-12 mb-3">
-              <label class="form-label">Contract Amount <span class="text-small">(Optional)</span></label>
-              <input id="maskedNumber" class="form-control display_cost" placeholder="Enter Total amount of the Project" />
-              <input type="hidden" id="projectAmt" name="amount" />
-            </div> --}}
             <div class="col-12 mb-3">
               <label class="form-label">Remarks <span class="text-small">(Optional)</span></label>
 					    <textarea id="remarks" class="form-control" name="remarks" rows="4" placeholder="Enter Remarks"></textarea>
@@ -80,9 +64,27 @@
     $('.customerselect').select2({
       dropdownAutoWidth: true,
       width: '100%',
-      placeholder: "Select Customer",
+      placeholder: "Select ...",
       allowClear: true,
       dropdownParent: $('#project-create-modal')
+    });
+  </script>
+  <script>
+    $(document).ready(function() {
+      $('#type').change(function() {
+          var selectedOption = $(this).val();
+          $('.customerselect').val('').trigger('change');
+          if (selectedOption === 'vendor') {
+              $('#for-vendor').show();
+              $('#for-customer').hide();
+          } else if (selectedOption === 'customer') {
+              $('#for-vendor').hide();
+              $('#for-customer').show();
+          } else {
+              $('#for-vendor').hide();
+              $('#for-customer').hide();
+          }
+      });
     });
   </script>
 @endpush
