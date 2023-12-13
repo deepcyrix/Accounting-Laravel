@@ -143,7 +143,7 @@ class ServiceItemController extends Controller
         $si->breakdowns()->delete();
         $si->delete();
 
-        return redirect()->route('portal.master-lists.service-items')
+        return redirect()->back(fallback: route('portal.master-lists.service-items'))
             ->with('success', 'Successfully deleted service item');
     }
 
