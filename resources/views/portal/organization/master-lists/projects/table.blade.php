@@ -8,6 +8,7 @@
           <th class="dtheader">Name</th>
           <th class="dtheader text-end">Contract Price (PHP)</th>
           <th class="dtheader">Customer</th>
+          <th class="dtheader">Vendor</th>
           <th class="dtheader">Status</th>
           <th class="dtheader">Remarks</th>
           <th class="dtheader text-center">Created At</th>
@@ -27,6 +28,7 @@
           <td>{{ $record->name }}</td>
           <td class="text-end">{{ decimy($record->amount) }}</td>
           <td>{{ $record->customer?->entry }}</td>
+          <td>{{ $record->vendor?->entry }}</td>
           <td>{{ kebabToWords($record->status) }}</td>
           <td>{{ $record->remarks ?? '...' }}</td>
           <td class="text-center">{{ $record->created_at->diffForHumans() }}</td>
