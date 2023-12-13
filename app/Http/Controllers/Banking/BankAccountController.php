@@ -77,7 +77,7 @@ class BankAccountController extends Controller
                 'remarks' => 'beginning balance',
             ]);
 
-        return redirect()->route('bank-transactions.index')
+        return redirect()->route(userSide().'.bank-transactions.index')
             ->withSuccess('Successfully Created Bank Account');
     }
 
@@ -104,7 +104,7 @@ class BankAccountController extends Controller
             $bb->save();
         }
 
-        return redirect()->route('bank-accounts.index')
+        return redirect()->route(userSide().'.bank-accounts.index')
             ->withSuccess('Successfully Updated Bank Account');
     }
 
@@ -114,7 +114,7 @@ class BankAccountController extends Controller
 
         BankAccount::find($id)->delete();
 
-        return redirect()->route('bank-accounts.index')
+        return redirect()->route(userSide().'.bank-accounts.index')
             ->withSuccess('Successfully Deleted Bank Account');
     }
 
@@ -243,7 +243,7 @@ class BankAccountController extends Controller
         $bulkids = explode(',', $request->bulkids);
         BankAccount::whereIn('id', $bulkids)->delete();
 
-        return redirect()->route('bank-accounts.index')
+        return redirect()->route(userSide().'.bank-accounts.index')
             ->withSuccess('Selected entries have been deleted!');
     }
 
@@ -309,8 +309,7 @@ class BankAccountController extends Controller
         $ba->save();
 
         $msg = 'Bank account ' . $ba->bank_filter . ' has been ' . ($ba->is_active ? 'reactivated' : 'closed') . '!';
-
-        return redirect()->route('bank-accounts.index')
+        return redirect()->route(userSide().'.bank-accounts.index')
             ->withSuccess($msg);
     }
 }
