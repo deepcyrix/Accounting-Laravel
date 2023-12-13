@@ -15,13 +15,16 @@ class ProjectController extends Controller
     {
         $request->validate([
             'name' => 'required|string',
-            'customer_id' => 'required|exists:customers,id',
+            'type' => 'required|string|in:vendor,customer',
+            'customer_id' => 'required_if:type,customer|nullable|numeric|exists:customers,id',
+            'vendor_id' => 'required_if:type,vendor|nullable|numeric|exists:vendors,id',
             'remarks' => 'nullable|string',
         ]);
 
         $project = Project::create([
             'name' => $request->name,
             'customer_id' => $request->customer_id,
+            'vendor_id' => $request->vendor_id,
             'remarks' => $request->remarks,
         ]);
 
@@ -34,13 +37,17 @@ class ProjectController extends Controller
     {
         $request->validate([
             'name' => 'required|string',
-            'customer_id' => 'required|exists:customers,id',
+            'type' => 'required|string|in:vendor,customer',
+            'customer_id' => 'required_if:type,customer|nullable|numeric|exists:customers,id',
+            'vendor_id' => 'required_if:type,vendor|nullable|numeric|exists:vendors,id',
             'remarks' => 'nullable|string',
         ]);
 
         $project = Project::whereCode(vaultout($cipher))->first();
         if ($project) {
             $project->name = $request->name;
+            $project->customer_id = $request->customer_id;
+            $project->vendor_id = $request->vendor_id;
             $project->remarks = $request->remarks;
             $project->save();
 

@@ -24,6 +24,7 @@ class Project extends Model
     protected $fillable = [
         'organization_id',
         'customer_id',
+        'vendor_id',
         'code',
         'name',
         'remarks',

@@ -81,6 +81,11 @@ class Organization extends Model
         return $this->hasMany(Customer::class);
     }
 
+    public function vendors()
+    {
+        return $this->hasMany(Vendor::class);
+    }
+
     public function profile()
     {
         return $this->hasOne(OrgProfile::class);
