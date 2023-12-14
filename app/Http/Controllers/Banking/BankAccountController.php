@@ -309,8 +309,7 @@ class BankAccountController extends Controller
         $ba->save();
 
         $msg = 'Bank account ' . $ba->bank_filter . ' has been ' . ($ba->is_active ? 'reactivated' : 'closed') . '!';
-
-        return redirect()->route('bank-accounts.index')
+        return redirect()->route(userSide().'.bank-accounts.index')
             ->withSuccess($msg);
     }
 }

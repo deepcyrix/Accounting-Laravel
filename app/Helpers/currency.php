@@ -125,33 +125,25 @@ function ucwordsWithHyphens($str)
  * @return float The converted balance in USD or the original balance if the currency is USD.
  */
 if (!function_exists('rateCheck')) {
-    // function rateCheck($currencyIsoCode, $balance, $date)
-    // {
-    //     if ($currencyIsoCode == 'USD') {
-    //         $rate = \App\Models\ConversionRate::where('date', $date)->first()?->amount ?? 1;
-    //         return floatval($balance ?? 0) * floatval($rate);
-    //     } else {
-    //         return floatval($balance ?? 0);
-    //     }
-    // }
-
     function rateCheck($currencyIsoCode, $balance, $date)
     {
+        $balance = $balance ?? 0;
         if ($currencyIsoCode == 'USD') {
             $date = new \DateTime($date);
 
             // Check if $date is a weekend (Saturday or Sunday)
             if ($date->format('N') >= 6) { // Saturday (6) or Sunday (7)
-                $date->modify('last Friday');
+                $date->modify('next Monday');
                 $formattedDate = $date->format('Y-m-d');
             }
 
             $formattedDate = $date->format('Y-m-d');
-            $rate = \App\Models\ConversionRate::where('date', $formattedDate)->first()?->amount ?? 1;
+            $defaultRate = 50;
+            $rate = \App\Models\ConversionRate::where('date', $formattedDate)->first()?->amount ?? $defaultRate;
 
-            return floatval($balance ?? 0) * floatval($rate);
+            return floatval($balance) * floatval($rate);
         } else {
-            return floatval($balance ?? 0);
+            return floatval($balance);
         }
     }
 }
