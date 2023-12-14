@@ -89,7 +89,7 @@ class CurrencyController extends Controller
 
     public function destroy(Request $request, $id)
     {
-        $currency = Currency::find($id);
+        $currency = Currency::findOrFail($id);
         $this->authorize('delete', $currency);
 
         $currency->delete();

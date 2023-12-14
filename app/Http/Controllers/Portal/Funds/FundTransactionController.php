@@ -244,7 +244,7 @@ class FundTransactionController extends Controller
     {
         $this->authorize('delete', FundTransaction::class);
 
-        FundTransaction::find($id)->delete();
+        FundTransaction::findOrFail($id)->delete();
 
         return redirect()->route('portal.fund-transactions.index')->with('success', 'Successfully Deleted Fund Transaction');
     }

@@ -214,7 +214,7 @@ class BudgetAllocationController extends Controller
     public function destroy($id)
     {
         $allocation = BudgetAllocation::organizationWide()
-            ->where('id', $id)->first();
+            ->where('id', $id)->firstOrFail();
         $this->authorize('delete', $allocation, BudgetAllocation::class);
         $allocation->delete();
         tracelog($allocation, 'deleted');

@@ -245,7 +245,7 @@ class BankTransactionController extends Controller
     {
         $this->authorize('delete', BankTransaction::class);
 
-        $bt = BankTransaction::find($id);
+        $bt = BankTransaction::findOrFail($id);
         $confirmedEntry = BankBalance::accountWide($bt->bankAccount->id)
             ->dateWide($bt->date) //get runing entry by date
             ->whereStatus('confirmed')->latest()->first();

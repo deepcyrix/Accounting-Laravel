@@ -137,7 +137,7 @@ class InterfaceController extends Controller
 
     public function getServiceDetails($id)
     {
-        $si = ServiceItem::find($id);
+        $si = ServiceItem::findOrFail($id);
         if ($si) {
             $breakdowns = $si->breakdowns;
             if ($breakdowns->count() > 0) {
@@ -160,21 +160,21 @@ class InterfaceController extends Controller
 
     public function getProject($id)
     {
-        $project = Project::find($id);
+        $project = Project::findOrFail($id);
 
         return response()->json($project);
     }
 
     public function getTermAmount($id)
     {
-        $term = ContractTerm::find($id);
+        $term = ContractTerm::findOrFail($id);
 
         return response()->json($term);
     }
 
     public function getProjectTerms($id)
     {
-        $project = Project::find($id);
+        $project = Project::findOrFail($id);
         $terms = $project?->terms()
             ->with('invoice')
             ->orderBy('created_at', 'asc')

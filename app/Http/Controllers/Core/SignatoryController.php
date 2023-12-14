@@ -192,7 +192,7 @@ class SignatoryController extends Controller
      */
     public function destroy($id)
     {
-        $signatory = Signatory::find($id);
+        $signatory = Signatory::findOrFail($id);
 
         $signatory->delete();
 

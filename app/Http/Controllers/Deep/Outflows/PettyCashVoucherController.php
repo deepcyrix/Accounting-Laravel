@@ -440,7 +440,7 @@ class PettyCashVoucherController extends Controller
     {
         $pettyCashVoucher = PettyCashVoucher::organizationWide()
             ->withTrashed()
-            ->where('id', $id)->first();
+            ->where('id', $id)->firstOrFail();
         $this->authorize('force-delete', $pettyCashVoucher, PettyCashVoucher::class);
 
         $pettyCashVoucher->forceDelete();
@@ -470,7 +470,7 @@ class PettyCashVoucherController extends Controller
 
     public function restore($id)
     {
-        $cv = PettyCashVoucher::organizationWide()->withTrashed()->find($id);
+        $cv = PettyCashVoucher::organizationWide()->withTrashed()->findOrFail($id);
         $this->authorize('restore', $cv, PettyCashVoucher::class);
         if ($cv->hasExistingRelatedToPaymentRequest()) {
             return redirect()->route('deep.petty-cash-vouchers.archives')

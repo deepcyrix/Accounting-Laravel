@@ -109,7 +109,7 @@ class ContractTermController extends Controller
 
     public function destroy(Request $request, $id)
     {
-        $term = ContractTerm::find($id);
+        $term = ContractTerm::findOrFail($id);
         // $this->authorize('delete', $term);
         $term->delete();
 

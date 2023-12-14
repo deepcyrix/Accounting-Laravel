@@ -402,7 +402,7 @@ class CheckVoucherController extends Controller
     {
         $checkVoucher = CheckVoucher::organizationWide()
             ->withTrashed()
-            ->where('id', $id)->first();
+            ->where('id', $id)->firstOrFail();
         $this->authorize('force-delete', $checkVoucher, CheckVoucher::class);
 
         $checkVoucher->forceDelete();
@@ -432,7 +432,7 @@ class CheckVoucherController extends Controller
 
     public function restore($id)
     {
-        $cv = CheckVoucher::organizationWide()->withTrashed()->find($id);
+        $cv = CheckVoucher::organizationWide()->withTrashed()->findOrFail($id);
         $this->authorize('restore', $cv, CheckVoucher::class);
         if ($cv->hasExistingRelatedToPaymentRequest()) {
             return redirect()->route('deep.check-vouchers.archives')

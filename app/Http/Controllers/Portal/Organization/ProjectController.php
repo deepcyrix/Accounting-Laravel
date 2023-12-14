@@ -218,7 +218,7 @@ class ProjectController extends Controller
 
     public function destroy($id)
     {
-        $si = Project::find($id)->delete();
+        $si = Project::findOrFail($id)->delete();
 
         return redirect()->route('portal.master-lists.projects')->with('success', 'Successfully Deleted Project');
     }

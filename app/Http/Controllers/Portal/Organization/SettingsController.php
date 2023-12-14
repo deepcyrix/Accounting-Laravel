@@ -91,7 +91,7 @@ class SettingsController extends Controller
 
     public function destroy($id)
     {
-        $entry = DefaultSignatory::find(vaultout($id));
+        $entry = DefaultSignatory::findOrFail(vaultout($id));
         $entry->delete();
 
         return redirect()->route('portal.organization.document-settings.index')

@@ -389,7 +389,7 @@ class TelexVoucherController extends Controller
     {
         $telexVoucher = TelexVoucher::organizationWide()
             ->withTrashed()
-            ->where('id', $id)->first();
+            ->where('id', $id)->firstOrFail();
         $this->authorize('force-delete', $telexVoucher, TelexVoucher::class);
 
         $telexVoucher->forceDelete();
@@ -419,7 +419,7 @@ class TelexVoucherController extends Controller
 
     public function restore($id)
     {
-        $cv = TelexVoucher::organizationWide()->withTrashed()->find($id);
+        $cv = TelexVoucher::organizationWide()->withTrashed()->findOrFail($id);
         $this->authorize('restore', $cv, TelexVoucher::class);
         if ($cv->hasExistingRelatedToPaymentRequest()) {
             return redirect()->route('deep.telex-vouchers.archives')

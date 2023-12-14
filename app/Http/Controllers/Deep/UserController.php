@@ -150,7 +150,7 @@ class UserController extends Controller
     {
         $this->authorize('delete', User::class);
 
-        User::find($id)->delete();
+        User::findOrFail($id)->delete();
 
         return redirect()->route('deep.users.index')->with('success', 'Platform has been successfully deleted!');
     }
