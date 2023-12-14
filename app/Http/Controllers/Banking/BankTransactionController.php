@@ -112,11 +112,20 @@ class BankTransactionController extends Controller
                     ->back()
                     ->withDanger('Cannot create entry when entered date is less than beginning balance date');
             }
-            //case: transaction type is withdrawal and balance is zero
-            if ($request->txntype == 'withdrawal' && $beginningEntry->balance == 0) {
-                return redirect()
-                    ->back()
-                    ->withDanger('Cannot create withdraw entry when beginning balance is 0.00');
+            //case: transaction type is withdrawal
+            if ($request->txntype == 'withdrawal') {
+                // case: if request date is equal to running entry and current running entry is not zero
+                if($request->date == $runningEntry->date && $runningEntry->balance == 0) {
+                    return redirect()
+                        ->back()
+                        ->withDanger('Cannot create withdraw entry when running entry balance is 0.00');
+                }
+
+                if($request->date != $runningEntry->date && $beginningEntry->balance == 0) {
+                    return redirect()
+                        ->back()
+                        ->withDanger('Cannot create withdraw entry when beginning balance is 0.00.');
+                }
             }
             //case: create first running entry when there is none
             if (!$runningEntry) {
