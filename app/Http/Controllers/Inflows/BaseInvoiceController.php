@@ -466,7 +466,7 @@ class BaseInvoiceController extends Controller
     {
         $invoice = $this->moduleClass::organizationWide()
             ->withTrashed()
-            ->where('id', $id)->first();
+            ->where('id', $id)->firstOrFail();
         $this->authorize('force-delete', $invoice, $this->moduleClass);
         foreach ($invoice->downpayments() as $dw) {
             $dw->delete();

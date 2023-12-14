@@ -113,7 +113,7 @@ class ModuleController extends Controller
 
     public function destroy(Request $request, $id)
     {
-        $module = Module::find($id);
+        $module = Module::findOrFail($id);
         $this->authorize('delete', $module);
 
         $permissions = Permission::select('id')->where('name', 'LIKE', '%' . $module->name . '%')->get();

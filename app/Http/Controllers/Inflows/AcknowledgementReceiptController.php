@@ -199,7 +199,7 @@ class AcknowledgementReceiptController extends Controller
 
     public function destroy($id)
     {
-        $receipt = $this->moduleClass::find($id);
+        $receipt = $this->moduleClass::findOrFail($id);
         $this->authorize('delete', $receipt, $this->moduleClass);
         $receipt->delete();
         tracelog($receipt, 'deleted');
@@ -296,7 +296,8 @@ class AcknowledgementReceiptController extends Controller
     {
         $receipt = $this->moduleClass::organizationWide()
             ->withTrashed()
-            ->where('id', $id)->first();
+            ->where('id', $id)
+            ->firstOrFail();
         $this->authorize('delete', $receipt, $this->moduleClass);
         $receipt->forceDelete();
 
@@ -322,7 +323,8 @@ class AcknowledgementReceiptController extends Controller
     public function restore($id)
     {
         $receipt = $this->moduleClass::organizationWide()
-            ->withTrashed()->find($id);
+            ->withTrashed()
+            ->findOrFail($id);
         $this->authorize('restore', $receipt, $this->moduleClass);
         $receipt->restore();
 

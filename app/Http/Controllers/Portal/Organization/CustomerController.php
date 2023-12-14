@@ -35,7 +35,7 @@ class CustomerController extends Controller
 
     public function destroy($id)
     {
-        $si = Customer::find($id)->delete();
+        $si = Customer::findOrFail($id)->delete();
 
         return redirect()->route('portal.master-lists.customers')->with('success', 'Successfully Deleted Customer');
     }

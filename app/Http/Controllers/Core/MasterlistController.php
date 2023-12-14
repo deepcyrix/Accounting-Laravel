@@ -271,7 +271,7 @@ class MasterlistController extends Controller
     public function batchDelete(BulkActionsRequest $request)
     {
         $bulkids = explode(',', $request->bulkids);
-        $lists = $this->moduleClass::find($bulkids);
+        $lists = $this->moduleClass::findOrFail($bulkids);
         foreach ($lists as $entry) {
             $entry->delete();
         }

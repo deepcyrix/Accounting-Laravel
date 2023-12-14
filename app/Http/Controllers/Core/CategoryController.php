@@ -140,7 +140,7 @@ class CategoryController extends Controller
 
     public function destroy(Request $request, $id)
     {
-        $category = Category::find($id);
+        $category = Category::findOrFail($id);
         $this->authorize('delete', $category);
 
         $category->delete();

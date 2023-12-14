@@ -112,7 +112,7 @@ class BankAccountController extends Controller
     {
         $this->authorize('delete', BankAccount::class);
 
-        BankAccount::find($id)->delete();
+        BankAccount::findOrFail($id)->delete();
 
         return redirect()->route('bank-accounts.index')
             ->withSuccess('Successfully Deleted Bank Account');

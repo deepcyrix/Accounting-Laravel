@@ -75,7 +75,7 @@ class TimezoneController extends Controller
 
     public function destroy(Request $request, $id)
     {
-        $module = Timezone::find($id);
+        $module = Timezone::findOrFail($id);
         $this->authorize('delete', $module);
 
         $module->delete();

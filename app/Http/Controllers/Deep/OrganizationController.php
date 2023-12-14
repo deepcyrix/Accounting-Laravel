@@ -183,7 +183,7 @@ class OrganizationController extends Controller
 
     public function destroy(Request $request, $id)
     {
-        $organization = Organization::find($id);
+        $organization = Organization::findOrFail($id);
         $this->authorize('delete', $organization);
 
         $organization->delete();

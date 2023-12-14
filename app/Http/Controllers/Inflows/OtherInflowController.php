@@ -477,7 +477,7 @@ class OtherInflowController extends Controller
     public function destroy($id)
     {
         $ot = $this->moduleClass::organizationWide()
-            ->where('id', $id)->first();
+            ->where('id', $id)->firstOrFail();
         $this->authorize('delete', $ot, $this->moduleClass);
         $ot->delete();
 
@@ -559,7 +559,7 @@ class OtherInflowController extends Controller
 
     public function restore($id)
     {
-        $ot = $this->moduleClass::organizationWide()->withTrashed()->find($id);
+        $ot = $this->moduleClass::organizationWide()->withTrashed()->findOrFail($id);
         $this->authorize('restore', $ot, $this->moduleClass);
         $ot->restore();
 

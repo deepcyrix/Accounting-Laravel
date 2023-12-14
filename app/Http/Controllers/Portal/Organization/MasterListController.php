@@ -156,7 +156,7 @@ class MasterListController extends Controller
      */
     public function destroy($id)
     {
-        $this->moduleClass::find($id)->delete();
+        $this->moduleClass::findOrFail($id)->delete();
 
         return redirect()
             // ->route($this->getReturnPath('index'))

@@ -80,7 +80,7 @@ class CustodianController extends Controller
 
     public function destroy($id)
     {
-        Custodian::find($id)->deleteQuietly(); //deleteQuietly disable deleted event
+        Custodian::findOrFail($id)->deleteQuietly(); //deleteQuietly disable deleted event
 
         return redirect()->route('deep.custodians.index')
             ->withSuccess('Successfully Deleted Custodian');

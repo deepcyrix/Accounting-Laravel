@@ -44,7 +44,7 @@ class InvitationController extends Controller
     public function destroy($id)
     {
         Gate::authorize('delete-users');
-        $inv = Invitation::find($id);
+        $inv = Invitation::findOrFail($id);
         $inv->delete();
         session()->flash('success', 'User invitation has been deleted!');
 

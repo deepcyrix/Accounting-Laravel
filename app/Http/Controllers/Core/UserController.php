@@ -107,7 +107,7 @@ class UserController extends Controller
     public function destroy($id)
     {
         $this->authorize('delete-users');
-        $user = User::find($id);
+        $user = User::findOrFail($id);
         $user->delete();
         session()->flash('success', 'Selected user has been removed!');
 

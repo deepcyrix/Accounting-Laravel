@@ -566,7 +566,7 @@ class BaseVoucherController extends Controller
     {
         $voucher = $this->moduleClass::organizationWide()
             ->withTrashed()
-            ->where('id', $id)->first();
+            ->where('id', $id)->firstOrFail();
         $this->authorize('force-delete', $voucher, $this->moduleClass);
 
         $voucher->forceDelete();
@@ -592,7 +592,7 @@ class BaseVoucherController extends Controller
 
     public function restore($id)
     {
-        $voucher = $this->moduleClass::organizationWide()->withTrashed()->find($id);
+        $voucher = $this->moduleClass::organizationWide()->withTrashed()->findOrFail($id);
         $this->authorize('restore', $voucher, $this->moduleClass);
         if ($voucher->hasExistingRelatedToPaymentRequest()) {
             return redirect()

@@ -1031,7 +1031,7 @@ class PaymentRequestController extends Controller
     {
         //PaymentRequest::findOrFail($id)->delete();
         $pr = PaymentRequest::organizationWide()
-                ->where('id', $id)->first();
+                ->where('id', $id)->firstOrFail();
         $this->authorize('delete', $pr, PaymentRequest::class);
         $pr->delete();
         tracelog($pr, 'deleted');
@@ -1094,7 +1094,7 @@ class PaymentRequestController extends Controller
     {
         $paymentRequest = PaymentRequest::organizationWide()
             ->withTrashed()
-            ->where('id', $id)->first();
+            ->where('id', $id)->firstOrFail();
         $this->authorize('force-delete', $paymentRequest, PaymentRequest::class);
         foreach ($paymentRequest->paymentRequestItems() as $pri) {
             $pri->withTrashed()->forceDelete();

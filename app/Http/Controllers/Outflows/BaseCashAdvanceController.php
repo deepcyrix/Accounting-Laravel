@@ -525,7 +525,7 @@ class BaseCashAdvanceController extends Controller
     public function destroy($id)
     {
         $advanceEntry = $this->moduleClass::organizationWide()
-            ->where('id', $id)->first();
+            ->where('id', $id)->firstOrFail();
         $this->authorize('delete', $advanceEntry, $this->moduleClass);
 
         foreach ($advanceEntry->liquidations() as $lq) {
@@ -607,7 +607,7 @@ class BaseCashAdvanceController extends Controller
     {
         $advanceEntry = $this->moduleClass::organizationWide()
             ->withTrashed()
-            ->where('id', $id)->first();
+            ->where('id', $id)->firstOrFail();
         $this->authorize('force-delete', $advanceEntry, $this->moduleClass);
         foreach ($advanceEntry->liquidations() as $lq) {
             $lq->withTrashed()->forceDelete();

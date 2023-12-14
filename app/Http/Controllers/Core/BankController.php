@@ -71,7 +71,7 @@ class BankController extends Controller
 
     public function destroy(Request $request, $id)
     {
-        $bank = Bank::find($id);
+        $bank = Bank::findOrFail($id);
         $this->authorize('delete', $bank);
 
         $bank->delete();

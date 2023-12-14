@@ -124,7 +124,7 @@ class FundAccountController extends Controller
     {
         $this->authorize('delete', FundAccount::class);
 
-        FundAccount::find($id)->deleteQuietly(); //deleteQuietly disable deleted event
+        FundAccount::findOrFail($id)->deleteQuietly(); //deleteQuietly disable deleted event
 
         return redirect()->route('deep.fund-accounts.index')
             ->withSuccess('Successfully Deleted Fund Account');
