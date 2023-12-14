@@ -26,11 +26,18 @@
     @yield('vendor-styles')
     @stack('styles')
     @yield('page-styles')
-    <style>
+    <style >
       .input-rigth-radius{
         border-radius: 0px 4px 4px 0px !important;
       }
+      .was-validated .form-select:invalid + .select2-container--default .select2-selection--single{
+        border: 1px solid red !important;
+      }
+      .was-validated .form-select:valid + .select2-container--default .select2-selection--single{
+        border: 1px solid #2fb344 !important;
+      }
     </style>
+    
   </head>
   <body data-framework="laravel">
     <div class="page content-tblr">
