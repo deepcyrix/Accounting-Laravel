@@ -132,17 +132,17 @@
     <div class="cash-pos-tabs">
       <ul class="nav nav-tabs-primary tabs-line" data-bs-toggle="tabs">
         <li class="nav-item ">
-          <a href="#tab-summary" onclick="loadTable()" class="nav-link nav-link-title active" data-bs-toggle="tab">
+          <a href="#tab-summary" id="tab-summary-id" onclick="tablerswitch('daily', 'summary')" class="nav-link nav-link-title active" data-bs-toggle="tab">
             Cash Position Summary
           </a>
         </li>
         <li class="nav-item">
-          <a href="#tab-per-bank" onclick="loadTable('daily', 'perbank')" class="nav-link nav-link-title" data-bs-toggle="tab">
+          <a href="#tab-per-bank" id="tab-per-bank-id" onclick="tablerswitch('daily', 'perbank')" class="nav-link nav-link-title" data-bs-toggle="tab">
             Cash Position (Per Bank)
           </a>
         </li>
         <li class="nav-item">
-          <a href="#tab-conso" onclick="loadTable('daily', 'consolidated')" class="nav-link nav-link-title" data-bs-toggle="tab">
+          <a href="#tab-conso" id="tab-conso-id" onclick="tablerswitch('daily', 'consolidated')" class="nav-link nav-link-title" data-bs-toggle="tab">
             Cash Position (Consolidated)
           </a>
         </li>
@@ -183,23 +183,68 @@
 </script>
 
 <script type="text/javascript">
-  loadTable('daily', 'summary');
+  // $(document).ready(function() {
+    var lastFrequencyType = localStorage.getItem('lastFrequencyType');
+    var lastTabType = localStorage.getItem('lastTabType');
+
+    // var frequencyType = lastFrequencyType !== null && lastFrequencyType !== '' ? lastFrequencyType : 'daily';
+    // var tabType = lastTabType !== null && lastTabType !== '' ? lastTabType : 'summary';
+
+    tablerswitch(lastFrequencyType, lastTabType);
+  // });
 
   function tablerswitch(frequencyType, tabType) {
-    switchActiveBtn();
+    let tabsetup = {
+      'summary': 'tab-summary-id',
+      'perbank': 'tab-per-bank-id',
+      'consolidated': 'tab-conso-id'
+    };
+    handleTabClick(tabsetup[tabType]);
     $('#activeFrequencyType').val(frequencyType);
     $('#activeTabType').val(tabType);
-    loadTable(frequencyType, tabType);
+
+    // Store the last active values in local storage
+    localStorage.setItem('lastFrequencyType', frequencyType);
+    localStorage.setItem('lastTabType', tabType);
+
+    if(tabType == 'perbank') {
+      SwitchPerBank(frequencyType);
+      simulateButtonClick(frequencyType);
+    } else {
+      loadTable(frequencyType, tabType);
+      simulateButtonClick(frequencyType);
+    }
   }
 
-  function switchActiveBtn(){
-    var badgeBtns = $('.badge-btn');
-    badgeBtns.click(function() {
-      badgeBtns.removeClass('bg-blue');
-      badgeBtns.addClass('bg-blue-lt');
-      $(this).closest('span').removeClass('bg-blue-lt');
-      $(this).closest('span').addClass('bg-blue');
+  function simulateButtonClick(frequencyType) {
+    var buttons = {
+      'daily': 'daily-btn',
+      'weekly': 'weekly-btn',
+      'monthly': 'monthly-btn',
+      'quarterly': 'quarterly-btn',
+      'yearly': 'yearly-btn'
+    };
+
+    var activeButtonId = buttons[frequencyType];
+    if (activeButtonId) {
+      switchActiveBtn(activeButtonId);
+    }
+  }
+
+  function handleTabClick(tabId) {
+    var tabs = document.querySelectorAll('.nav-link.nav-link-title');
+    tabs.forEach(function(item) {
+      item.classList.remove('active');
     });
+
+    var clickedTab = document.getElementById(tabId);
+    clickedTab.classList.add('active');
+  }
+
+  function switchActiveBtn(activeButtonId) {
+    var badgeBtns = $('.badge-btn');
+    badgeBtns.removeClass('bg-blue').addClass('bg-blue-lt');
+    $('#' + activeButtonId).removeClass('bg-blue-lt').addClass('bg-blue');
   }
 
   function loadTable(frequencyType, tabType) {
@@ -226,7 +271,6 @@
         url: urlPush,
         type: 'GET',
         success: function(response) {
-          $('#loader').hide();
           if (tabType == 'summary'){
             $('#main-table-report').empty();
             $('#main-table-report').html(response.html);
@@ -234,6 +278,7 @@
             $('#main-table-perbank-report').empty();
             $('#main-table-perbank-report').html(response.html);
           }
+          $('#loader').hide();
         },
         error: function(xhr, status, error) {
           $('#loader').hide();

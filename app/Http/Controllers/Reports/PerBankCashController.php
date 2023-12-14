@@ -371,7 +371,6 @@ class PerBankCashController extends Controller
             'withdrawalBalances',
             'depositBalances',
             'beginBalances',
-            'yearCounts'
         ))->render(),
         ]);
     }

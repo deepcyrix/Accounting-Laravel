@@ -20,7 +20,7 @@
       @if ($ba->is_active)
         <tr>
           <th data-column="bank-account">
-            <a href="/portal/banking/bank-transactions?bank_account_id={{ vaultin($ba->id) }}">{{ $ba->bank_filter }}</a>
+            <a href="{{ route(userSide().'.bank-transactions.index', vaultin($ba->id)) }}">{{ $ba->bank_filter }}</a>
             @if($ba->latestEntry->status != 'confirmed')
               <span class="text-yellow">*</span>
             @endif
