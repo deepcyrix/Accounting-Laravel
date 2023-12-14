@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Reports;
 
 use App\Http\Controllers\Controller;
+use App\Models\Bank;
 use App\Models\Banking\BankAccount;
 use App\Policies\CashPositionPolicy;
 use Carbon\Carbon;
@@ -21,7 +22,9 @@ class CashPositionController extends Controller
             ->with('info', 'Please create Bank Account first..');
         }
 
-        return view('reports.cash-position.index');
+        $bankAccounts = BankAccount::organizationWide()->get();
+        $banks = Bank::all();
+        return view('reports.cash-position.index', compact('banks', 'bankAccounts'));
     }
 
     public function daily(Request $request)
