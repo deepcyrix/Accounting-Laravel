@@ -177,31 +177,6 @@ class CashPositionController extends Controller
             }
             $monthBalances[$formattedMonthEnd] = $monthBalance;
         }
-        //     $previousMonthBalance = [];
-        //     foreach ($bankAccounts as $ba) {
-        //         $latestBalance = $ba->balances->where('date', '=', $formattedMonthEnd)->first();
-        //         if (!isset($previousMonthBalance[$ba->id])) {
-        //             $previousMonthBalance[$ba->id] = $latestBalance ? rateCheck($ba->currency->iso_code, $latestBalance?->balance, $latestBalance?->date) : 0;
-        //         }
-        //         $totalBalances[$formattedMonthEnd] = ($totalBalances[$formattedMonthEnd] ?? 0) + ($latestBalance ? rateCheck($ba->currency->iso_code, $latestBalance?->balance, $latestBalance?->date) : $previousMonthBalance[$ba->id]);
-        //         $previousMonthBalance[$ba->id] = $totalBalances[$formattedMonthEnd]; // Update previous month balance
-
-        //         $balance = $ba->balances->where('date', $formattedMonthEnd)->sortBy('status')->first();
-
-        //         if($ba->currency->iso_code == 'USD') {
-        //             $monthBalance[$ba->id] = [
-        //                 'balance' => $balance ? rateCheck($ba->currency->iso_code, $balance?->balance, $balance?->date) : null,
-        //                 'status' => $balance ? $balance->status : null,
-        //             ];
-        //         } else {
-        //             $monthBalance[$ba->id] = [
-        //                 'balance' => $balance ? $balance->balance : null,
-        //                 'status' => $balance ? $balance->status : null,
-        //             ];
-        //         }
-        //     }
-        //     $monthBalances[$formattedMonthEnd] = $monthBalance;
-        // }
 
         $uniqueYears = [];
         $yearCounts = [];
@@ -247,23 +222,51 @@ class CashPositionController extends Controller
         $previousQuarterBalances = [];
         $quarterBalances = [];
         foreach ($dateRange as $quarter) {
-            $formattedQuarterEnd = $quarter->copy()->endOfQuarter()->format('Y-m-d'); // End of the quarter
-            foreach ($bankAccounts as $ba) {
-                $latestBalance = $ba->balances->where('date', '=', $formattedQuarterEnd)->first();
-                if (!isset($previousQuarterBalances[$ba->id])) {
-                    $previousQuarterBalances[$ba->id] = $latestBalance ? $latestBalance->balance : 0;
-                }
-                $totalBalances[$formattedQuarterEnd] = ($totalBalances[$formattedQuarterEnd] ?? 0) + ($latestBalance ? $latestBalance->balance : 0);
-                $previousQuarterBalances[$ba->id] = $totalBalances[$formattedQuarterEnd]; // Update previous quarter balance
+            $formattedQuarterEnd = $quarter->copy()->endOfQuarter()->format('Y-m-d'); // End of the year
+            $formattedQuarterStart = $quarter->copy()->startOfQuarter()->format('Y-m-d');
+            $formattedQuarterEndx = $quarter->copy()->endOfQuarter()->endOfDay()->format('Y-m-d H:i:s');
 
-                $balance = $ba->balances->where('date', $formattedQuarterEnd)->sortBy('status')->first();
+            foreach ($bankAccounts as $ba) {
+                $balanceEntries = $ba->balances->whereBetween('date', [$formattedQuarterStart, $formattedQuarterEndx])->sortBy('status')->sortByDesc('date');
+
+                $balance = $ba->balances->whereBetween('date', [$formattedQuarterStart, $formattedQuarterEndx])->sortBy('status')->sortByDesc('date')->first();
+
                 $quarterBalance[$ba->id] = [
-                    'balance' => $balance ? $balance->balance : null,
+                    'balance' => $balance ? rateCheck($ba->currency->iso_code, $balance->balance, $balance->date) : null,
                     'status' => $balance ? $balance->status : null,
                 ];
+
+                $latestBalance = $ba->balances->whereBetween('date', [$formattedQuarterStart, $formattedQuarterEndx])->sortBy('status')->sortByDesc('date')->first();
+                $latestBalancer = $latestBalance? $latestBalance->balance: 0;
+                $latestBalancerDate = $latestBalance? $latestBalance->date: null;
+                $latestBalanceRated = rateCheck($ba->currency->iso_code, $latestBalancer, $latestBalancerDate);
+
+                if (!isset($previousQuarterBalances[$ba->id])) {
+                    $previousQuarterBalances[$ba->id] = $latestBalanceRated;
+                }
+
+                $totalBalances[$formattedQuarterEnd] = ($totalBalances[$formattedQuarterEnd] ?? 0) + ($latestBalance ? $latestBalanceRated : $previousQuarterBalances[$ba->id]);
+                $previousQuarterBalances[$ba->id] = $totalBalances[$formattedQuarterEnd];
             }
             $quarterBalances[$formattedQuarterEnd] = $quarterBalance;
         }
+
+            // $formattedQuarterEnd = $quarter->copy()->endOfQuarter()->format('Y-m-d'); // End of the quarter
+            // foreach ($bankAccounts as $ba) {
+            //     $latestBalance = $ba->balances->where('date', '=', $formattedQuarterEnd)->first();
+            //     if (!isset($previousQuarterBalances[$ba->id])) {
+            //         $previousQuarterBalances[$ba->id] = $latestBalance ? $latestBalance->balance : 0;
+            //     }
+            //     $totalBalances[$formattedQuarterEnd] = ($totalBalances[$formattedQuarterEnd] ?? 0) + ($latestBalance ? $latestBalance->balance : 0);
+            //     $previousQuarterBalances[$ba->id] = $totalBalances[$formattedQuarterEnd]; // Update previous quarter balance
+
+            //     $balance = $ba->balances->where('date', $formattedQuarterEnd)->sortBy('status')->first();
+            //     $quarterBalance[$ba->id] = [
+            //         'balance' => $balance ? $balance->balance : null,
+            //         'status' => $balance ? $balance->status : null,
+            //     ];
+            // }
+            // $quarterBalances[$formattedQuarterEnd] = $quarterBalance;
 
         $uniqueYears = [];
         $yearCounts = [];
@@ -318,17 +321,10 @@ class CashPositionController extends Controller
 
                 $balance = $ba->balances->whereBetween('date', [$formattedYearStart, $formattedYearEndx])->sortBy('status')->sortByDesc('date')->first();
 
-                if($ba->currency->iso_code == 'USD') {
-                    $yearBalance[$ba->id] = [
-                        'balance' => $balance ? rateCheck($ba->currency->iso_code, $balance->balance, $balance->date) : null,
-                        'status' => $balance ? $balance->status : null,
-                    ];
-                } else {
-                    $yearBalance[$ba->id] = [
-                        'balance' => $balance ? $balance->balance : null,
-                        'status' => $balance ? $balance->status : null,
-                    ];
-                }
+                $yearBalance[$ba->id] = [
+                    'balance' => $balance ? rateCheck($ba->currency->iso_code, $balance->balance, $balance->date) : null,
+                    'status' => $balance ? $balance->status : null,
+                ];
 
                 $latestBalance = $ba->balances->whereBetween('date', [$formattedYearStart, $formattedYearEndx])->sortBy('status')->sortByDesc('date')->first();
                 $latestBalancer = $latestBalance? $latestBalance->balance: 0;
