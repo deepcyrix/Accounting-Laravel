@@ -105,7 +105,7 @@
                     <tbody id="body-lines" class="repeater" data-bind="foreach: lines">
                       <tr class="default-pos" valign="top">
                         <td>
-                          <select name="item" class="serviceselect form-control mt-1" data-bind="value: item">
+                          <select name="item" class="serviceselect form-select form-control mt-1" data-bind="value: item" required>
                             <option value="" selected disabled>Select Item</option>
                           </select>
                           @include('_partials.validation', [

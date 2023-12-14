@@ -103,7 +103,7 @@
                   </thead>
                   <tbody id="body-lines" data-bind="foreach: lines">
                     <td>
-                      <select name="item" class="serviceselect form-control mt-1" data-bind="value: item" required>
+                      <select name="item" class="serviceselect form-select form-control mt-1" data-bind="value: item" required>
                         <option value="" selected disabled>Select Item</option>
                       </select>
                       @include('_partials.validation', [
@@ -244,7 +244,7 @@
                     <input type="hidden" data-bind="value: percentTotal()">
                     <div class="d-flex justify-content-start mb-2">
                       <div class="d-inline">Select ATC</div>
-                      <select name="tax_code_id" class="atcselect form-control"
+                      <select name="tax_code_id" class="atcselect form-select form-control"
                       data-bind="options:taxcodes,
                       optionsText: 'atc_entry',
                       optionsCaption: 'Select..',
