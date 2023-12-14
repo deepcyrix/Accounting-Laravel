@@ -297,7 +297,7 @@
                       <i class="ti ti-calendar-plus me-2"></i> Upload by Date Period
                     </a>
                     <a
-                      class="dropdown-item"
+                      {{-- class="dropdown-item"
                       data-bs-target="#bulk-export"
                       data-bs-toggle="modal"
                       id="export_btn"
@@ -311,7 +311,7 @@
                       id="export_to_pdf_btn"
                       >
                       <i class="ti ti-file-export me-2"></i> Export as PDF
-                    </a>
+                    </a> --}}
                   </div>
                 </div>
                 @endcan
@@ -1234,5 +1234,27 @@ $('#sel_year').on('change', function (data) {
       }
     });
   });
+</script>
+
+<script>
+  $(function () {
+    $('#sel_txn_daterange').daterangepicker({}, function (start, end, label) {
+      var newParameter1 = 'startDate';
+      var parameterValue1 = start.format('YYYY-MM-DD');
+
+      var newParameter2 = 'endDate';
+      var parameterValue2 = end.format('YYYY-MM-DD');
+
+      // Get the current URL
+      var currentUrl = window.location.href;
+
+      // Check if the URL already contains parameters
+      var separator = currentUrl.includes('?') ? '&' : '?';
+
+      // Construct the new URL with the appended parameters
+      var newUrl = currentUrl + separator + newParameter1 + '=' + parameterValue1 + '&' + newParameter2 + '=' + parameterValue2;
+      window.location.href = newUrl;
+    })
+  })
 </script>
 @endsection
