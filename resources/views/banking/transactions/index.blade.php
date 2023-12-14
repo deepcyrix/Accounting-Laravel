@@ -297,7 +297,7 @@
                       <i class="ti ti-calendar-plus me-2"></i> Upload by Date Period
                     </a>
                     <a
-                      class="dropdown-item"
+                      {{-- class="dropdown-item"
                       data-bs-target="#bulk-export"
                       data-bs-toggle="modal"
                       id="export_btn"
@@ -311,7 +311,7 @@
                       id="export_to_pdf_btn"
                       >
                       <i class="ti ti-file-export me-2"></i> Export as PDF
-                    </a>
+                    </a> --}}
                   </div>
                 </div>
                 @endcan
