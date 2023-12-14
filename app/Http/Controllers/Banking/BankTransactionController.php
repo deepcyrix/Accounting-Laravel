@@ -66,6 +66,11 @@ class BankTransactionController extends Controller
             ->organizationWide()
             ->whereBankAccountId($bankAcctId)
             ->whereYear('date', $year)
+            ->when($request->get('startDate') && $request->get('endDate'), function ($q) use($request) {
+                $startDate = Carbon::parse($request->get('startDate'))->format('Y-m-d');
+                $endDate = Carbon::parse($request->get('endDate'))->format('Y-m-d');
+                $q->whereBetween('date', [$startDate, $endDate]);
+            })
             ->search($search)
             ->orderBy('date', 'desc')
             ->paginate($perPage)
