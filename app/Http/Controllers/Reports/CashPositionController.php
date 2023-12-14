@@ -44,19 +44,21 @@ class CashPositionController extends Controller
             $formattedDay = $day->format('Y-m-d'); // Format the day as string
             $totalBalances[$formattedDay] = $bankAccounts->sum(function ($ba) use ($formattedDay) {
                 $balance = $ba->balances->where('date', $formattedDay)->sortBy('status')->first();
-
                 return rateCheck($ba->currency->iso_code, $balance->balance ?? 0, $formattedDay);
             });
 
             foreach ($bankAccounts as $ba) {
                 $balance = $ba->balances->where('date', $formattedDay)->sortBy('status')->first();
                 $dayBalance[$ba->id] = [
-                    'balance' => rateCheck($ba->currency->iso_code, $balance->balance ?? null, $formattedDay),
-                    'status' => $balance?->status ?? null,
+                    'balance' => $balance ? rateCheck($ba->currency->iso_code, $balance->balance ?? 0, $formattedDay) : null,
+                    'status' => $balance ? $balance->status : null,
+                    // 'tooltip' => $ba->currency?->iso_code == 'USD' ? $balance->balance ?? 0 : null,
                 ];
             }
             $dayBalances[$formattedDay] = $dayBalance;
         }
+
+        // dd($dayBalances, $totalBalances);
 
         return response()->json([
           'html' => view('reports.cash-position.summary.daily')->with(compact('bankAccounts', 'dateRange', 'totalBalances', 'dayBalances'))->render(),
