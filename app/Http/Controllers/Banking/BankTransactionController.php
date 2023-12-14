@@ -66,7 +66,7 @@ class BankTransactionController extends Controller
             ->organizationWide()
             ->whereBankAccountId($bankAcctId)
             ->whereYear('date', $year)
-            ->when($request->get('startDate') && $request->get('endDate'), function ($q) use($request) {
+            ->when($request->get('startDate') && $request->get('endDate'), function ($q) use ($request) {
                 $startDate = Carbon::parse($request->get('startDate'))->format('Y-m-d');
                 $endDate = Carbon::parse($request->get('endDate'))->format('Y-m-d');
                 $q->whereBetween('date', [$startDate, $endDate]);
@@ -120,13 +120,13 @@ class BankTransactionController extends Controller
             //case: transaction type is withdrawal
             if ($request->txntype == 'withdrawal') {
                 // case: if request date is equal to running entry and current running entry is not zero
-                if($request->date == $runningEntry->date && $runningEntry->balance == 0) {
+                if ($request->date == $runningEntry->date && $runningEntry->balance == 0) {
                     return redirect()
                         ->back()
                         ->withDanger('Cannot create withdraw entry when running entry balance is 0.00');
                 }
 
-                if($request->date != $runningEntry->date && $beginningEntry->balance == 0) {
+                if ($request->date != $runningEntry->date && $beginningEntry->balance == 0) {
                     return redirect()
                         ->back()
                         ->withDanger('Cannot create withdraw entry when beginning balance is 0.00.');

@@ -44,11 +44,11 @@ class ServiceItemUpdateRequest extends FormRequest
     {
         $serviceBreakdown = $this->service_breakdown_group;
 
-        if($serviceBreakdown == null) {
+        if ($serviceBreakdown == null) {
             return false;
         }
 
-        if(is_array($serviceBreakdown) && count($serviceBreakdown) > 0) {
+        if (is_array($serviceBreakdown) && count($serviceBreakdown) > 0) {
             return true;
         }
 

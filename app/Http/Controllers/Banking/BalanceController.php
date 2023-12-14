@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Banking;
 use App\Http\Controllers\Controller;
 use App\Models\Banking\BankAccount;
 use App\Models\Banking\BankBalance;
-use App\Models\Banking\BankStatement;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
@@ -21,7 +20,7 @@ class BalanceController extends Controller
             ['link' => '/', 'name'=>'Home'],
             ['name' => 'Banking'],
             ['link' => route(userside() . '.bank-accounts.index'), 'name' => 'Banks Accounts'],
-            ['name'=> 'Bank Balances for '. $bankAccount->bank_filter],
+            ['name'=> 'Bank Balances for ' . $bankAccount->bank_filter],
         ];
 
         $search = $request->get('search', '');
@@ -73,7 +72,7 @@ class BalanceController extends Controller
         }
 
         return redirect()
-            ->route(userSide(). '.bank-balances.index', $cipher)
+            ->route(userSide() . '.bank-balances.index', $cipher)
             ->withSuccess('Bank balance history synced to date..');
     }
 }

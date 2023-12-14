@@ -33,11 +33,11 @@ class ServiceItemController extends Controller
             }
             $serviceItem->save();
 
-            if($request->hasServiceBreakdownGroup()) {
-                collect($request->service_breakdown_group)->map(function ($item) use($serviceItem) {
+            if ($request->hasServiceBreakdownGroup()) {
+                collect($request->service_breakdown_group)->map(function ($item) use ($serviceItem) {
                     $serviceItem->breakdowns()->create([
                         'description' => $item['breakdown_description'],
-                        'qty' => $item['qty']
+                        'qty' => $item['qty'],
                     ]);
                 });
             }
@@ -100,11 +100,11 @@ class ServiceItemController extends Controller
 
             $serviceItem->breakdowns()->delete();
 
-            if($request->hasServiceBreakdownGroup()) {
-                collect($request->service_breakdown_group)->map(function ($item) use($serviceItem) {
+            if ($request->hasServiceBreakdownGroup()) {
+                collect($request->service_breakdown_group)->map(function ($item) use ($serviceItem) {
                     $serviceItem->breakdowns()->create([
                         'description' => $item['breakdown_description'],
-                        'qty' => $item['qty']
+                        'qty' => $item['qty'],
                     ]);
                 });
             }
