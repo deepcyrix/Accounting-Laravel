@@ -138,7 +138,7 @@ class AddressController extends Controller
 
     public function destroy(Request $request, $id)
     {
-        $address = Address::find($id);
+        $address = Address::findOrFail($id);
         $this->authorize('delete', $address);
 
         $address->delete();

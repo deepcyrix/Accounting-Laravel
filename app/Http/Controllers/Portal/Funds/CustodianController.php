@@ -88,7 +88,7 @@ class CustodianController extends Controller
     {
         $this->authorize('delete', Custodian::class);
 
-        Custodian::find($id)->deleteQuietly(); //deleteQuietly disable deleted event
+        Custodian::findOrFail($id)->deleteQuietly(); //deleteQuietly disable deleted event
 
         return redirect()->route('portal.custodians.index')
             ->withSuccess('Successfully Deleted Custodian');

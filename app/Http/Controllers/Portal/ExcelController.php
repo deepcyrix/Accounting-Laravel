@@ -974,7 +974,7 @@ class ExcelController extends Controller
                     'VAT Output' => $record->vat_output ?? null,
                     'Reference' => $record->reference,
                     'Remarks' => $record->remarks,
-                    'Source Doc' => $record->attachments()->first()->attachment,
+                    'Source Doc' => $record->attachments()->first()?->attachment ?? 'No attachment',
                     'Balance' => $record->balance ?? null,
                 ];
                 $list->push($recordx);

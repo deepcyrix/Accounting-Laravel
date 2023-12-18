@@ -68,7 +68,7 @@ class VerbController extends Controller
 
     public function destroy(Request $request, $id)
     {
-        $verb = Verb::find($id);
+        $verb = Verb::findOrFail($id);
         $this->authorize('delete', $verb);
 
         $verb->delete();

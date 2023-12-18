@@ -997,7 +997,7 @@ class PaymentRequestController extends Controller
     public function destroy($id)
     {
         $pr = $this->moduleClass::organizationWide()
-                ->where('id', $id)->first();
+                ->where('id', $id)->firstOrFail();
         $this->authorize('delete', $pr, $this->moduleClass);
         $pr->delete();
         tracelog($pr, 'deleted');

@@ -113,7 +113,7 @@ class PermissionController extends Controller
     public function destroy($id)
     {
         $this->authorize('delete permissions');
-        $permission = Permission::find($id);
+        $permission = Permission::findOrFail($id);
         $permission->delete();
 
         session()->flash('success', 'Permission has been deleted!');

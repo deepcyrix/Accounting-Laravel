@@ -388,7 +388,7 @@ class CashVoucherController extends Controller
     {
         $cashVoucher = CashVoucher::organizationWide()
             ->withTrashed()
-            ->where('id', $id)->first();
+            ->where('id', $id)->firstOrFail();
         $this->authorize('force-delete', $cashVoucher, CashVoucher::class);
 
         $cashVoucher->forceDelete();
@@ -418,7 +418,7 @@ class CashVoucherController extends Controller
 
     public function restore($id)
     {
-        $cv = CashVoucher::organizationWide()->withTrashed()->find($id);
+        $cv = CashVoucher::organizationWide()->withTrashed()->findOrFail($id);
         $this->authorize('restore', $cv, CashVoucher::class);
         if ($cv->hasExistingRelatedToPaymentRequest()) {
             return redirect()->route('deep.cash-vouchers.archives')

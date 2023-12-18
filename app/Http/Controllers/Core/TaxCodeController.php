@@ -73,7 +73,7 @@ class TaxCodeController extends Controller
 
     public function destroy(Request $request, $id)
     {
-        $taxCode = TaxCode::find($id);
+        $taxCode = TaxCode::findOrFail($id);
         $this->authorize('delete', $taxCode);
 
         $taxCode->delete();

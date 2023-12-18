@@ -13,13 +13,9 @@
               <div class="form-floating">
                 <select class="form-select filter-select" name="filter_bank_account" id="floatingSelect" aria-label="Select Bank Account">
                   <option>--</option>
-                  <option>AUB USD ***5508 (Dollar Account)</option>
-                  <option>BDO PHP ***4404 (Savings Account)</option>
-                  <option>BPI PHP ***8193 (Checking Account)</option>
-                  <option>BPI PHP ***9227 (Checking Account)</option>
-                  <option>Metrobank PHP ***1987 (Savings Account)</option>
-                  <option>Metrobank PHP ***3012 (Checking Account)</option>
-                  <option>Security Bank PHP ***6734 (Savings Account)</option>
+                  @foreach($bankAccounts as $bankAcct)
+                  <option>{{ $bankAcct->bank_filter }}</option>
+                  @endforeach
                 </select>
                 <label for="floating-input">Bank Account</label>
               </div>
@@ -28,9 +24,9 @@
               <div class="form-floating">
                 <select class="form-select filter-select" name="filter_bank_account" id="floatingSelect" aria-label="Select Bank Account">
                   <option>--</option>
-                  <option>AUB</option>
-                  <option>BDO</option>
-                  <option>BPI</option>
+                  @foreach($banks as $bank)
+                  <option>{{ $bank->alias }}</option>
+                  @endforeach
                 </select>
                 <label for="floating-input">Bank</label>
               </div>
@@ -115,19 +111,19 @@
     </div>
     <div class="ms-auto">
       <span class="h3 badge badge-btn bg-blue" id="daily-btn">
-        <a href="javascript:void(0);" onclick="tablerswitch('daily','summary')">Day</a>
+        <a href="javascript:void(0);" onclick="tablerswitch('daily', 'summary')">Day</a>
       </span>
       <span class="h3 badge badge-btn bg-blue-lt" id="weekly-btn">
-        <a href="javascript:void(0);" onclick="tablerswitch('weekly','summary')">Week</a>
+        <a href="javascript:void(0);" onclick="tablerswitch('weekly', 'summary')">Week</a>
       </span>
       <span class="h3 badge badge-btn bg-blue-lt" id="monthly-btn">
-        <a href="javascript:void(0);" onclick="tablerswitch('monthly','summary')">Month</a>
+        <a href="javascript:void(0);" onclick="tablerswitch('monthly', 'summary')">Month</a>
       </span>
       <span class="h3 badge badge-btn bg-blue-lt" id="quarterly-btn">
-        <a href="javascript:void(0);" onclick="tablerswitch('quarterly','summary')">Quarter</a>
+        <a href="javascript:void(0);" onclick="tablerswitch('quarterly', 'summary')">Quarter</a>
       </span>
       <span class="h3 badge badge-btn bg-blue-lt" id="yearly-btn">
-        <a href="javascript:void(0);" onclick="tablerswitch('yearly','summary')">Annual</a>
+        <a href="javascript:void(0);" onclick="tablerswitch('yearly', 'summary')">Annual</a>
       </span>
     </div>
   </div>

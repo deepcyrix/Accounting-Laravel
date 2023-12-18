@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Portal\Organization;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\BulkActionsRequest;
+use App\Models\Inflows\ServiceItem;
 // use App\Http\Requests\Masterlist\ServiceBreakdownStoreRequest;
 // use App\Http\Requests\Masterlist\ServiceBreakdownUpdateRequest;
 use App\Models\Inflows\ServiceItemBreakdown;
@@ -61,7 +63,7 @@ class ServiceBreakdownController extends Controller
 
     public function destroy($id)
     {
-        $si = serviceItem::find($id)->delete();
+        $si = ServiceItem::findOrFail($id)->delete();
 
         return redirect()->route('portal.master-lists.service-items')
             ->with('success', 'Successfully deleted service item');

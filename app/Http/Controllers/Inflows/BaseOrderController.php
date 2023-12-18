@@ -139,7 +139,7 @@ class BaseOrderController extends Controller
     public function destroy($id)
     {
         $salesOrder = $this->moduleClass::organizationWide()
-            ->where('id', $id)->first();
+            ->where('id', $id)->firstOrFail();
         $this->authorize('delete', $salesOrder, $this->moduleClass);
         foreach ($salesOrder->salesOrderItems() as $order) {
             $order->delete();

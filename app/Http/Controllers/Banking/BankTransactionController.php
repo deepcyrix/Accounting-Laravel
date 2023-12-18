@@ -34,7 +34,7 @@ class BankTransactionController extends Controller
             ['link' => '/', 'name'=>'Home'],
             ['name' => $organization->name],
             ['link' => route(userside() . '.bank-accounts.index'), 'name' => 'Banks Accounts'],
-            ['name' => 'Bank Transactions for Account ' . $bankAcct->label],
+            ['name' => $bankAcct->bank_filter],
         ];
 
         $bankAcctId = $bankAcct->id;
@@ -66,6 +66,11 @@ class BankTransactionController extends Controller
             ->organizationWide()
             ->whereBankAccountId($bankAcctId)
             ->whereYear('date', $year)
+            ->when($request->get('startDate') && $request->get('endDate'), function ($q) use ($request) {
+                $startDate = Carbon::parse($request->get('startDate'))->format('Y-m-d');
+                $endDate = Carbon::parse($request->get('endDate'))->format('Y-m-d');
+                $q->whereBetween('date', [$startDate, $endDate]);
+            })
             ->search($search)
             ->orderBy('date', 'desc')
             ->paginate($perPage)
@@ -112,11 +117,26 @@ class BankTransactionController extends Controller
                     ->back()
                     ->withDanger('Cannot create entry when entered date is less than beginning balance date');
             }
-            //case: transaction type is withdrawal and balance is zero
-            if ($request->txntype == 'withdrawal' && $beginningEntry->balance == 0) {
-                return redirect()
-                    ->back()
-                    ->withDanger('Cannot create withdraw entry when beginning balance is 0.00');
+            //case: transaction type is withdrawal
+            if ($request->txntype == 'withdrawal') {
+                if(!$runningEntry){
+                    $latestEntry = BankBalance::accountWide($bankAcctId)
+                        ->latestDateWide($request->date) //get runing entry by date
+                        ->latest()->first();
+                    if ($latestEntry?->balance < $request->withdrawal) {
+                        return redirect()
+                            ->back()
+                            ->withDanger('Cannot create withdraw entry when entry balance will result negative');
+                    }
+                }
+                else{
+                    // case: if request date is equal to running entry and current running entry is not zero
+                    if ($request->date == $runningEntry->date && $runningEntry->balance < $request->withdrawal) {
+                        return redirect()
+                            ->back()
+                            ->withDanger('Cannot create withdraw entry when entry balance is negative');
+                    }
+                }
             }
             //case: create first running entry when there is none
             if (!$runningEntry) {
@@ -206,6 +226,15 @@ class BankTransactionController extends Controller
         $organization = auser()->organization;
         $decipher = vaultout($cipher);
         $bt = BankTransaction::organizationWide()->where('code', $decipher)->first();
+        $confirmedEntry = BankBalance::accountWide($bt->bankAccount->id)
+            ->dateWide($bt->date) //get runing entry by date
+            ->whereStatus('confirmed')->latest()->first();
+        if ($confirmedEntry) {
+            return redirect()
+                // ->route(userside() . '.bank-transactions.index')
+                ->back()
+                ->withWarning('Cannot Update Transaction when confirmed');
+        }
 
         $bt->update($validated);
         if (request()->hasFile('source_doc')) {
@@ -237,7 +266,9 @@ class BankTransactionController extends Controller
         $bb->balance = $request->balance;
         $bb->save();
 
-        return redirect()->route(userside() . '.bank-transactions.index')
+        return redirect()
+            // ->route(userside() . '.bank-transactions.index')
+            ->back()
             ->withSuccess('Successfully Updated Bank Transaction');
     }
 
@@ -245,7 +276,7 @@ class BankTransactionController extends Controller
     {
         $this->authorize('delete', BankTransaction::class);
 
-        $bt = BankTransaction::find($id);
+        $bt = BankTransaction::findOrFail($id);
         $confirmedEntry = BankBalance::accountWide($bt->bankAccount->id)
             ->dateWide($bt->date) //get runing entry by date
             ->whereStatus('confirmed')->latest()->first();
@@ -266,6 +297,10 @@ class BankTransactionController extends Controller
 
         $runningEntry->balance = $replaceBalance->balance ?? 0;
         $runningEntry->save();
+
+        if($runningEntry->balance == 0){
+            $runningEntry->delete();
+        }
 
         return redirect()
             ->route(userside() . '.bank-transactions.index')

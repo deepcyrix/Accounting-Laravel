@@ -78,7 +78,7 @@ class PerspectiveController extends Controller
 
     public function destroy(Request $request, $id)
     {
-        $perspective = Perspective::find($id);
+        $perspective = Perspective::findOrFail($id);
         $this->authorize('delete', $perspective);
 
         $perspective->delete();

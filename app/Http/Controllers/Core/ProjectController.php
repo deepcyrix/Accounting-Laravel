@@ -107,7 +107,7 @@ class ProjectController extends Controller
      */
     public function destroy($id)
     {
-        $si = Project::find($id)->delete();
+        $si = Project::findOrFail($id)->delete();
 
         return redirect()->route('core.projects.index')->with('success', 'Successfully Deleted Project');
     }

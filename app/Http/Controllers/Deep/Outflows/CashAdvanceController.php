@@ -408,7 +408,7 @@ class CashAdvanceController extends Controller
     public function destroy($id)
     {
         $cashAdvance = CashAdvance::organizationWide()
-            ->where('id', $id)->first();
+            ->where('id', $id)->firstOrFail();
         $this->authorize('delete', $cashAdvance, CashAdvance::class);
 
         foreach ($cashAdvance->liquidations() as $lq) {
