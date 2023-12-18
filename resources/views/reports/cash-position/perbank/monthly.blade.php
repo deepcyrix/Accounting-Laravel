@@ -1,3 +1,7 @@
+<div class="text-center none" id="loader" style="display:none;">
+  <div class="spinner-grow text-blue" role="status"></div><br>
+  Loading..
+</div>
 @foreach($bankAccounts as $ba)
   <div class="card pb-0 mb-3">
     <div class="mb-0 pt-3 px-3 fs-4 fw-bold">{{ $ba->bank_filter }}</div>
