@@ -5,7 +5,7 @@
         <div class="row align-items-center">
           <div class="col text-center">
             <div class="subheader">Total Entries</div>
-            <div class="fw-bold fs-2"><i class="ti ti-files me-1 icon"></i>{{ $total }}</div>
+            <div class="fw-bold fs-2"><i class="ti ti-files icon"></i>{{ $total }}</div>
           </div>
         </div>
       </div>
@@ -17,7 +17,7 @@
         <div class="row align-items-center">
           <div class="col text-center">
             <div class="subheader">Drafts</div>
-            <div class="fw-bold fs-2"><i class="ti ti-vocabulary me-1 icon"></i>{{ $drafts }}</div>
+            <div class="fw-bold fs-2"><i class="ti ti-vocabulary icon"></i>{{ $drafts }}</div>
           </div>
         </div>
       </div>
@@ -29,7 +29,7 @@
         <div class="row align-items-center">
           <div class="col text-center">
             <div class="subheader">Ready For Printing</div>
-            <div class="fw-bold fs-2"><i class="ti ti-printer me-1 icon"></i>{{ $submitted }}</div>
+            <div class="fw-bold fs-2"><i class="ti ti-printer icon"></i>{{ $submitted }}</div>
           </div>
         </div>
       </div>
@@ -41,7 +41,7 @@
         <div class="row align-items-center">
           <div class="col text-center">
             <div class="subheader">With Uploaded PDF</div>
-            <div class="fw-bold fs-2"><i class="ti ti-file-check me-1 icon"></i>{{ $uploaded }}</div>
+            <div class="fw-bold fs-2"><i class="ti ti-file-check icon"></i>{{ $uploaded }}</div>
           </div>
         </div>
       </div>
@@ -53,7 +53,7 @@
         <div class="row align-items-center">
           <div class="col text-center">
             <div class="subheader">Approved/Closed</div>
-            <div class="fw-bold fs-2"><i class="ti ti-file-like me-1 icon"></i>{{ $approved }}</div>
+            <div class="fw-bold fs-2"><i class="ti ti-file-like icon"></i>{{ $approved }}</div>
           </div>
         </div>
       </div>

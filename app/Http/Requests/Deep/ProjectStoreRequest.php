@@ -26,7 +26,7 @@ class ProjectStoreRequest extends FormRequest
         $rules = [
             // 'start' => 'required|date',
             // 'due' => 'required|date',
-            'name' => 'required|string',
+            'name' => 'required|string|max:255',
             'type' => 'required|string|in:vendor,customer',
             'customer_id' => 'required_if:type,customer|nullable|numeric|exists:customers,id',
             'vendor_id' => 'required_if:type,vendor|nullable|numeric|exists:vendors,id',

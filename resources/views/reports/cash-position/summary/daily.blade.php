@@ -1,3 +1,8 @@
+
+<div class="text-center none" id="loader" style="display:none;">
+  <div class="spinner-grow text-blue" role="status"></div><br>
+  Loading..
+</div>
 <table id="main-table-day" class="table table-responsive card-table table-vcenter text-nowrap datatable zero-configuration hover" style="width:100%">
   <thead>
     <tr>
@@ -48,3 +53,4 @@
     </tr>
   </tfoot>
 </table>
+

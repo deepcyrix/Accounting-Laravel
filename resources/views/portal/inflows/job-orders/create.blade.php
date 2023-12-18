@@ -157,7 +157,7 @@
                             <span class="input-group-text" style="height: 36px; background-color: transparent">
                               ₱
                             </span>
-                            <input class="maskedInput form-control input-rigth-radius display_cost" data-bind="value: displayCost, event: { input: updateMaskedNumber }"/>
+                            <input class="maskedInput form-control input-rigth-radius display_cost" />
                             <input type="hidden" data-bind='value: unit_cost, valueUpdate: "afterkeydown"' name="unit_cost">
                             @include('_partials.validation', [
                               'valid' => 'Looks good!'
@@ -228,6 +228,7 @@
   <script src="//cdnjs.cloudflare.com/ajax/libs/numeral.js/2.0.6/numeral.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/knockout-validation/2.0.4/knockout.validation.js"></script>
   <script src="{{ asset('doi/js/vendors/jquery.repeater.min.js') }}"></script>
+  @include('_partials.amount-masking-repeater-js')
   @include('_partials.order-service-items')
   @include('_partials.modals.customer-project-js')
 @endsection

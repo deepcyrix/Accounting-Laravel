@@ -1028,7 +1028,7 @@
             </div>
             <div class="mb-3">
               <label class="form-label required">Term</label>
-              <input type="text" class="form-control" name="term" placeholder="Contract Term, eg: DP, PB1, PB2, FB" id="term_field" required>
+              <input type="text" class="form-control" maxlength="255" name="term" placeholder="Contract Term, eg: DP, PB1, PB2, FB" id="term_field" required>
             </div>
             <div class="mb-3">
               <label class="form-label required">Percentage</label>

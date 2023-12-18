@@ -189,7 +189,7 @@
     switchActiveBtn();
     $('#activeFrequencyType').val(frequencyType);
     $('#activeTabType').val(tabType);
-    loadTable(frequencyType, tabType);
+    loadTable(frequencyType, tabType)
   }
 
   function switchActiveBtn(){
@@ -220,6 +220,7 @@
     } else {
       urlPush = '/' + '{{ userside() }}' + '/reports/cash-positions-consolidated-' + frequencyType;
     }
+    $('#main-table-day').hide();
     $('#loader').show();
     if(tabType != 'consolidated'){
       $.ajax({
@@ -227,7 +228,11 @@
         type: 'GET',
         success: function(response) {
           $('#loader').hide();
+          $('#loader-perbank').show();
+      
+          // console.log("dsadasd")
           if (tabType == 'summary'){
+            $('#main-table-day').show();
             $('#main-table-report').empty();
             $('#main-table-report').html(response.html);
           } else {
@@ -264,6 +269,7 @@
 
   function SwitchAllBank(frequencyType)
   {
+
     $.ajax({
       url: '/' + '{{ userside() }}' + '/reports/cash-positions-allbank-' + frequencyType,
       type: 'GET',
@@ -280,6 +286,7 @@
 
   function SwitchPhpBank(frequencyType)
   {
+
     $.ajax({
       url: '/' + '{{ userside() }}' + '/reports/cash-positions-phpbank-' + frequencyType,
       type: 'GET',
@@ -296,6 +303,7 @@
 
   function SwitchUsdBank(frequencyType)
   {
+  
     $.ajax({
       url: '/' + '{{ userside() }}' + '/reports/cash-positions-usdbank-' + frequencyType,
       type: 'GET',

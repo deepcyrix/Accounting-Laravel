@@ -95,8 +95,6 @@ class CashPositionController extends Controller
             $weekBalances[$formattedWeekEnd] = $weekBalance;
         }
 
-        dd($weekBalances);
-
         $uniqueYears = [];
         $yearCounts = [];
         foreach ($dateRange as $date) {
