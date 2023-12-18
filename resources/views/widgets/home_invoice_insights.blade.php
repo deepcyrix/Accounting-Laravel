@@ -63,6 +63,7 @@
           <tr>
             <th class="dtheader">Total Outstanding Balance</th>
             <th class="dtheader">Current</th>
+            <th class="dtheader">1-30 DAYS</th>
             <th class="dtheader">31-60 DAYS</th>
             <th class="dtheader">61-90 DAYS</th>
             <th class="dtheader">OVER 90 DAYS</th>
@@ -76,6 +77,7 @@
                 {{ $unpaidAmount > 0 ? number_format(($unpaidAmount / $unpaidAmount) * 100) : 0 }}%
               </div>
             </td>
+            <td> <!-- Invoices within the due date --> </td>
             <td>
               <div class="amount">{{ monefy($less_thirty) }}</div>
               <div class="entries text-muted fs-5">
