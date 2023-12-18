@@ -1238,6 +1238,22 @@ $('#sel_year').on('change', function (data) {
 
 <script>
   $(function () {
+    // Get the start date from the request or use the first day of the current month
+    let momentStart = '{{ request()->get("startDate") }}';
+    if (!momentStart) {
+        momentStart = moment().startOf('month').format('YYYY-MM-DD');
+    }
+
+    // Get the end date from the request or use today's date
+    let momentEnd = '{{ request()->get("endDate") }}';
+    if (!momentEnd) {
+        momentEnd = moment().endOf('month').format('YYYY-MM-DD');
+    }
+
+    $('#sel_txn_daterange').daterangepicker({
+      startDate: moment(momentStart, "YYYY-MM-DD"),
+      endDate: moment(momentEnd, "YYYY-MM-DD")
+    });
     $('#sel_txn_daterange').daterangepicker({}, function (start, end, label) {
       var newParameter1 = 'startDate';
       var parameterValue1 = start.format('YYYY-MM-DD');
