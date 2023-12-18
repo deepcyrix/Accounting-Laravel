@@ -92,12 +92,13 @@
     <div class="mb-0 pt-3 px-3 fs-4 fw-bold">USD Bank Accounts</div>
     <div class="card-body m-0">
       <div id="main-table-usdbank-report" class="table-scroll">
-        <div class="text-center none" id="loader">
+        <div class="text-center " id="loader">
           <div class="spinner-grow text-blue" role="status"></div><br>
           Loading..
         </div>
       </div>
     </div>
   </div>
+ 
 
 </div>

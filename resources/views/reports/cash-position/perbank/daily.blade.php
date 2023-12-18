@@ -10,7 +10,6 @@
             @foreach ($dateRange as $day)
               <th class="latest" data-column="bank-date">{{ date("M d", strtotime($day)) }}</th>
             @endforeach
-
           </tr>
         </thead>
         <tbody>

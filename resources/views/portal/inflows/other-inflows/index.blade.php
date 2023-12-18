@@ -57,7 +57,7 @@
   </div>
   <div class="offcanvas-body">
       <form action="{{ route('portal.other-inflows.index') }}" method="GET">
-      @csrf
+        @csrf
         <div class="form-floating mb-3">
           <input type="text" name="daterange" class="form-control daterange" id="floating-input" autocomplete="off">
           <label for="floating-input">Date</label>
