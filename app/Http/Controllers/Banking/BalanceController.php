@@ -20,7 +20,7 @@ class BalanceController extends Controller
             ['link' => '/', 'name'=>'Home'],
             ['name' => 'Banking'],
             ['link' => route(userside() . '.bank-accounts.index'), 'name' => 'Banks Accounts'],
-            ['name'=> 'Bank Balances for ' . $bankAccount->bank_filter],
+            ['name'=> $bankAccount->bank_filter],
         ];
 
         $search = $request->get('search', '');
