@@ -183,15 +183,15 @@
 </script>
 
 <script type="text/javascript">
-  // $(document).ready(function() {
     var lastFrequencyType = localStorage.getItem('lastFrequencyType');
     var lastTabType = localStorage.getItem('lastTabType');
 
-    // var frequencyType = lastFrequencyType !== null && lastFrequencyType !== '' ? lastFrequencyType : 'daily';
-    // var tabType = lastTabType !== null && lastTabType !== '' ? lastTabType : 'summary';
-
-    tablerswitch(lastFrequencyType, lastTabType);
-  // });
+    //temp: apply only retention for summary report
+    if(lastTabType == 'perbank' || lastTabType == 'consolidated') {
+      tablerswitch('daily', 'summary');
+    } else {
+      tablerswitch(lastFrequencyType, lastTabType);
+    }
 
   function tablerswitch(frequencyType, tabType) {
     let tabsetup = {
@@ -203,7 +203,6 @@
     $('#activeFrequencyType').val(frequencyType);
     $('#activeTabType').val(tabType);
 
-    // Store the last active values in local storage
     localStorage.setItem('lastFrequencyType', frequencyType);
     localStorage.setItem('lastTabType', tabType);
 
@@ -274,7 +273,7 @@
         success: function(response) {
           $('#loader').hide();
           $('#loader-perbank').show();
-      
+
           if (tabType == 'summary'){
             $('#main-table-day').show();
             $('#main-table-report').empty();
@@ -348,7 +347,7 @@
 
   function SwitchUsdBank(frequencyType)
   {
-  
+
     $.ajax({
       url: '/' + '{{ userside() }}' + '/reports/cash-positions-usdbank-' + frequencyType,
       type: 'GET',
