@@ -11,6 +11,8 @@
       <th style="background: #fff; color: #206bc4;" class="text-end">Withdrawal</th>
       <th style="background: #fff; color: #206bc4;" class="text-end">Deposit</th>
       <th style="background: #fff; color: #206bc4;" class="text-end">Balance</th>
+      {{-- <th style="background: #fff; color: #206bc4;" class="text-end">Previous Balance</th> --}}
+      <th style="background: #fff; color: #206bc4;" class="text-end">Variance</th>
       <th style="background: #fff; color: #206bc4;">Remarks</th>
       <th style="background: #fff; color: #206bc4;">Reference ID</th>
       <th style="background: #fff; color: #206bc4;">Source <br/ >Docs</th>
@@ -22,7 +24,7 @@
   </thead>
   <tbody id="entitybody">
     @forelse ($transactions as $date => $items)
-      <td colspan="14" style="background-color: rgb(217, 231, 243); left: 0px; position: sticky;" class="dtfc-fixed-left">
+      <td colspan="16" style="background-color: rgb(217, 231, 243); left: 0px; position: sticky;" class="dtfc-fixed-left">
         <div class="d-flex fw-bolder">
           <div>{{ $date }}</div>
           @if($items->first()->hasBankStatementFile())
@@ -63,6 +65,12 @@
         <td class="text-end">{{ format2Dec($item->withdrawal) }}</td>
         <td class="text-end">{{ format2Dec($item->deposit) }}</td>
         <td class="text-end">{{ format2Dec($item->balance) }}</td>
+        {{-- <td class="text-end">{{ format2Dec($item->previousBalance) }}</td> --}}
+        @php
+          $cbalance = $item->previousBalance - $item->withdrawal + $item->deposit;
+          $variance = $item->balance - $cbalance;
+        @endphp
+        <td class="text-end text-danger">{{ format2Dec($variance) }}</td>
         <td>{{ $item->remarks }}</td>
         <td>{{ $item->reference }} </td>
         @if($item->hasSourceDoc())
