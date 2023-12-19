@@ -7,6 +7,7 @@ use App\Models\Bank;
 use App\Models\Banking\BankAccount;
 use App\Policies\CashPositionPolicy;
 use Carbon\Carbon;
+use Carbon\CarbonPeriod;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -29,41 +30,41 @@ class CashPositionController extends Controller
 
     public function daily(Request $request)
     {
-        $startDate = now()->subDays(30)->toDateString();
-        $endDate = now()->toDateString();
+        $startDate = now()->subDays(30)->startOfDay();
+        $endDate = now()->endOfDay();
 
-        $dateRange = Carbon::parse($startDate)->daysUntil($endDate)->toArray();
         $bankAccounts = BankAccount::organizationWide()
-            ->with([
-                'balances' => function ($query) use ($startDate, $endDate) {
-                    $query->whereBetween('date', [$startDate, $endDate]);
-                },
-            ])
+            ->with(['balances' => function ($query) use ($startDate, $endDate) {
+                $query->whereBetween('date', [$startDate, $endDate]);
+            }])
             ->get();
+
         $totalBalances = [];
-        $previousDayBalances = [];
         $dayBalances = [];
+        $dateRange = CarbonPeriod::create($startDate, $endDate)->toArray();
+
         foreach ($dateRange as $day) {
-            $formattedDay = $day->format('Y-m-d');
+            $formattedDay = $day->toDateString();
+
             $totalBalances[$formattedDay] = $bankAccounts->sum(function ($ba) use ($formattedDay) {
                 $balance = $ba->balances->where('date', $formattedDay)->sortBy('status')->first();
-
                 return rateCheck($ba->currency->iso_code, $balance->balance ?? 0, $formattedDay);
             });
 
             foreach ($bankAccounts as $ba) {
                 $balance = $ba->balances->where('date', $formattedDay)->sortBy('status')->first();
-                $dayBalance[$ba->id] = [
+                $dayBalances[$formattedDay][$ba->id] = [
                     'balance' => $balance ? rateCheck($ba->currency->iso_code, $balance->balance ?? 0, $formattedDay) : null,
                     'status' => $balance ? $balance->status : null,
                     // 'tooltip' => $ba->currency?->iso_code == 'USD' ? $balance->balance ?? 0 : null,
                 ];
             }
-            $dayBalances[$formattedDay] = $dayBalance;
         }
 
         return response()->json([
-          'html' => view('reports.cash-position.summary.daily')->with(compact('bankAccounts', 'dateRange', 'totalBalances', 'dayBalances'))->render(),
+            'html' => view('reports.cash-position.summary.daily')
+                ->with(compact('bankAccounts', 'dateRange', 'totalBalances', 'dayBalances'))
+                ->render(),
         ]);
     }
 
