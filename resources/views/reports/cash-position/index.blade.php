@@ -266,33 +266,43 @@
     }
     $('#main-table-day').hide();
     $('#loader').show();
-    if(tabType != 'consolidated'){
-      $.ajax({
-        url: urlPush,
-        type: 'GET',
-        success: function(response) {
-          $('#loader').hide();
-          $('#loader-perbank').show();
-
-          if (tabType == 'summary'){
-            $('#main-table-day').show();
-            $('#main-table-report').empty();
-            $('#main-table-report').html(response.html);
-          } else {
-            $('#main-table-perbank-report').empty();
-            $('#main-table-perbank-report').html(response.html);
-          }
-          $('#loader').hide();
-        },
-        error: function(xhr, status, error) {
-          $('#loader').hide();
-        }
-      });
-    } else {
-      SwitchAllBank(frequencyType);
-      SwitchPhpBank(frequencyType);
-      SwitchUsdBank(frequencyType);
-    }
+      if(tabType != 'consolidated'){
+        $('.bank-card[data-bank-account-id]').each(function() {
+          var bankAccountId = $(this).data('bank-account-id');
+          // Show the loader for the specific bank account
+          console.log(bankAccountId)
+          $('.main-table[data-bank-account-id="' + bankAccountId + '"]').hide();
+          $('.loader[data-bank-account-id="' + bankAccountId + '"]').show();
+          
+          $.ajax({
+            url: urlPush,
+            type: 'GET',
+            success: function(response) {
+              
+              $('#loader').hide();
+              $('.loader[data-bank-account-id="' + bankAccountId + '"]').show();
+              if (tabType == 'summary'){
+                console.log(tabType)
+                $('#main-table-day').show();
+                $('#main-table-report').empty();
+                $('#main-table-report').html(response.html);
+              } else {
+                $('.main-table[data-bank-account-id="' + bankAccountId + '"]').show();
+                $('#main-table-perbank-report').empty();
+                $('#main-table-perbank-report').html(response.html);
+              }
+              $('#loader').hide();
+            },
+            error: function(xhr, status, error) {
+              $('#loader').hide();
+            }
+          });
+        }); 
+      } else {
+        SwitchAllBank(frequencyType);
+        SwitchPhpBank(frequencyType);
+        SwitchUsdBank(frequencyType);
+      }
   }
 
   function SwitchPerBank(frequencyType)
