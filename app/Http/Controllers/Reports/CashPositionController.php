@@ -7,6 +7,7 @@ use App\Models\Bank;
 use App\Models\Banking\BankAccount;
 use App\Policies\CashPositionPolicy;
 use Carbon\Carbon;
+use Carbon\CarbonPeriod;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -29,47 +30,47 @@ class CashPositionController extends Controller
 
     public function daily(Request $request)
     {
-        $startDate = now()->subDays(30)->toDateString();
-        $endDate = now()->toDateString();
+        $startDate = now()->subDays(30)->startOfDay();
+        $endDate = now()->endOfDay();
 
-        $dateRange = Carbon::parse($startDate)->daysUntil($endDate)->toArray();
         $bankAccounts = BankAccount::organizationWide()
-            ->with([
-                'balances' => function ($query) use ($startDate, $endDate) {
-                    $query->whereBetween('date', [$startDate, $endDate]);
-                },
-            ])
+            ->with(['balances' => function ($query) use ($startDate, $endDate) {
+                $query->whereBetween('date', [$startDate, $endDate]);
+            }])
             ->get();
+
         $totalBalances = [];
-        $previousDayBalances = [];
         $dayBalances = [];
+        $dateRange = CarbonPeriod::create($startDate, $endDate)->toArray();
+
         foreach ($dateRange as $day) {
-            $formattedDay = $day->format('Y-m-d');
+            $formattedDay = $day->toDateString();
+
             $totalBalances[$formattedDay] = $bankAccounts->sum(function ($ba) use ($formattedDay) {
                 $balance = $ba->balances->where('date', $formattedDay)->sortBy('status')->first();
-
                 return rateCheck($ba->currency->iso_code, $balance->balance ?? 0, $formattedDay);
             });
 
             foreach ($bankAccounts as $ba) {
                 $balance = $ba->balances->where('date', $formattedDay)->sortBy('status')->first();
-                $dayBalance[$ba->id] = [
+                $dayBalances[$formattedDay][$ba->id] = [
                     'balance' => $balance ? rateCheck($ba->currency->iso_code, $balance->balance ?? 0, $formattedDay) : null,
                     'status' => $balance ? $balance->status : null,
                     // 'tooltip' => $ba->currency?->iso_code == 'USD' ? $balance->balance ?? 0 : null,
                 ];
             }
-            $dayBalances[$formattedDay] = $dayBalance;
         }
 
         return response()->json([
-          'html' => view('reports.cash-position.summary.daily')->with(compact('bankAccounts', 'dateRange', 'totalBalances', 'dayBalances'))->render(),
+            'html' => view('reports.cash-position.summary.daily')
+                ->with(compact('bankAccounts', 'dateRange', 'totalBalances', 'dayBalances'))
+                ->render(),
         ]);
     }
 
     public function weekly(Request $request)
     {
-        $startDate = now()->subWeeks(15)->startOfWeek()->toDateString(); // Start from 25 weeks ago
+        $startDate = now()->subWeeks(15)->startOfWeek()->toDateString();
         $endDate = now()->toDateString();
         $dateRange = Carbon::parse($startDate)->weeksUntil($endDate)->toArray();
 
@@ -314,154 +315,6 @@ class CashPositionController extends Controller
               'totalBalances',
               'yearBalances'
           ))->render(),
-        ]);
-    }
-
-    // public function perbank(Request $request)
-    // {
-    //     $date = now()->subDays(30)->format('Y-m-d');
-    //     $perBankBalances = DB::table('bank_balances')
-    //         ->where('bank_balances.organization_id', auser()->active_organization_id)
-    //         ->select(
-    //             'bank_balances.bank_account_id',
-    //             'bank_balances.date',
-    //             DB::raw('MAX(CASE WHEN bank_balances.status = "beginning" THEN bank_balances.balance END) as beginning_balance'),
-    //             DB::raw('MAX(CASE WHEN bank_balances.status = "running" THEN bank_balances.balance END) as running_balance'),
-    //             DB::raw('MAX(CASE WHEN bank_balances.status = "confirmed" THEN bank_balances.balance END) as ending_balance'),
-    //             DB::raw('SUM(bank_transactions.withdrawal) as withdrawals'),
-    //             DB::raw('SUM(bank_transactions.deposit) as deposits')
-    //         )
-    //         ->leftJoin('bank_transactions', function ($join) {
-    //             $join->on('bank_transactions.bank_account_id', '=', 'bank_balances.bank_account_id')
-    //                  ->on('bank_transactions.date', '=', 'bank_balances.date');
-    //         })
-    //         ->where('bank_balances.date', '>=', $date)
-    //         ->groupBy('bank_balances.bank_account_id', 'bank_balances.date')
-    //         ->get();
-
-    //     return response()->json([
-    //       'html' => view('reports.cash-position.consolidated.per-bank')->with(compact('perBankBalances'))->render(),
-    //     ]);
-    // }
-
-    public function perbank(Request $request)
-    {
-        $date = now()->subDays(30)->format('Y-m-d');
-        $perBankBalances = DB::table('bank_balances')
-            ->join('bank_accounts', 'bank_accounts.id', '=', 'bank_balances.bank_account_id')
-            ->where('bank_accounts.organization_id', auth()->user()->active_organization_id)
-            ->select(
-                'bank_balances.bank_account_id',
-                'bank_balances.date',
-                DB::raw('MAX(CASE WHEN bank_balances.status = "beginning" THEN bank_balances.balance END) as beginning_balance'),
-                DB::raw('MAX(CASE WHEN bank_balances.status = "running" THEN bank_balances.balance END) as running_balance'),
-                DB::raw('MAX(CASE WHEN bank_balances.status = "confirmed" THEN bank_balances.balance END) as ending_balance'),
-                DB::raw('SUM(bank_transactions.withdrawal) as withdrawals'),
-                DB::raw('SUM(bank_transactions.deposit) as deposits'),
-                'bank_accounts.currency_iso_code' // Retrieve currency ISO code
-            )
-            ->leftJoin('bank_transactions', function ($join) {
-                $join->on('bank_transactions.bank_account_id', '=', 'bank_balances.bank_account_id')
-                    ->on('bank_transactions.date', '=', 'bank_balances.date');
-            })
-            ->where('bank_balances.date', '>=', $date)
-            ->groupBy('bank_balances.bank_account_id', 'bank_balances.date', 'bank_accounts.currency_iso_code')
-            ->get();
-
-        $perBankBalances->transform(function ($balance) {
-            dd($balance->bankAccount?->currency->iso_code);
-            if ($balance->bankAccount?->currency->iso_code === 'USD') {
-                $balance->withdrawals = $this->rateCheck($balance->currency_iso_code, $balance->withdrawals, $balance->date);
-            }
-            return $balance;
-        });
-
-        return response()->json([
-            'html' => view('reports.cash-position.consolidated.per-bank')->with(compact('perBankBalances'))->render(),
-        ]);
-    }
-
-    public function perbankWeekly(Request $request)
-    {
-        $date = now()->subDays(30)->format('Y-m-d');
-        $perBankBalances = DB::table('bank_balances')
-            ->where('bank_balances.organization_id', auser()->active_organization_id)
-            ->select(
-                'bank_balances.bank_account_id',
-                'bank_balances.date',
-                DB::raw('MAX(CASE WHEN bank_balances.status = "running" THEN bank_balances.balance END) as running_balance'),
-                DB::raw('MAX(CASE WHEN bank_balances.status = "confirmed" THEN bank_balances.balance END) as ending_balance'),
-                DB::raw('SUM(bank_transactions.withdrawal) as withdrawals'),
-                DB::raw('SUM(bank_transactions.deposit) as deposits')
-            )
-            ->leftJoin('bank_transactions', function ($join) {
-                $join->on('bank_transactions.bank_account_id', '=', 'bank_balances.bank_account_id')
-                     ->on('bank_transactions.date', '=', 'bank_balances.date');
-            })
-            ->where('bank_balances.date', '>=', $date)
-            ->groupBy('bank_balances.bank_account_id', 'bank_balances.date')
-            ->get();
-
-        return response()->json([
-          'html' => view('reports.cash-position.consolidated.per-bank')->with(compact('perBankBalances'))->render(),
-        ]);
-    }
-
-    public function allbankDaily(Request $request)
-    {
-        $date = now()->subDays(30)->format('Y-m-d');
-        $allBankBalances = DB::table('bank_balances')
-            ->where('bank_balances.organization_id', auser()->active_organization_id)
-            ->select(
-                'bank_balances.date',
-                DB::raw('MAX(CASE WHEN bank_balances.status = "running" THEN bank_balances.balance END) as running_balance'),
-                DB::raw('MAX(CASE WHEN bank_balances.status = "confirmed" THEN bank_balances.balance END) as ending_balance'),
-                DB::raw('SUM(bank_transactions.withdrawal) as withdrawals'),
-                DB::raw('SUM(bank_transactions.deposit) as deposits')
-            )
-            ->leftJoin('bank_transactions', function ($join) {
-                $join->on('bank_transactions.bank_account_id', '=', 'bank_balances.bank_account_id')
-                     ->on('bank_transactions.date', '=', 'bank_balances.date');
-            })
-            ->where('bank_balances.date', '>=', $date)
-            ->groupBy('bank_balances.date')
-            ->get();
-
-        return response()->json([
-          'html' => view('reports.cash-position.consolidated.all-bank')->with(compact('allBankBalances'))->render(),
-        ]);
-    }
-
-    public function phpbankDaily(Request $request)
-    {
-        $date = now()->subDays(30)->format('Y-m-d');
-        $allBankBalances = DB::table('bank_balances')
-            ->where('bank_balances.organization_id', auser()->active_organization_id)
-            ->select(
-                'bank_balances.bank_account_id',
-                'bank_balances.date',
-                DB::raw('MAX(CASE WHEN bank_balances.status = "running" THEN bank_balances.balance END) as running_balance'),
-                DB::raw('MAX(CASE WHEN bank_balances.status = "confirmed" THEN bank_balances.balance END) as ending_balance'),
-                DB::raw('SUM(bank_transactions.withdrawal) as withdrawals'),
-                DB::raw('SUM(bank_transactions.deposit) as deposits')
-            )
-            ->leftJoin('bank_transactions', function ($join) {
-                $join->on('bank_transactions.bank_account_id', '=', 'bank_balances.bank_account_id')
-                     ->on('bank_transactions.date', '=', 'bank_balances.date');
-            })
-            ->where('bank_balances.date', '>=', $date)
-            ->groupBy('bank_balances.bank_account_id', 'bank_balances.date')
-            ->get();
-
-        $allBankBalancesPHP = $allBankBalances->reject(function ($item) {
-            $ba = BankAccount::find($item->bank_account_id);
-            if ($ba->currency->iso_code != 'PHP') {
-                return $item->bank_account_id;
-            }
-        });
-
-        return response()->json([
-          'html' => view('reports.cash-position.consolidated.php-bank')->with(compact('allBankBalancesPHP'))->render(),
         ]);
     }
 
