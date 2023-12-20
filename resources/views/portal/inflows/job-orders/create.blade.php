@@ -35,12 +35,12 @@
             <div class="row mb-3">
               <div class="col"></div>
               <div class="col-10">
-                <div class="card-table table-responsive">
+                <div class="card-table">
                   <table class="table">
                     <tbody>
                       <tr>
-                        <td class="col-3 trlabel no-bb ps-2">Customer:<x-req /></td>
-                        <td class="col-9 p-1 no-bb">
+                        <td class="col-3 trlabel no-bb ps-2" style="border:none">Customer:<x-req /></td>
+                        <td class="col-9 p-1 no-bb" style="border:none">
                           <div class="position-relative">
                             @include('_partials.forms.fields.customers-dropdown')
                             <div class="position-absolute top-50 start-50 translate-middle d-none" id="select-loader">
@@ -50,8 +50,8 @@
                         </td>
                       </tr>
                       <tr>
-                        <td class="col-3 trlabel no-bb ps-2">Project:<x-req /></td>
-                        <td class="col-9 p-1 no-bb">
+                        <td class="col-3 trlabel no-bb ps-2" style="border:none">Project:<x-req /></td>
+                        <td class="col-9 p-1 no-bb" style="border:none">
                           <div class="position-relative">
                             @include('_partials.forms.fields.projects-dropdown')
                             <div class="position-absolute top-50 start-50 translate-middle d-none" id="select-loader">
@@ -61,8 +61,8 @@
                         </td>
                       </tr>
                       <tr>
-                        <td class="col-3 trlabel ps-2 no-bb">Date:<x-req /></td>
-                        <td class="col-9 p-1 no-bb">
+                        <td class="col-3 trlabel ps-2 no-bb" style="border:none">Date:<x-req /></td>
+                        <td class="col-9 p-1 no-bb" style="border:none">
                           <input type="date" class="form-control @error('date') is-invalid @enderror" name="date" required value="{{ date('Y-m-d') }}">
                           @include('_partials.validation', [
                             'invalid' => 'enter date'
@@ -70,10 +70,6 @@
                         </td>
                       </tr>
                       <input type="hidden" id="so-status" name="status" value="draft">
-                      <tr>
-                        <td class="col-3"></td>
-                        <td class="col-9"></td>
-                      </tr>
                     </tbody>
                   </table>
                 </div>
@@ -89,7 +85,7 @@
             <div class="row">
               <div class="col"></div>
               <div class="col-10">
-                <button class="btn btn-sm-new-variation btn-outline-primary" type="button" data-bind='click: addLine'><i class="ti ti-code-plus"></i>Add Job Order Item</button>
+                <button class="btn btn-sm-new-variation btn-outline-primary" type="button" data-bind='click: addLine'><i class="ti ti-plus"></i> New Order Item</button>
                 <div class="card-table table-responsive">
                   <table class="table">
                     <thead>

@@ -4,6 +4,12 @@
     <div class="col"></div>
     <div class="col-10">
       <div class="card" style="border:none;">
+        <div class="d-flex variants-option">
+          <a href="#" class="btn btn-sm-new-variation btn-outline-primary" wire:click.prevent="addrowDefault">
+            <!-- Download SVG icon from http://tabler-icons.io/i/brand-facebook -->
+            <i class="ti ti-plus"></i> New Order Item
+          </a>
+        </div>
         <div class="con">
           <table class="table">
             <thead>
@@ -19,7 +25,7 @@
                 <tr class="default-pos" wire:key="{{ $itemIndex }}" valign="top">
                   <td>
                     <div class="grow-wrap">
-                      <input class="description form-control" wire:model="itemArray.{{ $itemIndex }}.item" value="{{ $item['item'] }}" required>
+                      <input class="description form-control" wire:model="itemArray.{{ $itemIndex }}.item" value="{{ $item['item'] }}" placeholder="Enter item.." required>
                       @include('_partials.validation', [
                       'invalid' => 'Enter Item',
                     ])
@@ -27,7 +33,7 @@
                   </td>
                   <td>
                     <div class="grow-wrap">
-                      <input class="description form-control" wire:model="itemArray.{{ $itemIndex }}.description" value="{{ $item['description'] }}" required>
+                      <input class="description form-control" wire:model="itemArray.{{ $itemIndex }}.description" value="{{ $item['description'] }}" placeholder="Enter description.." required>
                       @include('_partials.validation', [
                         'invalid' => 'Enter Description',
                       ])
@@ -64,7 +70,7 @@
                     </div>
                   </td>
                   <td>
-                    <input type="number" class="form-control" wire:model="itemArray.{{ $itemIndex }}.quantity" value="{{ $item['quantity']}}" required>
+                    <input type="number" class="form-control" wire:model="itemArray.{{ $itemIndex }}.quantity" value="{{ $item['quantity']}}" placeholder="Quantity" required>
                     @include('_partials.validation', [
                       'invalid' => 'Enter Quantity',
                     ])
@@ -73,7 +79,7 @@
                     <div class="input-group">
                       <span class="input-group-text" style="height: 36px; background-color: transparent;">
                       ₱
-                      </span> 
+                      </span>
                       <input class="maskedInput form-control input-rigth-radius"
                       data-hidden-input="unit_cost" placeholder="0.00" required
                       wire:model="itemArray.{{ $itemIndex }}.unit_cost_display" value="{{ $item['unit_cost'] }}"
@@ -84,7 +90,7 @@
                       @include('_partials.validation', [
                         'invalid' => 'Enter Unit Cost',
                       ])
-                    </div>   
+                    </div>
                     {{-- <input type="text" class="form-control" wire:model="itemArray.{{ $itemIndex }}.unit_cost" value="{{ $item['unit_cost'] }}"> --}}
                   </td>
                   <td>
@@ -119,14 +125,6 @@
           </table>
         </div>
         <input type="hidden" name="so_lines" value="{{ json_encode($itemArray) }}">
-        <div class="d-flex variants-option">
-          <a href="#" class="btn btn-sm-new-variation btn-outline-primary" wire:click.prevent="addrowDefault">
-            <!-- Download SVG icon from http://tabler-icons.io/i/brand-facebook -->
-            <i class="ti ti-square-rounded-plus icon"></i>
-            New Line
-          </a>
-        </div>
-
       </div>
     </div>
     <div class="col"></div>
