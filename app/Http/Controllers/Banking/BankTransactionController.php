@@ -73,6 +73,7 @@ class BankTransactionController extends Controller
             })
             ->search($search)
             ->orderBy('date', 'desc')
+            ->orderBy('level','desc')
             ->paginate($perPage)
             ->withQueryString();
         $transactions->setCollection($transactions->groupBy('viewDate'));
@@ -326,7 +327,7 @@ class BankTransactionController extends Controller
     {
         $transactions = BankTransaction::organizationWide()
             ->accountWide($acct)->dateWide($date)
-            ->select(['bank_account_id', 'code', 'balance', 'date'])->get();
+            ->select(['bank_account_id', 'code', 'balance', 'date','level'])->get();
 
         return response()->json([
             'transactions'=>$transactions,

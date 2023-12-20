@@ -18,6 +18,7 @@ class BankTransaction extends Model
     protected $fillable = [
         'organization_id',
         'code',
+        'level',
         'date',
         'desc',
         'withdrawal',
@@ -53,7 +54,7 @@ class BankTransaction extends Model
         'date' => 'date',
     ];
 
-    protected $appends = ['formattedDate', 'vaultInCode', 'viewDate'];
+    protected $appends = ['formattedDate', 'vaultInCode', 'viewDate','previousBalance'];
 
     public function getFormattedDateAttribute()
     {
@@ -107,6 +108,30 @@ class BankTransaction extends Model
     public function getUuidAttribute()
     {
         return $this->attachments()->whereType('ff')->first()->uuid;
+    }
+
+    public function getPreviousBalanceAttribute()
+    {
+        return $this->getPreviousBalance($this->date, $this->bank_account_id, $this->level,$this->id);
+    }
+
+    public function getPreviousBalance($date, $bankAccountId, $level,$currentTransactionId)
+    {
+        // Get the previous transaction for the same bank account and date
+        $previousTransaction = self::where('bank_account_id', $bankAccountId)
+        ->where(function ($query) use ($date, $level) {
+            $query->where('date', '<', $date)
+                ->orWhere(function ($subQuery) use ($date, $level) {
+                    $subQuery->where('date', $date)
+                        ->where('level', '<', $level);
+                });
+        })
+        ->orderBy('date', 'desc')
+        ->orderBy('level', 'desc')
+        ->first();
+
+        // If there is a previous transaction, return its balance; otherwise, return 0
+        return $previousTransaction ? $previousTransaction->balance : 0;
     }
 
     public function organization()
@@ -168,8 +193,21 @@ class BankTransaction extends Model
         });
 
         static::creating(function ($model) {
+            $lastTransaction = self::
+                whereDate('date', $model->date)
+                ->where('bank_account_id', $model->bank_account_id)
+                ->orderByDesc('level')
+                ->first();
+            // If there's a transaction on the same date, increment the level; otherwise, set level to 1
+            if ($lastTransaction) {
+                $model->level = $lastTransaction->level + 1;
+            } else {
+                $model->level = 1;
+            }
+
             $model->organization_id = auser()->active_organization_id ?? 1;
-            $num = self::where('bank_account_id', $model->bank_account_id)->count() + 1;
+            // $num = self::where('bank_account_id', $model->bank_account_id)->count() + 1;
+            $num = self::where('bank_account_id', $model->bank_account_id)->whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
             $model->code = $model->bankAccount?->bank?->alias . substr(vaultout(optional($model->bankAccount)->account_number), -4) . $model->bankAccount?->currency->iso_code . str_pad($num, 7, '0', STR_PAD_LEFT);
         });
     }
