@@ -4,10 +4,8 @@ namespace App\Http\Controllers\Reports;
 
 use App\Http\Controllers\Controller;
 use App\Models\Banking\BankAccount;
-use App\Models\Banking\BankBalance;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
-use DB;
 
 class PerBankCashController extends Controller
 {

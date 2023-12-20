@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Banking;
 use App\Http\Controllers\Controller;
 use App\Models\Banking\BankAccount;
 use App\Models\Banking\BankBalance;
-use App\Models\Banking\BankTransaction;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
@@ -55,9 +54,9 @@ class BalanceController extends Controller
             ->latest('date')->first();
             $latestDatebalanceEntry = BankBalance::accountWide($account->id)
                 ->dateWide($latestDateFormatted)->get();
-            $countEntries = $latestDatebalanceEntry->where('status','running')->count();
+            $countEntries = $latestDatebalanceEntry->where('status', 'running')->count();
             if ($countEntries >= 1) {
-                foreach ($latestDatebalanceEntry->where('status','running') as $entry) {
+                foreach ($latestDatebalanceEntry->where('status', 'running') as $entry) {
                     $entry->delete();
                     $countEntries -= 1;
                 }

@@ -9,7 +9,8 @@ use Carbon\Carbon;
  * @param string|null $date The date string to be parsed (nullable).
  * @return Carbon\Carbon Returns a Carbon instance representing the parsed date.
  */
-function dateParse(?string $date = null) {
+function dateParse(?string $date = null)
+{
     return Carbon::parse($date ?? date('Y-m-d'));
 }
 

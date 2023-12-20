@@ -54,7 +54,7 @@ class BankTransaction extends Model
         'date' => 'date',
     ];
 
-    protected $appends = ['formattedDate', 'vaultInCode', 'viewDate','previousBalance'];
+    protected $appends = ['formattedDate', 'vaultInCode', 'viewDate', 'previousBalance'];
 
     public function getFormattedDateAttribute()
     {
@@ -112,10 +112,10 @@ class BankTransaction extends Model
 
     public function getPreviousBalanceAttribute()
     {
-        return $this->getPreviousBalance($this->date, $this->bank_account_id, $this->level,$this->id);
+        return $this->getPreviousBalance($this->date, $this->bank_account_id, $this->level, $this->id);
     }
 
-    public function getPreviousBalance($date, $bankAccountId, $level,$currentTransactionId)
+    public function getPreviousBalance($date, $bankAccountId, $level, $currentTransactionId)
     {
         // Get the previous transaction for the same bank account and date
         $previousTransaction = self::where('bank_account_id', $bankAccountId)
