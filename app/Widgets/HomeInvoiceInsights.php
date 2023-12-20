@@ -59,10 +59,7 @@ class HomeInvoiceInsights extends AbstractWidget
             ->where('due_date', '>=', $ninetyDaysAgo)
             ->sum('total');
         $more_ninety = $invoices->where('due_date', '<', $ninetyDaysAgo)->sum('total');
-
-        if($unpaid_amount < 1) {
-            $unpaid_amount = 1;
-        }
+        $unpaid_amount = max($unpaid_amount, 1);
 
         return view('widgets.home_invoice_insights', [
             'config' => $this->config,
