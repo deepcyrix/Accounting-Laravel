@@ -173,7 +173,6 @@ class CashPositionController extends Controller
                     $previousMonthBalances[$ba->id] = $latestBalanceRated;
                 }
 
-                // dd($previousMonthBalances);
                 $totalBalances[$formattedMonthEnd] = ($totalBalances[$formattedMonthEnd] ?? 0) + ($latestBalance ? $latestBalanceRated : $previousMonthBalances[$ba->id]);
                 $previousMonthBalances[$ba->id] = $totalBalances[$formattedMonthEnd];
             }

@@ -20,6 +20,7 @@ return new class extends Migration {
             $table->string('routing_number')->nullable();
             $table->unsignedBigInteger('account_type_id');
             $table->unsignedBigInteger('currency_id');
+            $table->string('currency_code')->nullable();
             $table->string('label')->nullable();
             $table->unsignedBigInteger('creator_id');
             $table->boolean('is_active')->default(1);

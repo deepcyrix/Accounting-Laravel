@@ -55,6 +55,7 @@ class BankAccountController extends Controller
         $this->authorize('create', BankAccount::class);
 
         $organization = auser()->organization;
+        $currency = Currency::find($request->currency_id);
         $ba = BankAccount::create([
             'organization_id' => $organization->id,
             'bank_id' => $request->bank_id,
@@ -63,6 +64,7 @@ class BankAccountController extends Controller
             'label' => $request->label,
             'account_type_id' => $request->account_type_id,
             'currency_id' => $request->currency_id,
+            'currency_code' => $currency?->iso_code,
             'creator_id' => auser()->id,
         ]);
 
@@ -86,6 +88,7 @@ class BankAccountController extends Controller
         $this->authorize('update', BankAccount::class);
 
         $organization = auser()->organization;
+        $currency = Currency::find($request->currency_id);
         $ba = BankAccount::find($id);
 
         $ba->organization_id = $organization->id;
@@ -95,6 +98,7 @@ class BankAccountController extends Controller
         $ba->label = $request->label;
         $ba->account_type_id = $request->account_type_id;
         $ba->currency_id = $request->currency_id;
+        $ba->currency_code = $currency?->iso_code;
         $ba->save();
 
         if ($request->balance && $request->balance > 0) {
