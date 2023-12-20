@@ -50,6 +50,7 @@ class AgingReportController extends Controller
         $sixtyDaysAgo = $reportDate->copy()->subDays(60);
         $ninetyDaysAgo = $reportDate->copy()->subDays(90);
 
+        $current = $invoices->where('due_date', '<=', $reportDate)->sum('total');
         $less_thirty = $invoiceRep->where('due_date', '>=', $thirtyDaysAgo)->sum('total');
         $thirty_sixty = $invoiceRep
             ->where('due_date', '<', $thirtyDaysAgo)
@@ -71,6 +72,7 @@ class AgingReportController extends Controller
             'invoices',
             'gross_amount',
             'unpaid_amount',
+            'current',
             'less_thirty',
             'thirty_sixty',
             'sixty_ninety',

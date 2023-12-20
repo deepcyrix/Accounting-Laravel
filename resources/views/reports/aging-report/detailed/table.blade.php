@@ -59,7 +59,6 @@
             @endif
           </td>
           <td class="text-end">
-
             @if ($dueDate->diffInDays($currentDate) > 60 && $dueDate->diffInDays($currentDate) <=90 )
               {{ numReport($item->total) }}
             @endif
@@ -79,7 +78,7 @@
         </tr>
         @empty
         <tr>
-          <td colspan="13" class="text-center">
+          <td colspan="12" class="text-center">
             @include('_partials.empty-table')
           </td>
         </tr>

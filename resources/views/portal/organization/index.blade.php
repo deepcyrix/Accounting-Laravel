@@ -143,13 +143,13 @@
                   <input type="text" name="zip" class="form-control" placeholder="Zip code"
                     value="{{ $primaryAddress?->zip ?? '' }}">
                 </div>
-                @can('update organizations')
-                <div class="card-footer bg-transparent mt-auto">
+                {{-- @can('update organizations') --}}
+                <div class="bg-transparent mt-auto">
                   <div class="btn-list justify-content-end">
                     <input type="submit" value="Update" class="btn btn-primary">
                   </div>
                 </div>
-                @endcan
+                {{-- @endcan --}}
               </div>
             </form>
           </div>

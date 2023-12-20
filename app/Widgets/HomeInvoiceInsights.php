@@ -43,6 +43,7 @@ class HomeInvoiceInsights extends AbstractWidget
         $sixtyDaysAgo = $reportDate->copy()->subDays(60);
         $ninetyDaysAgo = $reportDate->copy()->subDays(90);
 
+        $current = $invoices->where('due_date', '<=', $reportDate)->sum('total');
         $less_thirty = $invoices->where('due_date', '>=', $thirtyDaysAgo)->sum('total');
         $thirty_sixty = $invoices
             ->where('due_date', '<', $thirtyDaysAgo)
@@ -60,6 +61,7 @@ class HomeInvoiceInsights extends AbstractWidget
             'grossAmount' => $gross_amount,
             'paidAmount' => $paid_amount,
             'unpaidAmount' => $unpaid_amount,
+            'current' => $current,
             'less_thirty' => $less_thirty,
             'thirty_sixty' => $thirty_sixty,
             'sixty_ninety' => $sixty_ninety,
