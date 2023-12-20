@@ -30,20 +30,18 @@ class AgingReportController extends Controller
         $invoices = Invoice::organizationWide()
             ->search($search)
             ->sortable()
-            // ->where('due_date', '<=', $reportDate)
             ->whereIn('collection_status', ['unpaid', 'partial'])
             ->orderBy('due_date')
             ->paginate(25)
             ->withQueryString();
 
         $invoiceRep = Invoice::organizationWide()
-            ->where('due_date', '<=', $reportDate)
             ->whereIn('collection_status', ['unpaid', 'partial'])
             ->get();
 
         $reportDate = Carbon::parse($reportDate);
         $gross_amount = $invoiceRep->sum('total');
-        $unpaid_amount = $invoiceRep->sum('total') - $invoiceRep->sum('ptd');
+        $unpaid_amount = $gross_amount - $invoiceRep->sum('ptd');
         $unpaid_amount = max($unpaid_amount, 1);
 
         // Clone the $reportDate to ensure it is not modified for each calculation
@@ -51,8 +49,13 @@ class AgingReportController extends Controller
         $sixtyDaysAgo = $reportDate->copy()->subDays(60);
         $ninetyDaysAgo = $reportDate->copy()->subDays(90);
 
-        $current = $invoices->where('due_date', '<=', $reportDate)->sum('total');
-        $less_thirty = $invoiceRep->where('due_date', '>=', $thirtyDaysAgo)->sum('total');
+        $current = $invoiceRep
+            ->where('due_date', '>=', $reportDate)
+            ->sum('total');
+        $less_thirty = $invoiceRep
+            ->where('due_date', '<', $thirtyDaysAgo)
+            ->where('due_date', '>=', $reportDate)
+            ->sum('total');
         $thirty_sixty = $invoiceRep
             ->where('due_date', '<', $thirtyDaysAgo)
             ->where('due_date', '>=', $sixtyDaysAgo)
@@ -98,20 +101,20 @@ class AgingReportController extends Controller
             ->with([
                 'invoices' => function ($query) use ($reportDate) {
                     $query->organizationWide();
-                    $query->where('due_date', '<=', $reportDate);
+                    // $query->where('due_date', '<=', $reportDate);
                     $query->whereIn('collection_status', ['unpaid', 'partial']);
                 },
             ])
             ->whereHas('invoices', function ($query) use ($reportDate) {
                 $query->organizationWide();
-                $query->where('due_date', '<=', $reportDate);
+                // $query->where('due_date', '<=', $reportDate);
                 $query->whereIn('collection_status', ['unpaid', 'partial']);
             })
             ->paginate(25)
             ->withQueryString();
         $reportDate = Carbon::parse($reportDate);
         $invoiceRep = Invoice::organizationWide()
-            ->where('due_date', '<=', $reportDate)
+            // ->where('due_date', '<=', $reportDate)
             ->whereIn('collection_status', ['unpaid', 'partial'])
             ->get();
         // Clone the $reportDate to ensure it is not modified for each calculation
@@ -119,7 +122,13 @@ class AgingReportController extends Controller
         $sixtyDaysAgo = $reportDate->copy()->subDays(60);
         $ninetyDaysAgo = $reportDate->copy()->subDays(90);
 
-        $less_thirty = $invoiceRep->where('due_date', '>=', $thirtyDaysAgo)->sum('total');
+        $current = $invoiceRep
+            ->where('due_date', '>=', $reportDate)
+            ->sum('total');
+        $less_thirty = $invoiceRep
+            ->where('due_date', '<', $thirtyDaysAgo)
+            ->where('due_date', '>=', $reportDate)
+            ->sum('total');
         $thirty_sixty = $invoiceRep
             ->where('due_date', '<', $thirtyDaysAgo)
             ->where('due_date', '>=', $sixtyDaysAgo)
@@ -129,7 +138,9 @@ class AgingReportController extends Controller
             ->where('due_date', '>=', $ninetyDaysAgo)
             ->sum('total');
         $more_ninety = $invoiceRep->where('due_date', '<', $ninetyDaysAgo)->sum('total');
+
         $grand_total = $invoiceRep->sum('total');
+        $grand_total = max($grand_total, 1);
 
         if ($request->ajax()) {
             return view('reports.aging-report.per-customer.table', compact('customers'));
@@ -139,6 +150,7 @@ class AgingReportController extends Controller
             'organization',
             'breadcrumbs',
             'customers',
+            'current',
             'less_thirty',
             'thirty_sixty',
             'sixty_ninety',
@@ -162,7 +174,7 @@ class AgingReportController extends Controller
             ->search($search)
             ->with([
                 'invoices' => function ($query) use ($reportDate) {
-                    $query->where('due_date', '<=', $reportDate);
+                    // $query->where('due_date', '<=', $reportDate);
                     // $query->where('due_date', '<=', Carbon::now());
                     $query->whereIn('collection_status', ['unpaid', 'partial']);
                 },
@@ -172,7 +184,7 @@ class AgingReportController extends Controller
         $request->session()->forget('customer');
 
         $startdate = Carbon::now()->subMonths(2);
-        $enddate = Carbon::now();
+        $enddate = Carbon::now()->addDays(5);
 
         if ($request->has('datesx')) {
             $ranges = explode(' - ', $request->datesx);
@@ -183,7 +195,7 @@ class AgingReportController extends Controller
                 $person = Customer::where('id', $request->customer)
                     ->with([
                         'invoices' => function ($query) use ($reportDate, $startdate, $enddate) {
-                            $query->where('due_date', '<=', $reportDate);
+                            // $query->where('due_date', '<=', $reportDate);
                             $query->whereIn('collection_status', ['unpaid', 'partial']);
                             $query->whereBetween('due_date', [$startdate->startOfDay(), $enddate->endOfDay()]);
                         },

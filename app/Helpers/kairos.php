@@ -4,6 +4,16 @@
 use Carbon\Carbon;
 
 /**
+ * Parses the provided date string using Carbon library or defaults to the current date if no date is given.
+ *
+ * @param string|null $date The date string to be parsed (nullable).
+ * @return Carbon\Carbon Returns a Carbon instance representing the parsed date.
+ */
+function dateParse(?string $date = null) {
+    return Carbon::parse($date ?? date('Y-m-d'));
+}
+
+/**
  * @param int|string|null $currentHour
  * @return string
  */

@@ -44,7 +44,6 @@ class HomeInvoiceInsights extends AbstractWidget
 
         $current = $invoices
             ->where('due_date', '>=', $today)
-            ->whereIn('collection_status', ['unpaid', 'partial'])
             ->sum('total');
         $less_thirty = $invoices
             ->where('due_date', '<', $thirtyDaysAgo)

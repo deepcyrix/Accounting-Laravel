@@ -13,6 +13,7 @@
           <th class="dtheader text-end">Outstanding Amount</th>
           <th class="dtheader text-center">Days Outstanding</th>
           <th class="dtheader ar-item text-end">Current</th>
+          <th class="dtheader text-end">1-30 Days</th>
           <th class="dtheader text-end">31-60 Days</th>
           <th class="dtheader text-end">61-90 Days</th>
           <th class="dtheader text-end">Over 90 Days</th>
@@ -47,11 +48,18 @@
             {{ isPastDue($item->due_date, request()->reportDate?? date('Y-m-d')) ? daysPastDue($item->due_date, request()->reportDate?? date('Y-m-d')) : 0 }}
           </td>
           <td class="ar-item text-end">
+            {{-- Check if within current or not overdue --}}
             @php
-              $currentDate = Carbon\Carbon::parse(request()->reportDate ?? date('Y-m-d'));
+              $currentDate = dateParse(request()->reportDate);
               $dueDate = Carbon\Carbon::parse($item->due_date);
             @endphp
-            {{ $dueDate->diffInDays($currentDate) <= 30 ? numReport($item->total) : ''}}
+            {{ $currentDate->lessThanOrEqualTo($dueDate) ? numReport($item->total) : ''}}
+          </td>
+          <td class="text-end">
+            {{-- Check if overdue date is less than thirty --}}
+            @if ($dueDate->diffInDays($currentDate) > 30 && $dueDate->diffInDays($currentDate) <=60 )
+              {{ numReport($item->total) }}
+            @endif
           </td>
           <td class="text-end">
             @if ($dueDate->diffInDays($currentDate) > 30 && $dueDate->diffInDays($currentDate) <=60 )
@@ -71,7 +79,7 @@
               {{ monefy($amount) }}
             </div>
             <div class="text-primary fs-6">
-              {{ $amount > 0 ? number_format(($amount / $unpaid_amount ?? 1) * 100,2) : 0 }}%
+              {{ $amount > 0 ? number_format(($amount / $unpaid_amount) * 100,2) : 0 }}%
             </div>
           </td>
 
@@ -99,6 +107,12 @@
           </td>
           <td></td>
           <td class="ar-total ar-item">
+            <div class="ar-total-amt">{{ monefy($current) }}</div>
+            <div class="text-primary fs-6">
+            {{ $unpaid_amount > 0 ? number_format(($current / $unpaid_amount) * 100,2) : 0 }}%
+            </div>
+          </td>
+          <td class="ar-total">
             <div class="ar-total-amt">{{ monefy($less_thirty) }}</div>
             <div class="text-primary fs-6">
             {{ $unpaid_amount > 0 ? number_format(($less_thirty / $unpaid_amount) * 100,2) : 0 }}%
