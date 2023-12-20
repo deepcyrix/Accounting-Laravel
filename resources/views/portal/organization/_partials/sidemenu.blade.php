@@ -23,12 +23,12 @@
       'icon' => 'photo'
     ]) --}}
 
-    @include('_partials.sidemenu-item', [
+    {{-- @include('_partials.sidemenu-item', [
       'route' => 'portal.organization.data-management.index',
       'label' => 'Export Data',
       'description' => 'View data-related options',
       'icon' => 'database'
-    ])
+    ]) --}}
 
     @can('list organizations')
     @include('_partials.sidemenu-item', [
@@ -46,11 +46,5 @@
       'icon' => 'users'
     ])
     @endcan
-    @include('_partials.sidemenu-item', [
-      'route' => 'portal.organization.users',
-      'label' => 'Users',
-      'description' => 'Manage all organization users',
-      'icon' => 'users'
-    ])
   </div>
 </div>

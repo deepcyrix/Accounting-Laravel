@@ -66,7 +66,8 @@
     border-radius: 0px !important;
   }z
   .no-bb{
-    border-bottom-width:0px !important;;
+    border: none !important;
+    border-bottom-width:0px !important;
   }
   thead{
     background-color:rgba(32, 107, 196, 0.05) !important;

@@ -72,19 +72,21 @@
   <script>
     $(document).ready(function() {
       $('#type').change(function() {
-          var selectedOption = $(this).val();
-          $('.customerselect').val('').trigger('change');
-          if (selectedOption === 'vendor') {
-              $('#for-vendor').show();
-              $('#for-customer').hide();
-          } else if (selectedOption === 'customer') {
-              $('#for-vendor').hide();
-              $('#for-customer').show();
-          } else {
-              $('#for-vendor').hide();
-              $('#for-customer').hide();
-          }
+        var selectedOption = $(this).val();
+        $('.customerselect').val('').trigger('change');
+
+        $('#for-vendor').toggle(selectedOption === 'vendor');
+        $('#for-customer').toggle(selectedOption === 'customer');
       });
+    });
+  </script>
+  <script type="text/javascript">
+    $('#project-create-modal').on('show.bs.modal', function(e) {
+
+      var link = $(e.relatedTarget),
+        url = link.data('url'),
+        modal = $(this);
+      $('#project-create-form').attr('action', url);
     });
   </script>
 @endpush
