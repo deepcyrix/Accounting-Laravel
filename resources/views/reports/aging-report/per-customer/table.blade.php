@@ -1,7 +1,7 @@
 <div class="card">
   <div class="table-responsive">
     <table id="ar-per-cust" class="table card-table table-vcenter text-nowrap datatable">
-      <thead>
+    <thead>
         <tr>
           <th class="dtheader">@sortablelink('customer_id','Customer')<x-sorter/></th>
           <th class="dtheader text-end">Current</th>
@@ -14,67 +14,33 @@
       </thead>
       <tbody id="entitybody">
         @forelse ($customers as $item)
-        <tr>
-          <td>
-            {{ $item->entry }}
-          </td>
-          <td class="text-end">
-            <div class="mb-3">
-              @php
-                $current = $item->invoices
-                  ->where('due_date', '>=', dateParse(request()->reportDate)->subDays(30))
-                  ->sum('total');
-              @endphp
-              {{  $current > 0 ? numReport($current) : "" }}
-            </div>
+          @php
+            $current = calculateTotalForPeriod($item->invoices, 'current', request()->reportDate);
+            $days30 = calculateTotalForPeriod($item->invoices, '30', request()->reportDate);
+            $days60 = calculateTotalForPeriod($item->invoices, '60', request()->reportDate);
+            $days90 = calculateTotalForPeriod($item->invoices, '90', request()->reportDate);
+            $over90 = calculateTotalForPeriod($item->invoices, 'over90', request()->reportDate);
+            $grandTotal = $item->invoices->sum('total');
+          @endphp
 
-          </td>
-          <td class="text-end">
-            @php
-              $result = $item->invoices()
-                ->where('due_date', '<', dateParse(request()->reportDate)->subDays(30))
-                ->where('due_date', '>=', dateParse(request()->reportDate)->subDays(60))
-                ->sum('total');
-            @endphp
-            <div class="mb-3">{{ $result > 0 ? numReport($result) : "" }}</div>
-          </td>
-          <td class="text-end">
-            @php
-              $result = $item->invoices()
-                ->where('due_date', '<', dateParse(request()->reportDate)->subDays(30))
-                ->where('due_date', '>=', dateParse(request()->reportDate)->subDays(60))
-                ->sum('total');
-            @endphp
-            <div class="mb-3">{{ $result > 0 ? numReport($result) : "" }}</div>
-          </td>
-          <td class="text-end">
-            @php
-              $result = $item->invoices()
-                ->where('due_date', '<', dateParse(request()->reportDate)->subDays(60))
-                ->where('due_date', '>=', dateParse(request()->reportDate)->subDays(90))
-                ->sum('total');
-            @endphp
-            <div class="mb-3">{{ $result > 0 ? numReport($result) : "" }}</div>
-          </td>
-          <td class="text-end">
-            @php
-              $over = $item->invoices
-                ->where('due_date', '<', dateParse(request()->reportDate)->subDays(90))
-                ->sum('total');
-            @endphp
-              {{  $over > 0 ? numReport($over) : "" }}
-          </td>
-          <td id="grand-total" class="text-end">
-            <div class="ar-total-amt">{{ monefy($item->invoices->sum('total')) }}</div>
-            <div class="text-primary fs-6">{{ $grand_total > 0 ? numReport(($item->invoices->sum('total') / $grand_total) * 100,2) : 0 }}%</div>
-          </td>
-        </tr>
+          <tr>
+            <td>{{ $item->entry }}</td>
+            <td class="text-end"><div class="mb-3">{{ $current > 0 ? numReport($current) : '' }}</div></td>
+            <td class="text-end"><div class="mb-3">{{ $days30 > 0 ? numReport($days30) : '' }}</div></td>
+            <td class="text-end"><div class="mb-3">{{ $days60 > 0 ? numReport($days60) : '' }}</div></td>
+            <td class="text-end"><div class="mb-3">{{ $days90 > 0 ? numReport($days90) : '' }}</div></td>
+            <td class="text-end"><div class="mb-3">{{ $over90 > 0 ? numReport($over90) : '' }}</div></td>
+            <td id="grand-total" class="text-end">
+              <div class="ar-total-amt">{{ monefy($grandTotal) }}</div>
+              <div class="text-primary fs-6">{{ $grandTotal > 0 ? numReport(($grandTotal / $grandTotal) * 100, 2) : 0 }}%</div>
+            </td>
+          </tr>
         @empty
-        <tr>
-          <td colspan="13" class="text-center">
-            @include('_partials.empty-table')
-          </td>
-        </tr>
+          <tr>
+            <td colspan="7" class="text-center">
+              @include('_partials.empty-table')
+            </td>
+          </tr>
         @endforelse
       </tbody>
 
@@ -122,9 +88,33 @@
           </td>
         </tr>
       </tfoot>
+
     </table>
-    </div>
-    <div class="px-3">
-      {!! $customers->render() !!}
-    </div>
+  </div>
+  <div class="px-3">
+    {!! $customers->render() !!}
+  </div>
 </div>
+
+@php
+function calculateTotalForPeriod($invoices, $period, $reportDate) {
+  switch ($period) {
+    case 'current':
+      return $invoices->where('due_date', '>=', dateParse($reportDate)->subDays(30))->sum('total');
+    case '30':
+      return $invoices->where('due_date', '<', dateParse($reportDate)->subDays(30))
+                      ->where('due_date', '>=', dateParse($reportDate)->subDays(60))
+                      ->sum('total');
+    case '60':
+      return $invoices->where('due_date', '<', dateParse($reportDate)->subDays(60))
+                      ->where('due_date', '>=', dateParse($reportDate)->subDays(90))
+                      ->sum('total');
+    case '90':
+      return $invoices->where('due_date', '<', dateParse($reportDate)->subDays(90))->sum('total');
+    case 'over90':
+      return $invoices->where('due_date', '<', dateParse($reportDate)->subDays(90))->sum('total');
+    default:
+      return 0;
+  }
+}
+@endphp
