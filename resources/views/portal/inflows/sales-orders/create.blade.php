@@ -233,9 +233,7 @@
 @include('_partials.signatories.create-page-js', [
   'module' => 'sales-orders'
 ])
-
 @include('_partials.jshelpers.currency-format-js')
-
 <script>
   $('#draft-btn').click(function() {
     $('#so-status').val('draft');

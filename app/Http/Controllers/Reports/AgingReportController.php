@@ -30,7 +30,7 @@ class AgingReportController extends Controller
         $invoices = Invoice::organizationWide()
             ->search($search)
             ->sortable()
-            ->where('due_date', '<=', $reportDate)
+            // ->where('due_date', '<=', $reportDate)
             ->whereIn('collection_status', ['unpaid', 'partial'])
             ->orderBy('due_date')
             ->paginate(25)
@@ -44,6 +44,7 @@ class AgingReportController extends Controller
         $reportDate = Carbon::parse($reportDate);
         $gross_amount = $invoiceRep->sum('total');
         $unpaid_amount = $invoiceRep->sum('total') - $invoiceRep->sum('ptd');
+        $unpaid_amount = $unpaid_amount < 1? 1:1;
 
         // Clone the $reportDate to ensure it is not modified for each calculation
         $thirtyDaysAgo = $reportDate->copy()->subDays(30);

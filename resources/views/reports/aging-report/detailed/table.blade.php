@@ -71,7 +71,7 @@
               {{ monefy($amount) }}
             </div>
             <div class="text-primary fs-6">
-              {{ $amount > 0 ? number_format(($amount / $unpaid_amount) * 100,2) : 0 }}%
+              {{ $amount > 0 ? number_format(($amount / $unpaid_amount ?? 1) * 100,2) : 0 }}%
             </div>
           </td>
 
