@@ -25,6 +25,7 @@ class CashPositionController extends Controller
 
         $bankAccounts = BankAccount::organizationWide()->get();
         $banks = Bank::all();
+
         return view('reports.cash-position.index', compact('banks', 'bankAccounts'));
     }
 
@@ -48,6 +49,7 @@ class CashPositionController extends Controller
 
             $totalBalances[$formattedDay] = $bankAccounts->sum(function ($ba) use ($formattedDay) {
                 $balance = $ba->balances->where('date', $formattedDay)->sortBy('status')->first();
+
                 return rateCheck($ba->currency->iso_code, $balance->balance ?? 0, $formattedDay);
             });
 
@@ -173,7 +175,6 @@ class CashPositionController extends Controller
                     $previousMonthBalances[$ba->id] = $latestBalanceRated;
                 }
 
-                // dd($previousMonthBalances);
                 $totalBalances[$formattedMonthEnd] = ($totalBalances[$formattedMonthEnd] ?? 0) + ($latestBalance ? $latestBalanceRated : $previousMonthBalances[$ba->id]);
                 $previousMonthBalances[$ba->id] = $totalBalances[$formattedMonthEnd];
             }

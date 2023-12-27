@@ -89,8 +89,6 @@
       type: 'GET',
       url: '/get-customer-details/' + customer_id,
     }).then(function(response) {
-      // var selectedOption = new Option(response.customer.entry, response.customer.id, true, true);
-      // custElmt.append(selectedOption).trigger('change');
       custElmt.val(response.customer.id).trigger('change');
       $('#customer-details').removeClass('d-none');
       var editLink = $('#edit-link');
@@ -399,32 +397,9 @@
       $('#project-create-form').attr('action', route('core.projects.ajaxStore'));
     });
 
-    // $('#project-edit').on('click', function () {
-    //   var id = projElmt.find(':selected').val()
-    //   $.get(`/get-project-details/${id}`, function (data) {
-    //     $('#project-name').val(data.name)
-    //     $('#project-start-date').val(data.formattedStart)
-    //     $('#project-due-date').val(data.formattedDue)
-    //     $('#amount').val(data.amount)
-    //     $('#remarks').val(data.remarks)
-    //     $('#customerModal').val(data.customer_id).change();
-    //   })
-    //   $('#project-submit-btn').html('Update Project')
-    //   $('#project-title').html('Update Project')
-    //   $('#project-create-form').attr('action', route('core.projects.ajaxUpdate'));
-
-    //   $('<input>').attr({
-    //     type: 'hidden',
-    //     name: 'project_id',
-    //     value: id,
-    //     id: 'project-id'
-    //   }).appendTo('#project-create-form')
-    // });
-
     $("#project-edit").on('click', function(){
       var id = projElmt.find(':selected').val();
       $.get(`/get-project-details/${id}`, function (data) {
-        // window.location.href = `/portal/master-lists/projects?search=${data.name}`;
         window.location.href = route('portal.projects.show',data.vaultCode)
       });
     });

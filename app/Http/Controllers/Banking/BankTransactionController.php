@@ -73,6 +73,7 @@ class BankTransactionController extends Controller
             })
             ->search($search)
             ->orderBy('date', 'desc')
+            ->orderBy('level', 'desc')
             ->paginate($perPage)
             ->withQueryString();
         $transactions->setCollection($transactions->groupBy('viewDate'));
@@ -119,7 +120,7 @@ class BankTransactionController extends Controller
             }
             //case: transaction type is withdrawal
             if ($request->txntype == 'withdrawal') {
-                if(!$runningEntry){
+                if (!$runningEntry) {
                     $latestEntry = BankBalance::accountWide($bankAcctId)
                         ->latestDateWide($request->date) //get runing entry by date
                         ->latest()->first();
@@ -128,8 +129,7 @@ class BankTransactionController extends Controller
                             ->back()
                             ->withDanger('Cannot create withdraw entry when entry balance will result negative');
                     }
-                }
-                else{
+                } else {
                     // case: if request date is equal to running entry and current running entry is not zero
                     if ($request->date == $runningEntry->date && $runningEntry->balance < $request->withdrawal) {
                         return redirect()
@@ -298,7 +298,7 @@ class BankTransactionController extends Controller
         $runningEntry->balance = $replaceBalance->balance ?? 0;
         $runningEntry->save();
 
-        if($runningEntry->balance == 0){
+        if ($runningEntry->balance == 0) {
             $runningEntry->delete();
         }
 
@@ -326,7 +326,7 @@ class BankTransactionController extends Controller
     {
         $transactions = BankTransaction::organizationWide()
             ->accountWide($acct)->dateWide($date)
-            ->select(['bank_account_id', 'code', 'balance', 'date'])->get();
+            ->select(['bank_account_id', 'code', 'balance', 'date', 'level'])->get();
 
         return response()->json([
             'transactions'=>$transactions,

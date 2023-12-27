@@ -54,7 +54,7 @@ class BankBalance extends Model
 
     public function scopeLatestDateWide($query, $date)
     {
-        return $query->where('date','<=', $date);
+        return $query->where('date', '<=', $date);
     }
 
     public function scopeConfirmed($query)

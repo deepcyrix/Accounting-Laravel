@@ -31,19 +31,24 @@ class HomeInvoiceInsights extends AbstractWidget
         $paid_amount = $invoices->sum('ptd');
         $unpaid_amount = $gross_amount - $paid_amount;
 
-        // $invoices = Invoice::organizationWide()
-        //     ->sortable()
-        //     ->where('due_date', '<=', $today)
-        //     ->whereIn('collection_status', ['unpaid', 'partial'])
-        //     ->orderBy('due_date')
-        //     ->get();
+        $invoices = Invoice::organizationWide()
+            ->sortable()
+            ->whereIn('collection_status', ['unpaid', 'partial'])
+            ->orderBy('due_date')
+            ->get();
 
         $reportDate = Carbon::parse($today);
         $thirtyDaysAgo = $reportDate->copy()->subDays(30);
         $sixtyDaysAgo = $reportDate->copy()->subDays(60);
         $ninetyDaysAgo = $reportDate->copy()->subDays(90);
 
-        $less_thirty = $invoices->where('due_date', '>=', $thirtyDaysAgo)->sum('total');
+        $current = $invoices
+            ->where('due_date', '>=', $today)
+            ->sum('total');
+        $less_thirty = $invoices
+            ->where('due_date', '<', $thirtyDaysAgo)
+            ->where('due_date', '>=', $today)
+            ->sum('total');
         $thirty_sixty = $invoices
             ->where('due_date', '<', $thirtyDaysAgo)
             ->where('due_date', '>=', $sixtyDaysAgo)
@@ -53,6 +58,7 @@ class HomeInvoiceInsights extends AbstractWidget
             ->where('due_date', '>=', $ninetyDaysAgo)
             ->sum('total');
         $more_ninety = $invoices->where('due_date', '<', $ninetyDaysAgo)->sum('total');
+        $unpaid_amount = max($unpaid_amount, 1);
 
         return view('widgets.home_invoice_insights', [
             'config' => $this->config,
@@ -60,6 +66,7 @@ class HomeInvoiceInsights extends AbstractWidget
             'grossAmount' => $gross_amount,
             'paidAmount' => $paid_amount,
             'unpaidAmount' => $unpaid_amount,
+            'current' => $current,
             'less_thirty' => $less_thirty,
             'thirty_sixty' => $thirty_sixty,
             'sixty_ninety' => $sixty_ninety,

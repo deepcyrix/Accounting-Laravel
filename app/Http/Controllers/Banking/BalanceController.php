@@ -50,16 +50,18 @@ class BalanceController extends Controller
 
         while ($latestDate->lessThanOrEqualTo($currentDate)) {
             $latestDateFormatted = $latestDate->format('Y-m-d');
-            $latestTransaction = $account->balances()->where('date', '<=', $latestDateFormatted)
+            $latestTransaction = $account->transactions()->where('date', '<=', $latestDateFormatted)
             ->latest('date')->first();
             $latestDatebalanceEntry = BankBalance::accountWide($account->id)
                 ->dateWide($latestDateFormatted)->get();
-            if ($latestDatebalanceEntry->where('status', 'running')->count() > 1) {
-                foreach ($latestDatebalanceEntry as $entry) {
+            $countEntries = $latestDatebalanceEntry->where('status', 'running')->count();
+            if ($countEntries >= 1) {
+                foreach ($latestDatebalanceEntry->where('status', 'running') as $entry) {
                     $entry->delete();
+                    $countEntries -= 1;
                 }
             }
-            if ($latestDatebalanceEntry->count() == 0) {
+            if ($countEntries == 0) {
                 $bb = BankBalance::create([
                     'organization_id' => $account->organization_id,
                     'bank_account_id' => $account->id,

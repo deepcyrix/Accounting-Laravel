@@ -77,7 +77,12 @@
                 {{ $unpaidAmount > 0 ? number_format(($unpaidAmount / $unpaidAmount) * 100) : 0 }}%
               </div>
             </td>
-            <td> <!-- Invoices within the due date --> </td>
+            <td>
+              <div class="amount">{{ monefy($current) }}</div>
+              <div class="entries text-muted fs-5">
+                {{ $unpaidAmount > 0 ? number_format(($current / $unpaidAmount) * 100) : 0 }}%
+              </div>
+            </td>
             <td>
               <div class="amount">{{ monefy($less_thirty) }}</div>
               <div class="entries text-muted fs-5">
