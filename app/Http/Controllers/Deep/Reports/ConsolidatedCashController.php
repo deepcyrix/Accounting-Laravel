@@ -165,7 +165,7 @@ class ConsolidatedCashController extends Controller
 
         $allBankBalances = $allBankBalances->reject(function ($item) {
             $ba = BankAccount::find($item->bank_account_id);
-            if ($ba->currency->iso_code != 'PHP') {
+            if ($ba->currency_code != 'PHP') {
                 return $item->bank_account_id;
             }
         });
@@ -203,7 +203,7 @@ class ConsolidatedCashController extends Controller
         $allBankBalances = $allBankBalances->reject(function ($item) {
             $ba = BankAccount::find($item->bank_account_id);
 
-            return $ba->currency->iso_code != 'PHP';
+            return $ba->currency_code != 'PHP';
         })->filter(function ($balance) {
             return date('D', strtotime($balance->date)) === 'Fri';
         });
@@ -236,7 +236,7 @@ class ConsolidatedCashController extends Controller
 
         $allBankBalances = $allBankBalances->reject(function ($item) {
             $ba = BankAccount::find($item->bank_account_id);
-            if ($ba->currency->iso_code != 'PHP') {
+            if ($ba->currency_code != 'PHP') {
                 return $item->bank_account_id;
             }
         });
@@ -269,7 +269,7 @@ class ConsolidatedCashController extends Controller
 
         $allBankBalances = $allBankBalances->reject(function ($item) {
             $ba = BankAccount::find($item->bank_account_id);
-            if ($ba->currency->iso_code != 'PHP') {
+            if ($ba->currency_code != 'PHP') {
                 return $item->bank_account_id;
             }
         });
@@ -302,7 +302,7 @@ class ConsolidatedCashController extends Controller
 
         $allBankBalances = $allBankBalances->reject(function ($item) {
             $ba = BankAccount::find($item->bank_account_id);
-            if ($ba->currency->iso_code != 'PHP') {
+            if ($ba->currency_code != 'PHP') {
                 return $item->bank_account_id;
             }
         });
@@ -335,7 +335,7 @@ class ConsolidatedCashController extends Controller
 
         $allBankBalances = $allBankBalances->reject(function ($item) {
             $ba = BankAccount::find($item->bank_account_id);
-            if ($ba->currency->iso_code != 'USD') {
+            if ($ba->currency_code != 'USD') {
                 return $item->bank_account_id;
             }
         });
@@ -370,7 +370,7 @@ class ConsolidatedCashController extends Controller
 
         $allBankBalances = $allBankBalances->reject(function ($item) {
             $ba = BankAccount::find($item->bank_account_id);
-            if ($ba->currency->iso_code != 'USD') {
+            if ($ba->currency_code != 'USD') {
                 return $item->bank_account_id;
             }
         });
@@ -403,7 +403,7 @@ class ConsolidatedCashController extends Controller
 
         $allBankBalances = $allBankBalances->reject(function ($item) {
             $ba = BankAccount::find($item->bank_account_id);
-            if ($ba->currency->iso_code != 'USD') {
+            if ($ba->currency_code != 'USD') {
                 return $item->bank_account_id;
             }
         });
@@ -436,7 +436,7 @@ class ConsolidatedCashController extends Controller
 
         $allBankBalances = $allBankBalances->reject(function ($item) {
             $ba = BankAccount::find($item->bank_account_id);
-            if ($ba->currency->iso_code != 'USD') {
+            if ($ba->currency_code != 'USD') {
                 return $item->bank_account_id;
             }
         });
@@ -469,7 +469,7 @@ class ConsolidatedCashController extends Controller
 
         $allBankBalances = $allBankBalances->reject(function ($item) {
             $ba = BankAccount::find($item->bank_account_id);
-            if ($ba->currency->iso_code != 'USD') {
+            if ($ba->currency_code != 'USD') {
                 return $item->bank_account_id;
             }
         });
