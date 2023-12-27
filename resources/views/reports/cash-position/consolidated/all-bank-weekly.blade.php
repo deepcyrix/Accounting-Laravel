@@ -1,17 +1,25 @@
+<style>
+.thead th{
+  background-color:#f4f7fb !important; 
+  color:#206bc4;
+  text-align: center;
+  width:100px;
+}
+</style>
 <div class="text-center loader-per none" id="loader-per" style="display:none;">
   <div class="spinner-grow text-blue" role="status"></div><br>
   Loading..
 </div>
 <table id="main-table-allbank" class="main-table-allbank table table-responsive card-table table-vcenter text-nowrap datatable zero-configuration hover" style="width:100%">
-  <thead>
-    <tr>
+  <tbody>
+   <tr class="thead">
       <th data-column="bank-account">*Amounts in PHP</th>
       @php
         $currentYear = null;
         $colspan = 0;
         $previousYear = null;
       @endphp
-      @foreach ($allBankBalances as $bankBalance)
+      @forelse ($allBankBalances as $bankBalance)
         @php
           $year = date('Y', strtotime($bankBalance->date));
           $colspan++;
@@ -30,7 +38,11 @@
             $colspan = 1;
           @endphp
         @endif
-      @endforeach
+        @empty
+        <td rowspan="6" colspan="5"style="text-align: center;"> 
+          @include('_partials.empty-state')
+        </td>
+      @endforelse
       @if ($currentYear)
         <th colspan="{{ $colspan }}" data-column="week-header">
           @if ($previousYear !== $currentYear)
@@ -39,7 +51,7 @@
         </th>
       @endif
     </tr>
-    <tr>
+    <tr class="thead">
       <th data-column="bank-account"></th>
       @php
         $currentYear = null;
@@ -69,14 +81,12 @@
         @endif
       @endif
     </tr>
-  </thead>
-  <tbody>
     <tr>
       <th data-column="bank-account">Beginning Balance</th>
       @php
         $currentYear = null;
       @endphp
-      @foreach ($allBankBalances as $bankBalance)
+      @forelse ($allBankBalances as $bankBalance)
         @php
           $year = date('Y', strtotime($bankBalance->date));
         @endphp
@@ -96,7 +106,8 @@
         <td data-column="bank-date">
           {{ numReport($bankBalance->beginning_balance) }}
         </td>
-      @endforeach
+        @empty
+      @endforelse
       @if ($currentYear)
         @if ($previousYear !== $currentYear)
           <td colspan="{{ $colspan }}" data-column="week-header"></td>

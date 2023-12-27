@@ -32,7 +32,7 @@
         @empty
         <tr>
           <td colspan="6" class="text-center">
-            @include('_partials.empty-table')
+            @include('_partials.empty-with-add')
           </td>
         </tr>
         @endforelse

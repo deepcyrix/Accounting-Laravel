@@ -18,7 +18,7 @@
         <th data-column="bank-date">{{ date('M d', strtotime($date)) }}</th>
         @empty
         <td rowspan="5" colspan="5"style="text-align: center;"> 
-          @include('_partials.small-empty-table')
+          @include('_partials.empty-state')
         </td>
       @endforelse
     </tr>
