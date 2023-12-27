@@ -1,9 +1,6 @@
-<div class="text-center none" id="loader" style="display:none;">
-  <div class="spinner-grow text-blue" role="status"></div><br>
-  Loading..
-</div>
+
 @foreach($bankAccounts as $ba)
-<div class="card pb-0 mb-3 bank-card" data-bank-account-id="{{ $ba->id }}">
+<div class="card pb-0 mb-3 bank-card" id="bank-acc" data-bank-account-id="{{ $ba->id }}">
   <div class="mb-0 pt-3 px-3 fs-4 fw-bold">{{ $ba->bank_filter }}</div>
   <div class="card-body m-0">
     <div id="table-scroll" class="table-scroll">
@@ -76,11 +73,14 @@
           </tr>
         </tbody>
       </table>
+      <div class="d-flex justify-content-center">
+        <div class="text-center none loader-per" data-bank-account-id="{{ $ba->id }}" style="display:none;">
+          <div class="spinner-grow text-blue" role="status"></div><br>
+          Loading..
+        </div>
+      </div>
     </div>
   </div>
 </div>
-<div class="text-center none loader" data-bank-account-id="{{ $ba->id }}" style="display:none;">
-  <div class="spinner-grow text-blue" role="status"></div><br>
-  Loading..
-</div>
+
 @endforeach

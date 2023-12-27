@@ -1,4 +1,8 @@
-<table id="main-table-allbank-report" class="table table-responsive card-table table-vcenter text-nowrap datatable zero-configuration hover" style="width:100%">
+<div class="text-center loader-per none" id="loader-per" style="display:none;">
+  <div class="spinner-grow text-blue" role="status"></div><br>
+  Loading..
+</div>
+<table id="main-table-allbank" class="main-table-allbank table table-responsive card-table table-vcenter text-nowrap datatable zero-configuration hover" style="width:100%">
   <thead>
     <tr>
       <th data-column="bank-account">*Amounts in PHP</th>
