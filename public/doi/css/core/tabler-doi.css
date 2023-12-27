@@ -13172,6 +13172,8 @@ Navbar vertical
   padding: 2rem 0;
   color: #626976;
   margin-top: auto;
+  bottom: 0;
+  position: relative;
 }
 
 .footer-transparent {

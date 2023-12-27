@@ -259,6 +259,7 @@
       urlPush = '/' + '{{ userside() }}' + '/reports/cash-positions-' + frequencyType;
       tableID = '#main-table-report';
     } else if (tabType == 'perbank'){
+
       urlPush = '/' + '{{ userside() }}' + '/reports/cash-positions-perbank-' + frequencyType;
       tableID = '#main-table-perbank-report';
     } else {
@@ -266,42 +267,47 @@
     }
     $('#main-table-day').hide();
     $('#loader').show();
-    if(tabType != 'consolidated'){
-      $.ajax({
-        url: urlPush,
-        type: 'GET',
-        success: function(response) {
-          $('#loader').hide();
-          $('#loader-perbank').show();
-
-          if (tabType == 'summary'){
-            $('#main-table-day').show();
-            $('#main-table-report').empty();
-            $('#main-table-report').html(response.html);
-          } else {
-            $('#main-table-perbank-report').empty();
-            $('#main-table-perbank-report').html(response.html);
-          }
-          $('#loader').hide();
-        },
-        error: function(xhr, status, error) {
-          $('#loader').hide();
-        }
-      });
-    } else {
-      SwitchAllBank(frequencyType);
-      SwitchPhpBank(frequencyType);
-      SwitchUsdBank(frequencyType);
-    }
+      if(tabType != 'consolidated'){ 
+          $.ajax({
+            url: urlPush,
+            type: 'GET',
+            success: function(response) {    
+              $('#loader').hide();
+              if (tabType == 'summary'){
+                $('#main-table-day').show();
+                $('#main-table-report').empty();
+                $('#main-table-report').html(response.html);
+              } else {
+                $('#main-table-perbank-report').empty();
+                $('#main-table-perbank-report').html(response.html);
+              }
+              $('#loader').hide();
+            },
+            error: function(xhr, status, error) {
+              $('#loader').hide();
+            }
+          });
+      } else {
+        SwitchAllBank(frequencyType);
+        SwitchPhpBank(frequencyType);
+        SwitchUsdBank(frequencyType);
+      }
   }
 
   function SwitchPerBank(frequencyType)
   {
-    $.ajax({
+    $('.main-table').hide();
+    $('.loader-per').show();
+   $.ajax({
       url: '/' + '{{ userside() }}' + '/reports/cash-positions-perbank-' + frequencyType,
       type: 'GET',
       success: function(response) {
+        var bankAccountId = $(this).data('bank-account-id');
         $('#loader').hide();
+        $('.bank-card[data-bank-account-id]').each(function() {
+          $('.loader[data-bank-account-id="' + bankAccountId + '"]').hide();
+          $('.main-table[data-bank-account-id="' + bankAccountId + '"]').show();
+        })
         $('#main-table-perbank-report').empty();
         $('#main-table-perbank-report').html(response.html);
       },
@@ -309,16 +315,15 @@
         $('#loader').hide();
       }
     });
+   
   }
 
   function SwitchAllBank(frequencyType)
   {
-
     $.ajax({
       url: '/' + '{{ userside() }}' + '/reports/cash-positions-allbank-' + frequencyType,
       type: 'GET',
       success: function(response) {
-        $('#loader').hide();
         $('#main-table-allbank-report').empty();
         $('#main-table-allbank-report').html(response.html);
       },
@@ -329,13 +334,17 @@
   }
 
   function SwitchPhpBank(frequencyType)
-  {
-
+  {    
+        $('.main-table-allbank').hide();
+        $('#loader').show();
+        $('#loader-per').show();
     $.ajax({
       url: '/' + '{{ userside() }}' + '/reports/cash-positions-phpbank-' + frequencyType,
       type: 'GET',
       success: function(response) {
         $('#loader').hide();
+        $('#loader-per').hide();
+        $('.main-table-allbank').show();
         $('#main-table-phpbank-report').empty();
         $('#main-table-phpbank-report').html(response.html);
       },
@@ -347,12 +356,13 @@
 
   function SwitchUsdBank(frequencyType)
   {
-
     $.ajax({
       url: '/' + '{{ userside() }}' + '/reports/cash-positions-usdbank-' + frequencyType,
       type: 'GET',
       success: function(response) {
         $('#loader').hide();
+        $('#loader-per').hide();
+        $('.main-table-allbank').show();
         $('#main-table-usdbank-report').empty();
         $('#main-table-usdbank-report').html(response.html);
       },
