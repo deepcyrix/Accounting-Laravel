@@ -46,7 +46,7 @@ class PerBankCashController extends Controller
                 ];
 
                 //!important: add check if date is for beginning balance to override carry over
-                if($formattedDay == $beginning->date){
+                if ($formattedDay == $beginning->date) {
                     $beginBalance[$ba->id] = [
                         'balance' => $beginning ? rateCheck($currencyCode, $beginning->balance, $formattedDay) : null,
                         'status' => $beginning ? $beginning->status : null,
@@ -69,7 +69,6 @@ class PerBankCashController extends Controller
                     'balance' => $balance ? rateCheck($currencyCode, $deposit ?? 0, $formattedDay) : null,
                     'status' => $balance ? $balance->status : null,
                 ];
-
             }
             $dayBalances[$formattedDay] = $dayBalance;
             $withdrawalBalances[$formattedDay] = $withdrawalBalance;
