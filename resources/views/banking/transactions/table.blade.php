@@ -99,8 +99,8 @@
         @endforeach
       @empty
       <tr>
-        <td colspan="14" class="text-center">
-          @include('_partials.empty-table')
+        <td colspan="14" class="text-center" style="padding-top:0;">
+          @include('_partials.empty-with-add')
         </td>
       </tr>
       @endforelse

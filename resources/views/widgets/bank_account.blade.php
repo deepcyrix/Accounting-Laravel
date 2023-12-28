@@ -1,10 +1,10 @@
-<div id="ba-widgets" class="d-flex justify-content-center row mb-2">
+<div id="ba-widgets" class="d-flex justify-content-center row mb-3">
   <div class="col-sm-6 col-lg-2">
     <a href="#" class="card card-sm border-0 p-0">
       <div class="card-body p-2">
         <div class="row align-items-center">
           <div class="col-auto ps-3">
-            <span class="avatar avatar-sm fs-3"><i class="ti ti-files me-1"></i></span>
+            <span class="avatar avatar-sm fs-3"><i class="ti ti-files"></i></span>
           </div>
           <div class="col">
             <div class="subheader">Total Entries</div>
@@ -19,7 +19,7 @@
       <div class="card-body p-2">
         <div class="row align-items-center">
           <div class="col-auto ps-3">
-            <span class="avatar avatar-sm fs-3"><i class="ti ti-activity me-1"></i></span>
+            <span class="avatar avatar-sm fs-3"><i class="ti ti-activity"></i></span>
           </div>
           <div class="col">
             <div class="subheader">Total Active</div>
