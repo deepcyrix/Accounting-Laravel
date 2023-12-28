@@ -102,23 +102,37 @@ class OtherInflowController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function create()
+    public function create($type)
     {
+        $frequencies = [
+            'onetime' => 'create-onetime',
+            'daily' => 'create-daily',
+            'weekly' => 'create-weekly',
+            'monthly' => 'create-monthly',
+            'quarterly' => 'create-quarterly',
+            'yearly' => 'create-yearly',
+        ];
+
+        if (!array_key_exists($type, $frequencies)) {
+            abort(404); // or handle invalid types as needed
+        }
+        $frequency = ucfirst($type);
         $this->authorize('create', $this->moduleClass);
         $organization = $this->getOrganization();
         $breadcrumbs = [
             ['link' => '/', 'name' => 'Home'],
             ['name' => 'Documents'],
             ['link'=> route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
-            ['name'=> "Create $this->ucModulePlural Entry for $organization->name"],
+            ['name'=> "Create $frequency $this->ucModulePlural Entry for $organization->name"],
         ];
         $signatories = DefaultSignatory::organizationWide()
                 ->typeWide($this->kbModulePlural)
                 ->get()->sortBy('level');
         $projects = Project::organizationWide()->get();
 
+        $viewPath = $frequencies[$type];
         return view(
-            $this->getReturnPath('create', 1),
+            $this->getReturnPath($viewPath, 1),
             compact('breadcrumbs', 'organization', 'projects', 'signatories')
         );
     }
@@ -177,11 +191,15 @@ class OtherInflowController extends Controller
             // Check if expected_date is within range_date if provided
             $startDate = null;
             $endDate = null;
-            if (!empty($request->expected_date) && !empty($request->range_date)) {
+            if (!empty($request->range_date)) {
                 $rangeParts = getRangePeriod($request->range_date);
                 $startDate = Carbon::parse($rangeParts[0]);
                 $endDate = Carbon::parse($rangeParts[1]);
-                $expectedDate = Carbon::parse($request->expected_date);
+
+                $expectedDate = $startDate;
+                if(!empty($request->expected_date)) {
+                    $expectedDate = Carbon::parse($request->expected_date);
+                }
 
                 if (!$expectedDate->between($startDate, $endDate)) {
                     return redirect()->back()
