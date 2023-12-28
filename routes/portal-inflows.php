@@ -146,6 +146,11 @@ Route::group(['prefix'=>'portal/inflows', 'middleware'=> ['web', 'type:clientend
 
     Route::controller(OtherInflowController::class)->prefix('other-inflows')
     ->name('other-inflows.')->group(function () {
+
+        Route::get('/create/{type}', 'create')
+            ->where('type', 'onetime|daily|weekly|monthly|quarterly|yearly')
+            ->name('create');
+
         Route::get('archives', 'archives')->name('archives');
         Route::get('restore/{id}', 'restore')->name('restore');
         Route::post('batch-delete', 'batchDelete')->name('batchDelete');
@@ -158,5 +163,5 @@ Route::group(['prefix'=>'portal/inflows', 'middleware'=> ['web', 'type:clientend
         Route::post('/{cipher}/upload', 'upload')->name('upload');
         Route::get('/{cipher}/edit', 'edit')->name('edit');
     });
-    Route::resource('other-inflows', OtherInflowController::class)->except('edit');
+    Route::resource('other-inflows', OtherInflowController::class)->except(['edit', 'create']);
 });

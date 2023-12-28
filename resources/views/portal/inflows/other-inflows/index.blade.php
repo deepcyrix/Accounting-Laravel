@@ -16,10 +16,11 @@
     <div class="btn-list">
       @include('_partials.forms.search')
       @can('create otherinflows')
-      <a href="{{ route('portal.other-inflows.create') }}" class="btn btn-primary store-record">
+      @include('_particles.oi-multi-new', ['side' => 'portal'])
+      {{-- <a href="{{ route('portal.other-inflows.create') }}" class="btn btn-primary store-record">
         <i class="ti ti-plus icon"></i>
         Add New
-      </a>
+      </a> --}}
       @endcan
       @canany(['batch-delete otherinflows','export otherinflows'])
       @include('_partials.drop-actions', ['xlxs' => route('portal.reports.others-xlsx')])
