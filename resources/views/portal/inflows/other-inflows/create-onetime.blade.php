@@ -51,9 +51,6 @@
                     <tbody>
                       <tr>
                         <td class="col-4 trlabel ps-2" style="border: none;">Project/Client Name:</td>
-                        <td class="col-8 ps-2" id="ca_project_readonly" style="display:none;">
-                          <span id="project_readonly_span"></span>
-                        </td>
                         <td class="col-8 p-1" id="ca_project_required" style="border: none;">
                           @include('_partials.forms.fields.projects-dropdown')
                         </td>
@@ -100,14 +97,14 @@
                           </div>
                           <div class="row mb-1" data-bind='foreach: lines'>
                             <div class="col-md-11 col-11">
-                              <div class="input-group">
-                                <div class="flex flex-row me-1">
+                              <div class="input-group row">
+                                <div class="col-8">
                                   <input type="text" data-bind='value: inflow_item' aria-label="Inflow Item" class="form-control @error('inflow_item') is-invalid @enderror" placeholder="Inflow Item" required>
                                   @include('_partials.validation', [
                                     'invalid' => 'enter inflow item'
                                   ])
                                 </div>
-                                <div class="flex flex-row">
+                                <div class="col">
                                   <div class="input-group">
                                       <span class="input-group-text" style="height: 36px; background-color: transparent;">
                                         ₱

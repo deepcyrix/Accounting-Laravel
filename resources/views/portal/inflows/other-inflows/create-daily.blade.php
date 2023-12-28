@@ -51,9 +51,6 @@
                     <tbody>
                       <tr>
                         <td class="col-4 trlabel ps-2" style="border: none;">Project/Client Name:</td>
-                        <td class="col-8 ps-2" id="ca_project_readonly" style="display:none;">
-                          <span id="project_readonly_span"></span>
-                        </td>
                         <td class="col-8 p-1" id="ca_project_required" style="border: none;">
                           @include('_partials.forms.fields.projects-dropdown')
                         </td>
