@@ -51,7 +51,7 @@
                     <tbody>
                       <tr>
                         <td class="col-4 trlabel ps-2" style="border: none;">Project/Client Name:</td>
-                        <td class="col-8 p-1" id="ca_project_required" style="border: none;">
+                        <td class="col-8 p-2" id="ca_project_required" style="border: none;">
                           @include('_partials.forms.fields.projects-dropdown')
                         </td>
                       </tr>
@@ -63,7 +63,7 @@
                       </tr>
                       <tr>
                         <td class="col-4 trlabel ps-2" style="border: none;">Description:</td>
-                        <td class="col-8 p-1" style="border: none;">
+                        <td class="col-8 p-2" style="border: none;">
                           <textarea class="form-control" data-bs-toggle="autosize" name="description" placeholder="Write description here..." style="overflow: hidden; overflow-wrap: break-word; resize: none; height: 56px;" required></textarea>
                           @include('_partials.validation', [
                             'invalid' => 'enter description',
@@ -73,7 +73,7 @@
                       <input type="hidden" name="frequency" value="weekly">
                       <tr id="approx-date-weekly-tr">
                         <td class="col-4 trlabel ps-2" style="border: none;">Weekday:</td>
-                        <td class="col-8 p-1" style="border: none;">
+                        <td class="col-8 p-2" style="border: none;">
                           <select id="weekday-select" name="weekday" class="form-control @error('weekday') is-invalid @enderror" role="select" required>
                             <option selected disabled>Select Weekday</option>
                             <option value="1">Monday</option>
@@ -92,7 +92,7 @@
                       </tr>
                       <tr id="rangedate-tr">
                         <td class="col-4 trlabel ps-2" style="border: none;">Applicable Period:</td>
-                        <td class="col-8 p-1" style="border: none;">
+                        <td class="col-8 p-2" style="border: none;">
                           <input type="text" id="reportrange" class="form-control @error('range_date') is-invalid @enderror" name="range_date" required value="{{ date('Y-m-d') }}">
                           @error('range_date')
                             <span class="invalid-feedback" role="alert">
@@ -151,7 +151,7 @@
                       </tr>
                       <tr>
                         <td class="col-4 trlabel ps-2">Notes:<br><i class="trnorm">(add bank details, etc.)</i></td>
-                        <td class="col-8 p-1">
+                        <td class="col-8 p-2">
                           <textarea class="form-control" data-bs-toggle="autosize" name="notes" placeholder="Write notes here..…" style="overflow: hidden; overflow-wrap: break-word; resize: none; height: 56px;"></textarea>
                           @include('_partials.validation', [ ])
                         </td>

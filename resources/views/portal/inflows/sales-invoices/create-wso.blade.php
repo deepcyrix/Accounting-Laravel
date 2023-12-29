@@ -134,14 +134,14 @@
                             <tr>
                               <td>
                                 <input placeholder="description" data-bind='value: brk_desc'
-                                class="form-control form-control-sm d-inline" style="width: 100%" required/>
+                                class="form-control d-inline" style="width: 100%" required/>
                                  @include('_partials.validation', [
                                     'invalid' => 'enter description'
                                  ])
                               </td>
                               <td>
                                 <input type="text" placeholder="quantity" data-bind='value: brk_qty'
-                                class="form-control form-control-sm d-inline" style="width: 100%"
+                                class="form-control d-inline" style="width: 100%"
                                 onkeypress="validateInput(event)" required/>
                                  @include('_partials.validation', [
                                   'invalid' => 'enter quantity'
