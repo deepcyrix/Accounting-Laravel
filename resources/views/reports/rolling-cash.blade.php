@@ -139,6 +139,9 @@
 								    	@php
 									    	$ba = App\Models\Banking\BankAccount::find($bb);
 									    @endphp
+                      @if(!$ba)
+                        @continue
+                      @endif
 										<tr>
 											<th>{{ $ba->bank_filter }}</th>
 											{{-- @foreach($bankBalances->pluck('date')->unique() as $date) --}}
