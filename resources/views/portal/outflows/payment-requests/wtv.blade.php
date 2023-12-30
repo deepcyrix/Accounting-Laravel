@@ -78,6 +78,9 @@
                               <strong>{{ $message }}</strong>
                             </span>
                           @enderror
+                          @include('_partials.validation', [
+                            'invalid' => 'enter requestor'
+                          ])
                         </td>
                       </tr>
                       <tr>
@@ -89,6 +92,9 @@
                               <strong>{{ $message }}</strong>
                             </span>
                           @enderror
+                          @include('_partials.validation', [
+                            'invalid' => 'enter request date'
+                          ])
                         </td>
                       </tr>
                       <tr>
@@ -167,6 +173,9 @@
                               <strong>{{ $message }}</strong>
                             </span>
                           @enderror
+                          @include('_partials.validation', [
+                            'invalid' => 'enter purpose of your request'
+                          ])
                         </td>
                       </tr>
                       <tr>
@@ -178,11 +187,14 @@
                               <strong>{{ $message }}</strong>
                             </span>
                           @enderror
+                          @include('_partials.validation', [
+                            'invalid' => 'enter required date'
+                          ])
                         </td>
                       </tr>
                       <tr>
                         <td class="col-4 trlabel ps-2">Payee Name:<br><i class="trnorm"><small>(Who will receive the payment? i.e., Name on Check)</small></i></td>
-                        <td class="col-8 p-2">
+                        <td class="col-8 p-1">
                           @include('_partials.forms.fields.vendors-dropdown')
                         </td>
                       </tr>
@@ -217,31 +229,53 @@
                             </div>
                             <div class="row mb-1" data-repeater-item>
                               <div class="col-md-11 col-11">
-                                <div class="input-group">
-                                  <input size="4" type="text" aria-label="Expense Item" name="expense_item" class="form-control @error('expense_item') is-invalid @enderror" placeholder="Expense Item">
-                                  @error('expense_item')
-                                    <span class="invalid-feedback" role="alert">
-                                      <strong>{{ $message }}</strong>
-                                    </span>
-                                  @enderror
-                                  <div class="input-icon">
-                                    <span class="input-icon-addon" style="width:10px">
-                                      ₱
-                                    </span>
-                                    <input type="number" name="expense_item_amt" class="form-control expense_item_amt @error('expense_item_amt') is-invalid @enderror" placeholder="Amount" value="0.00" step="0.1">
-                                    @error('expense_item_amt')
-                                      <span class="invalid-feedback" role="alert">
-                                        <strong>{{ $message }}</strong>
+                                <div class="d-flex flex-column">
+                                  <div class="d-flex flex-row">
+                                    <div class="d-flex flex-column me-1">
+                                      <input type="text" aria-label="Expense Item" name="expense_item" class="form-control @error('expense_item') is-invalid @enderror" placeholder="Expense Item" required>
+                                      @error('expense_item')
+                                        <span class="invalid-feedback" role="alert">
+                                          <strong>{{ $message }}</strong>
+                                        </span>
+                                      @enderror
+                                      @include('_partials.validation', [
+                                        'invalid' => 'enter expense item'
+                                      ])
+                                    </div>
+                                    <div class="input-group">
+                                      <span class="input-group-text" style="height: 36px; background-color: transparent;">
+                                        ₱
                                       </span>
-                                    @enderror
+                                      <input type="number" name="expense_item_amt" class="form-control input-rigth-radius expense_item_amt @error('expense_item_amt') is-invalid @enderror" placeholder="Amount" value="0.00" step="0.1">
+                                      @error('expense_item_amt')
+                                        <span class="invalid-feedback" role="alert">
+                                          <strong>{{ $message }}</strong>
+                                        </span>
+                                      @enderror
+                                      @include('_partials.validation', [
+                                        'invalid' => 'enter amount'
+                                      ])
+                                    </div>
                                   </div>
-                                  <input size="1" type="file" name="expense_item_file" aria-label="Attachment" class="form-control mt-1 @error('expense_item_file') is-invalid @enderror" placeholder="Attachment" required>
-                                  @error('expense_item_file')
-                                    <span class="invalid-feedback" role="alert">
-                                      <strong>{{ $message }}</strong>
-                                    </span>
-                                  @enderror
-                                  <input size="1" type="text" name="expense_item_purpose" aria-label="Purpose" class="form-control mt-1" placeholder="Purpose">
+                                  <div class="d-flex flex-row">
+                                    <div class="d-flex flex-column me-1">
+                                      <input type="file" name="expense_item_file" aria-label="Attachment" class="form-control mt-1 @error('expense_item_file') is-invalid @enderror" placeholder="Attachment" required>
+                                      @error('expense_item_file')
+                                        <span class="invalid-feedback" role="alert">
+                                          <strong>{{ $message }}</strong>
+                                        </span>
+                                      @enderror
+                                      @include('_partials.validation', [
+                                        'invalid' => 'select a file'
+                                      ])
+                                    </div>
+                                    <div>
+                                      <input type="text" name="expense_item_purpose" aria-label="Purpose" class="form-control mt-1" placeholder="Purpose" required>
+                                      @include('_partials.validation', [
+                                        'invalid' => 'enter purpose'
+                                      ])
+                                    </div>
+                                  </div>
                                 </div>
                               </div>
                               <div class="col-md-1 col-1">
@@ -271,12 +305,15 @@
                               <div class="form-group row">
                                 <label class="form-label col-4 col-form-label trline"><i>If <strong class="m-0 p-0">Yes</strong>,&nbsp;</i><strong>ATC:</strong></label>
                                 <div class="col-5">
-                                  <select size="3" name="tax_code_id" class="calfselect" id="taxcode-selector">
+                                  <select size="3" name="tax_code_id" class="form-select calfselect" id="taxcode-selector" required>
                                     <option value="" disabled selected>--Select--</option>
                                     @foreach($taxCodes as $atc)
                                       <option value="{{ $atc->id }}">{{ $atc->atc_entry }}</option>
                                     @endforeach
                                   </select>
+                                  @include('_partials.validation', [
+                                    'invalid' => 'select ATC'
+                                  ])
                                 </div>
                               </div>
                             </div>
@@ -537,33 +574,19 @@
   </script>
   <script type="text/javascript" defer>
     $('#reset-btn').click(function(event) {
-      event.preventDefault();
-      Swal.fire({
-        title: "Are you sure to reset form?",
-        text: "You will lose unsaved changes..",
-        icon: "question",
-        showCancelButton: true,
-        confirmButtonText: "Yes, reset!",
-        cancelButtonText: "No, cancel!",
-        reverseButtons: true,
-        }).then(function(result) {
-        if (result.value) {
-          toastr.success('Form Reset!', 'Success!', { "progressBar": true });
-          $("#prf-form")[0].reset();
-        } else if (result.dismiss === "cancel") {
-        }
-      });
+      toastr.success('Form Reset!', 'Success!', { "progressBar": true });
+      document.getElementById('prf-form').reset();
     });
     $('#draft-btn').click(function() {
       caFlag = $('#ca_selected').val();
       if(caFlag){
         $('#prf_status').val('draft');
-        $("#prf-form")[0].submit();
+        document.getElementById('prf-form').dispatchEvent(new Event('submit'));
       } else {
         var total_amt = parseFloat($('#total_amt_breakdown_inp').val());
         if(total_amt > 0){
           $('#prf_status').val('draft');
-          $("#prf-form")[0].submit();
+          document.getElementById('prf-form').dispatchEvent(new Event('submit'));
         } else {
           toastr.error('Total expense amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
         }
@@ -572,39 +595,13 @@
     $('#submit-btn').click(function() {
       caFlag = $('#ca_selected').val();
       if(caFlag){
-        Swal.fire({
-          title: "Are you sure to submit form?",
-          text: "Confirm to proceed..",
-          icon: "question",
-          showCancelButton: true,
-          confirmButtonText: "Yes, submit!",
-          cancelButtonText: "No, cancel!",
-          reverseButtons: true,
-          }).then(function(result) {
-          if (result.value) {
-            $('#prf_status').val('submitted');
-            $("#prf-form")[0].submit();
-          } else if (result.dismiss === "cancel") {
-          }
-        });
+        $('#prf_status').val('submitted');
+        document.getElementById('prf-form').dispatchEvent(new Event('submit'));
       } else {
         var total_amt = parseFloat($('#total_amt_breakdown_inp').val());
           if(total_amt > 0){
-            Swal.fire({
-              title: "Are you sure to submit form?",
-              text: "Confirm to proceed..",
-              icon: "question",
-              showCancelButton: true,
-              confirmButtonText: "Yes, submit!",
-              cancelButtonText: "No, cancel!",
-              reverseButtons: true,
-              }).then(function(result) {
-              if (result.value) {
-                $('#prf_status').val('submitted');
-                $("#prf-form")[0].submit();
-              } else if (result.dismiss === "cancel") {
-              }
-            });
+            $('#prf_status').val('submitted');
+            document.getElementById('prf-form').dispatchEvent(new Event('submit'));
           } else {
             toastr.error('Total expense amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
           }
