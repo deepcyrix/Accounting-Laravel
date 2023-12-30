@@ -170,7 +170,7 @@
     var id = $(this).find(':selected').val();
     $.ajax({
         type: 'GET',
-        url: '/get-project-terms/' + id,
+        url: route('project.terms', id),
     }).then(function (response) {
       var vendor_id = response.project.vendor_id;
       var drop_vendor_id = $('#vendor-select').val();
@@ -282,7 +282,7 @@
     modal.find('.modal-title').text('Update Vendor Details');
     modal.find('#form-submit-btn').text('Update Vendor');
 
-    $.get(route('vendors.getDetails', vendor_id), function(data) {
+    $.get(route('vendor.fetch', vendor_id), function(data) {
       var vendorType = (data.vendor.company_name && data.vendor.first_name == null) ? 'corp' : 'ind';
       modal.find('#vendor-type').val(vendorType).trigger('change');
 

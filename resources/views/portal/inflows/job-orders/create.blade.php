@@ -291,7 +291,7 @@ var ItemLine = function() {
   self.item.subscribe(function (serviceItemId) {
     if (serviceItemId) {
       $.ajax({
-        url: '/get-service-details/' + serviceItemId,
+        url: route('service.fetch', serviceItemId),
         method: 'GET',
         dataType: 'json',
         success: function (data) {

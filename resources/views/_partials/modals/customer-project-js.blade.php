@@ -15,7 +15,7 @@
   var preloadedData;
   function loadInitialData() {
     $.ajax({
-      url: '/get-customers',
+      url: route('customers.fetch'),
       dataType: 'json',
       success: function (data) {
         preloadedData = data; // Store the data in the variable
@@ -60,8 +60,6 @@
     setDefaultProject({{ request()->get('project_id') }})
   @endif
 
-
-
   function displayCustomerResponse(response) {
     toggleCustomerInfo('#span-tin', 'TIN', response.customer.tin);
     toggleCustomerInfo('#span-email', 'Email', response.customer.email);
@@ -87,7 +85,7 @@
     const customer_id = $id;
     $.ajax({
       type: 'GET',
-      url: '/get-customer-details/' + customer_id,
+      url: route('customer.fetch', customer_id),
     }).then(function(response) {
       custElmt.val(response.customer.id).trigger('change');
       $('#customer-details').removeClass('d-none');
@@ -326,7 +324,7 @@
     modal.find('.modal-title').text('Update Customer Details');
     modal.find('#form-submit-btn').text('Update Customer');
 
-    $.get(route('customers.getDetails', customer_id), function(data) {
+    $.get(route('customer.fetch', customer_id), function(data) {
       var customerType = (data.customer.company_name && data.customer.first_name == null) ? 'corp' : 'ind';
       modal.find('#customer-type').val(customerType).trigger('change');
 

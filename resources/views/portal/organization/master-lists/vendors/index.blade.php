@@ -153,7 +153,7 @@
     modal.find('#form-submit-btn').text('Update Vendor');
 
 
-    $.get(route('vendors.getDetails', vendor_id), function(data) {
+    $.get(route('vendor.fetch', vendor_id), function(data) {
       var vendorType = (data.vendor.company_name && data.vendor.first_name == null) ? 'corp' : 'ind';
       modal.find('#vendor-type').val(vendorType).trigger('change');
 

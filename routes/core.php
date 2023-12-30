@@ -26,34 +26,42 @@ use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth', 'verified', 'caffeinated'])->group(function () {
     Route::get('/get-customers', [InterfaceController::class, 'getCustomers'])
-        ->name('customers.getCustomers');
+        ->name('customers.fetch');
 
     Route::get('/get-customer-details/{id}', [InterfaceController::class, 'getCustomer'])
-        ->name('customers.getDetails');
+        ->name('customer.fetch');
 
     Route::get('/get-vendors', [InterfaceController::class, 'getVendors'])
-        ->name('vendors.getVendors');
+        ->name('vendors.fetch');
 
     Route::get('/get-vendor-details/{id}', [InterfaceController::class, 'getVendor'])
-        ->name('vendors.getDetails');
+        ->name('vendor.fetch');
 
     Route::get('/get-signatories/{type}', [InterfaceController::class, 'getSignatories'])
         ->name('signatories.fetch');
 
-    Route::get('/get-module-signatories/{type}/{entry}', [InterfaceController::class, 'getEntrySignatories'])->name('signatories.entryFetch');
+    Route::get('/get-module-signatories/{type}/{entry}', [InterfaceController::class, 'getEntrySignatories'])->name('modules.signatories');
 
     Route::get('/save-signatories/{type}', [InterfaceController::class, 'saveSignatories'])
         ->name('signatories.store');
 
-    Route::get('/get-projects/{customerId?}', [InterfaceController::class, 'getProjects']);
-    Route::get('/vendor/get-projects/{vendorId?}', [InterfaceController::class, 'getVendorProjects']);
-    Route::get('/get-serviceItems/{projectId?}', [InterfaceController::class, 'getServiceItems']);
+    Route::get('/get-projects/{customerId?}', [InterfaceController::class, 'getProjects'])
+        ->name('customers.projects');
+    Route::get('/vendor/get-projects/{vendorId?}', [InterfaceController::class, 'getVendorProjects'])
+        ->name('vendors.projects');
+    Route::get('/get-serviceItems/{projectId?}', [InterfaceController::class, 'getServiceItems'])
+        ->name('projects.serviceItems');
 
-    Route::get('/get-project-details/{id}', [InterfaceController::class, 'getProject']);
-    Route::get('/get-project-terms/{id}', [InterfaceController::class, 'getProjectTerms']);
-    Route::get('/get-contract-terms/{id}', [InterfaceController::class, 'getContractTerms']);
-    Route::get('/get-service-details/{id}', [InterfaceController::class, 'getServiceDetails']);
-    Route::get('/get-term-amount/{id}', [InterfaceController::class, 'getTermAmount']);
+    Route::get('/get-project-details/{id}', [InterfaceController::class, 'getProject'])
+        ->name('project.fetch');
+    Route::get('/get-project-terms/{id}', [InterfaceController::class, 'getProjectTerms'])
+        ->name('project.terms');
+    Route::get('/get-contract-terms/{id}', [InterfaceController::class, 'getContractTerms'])
+        ->name('contract.terms');
+    Route::get('/get-service-details/{id}', [InterfaceController::class, 'getServiceDetails'])
+        ->name('service.fetch');
+    Route::get('/get-term-amount/{id}', [InterfaceController::class, 'getTermAmount'])
+        ->name('term.amount');
 });
 
 //ADMIN GROUP

@@ -389,7 +389,7 @@ var ItemLine = function() {
   self.item.subscribe(function (serviceItemId) {
     if (serviceItemId) {
       $.ajax({
-        url: '/get-service-details/' + serviceItemId,
+        url: route('service.fetch', serviceItemId),
         method: 'GET',
         dataType: 'json',
         success: function (data) {
@@ -660,13 +660,13 @@ var ItemTotal = function() {
   })
 
   self.draftForm = function() {
-    
+
       var errorMessages = self.errors().map(function(error) {
         return error['messages'];
       });
       var uniqueMessages = [...new Set(errorMessages.flat())];
       if(self.grandTotal() > 0){
-        if (self.errors().every(function(value) { return value['length'] === 0 })) { 
+        if (self.errors().every(function(value) { return value['length'] === 0 })) {
           self.invStatus('draft');
           document.getElementById('invoice-form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
         }
@@ -684,7 +684,7 @@ var ItemTotal = function() {
       });
       var uniqueMessages = [...new Set(errorMessages.flat())];
       if(self.grandTotal() > 0){
-        if (self.errors().every(function(value) { return value['length'] === 0 })) { 
+        if (self.errors().every(function(value) { return value['length'] === 0 })) {
           var downs = $.map(self.downlines(), function(down) {
             return {
               dwn_desc: down.dwn_desc(),
@@ -707,7 +707,7 @@ var ItemTotal = function() {
       toastr.success('Form Reset!', 'Success!', { "progressBar": true });
       document.getElementById('invoice-form').reset()
     }
-    
+
     self.clearSelection = function() {
       // Check if the selected option is the default caption
       if (self.atcPercent() === 0) {
