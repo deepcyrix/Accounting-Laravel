@@ -137,7 +137,7 @@
     const vendor_id = $id;
     $.ajax({
       type: 'GET',
-      url: '/get-vendor-details/' + vendor_id,
+      url: route('vendor.fetch', vendor_id),
     }).then(function(response) {
       // var selectedOption = new Option(response.vendor.entry, response.vendor.id, true, true);
       // select2Element.append(selectedOption).trigger('change');
@@ -188,7 +188,7 @@
       editLink.toggle(true);
     }
     $.ajax({
-      url: '/get-vendor-details/' + selectedValue,
+      url: route('vendor.fetch', selectedValue),
       type: 'GET',
       success: function(response) {
         displayResponse(response);

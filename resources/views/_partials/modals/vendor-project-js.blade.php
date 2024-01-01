@@ -84,10 +84,10 @@
   }
 
   function setDefaultVendor($id) {
-    const payee_id = $id;
+    const vendor_id = $id;
     $.ajax({
       type: 'GET',
-      url: '/get-vendor-details/' + payee_id,
+      url: route('vendor.fetch', vendor_id),
     }).then(function(response) {
       vendElmt.val(response.payee.id).trigger('change');
       $('#payee-details').removeClass('d-none');
@@ -157,14 +157,14 @@
 
   // Selection Changes
   vendElmt.on('select2:select', function(e) {
-    const payee_id = e.params.data.id;
+    const vendor_id = e.params.data.id;
     $('#payee-details').removeClass('d-none');
     var editLink = $('#edit-link');
     if (!editLink.is(":visible")) {
       editLink.toggle(true);
     }
     $.ajax({
-      url: '/get-vendor-details/' + payee_id,
+      url: route('vendor.fetch', vendor_id),
       type: 'GET',
       success: function(response) {
         displayVendorResponse(response);
@@ -173,7 +173,7 @@
         console.error(error);
       }
     });
-    getProjects(payee_id);
+    getProjects(vendor_id);
     setProjectFromModel();
   });
 
