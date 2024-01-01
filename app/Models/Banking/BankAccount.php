@@ -8,6 +8,7 @@ use App\Models\Organization;
 use App\Models\Scopes\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Kyslik\ColumnSortable\Sortable;
 
 class BankAccount extends Model
@@ -15,6 +16,7 @@ class BankAccount extends Model
     use HasFactory;
     use Searchable;
     use Sortable;
+    use SoftDeletes;
 
     protected $fillable = [
         'organization_id',
@@ -150,5 +152,20 @@ class BankAccount extends Model
     public function scopeOrganizationWide($query)
     {
         return $query->where('organization_id', auser()->active_organization_id);
+    }
+
+    public static function boot()
+    {
+        parent::boot();
+
+        static::deleting(function ($model) {
+
+        });
+
+        static::forceDeleted(function ($model) {
+            $model->balances()?->delete();
+            $model->transactions()?->delete();
+            $model->bankStatements()?->delete();
+        });
     }
 }

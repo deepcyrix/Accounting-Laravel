@@ -285,22 +285,7 @@ class BankTransactionController extends Controller
                 ->route(userside() . '.bank-transactions.index')
                 ->withWarning('Cannot Delete Transaction when confirmed');
         }
-        $runningEntry = BankBalance::accountWide($bt->bankAccount->id)
-            ->dateWide($bt->date) //get runing entry by date
-            ->whereStatus('running')->latest()->first();
         $bt->delete();
-
-        $replaceBalance = BankTransaction::where('date', $bt->date)
-            ->where('bank_account_id', $bt->bank_account_id)
-            ->latest()
-            ->first();
-
-        $runningEntry->balance = $replaceBalance->balance ?? 0;
-        $runningEntry->save();
-
-        if ($runningEntry->balance == 0) {
-            $runningEntry->delete();
-        }
 
         return redirect()
             ->route(userside() . '.bank-transactions.index')
@@ -314,6 +299,14 @@ class BankTransactionController extends Controller
         $bts = BankTransaction::find($bulkids);
 
         foreach ($bts as $bt) {
+            $confirmedEntry = BankBalance::accountWide($bt->bankAccount->id)
+                ->dateWide($bt->date) //get runing entry by date
+                ->whereStatus('confirmed')->latest()->first();
+            if ($confirmedEntry) {
+                return redirect()
+                    ->route(userside() . '.bank-transactions.index')
+                    ->withWarning('Cannot Delete Transaction when confirmed');
+            }
             $bt->delete();
         }
 

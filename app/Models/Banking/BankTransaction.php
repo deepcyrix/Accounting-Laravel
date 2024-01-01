@@ -196,6 +196,23 @@ class BankTransaction extends Model
 
         static::deleting(function ($model) {
             $model->attachments()->delete();
+
+            $runningEntry = BankBalance::accountWide($model->bankAccount->id)
+                ->dateWide($model->date) //get runing entry by date
+                ->whereStatus('running')->latest()->first();
+
+            $replaceBalance = BankTransaction::where('date', $model->date)
+                ->where('bank_account_id', $model->bank_account_id)
+                ->where('id','!=',$model->id)
+                ->latest()
+                ->first();
+
+            $runningEntry->balance = $replaceBalance->balance ?? 0;
+            $runningEntry->save();
+
+            if ($runningEntry->balance == 0) {
+                $runningEntry->delete();
+            }
         });
 
         static::creating(function ($model) {
