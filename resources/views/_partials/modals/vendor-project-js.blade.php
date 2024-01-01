@@ -8,15 +8,12 @@
     width: '100%',
     placeholder: "Select Project",
   });
-  if ($('.serviceselect').length > 0) {
-    getServiceItems();
-  }
   getProjects();
 
   var preloadedData;
   function loadInitialData() {
     $.ajax({
-      url: '/get-vendors',
+      url: route('vendors.fetch'),
       dataType: 'json',
       success: function (data) {
         preloadedData = data; // Store the data in the variable
@@ -89,12 +86,13 @@
       type: 'GET',
       url: route('vendor.fetch', vendor_id),
     }).then(function(response) {
-      vendElmt.val(response.payee.id).trigger('change');
+      console.log(response);
+      vendElmt.val(response.vendor.id).trigger('change');
       $('#payee-details').removeClass('d-none');
-      var editLink = $('#edit-link');
-      if (!editLink.is(":visible")) {
-        editLink.toggle(true);
-      }
+      // var editLink = $('#edit-link');
+      // if (!editLink.is(":visible")) {
+      //   editLink.toggle(true);
+      // }
       displayVendorResponse(response);
     });
   }
@@ -128,7 +126,7 @@
 
   function getProjects(payeeId) {
     $.ajax({
-      url: '/vendor/get-projects/' + payeeId,
+      url: route('vendors.projects', payeeId),
       method: 'GET',
       dataType: 'json',
       success: function (data) {
@@ -179,18 +177,17 @@
 
   projElmt.on('change', function () {
     var id = $(this).find(':selected').val();
-    $('#term-add').removeClass('d-none');
-    $('#project-edit').removeClass('d-none');
-    $('#project-dd').removeClass('col-12');
-    $('#project-dd').addClass('col-10');
     $.ajax({
         type: 'GET',
-        url: route('project.terms', id),
+        url: route('project.fetch', id),
     }).then(function (response) {
-      var payee_id = response.project.payee_id;
-      var drop_payee_id = $('#vendor-select').val();
-      if(payee_id != null || drop_payee_id != payee_id) {
-        setDefaultVendor(payee_id);
+      // console.log(response);
+      var vendor_id = response.vendor_id;
+      var drop_vendor_id = vendElmt.val();
+
+      console.log(vendor_id);
+      if(vendor_id != null || drop_vendor_id != vendor_id) {
+        setDefaultVendor(vendor_id);
       }
     });
   })

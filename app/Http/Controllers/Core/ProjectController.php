@@ -135,6 +135,7 @@ class ProjectController extends Controller
         $project->amount = $request->amount ?? 0;
         $project->remarks = $request->remarks;
         $project->customer_id = $request->customer_id;
+        $project->vendor_id = $request->vendor_id;
         $project->save();
 
         return response()->json([
@@ -149,6 +150,7 @@ class ProjectController extends Controller
         $project->name = $request->name;
         $project->organization_id = auser()->active_organization_id;
         $project->customer_id = $request->customer_id;
+        $project->vendor_id = $request->vendor_id;
         // $project->start = $request->start;
         // $project->due = $request->due;
         $project->amount = $request->amount ?? 0;
