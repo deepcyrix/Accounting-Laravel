@@ -74,7 +74,7 @@ class InterfaceController extends Controller
         ]);
     }
 
-    public function getProjects($customerId)
+    public function getProjects($customerId = null)
     {
         if ($customerId != 'undefined') {
             $options = Project::organizationWide()
@@ -94,9 +94,9 @@ class InterfaceController extends Controller
         return response()->json($formattedOptions);
     }
 
-    public function getVendorProjects($vendorId)
+    public function getVendorProjects($vendorId = null)
     {
-        if ($vendorId != 'undefined') {
+        if ($vendorId != null) {
             $options = Project::organizationWide()
                 ->vendorWide($vendorId)->get();
         } else {

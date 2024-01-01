@@ -7,7 +7,7 @@ $(document).ready(function() {
     var unit_cost = $('.unitcost');
     $.ajax({
         type: 'GET',
-        url: '/get-term-amount/' + id,
+        url: route('term.amount', id),
     }).then(function (response) {
       unit_cost.val(response.amount).trigger('change');
     });

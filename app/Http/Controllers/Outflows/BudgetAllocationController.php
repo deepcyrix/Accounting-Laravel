@@ -72,20 +72,55 @@ class BudgetAllocationController extends Controller
         );
     }
 
-    public function create()
+    // public function create()
+    // {
+    //     $this->authorize('create', $this->moduleClass);
+    //     $organization = $this->getOrganization();
+    //     $breadcrumbs = [
+    //         ['link' => '/', 'name' => 'Home'],
+    //         ['name' => 'Documents'],
+    //         ['link' =>  route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
+    //         ['name' => "Create $this->ucModuleSingle Entry for $organization->name"],
+    //     ];
+
+    //     return view(
+    //         $this->getReturnPath('create', 1),
+    //         compact('breadcrumbs', 'organization')
+    //     );
+    // }
+
+    public function create($type)
     {
+        $frequencies = [
+            'onetime' => 'create-onetime',
+            'daily' => 'create-daily',
+            'weekly' => 'create-weekly',
+            'monthly' => 'create-monthly',
+            'quarterly' => 'create-quarterly',
+            'yearly' => 'create-yearly',
+        ];
+
+        if (!array_key_exists($type, $frequencies)) {
+            abort(404); // or handle invalid types as needed
+        }
+        $frequency = ucfirst($type);
         $this->authorize('create', $this->moduleClass);
         $organization = $this->getOrganization();
         $breadcrumbs = [
             ['link' => '/', 'name' => 'Home'],
             ['name' => 'Documents'],
-            ['link' =>  route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
-            ['name' => "Create $this->ucModuleSingle Entry for $organization->name"],
+            ['link'=> route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
+            ['name'=> "Create $frequency $this->ucModuleSingle Entry for $organization->name"],
         ];
+        $signatories = DefaultSignatory::organizationWide()
+                ->typeWide($this->kbModulePlural)
+                ->get()->sortBy('level');
+        // $projects = Project::organizationWide()->get();
 
+        $viewPath = $frequencies[$type];
         return view(
-            $this->getReturnPath('create', 1),
-            compact('breadcrumbs', 'organization')
+            $this->getReturnPath($viewPath, 1),
+            compact('breadcrumbs', 'organization', 'signatories')
         );
     }
 
@@ -143,17 +178,22 @@ class BudgetAllocationController extends Controller
             // Check if approx_date is within range_date if provided
             $startDate = null;
             $endDate = null;
-            if (!empty($request->approx_date) && !empty($request->range_date)) {
+            if (!empty($request->range_date)) {
                 $rangeParts = getRangePeriod($request->range_date);
                 $startDate = Carbon::parse($rangeParts[0]);
                 $endDate = Carbon::parse($rangeParts[1]);
-                $approxDate = Carbon::parse($request->approx_date);
+
+                $approxDate = $startDate;
+                if(!empty($request->approx_date)) {
+                    $approxDate = Carbon::parse($request->approx_date);
+                }
 
                 if (!$approxDate->between($startDate, $endDate)) {
                     return redirect()->back()
-                        ->withDanger('Expected date should be within the range date');
+                        ->withDanger('Expected date should be within the range date.');
                 }
             }
+
             switch($request->frequency) {
                 case 'onetime':
                     $this->storeAllocation($request, $request->approx_date);

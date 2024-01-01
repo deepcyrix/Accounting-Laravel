@@ -6,7 +6,7 @@
 
     function loadSignatories() {
       $.ajax({
-        url: '/get-signatories/' + doctype,
+        url: route('signatories.fetch', doctype),
         method: 'GET',
         dataType: 'json',
         success: function (data) {

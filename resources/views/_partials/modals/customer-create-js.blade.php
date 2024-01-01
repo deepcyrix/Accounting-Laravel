@@ -130,7 +130,7 @@
     const project_id = $id;
       $.ajax({
         type: 'GET',
-        url: '/get-project-details/' + project_id,
+        url: route('project.fetch', project_id),
       }).then(function (data) {
         projElmt.val(data.id).trigger('change');
       });
@@ -253,7 +253,7 @@
     modal.find('.modal-title').text('Update Customer Details');
     modal.find('#form-submit-btn').text('Update Customer');
 
-    $.get(route('customers.getDetails', cust_id), function(data) {
+    $.get(route('customer.fetch', cust_id), function(data) {
       console.log(data);
       var customerType = (data.customer.company_name && data.customer.first_name == null) ? 'corp' : 'ind';
       modal.find('#customer-type').val(customerType).trigger('change');

@@ -431,7 +431,7 @@ var ItemLine = function(rootViewModel) {
   self.item.subscribe(function (serviceItemId) {
     if (serviceItemId) {
       $.ajax({
-        url: '/get-service-details/' + serviceItemId,
+        url: route('service.fetch', serviceItemId),
         method: 'GET',
         dataType: 'json',
         success: function (data) {
@@ -776,7 +776,7 @@ var ItemTotal = function() {
         if (result.value) {
           toastr.success('Form Reset!', 'Success!', { "progressBar": true });
           document.getElementById('invoice-form').reset()
-        } 
+        }
       });
     }
     self.clearSelection = function() {

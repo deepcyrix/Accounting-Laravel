@@ -127,7 +127,7 @@
     const project_id = $id;
       $.ajax({
         type: 'GET',
-        url: '/get-project-details/' + project_id,
+        url: route('project.fetch', project_id),
       }).then(function (data) {
         projElmt.val(data.id).trigger('change');
       });
@@ -137,7 +137,7 @@
     const vendor_id = $id;
     $.ajax({
       type: 'GET',
-      url: '/get-vendor-details/' + vendor_id,
+      url: route('vendor.fetch', vendor_id),
     }).then(function(response) {
       // var selectedOption = new Option(response.vendor.entry, response.vendor.id, true, true);
       // select2Element.append(selectedOption).trigger('change');
@@ -170,7 +170,7 @@
     var id = $(this).find(':selected').val();
     $.ajax({
         type: 'GET',
-        url: '/get-project-terms/' + id,
+        url: route('project.terms', id),
     }).then(function (response) {
       var vendor_id = response.project.vendor_id;
       var drop_vendor_id = $('#vendor-select').val();
@@ -188,7 +188,7 @@
       editLink.toggle(true);
     }
     $.ajax({
-      url: '/get-vendor-details/' + selectedValue,
+      url: route('vendor.fetch', selectedValue),
       type: 'GET',
       success: function(response) {
         displayResponse(response);
@@ -282,7 +282,7 @@
     modal.find('.modal-title').text('Update Vendor Details');
     modal.find('#form-submit-btn').text('Update Vendor');
 
-    $.get(route('vendors.getDetails', vendor_id), function(data) {
+    $.get(route('vendor.fetch', vendor_id), function(data) {
       var vendorType = (data.vendor.company_name && data.vendor.first_name == null) ? 'corp' : 'ind';
       modal.find('#vendor-type').val(vendorType).trigger('change');
 

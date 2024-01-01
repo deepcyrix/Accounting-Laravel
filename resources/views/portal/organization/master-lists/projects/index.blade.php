@@ -161,7 +161,7 @@
   $('.project-edit').on('click', function () {
       var id = $(this).data('id');
       var cipher = $(this).data('cipher');
-      $.get(`/get-project-details/${id}`, function (data) {
+      $.get(route('project.fetch', id), function (data) {
         if(data.customer_id){
           $('#type').val('customer').trigger('change');
         }

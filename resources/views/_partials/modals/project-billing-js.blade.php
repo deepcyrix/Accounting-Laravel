@@ -80,7 +80,7 @@
       const project_id = $id;
       $.ajax({
         type: 'GET',
-        url: '/get-project-terms/' + project_id,
+        url: route('project.terms', project_id),
       }).then(function(response) {
         select2Project.val(response.project.id).trigger('change');
       });
@@ -110,7 +110,7 @@
       $('#project-dd').addClass('col-10');
       $.ajax({
           type: 'GET',
-          url: '/get-project-terms/' + id,
+          url: route('project.terms', id),
       }).then(function (response) {
         var element = document.getElementById('project_amt');
         if (element !== null) {
@@ -172,7 +172,7 @@
 
     $('#project-edit').on('click', function () {
       var id = select2Project.find(':selected').val()
-      $.get(`/get-project-details/${id}`, function (data) {
+      $.get(route('project.fetch', id), function (data) {
         $('#project-name').val(data.name)
         $('#project-start-date').val(data.formattedStart)
         $('#project-due-date').val(data.formattedDue)

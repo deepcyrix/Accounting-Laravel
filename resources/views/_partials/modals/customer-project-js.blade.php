@@ -15,7 +15,7 @@
   var preloadedData;
   function loadInitialData() {
     $.ajax({
-      url: '/get-customers',
+      url: route('customers.fetch'),
       dataType: 'json',
       success: function (data) {
         preloadedData = data; // Store the data in the variable
@@ -60,8 +60,6 @@
     setDefaultProject({{ request()->get('project_id') }})
   @endif
 
-
-
   function displayCustomerResponse(response) {
     toggleCustomerInfo('#span-tin', 'TIN', response.customer.tin);
     toggleCustomerInfo('#span-email', 'Email', response.customer.email);
@@ -87,7 +85,7 @@
     const customer_id = $id;
     $.ajax({
       type: 'GET',
-      url: '/get-customer-details/' + customer_id,
+      url: route('customer.fetch', customer_id),
     }).then(function(response) {
       custElmt.val(response.customer.id).trigger('change');
       $('#customer-details').removeClass('d-none');
@@ -148,7 +146,7 @@
     const project_id = $id;
       $.ajax({
         type: 'GET',
-        url: '/get-project-details/' + project_id,
+        url: route('project.fetch', project_id),
       }).then(function (data) {
         projElmt.val(data.id).trigger('change');
       });
@@ -185,7 +183,7 @@
     $('#project-dd').addClass('col-10');
     $.ajax({
         type: 'GET',
-        url: '/get-project-terms/' + id,
+        url: route('project.terms', id),
     }).then(function (response) {
       var customer_id = response.project.customer_id;
       var drop_customer_id = $('#customer-select').val();
@@ -326,7 +324,7 @@
     modal.find('.modal-title').text('Update Customer Details');
     modal.find('#form-submit-btn').text('Update Customer');
 
-    $.get(route('customers.getDetails', customer_id), function(data) {
+    $.get(route('customer.fetch', customer_id), function(data) {
       var customerType = (data.customer.company_name && data.customer.first_name == null) ? 'corp' : 'ind';
       modal.find('#customer-type').val(customerType).trigger('change');
 
@@ -399,7 +397,7 @@
 
     $("#project-edit").on('click', function(){
       var id = projElmt.find(':selected').val();
-      $.get(`/get-project-details/${id}`, function (data) {
+      $.get(route('project.fetch', id), function (data) {
         window.location.href = route('portal.projects.show',data.vaultCode)
       });
     });

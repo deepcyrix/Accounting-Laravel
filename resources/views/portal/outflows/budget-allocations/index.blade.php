@@ -15,10 +15,11 @@
     <div class="btn-list">
       @include('_partials.forms.search')
       @can('create budgetallocations')
-      <a href="{{ route('portal.budget-allocations.create') }}" class="btn btn-primary store-record">
+      {{-- <a href="{{ route('portal.budget-allocations.create') }}" class="btn btn-primary store-record">
         <i class="ti ti-plus icon"></i>
         Add New
-      </a>
+      </a> --}}
+      @include('_particles.ba-multi-new', ['side' => 'portal'])
       @endcan
       @canany(['batch-delete budgetallocations','export budgetallocations'])
       @include('_partials.drop-actions', ['xlxs' => route('portal.reports.budget-xlsx')])
