@@ -131,6 +131,7 @@ class OtherInflowController extends Controller
         $projects = Project::organizationWide()->get();
 
         $viewPath = $frequencies[$type];
+
         return view(
             $this->getReturnPath($viewPath, 1),
             compact('breadcrumbs', 'organization', 'projects', 'signatories')
@@ -197,7 +198,7 @@ class OtherInflowController extends Controller
                 $endDate = Carbon::parse($rangeParts[1]);
 
                 $expectedDate = $startDate;
-                if(!empty($request->expected_date)) {
+                if (!empty($request->expected_date)) {
                     $expectedDate = Carbon::parse($request->expected_date);
                 }
 

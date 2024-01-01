@@ -118,6 +118,7 @@ class BudgetAllocationController extends Controller
         // $projects = Project::organizationWide()->get();
 
         $viewPath = $frequencies[$type];
+
         return view(
             $this->getReturnPath($viewPath, 1),
             compact('breadcrumbs', 'organization', 'signatories')
@@ -184,7 +185,7 @@ class BudgetAllocationController extends Controller
                 $endDate = Carbon::parse($rangeParts[1]);
 
                 $approxDate = $startDate;
-                if(!empty($request->approx_date)) {
+                if (!empty($request->approx_date)) {
                     $approxDate = Carbon::parse($request->approx_date);
                 }
 

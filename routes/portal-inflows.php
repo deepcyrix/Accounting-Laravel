@@ -146,7 +146,6 @@ Route::group(['prefix'=>'portal/inflows', 'middleware'=> ['web', 'type:clientend
 
     Route::controller(OtherInflowController::class)->prefix('other-inflows')
     ->name('other-inflows.')->group(function () {
-
         Route::get('/create/{type}', 'create')
             ->where('type', 'onetime|daily|weekly|monthly|quarterly|yearly')
             ->name('create');

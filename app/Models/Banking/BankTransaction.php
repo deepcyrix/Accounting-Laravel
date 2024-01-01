@@ -132,10 +132,9 @@ class BankTransaction extends Model
         ->first();
 
         // If there is a previous transaction, return its balance; otherwise, return 0
-        if($previousTransaction){
+        if ($previousTransaction) {
             return $previousTransaction ? $previousTransaction->balance : 0;
-        }
-        else{
+        } else {
             return $beginning->balance;
         }
     }
@@ -201,9 +200,9 @@ class BankTransaction extends Model
                 ->dateWide($model->date) //get runing entry by date
                 ->whereStatus('running')->latest()->first();
 
-            $replaceBalance = BankTransaction::where('date', $model->date)
+            $replaceBalance = self::where('date', $model->date)
                 ->where('bank_account_id', $model->bank_account_id)
-                ->where('id','!=',$model->id)
+                ->where('id', '!=', $model->id)
                 ->latest()
                 ->first();
 
