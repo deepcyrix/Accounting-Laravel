@@ -146,7 +146,7 @@
     const project_id = $id;
       $.ajax({
         type: 'GET',
-        url: '/get-project-details/' + project_id,
+        url: route('project.fetch', project_id),
       }).then(function (data) {
         projElmt.val(data.id).trigger('change');
       });
@@ -183,7 +183,7 @@
     $('#project-dd').addClass('col-10');
     $.ajax({
         type: 'GET',
-        url: '/get-project-terms/' + id,
+        url: route('project.terms', id),
     }).then(function (response) {
       var customer_id = response.project.customer_id;
       var drop_customer_id = $('#customer-select').val();
@@ -397,7 +397,7 @@
 
     $("#project-edit").on('click', function(){
       var id = projElmt.find(':selected').val();
-      $.get(`/get-project-details/${id}`, function (data) {
+      $.get(route('project.fetch', id), function (data) {
         window.location.href = route('portal.projects.show',data.vaultCode)
       });
     });

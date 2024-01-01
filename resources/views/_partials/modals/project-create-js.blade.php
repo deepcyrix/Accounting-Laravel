@@ -65,7 +65,7 @@
       // if (select2Project.find("option[value='" + project_id + "']").length === 0) {
         $.ajax({
           type: 'GET',
-          url: '/get-project-details/' + project_id,
+          url: route('project.fetch', project_id),
         }).then(function (data) {
           // var selectedOption = new Option(data.name, data.id, true, true);
           // select2Project.append(selectedOption).trigger('change');
@@ -83,7 +83,7 @@
       $('#project-dd').addClass('col-10');
       $.ajax({
           type: 'GET',
-          url: '/get-project-details/' + id,
+          url: route('project.fetch', id),
       }).then(function (data) {
         var element = document.getElementById('project_amt');
         if (element !== null) {
@@ -95,31 +95,9 @@
       });
     })
 
-    // $('#project-edit').on('click', function () {
-    //   var id = select2Project.find(':selected').val()
-    //   $.get(`/get-project-details/${id}`, function (data) {
-    //     $('#project-name').val(data.name)
-    //     $('#project-start-date').val(data.formattedStart)
-    //     $('#project-due-date').val(data.formattedDue)
-    //     $('#amount').val(data.amount)
-    //     $('#remarks').val(data.remarks)
-    //   })
-    //   $('#project-submit-btn').html('Update Project')
-    //   $('#project-title').html('Update Project')
-    //   $('#project-create-form').attr('action', route('core.projects.ajaxUpdate'));
-
-    //   $('<input>').attr({
-    //     type: 'hidden',
-    //     name: 'project_id',
-    //     value: id,
-    //     id: 'project-id'
-    //   }).appendTo('#project-create-form')
-    // })
-
     $("#project-edit").on('click', function(){
       var id = select2Project.find(':selected').val();
-      $.get(`/get-project-details/${id}`, function (data) {
-        // window.location.href = `/portal/master-lists/projects?search=${data.name}`;
+      $.get(route('project.fetch', id), function (data) {
         window.location.href = route('portal.projects.show',data.vaultCode)
       });
     });

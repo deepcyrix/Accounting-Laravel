@@ -148,7 +148,7 @@
     const project_id = $id;
       $.ajax({
         type: 'GET',
-        url: '/get-project-details/' + project_id,
+        url: route('project.fetch', project_id),
       }).then(function (data) {
         projElmt.val(data.id).trigger('change');
       });
@@ -349,7 +349,7 @@
 
     $("#project-edit").on('click', function(){
       var id = projElmt.find(':selected').val();
-      $.get(`/get-project-details/${id}`, function (data) {
+      $.get(route('project.fetch', id), function (data) {
         window.location.href = route('portal.projects.show',data.vaultCode)
       });
     });

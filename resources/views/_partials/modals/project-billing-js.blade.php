@@ -172,7 +172,7 @@
 
     $('#project-edit').on('click', function () {
       var id = select2Project.find(':selected').val()
-      $.get(`/get-project-details/${id}`, function (data) {
+      $.get(route('project.fetch', id), function (data) {
         $('#project-name').val(data.name)
         $('#project-start-date').val(data.formattedStart)
         $('#project-due-date').val(data.formattedDue)
