@@ -356,7 +356,13 @@
 @endsection
 
 @section('page-scripts')
-@include('_partials.validation-js')
+  @include('_partials.validation-js')
   <script src="{{ asset('doi/js/scripts/functions/doc-loadprint.js') }}"></script>
   <script src="{{ asset('doi/js/scripts/functions/doc-dynamic-text.js') }}"></script>
+  @include('_partials.validation-js')
+  <script>
+    $('#form-submit-btn').click(function() {
+      document.getElementById('entityUploadForm').dispatchEvent(new Event('submit'));
+    });
+  </script>
 @endsection

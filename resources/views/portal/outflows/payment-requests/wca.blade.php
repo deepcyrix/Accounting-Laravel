@@ -60,6 +60,9 @@
                               <strong>{{ $message }}</strong>
                             </span>
                           @enderror
+                          @include('_partials.validation', [
+                            'invalid' => 'enter request date'
+                          ])
                         </td>
                       </tr>
                       <tr>
@@ -142,11 +145,14 @@
                               <strong>{{ $message }}</strong>
                             </span>
                           @enderror
+                          @include('_partials.validation', [
+                            'invalid' => 'enter required date'
+                          ])
                         </td>
                       </tr>
                       <tr>
                         <td class="col-4 trlabel ps-2">Payee Name:<br><i class="trnorm"><small>(Who will receive the payment? i.e., Name on Check)</small></i></td>
-                        <td class="col-8 p-2">
+                        <td class="col-8 p-1">
                           @include('_partials.forms.fields.vendors-dropdown')
                         </td>
                       </tr>
@@ -255,43 +261,16 @@
 </script>
   <script type="text/javascript" defer>
     $('#reset-btn').click(function(event) {
-      event.preventDefault();
-      Swal.fire({
-        title: "Are you sure to reset form?",
-        text: "You will lose unsaved changes..",
-        icon: "question",
-        showCancelButton: true,
-        confirmButtonText: "Yes, reset!",
-        cancelButtonText: "No, cancel!",
-        reverseButtons: true,
-        }).then(function(result) {
-        if (result.value) {
-          toastr.success('Form Reset!', 'Success!', { "progressBar": true });
-          $("#prf-form")[0].reset();
-        } else if (result.dismiss === "cancel") {
-        }
-      });
+      toastr.success('Form Reset!', 'Success!', { "progressBar": true });
+      document.getElementById('prf-form').reset();
     });
     $('#draft-btn').click(function() {
       $('#prf_status').val('draft');
-      $("#prf-form")[0].submit();
+      document.getElementById('prf-form').dispatchEvent(new Event('submit'));
     });
     $('#submit-btn').click(function() {
-      Swal.fire({
-        title: "Are you sure to submit form?",
-        text: "Confirm to proceed..",
-        icon: "question",
-        showCancelButton: true,
-        confirmButtonText: "Yes, submit!",
-        cancelButtonText: "No, cancel!",
-        reverseButtons: true,
-        }).then(function(result) {
-        if (result.value) {
-          $('#prf_status').val('submitted');
-          $("#prf-form")[0].submit();
-        } else if (result.dismiss === "cancel") {
-        }
-      });
+      $('#prf_status').val('submitted');
+      document.getElementById('prf-form').dispatchEvent(new Event('submit'));
     });
   </script>
 @endsection
