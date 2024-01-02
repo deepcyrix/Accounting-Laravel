@@ -194,9 +194,7 @@ var ItemBreakdown = function(){
 }
 var ItemLine = function() {
   var self = this;
-  self.item = ko.observable().extend({
-    required: {message:'Item name is required '} ,
-  });
+  self.item = ko.observable();
   self.description = ko.observable();
   self.quantity = ko.observable(1);
   self.maskedNumber = ko.observable(1);
