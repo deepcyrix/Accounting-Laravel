@@ -52,7 +52,7 @@
         @empty
         <tr>
           <td colspan="12" class="text-center">
-            @include('_partials.empty-with-add')
+            @include('_partials.empty-state')
           </td>
         </tr>
         @endforelse
