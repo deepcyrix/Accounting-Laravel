@@ -116,10 +116,6 @@ class PerBankCashController extends Controller
         $withdrawalBalances = [];
         $depositBalances = [];
         foreach ($dateRange as $week) {
-            // $formattedWeekStart = $week->copy()->startOfWeek()->format('Y-m-d');
-            // $formattedWeekEnd = $week->copy()->endOfWeek()->endOfDay()->format('Y-m-d H:i:s');
-            // $formattedWeekMinus = $week->copy()->subWeeks(1)->endOfWeek()->format('Y-m-d');
-
             $formattedWeekEnd = $week->copy()->endOfWeek()->format('Y-m-d'); // End of the week
             $formattedWeekStart = $week->copy()->startOfWeek()->format('Y-m-d');
             $formattedWeekEndx = $week->copy()->endOfWeek()->endOfDay()->format('Y-m-d H:i:s');
