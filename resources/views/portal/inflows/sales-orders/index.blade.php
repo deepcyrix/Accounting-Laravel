@@ -15,7 +15,7 @@
     <div class="btn-list">
       @include('_partials.forms.search')
       @can('create salesorders')
-      <a id="create-btn" href="{{ route('portal.sales-orders.create') }}" class="btn btn-primary store-record" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Go to Archived List">
+      <a id="create-btn" href="{{ route('portal.sales-orders.create') }}" class="btn btn-primary store-record">
         <i class="ti ti-plus icon"></i>
         Add New
       </a>

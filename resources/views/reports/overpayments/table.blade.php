@@ -33,7 +33,7 @@
         @empty
         <tr>
           <td colspan="7" class="text-center">
-            @include('_partials.empty-with-add')
+            @include('_partials.empty-state')
           </td>
         </tr>
         @endforelse
