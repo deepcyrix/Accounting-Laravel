@@ -4,7 +4,7 @@
       <div class="card-body p-2">
         <div class="row align-items-center">
           <div class="col-auto ps-3">
-            <span class="avatar avatar-sm fs-3"><i class="ti ti-files icon"></i></span>
+            <span class="avatar avatar-sm bg-blue-lt"><i class="ti ti-file-text icon"></i></span>
           </div>
           <div class="col">
             <div class="subheader">Total Entries</div>
@@ -19,7 +19,7 @@
       <div class="card-body p-2">
         <div class="row align-items-center">
           <div class="col-auto ps-3">
-            <span class="avatar avatar-sm fs-3"><i class="ti ti-vocabulary icon"></i></span>
+            <span class="avatar avatar-sm"><i class="ti ti-edit icon"></i></span>
           </div>
           <div class="col">
             <div class="subheader">Drafts</div>
@@ -34,7 +34,7 @@
       <div class="card-body p-2">
         <div class="row align-items-center">
           <div class="col-auto ps-3">
-            <span class="avatar avatar-sm fs-3"><i class="ti ti-printer icon"></i></span>
+            <span class="avatar avatar-sm bg-yellow-lt"><i class="ti ti-printer icon"></i></span>
           </div>
           <div class="col">
             <div class="subheader">For Printing</div>
@@ -49,7 +49,7 @@
       <div class="card-body p-2">
         <div class="row align-items-center">
           <div class="col-auto ps-3">
-            <span class="avatar avatar-sm fs-3"><i class="ti ti-file-check icon"></i></span>
+            <span class="avatar avatar-sm bg-lime-lt"><i class="ti ti-file-check icon"></i></span>
           </div>
           <div class="col-auto">
             <div class="subheader">Approved/Uploaded PDF</div>
@@ -64,7 +64,7 @@
       <div class="card-body p-2">
         <div class="row align-items-center">
           <div class="col-auto ps-3">
-            <span class="avatar avatar-sm fs-3"><i class="ti ti-file-like icon"></i></span>
+            <span class="avatar avatar-sm bg-teal-lt"><i class="ti ti-file-like icon"></i></span>
           </div>
           <div class="col-auto">
             <div class="subheader">Closed</div>
