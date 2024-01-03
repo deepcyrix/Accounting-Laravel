@@ -153,7 +153,7 @@
                             <span class="input-group-text" style="height: 36px; background-color: transparent">
                               ₱
                             </span>
-                            <input class="maskedInput form-control input-rigth-radius display_cost" />
+                            <input class="maskedInput form-control input-rigth-radius display_cost" data-bind="value: displayCost, event: { input: updateMaskedNumber }" />
                             <input type="hidden" data-bind='value: unit_cost, valueUpdate: "afterkeydown"' name="unit_cost">
                             @include('_partials.validation', [
                               'valid' => 'Looks good!'
