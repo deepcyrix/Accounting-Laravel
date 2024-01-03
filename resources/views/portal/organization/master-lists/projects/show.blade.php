@@ -575,7 +575,7 @@
             <div class="col-lg-12 mb-3">
               <div class="card mb-3">
                 <div class="card-header d-flex py-2">
-                  <h3 class="card-title">Billing and Payment Info</h3>
+                  <h3 class="card-title">Billing and Payment Info (Progress Billing)</h3>
                   <a class="btn btn-sm-new-variation btn-outline-primary ms-auto" type="button" href="{{ route('portal.progress-billing-invoices.create', ['customer_id' => $project->customer_id, 'project_id' => $project->id]) }}">
                     <i class="ti ti-plus fs-3 me-1"></i> Create Invoice
                   </a>
@@ -719,6 +719,164 @@
                         <td class="text-muted text-center">{{ date('M d, Y', strtotime($term['invoice']?->inv_date)) }}</td>
                         <td class="text-muted text-center">{{ date('M d, Y', strtotime($term['invoice']?->due_date)) }}</td>
                         <td><span class="badge badge-outline text-muted text-capitalize fw-normal fs-6">{{ $term['status'] }}</span></td>
+                        <td class="text-end"><span class="badge badge-link bg-pink-lt text-capitalize fw-normal fs-6">Unbilled</span>
+                        </td>
+                        <td class="text-end">
+                          <span class="badge badge-link bg-pink-lt text-capitalize fw-normal fs-6">Unbilled</span>
+                        </td>
+                        <td class="text-center">
+                          <span class="badge badge-link bg-pink-lt text-capitalize fw-normal fs-6">Unbilled</span>
+                        </td>
+                      </tr>
+                      @endforeach
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-lg-12 mb-3">
+              <div class="card mb-3">
+                <div class="card-header d-flex py-2">
+                  <h3 class="card-title">Billing and Payment Info (Sales and Service)</h3>
+                  <div class="dropdown ms-auto">
+                    <button id="create-dropdown" class="btn btn-sm-new-variation btn-outline-primary ms-auto dropdown-toggle" data-bs-boundary="viewport" data-bs-toggle="dropdown">
+                      <i class="ti ti-plus me-1 icon"></i>Create Invoice
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-end">
+                      <a class="dropdown-item" id="quick-create-dropdown" href="{{ route('portal.sales-invoices.create', ['customer_id' => $project->customer_id, 'project_id' => $project->id]) }}">
+                        <i class="ti ti-comet me-2"></i>Sales Invoice
+                      </a>
+                      <a class="dropdown-item" id="full-create-dropdown" href="{{ route('portal.service-invoices.create', ['customer_id' => $project->customer_id, 'project_id' => $project->id]) }}">
+                        <i class="ti ti-list-details me-2"></i>Service Invoice
+                      </a>
+                    </div>
+                  </div>
+                  {{-- <a class="btn btn-sm-new-variation btn-outline-primary ms-auto" type="button" href="{{ route('portal.progress-billing-invoices.create', ['customer_id' => $project->customer_id, 'project_id' => $project->id]) }}">
+                    <i class="ti ti-plus fs-3 me-1"></i> Create Invoice
+                  </a> --}}
+                </div>
+
+                <div class="table-responsive">
+                  <table id="tbl-billing-payment" class="table card-table text-nowrap table-bordered">
+                    <thead>
+                      <tr class="sub-tblheader">
+                        <th>INVID</th>
+                        <th>Category</th>
+                        <th>Invoice Date</th>
+                        <th>Invoice Due Date</th>
+                        <th>Invoice Status</th>
+                        <th class="text-end">Paid to Date</th>
+                        <th class="text-end">Outstanding Balance</th>
+                        <th class="text-center">Aging Days</th>
+                      </tr>
+                    </thead>
+                    <tbody id="entitybody">
+                      @php
+                        $totalPtd = 0;
+                        $totalOb = 0;
+                      @endphp
+                      @forelse ($allInvoices->where('status','!=','Draft') as $inv)
+                        @php
+                          $totalPtd += $inv['invoice']?->ptd;
+                          $totalOb += $inv['invoice']?->balance;
+                        @endphp
+                        @php
+                          $route = 'sales-invoices';
+                          if($inv['invoice']?->category == 'service'){
+                            $route = 'service-invoices';
+                          }
+                        @endphp
+                        <tr>
+                          <td><a href="{{ route(userSide().".$route.show",vaultin($inv['invoice']?->code)) }}" target="_blank">{{ $inv['invoice']?->code }}</a></td>
+                          <td class="text-center">{{ $inv['invoice']?->category }}</td>
+                          <td class="text-center">{{ date('M d, Y', strtotime($inv['invoice']?->inv_date)) }}</td>
+                          <td class="text-center">{{ date('M d, Y', strtotime($inv['invoice']?->due_date)) }}</td>
+                          <td>
+                            @switch($inv['status'])
+                              @case('Sent to client')
+                                <span class="badge badge-outline text-success text-capitalize fw-normal fs-6">Sent to client</span>
+                                @break
+                              @case('Partially collected')
+                                <span class="badge badge-outline text-primary text-capitalize fw-normal fs-6">Partially collected</span>
+                                @break
+                              @case('Fully collected')
+                                <span class="badge badge-outline text-warning text-capitalize fw-normal fs-6">{{ $inv['invoice']->tax_code_id? 'Tax Certificate Receivable': 'Fully collected'}}</span>
+                                @break
+                              @case('Tax certificate on-hand')
+                                <span class="badge badge-outline text-warning text-capitalize fw-normal fs-6">Tax certificate on-hand</span>
+                                @break
+                              @default
+                                <span class="badge badge-outline text-info text-capitalize fw-normal fs-6">Draft</span>
+                            @endswitch
+                            {{-- <span class="badge badge-outline text-success text-capitalize fw-normal fs-6">
+                              {{ $term['status'] }}
+                            </span> --}}
+                          </td>
+                          <td class="text-end">
+                            {{ $inv['invoice']?->ptd }}
+                          </td>
+                          <td class="text-end">{{ $inv['invoice']?->balance }}</td>
+                          <td class="text-center">
+                            @if ($inv['status'] == 'Fully collected' || $inv['status'] == 'Tax certificate on-hand')
+                              <span class="badge badge-link bg-green-lt text-capitalize fw-normal fs-6">Fully Paid</span>
+                            @else
+                              {{ daysPastDue($inv['invoice']?->due_date, date('Y-m-d')) ?? 0 }}
+                            @endif
+                          </td>
+                        </tr>
+                      @empty
+                        <tr>
+                          <td colspan="10">
+                            @include('portal.organization.master-lists.projects.empty-table')
+                          </td>
+                        </tr>
+                      @endforelse
+
+                      {{-- ====== If empty: =======
+                      <tr>
+                        <td colspan="10">
+                          @include('portal.organization.master-lists.projects.empty-table')
+                        </td>
+                      </tr>
+                       ====== If empty end ==== --}}
+                    </tbody>
+                    <tbody class="total-billed">
+                      @php
+                        $textClass = 'text-muted';
+                        if ($totalPercent == 0) {
+                            $textClass = 'text-muted';
+                        } elseif ($totalPercent > 0.01 && $totalPercent <= 99.99) {
+                            $textClass = 'text-yellow';
+                        }
+                        elseif ($totalPercent >= 100) {
+                            $textClass = 'text-green';
+                        }
+                      @endphp
+                      <tr>
+                        <th></th>
+                        <th></th>
+                        <th></th>
+                        <th></th>
+                        <th></th>
+                        <th class="text-muted text-end">{{ $totalPtd }}</th>
+                        <th class="text-muted text-end pe-2">{{ $totalOb }}</th>
+                        <th></th>
+                      </tr>
+                    </tbody>
+                    <tbody class="draft-section">
+                      @foreach($allInvoices->where('status','Draft') as $inv)
+                      @php
+                        $route = 'sales-invoices';
+                        if($inv['invoice']?->category == 'service'){
+                          $route = 'service-invoices';
+                        }
+                      @endphp
+                      <tr>
+                        <td><a href="{{ route(userSide().".$route.show",vaultin($inv['invoice']?->code)) }}" target="_blank">{{ $inv['invoice']?->code }}</a></td>
+                        <td class="text-muted text-center">{{ $inv['invoice']?->category }}</td>
+                        <td class="text-muted text-center">{{ date('M d, Y', strtotime($inv['invoice']?->inv_date)) }}</td>
+                        <td class="text-muted text-center">{{ date('M d, Y', strtotime($inv['invoice']?->due_date)) }}</td>
+                        <td><span class="badge badge-outline text-muted text-capitalize fw-normal fs-6">{{ $inv['status'] }}</span></td>
                         <td class="text-end"><span class="badge badge-link bg-pink-lt text-capitalize fw-normal fs-6">Unbilled</span>
                         </td>
                         <td class="text-end">
