@@ -301,7 +301,8 @@
           @if($voucher->status == 'uploaded' || $voucher->status == 'approved')
             @include('_partials.forms.prf-create', [
               'side' => 'portal',
-              'entry' => $voucher
+              'entry' => $voucher,
+              'model_type' => vaultin("CheckVoucher")
             ])
           @endif
         @endif

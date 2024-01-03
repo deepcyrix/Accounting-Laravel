@@ -40,8 +40,8 @@
                       <tr>
                         <td class="col-4 trlabel ps-2">Related CV Entry:</td>
                         <td class="col-8 p-1">
-                          <input type="hidden" name="cash_voucher_id" value="{{ $cv->id }}">
-                          <a href="{{ route('portal.cash-vouchers.show', vaultin($cv->code)) }}"><i class="ti ti-external-link me-1"></i>{{ $cv->code }}</a>
+                          <input type="hidden" name="cash_voucher_id" value="{{ $model->id }}">
+                          <a href="{{ route('portal.cash-vouchers.show', vaultin($model->code)) }}"><i class="ti ti-external-link me-1"></i>{{ $model->code }}</a>
                         </td>
                       </tr>
                       <tr id="ca-widget" style="display:none;">
@@ -274,7 +274,7 @@
                                       @include('_partials.validation', [
                                         'invalid' => 'enter request purpose'
                                       ])
-                                    </div>  
+                                    </div>
                                   </div>
                                 </div>
                               </div>

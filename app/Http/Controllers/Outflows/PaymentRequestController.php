@@ -98,77 +98,40 @@ class PaymentRequestController extends Controller
         $projectCashAdvances = ProjectCashAdvance::organizationWide()
             ->whereStatus('uploaded')->get();
 
-        if ($request->has('caid')) {
-            $ca = CashAdvance::whereCode(vaultout($request->caid))->first();
-            $pca = ProjectCashAdvance::whereCode(vaultout($request->caid))->first();
-            $cv = CashVoucher::whereCode(vaultout($request->caid))->first();
-            $chv = CheckVoucher::whereCode(vaultout($request->caid))->first();
-            $pcv = PettyCashVoucher::whereCode(vaultout($request->caid))->first();
-            $txv = TelexVoucher::whereCode(vaultout($request->caid))->first();
-            if ($ca && $ca->payment_request_id == null) {
-                if ($ca->status == 'submitted' ||
-                    $ca->status == 'uploaded') {
-                    $caid = $request->caid;
+        if ($request->has('caid') && $request->has('model_type')) {
+            $code = vaultout($request->caid);
+            $modelType = $request->model_type ? vaultout($request->model_type) : null;
 
-                    return view(
-                        $this->getReturnPath('wca', 1),
-                        compact('breadcrumbs', 'caid', 'ca', 'organization')
-                    );
+            $modelTypeMapping = [
+                'CashAdvance' => CashAdvance::class,
+                'ProjectCashAdvance' => ProjectCashAdvance::class,
+                'CashVoucher' => CashVoucher::class,
+                'CheckVoucher' => CheckVoucher::class,
+                'PettyCashVoucher' => PettyCashVoucher::class,
+                'TelexVoucher' => TelexVoucher::class
+                // Add more mappings as needed
+            ];
+
+
+            if (array_key_exists($modelType, $modelTypeMapping)) {
+                $model = $modelTypeMapping[$modelType]::whereCode($code)->first();
+                $kebab = Str::kebab($modelType);
+
+                if ($model && $model->payment_request_id == null) {
+                    if ($model->status == 'submitted' || $model->status == 'uploaded') {
+                        // $pcaid = $request->caid;
+
+                        return view(
+                            $this->getReturnPath("with-$kebab", 1),
+                            compact('breadcrumbs', 'model','cashAdvances','projectCashAdvances','taxCodes', 'organization')
+                        );
+                    }
                 }
             }
-            if ($pca && $pca->payment_request_id == null) {
-                if ($pca->status == 'submitted' || $pca->status == 'uploaded') {
-                    $pcaid = $request->caid;
-
-                    return view(
-                        $this->getReturnPath('wpca', 1),
-                        compact('breadcrumbs', 'pcaid', 'pca', 'organization')
-                    );
-                }
-            }
-            if ($cv && $cv->payment_request_id == null) {
-                if ($cv->status == 'submitted' || $cv->status == 'uploaded') {
-                    $cvid = $request->caid;
-
-                    return view(
-                        $this->getReturnPath('wcv', 1),
-                        compact('breadcrumbs', 'cvid', 'cv', 'organization', 'cashAdvances', 'projectCashAdvances', 'taxCodes')
-                    );
-                }
-            }
-            if ($chv && $chv->payment_request_id == null) {
-                if ($chv->status == 'submitted' || $chv->status == 'uploaded') {
-                    $chvid = $request->caid;
-
-                    return view(
-                        $this->getReturnPath('wchv', 1),
-                        compact('breadcrumbs', 'chvid', 'chv', 'organization', 'cashAdvances', 'projectCashAdvances', 'taxCodes')
-                    );
-                }
-            }
-            if ($pcv && $pcv->payment_request_id == null) {
-                if ($pcv->status == 'submitted' || $pcv->status == 'uploaded') {
-                    $pcvid = $request->caid;
-
-                    return view(
-                        $this->getReturnPath('wpcv', 1),
-                        compact('breadcrumbs', 'pcvid', 'pcv', 'organization', 'cashAdvances', 'projectCashAdvances', 'taxCodes')
-                    );
-                }
-            }
-            if ($txv && $txv->payment_request_id == null) {
-                if ($txv->status == 'uploaded') {
-                    $txvid = $request->caid;
-                }
-
-                return view(
-                    $this->getReturnPath('wtv', 1),
-                    compact('breadcrumbs', 'txvid', 'txv', 'organization', 'cashAdvances', 'projectCashAdvances', 'taxCodes')
-                );
-            }
-            if (!$ca && !$pca && !$cv && !$chv && !$pcv && !$txv) {
+            else{
                 return redirect()
-                    ->route($this->getReturnPath('show'), $request->caid)
+                    // ->route($this->getReturnPath('show'), vaultin($request->caid))
+                    ->back()
                     ->withDanger("Cannot create $this->ucModuleSingle for this entry.");
             }
         }
