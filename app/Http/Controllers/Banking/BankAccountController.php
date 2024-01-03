@@ -31,7 +31,8 @@ class BankAccountController extends Controller
 
         $accountTypes = AccountType::all();
         $banks = Bank::all();
-        $currencies = Currency::select('id', 'name', 'iso_code', 'symbol')->get();
+        $currencies = Currency::select('id', 'name', 'iso_code', 'symbol')
+            ->wherein('id', [147, 111])->get();
         $search = $request->get('search', '');
         $bankAccounts = BankAccount::organizationWide()
             ->search($search)

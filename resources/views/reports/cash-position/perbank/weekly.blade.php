@@ -20,12 +20,13 @@
               <th data-column="bank-account">Beginning Balance</th>
               @foreach ($dateRange as $week)
                 @php
+                  $formattedWeek = $week->copy()->format('Y-m-d');
                   $formattedWeekEnd = $week->copy()->endOfWeek()->endOfDay()->format('Y-m-d H:i:s');
-                  $status = $beginBalances[$formattedWeekEnd][$ba->id]['status'];
+                  $status = $beginBalances[$formattedWeek][$ba->id]['status'];
                 @endphp
                 <td data-column="bank-ending">
                   <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
-                    {{ numReport($beginBalances[$formattedWeekEnd][$ba->id]['balance']) }}
+                    {{ numReport($beginBalances[$formattedWeek][$ba->id]['balance']) }}
                   </span>
                 </td>
               @endforeach
@@ -34,12 +35,13 @@
               <th data-column="bank-account" class="vertical-header-column">Total Deposits</th>
               @foreach ($dateRange as $week)
                 @php
+                  $formattedWeek = $week->copy()->format('Y-m-d');
                   $formattedWeekEnd = $week->copy()->endOfWeek()->endOfDay()->format('Y-m-d H:i:s');
-                  $status = $depositBalances[$formattedWeekEnd][$ba->id]['status'];
+                  $status = $depositBalances[$formattedWeek][$ba->id]['status'];
                 @endphp
                 <td data-column="bank-ending">
                   <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
-                    {{ numReport($depositBalances[$formattedWeekEnd][$ba->id]['balance']) }}
+                    {{ numReport($depositBalances[$formattedWeek][$ba->id]['balance']) }}
                   </span>
                 </td>
               @endforeach
@@ -48,12 +50,13 @@
               <th data-column="bank-account" class="vertical-header-column">Total Withdrawals</th>
               @foreach ($dateRange as $week)
                 @php
+                  $formattedWeek = $week->copy()->format('Y-m-d');
                   $formattedWeekEnd = $week->copy()->endOfWeek()->endOfDay()->format('Y-m-d H:i:s');
-                  $status = $withdrawalBalances[$formattedWeekEnd][$ba->id]['status'];
+                  $status = $withdrawalBalances[$formattedWeek][$ba->id]['status'];
                 @endphp
                 <td data-column="bank-ending">
                   <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
-                    {{ numReport($withdrawalBalances[$formattedWeekEnd][$ba->id]['balance']) }}
+                    {{ numReport($withdrawalBalances[$formattedWeek][$ba->id]['balance']) }}
                   </span>
                 </td>
               @endforeach
@@ -62,12 +65,13 @@
               <th data-column="bank-account" class="vertical-header-column">Ending Balance</th>
               @foreach ($dateRange as $week)
                 @php
+                  $formattedWeek = $week->copy()->format('Y-m-d');
                   $formattedWeekEnd = $week->copy()->endOfWeek()->endOfDay()->format('Y-m-d H:i:s');
-                  $status = $weekBalances[$formattedWeekEnd][$ba->id]['status'];
+                  $status = $weekBalances[$formattedWeek][$ba->id]['status'];
                 @endphp
                 <td data-column="bank-ending">
                   <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
-                    {{ numReport($weekBalances[$formattedWeekEnd][$ba->id]['balance']) }}
+                    {{ numReport($weekBalances[$formattedWeek][$ba->id]['balance']) }}
                   </span>
                 </td>
               @endforeach
