@@ -32,13 +32,13 @@
                 <span class="mt-2 badge badge-outline text-secondary text-capitalize fw-normal fs-6 mb-2">Draft</span>
                 @break
               @case('For Printing')
-                <span class="mt-2 badge badge-outline text-warning text-capitalize fw-normal fs-6 mb-2">For Printing</span>
+                <span class="mt-2 badge badge-outline text-yellow text-capitalize fw-normal fs-6 mb-2">For Printing</span>
                 @break
               @case('Approved/Uploaded PDF')
-                <span class="mt-2 badge badge-outline text-primary text-capitalize fw-normal fs-6 mb-2">Approved/Uploaded PDF</span>
+                <span class="mt-2 badge badge-outline text-lime text-capitalize fw-normal fs-6 mb-2">Approved/Uploaded PDF</span>
                 @break
               @case('Closed')
-                <span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Approved</span>
+                <span class="mt-2 badge badge-outline text-teal text-capitalize fw-normal fs-6 mb-2">Approved</span>
                 @break
               @case('WT File Uploaded')
                 <span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">WT File Uploaded</span>

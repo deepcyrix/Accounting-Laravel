@@ -29,10 +29,10 @@
           <td>
             @switch($record->status)
               @case('received')
-                <span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Received</span>
+                <span class="mt-2 badge badge-outline text-teal text-capitalize fw-normal fs-6 mb-2">Received</span>
                 @break
               @case('active')
-                <span class="mt-2 badge badge-outline text-warning text-capitalize fw-normal fs-6 mb-2">Active</span>
+                <span class="mt-2 badge badge-outline text-lime text-capitalize fw-normal fs-6 mb-2">Active</span>
                 @break
               @default
                 <span class="mt-2 badge badge-outline text-info text-capitalize fw-normal fs-6 mb-2">None</span>

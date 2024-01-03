@@ -22,3 +22,10 @@
   </div>
 </div>
 
+@push('scripts')
+<script>
+  $('#form-submit-btn').click(function() {
+    document.getElementById('entityUploadForm').dispatchEvent(new Event('submit'));
+  });
+</script>
+@endpush
