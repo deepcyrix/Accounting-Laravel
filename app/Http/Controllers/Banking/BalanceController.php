@@ -39,6 +39,12 @@ class BalanceController extends Controller
         return view('banking.balances.index', compact('breadcrumbs', 'cipher', 'balances'));
     }
 
+    public function show($id)
+    {
+        $balance = BankBalance::query()->findOrFail($id);
+        return response()->json($balance);
+    }
+
     public function sync($cipher)
     {
         $this->authorize('view-any', BankAccount::class);
@@ -76,5 +82,16 @@ class BalanceController extends Controller
         return redirect()
             ->route(userSide() . '.bank-balances.index', $cipher)
             ->withSuccess('Bank balance history synced to date..');
+    }
+
+    public function update(Request $request, $id)
+    {
+        $balance = BankBalance::query()->findOrFail($id);
+
+        $balance->update(['balance' => $request->input('balance')]);
+
+        $cipher = vaultin($balance->bankAccount->id);
+
+        return redirect()->route(userSide().'.bank-balances.index', $cipher)->withSuccess('Bank Balance Updated Successfully');
     }
 }

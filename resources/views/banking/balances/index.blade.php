@@ -75,21 +75,21 @@
       @csrf
       @method('PATCH')
       <div class="row">
-        <div class="mb-3">
+        {{-- <div class="mb-3">
           <label class="form-label required">Status</label>
           <input type="text" class="form-control" maxlength="20" name="label" placeholder="Enter account label" id="account_label" required>
           @include('_partials.validation', [
             'invalid' => 'enter account label'
           ])
-        </div>
+        </div> --}}
         <div class="col-12">
-          <div class="mb-3">
+          {{-- <div class="mb-3">
             <label class="form-label">Balance Date</label>
             <input type="date" id="bb_date" class="form-control" name="date" value="{{ date('Y-m-d') }}">
             @include('_partials.validation', [
               'invalid' => 'select balance date'
             ])
-          </div>
+          </div> --}}
           <div class="mb-3">
             <label class="form-label" id="bb-label">Balance</label>
             <input type="text" id="bb_balance" step="0.01" class="maskedInput form-control" name="" placeholder="Balance" value="0.00" data-hidden-input="amount_fieldx">
@@ -102,9 +102,7 @@
       </div>
     </div>
     <div class="offcanvas-footer">
-      <button id="form-submit-btn" class="btn btn-primary float-end" type="submit">
-        SAVE
-      </button>
+      <input id="form-submit-btn" class="btn btn-primary float-end" type="submit" value="Save">
     </div>
   </form>
 </div>
@@ -127,7 +125,8 @@
 @include('_partials.modals.delete-js')
 @include('_partials.amount-masking-js')
 
-<script>
+{{-- No Store record --}}
+{{-- <script>
   $(document).on('click', '.store-record', function () {
     var url = route('{{ userside() }}' + '.bank-accounts.store');
     var offcanvas = $('#offcanvas-form');
@@ -151,28 +150,22 @@
       .prop('checked', false)
       .prop('selected', false);
   });
-</script>
+</script> --}}
 
 <script>
   $(document).on('click', '.update-record', function () {
     var mod_id = $(this).data('id');
     var offcanvas = $('#offcanvas-form');
-    var url = route('{{ userside() }}' + '.bank-accounts.update', mod_id);
+    var url = route('{{ userside() }}' + '.bank-balances.update', mod_id);
 
-    $('#form-title').text('Edit Bank Account');
+    $('#form-title').text('Edit Bank Balance');
     offcanvas.attr('action', url);
     offcanvas.find('input[name=_method]').val('PATCH');
 
-    $.get(route('{{ userside() }}' + '.bank-accounts.edit', mod_id), function (data) {
-      offcanvas.find('#bank_id').val(data[0].bank_id).trigger('change');
-      offcanvas.find('#account_number').val(data[1]);
-      offcanvas.find('#routing_number').val(data[0].routing_number);
-      offcanvas.find('#account_label').val(data[0].label);
-      offcanvas.find('#account_type_id').val(data[0].account_type_id).trigger('change');
-      offcanvas.find('#currency_id').val(data[0].currency_id).trigger('change');
-      offcanvas.find('#bb_date').val(data[3]);
-      offcanvas.find('#bb_balance').val(data[2]);
-      offcanvas.find('#form-submit-btn').text('UPDATE');
+    $.get(route('{{ userside() }}' + '.bank-balances.show', mod_id), function (data) {
+      offcanvas.find('#bb_balance').val(formatNumber(data.balance))
+      offcanvas.find('#amount_fieldx').val(data.balance)
+      offcanvas.find('#form-submit-btn').val('UPDATE');
     });
   });
 </script>

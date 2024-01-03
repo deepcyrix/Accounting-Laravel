@@ -23,6 +23,8 @@ Route::group(['prefix'=>'portal/banking', 'middleware'=> ['type:clientend',
     Route::controller(BalanceController::class)->prefix('bank-balances')
     ->name('bank-balances.')->group(function () {
         Route::get('{cipher}/balance-history', 'index')->name('index');
+        Route::get('{id}', 'show')->name('show');
+        Route::patch('{id}/balance-history', 'update')->name('update');
         Route::post('{cipher}/balance-sync', 'sync')->name('sync');
     });
 
