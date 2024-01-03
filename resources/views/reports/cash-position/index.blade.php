@@ -194,28 +194,40 @@
     }
 
   function tablerswitch(frequencyType, tabType) {
+
     let tabsetup = {
       'summary': 'tab-summary-id',
       'perbank': 'tab-per-bank-id',
       'consolidated': 'tab-conso-id'
     };
     handleTabClick(tabsetup[tabType]);
+
     $('#activeFrequencyType').val(frequencyType);
     $('#activeTabType').val(tabType);
 
     localStorage.setItem('lastFrequencyType', frequencyType);
     localStorage.setItem('lastTabType', tabType);
 
+    let setFrequencybtn_summary = 'summary'
+    let setFrequencybtn_perbank = 'perbank'
+    let setFrequencybtn_consolidated = 'consolidated'
+
     if(tabType == 'perbank') {
+      simulateButtonClick(frequencyType,setFrequencybtn_perbank);
       SwitchPerBank(frequencyType);
-      simulateButtonClick(frequencyType);
-    } else {
+    } 
+    else if(tabType == 'consolidated'){
+      simulateButtonClick(frequencyType,setFrequencybtn_consolidated);
       loadTable(frequencyType, tabType);
+    }
+    else {
       simulateButtonClick(frequencyType);
+      loadTable(frequencyType, tabType);
     }
   }
+  
 
-  function simulateButtonClick(frequencyType) {
+  function simulateButtonClick(frequencyType, ativeSetBtn) {
     var buttons = {
       'daily': 'daily-btn',
       'weekly': 'weekly-btn',
@@ -223,11 +235,33 @@
       'quarterly': 'quarterly-btn',
       'yearly': 'yearly-btn'
     };
-
-    var activeButtonId = buttons[frequencyType];
-    if (activeButtonId) {
+    var buttonsPerbank = {
+      'daily': 'perbank-daily-btn',
+      'weekly': 'perbank-weekly-btn',
+      'monthly': 'perbank-monthly-btn',
+      'quarterly': 'perbank-quarterly-btn',
+      'yearly': 'perbank-yearly-btn'
+    };
+    var buttonsConsolidated = {
+      'daily': 'consolidated-daily-btn',
+      'weekly': 'consolidated-weekly-btn',
+      'monthly': 'consolidated-monthly-btn',
+      'quarterly': 'consolidated-quarterly-btn',
+      'yearly': 'consolidated-yearly-btn'
+    }
+    if(ativeSetBtn === 'perbank'){
+      var activeButtonId = buttonsPerbank[frequencyType];
       switchActiveBtn(activeButtonId);
     }
+    else if(ativeSetBtn === 'consolidated'){
+      var activeButtonId = buttonsConsolidated[frequencyType];
+      switchActiveBtn(activeButtonId);
+    }
+    else{
+      var activeButtonId = buttons[frequencyType];
+      switchActiveBtn(activeButtonId);
+    }
+   
   }
 
   function handleTabClick(tabId) {
@@ -240,10 +274,11 @@
     clickedTab.classList.add('active');
   }
 
-  function switchActiveBtn(activeButtonId) {
-    var badgeBtns = $('.badge-btn');
-    badgeBtns.removeClass('bg-blue').addClass('bg-blue-lt');
-    $('#' + activeButtonId).removeClass('bg-blue-lt').addClass('bg-blue');
+  function switchActiveBtn(activebtn) {
+    $('#daily-btn, #weekly-btn, #monthly-btn, #quarterly-btn, #yearly-btn').removeClass('bg-blue').addClass('bg-blue-lt');
+    $('#perbank-daily-btn, #perbank-weekly-btn, #perbank-monthly-btn, #perbank-quarterly-btn, #perbank-yearly-btn').removeClass('bg-blue').addClass('bg-blue-lt');
+    $('#consolidated-daily-btn, #consolidated-weekly-btn, #consolidated-monthly-btn, #consolidated-quarterly-btn, #consolidated-yearly-btn').removeClass('bg-blue').addClass('bg-blue-lt');
+    $('#' + activebtn).removeClass('bg-blue-lt').addClass('bg-blue');
   }
 
   function loadTable(frequencyType, tabType) {
@@ -294,20 +329,20 @@
       }
   }
 
-  function SwitchPerBank(frequencyType)
-  {
+  function SwitchPerBank(frequencyType) {
+    // Hide all elements with class .main-table before making the AJAX request
     $('.main-table').hide();
     $('.loader-per').show();
-   $.ajax({
+    $.ajax({
       url: '/' + '{{ userside() }}' + '/reports/cash-positions-perbank-' + frequencyType,
       type: 'GET',
       success: function(response) {
         var bankAccountId = $(this).data('bank-account-id');
         $('#loader').hide();
         $('.bank-card[data-bank-account-id]').each(function() {
-          $('.loader[data-bank-account-id="' + bankAccountId + '"]').hide();
+          $('.loader-per[data-bank-account-id="' + bankAccountId + '"]').hide();
           $('.main-table[data-bank-account-id="' + bankAccountId + '"]').show();
-        })
+        });
         $('#main-table-perbank-report').empty();
         $('#main-table-perbank-report').html(response.html);
       },
@@ -315,8 +350,9 @@
         $('#loader').hide();
       }
     });
-   
   }
+
+
 
   function SwitchAllBank(frequencyType)
   {
