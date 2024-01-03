@@ -153,7 +153,7 @@
                           <span class="input-group-text" style="height: 36px; background-color: transparent">
                             ₱
                           </span>
-                          <input class="maskedInput form-control display_cost" />
+                          <input class="maskedInput form-control display_cost" data-bind="value: displayCost, event: { input: updateMaskedNumber }" />
                           <input type="hidden" data-bind='value: unit_cost, valueUpdate: "afterkeydown"' name="unit_cost">
                           @include('_partials.validation', [
                             'invalid' => 'enter unit cost',
@@ -314,7 +314,6 @@ var ItemLine = function(soItem) {
   }, self);
 
   if(soItem){
-    console.log(soItem);
     var mappedBreak = $.map(soItem.item_breakdowns, function(item){ return new ItemBreakdown(item)});
     self.breakdowns = ko.observableArray(mappedBreak);
   }
@@ -426,12 +425,12 @@ var ItemTotal = function() {
       }
     }
 
-    self.resetForm = function(event){  
+    self.resetForm = function(event){
       toastr.success('Form Reset!', 'Success!', { "progressBar": true });
       document.getElementById('so-form').reset()
     }
 
-    self.addLine = function() { self.lines.push(new ItemLine(this)) };
+    self.addLine = function() { self.lines.push(new ItemLine()) };
     self.removeLine = function(line) {
       if(line.id()){
         Swal.fire({
