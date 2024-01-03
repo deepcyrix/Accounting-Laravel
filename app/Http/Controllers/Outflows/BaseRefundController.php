@@ -93,7 +93,7 @@ class BaseRefundController extends Controller
 
         return redirect()
             ->route(
-                userSide() . $this->getModuleType($moduleType) . '.show',
+                userSide() . '.' . $this->getModuleType($moduleType) . '.show',
                 vaultin($advanceEntry->code)
             )
             ->withSuccess("$this->ucModuleSingle entry saved!");

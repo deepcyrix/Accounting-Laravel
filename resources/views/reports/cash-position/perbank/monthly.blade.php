@@ -23,12 +23,12 @@
                   <th data-column="bank-account">Beginning Balance</th>
                   @foreach ($dateRange as $month)
                     @php
-                      $formattedMonthEnd = $month->copy()->endOfMonth()->endOfDay()->format('Y-m-d H:i:s');
-                      $status = $beginBalances[$formattedMonthEnd][$ba->id]['status'];
+                      $formattedMonth = $month->copy()->format('Y-m-d');
+                      $status = $beginBalances[$formattedMonth][$ba->id]['status'];
                     @endphp
                     <td data-column="bank-ending">
                       <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
-                        {{ numReport($beginBalances[$formattedMonthEnd][$ba->id]['balance']) }}
+                        {{ numReport($beginBalances[$formattedMonth][$ba->id]['balance']) }}
                       </span>
                     </td>
                   @endforeach
@@ -37,12 +37,12 @@
                   <th data-column="bank-account" class="vertical-header-column">Total Deposits</th>
                   @foreach ($dateRange as $month)
                     @php
-                      $formattedMonthEnd = $month->copy()->endOfMonth()->endOfDay()->format('Y-m-d H:i:s');
-                      $status = $depositBalances[$formattedMonthEnd][$ba->id]['status'];
+                      $formattedMonth = $month->copy()->format('Y-m-d');
+                      $status = $depositBalances[$formattedMonth][$ba->id]['status'];
                     @endphp
                     <td data-column="bank-ending">
                       <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
-                        {{ numReport($depositBalances[$formattedMonthEnd][$ba->id]['balance']) }}
+                        {{ numReport($depositBalances[$formattedMonth][$ba->id]['balance']) }}
                       </span>
                     </td>
                   @endforeach
@@ -51,12 +51,12 @@
                   <th data-column="bank-account" class="vertical-header-column">Total Withdrawals</th>
                   @foreach ($dateRange as $month)
                     @php
-                      $formattedMonthEnd = $month->copy()->endOfMonth()->endOfDay()->format('Y-m-d H:i:s');
-                      $status = $withdrawalBalances[$formattedMonthEnd][$ba->id]['status'];
+                      $formattedMonth = $month->copy()->format('Y-m-d');
+                      $status = $withdrawalBalances[$formattedMonth][$ba->id]['status'];
                     @endphp
                     <td data-column="bank-ending">
                       <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
-                        {{ numReport($withdrawalBalances[$formattedMonthEnd][$ba->id]['balance']) }}
+                        {{ numReport($withdrawalBalances[$formattedMonth][$ba->id]['balance']) }}
                       </span>
                     </td>
                   @endforeach
@@ -65,12 +65,12 @@
                   <th data-column="bank-account" class="vertical-header-column">Ending Balance</th>
                   @foreach ($dateRange as $month)
                     @php
-                      $formattedMonthEnd = $month->copy()->endOfMonth()->endOfDay()->format('Y-m-d H:i:s');
-                      $status = $monthBalances[$formattedMonthEnd][$ba->id]['status'];
+                      $formattedMonth = $month->copy()->format('Y-m-d');
+                      $status = $monthBalances[$formattedMonth][$ba->id]['status'];
                     @endphp
                     <td data-column="bank-ending">
                       <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
-                        {{ numReport($monthBalances[$formattedMonthEnd][$ba->id]['balance']) }}
+                        {{ numReport($monthBalances[$formattedMonth][$ba->id]['balance']) }}
                       </span>
                     </td>
                   @endforeach

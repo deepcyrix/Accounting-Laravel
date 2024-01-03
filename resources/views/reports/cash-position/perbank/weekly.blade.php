@@ -21,7 +21,6 @@
               @foreach ($dateRange as $week)
                 @php
                   $formattedWeek = $week->copy()->format('Y-m-d');
-                  $formattedWeekEnd = $week->copy()->endOfWeek()->endOfDay()->format('Y-m-d H:i:s');
                   $status = $beginBalances[$formattedWeek][$ba->id]['status'];
                 @endphp
                 <td data-column="bank-ending">
@@ -36,7 +35,6 @@
               @foreach ($dateRange as $week)
                 @php
                   $formattedWeek = $week->copy()->format('Y-m-d');
-                  $formattedWeekEnd = $week->copy()->endOfWeek()->endOfDay()->format('Y-m-d H:i:s');
                   $status = $depositBalances[$formattedWeek][$ba->id]['status'];
                 @endphp
                 <td data-column="bank-ending">
@@ -51,7 +49,6 @@
               @foreach ($dateRange as $week)
                 @php
                   $formattedWeek = $week->copy()->format('Y-m-d');
-                  $formattedWeekEnd = $week->copy()->endOfWeek()->endOfDay()->format('Y-m-d H:i:s');
                   $status = $withdrawalBalances[$formattedWeek][$ba->id]['status'];
                 @endphp
                 <td data-column="bank-ending">
@@ -66,7 +63,6 @@
               @foreach ($dateRange as $week)
                 @php
                   $formattedWeek = $week->copy()->format('Y-m-d');
-                  $formattedWeekEnd = $week->copy()->endOfWeek()->endOfDay()->format('Y-m-d H:i:s');
                   $status = $weekBalances[$formattedWeek][$ba->id]['status'];
                 @endphp
                 <td data-column="bank-ending">
