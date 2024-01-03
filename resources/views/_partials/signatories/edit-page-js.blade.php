@@ -7,7 +7,7 @@
 
     function loadSignatories() {
       $.ajax({
-        url: route('modules.signatories', [doctype, entry])
+        url: route('modules.signatories', [doctype, entry]),
         // '/get-module-signatories/' + doctype + '/' + entry,
         method: 'GET',
         dataType: 'json',

@@ -13,16 +13,15 @@
         <input type="hidden" id="balance" value="{{ $invoice->total ?? 0 }}">
         <input type="hidden" id="ptd" value="0.00">
         <div class="mb-3">
-          <label for="form-label required">Date</label>
-          <input type="date" class="form-control
-            @error('date') is-invalid @enderror" name="date" value="{{ date('Y-m-d') }}" required>
+          <label class="form-label required">Date</label>
+          <input type="date" class="form-control @error('date') is-invalid @enderror" name="date" value="{{ date('Y-m-d') }}" required>
           @include('_partials.validation', [
             'invalid' => 'enter start date'
           ])
         </div>
         <div class="mb-3">
           <label class="form-label required">Amount</label>
-          <input class="maskedInput form-control" id="amount-entered" data-hidden-input="collectionAmt" placeholder="0.00" />
+          <input class="maskedInput form-control" id="amount-entered" data-hidden-input="collectionAmt" placeholder="0.00" min="0" />
           <input type="hidden" id="collectionAmt" name="amount" required />
           @include('_partials.validation', [
             'invalid' => 'enter amount'
@@ -40,7 +39,7 @@
           ])
         </div>
         <div class="mb-3">
-          <label class="form-label">Reference ID</label>
+          <label class="form-label required">Reference ID</label>
           <input type="text" class="form-control" name="reference" placeholder="Reference ID" required>
           @include('_partials.validation', [
             'invalid' => 'enter reference'

@@ -26,24 +26,23 @@
         <div class="card card-lg">
           <div class="card-body p-3">
             @include('_partials.displays.org-info', ['organization' => $organization])
-            <div class="row mb-3">
-              <div class="col">
-              </div>
-              <div class="col-6 text-center">
-                <h1 style="font-weight:800">SALES ORDER FORM</h1>
-              </div>
-              <div class="col">
-              </div>
+            <section id="doc-title">
+              <h1 class="text-center">SALES ORDER FORM</h1>
+              <div id="doc-id" class="text-center mb-3">
+                <strong>SO No.
+                  <span class="text-muted fs-4"><span> {{ $order->code }} <span></span>
+                </strong>
             </div>
+            </section>
             <div class="row mb-3">
               <div class="col"></div>
               <div class="col-10">
-                <div class="card-table table-responsive">
+                <div class="card-table">
                   <table class="table">
                     <tbody>
                       <tr>
-                        <td class="col-3 trlabel no-bb ps-2">Customer:<x-req /></td>
-                        <td class="col-9 p-1 no-bb">
+                        <td class="col-3 trlabel no-bb ps-2" style="border:none">Customer:<x-req /></td>
+                        <td class="col-9 p-1 no-bb" style="border:none">
                           <div class="position-relative">
                             @include('_partials.forms.fields.customers-dropdown')
                             <div class="position-absolute top-50 start-50 translate-middle d-none" id="select-loader">
@@ -53,8 +52,8 @@
                         </td>
                       </tr>
                       <tr>
-                        <td class="col-3 trlabel no-bb ps-2">Project:<x-req /></td>
-                        <td class="col-9 p-1 no-bb">
+                        <td class="col-3 trlabel no-bb ps-2" style="border:none">Project:<x-req /></td>
+                        <td class="col-9 p-1 no-bb" style="border:none">
                           <div class="position-relative">
                               @include('_partials.forms.fields.projects-dropdown')
                             <div class="position-absolute top-50 start-50 translate-middle d-none" id="select-loader">
@@ -64,21 +63,17 @@
                         </td>
                       </tr>
                       <tr>
-                        <td class="col-3 trlabel ps-2 no-bb">Date:<x-req /></td>
-                        <td class="col-9 p-1 no-bb">
-                          <input type="date" class="form-control @error('date') is-invalid @enderror" name="date" required value="{{ date('Y-m-d', strtotime($order->date)) }}">
+                        <td class="col-3 trlabel ps-2 no-bb" style="border:none">Date:<x-req /></td>
+                        <td class="col-9 p-1 no-bb" style="border:none">
+                          <input type="date" class="form-control @error('date') is-invalid @enderror" name="date" required value="{{ date('Y-m-d') }}">
                           @error('date')
-                            <span class="invalid-feedback" role="alert">
+                            <span class="invalid-feedback">
                               <strong>{{ $message }}</strong>
                             </span>
                           @enderror
                         </td>
                       </tr>
                       <input type="hidden" id="so-status" name="status" value="{{ $order->currentStatus()->name }}">
-                      <tr>
-                        <td class="col-3"></td>
-                        <td class="col-9"></td>
-                      </tr>
                     </tbody>
                   </table>
                 </div>
@@ -91,106 +86,11 @@
               <div class="col-10 text-center"><h3>Particulars</h3></div>
               <div class="col"></div>
             </div>
-            {{-- <div class="row">
-              <div class="col"></div>
-              <div class="col-10">
-                <button class="btn btn-sm-new-variation btn-outline-primary" type="button" data-bind='click: addLine'><i class="ti ti-code-plus"></i>Add Sales Order Item</button>
-                <div class="card-table table-responsive">
-                  <table class="table">
-                    <thead>
-                      <tr>
-                        <th style="background: #fff; color: #206bc4;">Item</th>
-                        <th style="background: #fff; color: #206bc4;">Description</th>
-                        <th style="background: #fff; color: #206bc4;">Quantity</th>
-                        <th style="background: #fff; color: #206bc4;">Unit Cost</th>
-                        <th style="background: #fff; color: #206bc4;">Subtotal</th>
-                        <th style="background: #fff; color: #206bc4;" width='10%'>Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody data-bind='foreach: lines'>
-                      <td>
-                        <input type="text" data-bind='value: item' class="form-control @error('item') is-invalid @enderror" name="item" value="{{ old('item') }}" placeholder="Enter item name.." required>
-                        @error('item')
-                          <span class="invalid-feedback" role="alert">
-                            <strong>{{ $message }}</strong>
-                          </span>
-                        @enderror
-                      </td>
-                      <td>
-                        <input type="text" data-bind='value: description' class="form-control @error('description') is-invalid @enderror" name="description" value="{{ old('item') }}" placeholder="Enter item description.." required>
-                        @error('description')
-                          <span class="invalid-feedback" role="alert">
-                            <strong>{{ $message }}</strong>
-                          </span>
-                        @enderror
-                        <table>
-                          <tbody data-bind="foreach: breakdowns">
-                              <tr>
-                                <td>
-                                  <input placeholder="description" data-bind='value: brk_desc'
-                                  class="form-control form-control-sm d-inline" style="width: 100%" />
-                                </td>
-                                <td>
-                                  <input type="text" placeholder="quantity" data-bind='value: brk_qty'
-                                  class="form-control form-control-sm d-inline" style="width: 100%"
-                                  onkeypress="validateInput(event)" />
-                                </td>
-                                <td class="text-center">
-                                  <a class="icon" href="javascript:void(0);" data-bind='click: $root.removeBreakline'><i class="ti ti-trash text-danger"></i></a>
-                                </td>
-                              </tr>
-                          </tbody>
-                        </table>
-                        <a href='#' data-bind='click: $root.addBreakline'>Add Breakdown</a>
-                      </td>
-                      <td>
-                        <input type="number" data-bind='value: quantity, valueUpdate: "afterkeydown"' name="quantity" class="form-control @error('quantity') is-invalid @enderror" placeholder="Quantity" value="0.00" step="0.1">
-                          @error('quantity')
-                            <span class="invalid-feedback" role="alert">
-                              <strong>{{ $message }}</strong>
-                            </span>
-                          @enderror
-                      </td>
-                      <td>
-                        <div class="input-icon">
-                          <span class="input-icon-addon" style="width:10px">
-                            ₱
-                          </span>
-                          <input class="form-control display_cost" data-bind="value: displayCost, event: { input: updateMaskedNumber }" />
-                          <input type="hidden" data-bind='value: unit_cost, valueUpdate: "afterkeydown"' name="unit_cost">
-                        </div>
-                      </td>
-                      <td>
-                        <input type="hidden" data-bind='value: subtotal()'>
-                        <h4 class="mt-2 text-end" data-bind='text: formatCurrency(subtotal())' > </h4>
-                      </td>
-                      <td>
-                        <button data-bind='click: $parent.removeLine' class="btn btn-icon btn-ghost-danger" type="button">
-                          <i class="ti ti-trash icon"></i>
-                        </button>
-                      </td>
-                    </tbody>
-                    <tfoot>
-                      <td colspan="4" class="text-end">Total Amount:</td>
-                      <td class="text-end">
-                        <input type="hidden" name="so_lines" data-bind='value: soItems'>
-                        <input type="hidden" name="total_amount" id="total_amount" data-bind='value: grandTotal()'>
-                        <h4 style="border-bottom-style: double;" data-bind='text: formatCurrency(grandTotal())'></h4>
-                      </td>
-                      <td></td>
-                    </tfoot>
-                  </table>
-                </div>
-              </div>
-              <div class="col"></div>
-            </div> --}}
             <div class="row">
               <div class="col">
-                @livewire('order-component' ,['orderId' => $order->id])
+                @livewire('order-component',['orderId' => $order->id])
               </div>
             </div>
-          </div>
-          <div class="row d-flex justify-content-center text-center px-5">
           @include('_partials.signatories.create-page')
           </div>
         </div>
@@ -249,7 +149,7 @@
 <script>
   $('#draft-btn').click(function() {
     $('#so-status').val('draft');
-    document.getElementById('so-form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));  
+    document.getElementById('so-form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
   });
   $('#submit-btn').click(function() {
     $('#so-status').val('draft');

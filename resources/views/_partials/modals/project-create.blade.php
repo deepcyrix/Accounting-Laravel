@@ -19,7 +19,7 @@
             </div>
             <div class="col-12 mb-3" id="for-vendor" style="display: none;">
               <label for="vendor_id" class="form-label required">For Vendor</label>
-              <select name="vendor_id" class="form-select customerselect">
+              <select name="vendor_id" class="form-select pcustomerselect">
                 <option value=""></option>
                 @foreach(auser()->organization?->vendors as $vendor)
                   <option value="{{ $vendor->id }}">{{ $vendor?->entry }}</option>
@@ -28,7 +28,7 @@
             </div>
             <div class="col-12 mb-3" id="for-customer" style="display: none;">
               <label for="customer_id" class="form-label required">For Customer</label>
-              <select name="customer_id" class="form-select customerselect" id="customerModal">
+              <select name="customer_id" class="form-select pcustomerselect" id="customerModal">
                 <option value=""></option>
                 @foreach(auser()->organization?->customers as $customer)
                   <option value="{{ $customer->id }}">{{ $customer?->entry }}</option>
@@ -61,7 +61,7 @@
 
 @push('scripts')
   <script type="text/javascript">
-    $('.customerselect').select2({
+    $('.pcustomerselect').select2({
       dropdownAutoWidth: true,
       width: '100%',
       placeholder: "Select ...",
@@ -73,7 +73,7 @@
     $(document).ready(function() {
       $('#type').change(function() {
         var selectedOption = $(this).val();
-        $('.customerselect').val('').trigger('change');
+        $('.pcustomerselect').val('').trigger('change');
 
         $('#for-vendor').toggle(selectedOption === 'vendor');
         $('#for-customer').toggle(selectedOption === 'customer');
