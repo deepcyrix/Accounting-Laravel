@@ -310,7 +310,8 @@
           @if($advanceEntry->status == 'uploaded')
             @include('_partials.forms.prf-create', [
               'entry' => $advanceEntry,
-              'side' => 'portal'
+              'side' => 'portal',
+              'model_type' => vaultin("ProjectCashAdvance")
             ])
           @endif
         @endif

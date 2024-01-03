@@ -40,15 +40,15 @@
                       <tr>
                         <td class="col-4 trlabel ps-2">Related CALF Entry:</td>
                         <td class="col-8 p-1">
-                          <input type="hidden" name="cash_advance_id" value="{{ $ca->id }}">
-                          <a href="{{ route('portal.cash-advances.show', vaultin($ca->code)) }}" target="_blank"><i class="ti ti-external-link me-1"></i>{{ $ca->code }}</a>
+                          <input type="hidden" name="cash_advance_id" value="{{ $model->id }}">
+                          <a href="{{ route('portal.cash-advances.show', vaultin($model->code)) }}" target="_blank"><i class="ti ti-external-link me-1"></i>{{ $model->code }}</a>
                         </td>
                       </tr>
                       <tr>
                         <td class="col-4 trlabel ps-2">Requested By:</td>
                         <td class="col-8 ps-2">
-                          <input type="hidden" name="requestor" value="{{ $ca->requestor }}">
-                          {{ $ca->requestor }}
+                          <input type="hidden" name="requestor" value="{{ $model->requestor }}">
+                          {{ $model->requestor }}
                         </td>
                       </tr>
                       <tr>
@@ -132,8 +132,8 @@
                       <tr>
                         <td class="col-4 trlabel ps-2">Purpose of Request:</td>
                         <td class="col-8 ps-2">
-                          <input type="hidden" name="purpose" value="{{ $ca->purpose }}">
-                          {{ $ca->purpose }}
+                          <input type="hidden" name="purpose" value="{{ $model->purpose }}">
+                          {{ $model->purpose }}
                         </td>
                       </tr>
                       <tr>
@@ -165,7 +165,7 @@
                             <div class="col-2 fw-bold text-end">Amount</div>
                           </div>
                           <hr class="m-0 mt-0">
-                          @foreach($ca->liquidations as $lq)
+                          @foreach($model->liquidations as $lq)
                           <div class="row">
                             <div class="col-5">{{ $lq->budget_item }}</div>
                             <div class="col-5">SD{{ $lq->purpose }}</div>
@@ -176,7 +176,7 @@
                           <div class="row">
                             <div class="col-9 fw-bold text-end">Total Amount Requested:</div>
                             <div class="col-3 text-end" style="border-bottom-style: double;">
-                              {{ monefy($ca->budget_amt) }}
+                              {{ monefy($model->budget_amt) }}
                             </div>
                           </div>
                         </td>
@@ -258,6 +258,11 @@
     dropdownAutoWidth: true,
     width: '100%'
   });
+</script>
+<script>
+  @if ($model->liquidations->count() > 0)
+    $('#budget-portion').show();
+  @endif
 </script>
   <script type="text/javascript" defer>
     $('#reset-btn').click(function(event) {

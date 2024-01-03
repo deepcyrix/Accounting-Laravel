@@ -1,6 +1,6 @@
 @extends('_layouts.portal')
 
-@section('title', 'New Payment Request From Telex Voucher')
+@section('title', 'New Payment Request From Check Voucher')
 
 @section('vendor-styles')
 <link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
@@ -38,10 +38,10 @@
                   <table class="table table-bordered table-vcenter" style="border-color:black;">
                     <tbody>
                       <tr>
-                        <td class="col-4 trlabel ps-2">Related TV Entry:</td>
+                        <td class="col-4 trlabel ps-2">Related CHV Entry:</td>
                         <td class="col-8 p-1">
-                          <input type="hidden" name="telex_voucher_id" value="{{ $txv->id }}">
-                          <a href="{{ route('portal.telex-vouchers.show', vaultin($txv->code)) }}"><i class="ti ti-external-link me-1"></i>{{ $txv->code }}</a>
+                          <input type="hidden" name="check_voucher_id" value="{{ $model->id }}">
+                          <a href="{{ route('portal.check-vouchers.show', vaultin($model->code)) }}"><i class="ti ti-external-link me-1"></i>{{ $model->code }}</a>
                         </td>
                       </tr>
                       <tr id="ca-widget" style="display:none;">
@@ -133,7 +133,7 @@
                             <tbody>
                               <tr>
                                 <td class="ps-0">
-                                  <input class="cb-custom me-1" type="radio" id="cpid" name="mop" value="chv" disabled required>
+                                  <input class="cb-custom me-1" type="radio" id="cpid" name="mop" value="chv" checked readonly required>
                                   <label for="cpid">Check Payment</label>
                                 </td>
                                 <td class="ps-3">
@@ -152,11 +152,11 @@
                                 </td>
                               </tr>
                               <tr>
-                              <td class="ps-0">
-                                <input class="cb-custom me-1" type="radio" id="txvid" name="mop" value="txv" checked readonly required>
-                                <label for="txvid">Telex Voucher</label>
-                              </td>
-                            </tr>
+                                <td class="ps-0">
+                                  <input class="cb-custom me-1" type="radio" id="txvid" name="mop" value="txv" disabled required>
+                                  <label for="txvid">Telex Voucher</label>
+                                </td>
+                              </tr>
                             </tbody>
                           </table>
                         </td>
@@ -243,40 +243,41 @@
                                       ])
                                     </div>
                                     <div class="input-group">
-                                      <span class="input-group-text" style="height: 36px; background-color: transparent;">
-                                        ₱
-                                      </span>
-                                      <input type="number" name="expense_item_amt" class="form-control input-rigth-radius expense_item_amt @error('expense_item_amt') is-invalid @enderror" placeholder="Amount" value="0.00" step="0.1">
-                                      @error('expense_item_amt')
-                                        <span class="invalid-feedback" role="alert">
-                                          <strong>{{ $message }}</strong>
+                                        <span class="input-group-text" style="height: 36px; background-color: transparent;">
+                                            ₱
                                         </span>
-                                      @enderror
-                                      @include('_partials.validation', [
-                                        'invalid' => 'enter amount'
-                                      ])
+                                        <input type="number" name="expense_item_amt" class="form-control input-rigth-radius expense_item_amt @error('expense_item_amt') is-invalid @enderror" placeholder="Amount" value="0.00" step="0.01" required>
+                                        @error('expense_item_amt')
+                                          <span class="invalid-feedback" role="alert">
+                                            <strong>{{ $message }}</strong>
+                                          </span>
+                                        @enderror
+                                        @include('_partials.validation', [
+                                          'invalid' => 'enter amount'
+                                        ])
                                     </div>
                                   </div>
                                   <div class="d-flex flex-row">
-                                    <div class="d-flex flex-column me-1">
-                                      <input type="file" name="expense_item_file" aria-label="Attachment" class="form-control mt-1 @error('expense_item_file') is-invalid @enderror" placeholder="Attachment" required>
-                                      @error('expense_item_file')
-                                        <span class="invalid-feedback" role="alert">
-                                          <strong>{{ $message }}</strong>
-                                        </span>
-                                      @enderror
-                                      @include('_partials.validation', [
-                                        'invalid' => 'select a file'
-                                      ])
-                                    </div>
-                                    <div>
-                                      <input type="text" name="expense_item_purpose" aria-label="Purpose" class="form-control mt-1" placeholder="Purpose" required>
-                                      @include('_partials.validation', [
-                                        'invalid' => 'enter purpose'
-                                      ])
+                                      <div class="d-flex flex-column me-1">
+                                        <input type="file" name="expense_item_file" aria-label="Attachment" class="form-control mt-1 me-1 @error('expense_item_file') is-invalid @enderror" placeholder="Attachment" required>
+                                        @error('expense_item_file')
+                                          <span class="invalid-feedback" role="alert">
+                                            <strong>{{ $message }}</strong>
+                                          </span>
+                                        @enderror
+                                        @include('_partials.validation', [
+                                          'invalid' => 'select a file'
+                                        ])
+                                      </div>
+
+                                      <div>
+                                        <input type="text" name="expense_item_purpose" aria-label="Purpose" class="form-control mt-1" placeholder="Purpose" required>
+                                        @include('_partials.validation', [
+                                          'invalid' => 'enter purpose'
+                                        ])
+                                      </div>
                                     </div>
                                   </div>
-                                </div>
                               </div>
                               <div class="col-md-1 col-1">
                                 <button class="btn btn-icon btn-ghost-danger pr-item-delete" type="button" data-bs-toggle="modal" data-bs-target="#pr-item-delete-modal" data-repeater-delete>
@@ -305,7 +306,7 @@
                               <div class="form-group row">
                                 <label class="form-label col-4 col-form-label trline"><i>If <strong class="m-0 p-0">Yes</strong>,&nbsp;</i><strong>ATC:</strong></label>
                                 <div class="col-5">
-                                  <select size="3" name="tax_code_id" class="form-select calfselect" id="taxcode-selector" required>
+                                  <select size="3" name="tax_code_id" class="form-select calfselect" id="taxcode-selector">
                                     <option value="" disabled selected>--Select--</option>
                                     @foreach($taxCodes as $atc)
                                       <option value="{{ $atc->id }}">{{ $atc->atc_entry }}</option>
