@@ -4,7 +4,7 @@
       <div class="card-body p-2">
         <div class="row align-items-center">
           <div class="col-auto ps-3">
-            <span class="avatar avatar-sm fs-3"><i class="ti ti-files"></i></span>
+            <span class="avatar avatar-sm bg-blue-lt"><i class="ti ti-file-text icon"></i></span>
           </div>
           <div class="col">
             <div class="subheader">Total Entries</div>
@@ -19,10 +19,10 @@
       <div class="card-body p-2">
         <div class="row align-items-center">
           <div class="col-auto ps-3">
-            <span class="avatar avatar-sm fs-3"><i class="ti ti-currency"></i></span>
+            <span class="avatar avatar-sm bg-teal-lt"><i class="ti ti-cash icon"></i></span>
           </div>
           <div class="col">
-            <div class="subheader pe-2">Balance Primary Currency</div>
+            <div class="subheader pe-2">Primary Currency Balance</div>
             <div class="fw-bold fs-2">{{ auser()->organization->getPrimaryCurrency() }} {{ $primary ?? "999999" }}</div>
           </div>
         </div>
@@ -34,10 +34,10 @@
       <div class="card-body p-2">
         <div class="row align-items-center">
           <div class="col ps-2">
-            <span class="avatar avatar-sm fs-3"><i class="ti ti-currency"></i></span>
+            <span class="avatar avatar-sm bg-lime-lt"><i class="ti ti-cash icon"></i></span>
           </div>
           <div class="col-auto">
-            <div class="subheader pe-2">Balance Secondary Currency</div>
+            <div class="subheader pe-2">Secondary CurrencyBalance </div>
             <div class="fw-bold fs-2">{{ auser()->organization->getSecondaryCurrency() }} {{ $secondary ?? "999999" }}</div>
           </div>
         </div>

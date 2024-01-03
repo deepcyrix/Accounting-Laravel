@@ -79,7 +79,7 @@
       <div class="card-body p-2">
         <div class="row align-items-center">
           <div class="col-auto ps-3">
-            <span class="avatar avatar-sm bg-green-lt"><i class="ti ti-checkbox icon"></i></span>
+            <span class="avatar avatar-sm bg-teal-lt"><i class="ti ti-checkbox icon"></i></span>
           </div>
           <div class="col">
             <div class="subheader">Fulfilled</div>
