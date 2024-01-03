@@ -17,12 +17,12 @@
             <th data-column="bank-account">Beginning Balance</th>
             @foreach ($dateRange as $year)
               @php
-                $formattedYearEnd = $year->copy()->endOfYear()->endOfDay()->format('Y-m-d H:i:s');
-                $status = $beginBalances[$formattedYearEnd][$ba->id]['status'];
+                $formattedYear = $year->copy()->format('Y-m-d');
+                $status = $beginBalances[$formattedYear][$ba->id]['status'];
               @endphp
               <td data-column="bank-ending">
                 <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
-                  {{ numReport($beginBalances[$formattedYearEnd][$ba->id]['balance']) }}
+                  {{ numReport($beginBalances[$formattedYear][$ba->id]['balance']) }}
                 </span>
               </td>
             @endforeach
@@ -31,12 +31,12 @@
             <th data-column="bank-account" class="vertical-header-column">Total Deposits</th>
             @foreach ($dateRange as $year)
               @php
-                $formattedYearEnd = $year->copy()->endOfYear()->endOfDay()->format('Y-m-d H:i:s');
-                $status = $depositBalances[$formattedYearEnd][$ba->id]['status'];
+                $formattedYear = $year->copy()->format('Y-m-d');
+                $status = $depositBalances[$formattedYear][$ba->id]['status'];
               @endphp
               <td data-column="bank-ending">
                 <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
-                  {{ numReport($depositBalances[$formattedYearEnd][$ba->id]['balance']) }}
+                  {{ numReport($depositBalances[$formattedYear][$ba->id]['balance']) }}
                 </span>
               </td>
             @endforeach
@@ -45,12 +45,12 @@
             <th data-column="bank-account" class="vertical-header-column">Total Withdrawals</th>
             @foreach ($dateRange as $year)
               @php
-                $formattedYearEnd = $year->copy()->endOfYear()->endOfDay()->format('Y-m-d H:i:s');
-                $status = $withdrawalBalances[$formattedYearEnd][$ba->id]['status'];
+                $formattedYear = $year->copy()->format('Y-m-d');
+                $status = $withdrawalBalances[$formattedYear][$ba->id]['status'];
               @endphp
               <td data-column="bank-ending">
                 <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
-                  {{ numReport($withdrawalBalances[$formattedYearEnd][$ba->id]['balance']) }}
+                  {{ numReport($withdrawalBalances[$formattedYear][$ba->id]['balance']) }}
                 </span>
               </td>
             @endforeach
@@ -59,12 +59,12 @@
             <th data-column="bank-account" class="vertical-header-column">Ending Balance</th>
             @foreach ($dateRange as $year)
               @php
-                $formattedYearEnd = $year->copy()->endOfYear()->endOfDay()->format('Y-m-d H:i:s');
-                $status = $yearBalances[$formattedYearEnd][$ba->id]['status'];
+                $formattedYear = $year->copy()->format('Y-m-d');
+                $status = $yearBalances[$formattedYear][$ba->id]['status'];
               @endphp
               <td data-column="bank-ending">
                 <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
-                  {{ numReport($yearBalances[$formattedYearEnd][$ba->id]['balance']) }}
+                  {{ numReport($yearBalances[$formattedYear][$ba->id]['balance']) }}
                 </span>
               </td>
             @endforeach
