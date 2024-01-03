@@ -7,6 +7,7 @@ use App\Models\Customer;
 use App\Models\MediaFile;
 use App\Models\Project;
 use Illuminate\Http\Request;
+use App\Http\Requests\BulkActionsRequest;
 use Str;
 
 class ProjectController extends Controller
@@ -115,6 +116,17 @@ class ProjectController extends Controller
             $termDrafts->push($record);
         }
 
+        $allInvoices = collect([]);
+        foreach($project->invoices()?->where('category','!=','progress-billing')->get() as $inv){
+            $invoice = $inv;
+            $status = $invoice?->currentStatus()->name;
+            $record = [
+                'invoice' => $invoice,
+                'status' => $status,
+            ];
+            $allInvoices->push($record);
+        }
+
         return view('portal.organization.master-lists.projects.show', compact(
             'breadcrumbs',
             'organization',
@@ -123,6 +135,7 @@ class ProjectController extends Controller
             'invoices',
             'customers',
             'termDrafts',
+            'allInvoices',
             'invoicesx',
             'totalPaidVat',
             'totalPaidEx'
