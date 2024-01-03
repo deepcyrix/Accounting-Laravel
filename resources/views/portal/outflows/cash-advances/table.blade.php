@@ -33,16 +33,16 @@
                 <span class="mt-2 badge badge-outline text-secondary text-capitalize fw-normal fs-6 mb-2">Draft</span>
                 @break
               @case('submitted')
-                <span class="mt-2 badge badge-outline text-warning text-capitalize fw-normal fs-6 mb-2">Ready For Printing</span>
+                <span class="mt-2 badge badge-outline text-cyan text-capitalize fw-normal fs-6 mb-2">Ready For Printing</span>
                 @break
               @case('uploaded')
-                <span class="mt-2 badge badge-outline text-primary text-capitalize fw-normal fs-6 mb-2">With Uploaded PDF</span>
+                <span class="mt-2 badge badge-outline text-azure text-capitalize fw-normal fs-6 mb-2">With Uploaded PDF</span>
                 @break
               @case('liquidated')
-                <span class="mt-2 badge badge-outline text-cyan text-capitalize fw-normal fs-6 mb-2">With Liquidations</span>
+                <span class="mt-2 badge badge-outline text-lime text-capitalize fw-normal fs-6 mb-2">With Liquidations</span>
                 @break
               @case('approved')
-                <span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Approved/Closed</span>
+                <span class="mt-2 badge badge-outline text-teal text-capitalize fw-normal fs-6 mb-2">Approved/Closed</span>
                 @break
               @default
                 <span class="mt-2 badge badge-outline text-info text-capitalize fw-normal fs-6 mb-2">None</span>

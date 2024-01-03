@@ -293,4 +293,6 @@
       .prop('selected', false);
   });
 </script>
+@include('_partials.validation-js')
+
 @endsection

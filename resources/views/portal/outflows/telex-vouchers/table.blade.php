@@ -29,13 +29,13 @@
                 <span class="mt-2 badge badge-outline text-secondary text-capitalize fw-normal fs-6 mb-2">Draft</span>
                 @break
               @case('submitted')
-                <span class="mt-2 badge badge-outline text-warning text-capitalize fw-normal fs-6 mb-2">For Printing</span>
+                <span class="mt-2 badge badge-outline text-yellow text-capitalize fw-normal fs-6 mb-2">For Printing</span>
                 @break
               @case('uploaded')
-                <span class="mt-2 badge badge-outline text-primary text-capitalize fw-normal fs-6 mb-2">Uploaded</span>
+                <span class="mt-2 badge badge-outline text-lime text-capitalize fw-normal fs-6 mb-2">Uploaded</span>
                 @break
               @case('approved')
-                <span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Approved</span>
+                <span class="mt-2 badge badge-outline text-teal text-capitalize fw-normal fs-6 mb-2">Approved</span>
                 @break
               @default
                 <span class="mt-2 badge badge-outline text-info text-capitalize fw-normal fs-6 mb-2">None</span>
