@@ -425,7 +425,7 @@
                   @case('cav')
                     @if($pr->cashVoucher)
                       @include('_partials.displays.span-check', ['log' => 'Related Cash Voucher exists'])
-                      @if($pr->cashVoucher->status != 'approved')
+                      @if($pr->cashVoucher->status != 'submitted')
                         @include('_partials.displays.span-check', ['log' => 'Related Cash Voucher is closed'])
                       @else
                         @include('_partials.displays.span-x', ['log' => 'Related Cash Voucher is not closed'])
