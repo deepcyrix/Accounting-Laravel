@@ -26,12 +26,12 @@
             <th data-column="bank-account">Beginning Balance</th>
             @foreach ($dateRange as $quarter)
               @php
-                $formattedQuarterEnd = $quarter->copy()->endOfQuarter()->endOfDay()->format('Y-m-d H:i:s');
-                $status = $beginBalances[$formattedQuarterEnd][$ba->id]['status'];
+                $formattedQuarter = $quarter->copy()->format('Y-m-d');
+                $status = $beginBalances[$formattedQuarter][$ba->id]['status'];
               @endphp
               <td data-column="bank-ending">
                 <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
-                  {{ numReport($beginBalances[$formattedQuarterEnd][$ba->id]['balance']) }}
+                  {{ numReport($beginBalances[$formattedQuarter][$ba->id]['balance']) }}
                 </span>
               </td>
             @endforeach
@@ -40,12 +40,12 @@
             <th data-column="bank-account" class="vertical-header-column">Total Deposits</th>
             @foreach ($dateRange as $quarter)
               @php
-                $formattedQuarterEnd = $quarter->copy()->endOfQuarter()->endOfDay()->format('Y-m-d H:i:s');
-                $status = $depositBalances[$formattedQuarterEnd][$ba->id]['status'];
+                $formattedQuarter = $quarter->copy()->format('Y-m-d');
+                $status = $depositBalances[$formattedQuarter][$ba->id]['status'];
               @endphp
               <td data-column="bank-ending">
                 <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
-                  {{ numReport($depositBalances[$formattedQuarterEnd][$ba->id]['balance']) }}
+                  {{ numReport($depositBalances[$formattedQuarter][$ba->id]['balance']) }}
                 </span>
               </td>
             @endforeach
@@ -54,12 +54,12 @@
             <th data-column="bank-account" class="vertical-header-column">Total Withdrawals</th>
             @foreach ($dateRange as $quarter)
               @php
-                $formattedQuarterEnd = $quarter->copy()->endOfQuarter()->endOfDay()->format('Y-m-d H:i:s');
-                $status = $withdrawalBalances[$formattedQuarterEnd][$ba->id]['status'];
+                $formattedQuarter = $quarter->copy()->format('Y-m-d');
+                $status = $withdrawalBalances[$formattedQuarter][$ba->id]['status'];
               @endphp
               <td data-column="bank-ending">
                 <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
-                  {{ numReport($withdrawalBalances[$formattedQuarterEnd][$ba->id]['balance']) }}
+                  {{ numReport($withdrawalBalances[$formattedQuarter][$ba->id]['balance']) }}
                 </span>
               </td>
             @endforeach
@@ -68,12 +68,12 @@
             <th data-column="bank-account" class="vertical-header-column">Ending Balance</th>
             @foreach ($dateRange as $quarter)
               @php
-                $formattedQuarterEnd = $quarter->copy()->endOfQuarter()->endOfDay()->format('Y-m-d H:i:s');
-                $status = $quarterBalances[$formattedQuarterEnd][$ba->id]['status'];
+                $formattedQuarter = $quarter->copy()->format('Y-m-d');
+                $status = $quarterBalances[$formattedQuarter][$ba->id]['status'];
               @endphp
               <td data-column="bank-ending">
                 <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
-                  {{ numReport($quarterBalances[$formattedQuarterEnd][$ba->id]['balance']) }}
+                  {{ numReport($quarterBalances[$formattedQuarter][$ba->id]['balance']) }}
                 </span>
               </td>
             @endforeach
