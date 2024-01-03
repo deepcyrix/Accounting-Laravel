@@ -56,11 +56,11 @@
       @endcan
     </div>
     <div class="ms-auto">
-      <span class="h3 badge badge-btn bg-blue" id="daily-btn"><a href="javascript:void(0);" onclick="tablerswitch('daily', 'consolidated')">Day</a></span>
-      <span class="h3 badge badge-btn bg-blue-lt" id="weekly-btn"><a href="javascript:void(0);" onclick="tablerswitch('weekly', 'consolidated')">Week</a></span>
-      <span class="h3 badge badge-btn bg-blue-lt" id="monthly-btn"><a href="javascript:void(0);" onclick="tablerswitch('monthly', 'consolidated')">Month</a></span>
-      <span class="h3 badge badge-btn bg-blue-lt" id="quarterly-btn"><a href="javascript:void(0);" onclick="tablerswitch('quarterly', 'consolidated')">Quarter</a></span>
-      <span class="h3 badge badge-btn bg-blue-lt" id="yearly-btn"><a href="javascript:void(0);" onclick="tablerswitch('yearly', 'consolidated')">Annual</a></span>
+      <span class="h3 badge badge-btn bg-blue" id="consolidated-daily-btn"><a href="javascript:void(0);" onclick="tablerswitch('daily', 'consolidated')">Day</a></span>
+      <span class="h3 badge badge-btn bg-blue-lt" id="consolidated-weekly-btn"><a href="javascript:void(0);" onclick="tablerswitch('weekly', 'consolidated')">Week</a></span>
+      <span class="h3 badge badge-btn bg-blue-lt" id="consolidated-monthly-btn"><a href="javascript:void(0);" onclick="tablerswitch('monthly', 'consolidated')">Month</a></span>
+      <span class="h3 badge badge-btn bg-blue-lt" id="consolidated-quarterly-btn"><a href="javascript:void(0);" onclick="tablerswitch('quarterly', 'consolidated')">Quarter</a></span>
+      <span class="h3 badge badge-btn bg-blue-lt" id="consolidated-yearly-btn"><a href="javascript:void(0);" onclick="tablerswitch('yearly', 'consolidated')">Annual</a></span>
     </div>
   </div>
 
@@ -68,7 +68,7 @@
     <div class="mb-0 pt-3 px-3 fs-4 fw-bold">All Bank Accounts</div>
     <div class="card-body m-0">
       <div id="main-table-allbank-report" class="table-scroll">
-        <div class="text-center none" id="loader">
+        <div class="text-center none" id="loader-allbank">
           <div class="spinner-grow text-blue" role="status"></div><br>
           Loading..
         </div>
@@ -80,7 +80,7 @@
     <div class="mb-0 pt-3 px-3 fs-4 fw-bold">PHP Bank Accounts</div>
     <div class="card-body m-0">
       <div id="main-table-phpbank-report" class="table-scroll">
-        <div class="text-center none" id="loader">
+        <div class="text-center none" id="loader-phpbank">
           <div class="spinner-grow text-blue" role="status"></div><br>
           Loading..
         </div>
@@ -92,7 +92,7 @@
     <div class="mb-0 pt-3 px-3 fs-4 fw-bold">USD Bank Accounts</div>
     <div class="card-body m-0">
       <div id="main-table-usdbank-report" class="table-scroll">
-        <div class="text-center " id="loader">
+        <div class="text-center none" id="loader-usdbank">
           <div class="spinner-grow text-blue" role="status"></div><br>
           Loading..
         </div>
