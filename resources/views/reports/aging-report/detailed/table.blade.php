@@ -24,7 +24,9 @@
           $currentDate = dateParse(request()->reportDate);
           $dueDate = Carbon\Carbon::parse($item->due_date);
           $amount = $item->total - $item->ptd;
-          $daysDifference = $dueDate->diffInDays($currentDate);
+          // $daysDifference = $dueDate->diffInDays($currentDate);
+          $daysDifference = isPastDue($item->due_date, request()->reportDate ?? date('Y-m-d')) ? daysPastDue($item->due_date, request()->reportDate ?? date('Y-m-d')) : 0;
+          $before30 = $daysDifference >= 1 && $daysDifference <= 30;
           $overdue30 = $daysDifference > 30 && $daysDifference <= 60;
           $overdue60 = $daysDifference > 60 && $daysDifference <= 90;
             $overdue90 = $daysDifference > 90;
@@ -40,7 +42,7 @@
           <td class="text-end">{{ numReport($amount) }}</td>
           <td class="text-center">{{ isPastDue($item->due_date, request()->reportDate ?? date('Y-m-d')) ? daysPastDue($item->due_date, request()->reportDate ?? date('Y-m-d')) : 0 }}</td>
           <td class="ar-item text-end">{{ $currentDate->lessThanOrEqualTo($dueDate) ? numReport($item->total) : '' }}</td>
-          <td class="text-end">{{ $overdue30 ? numReport($item->total) : '' }}</td>
+          <td class="text-end">{{ $before30 ? numReport($item->total) : '' }}</td>
           <td class="text-end">{{ $overdue30 ? numReport($item->total) : '' }}</td>
           <td class="text-end">{{ $overdue60 ? numReport($item->total) : '' }}</td>
           <td class="text-end">{{ $overdue90 ? numReport($item->total) : '' }}</td>
