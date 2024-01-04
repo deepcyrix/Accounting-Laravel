@@ -68,7 +68,7 @@
         {{-- other signatory items loading via ajax from default signatory setting --}}
       </div>
       <div class="col-auto mt-3">
-        <button id="add-item" class="non-focus btn btn-outline-primary" type="button" data-repeater-create data-cy="signatories-add-btn">ADD NEW</button>
+        <button id="add-item" class="non-focus btn btn-outline-primary" type="button" data-repeater-create data-cy="signatories-add-btn">New</button>
       </div>
     </div>
   {{-- </form> --}}

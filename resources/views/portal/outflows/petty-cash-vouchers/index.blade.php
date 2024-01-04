@@ -17,7 +17,7 @@
       @can('create pettycashvouchers')
       <a href="{{ route('portal.petty-cash-vouchers.create') }}" class="btn btn-primary store-record">
         <i class="ti ti-plus icon"></i>
-        Add New
+        New
       </a>
       @endcan
       @canany(['batch-delete pettycashvouchers','export pettycashvouchers'])

@@ -22,12 +22,12 @@
     <link rel="stylesheet" href="{{asset('doi/css/styles/layouts/prime.css')}}">
     <link href="{{ asset('doi/css/themes/theme-dark-custom.css') }}" rel="stylesheet"/>
     @include('_layouts.structure.styles')
-    <link rel="stylesheet" href="{{ asset('assets/icons/tabler-icons-2.20.0/webfont/tabler-icons.min.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/icons/tabler-icons-2.45.0/webfont/tabler-icons.min.css') }}">
     @yield('vendor-styles')
     @stack('styles')
     @yield('page-styles')
     <style >
-      .input-rigth-radius{
+      .input-rigth-radius{ßßßßß
         border-radius: 0px 4px 4px 0px !important;
       }
       .was-validated .form-select:invalid + .select2-container--default .select2-selection--single{

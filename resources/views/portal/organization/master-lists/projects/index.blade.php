@@ -32,7 +32,7 @@
               <div class="d-flex align-items-center">
                 <a class="store-project btn btn-primary store-record me-2" id="project-create" data-bs-toggle="modal" data-bs-target="#project-create-modal">
                     <i class="ti ti-plus icon"></i>
-                  Add New
+                  New
                 </a>
                 @include('_partials.drop-actions', [
                   'xlxs' => route('portal.master-lists.customers-xlsx')

@@ -32,7 +32,7 @@
               <div class="d-flex align-items-center">
                 <a class="store-customer btn btn-primary store-record me-2" data-bs-toggle="modal" data-bs-target="#modal-create">
                     <i class="ti ti-plus icon"></i>
-                  Add New
+                  New
                 </a>
                 <a data-bs-toggle="modal" data-bs-target="#entity-import"
                 class="btn btn-outline-primary me-2">

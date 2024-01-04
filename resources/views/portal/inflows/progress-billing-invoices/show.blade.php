@@ -209,7 +209,9 @@
               </div>
             </div>
           </section>
-          @include('_partials.signatories.show-page', ['entry' => $invoice])
+          <div class="row d-flex justify-content-center text-center">
+            @include('_partials.signatories.show-page', ['entry' => $invoice])
+          </div>
         </div>
       </div>
       @include('_partials.displays.private-notes')

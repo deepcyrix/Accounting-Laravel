@@ -8345,7 +8345,7 @@ var __WEBPACK_AMD_DEFINE_FACTORY__, __WEBPACK_AMD_DEFINE_ARRAY__, __WEBPACK_AMD_
 				}
 			}
 
-			// add new props
+			// New props
 			if(t[type].li_attr !== undefined && typeof t[type].li_attr === 'object') {
 				for (k in t[type].li_attr) {
 					if (t[type].li_attr.hasOwnProperty(k)) {

@@ -85,7 +85,7 @@
                 <p class="pt-2"> Note: This Acknowledgement Receipt can be used as proof of payment. This document is not valid for claim of Input Taxes.</p>
               </section>
           </div>
-          <div class="row d-flex justify-content-center text-center px-5">
+          <div class="row d-flex justify-content-center text-center px-3">
             @include('_partials.signatories.create-page')
           </div>
         </div>

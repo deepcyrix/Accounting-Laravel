@@ -20,81 +20,83 @@
   <div class="container-fluid px-4">
     <div class="row">
       <div class="col-lg-9 mb-3">
-        <form id="so-form" class="needs-validation" novalidate action="{{ route('portal.sales-orders.update', vaultin($order->code)) }}" method="POST" enctype="multipart/form-data">
-          @csrf
-          @method('PATCH')
-        <div class="card card-lg">
-          <div class="card-body p-3">
-            @include('_partials.displays.org-info', ['organization' => $organization])
-            <section id="doc-title">
-              <h1 class="text-center">SALES ORDER FORM</h1>
-              <div id="doc-id" class="text-center mb-3">
-                <strong>SO No.
-                  <span class="text-muted fs-4"><span> {{ $order->code }} <span></span>
-                </strong>
-            </div>
-            </section>
-            <div class="row mb-3">
-              <div class="col"></div>
-              <div class="col-10">
-                <div class="card-table">
-                  <table class="table">
-                    <tbody>
-                      <tr>
-                        <td class="col-3 trlabel no-bb ps-2" style="border:none">Customer:<x-req /></td>
-                        <td class="col-9 p-1 no-bb" style="border:none">
-                          <div class="position-relative">
-                            @include('_partials.forms.fields.customers-dropdown')
-                            <div class="position-absolute top-50 start-50 translate-middle d-none" id="select-loader">
-                              <div class="spinner-border" role="status"></div>
-                            </div>
-                          </div>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td class="col-3 trlabel no-bb ps-2" style="border:none">Project:<x-req /></td>
-                        <td class="col-9 p-1 no-bb" style="border:none">
-                          <div class="position-relative">
-                              @include('_partials.forms.fields.projects-dropdown')
-                            <div class="position-absolute top-50 start-50 translate-middle d-none" id="select-loader">
-                              <div class="spinner-border" role="status"></div>
-                            </div>
-                          </div>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td class="col-3 trlabel ps-2 no-bb" style="border:none">Date:<x-req /></td>
-                        <td class="col-9 p-1 no-bb" style="border:none">
-                          <input type="date" class="form-control @error('date') is-invalid @enderror" name="date" required value="{{ date('Y-m-d') }}">
-                          @error('date')
-                            <span class="invalid-feedback">
-                              <strong>{{ $message }}</strong>
-                            </span>
-                          @enderror
-                        </td>
-                      </tr>
-                      <input type="hidden" id="so-status" name="status" value="{{ $order->currentStatus()->name }}">
-                    </tbody>
-                  </table>
+        <div class="row">
+          <div class="card card-lg">
+            <form id="so-form" class="needs-validation" novalidate action="{{ route('portal.sales-orders.update', vaultin($order->code)) }}" method="POST" enctype="multipart/form-data">
+              @csrf
+              @method('PATCH')
+              <div class="card-body p-3">
+                @include('_partials.displays.org-info', ['organization' => $organization])
+                <section id="doc-title">
+                  <h1 class="text-center">SALES ORDER FORM</h1>
+                  <div id="doc-id" class="text-center mb-3">
+                    <strong>SO No.
+                      <span class="text-muted fs-4"><span> {{ $order->code }} <span></span>
+                    </strong>
                 </div>
-              </div>
-              <div class="col"></div>
-            </div>
+                </section>
+                <div class="row mb-3">
+                  <div class="col"></div>
+                  <div class="col-10">
+                    <div class="card-table">
+                      <table class="table">
+                        <tbody>
+                          <tr>
+                            <td class="col-3 trlabel no-bb ps-2" style="border:none">Customer:<x-req /></td>
+                            <td class="col-9 p-1 no-bb" style="border:none">
+                              <div class="position-relative">
+                                @include('_partials.forms.fields.customers-dropdown')
+                                <div class="position-absolute top-50 start-50 translate-middle d-none" id="select-loader">
+                                  <div class="spinner-border" role="status"></div>
+                                </div>
+                              </div>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="col-3 trlabel no-bb ps-2" style="border:none">Project:<x-req /></td>
+                            <td class="col-9 p-1 no-bb" style="border:none">
+                              <div class="position-relative">
+                                  @include('_partials.forms.fields.projects-dropdown')
+                                <div class="position-absolute top-50 start-50 translate-middle d-none" id="select-loader">
+                                  <div class="spinner-border" role="status"></div>
+                                </div>
+                              </div>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="col-3 trlabel ps-2 no-bb" style="border:none">Date:<x-req /></td>
+                            <td class="col-9 p-1 no-bb" style="border:none">
+                              <input type="date" class="form-control @error('date') is-invalid @enderror" name="date" required value="{{ date('Y-m-d') }}">
+                              @error('date')
+                                <span class="invalid-feedback">
+                                  <strong>{{ $message }}</strong>
+                                </span>
+                              @enderror
+                            </td>
+                          </tr>
+                          <input type="hidden" id="so-status" name="status" value="{{ $order->currentStatus()->name }}">
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                  <div class="col"></div>
+                </div>
 
-            <div class="row">
-              <div class="col"></div>
-              <div class="col-10 text-center"><h3>Particulars</h3></div>
-              <div class="col"></div>
-            </div>
-            <div class="row">
-              <div class="col">
-                @livewire('order-component',['orderId' => $order->id])
+                <div class="row">
+                  <div class="col"></div>
+                  <div class="col-10 text-center"><h3>Particulars</h3></div>
+                  <div class="col"></div>
+                </div>
+                <div class="row">
+                  <div class="col">
+                    @livewire('order-component',['orderId' => $order->id])
+                  </div>
+                </div>
+              @include('_partials.signatories.create-page')
               </div>
-            </div>
-          @include('_partials.signatories.create-page')
+            </form>
           </div>
         </div>
-        </form>
       </div>
 
       <div class="col-lg-3">

@@ -457,7 +457,7 @@ class SymfonyStyle extends OutputStyle
             $lineIndentation = str_repeat(' ', $indentLength);
         }
 
-        // wrap and add newlines for each element
+        // wrap and Newlines for each element
         foreach ($messages as $key => $message) {
             if ($escape) {
                 $message = OutputFormatter::escape($message);
