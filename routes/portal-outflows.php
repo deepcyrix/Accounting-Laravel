@@ -26,6 +26,10 @@ Route::group(['prefix'=>'portal/outflows', 'middleware'=> ['type:clientend',
             ->where('type', 'onetime|daily|weekly|monthly|quarterly|yearly')
             ->name('create');
 
+        Route::get('/{id}/{type}', 'edit')
+            ->where('type', 'onetime|daily|weekly|monthly|quarterly|yearly')
+            ->name('edit');
+
         Route::get('records/archives', 'archives')->name('archives');
         Route::post('batch-delete', 'batchDelete')->name('batchDelete');
         Route::delete('force-delete/{id}', 'forceDelete')->name('forceDelete');
@@ -34,7 +38,7 @@ Route::group(['prefix'=>'portal/outflows', 'middleware'=> ['type:clientend',
         Route::post('batch-restore', 'batchRestore')->name('batchRestore');
         Route::delete('removeItem/{id}', 'removeItem')->name('removeItem');
     });
-    Route::resource('budget-allocations', BudgetAllocationController::class)->except(['create']);
+    Route::resource('budget-allocations', BudgetAllocationController::class)->except(['create','edit']);
 
     Route::group(['prefix'=>'cash-advances', 'as'=>'cash-advances.'], function () {
         Route::post('batch-delete', [CashAdvanceController::class, 'batchDelete'])->name('batchDelete');

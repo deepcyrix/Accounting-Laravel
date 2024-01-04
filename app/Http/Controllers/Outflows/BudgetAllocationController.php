@@ -503,8 +503,22 @@ class BudgetAllocationController extends Controller
             ->withSuccess('Selected entries have been restored!');
     }
 
-    public function edit($cipher)
+    public function edit($cipher,$type)
     {
+        $frequencies = [
+            'onetime' => 'edit-onetime',
+            'daily' => 'edit-daily',
+            'weekly' => 'edit-weekly',
+            'monthly' => 'edit-monthly',
+            'quarterly' => 'edit-quarterly',
+            'yearly' => 'edit-yearly',
+        ];
+
+        if (!array_key_exists($type, $frequencies)) {
+            abort(404); // or handle invalid types as needed
+        }
+        $frequency = ucfirst($type);
+
         $organization = $this->getOrganization();
         $ba = $this->moduleClass::with('allocationItems')
             ->whereCode(vaultout($cipher))
@@ -521,15 +535,17 @@ class BudgetAllocationController extends Controller
             ['name' => "Edit $this->ucModuleSingle Entry for $organization->name #$ba->code"],
         ];
 
+        $viewPath = $frequencies[$type];
+
         return view(
-            $this->getReturnPath('edit', 1),
+            $this->getReturnPath($viewPath, 1),
             compact('breadcrumbs', 'organization', 'ba')
         );
     }
 
     public function update(AllocationUpdateRequest $request, $cipher)
     {
-        $isValidJson = Str::isJson($request->item_group);
+        $isValidJson = Str::isJson($request->so_lines);
         if (!$isValidJson) {
             return redirect()
                 ->back()
@@ -561,6 +577,7 @@ class BudgetAllocationController extends Controller
 
                 $ba->start_date = $startdate;
                 $ba->end_date = $enddate;
+                $ba->approx_date = $request->approx_date;
             }
 
             $ba->total_amt = $request->total_amt_breakdown_inp;
@@ -569,11 +586,13 @@ class BudgetAllocationController extends Controller
             $ba->notes = $request->notes;
             $ba->status = 'active';
             $ba->save();
+            createSignatories($ba, $request);
 
-            $items = json_decode($request->item_group);
+            $items = json_decode($request->so_lines);
             $count = count($items);
             if ($count > 0) {
                 foreach ($items as $item) {
+                    $existingIds[] = $item->id;
                     $soi = AllocationItem::updateOrCreate(
                         ['id' => $item->id],
                         [
@@ -584,6 +603,9 @@ class BudgetAllocationController extends Controller
                         ]
                     );
                 }
+                AllocationItem::where('budget_allocation_id',$ba->id)
+                    ->whereNotIn('id', $existingIds)
+                    ->delete();
             }
             DB::commit();
 
