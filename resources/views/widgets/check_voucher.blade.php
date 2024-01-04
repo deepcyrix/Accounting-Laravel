@@ -41,7 +41,7 @@
         <div class="row align-items-center">
           <div class="col text-center">
             <div class="subheader">With Uploaded PDF</div>
-            <div class="fw-bold fs-2"><i class="ti ti-file-check icon"></i>{{ $uploaded }}</div>
+            <div class="fw-bold fs-2"><i class="ti ti-file-type-pdf icon"></i>{{ $uploaded }}</div>
           </div>
         </div>
       </div>

@@ -42,51 +42,54 @@
   <div class="container-fluid px-4">
     <div class="row">
       <div class="col-lg-9 mb-3">
-        <form class="needs-validation source-item py-sm-1" novalidate id="ar-form" action="{{ route('portal.acknowledgement-receipts.update', vaultin($receipt->code)) }}" method="POST" enctype="multipart/form-data">
-          @csrf
-          @method('PATCH')
-        <div class="card" id="form-printable">
-          <div class="card-body px-4">
-            @include('_partials.displays.org-info', ['organization' => $organization])
-              <section id="doc-header" class="text-center pb-3">
-                <h1 class="doc-title">ACKNOWLEDGEMENT RECEIPT</h1>
-                <div id=""><strong>AR No. <u>{{ $receipt->code }}</u></strong></div>
-              </section>
-              <p align="left" style="margin:0 50px; ">Received from <input type="text" name="received_from" value="{{ $receipt->received_from }}" placeholder="received from" class="form-control form-control-sm d-inline" style="width: 40%" required>@include('_partials.validation', ['invalid' => 'enter where you received from',]) the total amount of <input type="number" step="0.1" min="0" name="amount" data-bind='value: amount' placeholder="amount" class="form-control form-control-sm d-inline" style="width: 33%" required> ( <select class="form-control form-control-sm d-inline" name="bank_id" style="width: 38%">
-                <option selected disabled>Select..</option>
-                @foreach($banks as $bank)
-                  <option value="{{ $bank->id }}" {{ $bank->id == $receipt->bank_id? 'selected':'' }}>{{ $bank->name }}</option>
-                @endforeach
-              </select> <input type="text" name="branch" value="{{ $receipt->branch }}" placeholder="bank branch" class="form-control form-control-sm d-inline" style="width: 32%"> # <input type="text" name="reference" value="{{ $receipt->reference }}" placeholder="reference number" class="form-control form-control-sm d-inline" style="width: 25%">) received on <input type="date" name="received_date" value="{{ date('Y-m-d') }}" class="form-control form-control-sm d-inline" style="width: 15%" required> representing the payment of: </p>
-              <p align="left" style="margin-top: 0; margin-bottom: 0">&nbsp;</p>
-              <p align="left" style="margin-top: 0; margin-bottom: 0; margin-left:75px"> <input type="text" name="terms" value="{{ $receipt->terms }}" placeholder="Write terms.." class="form-control form-control-sm d-inline" style="width: 80%"> </p>
-              <p align="left" style="margin-top: 0; margin-bottom: 0">&nbsp;</p>
-              <p align="left" style="margin:0 50px; ">for <input type="text" name="purpose" value="{{ $receipt->purpose }}" placeholder="Write purpose.." class="form-control form-control-sm d-inline" style="width: 80%"> </p>
-              <p align="left" style="margin:0 50px; ">&nbsp;</p>
-              <p align="left" style="margin:0 50px; ">&nbsp;</p>
-              <p align="left" style="margin:0 50px; ">Received by:</p>
-              <p align="left" style="margin:0 50px; ">&nbsp;</p>
-              <p align="left" style="margin:0 50px; ">_______________________</p>
-              <p align="left" style="margin:0 50px; ">
-                <input type="text" name="receiver" value="{{$receipt->receiver}}" placeholder="receiver" class="form-control form-control-sm d-inline" style="width: 25%" required>
-              </p>
-              <p align="left" style="margin:0 50px; "><input type="text" name="receiver_position" value="{{$receipt->receiver_position}}" placeholder="position" class="form-control form-control-sm d-inline" style="width: 25%">
-              </p>
-              <p align="left" style="margin:0 50px; ">&nbsp;</p>
-              <p align="left" style="margin:20px 50px; ">Date Received: <input type="date" name="received_date" value="{{ date('Y-m-d', strtotime($receipt->received_date)) }}" class="form-control form-control-sm d-inline" style="width: 15%" required></p>
-              <font face="Bookman Old Style" size="2">
-                <p align="left" style="margin-top: 0; margin-bottom: 0">&nbsp;</p>
-                <p align="left" style="margin-top: 0; margin-bottom: 0">&nbsp;</p>
-              </font>
-              <section id="ack-footer">
-                <p class="pt-2"> Note: This Acknowledgement Receipt can be used as proof of payment. This document is not valid for claim of Input Taxes.</p>
-              </section>
-          </div>
-          <div class="row d-flex justify-content-center text-center px-5">
-            @include('_partials.signatories.create-page')
+        <div class="row">
+          <div class="card" id="form-printable">
+            <form class="needs-validation source-item py-sm-1" novalidate id="ar-form" action="{{ route('portal.acknowledgement-receipts.update', vaultin($receipt->code)) }}" method="POST" enctype="multipart/form-data">
+              @csrf
+              @method('PATCH')
+              <div class="card-body px-4">
+                @include('_partials.displays.org-info', ['organization' => $organization])
+                  <section id="doc-header" class="text-center pb-3">
+                    <h1 class="doc-title">ACKNOWLEDGEMENT RECEIPT</h1>
+                    <div id=""><strong>AR No. <u>{{ $receipt->code }}</u></strong></div>
+                  </section>
+                  <p align="left" style="margin:0 50px; ">Received from <input type="text" name="received_from" value="{{ $receipt->received_from }}" placeholder="received from" class="form-control form-control-sm d-inline" style="width: 40%" required>@include('_partials.validation', ['invalid' => 'enter where you received from',]) the total amount of <input type="number" step="0.1" min="0" name="amount" data-bind='value: amount' placeholder="amount" class="form-control form-control-sm d-inline" style="width: 33%" required> ( <select class="form-control form-control-sm d-inline" name="bank_id" style="width: 38%">
+                    <option selected disabled>Select..</option>
+                    @foreach($banks as $bank)
+                      <option value="{{ $bank->id }}" {{ $bank->id == $receipt->bank_id? 'selected':'' }}>{{ $bank->name }}</option>
+                    @endforeach
+                  </select> <input type="text" name="branch" value="{{ $receipt->branch }}" placeholder="bank branch" class="form-control form-control-sm d-inline" style="width: 32%"> # <input type="text" name="reference" value="{{ $receipt->reference }}" placeholder="reference number" class="form-control form-control-sm d-inline" style="width: 25%">) received on <input type="date" name="received_date" value="{{ date('Y-m-d') }}" class="form-control form-control-sm d-inline" style="width: 15%" required> representing the payment of: </p>
+                  <p align="left" style="margin-top: 0; margin-bottom: 0">&nbsp;</p>
+                  <p align="left" style="margin-top: 0; margin-bottom: 0; margin-left:75px"> <input type="text" name="terms" value="{{ $receipt->terms }}" placeholder="Write terms.." class="form-control form-control-sm d-inline" style="width: 80%"> </p>
+                  <p align="left" style="margin-top: 0; margin-bottom: 0">&nbsp;</p>
+                  <p align="left" style="margin:0 50px; ">for <input type="text" name="purpose" value="{{ $receipt->purpose }}" placeholder="Write purpose.." class="form-control form-control-sm d-inline" style="width: 80%"> </p>
+                  <p align="left" style="margin:0 50px; ">&nbsp;</p>
+                  <p align="left" style="margin:0 50px; ">&nbsp;</p>
+                  <p align="left" style="margin:0 50px; ">Received by:</p>
+                  <p align="left" style="margin:0 50px; ">&nbsp;</p>
+                  <p align="left" style="margin:0 50px; ">_______________________</p>
+                  <p align="left" style="margin:0 50px; ">
+                    <input type="text" name="receiver" value="{{$receipt->receiver}}" placeholder="receiver" class="form-control form-control-sm d-inline" style="width: 25%" required>
+                  </p>
+                  <p align="left" style="margin:0 50px; "><input type="text" name="receiver_position" value="{{$receipt->receiver_position}}" placeholder="position" class="form-control form-control-sm d-inline" style="width: 25%">
+                  </p>
+                  <p align="left" style="margin:0 50px; ">&nbsp;</p>
+                  <p align="left" style="margin:20px 50px; ">Date Received: <input type="date" name="received_date" value="{{ date('Y-m-d', strtotime($receipt->received_date)) }}" class="form-control form-control-sm d-inline" style="width: 15%" required></p>
+                  <font face="Bookman Old Style" size="2">
+                    <p align="left" style="margin-top: 0; margin-bottom: 0">&nbsp;</p>
+                    <p align="left" style="margin-top: 0; margin-bottom: 0">&nbsp;</p>
+                  </font>
+                  <section id="ack-footer">
+                    <p class="pt-2"> Note: This Acknowledgement Receipt can be used as proof of payment. This document is not valid for claim of Input Taxes.</p>
+                  </section>
+              </div>
+              <div class="row d-flex justify-content-center text-center px-2">
+                @include('_partials.signatories.create-page')
+              </div>
+            </form>
           </div>
         </div>
-        </form>
+          
       </div>
 
       <div class="col-lg-3">

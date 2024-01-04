@@ -62,7 +62,7 @@
   </div>
 
 
-{{-- <x-modal.form id="add-timezone" title="Add New Timezone" button="Create Timezone">
+{{-- <x-modal.form id="add-timezone" title="New Timezone" button="Create Timezone">
   <form action="{{ route('deep.clients.timezone') }}" method="POST" enctype="multipart/form-data">
     @csrf
   {{-- {!! $timezone_select !!}

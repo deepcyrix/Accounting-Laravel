@@ -17,7 +17,7 @@
       @can('create salesorders')
       <a href="{{ route('portal.job-orders.create') }}" id="create-btn" class="btn btn-primary store-record">
         <i class="ti ti-plus icon"></i>
-        Add New
+        New
       </a>
       @endcan
       @canany(['batch-delete salesorders','export salesorders'])

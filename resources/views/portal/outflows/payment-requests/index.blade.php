@@ -17,7 +17,7 @@
       @can('create paymentrequests')
       <a href="{{ route('portal.payment-requests.create') }}" class="btn btn-primary store-record">
         <i class="ti ti-plus icon"></i>
-        Add New
+        New
       </a>
       @endcan
       @canany(['batch-delete paymentrequests','export paymentrequests'])

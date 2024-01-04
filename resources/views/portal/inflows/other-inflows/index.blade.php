@@ -19,7 +19,7 @@
       @include('_particles.oi-multi-new', ['side' => 'portal'])
       {{-- <a href="{{ route('portal.other-inflows.create') }}" class="btn btn-primary store-record">
         <i class="ti ti-plus icon"></i>
-        Add New
+        New
       </a> --}}
       @endcan
       @canany(['batch-delete otherinflows','export otherinflows'])

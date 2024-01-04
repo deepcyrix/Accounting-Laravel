@@ -17,7 +17,7 @@
       @can('create budgetallocations')
       {{-- <a href="{{ route('portal.budget-allocations.create') }}" class="btn btn-primary store-record">
         <i class="ti ti-plus icon"></i>
-        Add New
+        New
       </a> --}}
       @include('_particles.ba-multi-new', ['side' => 'portal'])
       @endcan

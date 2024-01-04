@@ -118,8 +118,9 @@
                 </div>
               </div>
             </section>
-
-            @include('_partials.signatories.show-page', ['entry' => $order])
+            <div class="row d-flex justify-content-center text-center">
+              @include('_partials.signatories.show-page', ['entry' => $order])
+            </div>
           </div>
         </div>
       </div>

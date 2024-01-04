@@ -89,7 +89,7 @@ interface StyleInterface
     public function choice(string $question, array $choices, mixed $default = null): mixed;
 
     /**
-     * Add newline(s).
+     * Newline(s).
      */
     public function newLine(int $count = 1);
 

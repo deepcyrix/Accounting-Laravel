@@ -19,177 +19,177 @@
   <div class="container-xl">
     <div class="row">
       <div class="col-lg-9 mb-3">
-        <form id="so-form" class="needs-validation" novalidate action="{{ route('portal.job-orders.update', vaultin($order->code)) }}" method="POST" enctype="multipart/form-data">
-          @csrf
-          @method('PATCH')
-        <div class="card card-lg">
-          <div class="card-body p-3">
-            @include('_partials.displays.org-info', ['organization' => $organization])
-            <div class="row mb-3">
-              <div class="col">
-              </div>
-              <div class="col-6 text-center">
-                <h1 style="font-weight:800">JOB ORDER FORM</h1>
-              </div>
-              <div class="col">
-              </div>
-            </div>
-            <div class="row mb-3">
-              <div class="col"></div>
-              <div class="col-10">
-                <div class="card-table table-responsive">
-                  <table class="table">
-                    <tbody>
-                      <tr>
-                        <td class="col-3 trlabel no-bb ps-2">Customer:<x-req /></td>
-                        <td class="col-9 p-1 no-bb">
-                          <div class="position-relative">
-                            @include('_partials.forms.fields.customers-dropdown')
-                            <div class="position-absolute top-50 start-50 translate-middle d-none" id="select-loader">
-                              <div class="spinner-border" role="status"></div>
-                            </div>
-                          </div>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td class="col-3 trlabel no-bb ps-2">Project:<x-req /></td>
-                        <td class="col-9 p-1 no-bb">
-                          <div class="position-relative">
-                              @include('_partials.forms.fields.projects-dropdown')
-                            <div class="position-absolute top-50 start-50 translate-middle d-none" id="select-loader">
-                              <div class="spinner-border" role="status"></div>
-                            </div>
-                          </div>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td class="col-3 trlabel ps-2 no-bb">Date:<x-req /></td>
-                        <td class="col-9 p-1 no-bb">
-                          <input type="date" class="form-control @error('date') is-invalid @enderror" name="date" required value="{{ date('Y-m-d', strtotime($order->date)) }}">
-                          @include('_partials.validation', [
-                            'invalid' => 'Enter date',
-                          ])
-                        </td>
-                      </tr>
-                      <input type="hidden" id="so-status" name="status" value="{{ $order->currentStatus()->name }}">
-                      <tr>
-                        <td class="col-3"></td>
-                        <td class="col-9"></td>
-                      </tr>
-                    </tbody>
-                  </table>
+        <div class="row">
+          <div class="card card-lg">
+            <form id="so-form" class="needs-validation" novalidate action="{{ route('portal.job-orders.update', vaultin($order->code)) }}" method="POST" enctype="multipart/form-data">
+              @csrf
+              @method('PATCH')
+              <div class="card-body p-3">
+                @include('_partials.displays.org-info', ['organization' => $organization])
+                <div class="row mb-3">
+                  <div class="col">
+                  </div>
+                  <div class="col-6 text-center">
+                    <h1 style="font-weight:800">JOB ORDER FORM</h1>
+                  </div>
+                  <div class="col">
+                  </div>
                 </div>
-              </div>
-              <div class="col"></div>
-            </div>
+                <div class="row mb-3">
+                  <div class="col"></div>
+                  <div class="col-10">
+                    <div class="card-table table-responsive">
+                      <table class="table">
+                        <tbody>
+                          <tr>
+                            <td class="col-3 trlabel no-bb ps-2">Customer:<x-req /></td>
+                            <td class="col-9 p-1 no-bb">
+                              <div class="position-relative">
+                                @include('_partials.forms.fields.customers-dropdown')
+                                <div class="position-absolute top-50 start-50 translate-middle d-none" id="select-loader">
+                                  <div class="spinner-border" role="status"></div>
+                                </div>
+                              </div>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="col-3 trlabel no-bb ps-2">Project:<x-req /></td>
+                            <td class="col-9 p-1 no-bb">
+                              <div class="position-relative">
+                                  @include('_partials.forms.fields.projects-dropdown')
+                                <div class="position-absolute top-50 start-50 translate-middle d-none" id="select-loader">
+                                  <div class="spinner-border" role="status"></div>
+                                </div>
+                              </div>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="col-3 trlabel ps-2 no-bb">Date:<x-req /></td>
+                            <td class="col-9 p-1 no-bb">
+                              <input type="date" class="form-control @error('date') is-invalid @enderror" name="date" required value="{{ date('Y-m-d', strtotime($order->date)) }}">
+                              @include('_partials.validation', [
+                                'invalid' => 'Enter date',
+                              ])
+                            </td>
+                          </tr>
+                          <input type="hidden" id="so-status" name="status" value="{{ $order->currentStatus()->name }}">
+                          <tr>
+                            <td class="col-3"></td>
+                            <td class="col-9"></td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                  <div class="col"></div>
+                </div>
 
-            <div class="row">
-              <div class="col"></div>
-              <div class="col-10 text-center"><h3>Particulars</h3></div>
-              <div class="col"></div>
-            </div>
-            <div class="row">
-              <div class="col"></div>
-              <div class="col-10">
-                <button class="btn btn-sm-new-variation btn-outline-primary" type="button" data-bind='click: addLine'><i class="ti ti-code-plus"></i>Add Job Order Item</button>
-                <div class="card-table table-responsive">
-                  <table class="table">
-                    <thead>
-                      <tr>
-                        <th style="background: #fff; color: #206bc4;">Item</th>
-                        <th style="background: #fff; color: #206bc4;">Description</th>
-                        <th style="background: #fff; color: #206bc4;">Quantity</th>
-                        <th style="background: #fff; color: #206bc4;">Unit Cost</th>
-                        <th style="background: #fff; color: #206bc4;">Subtotal</th>
-                        <th style="background: #fff; color: #206bc4;" width='10%'>Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody data-bind='foreach: lines'>
-                      <td>
-                        <input type="text" data-bind='value: item' class="form-control @error('item') is-invalid @enderror" name="item" value="{{ old('item') }}" placeholder="Enter item name.." required>
-                        @include('_partials.validation', [
-                          'invalid' => 'enter item'
-                        ])
-                      </td>
-                      <td>
-                        <input type="text" data-bind='value: description' class="form-control @error('description') is-invalid @enderror" name="description" value="{{ old('item') }}" placeholder="Enter item description.." required>
-                        @include('_partials.validation', [
-                          'invalid' => 'enter description',
-                        ])
-                        <table style="border-collapse: separate">
-                          <tbody data-bind="foreach: breakdowns">
-                              <tr>
-                                <td style="padding:0px;">
-                                  <input placeholder="description" data-bind='value: brk_desc'
-                                  class="form-control form-control-sm d-inline" style="width: 100%" />
-                                  @include('_partials.validation', [
-                                    'invalid' => 'enter description',
-                                  ])
-                                </td>
-                                <td style="padding:0px;">
-                                  <input type="text" placeholder="quantity" data-bind='value: brk_qty'
-                                  class="form-control form-control-sm d-inline" style="width: 100%"
-                                  onkeypress="validateInput(event)" required/>
-                                  @include('_partials.validation', [
-                                    'invalid' => 'enter quantity',
-                                  ])
-                                </td>
-                                <td class="text-center" style="padding:0px;">
-                                  <a class="icon" href="javascript:void(0);" data-bind='click: $root.removeBreakline'><i class="ti ti-trash text-danger"></i></a>
-                                </td>
-                              </tr>
-                          </tbody>
-                        </table>
-                    <a href='#' class="addBreakdown" data-bind='click: $root.addBreakline'>Add Breakdown</a>
-                      </td>
-                      <td>
-                        <input type="number" data-bind='value: quantity, valueUpdate: "afterkeydown"' name="quantity" class="form-control @error('quantity') is-invalid @enderror" placeholder="Quantity" min="1" step="0.1">
-                        @include('_partials.validation', [
-                          'invalid' => 'enter quantity',
-                        ])
-                      </td>
-                      <td>
-                        <div class="input-group">
-                          <span class="input-group-text" style="height: 36px; background-color: transparent">
-                            ₱
-                          </span>
-                          <input class="maskedInput form-control display_cost" data-bind="value: displayCost, event: { input: updateMaskedNumber }" />
-                          <input type="hidden" data-bind='value: unit_cost, valueUpdate: "afterkeydown"' name="unit_cost">
-                          @include('_partials.validation', [
-                            'invalid' => 'enter unit cost',
-                          ])
-                        </div>
-                      </td>
-                      <td>
-                        <input type="hidden" data-bind='value: subtotal()'>
-                        <h4 class="mt-2 text-end" data-bind='text: formatCurrency(subtotal())' > </h4>
-                      </td>
-                      <td>
-                        <button data-bind='click: $parent.removeLine' class="btn btn-icon btn-ghost-danger" type="button">
-                          <i class="ti ti-trash icon"></i>
-                        </button>
-                      </td>
-                    </tbody>
-                    <tfoot>
-                      <td colspan="4" class="text-end">Total Amount:</td>
-                      <td class="text-end">
-                        <input type="hidden" name="so_lines" data-bind='value: soItems'>
-                        <input type="hidden" name="total_amount" id="total_amount" data-bind='value: grandTotal()'>
-                        <h4 style="border-bottom-style: double;" data-bind='text: formatCurrency(grandTotal())'></h4>
-                      </td>
-                      <td></td>
-                    </tfoot>
-                  </table>
+                <div class="row">
+                  <div class="col"></div>
+                  <div class="col-10 text-center"><h3>Particulars</h3></div>
+                  <div class="col"></div>
                 </div>
+                <div class="row">
+                  <div class="col"></div>
+                  <div class="col-10">
+                    <button class="btn btn-sm-new-variation btn-outline-primary" type="button" data-bind='click: addLine'><i class="ti ti-code-plus"></i>Add Job Order Item</button>
+                    <div class="card-table table-responsive">
+                      <table class="table">
+                        <thead>
+                          <tr>
+                            <th style="background: #fff; color: #206bc4;">Item</th>
+                            <th style="background: #fff; color: #206bc4;">Description</th>
+                            <th style="background: #fff; color: #206bc4;">Quantity</th>
+                            <th style="background: #fff; color: #206bc4;">Unit Cost</th>
+                            <th style="background: #fff; color: #206bc4;">Subtotal</th>
+                            <th style="background: #fff; color: #206bc4;" width='10%'>Actions</th>
+                          </tr>
+                        </thead>
+                        <tbody data-bind='foreach: lines'>
+                          <td>
+                            <input type="text" data-bind='value: item' class="form-control @error('item') is-invalid @enderror" name="item" value="{{ old('item') }}" placeholder="Enter item name.." required>
+                            @include('_partials.validation', [
+                              'invalid' => 'enter item'
+                            ])
+                          </td>
+                          <td>
+                            <input type="text" data-bind='value: description' class="form-control @error('description') is-invalid @enderror" name="description" value="{{ old('item') }}" placeholder="Enter item description.." required>
+                            @include('_partials.validation', [
+                              'invalid' => 'enter description',
+                            ])
+                            <table style="border-collapse: separate">
+                              <tbody data-bind="foreach: breakdowns">
+                                  <tr>
+                                    <td style="padding:0px;">
+                                      <input placeholder="description" data-bind='value: brk_desc'
+                                      class="form-control form-control-sm d-inline" style="width: 100%" />
+                                      @include('_partials.validation', [
+                                        'invalid' => 'enter description',
+                                      ])
+                                    </td>
+                                    <td style="padding:0px;">
+                                      <input type="text" placeholder="quantity" data-bind='value: brk_qty'
+                                      class="form-control form-control-sm d-inline" style="width: 100%"
+                                      onkeypress="validateInput(event)" required/>
+                                      @include('_partials.validation', [
+                                        'invalid' => 'enter quantity',
+                                      ])
+                                    </td>
+                                    <td class="text-center" style="padding:0px;">
+                                      <a class="icon" href="javascript:void(0);" data-bind='click: $root.removeBreakline'><i class="ti ti-trash text-danger"></i></a>
+                                    </td>
+                                  </tr>
+                              </tbody>
+                            </table>
+                        <a href='#' class="addBreakdown" data-bind='click: $root.addBreakline'>Add Breakdown</a>
+                          </td>
+                          <td>
+                            <input type="number" data-bind='value: quantity, valueUpdate: "afterkeydown"' name="quantity" class="form-control @error('quantity') is-invalid @enderror" placeholder="Quantity" min="1" step="0.1">
+                            @include('_partials.validation', [
+                              'invalid' => 'enter quantity',
+                            ])
+                          </td>
+                          <td>
+                            <div class="input-group">
+                              <span class="input-group-text" style="height: 36px; background-color: transparent">
+                                ₱
+                              </span>
+                              <input class="maskedInput form-control display_cost" data-bind="value: displayCost, event: { input: updateMaskedNumber }" />
+                              <input type="hidden" data-bind='value: unit_cost, valueUpdate: "afterkeydown"' name="unit_cost">
+                              @include('_partials.validation', [
+                                'invalid' => 'enter unit cost',
+                              ])
+                            </div>
+                          </td>
+                          <td>
+                            <input type="hidden" data-bind='value: subtotal()'>
+                            <h4 class="mt-2 text-end" data-bind='text: formatCurrency(subtotal())' > </h4>
+                          </td>
+                          <td>
+                            <button data-bind='click: $parent.removeLine' class="btn btn-icon btn-ghost-danger" type="button">
+                              <i class="ti ti-trash icon"></i>
+                            </button>
+                          </td>
+                        </tbody>
+                        <tfoot>
+                          <td colspan="4" class="text-end">Total Amount:</td>
+                          <td class="text-end">
+                            <input type="hidden" name="so_lines" data-bind='value: soItems'>
+                            <input type="hidden" name="total_amount" id="total_amount" data-bind='value: grandTotal()'>
+                            <h4 style="border-bottom-style: double;" data-bind='text: formatCurrency(grandTotal())'></h4>
+                          </td>
+                          <td></td>
+                        </tfoot>
+                      </table>
+                    </div>
+                  </div>
+                  <div class="col"></div>
+                </div>
+                @include('_partials.signatories.create-page')
               </div>
-              <div class="col"></div>
-            </div>
-          </div>
-          <div class="row d-flex justify-content-center text-center px-5">
-          @include('_partials.signatories.create-page')
+            </form>
           </div>
         </div>
-        </form>
       </div>
 
       <div class="col-lg-3">
