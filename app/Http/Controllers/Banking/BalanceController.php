@@ -57,7 +57,9 @@ class BalanceController extends Controller
         while ($latestDate->lessThanOrEqualTo($currentDate)) {
             $latestDateFormatted = $latestDate->format('Y-m-d');
             $latestTransaction = $account->transactions()->where('date', '<=', $latestDateFormatted)
-            ->latest('date')->first();
+                ->latest('date')
+                ->orderBy('level','desc')
+                ->first();
             $latestDatebalanceEntry = BankBalance::accountWide($account->id)
                 ->dateWide($latestDateFormatted)->get();
             $countEntries = $latestDatebalanceEntry->where('status', 'running')->count();
