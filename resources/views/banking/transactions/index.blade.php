@@ -262,7 +262,7 @@
             </div>
             <div class="col">
               <div class="d-flex justify-content-lg-end mb-1">
-                @include('_partials.forms.search')
+                @include('_partials.forms.search', ['retains_query' => true])
                 @can('create banktransactions')
                 <div class="dropdown mx-1">
                   <button class="btn btn-outline-primary dropdown-toggle" data-bs-boundary="viewport" data-bs-toggle="dropdown">
@@ -843,6 +843,21 @@
     var year = $('#sel_year').find(":selected").val();
     var actionUrl = route('{{ userSide() }}' + '.bank-transactions.index', cipher) + '?year=' + year;
 
+
+    if(year < moment().year()) {
+      $('<input>').attr({
+        type: 'hidden',
+        name: 'startDate',
+        value: year + '-1-1'
+      }).appendTo('#selform');
+
+      $('<input>').attr({
+        type: 'hidden',
+        name: 'endDate',
+        value: year + '-12-31'
+      }).appendTo('#selform');
+    }
+
     $('#selform').attr('action', actionUrl)
     $('#selform').submit()
   })
@@ -1250,26 +1265,31 @@
           momentEnd = moment().endOf('month').format('YYYY-MM-DD');
       }
 
+      // $('#sel_txn_daterange').daterangepicker();
       $('#sel_txn_daterange').daterangepicker({
         startDate: moment(momentStart, "YYYY-MM-DD"),
         endDate: moment(momentEnd, "YYYY-MM-DD")
-      });
-      $('#sel_txn_daterange').daterangepicker({}, function (start, end, label) {
+      }, function (start, end, label) {
         var newParameter1 = 'startDate';
         var parameterValue1 = start.format('YYYY-MM-DD');
+
 
         var newParameter2 = 'endDate';
         var parameterValue2 = end.format('YYYY-MM-DD');
 
-        // Get the current URL
-        var currentUrl = window.location.href;
+        $('<input>').attr({
+          type: 'hidden',
+          name: 'startDate',
+          value: parameterValue1
+        }).appendTo('#selform');
 
-        // Check if the URL already contains parameters
-        var separator = currentUrl.includes('?') ? '&' : '?';
+        $('<input>').attr({
+          type: 'hidden',
+          name: 'endDate',
+          value: parameterValue2
+        }).appendTo('#selform');
 
-        // Construct the new URL with the appended parameters
-        var newUrl = currentUrl + separator + newParameter1 + '=' + parameterValue1 + '&' + newParameter2 + '=' + parameterValue2;
-        window.location.href = newUrl;
+        $('#selform').submit()
       })
     })
   </script>
