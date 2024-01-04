@@ -1,11 +1,6 @@
 <div class="search-categories">
   <form id="search-model" >
     <span class="input-icon">
-      @if($retains_query ?? false)
-        @foreach (request()->query() as $key => $value)
-          <input type="hidden" name="{{ $key }}" value="{{ $value }}">
-        @endforeach
-      @endif
       <input id="indexSearch" type="text" class="form-control" placeholder="Search…" name="search" value="{{ request()->search ?? '' }}">
       <span class="input-icon-addon me-3">
         <!-- Download SVG icon from http://tabler-icons.io/i/search -->

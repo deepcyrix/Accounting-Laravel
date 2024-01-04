@@ -238,10 +238,14 @@
                 <div class="dropdown me-1">
                   <a name="perPage" href="#" class="btn dropdown-toggle" data-bs-toggle="dropdown">Per page {{ request('perPage', '20') }}</a>
                   <div class="dropdown-menu">
-                    <a class="dropdown-item" href="{{ route(userSide(). '.bank-transactions.show', [vaultin($bankAcct->id), 'perPage' => 10]) }}">10</a>
-                    <a class="dropdown-item" href="{{ route(userSide(). '.bank-transactions.show', [vaultin($bankAcct->id), 'perPage' => 20]) }}">20</a>
-                    <a class="dropdown-item" href="{{ route(userSide(). '.bank-transactions.show', [vaultin($bankAcct->id), 'perPage' => 50]) }}">50</a>
-                    <a class="dropdown-item" href="{{ route(userSide(). '.bank-transactions.show', [vaultin($bankAcct->id), 'perPage' => 100]) }}">100</a>
+                    @php
+                      $addString = str_contains(url()->full(), '?') ? '&perPage=' : '?perPage='
+                    @endphp
+                    {{-- @dd(url()->full() . $addString, $addString); --}}
+                    <a class="dropdown-item" href="{{ url()->full() . $addString }}10">10</a>
+                    <a class="dropdown-item" href="{{ url()->full() . $addString }}20">20</a>
+                    <a class="dropdown-item" href="{{ url()->full() . $addString }}50">50</a>
+                    <a class="dropdown-item" href="{{ url()->full() . $addString }}100">100</a>
                   </div>
                 </div>
                 <button type="button" class="btn btn-outline-primary mx-1" id="filter-btn">
@@ -262,7 +266,24 @@
             </div>
             <div class="col">
               <div class="d-flex justify-content-lg-end mb-1">
-                @include('_partials.forms.search', ['retains_query' => true])
+                {{-- @include('_partials.forms.search', ['retains_query' => true]) --}}
+
+                {{-- START OF SEARCH COMPONENT --}}
+                <div class="search-categories">
+                  <form id="search-model" >
+                    <span class="input-icon">
+                      @foreach (request()->query() as $key => $value)
+                        <input type="hidden" name="{{ $key }}" value="{{ $value }}">
+                      @endforeach
+                      <input id="indexSearch" type="text" class="form-control" placeholder="Search…" name="search" value="{{ request()->search ?? '' }}">
+                      <span class="input-icon-addon me-3">
+                        <!-- Download SVG icon from http://tabler-icons.io/i/search -->
+                        <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><circle cx="10" cy="10" r="7" /><line x1="21" y1="21" x2="15" y2="15" /></svg>
+                      </span>
+                    </span>
+                  </form>
+                </div>
+                {{-- END OF SEARCH COMPONENT --}}
                 @can('create banktransactions')
                 <div class="dropdown mx-1">
                   <button class="btn btn-outline-primary dropdown-toggle" data-bs-boundary="viewport" data-bs-toggle="dropdown">
