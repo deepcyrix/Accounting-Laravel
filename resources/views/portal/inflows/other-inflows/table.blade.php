@@ -62,7 +62,7 @@
             <span class="text-nowrap">
               @can('update otherinflows')
                 @if($record->status != 'received')
-                <a class="me-1 update-recordx" href="{{ route('portal.other-inflows.edit', vaultin($record->code)) }}"><i class="ti ti-edit"></i>
+                <a class="me-1 update-recordx" href="{{ route('portal.other-inflows.edit', ['cipher' => vaultin($record->code), 'type' => $record->frequency]) }}"><i class="ti ti-edit"></i>
                 </a>
                 @endif
               @endcan

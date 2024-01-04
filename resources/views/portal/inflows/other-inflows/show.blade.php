@@ -191,7 +191,7 @@
             <div class="card-body row m-1">
               <div class="col-12">
                 <div class="d-grid gap-2">
-                  <a href="{{ route('portal.other-inflows.edit', vaultin($ot->code)) }}"
+                  <a href="{{ route('portal.other-inflows.edit', ['cipher' => vaultin($ot->code), 'type' => $ot->frequency]) }}"
                     class="btn btn-outline-primary mb-1 update-record">
                     <i class="ti ti-edit icon"></i>
                     <span>

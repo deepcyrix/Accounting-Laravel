@@ -33,7 +33,8 @@ class OtherInflowUpdateRequest extends FormRequest
 
             'frequency' => 'required|string|in:onetime,daily,weekly,monthly,quarterly,yearly',
             'expected_date' => 'nullable|required_if:frequency,!=weekly|date',
-            'weekday' => 'nullable|required_if:frequency,weekly|in:1,2,3,4,5,6,7|numeric',
+            // 'weekday' => 'nullable|required_if:frequency,weekly|in:1,2,3,4,5,6,7|numeric',
+            'weekday' => 'nullable|in:1,2,3,4,5,6,7|numeric',
             'range_date' => [
                 'nullable',
                 function ($attribute, $value, $fail) {

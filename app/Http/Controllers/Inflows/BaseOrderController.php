@@ -648,7 +648,8 @@ class BaseOrderController extends Controller
                     ->whereNotIn('id', $existingIdsBreak)
                     ->delete();
             }
-            SalesOrderItem::whereNotIn('id', $existingIds)
+            SalesOrderItem::where('sales_order_id',$order->id)
+                    ->whereNotIn('id', $existingIds)
                     ->delete();
         }
     }
