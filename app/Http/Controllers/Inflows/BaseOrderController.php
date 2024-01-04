@@ -597,6 +597,7 @@ class BaseOrderController extends Controller
         $order->customer_id = $request->customer_id;
         $order->project_id = $request->project_id;
         $order->save();
+        createSignatories($order, $request);
 
         if ($request->status == 'draft') {
             $status = new StatusFlag([
@@ -647,7 +648,8 @@ class BaseOrderController extends Controller
                     ->whereNotIn('id', $existingIdsBreak)
                     ->delete();
             }
-            SalesOrderItem::whereNotIn('id', $existingIds)
+            SalesOrderItem::where('sales_order_id',$order->id)
+                    ->whereNotIn('id', $existingIds)
                     ->delete();
         }
     }

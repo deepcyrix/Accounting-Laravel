@@ -329,8 +329,21 @@ class OtherInflowController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function edit($cipher)
+    public function edit($cipher,$type)
     {
+        $frequencies = [
+            'onetime' => 'edit-onetime',
+            'daily' => 'edit-daily',
+            'weekly' => 'edit-weekly',
+            'monthly' => 'edit-monthly',
+            'quarterly' => 'edit-quarterly',
+            'yearly' => 'edit-yearly',
+        ];
+
+        if (!array_key_exists($type, $frequencies)) {
+            abort(404); // or handle invalid types as needed
+        }
+        $frequency = ucfirst($type);
         $organization = $this->getOrganization();
         $ot = $this->moduleClass::with('items')
             ->whereCode(vaultout($cipher))
@@ -344,11 +357,13 @@ class OtherInflowController extends Controller
             ['name'=> "Edit $this->ucModuleSingle Entry for $organization->name #$ot->code"],
         ];
 
+        $viewPath = $frequencies[$type];
+
         $customers = Customer::organizationWide()->get();
         $projects = Project::organizationWide()->get();
 
         return view(
-            $this->getReturnPath('edit', 1),
+            $this->getReturnPath($viewPath, 1),
             compact('breadcrumbs', 'organization', 'projects', 'ot', 'customers')
         );
     }
@@ -390,7 +405,7 @@ class OtherInflowController extends Controller
 
                 $ot->start_date = $startdate;
                 $ot->end_date = $enddate;
-                $ot->expected_date = null;
+                $ot->expected_date = $request->expected_date;
             }
 
             $ot->notes = $request->notes;
@@ -399,6 +414,7 @@ class OtherInflowController extends Controller
             $ot->status = 'active';
             $ot->creator_id = auser()->id;
             $ot->save();
+            createSignatories($ot, $request);
 
             $items = json_decode($request->brk_lines);
             $count = count($items);

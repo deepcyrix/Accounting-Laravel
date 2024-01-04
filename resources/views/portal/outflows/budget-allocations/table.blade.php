@@ -76,7 +76,7 @@
             <span class="text-nowrap">
               @if($record->status == 'active')
               @can('update budgetallocations')
-              <a class="me-1 update-record" href="{{ route('portal.budget-allocations.edit', vaultin($record->code)) }}"><i class="ti ti-edit"></i>
+              <a class="me-1 update-record" href="{{ route('portal.budget-allocations.edit', ['id' => vaultin($record->code), 'type' => $record->frequency]) }}"><i class="ti ti-edit"></i>
               </a>
               @endcan
               @endif
