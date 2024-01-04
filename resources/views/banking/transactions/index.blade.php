@@ -242,10 +242,10 @@
                       $addString = str_contains(url()->full(), '?') ? '&perPage=' : '?perPage='
                     @endphp
                     {{-- @dd(url()->full() . $addString, $addString); --}}
-                    <a class="dropdown-item" href="{{ url()->full() . $addString }}10">10</a>
-                    <a class="dropdown-item" href="{{ url()->full() . $addString }}20">20</a>
-                    <a class="dropdown-item" href="{{ url()->full() . $addString }}50">50</a>
-                    <a class="dropdown-item" href="{{ url()->full() . $addString }}100">100</a>
+                    <a class="dropdown-item" href="{{ url()->full() . $addString }}10" @selected(request('perPage', 20) == 10)>10</a>
+                    <a class="dropdown-item" href="{{ url()->full() . $addString }}20" @selected(request('perPage', 20) == 20)>20</a>
+                    <a class="dropdown-item" href="{{ url()->full() . $addString }}50" @selected(request('perPage', 20) == 50)>50</a>
+                    <a class="dropdown-item" href="{{ url()->full() . $addString }}100" @selected(request('perPage', 20) == 100)>100</a>
                   </div>
                 </div>
                 <button type="button" class="btn btn-outline-primary mx-1" id="filter-btn">
