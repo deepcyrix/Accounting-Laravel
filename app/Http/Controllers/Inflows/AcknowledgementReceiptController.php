@@ -202,7 +202,7 @@ class AcknowledgementReceiptController extends Controller
         $receipt = $this->moduleClass::findOrFail($id);
         $this->authorize('delete', $receipt, $this->moduleClass);
         $receipt->delete();
-        tracelog($receipt, 'deleted');
+        // tracelog($receipt, 'deleted');
 
         return redirect()
             ->route($this->getReturnPath('index'))
@@ -216,7 +216,7 @@ class AcknowledgementReceiptController extends Controller
         $receipts = $this->moduleClass::find($bulkids);
         foreach ($receipts as $receipt) {
             $receipt->delete();
-            tracelog($receipt, 'deleted');
+            // tracelog($receipt, 'deleted');
         }
 
         return redirect()

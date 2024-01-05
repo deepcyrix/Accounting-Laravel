@@ -110,7 +110,7 @@ class FundAccountController extends Controller
     {
         $this->authorize('delete', FundAccount::class);
 
-        FundAccount::findOrFail($id)->deleteQuietly(); //deleteQuietly disable deleted event
+        FundAccount::findOrFail($id)->delete(); //deleteQuietly disable deleted event
 
         return redirect()->route('portal.fund-accounts.index')
             ->withSuccess('Successfully Deleted Fund Account');
@@ -130,7 +130,7 @@ class FundAccountController extends Controller
         $records = FundAccount::whereIn('id', $bulkids)->get();
 
         foreach ($records as $record) {
-            $record->deleteQuietly();
+            $record->delete();
         }//deleteQuietly disable deleted event
 
         return redirect()->route('portal.fund-accounts.index')

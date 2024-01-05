@@ -146,6 +146,10 @@ class FundTransaction extends Model
     {
         parent::boot();
 
+        static::deleting(function ($model) {
+            $model->attachments()->delete();
+        });
+
         static::creating(function ($model) {
             $model->organization_id = auser()->active_organization_id ?? 1;
             $num = self::whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
