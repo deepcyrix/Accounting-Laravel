@@ -372,26 +372,97 @@ class ConsolidatedCashController extends Controller
 
     public function allbankYearly(Request $request)
     {
-        $date = now()->subDays(30)->format('Y-m-d');
-        $allBankBalances = DB::table('bank_balances')
-            ->where('bank_balances.organization_id', auser()->active_organization_id)
-            ->select(
-                'bank_balances.date',
-                DB::raw('MAX(CASE WHEN bank_balances.status = "running" THEN bank_balances.balance END) as running_balance'),
-                DB::raw('MAX(CASE WHEN bank_balances.status = "confirmed" THEN bank_balances.balance END) as ending_balance'),
-                DB::raw('SUM(bank_transactions.withdrawal) as withdrawals'),
-                DB::raw('SUM(bank_transactions.deposit) as deposits')
-            )
-            ->leftJoin('bank_transactions', function ($join) {
-                $join->on('bank_transactions.bank_account_id', '=', 'bank_balances.bank_account_id')
-                     ->on('bank_transactions.date', '=', 'bank_balances.date');
-            })
-            ->where('bank_balances.date', '>=', $date)
-            ->groupBy('bank_balances.date')
-            ->get();
+        $startDate = now()->startOfYear()->subYears(3)->toDateString(); // Start of the past 2 years
+        $endDate = now()->endOfYear()->toDateString(); // End of the current year
+
+        $dateRange = Carbon::parse($startDate)->yearsUntil($endDate)->toArray();
+        $bankAccounts = BankAccount::organizationWide()->get();
+
+        $yearBalances = [];
+        $withdrawalBalances = [];
+        $depositBalances = [];
+        $beginBalances = [];
+
+        foreach ($dateRange as $year) {
+            $formattedYear = $year->copy()->format('Y-m-d');
+            $formattedYearStart = $year->copy()->startOfYear()->format('Y-m-d');
+            $formattedYearEndTime = $year->copy()->endOfYear()->endOfDay()->format('Y-m-d H:i:s');
+            $formattedYearMinus = $year->copy()->startOfYear()->subDay()->format('Y-m-d');
+
+            $yearBalances[$formattedYear]['balance'] = 0;
+            $yearBalances[$formattedYear]['status'] = null;
+            $withdrawalBalances[$formattedYear]['balance'] = 0;
+            $withdrawalBalances[$formattedYear]['status'] = null;
+            $depositBalances[$formattedYear]['balance'] = 0;
+            $depositBalances[$formattedYear]['status'] = null;
+            $beginBalances[$formattedYear]['balance'] = 0;
+            $beginBalances[$formattedYear]['status'] = null;
+
+            foreach ($bankAccounts as $ba) {
+                $currencyCode = $ba->currency_code;
+
+                // Fetch balance for the year
+                $balanceEntries = $ba->balances()
+                    ->whereBetween('date', [$formattedYearStart, $formattedYearEndTime])
+                    ->orderBy('status')
+                    ->orderByDesc('date')
+                    ->get();
+
+                $thisYearly = $balanceEntries->where('date', $formattedYear)
+                    ->sortByDesc('status')
+                    ->sortByDesc('date')
+                    ->first();
+
+                $previous = $ba->balances()
+                    ->where('date', $formattedYearMinus)
+                    ->latest('date')
+                    ->orderBy('status', 'desc')
+                    ->first();
+
+                $beginning = $ba->balances()->where('status', 'beginning')->first();
+
+                // Calculate balances for the year
+                $beginBalance = ($formattedYear == $beginning->date)
+                    ? rateCheck($currencyCode, $beginning->balance ?? 0, $formattedYearMinus)
+                    : ($previous ? rateCheck($currencyCode, $previous->balance ?? 0, $formattedYearMinus) : null);
+
+                $yearBalance = ($thisYearly) ? rateCheck($currencyCode, $thisYearly->balance, $formattedYear) : null;
+
+                $withdraw = $ba->transactions()
+                    ->whereBetween('date', [$formattedYearStart, $formattedYearEndTime])
+                    ->sum('withdrawal');
+
+                $withdrawalBalance = ($withdraw) ? rateCheck($currencyCode, $withdraw ?? 0, $formattedYear) : null;
+
+                $deposit = $ba->transactions()
+                    ->whereBetween('date', [$formattedYearStart, $formattedYearEndTime])
+                    ->sum('deposit');
+
+                $depositBalance = ($deposit) ? rateCheck($currencyCode, $deposit ?? 0, $formattedYear) : null;
+
+                // Consolidate balances for the year
+                $yearBalances[$formattedYear]['balance'] += $yearBalance ?? 0;
+                $yearBalances[$formattedYear]['status'] = $thisYearly ? $thisYearly->status : null;
+                $beginBalances[$formattedYear]['balance'] += $beginBalance ?? 0;
+                $beginBalances[$formattedYear]['status'] = $previous ? $previous->status : null;
+                $withdrawalBalances[$formattedYear]['balance'] += $withdrawalBalance ?? 0;
+                $withdrawalBalances[$formattedYear]['status'] = $thisYearly ? $thisYearly->status : null;
+                $depositBalances[$formattedYear]['balance'] += $depositBalance ?? 0;
+                $depositBalances[$formattedYear]['status'] = $thisYearly ? $thisYearly->status : null;
+            }
+        }
 
         return response()->json([
-          'html' => view('reports.cash-position.consolidated.all-bank')->with(compact('allBankBalances'))->render(),
+            'html' => view('reports.cash-position.consolidated.all-bank-yearly')
+                ->with(compact(
+                    'bankAccounts',
+                    'dateRange',
+                    'yearBalances',
+                    'withdrawalBalances',
+                    'depositBalances',
+                    'beginBalances'
+                ))
+                ->render(),
         ]);
     }
 
@@ -759,34 +830,98 @@ class ConsolidatedCashController extends Controller
 
     public function phpbankYearly(Request $request)
     {
-        $date = now()->subDays(30)->format('Y-m-d');
-        $allBankBalances = DB::table('bank_balances')
-            ->where('bank_balances.organization_id', auser()->active_organization_id)
-            ->select(
-                'bank_balances.bank_account_id',
-                'bank_balances.date',
-                DB::raw('MAX(CASE WHEN bank_balances.status = "running" THEN bank_balances.balance END) as running_balance'),
-                DB::raw('MAX(CASE WHEN bank_balances.status = "confirmed" THEN bank_balances.balance END) as ending_balance'),
-                DB::raw('SUM(bank_transactions.withdrawal) as withdrawals'),
-                DB::raw('SUM(bank_transactions.deposit) as deposits')
-            )
-            ->leftJoin('bank_transactions', function ($join) {
-                $join->on('bank_transactions.bank_account_id', '=', 'bank_balances.bank_account_id')
-                     ->on('bank_transactions.date', '=', 'bank_balances.date');
-            })
-            ->where('bank_balances.date', '>=', $date)
-            ->groupBy('bank_balances.bank_account_id', 'bank_balances.date')
-            ->get();
+        $startDate = now()->startOfYear()->subYears(3)->toDateString(); // Start of the past 2 years
+        $endDate = now()->endOfYear()->toDateString(); // End of the current year
 
-        $allBankBalances = $allBankBalances->reject(function ($item) {
-            $ba = BankAccount::find($item->bank_account_id);
-            if ($ba?->currency_code != 'PHP') {
-                return $item->bank_account_id;
+        $dateRange = Carbon::parse($startDate)->yearsUntil($endDate)->toArray();
+        $bankAccounts = BankAccount::organizationWide()
+            ->where('currency_code', 'PHP')->get();
+
+        $yearBalances = [];
+        $withdrawalBalances = [];
+        $depositBalances = [];
+        $beginBalances = [];
+
+        foreach ($dateRange as $year) {
+            $formattedYear = $year->copy()->format('Y-m-d');
+            $formattedYearStart = $year->copy()->startOfYear()->format('Y-m-d');
+            $formattedYearEndTime = $year->copy()->endOfYear()->endOfDay()->format('Y-m-d H:i:s');
+            $formattedYearMinus = $year->copy()->startOfYear()->subDay()->format('Y-m-d');
+
+            $yearBalances[$formattedYear]['balance'] = 0;
+            $yearBalances[$formattedYear]['status'] = null;
+            $withdrawalBalances[$formattedYear]['balance'] = 0;
+            $withdrawalBalances[$formattedYear]['status'] = null;
+            $depositBalances[$formattedYear]['balance'] = 0;
+            $depositBalances[$formattedYear]['status'] = null;
+            $beginBalances[$formattedYear]['balance'] = 0;
+            $beginBalances[$formattedYear]['status'] = null;
+
+            foreach ($bankAccounts as $ba) {
+                $currencyCode = $ba->currency_code;
+
+                // Fetch balance for the year
+                $balanceEntries = $ba->balances()
+                    ->whereBetween('date', [$formattedYearStart, $formattedYearEndTime])
+                    ->orderBy('status')
+                    ->orderByDesc('date')
+                    ->get();
+
+                $thisYearly = $balanceEntries->where('date', $formattedYear)
+                    ->sortByDesc('status')
+                    ->sortByDesc('date')
+                    ->first();
+
+                $previous = $ba->balances()
+                    ->where('date', $formattedYearMinus)
+                    ->latest('date')
+                    ->orderBy('status', 'desc')
+                    ->first();
+
+                $beginning = $ba->balances()->where('status', 'beginning')->first();
+
+                // Calculate balances for the year
+                $beginBalance = ($formattedYear == $beginning->date)
+                    ? rateCheck($currencyCode, $beginning->balance ?? 0, $formattedYearMinus)
+                    : ($previous ? rateCheck($currencyCode, $previous->balance ?? 0, $formattedYearMinus) : null);
+
+                $yearBalance = ($thisYearly) ? rateCheck($currencyCode, $thisYearly->balance, $formattedYear) : null;
+
+                $withdraw = $ba->transactions()
+                    ->whereBetween('date', [$formattedYearStart, $formattedYearEndTime])
+                    ->sum('withdrawal');
+
+                $withdrawalBalance = ($withdraw) ? rateCheck($currencyCode, $withdraw ?? 0, $formattedYear) : null;
+
+                $deposit = $ba->transactions()
+                    ->whereBetween('date', [$formattedYearStart, $formattedYearEndTime])
+                    ->sum('deposit');
+
+                $depositBalance = ($deposit) ? rateCheck($currencyCode, $deposit ?? 0, $formattedYear) : null;
+
+                // Consolidate balances for the year
+                $yearBalances[$formattedYear]['balance'] += $yearBalance ?? 0;
+                $yearBalances[$formattedYear]['status'] = $thisYearly ? $thisYearly->status : null;
+                $beginBalances[$formattedYear]['balance'] += $beginBalance ?? 0;
+                $beginBalances[$formattedYear]['status'] = $previous ? $previous->status : null;
+                $withdrawalBalances[$formattedYear]['balance'] += $withdrawalBalance ?? 0;
+                $withdrawalBalances[$formattedYear]['status'] = $thisYearly ? $thisYearly->status : null;
+                $depositBalances[$formattedYear]['balance'] += $depositBalance ?? 0;
+                $depositBalances[$formattedYear]['status'] = $thisYearly ? $thisYearly->status : null;
             }
-        });
+        }
 
         return response()->json([
-          'html' => view('reports.cash-position.consolidated.all-bank-yearly')->with(compact('allBankBalances'))->render(),
+            'html' => view('reports.cash-position.consolidated.all-bank-yearly')
+                ->with(compact(
+                    'bankAccounts',
+                    'dateRange',
+                    'yearBalances',
+                    'withdrawalBalances',
+                    'depositBalances',
+                    'beginBalances'
+                ))
+                ->render(),
         ]);
     }
 
@@ -1154,34 +1289,98 @@ class ConsolidatedCashController extends Controller
 
     public function usdbankYearly(Request $request)
     {
-        $date = now()->subDays(30)->format('Y-m-d');
-        $allBankBalances = DB::table('bank_balances')
-            ->where('bank_balances.organization_id', auser()->active_organization_id)
-            ->select(
-                'bank_balances.bank_account_id',
-                'bank_balances.date',
-                DB::raw('MAX(CASE WHEN bank_balances.status = "running" THEN bank_balances.balance END) as running_balance'),
-                DB::raw('MAX(CASE WHEN bank_balances.status = "confirmed" THEN bank_balances.balance END) as ending_balance'),
-                DB::raw('SUM(bank_transactions.withdrawal) as withdrawals'),
-                DB::raw('SUM(bank_transactions.deposit) as deposits')
-            )
-            ->leftJoin('bank_transactions', function ($join) {
-                $join->on('bank_transactions.bank_account_id', '=', 'bank_balances.bank_account_id')
-                     ->on('bank_transactions.date', '=', 'bank_balances.date');
-            })
-            ->where('bank_balances.date', '>=', $date)
-            ->groupBy('bank_balances.bank_account_id', 'bank_balances.date')
-            ->get();
+        $startDate = now()->startOfYear()->subYears(3)->toDateString(); // Start of the past 2 years
+        $endDate = now()->endOfYear()->toDateString(); // End of the current year
 
-        $allBankBalances = $allBankBalances->reject(function ($item) {
-            $ba = BankAccount::find($item->bank_account_id);
-            if ($ba?->currency_code != 'USD') {
-                return $item->bank_account_id;
+        $dateRange = Carbon::parse($startDate)->yearsUntil($endDate)->toArray();
+        $bankAccounts = BankAccount::organizationWide()
+            ->where('currency_code', 'USD')->get();
+
+        $yearBalances = [];
+        $withdrawalBalances = [];
+        $depositBalances = [];
+        $beginBalances = [];
+
+        foreach ($dateRange as $year) {
+            $formattedYear = $year->copy()->format('Y-m-d');
+            $formattedYearStart = $year->copy()->startOfYear()->format('Y-m-d');
+            $formattedYearEndTime = $year->copy()->endOfYear()->endOfDay()->format('Y-m-d H:i:s');
+            $formattedYearMinus = $year->copy()->startOfYear()->subDay()->format('Y-m-d');
+
+            $yearBalances[$formattedYear]['balance'] = 0;
+            $yearBalances[$formattedYear]['status'] = null;
+            $withdrawalBalances[$formattedYear]['balance'] = 0;
+            $withdrawalBalances[$formattedYear]['status'] = null;
+            $depositBalances[$formattedYear]['balance'] = 0;
+            $depositBalances[$formattedYear]['status'] = null;
+            $beginBalances[$formattedYear]['balance'] = 0;
+            $beginBalances[$formattedYear]['status'] = null;
+
+            foreach ($bankAccounts as $ba) {
+                $currencyCode = $ba->currency_code;
+
+                // Fetch balance for the year
+                $balanceEntries = $ba->balances()
+                    ->whereBetween('date', [$formattedYearStart, $formattedYearEndTime])
+                    ->orderBy('status')
+                    ->orderByDesc('date')
+                    ->get();
+
+                $thisYearly = $balanceEntries->where('date', $formattedYear)
+                    ->sortByDesc('status')
+                    ->sortByDesc('date')
+                    ->first();
+
+                $previous = $ba->balances()
+                    ->where('date', $formattedYearMinus)
+                    ->latest('date')
+                    ->orderBy('status', 'desc')
+                    ->first();
+
+                $beginning = $ba->balances()->where('status', 'beginning')->first();
+
+                // Calculate balances for the year
+                $beginBalance = ($formattedYear == $beginning->date)
+                    ? rateCheck($currencyCode, $beginning->balance ?? 0, $formattedYearMinus)
+                    : ($previous ? rateCheck($currencyCode, $previous->balance ?? 0, $formattedYearMinus) : null);
+
+                $yearBalance = ($thisYearly) ? rateCheck($currencyCode, $thisYearly->balance, $formattedYear) : null;
+
+                $withdraw = $ba->transactions()
+                    ->whereBetween('date', [$formattedYearStart, $formattedYearEndTime])
+                    ->sum('withdrawal');
+
+                $withdrawalBalance = ($withdraw) ? rateCheck($currencyCode, $withdraw ?? 0, $formattedYear) : null;
+
+                $deposit = $ba->transactions()
+                    ->whereBetween('date', [$formattedYearStart, $formattedYearEndTime])
+                    ->sum('deposit');
+
+                $depositBalance = ($deposit) ? rateCheck($currencyCode, $deposit ?? 0, $formattedYear) : null;
+
+                // Consolidate balances for the year
+                $yearBalances[$formattedYear]['balance'] += $yearBalance ?? 0;
+                $yearBalances[$formattedYear]['status'] = $thisYearly ? $thisYearly->status : null;
+                $beginBalances[$formattedYear]['balance'] += $beginBalance ?? 0;
+                $beginBalances[$formattedYear]['status'] = $previous ? $previous->status : null;
+                $withdrawalBalances[$formattedYear]['balance'] += $withdrawalBalance ?? 0;
+                $withdrawalBalances[$formattedYear]['status'] = $thisYearly ? $thisYearly->status : null;
+                $depositBalances[$formattedYear]['balance'] += $depositBalance ?? 0;
+                $depositBalances[$formattedYear]['status'] = $thisYearly ? $thisYearly->status : null;
             }
-        });
+        }
 
         return response()->json([
-          'html' => view('reports.cash-position.consolidated.all-bank-yearly')->with(compact('allBankBalances'))->render(),
+            'html' => view('reports.cash-position.consolidated.all-bank-yearly')
+                ->with(compact(
+                    'bankAccounts',
+                    'dateRange',
+                    'yearBalances',
+                    'withdrawalBalances',
+                    'depositBalances',
+                    'beginBalances'
+                ))
+                ->render(),
         ]);
     }
 }
