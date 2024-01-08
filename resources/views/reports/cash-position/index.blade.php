@@ -215,7 +215,7 @@
     if(tabType == 'perbank') {
       simulateButtonClick(frequencyType,setFrequencybtn_perbank);
       SwitchPerBank(frequencyType);
-    } 
+    }
     else if(tabType == 'consolidated'){
       simulateButtonClick(frequencyType,setFrequencybtn_consolidated);
       loadTable(frequencyType, tabType);
@@ -225,7 +225,7 @@
       loadTable(frequencyType, tabType);
     }
   }
-  
+
 
   function simulateButtonClick(frequencyType, ativeSetBtn) {
     var buttons = {
@@ -261,7 +261,7 @@
       var activeButtonId = buttons[frequencyType];
       switchActiveBtn(activeButtonId);
     }
-   
+
   }
 
   function handleTabClick(tabId) {
@@ -302,11 +302,11 @@
     }
     $('#main-table-day').hide();
     $('#loader').show();
-      if(tabType != 'consolidated'){ 
+      if(tabType != 'consolidated'){
           $.ajax({
             url: urlPush,
             type: 'GET',
-            success: function(response) {    
+            success: function(response) {
               $('#loader').hide();
               if (tabType == 'summary'){
                 $('#main-table-day').show();
@@ -370,7 +370,7 @@
   }
 
   function SwitchPhpBank(frequencyType)
-  {    
+  {
         $('.main-table-allbank').hide();
         $('#loader').show();
         $('#loader-per').show();
