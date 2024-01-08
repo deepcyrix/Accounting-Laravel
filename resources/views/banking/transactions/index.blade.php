@@ -238,10 +238,14 @@
                 <div class="dropdown me-1">
                   <a name="perPage" href="#" class="btn dropdown-toggle" data-bs-toggle="dropdown">Per page {{ request('perPage', '20') }}</a>
                   <div class="dropdown-menu">
-                    <a class="dropdown-item" href="{{ route(userSide(). '.bank-transactions.show', [vaultin($bankAcct->id), 'perPage' => 10]) }}">10</a>
-                    <a class="dropdown-item" href="{{ route(userSide(). '.bank-transactions.show', [vaultin($bankAcct->id), 'perPage' => 20]) }}">20</a>
-                    <a class="dropdown-item" href="{{ route(userSide(). '.bank-transactions.show', [vaultin($bankAcct->id), 'perPage' => 50]) }}">50</a>
-                    <a class="dropdown-item" href="{{ route(userSide(). '.bank-transactions.show', [vaultin($bankAcct->id), 'perPage' => 100]) }}">100</a>
+                    @php
+                      $addString = str_contains(url()->full(), '?') ? '&perPage=' : '?perPage='
+                    @endphp
+                    {{-- @dd(url()->full() . $addString, $addString); --}}
+                    <a class="dropdown-item" href="{{ url()->full() . $addString }}10" @selected(request('perPage', 20) == 10)>10</a>
+                    <a class="dropdown-item" href="{{ url()->full() . $addString }}20" @selected(request('perPage', 20) == 20)>20</a>
+                    <a class="dropdown-item" href="{{ url()->full() . $addString }}50" @selected(request('perPage', 20) == 50)>50</a>
+                    <a class="dropdown-item" href="{{ url()->full() . $addString }}100" @selected(request('perPage', 20) == 100)>100</a>
                   </div>
                 </div>
                 <button type="button" class="btn btn-outline-primary mx-1" id="filter-btn">
@@ -262,7 +266,24 @@
             </div>
             <div class="col">
               <div class="d-flex justify-content-lg-end mb-1">
-                @include('_partials.forms.search')
+                {{-- @include('_partials.forms.search', ['retains_query' => true]) --}}
+
+                {{-- START OF SEARCH COMPONENT --}}
+                <div class="search-categories">
+                  <form id="search-model" >
+                    <span class="input-icon">
+                      @foreach (request()->query() as $key => $value)
+                        <input type="hidden" name="{{ $key }}" value="{{ $value }}">
+                      @endforeach
+                      <input id="indexSearch" type="text" class="form-control" placeholder="Search…" name="search" value="{{ request()->search ?? '' }}">
+                      <span class="input-icon-addon me-3">
+                        <!-- Download SVG icon from http://tabler-icons.io/i/search -->
+                        <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><circle cx="10" cy="10" r="7" /><line x1="21" y1="21" x2="15" y2="15" /></svg>
+                      </span>
+                    </span>
+                  </form>
+                </div>
+                {{-- END OF SEARCH COMPONENT --}}
                 @can('create banktransactions')
                 <div class="dropdown mx-1">
                   <button class="btn btn-outline-primary dropdown-toggle" data-bs-boundary="viewport" data-bs-toggle="dropdown">
@@ -843,6 +864,21 @@
     var year = $('#sel_year').find(":selected").val();
     var actionUrl = route('{{ userSide() }}' + '.bank-transactions.index', cipher) + '?year=' + year;
 
+
+    if(year < moment().year()) {
+      $('<input>').attr({
+        type: 'hidden',
+        name: 'startDate',
+        value: year + '-1-1'
+      }).appendTo('#selform');
+
+      $('<input>').attr({
+        type: 'hidden',
+        name: 'endDate',
+        value: year + '-12-31'
+      }).appendTo('#selform');
+    }
+
     $('#selform').attr('action', actionUrl)
     $('#selform').submit()
   })
@@ -1250,26 +1286,31 @@
           momentEnd = moment().endOf('month').format('YYYY-MM-DD');
       }
 
+      // $('#sel_txn_daterange').daterangepicker();
       $('#sel_txn_daterange').daterangepicker({
         startDate: moment(momentStart, "YYYY-MM-DD"),
         endDate: moment(momentEnd, "YYYY-MM-DD")
-      });
-      $('#sel_txn_daterange').daterangepicker({}, function (start, end, label) {
+      }, function (start, end, label) {
         var newParameter1 = 'startDate';
         var parameterValue1 = start.format('YYYY-MM-DD');
+
 
         var newParameter2 = 'endDate';
         var parameterValue2 = end.format('YYYY-MM-DD');
 
-        // Get the current URL
-        var currentUrl = window.location.href;
+        $('<input>').attr({
+          type: 'hidden',
+          name: 'startDate',
+          value: parameterValue1
+        }).appendTo('#selform');
 
-        // Check if the URL already contains parameters
-        var separator = currentUrl.includes('?') ? '&' : '?';
+        $('<input>').attr({
+          type: 'hidden',
+          name: 'endDate',
+          value: parameterValue2
+        }).appendTo('#selform');
 
-        // Construct the new URL with the appended parameters
-        var newUrl = currentUrl + separator + newParameter1 + '=' + parameterValue1 + '&' + newParameter2 + '=' + parameterValue2;
-        window.location.href = newUrl;
+        $('#selform').submit()
       })
     })
   </script>
