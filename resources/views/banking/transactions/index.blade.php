@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="https://unpkg.com/@tabler/core@1.0.0-beta10/dist/css/tabler-flags.min.css">
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/vendors/dropzone/dropzone.min.css')}}">
 <link rel="stylesheet" href="{{ asset('doi/css/styles/interface/plugins/sweetalert2.min.css')}}">
+@livewireStyles
 @endsection
 
 @section('page-styles')
@@ -478,7 +479,7 @@
       <form id="batch-import-form" action="{{ route(userSide(). '.reports.transactions-xlsx') }}" method="POST" enctype="multipart/form-data">
       @csrf
         <div class="modal-content">
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          {{-- <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
           <div class="modal-status bg-primary"></div>
           <div class="modal-body text-center py-4">
             <!-- Download SVG icon from http://tabler-icons.io/i/alert-triangle -->
@@ -491,13 +492,10 @@
             <div class="modal-body">
               <label class="form-label required">File Name</label>
               <div class="input-group custom-file-button">
-                {{-- <label class="input-group-text" for="inputGroupFile"><i class="ti ti-cloud-upload icon"></i></label> --}}
-                {{-- <input type="file" class="form-control" name="importfile" id="inputGroupFile"> --}}
-                <input type="text" name="file_name" id="" class="form-control" value="{{ $bankAcct->bank_filter }}-bank-transactions-report" required>
+                <input type="text" name="file_name" id="file_name" class="form-control" value="{{ $bankAcct->bank_filter }}-bank-transactions-report" required>
                 <input type="hidden" name="bank_account_id" value="{{ vaultin($bankAcct->id) }}">
               </div>
-              {{-- <small class="text-muted form-text">Please upload file less than 25 MB.</small> --}}
-          </div>
+              </div>
           </div>
           <div class="modal-footer">
             <div class="w-100">
@@ -510,7 +508,8 @@
                   </button></div>
               </div>
             </div>
-          </div>
+          </div> --}}
+          @livewire('b-t-export')
         </div>
       </form>
     </div>
@@ -869,6 +868,7 @@
   <script src="https://cdn.datatables.net/rowgroup/1.0.2/js/dataTables.rowGroup.min.js"></script>
   <script src="https://cdn.datatables.net/plug-ins/1.12.1/sorting/natural.js"></script>
   <script src="{{asset('doi/js/vendors/dropzone/dropzone.min.js')}}"></script>
+  @livewireScripts
 @endsection
 
 @section('page-scripts')
