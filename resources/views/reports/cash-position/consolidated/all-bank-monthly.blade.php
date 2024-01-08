@@ -1,6 +1,6 @@
 <style>
 .thead th{
-  background-color:#f4f7fb !important; 
+  background-color:#f4f7fb !important;
   color:#206bc4;
   text-align: center;
   width:100px;
@@ -14,43 +14,67 @@
   <tbody>
     <tr class="thead">
       <th data-column="bank-account">*Amounts in PHP</th>
-      @forelse ($allBankBalances->groupBy(function($item) { return date('M Y', strtotime($item->date)); }) as $date => $data)
-        <th data-column="bank-date">{{ $date }}</th>
-        @empty
-        <td rowspan="5" colspan="5"style="text-align: center;"> 
+      @forelse ($dateRange as $month)
+        <th class="latest" data-column="month-header">{{ $month->copy()->format("M") }}</th>
+      @empty
+        <td rowspan="5" colspan="5"style="text-align: center;">
           @include('_partials.empty-state')
         </td>
       @endforelse
     </tr>
     <tr>
       <th data-column="bank-account">Beginning Balance</th>
-      @foreach ($allBankBalances->groupBy(function($item) { return date('M Y', strtotime($item->date)); }) as $date => $data)
+      @foreach ($dateRange as $month)
+        @php
+          $formattedMonth = $month->copy()->format('Y-m-d');
+          $status = $beginBalances[$formattedMonth]['status'];
+        @endphp
         <td data-column="bank-date">
-          {{ numReport($data->pluck('beginning_balance')->sum()) }}
+          <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
+            {{ numReport($beginBalances[$formattedMonth]['balance']) }}
+          </span>
         </td>
       @endforeach
     </tr>
     <tr>
       <th data-column="bank-account" class="vertical-header-column">Total Deposits</th>
-      @foreach ($allBankBalances->groupBy(function($item) { return date('M Y', strtotime($item->date)); }) as $date => $data)
+      @foreach ($dateRange as $month)
+        @php
+          $formattedMonth = $month->copy()->format('Y-m-d');
+          $status = $depositBalances[$formattedMonth]['status'];
+        @endphp
         <td data-column="bank-date">
-          {{ numReport($data->pluck('deposits')->sum()) }}
+          <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
+            {{ numReport($depositBalances[$formattedMonth]['balance']) }}
+          </span>
         </td>
       @endforeach
     </tr>
     <tr>
       <th data-column="bank-account" class="vertical-header-column">Total Withdrawals</th>
-      @foreach ($allBankBalances->groupBy(function($item) { return date('M Y', strtotime($item->date)); }) as $date => $data)
+      @foreach ($dateRange as $month)
+        @php
+          $formattedMonth = $month->copy()->format('Y-m-d');
+          $status = $withdrawalBalances[$formattedMonth]['status'];
+        @endphp
         <td data-column="bank-date">
-          {{ numReport($data->pluck('withdrawals')->sum()) }}
+          <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
+          {{ numReport($withdrawalBalances[$formattedMonth]['balance']) }}
+          </span>
         </td>
       @endforeach
     </tr>
     <tr>
       <th data-column="bank-account" class="vertical-header-column">Ending Balance</th>
-      @foreach ($allBankBalances->groupBy(function($item) { return date('M Y', strtotime($item->date)); }) as $date => $data)
+      @foreach ($dateRange as $month)
+        @php
+          $formattedMonth = $month->copy()->format('Y-m-d');
+          $status = $monthBalances[$formattedMonth]['status'];
+        @endphp
         <td data-column="bank-date">
-          {{ numReport($data->pluck('ending_balance')->sum()) }}
+          <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
+            {{ numReport($monthBalances[$formattedMonth]['balance']) }}
+          </span>
         </td>
       @endforeach
     </tr>
