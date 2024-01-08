@@ -503,7 +503,7 @@ class BudgetAllocationController extends Controller
             ->withSuccess('Selected entries have been restored!');
     }
 
-    public function edit($cipher,$type)
+    public function edit($cipher, $type)
     {
         $frequencies = [
             'onetime' => 'edit-onetime',
@@ -603,7 +603,7 @@ class BudgetAllocationController extends Controller
                         ]
                     );
                 }
-                AllocationItem::where('budget_allocation_id',$ba->id)
+                AllocationItem::where('budget_allocation_id', $ba->id)
                     ->whereNotIn('id', $existingIds)
                     ->delete();
             }

@@ -42,6 +42,7 @@ class BalanceController extends Controller
     public function show($id)
     {
         $balance = BankBalance::query()->findOrFail($id);
+
         return response()->json($balance);
     }
 
@@ -58,7 +59,7 @@ class BalanceController extends Controller
             $latestDateFormatted = $latestDate->format('Y-m-d');
             $latestTransaction = $account->transactions()->where('date', '<=', $latestDateFormatted)
                 ->latest('date')
-                ->orderBy('level','desc')
+                ->orderBy('level', 'desc')
                 ->first();
             $latestDatebalanceEntry = BankBalance::accountWide($account->id)
                 ->dateWide($latestDateFormatted)->get();
@@ -94,6 +95,6 @@ class BalanceController extends Controller
 
         $cipher = vaultin($balance->bankAccount->id);
 
-        return redirect()->route(userSide().'.bank-balances.index', $cipher)->withSuccess('Bank Balance Updated Successfully');
+        return redirect()->route(userSide() . '.bank-balances.index', $cipher)->withSuccess('Bank Balance Updated Successfully');
     }
 }

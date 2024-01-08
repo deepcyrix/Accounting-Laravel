@@ -38,7 +38,7 @@ Route::group(['prefix'=>'portal/outflows', 'middleware'=> ['type:clientend',
         Route::post('batch-restore', 'batchRestore')->name('batchRestore');
         Route::delete('removeItem/{id}', 'removeItem')->name('removeItem');
     });
-    Route::resource('budget-allocations', BudgetAllocationController::class)->except(['create','edit']);
+    Route::resource('budget-allocations', BudgetAllocationController::class)->except(['create', 'edit']);
 
     Route::group(['prefix'=>'cash-advances', 'as'=>'cash-advances.'], function () {
         Route::post('batch-delete', [CashAdvanceController::class, 'batchDelete'])->name('batchDelete');

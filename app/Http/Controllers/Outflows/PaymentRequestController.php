@@ -108,10 +108,9 @@ class PaymentRequestController extends Controller
                 'CashVoucher' => CashVoucher::class,
                 'CheckVoucher' => CheckVoucher::class,
                 'PettyCashVoucher' => PettyCashVoucher::class,
-                'TelexVoucher' => TelexVoucher::class
+                'TelexVoucher' => TelexVoucher::class,
                 // Add more mappings as needed
             ];
-
 
             if (array_key_exists($modelType, $modelTypeMapping)) {
                 $model = $modelTypeMapping[$modelType]::whereCode($code)->first();
@@ -123,12 +122,11 @@ class PaymentRequestController extends Controller
 
                         return view(
                             $this->getReturnPath("with-$kebab", 1),
-                            compact('breadcrumbs', 'model','cashAdvances','projectCashAdvances','taxCodes', 'organization')
+                            compact('breadcrumbs', 'model', 'cashAdvances', 'projectCashAdvances', 'taxCodes', 'organization')
                         );
                     }
                 }
-            }
-            else{
+            } else {
                 return redirect()
                     // ->route($this->getReturnPath('show'), vaultin($request->caid))
                     ->back()

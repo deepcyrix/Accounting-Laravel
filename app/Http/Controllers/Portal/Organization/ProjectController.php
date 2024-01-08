@@ -3,11 +3,11 @@
 namespace App\Http\Controllers\Portal\Organization;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\BulkActionsRequest;
 use App\Models\Customer;
 use App\Models\MediaFile;
 use App\Models\Project;
 use Illuminate\Http\Request;
-use App\Http\Requests\BulkActionsRequest;
 use Str;
 
 class ProjectController extends Controller
@@ -117,7 +117,7 @@ class ProjectController extends Controller
         }
 
         $allInvoices = collect([]);
-        foreach($project->invoices()?->where('category','!=','progress-billing')->get() as $inv){
+        foreach ($project->invoices()?->where('category', '!=', 'progress-billing')->get() as $inv) {
             $invoice = $inv;
             $status = $invoice?->currentStatus()->name;
             $record = [
