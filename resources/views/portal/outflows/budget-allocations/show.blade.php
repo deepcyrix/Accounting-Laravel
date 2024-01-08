@@ -113,9 +113,9 @@
               </table>
             </div>
           </section>
-
-          @include('_partials.signatories.show-page', ['entry' => $allocation])
-
+          <div class="row d-flex justify-content-center">
+            @include('_partials.signatories.show-page', ['entry' => $allocation])
+          </div>
         </div>
       </div>
     </div>

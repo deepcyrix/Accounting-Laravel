@@ -40,7 +40,7 @@
       <div class="col-lg-9 mb-3">
         <!-- statuses -->
         <div class="row m-0 p-0">
-          <div class="col-12 text-center">
+          <div class="col-12 text-center m-0 p-0">
             @include('_partials.displays.activity-steps', ['steps' => $steps, 'model' => $voucher])
           </div>
         </div>
@@ -134,7 +134,9 @@
                 </p>
               </div>
             </div>
+            <div class="row d-flex justify-content-center text-center">
             @include('_partials.signatories.show-page', ['entry' => $voucher])
+            </div>
           </div>
         </div>
       </div>

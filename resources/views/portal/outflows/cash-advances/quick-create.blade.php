@@ -19,78 +19,80 @@
   <div class="container-fluid px-4">
     <div class="row">
       <div class="col-lg-9 mb-3">
-        <form id="ca-form" class="needs-validation" novalidate action="{{ route('portal.cash-advances.quickstore') }}" method="POST" enctype="multipart/form-data">
-          @csrf
-        <div class="card card-lg">
-          <div class="card-body p-3">
-            @include('_partials.displays.org-info', ['organization' => $organization])
-            <section id="doc-title">
-              <h1 class="text-center">CASH ADVANCE FORM</h1>
-              <div id="doc-id" class="text-center mb-3">
-                <strong>CALF No.
-                  <span class="text-muted fs-4"><<<span> Auto <span>>></span>
-                </strong>
-              </div>
-            </section>
-            <div class="row mb-3">
-              <div class="col-1"></div>
-              <div class="col-10">
-                <div class="card-table table-responsive">
-                  <table class="table table-bordered table-vcenter" style="border-color: black;">
-                    <tbody>
-                      <tr>
-                        <td class="col-3 trlabel no-bb ps-2">Requested By:<x-req /></td>
-                        <td class="col-9 p-1 no-bb">
-                          <input type="text" class="form-control @error('requestor') is-invalid @enderror" name="requestor" value="{{ old('requestor') }}"  placeholder="Enter requestor name.." required>
-                          @include('_partials.validation', [
-                            'invalid' => 'enter requestor name'
-                          ])
-                        </td>
-                      </tr>
-                      <tr>
-                        <td class="col-3 trlabel ps-2 no-bb">Request Date:<x-req /></td>
-                        <td class="col-9 p-1 no-bb">
-                          <input type="date" class="form-control @error('request_date') is-invalid @enderror" name="request_date"  required value="{{ date('Y-m-d') }}">
-                          @include('_partials.validation', [
-                            'invalid' => 'enter requested date'
-                          ])
-                        </td>
-                      </tr>
-                      <tr>
-                        <td class="col-3 trlabel ps-2 no-bb">Purpose:<x-req /></td>
-                        <td class="col-9 p-1 no-bb">
-                          <input type="text" class="form-control @error('purpose') is-invalid @enderror" name="purpose" value="{{ old('purpose') }}"  placeholder="Enter purpose.." required>
-                          @include('_partials.validation', [
-                            'invalid' => 'enter the request purpose'
-                          ])
-                        </td>
-                      </tr>
-                      <tr>
-                        <td class="col-3 trlabel ps-2 no-bb">Budget Amount:<x-req /></td>
-                        <td class="col-9 p-1 no-bb">
-                          <div class="input-group">
-                            <span class="input-group-text" style="height: 36px; background-color: transparent;">
-                              ₱
-                            </span>
-                            <input class="maskedInput form-control input-rigth-radius" id="budget-amount" data-hidden-input="budget_amt" min="0"  placeholder="Amount" required />
-                            <input type="hidden" id="budget_amt" name="budget_amt" />
-                            @include('_partials.validation', [
-                              'invalid' => 'enter amount'
-                            ])
-                          </div>
-                        </td>
-                      </tr>
-                      <input type="hidden" name="status" value="draft" id="ca_status">
-                    </tbody>
-                  </table>
+        <div class="row">
+          <div class="card card-lg">
+            <form id="ca-form" class="needs-validation" novalidate action="{{ route('portal.cash-advances.quickstore') }}" method="POST" enctype="multipart/form-data">
+              @csrf
+              <div class="card-body p-3">
+                @include('_partials.displays.org-info', ['organization' => $organization])
+                <section id="doc-title">
+                  <h1 class="text-center">CASH ADVANCE FORM</h1>
+                  <div id="doc-id" class="text-center mb-3">
+                    <strong>CALF No.
+                      <span class="text-muted fs-4"><<<span> Auto <span>>></span>
+                    </strong>
+                  </div>
+                </section>
+                <div class="row mb-3">
+                  <div class="col-1"></div>
+                  <div class="col-10">
+                    <div class="card-table table-responsive">
+                      <table class="table table-bordered table-vcenter" style="border-color: black;">
+                        <tbody>
+                          <tr>
+                            <td class="col-3 trlabel no-bb ps-2">Requested By:<x-req /></td>
+                            <td class="col-9 p-1 no-bb">
+                              <input type="text" class="form-control @error('requestor') is-invalid @enderror" name="requestor" value="{{ old('requestor') }}"  placeholder="Enter requestor name.." required>
+                              @include('_partials.validation', [
+                                'invalid' => 'enter requestor name'
+                              ])
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="col-3 trlabel ps-2 no-bb">Request Date:<x-req /></td>
+                            <td class="col-9 p-1 no-bb">
+                              <input type="date" class="form-control @error('request_date') is-invalid @enderror" name="request_date"  required value="{{ date('Y-m-d') }}">
+                              @include('_partials.validation', [
+                                'invalid' => 'enter requested date'
+                              ])
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="col-3 trlabel ps-2 no-bb">Purpose:<x-req /></td>
+                            <td class="col-9 p-1 no-bb">
+                              <input type="text" class="form-control @error('purpose') is-invalid @enderror" name="purpose" value="{{ old('purpose') }}"  placeholder="Enter purpose.." required>
+                              @include('_partials.validation', [
+                                'invalid' => 'enter the request purpose'
+                              ])
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="col-3 trlabel ps-2 no-bb">Budget Amount:<x-req /></td>
+                            <td class="col-9 p-1 no-bb">
+                              <div class="input-group">
+                                <span class="input-group-text" style="height: 36px; background-color: transparent;">
+                                  ₱
+                                </span>
+                                <input class="maskedInput form-control input-rigth-radius" id="budget-amount" data-hidden-input="budget_amt" min="0"  placeholder="Amount" required />
+                                <input type="hidden" id="budget_amt" name="budget_amt" />
+                                @include('_partials.validation', [
+                                  'invalid' => 'enter amount'
+                                ])
+                              </div>
+                            </td>
+                          </tr>
+                          <input type="hidden" name="status" value="draft" id="ca_status">
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                  <div class="col-1"></div>
                 </div>
+                @include('_partials.signatories.create-page')
               </div>
-              <div class="col-1"></div>
-              @include('_partials.signatories.create-page')
-            </div>
+            </form>
           </div>
-        </div>
-        </form>
+        </div>  
       </div>
 
       <div class="col-lg-3">

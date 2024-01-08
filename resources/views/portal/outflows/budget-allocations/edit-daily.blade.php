@@ -21,164 +21,166 @@
   <div class="container-fluid px-4">
     <div class="row">
       <div class="col-lg-9 mb-3">
-        <form id="prf-form" class="needs-validation" novalidate action="{{ route('portal.budget-allocations.update', vaultin($ba->code)) }}" method="POST" enctype="multipart/form-data">
-          @csrf
-          @method('PATCH')
-        <div class="card card-lg">
-          <div class="card-body p-3">
-            @include('_partials.displays.org-info', ['organization' => $organization])
-            <section id="doc-title">
-              <h1 class="text-center">BUDGET ALLOCATION FORM</h1>
-              <div id="doc-id" class="text-center mb-3">
-                <strong>BAF No.
-                  <span class="text-muted fs-4"><<<span> {{ $ba->code }} <span>>></span>
-                </strong>
-              </div>
-            </section>
-            <div class="row mb-3">
-              <div class="col-1"></div>
-              <div class="col-10">
-                <div class="card-table">
-                  <table class="table table-vcenter">
-                    <tbody>
-                      <tr>
-                        <td class="col-4 trlabel ps-2" style="border: none;">Project/Client Name:</td>
-                        <td class="col-8 p-1" id="ca_project_required" style="border: none;">
-                          @include('_partials.forms.fields.projects-dropdown')
-                          @include('_partials.validation', [
-                            'invalid' => 'select projects'
-                          ])
-                        </td>
-                      </tr>
-                      <tr>
-                        <td class="col-4 trlabel ps-2" style="border: none;">Payee Name:<br><i class="trnorm"><small>(Who will receive the payment? i.e., Name on Check)</small></i></td>
-                        <td class="col-8 p-1" style="border: none;">
-                          <div class="position-relative">
-                            @include('_partials.forms.fields.vendors-dropdown')
-                            @include('_partials.validation', [
-                              'invalid' => 'select vendor'
-                            ])
-                            <div class="position-absolute top-50 start-50 translate-middle d-none" id="select-loader">
-                              <div class="spinner-border" role="status"></div>
-                            </div>
-                          </div>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td class="col-4 trlabel ps-2" style="border: none;">Requested By:</td>
-                        <td class="col-8 ps-2" id="ca_requestor_readonly" style="display:none;">
-                          <span id="requestor_readonly_span"></span>
-                        </td>
-                        <td class="col-8 p-1" id="ca_requestor_required" style="border: none;">
-                          <input type="text" class="form-control @error('requestor') is-invalid @enderror" name="requestor" value="{{ $ba->requestor ?? old('requestor') }}" id="requestor-input" placeholder="Enter requestor name.." required>
-                          @include('_partials.validation', [
-                            'invalid' => "enter requestor's name"
-                          ])
-                        </td>
-                      </tr>
-                      <tr>
-                        <td class="col-4 trlabel ps-2" style="border: none;">Request Date:</td>
-                        <td class="col-8 p-1" style="border: none;">
-                          <input type="date" class="form-control @error('request_date') is-invalid @enderror" name="request_date" required value="{{ $ba->request_date ?? date('Y-m-d') }}">
-                          @include('_partials.validation', [
-                            'invalid' => 'enter request date'
-                          ])
-                        </td>
-                      </tr>
-                      <tr id="approx-date-tr">
-                        <td class="col-4 trlabel ps-2" style="border: none;">Approximate Date:</td>
-                        <td class="col-8 p-1" style="border: none;">
-                          <input id="approx-date-input" type="date" class="form-control @error('approx_date') is-invalid @enderror" name="approx_date" required value="{{ $ba->approx_date ??date('Y-m-d') }}">
-                          <i><small id="date-small" class="text-muted"></small></i>
-                          @include('_partials.validation', [
-                            'invalid' => 'enter approximate date'
-                          ])
-                        </td>
-                      </tr>
-                      <input type="hidden" name="frequency" value="daily">
-                      <tr id="rangedate-tr">
-                        <td class="col-4 trlabel ps-2" style="border: none;">Applicable Period:</td>
-                        <td class="col-8 p-1" style="border: none;">
-                          <input type="text" id="reportrangex" class="form-control @error('range_date') is-invalid @enderror" name="range_date" required value="{{ date('Y-m-d') }}">
-                          @include('_partials.validation', [
-                            'invalid' => 'enter applicable date'
-                          ])
-                        </td>
-                      </tr>
-                      <tr>
-                        <td class="col-4 trlabel ps-2" style="border: none;">Purpose:</td>
-                        <td class="col-8 p-1" id="ca_purpose_required" style="border: none;">
-                          <input type="text" class="form-control @error('purpose') is-invalid @enderror" name="purpose" value="{{ $ba->purpose ?? old('purpose') }}" placeholder="Enter purpose.." required>
-                          @include('_partials.validation', [
-                            'invalid' => 'enter purpose'
-                          ])
-                        </td>
-                      </tr>
-                      <tr>
-                        <td class="col-4 trlabel ps-2" style="border: none;">Expense Description and Breakdown:<br><i class="trnorm">(as applicable)</i></td>
-                        <td class="col-8 pritem-repeater m-0 pb-0 pt-1" style="border: none;">
-                        <div>
-                          <div class="row">
-                            <div class="col-12 mb-1">
-                              <button class="btn btn-sm-new-variation btn-outline-primary" type="button" data-bind='click: addLine'></i>Add Expense Item</button>
-                            </div>
-                          </div>
-                          <div class="row mb-1" data-bind='foreach: lines'>
-                            <div class="col-md-11 col-11">
-                              <div class="row">
-                                <div class="col-8">
-                                  <input type="text" data-bind='value: budget_item' aria-label="Expense Item" class="form-control @error('budget_item') is-invalid @enderror" placeholder="Expense Item" required>
-                                  @include('_partials.validation', [
-                                    'invalid' => 'enter item'
-                                  ])
+        <div class="row">
+          <div class="card card-lg">
+            <form id="prf-form" class="needs-validation" novalidate action="{{ route('portal.budget-allocations.update', vaultin($ba->code)) }}" method="POST" enctype="multipart/form-data">
+              @csrf
+              @method('PATCH')
+              <div class="card-body p-3">
+                @include('_partials.displays.org-info', ['organization' => $organization])
+                <section id="doc-title">
+                  <h1 class="text-center">BUDGET ALLOCATION FORM</h1>
+                  <div id="doc-id" class="text-center mb-3">
+                    <strong>BAF No.
+                      <span class="text-muted fs-4"><<<span> {{ $ba->code }} <span>>></span>
+                    </strong>
+                  </div>
+                </section>
+                <div class="row mb-3">
+                  <div class="col-1"></div>
+                  <div class="col-10">
+                    <div class="card-table">
+                      <table class="table table-vcenter">
+                        <tbody>
+                          <tr>
+                            <td class="col-4 trlabel ps-2" style="border: none;">Project/Client Name:</td>
+                            <td class="col-8 p-1" id="ca_project_required" style="border: none;">
+                              @include('_partials.forms.fields.projects-dropdown')
+                              @include('_partials.validation', [
+                                'invalid' => 'select projects'
+                              ])
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="col-4 trlabel ps-2" style="border: none;">Payee Name:<br><i class="trnorm"><small>(Who will receive the payment? i.e., Name on Check)</small></i></td>
+                            <td class="col-8 p-1" style="border: none;">
+                              <div class="position-relative">
+                                @include('_partials.forms.fields.vendors-dropdown')
+                                @include('_partials.validation', [
+                                  'invalid' => 'select vendor'
+                                ])
+                                <div class="position-absolute top-50 start-50 translate-middle d-none" id="select-loader">
+                                  <div class="spinner-border" role="status"></div>
                                 </div>
-                                <div class="input-group col">
-                                  <span class="input-group-text" style="height: 36px; background-color: transparent;">
-                                    ₱
-                                  </span>
-                                  <input type="number" data-bind='value: budget_amt, valueUpdate: "afterkeydown"' class="form-control budget_amt @error('budget_amt') is-invalid @enderror input-rigth-radius" placeholder="Amount" value="0.00" step="0.01" required>
-                                  @include('_partials.validation', [
-                                    'invalid' => 'enter amount'
-                                  ])
+                              </div>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="col-4 trlabel ps-2" style="border: none;">Requested By:</td>
+                            <td class="col-8 ps-2" id="ca_requestor_readonly" style="display:none;">
+                              <span id="requestor_readonly_span"></span>
+                            </td>
+                            <td class="col-8 p-1" id="ca_requestor_required" style="border: none;">
+                              <input type="text" class="form-control @error('requestor') is-invalid @enderror" name="requestor" value="{{ $ba->requestor ?? old('requestor') }}" id="requestor-input" placeholder="Enter requestor name.." required>
+                              @include('_partials.validation', [
+                                'invalid' => "enter requestor's name"
+                              ])
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="col-4 trlabel ps-2" style="border: none;">Request Date:</td>
+                            <td class="col-8 p-1" style="border: none;">
+                              <input type="date" class="form-control @error('request_date') is-invalid @enderror" name="request_date" required value="{{ $ba->request_date ?? date('Y-m-d') }}">
+                              @include('_partials.validation', [
+                                'invalid' => 'enter request date'
+                              ])
+                            </td>
+                          </tr>
+                          <tr id="approx-date-tr">
+                            <td class="col-4 trlabel ps-2" style="border: none;">Approximate Date:</td>
+                            <td class="col-8 p-1" style="border: none;">
+                              <input id="approx-date-input" type="date" class="form-control @error('approx_date') is-invalid @enderror" name="approx_date" required value="{{ $ba->approx_date ??date('Y-m-d') }}">
+                              <i><small id="date-small" class="text-muted"></small></i>
+                              @include('_partials.validation', [
+                                'invalid' => 'enter approximate date'
+                              ])
+                            </td>
+                          </tr>
+                          <input type="hidden" name="frequency" value="daily">
+                          <tr id="rangedate-tr">
+                            <td class="col-4 trlabel ps-2" style="border: none;">Applicable Period:</td>
+                            <td class="col-8 p-1" style="border: none;">
+                              <input type="text" id="reportrangex" class="form-control @error('range_date') is-invalid @enderror" name="range_date" required value="{{ date('Y-m-d') }}">
+                              @include('_partials.validation', [
+                                'invalid' => 'enter applicable date'
+                              ])
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="col-4 trlabel ps-2" style="border: none;">Purpose:</td>
+                            <td class="col-8 p-1" id="ca_purpose_required" style="border: none;">
+                              <input type="text" class="form-control @error('purpose') is-invalid @enderror" name="purpose" value="{{ $ba->purpose ?? old('purpose') }}" placeholder="Enter purpose.." required>
+                              @include('_partials.validation', [
+                                'invalid' => 'enter purpose'
+                              ])
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="col-4 trlabel ps-2" style="border: none;">Expense Description and Breakdown:<br><i class="trnorm">(as applicable)</i></td>
+                            <td class="col-8 pritem-repeater m-0 pb-0 pt-1" style="border: none;">
+                            <div>
+                              <div class="row">
+                                <div class="col-12 mb-1">
+                                  <button class="btn btn-sm-new-variation btn-outline-primary" type="button" data-bind='click: addLine'></i>Add Expense Item</button>
+                                </div>
+                              </div>
+                              <div class="row mb-1" data-bind='foreach: lines'>
+                                <div class="col-md-11 col-11">
+                                  <div class="row">
+                                    <div class="col-8">
+                                      <input type="text" data-bind='value: budget_item' aria-label="Expense Item" class="form-control @error('budget_item') is-invalid @enderror" placeholder="Expense Item" required>
+                                      @include('_partials.validation', [
+                                        'invalid' => 'enter item'
+                                      ])
+                                    </div>
+                                    <div class="input-group col">
+                                      <span class="input-group-text" style="height: 36px; background-color: transparent;">
+                                        ₱
+                                      </span>
+                                      <input type="number" data-bind='value: budget_amt, valueUpdate: "afterkeydown"' class="form-control budget_amt @error('budget_amt') is-invalid @enderror input-rigth-radius" placeholder="Amount" value="0.00" step="0.01" required>
+                                      @include('_partials.validation', [
+                                        'invalid' => 'enter amount'
+                                      ])
+                                    </div>
+                                  </div>
+                                </div>
+                                <div class="col-md-1 col-1">
+                                  <button class="btn btn-icon btn-ghost-danger pr-item-delete" type="button" data-bs-toggle="modal" data-bs-target="#pr-item-delete-modal" data-bind='click: $parent.removeLine'>
+                                    <i class="ti ti-trash icon"></i>
+                                  </button>
                                 </div>
                               </div>
                             </div>
-                            <div class="col-md-1 col-1">
-                              <button class="btn btn-icon btn-ghost-danger pr-item-delete" type="button" data-bs-toggle="modal" data-bs-target="#pr-item-delete-modal" data-bind='click: $parent.removeLine'>
-                                <i class="ti ti-trash icon"></i>
-                              </button>
+                            <div class="mb-2">
+                              <input type="hidden" name="total_amt_breakdown_inp" id="total_amt_breakdown_inp" data-bind='value: grandTotal()' >
+                              <input type="hidden" name="so_lines" data-bind='value: soItems'>
+                              <div class="d-flex">
+                                <strong class="me-1">Total:</strong>
+                                <strong id="total_amt_breakdown" style="border-bottom-style: double;"><h4 data-bind='text: formatCurrency(grandTotal())'></h4></strong>
+                              </div>
+                              <strong id="breakdown_cta"></strong>
                             </div>
-                          </div>
-                        </div>
-                        <div class="mb-2">
-                          <input type="hidden" name="total_amt_breakdown_inp" id="total_amt_breakdown_inp" data-bind='value: grandTotal()' >
-                          <input type="hidden" name="so_lines" data-bind='value: soItems'>
-                          <div class="d-flex">
-                            <strong class="me-1">Total:</strong>
-                            <strong id="total_amt_breakdown" style="border-bottom-style: double;"><h4 data-bind='text: formatCurrency(grandTotal())'></h4></strong>
-                          </div>
-                          <strong id="breakdown_cta"></strong>
-                        </div>
-                      </tr>
-                      <tr>
-                        <td class="col-4 trlabel ps-2">Notes:<br><i class="trnorm">(add bank details, etc.)</i></td>
-                        <td class="col-8 p-1">
-                          <textarea class="form-control" data-bs-toggle="autosize" name="notes" placeholder="Write notes here..…" style="overflow: hidden; overflow-wrap: break-word; resize: none; height: 56px;">{{$ba->notes}}</textarea>
-                          @include('_partials.validation', [
-                          ])
-                        </td>
-                      </tr>
-                      <input type="hidden" name="status" value="draft" id="prf_status">
-                    </tbody>
-                  </table>
+                          </tr>
+                          <tr>
+                            <td class="col-4 trlabel ps-2">Notes:<br><i class="trnorm">(add bank details, etc.)</i></td>
+                            <td class="col-8 p-1">
+                              <textarea class="form-control" data-bs-toggle="autosize" name="notes" placeholder="Write notes here..…" style="overflow: hidden; overflow-wrap: break-word; resize: none; height: 56px;">{{$ba->notes}}</textarea>
+                              @include('_partials.validation', [
+                              ])
+                            </td>
+                          </tr>
+                          <input type="hidden" name="status" value="draft" id="prf_status">
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                  <div class="col-1"></div>
                 </div>
+                @include('_partials.signatories.create-page')
               </div>
-              <div class="col-1"></div>
-            </div>
-            @include('_partials.signatories.create-page')
+            </form>
           </div>
         </div>
-        </form>
       </div>
 
       <div class="col-lg-3">
