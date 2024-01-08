@@ -36,6 +36,11 @@ class Custodian extends Model
         return $this->belongsTo(Organization::class);
     }
 
+    public function accounts()
+    {
+        return $this->hasMany(FundAccount::class);
+    }
+
     public function scopeOrganizationWide($query)
     {
         return $query->where('organization_id', auser()->active_organization_id);
@@ -44,6 +49,10 @@ class Custodian extends Model
     public static function boot()
     {
         parent::boot();
+
+        static::deleting(function ($model) {
+            $model->accounts()->delete();
+        });
 
         static::creating(function ($model) {
             $num = self::whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
