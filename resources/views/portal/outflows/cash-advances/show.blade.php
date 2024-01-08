@@ -243,7 +243,6 @@
               </div>
             @endif
           </section>
-
           @include('_partials.signatories.show-page', ['entry' => $advanceEntry])
         </div>
       </div>

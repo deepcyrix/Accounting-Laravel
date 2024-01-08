@@ -18,136 +18,139 @@
   <div class="container-fluid px-4">
     <div class="row mb-3">
       <div class="col-9">
-        <div class="card">
-          <form class="project-repeater needs-validation" novalidate id="cv-form" action="{{ route('portal.petty-cash-vouchers.store') }}" method="POST" enctype="multipart/form-data">
-            @csrf
-            <div class="card-body">
-              <div class="row d-flex justify-content-between">
-                @include('_partials.displays.org-info', ['organization' => $organization])
-                <div class="col-lg-6 col-sm-12 order-2 order-md-1 mt-4">
-                  <div class="form-group row">
-                    <label class="form-label col-2">TO</label>
-                    <div class="col">
-                      @include('_partials.forms.fields.vendors-dropdown')
-                      @include('_partials.validation', [
-                        'invalid' => "enter vendor's name"
-                      ])
-                    </div>
-                  </div>
-                </div>
-                <div class="col-lg-4 col-sm-12 order-last">
-                  <h1 class="text-center">PETTY CASH VOUCHER</h1>
-                  <div class="form-group row">
-                    <label class="form-label col-3">PCV No.</label>
-                    <div class="col">
-                      <small>{{ '<<Auto>>' }}</small>
-                    </div>
-                  </div>
-                  <div class="form-group row">
-                    <label class="form-label col col-3">Date: </label>
-                    <div class="col">
-                      <input type="date" name="request_date" class="form-control form-control-sm" id="datepicker-2" value="" required/>
-                      @include('_partials.validation', [
-                        'invalid' => 'enter date'
-                      ])
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div class="row cvitem-repeater">
-                <table data-repeater-list="cv_item_group" class="table table-hover">
-                  <div class="text-end mb-1">
-                    <button class="btn btn-sm-new-variation btn-outline-primary" type="button" data-repeater-create><i class="ti ti-code-plus"></i>Add Item</button>
-                  </div>
-                  <thead>
-                    <tr>
-                      <th class="col-md-6">Particulars(Describe nature of transaction):</th>
-                      <th class="col-md-3 text-end">Amount:</th>
-                      <th class="col-md-3">File:</th>
-                      <th class="col"></th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr data-repeater-item>
-                      <td class="p-2">
-                        <input type="text" aria-label="Particular Item" name="particular_item" class="form-control" placeholder="Particular Item" required>
+        <div class="row">
+          <div class="card">
+            <form class="project-repeater needs-validation" novalidate id="cv-form" action="{{ route('portal.petty-cash-vouchers.store') }}" method="POST" enctype="multipart/form-data">
+              @csrf
+              <div class="card-body">
+                <div class="row d-flex justify-content-between">
+                  @include('_partials.displays.org-info', ['organization' => $organization])
+                  <div class="col-lg-6 col-sm-12 order-2 order-md-1 mt-4">
+                    <div class="form-group row">
+                      <label class="form-label col-2">TO</label>
+                      <div class="col">
+                        @include('_partials.forms.fields.vendors-dropdown')
                         @include('_partials.validation', [
-                          'invalid' => 'enter item'
+                          'invalid' => "enter vendor's name"
                         ])
-                      </td>
-                      <td class="py-2 ps-2">
-                        <div class="input-group">
-                          <span class="input-group-text" style="height: 36px; background-color: transparent;">
-                            &#x20B1;
-                          </span>
-                          <input type="number" name="particular_amt" class="form-control particular_amt @error('particular_amt') is-invalid @enderror text-end input-rigth-radius" placeholder="Amount" value="0.00" step="0.1" style="padding-right:1.5em;" required>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-lg-4 col-sm-12 order-last">
+                    <h1 class="text-center">PETTY CASH VOUCHER</h1>
+                    <div class="form-group row">
+                      <label class="form-label col-3">PCV No.</label>
+                      <div class="col">
+                        <small>{{ '<<Auto>>' }}</small>
+                      </div>
+                    </div>
+                    <div class="form-group row">
+                      <label class="form-label col col-3">Date: </label>
+                      <div class="col">
+                        <input type="date" name="request_date" class="form-control form-control-sm" id="datepicker-2" value="" required/>
+                        @include('_partials.validation', [
+                          'invalid' => 'enter date'
+                        ])
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="row cvitem-repeater">
+                  <table data-repeater-list="cv_item_group" class="table table-hover">
+                    <div class="text-end mb-1">
+                      <button class="btn btn-sm-new-variation btn-outline-primary" type="button" data-repeater-create><i class="ti ti-code-plus"></i>Add Item</button>
+                    </div>
+                    <thead>
+                      <tr>
+                        <th class="col-md-6">Particulars(Describe nature of transaction):</th>
+                        <th class="col-md-3 text-end">Amount:</th>
+                        <th class="col-md-3">File:</th>
+                        <th class="col"></th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr data-repeater-item>
+                        <td class="p-2">
+                          <input type="text" aria-label="Particular Item" name="particular_item" class="form-control" placeholder="Particular Item" required>
                           @include('_partials.validation', [
-                            'invalid' => 'enter amount'
+                            'invalid' => 'enter item'
                           ])
-                        </div>
-                      </td>
-                      <td class="py-2 ps-2">
-                        <div class="input-group custom-file-button">
-                          <label class="input-group-text upload-btn" for="inputGroupFile4"><i class="ti ti-upload"></i></label>
-                          <input type="file" class="form-control" id="inputGroupFile4" name="attachment" required>
-                          @include('_partials.validation', [
-                            'invalid' => 'upload supporting file'
-                          ])
-                        </div>
-                      </td>
-                      <td class="py-2">
-                        <button class="btn btn-icon btn-ghost-danger cv-item-delete" type="button" data-bs-toggle="modal" data-bs-target="#cv-item-delete-modal" data-repeater-delete>
-                          <i class="ti ti-trash icon"></i>
-                        </button>
-                      </td>
-                    </tr>
-                  </tbody>
-                  <tfoot>
-                    <tr>
-                      <td class="text-end fw-bold">
-                        <span class="me-2">TOTAL:</span>
-                      </td>
-                      <td class="text-end" style="font-size:15px;">
-                        @if($pr)
-                          <input type="hidden" name="prid" value="{{ $prid }}">
-                        @endif
-                        <input type="hidden" name="total_amt" id="total_amt" value="0.00">
-                        <span id="total_amt_breakdown" class="me-2">&#x20B1; 0.00</span>
-                        <input type="hidden" name="status" value="draft" id="cv_status">
-                      </td>
-                      <th class="col"></th>
-                      <th class="col"></th>
-                    </tr>
-                  </tfoot>
-                </table>
+                        </td>
+                        <td class="py-2 ps-2">
+                          <div class="input-group">
+                            <span class="input-group-text" style="height: 36px; background-color: transparent;">
+                              &#x20B1;
+                            </span>
+                            <input type="number" name="particular_amt" class="form-control particular_amt @error('particular_amt') is-invalid @enderror text-end input-rigth-radius" placeholder="Amount" value="0.00" step="0.1" style="padding-right:1.5em;" required>
+                            @include('_partials.validation', [
+                              'invalid' => 'enter amount'
+                            ])
+                          </div>
+                        </td>
+                        <td class="py-2 ps-2">
+                          <div class="input-group custom-file-button">
+                            <label class="input-group-text upload-btn" for="inputGroupFile4"><i class="ti ti-upload"></i></label>
+                            <input type="file" class="form-control" id="inputGroupFile4" name="attachment" required>
+                            @include('_partials.validation', [
+                              'invalid' => 'upload supporting file'
+                            ])
+                          </div>
+                        </td>
+                        <td class="py-2">
+                          <button class="btn btn-icon btn-ghost-danger cv-item-delete" type="button" data-bs-toggle="modal" data-bs-target="#cv-item-delete-modal" data-repeater-delete>
+                            <i class="ti ti-trash icon"></i>
+                          </button>
+                        </td>
+                      </tr>
+                    </tbody>
+                    <tfoot>
+                      <tr>
+                        <td class="text-end fw-bold">
+                          <span class="me-2">TOTAL:</span>
+                        </td>
+                        <td class="text-end" style="font-size:15px;">
+                          @if($pr)
+                            <input type="hidden" name="prid" value="{{ $prid }}">
+                          @endif
+                          <input type="hidden" name="total_amt" id="total_amt" value="0.00">
+                          <span id="total_amt_breakdown" class="me-2">&#x20B1; 0.00</span>
+                          <input type="hidden" name="status" value="draft" id="cv_status">
+                        </td>
+                        <th class="col"></th>
+                        <th class="col"></th>
+                      </tr>
+                    </tfoot>
+                  </table>
+                </div>
+                <div class="row">
+                  <div class="col-lg-4 col-sm-12">
+                    <div class="mb-3">
+                      <label class="form-label">Approved For Payment:</label>
+                      <input type="text" class="form-control" disabled>
+                    </div>
+                  </div>
+                  <div class="col-lg-4 col-sm-12">
+                    <div class="mb-3">
+                      <label class="form-label">Paid By: </label>
+                      <input type="text" name="payor" class="form-control" required>
+                      @include('_partials.validation', [
+                        'invalid' => 'enter paid by'
+                      ])
+                    </div>
+                  </div>
+                  <div class="col-lg-4 col-sm-12">
+                    <div class="mb-3">
+                      <label class="form-label">Received Payment: </label>
+                      <input type="text" class="form-control" disabled>
+                    </div>
+                  </div>
+                </div>
+                @include('_partials.signatories.create-page')
               </div>
-              <div class="row">
-                <div class="col-lg-4 col-sm-12">
-                  <div class="mb-3">
-                    <label class="form-label">Approved For Payment:</label>
-                    <input type="text" class="form-control" disabled>
-                  </div>
-                </div>
-                <div class="col-lg-4 col-sm-12">
-                  <div class="mb-3">
-                    <label class="form-label">Paid By: </label>
-                    <input type="text" name="payor" class="form-control" required>
-                    @include('_partials.validation', [
-                      'invalid' => 'enter paid by'
-                    ])
-                  </div>
-                </div>
-                <div class="col-lg-4 col-sm-12">
-                  <div class="mb-3">
-                    <label class="form-label">Received Payment: </label>
-                    <input type="text" class="form-control" disabled>
-                  </div>
-                </div>
-              </div>
-              @include('_partials.signatories.create-page')
-            </div>
-          </form>
+            </form>
+          </div>
         </div>
+        
       </div>
       <div class="col-lg-3">
         @if($pr)

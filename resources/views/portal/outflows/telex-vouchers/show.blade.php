@@ -134,7 +134,9 @@
                 </p>
               </div>
             </div>
-            @include('_partials.signatories.show-page', ['entry' => $voucher])
+            <div class="row d-flex justify-content-center">
+              @include('_partials.signatories.show-page', ['entry' => $voucher])
+            </div>
           </div>
         </div>
       </div>

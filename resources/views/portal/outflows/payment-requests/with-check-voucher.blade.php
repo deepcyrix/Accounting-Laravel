@@ -18,336 +18,338 @@
   <div class="container-fluid px-4">
     <div class="row">
       <div class="col-lg-9 mb-3">
-        <form id="prf-form" class="needs-validation" novalidate action="{{ route('portal.payment-requests.store') }}" method="POST" enctype="multipart/form-data">
-          @csrf
-        <div class="card card-lg">
-          <div class="card-body p-3">
-            @include('_partials.displays.org-info', ['organization' => $organization])
-            <section id="doc-title">
-              <h1 class="text-center">PAYMENT REQUEST FORM</h1>
-              <div id="doc-id" class="text-center mb-3">
-                <strong>PRF No.
-                  <span class="text-muted fs-4"><<<span> Auto <span>>></span>
-                </strong>
-            </div>
-            </section>
-            <div class="row mb-3">
-              <div class="col-1"></div>
-              <div class="col-10">
-                <div class="card-table table-responsive">
-                  <table class="table table-bordered table-vcenter" style="border-color:black;">
-                    <tbody>
-                      <tr>
-                        <td class="col-4 trlabel ps-2">Related CHV Entry:</td>
-                        <td class="col-8 p-1">
-                          <input type="hidden" name="check_voucher_id" value="{{ $model->id }}">
-                          <a href="{{ route('portal.check-vouchers.show', vaultin($model->code)) }}"><i class="ti ti-external-link me-1"></i>{{ $model->code }}</a>
-                        </td>
-                      </tr>
-                      <tr id="ca-widget" style="display:none;">
-                        <td class="col-4 trlabel ps-2">Related Cash Advance:</td>
-                        <td class="col-8 p-1">
-                          <select class="form-control calfselect" name="cash_advance_id" id="ca-select">
-                            <option selected disabled>Select</option>
-                            @foreach($cashAdvances as $ca)
-                              <option id="{{ $ca->code }}" value="{{ $ca->id }}">{{ $ca->cash_advance_entry }}</option>
-                            @endforeach
-                          </select>
-                        </td>
-                      </tr>
-                      <tr id="pca-widget" style="display:none;">
-                        <td class="col-4 trlabel ps-2">Related Project Cash Advance:</td>
-                        <td class="col-8 p-1">
-                          <select class="form-control calfselect" name="project_cash_advance_id" id="pca-select">
-                            <option selected disabled>Select</option>
-                            @foreach($projectCashAdvances as $pca)
-                              <option id="{{ $pca->code }}" value="{{ $pca->id }}">{{ $pca->cash_advance_entry }}</option>
-                            @endforeach
-                          </select>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td class="col-4 trlabel ps-2">Requested By:</td>
-                        <td class="col-8 ps-2" id="ca_requestor_readonly" style="display:none;">
-                          <span id="requestor_readonly_span"></span>
-                        </td>
-                        <td class="col-8 p-1" id="ca_requestor_required">
-                          <input type="text" class="form-control @error('requestor') is-invalid @enderror" name="requestor" value="{{ old('requestor') }}" id="requestor-input" placeholder="Enter requestor name.." required>
-                          @error('requestor')
-                            <span class="invalid-feedback" role="alert">
-                              <strong>{{ $message }}</strong>
-                            </span>
-                          @enderror
-                          @include('_partials.validation', [
-                            'invalid' => 'enter requestor'
-                          ])
-                        </td>
-                      </tr>
-                      <tr>
-                        <td class="col-4 trlabel ps-2">Request Date:</td>
-                        <td class="col-8 p-1">
-                          <input type="date" class="form-control @error('request_date') is-invalid @enderror" name="request_date" required value="{{ date('Y-m-d') }}">
-                          @error('request_date')
-                            <span class="invalid-feedback" role="alert">
-                              <strong>{{ $message }}</strong>
-                            </span>
-                          @enderror
-                          @include('_partials.validation', [
-                            'invalid' => 'enter request date'
-                          ])
-                        </td>
-                      </tr>
-                      <tr>
-                        <td class="col-4 trlabel ps-2">Type of Request:<br><i>(Check the box)</i></td>
-                        <td class="col-8 trstrong p-1" id="rtype_conf">
-                          <table>
-                            <tbody>
-                              <tr>
-                                <td class="ps-0">
-                                  <input class="cb-custom me-1" type="radio" id="caid" name="request_type" value="ca" required>
-                                  <label for="caid">Cash Advance (For Liquidation)</label>
-                                </td>
-                                <td class="ps-1">
-                                  <input class="cb-custom me-1" type="radio" id="invp" name="request_type" value="ip" required>
-                                  <label for="invp">Invoice Payment</label>
-                                </td>
-                              </tr>
-                              <tr>
-                                <td class="ps-0">
-                                  <input class="cb-custom me-1" type="radio" id="pcaid" name="request_type" value="pca" required>
-                                  <label for="pcaid">Project Cash Advance (For Liquidation)</label>
-                                </td>
-                                <td class="ps-1">
-                                  <input class="cb-custom me-1" type="radio" id="reid" name="request_type" value="re" required>
-                                  <label for="reid">Reimbursement</label>
-                                </td>
-                              </tr>
-                            </tbody>
-                          </table>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td class="col-4 trlabel ps-2">Mode of Payment:<br><i>(Select One)</i></td>
-                        <td class="col-8 trstrong p-1" id="rtype_conf">
-                          <table>
-                            <tbody>
-                              <tr>
-                                <td class="ps-0">
-                                  <input class="cb-custom me-1" type="radio" id="cpid" name="mop" value="chv" checked readonly required>
-                                  <label for="cpid">Check Payment</label>
-                                </td>
-                                <td class="ps-3">
-                                  <input class="cb-custom me-1" type="radio" id="cvid" name="mop" value="cav" disabled required>
-                                  <label for="cvid">Cash Payment</label>
-                                </td>
-                              </tr>
-                              <tr>
-                                <td class="ps-0">
-                                  <input class="cb-custom me-1" type="radio" id="pcvid" name="mop" value="pcv" disabled required>
-                                  <label for="pcvid">Petty Cash Voucher</label>
-                                </td>
-                                <td class="ps-3">
-                                  <input class="cb-custom me-1" type="radio" id="wtid" name="mop" value="wt" disabled required>
-                                  <label for="wtid">Bank/Wire Transfer</label>
-                                </td>
-                              </tr>
-                              <tr>
-                                <td class="ps-0">
-                                  <input class="cb-custom me-1" type="radio" id="txvid" name="mop" value="txv" disabled required>
-                                  <label for="txvid">Telex Voucher</label>
-                                </td>
-                              </tr>
-                            </tbody>
-                          </table>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td class="col-4 trlabel ps-2">Purpose of Request:</td>
-                        <td class="col-8 ps-2" id="ca_purpose_readonly" style="display:none;">
-                          <span id="purpose_readonly_span"></span>
-                        </td>
-                        <td class="col-8 p-1" id="ca_purpose_required">
-                          <input type="text" class="form-control @error('purpose') is-invalid @enderror" name="purpose" value="{{ old('purpose') }}" placeholder="Enter purpose.." required>
-                          @error('purpose')
-                            <span class="invalid-feedback" role="alert">
-                              <strong>{{ $message }}</strong>
-                            </span>
-                          @enderror
-                          @include('_partials.validation', [
-                            'invalid' => 'enter purpose of your request'
-                          ])
-                        </td>
-                      </tr>
-                      <tr>
-                        <td class="col-4 trlabel ps-2">Payment Required Date:</td>
-                        <td class="col-8 p-1">
-                          <input type="date" class="form-control @error('req_payment_date') is-invalid @enderror" name="req_payment_date" required value="{{ date('Y-m-d') }}">
-                          @error('req_payment_date')
-                            <span class="invalid-feedback" role="alert">
-                              <strong>{{ $message }}</strong>
-                            </span>
-                          @enderror
-                          @include('_partials.validation', [
-                            'invalid' => 'enter required date'
-                          ])
-                        </td>
-                      </tr>
-                      <tr>
-                        <td class="col-4 trlabel ps-2">Payee Name:<br><i class="trnorm"><small>(Who will receive the payment? i.e., Name on Check)</small></i></td>
-                        <td class="col-8 p-1">
-                          @include('_partials.forms.fields.vendors-dropdown')
-                        </td>
-                      </tr>
-                      <tr style="display: none;" id="budget-portion">
-                        <td class="col-4 trlabel ps-2">Budget Description and Breakdown:</td>
-                        <td class="col-8 m-0 pb-1 pt-1">
-                          <div class="row">
-                            <div class="col-5 fw-bold">Budget Item</div>
-                            <div class="col-5 fw-bold">Purpose</div>
-                            <div class="col-2 fw-bold text-end">Amount</div>
-                          </div>
-                          <hr class="m-0 mt-0">
-                          <div class="row" id="liquid-breakdown"></div>
-                          <hr class="m-0 mt-0">
-                          <div class="row">
-                            {{-- <div class="col-6"></div> --}}
-                            <div class="col-9 fw-bold text-end">Total Amount Requested:</div>
-                            <div class="col-3 text-end" id="budget-total-amt-double" style="border-bottom-style: double;">
-                            </div>
-                          </div>
-                        </td>
-                      </tr>
-
-                      <tr style="display: none;" id="expense-portion">
-                        <td class="col-4 trlabel ps-2">Expense Description and Breakdown:<br><i class="trnorm">(as applicable)</i></td>
-                        <td class="col-8 pritem-repeater m-0 pb-0 pt-1">
-                          <div data-repeater-list="pr_item_group">
-                            <div class="row">
-                              <div class="col-12 mb-1">
-                                <button class="btn btn-sm-new-variation btn-outline-primary" type="button" data-repeater-create><i class="ti ti-code-plus"></i>Add Expense Item</button>
+        <div class="row">
+          <div class="card card-lg">
+            <form id="prf-form" class="needs-validation" novalidate action="{{ route('portal.payment-requests.store') }}" method="POST" enctype="multipart/form-data">
+              @csrf
+              <div class="card-body p-3">
+                @include('_partials.displays.org-info', ['organization' => $organization])
+                <section id="doc-title">
+                  <h1 class="text-center">PAYMENT REQUEST FORM</h1>
+                  <div id="doc-id" class="text-center mb-3">
+                    <strong>PRF No.
+                      <span class="text-muted fs-4"><<<span> Auto <span>>></span>
+                    </strong>
+                </div>
+                </section>
+                <div class="row mb-3">
+                  <div class="col-1"></div>
+                  <div class="col-10">
+                    <div class="card-table table-responsive">
+                      <table class="table table-bordered table-vcenter" style="border-color:black;">
+                        <tbody>
+                          <tr>
+                            <td class="col-4 trlabel ps-2">Related CHV Entry:</td>
+                            <td class="col-8 p-1">
+                              <input type="hidden" name="check_voucher_id" value="{{ $model->id }}">
+                              <a href="{{ route('portal.check-vouchers.show', vaultin($model->code)) }}"><i class="ti ti-external-link me-1"></i>{{ $model->code }}</a>
+                            </td>
+                          </tr>
+                          <tr id="ca-widget" style="display:none;">
+                            <td class="col-4 trlabel ps-2">Related Cash Advance:</td>
+                            <td class="col-8 p-1">
+                              <select class="form-control calfselect" name="cash_advance_id" id="ca-select">
+                                <option selected disabled>Select</option>
+                                @foreach($cashAdvances as $ca)
+                                  <option id="{{ $ca->code }}" value="{{ $ca->id }}">{{ $ca->cash_advance_entry }}</option>
+                                @endforeach
+                              </select>
+                            </td>
+                          </tr>
+                          <tr id="pca-widget" style="display:none;">
+                            <td class="col-4 trlabel ps-2">Related Project Cash Advance:</td>
+                            <td class="col-8 p-1">
+                              <select class="form-control calfselect" name="project_cash_advance_id" id="pca-select">
+                                <option selected disabled>Select</option>
+                                @foreach($projectCashAdvances as $pca)
+                                  <option id="{{ $pca->code }}" value="{{ $pca->id }}">{{ $pca->cash_advance_entry }}</option>
+                                @endforeach
+                              </select>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="col-4 trlabel ps-2">Requested By:</td>
+                            <td class="col-8 ps-2" id="ca_requestor_readonly" style="display:none;">
+                              <span id="requestor_readonly_span"></span>
+                            </td>
+                            <td class="col-8 p-1" id="ca_requestor_required">
+                              <input type="text" class="form-control @error('requestor') is-invalid @enderror" name="requestor" value="{{ old('requestor') }}" id="requestor-input" placeholder="Enter requestor name.." required>
+                              @error('requestor')
+                                <span class="invalid-feedback" role="alert">
+                                  <strong>{{ $message }}</strong>
+                                </span>
+                              @enderror
+                              @include('_partials.validation', [
+                                'invalid' => 'enter requestor'
+                              ])
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="col-4 trlabel ps-2">Request Date:</td>
+                            <td class="col-8 p-1">
+                              <input type="date" class="form-control @error('request_date') is-invalid @enderror" name="request_date" required value="{{ date('Y-m-d') }}">
+                              @error('request_date')
+                                <span class="invalid-feedback" role="alert">
+                                  <strong>{{ $message }}</strong>
+                                </span>
+                              @enderror
+                              @include('_partials.validation', [
+                                'invalid' => 'enter request date'
+                              ])
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="col-4 trlabel ps-2">Type of Request:<br><i>(Check the box)</i></td>
+                            <td class="col-8 trstrong p-1" id="rtype_conf">
+                              <table>
+                                <tbody>
+                                  <tr>
+                                    <td class="ps-0">
+                                      <input class="cb-custom me-1" type="radio" id="caid" name="request_type" value="ca" required>
+                                      <label for="caid">Cash Advance (For Liquidation)</label>
+                                    </td>
+                                    <td class="ps-1">
+                                      <input class="cb-custom me-1" type="radio" id="invp" name="request_type" value="ip" required>
+                                      <label for="invp">Invoice Payment</label>
+                                    </td>
+                                  </tr>
+                                  <tr>
+                                    <td class="ps-0">
+                                      <input class="cb-custom me-1" type="radio" id="pcaid" name="request_type" value="pca" required>
+                                      <label for="pcaid">Project Cash Advance (For Liquidation)</label>
+                                    </td>
+                                    <td class="ps-1">
+                                      <input class="cb-custom me-1" type="radio" id="reid" name="request_type" value="re" required>
+                                      <label for="reid">Reimbursement</label>
+                                    </td>
+                                  </tr>
+                                </tbody>
+                              </table>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="col-4 trlabel ps-2">Mode of Payment:<br><i>(Select One)</i></td>
+                            <td class="col-8 trstrong p-1" id="rtype_conf">
+                              <table>
+                                <tbody>
+                                  <tr>
+                                    <td class="ps-0">
+                                      <input class="cb-custom me-1" type="radio" id="cpid" name="mop" value="chv" checked readonly required>
+                                      <label for="cpid">Check Payment</label>
+                                    </td>
+                                    <td class="ps-3">
+                                      <input class="cb-custom me-1" type="radio" id="cvid" name="mop" value="cav" disabled required>
+                                      <label for="cvid">Cash Payment</label>
+                                    </td>
+                                  </tr>
+                                  <tr>
+                                    <td class="ps-0">
+                                      <input class="cb-custom me-1" type="radio" id="pcvid" name="mop" value="pcv" disabled required>
+                                      <label for="pcvid">Petty Cash Voucher</label>
+                                    </td>
+                                    <td class="ps-3">
+                                      <input class="cb-custom me-1" type="radio" id="wtid" name="mop" value="wt" disabled required>
+                                      <label for="wtid">Bank/Wire Transfer</label>
+                                    </td>
+                                  </tr>
+                                  <tr>
+                                    <td class="ps-0">
+                                      <input class="cb-custom me-1" type="radio" id="txvid" name="mop" value="txv" disabled required>
+                                      <label for="txvid">Telex Voucher</label>
+                                    </td>
+                                  </tr>
+                                </tbody>
+                              </table>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="col-4 trlabel ps-2">Purpose of Request:</td>
+                            <td class="col-8 ps-2" id="ca_purpose_readonly" style="display:none;">
+                              <span id="purpose_readonly_span"></span>
+                            </td>
+                            <td class="col-8 p-1" id="ca_purpose_required">
+                              <input type="text" class="form-control @error('purpose') is-invalid @enderror" name="purpose" value="{{ old('purpose') }}" placeholder="Enter purpose.." required>
+                              @error('purpose')
+                                <span class="invalid-feedback" role="alert">
+                                  <strong>{{ $message }}</strong>
+                                </span>
+                              @enderror
+                              @include('_partials.validation', [
+                                'invalid' => 'enter purpose of your request'
+                              ])
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="col-4 trlabel ps-2">Payment Required Date:</td>
+                            <td class="col-8 p-1">
+                              <input type="date" class="form-control @error('req_payment_date') is-invalid @enderror" name="req_payment_date" required value="{{ date('Y-m-d') }}">
+                              @error('req_payment_date')
+                                <span class="invalid-feedback" role="alert">
+                                  <strong>{{ $message }}</strong>
+                                </span>
+                              @enderror
+                              @include('_partials.validation', [
+                                'invalid' => 'enter required date'
+                              ])
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="col-4 trlabel ps-2">Payee Name:<br><i class="trnorm"><small>(Who will receive the payment? i.e., Name on Check)</small></i></td>
+                            <td class="col-8 p-1">
+                              @include('_partials.forms.fields.vendors-dropdown')
+                            </td>
+                          </tr>
+                          <tr style="display: none;" id="budget-portion">
+                            <td class="col-4 trlabel ps-2">Budget Description and Breakdown:</td>
+                            <td class="col-8 m-0 pb-1 pt-1">
+                              <div class="row">
+                                <div class="col-5 fw-bold">Budget Item</div>
+                                <div class="col-5 fw-bold">Purpose</div>
+                                <div class="col-2 fw-bold text-end">Amount</div>
                               </div>
-                            </div>
-                            <div class="row mb-1" data-repeater-item>
-                              <div class="col-md-11 col-11">
-                                <div class="d-flex flex-column">
-                                  <div class="d-flex flex-row">
-                                    <div class="d-flex flex-column me-1">
-                                      <input type="text" aria-label="Expense Item" name="expense_item" class="form-control @error('expense_item') is-invalid @enderror" placeholder="Expense Item" required>
-                                      @error('expense_item')
-                                        <span class="invalid-feedback" role="alert">
-                                          <strong>{{ $message }}</strong>
-                                        </span>
-                                      @enderror
-                                      @include('_partials.validation', [
-                                        'invalid' => 'enter expense item'
-                                      ])
-                                    </div>
-                                    <div class="input-group">
-                                        <span class="input-group-text" style="height: 36px; background-color: transparent;">
-                                            ₱
-                                        </span>
-                                        <input type="number" name="expense_item_amt" class="form-control input-rigth-radius expense_item_amt @error('expense_item_amt') is-invalid @enderror" placeholder="Amount" value="0.00" step="0.01" required>
-                                        @error('expense_item_amt')
-                                          <span class="invalid-feedback" role="alert">
-                                            <strong>{{ $message }}</strong>
-                                          </span>
-                                        @enderror
-                                        @include('_partials.validation', [
-                                          'invalid' => 'enter amount'
-                                        ])
-                                    </div>
-                                  </div>
-                                  <div class="d-flex flex-row">
-                                      <div class="d-flex flex-column me-1">
-                                        <input type="file" name="expense_item_file" aria-label="Attachment" class="form-control mt-1 me-1 @error('expense_item_file') is-invalid @enderror" placeholder="Attachment" required>
-                                        @error('expense_item_file')
-                                          <span class="invalid-feedback" role="alert">
-                                            <strong>{{ $message }}</strong>
-                                          </span>
-                                        @enderror
-                                        @include('_partials.validation', [
-                                          'invalid' => 'select a file'
-                                        ])
-                                      </div>
-
-                                      <div>
-                                        <input type="text" name="expense_item_purpose" aria-label="Purpose" class="form-control mt-1" placeholder="Purpose" required>
-                                        @include('_partials.validation', [
-                                          'invalid' => 'enter purpose'
-                                        ])
-                                      </div>
-                                    </div>
-                                  </div>
-                              </div>
-                              <div class="col-md-1 col-1">
-                                <button class="btn btn-icon btn-ghost-danger pr-item-delete" type="button" data-bs-toggle="modal" data-bs-target="#pr-item-delete-modal" data-repeater-delete>
-                                  <i class="ti ti-trash icon"></i>
-                                </button>
-                              </div>
-                            </div>
-                          </div>
-                          <div class="mb-2">
-                            <input type="hidden" name="total_amt_breakdown_inp" id="total_amt_breakdown_inp" value="0.00">
-                              <strong>Total:</strong>
-                              <strong id="total_amt_breakdown" style="border-bottom-style: double;">0.00</strong>
-                              <strong id="breakdown_cta"></strong>
-                            </div>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td class="col-4 trlabel ps-2">With BIR Form 2307?</td>
-                        <td class="col-2 trstrong p-1" id="atc_conf">
-                          <div class="row">
-                            <div class="col-4 mx-0 m-1">
-                              <input type="radio" class="cb-custom me-1" id="birform_yes" name="with_form" value="1" required><label for="yes" class="me-1">Yes</label>
-                              <input type="radio" class="cb-custom me-1" id="birform_no" name="with_form" value="0" checked required><label for="no" class="me-4">No</label>
-                            </div>
-                            <div class="col-8 p-0">
-                              <div class="form-group row">
-                                <label class="form-label col-4 col-form-label trline"><i>If <strong class="m-0 p-0">Yes</strong>,&nbsp;</i><strong>ATC:</strong></label>
-                                <div class="col-5">
-                                  <select size="3" name="tax_code_id" class="form-select calfselect" id="taxcode-selector">
-                                    <option value="" disabled selected>--Select--</option>
-                                    @foreach($taxCodes as $atc)
-                                      <option value="{{ $atc->id }}">{{ $atc->atc_entry }}</option>
-                                    @endforeach
-                                  </select>
-                                  @include('_partials.validation', [
-                                    'invalid' => 'select ATC'
-                                  ])
+                              <hr class="m-0 mt-0">
+                              <div class="row" id="liquid-breakdown"></div>
+                              <hr class="m-0 mt-0">
+                              <div class="row">
+                                {{-- <div class="col-6"></div> --}}
+                                <div class="col-9 fw-bold text-end">Total Amount Requested:</div>
+                                <div class="col-3 text-end" id="budget-total-amt-double" style="border-bottom-style: double;">
                                 </div>
                               </div>
-                            </div>
-                          </div>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td class="col-4 trlabel ps-2">Special Instructions:<br><i class="trnorm">(add bank details, etc.)</i></td>
-                        <td class="col-8 p-1">
-                          <textarea class="form-control" data-bs-toggle="autosize" name="instructions" placeholder="Write special instructions here..…" style="overflow: hidden; overflow-wrap: break-word; resize: none; height: 56px;"></textarea>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td class="col-4 trlabel ps-2">Project/Client Name:</td>
-                        <td class="col-8 ps-2" id="ca_project_readonly" style="display:none;">
-                          <span id="project_readonly_span"></span>
-                        </td>
-                        <td class="col-8 p-1" id="ca_project_required">
-                          @include('_partials.forms.fields.projects-dropdown')
-                        </td>
-                      </tr>
-                      <input type="hidden" name="status" value="draft" id="prf_status">
-                      <input type="hidden" value="1" id="ca_selected">
-                    </tbody>
-                  </table>
+                            </td>
+                          </tr>
+
+                          <tr style="display: none;" id="expense-portion">
+                            <td class="col-4 trlabel ps-2">Expense Description and Breakdown:<br><i class="trnorm">(as applicable)</i></td>
+                            <td class="col-8 pritem-repeater m-0 pb-0 pt-1">
+                              <div data-repeater-list="pr_item_group">
+                                <div class="row">
+                                  <div class="col-12 mb-1">
+                                    <button class="btn btn-sm-new-variation btn-outline-primary" type="button" data-repeater-create><i class="ti ti-code-plus"></i>Add Expense Item</button>
+                                  </div>
+                                </div>
+                                <div class="row mb-1" data-repeater-item>
+                                  <div class="col-md-11 col-11">
+                                    <div class="d-flex flex-column">
+                                      <div class="d-flex flex-row">
+                                        <div class="d-flex flex-column me-1">
+                                          <input type="text" aria-label="Expense Item" name="expense_item" class="form-control @error('expense_item') is-invalid @enderror" placeholder="Expense Item" required>
+                                          @error('expense_item')
+                                            <span class="invalid-feedback" role="alert">
+                                              <strong>{{ $message }}</strong>
+                                            </span>
+                                          @enderror
+                                          @include('_partials.validation', [
+                                            'invalid' => 'enter expense item'
+                                          ])
+                                        </div>
+                                        <div class="input-group">
+                                            <span class="input-group-text" style="height: 36px; background-color: transparent;">
+                                                ₱
+                                            </span>
+                                            <input type="number" name="expense_item_amt" class="form-control input-rigth-radius expense_item_amt @error('expense_item_amt') is-invalid @enderror" placeholder="Amount" value="0.00" step="0.01" required>
+                                            @error('expense_item_amt')
+                                              <span class="invalid-feedback" role="alert">
+                                                <strong>{{ $message }}</strong>
+                                              </span>
+                                            @enderror
+                                            @include('_partials.validation', [
+                                              'invalid' => 'enter amount'
+                                            ])
+                                        </div>
+                                      </div>
+                                      <div class="d-flex flex-row">
+                                          <div class="d-flex flex-column me-1">
+                                            <input type="file" name="expense_item_file" aria-label="Attachment" class="form-control mt-1 me-1 @error('expense_item_file') is-invalid @enderror" placeholder="Attachment" required>
+                                            @error('expense_item_file')
+                                              <span class="invalid-feedback" role="alert">
+                                                <strong>{{ $message }}</strong>
+                                              </span>
+                                            @enderror
+                                            @include('_partials.validation', [
+                                              'invalid' => 'select a file'
+                                            ])
+                                          </div>
+
+                                          <div>
+                                            <input type="text" name="expense_item_purpose" aria-label="Purpose" class="form-control mt-1" placeholder="Purpose" required>
+                                            @include('_partials.validation', [
+                                              'invalid' => 'enter purpose'
+                                            ])
+                                          </div>
+                                        </div>
+                                      </div>
+                                  </div>
+                                  <div class="col-md-1 col-1">
+                                    <button class="btn btn-icon btn-ghost-danger pr-item-delete" type="button" data-bs-toggle="modal" data-bs-target="#pr-item-delete-modal" data-repeater-delete>
+                                      <i class="ti ti-trash icon"></i>
+                                    </button>
+                                  </div>
+                                </div>
+                              </div>
+                              <div class="mb-2">
+                                <input type="hidden" name="total_amt_breakdown_inp" id="total_amt_breakdown_inp" value="0.00">
+                                  <strong>Total:</strong>
+                                  <strong id="total_amt_breakdown" style="border-bottom-style: double;">0.00</strong>
+                                  <strong id="breakdown_cta"></strong>
+                                </div>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="col-4 trlabel ps-2">With BIR Form 2307?</td>
+                            <td class="col-2 trstrong p-1" id="atc_conf">
+                              <div class="row">
+                                <div class="col-4 mx-0 m-1">
+                                  <input type="radio" class="cb-custom me-1" id="birform_yes" name="with_form" value="1" required><label for="yes" class="me-1">Yes</label>
+                                  <input type="radio" class="cb-custom me-1" id="birform_no" name="with_form" value="0" checked required><label for="no" class="me-4">No</label>
+                                </div>
+                                <div class="col-8 p-0">
+                                  <div class="form-group row">
+                                    <label class="form-label col-4 col-form-label trline"><i>If <strong class="m-0 p-0">Yes</strong>,&nbsp;</i><strong>ATC:</strong></label>
+                                    <div class="col-5">
+                                      <select size="3" name="tax_code_id" class="form-select calfselect" id="taxcode-selector">
+                                        <option value="" disabled selected>--Select--</option>
+                                        @foreach($taxCodes as $atc)
+                                          <option value="{{ $atc->id }}">{{ $atc->atc_entry }}</option>
+                                        @endforeach
+                                      </select>
+                                      @include('_partials.validation', [
+                                        'invalid' => 'select ATC'
+                                      ])
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="col-4 trlabel ps-2">Special Instructions:<br><i class="trnorm">(add bank details, etc.)</i></td>
+                            <td class="col-8 p-1">
+                              <textarea class="form-control" data-bs-toggle="autosize" name="instructions" placeholder="Write special instructions here..…" style="overflow: hidden; overflow-wrap: break-word; resize: none; height: 56px;"></textarea>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="col-4 trlabel ps-2">Project/Client Name:</td>
+                            <td class="col-8 ps-2" id="ca_project_readonly" style="display:none;">
+                              <span id="project_readonly_span"></span>
+                            </td>
+                            <td class="col-8 p-1" id="ca_project_required">
+                              @include('_partials.forms.fields.projects-dropdown')
+                            </td>
+                          </tr>
+                          <input type="hidden" name="status" value="draft" id="prf_status">
+                          <input type="hidden" value="1" id="ca_selected">
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                  <div class="col-1"></div>
                 </div>
+                @include('_partials.signatories.create-page')
               </div>
-              <div class="col-1"></div>
-            </div>
-            @include('_partials.signatories.create-page')
+            </form>
           </div>
         </div>
-        </form>
       </div>
 
       <div class="col-lg-3">
