@@ -271,26 +271,102 @@ class ConsolidatedCashController extends Controller
 
     public function allbankQuarterly(Request $request)
     {
-        $date = now()->subDays(30)->format('Y-m-d');
-        $allBankBalances = DB::table('bank_balances')
-            ->where('bank_balances.organization_id', auser()->active_organization_id)
-            ->select(
-                'bank_balances.date',
-                DB::raw('MAX(CASE WHEN bank_balances.status = "running" THEN bank_balances.balance END) as running_balance'),
-                DB::raw('MAX(CASE WHEN bank_balances.status = "confirmed" THEN bank_balances.balance END) as ending_balance'),
-                DB::raw('SUM(bank_transactions.withdrawal) as withdrawals'),
-                DB::raw('SUM(bank_transactions.deposit) as deposits')
-            )
-            ->leftJoin('bank_transactions', function ($join) {
-                $join->on('bank_transactions.bank_account_id', '=', 'bank_balances.bank_account_id')
-                     ->on('bank_transactions.date', '=', 'bank_balances.date');
-            })
-            ->where('bank_balances.date', '>=', $date)
-            ->groupBy('bank_balances.date')
-            ->get();
+        $startDate = now()->startOfYear()->subYears(1)->toDateString(); // Start of the previous year
+        $endDate = now()->endOfYear()->toDateString(); // End of the current year
+
+        $dateRange = Carbon::parse($startDate)->quartersUntil($endDate)->toArray();
+        $bankAccounts = BankAccount::organizationWide()->get();
+
+        $quarterBalances = [];
+        $withdrawalBalances = [];
+        $depositBalances = [];
+        $beginBalances = [];
+
+        foreach ($dateRange as $quarter) {
+            $formattedQuarter = $quarter->copy()->format('Y-m-d');
+            $formattedQuarterStart = $quarter->copy()->startOfQuarter()->format('Y-m-d');
+            $formattedQuarterEndTime = $quarter->copy()->endOfQuarter()->endOfDay()->format('Y-m-d H:i:s');
+            $formattedQuarterMinus = $quarter->copy()->startOfQuarter()->subDay()->format('Y-m-d');
+
+            $quarterBalances[$formattedQuarter]['balance'] = 0;
+            $quarterBalances[$formattedQuarter]['status'] = null;
+            $withdrawalBalances[$formattedQuarter]['balance'] = 0;
+            $withdrawalBalances[$formattedQuarter]['status'] = null;
+            $depositBalances[$formattedQuarter]['balance'] = 0;
+            $depositBalances[$formattedQuarter]['status'] = null;
+            $beginBalances[$formattedQuarter]['balance'] = 0;
+            $beginBalances[$formattedQuarter]['status'] = null;
+
+            foreach ($bankAccounts as $ba) {
+                $currencyCode = $ba->currency_code;
+
+                // Fetch balance for the quarter
+                $balanceEntries = $ba->balances()
+                    ->whereBetween('date', [$formattedQuarterStart, $formattedQuarterEndTime])
+                    ->orderBy('status')
+                    ->orderByDesc('date')
+                    ->get();
+
+                $thisQuarterly = $balanceEntries->where('date', $formattedQuarter)
+                    ->sortByDesc('status')
+                    ->sortByDesc('date')
+                    ->first();
+
+                $previous = $ba->balances()
+                    ->where('date', $formattedQuarterMinus)
+                    ->latest('date')
+                    ->orderBy('status', 'desc')
+                    ->first();
+
+                $beginning = $ba->balances()->where('status', 'beginning')->first();
+
+                // Calculate balances for the quarter
+                $beginBalance = ($formattedQuarter == $beginning->date)
+                    ? rateCheck($currencyCode, $beginning->balance ?? 0, $formattedQuarterMinus)
+                    : ($previous ? rateCheck($currencyCode, $previous->balance ?? 0, $formattedQuarterMinus) : null);
+
+                $quarterBalance = ($thisQuarterly) ? rateCheck($currencyCode, $thisQuarterly->balance, $formattedQuarter) : null;
+
+                $withdraw = $ba->transactions()
+                    ->whereBetween('date', [$formattedQuarterStart, $formattedQuarterEndTime])
+                    ->sum('withdrawal');
+
+                $withdrawalBalance = ($withdraw) ? rateCheck($currencyCode, $withdraw ?? 0, $formattedQuarter) : null;
+
+                $deposit = $ba->transactions()
+                    ->whereBetween('date', [$formattedQuarterStart, $formattedQuarterEndTime])
+                    ->sum('deposit');
+
+                $depositBalance = ($deposit) ? rateCheck($currencyCode, $deposit ?? 0, $formattedQuarter) : null;
+
+                // Consolidate balances for the quarter
+                $quarterBalances[$formattedQuarter]['balance'] += $quarterBalance ?? 0;
+                $quarterBalances[$formattedQuarter]['status'] = $thisQuarterly ? $thisQuarterly->status : null;
+                $beginBalances[$formattedQuarter]['balance'] += $beginBalance ?? 0;
+                $beginBalances[$formattedQuarter]['status'] = $previous ? $previous->status : null;
+                $withdrawalBalances[$formattedQuarter]['balance'] += $withdrawalBalance ?? 0;
+                $withdrawalBalances[$formattedQuarter]['status'] = $thisQuarterly ? $thisQuarterly->status : null;
+                $depositBalances[$formattedQuarter]['balance'] += $depositBalance ?? 0;
+                $depositBalances[$formattedQuarter]['status'] = $thisQuarterly ? $thisQuarterly->status : null;
+            }
+        }
+
+        $uniqueYears = collect($dateRange)->pluck('year')->unique()->values();
+        $yearCounts = collect($dateRange)->groupBy('year')->map->count();
 
         return response()->json([
-          'html' => view('reports.cash-position.consolidated.all-bank')->with(compact('allBankBalances'))->render(),
+            'html' => view('reports.cash-position.consolidated.all-bank-quarterly')
+                ->with(compact(
+                    'bankAccounts',
+                    'dateRange',
+                    'quarterBalances',
+                    'withdrawalBalances',
+                    'depositBalances',
+                    'beginBalances',
+                    'uniqueYears',
+                    'yearCounts'
+                ))
+                ->render(),
         ]);
     }
 
@@ -581,34 +657,103 @@ class ConsolidatedCashController extends Controller
 
     public function phpbankQuarterly(Request $request)
     {
-        $date = now()->subDays(30)->format('Y-m-d');
-        $allBankBalances = DB::table('bank_balances')
-            ->where('bank_balances.organization_id', auser()->active_organization_id)
-            ->select(
-                'bank_balances.bank_account_id',
-                'bank_balances.date',
-                DB::raw('MAX(CASE WHEN bank_balances.status = "running" THEN bank_balances.balance END) as running_balance'),
-                DB::raw('MAX(CASE WHEN bank_balances.status = "confirmed" THEN bank_balances.balance END) as ending_balance'),
-                DB::raw('SUM(bank_transactions.withdrawal) as withdrawals'),
-                DB::raw('SUM(bank_transactions.deposit) as deposits')
-            )
-            ->leftJoin('bank_transactions', function ($join) {
-                $join->on('bank_transactions.bank_account_id', '=', 'bank_balances.bank_account_id')
-                     ->on('bank_transactions.date', '=', 'bank_balances.date');
-            })
-            ->where('bank_balances.date', '>=', $date)
-            ->groupBy('bank_balances.bank_account_id', 'bank_balances.date')
-            ->get();
+        $startDate = now()->startOfYear()->subYears(1)->toDateString(); // Start of the previous year
+        $endDate = now()->endOfYear()->toDateString(); // End of the current year
 
-        $allBankBalances = $allBankBalances->reject(function ($item) {
-            $ba = BankAccount::find($item->bank_account_id);
-            if ($ba?->currency_code != 'PHP') {
-                return $item->bank_account_id;
+        $dateRange = Carbon::parse($startDate)->quartersUntil($endDate)->toArray();
+        $bankAccounts = BankAccount::organizationWide()
+            ->where('currency_code', 'PHP')->get();
+
+        $quarterBalances = [];
+        $withdrawalBalances = [];
+        $depositBalances = [];
+        $beginBalances = [];
+
+        foreach ($dateRange as $quarter) {
+            $formattedQuarter = $quarter->copy()->format('Y-m-d');
+            $formattedQuarterStart = $quarter->copy()->startOfQuarter()->format('Y-m-d');
+            $formattedQuarterEndTime = $quarter->copy()->endOfQuarter()->endOfDay()->format('Y-m-d H:i:s');
+            $formattedQuarterMinus = $quarter->copy()->startOfQuarter()->subDay()->format('Y-m-d');
+
+            $quarterBalances[$formattedQuarter]['balance'] = 0;
+            $quarterBalances[$formattedQuarter]['status'] = null;
+            $withdrawalBalances[$formattedQuarter]['balance'] = 0;
+            $withdrawalBalances[$formattedQuarter]['status'] = null;
+            $depositBalances[$formattedQuarter]['balance'] = 0;
+            $depositBalances[$formattedQuarter]['status'] = null;
+            $beginBalances[$formattedQuarter]['balance'] = 0;
+            $beginBalances[$formattedQuarter]['status'] = null;
+
+            foreach ($bankAccounts as $ba) {
+                $currencyCode = $ba->currency_code;
+
+                // Fetch balance for the quarter
+                $balanceEntries = $ba->balances()
+                    ->whereBetween('date', [$formattedQuarterStart, $formattedQuarterEndTime])
+                    ->orderBy('status')
+                    ->orderByDesc('date')
+                    ->get();
+
+                $thisQuarterly = $balanceEntries->where('date', $formattedQuarter)
+                    ->sortByDesc('status')
+                    ->sortByDesc('date')
+                    ->first();
+
+                $previous = $ba->balances()
+                    ->where('date', $formattedQuarterMinus)
+                    ->latest('date')
+                    ->orderBy('status', 'desc')
+                    ->first();
+
+                $beginning = $ba->balances()->where('status', 'beginning')->first();
+
+                // Calculate balances for the quarter
+                $beginBalance = ($formattedQuarter == $beginning->date)
+                    ? rateCheck($currencyCode, $beginning->balance ?? 0, $formattedQuarterMinus)
+                    : ($previous ? rateCheck($currencyCode, $previous->balance ?? 0, $formattedQuarterMinus) : null);
+
+                $quarterBalance = ($thisQuarterly) ? rateCheck($currencyCode, $thisQuarterly->balance, $formattedQuarter) : null;
+
+                $withdraw = $ba->transactions()
+                    ->whereBetween('date', [$formattedQuarterStart, $formattedQuarterEndTime])
+                    ->sum('withdrawal');
+
+                $withdrawalBalance = ($withdraw) ? rateCheck($currencyCode, $withdraw ?? 0, $formattedQuarter) : null;
+
+                $deposit = $ba->transactions()
+                    ->whereBetween('date', [$formattedQuarterStart, $formattedQuarterEndTime])
+                    ->sum('deposit');
+
+                $depositBalance = ($deposit) ? rateCheck($currencyCode, $deposit ?? 0, $formattedQuarter) : null;
+
+                // Consolidate balances for the quarter
+                $quarterBalances[$formattedQuarter]['balance'] += $quarterBalance ?? 0;
+                $quarterBalances[$formattedQuarter]['status'] = $thisQuarterly ? $thisQuarterly->status : null;
+                $beginBalances[$formattedQuarter]['balance'] += $beginBalance ?? 0;
+                $beginBalances[$formattedQuarter]['status'] = $previous ? $previous->status : null;
+                $withdrawalBalances[$formattedQuarter]['balance'] += $withdrawalBalance ?? 0;
+                $withdrawalBalances[$formattedQuarter]['status'] = $thisQuarterly ? $thisQuarterly->status : null;
+                $depositBalances[$formattedQuarter]['balance'] += $depositBalance ?? 0;
+                $depositBalances[$formattedQuarter]['status'] = $thisQuarterly ? $thisQuarterly->status : null;
             }
-        });
+        }
+
+        $uniqueYears = collect($dateRange)->pluck('year')->unique()->values();
+        $yearCounts = collect($dateRange)->groupBy('year')->map->count();
 
         return response()->json([
-          'html' => view('reports.cash-position.consolidated.all-bank-quarterly')->with(compact('allBankBalances'))->render(),
+            'html' => view('reports.cash-position.consolidated.all-bank-quarterly')
+                ->with(compact(
+                    'bankAccounts',
+                    'dateRange',
+                    'quarterBalances',
+                    'withdrawalBalances',
+                    'depositBalances',
+                    'beginBalances',
+                    'uniqueYears',
+                    'yearCounts'
+                ))
+                ->render(),
         ]);
     }
 
@@ -907,34 +1052,103 @@ class ConsolidatedCashController extends Controller
 
     public function usdbankQuarterly(Request $request)
     {
-        $date = now()->subDays(30)->format('Y-m-d');
-        $allBankBalances = DB::table('bank_balances')
-            ->where('bank_balances.organization_id', auser()->active_organization_id)
-            ->select(
-                'bank_balances.bank_account_id',
-                'bank_balances.date',
-                DB::raw('MAX(CASE WHEN bank_balances.status = "running" THEN bank_balances.balance END) as running_balance'),
-                DB::raw('MAX(CASE WHEN bank_balances.status = "confirmed" THEN bank_balances.balance END) as ending_balance'),
-                DB::raw('SUM(bank_transactions.withdrawal) as withdrawals'),
-                DB::raw('SUM(bank_transactions.deposit) as deposits')
-            )
-            ->leftJoin('bank_transactions', function ($join) {
-                $join->on('bank_transactions.bank_account_id', '=', 'bank_balances.bank_account_id')
-                     ->on('bank_transactions.date', '=', 'bank_balances.date');
-            })
-            ->where('bank_balances.date', '>=', $date)
-            ->groupBy('bank_balances.bank_account_id', 'bank_balances.date')
-            ->get();
+        $startDate = now()->startOfYear()->subYears(1)->toDateString(); // Start of the previous year
+        $endDate = now()->endOfYear()->toDateString(); // End of the current year
 
-        $allBankBalances = $allBankBalances->reject(function ($item) {
-            $ba = BankAccount::find($item->bank_account_id);
-            if ($ba?->currency_code != 'USD') {
-                return $item->bank_account_id;
+        $dateRange = Carbon::parse($startDate)->quartersUntil($endDate)->toArray();
+        $bankAccounts = BankAccount::organizationWide()
+            ->where('currency_code', 'USD')->get();
+
+        $quarterBalances = [];
+        $withdrawalBalances = [];
+        $depositBalances = [];
+        $beginBalances = [];
+
+        foreach ($dateRange as $quarter) {
+            $formattedQuarter = $quarter->copy()->format('Y-m-d');
+            $formattedQuarterStart = $quarter->copy()->startOfQuarter()->format('Y-m-d');
+            $formattedQuarterEndTime = $quarter->copy()->endOfQuarter()->endOfDay()->format('Y-m-d H:i:s');
+            $formattedQuarterMinus = $quarter->copy()->startOfQuarter()->subDay()->format('Y-m-d');
+
+            $quarterBalances[$formattedQuarter]['balance'] = 0;
+            $quarterBalances[$formattedQuarter]['status'] = null;
+            $withdrawalBalances[$formattedQuarter]['balance'] = 0;
+            $withdrawalBalances[$formattedQuarter]['status'] = null;
+            $depositBalances[$formattedQuarter]['balance'] = 0;
+            $depositBalances[$formattedQuarter]['status'] = null;
+            $beginBalances[$formattedQuarter]['balance'] = 0;
+            $beginBalances[$formattedQuarter]['status'] = null;
+
+            foreach ($bankAccounts as $ba) {
+                $currencyCode = $ba->currency_code;
+
+                // Fetch balance for the quarter
+                $balanceEntries = $ba->balances()
+                    ->whereBetween('date', [$formattedQuarterStart, $formattedQuarterEndTime])
+                    ->orderBy('status')
+                    ->orderByDesc('date')
+                    ->get();
+
+                $thisQuarterly = $balanceEntries->where('date', $formattedQuarter)
+                    ->sortByDesc('status')
+                    ->sortByDesc('date')
+                    ->first();
+
+                $previous = $ba->balances()
+                    ->where('date', $formattedQuarterMinus)
+                    ->latest('date')
+                    ->orderBy('status', 'desc')
+                    ->first();
+
+                $beginning = $ba->balances()->where('status', 'beginning')->first();
+
+                // Calculate balances for the quarter
+                $beginBalance = ($formattedQuarter == $beginning->date)
+                    ? rateCheck($currencyCode, $beginning->balance ?? 0, $formattedQuarterMinus)
+                    : ($previous ? rateCheck($currencyCode, $previous->balance ?? 0, $formattedQuarterMinus) : null);
+
+                $quarterBalance = ($thisQuarterly) ? rateCheck($currencyCode, $thisQuarterly->balance, $formattedQuarter) : null;
+
+                $withdraw = $ba->transactions()
+                    ->whereBetween('date', [$formattedQuarterStart, $formattedQuarterEndTime])
+                    ->sum('withdrawal');
+
+                $withdrawalBalance = ($withdraw) ? rateCheck($currencyCode, $withdraw ?? 0, $formattedQuarter) : null;
+
+                $deposit = $ba->transactions()
+                    ->whereBetween('date', [$formattedQuarterStart, $formattedQuarterEndTime])
+                    ->sum('deposit');
+
+                $depositBalance = ($deposit) ? rateCheck($currencyCode, $deposit ?? 0, $formattedQuarter) : null;
+
+                // Consolidate balances for the quarter
+                $quarterBalances[$formattedQuarter]['balance'] += $quarterBalance ?? 0;
+                $quarterBalances[$formattedQuarter]['status'] = $thisQuarterly ? $thisQuarterly->status : null;
+                $beginBalances[$formattedQuarter]['balance'] += $beginBalance ?? 0;
+                $beginBalances[$formattedQuarter]['status'] = $previous ? $previous->status : null;
+                $withdrawalBalances[$formattedQuarter]['balance'] += $withdrawalBalance ?? 0;
+                $withdrawalBalances[$formattedQuarter]['status'] = $thisQuarterly ? $thisQuarterly->status : null;
+                $depositBalances[$formattedQuarter]['balance'] += $depositBalance ?? 0;
+                $depositBalances[$formattedQuarter]['status'] = $thisQuarterly ? $thisQuarterly->status : null;
             }
-        });
+        }
+
+        $uniqueYears = collect($dateRange)->pluck('year')->unique()->values();
+        $yearCounts = collect($dateRange)->groupBy('year')->map->count();
 
         return response()->json([
-          'html' => view('reports.cash-position.consolidated.all-bank-quarterly')->with(compact('allBankBalances'))->render(),
+            'html' => view('reports.cash-position.consolidated.all-bank-quarterly')
+                ->with(compact(
+                    'bankAccounts',
+                    'dateRange',
+                    'quarterBalances',
+                    'withdrawalBalances',
+                    'depositBalances',
+                    'beginBalances',
+                    'uniqueYears',
+                    'yearCounts'
+                ))
+                ->render(),
         ]);
     }
 
