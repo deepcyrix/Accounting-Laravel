@@ -79,59 +79,193 @@ class ConsolidatedCashController extends Controller
 
     public function allbankWeekly(Request $request)
     {
-        $startDate = now()->subDays(60);
-        $endDate = now();
+        $startDate = now()->subWeeks(15)->startOfWeek()->toDateString();
+        $endDate = now()->toDateString();
 
-        $allBankBalances = DB::table('bank_balances')
-            ->where('bank_balances.organization_id', auser()->active_organization_id)
-            ->select(
-                DB::raw('DATE_FORMAT(bank_balances.date, "%Y-%m-%d") as date'),
-                DB::raw('MAX(CASE WHEN bank_balances.status = "running" THEN bank_balances.balance END) as running_balance'),
-                DB::raw('MAX(CASE WHEN bank_balances.status = "confirmed" THEN bank_balances.balance END) as ending_balance'),
-                DB::raw('SUM(bank_transactions.withdrawal) as withdrawals'),
-                DB::raw('SUM(bank_transactions.deposit) as deposits'),
-                DB::raw('MIN(bank_balances.balance) as beginning_balance')
-            )
-            ->leftJoin('bank_transactions', function ($join) {
-                $join->on('bank_transactions.bank_account_id', '=', 'bank_balances.bank_account_id')
-                     ->on('bank_transactions.date', '=', 'bank_balances.date');
-            })
-            ->whereBetween('bank_balances.date', [$startDate, $endDate])
-            ->groupBy('date')
-            ->orderBy('date')
-            ->get();
+        $dateRange = Carbon::parse($startDate)->weeksUntil($endDate)->toArray();
+        $bankAccounts = BankAccount::organizationWide()->get();
 
-        $allBankBalances = $allBankBalances->filter(function ($balance) {
-            return date('D', strtotime($balance->date)) === 'Fri';
-        });
+        $weekBalances = [];
+        $withdrawalBalances = [];
+        $depositBalances = [];
+        $beginBalances = [];
+
+        foreach ($dateRange as $week) {
+            $formattedWeek = $week->copy()->format('Y-m-d');
+            $formattedWeekStart = $week->copy()->startOfWeek()->format('Y-m-d');
+            $formattedWeekEndTime = $week->copy()->endOfWeek()->endOfDay()->format('Y-m-d H:i:s');
+            $formattedWeekMinus = $week->copy()->startOfWeek()->subDay()->format('Y-m-d');
+
+            $weekBalances[$formattedWeek]['balance'] = 0;
+            $weekBalances[$formattedWeek]['status'] = null;
+            $withdrawalBalances[$formattedWeek]['balance'] = 0;
+            $withdrawalBalances[$formattedWeek]['status'] = null;
+            $depositBalances[$formattedWeek]['balance'] = 0;
+            $depositBalances[$formattedWeek]['status'] = null;
+            $beginBalances[$formattedWeek]['balance'] = 0;
+            $beginBalances[$formattedWeek]['status'] = null;
+
+            foreach ($bankAccounts as $ba) {
+                $currencyCode = $ba->currency_code;
+
+                // Fetch balance for the week
+                $balanceEntries = $ba->balances()
+                    ->whereBetween('date', [$formattedWeekStart, $formattedWeekEndTime])
+                    ->orderBy('status')
+                    ->orderByDesc('date')
+                    ->get();
+
+                $thisWeek = $balanceEntries->where('date', $formattedWeek)
+                    ->sortByDesc('status')
+                    ->sortByDesc('date')
+                    ->first();
+
+                $previous = $ba->balances()
+                    ->where('date', $formattedWeekMinus)
+                    ->latest('date')
+                    ->orderBy('status', 'desc')
+                    ->first();
+
+                $beginning = $ba->balances()->where('status', 'beginning')->first();
+
+                // Calculate balances for the week
+                $beginBalance = ($formattedWeek == $beginning->date)
+                    ? rateCheck($currencyCode, $beginning->balance ?? 0, $formattedWeekMinus)
+                    : ($previous ? rateCheck($currencyCode, $previous->balance ?? 0, $formattedWeekMinus) : null);
+
+                $weekBalance = ($thisWeek) ? rateCheck($currencyCode, $thisWeek->balance, $formattedWeek) : null;
+
+                $withdraw = $ba->transactions()
+                    ->whereBetween('date', [$formattedWeekStart, $formattedWeekEndTime])
+                    ->sum('withdrawal');
+
+                $withdrawalBalance = ($withdraw) ? rateCheck($currencyCode, $withdraw ?? 0, $formattedWeek) : null;
+
+                $deposit = $ba->transactions()
+                    ->whereBetween('date', [$formattedWeekStart, $formattedWeekEndTime])
+                    ->sum('deposit');
+
+                $depositBalance = ($deposit) ? rateCheck($currencyCode, $deposit ?? 0, $formattedWeek) : null;
+
+                // Consolidate balances for the week
+                $weekBalances[$formattedWeek]['balance'] += $weekBalance ?? 0;
+                $weekBalances[$formattedWeek]['status'] = $thisWeek ? $thisWeek->status : null;
+                $beginBalances[$formattedWeek]['balance'] += $beginBalance ?? 0;
+                $beginBalances[$formattedWeek]['status'] = $previous ? $previous->status : null;
+                $withdrawalBalances[$formattedWeek]['balance'] += $withdrawalBalance ?? 0;
+                $withdrawalBalances[$formattedWeek]['status'] = $thisWeek ? $thisWeek->status : null;
+                $depositBalances[$formattedWeek]['balance'] += $depositBalance ?? 0;
+                $depositBalances[$formattedWeek]['status'] = $thisWeek ? $thisWeek->status : null;
+            }
+        }
 
         return response()->json([
-            'html' => view('reports.cash-position.consolidated.all-bank-weekly')->with(compact('allBankBalances'))->render(),
+            'html' => view('reports.cash-position.consolidated.all-bank-weekly')
+                ->with(compact(
+                    'bankAccounts',
+                    'dateRange',
+                    'weekBalances',
+                    'withdrawalBalances',
+                    'depositBalances',
+                    'beginBalances'
+                ))
+                ->render(),
         ]);
     }
 
     public function allbankMonthly(Request $request)
     {
-        $date = now()->subMonths(6)->format('Y-m-d');
-        $allBankBalances = DB::table('bank_balances')
-            ->where('bank_balances.organization_id', auser()->active_organization_id)
-            ->select(
-                'bank_balances.date',
-                DB::raw('MAX(CASE WHEN bank_balances.status = "running" THEN bank_balances.balance END) as running_balance'),
-                DB::raw('MAX(CASE WHEN bank_balances.status = "confirmed" THEN bank_balances.balance END) as ending_balance'),
-                DB::raw('SUM(bank_transactions.withdrawal) as withdrawals'),
-                DB::raw('SUM(bank_transactions.deposit) as deposits')
-            )
-            ->leftJoin('bank_transactions', function ($join) {
-                $join->on('bank_transactions.bank_account_id', '=', 'bank_balances.bank_account_id')
-                    ->on('bank_transactions.date', '=', 'bank_balances.date');
-            })
-            ->where('bank_balances.date', '>=', $date)
-            ->groupBy('bank_balances.date')
-            ->get();
+        $startDate = now()->startOfYear()->toDateString(); // Start of the current year
+        $endDate = now()->endOfYear()->toDateString(); // End of the current year
+
+        $dateRange = Carbon::parse($startDate)->monthsUntil($endDate)->toArray();
+        $bankAccounts = BankAccount::organizationWide()->get();
+
+        $monthBalances = [];
+        $withdrawalBalances = [];
+        $depositBalances = [];
+        $beginBalances = [];
+
+        foreach ($dateRange as $month) {
+            $formattedMonthly = $month->copy()->format('Y-m-d');
+            $formattedMonthlyStart = $month->copy()->startOfMonth()->format('Y-m-d');
+            $formattedMonthlyEndTime = $month->copy()->endOfMonth()->endOfDay()->format('Y-m-d H:i:s');
+            $formattedMonthlyMinus = $month->copy()->startOfMonth()->subDay()->format('Y-m-d');
+
+            $monthBalances[$formattedMonthly]['balance'] = 0;
+            $monthBalances[$formattedMonthly]['status'] = null;
+            $withdrawalBalances[$formattedMonthly]['balance'] = 0;
+            $withdrawalBalances[$formattedMonthly]['status'] = null;
+            $depositBalances[$formattedMonthly]['balance'] = 0;
+            $depositBalances[$formattedMonthly]['status'] = null;
+            $beginBalances[$formattedMonthly]['balance'] = 0;
+            $beginBalances[$formattedMonthly]['status'] = null;
+
+            foreach ($bankAccounts as $ba) {
+                $currencyCode = $ba->currency_code;
+
+                // Fetch balance for the month
+                $balanceEntries = $ba->balances()
+                    ->whereBetween('date', [$formattedMonthlyStart, $formattedMonthlyEndTime])
+                    ->orderBy('status')
+                    ->orderByDesc('date')
+                    ->get();
+
+                $thisMonthly = $balanceEntries->where('date', $formattedMonthly)
+                    ->sortByDesc('status')
+                    ->sortByDesc('date')
+                    ->first();
+
+                $previous = $ba->balances()
+                    ->where('date', $formattedMonthlyMinus)
+                    ->latest('date')
+                    ->orderBy('status', 'desc')
+                    ->first();
+
+                $beginning = $ba->balances()->where('status', 'beginning')->first();
+
+                // Calculate balances for the month
+                $beginBalance = ($formattedMonthly == $beginning->date)
+                    ? rateCheck($currencyCode, $beginning->balance ?? 0, $formattedMonthlyMinus)
+                    : ($previous ? rateCheck($currencyCode, $previous->balance ?? 0, $formattedMonthlyMinus) : null);
+
+                $monthBalance = ($thisMonthly) ? rateCheck($currencyCode, $thisMonthly->balance, $formattedMonthly) : null;
+
+                $withdraw = $ba->transactions()
+                    ->whereBetween('date', [$formattedMonthlyStart, $formattedMonthlyEndTime])
+                    ->sum('withdrawal');
+
+                $withdrawalBalance = ($withdraw) ? rateCheck($currencyCode, $withdraw ?? 0, $formattedMonthly) : null;
+
+                $deposit = $ba->transactions()
+                    ->whereBetween('date', [$formattedMonthlyStart, $formattedMonthlyEndTime])
+                    ->sum('deposit');
+
+                $depositBalance = ($deposit) ? rateCheck($currencyCode, $deposit ?? 0, $formattedMonthly) : null;
+
+                // Consolidate balances for the month
+                $monthBalances[$formattedMonthly]['balance'] += $monthBalance ?? 0;
+                $monthBalances[$formattedMonthly]['status'] = $thisMonthly ? $thisMonthly->status : null;
+                $beginBalances[$formattedMonthly]['balance'] += $beginBalance ?? 0;
+                $beginBalances[$formattedMonthly]['status'] = $previous ? $previous->status : null;
+                $withdrawalBalances[$formattedMonthly]['balance'] += $withdrawalBalance ?? 0;
+                $withdrawalBalances[$formattedMonthly]['status'] = $thisMonthly ? $thisMonthly->status : null;
+                $depositBalances[$formattedMonthly]['balance'] += $depositBalance ?? 0;
+                $depositBalances[$formattedMonthly]['status'] = $thisMonthly ? $thisMonthly->status : null;
+            }
+        }
 
         return response()->json([
-            'html' => view('reports.cash-position.consolidated.all-bank-monthly')->with(compact('allBankBalances'))->render(),
+            'html' => view('reports.cash-position.consolidated.all-bank-monthly')
+                ->with(compact(
+                    'bankAccounts',
+                    'dateRange',
+                    'monthBalances',
+                    'withdrawalBalances',
+                    'depositBalances',
+                    'beginBalances'
+                ))
+                ->render(),
         ]);
     }
 
@@ -253,72 +387,195 @@ class ConsolidatedCashController extends Controller
 
     public function phpbankWeekly(Request $request)
     {
-        $startDate = now()->subDays(60);
-        $endDate = now();
+        $startDate = now()->subWeeks(15)->startOfWeek()->toDateString();
+        $endDate = now()->toDateString();
 
-        $allBankBalances = DB::table('bank_balances')
-            ->where('bank_balances.organization_id', auser()->active_organization_id)
-            ->select(
-                'bank_balances.bank_account_id',
-                DB::raw('DATE_FORMAT(bank_balances.date, "%Y-%m-%d") as date'),
-                DB::raw('MAX(CASE WHEN bank_balances.status = "running" THEN bank_balances.balance END) as running_balance'),
-                DB::raw('MAX(CASE WHEN bank_balances.status = "confirmed" THEN bank_balances.balance END) as ending_balance'),
-                DB::raw('SUM(bank_transactions.withdrawal) as withdrawals'),
-                DB::raw('SUM(bank_transactions.deposit) as deposits'),
-                DB::raw('MIN(bank_balances.balance) as beginning_balance')
-            )
-            ->leftJoin('bank_transactions', function ($join) {
-                $join->on('bank_transactions.bank_account_id', '=', 'bank_balances.bank_account_id')
-                     ->on('bank_transactions.date', '=', 'bank_balances.date');
-            })
-            ->whereBetween('bank_balances.date', [$startDate, $endDate])
-            ->groupBy('bank_balances.bank_account_id', 'date')
-            ->orderBy('date')
-            ->get();
+        $dateRange = Carbon::parse($startDate)->weeksUntil($endDate)->toArray();
+        $bankAccounts = BankAccount::organizationWide()
+            ->where('currency_code', 'PHP')->get();
 
-        $allBankBalances = $allBankBalances->reject(function ($item) {
-            $ba = BankAccount::find($item->bank_account_id);
+        $weekBalances = [];
+        $withdrawalBalances = [];
+        $depositBalances = [];
+        $beginBalances = [];
 
-            return $ba?->currency_code != 'PHP';
-        })->filter(function ($balance) {
-            return date('D', strtotime($balance->date)) === 'Fri';
-        });
+        foreach ($dateRange as $week) {
+            $formattedWeek = $week->copy()->format('Y-m-d');
+            $formattedWeekStart = $week->copy()->startOfWeek()->format('Y-m-d');
+            $formattedWeekEndTime = $week->copy()->endOfWeek()->endOfDay()->format('Y-m-d H:i:s');
+            $formattedWeekMinus = $week->copy()->startOfWeek()->subDay()->format('Y-m-d');
+
+            $weekBalances[$formattedWeek]['balance'] = 0;
+            $weekBalances[$formattedWeek]['status'] = null;
+            $withdrawalBalances[$formattedWeek]['balance'] = 0;
+            $withdrawalBalances[$formattedWeek]['status'] = null;
+            $depositBalances[$formattedWeek]['balance'] = 0;
+            $depositBalances[$formattedWeek]['status'] = null;
+            $beginBalances[$formattedWeek]['balance'] = 0;
+            $beginBalances[$formattedWeek]['status'] = null;
+
+            foreach ($bankAccounts as $ba) {
+                $currencyCode = $ba->currency_code;
+
+                // Fetch balance for the week
+                $balanceEntries = $ba->balances()
+                    ->whereBetween('date', [$formattedWeekStart, $formattedWeekEndTime])
+                    ->orderBy('status')
+                    ->orderByDesc('date')
+                    ->get();
+
+                $thisWeek = $balanceEntries->where('date', $formattedWeek)
+                    ->sortByDesc('status')
+                    ->sortByDesc('date')
+                    ->first();
+
+                $previous = $ba->balances()
+                    ->where('date', $formattedWeekMinus)
+                    ->latest('date')
+                    ->orderBy('status', 'desc')
+                    ->first();
+
+                $beginning = $ba->balances()->where('status', 'beginning')->first();
+
+                // Calculate balances for the week
+                $beginBalance = ($formattedWeek == $beginning->date)
+                    ? rateCheck($currencyCode, $beginning->balance ?? 0, $formattedWeekMinus)
+                    : ($previous ? rateCheck($currencyCode, $previous->balance ?? 0, $formattedWeekMinus) : null);
+
+                $weekBalance = ($thisWeek) ? rateCheck($currencyCode, $thisWeek->balance, $formattedWeek) : null;
+
+                $withdraw = $ba->transactions()
+                    ->whereBetween('date', [$formattedWeekStart, $formattedWeekEndTime])
+                    ->sum('withdrawal');
+
+                $withdrawalBalance = ($withdraw) ? rateCheck($currencyCode, $withdraw ?? 0, $formattedWeek) : null;
+
+                $deposit = $ba->transactions()
+                    ->whereBetween('date', [$formattedWeekStart, $formattedWeekEndTime])
+                    ->sum('deposit');
+
+                $depositBalance = ($deposit) ? rateCheck($currencyCode, $deposit ?? 0, $formattedWeek) : null;
+
+                // Consolidate balances for the week
+                $weekBalances[$formattedWeek]['balance'] += $weekBalance ?? 0;
+                $weekBalances[$formattedWeek]['status'] = $thisWeek ? $thisWeek->status : null;
+                $beginBalances[$formattedWeek]['balance'] += $beginBalance ?? 0;
+                $beginBalances[$formattedWeek]['status'] = $previous ? $previous->status : null;
+                $withdrawalBalances[$formattedWeek]['balance'] += $withdrawalBalance ?? 0;
+                $withdrawalBalances[$formattedWeek]['status'] = $thisWeek ? $thisWeek->status : null;
+                $depositBalances[$formattedWeek]['balance'] += $depositBalance ?? 0;
+                $depositBalances[$formattedWeek]['status'] = $thisWeek ? $thisWeek->status : null;
+            }
+        }
 
         return response()->json([
-          'html' => view('reports.cash-position.consolidated.all-bank-weekly')->with(compact('allBankBalances'))->render(),
+            'html' => view('reports.cash-position.consolidated.all-bank-weekly')
+                ->with(compact(
+                    'bankAccounts',
+                    'dateRange',
+                    'weekBalances',
+                    'withdrawalBalances',
+                    'depositBalances',
+                    'beginBalances'
+                ))
+                ->render(),
         ]);
     }
 
     public function phpbankMonthly(Request $request)
     {
-        $date = now()->subMonths(6)->format('Y-m-d');
-        $allBankBalances = DB::table('bank_balances')
-            ->where('bank_balances.organization_id', auser()->active_organization_id)
-            ->select(
-                'bank_balances.bank_account_id',
-                'bank_balances.date',
-                DB::raw('MAX(CASE WHEN bank_balances.status = "running" THEN bank_balances.balance END) as running_balance'),
-                DB::raw('MAX(CASE WHEN bank_balances.status = "confirmed" THEN bank_balances.balance END) as ending_balance'),
-                DB::raw('SUM(bank_transactions.withdrawal) as withdrawals'),
-                DB::raw('SUM(bank_transactions.deposit) as deposits')
-            )
-            ->leftJoin('bank_transactions', function ($join) {
-                $join->on('bank_transactions.bank_account_id', '=', 'bank_balances.bank_account_id')
-                    ->on('bank_transactions.date', '=', 'bank_balances.date');
-            })
-            ->where('bank_balances.date', '>=', $date)
-            ->groupBy('bank_balances.bank_account_id', 'bank_balances.date')
-            ->get();
+        $startDate = now()->startOfYear()->toDateString(); // Start of the current year
+        $endDate = now()->endOfYear()->toDateString(); // End of the current year
 
-        $allBankBalances = $allBankBalances->reject(function ($item) {
-            $ba = BankAccount::find($item->bank_account_id);
-            if ($ba?->currency_code != 'PHP') {
-                return $item->bank_account_id;
+        $dateRange = Carbon::parse($startDate)->monthsUntil($endDate)->toArray();
+        $bankAccounts = BankAccount::organizationWide()
+            ->where('currency_code', 'PHP')->get();
+
+        $monthBalances = [];
+        $withdrawalBalances = [];
+        $depositBalances = [];
+        $beginBalances = [];
+
+        foreach ($dateRange as $month) {
+            $formattedMonthly = $month->copy()->format('Y-m-d');
+            $formattedMonthlyStart = $month->copy()->startOfMonth()->format('Y-m-d');
+            $formattedMonthlyEndTime = $month->copy()->endOfMonth()->endOfDay()->format('Y-m-d H:i:s');
+            $formattedMonthlyMinus = $month->copy()->startOfMonth()->subDay()->format('Y-m-d');
+
+            $monthBalances[$formattedMonthly]['balance'] = 0;
+            $monthBalances[$formattedMonthly]['status'] = null;
+            $withdrawalBalances[$formattedMonthly]['balance'] = 0;
+            $withdrawalBalances[$formattedMonthly]['status'] = null;
+            $depositBalances[$formattedMonthly]['balance'] = 0;
+            $depositBalances[$formattedMonthly]['status'] = null;
+            $beginBalances[$formattedMonthly]['balance'] = 0;
+            $beginBalances[$formattedMonthly]['status'] = null;
+
+            foreach ($bankAccounts as $ba) {
+                $currencyCode = $ba->currency_code;
+
+                // Fetch balance for the month
+                $balanceEntries = $ba->balances()
+                    ->whereBetween('date', [$formattedMonthlyStart, $formattedMonthlyEndTime])
+                    ->orderBy('status')
+                    ->orderByDesc('date')
+                    ->get();
+
+                $thisMonthly = $balanceEntries->where('date', $formattedMonthly)
+                    ->sortByDesc('status')
+                    ->sortByDesc('date')
+                    ->first();
+
+                $previous = $ba->balances()
+                    ->where('date', $formattedMonthlyMinus)
+                    ->latest('date')
+                    ->orderBy('status', 'desc')
+                    ->first();
+
+                $beginning = $ba->balances()->where('status', 'beginning')->first();
+
+                // Calculate balances for the month
+                $beginBalance = ($formattedMonthly == $beginning->date)
+                    ? rateCheck($currencyCode, $beginning->balance ?? 0, $formattedMonthlyMinus)
+                    : ($previous ? rateCheck($currencyCode, $previous->balance ?? 0, $formattedMonthlyMinus) : null);
+
+                $monthBalance = ($thisMonthly) ? rateCheck($currencyCode, $thisMonthly->balance, $formattedMonthly) : null;
+
+                $withdraw = $ba->transactions()
+                    ->whereBetween('date', [$formattedMonthlyStart, $formattedMonthlyEndTime])
+                    ->sum('withdrawal');
+
+                $withdrawalBalance = ($withdraw) ? rateCheck($currencyCode, $withdraw ?? 0, $formattedMonthly) : null;
+
+                $deposit = $ba->transactions()
+                    ->whereBetween('date', [$formattedMonthlyStart, $formattedMonthlyEndTime])
+                    ->sum('deposit');
+
+                $depositBalance = ($deposit) ? rateCheck($currencyCode, $deposit ?? 0, $formattedMonthly) : null;
+
+                // Consolidate balances for the month
+                $monthBalances[$formattedMonthly]['balance'] += $monthBalance ?? 0;
+                $monthBalances[$formattedMonthly]['status'] = $thisMonthly ? $thisMonthly->status : null;
+                $beginBalances[$formattedMonthly]['balance'] += $beginBalance ?? 0;
+                $beginBalances[$formattedMonthly]['status'] = $previous ? $previous->status : null;
+                $withdrawalBalances[$formattedMonthly]['balance'] += $withdrawalBalance ?? 0;
+                $withdrawalBalances[$formattedMonthly]['status'] = $thisMonthly ? $thisMonthly->status : null;
+                $depositBalances[$formattedMonthly]['balance'] += $depositBalance ?? 0;
+                $depositBalances[$formattedMonthly]['status'] = $thisMonthly ? $thisMonthly->status : null;
             }
-        });
+        }
 
         return response()->json([
-          'html' => view('reports.cash-position.consolidated.all-bank-monthly')->with(compact('allBankBalances'))->render(),
+            'html' => view('reports.cash-position.consolidated.all-bank-monthly')
+                ->with(compact(
+                    'bankAccounts',
+                    'dateRange',
+                    'monthBalances',
+                    'withdrawalBalances',
+                    'depositBalances',
+                    'beginBalances'
+                ))
+                ->render(),
         ]);
     }
 
@@ -454,104 +711,197 @@ class ConsolidatedCashController extends Controller
         ]);
     }
 
-    // public function usdbankDaily(Request $request)
-    // {
-    //     $date = now()->subDays(30)->format('Y-m-d');
-    //     $allBankBalances = DB::table('bank_balances')
-    //         ->where('bank_balances.organization_id', auser()->active_organization_id)
-    //         ->select(
-    //             'bank_balances.bank_account_id',
-    //             'bank_balances.date',
-    //             DB::raw('MAX(CASE WHEN bank_balances.status = "running" THEN bank_balances.balance END) as running_balance'),
-    //             DB::raw('MAX(CASE WHEN bank_balances.status = "confirmed" THEN bank_balances.balance END) as ending_balance'),
-    //             DB::raw('SUM(bank_transactions.withdrawal) as withdrawals'),
-    //             DB::raw('SUM(bank_transactions.deposit) as deposits')
-    //         )
-    //         ->leftJoin('bank_transactions', function ($join) {
-    //             $join->on('bank_transactions.bank_account_id', '=', 'bank_balances.bank_account_id')
-    //                  ->on('bank_transactions.date', '=', 'bank_balances.date');
-    //         })
-    //         ->where('bank_balances.date', '>=', $date)
-    //         ->groupBy('bank_balances.bank_account_id', 'bank_balances.date')
-    //         ->get();
-
-    //     $allBankBalances = $allBankBalances->reject(function ($item) {
-    //         $ba = BankAccount::find($item->bank_account_id);
-    //         if ($ba?->currency_code != 'USD') {
-    //             return $item->bank_account_id;
-    //         }
-    //     });
-
-    //     $currency = 'USD';
-
-    //     return response()->json([
-    //       'html' => view('reports.cash-position.consolidated.all-bank-daily')->with(compact('allBankBalances', 'currency'))->render(),
-    //     ]);
-    // }
-
     public function usdbankWeekly(Request $request)
     {
-        $date = now()->subDays(30)->format('Y-m-d');
-        $allBankBalances = DB::table('bank_balances')
-            ->where('bank_balances.organization_id', auser()->active_organization_id)
-            ->select(
-                'bank_balances.bank_account_id',
-                'bank_balances.date',
-                DB::raw('MAX(CASE WHEN bank_balances.status = "running" THEN bank_balances.balance END) as running_balance'),
-                DB::raw('MAX(CASE WHEN bank_balances.status = "confirmed" THEN bank_balances.balance END) as ending_balance'),
-                DB::raw('SUM(bank_transactions.withdrawal) as withdrawals'),
-                DB::raw('SUM(bank_transactions.deposit) as deposits')
-            )
-            ->leftJoin('bank_transactions', function ($join) {
-                $join->on('bank_transactions.bank_account_id', '=', 'bank_balances.bank_account_id')
-                     ->on('bank_transactions.date', '=', 'bank_balances.date');
-            })
-            ->where('bank_balances.date', '>=', $date)
-            ->groupBy('bank_balances.bank_account_id', 'bank_balances.date')
-            ->get();
+        $startDate = now()->subWeeks(15)->startOfWeek()->toDateString();
+        $endDate = now()->toDateString();
 
-        $allBankBalances = $allBankBalances->reject(function ($item) {
-            $ba = BankAccount::find($item->bank_account_id);
-            if ($ba?->currency_code != 'USD') {
-                return $item->bank_account_id;
+        $dateRange = Carbon::parse($startDate)->weeksUntil($endDate)->toArray();
+        $bankAccounts = BankAccount::organizationWide()
+            ->where('currency_code', 'USD')->get();
+
+        $weekBalances = [];
+        $withdrawalBalances = [];
+        $depositBalances = [];
+        $beginBalances = [];
+
+        foreach ($dateRange as $week) {
+            $formattedWeek = $week->copy()->format('Y-m-d');
+            $formattedWeekStart = $week->copy()->startOfWeek()->format('Y-m-d');
+            $formattedWeekEndTime = $week->copy()->endOfWeek()->endOfDay()->format('Y-m-d H:i:s');
+            $formattedWeekMinus = $week->copy()->startOfWeek()->subDay()->format('Y-m-d');
+
+            $weekBalances[$formattedWeek]['balance'] = 0;
+            $weekBalances[$formattedWeek]['status'] = null;
+            $withdrawalBalances[$formattedWeek]['balance'] = 0;
+            $withdrawalBalances[$formattedWeek]['status'] = null;
+            $depositBalances[$formattedWeek]['balance'] = 0;
+            $depositBalances[$formattedWeek]['status'] = null;
+            $beginBalances[$formattedWeek]['balance'] = 0;
+            $beginBalances[$formattedWeek]['status'] = null;
+
+            foreach ($bankAccounts as $ba) {
+                $currencyCode = $ba->currency_code;
+
+                // Fetch balance for the week
+                $balanceEntries = $ba->balances()
+                    ->whereBetween('date', [$formattedWeekStart, $formattedWeekEndTime])
+                    ->orderBy('status')
+                    ->orderByDesc('date')
+                    ->get();
+
+                $thisWeek = $balanceEntries->where('date', $formattedWeek)
+                    ->sortByDesc('status')
+                    ->sortByDesc('date')
+                    ->first();
+
+                $previous = $ba->balances()
+                    ->where('date', $formattedWeekMinus)
+                    ->latest('date')
+                    ->orderBy('status', 'desc')
+                    ->first();
+
+                $beginning = $ba->balances()->where('status', 'beginning')->first();
+
+                // Calculate balances for the week
+                $beginBalance = ($formattedWeek == $beginning->date)
+                    ? rateCheck($currencyCode, $beginning->balance ?? 0, $formattedWeekMinus)
+                    : ($previous ? rateCheck($currencyCode, $previous->balance ?? 0, $formattedWeekMinus) : null);
+
+                $weekBalance = ($thisWeek) ? rateCheck($currencyCode, $thisWeek->balance, $formattedWeek) : null;
+
+                $withdraw = $ba->transactions()
+                    ->whereBetween('date', [$formattedWeekStart, $formattedWeekEndTime])
+                    ->sum('withdrawal');
+
+                $withdrawalBalance = ($withdraw) ? rateCheck($currencyCode, $withdraw ?? 0, $formattedWeek) : null;
+
+                $deposit = $ba->transactions()
+                    ->whereBetween('date', [$formattedWeekStart, $formattedWeekEndTime])
+                    ->sum('deposit');
+
+                $depositBalance = ($deposit) ? rateCheck($currencyCode, $deposit ?? 0, $formattedWeek) : null;
+
+                // Consolidate balances for the week
+                $weekBalances[$formattedWeek]['balance'] += $weekBalance ?? 0;
+                $weekBalances[$formattedWeek]['status'] = $thisWeek ? $thisWeek->status : null;
+                $beginBalances[$formattedWeek]['balance'] += $beginBalance ?? 0;
+                $beginBalances[$formattedWeek]['status'] = $previous ? $previous->status : null;
+                $withdrawalBalances[$formattedWeek]['balance'] += $withdrawalBalance ?? 0;
+                $withdrawalBalances[$formattedWeek]['status'] = $thisWeek ? $thisWeek->status : null;
+                $depositBalances[$formattedWeek]['balance'] += $depositBalance ?? 0;
+                $depositBalances[$formattedWeek]['status'] = $thisWeek ? $thisWeek->status : null;
             }
-        });
+        }
 
         return response()->json([
-          'html' => view('reports.cash-position.consolidated.all-bank-weekly')->with(compact('allBankBalances'))->render(),
+            'html' => view('reports.cash-position.consolidated.all-bank-weekly')
+                ->with(compact(
+                    'bankAccounts',
+                    'dateRange',
+                    'weekBalances',
+                    'withdrawalBalances',
+                    'depositBalances',
+                    'beginBalances'
+                ))
+                ->render(),
         ]);
     }
 
     public function usdbankMonthly(Request $request)
     {
-        $date = now()->subMonths(6)->format('Y-m-d');
-        $allBankBalances = DB::table('bank_balances')
-            ->where('bank_balances.organization_id', auser()->active_organization_id)
-            ->select(
-                'bank_balances.bank_account_id',
-                'bank_balances.date',
-                DB::raw('MAX(CASE WHEN bank_balances.status = "running" THEN bank_balances.balance END) as running_balance'),
-                DB::raw('MAX(CASE WHEN bank_balances.status = "confirmed" THEN bank_balances.balance END) as ending_balance'),
-                DB::raw('SUM(bank_transactions.withdrawal) as withdrawals'),
-                DB::raw('SUM(bank_transactions.deposit) as deposits')
-            )
-            ->leftJoin('bank_transactions', function ($join) {
-                $join->on('bank_transactions.bank_account_id', '=', 'bank_balances.bank_account_id')
-                    ->on('bank_transactions.date', '=', 'bank_balances.date');
-            })
-            ->where('bank_balances.date', '>=', $date)
-            ->groupBy('bank_balances.bank_account_id', 'bank_balances.date')
-            ->get();
+        $startDate = now()->startOfYear()->toDateString(); // Start of the current year
+        $endDate = now()->endOfYear()->toDateString(); // End of the current year
 
-        $allBankBalances = $allBankBalances->reject(function ($item) {
-            $ba = BankAccount::find($item->bank_account_id);
-            if ($ba?->currency_code != 'USD') {
-                return $item->bank_account_id;
+        $dateRange = Carbon::parse($startDate)->monthsUntil($endDate)->toArray();
+        $bankAccounts = BankAccount::organizationWide()
+            ->where('currency_code', 'USD')->get();
+
+        $monthBalances = [];
+        $withdrawalBalances = [];
+        $depositBalances = [];
+        $beginBalances = [];
+
+        foreach ($dateRange as $month) {
+            $formattedMonthly = $month->copy()->format('Y-m-d');
+            $formattedMonthlyStart = $month->copy()->startOfMonth()->format('Y-m-d');
+            $formattedMonthlyEndTime = $month->copy()->endOfMonth()->endOfDay()->format('Y-m-d H:i:s');
+            $formattedMonthlyMinus = $month->copy()->startOfMonth()->subDay()->format('Y-m-d');
+
+            $monthBalances[$formattedMonthly]['balance'] = 0;
+            $monthBalances[$formattedMonthly]['status'] = null;
+            $withdrawalBalances[$formattedMonthly]['balance'] = 0;
+            $withdrawalBalances[$formattedMonthly]['status'] = null;
+            $depositBalances[$formattedMonthly]['balance'] = 0;
+            $depositBalances[$formattedMonthly]['status'] = null;
+            $beginBalances[$formattedMonthly]['balance'] = 0;
+            $beginBalances[$formattedMonthly]['status'] = null;
+
+            foreach ($bankAccounts as $ba) {
+                $currencyCode = $ba->currency_code;
+
+                // Fetch balance for the month
+                $balanceEntries = $ba->balances()
+                    ->whereBetween('date', [$formattedMonthlyStart, $formattedMonthlyEndTime])
+                    ->orderBy('status')
+                    ->orderByDesc('date')
+                    ->get();
+
+                $thisMonthly = $balanceEntries->where('date', $formattedMonthly)
+                    ->sortByDesc('status')
+                    ->sortByDesc('date')
+                    ->first();
+
+                $previous = $ba->balances()
+                    ->where('date', $formattedMonthlyMinus)
+                    ->latest('date')
+                    ->orderBy('status', 'desc')
+                    ->first();
+
+                $beginning = $ba->balances()->where('status', 'beginning')->first();
+
+                // Calculate balances for the month
+                $beginBalance = ($formattedMonthly == $beginning->date)
+                    ? rateCheck($currencyCode, $beginning->balance ?? 0, $formattedMonthlyMinus)
+                    : ($previous ? rateCheck($currencyCode, $previous->balance ?? 0, $formattedMonthlyMinus) : null);
+
+                $monthBalance = ($thisMonthly) ? rateCheck($currencyCode, $thisMonthly->balance, $formattedMonthly) : null;
+
+                $withdraw = $ba->transactions()
+                    ->whereBetween('date', [$formattedMonthlyStart, $formattedMonthlyEndTime])
+                    ->sum('withdrawal');
+
+                $withdrawalBalance = ($withdraw) ? rateCheck($currencyCode, $withdraw ?? 0, $formattedMonthly) : null;
+
+                $deposit = $ba->transactions()
+                    ->whereBetween('date', [$formattedMonthlyStart, $formattedMonthlyEndTime])
+                    ->sum('deposit');
+
+                $depositBalance = ($deposit) ? rateCheck($currencyCode, $deposit ?? 0, $formattedMonthly) : null;
+
+                // Consolidate balances for the month
+                $monthBalances[$formattedMonthly]['balance'] += $monthBalance ?? 0;
+                $monthBalances[$formattedMonthly]['status'] = $thisMonthly ? $thisMonthly->status : null;
+                $beginBalances[$formattedMonthly]['balance'] += $beginBalance ?? 0;
+                $beginBalances[$formattedMonthly]['status'] = $previous ? $previous->status : null;
+                $withdrawalBalances[$formattedMonthly]['balance'] += $withdrawalBalance ?? 0;
+                $withdrawalBalances[$formattedMonthly]['status'] = $thisMonthly ? $thisMonthly->status : null;
+                $depositBalances[$formattedMonthly]['balance'] += $depositBalance ?? 0;
+                $depositBalances[$formattedMonthly]['status'] = $thisMonthly ? $thisMonthly->status : null;
             }
-        });
+        }
 
         return response()->json([
-          'html' => view('reports.cash-position.consolidated.all-bank-monthly')->with(compact('allBankBalances'))->render(),
+            'html' => view('reports.cash-position.consolidated.all-bank-monthly')
+                ->with(compact(
+                    'bankAccounts',
+                    'dateRange',
+                    'monthBalances',
+                    'withdrawalBalances',
+                    'depositBalances',
+                    'beginBalances'
+                ))
+                ->render(),
         ]);
     }
 
