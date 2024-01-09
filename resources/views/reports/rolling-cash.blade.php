@@ -139,9 +139,9 @@
 								    	@php
 									    	$ba = App\Models\Banking\BankAccount::find($bb);
 									    @endphp
-                      @if(!$ba)
-                        @continue
-                      @endif
+									@if(!$ba)
+										@continue
+									@endif
 										<tr>
 											<th>{{ $ba->bank_filter }}</th>
 											{{-- @foreach($bankBalances->pluck('date')->unique() as $date) --}}
@@ -207,12 +207,11 @@
 								    <tbody>
 								      <tr>
 								        <th>Cash Position/<i>Running Balance</i></th>
-			              		<td>
-			              		{{ decimy($rollingCash1[0]) }}</td>
-			              		<td>{{ decimy($rollingCash2[0]) }}</td>
-			              		<td>{{ decimy($rollingCash3[0]) }}</td>
-			              		<td>{{ decimy($rollingCash4[0]) }}</td>
-			              		<td>{{ decimy($rollingCash5[0]) }}</td>
+										<td>{{ decimy($rollingCash1[0]) }}</td>
+										<td>{{ decimy($rollingCash2[0]) }}</td>
+										<td>{{ decimy($rollingCash3[0]) }}</td>
+										<td>{{ decimy($rollingCash4[0]) }}</td>
+										<td>{{ decimy($rollingCash5[0]) }}</td>
 								      </tr>
 								      <tr class="sublabel pb-0">
 								      	<th colspan="2" class="pb-0"><span class="small pb-0"><i>Expected Additions to Cash</i></span></td>
@@ -292,7 +291,7 @@
 								        </td>
 								      </tr>
 								    </tbody>
-								    <tbody><td class="pt-3 pb-1 bg-white"></td></tr></tbody>
+								    <tbody><td class="pt-3 pb-2 bg-white"></td></tr></tbody>
 								    <tbody class="summary pt-3 mt-3">
 								      <tr>
 								       	<th>VAT Collection Reserves</th>
@@ -339,7 +338,7 @@
 			    	<section id="sched-expInf" class="scheds mt-5">
 			    		<div class="mb-3 text-muted"><i>All figures in PHP unless stated</i></div>
 				    	<h3 class="mb-3">Schedule 1: Expected Invoice Collections</h3>
-			        <table id="tbl-expInf" class="table tbl-sched table-vcenter mb-0" style="width:100%">
+			        <table id="tbl-expInf" class="table table-vcenter mb-0" style="width:100%">
 			          <thead>
 			            <tr>
 			              <th>Project/Client Name</th>
