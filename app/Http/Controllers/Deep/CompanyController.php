@@ -29,7 +29,7 @@ class CompanyController extends Controller
 
     public function activate($cipher)
     {
-        $organization = Organization::whereCode(vaultout($cipher))->first();
+        $organization = Organization::whereCode(decrypt($cipher))->first();
         setPermissionsTeamId($organization->id);
         $user = auser();
         $user->active_organization_id = $organization->id;

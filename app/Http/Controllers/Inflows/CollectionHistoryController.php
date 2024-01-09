@@ -24,7 +24,7 @@ class CollectionHistoryController extends Controller
             'inv_type' => 'string|in:sales-invoices,service-invoices,progress-billing-invoices',
         ]);
 
-        $invoice = Invoice::whereCode(vaultout($request->cipher))->firstOrFail();
+        $invoice = Invoice::whereCode(decrypt($request->cipher))->firstOrFail();
         if ($invoice) {
             $ch = CollectionHistory::create([
                 // 'invoice_id' => $invoice->id,
@@ -73,7 +73,7 @@ class CollectionHistoryController extends Controller
 
     public function edit($cipher)
     {
-        $decipher = vaultout($cipher);
+        $decipher = decrypt($cipher);
         $history = CollectionHistory::find($decipher);
 
         return response()->json($history);
@@ -90,10 +90,10 @@ class CollectionHistoryController extends Controller
             'remarks' => 'nullable|string',
             'inv_type' => 'string|in:sales-invoices,service-invoices,progress-billing-invoices',
         ]);
-        $invoice = Invoice::whereCode(vaultout($request->cipher))->firstOrFail();
+        $invoice = Invoice::whereCode(decrypt($request->cipher))->firstOrFail();
 
         if ($invoice) {
-            $decipher = vaultout($cipher);
+            $decipher = decrypt($cipher);
             $ch = CollectionHistory::find($decipher);
             $invoice->histories()->detach($ch);
             // $ch->invoice_id = $invoice->id;

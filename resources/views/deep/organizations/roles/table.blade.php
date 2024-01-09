@@ -18,7 +18,7 @@
           </td>
           <td>{{ $role->id }}</td>
           <td class="text-primary">
-            <a href="{{ route('deep.users.show', vaultin($role->id)) }}">{{ $role->name }}</a>
+            <a href="{{ route('deep.users.show', encrypt($role->id)) }}">{{ $role->name }}</a>
           </td>
           <td class="text-center">{{ $role->users_count }}</td>
           <td>{{ $role->created_at->diffForHumans() }}</td>

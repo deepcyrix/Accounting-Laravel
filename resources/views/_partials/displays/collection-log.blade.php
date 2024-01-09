@@ -24,7 +24,7 @@
             <div class="h-100">
               <div class="d-flex flex-column justify-content-start">
                 <div class="d-flex flex-column">
-                  <a data-bs-toggle="offcanvas" href="#history-add" role="button" aria-controls="offcanvasEnd" data-id="{{ vaultin($history->id) }}"
+                  <a data-bs-toggle="offcanvas" href="#history-add" role="button" aria-controls="offcanvasEnd" data-id="{{ encrypt($history->id) }}"
                   href="#" class="heading edit-record" id="collection-edit"
                   data-ptd="{{ $ptd }}">
                     {{ $history->reference }} {{ $history->type ? '(' . $history->type .')' : ''}}
@@ -63,7 +63,7 @@
               <div class="d-flex flex-column justify-content-start">
                 <div class="d-flex flex-column">
                   {{-- <a href="#" class="heading stretched-link pt-0">{{ $history->reference }}</a> --}}
-                  <a data-bs-toggle="offcanvas" href="#history-add" role="button" aria-controls="offcanvasEnd" data-id="{{ vaultin($history->id) }}"
+                  <a data-bs-toggle="offcanvas" href="#history-add" role="button" aria-controls="offcanvasEnd" data-id="{{ encrypt($history->id) }}"
                     href="#" class="heading edit-record" id="collection-edit"
                     data-ptd="{{ $ptd }}">
                       {{ $history->reference }} {{ $history->type ? '(' . $history->type .')' : ''}}
@@ -104,7 +104,7 @@
               <div class="d-flex flex-column justify-content-start">
                 <div class="d-flex flex-column">
                   {{-- <a href="#" class="heading stretched-link">{{ $history->reference }}</a> --}}
-                  <a data-bs-toggle="offcanvas" href="#history-add" role="button" aria-controls="offcanvasEnd" data-id="{{ vaultin($history->id) }}"
+                  <a data-bs-toggle="offcanvas" href="#history-add" role="button" aria-controls="offcanvasEnd" data-id="{{ encrypt($history->id) }}"
                     href="#" class="heading edit-record" id="collection-edit"
                     data-ptd="{{ $ptd }}">
                       {{ $history->reference }} {{ $history->type ? '(' . $history->type .')' : ''}}

@@ -75,14 +75,14 @@ class OtherInflowsControllerTest extends TestCase
         ])
         ->toArray();
 
-        $response = $this->put(route('portal.other-inflows.update', vaultin($ot->code)), $data);
+        $response = $this->put(route('portal.other-inflows.update', encrypt($ot->code)), $data);
 
         $data['id'] = $ot->id;
 
         $this->assertDatabaseHas('other_inflows', ['id'=>$data['id']]);
 
         //cannot assert url due to enequal vaultin or encryption code
-        //$response->assertRedirect(route('portal.acknowledgement-receipts.show', vaultin($receipt->code)));
+        //$response->assertRedirect(route('portal.acknowledgement-receipts.show', encrypt($receipt->code)));
     }
 
     public function test_soft_deletes_the_other_inflows()

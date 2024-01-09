@@ -61,7 +61,7 @@ class TelexVoucherController extends Controller
         $pr = null;
         $prid = null;
         if ($request->prid) {
-            $pr = PaymentRequest::whereCode(vaultout($request->prid))->first();
+            $pr = PaymentRequest::whereCode(decrypt($request->prid))->first();
             $prid = $pr->id;
         }
 
@@ -114,7 +114,7 @@ class TelexVoucherController extends Controller
                 'submitted' => 'Telex Voucher entry saved and is saved for printing!',
             ];
 
-            return redirect()->route('deep.telex-vouchers.show', vaultin($cv->code))->withSuccess($status_msg[$request->status]);
+            return redirect()->route('deep.telex-vouchers.show', encrypt($cv->code))->withSuccess($status_msg[$request->status]);
         } catch (\Exception $e) {
             DB::rollback();
 
@@ -138,11 +138,11 @@ class TelexVoucherController extends Controller
         $pr = null;
         $prid = null;
         if ($request->prid) {
-            $pr = PaymentRequest::whereCode(vaultout($request->prid))->first();
+            $pr = PaymentRequest::whereCode(decrypt($request->prid))->first();
             $prid = $pr->id;
         }
 
-        $telexVoucher = TelexVoucher::organizationWide()->whereCode(vaultout($cipher))->first();
+        $telexVoucher = TelexVoucher::organizationWide()->whereCode(decrypt($cipher))->first();
         $this->authorize('update', $telexVoucher, TelexVoucher::class);
 
         if ($telexVoucher && $telexVoucher->status == 'draft' && $telexVoucher->organization_id == auser()->active_organization_id) {
@@ -161,7 +161,7 @@ class TelexVoucherController extends Controller
         DB::beginTransaction();
         try {
             $organization = auser()->organization;
-            $cv = TelexVoucher::organizationWide()->whereCode(vaultout($cipher))->first();
+            $cv = TelexVoucher::organizationWide()->whereCode(decrypt($cipher))->first();
             $this->authorize('update', $cv, TelexVoucher::class);
             $cv->payment_request_id = $request->prid ?? null;
 
@@ -212,7 +212,7 @@ class TelexVoucherController extends Controller
                 'submitted' => 'Telex Voucher entry saved and is saved for printing!',
             ];
 
-            return redirect()->route('deep.telex-vouchers.show', vaultin($cv->code))->withSuccess($status_msg[$request->status]);
+            return redirect()->route('deep.telex-vouchers.show', encrypt($cv->code))->withSuccess($status_msg[$request->status]);
         } catch (\Exception $e) {
             DB::rollback();
 
@@ -227,7 +227,7 @@ class TelexVoucherController extends Controller
             'entity_upload_file' => 'required|file|max:5120|mimes:pdf',
         ]);
 
-        $cv = TelexVoucher::whereCode(vaultout($cipher))->firstOrFail();
+        $cv = TelexVoucher::whereCode(decrypt($cipher))->firstOrFail();
         if ($cv && $cv->creator_id == auser()->id) {
             $cv->status = 'uploaded';
             $cv->uploaded_date = date('Y-m-d H:i:s');
@@ -263,7 +263,7 @@ class TelexVoucherController extends Controller
 
     public function approve($cipher)
     {
-        $cv = TelexVoucher::whereCode(vaultout($cipher))->firstOrFail();
+        $cv = TelexVoucher::whereCode(decrypt($cipher))->firstOrFail();
         if ($cv && $cv->creator_id == auser()->id) {
             $cv->status = 'approved';
             $cv->approved_date = date('Y-m-d H:i:s');
@@ -278,7 +278,7 @@ class TelexVoucherController extends Controller
     public function show($cipher)
     {
         $organization = auser()->organization;
-        $cv = TelexVoucher::organizationWide()->whereCode(vaultout($cipher))->first();
+        $cv = TelexVoucher::organizationWide()->whereCode(decrypt($cipher))->first();
         $this->authorize('view', $cv, TelexVoucher::class);
 
         if ($cv && $cv->organization_id == auser()->active_organization_id) {
@@ -456,7 +456,7 @@ class TelexVoucherController extends Controller
 
     public function submit($cipher)
     {
-        $cv = TelexVoucher::whereCode(vaultout($cipher))->firstOrFail();
+        $cv = TelexVoucher::whereCode(decrypt($cipher))->firstOrFail();
         if ($cv && $cv->creator_id == auser()->id) {
             $cv->status = 'submitted';
             $cv->submitted_date = date('Y-m-d H:i:s');
@@ -465,6 +465,6 @@ class TelexVoucherController extends Controller
             Notification::send($cv->creator, new StatusChangedNotification($cv));
         }
 
-        return redirect()->route('deep.telex-vouchers.show', vaultin($cv->code))->withSuccess('Telex Voucher Entry has been submitted for printing.');
+        return redirect()->route('deep.telex-vouchers.show', encrypt($cv->code))->withSuccess('Telex Voucher Entry has been submitted for printing.');
     }
 }

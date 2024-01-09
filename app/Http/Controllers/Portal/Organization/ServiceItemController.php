@@ -28,7 +28,7 @@ class ServiceItemController extends Controller
             $serviceItem->category = $request->project_id ? 'project' : 'service';
             $serviceItem->created_by = auser()->id;
             if ($request->project_cipher) {
-                $project = Project::whereCode(vaultout($request->project_cipher))->first();
+                $project = Project::whereCode(decrypt($request->project_cipher))->first();
                 $serviceItem->project_id = $project->id;
             }
             $serviceItem->save();

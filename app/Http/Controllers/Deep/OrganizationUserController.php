@@ -11,7 +11,7 @@ class OrganizationUserController extends Controller
 {
     public function index(Request $request, $cipher)
     {
-        $organization = Organization::whereCode(vaultout($cipher))->first();
+        $organization = Organization::whereCode(decrypt($cipher))->first();
         $this->authorize('view', $organization);
 
         $users = $organization->users()

@@ -41,11 +41,11 @@
                   <div class="signatory-entry col-4 mb-3">
                     <div class="sign-title prim">{{ $signatory->title }}:
                       <a class="ms-1 update-record" href="javascript:void(0);"
-                      data-id="{{ vaultin($signatory->id) }}"
+                      data-id="{{ encrypt($signatory->id) }}"
                       data-bs-toggle="offcanvas" data-bs-target="#entity-add">
                         <i class="ti ti-edit"></i>
                       </a>
-                      <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.organization.document-settings.destroy', vaultin($signatory->id)) }}"><i class="ti ti-trash"></i>
+                      <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.organization.document-settings.destroy', encrypt($signatory->id)) }}"><i class="ti ti-trash"></i>
                       </a>
                     </div>
                     <div id="prep-by" class="fw-bold mt-4">{{ $signatory->name }}</div>

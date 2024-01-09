@@ -310,7 +310,7 @@
                 @include('_partials.forms.prf-create', [
                   'entry' => $advanceEntry,
                   'side' => 'portal',
-                  'model_type' => vaultin("ProjectCashAdvance")
+                  'model_type' => encrypt("ProjectCashAdvance")
                 ])
               @endif
             @endif

@@ -24,7 +24,7 @@
         <div class="row row-cards row-deck">
           @forelse($user->organizations as $organization)
             <div class="col-lg-4">
-              <a @class(['card', 'border-success' => $organization->id === $user->active_organization_id]) href="{{ route('deep.organizations.show', vaultin($organization->code)) }}">
+              <a @class(['card', 'border-success' => $organization->id === $user->active_organization_id]) href="{{ route('deep.organizations.show', encrypt($organization->code)) }}">
                 <div class="card-body">
                   <div class="d-flex justify-content-between align-items-center">
                     <h4 class="card-title">

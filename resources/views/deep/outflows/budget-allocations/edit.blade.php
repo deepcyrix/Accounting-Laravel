@@ -20,7 +20,7 @@
   <div class="container-fluid px-4">
     <div class="row">
       <div class="col-lg-9 mb-3">
-        <form id="prf-form" class="needs-validation" novalidate action="{{ route('deep.budget-allocations.update', vaultin($ba->code)) }}" method="POST" enctype="multipart/form-data">
+        <form id="prf-form" class="needs-validation" novalidate action="{{ route('deep.budget-allocations.update', encrypt($ba->code)) }}" method="POST" enctype="multipart/form-data">
           @csrf
           @method('PATCH')
         <div class="card card-lg">

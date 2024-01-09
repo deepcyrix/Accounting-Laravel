@@ -13,7 +13,7 @@ class MediaController extends Controller
 {
     public function index($folder, $model, $cipher)
     {
-        $decipher = vaultout($cipher);
+        $decipher = decrypt($cipher);
         $modelClass = 'App\\Models\\' . $folder . '\\' . ucfirst($model);
 
         if (!class_exists($modelClass)) {
@@ -25,7 +25,7 @@ class MediaController extends Controller
             ['link' => '/', 'name'=>'Home'],
             ['name' => 'Documents'],
             ['link'=> route(userSide() . '.' . underscoreToDash(method_exists($modelClass, 'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()) . '.index'), 'name'=> snakeToWords(singularize(method_exists($modelClass, 'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()))],
-            ['link' => route(userSide() . '.' . underscoreToDash(method_exists($modelClass, 'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()) . '.show', vaultin($modelClass->code)), 'name' => snakeToWords(singularize(method_exists($modelClass, 'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()))
+            ['link' => route(userSide() . '.' . underscoreToDash(method_exists($modelClass, 'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()) . '.show', encrypt($modelClass->code)), 'name' => snakeToWords(singularize(method_exists($modelClass, 'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()))
             . ' Entry for ' . snakeToWords(singularize(method_exists($modelClass, 'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()))
             . ' #' . $modelClass->code, ],
             ['name'=> 'Media Upload'],
@@ -40,7 +40,7 @@ class MediaController extends Controller
         $request->validate([
             'attachment' => 'required|mimes:jpg,jpeg,png,pdf,doc,docx,txt',
         ]);
-        $decipher = vaultout($cipher);
+        $decipher = decrypt($cipher);
         $modelClass = 'App\\Models\\' . $folder . '\\' . ucfirst($model);
 
         if (!class_exists($modelClass)) {

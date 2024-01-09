@@ -112,7 +112,7 @@
                   <select class="form-select filter-select" name="bank_account_id" id="sel_bank_account" aria-label="Select Bank Account">
                     <option value="" selected disabled>--</option>
                     @foreach($bankAccounts as $acct)
-                    <option data-filter="{{$acct->bank_filter}}" value="{{ vaultin($acct->id) }}" {{ $acct->id == $bankAcct->id? 'selected':'' }}>{{ $acct->bank_filter }}</option>
+                    <option data-filter="{{$acct->bank_filter}}" value="{{ encrypt($acct->id) }}" {{ $acct->id == $bankAcct->id? 'selected':'' }}>{{ $acct->bank_filter }}</option>
                     @endforeach
                   </select>
                   <label for="sel_bank_account">Bank Account</label>
@@ -452,7 +452,7 @@
               <div class="input-group custom-file-button">
                 <label class="input-group-text" for="inputGroupFile"><i class="ti ti-cloud-upload icon"></i></label>
                 <input type="file" class="form-control" name="importfile" id="inputGroupFile">
-                <input type="hidden" name="bank_account_id" value="{{ vaultin($bankAcct->id) }}">
+                <input type="hidden" name="bank_account_id" value="{{ encrypt($bankAcct->id) }}">
               </div>
               <small class="text-muted form-text">Please upload file less than 25 MB.</small>
           </div>
@@ -494,7 +494,7 @@
               <label class="form-label required">File Name</label>
               <div class="input-group custom-file-button">
                 <input type="text" name="file_name" id="file_name" class="form-control" value="{{ $bankAcct->bank_filter }}-bank-transactions-report" required>
-                <input type="hidden" name="bank_account_id" value="{{ vaultin($bankAcct->id) }}">
+                <input type="hidden" name="bank_account_id" value="{{ encrypt($bankAcct->id) }}">
               </div>
               </div>
           </div>
@@ -655,7 +655,7 @@
           <div class="modal-body">
             <div class="mb-3">
               <label class="form-label">Bank Code</label>
-              <input type="hidden" name="bank_account_id" value="{{ vaultin($bankAcct->id) }}">
+              <input type="hidden" name="bank_account_id" value="{{ encrypt($bankAcct->id) }}">
               <h4 class="bank_filter">{{ $bankAcct->bank_filter }}</h4>
             </div>
             <div class="mb-3">
@@ -692,7 +692,7 @@
           <div class="modal-body">
             <div class="mb-3">
               <label class="form-label">Bank Code</label>
-              <input type="hidden" name="bank_account_id" value="{{ vaultin($bankAcct->id) }}">
+              <input type="hidden" name="bank_account_id" value="{{ encrypt($bankAcct->id) }}">
               <h4 class="bank_filter">{{ $bankAcct->bank_filter }}</h4>
             </div>
             <div class="mb-3">

@@ -60,7 +60,7 @@
             <div class="row g-2 align-items-center">
               <div class="col">
                 <h4 class="card-title m-0">
-                  <form action="{{ route('core.addresses.setActive', [ 'model'=> class_basename($modelClass) ,'id'=> vaultin($modelClass->code)]) }}" method="POST">
+                  <form action="{{ route('core.addresses.setActive', [ 'model'=> class_basename($modelClass) ,'id'=> encrypt($modelClass->code)]) }}" method="POST">
                     @csrf
                     <input type="hidden" name="address_id" id="address_id" value="{{ $address->id }}">
                     @if( $address->is_active == true )

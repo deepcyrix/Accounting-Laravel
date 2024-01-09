@@ -42,7 +42,7 @@
                             <td class="col-4 trlabel ps-2">Related PCALF Entry:</td>
                             <td class="col-8 p-1">
                               <input type="hidden" name="project_cash_advance_id" value="{{ $model->id }}">
-                              <a href="{{ route('portal.project-cash-advances.show', vaultin($model->code)) }}" ><i class="ti ti-external-link me-1"></i>{{ $model->code }}</a>
+                              <a href="{{ route('portal.project-cash-advances.show', encrypt($model->code)) }}" ><i class="ti ti-external-link me-1"></i>{{ $model->code }}</a>
                             </td>
                           </tr>
                           <tr>

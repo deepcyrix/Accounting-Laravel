@@ -21,7 +21,7 @@
           <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $cv->id }}">
           </td>
           <td class="text-primary">
-            <a href="{{ route('deep.telex-vouchers.show', vaultin($cv->code)) }}">{{ $cv->code }}</a>
+            <a href="{{ route('deep.telex-vouchers.show', encrypt($cv->code)) }}">{{ $cv->code }}</a>
           </td>
           <td>
             @switch($cv->status)
@@ -53,7 +53,7 @@
           <td>
             @if($cv->payment_request_id && $cv->paymentRequest)
             <strong>
-              <a href="{{ route('deep.payment-requests.show', vaultin($cv->paymentRequest->code)) }}">{{ $cv->paymentRequest->code }}</a>
+              <a href="{{ route('deep.payment-requests.show', encrypt($cv->paymentRequest->code)) }}">{{ $cv->paymentRequest->code }}</a>
             </strong>
             @else
             -
@@ -66,7 +66,7 @@
               <span class="text-nowrap">
                 @if($cv->status == 'draft')
                   @can('update telexvouchers')
-                  <a href="{{ route('deep.telex-vouchers.edit', ['telex_voucher'=>vaultin($cv->code), 'prid'=> $cv->paymentRequest ? vaultin($cv->paymentRequest->code) : null]) }}" class="me-1">
+                  <a href="{{ route('deep.telex-vouchers.edit', ['telex_voucher'=>encrypt($cv->code), 'prid'=> $cv->paymentRequest ? encrypt($cv->paymentRequest->code) : null]) }}" class="me-1">
                     <i class="ti ti-edit"></i>
                   </a>
                   @endcan
@@ -82,7 +82,7 @@
               </a>
               <ul class="dropdown-menu dropdown-menu-end">
                 <li>
-                  <a class="dropdown-item" href=" {{ route('deep.telex-vouchers.show', vaultin($cv->code)) }}">
+                  <a class="dropdown-item" href=" {{ route('deep.telex-vouchers.show', encrypt($cv->code)) }}">
                     <i class="ti ti-eye me-1"></i>View Details
                   </a>
                 </li>

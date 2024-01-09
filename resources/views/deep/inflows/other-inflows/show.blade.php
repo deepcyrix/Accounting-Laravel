@@ -184,14 +184,14 @@
 
         @if($ot->status == 'active')
           @include('_partials.forms.file-upload', [
-            'url' => route('deep.other-inflows.upload',vaultin($ot->code)),
+            'url' => route('deep.other-inflows.upload',encrypt($ot->code)),
             'entity' => 'Other Inflow'
           ])
           <div class="card border-0 mb-3">
             <div class="card-body row m-1">
               <div class="col-12">
                 <div class="d-grid gap-2">
-                  <a href="{{ route('deep.other-inflows.edit', vaultin($ot->code)) }}"
+                  <a href="{{ route('deep.other-inflows.edit', encrypt($ot->code)) }}"
                     class="btn btn-outline-primary mb-1 update-record">
                     <i class="ti ti-edit icon"></i>
                     <span>

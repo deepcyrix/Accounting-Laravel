@@ -25,7 +25,7 @@ class BankTransactionController extends Controller
         $this->authorize('view-any', BankTransaction::class);
         $organization = auser()->organization;
         if ($cipher != null) {
-            $bankAcct = BankAccount::find(vaultout($cipher));
+            $bankAcct = BankAccount::find(decrypt($cipher));
         } else {
             $bankAcct = BankAccount::organizationWide()->active()->latest()->first();
         }
@@ -213,7 +213,7 @@ class BankTransactionController extends Controller
 
     public function edit($cipher)
     {
-        $ba = BankTransaction::whereCode(vaultout($cipher))->first();
+        $ba = BankTransaction::whereCode(decrypt($cipher))->first();
 
         return response()->json($ba);
     }
@@ -224,7 +224,7 @@ class BankTransactionController extends Controller
 
         $validated = $request->validated();
         $organization = auser()->organization;
-        $decipher = vaultout($cipher);
+        $decipher = decrypt($cipher);
         $bt = BankTransaction::organizationWide()->where('code', $decipher)->first();
         $confirmedEntry = BankBalance::accountWide($bt->bankAccount->id)
             ->dateWide($bt->date) //get runing entry by date
@@ -515,7 +515,7 @@ class BankTransactionController extends Controller
                     ->withDanger('Invalid file format. Missing headers: ' . implode(', ', $missingHeaders));
             }
 
-            $bankAccount = BankAccount::find(vaultout($request->bank_account_id));
+            $bankAccount = BankAccount::find(decrypt($request->bank_account_id));
             $bankTransaction = (new FastExcel())->sheet(1)->import($file, function ($line) use ($bankAccount, &$successfulUploadsCount) {
                 if (isset($line['Bank Account']) && $line['Bank Account'] !== $bankAccount->bank_filter) {
                     return; // Skip this row (ignore it)

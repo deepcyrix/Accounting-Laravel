@@ -21,7 +21,7 @@
           <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $chv->id }}">
           </td>
           <td class="text-primary">
-            <a href="{{ route('deep.check-vouchers.show', vaultin($chv->code)) }}">{{ $chv->code }}</a>
+            <a href="{{ route('deep.check-vouchers.show', encrypt($chv->code)) }}">{{ $chv->code }}</a>
           </td>
           <td>
             @switch($chv->status)
@@ -53,7 +53,7 @@
           <td>
             @if($chv->payment_request_id && $chv->paymentRequest)
             <strong>
-              <a href="{{ route('deep.payment-requests.show', vaultin($chv->paymentRequest->code)) }}">{{ $chv->paymentRequest->code }}</a>
+              <a href="{{ route('deep.payment-requests.show', encrypt($chv->paymentRequest->code)) }}">{{ $chv->paymentRequest->code }}</a>
             </strong>
             @else
             -
@@ -66,7 +66,7 @@
             <span class="text-nowrap">
                 @if($chv->status == 'draft')
                 @can('update checkvouchers')
-                  <a href="{{ route('deep.check-vouchers.edit', ['check_voucher'=>vaultin($chv->code),'prid'=> $chv->paymentRequest ? vaultin($chv->paymentRequest->code) : null]) }}" class="me-1">
+                  <a href="{{ route('deep.check-vouchers.edit', ['check_voucher'=>encrypt($chv->code),'prid'=> $chv->paymentRequest ? encrypt($chv->paymentRequest->code) : null]) }}" class="me-1">
                     <i class="ti ti-edit"></i>
                   </a>
                 @endcan
@@ -82,7 +82,7 @@
             </a>
             <ul class="dropdown-menu dropdown-menu-end">
               <li>
-                <a class="dropdown-item" href=" {{ route('deep.check-vouchers.show', vaultin($chv->code)) }}">
+                <a class="dropdown-item" href=" {{ route('deep.check-vouchers.show', encrypt($chv->code)) }}">
                   <i class="ti ti-eye me-1"></i>View Details
                 </a>
               </li>

@@ -365,7 +365,7 @@
             <div class="input-group custom-file-button">
               <label class="input-group-text" for="inputGroupFile"><i class="ti ti-cloud-upload icon"></i></label>
               <input type="file" class="form-control" name="importfile" id="inputGroupFile">
-              <input type="hidden" name="fund_account_id" value="{{ vaultin($latestAcct->id) }}">
+              <input type="hidden" name="fund_account_id" value="{{ encrypt($latestAcct->id) }}">
             </div>
             <small class="text-muted form-text">Please upload file less than 25 MB.</small>
         </div>
@@ -514,7 +514,7 @@
         <div class="modal-body">
           <div class="mb-3">
             <label class="form-label">Fund Code</label>
-            <input type="hidden" name="fund_account_id" value="{{ vaultin($latestAcct->id) }}">
+            <input type="hidden" name="fund_account_id" value="{{ encrypt($latestAcct->id) }}">
             <h4 class="fund_filter">{{ $latestAcct->fund_filter }}</h4>
           </div>
           <div class="mb-3">

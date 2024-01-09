@@ -24,7 +24,7 @@
           <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $pr->id }}">
           </td>
           <td class="text-primary">
-            <a href="{{ route('deep.payment-requests.show', vaultin($pr->code)) }}">{{ $pr->code }}</a>
+            <a href="{{ route('deep.payment-requests.show', encrypt($pr->code)) }}">{{ $pr->code }}</a>
           </td>
           <td>
             @switch($pr->currentStatus()->name)
@@ -114,7 +114,7 @@
               <span class="text-nowrap">
                 @if($pr->status == 'Draft')
                   @can('update paymentrequests')
-                  <a class="me-1 update-record" href="{{ route('deep.payment-requests.edit', vaultin($pr->code)) }}" ><i class="ti ti-edit"></i>
+                  <a class="me-1 update-record" href="{{ route('deep.payment-requests.edit', encrypt($pr->code)) }}" ><i class="ti ti-edit"></i>
                   </a>
                   @endcan
                 @endif
@@ -129,7 +129,7 @@
               </a>
               <ul class="dropdown-menu dropdown-menu-end">
                 <li>
-                  <a class="dropdown-item" href=" {{ route('deep.payment-requests.show', vaultin($pr->code)) }}">
+                  <a class="dropdown-item" href=" {{ route('deep.payment-requests.show', encrypt($pr->code)) }}">
                     <i class="ti ti-eye me-1"></i>View Details
                   </a>
                 </li>

@@ -19,7 +19,7 @@
           <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $order->id }}">
           </td>
           <td class="text-primary">
-            <a class="show-record" href="{{ route('deep.sales-orders.show', vaultin($order->code)) }}">{{ $order->code }}</a>
+            <a class="show-record" href="{{ route('deep.sales-orders.show', encrypt($order->code)) }}">{{ $order->code }}</a>
           </td>
           <td>
             @switch($order->currentStatus()->name)
@@ -58,7 +58,7 @@
             <span class="text-nowrap">
               @if($order->currentStatus()->name == 'Draft')
                 @can('update salesorders')
-                <a class="me-1 update-record" data-id="{{ $order->id }}" href="{{route('deep.sales-orders.edit',vaultin($order->code))}}" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
+                <a class="me-1 update-record" data-id="{{ $order->id }}" href="{{route('deep.sales-orders.edit',encrypt($order->code))}}" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
                 </a>
                 @endcan
               @endif
@@ -73,7 +73,7 @@
             </a>
             <ul class="dropdown-menu dropdown-menu-end">
               <li>
-                <a class="dropdown-item" href=" {{ route('deep.sales-orders.show', vaultin($order->code)) }}">
+                <a class="dropdown-item" href=" {{ route('deep.sales-orders.show', encrypt($order->code)) }}">
                   <i class="ti ti-eye me-1"></i>View Details
                 </a>
               </li>

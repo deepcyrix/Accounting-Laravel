@@ -51,12 +51,12 @@ class Project extends Model
 
     public function getVaultIdAttribute()
     {
-        return vaultin($this->id);
+        return encrypt($this->id);
     }
 
     public function getVaultCodeAttribute()
     {
-        return vaultin($this->code);
+        return encrypt($this->code);
     }
 
     public function getFormattedStartAttribute()

@@ -32,7 +32,7 @@
         @forelse($projects as $project)
         <tr>
           <td class="text-primary">
-            <a class="show-record" href="{{ route('portal.projects.show', vaultin($project->code)) }}">
+            <a class="show-record" href="{{ route('portal.projects.show', encrypt($project->code)) }}">
               PRJ{{ $project->code }}
             </a>
           </td>

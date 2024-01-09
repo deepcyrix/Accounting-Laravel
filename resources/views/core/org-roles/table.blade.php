@@ -19,7 +19,7 @@
           </td>
           <td>{{ $user->id }}</td>
           <td class="text-primary">
-            {{-- <a href="{{ route('deep.users.show', vaultin($user->id)) }}"> --}}
+            {{-- <a href="{{ route('deep.users.show', encrypt($user->id)) }}"> --}}
               {{ $user->FullName }}
             {{-- </a> --}}
             <br><small>{{ $user->email }}</small>

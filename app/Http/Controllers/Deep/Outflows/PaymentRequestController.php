@@ -77,12 +77,12 @@ class PaymentRequestController extends Controller
         $projectCashAdvances = ProjectCashAdvance::organizationWide()->whereStatus('uploaded')->get();
 
         if ($request->has('caid')) {
-            $advanceEntry = CashAdvance::whereCode(vaultout($request->caid))->first();
-            $advanceEntry = ProjectCashAdvance::whereCode(vaultout($request->caid))->first();
-            $cv = CashVoucher::whereCode(vaultout($request->caid))->first();
-            $chv = CheckVoucher::whereCode(vaultout($request->caid))->first();
-            $pcv = PettyCashVoucher::whereCode(vaultout($request->caid))->first();
-            $txv = TelexVoucher::whereCode(vaultout($request->caid))->first();
+            $advanceEntry = CashAdvance::whereCode(decrypt($request->caid))->first();
+            $advanceEntry = ProjectCashAdvance::whereCode(decrypt($request->caid))->first();
+            $cv = CashVoucher::whereCode(decrypt($request->caid))->first();
+            $chv = CheckVoucher::whereCode(decrypt($request->caid))->first();
+            $pcv = PettyCashVoucher::whereCode(decrypt($request->caid))->first();
+            $txv = TelexVoucher::whereCode(decrypt($request->caid))->first();
             if ($advanceEntry && $advanceEntry->payment_request_id == null) {
                 if ($advanceEntry->status == 'submitted' || $advanceEntry->status == 'uploaded') {
                     $caid = $request->caid;
@@ -284,7 +284,7 @@ class PaymentRequestController extends Controller
                 DB::commit();
                 tracelog($pr, 'drafted');
 
-                return redirect()->route('deep.payment-requests.show', vaultin($pr->code))->withSuccess($status->remarks);
+                return redirect()->route('deep.payment-requests.show', encrypt($pr->code))->withSuccess($status->remarks);
             } else {
                 $status = new StatusFlag([
                     'name' => 'For Printing',
@@ -294,7 +294,7 @@ class PaymentRequestController extends Controller
                 DB::commit();
                 tracelog($pr, 'saved for printing');
 
-                return redirect()->route('deep.payment-requests.show', vaultin($pr->code))->withSuccess($status->remarks);
+                return redirect()->route('deep.payment-requests.show', encrypt($pr->code))->withSuccess($status->remarks);
             }
         } catch (\Exception $e) {
             DB::rollback();
@@ -306,7 +306,7 @@ class PaymentRequestController extends Controller
     public function show(Request $request, $cipher)
     {
         $organization = auser()->organization;
-        $pr = PaymentRequest::organizationWide()->whereCode(vaultout($cipher))->first();
+        $pr = PaymentRequest::organizationWide()->whereCode(decrypt($cipher))->first();
         $this->authorize('view', $pr, PaymentRequest::class);
 
         if ($pr && $pr->organization_id == auser()->active_organization_id) {
@@ -363,7 +363,7 @@ class PaymentRequestController extends Controller
 
         $payees = Vendor::organizationWide()->get();
         $projects = Project::all();
-        $pr = PaymentRequest::organizationWide()->whereCode(vaultout($cipher))->first();
+        $pr = PaymentRequest::organizationWide()->whereCode(decrypt($cipher))->first();
         $this->authorize('update', $pr, PaymentRequest::class);
 
         $taxCodes = TaxCode::all();
@@ -395,7 +395,7 @@ class PaymentRequestController extends Controller
 
         $payees = Vendor::organizationWide()->get();
         $projects = Project::all();
-        $pr = PaymentRequest::organizationWide()->whereCode(vaultout($cipher))->first();
+        $pr = PaymentRequest::organizationWide()->whereCode(decrypt($cipher))->first();
         $this->authorize('update', $pr, PaymentRequest::class);
 
         $taxCodes = TaxCode::all();
@@ -417,7 +417,7 @@ class PaymentRequestController extends Controller
         DB::beginTransaction();
         try {
             $organization = auser()->organization;
-            $pr = PaymentRequest::organizationWide()->where('code', vaultout($cipher))->first();
+            $pr = PaymentRequest::organizationWide()->where('code', decrypt($cipher))->first();
             $this->authorize('update', $pr, PaymentRequest::class);
             $pr->organization_id = $organization->id;
             $pr->creator_id = auser()->id;
@@ -537,7 +537,7 @@ class PaymentRequestController extends Controller
                 DB::commit();
                 tracelog($pr, 'drafted');
 
-                return redirect()->route('deep.payment-requests.show', vaultin($pr->code))->withSuccess($status->remarks);
+                return redirect()->route('deep.payment-requests.show', encrypt($pr->code))->withSuccess($status->remarks);
             } else {
                 $status = new StatusFlag([
                     'name' => 'For Printing',
@@ -547,7 +547,7 @@ class PaymentRequestController extends Controller
                 DB::commit();
                 tracelog($pr, 'saved for printing');
 
-                return redirect()->route('deep.payment-requests.show', vaultin($pr->code))->withSuccess($status->remarks);
+                return redirect()->route('deep.payment-requests.show', encrypt($pr->code))->withSuccess($status->remarks);
             }
         } catch (\Exception $e) {
             DB::rollback();
@@ -629,7 +629,7 @@ class PaymentRequestController extends Controller
         DB::beginTransaction();
         try {
             $organization = auser()->organization;
-            $pr = PaymentRequest::organizationWide()->where('code', vaultout($cipher))->first();
+            $pr = PaymentRequest::organizationWide()->where('code', decrypt($cipher))->first();
             $this->authorize('update', $pr, PaymentRequest::class);
             $pr->organization_id = $organization->id;
             $pr->creator_id = auser()->id;
@@ -741,7 +741,7 @@ class PaymentRequestController extends Controller
             }
             DB::commit();
 
-            return redirect()->route('deep.payment-requests.show', vaultin($pr->code))
+            return redirect()->route('deep.payment-requests.show', encrypt($pr->code))
             ->withSuccess('Successfully updated the Payment Request entry');
 
             // if ($request->status == 'draft') {
@@ -753,7 +753,7 @@ class PaymentRequestController extends Controller
             //     DB::commit();
             //     tracelog($pr, 'drafted');
 
-            //     return redirect()->route('deep.payment-requests.show', vaultin($pr->code))->withSuccess($status->remarks);
+            //     return redirect()->route('deep.payment-requests.show', encrypt($pr->code))->withSuccess($status->remarks);
             // } else {
             //     $status = new StatusFlag([
             //         'name' => 'For Printing',
@@ -763,7 +763,7 @@ class PaymentRequestController extends Controller
             //     DB::commit();
             //     tracelog($pr, 'saved for printing');
 
-            //     return redirect()->route('deep.payment-requests.show', vaultin($pr->code))->withSuccess($status->remarks);
+            //     return redirect()->route('deep.payment-requests.show', encrypt($pr->code))->withSuccess($status->remarks);
             // }
         } catch (\Exception $e) {
             DB::rollback();
@@ -774,7 +774,7 @@ class PaymentRequestController extends Controller
 
     public function submit($cipher)
     {
-        $pr = PaymentRequest::whereCode(vaultout($cipher))->firstOrFail();
+        $pr = PaymentRequest::whereCode(decrypt($cipher))->firstOrFail();
         if ($pr && $pr->creator_id == auser()->id) {
             $status = new StatusFlag([
                 'name' => 'For Printing',
@@ -786,7 +786,7 @@ class PaymentRequestController extends Controller
             Notifcation::send($pr->creator, new StatusChangedNotification($pr));
         }
 
-        return redirect()->route('deep.payment-requests.show', vaultin($pr->code))->withSuccess('Payment Request Entry has been submitted for printing.');
+        return redirect()->route('deep.payment-requests.show', encrypt($pr->code))->withSuccess('Payment Request Entry has been submitted for printing.');
     }
 
     public function upload(Request $request, $cipher)
@@ -797,7 +797,7 @@ class PaymentRequestController extends Controller
 
         DB::beginTransaction();
         try {
-            $pr = PaymentRequest::whereCode(vaultout($cipher))->firstOrFail();
+            $pr = PaymentRequest::whereCode(decrypt($cipher))->firstOrFail();
             if ($pr && $pr->creator_id == auser()->id) {
                 $uuid = Str::uuid();
                 if (request()->hasFile('entity_upload_file')) {
@@ -847,7 +847,7 @@ class PaymentRequestController extends Controller
 
         DB::beginTransaction();
         try {
-            $pr = PaymentRequest::whereCode(vaultout($cipher))->firstOrFail();
+            $pr = PaymentRequest::whereCode(decrypt($cipher))->firstOrFail();
             if ($pr && $pr->creator_id == auser()->id) {
                 $uuid = Str::uuid();
                 if (request()->hasFile('entity_upload_file')) {
@@ -897,7 +897,7 @@ class PaymentRequestController extends Controller
 
         DB::beginTransaction();
         try {
-            $pr = PaymentRequest::whereCode(vaultout($cipher))->firstOrFail();
+            $pr = PaymentRequest::whereCode(decrypt($cipher))->firstOrFail();
             if ($pr && $pr->creator_id == auser()->id) {
                 $uuid = Str::uuid();
                 if (request()->hasFile('entity_upload_file')) {
@@ -941,7 +941,7 @@ class PaymentRequestController extends Controller
 
     public function approve($cipher)
     {
-        $pr = PaymentRequest::whereCode(vaultout($cipher))->firstOrFail();
+        $pr = PaymentRequest::whereCode(decrypt($cipher))->firstOrFail();
         if ($pr) {
             $status = new StatusFlag([
                 'name' => 'Closed',
@@ -956,7 +956,7 @@ class PaymentRequestController extends Controller
 
     public function review(PrfReviewRequest $request, $cipher)
     {
-        $pr = PaymentRequest::whereCode(vaultout($cipher))->firstOrFail();
+        $pr = PaymentRequest::whereCode(decrypt($cipher))->firstOrFail();
         if ($pr) {
             $count = count($request->exp_item_group);
             switch($pr->type) {

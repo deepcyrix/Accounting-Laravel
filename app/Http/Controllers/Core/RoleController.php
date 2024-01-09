@@ -49,7 +49,7 @@ class RoleController extends Controller
      */
     public function create()
     {
-        //$org = Organization::whereCode(vaultout($cipher))->first();
+        //$org = Organization::whereCode(decrypt($cipher))->first();
         $this->authorize('create roles');
         $role = Role::orderBy('id', 'DESC')->get();
         $organizations = Organization::all(['id', 'name']);
@@ -97,7 +97,7 @@ class RoleController extends Controller
     public function edit($id)
     {
         $role = Role::find($id);
-        // $org = Organization::whereCode(vaultout($cipher))->firstOrFail();
+        // $org = Organization::whereCode(decrypt($cipher))->firstOrFail();
         $this->authorize('update', $role);
         $permissions = Permission::all();
 

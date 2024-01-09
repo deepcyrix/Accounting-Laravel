@@ -108,11 +108,11 @@
               <div class="col-5 me-0">
                 <div class="form-floating">
                   <input type="hidden" name="rec_fund_account" id="rec_fund_account" value="{{ $latestAcct->id }}">
-                  <input type="hidden" name="vault_rec_fund_account" id="vault_rec_fund_account" value="{{ vaultin($latestAcct->id) }}">
+                  <input type="hidden" name="vault_rec_fund_account" id="vault_rec_fund_account" value="{{ encrypt($latestAcct->id) }}">
                   <select class="form-select filter-select" name="fund_account_id" id="sel_fund_account" aria-label="Select Fund Account">
                     <option value="" selected disabled>--</option>
                     @foreach($fundAccounts as $fundAcct)
-                    <option data-filter="{{$fundAcct->label}}" value="{{ $fundAcct->id }}" {{ $latestAcct->id == $fundAcct->id? 'selected':'' }} data-vault={{ vaultin($fundAcct->id) }}>{{ $fundAcct->label }}</option>
+                    <option data-filter="{{$fundAcct->label}}" value="{{ $fundAcct->id }}" {{ $latestAcct->id == $fundAcct->id? 'selected':'' }} data-vault={{ encrypt($fundAcct->id) }}>{{ $fundAcct->label }}</option>
                     @endforeach
                   </select>
                   <label for="sel_fund_account">Fund Account</label>
@@ -234,10 +234,10 @@
                 <div class="dropdown me-1">
                   <a name="perPage" href="#" class="btn dropdown-toggle" data-bs-toggle="dropdown">Per page {{ request('perPage', '20') }}</a>
                   <div class="dropdown-menu">
-                    <a class="dropdown-item" href="{{ route('portal.fund-transactions.index', ['id' => vaultin($latestAcct->id), 'perPage' => 10]) }}">10</a>
-                    <a class="dropdown-item" href="{{ route('portal.fund-transactions.index', ['id' => vaultin($latestAcct->id), 'perPage' => 20]) }}">20</a>
-                    <a class="dropdown-item" href="{{ route('portal.fund-transactions.index', ['id' => vaultin($latestAcct->id), 'perPage' => 50]) }}">50</a>
-                    <a class="dropdown-item" href="{{ route('portal.fund-transactions.index', ['id' => vaultin($latestAcct->id), 'perPage' => 100]) }}">100</a>
+                    <a class="dropdown-item" href="{{ route('portal.fund-transactions.index', ['id' => encrypt($latestAcct->id), 'perPage' => 10]) }}">10</a>
+                    <a class="dropdown-item" href="{{ route('portal.fund-transactions.index', ['id' => encrypt($latestAcct->id), 'perPage' => 20]) }}">20</a>
+                    <a class="dropdown-item" href="{{ route('portal.fund-transactions.index', ['id' => encrypt($latestAcct->id), 'perPage' => 50]) }}">50</a>
+                    <a class="dropdown-item" href="{{ route('portal.fund-transactions.index', ['id' => encrypt($latestAcct->id), 'perPage' => 100]) }}">100</a>
                   </div>
                 </div>
                 <button type="button" class="btn btn-outline-primary mx-1" id="filter-btn">
@@ -429,7 +429,7 @@
             <div class="input-group custom-file-button">
               <label class="input-group-text" for="inputGroupFile"><i class="ti ti-cloud-upload icon"></i></label>
               <input type="file" class="form-control" name="importfile" id="inputGroupFile">
-              <input type="hidden" name="fund_account_id" value="{{ vaultin($latestAcct->id) }}">
+              <input type="hidden" name="fund_account_id" value="{{ encrypt($latestAcct->id) }}">
             </div>
             <small class="text-muted form-text">Please upload file less than 25 MB.</small>
         </div>
@@ -578,7 +578,7 @@
         <div class="modal-body">
           <div class="mb-3">
             <label class="form-label">Fund Code</label>
-            <input type="hidden" name="fund_account_id" value="{{ vaultin($latestAcct->id) }}">
+            <input type="hidden" name="fund_account_id" value="{{ encrypt($latestAcct->id) }}">
             <h4 class="fund_filter">{{ $latestAcct->fund_filter }}</h4>
           </div>
           <div class="mb-3">

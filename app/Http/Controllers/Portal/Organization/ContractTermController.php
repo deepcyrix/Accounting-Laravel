@@ -17,7 +17,7 @@ class ContractTermController extends Controller
 
     public function store(ProjectTermStoreRequest $request)
     {
-        $project = Project::whereCode(vaultout($request->project_cipher))->first();
+        $project = Project::whereCode(decrypt($request->project_cipher))->first();
         if (!$project) {
             return redirect()
                 ->route('portal.projects.show', $request->project_cipher)
@@ -67,7 +67,7 @@ class ContractTermController extends Controller
 
     public function update(ProjectTermUpdateRequest $request, $id)
     {
-        $project = Project::whereCode(vaultout($request->project_cipher))->first();
+        $project = Project::whereCode(decrypt($request->project_cipher))->first();
         if (!$project) {
             return redirect()
                 ->route('portal.projects.show', $request->project_cipher)

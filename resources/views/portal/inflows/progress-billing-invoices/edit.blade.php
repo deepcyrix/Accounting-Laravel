@@ -33,7 +33,7 @@
       <div class="row invoice-add">
         <!-- Invoice Add-->
         <div class="card invoice-preview-card">
-          <form  class="needs-validation source-item py-sm-1" novalidate id="invoice-form" action="{{ route('portal.progress-billing-invoices.update', vaultin($invoice->code)) }}" method="POST" enctype="multipart/form-data">
+          <form  class="needs-validation source-item py-sm-1" novalidate id="invoice-form" action="{{ route('portal.progress-billing-invoices.update', encrypt($invoice->code)) }}" method="POST" enctype="multipart/form-data">
             @csrf
             @method('PATCH')
             <div class="card-body">
@@ -841,7 +841,7 @@
         toastr.success('Form Reset!', 'Success!', { "progressBar": true });
         document.getElementById('invoice-form').reset()
       }
-      
+
       self.clearSelection = function() {
         // Check if the selected option is the default caption
         if (self.atcPercent() === 0) {

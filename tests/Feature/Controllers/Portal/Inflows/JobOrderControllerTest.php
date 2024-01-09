@@ -92,13 +92,13 @@ class JobOrderControllerTest extends TestCase
             'status'=> $this->faker->randomElement(['draft', 'sent']),
         ];
 
-        $response = $this->put(route('portal.job-orders.update', vaultin($order->code)), $data);
+        $response = $this->put(route('portal.job-orders.update', encrypt($order->code)), $data);
 
         $data['id'] = $order->id;
 
         $this->assertDatabaseHas('sales_orders', ['id'=> $data['id']]);
 
-        //$response->assertRedirect(route('portal.job-orders.show',vaultin($order->code)));
+        //$response->assertRedirect(route('portal.job-orders.show',encrypt($order->code)));
         $response
             ->assertRedirect()
             ->assertSessionHas('success', 'Job Order entry updated!');
@@ -177,9 +177,9 @@ class JobOrderControllerTest extends TestCase
             'entity_upload_file' => $pdfFile,
         ];
 
-        $response = $this->post(route('portal.job-orders.upload', vaultin($order->code)), $data);
+        $response = $this->post(route('portal.job-orders.upload', encrypt($order->code)), $data);
         //should be app/job-orders?
         $this->assertFileExists(storage_path('app/sales-orders/' . $order->organization->code . '/' . $order->attachments()->first()->name));
-        //$response->assertRedirect(route('portal.sales-orders.show',vaultin($order->code)));
+        //$response->assertRedirect(route('portal.sales-orders.show',encrypt($order->code)));
     }
 }

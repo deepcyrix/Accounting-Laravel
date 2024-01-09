@@ -52,7 +52,7 @@ class OrganizationController extends Controller
 
     public function activate($cipher)
     {
-        $organization = Organization::whereCode(vaultout($cipher))->first();
+        $organization = Organization::whereCode(decrypt($cipher))->first();
         setPermissionsTeamId($organization->id);
         $user = auser();
         $user->active_organization_id = $organization->id;
@@ -64,7 +64,7 @@ class OrganizationController extends Controller
 
     public function update(PortalOrganizationUpdateRequest $request, $org_id)
     {
-        $organization = Organization::query()->find(vaultout($org_id));
+        $organization = Organization::query()->find(decrypt($org_id));
 
         abort_if(!$organization, 404);
         $this->authorize('update', $organization);

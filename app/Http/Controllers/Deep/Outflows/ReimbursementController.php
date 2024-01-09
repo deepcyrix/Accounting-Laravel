@@ -36,6 +36,6 @@ class ReimbursementController extends Controller
 
         $entity = $request->type == 'ca' ? 'cash-advances' : 'project-cash-advances';
 
-        return redirect()->route('deep.' . $entity . '.show', vaultin($advanceEntry->code))->withSuccess('Reimbursement entry saved!');
+        return redirect()->route('deep.' . $entity . '.show', encrypt($advanceEntry->code))->withSuccess('Reimbursement entry saved!');
     }
 }

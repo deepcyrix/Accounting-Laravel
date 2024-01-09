@@ -96,7 +96,7 @@ class BaseVoucherController extends Controller
         $pr = null;
         $prid = null;
         if ($request->prid) {
-            $pr = PaymentRequest::whereCode(vaultout($request->prid))->first();
+            $pr = PaymentRequest::whereCode(decrypt($request->prid))->first();
             $prid = $pr->id;
         }
 
@@ -206,7 +206,7 @@ class BaseVoucherController extends Controller
             ];
 
             return redirect()
-                ->route($this->getReturnPath('show'), vaultin($voucher->code))
+                ->route($this->getReturnPath('show'), encrypt($voucher->code))
                 ->withSuccess($status_msg[$request->status]);
         } catch (\Exception $e) {
             DB::rollback();
@@ -232,7 +232,7 @@ class BaseVoucherController extends Controller
         $pr = null;
         $prid = null;
         if ($request->prid) {
-            $pr = PaymentRequest::whereCode(vaultout($request->prid))->first();
+            $pr = PaymentRequest::whereCode(decrypt($request->prid))->first();
             $prid = $pr->id;
         }
 
@@ -242,7 +242,7 @@ class BaseVoucherController extends Controller
         }
 
         $voucher = $this->moduleClass::organizationWide()
-            ->whereCode(vaultout($cipher))
+            ->whereCode(decrypt($cipher))
             ->lockForUpdate()->first();
         $this->authorize('update', $voucher, $this->moduleClass);
 
@@ -264,7 +264,7 @@ class BaseVoucherController extends Controller
         try {
             $organization = $this->getOrganization();
             $voucher = $this->moduleClass::organizationWide()
-                ->whereCode(vaultout($cipher))->first();
+                ->whereCode(decrypt($cipher))->first();
             $this->authorize('update', $voucher, $this->moduleClass);
             $voucher->payment_request_id = $request->prid ?? null;
 
@@ -362,7 +362,7 @@ class BaseVoucherController extends Controller
             ];
 
             return redirect()
-                ->route($this->getReturnPath('show'), vaultin($voucher->code))
+                ->route($this->getReturnPath('show'), encrypt($voucher->code))
                 ->withSuccess($status_msg[$request->status]);
         } catch (\Exception $e) {
             DB::rollback();
@@ -377,7 +377,7 @@ class BaseVoucherController extends Controller
     {
         $organization = $this->getOrganization();
         $voucher = $this->moduleClass::organizationWide()
-            ->whereCode(vaultout($cipher))->first();
+            ->whereCode(decrypt($cipher))->first();
         $this->authorize('view', $voucher, $this->moduleClass);
 
         if ($voucher && $voucher->organization_id == auser()->active_organization_id) {
@@ -446,7 +446,7 @@ class BaseVoucherController extends Controller
             'entity_upload_file' => 'required|file|max:5120|mimes:pdf',
         ]);
 
-        $voucher = $this->moduleClass::whereCode(vaultout($cipher))->firstOrFail();
+        $voucher = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
         if ($voucher && $voucher->creator_id == auser()->id) {
             $voucher->status = 'uploaded';
             $voucher->uploaded_date = date('Y-m-d H:i:s');
@@ -485,7 +485,7 @@ class BaseVoucherController extends Controller
 
     public function approve($cipher)
     {
-        $voucher = $this->moduleClass::whereCode(vaultout($cipher))->firstOrFail();
+        $voucher = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
         if ($voucher && $voucher->creator_id == auser()->id) {
             $voucher->status = 'approved';
             $voucher->approved_date = date('Y-m-d H:i:s');
@@ -501,7 +501,7 @@ class BaseVoucherController extends Controller
 
     public function submit($cipher)
     {
-        $voucher = $this->moduleClass::whereCode(vaultout($cipher))->firstOrFail();
+        $voucher = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
         if ($voucher && $voucher->creator_id == auser()->id) {
             $voucher->status = 'submitted';
             $voucher->submitted_date = date('Y-m-d H:i:s');
@@ -511,7 +511,7 @@ class BaseVoucherController extends Controller
         }
 
         return redirect()
-            ->route($this->getReturnPath('show'), vaultin($voucher->code))
+            ->route($this->getReturnPath('show'), encrypt($voucher->code))
             ->withSuccess("$this->ucModuleSingle entry has been submitted for printing.");
     }
 

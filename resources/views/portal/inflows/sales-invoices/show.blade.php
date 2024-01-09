@@ -248,7 +248,7 @@
         @if($invoice->sales_order_id)
         <div class="col-md-6 col-lg-12">
           @include('_particles.related-order', [
-            'url' => route('portal.sales-orders.show', vaultin($invoice->salesOrder->code)),
+            'url' => route('portal.sales-orders.show', encrypt($invoice->salesOrder->code)),
             'order' => $invoice->salesOrder
           ])
         </div>

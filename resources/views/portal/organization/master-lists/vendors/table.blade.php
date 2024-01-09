@@ -25,7 +25,7 @@
           <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $record->id }}">
           </td>
           <td>
-            <a href="{{ route('portal.vendors.show', vaultin($record->code)) }}">
+            <a href="{{ route('portal.vendors.show', encrypt($record->code)) }}">
               {{ $record->code }}
             </a>
           </td>
@@ -47,7 +47,7 @@
             @endif
 
             {!! $record->activeAddress()->entry ?? '-' !!}
-            <a href="{{ route('core.addresses.book' , [ 'model'=> class_basename($record) ,'id'=> vaultin($record->code)]) }}">
+            <a href="{{ route('core.addresses.book' , [ 'model'=> class_basename($record) ,'id'=> encrypt($record->code)]) }}">
               <i class="ti ti-address-book"></i>
             </a>
           </td>

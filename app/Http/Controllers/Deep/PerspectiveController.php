@@ -94,7 +94,7 @@ class PerspectiveController extends Controller
             ['name' => 'Edit DIP Template'],
         ];
 
-        $perspective = Perspective::where('id', vaultout($id))->with('categories')->first();
+        $perspective = Perspective::where('id', decrypt($id))->with('categories')->first();
 
         $inflows = Module::whereType('inflows')->get();
         $outflows = Module::whereType('outflows')->get();
@@ -127,7 +127,7 @@ class PerspectiveController extends Controller
 
     public function update(PerspectiveUpdateRequest $request, $cipher)
     {
-        $perspective = Perspective::where('id', vaultout($cipher))->first();
+        $perspective = Perspective::where('id', decrypt($cipher))->first();
         $this->authorize('update', $perspective, Perspective::class);
 
         $categories = explode(',', $request->categories);

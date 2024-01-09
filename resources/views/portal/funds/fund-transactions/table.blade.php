@@ -85,7 +85,7 @@
             <td>
               @can('update fundtransactions')
                 <span class="text-nowrap"><a class="me-1 edit-record" data-bs-toggle="offcanvas" href="#addfundTrans"
-                data-id="{{ vaultin($item->code) }}"><i class="ti ti-edit"></i></a>
+                data-id="{{ encrypt($item->code) }}"><i class="ti ti-edit"></i></a>
                 </span>
                 @endcan
                 @can('delete fundtransactions')

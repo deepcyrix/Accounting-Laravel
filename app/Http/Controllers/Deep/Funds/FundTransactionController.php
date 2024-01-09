@@ -38,7 +38,7 @@ class FundTransactionController extends Controller
         }
 
         if ($request->has('fund_account_id')) {
-            $latestAcct = FundAccount::find(vaultout($request->fund_account_id));
+            $latestAcct = FundAccount::find(decrypt($request->fund_account_id));
         }
 
         if ($latestAcct->balances()->count() > 1) {
@@ -167,7 +167,7 @@ class FundTransactionController extends Controller
 
     public function edit($cipher)
     {
-        $ba = FundTransaction::whereCode(vaultout($cipher))->first();
+        $ba = FundTransaction::whereCode(decrypt($cipher))->first();
 
         return response()->json($ba);
     }
@@ -179,7 +179,7 @@ class FundTransactionController extends Controller
         $validated = $request->validated();
         $organization = auser()->organization;
         $fundAcctId = $request->fund_account_id;
-        $decipher = vaultout($cipher);
+        $decipher = decrypt($cipher);
         $ft = FundTransaction::organizationWide()->where('code', $decipher)->first();
 
         $ft->update($validated);
@@ -507,7 +507,7 @@ class FundTransactionController extends Controller
                 return redirect()->back();
             }
 
-            $fundAccount = FundAccount::find(vaultout($request->fund_account_id));
+            $fundAccount = FundAccount::find(decrypt($request->fund_account_id));
             $fundTransaction = (new FastExcel())->sheet(1)->import($file, function ($line) use ($fundAccount) {
                 if (isset($line['Fund Account']) && $line['Fund Account'] !== $fundAccount->label) {
                     return; // Skip this row (ignore it)

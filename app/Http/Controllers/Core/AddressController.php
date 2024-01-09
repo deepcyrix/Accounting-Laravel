@@ -70,7 +70,7 @@ class AddressController extends Controller
                         url()->previous() === route('core.addresses.index') ?
                         'core.addresses.index' :
                         'core.addresses.book',
-                        ['model'=> class_basename($sentry), 'id'=> vaultin($sentry->code)]
+                        ['model'=> class_basename($sentry), 'id'=> encrypt($sentry->code)]
                     )
                     ->withSuccess('Address added successfully!');
             } else {
@@ -80,7 +80,7 @@ class AddressController extends Controller
                             url()->previous() === route('core.addresses.index') ?
                             'core.addresses.index' :
                             'core.addresses.book',
-                            ['model'=> class_basename($sentry), 'id'=> vaultin($sentry->code)]
+                            ['model'=> class_basename($sentry), 'id'=> encrypt($sentry->code)]
                         )
                         ->withDanger('No addressable entries!');
                 } else {
@@ -94,7 +94,7 @@ class AddressController extends Controller
                     url()->previous() === route('core.addresses.index') ?
                     'core.addresses.index' :
                     'core.addresses.book',
-                    ['model'=> class_basename($sentry), 'id'=> vaultin($sentry->code)]
+                    ['model'=> class_basename($sentry), 'id'=> encrypt($sentry->code)]
                 )
                 ->withDanger('Module is not valid!');
             } else {
@@ -165,7 +165,7 @@ class AddressController extends Controller
 
     public function book($model, $cipher)
     {
-        $decipher = vaultout($cipher);
+        $decipher = decrypt($cipher);
         $modelClass = 'App\\Models\\' . ucfirst($model);
 
         if (!class_exists($modelClass)) {
@@ -191,7 +191,7 @@ class AddressController extends Controller
      */
     public function setActive(Request $request, $model, $cipher)
     {
-        $decipher = vaultout($cipher);
+        $decipher = decrypt($cipher);
         $modelClass = 'App\\Models\\' . ucfirst($model);
 
         if (!class_exists($modelClass)) {
@@ -205,7 +205,7 @@ class AddressController extends Controller
         $address->is_active = true;
         $address->save();
 
-        return redirect()->route('core.addresses.book', ['model'=> class_basename($modelClass), 'id'=> vaultin($modelClass->code)])
+        return redirect()->route('core.addresses.book', ['model'=> class_basename($modelClass), 'id'=> encrypt($modelClass->code)])
             ->with('success', 'Address Successfully set to Default!');
     }
 }

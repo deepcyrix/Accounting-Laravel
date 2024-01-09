@@ -22,11 +22,11 @@
           </td>
           <td>{{ $bankAccount->bank->name }}</td>
           <td><span class="badge bg-{{ $bankAccount->is_active? 'success':'danger' }}-lt">{{ $bankAccount->bank_filter }}</span></td>
-          <td>{{ '*****' . substr(vaultout($bankAccount->account_number), -4) }}</td>
+          <td>{{ '*****' . substr(decrypt($bankAccount->account_number), -4) }}</td>
           <td>{{ $bankAccount->routing_number }}</td>
           <td>{{ $bankAccount->label }}</td>
           <td>{{ $bankAccount->currency->country_symbol }}</td>
-          <td><a href="/deep/banking/bank-transactions?bank_account_id={{ vaultin($bankAccount->id) }}">{{ decimy(optional($bankAccount->latest_entry)->balance) }}</a></td>
+          <td><a href="/deep/banking/bank-transactions?bank_account_id={{ encrypt($bankAccount->id) }}">{{ decimy(optional($bankAccount->latest_entry)->balance) }}</a></td>
           <td class="text-center">{{ $bankAccount->created_at->diffForHumans() }}</td>
           <td class="text-center">
             <span class="text-nowrap">
@@ -39,7 +39,7 @@
               <i class="ti ti-dots-vertical"></i>
             </a>
             <ul class="dropdown-menu dropdown-menu-end">
-              <li><a class="dropdown-item" href="/deep/banking/bank-transactions?bank_account_id={{ vaultin($bankAccount->id) }}"><i class="ti ti-file-report me-1"></i>View Transactions</a></li>
+              <li><a class="dropdown-item" href="/deep/banking/bank-transactions?bank_account_id={{ encrypt($bankAccount->id) }}"><i class="ti ti-file-report me-1"></i>View Transactions</a></li>
               <li>
                 <hr class="dropdown-divider">
               </li>
@@ -47,7 +47,7 @@
                 <a class="dropdown-item" href="javascript:void(0);" style="color: {{ $bankAccount->is_active? 'red':'green' }} !important;"><i class="ti ti-file-symlink me-1"></i>{{ $bankAccount->is_active? 'Close':'Reactivate' }} Account</a>
               </li> --}}
               <li>
-                <form action="{{ route('deep.bank-accounts.toggleActive', vaultin($bankAccount->id)) }}" id="toggle-redirect" method="post">
+                <form action="{{ route('deep.bank-accounts.toggleActive', encrypt($bankAccount->id)) }}" id="toggle-redirect" method="post">
                   @csrf
                   @method('PATCH')
                   <a href="javascript:void(0);" class="dropdown-item" style="color: {{ $bankAccount->is_active? 'red':'green' }} !important;" onclick="$('#toggle-redirect').submit()"><i class="ti ti-file-symlink me-1"></i>{{ $bankAccount->is_active? 'Close':'Reactivate' }} Account</a>

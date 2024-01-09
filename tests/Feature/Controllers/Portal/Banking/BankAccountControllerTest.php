@@ -63,7 +63,7 @@ class BankAccountControllerTest extends TestCase
         $this->assertDatabaseHas('bank_accounts', ['id'=>$data['id']]);
 
         //cannot assert url due to enequal vaultin or encryption code
-        //$response->assertRedirect(route('portal.acknowledgement-receipts.show', vaultin($receipt->code)));
+        //$response->assertRedirect(route('portal.acknowledgement-receipts.show', encrypt($receipt->code)));
     }
 
     public function test_deletes_the_bank_accounts()

@@ -130,7 +130,7 @@
                         <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $record->id }}">
                         </td>
                         <td>
-                          <a href="{{ route('portal.progress-billing-invoices.show',vaultin($record->code)) }}">
+                          <a href="{{ route('portal.progress-billing-invoices.show',encrypt($record->code)) }}">
                             {{ $record->code }}
                           </a>
                         </td>
