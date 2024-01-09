@@ -10,6 +10,9 @@
   if ($('.serviceselect').length > 0) {
     getServiceItems();
   }
+  if ($('.orderservices').length > 0) {
+    getServiceItems();
+  }
   getProjects();
 
   var preloadedData;

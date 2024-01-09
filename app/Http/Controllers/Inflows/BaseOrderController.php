@@ -75,8 +75,11 @@ class BaseOrderController extends Controller
             ->statusSort($status, $listedStatus)
             ->latest();
 
+        //    dd($orders->get()[0]->currentStatus());
         $orders = setSessionDateRangePaginate($request, 'orders', $orders, 'date');
         $request->session()->put('category', $this->getCategory());
+
+
 
         if ($request->ajax()) {
             return view($this->getReturnPath('table', 1), compact('orders'));

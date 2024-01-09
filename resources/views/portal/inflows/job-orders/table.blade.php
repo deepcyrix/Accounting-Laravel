@@ -32,7 +32,7 @@
               @case('Approved by client')
                 <span class="mt-2 badge badge-outline text-lime text-capitalize fw-normal fs-6 mb-2">Approved by client</span>
                 @break
-              @case('With Service Invoice')
+              @case('With service invoice')
                 <span class="mt-2 badge badge-outline text-azure text-capitalize fw-normal fs-6 mb-2">With service invoice</span>
                 @break
               @case('Served')
@@ -43,7 +43,7 @@
             @endswitch
           </td>
           <td>
-            {{ $jo->customer ? ucwords($jo->customer->entry) : '-' }}
+            {{ ucwords($jo->customer?->entry ?? '-') }}
           </td>
           <td style="max-width: 300px;" class="text-end">
             {{ accting_format($jo->amount) }}

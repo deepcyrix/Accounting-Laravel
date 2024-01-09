@@ -31,6 +31,7 @@ class BaseInvoiceController extends Controller
     protected $kbModulePlural;
     protected $ucModulePlural;
     protected $ucModuleSingle;
+    protected $lcModuleSingle;
     protected $projectPercents = 0;
 
     protected function setModuleName($kbModulePlural)
@@ -38,6 +39,7 @@ class BaseInvoiceController extends Controller
         $this->kbModulePlural = $kbModulePlural;
         $this->ucModulePlural = ucwords(kebabToWords($this->kbModulePlural));
         $this->ucModuleSingle = singularize($this->ucModulePlural);
+        $this->lcModuleSingle = strtolower($this->ucModuleSingle);
     }
 
     private function getReturnPath($redirect, $isView = false)
@@ -528,11 +530,11 @@ class BaseInvoiceController extends Controller
         if ($order) {
             $invoice->sales_order_id = $order->id;
             $status = new StatusFlag([
-                'name' => "With $this->ucModuleSingle",
+                'name' => "With $this->lcModuleSingle",
                 'remarks' => "Sales Order has been marked with $this->ucModuleSingle created",
             ]);
             $order->statusFlags()->save($status);
-            tracelog($order, "marked with $this->ucModuleSingle created");
+            tracelog($order, "marked with $this->lcModuleSingle created");
             Notification::send($order->creator, new StatusChangedNotification($order));
         }
         $invoice->organization_id = auser()->active_organization_id;
@@ -596,14 +598,6 @@ class BaseInvoiceController extends Controller
                         throw new \Exception("$this->ucModuleSingle percent complete will exceed 100%.");
                     }
 
-                    // $projectTerm = Project::findOrFail($request->project_id);
-                    // $term = $projectTerm
-                    //     ->terms()
-                    //     ->where('percentage', $invs->quantity)
-                    //     ->where('invoice_id', '!=', $invoice->id)
-                    //     ->orWhere('invoice_id', null)
-                    //     ->orderBy('created_at', 'asc')
-                    //     ->get();
                     $term = ContractTerm::find($invs->percentage);
                     if ($term) {
                         $term->invoice_id = $invoice->id;
@@ -650,12 +644,6 @@ class BaseInvoiceController extends Controller
                     }
 
                     $projectTerm = Project::findOrFail($request->project_id);
-                    // $term = $projectTerm
-                    //     ->terms()
-                    //     ->where('percentage', $invs->quantity)
-                    //     ->where('invoice_id', null)
-                    //     ->orderBy('created_at', 'asc')
-                    //     ->first();
                     $term = ContractTerm::find($invs->percentage);
                     $currentTerm = $projectTerm
                         ->terms()
@@ -707,8 +695,6 @@ class BaseInvoiceController extends Controller
                 $dwn->save();
                 $totalDown += $di->dwn_amt;
             }
-            // $invoice->ptd = $totalDown;
-            // $invoice->save();
         }
     }
 
@@ -730,8 +716,6 @@ class BaseInvoiceController extends Controller
                 );
                 $totalDown += $di->dwn_amt;
             }
-            // $invoice->ptd = $totalDown;
-            // $invoice->save();
         }
     }
 

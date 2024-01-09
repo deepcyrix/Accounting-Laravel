@@ -26,15 +26,14 @@
               @method('PATCH')
               <div class="card-body p-3">
                 @include('_partials.displays.org-info', ['organization' => $organization])
-                <div class="row mb-3">
-                  <div class="col">
+                <section id="doc-title">
+                  <h1 class="text-center">JOB ORDER FORM</h1>
+                  <div id="doc-id" class="text-center mb-3">
+                    <strong>JO No.
+                      <span class="text-muted fs-4"><span> {{ $order->code }} <span></span>
+                    </strong>
                   </div>
-                  <div class="col-6 text-center">
-                    <h1 style="font-weight:800">JOB ORDER FORM</h1>
-                  </div>
-                  <div class="col">
-                  </div>
-                </div>
+                </section>
                 <div class="row mb-3">
                   <div class="col"></div>
                   <div class="col-10">
@@ -141,7 +140,7 @@
                                   </tr>
                               </tbody>
                             </table>
-                        <a href='#' class="addBreakdown" data-bind='click: $root.addBreakline'>Add Breakdown</a>
+                        <a href='#' class="addBreakdown" data-bind='click: $root.addBreakline'><small>Add Breakdown</small></a>
                           </td>
                           <td>
                             <input type="number" data-bind='value: quantity, valueUpdate: "afterkeydown"' name="quantity" class="form-control @error('quantity') is-invalid @enderror" placeholder="Quantity" min="1" step="0.1">
