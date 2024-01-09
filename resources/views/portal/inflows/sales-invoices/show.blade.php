@@ -188,10 +188,14 @@
                     <form action="{{ route('portal.collection-histories.store', $cipher) }}" method="POST">
                       @csrf
                       <div class="d-grid gap-2">
-                        <a data-bs-toggle="offcanvas" href="#history-add" role="button" aria-controls="offcanvasEnd"
+                        <!-- <a data-bs-toggle="offcanvas" href="#history-add" role="button" aria-controls="offcanvasEnd"
                           href="#" class="btn btn-primary store-record"
                           data-ptd="{{ $ptd_new }}">
                             <i class="ti ti-file-plus icon"></i>
+                          Add Collection History
+                        </a> -->
+                        <a href="#history-add" data-ptd="{{ $ptd_new }}" class="btn btn-primary store-record" data-bs-toggle="modal" data-bs-target="#history-add">
+                          <i class="ti ti-file-plus icon"></i>
                           Add Collection History
                         </a>
                       </div>
@@ -211,10 +215,14 @@
                   <form action="{{ route('portal.collection-histories.store', $cipher) }}" method="POST">
                     @csrf
                     <div class="d-grid gap-2">
-                      <a data-bs-toggle="offcanvas" href="#history-add" role="button" aria-controls="offcanvasEnd"
+                      <!-- <a data-bs-toggle="offcanvas" href="#history-add" role="button" aria-controls="offcanvasEnd"
                         href="#" class="btn btn-primary store-record"
                         data-ptd="{{ $ptd_new }}">
                           <i class="ti ti-file-plus icon"></i>
+                        Add Collection History
+                      </a> -->
+                      <a href="#history-add" data-ptd="{{ $ptd_new }}" class="btn btn-primary store-record" data-bs-toggle="modal" data-bs-target="#history-add">
+                        <i class="ti ti-file-plus icon"></i>
                         Add Collection History
                       </a>
                     </div>
