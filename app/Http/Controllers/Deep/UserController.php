@@ -71,7 +71,7 @@ class UserController extends Controller
     public function show($id)
     {
         if (!is_numeric($id)) {
-            $id = vaultout($id);
+            $id = decrypt($id);
         }
 
         $user = User::find($id);

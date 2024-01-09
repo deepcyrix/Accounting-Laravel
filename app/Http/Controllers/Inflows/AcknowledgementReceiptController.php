@@ -106,14 +106,14 @@ class AcknowledgementReceiptController extends Controller
         createSignatories($receipt, $request);
 
         return redirect()
-            ->route($this->getReturnPath('show'), vaultin($receipt->code))
+            ->route($this->getReturnPath('show'), encrypt($receipt->code))
             ->withSuccess("$this->ucModuleSingle saved!");
     }
 
     public function show(Request $request, $cipher)
     {
         $organization = $this->getOrganization();
-        $decipher = vaultout($cipher);
+        $decipher = decrypt($cipher);
         $receipt = $this->moduleClass::where('code', $decipher)->first();
         $this->authorize('view', $receipt, $this->moduleClass);
         if ($receipt && $receipt->organization_id == auser()->active_organization_id) {
@@ -149,7 +149,7 @@ class AcknowledgementReceiptController extends Controller
     public function edit($cipher)
     {
         $organization = $this->getOrganization();
-        $receipt = $this->moduleClass::whereCode(vaultout($cipher))
+        $receipt = $this->moduleClass::whereCode(decrypt($cipher))
             ->lockForUpdate()->first();
         $this->authorize('update', $receipt, $this->moduleClass);
         $breadcrumbs = [
@@ -169,7 +169,7 @@ class AcknowledgementReceiptController extends Controller
 
     public function update(AckReceiptStoreRequest $request, $cipher)
     {
-        $decipher = vaultout($cipher);
+        $decipher = decrypt($cipher);
         $receipt = $this->moduleClass::organizationWide()
             ->where('code', $decipher)->first();
         $this->authorize('update', $receipt, $this->moduleClass);
@@ -230,7 +230,7 @@ class AcknowledgementReceiptController extends Controller
             'entity_upload_file' => 'required|file|max:5120|mimes:pdf',
         ]);
 
-        $receipt = $this->moduleClass::whereCode(vaultout($cipher))->firstOrFail();
+        $receipt = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
         if ($receipt) {
             $receipt->uploaded_date = date('Y-m-d H:i:s');
 

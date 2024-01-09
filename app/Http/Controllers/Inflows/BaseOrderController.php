@@ -128,7 +128,7 @@ class BaseOrderController extends Controller
             DB::commit();
 
             return redirect()
-                ->route($this->getReturnPath('show'), vaultin($order->code))
+                ->route($this->getReturnPath('show'), encrypt($order->code))
                 ->withSuccess("$this->ucModuleSingle entry saved!");
         } catch (\Exception $e) {
             DB::rollback();
@@ -158,7 +158,7 @@ class BaseOrderController extends Controller
     {
         $organization = $this->getOrganization();
         $order = $this->moduleClass::with('salesOrderItems.itemBreakdowns')
-            ->whereCode(vaultout($cipher))
+            ->whereCode(decrypt($cipher))
             ->lockForUpdate()->first();
         $this->authorize('update', $order, $this->moduleClass);
         $breadcrumbs = [
@@ -188,7 +188,7 @@ class BaseOrderController extends Controller
 
         DB::beginTransaction();
         try {
-            $decipher = vaultout($cipher);
+            $decipher = decrypt($cipher);
             $order = $this->moduleClass::organizationWide()
                 ->whereCode($decipher)->first();
             $this->authorize('update', $order, $this->moduleClass);
@@ -196,7 +196,7 @@ class BaseOrderController extends Controller
             DB::commit();
 
             return redirect()
-                ->route($this->getReturnPath('show'), vaultin($order->code))
+                ->route($this->getReturnPath('show'), encrypt($order->code))
                 ->withSuccess("$this->ucModuleSingle entry updated!");
         } catch (\Exception $e) {
             DB::rollback();
@@ -210,7 +210,7 @@ class BaseOrderController extends Controller
     public function show(Request $request, $cipher)
     {
         $organization = $this->getOrganization();
-        $decipher = vaultout($cipher);
+        $decipher = decrypt($cipher);
         $order = $this->moduleClass::whereCode($decipher)->with('statusFlags')->first();
 
         $this->authorize('view', $order, $this->moduleClass);
@@ -321,7 +321,7 @@ class BaseOrderController extends Controller
 
     public function submit($cipher)
     {
-        $order = $this->moduleClass::whereCode(vaultout($cipher))->firstOrFail();
+        $order = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
         if ($order) {
             $status = new StatusFlag([
                 'name' => 'Sent to client',
@@ -350,7 +350,7 @@ class BaseOrderController extends Controller
 
     public function approve($cipher)
     {
-        $order = $this->moduleClass::whereCode(vaultout($cipher))->firstOrFail();
+        $order = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
         $this->authorize('update', $order, $this->moduleClass);
         if ($order) {
             $status = new StatusFlag([
@@ -369,7 +369,7 @@ class BaseOrderController extends Controller
 
     public function fulfill($cipher)
     {
-        $order = $this->moduleClass::whereCode(vaultout($cipher))->firstOrFail();
+        $order = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
         $this->authorize('update', $order, $this->moduleClass);
         $action = ($this->kbModulePlural == 'sales-orders') ? 'fulfilled' : 'served';
         if ($order) {
@@ -659,7 +659,7 @@ class BaseOrderController extends Controller
 
     protected function uploadForm($cipher)
     {
-        $order = SalesOrder::whereCode(vaultout($cipher))->firstOrFail();
+        $order = SalesOrder::whereCode(decrypt($cipher))->firstOrFail();
         if ($order) {
             $uuid = Str::uuid();
             if (request()->hasFile('entity_upload_file')) {

@@ -25,7 +25,7 @@
           <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $record->id }}">
           </td>
           <td class="text-primary">
-            <a class="show-record" href="{{ route('deep.budget-allocations.show', vaultin($record->code)) }}">{{ $record->code }}</a>
+            <a class="show-record" href="{{ route('deep.budget-allocations.show', encrypt($record->code)) }}">{{ $record->code }}</a>
           </td>
           <td>
             {{ $record->project->name }}
@@ -76,7 +76,7 @@
             <span class="text-nowrap">
               @if($record->status == 'active')
               @can('update budgetallocations')
-              <a class="me-1 update-record" href="{{ route('deep.budget-allocations.edit', vaultin($record->code)) }}"><i class="ti ti-edit"></i>
+              <a class="me-1 update-record" href="{{ route('deep.budget-allocations.edit', encrypt($record->code)) }}"><i class="ti ti-edit"></i>
               </a>
               @endcan
               @endif
@@ -91,7 +91,7 @@
             </a>
             <ul class="dropdown-menu dropdown-menu-end">
               <li>
-                <a class="dropdown-item" href=" {{ route('deep.budget-allocations.show', vaultin($record->code)) }}">
+                <a class="dropdown-item" href=" {{ route('deep.budget-allocations.show', encrypt($record->code)) }}">
                   <i class="ti ti-eye me-1"></i>View Details
                 </a>
               </li>

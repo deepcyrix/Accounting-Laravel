@@ -60,7 +60,7 @@ class BankAccountController extends Controller
         $ba = BankAccount::create([
             'organization_id' => $organization->id,
             'bank_id' => $request->bank_id,
-            'account_number' => vaultin($request->account_number),
+            'account_number' => encrypt($request->account_number),
             'routing_number' => $request->routing_number,
             'label' => $request->label,
             'account_type_id' => $request->account_type_id,
@@ -94,7 +94,7 @@ class BankAccountController extends Controller
 
         $ba->organization_id = $organization->id;
         $ba->bank_id = $request->bank_id;
-        $ba->account_number = vaultin($request->account_number);
+        $ba->account_number = encrypt($request->account_number);
         $ba->routing_number = $request->routing_number;
         $ba->label = $request->label;
         $ba->account_type_id = $request->account_type_id;
@@ -126,7 +126,7 @@ class BankAccountController extends Controller
     public function edit($id)
     {
         $ba = BankAccount::find($id);
-        $account_number = vaultout($ba->account_number);
+        $account_number = decrypt($ba->account_number);
         $bbalance = $ba->beginning_entry->balance ?? 0;
         $bbdate = $ba->beginning_entry->date;
 
@@ -262,7 +262,7 @@ class BankAccountController extends Controller
             'date' => 'required|date',
         ]);
 
-        $bb = BankBalance::accountWide(vaultout($request->bank_account_id))
+        $bb = BankBalance::accountWide(decrypt($request->bank_account_id))
             ->whereStatus('beginning')->first();
 
         if ($bb) {
@@ -288,7 +288,7 @@ class BankAccountController extends Controller
             'date' => 'required|date',
         ]);
 
-        $bb = BankBalance::accountWide(vaultout($request->bank_account_id))
+        $bb = BankBalance::accountWide(decrypt($request->bank_account_id))
             ->where('date', $request->date)
             ->orderBy('status', 'desc')->first();
 
@@ -309,7 +309,7 @@ class BankAccountController extends Controller
     {
         $this->authorize('update', BankAccount::class);
 
-        $ba = BankAccount::findOrFail(vaultout($id));
+        $ba = BankAccount::findOrFail(decrypt($id));
         $ba->is_active = !$ba->is_active;
         $ba->save();
 

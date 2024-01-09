@@ -19,7 +19,7 @@ class CheckStatusMiddleware
         //$modelName = ucfirst($request->route()->parameter('model'));
         $id = $request->route('code'); // get the ID of the record being edited from the URL
 
-        $record = \App\Models\Inflows\Invoice::whereCode(vaultout($id))->first(); // find the record by its ID
+        $record = \App\Models\Inflows\Invoice::whereCode(decrypt($id))->first(); // find the record by its ID
 
         if ($record->currentStatus()->name != 'Draft') {
             return redirect()->back()->withDanger('Cannot edit that record.');

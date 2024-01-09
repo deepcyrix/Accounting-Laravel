@@ -183,7 +183,7 @@
               <div class="card-body row m-1">
                 <div class="col-12">
                   <div class="fs-3">Related Sales Invoice No.:</div>
-                  <div class="fs-3"><a id="related-inv-link" href="{{ route(userSide(). '.service-invoices.show', vaultin($order->invoice->code)) }}"><i class="ti ti-external-link me-1"></i>{{ $order->invoice->code }}</a><br>
+                  <div class="fs-3"><a id="related-inv-link" href="{{ route(userSide(). '.service-invoices.show', encrypt($order->invoice->code)) }}"><i class="ti ti-external-link me-1"></i>{{ $order->invoice->code }}</a><br>
                     < {{ $order->invoice->customer ? $order->invoice->customer->entry : '-' }} >: {{ monefy($order->invoice->balance) }}
                   </div>
                 </div>
@@ -194,7 +194,7 @@
 
         <div class="col-md-6 col-lg-12">
           @if($order->currentStatus()->name == 'done')
-            <x-cardBorder.done url="{{ route(userSide(). '.job-orders.submit', vaultin($order->code)) }}"
+            <x-cardBorder.done url="{{ route(userSide(). '.job-orders.submit', encrypt($order->code)) }}"
               message="Attach File">
             </x-cardBorder.done>
           @endif

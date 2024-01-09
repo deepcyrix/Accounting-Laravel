@@ -92,7 +92,7 @@ class SalesOrderControllerTest extends TestCase
             'category' => 'sales',
         ];
 
-        $response = $this->put(route('deep.sales-orders.update', vaultin($order->code)), $data);
+        $response = $this->put(route('deep.sales-orders.update', encrypt($order->code)), $data);
 
         $data['id'] = $order->id;
 
@@ -177,8 +177,8 @@ class SalesOrderControllerTest extends TestCase
             'entity_upload_file' => $pdfFile,
         ];
 
-        $response = $this->post(route('deep.sales-orders.upload', vaultin($order->code)), $data);
+        $response = $this->post(route('deep.sales-orders.upload', encrypt($order->code)), $data);
         $this->assertFileExists(storage_path('app/sales-orders/' . $order->organization->code . '/' . $order->attachments()->first()->name));
-        //$response->assertRedirect(route('deep.sales-orders.show',vaultin($order->code)));
+        //$response->assertRedirect(route('deep.sales-orders.show',encrypt($order->code)));
     }
 }

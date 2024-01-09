@@ -246,7 +246,7 @@ class BudgetAllocationController extends Controller
     public function show(Request $request, $cipher)
     {
         $organization = auser()->organization;
-        $allocation = BudgetAllocation::organizationWide()->whereCode(vaultout($cipher))->first();
+        $allocation = BudgetAllocation::organizationWide()->whereCode(decrypt($cipher))->first();
         $this->authorize('view', $allocation, BudgetAllocation::class);
         $breadcrumbs = [
             ['link'=> '/', 'name'=>'Home'],
@@ -275,7 +275,7 @@ class BudgetAllocationController extends Controller
 
     public function submit($cipher)
     {
-        $ba = BudgetAllocation::whereCode(vaultout($cipher))->firstOrFail();
+        $ba = BudgetAllocation::whereCode(decrypt($cipher))->firstOrFail();
         if ($ba && $ba->creator_id == auser()->id) {
             $ba->status = 'submitted';
             $ba->submitted_date = date('Y-m-d H:i:s');
@@ -295,7 +295,7 @@ class BudgetAllocationController extends Controller
 
         DB::beginTransaction();
         try {
-            $ba = BudgetAllocation::whereCode(vaultout($cipher))->firstOrFail();
+            $ba = BudgetAllocation::whereCode(decrypt($cipher))->firstOrFail();
             if ($ba && $ba->creator_id == auser()->id) {
                 $ba->status = 'processed';
                 $ba->processed_date = date('Y-m-d H:i:s');
@@ -337,7 +337,7 @@ class BudgetAllocationController extends Controller
 
     public function approve($cipher)
     {
-        $ba = BudgetAllocAtion::whereCode(vaultout($cipher))->firstOrFail();
+        $ba = BudgetAllocAtion::whereCode(decrypt($cipher))->firstOrFail();
         if ($ba && $ba->creator_id == auser()->id) {
             $ba->status = 'approved';
             $ba->approved_date = date('Y-m-d H:i:s');
@@ -444,7 +444,7 @@ class BudgetAllocationController extends Controller
     public function edit($cipher)
     {
         $organization = auser()->organization;
-        $ba = BudgetAllocation::with('allocationItems')->whereCode(vaultout($cipher))->first();
+        $ba = BudgetAllocation::with('allocationItems')->whereCode(decrypt($cipher))->first();
         $this->authorize('update', $ba, BudgetAllocation::class);
 
         $breadcrumbs = [
@@ -488,7 +488,7 @@ class BudgetAllocationController extends Controller
                     'name' => $request->project,
                 ]);
             }
-            $decipher = vaultout($cipher);
+            $decipher = decrypt($cipher);
             $ba = BudgetAllocation::organizationWide()
                 ->whereCode($decipher)->first();
             $this->authorize('update', $ba, BudgetAllocation::class);

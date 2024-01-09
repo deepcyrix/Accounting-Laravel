@@ -16,7 +16,7 @@ class VendorController extends MasterlistController
     public function show(Request $request, $cipher)
     {
         $organization = auser()->organization;
-        $decipher = vaultout($cipher);
+        $decipher = decrypt($cipher);
         $vendor = Vendor::where('code', $decipher)->first();
         // $invoices = $customer->invoices()->where('category', 'progress-billing')->paginate(10);
 

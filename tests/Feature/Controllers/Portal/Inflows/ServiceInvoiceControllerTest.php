@@ -298,8 +298,8 @@ class ServiceInvoiceControllerTest extends TestCase
             'entity_upload_file' => $pdfFile,
         ];
 
-        $response = $this->post(route('portal.service-invoices.upload', vaultin($order->code)), $data);
+        $response = $this->post(route('portal.service-invoices.upload', encrypt($order->code)), $data);
         $this->assertFileExists(storage_path('app/invoices/' . $order->organization->code . '/' . $order->attachments()->first()->name));
-        //$response->assertRedirect(route('portal.service-orders.show',vaultin($order->code)));
+        //$response->assertRedirect(route('portal.service-orders.show',encrypt($order->code)));
     }
 }

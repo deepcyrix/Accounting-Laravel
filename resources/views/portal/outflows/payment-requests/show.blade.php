@@ -44,7 +44,7 @@
                         <td class="col-3"><label class="form-label mb-0">Related CALF Entry:</label></td>
                         <td class="col-9">
                           <input type="hidden" name="cash_advance_id" value="{{ $pr->cashAdvance->id }}">
-                          <a id="cash-advance-link" href="{{ route('portal.cash-advances.show', vaultin($pr->cashAdvance->code)) }}"><i class="ti ti-external-link me-1"></i>{{ $pr->cashAdvance->code }}</a>
+                          <a id="cash-advance-link" href="{{ route('portal.cash-advances.show', encrypt($pr->cashAdvance->code)) }}"><i class="ti ti-external-link me-1"></i>{{ $pr->cashAdvance->code }}</a>
                         </td>
                       </tr>
                     @elseif($pr->type == 'pca' && $pr->projectCashAdvance)
@@ -52,7 +52,7 @@
                         <td class="col-3"><label class="form-label mb-0">Related PCALF Entry:</label></td>
                         <td class="col">
                           <input type="hidden" name="project_cash_advance_id" value="{{ $pr->projectCashAdvance->id }}">
-                          <a id="cash-advance-link" href="{{ route('portal.project-cash-advances.show', vaultin($pr->projectCashAdvance->code)) }}"><i class="ti ti-external-link me-1"></i>{{ $pr->projectCashAdvance->code }}</a>
+                          <a id="cash-advance-link" href="{{ route('portal.project-cash-advances.show', encrypt($pr->projectCashAdvance->code)) }}"><i class="ti ti-external-link me-1"></i>{{ $pr->projectCashAdvance->code }}</a>
                         </td>
                       </tr>
                     @endif
@@ -493,7 +493,7 @@
             @if($pr->cashVoucher)
               @include('_particles.related-voucher', [
                 'entity' => 'Cash Voucher',
-                'url' => route('portal.cash-vouchers.show', vaultin($pr->cashVoucher->code)),
+                'url' => route('portal.cash-vouchers.show', encrypt($pr->cashVoucher->code)),
                 'voucher' => $pr->cashVoucher
               ])
             @else
@@ -510,7 +510,7 @@
             @if($pr->checkVoucher)
               @include('_particles.related-voucher', [
                 'entity' => 'Check Voucher',
-                'url' => route('portal.check-vouchers.show', vaultin($pr->checkVoucher->code)),
+                'url' => route('portal.check-vouchers.show', encrypt($pr->checkVoucher->code)),
                 'voucher' => $pr->checkVoucher
               ])
             @else
@@ -527,7 +527,7 @@
             @if($pr->pettyCashVoucher)
               @include('_particles.related-voucher', [
                 'entity' => 'Petty Cash Voucher',
-                'url' => route('portal.petty-cash-vouchers.show', vaultin($pr->pettyCashVoucher->code)),
+                'url' => route('portal.petty-cash-vouchers.show', encrypt($pr->pettyCashVoucher->code)),
                 'voucher' => $pr->pettyCashVoucher
               ])
             @else
@@ -544,7 +544,7 @@
             @if($pr->telexVoucher)
               @include('_particles.related-voucher', [
                 'entity' => 'Telex Voucher',
-                'url' => route('portal.telex-vouchers.show', vaultin($pr->telexVoucher->code)),
+                'url' => route('portal.telex-vouchers.show', encrypt($pr->telexVoucher->code)),
                 'voucher' => $pr->telexVoucher
               ])
             @else

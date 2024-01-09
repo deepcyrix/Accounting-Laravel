@@ -11,7 +11,7 @@ class CustomerController extends Controller
     public function show(Request $request, $cipher)
     {
         $organization = auser()->organization;
-        $decipher = vaultout($cipher);
+        $decipher = decrypt($cipher);
         $customer = Customer::where('code', $decipher)->with('invoices')->first();
         $invoices = $customer->invoices()->where('category', 'progress-billing')->paginate(10);
 

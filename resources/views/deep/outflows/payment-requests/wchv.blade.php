@@ -41,7 +41,7 @@
                         <td class="col-4 trlabel ps-2">Related CHV Entry:</td>
                         <td class="col-8 p-1">
                           <input type="hidden" name="check_voucher_id" value="{{ $chv->id }}">
-                          <a href="{{ route('deep.check-vouchers.show', vaultin($chv->code)) }}"><i class="ti ti-external-link me-1"></i>{{ $chv->code }}</a>
+                          <a href="{{ route('deep.check-vouchers.show', encrypt($chv->code)) }}"><i class="ti ti-external-link me-1"></i>{{ $chv->code }}</a>
                         </td>
                       </tr>
                       <tr id="ca-widget" style="display:none;">

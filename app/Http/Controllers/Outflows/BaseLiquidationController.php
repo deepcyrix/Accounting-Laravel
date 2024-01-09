@@ -133,7 +133,7 @@ class BaseLiquidationController extends Controller
         Notification::send($advanceEntry->creator, new StatusChangedNotification($advanceEntry));
 
         return redirect()
-            ->route($this->getReturnPath('show'), vaultin($request->ca_code))
+            ->route($this->getReturnPath('show'), encrypt($request->ca_code))
             ->withSuccess("$this->ucModuleSingle form successfully associated.");
     }
 

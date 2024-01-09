@@ -25,7 +25,7 @@
           <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $advanceEntry->id }}">
           </td>
           <td class="text-primary">
-            <a href="{{ route('portal.cash-advances.show', vaultin($advanceEntry->code)) }}">{{ $advanceEntry->code }}</a>
+            <a href="{{ route('portal.cash-advances.show', encrypt($advanceEntry->code)) }}">{{ $advanceEntry->code }}</a>
           </td>
           <td>
             @switch($advanceEntry->status)
@@ -73,7 +73,7 @@
           <td>
             @if($advanceEntry->paymentRequest)
             <strong>
-              <a href="{{ route('portal.payment-requests.show', vaultin($advanceEntry->paymentRequest->code)) }}">{{ $advanceEntry->paymentRequest->code }}</a>
+              <a href="{{ route('portal.payment-requests.show', encrypt($advanceEntry->paymentRequest->code)) }}">{{ $advanceEntry->paymentRequest->code }}</a>
             </strong>
             @else
             -
@@ -92,7 +92,7 @@
               <span class="text-nowrap">
                 @if($advanceEntry->status == 'draft')
                   @can('update cashadvances')
-                  <a href="{{ route('portal.cash-advances.edit', vaultin($advanceEntry->code)) }}" class="me-1">
+                  <a href="{{ route('portal.cash-advances.edit', encrypt($advanceEntry->code)) }}" class="me-1">
                     <i class="ti ti-edit"></i>
                   </a>
                   @endcan
@@ -108,7 +108,7 @@
               </a>
               <ul class="dropdown-menu dropdown-menu-end">
                 <li>
-                  <a class="dropdown-item" href=" {{ route('portal.cash-advances.show', vaultin($advanceEntry->code)) }}">
+                  <a class="dropdown-item" href=" {{ route('portal.cash-advances.show', encrypt($advanceEntry->code)) }}">
                     <i class="ti ti-eye me-1"></i>View Details
                   </a>
                 </li>

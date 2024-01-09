@@ -31,7 +31,7 @@
       @foreach(auser()->organizations as $userOrg)
         @if($userOrg->id != auser()->active_organization_id)
           <span data-bs-toggle="tooltip" data-bs-placement="left" title="" data-bs-original-title="Set As Active">
-            <a href="{{ route('portal.company.activate', vaultin($userOrg->code)) }}" class="dropdown-item">
+            <a href="{{ route('portal.company.activate', encrypt($userOrg->code)) }}" class="dropdown-item">
               <i class="ti ti-building-skyscraper me-1"></i>
               <strong>{{ $userOrg->name }}</strong>
             </a>

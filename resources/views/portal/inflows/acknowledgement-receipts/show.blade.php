@@ -72,18 +72,18 @@
         <div class="card-body row m-1">
           <div class="col-12">
             <div class="d-grid gap-2">
-              <a href="{{ route('portal.acknowledgement-receipts.edit', vaultin($receipt->code)) }}" class="btn btn-outline-primary mb-1"><i class="ti ti-edit icon"></i> <span>Edit Receipt</span></a>
+              <a href="{{ route('portal.acknowledgement-receipts.edit', encrypt($receipt->code)) }}" class="btn btn-outline-primary mb-1"><i class="ti ti-edit icon"></i> <span>Edit Receipt</span></a>
             </div>
           </div>
         </div>
       </div>
       @if(!$receipt->hasFormFile())
         @include('_partials.forms.file-upload', [
-          'url' => route('portal.acknowledgement-receipts.upload', vaultin($receipt->code)),
+          'url' => route('portal.acknowledgement-receipts.upload', encrypt($receipt->code)),
           'entity' => 'Acknowledgement Receipt'
         ])
       @endif
-    
+
 
       @include('_partials.multiple-uploads', [
         'folder' => 'Inflows',

@@ -249,7 +249,7 @@
         @if($invoice->sales_order_id)
         <div class="col-md-6 col-lg-12">
           @include('_particles.related-order', [
-            'url' => route('deep.job-orders.show', vaultin($invoice->salesOrder->code)),
+            'url' => route('deep.job-orders.show', encrypt($invoice->salesOrder->code)),
             'order' => $invoice->salesOrder
           ])
         </div>

@@ -16,7 +16,7 @@ class BankAccountsTableSeeder extends Seeder
             DB::table('bank_accounts')->insert([
                 'organization_id' => 1,
                 'bank_id' => $faker->numberBetween(1, 47),
-                'account_number' => vaultin($faker->bankAccountNumber),
+                'account_number' => encrypt($faker->bankAccountNumber),
                 'routing_number' => $faker->optional()->bankRoutingNumber,
                 'account_type_id' => $faker->numberBetween(1, 5),
                 'currency_id' => 111,

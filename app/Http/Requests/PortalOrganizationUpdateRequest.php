@@ -25,7 +25,7 @@ class PortalOrganizationUpdateRequest extends FormRequest
      */
     public function rules()
     {
-        $organization = Organization::find(vaultout($this->org_id));
+        $organization = Organization::find(decrypt($this->org_id));
         $rules = [
             'organization_name' => ['required', 'max:255'],
             'tin' => ['required', 'string', 'max:40'],

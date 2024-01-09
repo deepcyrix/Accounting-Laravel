@@ -22,7 +22,7 @@
           <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $item->id }}">
           </td>
           <td class="text-primary">
-            <a class="show-record" href="{{ route('deep.acknowledgement-receipts.show', vaultin($item->code)) }}">{{ $item->code }}</a>
+            <a class="show-record" href="{{ route('deep.acknowledgement-receipts.show', encrypt($item->code)) }}">{{ $item->code }}</a>
           </td>
           <td style="max-width: 300px;">
             {{ substr($item->received_from, 0, 20).'...' }}
@@ -52,7 +52,7 @@
             <!-- Start of Index Actions -->
             <span class="text-nowrap">
               @can('update acknowledgmentreceipts')
-              <a class="me-1 update-record" data-id="{{ $item->id }}" href="{{route('deep.acknowledgement-receipts.edit',vaultin($item->code))}}" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
+              <a class="me-1 update-record" data-id="{{ $item->id }}" href="{{route('deep.acknowledgement-receipts.edit',encrypt($item->code))}}" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
               </a>
               @endcan
               @can('delete acknowledgmentreceipts')
@@ -66,7 +66,7 @@
             </a>
             <ul class="dropdown-menu dropdown-menu-end">
               <li>
-                <a class="dropdown-item" href=" {{ route('deep.acknowledgement-receipts.show', vaultin($item->code)) }}">
+                <a class="dropdown-item" href=" {{ route('deep.acknowledgement-receipts.show', encrypt($item->code)) }}">
                   <i class="ti ti-eye me-1"></i>View Details
                 </a>
               </li>

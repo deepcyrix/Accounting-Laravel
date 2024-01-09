@@ -98,7 +98,7 @@ class OrganizationController extends Controller
 
     public function show(Request $request, $cipher)
     {
-        $organization = Organization::whereCode(vaultout($cipher))->first();
+        $organization = Organization::whereCode(decrypt($cipher))->first();
         $this->authorize('view', $organization);
 
         return view('deep.organizations.show', compact('organization', 'cipher'));
@@ -106,7 +106,7 @@ class OrganizationController extends Controller
 
     public function showSubOrgs(Request $request, $cipher)
     {
-        $organization = Organization::with(['children.industry', 'children' => fn ($q) => $q->withCount('users')])->whereCode(vaultout($cipher))->first();
+        $organization = Organization::with(['children.industry', 'children' => fn ($q) => $q->withCount('users')])->whereCode(decrypt($cipher))->first();
         $this->authorize('view', $organization);
 
         return view('deep.organizations.suborgs', compact('organization', 'cipher'));
@@ -114,7 +114,7 @@ class OrganizationController extends Controller
 
     public function showSubApps($cipher)
     {
-        $organization = Organization::with('platforms')->whereCode(vaultout($cipher))->first();
+        $organization = Organization::with('platforms')->whereCode(decrypt($cipher))->first();
 
         return view('deep.organizations.sub-apps', compact('organization', 'cipher'));
     }

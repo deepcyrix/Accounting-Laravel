@@ -7,12 +7,12 @@
         </div>
         @if(auser()->type == 'deepend')
         <a href="{{ route('core.media-files.index', [
-          'folder'=> $folder, 'model'=> class_basename($model),'id' => vaultin($model->code)
+          'folder'=> $folder, 'model'=> class_basename($model),'id' => encrypt($model->code)
         ]) }}"
         class="btn btn-outline-primary">Upload</a>
         @else
         <a href="{{ route(userSide() .'.media-files.index', [
-          'folder'=> $folder, 'model'=> class_basename($model),'id' => vaultin($model->code)
+          'folder'=> $folder, 'model'=> class_basename($model),'id' => encrypt($model->code)
         ]) }}"
         class="btn btn-outline-primary">Upload</a>
         @endif

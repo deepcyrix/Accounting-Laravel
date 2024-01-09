@@ -99,8 +99,8 @@ class PaymentRequestController extends Controller
             ->whereStatus('uploaded')->get();
 
         if ($request->has('caid') && $request->has('model_type')) {
-            $code = vaultout($request->caid);
-            $modelType = $request->model_type ? vaultout($request->model_type) : null;
+            $code = decrypt($request->caid);
+            $modelType = $request->model_type ? decrypt($request->model_type) : null;
 
             $modelTypeMapping = [
                 'CashAdvance' => CashAdvance::class,
@@ -128,7 +128,7 @@ class PaymentRequestController extends Controller
                 }
             } else {
                 return redirect()
-                    // ->route($this->getReturnPath('show'), vaultin($request->caid))
+                    // ->route($this->getReturnPath('show'), encrypt($request->caid))
                     ->back()
                     ->withDanger("Cannot create $this->ucModuleSingle for this entry.");
             }
@@ -281,7 +281,7 @@ class PaymentRequestController extends Controller
                 tracelog($pr, 'drafted');
 
                 return redirect()
-                    ->route($this->getReturnPath('show'), vaultin($pr->code))
+                    ->route($this->getReturnPath('show'), encrypt($pr->code))
                     ->withSuccess($status->remarks);
             } else {
                 $status = new StatusFlag([
@@ -293,7 +293,7 @@ class PaymentRequestController extends Controller
                 tracelog($pr, 'saved for printing');
 
                 return redirect()
-                    ->route($this->getReturnPath('show'), vaultin($pr->code))
+                    ->route($this->getReturnPath('show'), encrypt($pr->code))
                     ->withSuccess($status->remarks);
             }
         } catch (\Exception $e) {
@@ -308,7 +308,7 @@ class PaymentRequestController extends Controller
     public function show(Request $request, $cipher)
     {
         $organization = $this->getOrganization();
-        $pr = $this->moduleClass::organizationWide()->whereCode(vaultout($cipher))->first();
+        $pr = $this->moduleClass::organizationWide()->whereCode(decrypt($cipher))->first();
         $this->authorize('view', $pr, $this->moduleClass);
 
         if ($pr && $pr->organization_id == auser()->active_organization_id) {
@@ -366,7 +366,7 @@ class PaymentRequestController extends Controller
         ];
 
         $pr = $this->moduleClass::organizationWide()
-            ->whereCode(vaultout($cipher))
+            ->whereCode(decrypt($cipher))
             ->lockForUpdate()->first();
         $this->authorize('update', $pr, $this->moduleClass);
 
@@ -399,7 +399,7 @@ class PaymentRequestController extends Controller
         ];
 
         $pr = $this->moduleClass::organizationWide()
-            ->whereCode(vaultout($cipher))->first();
+            ->whereCode(decrypt($cipher))->first();
         $this->authorize('update', $pr, $this->moduleClass);
 
         $taxCodes = TaxCode::all();
@@ -424,7 +424,7 @@ class PaymentRequestController extends Controller
         try {
             $organization = $this->getOrganization();
             $pr = $this->moduleClass::organizationWide()
-                ->where('code', vaultout($cipher))->first();
+                ->where('code', decrypt($cipher))->first();
             $this->authorize('update', $pr, $this->moduleClass);
             $pr->organization_id = $organization->id;
             $pr->creator_id = auser()->id;
@@ -536,7 +536,7 @@ class PaymentRequestController extends Controller
                 tracelog($pr, 'drafted');
 
                 return redirect()
-                    ->route($this->getReturnPath('show'), vaultin($pr->code))
+                    ->route($this->getReturnPath('show'), encrypt($pr->code))
                     ->withSuccess($status->remarks);
             } else {
                 $status = new StatusFlag([
@@ -548,7 +548,7 @@ class PaymentRequestController extends Controller
                 tracelog($pr, 'saved for printing');
 
                 return redirect()
-                    ->route($this->getReturnPath('show'), vaultin($pr->code))
+                    ->route($this->getReturnPath('show'), encrypt($pr->code))
                     ->withSuccess($status->remarks);
             }
         } catch (\Exception $e) {
@@ -569,7 +569,7 @@ class PaymentRequestController extends Controller
         try {
             $organization = $this->getOrganization();
             $pr = $this->moduleClass::organizationWide()
-                ->where('code', vaultout($cipher))->first();
+                ->where('code', decrypt($cipher))->first();
             $this->authorize('update', $pr, $this->moduleClass);
             $pr->organization_id = $organization->id;
             $pr->creator_id = auser()->id;
@@ -672,7 +672,7 @@ class PaymentRequestController extends Controller
             DB::commit();
 
             return redirect()
-                ->route($this->getReturnPath('show'), vaultin($pr->code))
+                ->route($this->getReturnPath('show'), encrypt($pr->code))
                 ->withSuccess("Successfully updated the $this->ucModuleSingle entry");
         } catch (\Exception $e) {
             DB::rollback();
@@ -685,7 +685,7 @@ class PaymentRequestController extends Controller
 
     public function submit($cipher)
     {
-        $pr = $this->moduleClass::whereCode(vaultout($cipher))->firstOrFail();
+        $pr = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
         if ($pr && $pr->creator_id == auser()->id) {
             $status = new StatusFlag([
                 'name' => 'For Printing',
@@ -698,7 +698,7 @@ class PaymentRequestController extends Controller
         }
 
         return redirect()
-            ->route($this->getReturnPath('show'), vaultin($pr->code))
+            ->route($this->getReturnPath('show'), encrypt($pr->code))
             ->withSuccess("$this->ucModuleSingle Entry has been submitted for printing.");
     }
 
@@ -710,7 +710,7 @@ class PaymentRequestController extends Controller
 
         DB::beginTransaction();
         try {
-            $pr = $this->moduleClass::whereCode(vaultout($cipher))->firstOrFail();
+            $pr = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
             if ($pr && $pr->creator_id == auser()->id) {
                 $uuid = Str::uuid();
                 if (request()->hasFile('entity_upload_file')) {
@@ -764,7 +764,7 @@ class PaymentRequestController extends Controller
 
         DB::beginTransaction();
         try {
-            $pr = $this->moduleClass::whereCode(vaultout($cipher))->firstOrFail();
+            $pr = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
             if ($pr && $pr->creator_id == auser()->id) {
                 $uuid = Str::uuid();
                 if (request()->hasFile('entity_upload_file')) {
@@ -818,7 +818,7 @@ class PaymentRequestController extends Controller
 
         DB::beginTransaction();
         try {
-            $pr = $this->moduleClass::whereCode(vaultout($cipher))->firstOrFail();
+            $pr = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
             if ($pr && $pr->creator_id == auser()->id) {
                 $uuid = Str::uuid();
                 if (request()->hasFile('entity_upload_file')) {
@@ -865,7 +865,7 @@ class PaymentRequestController extends Controller
 
     public function approve($cipher)
     {
-        $pr = $this->moduleClass::whereCode(vaultout($cipher))->firstOrFail();
+        $pr = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
         if ($pr) {
             $status = new StatusFlag([
                 'name' => 'Closed',
@@ -882,7 +882,7 @@ class PaymentRequestController extends Controller
 
     public function review(PrfReviewRequest $request, $cipher)
     {
-        $pr = $this->moduleClass::whereCode(vaultout($cipher))->firstOrFail();
+        $pr = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
         if ($pr) {
             $count = count($request->exp_item_group);
             switch($pr->type) {

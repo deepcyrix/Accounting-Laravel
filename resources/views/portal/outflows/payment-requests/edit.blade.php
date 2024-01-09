@@ -20,7 +20,7 @@
       <div class="col-lg-9 mb-3">
         <div class="row">
           <div class="card card-lg">
-            <form id="prf-form" class="needs-validation" novalidate action="{{ route('portal.payment-requests.update',vaultin($pr->code)) }}" method="POST" enctype="multipart/form-data">
+            <form id="prf-form" class="needs-validation" novalidate action="{{ route('portal.payment-requests.update',encrypt($pr->code)) }}" method="POST" enctype="multipart/form-data">
               @csrf
               @method('PATCH')
               <div class="card-body p-3">

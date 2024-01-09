@@ -202,7 +202,7 @@ class InterfaceController extends Controller
         if ($terms?->count() < 1) {
             return response()->json([
                 'project' => $project,
-                'cipher' => vaultin($project->code),
+                'cipher' => encrypt($project->code),
                 'message' => 'No Project terms found. Please add term..',
             ]);
         }
@@ -210,14 +210,14 @@ class InterfaceController extends Controller
         if ($serviceItems?->count() < 1) {
             return response()->json([
                 'project' => $project,
-                'cipher' => vaultin($project->code),
+                'cipher' => encrypt($project->code),
                 'message' => 'No Project service items found. Please add..',
             ]);
         }
 
         return response()->json([
             'project' => $project,
-            'cipher' => vaultin($project->code),
+            'cipher' => encrypt($project->code),
             'terms' => $terms,
             'serviceItems' => $serviceItems,
         ]);

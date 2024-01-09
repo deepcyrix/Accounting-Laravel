@@ -111,7 +111,7 @@ class CashAdvanceController extends Controller
                 'submitted' => 'Cash Advance entry saved for printing!',
             ];
 
-            return redirect()->route('deep.cash-advances.show', vaultin($advanceEntry->code))->withSuccess($status_msg[$request->status]);
+            return redirect()->route('deep.cash-advances.show', encrypt($advanceEntry->code))->withSuccess($status_msg[$request->status]);
         } catch (\Exception $e) {
             DB::rollback();
 
@@ -163,7 +163,7 @@ class CashAdvanceController extends Controller
                 'submitted' => 'Cash Advance entry saved for printing!',
             ];
 
-            return redirect()->route('deep.cash-advances.show', vaultin($advanceEntry->code))->withSuccess($status_msg[$request->status]);
+            return redirect()->route('deep.cash-advances.show', encrypt($advanceEntry->code))->withSuccess($status_msg[$request->status]);
         } catch (\Exception $e) {
             DB::rollback();
 
@@ -175,7 +175,7 @@ class CashAdvanceController extends Controller
     public function show(Request $request, $cipher)
     {
         $organization = auser()->organization;
-        $advanceEntry = CashAdvance::organizationWide()->where('code', vaultout($cipher))->first();
+        $advanceEntry = CashAdvance::organizationWide()->where('code', decrypt($cipher))->first();
         $this->authorize('view', $advanceEntry, CashAdvance::class);
 
         if ($advanceEntry && $advanceEntry->organization_id == auser()->active_organization_id) {
@@ -229,7 +229,7 @@ class CashAdvanceController extends Controller
             ['name'=> 'Edit Cash Advance Entry for ' . $organization->name],
         ];
 
-        $cashAdvance = CashAdvance::organizationWide()->whereCode(vaultout($cipher))->first();
+        $cashAdvance = CashAdvance::organizationWide()->whereCode(decrypt($cipher))->first();
         $this->authorize('update', $cashAdvance, CashAdvance::class);
         if ($cashAdvance && $cashAdvance->status == 'draft' && $cashAdvance->organization_id == auser()->active_organization_id) {
             return view('deep.outflows.cash-advances.edit', compact('breadcrumbs', 'organization', 'cashAdvance', 'cipher'));
@@ -244,7 +244,7 @@ class CashAdvanceController extends Controller
         DB::beginTransaction();
         try {
             $organization = auser()->organization;
-            $advanceEntry = CashAdvance::organizationWide()->whereCode(vaultout($cipher))->first();
+            $advanceEntry = CashAdvance::organizationWide()->whereCode(decrypt($cipher))->first();
             $this->authorize('update', $advanceEntry, CashAdvance::class);
             $advanceEntry->request_date = $request->request_date;
             $advanceEntry->requestor = $request->requestor;
@@ -299,7 +299,7 @@ class CashAdvanceController extends Controller
 
     public function submit($cipher)
     {
-        $advanceEntry = CashAdvance::whereCode(vaultout($cipher))->firstOrFail();
+        $advanceEntry = CashAdvance::whereCode(decrypt($cipher))->firstOrFail();
         if ($advanceEntry && $advanceEntry->creator_id == auser()->id) {
             $advanceEntry->status = 'submitted';
             $advanceEntry->submitted_date = date('Y-m-d H:i:s');
@@ -308,7 +308,7 @@ class CashAdvanceController extends Controller
             Notification::send($advanceEntry->creator, new StatusChangedNotification($advanceEntry));
         }
 
-        return redirect()->route('deep.cash-advances.show', vaultin($advanceEntry->code))->withSuccess('Cash Advance Entry has been submitted for printing.');
+        return redirect()->route('deep.cash-advances.show', encrypt($advanceEntry->code))->withSuccess('Cash Advance Entry has been submitted for printing.');
     }
 
     public function upload(Request $request, $cipher)
@@ -319,7 +319,7 @@ class CashAdvanceController extends Controller
 
         DB::beginTransaction();
         try {
-            $advanceEntry = CashAdvance::whereCode(vaultout($cipher))->firstOrFail();
+            $advanceEntry = CashAdvance::whereCode(decrypt($cipher))->firstOrFail();
             if ($advanceEntry && $advanceEntry->creator_id == auser()->id) {
                 $advanceEntry->status = 'uploaded';
                 $advanceEntry->uploaded_date = date('Y-m-d H:i:s');
@@ -361,7 +361,7 @@ class CashAdvanceController extends Controller
     public function liquidize($cipher)
     {
         $organization = auser()->organization;
-        $cashAdvance = CashAdvance::whereCode(vaultout($cipher))->firstOrFail();
+        $cashAdvance = CashAdvance::whereCode(decrypt($cipher))->firstOrFail();
 
         if ($cashAdvance && $cashAdvance->organization_id == auser()->active_organization_id) {
             if ($cashAdvance->status != 'uploaded') {
@@ -392,7 +392,7 @@ class CashAdvanceController extends Controller
 
     public function approve($cipher)
     {
-        $advanceEntry = CashAdvance::whereCode(vaultout($cipher))->firstOrFail();
+        $advanceEntry = CashAdvance::whereCode(decrypt($cipher))->firstOrFail();
         if ($advanceEntry && $advanceEntry->creator_id == auser()->id) {
             $advanceEntry->status = 'approved';
             $advanceEntry->approved_date = date('Y-m-d H:i:s');

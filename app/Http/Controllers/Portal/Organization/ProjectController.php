@@ -44,7 +44,7 @@ class ProjectController extends Controller
             'remarks' => 'nullable|string',
         ]);
 
-        $project = Project::whereCode(vaultout($cipher))->first();
+        $project = Project::whereCode(decrypt($cipher))->first();
         if ($project) {
             $project->name = $request->name;
             $project->customer_id = $request->customer_id;
@@ -65,7 +65,7 @@ class ProjectController extends Controller
     public function show(Request $request, $cipher)
     {
         $organization = auser()->organization;
-        $decipher = vaultout($cipher);
+        $decipher = decrypt($cipher);
         $project = Project::where('code', $decipher)->with('invoices')->first();
         $invoices = $project->invoices()?->categoryWide('progress-billing')->paginate(10);
         $invoicesx = $project->invoices()?->categoryWide('progress-billing')->get();
@@ -163,7 +163,7 @@ class ProjectController extends Controller
             'sig_contractors' => 'nullable|array|min:1',
         ]);
 
-        $project = Project::whereCode(vaultout($cipher))->firstOrFail();
+        $project = Project::whereCode(decrypt($cipher))->firstOrFail();
         if ($request->source == 'info') {
             $project->name = $request->name;
             $project->status = $request->status;
@@ -207,7 +207,7 @@ class ProjectController extends Controller
 
     protected function uploadForm($cipher, $isForm = true, $remarks = null)
     {
-        $project = Project::whereCode(vaultout($cipher))->firstOrFail();
+        $project = Project::whereCode(decrypt($cipher))->firstOrFail();
         if ($project) {
             $uuid = Str::uuid();
             if (request()->hasFile('entity_upload_file')) {

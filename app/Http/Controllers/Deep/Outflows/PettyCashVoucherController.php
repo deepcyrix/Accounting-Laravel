@@ -61,7 +61,7 @@ class PettyCashVoucherController extends Controller
         $pr = null;
         $prid = null;
         if ($request->prid) {
-            $pr = PaymentRequest::whereCode(vaultout($request->prid))->first();
+            $pr = PaymentRequest::whereCode(decrypt($request->prid))->first();
             $prid = $pr->id;
         }
 
@@ -139,7 +139,7 @@ class PettyCashVoucherController extends Controller
                 'submitted' => 'Petty Cash Voucher entry saved and is submitted for review!',
             ];
 
-            return redirect()->route('deep.petty-cash-vouchers.show', vaultin($pcv->code))->withSuccess($status_msg[$request->status]);
+            return redirect()->route('deep.petty-cash-vouchers.show', encrypt($pcv->code))->withSuccess($status_msg[$request->status]);
         } catch (\Exception $e) {
             DB::rollback();
 
@@ -151,7 +151,7 @@ class PettyCashVoucherController extends Controller
     public function show($cipher)
     {
         $organization = auser()->organization;
-        $cv = PettyCashVoucher::organizationWide()->whereCode(vaultout($cipher))->first();
+        $cv = PettyCashVoucher::organizationWide()->whereCode(decrypt($cipher))->first();
         $this->authorize('view', $cv, PettyCashVoucher::class);
 
         if ($cv && $cv->organization_id == auser()->active_organization_id) {
@@ -210,11 +210,11 @@ class PettyCashVoucherController extends Controller
         $pr = null;
         $prid = null;
         if ($request->prid) {
-            $pr = PaymentRequest::whereCode(vaultout($request->prid))->first();
+            $pr = PaymentRequest::whereCode(decrypt($request->prid))->first();
             $prid = $pr->id;
         }
 
-        $pcv = PettyCashVoucher::organizationWide()->whereCode(vaultout($cipher))->first();
+        $pcv = PettyCashVoucher::organizationWide()->whereCode(decrypt($cipher))->first();
         $this->authorize('update', $pcv, PettyCashVoucher::class);
 
         if ($pcv && $pcv->status == 'draft' && $pcv->organization_id == auser()->active_organization_id) {
@@ -233,7 +233,7 @@ class PettyCashVoucherController extends Controller
         DB::beginTransaction();
         try {
             $organization = auser()->organization;
-            $pcv = PettyCashVoucher::organizationWide()->whereCode(vaultout($cipher))->first();
+            $pcv = PettyCashVoucher::organizationWide()->whereCode(decrypt($cipher))->first();
             $this->authorize('update', $pcv, PettyCashVoucher::class);
 
             $pcv->payment_request_id = $request->prid ?? null;
@@ -315,7 +315,7 @@ class PettyCashVoucherController extends Controller
                 'submitted' => 'Petty Cash Voucher entry saved and is submitted for review!',
             ];
 
-            return redirect()->route('deep.petty-cash-vouchers.show', vaultin($pcv->code))->withSuccess($status_msg[$request->status]);
+            return redirect()->route('deep.petty-cash-vouchers.show', encrypt($pcv->code))->withSuccess($status_msg[$request->status]);
         } catch (\Exception $e) {
             DB::rollback();
 
@@ -330,7 +330,7 @@ class PettyCashVoucherController extends Controller
             'entity_upload_file' => 'required|file|max:5120|mimes:pdf',
         ]);
 
-        $cv = PettyCashVoucher::whereCode(vaultout($cipher))->firstOrFail();
+        $cv = PettyCashVoucher::whereCode(decrypt($cipher))->firstOrFail();
         if ($cv && $cv->creator_id == auser()->id) {
             $cv->status = 'uploaded';
             $cv->uploaded_date = date('Y-m-d H:i:s');
@@ -365,7 +365,7 @@ class PettyCashVoucherController extends Controller
 
     public function approve($cipher)
     {
-        $cv = PettyCashVoucher::whereCode(vaultout($cipher))->firstOrFail();
+        $cv = PettyCashVoucher::whereCode(decrypt($cipher))->firstOrFail();
         if ($cv && $cv->creator_id == auser()->id) {
             $cv->status = 'approved';
             $cv->approved_date = date('Y-m-d H:i:s');
@@ -507,7 +507,7 @@ class PettyCashVoucherController extends Controller
 
     public function submit($cipher)
     {
-        $cv = PettyCashVoucher::whereCode(vaultout($cipher))->firstOrFail();
+        $cv = PettyCashVoucher::whereCode(decrypt($cipher))->firstOrFail();
         if ($cv && $cv->creator_id == auser()->id) {
             $cv->status = 'submitted';
             $cv->submitted_date = date('Y-m-d H:i:s');
@@ -516,6 +516,6 @@ class PettyCashVoucherController extends Controller
             Notification::send($cv->creator, new StatusChangedNotification($cv));
         }
 
-        return redirect()->route('deep.petty-cash-vouchers.show', vaultin($cv->code))->withSuccess('Check Voucher Entry has been submitted for printing.');
+        return redirect()->route('deep.petty-cash-vouchers.show', encrypt($cv->code))->withSuccess('Check Voucher Entry has been submitted for printing.');
     }
 }

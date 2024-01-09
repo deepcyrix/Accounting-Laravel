@@ -21,7 +21,7 @@
           <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $item->id }}">
           </td>
           <td class="text-primary">
-            <a class="show-record" href="{{ route('portal.service-invoices.show',vaultin($item->code)) }}">{{ $item->code }}</a>
+            <a class="show-record" href="{{ route('portal.service-invoices.show',encrypt($item->code)) }}">{{ $item->code }}</a>
           </td>
           <td class="text-start">
             @switch($item->currentStatus()->name)
@@ -68,7 +68,7 @@
                 @can('update invoices')
                 <a class="me-1 update-record" data-id="{{ $item->id }}"
                   href="
-                  {{ route('portal.service-invoices.edit',vaultin($item->code)) }}
+                  {{ route('portal.service-invoices.edit',encrypt($item->code)) }}
                   "
                   role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
                 </a>
@@ -85,7 +85,7 @@
             </a>
             <ul class="dropdown-menu dropdown-menu-end">
               <li>
-                <a class="dropdown-item" href="{{ route('portal.service-invoices.show',vaultin($item->code)) }}">
+                <a class="dropdown-item" href="{{ route('portal.service-invoices.show',encrypt($item->code)) }}">
                   <i class="ti ti-eye me-1"></i>View Details
                 </a>
               </li>

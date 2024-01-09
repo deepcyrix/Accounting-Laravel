@@ -23,7 +23,7 @@ class BankAccountFactory extends Factory
     public function definition()
     {
         return [
-            'account_number' => vaultin($this->faker->bankAccountNumber),
+            'account_number' => encrypt($this->faker->bankAccountNumber),
             'label' => $this->faker->text(20),
             'organization_id' => 1,
             'bank_id' => $this->faker->numberBetween(1, 20),

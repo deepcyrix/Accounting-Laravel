@@ -213,7 +213,7 @@ class FundAccountController extends Controller
             'date' => 'required|date',
         ]);
 
-        $bb = FundBalance::accountWide(vaultout($request->fund_account_id))
+        $bb = FundBalance::accountWide(decrypt($request->fund_account_id))
             ->where('remarks', 'beginning balance')->first();
 
         if ($bb) {

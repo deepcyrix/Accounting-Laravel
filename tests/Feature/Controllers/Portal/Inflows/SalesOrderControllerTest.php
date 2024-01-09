@@ -175,8 +175,8 @@ class SalesOrderControllerTest extends TestCase
             'entity_upload_file' => $pdfFile,
         ];
 
-        $response = $this->post(route('portal.sales-orders.upload', vaultin($order->code)), $data);
+        $response = $this->post(route('portal.sales-orders.upload', encrypt($order->code)), $data);
         $this->assertFileExists(storage_path('app/sales-orders/' . $order->organization->code . '/' . $order->attachments()->first()->name));
-        //$response->assertRedirect(route('portal.sales-orders.show',vaultin($order->code)));
+        //$response->assertRedirect(route('portal.sales-orders.show',encrypt($order->code)));
     }
 }

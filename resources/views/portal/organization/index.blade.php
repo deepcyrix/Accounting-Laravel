@@ -64,10 +64,10 @@
               </div>
             </div>
             <h3 class="card-title mt-4 text-primary">Billing Information</h3>
-            <form class="row g-3 mb-3" action="{{ route('portal.organization.update', vaultin($organization->id)) }}" method="POST">
+            <form class="row g-3 mb-3" action="{{ route('portal.organization.update', encrypt($organization->id)) }}" method="POST">
               @csrf
               @method('PUT')
-              <input type="hidden" name="org_id" value="{{ vaultin($organization->id) }}">
+              <input type="hidden" name="org_id" value="{{ encrypt($organization->id) }}">
 
               <div class="col-12 col-md-6 px-3">
                 <div class="form-group mb-2">

@@ -39,7 +39,7 @@
 <div class="d-flex justify-content-center">
   <div class="card p-3 m-5 mt-4 mb-4" style="width:70%">
     <div class="container-fluid">
-      {{-- <a href="{{ route(userSide().'.'.underscoreToDash(method_exists($modelClass,'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()).'.show', vaultin($modelClass->code)) }}" class="btn btn-primary">
+      {{-- <a href="{{ route(userSide().'.'.underscoreToDash(method_exists($modelClass,'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()).'.show', encrypt($modelClass->code)) }}" class="btn btn-primary">
         Go Back
       </a> --}}
       <form action="">
@@ -54,7 +54,7 @@
               </svg>
               Drop Files Here To Upload
               </div>
-              
+
           </div>
         <div id="added-form">
         </div>
@@ -80,7 +80,7 @@
 
 <script>
   var myDropzone = new Dropzone("div#myDropzone", {
-    url:'{{ route("core.media-files.multipleStore", ["folder"=> $folder,"model"=> class_basename($modelClass),"id" => vaultin($modelClass->code)]) }}', // This will be the url where the action attribute
+    url:'{{ route("core.media-files.multipleStore", ["folder"=> $folder,"model"=> class_basename($modelClass),"id" => encrypt($modelClass->code)]) }}', // This will be the url where the action attribute
     autoProcessQueue: false, // false for autoprocessQueue since it will be use along with the other data
     addRemoveLinks: true,
     dictRemoveFile: "Remove", // This include the remove button

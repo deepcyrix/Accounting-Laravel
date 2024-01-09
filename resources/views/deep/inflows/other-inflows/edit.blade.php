@@ -30,7 +30,7 @@
   <div class="container-fluid px-4">
     <div class="row">
       <div class="col-lg-9 mb-3">
-        <form id="oi-form" action="{{ route('deep.other-inflows.update', vaultin($ot->code)) }}" method="POST" enctype="multipart/form-data">
+        <form id="oi-form" action="{{ route('deep.other-inflows.update', encrypt($ot->code)) }}" method="POST" enctype="multipart/form-data">
           @csrf
           @method('PATCH')
         <div class="card card-lg">

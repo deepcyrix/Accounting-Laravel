@@ -33,7 +33,7 @@
         @endphp
         <tr>
           <td class="text-primary">
-            <a class="show-record" href="{{ route(userside().'.sales-invoices.show', vaultin($item->code)) }}">{{ $item->code }}</a>
+            <a class="show-record" href="{{ route(userside().'.sales-invoices.show', encrypt($item->code)) }}">{{ $item->code }}</a>
           </td>
           <td class="text-start">{{ date('M d, Y', strtotime($item->inv_date)) }}</td>
           <td>{{ $item->customer ? ucwords($item->customer?->entry) : '-' }}</td>

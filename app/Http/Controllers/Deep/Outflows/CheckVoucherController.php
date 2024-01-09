@@ -62,7 +62,7 @@ class CheckVoucherController extends Controller
         $pr = null;
         $prid = null;
         if ($request->prid) {
-            $pr = PaymentRequest::whereCode(vaultout($request->prid))->first();
+            $pr = PaymentRequest::whereCode(decrypt($request->prid))->first();
             $prid = $pr->id;
         }
 
@@ -122,7 +122,7 @@ class CheckVoucherController extends Controller
                 'submitted' => 'Check Voucher entry saved and is submitted for review!',
             ];
 
-            return redirect()->route('deep.check-vouchers.show', vaultin($cv->code))->withSuccess($status_msg[$request->status]);
+            return redirect()->route('deep.check-vouchers.show', encrypt($cv->code))->withSuccess($status_msg[$request->status]);
         } catch (\Exception $e) {
             DB::rollback();
 
@@ -134,7 +134,7 @@ class CheckVoucherController extends Controller
     public function show($cipher)
     {
         $organization = auser()->organization;
-        $cv = CheckVoucher::organizationWide()->whereCode(vaultout($cipher))->first();
+        $cv = CheckVoucher::organizationWide()->whereCode(decrypt($cipher))->first();
         $this->authorize('view', $cv, CheckVoucher::class);
 
         if ($cv && $cv->organization_id == auser()->active_organization_id) {
@@ -195,13 +195,13 @@ class CheckVoucherController extends Controller
         $pr = null;
         $prid = null;
         if ($request->prid) {
-            $pr = PaymentRequest::whereCode(vaultout($request->prid))->first();
+            $pr = PaymentRequest::whereCode(decrypt($request->prid))->first();
             $prid = $pr->id;
         }
 
         $banks = Bank::all();
 
-        $checkVoucher = CheckVoucher::organizationWide()->whereCode(vaultout($cipher))->first();
+        $checkVoucher = CheckVoucher::organizationWide()->whereCode(decrypt($cipher))->first();
         $this->authorize('update', $checkVoucher, CheckVoucher::class);
 
         if ($checkVoucher && $checkVoucher->status == 'draft' && $checkVoucher->organization_id == auser()->active_organization_id) {
@@ -220,7 +220,7 @@ class CheckVoucherController extends Controller
         DB::beginTransaction();
         try {
             $organization = auser()->organization;
-            $cv = CheckVoucher::organizationWide()->whereCode(vaultout($cipher))->first();
+            $cv = CheckVoucher::organizationWide()->whereCode(decrypt($cipher))->first();
             $this->authorize('update', $cv, CheckVoucher::class);
 
             $cv->payment_request_id = $request->prid ?? null;
@@ -276,7 +276,7 @@ class CheckVoucherController extends Controller
                 'submitted' => 'Check Voucher entry saved and is submitted for review!',
             ];
 
-            return redirect()->route('deep.check-vouchers.show', vaultin($cv->code))->withSuccess($status_msg[$request->status]);
+            return redirect()->route('deep.check-vouchers.show', encrypt($cv->code))->withSuccess($status_msg[$request->status]);
         } catch (\Exception $e) {
             DB::rollback();
 
@@ -291,7 +291,7 @@ class CheckVoucherController extends Controller
             'entity_upload_file' => 'required|file|max:5120|mimes:pdf',
         ]);
 
-        $cv = CheckVoucher::whereCode(vaultout($cipher))->firstOrFail();
+        $cv = CheckVoucher::whereCode(decrypt($cipher))->firstOrFail();
         if ($cv && $cv->creator_id == auser()->id) {
             $cv->status = 'uploaded';
             $cv->uploaded_date = date('Y-m-d H:i:s');
@@ -327,7 +327,7 @@ class CheckVoucherController extends Controller
 
     public function approve($cipher)
     {
-        $cv = CheckVoucher::whereCode(vaultout($cipher))->firstOrFail();
+        $cv = CheckVoucher::whereCode(decrypt($cipher))->firstOrFail();
         if ($cv && $cv->creator_id == auser()->id) {
             $cv->status = 'approved';
             $cv->approved_date = date('Y-m-d H:i:s');
@@ -469,7 +469,7 @@ class CheckVoucherController extends Controller
 
     public function submit($cipher)
     {
-        $cv = CheckVoucher::whereCode(vaultout($cipher))->firstOrFail();
+        $cv = CheckVoucher::whereCode(decrypt($cipher))->firstOrFail();
         if ($cv && $cv->creator_id == auser()->id) {
             $cv->status = 'submitted';
             $cv->submitted_date = date('Y-m-d H:i:s');
@@ -478,6 +478,6 @@ class CheckVoucherController extends Controller
             Notification::send($cv->creator, new StatusChangedNotification($cv));
         }
 
-        return redirect()->route('deep.check-vouchers.show', vaultin($cv->code))->withSuccess('Check Voucher Entry has been submitted for printing.');
+        return redirect()->route('deep.check-vouchers.show', encrypt($cv->code))->withSuccess('Check Voucher Entry has been submitted for printing.');
     }
 }

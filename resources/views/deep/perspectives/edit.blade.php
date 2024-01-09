@@ -87,7 +87,7 @@
       <div class="card mb-3">
         <div class="card-body">
           <a href="#" class="dip-vEdit d-flex justify-content-end">Edit</a>
-          <form id="entity-save-form" action="{{ route('deep.settings.perspectives.update',vaultin($perspective->id)) }}" method="POST">
+          <form id="entity-save-form" action="{{ route('deep.settings.perspectives.update',encrypt($perspective->id)) }}" method="POST">
             @csrf
             @method('PATCH')
             <input type="hidden" name="categories" id="selected-categories">

@@ -310,8 +310,8 @@ class ProgessBillingInvoiceControllerTest extends TestCase
             'entity_upload_file' => $pdfFile,
         ];
 
-        $response = $this->post(route('portal.progress-billing-invoices.upload', vaultin($order->code)), $data);
+        $response = $this->post(route('portal.progress-billing-invoices.upload', encrypt($order->code)), $data);
         $this->assertFileExists(storage_path('app/invoices/' . $order->organization->code . '/' . $order->attachments()->first()->name));
-        //$response->assertRedirect(route('portal.progress-billing-orders.show',vaultin($order->code)));
+        //$response->assertRedirect(route('portal.progress-billing-orders.show',encrypt($order->code)));
     }
 }

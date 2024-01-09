@@ -11,7 +11,7 @@ class OrganizationRoleController extends Controller
 {
     public function index(Request $request, $cipher)
     {
-        $organization = Organization::whereCode(vaultout($cipher))->first();
+        $organization = Organization::whereCode(decrypt($cipher))->first();
         $this->authorize('view', $organization);
 
         $search = $request->get('search', '');
@@ -29,7 +29,7 @@ class OrganizationRoleController extends Controller
 
     public function create(Request $request, $cipher)
     {
-        $organization = Organization::whereCode(vaultout($cipher))->first();
+        $organization = Organization::whereCode(decrypt($cipher))->first();
         $this->authorize('view', $organization);
 
         $search = $request->get('search', '');

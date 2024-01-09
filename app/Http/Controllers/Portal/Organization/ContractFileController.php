@@ -19,7 +19,7 @@ class ContractFileController extends Controller
         $organization = auser()->organization;
         DB::beginTransaction();
         try {
-            $project = Project::where('code', vaultout($request->project_cipher))->first();
+            $project = Project::where('code', decrypt($request->project_cipher))->first();
             $cf = ContractFile::create([
                 'project_id' => $project->id,
                 'type' => $request->doc_type,
@@ -74,7 +74,7 @@ class ContractFileController extends Controller
     public function update(ContractFileUpdateRequest $request, $id)
     {
         $organization = auser()->organization;
-        $project = Project::where('code', vaultout($request->project_cipher))->first();
+        $project = Project::where('code', decrypt($request->project_cipher))->first();
         DB::beginTransaction();
         try {
             $cf = ContractFile::find($id);
@@ -125,7 +125,7 @@ class ContractFileController extends Controller
         DB::beginTransaction();
         try {
             $contractFile = ContractFile::findOrFail($id);
-            $projectCipher = vaultin($contractFile->project->code);
+            $projectCipher = encrypt($contractFile->project->code);
             $contractFile->attachments()->delete();
             $contractFile->delete();
 

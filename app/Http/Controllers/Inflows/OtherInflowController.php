@@ -289,7 +289,7 @@ class OtherInflowController extends Controller
     public function show(Request $request, $cipher)
     {
         $organization = $this->getOrganization();
-        $decipher = vaultout($cipher);
+        $decipher = decrypt($cipher);
         $ot = $this->moduleClass::where('code', $decipher)->first();
         $this->authorize('view', $ot, $this->moduleClass);
 
@@ -346,7 +346,7 @@ class OtherInflowController extends Controller
         $frequency = ucfirst($type);
         $organization = $this->getOrganization();
         $ot = $this->moduleClass::with('items')
-            ->whereCode(vaultout($cipher))
+            ->whereCode(decrypt($cipher))
             ->lockForUpdate()->first();
         $this->authorize('update', $ot, $this->moduleClass);
 
@@ -386,7 +386,7 @@ class OtherInflowController extends Controller
         DB::beginTransaction();
         try {
             $organization = $this->getOrganization();
-            $ot = $this->moduleClass::where('code', vaultout($cipher))->first();
+            $ot = $this->moduleClass::where('code', decrypt($cipher))->first();
             $this->authorize('update', $ot, $this->moduleClass);
             $ot->organization_id = $organization->id;
             $ot->description = $request->description;
@@ -441,7 +441,7 @@ class OtherInflowController extends Controller
             tracelog($ot, 'updated');
 
             return redirect()
-                ->route($this->getReturnPath('show'), vaultin($ot->code))
+                ->route($this->getReturnPath('show'), encrypt($ot->code))
                 ->withSuccess("$this->ucModuleSingle entry Updated!");
         } catch (\Exception $e) {
             DB::rollback();
@@ -454,7 +454,7 @@ class OtherInflowController extends Controller
 
     public function submit($cipher)
     {
-        $ot = $this->moduleClass::whereCode(vaultout($cipher))->firstOrFail();
+        $ot = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
         if ($ot) {
             $ot->status = 'active';
             $ot->saveQuietly();
@@ -462,7 +462,7 @@ class OtherInflowController extends Controller
         }
 
         return redirect()
-            ->route($this->getReturnPath('show'), vaultin($ot->code))
+            ->route($this->getReturnPath('show'), encrypt($ot->code))
             ->withSuccess("$this->ucModuleSingle Entry has been submitted for printing.");
     }
 
@@ -472,7 +472,7 @@ class OtherInflowController extends Controller
             'entity_upload_file' => 'required|file|max:5120|mimes:pdf',
         ]);
 
-        $ot = $this->moduleClass::whereCode(vaultout($cipher))->firstOrFail();
+        $ot = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
         if ($ot) {
             $ot->received_date = date('Y-m-d');
             $ot->status = 'received';

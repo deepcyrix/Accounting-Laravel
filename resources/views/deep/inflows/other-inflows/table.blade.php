@@ -23,7 +23,7 @@
           <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $record->id }}">
           </td>
           <td class="text-primary">
-            <a href="{{ route('deep.other-inflows.show', vaultin($record->code)) }}">{{ $record->code }}</a>
+            <a href="{{ route('deep.other-inflows.show', encrypt($record->code)) }}">{{ $record->code }}</a>
           </td>
           <td>{{ $record->project->name ?? '' }}</td>
           <td>
@@ -62,7 +62,7 @@
             <span class="text-nowrap">
               @can('update otherinflows')
                 @if($record->status != 'received')
-                <a class="me-1 update-recordx" href="{{ route('deep.other-inflows.edit', vaultin($record->code)) }}"><i class="ti ti-edit"></i>
+                <a class="me-1 update-recordx" href="{{ route('deep.other-inflows.edit', encrypt($record->code)) }}"><i class="ti ti-edit"></i>
                 </a>
                 @endif
               @endcan
@@ -76,7 +76,7 @@
               <i class="ti ti-dots-vertical"></i>
             </a>
             <ul class="dropdown-menu dropdown-menu-end">
-              <li><a class="dropdown-item" href="{{ route('deep.other-inflows.show', vaultin($record->code)) }}"><i class="ti ti-file-symlink me-1"></i>View Details</a></li>
+              <li><a class="dropdown-item" href="{{ route('deep.other-inflows.show', encrypt($record->code)) }}"><i class="ti ti-file-symlink me-1"></i>View Details</a></li>
             </ul>
             @endcan
             <!-- End of Index Actions -->

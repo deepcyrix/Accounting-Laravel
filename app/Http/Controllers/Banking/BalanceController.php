@@ -14,7 +14,7 @@ class BalanceController extends Controller
     {
         $this->authorize('view-any', BankAccount::class);
 
-        $bankAccount = BankAccount::find(vaultout($cipher));
+        $bankAccount = BankAccount::find(decrypt($cipher));
         $organization = auser()->organization;
         $breadcrumbs = [
             ['link' => '/', 'name'=>'Home'],
@@ -49,7 +49,7 @@ class BalanceController extends Controller
     public function sync($cipher)
     {
         $this->authorize('view-any', BankAccount::class);
-        $account = BankAccount::find(vaultout($cipher));
+        $account = BankAccount::find(decrypt($cipher));
 
         $startTransaction = $account->beginning_entry;
         $latestDate = Carbon::parse($startTransaction->date);
@@ -93,7 +93,7 @@ class BalanceController extends Controller
 
         $balance->update(['balance' => $request->input('balance')]);
 
-        $cipher = vaultin($balance->bankAccount->id);
+        $cipher = encrypt($balance->bankAccount->id);
 
         return redirect()->route(userSide() . '.bank-balances.index', $cipher)->withSuccess('Bank Balance Updated Successfully');
     }

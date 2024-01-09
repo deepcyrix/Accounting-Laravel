@@ -184,14 +184,14 @@
 
         @if($ot->status == 'active')
           @include('_partials.forms.file-upload', [
-            'url' => route('portal.other-inflows.upload',vaultin($ot->code)),
+            'url' => route('portal.other-inflows.upload',encrypt($ot->code)),
             'entity' => 'Other Inflow'
           ])
           <div class="card border-0 mb-3">
             <div class="card-body row m-1">
               <div class="col-12">
                 <div class="d-grid gap-2">
-                  <a href="{{ route('portal.other-inflows.edit', ['cipher' => vaultin($ot->code), 'type' => $ot->frequency]) }}"
+                  <a href="{{ route('portal.other-inflows.edit', ['cipher' => encrypt($ot->code), 'type' => $ot->frequency]) }}"
                     class="btn btn-outline-primary mb-1 update-record">
                     <i class="ti ti-edit icon"></i>
                     <span>

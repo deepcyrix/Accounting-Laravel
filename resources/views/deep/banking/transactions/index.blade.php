@@ -111,7 +111,7 @@
                   <select class="form-select filter-select" name="bank_account_id" id="sel_bank_account" aria-label="Select Bank Account">
                     <option value="" selected disabled>--</option>
                     @foreach($bankAccounts as $bankAcct)
-                    <option data-filter="{{$bankAcct->bank_filter}}" value="{{ vaultin($bankAcct->id) }}" {{ $latestAcct->id == $bankAcct->id? 'selected':'' }}>{{ $bankAcct->bank_filter }}</option>
+                    <option data-filter="{{$bankAcct->bank_filter}}" value="{{ encrypt($bankAcct->id) }}" {{ $latestAcct->id == $bankAcct->id? 'selected':'' }}>{{ $bankAcct->bank_filter }}</option>
                     @endforeach
                   </select>
                   <label for="sel_bank_account">Bank Account</label>
@@ -238,10 +238,10 @@
                 <div class="dropdown me-1">
                   <a name="perPage" href="#" class="btn dropdown-toggle" data-bs-toggle="dropdown">Per page {{ request('perPage', '20') }}</a>
                   <div class="dropdown-menu">
-                    <a class="dropdown-item" href="{{ route('deep.bank-transactions.show', [vaultin($latestAcct->id), 'perPage' => 10]) }}">10</a>
-                    <a class="dropdown-item" href="{{ route('deep.bank-transactions.show', [vaultin($latestAcct->id), 'perPage' => 20]) }}">20</a>
-                    <a class="dropdown-item" href="{{ route('deep.bank-transactions.show', [vaultin($latestAcct->id), 'perPage' => 50]) }}">50</a>
-                    <a class="dropdown-item" href="{{ route('deep.bank-transactions.show', [vaultin($latestAcct->id), 'perPage' => 100]) }}">100</a>
+                    <a class="dropdown-item" href="{{ route('deep.bank-transactions.show', [encrypt($latestAcct->id), 'perPage' => 10]) }}">10</a>
+                    <a class="dropdown-item" href="{{ route('deep.bank-transactions.show', [encrypt($latestAcct->id), 'perPage' => 20]) }}">20</a>
+                    <a class="dropdown-item" href="{{ route('deep.bank-transactions.show', [encrypt($latestAcct->id), 'perPage' => 50]) }}">50</a>
+                    <a class="dropdown-item" href="{{ route('deep.bank-transactions.show', [encrypt($latestAcct->id), 'perPage' => 100]) }}">100</a>
                   </div>
                 </div>
                 <button type="button" class="btn btn-outline-primary mx-1" id="filter-btn">
@@ -426,7 +426,7 @@
             <div class="input-group custom-file-button">
               <label class="input-group-text" for="inputGroupFile"><i class="ti ti-cloud-upload icon"></i></label>
               <input type="file" class="form-control" name="importfile" id="inputGroupFile">
-              <input type="hidden" name="bank_account_id" value="{{ vaultin($latestAcct->id) }}">
+              <input type="hidden" name="bank_account_id" value="{{ encrypt($latestAcct->id) }}">
             </div>
             <small class="text-muted form-text">Please upload file less than 25 MB.</small>
         </div>
@@ -587,7 +587,7 @@
         <div class="modal-body">
           <div class="mb-3">
             <label class="form-label">Bank Code</label>
-            <input type="hidden" name="bank_account_id" value="{{ vaultin($latestAcct->id) }}">
+            <input type="hidden" name="bank_account_id" value="{{ encrypt($latestAcct->id) }}">
             <h4 class="bank_filter">{{ $latestAcct->bank_filter }}</h4>
           </div>
           <div class="mb-3">
@@ -624,7 +624,7 @@
         <div class="modal-body">
           <div class="mb-3">
             <label class="form-label">Bank Code</label>
-            <input type="hidden" name="bank_account_id" value="{{ vaultin($latestAcct->id) }}">
+            <input type="hidden" name="bank_account_id" value="{{ encrypt($latestAcct->id) }}">
             <h4 class="bank_filter">{{ $latestAcct->bank_filter }}</h4>
           </div>
           <div class="mb-3">

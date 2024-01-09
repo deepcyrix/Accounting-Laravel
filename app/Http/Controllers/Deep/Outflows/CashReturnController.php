@@ -36,6 +36,6 @@ class CashReturnController extends Controller
 
         $entity = $request->type == 'ca' ? 'cash-advances' : 'project-cash-advances';
 
-        return redirect()->route('deep.' . $entity . '.show', vaultin($advanceEntry->code))->withSuccess('Cash Return entry saved!');
+        return redirect()->route('deep.' . $entity . '.show', encrypt($advanceEntry->code))->withSuccess('Cash Return entry saved!');
     }
 }

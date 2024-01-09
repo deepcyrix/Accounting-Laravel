@@ -99,7 +99,7 @@ class LiquidationController extends Controller
         tracelog($advanceEntry, 'attached with liquidations');
         Notification::send($advanceEntry->creator, new StatusChangedNotification($advanceEntry));
 
-        return redirect()->route('deep.cash-advances.show', vaultin($request->ca_code))
+        return redirect()->route('deep.cash-advances.show', encrypt($request->ca_code))
             ->withSuccess('Liquidation form successfully associated.');
     }
 

@@ -113,7 +113,7 @@ class BaseInvoiceController extends Controller
         if ($request->has('soid')) {
             $soid_cipher = $request->soid;
             $order = SalesOrder::with('salesOrderItems.itemBreakdowns')
-            ->whereCode(vaultout($soid_cipher))
+            ->whereCode(decrypt($soid_cipher))
             ->lockForUpdate()->first();
             $invoice = $this->moduleClass::where('sales_order_id', $order->id)->first();
 
@@ -193,7 +193,7 @@ class BaseInvoiceController extends Controller
             DB::commit();
 
             return redirect()
-                ->route($this->getReturnPath('show'), vaultin($invoice->code))
+                ->route($this->getReturnPath('show'), encrypt($invoice->code))
                 ->withSuccess("$this->ucModuleSingle saved!");
         } catch (\Exception $e) {
             DB::rollback();
@@ -208,7 +208,7 @@ class BaseInvoiceController extends Controller
     {
         $organization = $this->getOrganization();
         $invoice = $this->moduleClass::with('invoiceItems.itemBreakdowns')
-            ->whereCode(vaultout($cipher))
+            ->whereCode(decrypt($cipher))
             ->lockForUpdate()->first();
         $this->authorize('update', $invoice, $this->moduleClass);
 
@@ -257,7 +257,7 @@ class BaseInvoiceController extends Controller
 
         DB::beginTransaction();
         try {
-            $invoice = $this->moduleClass::whereCode(vaultout($cipher))->first();
+            $invoice = $this->moduleClass::whereCode(decrypt($cipher))->first();
             $this->authorize('update', $invoice, $this->moduleClass);
 
             $this->storeInvoice($invoice, $request);
@@ -268,7 +268,7 @@ class BaseInvoiceController extends Controller
             DB::commit();
 
             return redirect()
-                ->route($this->getReturnPath('show'), vaultin($invoice->code))
+                ->route($this->getReturnPath('show'), encrypt($invoice->code))
                 ->withSuccess("$this->ucModuleSingle saved!");
         } catch (\Exception $e) {
             DB::rollback();
@@ -282,7 +282,7 @@ class BaseInvoiceController extends Controller
     public function show(Request $request, $cipher)
     {
         $organization = $this->getOrganization();
-        $decipher = vaultout($cipher);
+        $decipher = decrypt($cipher);
         $invoice = $this->moduleClass::where('code', $decipher)->with('histories')->firstOrFail();
         $project = $invoice->project;
         $for_unbilled = 0;
@@ -355,7 +355,7 @@ class BaseInvoiceController extends Controller
 
     public function submit($cipher)
     {
-        $invoice = $this->moduleClass::whereCode(vaultout($cipher))->firstOrFail();
+        $invoice = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
         if ($invoice) {
             $status = new StatusFlag([
                 'name' => 'Sent to client',
@@ -385,7 +385,7 @@ class BaseInvoiceController extends Controller
 
     protected function uploadForm($cipher, $isForm = true, $remarks = null)
     {
-        $invoice = $this->moduleClass::whereCode(vaultout($cipher))->firstOrFail();
+        $invoice = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
         if ($invoice) {
             $uuid = Str::uuid();
             if (request()->hasFile('entity_upload_file')) {
@@ -417,7 +417,7 @@ class BaseInvoiceController extends Controller
         ]);
         $this->uploadForm($cipher, 0, 'EWT 2307 Tax certificate file');
 
-        $invoice = $this->moduleClass::whereCode(vaultout($cipher))->firstOrFail();
+        $invoice = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
         if ($invoice) {
             $status = new StatusFlag([
                 'name' => 'Tax certificate on-hand',
@@ -525,7 +525,7 @@ class BaseInvoiceController extends Controller
 
     private function storeInvoice($invoice, $request)
     {
-        $decipher = isset($request->sales_order_id) ? vaultout($request->sales_order_id) : null;
+        $decipher = isset($request->sales_order_id) ? decrypt($request->sales_order_id) : null;
         $order = SalesOrder::where('code', $decipher)->first();
         if ($order) {
             $invoice->sales_order_id = $order->id;
@@ -748,7 +748,7 @@ class BaseInvoiceController extends Controller
     {
         $organization = $this->getOrganization();
         $invoice = $this->moduleClass::with('invoiceItems.itemBreakdowns')
-            ->whereCode(vaultout($cipher))
+            ->whereCode(decrypt($cipher))
             ->lockForUpdate()->first();
         $this->authorize('update', $invoice, $this->moduleClass);
 

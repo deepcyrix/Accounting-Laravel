@@ -20,7 +20,7 @@
       <div class="col-9">
         <div class="row">
           <div class="card">
-            <form class="project-repeater needs-validation" novalidation id="cv-form" action="{{ route('portal.telex-vouchers.update', vaultin($voucher->code)) }}" method="POST" enctype="multipart/form-data">
+            <form class="project-repeater needs-validation" novalidation id="cv-form" action="{{ route('portal.telex-vouchers.update', encrypt($voucher->code)) }}" method="POST" enctype="multipart/form-data">
               @csrf
               @method('PATCH')
               <div class="card-body">

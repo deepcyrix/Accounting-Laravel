@@ -46,7 +46,7 @@
             <!-- Start of Index Actions -->
             <span class="text-nowrap">
               @can('update fundaccounts')
-              <a class="me-1 update-record" data-id="{{ $record->id }}" data-code="{{ vaultin($record->code) }}" data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
+              <a class="me-1 update-record" data-id="{{ $record->id }}" data-code="{{ encrypt($record->code) }}" data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
               </a>
               @endcan
               @can('delete')

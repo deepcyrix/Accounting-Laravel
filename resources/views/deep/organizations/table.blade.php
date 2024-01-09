@@ -23,7 +23,7 @@
           </td>
           <td>{{ $organization->code }}</td>
           <td class="text-primary">
-            <a href="{{ route('deep.organizations.show', vaultin($organization->code)) }}">{{ $organization->name }}</a>
+            <a href="{{ route('deep.organizations.show', encrypt($organization->code)) }}">{{ $organization->name }}</a>
           </td>
           <td>
             {{ ucfirst($organization->type) }}
@@ -74,13 +74,13 @@
               </li>
               <li>
                 @if(!$organization->profile)
-                <a class="dropdown-item profile-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-profile" data-id="{{ vaultin($organization->code) }}">
+                <a class="dropdown-item profile-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-profile" data-id="{{ encrypt($organization->code) }}">
                   Org Profile
                 </a>
                 @else
                 <a class="dropdown-item profile-update-record" href="javascript:void(0);" data-bs-toggle="modal"
                 data-bs-target="#entity-profile"
-                data-cipher="{{ vaultin($organization->code) }}"
+                data-cipher="{{ encrypt($organization->code) }}"
                 data-id="{{ $organization->profile->id }}">
                   Org Profile
                 </a>

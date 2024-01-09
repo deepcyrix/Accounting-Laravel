@@ -75,14 +75,14 @@ class BankTransactionControllerTest extends TestCase
         ->make(['txntype' => $this->faker->randomElement(['withdrawal', 'deposit'])])
         ->toArray();
 
-        $response = $this->put(route('portal.bank-transactions.update', vaultin($ba->code)), $data);
+        $response = $this->put(route('portal.bank-transactions.update', encrypt($ba->code)), $data);
 
         $data['id'] = $ba->id;
 
         $this->assertDatabaseHas('bank_transactions', ['id'=>$data['id']]);
 
         //cannot assert url due to enequal vaultin or encryption code
-        //$response->assertRedirect(route('portal.acknowledgement-receipts.show', vaultin($receipt->code)));
+        //$response->assertRedirect(route('portal.acknowledgement-receipts.show', encrypt($receipt->code)));
     }
 
     public function test_deletes_the_bank_transaction()

@@ -55,7 +55,7 @@ class SettingsController extends Controller
 
     public function edit($id)
     {
-        $signatory = DefaultSignatory::find(vaultout($id));
+        $signatory = DefaultSignatory::find(decrypt($id));
 
         return response()->json(['signatory' => $signatory]);
     }
@@ -77,7 +77,7 @@ class SettingsController extends Controller
         }
 
         $lastLevel = DefaultSignatory::organizationWide()->where('document_type', $request->document_type)->max('level');
-        $entry = DefaultSignatory::find(vaultout($id));
+        $entry = DefaultSignatory::find(decrypt($id));
         $entry->document_type = $request->document_type;
         $entry->title = $request->title;
         $entry->name = $request->name;
@@ -91,7 +91,7 @@ class SettingsController extends Controller
 
     public function destroy($id)
     {
-        $entry = DefaultSignatory::findOrFail(vaultout($id));
+        $entry = DefaultSignatory::findOrFail(decrypt($id));
         $entry->delete();
 
         return redirect()->route('portal.organization.document-settings.index')

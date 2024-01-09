@@ -19,7 +19,7 @@
   <div class="container-xl">
     <div class="row">
       <div class="col-lg-9 mb-3">
-        <form id="so-form" class="needs-validation" novalidate action="{{ route('deep.job-orders.update', vaultin($order->code)) }}" method="POST" enctype="multipart/form-data">
+        <form id="so-form" class="needs-validation" novalidate action="{{ route('deep.job-orders.update', encrypt($order->code)) }}" method="POST" enctype="multipart/form-data">
           @csrf
           @method('PATCH')
         <div class="card card-lg">

@@ -168,7 +168,7 @@
             @include('_partials.forms.prf-create', [
               'side' => 'portal',
               'entry' => $voucher,
-              'model_type' => vaultin("PettyCashVoucher")
+              'model_type' => encrypt("PettyCashVoucher")
             ])
           @endif
         @endif

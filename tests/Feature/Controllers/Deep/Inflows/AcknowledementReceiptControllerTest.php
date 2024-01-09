@@ -59,14 +59,14 @@ class AcknowledementReceiptControllerTest extends TestCase
         ->make()
         ->toArray();
 
-        $response = $this->put(route('deep.acknowledgement-receipts.update', vaultin($receipt->code)), $data);
+        $response = $this->put(route('deep.acknowledgement-receipts.update', encrypt($receipt->code)), $data);
 
         $data['id'] = $receipt->id;
 
         $this->assertDatabaseHas('acknowledgement_receipts', ['id'=>$data['id']]);
 
         //cannot assert url due to enequal vaultin or encryption code
-        //$response->assertRedirect(route('deep.acknowledgement-receipts.show', vaultin($receipt->code)));
+        //$response->assertRedirect(route('deep.acknowledgement-receipts.show', encrypt($receipt->code)));
     }
 
     public function test_soft_deletes_the_acknowledgement_receipt()

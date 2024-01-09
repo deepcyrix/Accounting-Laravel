@@ -21,7 +21,7 @@
           <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $pcv->id }}">
           </td>
           <td class="text-primary">
-            <a href="{{ route('deep.petty-cash-vouchers.show', vaultin($pcv->code)) }}">{{ $pcv->code }}</a>
+            <a href="{{ route('deep.petty-cash-vouchers.show', encrypt($pcv->code)) }}">{{ $pcv->code }}</a>
           </td>
           <td>
             @switch($pcv->status)
@@ -53,7 +53,7 @@
           <td>
             @if($pcv->paymentRequest)
             <strong>
-              <a href="{{ route('deep.payment-requests.show', vaultin($pcv->paymentRequest->code)) }}">{{ $pcv->paymentRequest->code }}</a>
+              <a href="{{ route('deep.payment-requests.show', encrypt($pcv->paymentRequest->code)) }}">{{ $pcv->paymentRequest->code }}</a>
             </strong>
             @else
             -
@@ -66,7 +66,7 @@
               <span class="text-nowrap">
                 @if($pcv->status == 'draft')
                   @can('update pettycashvouchers')
-                  <a href="{{ route('deep.petty-cash-vouchers.edit', ['petty_cash_voucher'=>vaultin($pcv->code), 'prid'=>$pcv->paymentRequest ? vaultin($pcv->paymentRequest->code) : null]) }}" class="me-1">
+                  <a href="{{ route('deep.petty-cash-vouchers.edit', ['petty_cash_voucher'=>encrypt($pcv->code), 'prid'=>$pcv->paymentRequest ? encrypt($pcv->paymentRequest->code) : null]) }}" class="me-1">
                     <i class="ti ti-edit"></i>
                   </a>
                   @endcan
@@ -82,7 +82,7 @@
               </a>
               <ul class="dropdown-menu dropdown-menu-end">
                 <li>
-                  <a class="dropdown-item" href=" {{ route('deep.petty-cash-vouchers.show', vaultin($pcv->code)) }}">
+                  <a class="dropdown-item" href=" {{ route('deep.petty-cash-vouchers.show', encrypt($pcv->code)) }}">
                     <i class="ti ti-eye me-1"></i>View Details
                   </a>
                 </li>

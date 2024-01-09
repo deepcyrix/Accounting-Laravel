@@ -82,7 +82,7 @@ class InvitationController extends Controller
         if (request()->has('cipher')) {
             $organization = Organization::find($request->organizations[0]);
 
-            return redirect()->route('deep.organizations.users', vaultin($organization->code))->withSuccess('User has been invited to organization!');
+            return redirect()->route('deep.organizations.users', encrypt($organization->code))->withSuccess('User has been invited to organization!');
         } else {
             return redirect()->route('deep.users.index')
             ->withSuccess('New user has been invited!');

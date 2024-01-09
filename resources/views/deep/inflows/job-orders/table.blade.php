@@ -19,7 +19,7 @@
           <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $jo->id }}">
           </td>
           <td class="text-primary">
-            <a class="show-record" href="{{ route('deep.job-orders.show', vaultin($jo->code)) }}">{{ $jo->code }}</a>
+            <a class="show-record" href="{{ route('deep.job-orders.show', encrypt($jo->code)) }}">{{ $jo->code }}</a>
           </td>
           <td>
             @switch($jo->currentStatus()->name)
@@ -58,7 +58,7 @@
             <span class="text-nowrap">
               @if($jo->currentStatus()->name == 'Draft')
                 @can('update salesorders')
-                <a class="me-1 update-record" data-id="{{ $jo->id }}" href="{{route('deep.job-orders.edit',vaultin($jo->code))}}" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
+                <a class="me-1 update-record" data-id="{{ $jo->id }}" href="{{route('deep.job-orders.edit',encrypt($jo->code))}}" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
                 </a>
                 @endcan
               @endif
@@ -73,7 +73,7 @@
             </a>
             <ul class="dropdown-menu dropdown-menu-end">
               <li>
-                <a class="dropdown-item" href=" {{ route('deep.job-orders.show', vaultin($jo->code)) }}">
+                <a class="dropdown-item" href=" {{ route('deep.job-orders.show', encrypt($jo->code)) }}">
                   <i class="ti ti-eye me-1"></i>View Details
                 </a>
               </li>

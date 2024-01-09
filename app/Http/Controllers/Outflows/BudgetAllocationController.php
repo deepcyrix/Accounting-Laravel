@@ -298,7 +298,7 @@ class BudgetAllocationController extends Controller
     {
         $organization = $this->getOrganization();
         $allocation = $this->moduleClass::organizationWide()
-            ->whereCode(vaultout($cipher))->first();
+            ->whereCode(decrypt($cipher))->first();
         $this->authorize('view', $allocation, $this->moduleClass);
         $breadcrumbs = [
             ['link' => '/', 'name' => 'Home'],
@@ -334,7 +334,7 @@ class BudgetAllocationController extends Controller
 
     public function submit($cipher)
     {
-        $ba = $this->moduleClass::whereCode(vaultout($cipher))->firstOrFail();
+        $ba = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
         if ($ba && $ba->creator_id == auser()->id) {
             $ba->status = 'submitted';
             $ba->submitted_date = date('Y-m-d H:i:s');
@@ -356,7 +356,7 @@ class BudgetAllocationController extends Controller
 
         DB::beginTransaction();
         try {
-            $ba = $this->moduleClass::whereCode(vaultout($cipher))->firstOrFail();
+            $ba = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
             if ($ba && $ba->creator_id == auser()->id) {
                 $ba->status = 'processed';
                 $ba->processed_date = date('Y-m-d H:i:s');
@@ -402,7 +402,7 @@ class BudgetAllocationController extends Controller
 
     public function approve($cipher)
     {
-        $ba = $this->moduleClass::whereCode(vaultout($cipher))->firstOrFail();
+        $ba = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
         if ($ba && $ba->creator_id == auser()->id) {
             $ba->status = 'approved';
             $ba->approved_date = date('Y-m-d H:i:s');
@@ -521,7 +521,7 @@ class BudgetAllocationController extends Controller
 
         $organization = $this->getOrganization();
         $ba = $this->moduleClass::with('allocationItems')
-            ->whereCode(vaultout($cipher))
+            ->whereCode(decrypt($cipher))
             ->lockForUpdate()->first();
         $this->authorize('update', $ba, $this->moduleClass);
 
@@ -556,7 +556,7 @@ class BudgetAllocationController extends Controller
         $validated = $request->validated();
         DB::beginTransaction();
         try {
-            $decipher = vaultout($cipher);
+            $decipher = decrypt($cipher);
             $ba = $this->moduleClass::organizationWide()
                 ->whereCode($decipher)->first();
             $this->authorize('update', $ba, $this->moduleClass);
@@ -621,7 +621,7 @@ class BudgetAllocationController extends Controller
             ];
 
             return redirect()
-                ->route($this->getReturnPath('show'), vaultin($ba->code))
+                ->route($this->getReturnPath('show'), encrypt($ba->code))
                 ->withSuccess($status_msg[$request->status]);
         } catch (\Exception $e) {
             DB::rollback();

@@ -20,7 +20,7 @@
       <div class="col-9">
         <div class="row">
           <div class="card">
-            <form class="project-repeater needs-validation" novalidation id="cv-form" action="{{ route('portal.petty-cash-vouchers.update',vaultin($voucher->code)) }}" method="POST" enctype="multipart/form-data">
+            <form class="project-repeater needs-validation" novalidation id="cv-form" action="{{ route('portal.petty-cash-vouchers.update',encrypt($voucher->code)) }}" method="POST" enctype="multipart/form-data">
               @csrf
               @method('PATCH')
               <div class="card-body">
@@ -75,7 +75,7 @@
                       @foreach($voucher->pettyCashItems as $item)
                       <tr data-repeater-item>
                         <input type="hidden" aria-label="Particular Item" name="particular_id" value="{{ $item->id }}" >
-                        
+
                         <td class="p-2">
                           <input type="text" aria-label="Particular Item" name="particular_item" class="form-control"
                           placeholder="Particular Item" value="{{ $item->name }}" required>
