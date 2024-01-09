@@ -16,10 +16,9 @@
       Finished importing.
   @endif
 </div> --}}
-
 <div>
-<form wire:submit.prevent="import" enctype="multipart/form-data">
-  @csrf
+  <form wire:submit.prevent="import" enctype="multipart/form-data">
+    @csrf
     <div class="modal-content">
       <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       <div class="modal-status bg-primary"></div>
@@ -35,7 +34,6 @@
           <div class="input-group custom-file-button">
             <label class="input-group-text" for="inputGroupFile"><i class="ti ti-cloud-upload icon"></i></label>
             <input type="file" wire:model="importFile" class="form-control @error('importFile') is-invalid @enderror">
-            <input type="hidden" name="bank_account_id" value="{{ vaultin($bankAcct) }}">
           </div>
           <small class="text-muted form-text">Please upload file less than 25 MB.</small>
           <p>
@@ -54,7 +52,7 @@
                 Cancel
               </a></div>
             <div class="col">
-              <button class="btn btn-primary w-100"
+              <button type="submit" class="btn btn-primary w-100"
               @if($importing && !$importFinished) disabled @endif>
                 <i class="ti ti-file-import me-1"></i> Import
               </button>
@@ -64,9 +62,6 @@
               @if($importFinished)
                 <div class="text-success">
                   Finished importing.
-                  {{-- <p>
-                    Successfully imported {{ $importedCount }}, Skipped {{ $skippedCount }} rows
-                  </p> --}}
                 </div>
               @endif
             </div>

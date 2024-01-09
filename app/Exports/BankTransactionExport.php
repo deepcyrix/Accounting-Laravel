@@ -28,6 +28,8 @@ class BankTransactionExport implements FromQuery, WithHeadings, WithMapping
         return BankTransaction::query()
             ->where('organization_id', $this->organization_id)
             ->where('bank_account_id', $this->bank_account_id)
+            ->orderBy('date', 'asc')
+            ->orderBy('level', 'asc')
             ->with('bankAccount');
     }
 

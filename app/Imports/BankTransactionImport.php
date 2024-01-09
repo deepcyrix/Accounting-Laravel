@@ -10,6 +10,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
 use Maatwebsite\Excel\Concerns\WithBatchInserts;
 use Maatwebsite\Excel\Concerns\WithChunkReading;
+use Carbon\Carbon;
 
 class BankTransactionImport implements ToModel, WithHeadingRow, WithChunkReading
 {
@@ -32,17 +33,48 @@ class BankTransactionImport implements ToModel, WithHeadingRow, WithChunkReading
             return null; // Skip this row (ignore it)
         }
 
-        $bankTransaction = BankTransaction::organizationWide()
-            ->where('code', '=', $row['bank_code'])->first();
+        $bankTransaction = BankTransaction::where('organization_id', $this->organization_id)
+            ->where('code', '=', $row['code'])->first();
+
+        $requestDate = Carbon::parse($row['transaction_date']);
+
+        $runningEntry = BankBalance::accountWide($this->bank_account_id)
+            ->dateWide($requestDate) //get runing entry by date
+            ->whereStatus('running')->latest()->first();
+        $confirmedEntry = BankBalance::accountWide($this->bank_account_id)
+            ->dateWide($requestDate) //get runing entry by date
+            ->whereStatus('confirmed')->latest()->first();
+
+        if ($confirmedEntry) {
+            //case: balance for date has been confirmed, abort new transaction entry for this date
+            return null; // Skip this row (ignore it)
+        }
+
+        if (!$runningEntry) {
+            BankBalance::updateOrCreate(
+                [
+                    'date' => $requestDate ?? '',
+                    'status' => 'running' ?? '',
+                ],
+                [
+                    'organization_id' => $this->organization_id,
+                    'bank_account_id' => $bankAccount->id,
+                    'date' => $requestDate,
+                    'balance' => $row['balance'],
+                    'status' => 'running',
+                    'remarks' => 'Running Balance',
+                ]
+            );
+        }
 
         if ($bankTransaction) {
-            $bankTransaction->date = $row['transaction_date'];
+            $bankTransaction->date = $requestDate;
             $bankTransaction->desc = $row['description'];
             $bankTransaction->withdrawal = intval($row['withdrawal']) ?? null;
             $bankTransaction->deposit = intval($row['deposit']) ?? null;
             $bankTransaction->balance = $row['balance'];
-            $bankTransaction->vat_input = $row['VAT Input'] != null ? $row['vat_input'] : null;
-            $bankTransaction->vat_output = $row['VAT Output'] != null ? $row['vat_output'] : null;
+            $bankTransaction->vat_input = $row['vat_input'] != null ? $row['vat_input'] : null;
+            $bankTransaction->vat_output = $row['vat_output'] != null ? $row['vat_output'] : null;
             $bankTransaction->remarks = $row['remarks'];
             $bankTransaction->reference = $row['reference'];
             $bankTransaction->bank_account_id = $this->bank_account_id;
@@ -52,7 +84,7 @@ class BankTransactionImport implements ToModel, WithHeadingRow, WithChunkReading
         }
         else{
             $bankTransaction = new BankTransaction([
-                'date' => $row['transaction_date'],
+                'date' => $requestDate,
                 'desc' => $row['description'],
                 'withdrawal' => $row['withdrawal'],
                 'deposit' => $row['deposit'],

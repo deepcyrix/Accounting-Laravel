@@ -61,7 +61,6 @@ class BTImport extends Component
 
     public function render()
     {
-        $bankAcct = session('bank_account_id');
-        return view('livewire.b-t-import',compact('bankAcct'));
+        return view('livewire.b-t-import');
     }
 }
