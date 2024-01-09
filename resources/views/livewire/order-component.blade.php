@@ -66,7 +66,7 @@
                           @endforeach
                         </tbody>
                       </table>
-                      <a href='#' wire:click.prevent="addBreakRow({{ $itemIndex }})">Add Breakdown</a>
+                      <a href='#' wire:click.prevent="addBreakRow({{ $itemIndex }})"><small>Add Breakdown</small></a>
                     </div>
                   </td>
                   <td>

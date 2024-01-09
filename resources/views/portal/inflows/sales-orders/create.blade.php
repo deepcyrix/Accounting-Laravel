@@ -96,7 +96,7 @@
             </form>
           </div>
         </div>
-        
+
       </div>
       <div class="col-lg-3">
         @include('_partials.form-group-buttons', ['hasKnockout' => false])
@@ -149,7 +149,7 @@
     document.getElementById('so-form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
   });
   $('#submit-btn').click(function() {
-    $('#so-status').val('draft');
+    $('#so-status').val('submit');
     document.getElementById('so-form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
   });
   $('#reset-btn').click(function() {
