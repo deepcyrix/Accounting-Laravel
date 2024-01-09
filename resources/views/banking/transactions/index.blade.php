@@ -202,7 +202,7 @@
               <span id="current_bal">{{ format2dec($acctBalance) }}
               </span>
             </div>
-            @if($bankAcct->beginning_entry)
+            {{-- @if($bankAcct->beginning_entry)
               <a class="fs-3 me-1 edit-bal" href="" data-bs-toggle="modal" data-bs-target="{{ $bankAcct->balances()->count() > 1? '#modal-editcb' : '#modal-editbb'}}">
                 <i class="ti ti-edit" data-bs-toggle="tooltip" data-bs-placement="top" title="" data-bs-original-title="Edit Latest Running Balance"></i>
               </a>
@@ -210,7 +210,7 @@
               <a class="fs-3 me-1 edit-bal" href="" data-bs-toggle="modal" data-bs-target="#modal-editbb">
                 <i class="ti ti-edit" data-bs-toggle="tooltip" data-bs-placement="top" title="" data-bs-original-title="Edit Beginning Balance"></i>
               </a>
-            @endif
+            @endif --}}
           </div>
         </div>
       </div>
