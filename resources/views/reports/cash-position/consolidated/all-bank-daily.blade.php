@@ -1,10 +1,10 @@
 <style>
-  .thead th{
+  /* .thead th{
     background-color:#f4f7fb !important;
     color:#206bc4;
     text-align: center;
     width:100px;
-  }
+  } */
 </style>
 <div class="text-center loader-per none" id="loader-per" style="display:none;">
   <div class="spinner-grow text-blue" role="status"></div><br>
@@ -62,14 +62,14 @@
         </td>
       @endforeach
     </tr>
-    <tr>
-      <th data-column="bank-account">Ending Balance</th>
+    <tr class="tfooter">
+      <th data-column="bank-account" class="text-muted fw-bold">Ending Balance</th>
       @foreach ($dateRange as $day)
         @php
           $formattedDay = $day->format('Y-m-d');
           $status = $dayBalances[$formattedDay]['status'];
         @endphp
-        <td data-column="bank-ending">
+        <td class="total" data-column="bank-ending">
           <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
             {{ numReport($dayBalances[$formattedDay]['balance']) }}
           </span>

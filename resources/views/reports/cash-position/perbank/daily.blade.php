@@ -56,15 +56,14 @@
               </td>
             @endforeach
           </tr>
-          <tr>
-            <th data-column="bank-account" class="vertical-header-column">Ending Balance</th>
-
+          <tr class="tfooter">
+            <th data-column="bank-account" class="vertical-header-column fw-bold text-muted">Ending Balance</th>
             @foreach ($dateRange as $day)
               @php
                 $formattedDay = $day->format('Y-m-d');
                 $status = $dayBalances[$formattedDay][$ba->id]['status'];
               @endphp
-              <td data-column="bank-ending">
+              <td class="total" data-column="bank-ending">
                 <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
                   {{ numReport($dayBalances[$formattedDay][$ba->id]['balance']) }}
                 </span>

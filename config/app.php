@@ -187,6 +187,7 @@ return [
         Camroncade\Timezone\TimezoneServiceProvider::class,
         Monarobase\CountryList\CountryListServiceProvider::class,
         App\Providers\MenuServiceProvider::class,
+        Maatwebsite\Excel\ExcelServiceProvider::class,
         // Kyslik\ColumnSortable\ColumnSortableServiceProvider::class,
         /*
          * Application Service Providers...
@@ -258,6 +259,7 @@ return [
         'PDF' => Barryvdh\DomPDF\Facade::class,
         'FastExcel' => Rap2hpoutre\FastExcel\Facades\FastExcel::class,
         'Compressor' => \App\Facades\Compressor::class,
+        'Excel' => Maatwebsite\Excel\Facades\Excel::class,
     ],
 
 ];

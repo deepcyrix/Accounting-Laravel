@@ -19,6 +19,7 @@ use App\Models\Outflows\PaymentRequest;
 use App\Models\Outflows\PettyCashVoucher;
 use App\Models\Outflows\ProjectCashAdvance;
 use Carbon\Carbon;
+use Illuminate\Http\Request;
 use Rap2hpoutre\FastExcel\FastExcel;
 use Rap2hpoutre\FastExcel\SheetCollection;
 
@@ -949,8 +950,11 @@ class ExcelController extends Controller
         return (new FastExcel($list))->download('personal-report.csv');
     }
 
-    public function generateBankTrans()
+    public function generateBankTrans(Request $request)
     {
+        $request->validate([
+            'file_name' => 'required|string',
+        ]);
         $organization = auser()->organization;
         $xyear = session('xyear');
         $bank_account_id = session('bank_account_id');
@@ -972,9 +976,9 @@ class ExcelController extends Controller
                     'Deposit' => $record->deposit ?? null,
                     'VAT Input' => $record->vat_input ?? null,
                     'VAT Output' => $record->vat_output ?? null,
-                    'Reference' => $record->reference,
-                    'Remarks' => $record->remarks,
-                    'Source Doc' => $record->attachments()->first()?->attachment ?? 'No attachment',
+                    'Reference' => $record->reference ?? null,
+                    'Remarks' => $record->remarks ?? null,
+                    'Source Doc' => $record->attachments()->first()?->attachment ?? '',
                     'Balance' => $record->balance ?? null,
                 ];
                 $list->push($recordx);
@@ -984,7 +988,9 @@ class ExcelController extends Controller
         $year = ['Period Year:', $xyear];
         $list->push($year);
 
-        return (new FastExcel($list))->download($bankAccount->bank_filter . 'bank-transactions-report.xlsx');
+        // return (new FastExcel($list))->download($bankAccount->bank_filter . 'bank-transactions-report.xlsx');
+        return (new FastExcel($list))->download($request->file_name . '.xlsx');
+        // (new FastExcel(bankTransactionGenerators()))->export($request->file_name . '.xlsx');
     }
 
     public function generateFundTrans()
