@@ -60,7 +60,7 @@ class RollingCashController extends Controller
             $latestDate = $reportDate;
         } else {
             $latestDate = BankBalance::organizationWide()
-            ->where('status', '=', 'confirmed')
+            // ->where('status', '=', 'confirmed')
             ->max('date');
         }
         if ($latestDate === null) {
@@ -74,7 +74,7 @@ class RollingCashController extends Controller
                 $query->whereIn('date', $rangeBefore)
                     ->orWhere('date', '<', $latestDate);
             })
-            ->where('status', '=', 'confirmed')
+            // ->where('status', '=', 'confirmed')
             ->orderBy('date', 'asc')
             ->get();
 
@@ -82,7 +82,7 @@ class RollingCashController extends Controller
         foreach ($bankAccounts as $account) {
             $latestBalance = $account->balances()
                 ->where('date', '<=', $latestDate)
-                ->where('status', 'confirmed')
+                // ->where('status', 'confirmed')
                 ->latest('date')
                 ->first();
 

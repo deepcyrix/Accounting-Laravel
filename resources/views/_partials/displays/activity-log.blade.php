@@ -1,5 +1,5 @@
 <h3>Document Activity</h3>
-<div class="card" style="max-height: 35rem">
+<div class="card" style="max-height: 40rem">
   <div class="card-body card-body-scrollable card-body-scrollable-shadow">
     @if($activities->count() < 1)
       No Activities found..
