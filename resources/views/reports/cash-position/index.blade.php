@@ -12,8 +12,8 @@
 
 <style type="text/css">
   .table thead tr th {
-    background: #f4f7fb;
-    color: #206bc4;
+    background: white;
+    color: #2487c8;
   }
   .table-scroll {
     position: relative;
@@ -38,7 +38,7 @@
   }
   .table-scroll th,
   .table-scroll td {
-    background: #fff;
+    background: white;
     vertical-align: top;
     padding: 0.6rem 1.3rem;
   }
@@ -55,9 +55,9 @@
   .table-scroll tfoot td {
     position: -webkit-sticky;
     position: sticky;
-    background: #edf2fa;
+    background: #fbfeff;
     border-top: 1px solid #ccd6e6;
-    color: #206bc4;
+    /* color: #206bc4; */
     z-index:4;
   }
   th.vheader-label,
@@ -66,10 +66,10 @@
     position: sticky;
     left: 0;
     z-index: 2;
-    border-right: 1px solid #ccd6e6;
-    color: #206bc4;
+    border-right: 0px solid #ccd6e6;
+    color: #2487c8;
     font-weight: normal;
-    background: #fafbfc;
+    background: white;
   }
   th.vheader-label {
     vertical-align: bottom;
@@ -80,6 +80,15 @@
     font-weight: 700;
     text-align: right;
   }
+  tfoot td.total{
+    border-top: 2px solid #8cb3cc/*#5db5f1*/ ;
+    border-bottom: 4px double var(--tblr-primary);
+  }
+  table tr.tfooter td.total {
+    border-top: 2px solid #8cb3cc;
+    border-bottom: 4px double var(--tblr-primary);
+    background: #fbfeff;
+}
   .filter-badge-btn {
     background-color: #ccd6e6;
     color: var(--tblr-blue);

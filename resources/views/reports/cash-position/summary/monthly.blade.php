@@ -5,7 +5,7 @@
 <table id="main-table-day" class="table table-responsive card-table table-vcenter text-nowrap datatable zero-configuration hover" style="width:100%">
   <thead>
     <tr>
-      <th class="vheader-label" rowspan="2">*Amounts in PHP</th>
+      <th class="vheader-label text-center pb-sm-3" rowspan="2">*Amounts in PHP</th>
       @foreach ($uniqueYears as $year)
         <th colspan="{{ $yearCounts[$year] }}" class="text-center">{{ $year }}</th>
       @endforeach
@@ -44,10 +44,10 @@
     @endforeach
   </tbody>
   <tfoot>
-    <tr class="fw-bold">
-      <th class="vheader-label">Total</th>
+    <tr class="">
+      <th class="vheader-label text-muted">Total</th>
       @foreach ($dateRange as $month)
-        <td data-column="bank-ending">
+        <td class="total fw-normal" data-column="bank-ending">
           @php
             $formattedMonthEnd = $month->copy()->endOfMonth()->format('Y-m-d');
           @endphp
