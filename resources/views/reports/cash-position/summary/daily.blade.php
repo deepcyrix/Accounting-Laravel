@@ -6,7 +6,7 @@
 <table id="main-table-day" class="table table-responsive card-table table-vcenter text-nowrap datatable zero-configuration hover" style="width:100%">
   <thead>
     <tr>
-      <th class="vheader-label">*Amounts in PHP</th>
+      <th class="vheader-label text-center">*Amounts in PHP</th>
       @foreach ($dateRange as $day)
         <th class="latest" data-column="bank-date">{{ date("M d", strtotime($day)) }}</th>
       @endforeach
@@ -40,13 +40,13 @@
     @endforeach
   </tbody>
   <tfoot>
-    <tr class="fw-bold">
-      <th class="vheader-label">Total</th>
+    <tr class="">
+      <th class="vheader-label text-muted me-3">Total</th>
       @foreach ($dateRange as $day)
           @php
               $formattedDay = $day->format('Y-m-d');
           @endphp
-          <td data-column="bank-ending">
+          <td class="total fw-normal" data-column="bank-ending">
               {{ numReport($totalBalances[$formattedDay]) ?? '-' }}
           </td>
       @endforeach

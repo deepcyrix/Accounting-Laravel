@@ -58,14 +58,14 @@
                 </td>
               @endforeach
             </tr>
-            <tr>
-              <th data-column="bank-account" class="vertical-header-column">Ending Balance</th>
+            <tr class="tfooter">
+              <th data-column="bank-account" class="vertical-header-column fw-bold text-muted">Ending Balance</th>
               @foreach ($dateRange as $week)
                 @php
                   $formattedWeek = $week->copy()->format('Y-m-d');
                   $status = $weekBalances[$formattedWeek][$ba->id]['status'];
                 @endphp
-                <td data-column="bank-ending">
+                <td class="total" data-column="bank-ending">
                   <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
                     {{ numReport($weekBalances[$formattedWeek][$ba->id]['balance']) }}
                   </span>

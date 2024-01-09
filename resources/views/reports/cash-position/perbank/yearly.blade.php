@@ -6,7 +6,7 @@
       <table id="main-table" class="main-table table table-responsive card-table table-vcenter text-nowrap datatable zero-configuration hover" style="width:100%">
         <thead>
           <tr>
-            <th class="vheader-label">*Amounts in PHP</th>
+            <th class="vheader-label text-center">*Amounts in PHP</th>
             @foreach ($dateRange as $year)
               <th class="latest" data-column="bank-date">{{ $year->copy()->endOfYear()->format("Y") }}</th>
             @endforeach
@@ -55,14 +55,14 @@
               </td>
             @endforeach
           </tr>
-          <tr>
-            <th data-column="bank-account" class="vertical-header-column">Ending Balance</th>
+          <tr class="tfooter">
+            <th data-column="bank-account" class="vertical-header-column text-muted fw-bold">Ending Balance</th>
             @foreach ($dateRange as $year)
               @php
                 $formattedYear = $year->copy()->format('Y-m-d');
                 $status = $yearBalances[$formattedYear][$ba->id]['status'];
               @endphp
-              <td data-column="bank-ending">
+              <td class="total" data-column="bank-ending">
                 <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
                   {{ numReport($yearBalances[$formattedYear][$ba->id]['balance']) }}
                 </span>

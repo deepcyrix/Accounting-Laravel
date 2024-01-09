@@ -7,7 +7,7 @@
         <table id="main-table" class="main-table table table-responsive card-table table-vcenter text-nowrap datatable zero-configuration hover" style="width:100%">
           <thead>
             <tr>
-              <th class="vheader-label text-bottom" rowspan="2">*Amounts in PHP</th>
+              <th class="vheader-label text-bottom text-center" rowspan="2">*Amounts in PHP</th>
               {{-- @foreach($balancesPerMonth->pluck('year')->unique() as $year)
               <th class="year-header" data-column="bank-date" colspan="12">{{ $year }}</th>
               @endforeach --}}
@@ -61,14 +61,14 @@
                     </td>
                   @endforeach
               </tr>
-              <tr>
-                  <th data-column="bank-account" class="vertical-header-column">Ending Balance</th>
+              <tr class="tfooter">
+                  <th data-column="bank-account" class="vertical-header-column text-muted fw-bold">Ending Balance</th>
                   @foreach ($dateRange as $month)
                     @php
                       $formattedMonth = $month->copy()->format('Y-m-d');
                       $status = $monthBalances[$formattedMonth][$ba->id]['status'];
                     @endphp
-                    <td data-column="bank-ending">
+                    <td class="total" data-column="bank-ending">
                       <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
                         {{ numReport($monthBalances[$formattedMonth][$ba->id]['balance']) }}
                       </span>
