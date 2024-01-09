@@ -36,7 +36,13 @@ class BankTransactionImport implements ToModel, WithHeadingRow, WithChunkReading
         $bankTransaction = BankTransaction::where('organization_id', $this->organization_id)
             ->where('code', '=', $row['code'])->first();
 
-        $requestDate = Carbon::parse($row['transaction_date']);
+        if (is_numeric($row['transaction_date'])) {
+            //Converts Numeric into date
+            $requestDate = Carbon::instance(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($row['transaction_date']));
+        } else {
+            // Assuming it's a string date representation
+            $requestDate = Carbon::parse($row['transaction_date']);
+        }
 
         $runningEntry = BankBalance::accountWide($this->bank_account_id)
             ->dateWide($requestDate) //get runing entry by date
