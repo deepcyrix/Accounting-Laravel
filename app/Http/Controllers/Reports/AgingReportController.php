@@ -53,8 +53,8 @@ class AgingReportController extends Controller
             ->where('due_date', '>=', $reportDate)
             ->sum('total');
         $less_thirty = $invoiceRep
-            ->where('due_date', '<', $thirtyDaysAgo)
-            ->where('due_date', '>=', $reportDate)
+            ->where('due_date', '>', $thirtyDaysAgo)
+            ->where('due_date', '<=', $reportDate)
             ->sum('total');
         $thirty_sixty = $invoiceRep
             ->where('due_date', '<', $thirtyDaysAgo)
@@ -126,8 +126,8 @@ class AgingReportController extends Controller
             ->where('due_date', '>=', $reportDate)
             ->sum('total');
         $less_thirty = $invoiceRep
-            ->where('due_date', '<', $thirtyDaysAgo)
-            ->where('due_date', '>=', $reportDate)
+            ->where('due_date', '>', $thirtyDaysAgo)
+            ->where('due_date', '<=', $reportDate)
             ->sum('total');
         $thirty_sixty = $invoiceRep
             ->where('due_date', '<', $thirtyDaysAgo)

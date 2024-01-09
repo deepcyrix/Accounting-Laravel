@@ -1,4 +1,4 @@
-<div class="card mb-3">
+<div class="card mb-3" id="form-printable">
   <div class="table-responsive">
     <table class="table card-table table-vcenter text-nowrap datatable">
       <thead>
