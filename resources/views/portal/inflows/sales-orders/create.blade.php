@@ -22,7 +22,7 @@
       <div class="col-lg-9 mb-3">
         <div class="row">
           <div class="card card-lg">
-            <form id="so-form" class="needs-validation" novalidate action="{{ route('portal.sales-orders.store') }}" method="POST" enctype="multipart/form-data">
+            <form id="so-form" class="needs-validation" novalidate action="{{ route(userSide(). '.sales-orders.store') }}" method="POST" enctype="multipart/form-data">
               @csrf
               <div class="card-body p-3">
                 @include('_partials.displays.org-info', ['organization' => $organization])

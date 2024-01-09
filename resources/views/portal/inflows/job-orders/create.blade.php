@@ -21,7 +21,7 @@
       <div class="col-lg-9 mb-3">
         <div class="row">
           <div class="card card-lg">
-            <form id="so-form" class="needs-validation" novalidate action="{{ route('portal.job-orders.store') }}" method="POST" enctype="multipart/form-data">
+            <form id="so-form" class="needs-validation" novalidate action="{{ route(userSide(). '.job-orders.store') }}" method="POST" enctype="multipart/form-data">
               @csrf
               <div class="card-body p-3">
                 @include('_partials.displays.org-info', ['organization' => $organization])
@@ -87,7 +87,7 @@
                   <div class="col"></div>
                   <div class="col-10">
                     <button class="btn btn-sm-new-variation btn-outline-primary me-2" type="button" data-bind='click: addLine'><i class="ti ti-plus"></i> New Order Item</button>
-                    <a class="btn btn-sm-new-variation btn-outline-primary" href="{{ route('portal.master-lists.service-items') }}" target="_blank">Manage Service Items
+                    <a class="btn btn-sm-new-variation btn-outline-primary" href="{{ route(userSide(). '.master-lists.service-items') }}" target="_blank">Manage Service Items
                     </a>
                     <div class="card-table table-responsive">
                       <table class="table">
@@ -104,7 +104,7 @@
                         <tbody id="body-lines" class="repeater" data-bind="foreach: lines">
                           <tr class="default-pos" valign="top">
                             <td>
-                              <select name="item" class="serviceselect form-select form-control mt-1" data-bind="value: item" required>
+                              <select name="item" class="orderservices form-select form-control mt-1" data-bind="value: item" required>
                                 <option value="" selected disabled>Select Item</option>
                               </select>
                               @include('_partials.validation', [
@@ -244,7 +244,7 @@
 
 <script type="text/javascript">
   $(document).ready(function () {
-    $('.serviceselect').select2({
+    $('.orderservices').select2({
       dropdownAutoWidth: true,
       width: '100%',
     });
@@ -412,14 +412,8 @@ var ItemTotal = function() {
 
   self.addLine = function() {
     self.lines.push(new ItemLine());
-    // var projID = $('#project-select').val();
-    // if (projID) {
-    //   getServiceItems(projID);
-    // } else {
-    //   getServiceItems();
-    // }
     setTimeout(function () {
-      $('.serviceselect').select2({
+      $('.orderservices').select2({
         dropdownAutoWidth: true,
         width: '100%',
       });

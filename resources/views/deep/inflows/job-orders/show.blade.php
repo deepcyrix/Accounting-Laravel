@@ -40,7 +40,7 @@
 
                 <div class="mb-2">
                   <span class="me-1">Project:</span>
-                  <span class="fw-semibold">{{ $order->project->name }}</span>
+                  <span class="fw-semibold">{{ $order->project?->name }}</span>
                 </div>
                 <div class="mb-2">
                   <span class="me-1">Status:</span>

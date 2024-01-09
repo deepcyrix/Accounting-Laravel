@@ -1,10 +1,11 @@
 <script type="text/javascript">
   function getServiceItems(projectId, itemId) {
     $.ajax({
-      url: '/get-serviceItems/' + projectId,
+      url: route('projects.serviceItems', projectId),
       method: 'GET',
       dataType: 'json',
       success: function (data) {
+        console.log(data);
         var serviceElmts = $('.serviceselect');
         serviceElmts.each(function() {
           if (!$(this).val()) { // Check if it doesn't have a selected value

@@ -33,7 +33,7 @@
                     <strong>SO No.
                       <span class="text-muted fs-4"><span> {{ $order->code }} <span></span>
                     </strong>
-                </div>
+                  </div>
                 </section>
                 <div class="row mb-3">
                   <div class="col"></div>

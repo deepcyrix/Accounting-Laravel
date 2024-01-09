@@ -49,7 +49,9 @@ Route::middleware(['auth', 'verified', 'caffeinated'])->group(function () {
         ->name('customers.projects');
     Route::get('/vendor/get-projects/{vendorId?}', [InterfaceController::class, 'getVendorProjects'])
         ->name('vendors.projects');
-    Route::get('/get-serviceItems/{projectId?}', [InterfaceController::class, 'getServiceItems'])
+    Route::get('/get-serviceItems', [InterfaceController::class, 'getServiceItems'])
+        ->name('serviceItems.fetch');
+    Route::get('/get-projectServiceItems/{projectId?}', [InterfaceController::class, 'getProjectServiceItems'])
         ->name('projects.serviceItems');
 
     Route::get('/get-project-details/{id}', [InterfaceController::class, 'getProject'])

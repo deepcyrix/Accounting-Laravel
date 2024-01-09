@@ -114,7 +114,21 @@ class InterfaceController extends Controller
         return response()->json($formattedOptions);
     }
 
-    public function getServiceItems($projectId = null)
+    public function getServiceItems()
+    {
+        $options = ServiceItem::organizationWide()->get();
+        $formattedOptions = [];
+        foreach ($options as $option) {
+            $formattedOptions[] = [
+                'id' => $option->id,
+                'text' => $option->name
+            ];
+        }
+
+        return response()->json($formattedOptions);
+    }
+
+    public function getProjectServiceItems($projectId = null)
     {
         if ($projectId != 'undefined') {
             $options = ServiceItem::organizationWide()

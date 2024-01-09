@@ -1,11 +1,12 @@
 <script type="text/javascript">
-  function getServiceItems(projectId, itemId) {
+  function getServiceItems() {
     $.ajax({
-      url: '/get-serviceItems/' + projectId,
+      url: route('serviceItems.fetch'),
       method: 'GET',
       dataType: 'json',
       success: function (data) {
-        var serviceElmts = $('.serviceselect');
+        console.log(data);
+        var serviceElmts = $('.orderservices');
         serviceElmts.each(function() {
           if (!$(this).val()) { // Check if it doesn't have a selected value
             var serviceElmt = $(this);
@@ -14,8 +15,7 @@
             data.forEach(function (item){
               var option = $('<option>', {
                 value: item.id,
-                text: item.text,
-                selected: itemId == item.id ? true : false
+                text: item.text
               });
               serviceElmt.append(option);
             });
