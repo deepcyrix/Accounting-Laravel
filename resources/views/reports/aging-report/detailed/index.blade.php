@@ -27,6 +27,15 @@
         <i class="ti ti-report icon"></i> Generate
       </button>
     </div>
+    <div class="ps-2">
+      <button id="btn-print" class="btn btn-outline-primary">
+        <span id="button-text">
+          <i class="ti ti-printer icon"></i>
+          Print Document
+        </span>
+        <div id="spinner" class="spinner-border text-white text-center" role="status" style="display: none;"></div>
+      </button>
+    </div>
   </form>
 </div>
 @endsection
@@ -60,6 +69,7 @@
 @endsection
 
 @section('vendor-scripts')
+<script src="{{ asset('doi/js/scripts/functions/doc-loadprint.js') }}"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
 <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>

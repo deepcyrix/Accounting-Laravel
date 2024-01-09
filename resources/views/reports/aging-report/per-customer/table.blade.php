@@ -1,4 +1,4 @@
-<div class="card">
+<div class="card" id="form-printable">
   <div class="table-responsive">
     <table id="ar-per-cust" class="table card-table table-vcenter text-nowrap datatable">
     <thead>
@@ -100,10 +100,10 @@
 function calculateTotalForPeriod($invoices, $period, $reportDate) {
   switch ($period) {
     case 'current':
-      return $invoices->where('due_date', '>=', dateParse($reportDate)->subDays(30))->sum('total');
+      return $invoices->where('due_date', '>=', dateParse($reportDate))->sum('total');
     case '30':
-      return $invoices->where('due_date', '<', dateParse($reportDate)->subDays(30))
-                      ->where('due_date', '>=', dateParse($reportDate)->subDays(60))
+      return $invoices->where('due_date', '>', dateParse($reportDate)->subDays(30))
+                      ->where('due_date', '<=', dateParse($reportDate))
                       ->sum('total');
     case '60':
       return $invoices->where('due_date', '<', dateParse($reportDate)->subDays(60))
