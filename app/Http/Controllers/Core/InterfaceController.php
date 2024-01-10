@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Core;
 use App\Http\Controllers\Controller;
 use App\Models\Customer;
 use App\Models\DefaultSignatory;
+use App\Models\Banking\BankTransaction;
 use App\Models\Inflows\AcknowledgementReceipt;
 use App\Models\Inflows\ContractTerm;
 use App\Models\Inflows\Invoice;
@@ -277,5 +278,18 @@ class InterfaceController extends Controller
         }
 
         return response()->json($signatories);
+    }
+
+    public function getPreviousBalance($bank_account_id,$date)
+    {
+        $transaction = BankTransaction::accountWide($bank_account_id)
+            ->where('date','<=',$date)
+            ->orderBy('date', 'desc')
+            ->orderBy('level', 'desc')
+            ->first();
+
+        return response()->json([
+            'transaction' => $transaction
+        ]);
     }
 }

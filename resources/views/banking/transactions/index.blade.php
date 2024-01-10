@@ -359,7 +359,7 @@
     <form action="" id="update-form" method="POST" enctype="multipart/form-data">
       @csrf
       @method('PATCH')
-      <input type="hidden" name="bank_account_id" value="{{ $bankAcct->id }}">
+      <input type="hidden" name="bank_account_id" id="account_id" value="{{ $bankAcct->id }}">
     <div>
       <input type="hidden" name="txntype" id="txntype">
       <div class="mb-3">
@@ -373,7 +373,8 @@
             @error('date') is-invalid @enderror"
             name="date"
             id="date"
-            required value="{{ date('Y-m-d') }}">
+            required value="{{ date('Y-m-d') }}"
+            data-bind='value: date'>
         </div>
       </div>
       <div class="mb-3">
@@ -382,18 +383,18 @@
       </div>
       <div class="mb-3" id="withdrawal-div" style="display: none;">
         <label class="form-label required">Withdrawal</label>
-        <input type="text" id="withdrawal-field" step="0.01" class="maskedInput form-control" placeholder="Withdrawal" data-hidden-input="amount_withdrawal">
+        <input type="text" id="withdrawal-field" step="0.01" data-bind='value: withdrawal' class="maskedInput form-control" placeholder="Withdrawal" data-hidden-input="amount_withdrawal">
         <input type="hidden" id="amount_withdrawal" name="withdrawal" />
       </div>
       <div class="mb-3" id="deposit-div" style="display: none;">
         <label class="form-label required">Deposit</label>
-        <input type="text" id="deposit-field" step="0.01" class="maskedInput form-control" placeholder="Deposit" data-hidden-input="amount_deposit">
+        <input type="text" id="deposit-field" step="0.01" data-bind='value: deposit' class="maskedInput form-control" placeholder="Deposit" data-hidden-input="amount_deposit">
         <input type="hidden" id="amount_deposit" name="deposit" />
       </div>
       <div class="mb-3">
         <label class="form-label required">Balance</label>
         <input type="text" step="0.01" id="balance-field" class="maskedInput form-control" placeholder="Balance" data-hidden-input="amount_balance">
-        <input type="hidden" id="amount_balance" name="balance" />
+        <input type="hidden" id="amount_balance" name="balance" data-bind='value: balance' />
       </div>
       <div class="mb-3">
         <label class="form-label">Remarks</label>
@@ -1109,6 +1110,51 @@
 
     });
   </script>
+
+  <script>
+    var ViewModel = function() {
+      var self = this;
+      this.date = ko.observable();
+      var previousBalance = 0;
+      this.date.subscribe(function (dateData) {
+        var bank_account_id = $('#account_id').val();
+        if (dateData) {
+          $.ajax({
+            url: route('previousBalance.fetch', {id:bank_account_id ,date:dateData}),
+            method: 'GET',
+            dataType: 'json',
+            success: function (data) {
+              console.log(data);
+              previousBalance = data.transaction.balance;
+            },
+            error: function (error) {
+              console.error(error);
+            }
+          });
+        }
+      });
+
+      this.withdrawal = ko.observable();
+      this.deposit = ko.observable();
+
+      this.balance = ko.pureComputed(function() {
+        // Parse input values to numbers or default to 0 if they are non-numeric or empty
+        var withdrawalValue = parseFloat(this.withdrawal()) || 0;
+        var depositValue = parseFloat((this.deposit() || '0').replace(/,/g, ''));
+
+        // Perform the arithmetic operation
+        var balance = (previousBalance - withdrawalValue + depositValue).toFixed(2);
+
+        //Display balance value
+        $('#balance-field').val(balance);
+        updateMaskedInput($('#balance-field'));
+        return balance;
+      }, this);
+    };
+
+    ko.applyBindings(new ViewModel());
+  </script>
+
   <script>
     var myDropzoneOptions = {
       url: "#", // This will be the url where the action attribute
