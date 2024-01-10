@@ -113,7 +113,7 @@
                     <tr>
                       {{-- NOTE: Only put percentage amount within the parentheses if discount is in percentage. Otherwise display "Discount:" only if discount is in amount. Oki thanks :)) --}}
                       <td>Discount (20%):</td>
-                      <td class="text-red">-{{-- {{ monefy($invoice->total) }} --}}</td>
+                      <td class="text-red">-0.00{{-- {{ monefy($invoice->total) }} --}}</td>
                     </tr>
                     <tr>
                       <td>VAT Sales:</td>
