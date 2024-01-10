@@ -418,6 +418,7 @@ var ItemTotal = function() {
         width: '100%',
       });
     }, 100);
+    getServiceItems();
   };
   self.removeLine = function(line) { self.lines.remove(line) };
 
