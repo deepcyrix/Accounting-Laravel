@@ -118,8 +118,6 @@ class PaymentRequestController extends Controller
 
                 if ($model && $model->payment_request_id == null) {
                     if ($model->status == 'submitted' || $model->status == 'uploaded') {
-                        // $pcaid = $request->caid;
-
                         return view(
                             $this->getReturnPath("with-$kebab", 1),
                             compact('breadcrumbs', 'model', 'cashAdvances', 'projectCashAdvances', 'taxCodes', 'organization')
@@ -128,7 +126,6 @@ class PaymentRequestController extends Controller
                 }
             } else {
                 return redirect()
-                    // ->route($this->getReturnPath('show'), encrypt($request->caid))
                     ->back()
                     ->withDanger("Cannot create $this->ucModuleSingle for this entry.");
             }

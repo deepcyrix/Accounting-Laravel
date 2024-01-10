@@ -145,7 +145,7 @@
                                       <input class="cb-custom me-1" type="radio" id="txvid" name="mop" value="txv" required>
                                       <label for="txvid">Telex Voucher</label>
                                     </td>
-                                  </tr>                           
+                                  </tr>
                                 </tbody>
                               </table>
                             </td>
@@ -349,8 +349,7 @@
 @section('vendor-scripts')
   <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="{{asset('doi/js/vendors/jquery.repeater.min.js')}}"></script>
-@include('_partials.modals.vendor-create-js')
-@include('_partials.modals.project-create-js')
+@include('_partials.modals.vendor-project-js')
 @endsection
 
 @section('page-scripts')
@@ -569,7 +568,7 @@
         document.getElementById('prf-form').dispatchEvent(new Event('submit'));
       } else {
         var total_amt = parseFloat($('#total_amt_breakdown_inp').val());
-          if(total_amt > 0){       
+          if(total_amt > 0){
             $('#prf_status').val('submitted');
             document.getElementById('prf-form').dispatchEvent(new Event('submit'));
           } else {
