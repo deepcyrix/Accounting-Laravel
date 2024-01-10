@@ -86,7 +86,6 @@
       type: 'GET',
       url: route('vendor.fetch', vendor_id),
     }).then(function(response) {
-      console.log(response);
       vendElmt.val(response.vendor.id).trigger('change');
       $('#payee-details').removeClass('d-none');
       // var editLink = $('#edit-link');
@@ -181,11 +180,9 @@
         type: 'GET',
         url: route('project.fetch', id),
     }).then(function (response) {
-      // console.log(response);
       var vendor_id = response.vendor_id;
       var drop_vendor_id = vendElmt.val();
 
-      console.log(vendor_id);
       if(vendor_id != null || drop_vendor_id != vendor_id) {
         setDefaultVendor(vendor_id);
       }

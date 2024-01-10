@@ -1563,22 +1563,6 @@
       // If no existing items, add an empty item
       if (existingItems === 0) {
         repeaterList.empty()
-        // var emptyItem = `
-        //   <div class="row mb-1" data-repeater-item>
-        //     <div class="col-7 mb-2">
-        //       <textarea type="text" class="form-control" name="breakdown_description" rows="1" placeholder="Write description.." required></textarea>
-        //     </div>
-        //     <div class="col-4 mb-2">
-        //       <input type="text" class="form-control" name="qty" placeholder="enter quantity.." required>
-        //     </div>
-        //     <div class="col-1 mb-2">
-        //       <button class="btn btn-icon btn-ghost-danger pr-item-delete" type="button" data-repeater-delete>
-        //         <i class="ti ti-trash icon"></i>
-        //       </button>
-        //     </div>
-        //   </div>
-        // `;
-        // repeaterList.append(emptyItem);
       }
     });
   });

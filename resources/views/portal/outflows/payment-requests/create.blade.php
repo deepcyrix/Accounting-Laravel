@@ -145,7 +145,7 @@
                                       <input class="cb-custom me-1" type="radio" id="txvid" name="mop" value="txv" required>
                                       <label for="txvid">Telex Voucher</label>
                                     </td>
-                                  </tr>                           
+                                  </tr>
                                 </tbody>
                               </table>
                             </td>
@@ -220,7 +220,9 @@
                                           <span class="input-group-text" style="height: 36px; background-color: transparent;">
                                             ₱
                                           </span>
-                                          <input type="number" name="expense_item_amt" class="form-control expense_item_amt @error('expense_item_amt') is-invalid @enderror input-rigth-radius" placeholder="Amount" value="0.00" step="0.01" required>
+                                          {{-- <input type="number" name="expense_item_amt" class="form-control expense_item_amt @error('expense_item_amt') is-invalid @enderror input-rigth-radius" placeholder="Amount" value="0.00" step="0.01" required> --}}
+                                          <input class="maskedInput form-control expense_item_amt @error('expense_item_amt') is-invalid @enderror input-rigth-radius" data-hidden-input="prfAmt" placeholder="Amount" step="0.01" value="0.00" required />
+                                          <input type="hidden" id="prfAmt" name="expense_item_amt" />
                                           @include('_partials.validation', [
                                             'invalid' => 'enter expense item amount',
                                           ])
@@ -349,8 +351,7 @@
 @section('vendor-scripts')
   <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="{{asset('doi/js/vendors/jquery.repeater.min.js')}}"></script>
-@include('_partials.modals.vendor-create-js')
-@include('_partials.modals.project-create-js')
+@include('_partials.modals.vendor-project-js')
 @endsection
 
 @section('page-scripts')
@@ -359,6 +360,7 @@
 @include('_partials.signatories.create-page-js', [
   'module' => 'payment-requests'
 ])
+@include('_partials.amount-masking-js')
 @include('_partials.jshelpers.currency-format-js')
 
 <script type="text/javascript">
@@ -528,10 +530,6 @@
     //Iterate through each repeater Textbox and add change event handler
     repeater.on("change", ".expense_item_amt", function () {
       var total = 0;
-      var formatter = new Intl.NumberFormat('en-US', {
-        style: 'currency',
-        currency: 'PHP',
-      });
       repeater.find(".expense_item_amt").each(function () {
           if (!isNaN(this.value) && this.value.length != 0) {
             total += parseFloat(this.value);
@@ -569,7 +567,7 @@
         document.getElementById('prf-form').dispatchEvent(new Event('submit'));
       } else {
         var total_amt = parseFloat($('#total_amt_breakdown_inp').val());
-          if(total_amt > 0){       
+          if(total_amt > 0){
             $('#prf_status').val('submitted');
             document.getElementById('prf-form').dispatchEvent(new Event('submit'));
           } else {
@@ -580,10 +578,6 @@
   </script>
 <script type="text/javascript">
   function compareMsg(){
-    var formatter = new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'PHP',
-    });
     var totalBrkdwnAmt = $('#total_amt_breakdown_inp').val();
     var totalAmt = $('#total_amt').val();
     var totalmsg = $('#breakdown_cta');

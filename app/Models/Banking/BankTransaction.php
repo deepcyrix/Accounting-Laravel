@@ -102,12 +102,12 @@ class BankTransaction extends Model
 
     public function hasSourceDoc()
     {
-        return $this->attachments()->whereType('ff')->first() ? true : false;
+        return $this->attachments()->whereType('ff')->exists() ? true : false;
     }
 
     public function getUuidAttribute()
     {
-        return $this->attachments()->whereType('ff')->first()->uuid;
+        return $this->attachments()->whereType('ff')->first()?->uuid;
     }
 
     public function getPreviousBalanceAttribute()
@@ -230,7 +230,7 @@ class BankTransaction extends Model
             $model->organization_id = auser()->active_organization_id ?? 1;
             $num = self::where('bank_account_id', $model->bank_account_id)->max('id') + 1;
             // $num = self::where('bank_account_id', $model->bank_account_id)->whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
-            $model->code = $model->bankAccount?->bank?->alias . substr(decrypt($model->bankAccount?->account_number), -4) . $model->bankAccount?->currency->iso_code . str_pad($num, 7, '0', STR_PAD_LEFT);
+            $model->code = $model->bankAccount?->bank?->alias . substr(decrypt($model->bankAccount?->account_number), -4) . $model->bankAccount?->currency_code . str_pad($num, 7, '0', STR_PAD_LEFT);
         });
     }
 }

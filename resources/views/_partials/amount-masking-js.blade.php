@@ -6,7 +6,7 @@
 
           $input.val(formattedValue);
           var hiddenInputId = $input.data('hidden-input');
-          $('#' + hiddenInputId).val(inputValue);
+          $('#' + hiddenInputId).val(inputValue).trigger('change');
       }
 
       function formatNumber(value) {
@@ -23,7 +23,7 @@
               $input.val(formattedValue);
 
               var hiddenInputId = $input.data('hidden-input');
-              $('#' + hiddenInputId).val(inputValue);
+              $('#' + hiddenInputId).val(inputValue).trigger('change');
           }
       }
 
