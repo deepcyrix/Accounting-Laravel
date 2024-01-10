@@ -107,8 +107,13 @@
                 <table id="breakdowns" class="table text-end ps-5 mb-5">
                   <tbody>
                     <tr>
-                      <td>Total Amount:</td>
+                      <td>Subtotal Amount:</td>
                       <td>{{ monefy($invoice->total) }}</td>
+                    </tr>
+                    <tr>
+                      {{-- NOTE: Only put percentage amount within the parentheses if discount is in percentage. Otherwise display "Discount:" only if discount is in amount. Oki thanks :)) --}}
+                      <td>Discount (20%):</td>
+                      <td class="text-red">-0.00{{-- {{ monefy($invoice->total) }} --}}</td>
                     </tr>
                     <tr>
                       <td>VAT Sales:</td>
@@ -131,7 +136,7 @@
                       <td>{{ monefy($invoice->vat) }}</td>
                     </tr>
                     <tr id="total-1">
-                      <td>Total Amount Due for Non withholding Tax Agent:</td>
+                      <td>Total Amount Due for Non withholding <br />Tax Agent:</td>
                       <td>{{ monefy($invoice->total) }}</td>
                     </tr>
                     <tr>

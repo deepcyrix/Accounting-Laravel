@@ -198,9 +198,23 @@
                       <input type="hidden" name="invStatus" data-bind='value: invStatus'>
                       <input type="hidden" name="invLines" data-bind='value: invItems' required>
                       <input type="hidden" name="subtotal" id="subtotal" data-bind='value: grandSubtotal()' required>
-                      <span class="w-px-100">Total Amount</span>
+                      <span class="w-px-100">Subtotal Amount</span>
                       <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(grandSubtotal())'></span>
                     </div>
+                    <div class="d-flex align-items-center mb-2">
+                      {{-- <input type="hidden" name="discount" data-bind='value: discount'> --}}
+                      <span class="me-2">Discount</span>
+                      <div class="input-group w-50">
+                        <input type="text" class="form-control" aria-label="Discount input">
+                        <button id="btn-discount" type="button" class="btn dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" style="height:36px;">%</button>
+                        <div class="dropdown-menu">
+                          <a class="dropdown-item" onclick="changeDiscountType('%')">%</a>
+                          <a class="dropdown-item" onclick="changeDiscountType('Amount')">Amount</a>
+                        </div>
+                      </div>
+                      <span class=" align-items-center fw-semibold ms-auto text-red text-end" data-bind={{-- 'text: formatCurrency(discountAmt())' --}}>- 0.00</span>
+                    </div>
+                    <hr class="mb-3 mt-3" />
                     <div class="d-flex justify-content-between mb-2">
                       <input type="hidden" name="vatable" data-bind='value: vaTable()'>
                       <span class="w-px-100">VAT Sales</span>
@@ -687,5 +701,10 @@ var ItemTotal = function() {
 };
 
 ko.applyBindings(new ItemTotal());
+</script>
+<script>
+  function changeDiscountType(type) {
+      document.querySelector('#btn-discount').innerText = type;
+  }
 </script>
 @endsection
