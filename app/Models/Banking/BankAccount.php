@@ -49,7 +49,7 @@ class BankAccount extends Model
 
     public function getAccountCodeAttribute()
     {
-        return $this->bank ? optional($this->bank)->alias : '' . substr(decrypt($this->account_number), -4) . $this->iso_code . str_pad($this->id, 7, '0', STR_PAD_LEFT);
+        return $this->bank ? $this->bank?->alias : '' . substr(decrypt($this->account_number), -4) . $this->iso_code . str_pad($this->id, 7, '0', STR_PAD_LEFT);
     }
 
     public function getBankFilterAttribute()
@@ -62,7 +62,7 @@ class BankAccount extends Model
         return $this->balances()
             ->where('status', 'beginning')
             ->latest('date')
-            ->first() ? true : false;
+            ->exists() ? true : false;
     }
 
     public function getBeginningEntryAttribute()
@@ -73,15 +73,10 @@ class BankAccount extends Model
     public function getCurrentBalanceAttribute()
     {
         return $this->balances()->confirmed()->first() ?
-            optional($this->balances()->confirmed()->first())->balance :
+            $this->balances()->confirmed()->first()?->balance :
             ($this->balances()->running()->first() ?
-            $this->balances()->running()->first()->balance :
-            optional($this->balances()->beginning()->first())->balance);
-    }
-
-    public function getCurrencySymbolAttribute()
-    {
-        return optional($this->currency)->iso_code;
+            $this->balances()->running()->first()?->balance :
+            $this->balances()->beginning()->first()?->balance);
     }
 
     public function hasConfirmedEntry()

@@ -323,7 +323,7 @@ class BankTransactionController extends Controller
 
         return response()->json([
             'transactions'=>$transactions,
-            'currency' => $transactions[0]->bankAccount->currency_symbol,
+            'currency' => $transactions[0]->bankAccount?->currency_code,
         ]);
     }
 
@@ -455,7 +455,7 @@ class BankTransactionController extends Controller
                     'date' => $record->date,
                     'balance' => $record->balance,
                     'status' => $record->status,
-                    'currency' => $record->bankAccount->currency_symbol,
+                    'currency' => $record->bankAccount?->currency_code,
                 ];
             }
         }
