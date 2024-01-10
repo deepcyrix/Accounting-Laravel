@@ -72,15 +72,18 @@
 </div> -->
 <style>
   .data-field{
+    content: " ";
     display: flex;
     justify-content: left;
     align-items: center;
-    width:240px;
+    width:282px;
     height: 36px;
     border-radius: 4px;
     border: 1px solid var(--tblr-primary);;
     position: relative;
+    margin-bottom: 1em;
   }
+ 
   .data-field span{
     margin-left: 1em;
     margin-top: 0.5em;
@@ -168,7 +171,7 @@
           </div>
         </div>
         <div class="modal-footer">
-          <div class="d-flex">
+          <div class="d-flex flex-column">
             <input type="hidden" name="amount_paid" class="form-control" id="amount-inp" readonly>
             <div class="data-field data-field-amount me-2">
               <span id="amount-inp-dis"></span>
