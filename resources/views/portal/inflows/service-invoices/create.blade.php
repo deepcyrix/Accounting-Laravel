@@ -634,6 +634,8 @@ var ItemTotal = function() {
         width: '100%',
       });
     }, 100);
+    var proj_id = $('#project-select').val();
+    getServiceItems(proj_id);
   };
   self.removeLine = function(line) { self.lines.remove(line) };
 
