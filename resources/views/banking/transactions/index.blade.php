@@ -393,7 +393,7 @@
       </div>
       <div class="mb-3">
         <label class="form-label required">Balance</label>
-        <input type="text" step="0.01" id="balance-field" class="maskedInput form-control" placeholder="Balance" data-hidden-input="amount_balance">
+        <input type="text" step="0.01" id="balance-field" class="maskedInput form-control" placeholder="Balance" data-hidden-input="amount_balance" required>
         <input type="hidden" id="amount_balance" name="balance" data-bind='value: balance' />
       </div>
       <div class="mb-3">
@@ -981,6 +981,7 @@
       var url = route('{{ userSide() }}' + '.bank-transactions.store');
       $('input[name="_method"]').val('POST'); //Remove PATCH method
       $('#update-form').attr('action',url);
+      $('#date').attr('readonly',false);
 
       //Clears out the whole inputs in the form
       $(':input','#update-form')
@@ -988,6 +989,13 @@
         .val('')
         .prop('checked', false)
         .prop('selected', false);
+
+      $('#deposit-field').val('').trigger('input');
+      $('#withdrawal-field').val('').trigger('input');
+      $('#amount_withdrawal').val('');
+      $('#balance-field').val(null);
+      $('#amount_deposit').val('');
+      $('#amount_balance').val('');
     });
   </script>
 
@@ -1041,32 +1049,34 @@
   </script>
 
   <script>
+    var globalId;
     $(document).on('click', '.edit-record', function () {
-      var id = $(this).data('id');
-      var url = route('{{ userSide() }}' + '.bank-transactions.update',id);
+      globalId = $(this).data('id');
+      var url = route('{{ userSide() }}' + '.bank-transactions.update',globalId);
       $('#update-form').attr('action',url);
       $('#update-form').find('input[name=_method]').val('PATCH');
+      $('#date').attr('readonly',true);
       //Fetch the json data
-      $.get(route('{{ userSide() }}' + '.bank-transactions.edit', id), function (data) {
-        $('input[name="date"]').val(data.formattedDate);
+      $.get(route('{{ userSide() }}' + '.bank-transactions.edit', globalId), function (data) {
+        $('input[name="date"]').val(data.formattedDate).trigger('input');
         $('textarea[name="desc"]').val(data.desc);
 
-        $('#balance-field').val(data.balance);
-        updateMaskedInput($('#balance-field'));
+        // $('#balance-field').val(data.balance);
+        // updateMaskedInput($('#balance-field'));
         $('textarea[name="remarks"]').val(data.remarks);
         $('input[name="vat_input"]').val(data.vat_input);
         $('input[name="vat_output"]').val(data.vat_output);
         $('input[name="reference"]').val(data.reference);
         if(data.withdrawal){
           toggleWithdrawal();
-          $('#withdrawal-field').val(data.withdrawal);
+          $('#withdrawal-field').val(data.withdrawal).trigger('input');
           updateMaskedInput($('#withdrawal-field'));
           $('#addBankTransLabel').text('Edit Withdrawal Transaction');
           $('#deposit-field').val('');
         }
         if(data.deposit){
           toggleDeposit();
-          $('#deposit-field').val(data.deposit);
+          $('#deposit-field').val(data.deposit).trigger('input');
           updateMaskedInput($('#deposit-field'));
           $('#addBankTransLabel').text('Edit Deposit Transaction');
           $('#withdrawal-field').val('');
@@ -1115,17 +1125,24 @@
     var ViewModel = function() {
       var self = this;
       this.date = ko.observable();
-      var previousBalance = 0;
+      this.previousBalance = ko.observable();
       this.date.subscribe(function (dateData) {
         var bank_account_id = $('#account_id').val();
         if (dateData) {
           $.ajax({
-            url: route('previousBalance.fetch', {id:bank_account_id ,date:dateData}),
+            url: route('previousBalance.fetch', {id:bank_account_id ,date:dateData,code:globalId}),
             method: 'GET',
             dataType: 'json',
             success: function (data) {
-              console.log(data);
-              previousBalance = data.transaction.balance;
+              if(data.transaction){
+                // previousBalance = data.transaction.balance;
+                if(data.type){
+                  self.previousBalance(data.transaction.previousBalance)
+                }
+                else{
+                  self.previousBalance(data.transaction.balance)
+                }
+              }
             },
             error: function (error) {
               console.error(error);
@@ -1137,14 +1154,48 @@
       this.withdrawal = ko.observable();
       this.deposit = ko.observable();
 
+      $(document).on('click', '.store-record', function () {
+        self.withdrawal(null);
+        self.deposit(null);
+        $('#balance-field').val(null).trigger('input');
+        updateMaskedInput($('#balance-field'));
+      });
+
+      $(document).on('click', '.edit-record', function () {
+        $.get(route('{{ userSide() }}' + '.bank-transactions.edit', globalId), function (data) {
+          //Withdraw
+          self.withdrawal(data.withdrawal);
+          $('#withdrawal-field').val(data.withdrawal).trigger('input');
+          updateMaskedInput($('#withdrawal-field'));
+
+          //deposit
+          self.deposit(data.deposit);
+          $('#deposit-field').val(data.deposit).trigger('input');
+          updateMaskedInput($('#deposit-field'));
+
+          self.previousBalance(data.previousBalance)
+        });
+      });
+
       this.balance = ko.pureComputed(function() {
         // Parse input values to numbers or default to 0 if they are non-numeric or empty
-        var withdrawalValue = parseFloat(this.withdrawal()) || 0;
+        var withdrawalValue = parseFloat((this.withdrawal() || '0').replace(/,/g, ''));
         var depositValue = parseFloat((this.deposit() || '0').replace(/,/g, ''));
 
         // Perform the arithmetic operation
-        var balance = (previousBalance - withdrawalValue + depositValue).toFixed(2);
-
+        var balance = (self.previousBalance() - withdrawalValue + depositValue).toFixed(2);
+        if(balance < 0){
+          Swal.fire({
+            title: "Insufficient Balance",
+            text: "Your withdrawal amount exceeds your balance",
+            icon: "error",
+            confirmButtonText: "Ok, I Understand!",
+            reverseButtons: true,
+          });
+          $('#balance-field').val(null);
+          updateMaskedInput($('#balance-field'));
+          return null;
+        }
         //Display balance value
         $('#balance-field').val(balance);
         updateMaskedInput($('#balance-field'));

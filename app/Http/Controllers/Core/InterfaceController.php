@@ -280,16 +280,31 @@ class InterfaceController extends Controller
         return response()->json($signatories);
     }
 
-    public function getPreviousBalance($bank_account_id,$date)
+    public function getPreviousBalance($bank_account_id,$date,$code = null)
     {
+        $decipher = null;
+        if($code){
+            $decipher = decrypt($code);
+        }
         $transaction = BankTransaction::accountWide($bank_account_id)
+            ->where('code', $decipher)
             ->where('date','<=',$date)
             ->orderBy('date', 'desc')
             ->orderBy('level', 'desc')
             ->first();
+        $type = true;
+        if(!$transaction){
+            $transaction = BankTransaction::accountWide($bank_account_id)
+            ->where('date','<=',$date)
+            ->orderBy('date', 'desc')
+            ->orderBy('level', 'desc')
+            ->first();
+            $type = false;
+        }
 
         return response()->json([
-            'transaction' => $transaction
+            'transaction' => $transaction,
+            'type' => $type
         ]);
     }
 }
