@@ -117,7 +117,7 @@
                         @include('_partials.validation', [
                             'invalid' => 'select vat type'
                         ])
-                      </div> 
+                      </div>
                     </td>
                     <td>
                       <input type="text" name="description" data-cy="description" data-bind='value: description' class="description form-control @error('description') is-invalid @enderror" value="{{ old('description') }}" placeholder="Enter item description.." required>
@@ -205,8 +205,9 @@
                       {{-- <input type="hidden" name="discount" data-bind='value: discount'> --}}
                       <span class="me-2">Discount</span>
                       <div class="input-group w-50">
-                        <input type="text" class="form-control" aria-label="Discount input">
+                        <input type="text" name="discount" class="form-control" aria-label="Discount input">
                         <button id="btn-discount" type="button" class="btn dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" style="height:36px;">%</button>
+                        <input type="hidden" name="discountType" id="discount-type" value="percent">
                         <div class="dropdown-menu">
                           <a class="dropdown-item" onclick="changeDiscountType('%')">%</a>
                           <a class="dropdown-item" onclick="changeDiscountType('Amount')">Amount</a>
@@ -690,7 +691,7 @@ var ItemTotal = function() {
       toastr.success('Form Reset!', 'Success!', { "progressBar": true });
       document.getElementById('invoice-form').reset();
     }
-    
+
     self.clearSelection = function() {
       // Check if the selected option is the default caption
       if (self.atcPercent() === 0) {
@@ -705,6 +706,7 @@ ko.applyBindings(new ItemTotal());
 <script>
   function changeDiscountType(type) {
       document.querySelector('#btn-discount').innerText = type;
+      document.querySelector('#discount-type').value = type == '%'? 'percent':'amount';
   }
 </script>
 @endsection
