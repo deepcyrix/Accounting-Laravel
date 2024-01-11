@@ -156,7 +156,7 @@
                     <td>
                       <div class="input-group">
                         <span class="input-group-text" style="height: 36px; background-color: transparent;">
-                          ₱
+                          &#8369;
                         </span>
                         <input class="maskedInput form-control input-rigth-radius" data-bind='value: $root.projectAmt()' data-hidden-input="projectAmt" value="0.00" readonly />
                         <input type="hidden" id="projectAmt" name="amount"/>
@@ -171,7 +171,7 @@
                     <td>
                       <div class="input-group">
                         <span class="input-group-text" style="height: 36px; background-color: transparent;">
-                          ₱
+                          &#8369;
                         </span>
                         {{-- <input type="text" data-bind="value: something, valueUpdate: 'input'"> --}}
                         <input class="unitcost form-control input-rigth-radius" data-bind='value: unit_cost, valueUpdate: "input"' readonly/>

@@ -77,7 +77,7 @@
                             <td class="col-9 p-1 no-bb">
                               <div class="input-group">
                                 <span class="input-group-text" style="height: 36px; background-color: transparent;">
-                                  ₱
+                                  &#8369;
                                 </span>
                                 <input class="maskedInput form-control input-rigth-radius" id="budget-amount" data-hidden-input="budget_amt" min="0"  placeholder="Amount" required />
                                 <input type="hidden" id="budget_amt" name="budget_amt" />

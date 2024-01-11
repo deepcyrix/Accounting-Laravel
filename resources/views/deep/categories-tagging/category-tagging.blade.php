@@ -5,14 +5,14 @@
 @section('page-styles')
 <style type="text/css">
 	#tbl-tagmode thead.main-header th {
-    background: #fff; 
+    background: #fff;
     color: var(--tblr-primary);
   }
   .theme-dark #tbl-tagmode thead.main-header th {
     background: #1e293b !important;
     color: #a6b4ce !important;
   }
-  /*.collapsible-row {	
+  /*.collapsible-row {
 	  display: none;
   }
 	.collapsible-row.active {
@@ -62,7 +62,7 @@
 	  display: table-row !important;
 	  border-left-color: var(--tblr-primary);
 	}*/
-	.parent-row.active:nth-child(4n+1), 
+	.parent-row.active:nth-child(4n+1),
 	.collapsible-row.active:nth-child(4n+2) {
 	  border-left-color: var(--tblr-primary);
 	}
@@ -74,7 +74,7 @@
 		display: table-row !important;
 	}
 	.parent-row.active:nth-child(4n+3),
-	.collapsible-row.active:nth-child(4n+4) {		
+	.collapsible-row.active:nth-child(4n+4) {
 		border-left-color: #4399e1;
 	}
 	 /*.collapsible-row.active:nth-child(even) {
@@ -175,7 +175,7 @@
 				          <th>Tags</th>
                 </tr>
               </thead>
-              <tbody> 
+              <tbody>
               	<div id="invoice-id1">
 					        <tr class="parent-row">
 					        	<td style="width:1rem">
@@ -190,14 +190,14 @@
 					          <td>Jul 03, 2022</td>
 					          <td>Supplier 1</td>
 					          <td>Scarlet Snow Reyes</td>
-					          <td class="total-amount">₱ 270.00</td>
+					          <td class="total-amount">&#8369; 270.00</td>
 					          <td class="text-center">
 					            <span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Sales</span>
 					          </td>
 					        </tr>
 					        <tr class="collapsible-row">
-					        	<td colspan="12"> 
-						        	<div class="row-content">	
+					        	<td colspan="12">
+						        	<div class="row-content">
 						        		<div class="card">
 			          					<div class="table-responsive">
 									        	<table id="tbl-subdetails" class="table table-vcenter card-table">
@@ -266,14 +266,14 @@
 					          <td>Jul 03, 2022</td>
 					          <td>Supplier 1</td>
 					          <td>Scarlet Snow Reyes</td>
-					          <td class="total-amount">₱ 270.00</td>
+					          <td class="total-amount">&#8369; 270.00</td>
 					          <td class="text-center">
 					            <span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Sales</span>
 					          </td>
 					        </tr>
 					        <tr class="collapsible-row">
-					        	<td colspan="12"> 
-						        	<div class="row-content">	
+					        	<td colspan="12">
+						        	<div class="row-content">
 						        		<div class="card">
 			          					<div class="table-responsive">
 									        	<table id="tbl-subdetails" class="table table-vcenter card-table">

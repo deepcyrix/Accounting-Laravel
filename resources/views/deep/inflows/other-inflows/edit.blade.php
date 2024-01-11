@@ -145,7 +145,7 @@
                                 @enderror
                                 <div class="input-icon">
                                   <span class="input-icon-addon" style="width:10px">
-                                    ₱
+                                    &#8369;
                                   </span>
                                   <input type="number" data-bind='value: expected_amt, valueUpdate: "afterkeydown"' class="form-control expected_amt @error('expected_amt') is-invalid @enderror" placeholder="Amount" value="0.00" step="0.1">
                                   @error('expected_amt')

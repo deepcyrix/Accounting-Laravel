@@ -169,7 +169,7 @@
                     <td>
                       <div class="input-group">
                         <span class="input-group-text" style="height: 36px; background-color: transparent;">
-                          ₱
+                          &#8369;
                         </span>
                         <input class="form-control display_cost" data-bind="value: displayCost, event: { input: updateMaskedNumber }" required/>
                         <input type="hidden" data-bind='value: unit_cost, valueUpdate: "afterkeydown"' name="unit_cost">
@@ -675,7 +675,7 @@ var ItemTotal = function() {
         else {
           toastr.error(uniqueMessages,'Please check your submission.', { "progressBar": true, positionClass: 'toast-top-center' });
         }
-      } 
+      }
       else {
         toastr.error('Total amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
       }
