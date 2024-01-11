@@ -53,8 +53,8 @@
   overflow-wrap: break-word;
 }
 .total-amt-req {
-  border-top: 3px double #82858b;
-  border-bottom: 1px solid #82858b;
+  border-bottom: 3px double #82858b;
+  border-top: 1px solid #82858b;
   font-weight: 600;
   width: auto;
 }
