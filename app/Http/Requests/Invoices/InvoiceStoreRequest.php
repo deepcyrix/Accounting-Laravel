@@ -40,7 +40,10 @@ class InvoiceStoreRequest extends FormRequest
             'vat' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/',
             'total' => 'required|numeric',
             'ewt' => 'nullable|required_with:tax_code_id|numeric',
-            'totalDue' => 'required|numeric',
+            'totalDue' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/',
+            'invDiscount' => 'nullable|numeric|regex:/^\d+(\.\d{1,2})?$/',
+            'discountAmt' => 'nullable|numeric|regex:/^\d+(\.\d{1,2})?$/',
+            'discountType' => 'nullable|string|in:percent,amount',
         ];
         $rules = array_merge($rules, getSignatoryRules());
 

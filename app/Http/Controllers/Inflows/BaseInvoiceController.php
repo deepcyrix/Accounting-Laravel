@@ -10,6 +10,7 @@ use App\Models\Activity;
 use App\Models\Customer;
 use App\Models\DefaultSignatory;
 use App\Models\Inflows\ContractTerm;
+use App\Models\Inflows\Discount;
 use App\Models\Inflows\Downpayment;
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\InvoiceItem;
@@ -548,6 +549,7 @@ class BaseInvoiceController extends Controller
         $invoice->creator_id = auser()->id;
 
         $invoice->subtotal = $request->subtotal;
+        $invoice->discount = $request->invDiscount;
         $invoice->subtotal_sales = $request->subtotalSales;
 
         if ($request->tax_code_id) {
@@ -565,6 +567,14 @@ class BaseInvoiceController extends Controller
         $invoice->private_notes = $request->private_notes;
         $invoice->public_notes = $request->public_notes;
         $invoice->save();
+
+        if($request->invDiscount > 0 && $request->discountAmt > 0){
+            Discount::create([
+                'invoice_id' => $invoice->id,
+                'amount' => $request->discountAmt,
+                'type' => $request->discountType,
+            ]);
+        }
     }
 
     private function setFlags($invoice, $request, $action)
