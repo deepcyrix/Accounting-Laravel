@@ -191,7 +191,7 @@
   // End Selection Changes
 
   // Modal related
-  $(document).on('change', '#payee-type', function() {
+  $(document).on('change', '#vendor-type', function() {
     const payeeType = $(this).val();
 
     // Set 'required' property and toggle visibility based on payeeType
