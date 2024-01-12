@@ -81,6 +81,8 @@
 @section('vendor-scripts')
 <script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
 <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
+@include('_partials.amount-masking-repeater-js')
+@include('_partials.amount-masking-js')
 @endsection
 
 @section('page-scripts')
@@ -90,4 +92,7 @@
 @include('_partials.modals.batch-delete-js')
 @include('_partials.modals.delete-js')
 @include('_partials.calendar-js')
+@include('_partials.amount-masking-repeater-js')
+@include('_partials.amount-masking-js')
+
 @endsection
