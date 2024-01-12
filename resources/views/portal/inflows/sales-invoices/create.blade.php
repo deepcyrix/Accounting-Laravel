@@ -202,18 +202,18 @@
                       <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(grandSubtotal())'></span>
                     </div>
                     <div class="d-flex align-items-center mb-2">
-                      {{-- <input type="hidden" name="discount" data-bind='value: discount'> --}}
+                      <input type="hidden" name="invDiscount" data-bind='value: invDiscount'>
                       <span class="me-2">Discount</span>
                       <div class="input-group w-50">
-                        <input type="text" name="discount" class="form-control" aria-label="Discount input">
+                        <input type="text" id="discount-amt" name="discountAmt" class="form-control" aria-label="Discount input" data-bind='value: discountAmt, valueUpdate: "afterkeydown"'>
                         <button id="btn-discount" type="button" class="btn dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" style="height:36px;">%</button>
-                        <input type="hidden" name="discountType" id="discount-type" value="percent">
+                        <input type="hidden" name="discountType" id="discount-type" data-bind='value: discountType, valueUpdate: "afterkeydown"'>
                         <div class="dropdown-menu">
                           <a class="dropdown-item" onclick="changeDiscountType('%')">%</a>
                           <a class="dropdown-item" onclick="changeDiscountType('Amount')">Amount</a>
                         </div>
                       </div>
-                      <span class=" align-items-center fw-semibold ms-auto text-red text-end" data-bind={{-- 'text: formatCurrency(discountAmt())' --}}>- 0.00</span>
+                      <span class="align-items-center fw-semibold ms-auto text-red text-end">- <span data-bind='text: formatCurrency(invDiscount())'>0.00</span></span>
                     </div>
                     <hr class="mb-3 mt-3" />
                     <div class="d-flex justify-content-between mb-2">
@@ -519,6 +519,36 @@ var ItemTotal = function() {
         self.invItems(JSON.stringify(dataToSave));
         return total;
     });
+  self.discountAmt = ko.observable(0);
+  self.discountType = ko.observable('percent');
+
+  self.invDiscount = ko.pureComputed(function() {
+    dscntType = self.discountType();
+    vamt = self.discountAmt();
+    grandSubtotal = self.grandSubtotal();
+    if(dscntType == 'percent'){
+      if(vamt > 100) {
+        vamt = 100;
+      }
+      if(vamt < 0) {
+        vamt = 0;
+      }
+
+      if(vamt > 0 && vamt <= 100) {
+        newVamt = (vamt / 100) * grandSubtotal;
+      } else {
+        newVamt = vamt;
+      }
+      return newVamt.toFixed(2);
+    } else { //dscntType == 'amount'
+      if(vamt < grandSubtotal) {
+        return vamt;
+      } else {
+        return 0;
+      }
+    }
+  }).extend({ notify: 'always' });
+
   self.vaTable = ko.pureComputed(function() {
       var vat = 0;
       $.each(self.lines(), function() { vat += this.vatableTotal()});
@@ -573,7 +603,8 @@ var ItemTotal = function() {
   });
 
   self.grandTotal = ko.pureComputed(function() {
-    rtn = parseFloat(self.grandSubtotal());
+    dscnt = self.invDiscount();
+    rtn = parseFloat(self.grandSubtotal()) - parseFloat(dscnt);
     return rtn.toFixed(2);
   });
 
@@ -706,7 +737,8 @@ ko.applyBindings(new ItemTotal());
 <script>
   function changeDiscountType(type) {
       document.querySelector('#btn-discount').innerText = type;
-      document.querySelector('#discount-type').value = type == '%'? 'percent':'amount';
+      dsctype = type == '%'? 'percent':'amount';
+      $('#discount-type').val(dsctype).trigger('change');
   }
 </script>
 @endsection
