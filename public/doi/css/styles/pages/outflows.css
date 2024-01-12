@@ -35,18 +35,26 @@
 #tbl-exp-breakdown th {
   background-color: transparent !important;
   border-bottom: 2px solid #d8d9db !important;
+  padding: 0px 10px 0px 0px !important;
   color: #000;
   font-size: 0.9em;
   font-weight: 600;
-  padding: 0 0 3px 0;
+}
+#tbl-exp-breakdown th:first-child{
+  padding: 0px 15px 0px 0px !important;
+}
+#tbl-exp-breakdown td:first-child{
+  padding: 0px 15px 0px 0px !important;
 }
 #tbl-exp-breakdown td {
   border-bottom: 1px solid #e6e7e9 !important;
-  padding: 2px 0 !important;
+  padding: 2px 10px 2px 0px !important;
+  /* word-wrap: break-word;         All browsers since IE 5.5+ */
+  overflow-wrap: break-word;
 }
 .total-amt-req {
-  border-top: 3px double #82858b;
-  border-bottom: 1px solid #82858b;
+  border-bottom: 3px double #82858b;
+  border-top: 1px solid #82858b;
   font-weight: 600;
   width: auto;
 }
