@@ -136,7 +136,8 @@
                                       <span class="input-group-text" style="height: 36px; background-color: transparent;">
                                         &#8369;
                                       </span>
-                                      <input type="number" data-bind='value: budget_amt, valueUpdate: "afterkeydown"' class="form-control budget_amt @error('budget_amt') is-invalid @enderror input-rigth-radius" placeholder="Amount" value="0.00" step="0.01" required>
+                                      <input data-bind='value: displayAmount, valueUpdate: "afterkeydown"' class="maskedInput form-control budget_amt @error('budget_amt') is-invalid @enderror input-rigth-radius" placeholder="Amount" value="0.00" step="0.01" required>
+                                      <input type="hidden" data-bind='value: budget_amt, valueUpdate: "afterkeydown"' id="budget_amt" name="budget_amt" class="budget_amt" />
                                       @include('_partials.validation', [
                                         'invalid' => 'enter amount'
                                       ])
@@ -232,6 +233,8 @@
 @include('_partials.signatories.create-page-js', [
   'module' => 'budget-allocations'
 ])
+@include('_partials.amount-masking-repeater-js')
+@include('_partials.amount-masking-js')
 
 @include('_partials.jshelpers.currency-format-js')
 <script type="text/javascript">
@@ -258,7 +261,31 @@
   var ItemLine = function() {
     var self = this;
     self.budget_item = ko.observable();
+    self.maskedNumber = ko.observable(1.0);
     self.budget_amt = ko.observable(1);
+    self.updateMaskedNumber = function (data, event) {
+      var inputElement = event.target; // Get the current input element
+      var inputValue = inputElement.value.replace(/[^\d.]/g, '');
+      var formattedValue = self.formatNumber(inputValue);
+
+      self.maskedNumber(formattedValue);
+      self.budget_amt(inputValue);
+    };
+    self.formatNumber = function (value) {
+      var parts = value.toString().split('.');
+      parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+      return parts.join('.');
+    };
+    self.displayAmount = ko.computed({
+      read: function () {
+          return self.formatNumber(self.maskedNumber());
+      },
+      write: function (value) {
+          var cleanedValue = value.replace(/[^\d.]/g, '');
+          self.maskedNumber(cleanedValue);
+          self.budget_amt(cleanedValue);
+      }
+    });
   };
 
   var ItemTotal = function() {

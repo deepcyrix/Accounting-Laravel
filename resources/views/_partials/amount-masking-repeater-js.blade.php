@@ -11,6 +11,7 @@
     }
 
     function formatNumber(value) {
+        console.log('Magic')
         var parts = value.toString().split('.');
         parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
         return parts.join('.');
@@ -64,6 +65,30 @@
 
     // Apply formatting to readonly inputs within the repeater
     $('.repeater .maskedInput[readonly]').each(function() {
+        updateDisplayedCost($(this));
+    });
+    
+
+
+    // // Initialize existing repeater inputs
+    initializeRepeaterInputs($('.pritem-repeater'));
+
+    // Event listener for input changes within the repeater
+    $('.pritem-repeater').on('input', '.maskedInput', function(event) {
+        updateDisplayedCost($(this));
+    });
+
+    // Event listener for newly added repeater items
+    $('.pritem-repeater').on('click', '[data-repeater-create]', function(event) {
+        var $repeaterContainer = $(this).closest('.pritem-repeater');
+        // Add a new repeater item
+
+        // Reinitialize inputs for the updated repeater
+        initializeRepeaterInputs($repeaterContainer);
+    });
+
+    // Apply formatting to readonly inputs within the repeater
+    $('.pritem-repeater .maskedInput[readonly]').each(function() {
         updateDisplayedCost($(this));
     });
   });

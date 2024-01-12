@@ -151,48 +151,50 @@
                           <tr>
                             <td class="col-4 trlabel ps-2" style="border: none;">Expense Description and Breakdown:<br><i class="trnorm">(as applicable)</i></td>
                             <td class="col-8 pritem-repeater m-0 pb-0 pt-1" style="border: none;">
-                            <div>
-                              <div class="row">
-                                <div class="col-12 mb-1">
-                                  <button class="btn btn-sm-new-variation btn-outline-primary" type="button" data-bind='click: addLine'></i>Add Expense Item</button>
-                                </div>
-                              </div>
-                              <div class="row mb-1" data-bind='foreach: lines'>
-                                <div class="col-md-11 col-11">
-                                  <div class="row">
-                                    <div class="col-8">
-                                      <input type="text" data-bind='value: budget_item' aria-label="Expense Item" class="form-control @error('budget_item') is-invalid @enderror" placeholder="Expense Item" required>
-                                      @include('_partials.validation', [
-                                        'invalid' => 'enter item'
-                                      ])
-                                    </div>
-                                    <div class="input-group col">
-                                      <span class="input-group-text" style="height: 36px; background-color: transparent;">
-                                        &#8369;
-                                      </span>
-                                      <input type="number" data-bind='value: budget_amt, valueUpdate: "afterkeydown"' class="form-control budget_amt @error('budget_amt') is-invalid @enderror input-rigth-radius" placeholder="Amount" value="0.00" step="0.01" required>
-                                      @include('_partials.validation', [
-                                        'invalid' => 'enter amount'
-                                      ])
-                                    </div>
+                              <div>
+                                <div class="row">
+                                  <div class="col-12 mb-1">
+                                    <button class="btn btn-sm-new-variation btn-outline-primary" type="button" data-bind='click: addLine'></i>Add Expense Item</button>
                                   </div>
                                 </div>
-                                <div class="col-md-1 col-1">
-                                  <button class="btn btn-icon btn-ghost-danger pr-item-delete" type="button" data-bs-toggle="modal" data-bs-target="#pr-item-delete-modal" data-bind='click: $parent.removeLine'>
-                                    <i class="ti ti-trash icon"></i>
-                                  </button>
+                                <div class="row mb-1" data-bind='foreach: lines'>
+                                  <div class="col-md-11 col-11">
+                                    <div class="row">
+                                      <div class="col-8">
+                                        <input type="text" data-bind='value: budget_item' aria-label="Expense Item" class="form-control @error('budget_item') is-invalid @enderror" placeholder="Expense Item" required>
+                                        @include('_partials.validation', [
+                                          'invalid' => 'enter item'
+                                        ])
+                                      </div>
+                                      <div class="input-group col">
+                                        <span class="input-group-text" style="height: 36px; background-color: transparent;">
+                                          &#8369;
+                                        </span>
+                                        <input type="text" data-bind='value: displayAmount, valueUpdate: "afterkeydown"' data-hidden-input="budget_amt" class="maskedInput form-control budget_amt @error('budget_amt') is-invalid @enderror input-rigth-radius" placeholder="Amount" value="0.00" step="0.01" required>
+                                        <input type="hidden" data-bind='value: budget_amt, valueUpdate: "afterkeydown"' id="budget_amt" name="budget_amt" class="budget_amt" />
+                                        @include('_partials.validation', [
+                                          'invalid' => 'enter amount'
+                                        ])
+                                      </div>
+                                    </div>
+                                  </div>
+                                  <div class="col-md-1 col-1">
+                                    <button class="btn btn-icon btn-ghost-danger pr-item-delete" type="button" data-bs-toggle="modal" data-bs-target="#pr-item-delete-modal" data-bind='click: $parent.removeLine'>
+                                      <i class="ti ti-trash icon"></i>
+                                    </button>
+                                  </div>
                                 </div>
                               </div>
-                            </div>
-                            <div class="mb-2">
-                              <input type="hidden" name="total_amt_breakdown_inp" id="total_amt_breakdown_inp" data-bind='value: grandTotal()' >
-                              <input type="hidden" name="so_lines" data-bind='value: soItems'>
-                              <div class="d-flex">
-                                <strong class="me-1">Total:</strong>
-                                <strong id="total_amt_breakdown" style="border-bottom-style: double;"><h4 data-bind='text: formatCurrency(grandTotal())'></h4></strong>
+                              <div class="mb-2">
+                                <input type="hidden" name="total_amt_breakdown_inp" id="total_amt_breakdown_inp" data-bind='value: grandTotal()' >
+                                <input type="hidden" name="so_lines" data-bind='value: soItems'>
+                                <div class="d-flex">
+                                  <strong class="me-1">Total:</strong>
+                                  <strong id="total_amt_breakdown" style="border-bottom-style: double;"><h4 data-bind='text: formatCurrency(grandTotal())'></h4></strong>
+                                </div>
+                                <strong id="breakdown_cta"></strong>
                               </div>
-                              <strong id="breakdown_cta"></strong>
-                            </div>
+                            </td>
                           </tr>
                           <tr>
                             <td class="col-4 trlabel ps-2">Notes:<br><i class="trnorm">(add bank details, etc.)</i></td>
@@ -265,6 +267,8 @@
 @include('_partials.signatories.create-page-js', [
   'module' => 'budget-allocations'
 ])
+@include('_partials.amount-masking-repeater-js')
+@include('_partials.amount-masking-js')
 
 @include('_partials.jshelpers.currency-format-js')
 <script type="text/javascript">
@@ -291,7 +295,31 @@
   var ItemLine = function() {
     var self = this;
     self.budget_item = ko.observable();
+    self.maskedNumber = ko.observable(1.0);
     self.budget_amt = ko.observable(1);
+    self.updateMaskedNumber = function (data, event) {
+      var inputElement = event.target; // Get the current input element
+      var inputValue = inputElement.value.replace(/[^\d.]/g, '');
+      var formattedValue = self.formatNumber(inputValue);
+
+      self.maskedNumber(formattedValue);
+      self.budget_amt(inputValue);
+    };
+    self.formatNumber = function (value) {
+      var parts = value.toString().split('.');
+      parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+      return parts.join('.');
+    };
+    self.displayAmount = ko.computed({
+      read: function () {
+          return self.formatNumber(self.maskedNumber());
+      },
+      write: function (value) {
+          var cleanedValue = value.replace(/[^\d.]/g, '');
+          self.maskedNumber(cleanedValue);
+          self.budget_amt(cleanedValue);
+      }
+    });
   };
 
   var ItemTotal = function() {
