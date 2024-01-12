@@ -45,25 +45,25 @@
               </div>
               <div class="col-lg-6" id="tin-div">
                 <div class="mb-3">
-                  <label class="form-label required">TIN</label>
-                  <input type="number" class="form-control" name="tin" placeholder="Please Enter TIN" id="tin" maxlength="12" minlength="9" required>
+                  <label class="form-label">TIN</label>
+                  <input type="text" class="regexInput form-control" name="tin" placeholder="Please Enter TIN" id="tin" maxlength="12" minlength="9">
                 </div>
               </div>
               <div class="col-lg-12">
                 <div class="mb-3">
-                  <label class="form-label required">Email Address</label>
-                  <input type="email" class="form-control" name="email" placeholder="Your email address" id="email_address" required>
+                  <label class="form-label">Email Address</label>
+                  <input type="email" class="form-control" name="email" placeholder="Your email address" id="email_address">
                 </div>
               </div>
               <div class="col-lg-12">
                 <div class="mb-3">
                   <label class="form-label">Contact</label>
-                  <input type="text" class="form-control" maxlength="11" minlength="11" name="contact_num" onkeypress="validateInputx(event)" placeholder="Please enter contact number" id="contact_num">
+                  <input type="text" class="regexInput form-control" maxlength="12" minlength="7" name="contact_num" placeholder="Please enter contact number" id="contact_num">
                 </div>
               </div>
             </div>
             <div class="col-5" style="border-left: 1px solid #bcc2bc; padding-left: 10px;">
-              @include('_partials.forms.fields.address-fields')
+              @include('_partials.forms.fields.address-fields-nullable')
             </div>
           </div>
         </div>

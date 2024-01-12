@@ -169,6 +169,16 @@ class MasterlistController extends Controller
         $entry->save();
 
         if ($request->line) {
+            // Validate the request data
+            $request->validate([
+                'line' => 'required',
+                'city' => 'required',
+                'region' => 'required',
+                'country' => 'required',
+                'zip' => 'required',
+                // Add any other validation rules as needed
+            ]);
+
             $address = new Address();
             $address->type = 'primary';
             $address->line = $request->line;
