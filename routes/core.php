@@ -64,6 +64,8 @@ Route::middleware(['auth', 'verified', 'caffeinated'])->group(function () {
         ->name('service.fetch');
     Route::get('/get-term-amount/{id}', [InterfaceController::class, 'getTermAmount'])
         ->name('term.amount');
+    Route::get('/get-previous-balance/{id}/{date}/{code?}', [InterfaceController::class, 'getPreviousBalance'])
+        ->name('previousBalance.fetch');
 });
 
 //ADMIN GROUP
