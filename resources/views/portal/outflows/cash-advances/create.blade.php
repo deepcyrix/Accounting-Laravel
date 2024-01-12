@@ -89,7 +89,7 @@
                                       <div class="col-4">
                                         <div class="form-floating input-icon mb-1">
                                           <span class="input-icon-addon mt-3" style="width:10px;">
-                                            ₱
+                                            &#8369;
                                           </span>
                                           <input type="text" class="maskedInput form-control lq_budget_amtx" data-hidden-input="lq_budget_amt1" value="0.00" autocomplete="off" required/>
                                           <input type="hidden" id="lq_budget_amt1" name="lq_budget_amt" class="lq_budget_amt" />

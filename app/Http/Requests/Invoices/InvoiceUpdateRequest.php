@@ -41,6 +41,9 @@ class InvoiceUpdateRequest extends FormRequest
             'total' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/',
             'ewt' => 'nullable|required_with:tax_code_id|numeric|regex:/^\d+(\.\d{1,2})?$/',
             'totalDue' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/',
+            'invDiscount' => 'nullable|numeric|regex:/^\d+(\.\d{1,2})?$/',
+            'discountAmt' => 'nullable|numeric|regex:/^\d+(\.\d{1,2})?$/',
+            'discountType' => 'nullable|string|in:percent,amount',
         ];
 
         $rules = array_merge($rules, getSignatoryRules());

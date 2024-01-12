@@ -78,7 +78,7 @@
                   <td>
                     <div class="input-group">
                       <span class="input-group-text" style="height: 36px; background-color: transparent;">
-                      ₱
+                      &#8369;
                       </span>
                       <input class="maskedInput form-control input-rigth-radius"
                       data-hidden-input="unit_cost" placeholder="0.00" required

@@ -108,12 +108,11 @@
                   <tbody>
                     <tr>
                       <td>Subtotal Amount:</td>
-                      <td>{{ monefy($invoice->total) }}</td>
+                      <td>{{ monefy($invoice->subtotal) }}</td>
                     </tr>
                     <tr>
-                      {{-- NOTE: Only put percentage amount within the parentheses if discount is in percentage. Otherwise display "Discount:" only if discount is in amount. Oki thanks :)) --}}
-                      <td>Discount (20%):</td>
-                      <td class="text-red">-0.00{{-- {{ monefy($invoice->total) }} --}}</td>
+                      <td>Discount{{ $invoice->discounts[0]->type == 'percent'? '('. $invoice->discounts[0]->amount .'):':':' }}</td>
+                      <td class="text-red">-{{ monefy($invoice->discount) }}</td>
                     </tr>
                     <tr>
                       <td>VAT Sales:</td>

@@ -45,9 +45,9 @@ class CurrencyFunctionsTest extends TestCase
 
     public function testMonefy()
     {
-        $this->assertEquals('₱1.00', monefy(1));
-        $this->assertEquals('₱10.50', monefy(10.5));
-        $this->assertEquals('₱0.00', monefy(0));
+        $this->assertEquals('&#8369;1.00', monefy(1));
+        $this->assertEquals('&#8369;10.50', monefy(10.5));
+        $this->assertEquals('&#8369;0.00', monefy(0));
     }
 
     public function testWordify()

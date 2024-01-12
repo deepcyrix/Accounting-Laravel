@@ -85,7 +85,7 @@
                         <td class="col-9 p-1 no-bb">
                           <div class="input-icon">
                             <span class="input-icon-addon" style="width:10px">
-                              ₱
+                              &#8369;
                             </span>
                             <input type="number" name="budget_amt" id="budget_amt" class="form-control @error('unit_budget_amtcost') is-invalid @enderror" size="40" placeholder="Budget Amount" value="0.00" step="0.1">
                             @error('budget_amt')

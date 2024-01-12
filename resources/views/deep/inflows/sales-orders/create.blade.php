@@ -151,7 +151,7 @@
                       <td>
                         <div class="input-icon">
                           <span class="input-icon-addon" style="width:10px">
-                            ₱
+                            &#8369;
                           </span>
                           <input type="number" data-bind='value: unit_cost, valueUpdate: "afterkeydown"' name="unit_cost" class="form-control @error('unit_cost') is-invalid @enderror" placeholder="Unit Cost" value="0.00" step="0.1">
                           @error('unit_cost')

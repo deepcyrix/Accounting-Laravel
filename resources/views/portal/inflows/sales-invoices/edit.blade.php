@@ -161,7 +161,7 @@
                       <td>
                         <div class="input-group">
                           <span class="input-group-text" style="height: 36px; background-color: transparent;">
-                            ₱
+                            &#8369;
                           </span>
                           <input class="form-control display_cost input-rigth-radius" data-bind="value: displayCost, event: { input: updateMaskedNumber }" data-cy="amount" />
                           <input type="hidden" data-bind='value: unit_cost, valueUpdate: "afterkeydown"' name="unit_cost">

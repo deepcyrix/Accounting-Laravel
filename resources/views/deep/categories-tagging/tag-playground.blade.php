@@ -103,7 +103,7 @@
 			          <td>Jul 03, 2022</td>
 			          <td>Supplier 1</td>
 			          <td>Scarlet Snow Reyes</td>
-			          <td class="text-end pe-2">₱270.00</td>
+			          <td class="text-end pe-2">&#8369;270.00</td>
 			          <td class="text-center">
 			          </td>
 			        </tr>
@@ -134,7 +134,7 @@
 					      			</tbody>
 					      		</table>
 					      	</td>
-				        	<td class="text-end pe-2">₱110.00</td>
+				        	<td class="text-end pe-2">&#8369;110.00</td>
 				        	<td class="text-center"><span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Cash</span></td>
 				        </tr>
 				      </tr>
@@ -169,7 +169,7 @@
 			          <td>Jul 03, 2022</td>
 			          <td>Supplier 1</td>
 			          <td>Scarlet Snow Reyes</td>
-			          <td class="text-end pe-2">₱270.00</td>
+			          <td class="text-end pe-2">&#8369;270.00</td>
 			          <td class="text-center">
 			           {{--  <span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Sales</span>
 
@@ -198,7 +198,7 @@
 	        				<td>This is just a description</td>
 	        				<td>1</td>
 	        				<td>110.00</td>
-				        	<td class="text-end pe-2">₱110.00</td>
+				        	<td class="text-end pe-2">&#8369;110.00</td>
 				        	<td class="text-center"><span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Cash</span></td>
 				        </tr>
 				        <tr>
@@ -208,7 +208,7 @@
 	        				<td>This is just a another description</td>
 	        				<td>2</td>
 	        				<td>50.00</td>
-				        	<td class="text-end pe-2">₱100.00</td>
+				        	<td class="text-end pe-2">&#8369;100.00</td>
 				        	<td class="text-center"><span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Cash</span></td>
 				        </tr>
 				        <tr>
@@ -218,7 +218,7 @@
 	        				<td>This is just a sample description</td>
 	        				<td>3</td>
 	        				<td>20.00</td>
-				        	<td class="text-end pe-2">₱60.00</td>
+				        	<td class="text-end pe-2">&#8369;60.00</td>
 				        	<td class="text-center"><span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Online Sales</span></td>
 				        </tr>
 				      </tr>
@@ -233,7 +233,7 @@
 			          <td class="text-primary"><a href="">230117000001</a></td>
 			          <td>Jul 03, 2022</td>
 			          <td colspan="2">Scarlet Snow Reyes</td>
-			          <td class="text-end pe-2">₱270.00</td>
+			          <td class="text-end pe-2">&#8369;270.00</td>
 			          <td class="text-center">
 			            {{-- <span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Sample</span>
 
@@ -298,7 +298,7 @@
 			          <td>Jul 03, 2022</td>
 			          <td>Supplier 1</td>
 			          <td>Scarlet Snow Reyes</td>
-			          <td class="text-end pe-3">₱270.00</td>
+			          <td class="text-end pe-3">&#8369;270.00</td>
 			          <td class="text-center">
 			            <span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Sales</span>
 
@@ -512,7 +512,7 @@
 				          <td>Jul 03, 2022</td>
 				          <td colspan="2">Scarlet Snow Reyes</td>
 			        	</td>
-			          <td class="text-end pe-2">₱270.00</td>
+			          <td class="text-end pe-2">&#8369;270.00</td>
 			          <td class="text-center">
 			            <span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Sales</span>
 
@@ -666,7 +666,7 @@
 			          <td class="text-primary"><a href="">230117000001</a></td>
 			          <td>Jul 03, 2022</td>
 			          <td>Scarlet Snow Reyes</td>
-			          <td class="text-end pe-2">₱270.00</td>
+			          <td class="text-end pe-2">&#8369;270.00</td>
 			          <td class="text-center">
 			            <span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Sales</span>
 
@@ -1227,7 +1227,7 @@
 				          <td>Jul 03, 2022</td>
 				          <td>Supplier 1</td>
 				          <td>Scarlet Snow Reyes</td>
-				          <td class="text-end pe-3">₱ 200,000,000,000,000,000,000,000.00</td>
+				          <td class="text-end pe-3">&#8369; 200,000,000,000,000,000,000,000.00</td>
 				          <td class="text-center">
 				            <span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Sales</span>
 
@@ -1300,7 +1300,7 @@
 			          <td>Jul 03, 2022</td>
 			          <td>Supplier 1</td>
 			          <td>Scarlet Snow Reyes</td>
-			          <td class="text-end pe-3">₱270.00</td>
+			          <td class="text-end pe-3">&#8369;270.00</td>
 			          <td class="text-center">
 			            <span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Sales</span>
 

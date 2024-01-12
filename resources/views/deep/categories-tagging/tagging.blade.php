@@ -155,7 +155,7 @@
 				          <td>Jul 03, 2022</td>
 				          <td>Supplier 1</td>
 				          <td>Scarlet Snow Reyes</td>
-				          <td class="text-end pe-3">₱ 270.00{{-- 200,000,000,000,000,000,000,000.00 --}}</td>
+				          <td class="text-end pe-3">&#8369; 270.00{{-- 200,000,000,000,000,000,000,000.00 --}}</td>
 				          <td class="text-center">
 				            <span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Sales</span>
 
@@ -228,7 +228,7 @@
 			          <td>Jul 03, 2022</td>
 			          <td>Supplier 1</td>
 			          <td>Scarlet Snow Reyes</td>
-			          <td class="text-end pe-3">₱270.00</td>
+			          <td class="text-end pe-3">&#8369;270.00</td>
 			          <td class="text-center">
 			            <span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Sales</span>
 
@@ -306,7 +306,7 @@
 			          <td>Jul 03, 2022</td>
 			          <td>Supplier 1</td>
 			          <td>Scarlet Snow Reyes</td>
-			          <td class="text-end pe-3">₱270.00</td>
+			          <td class="text-end pe-3">&#8369;270.00</td>
 			          <td class="text-center">
 			            <span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Sales</span>
 

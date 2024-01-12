@@ -156,7 +156,7 @@
                                 <div class="flex flex-row">
                                   <div class="input-group">
                                       <span class="input-group-text" style="height: 36px; background-color: transparent;">
-                                        ₱
+                                        &#8369;
                                       </span>
                                       <input type="number" data-bind='value: expected_amt, valueUpdate: "afterkeydown"' class="form-control expected_amt @error('expected_amt') is-invalid @enderror input-rigth-radius" placeholder="Amount" value="0.00" step="0.1" required>
                                       @include('_partials.validation', [
@@ -416,7 +416,7 @@
       }
     }
 
-    self.resetForm = function(event){ 
+    self.resetForm = function(event){
       toastr.success('Form Reset!', 'Success!', { "progressBar": true });
       document.getElementById('oi-form').reset()
     }
