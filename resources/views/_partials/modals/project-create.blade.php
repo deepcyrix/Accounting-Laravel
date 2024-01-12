@@ -19,20 +19,20 @@
             </div>
             <div class="col-12 mb-3" id="for-vendor" style="display: none;">
               <label for="vendor_id" class="form-label required">For Vendor</label>
-              <select name="vendor_id" class="form-select pcustomerselect">
+              <select name="vendor_id" class="form-select pcustomerselect" id="vendorModal">
                 <option value=""></option>
-                @foreach(auser()->organization?->vendors as $vendor)
+                {{-- @foreach(auser()->organization?->vendors as $vendor)
                   <option value="{{ $vendor->id }}">{{ $vendor?->entry }}</option>
-                @endforeach
+                @endforeach --}}
               </select>
             </div>
             <div class="col-12 mb-3" id="for-customer" style="display: none;">
               <label for="customer_id" class="form-label required">For Customer</label>
               <select name="customer_id" class="form-select pcustomerselect" id="customerModal">
                 <option value=""></option>
-                @foreach(auser()->organization?->customers as $customer)
+                {{-- @foreach(auser()->organization?->customers as $customer)
                   <option value="{{ $customer->id }}">{{ $customer?->entry }}</option>
-                @endforeach
+                @endforeach --}}
               </select>
             </div>
             <div class="col-12 mb-3">
@@ -60,7 +60,7 @@
 </div>
 
 @push('scripts')
-  <script type="text/javascript">
+  {{-- <script type="text/javascript">
     $('.pcustomerselect').select2({
       dropdownAutoWidth: true,
       width: '100%',
@@ -68,15 +68,73 @@
       allowClear: true,
       dropdownParent: $('#project-create-modal')
     });
-  </script>
+  </script> --}}
   <script>
     $(document).ready(function() {
+      var custId = $('#customerModal');
+      var vendorId = $('#vendorModal');
+      var preloadedData;
+      function loadInitialDataCustomer() {
+        $.ajax({
+          url: route('customers.fetch'),
+          dataType: 'json',
+          success: function (data) {
+            preloadedData = data; // Store the data in the variable
+            initializeCustomerData(preloadedData); // Initialize Select2 with the data
+          },
+          error: function (error) {
+            console.error(error);
+          }
+        });
+      }
+      var preloadedDataVendor;
+      function loadInitialDataVendor() {
+        $.ajax({
+          url: '/get-vendors',
+          dataType: 'json',
+          success: function (data) {
+            preloadedDataVendor = data; // Store the data in the variable
+            initializeSelect2(preloadedDataVendor); // Initialize Select2 with the data
+          },
+          error: function (error) {
+            console.error(error);
+          }
+        });
+      }
+
+      function initializeSelect2(data) {
+        vendorId.select2({
+          data: data, // Use the preloaded data
+          dropdownAutoWidth: true,
+          width: '100%',
+          placeholder: "Select Vendor",
+          allowClear: true,
+          dropdownParent: $('#project-create-modal')
+        });
+      }
+
+      function initializeCustomerData(data) {
+        custId.select2({
+          data: data, // Use the preloaded data
+          dropdownAutoWidth: true,
+          width: '100%',
+          placeholder: "Select Customer",
+          allowClear: true,
+          dropdownParent: $('#project-create-modal')
+        });
+      }
       $('#type').change(function() {
         var selectedOption = $(this).val();
         $('.pcustomerselect').val('').trigger('change');
 
         $('#for-vendor').toggle(selectedOption === 'vendor');
         $('#for-customer').toggle(selectedOption === 'customer');
+        if(selectedOption == 'vendor'){
+          loadInitialDataVendor();
+        }
+        if(selectedOption == 'customer'){
+          loadInitialDataCustomer();
+        }
       });
     });
   </script>
