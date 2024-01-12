@@ -380,7 +380,7 @@
           });
         },
         error: function(xhr, status, error) {
-          toastr.error('' + xhr.responseText, 'Error!', {
+          toastr.error('' + xhr.responseJSON.message, 'Error!', {
             "progressBar": true
           });
         }
