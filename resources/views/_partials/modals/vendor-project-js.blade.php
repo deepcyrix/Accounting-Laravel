@@ -294,7 +294,7 @@
   });
 
   $(document).ready(function() {
-    $('#create-payee-form').submit(function(event) {
+    $('#create-vendor-form').submit(function(event) {
       event.preventDefault();
       var form = $(this);
       var formData = new FormData(form[0]);
@@ -306,7 +306,7 @@
         processData: false,
         contentType: false,
         success: function(response) {
-          $('#modal-create').modal('hide');
+          $('#modal-vendor-create').modal('hide');
           const payee_id = response.payee_edit_id;
           vendElmt.empty();
           vendElmt.append('<option value=""></option>');
