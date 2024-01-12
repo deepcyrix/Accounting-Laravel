@@ -288,7 +288,8 @@ class BankTransactionController extends Controller
         $bt->delete();
 
         return redirect()
-            ->route(userside() . '.bank-transactions.index')
+            ->back()
+            // ->route(userside() . '.bank-transactions.index')
             ->withSuccess('Successfully Deleted Bank Transaction');
     }
 
@@ -311,7 +312,8 @@ class BankTransactionController extends Controller
         }
 
         return redirect()
-            ->route(userside() . '.bank-transactions.index')
+            ->back()
+            // ->route(userside() . '.bank-transactions.index')
             ->withSuccess('Selected entries have been deleted!');
     }
 
