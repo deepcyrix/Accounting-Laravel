@@ -104,7 +104,7 @@
 @section('vendor-scripts')
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script src="{{ asset('doi/js/vendors/regex.js') }}"></script>
-@include('_partials.modals.customer-create-js')
+{{-- @include('_partials.modals.customer-create-js') --}}
 @endsection
 
 @section('page-scripts')
@@ -116,14 +116,30 @@
 @include('_partials.modals.delete-js')
 
 <script>
+  // Modal related
+  $(document).on('change', '#customer-type', function() {
+    const customerType = $(this).val();
+    // Set 'required' property and toggle visibility based on customerType
+    $('#first_name, #last_name').prop('required', customerType === 'ind');
+    $('.ind-div').toggle(customerType === 'ind');
+
+    $('#company_name').prop('required', customerType === 'corp');
+    $('#corp-div').toggle(customerType === 'corp');
+
+    // Adjust the class of #tin-div based on customerType
+    $('#tin-div').toggleClass('col-lg-6', customerType !== 'corp');
+    $('#tin-div').toggleClass('col-lg-12', customerType === 'corp');
+  });
+
   $(document).on('click', '.store-customer', function () {
-    var url = route('core.customers.ajaxStore');
+    var url = route('core.customers.store');
     var modal = $('#modal-create');
     var form = $('#create-customer-form');
     form[0].reset();
     form.attr('action', url);
     modal.find('.modal-title').text('Create Customer with Address');
     modal.find('#form-submit-btn').text('Create Customer');
+    modal.find('#customer-type').val('ind').trigger('change');
 
     //Clears out the whole inputs in the form
     $(':input','#modal-create')
@@ -131,6 +147,8 @@
       .val('')
       .prop('checked', false)
       .prop('selected', false);
+
+    $('#country').val(null).trigger('change');
   });
 
   $(document).on('click', '.update-customerx', function () {
@@ -169,51 +187,11 @@
     });
   });
 
-  $(document).on('click','#form-submit-btn', function(){
-    window.location.reload();
-  });
+  // $(document).on('click','#form-submit-btn', function(){
+  //   window.location.reload();
+  // });
 </script>
 <script>
-  $('#country').change(function () {
-    var name = this.value
-    var region = $('#region')
-    var city = $('#city')
-    $.get(route('api.world.states', name), function (data) {
-      region
-        .find('option')
-        .remove()
-        .end()
-        .append('<option disabled selected> --SELECT REGION-- </option>')
-      city
-        .find('option')
-        .remove()
-        .end()
-        .append('<option disabled selected> --SELECT CITY-- </option>')
-      data.forEach(element => {
-        region.append(
-          $('<option></option').attr('id', 'region-option').val(element.name).html(element.name)
-        )
-      });
-    })
-  })
 
-  $('#region').change(function () {
-    var name = this.value
-    var country = $('#country').find(':selected').val()
-    var city = $('#city')
-
-    $.get(route('api.world.cities', {country: country, state: name}), function (data) {
-      city
-        .find('option')
-        .remove()
-        .end()
-        .append('<option disabled selected> --SELECT CITY-- </option>')
-      data.forEach(element => {
-        city.append(
-          $('<option></option').attr('id', 'city-option').val(element.name).html(element.name)
-        )
-      });
-    });
-  });
 </script>
 @endsection
