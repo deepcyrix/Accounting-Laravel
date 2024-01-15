@@ -131,7 +131,7 @@
                               <i><small id="weekday-small" class="text-muted"></small></i>
                             </td>
                           </tr> --}}
-                          <tr id="rangedate-tr" style="display: none;">
+                          {{-- <tr id="rangedate-tr" style="display: none;">
                             <td class="col-4 trlabel ps-2" style="border: none;">Applicable Period:</td>
                             <td class="col-8 p-1" style="border: none;">
                               <input type="text" id="reportrange" class="form-control @error('range_date') is-invalid @enderror" name="range_date" required value="{{ date('Y-m-d') }}">
@@ -139,7 +139,7 @@
                                 'invalid' => 'enter applicable date'
                               ])
                             </td>
-                          </tr>
+                          </tr> --}}
                           <tr>
                             <td class="col-4 trlabel ps-2" style="border: none;">Purpose:</td>
                             <td class="col-8 p-1" id="ca_purpose_required" style="border: none;">

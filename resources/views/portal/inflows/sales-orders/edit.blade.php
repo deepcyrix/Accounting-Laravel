@@ -151,11 +151,11 @@
 <script>
   $('#draft-btn').click(function() {
     $('#so-status').val('draft');
-    document.getElementById('so-form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    document.getElementById('so-form').dispatchEvent(new Event('submit'));
   });
   $('#submit-btn').click(function() {
     $('#so-status').val('draft');
-    document.getElementById('so-form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    document.getElementById('so-form').dispatchEvent(new Event('submit'));
   });
   $('#reset-btn').click(function() {
     toastr.success('Form Reset!', 'Success!', { "progressBar": true });
