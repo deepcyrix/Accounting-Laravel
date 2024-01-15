@@ -47,8 +47,8 @@
           </div>
         </td>
         <td>
-          @foreach($user->getRoleNames() as $role)
-            <a href="#" class="role-permissions" data-bs-toggle="modal" data-role="{{ $role }}" data-id="{{ $user->id }}" data-bs-target="#modal-permissions">{{ $role }}</a>
+          @foreach($user->roles->where('active_organization_id', auser()->active_organization_id) as $role)
+            <a href="#" class="role-permissions" data-bs-toggle="modal" data-role="{{ $role->name }}" data-id="{{ $user->id }}" data-bs-target="#modal-permissions">{{ $role->name }}</a>
             @if(!$loop->last), @endif
           @endforeach
         </td>
