@@ -3,14 +3,12 @@
 namespace App\Imports;
 
 use App\Models\Banking\BankAccount;
-use App\Models\Banking\BankTransaction;
 use App\Models\Banking\BankBalance;
-use Maatwebsite\Excel\Concerns\ToModel;
-use Illuminate\Contracts\Queue\ShouldQueue;
-use Maatwebsite\Excel\Concerns\WithHeadingRow;
-use Maatwebsite\Excel\Concerns\WithBatchInserts;
-use Maatwebsite\Excel\Concerns\WithChunkReading;
+use App\Models\Banking\BankTransaction;
 use Carbon\Carbon;
+use Maatwebsite\Excel\Concerns\ToModel;
+use Maatwebsite\Excel\Concerns\WithChunkReading;
+use Maatwebsite\Excel\Concerns\WithHeadingRow;
 
 class BankTransactionImport implements ToModel, WithHeadingRow, WithChunkReading
 {
@@ -18,7 +16,7 @@ class BankTransactionImport implements ToModel, WithHeadingRow, WithChunkReading
     public $organization_id;
     public $creator_id;
 
-    public function __construct($bank_account_id,$organization_id,$creator_id)
+    public function __construct($bank_account_id, $organization_id, $creator_id)
     {
         // $this->users = User::all(['id', 'name'])->pluck('id', 'name');
         $this->bank_account_id = $bank_account_id;
@@ -87,8 +85,7 @@ class BankTransactionImport implements ToModel, WithHeadingRow, WithChunkReading
             // $bankTransaction->source_doc = $row['Source Doc'];
             $bankTransaction->creator_id = $this->creator_id;
             $bankTransaction->save();
-        }
-        else{
+        } else {
             $bankTransaction = new BankTransaction([
                 'date' => $requestDate,
                 'desc' => $row['description'],
@@ -101,9 +98,10 @@ class BankTransactionImport implements ToModel, WithHeadingRow, WithChunkReading
                 'balance' => $row['balance'],
                 // 'bank_account_id' => $this->users[$row['user']]
                 'bank_account_id' => $this->bank_account_id,
-                'creator_id' => $this->creator_id
+                'creator_id' => $this->creator_id,
             ]);
         }
+
         return $bankTransaction;
     }
 

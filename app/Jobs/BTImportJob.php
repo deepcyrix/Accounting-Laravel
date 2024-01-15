@@ -2,15 +2,14 @@
 
 namespace App\Jobs;
 
+use App\Imports\BankTransactionImport;
 use Illuminate\Bus\Batchable;
 use Illuminate\Bus\Queueable;
-use App\Imports\BankTransactionImport;
-use Maatwebsite\Excel\Facades\Excel;
-use Illuminate\Queue\SerializesModels;
-use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
-use Illuminate\Contracts\Queue\ShouldBeUnique;
+use Illuminate\Queue\InteractsWithQueue;
+use Illuminate\Queue\SerializesModels;
+use Maatwebsite\Excel\Facades\Excel;
 
 class BTImportJob implements ShouldQueue
 {
@@ -29,7 +28,7 @@ class BTImportJob implements ShouldQueue
      *
      * @return void
      */
-    public function __construct($uploadFile,$bank_account_id = null, $organization_id = null,$creator_id)
+    public function __construct($uploadFile, $bank_account_id, $organization_id, $creator_id)
     {
         $this->bank_account_id = $bank_account_id;
         $this->organization_id = $organization_id;
@@ -44,6 +43,6 @@ class BTImportJob implements ShouldQueue
      */
     public function handle()
     {
-        Excel::import(new BankTransactionImport($this->bank_account_id,$this->organization_id,$this->creator_id), $this->uploadFile);
+        Excel::import(new BankTransactionImport($this->bank_account_id, $this->organization_id, $this->creator_id), $this->uploadFile);
     }
 }

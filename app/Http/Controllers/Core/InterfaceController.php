@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Core;
 
 use App\Http\Controllers\Controller;
+use App\Models\Banking\BankTransaction;
 use App\Models\Customer;
 use App\Models\DefaultSignatory;
-use App\Models\Banking\BankTransaction;
 use App\Models\Inflows\AcknowledgementReceipt;
 use App\Models\Inflows\ContractTerm;
 use App\Models\Inflows\Invoice;
@@ -122,7 +122,7 @@ class InterfaceController extends Controller
         foreach ($options as $option) {
             $formattedOptions[] = [
                 'id' => $option->id,
-                'text' => $option->name
+                'text' => $option->name,
             ];
         }
 
@@ -280,22 +280,22 @@ class InterfaceController extends Controller
         return response()->json($signatories);
     }
 
-    public function getPreviousBalance($bank_account_id,$date,$code = null)
+    public function getPreviousBalance($bank_account_id, $date, $code = null)
     {
         $decipher = null;
-        if($code){
+        if ($code) {
             $decipher = decrypt($code);
         }
         $transaction = BankTransaction::accountWide($bank_account_id)
             ->where('code', $decipher)
-            ->where('date','<=',$date)
+            ->where('date', '<=', $date)
             ->orderBy('date', 'desc')
             ->orderBy('level', 'desc')
             ->first();
         $type = true;
-        if(!$transaction){
+        if (!$transaction) {
             $transaction = BankTransaction::accountWide($bank_account_id)
-            ->where('date','<=',$date)
+            ->where('date', '<=', $date)
             ->orderBy('date', 'desc')
             ->orderBy('level', 'desc')
             ->first();
@@ -304,7 +304,7 @@ class InterfaceController extends Controller
 
         return response()->json([
             'transaction' => $transaction,
-            'type' => $type
+            'type' => $type,
         ]);
     }
 }

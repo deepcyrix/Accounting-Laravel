@@ -3,11 +3,10 @@
 namespace App\Http\Livewire;
 
 use App\Jobs\BTImportJob;
-use Livewire\Component;
-use Livewire\WithFileUploads;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Storage;
-use App\Imports\BankTransactionImport;
+use Livewire\Component;
+use Livewire\WithFileUploads;
 
 class BTImport extends Component
 {
@@ -35,7 +34,7 @@ class BTImport extends Component
         $creator = auser()->id;
 
         $batch = Bus::batch([
-            new BTImportJob($this->importFilePath,$bank_account_id,$organization->id,$creator),
+            new BTImportJob($this->importFilePath, $bank_account_id, $organization->id, $creator),
         ])->dispatch();
 
         $this->batchId = $batch->id;

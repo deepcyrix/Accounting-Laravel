@@ -2,10 +2,10 @@
 
 namespace App\Http\Livewire;
 
-use Livewire\Component;
 use App\Jobs\BTExportJob;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Storage;
+use Livewire\Component;
 
 class BTExport extends Component
 {
@@ -28,7 +28,7 @@ class BTExport extends Component
         $this->exporting = true;
         $this->exportFinished = false;
         $batch = Bus::batch([
-            new BTExportJob($bank_account_id,$organization->id,$this->file_name),
+            new BTExportJob($bank_account_id, $organization->id, $this->file_name),
         ])->dispatch();
 
         $this->batchId = $batch->id;
@@ -45,7 +45,7 @@ class BTExport extends Component
 
     public function downloadExport()
     {
-        return Storage::download('public/'. $this->file_name .'.xlsx');
+        return Storage::download('public/' . $this->file_name . '.xlsx');
     }
 
     public function updateExportProgress()

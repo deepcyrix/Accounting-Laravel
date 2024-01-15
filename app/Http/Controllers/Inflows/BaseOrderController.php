@@ -79,8 +79,6 @@ class BaseOrderController extends Controller
         $orders = setSessionDateRangePaginate($request, 'orders', $orders, 'date');
         $request->session()->put('category', $this->getCategory());
 
-
-
         if ($request->ajax()) {
             return view($this->getReturnPath('table', 1), compact('orders'));
         }

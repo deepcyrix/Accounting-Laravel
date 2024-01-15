@@ -90,7 +90,7 @@
           $('#project_amt').val(data.amount);
           $('#project_amt').change();
         } else {
-          console.log("PB required Element does not exist.");
+          // console.log("PB required Element does not exist.");
         }
       });
     })

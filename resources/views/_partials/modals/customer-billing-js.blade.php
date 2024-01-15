@@ -254,7 +254,6 @@ $(document).on('click', '.update-customer', function() {
   modal.find('#form-submit-btn').text('Update Customer');
 
   $.get(route('customer.fetch', cust_id), function(data) {
-    console.log(data);
     var customerType = (data.customer.company_name && data.customer.first_name == null) ? 'corp' : 'ind';
     modal.find('#customer-type').val(customerType).trigger('change');
 

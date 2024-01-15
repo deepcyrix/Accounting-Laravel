@@ -335,7 +335,6 @@
       $(this).find('input[required]').each(function() {
         if ($(this).val() === '') {
           isValid = false;
-          console.log('heheh');
           return false; // Exit the loop early if a required field is empty
         }
       });

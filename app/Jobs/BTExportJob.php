@@ -2,13 +2,13 @@
 
 namespace App\Jobs;
 
+use App\Exports\BankTransactionExport;
 use Illuminate\Bus\Batchable;
 use Illuminate\Bus\Queueable;
-use App\Exports\BankTransactionExport;
-use Illuminate\Queue\SerializesModels;
-use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
+use Illuminate\Queue\InteractsWithQueue;
+use Illuminate\Queue\SerializesModels;
 use romanzipp\QueueMonitor\Traits\IsMonitored;
 
 class BTExportJob implements ShouldQueue
@@ -30,6 +30,6 @@ class BTExportJob implements ShouldQueue
 
     public function handle()
     {
-        (new BankTransactionExport($this->bank_account_id,$this->organization_id))->store("public/". $this->fileName .".xlsx");
+        (new BankTransactionExport($this->bank_account_id, $this->organization_id))->store('public/' . $this->fileName . '.xlsx');
     }
 }

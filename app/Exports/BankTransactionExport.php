@@ -3,12 +3,10 @@
 namespace App\Exports;
 
 use App\Models\Banking\BankTransaction;
-use Maatwebsite\Excel\Concerns\FromQuery;
 use Maatwebsite\Excel\Concerns\Exportable;
-use Illuminate\Contracts\Queue\ShouldQueue;
-use Maatwebsite\Excel\Concerns\WithMapping;
+use Maatwebsite\Excel\Concerns\FromQuery;
 use Maatwebsite\Excel\Concerns\WithHeadings;
-
+use Maatwebsite\Excel\Concerns\WithMapping;
 
 class BankTransactionExport implements FromQuery, WithHeadings, WithMapping
 {
@@ -17,7 +15,7 @@ class BankTransactionExport implements FromQuery, WithHeadings, WithMapping
     public $bank_account_id;
     public $organization_id;
 
-    public function __construct(int $bank_account_id,$organization_id)
+    public function __construct(int $bank_account_id, $organization_id)
     {
         $this->bank_account_id = $bank_account_id;
         $this->organization_id = $organization_id;
@@ -46,7 +44,7 @@ class BankTransactionExport implements FromQuery, WithHeadings, WithMapping
             'VAT Output',
             'Reference',
             'Remarks',
-            'Balance'
+            'Balance',
         ];
     }
 
