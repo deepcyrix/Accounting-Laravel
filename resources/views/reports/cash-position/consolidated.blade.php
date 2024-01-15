@@ -2,47 +2,8 @@
   <div class="my-3">
     <h3>Cash Position (Consolidated)</h3>
   </div>
-  <div class="col-12 mb-3" id="filter-zone" style="display:none">
-    <div class="card">
-      <form action="{{-- {{ route('portal.bank-trans') }} --}}" method="GET">
-      @csrf
-        <div class="card-body px-3">
-          <div class="row">
 
-            <div class="col">
-              <div class="form-floating mb-3">
-                <select class="form-select select2" name="filter_year" id="floatingSelect" aria-label="Select Year">
-                  <option>--</option>
-                  <option>2022</option>
-                  <option>2021</option>
-                </select>
-                <label for="floating-input">Year</label>
-              </div>
-            </div>
-            <div class="col-2">
-              <div class="form-floating mb-3">
-                <input type="text" name="daterange" class="form-control daterange" id="floating-input" autocomplete="off">
-                <label for="floating-input">Bank Date</label>
-              </div>
-            </div>
-          </div>
-          <div class="row align-items-center">
-            <div class="col">
-              <h3><i class="ti ti-filter"></i> Cash Position Filter</h3>
-            </div>
-            <div class="col-auto">
-              <button type="reset" class="btn btn-secondary">
-                Reset
-              </button>
-              <button type="submit" class="btn btn-primary">
-                Generate
-              </button>
-            </div>
-          </div>
-        </div>
-      </form>
-    </div>
-  </div>
+  @include('_partials.cashpo-filter')
 
   <div class="d-flex d-inline">
     <div class="mb-3">
@@ -99,6 +60,4 @@
       </div>
     </div>
   </div>
- 
-
 </div>

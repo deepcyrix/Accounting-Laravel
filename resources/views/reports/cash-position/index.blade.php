@@ -187,13 +187,13 @@
 <script src="{{asset('doi/js/scripts/forms/select2.js')}}"></script>
 <script type="text/javascript">
   $(document).on('click', '#filter-btn', function () {
-    $("#filter-zone").toggle();
+    $(".filter-zone").toggle();
   });
 </script>
 
 <script type="text/javascript">
-    var lastFrequencyType = localStorage.getItem('lastFrequencyType');
-    var lastTabType = localStorage.getItem('lastTabType');
+    var lastFrequencyType = localStorage.getItem('lastFrequencyType') || 'daily';
+    var lastTabType = localStorage.getItem('lastTabType') || 'summary';
 
     //temp: apply only retention for summary report
     if(lastTabType == 'perbank' || lastTabType == 'consolidated') {
