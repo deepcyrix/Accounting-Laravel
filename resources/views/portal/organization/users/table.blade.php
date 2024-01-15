@@ -18,10 +18,13 @@
         <td>
           <div class="me-auto d-flex align-items-center">
             <div class="d-inline-block position-relative me-2">
-              @if($user->avatar)
-              <span class="avatar avatar-sm rounded-circle" style="background-image: url(/{{ $user->avatar }})">
+              @if(auser()->avatar)
+                <img class="avatar avatar-sm rounded-circle"
+                src="{{ getSftpFile(auser()->avatar) }}"
+                height="40" width="40"/>
               @else
-              <span class="avatar avatar-sm rounded-circle">{{ initials($user->full_name) }}</span>
+                <span class="avatar avatar-sm rounded-circle"
+                id="attachment-span-tag" style="height:40px;width:40px;">{{ auser()->initialName() }}</span>
               @endif
             </span>
             </div>
@@ -44,8 +47,8 @@
           </div>
         </td>
         <td>
-          @foreach($user->getRoleNames() as $role)
-            <a href="#" class="role-permissions" data-bs-toggle="modal" data-role="{{ $role }}" data-id="{{ $user->id }}" data-bs-target="#modal-permissions">{{ $role }}</a>
+          @foreach($user->roles->where('active_organization_id', auser()->active_organization_id) as $role)
+            <a href="#" class="role-permissions" data-bs-toggle="modal" data-role="{{ $role->name }}" data-id="{{ $user->id }}" data-bs-target="#modal-permissions">{{ $role->name }}</a>
             @if(!$loop->last), @endif
           @endforeach
         </td>

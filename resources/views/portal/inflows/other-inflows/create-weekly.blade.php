@@ -125,7 +125,8 @@
                                             <span class="input-group-text" style="height: 36px; background-color: transparent;">
                                               &#8369;
                                             </span>
-                                            <input type="number" data-bind='value: expected_amt, valueUpdate: "afterkeydown"' class="form-control expected_amt @error('expected_amt') is-invalid @enderror input-rigth-radius" placeholder="Amount" value="0.00" step="0.1" required>
+                                          <input class="maskedInput form-control input-rigth-radius display_cost" data-bind="value: displayCost, event: { input: updateMaskedNumber }" required/>
+                                          <input type="hidden" data-bind='value: expected_amt, valueUpdate: "afterkeydown"' name="expected_amt">
                                             @include('_partials.validation', [
                                               'invalid' => 'enter amount'
                                             ])
@@ -174,8 +175,8 @@
       @include('_partials.form-group-buttons', [
         'removeDraft' => false,
         'hasKnockout' => true,
-        'submitText' => 'Save for Printing',
-        'submitIcon' => 'printer'
+        'submitText' => 'Save',
+        'submitIcon' => 'send'
       ])
       </div>
     </div>
@@ -211,6 +212,7 @@
   <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
   <script type="text/javascript" src="{{ asset('doi/js/scripts/forms/date-range-picker.js') }}"></script>
   @include('_partials.modals.customer-project-js')
+  @include('_partials.amount-masking-repeater-js')
 @endsection
 
 @section('page-scripts')
@@ -253,6 +255,33 @@
     var self = this;
     self.inflow_item = ko.observable();
     self.expected_amt = ko.observable(1);
+
+    self.maskedNumber = ko.observable(1);
+    self.updateMaskedNumber = function (data, event) {
+      var inputElement = event.target; // Get the current input element
+      var inputValue = inputElement.value.replace(/[^\d.]/g, '');
+      var formattedValue = self.formatNumber(inputValue);
+
+      self.maskedNumber(formattedValue);
+      self.expected_amt(inputValue);
+    };
+
+    self.formatNumber = function (value) {
+        var parts = value.toString().split('.');
+        parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+        return parts.join('.');
+    };
+
+    self.displayCost = ko.computed({
+        read: function () {
+            return self.formatNumber(self.maskedNumber());
+        },
+        write: function (value) {
+            var cleanedValue = value.replace(/[^\d.]/g, '');
+            self.maskedNumber(cleanedValue);
+            self.expected_amt(cleanedValue);
+        }
+    });
   };
 
   var ItemTotal = function() {
