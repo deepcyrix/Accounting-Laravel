@@ -133,8 +133,8 @@ Route::group(['prefix'=>'core', 'middleware'=> ['type:deepend', 'auth', 'verifie
     Route::resource('/projects', ProjectController::class)->except(['create', 'show']);
     Route::post('/projects/batch-delete', [ProjectController::class, 'batchDelete'])->name('projects.batchDelete');
 
-    Route::resource('/customers', CustomerController::class)->except(['create', 'show']);
-    Route::post('/customers/batch-delete', [CustomerController::class, 'batchDelete'])->name('customers.batchDelete');
+    // Route::resource('/customers', CustomerController::class)->except(['create', 'show']);
+    // Route::post('/customers/batch-delete', [CustomerController::class, 'batchDelete'])->name('customers.batchDelete');
 
     Route::resource('/vendors', VendorController::class)->except(['create', 'show']);
     Route::post('/vendors/batch-delete', [VendorController::class, 'batchDelete'])->name('vendors.batchDelete');
@@ -163,6 +163,8 @@ Route::group(['prefix'=>'core', 'middleware'=> ['auth', 'verified', 'caffeinated
     Route::post('/vendors/ajaxStore', [VendorController::class, 'ajaxStore'])->name('vendors.ajaxStore');
     Route::post('/vendors/ajaxUpdate', [VendorController::class, 'ajaxUpdate'])->name('vendors.ajaxUpdate');
 
+    Route::resource('/customers', CustomerController::class)->except(['create', 'show']);
+    Route::post('/customers/batch-delete', [CustomerController::class, 'batchDelete'])->name('customers.batchDelete');
     Route::get('/customers/fetch', [CustomerController::class, 'fetch'])->name('customers.fetch');
     Route::post('/customers/ajaxStore', [CustomerController::class, 'ajaxStore'])->name('customers.ajaxStore');
     Route::post('/customers/ajaxUpdate', [CustomerController::class, 'ajaxUpdate'])->name('customers.ajaxUpdate');

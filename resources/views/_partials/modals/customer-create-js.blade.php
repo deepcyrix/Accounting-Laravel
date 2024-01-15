@@ -209,12 +209,12 @@
     tinInput.reportValidity();
   });
 
-  $('#form-submit-btn').click(function() {
-    var hasCompanyName = Boolean($('#company_name').val());
-    $('#company_name').prop('required', hasCompanyName);
-    $('#first_name').prop('required', !hasCompanyName);
-    $('#last_name').prop('required', !hasCompanyName);
-  });
+  // $('#form-submit-btn').click(function() {
+  //   var hasCompanyName = Boolean($('#company_name').val());
+  //   $('#company_name').prop('required', hasCompanyName);
+  //   $('#first_name').prop('required', !hasCompanyName);
+  //   $('#last_name').prop('required', !hasCompanyName);
+  // });
 
   $(document).on('click', '.store-customer', function() {
     var url = route('core.customers.ajaxStore');
@@ -224,6 +224,7 @@
     form.attr('action', url);
     modal.find('.modal-title').text('Create Customer with Address');
     modal.find('#form-submit-btn').text('Create Customer');
+    modal.find('#customer-type').val('ind').trigger('change');
 
     //Clears out the whole inputs in the form
     $(':input', '#modal-create')
@@ -231,6 +232,8 @@
       .val('')
       .prop('checked', false)
       .prop('selected', false);
+
+      $('#country').val(null).trigger('change');
   });
 
   $(document).on('click', '.update-customer', function() {

@@ -7,6 +7,7 @@
       </div>
       <form id="create-customer-form" method="POST" enctype="multipart/form-data">
         @csrf
+        @method('POST')
         <div class="modal-body">
           <div class="col-12 row">
             <div class="col-7 row">
