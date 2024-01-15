@@ -62,7 +62,7 @@
                       <div class="w-100">
                         <input type="date" name="inv_date" class="form-control" value="{{ date('Y-m-d') }}" required/>
                         @include('_partials.validation', [
-                          'invalid' => 'enter invoice date'
+                          'invalid' => 'Enter invoice date',
                         ])
                       </div>
                     </dd>
@@ -73,7 +73,7 @@
                       <div class="w-100">
                         <input type="date" name="due_date" value="{{ date( 'Y-m-d', strtotime( '+5 days' ) ) }}" class="form-control" />
                         @include('_partials.validation', [
-                          'invalid' => 'enter due date'
+                          'invalid' => 'Enter due date',
                         ])
                       </div>
                     </dd>
@@ -115,7 +115,7 @@
                           <option value="VAT Exempt">VAT Exempt</option>
                         </select>
                         @include('_partials.validation', [
-                            'invalid' => 'select vat type'
+                        'invalid' => 'select VAT type'
                         ])
                       </div>
                     </td>
@@ -686,10 +686,10 @@ var ItemTotal = function() {
             document.getElementById('invoice-form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
         }
         else {
-          toastr.error(uniqueMessages,'Please check your submission.', { "progressBar": true, positionClass: 'toast-top-center' });
+          toastr.warning(uniqueMessages,'Please check your submission.', { "progressBar": true, positionClass: 'toast-top-center' });
         }
       } else {
-        toastr.error('Total amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
+        toastr.warning('Total amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
       }
     }
 

@@ -60,7 +60,7 @@
                     </dt>
                     <dd class="col-sm-6 d-flex justify-content-md-end">
                       <div class="w-100">
-                        <input type="date" name="inv_date" class="form-control" value="{{ date('Y-m-d') }}" />
+                        <input type="date" name="inv_date" class="form-control" value="{{ date('Y-m-d') }}" required/>
                         @include('_partials.validation', [
                           'invalid' => 'Enter invoice date',
                         ])
@@ -213,9 +213,24 @@
                       <input type="hidden" name="invLines" data-bind='value: invItems' required>
                       <input type="hidden" name="downpayments" data-bind='value: invDowns'>
                       <input type="hidden" name="subtotal" id="subtotal" data-bind='value: grandSubtotal()' required>
-                      <span class="w-px-100">Total Amount</span>
+                      <span class="w-px-100">Subtotal Amount</span>
                       <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(grandSubtotal())'></span>
                     </div>
+                    <div class="d-flex align-items-center mb-2">
+                      <input type="hidden" name="invDiscount" data-bind='value: invDiscount'>
+                      <span class="me-2">Discount</span>
+                      <div class="input-group w-50">
+                        <input type="text" id="discount-amt" name="discountAmt" class="form-control" aria-label="Discount input" data-bind='value: discountAmt, valueUpdate: "afterkeydown"'>
+                        <button id="btn-discount" type="button" class="btn dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" style="height:36px;">%</button>
+                        <input type="hidden" name="discountType" id="discount-type" data-bind='value: discountType, valueUpdate: "afterkeydown"'>
+                        <div class="dropdown-menu">
+                          <a class="dropdown-item" onclick="changeDiscountType('%')">%</a>
+                          <a class="dropdown-item" onclick="changeDiscountType('Amount')">Amount</a>
+                        </div>
+                      </div>
+                      <span class="align-items-center fw-semibold ms-auto text-red text-end">- <span data-bind='text: formatCurrency(invDiscount())'>0.00</span></span>
+                    </div>
+                    <hr class="mb-3 mt-3" />
                     <div class="d-flex justify-content-between mb-2">
                       <input type="hidden" name="vatable" data-bind='value: vaTable()'>
                       <span class="w-px-100">VAT Sales</span>
@@ -574,6 +589,36 @@ var ItemTotal = function() {
         self.invItems(JSON.stringify(dataToSave));
         return total;
     });
+  self.discountAmt = ko.observable(0);
+  self.discountType = ko.observable('percent');
+
+  self.invDiscount = ko.pureComputed(function() {
+    dscntType = self.discountType();
+    vamt = self.discountAmt();
+    grandSubtotal = self.grandSubtotal();
+    if(dscntType == 'percent'){
+      if(vamt > 100) {
+        vamt = 100;
+      }
+      if(vamt < 0) {
+        vamt = 0;
+      }
+
+      if(vamt > 0 && vamt <= 100) {
+        newVamt = (vamt / 100) * grandSubtotal;
+      } else {
+        newVamt = vamt;
+      }
+      return newVamt.toFixed(2);
+    } else { //dscntType == 'amount'
+      if(vamt < grandSubtotal) {
+        return vamt;
+      } else {
+        return 0;
+      }
+    }
+  }).extend({ notify: 'always' });
+
   self.vaTable = ko.pureComputed(function() {
       var vat = 0;
       $.each(self.lines(), function() { vat += this.vatableTotal()});
@@ -628,7 +673,8 @@ var ItemTotal = function() {
   });
 
   self.grandTotal = ko.pureComputed(function() {
-    rtn = parseFloat(self.grandSubtotal());
+    dscnt = self.invDiscount();
+    rtn = parseFloat(self.grandSubtotal()) - parseFloat(dscnt);
     return rtn.toFixed(2);
   });
 
@@ -735,7 +781,7 @@ var ItemTotal = function() {
           });
           self.invDowns(JSON.stringify(downs));
           self.invStatus('draft');
-          document.getElementById('invoice-form').dispatchEvent(new Event('submit'));
+            document.getElementById('invoice-form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
         }
         else {
           toastr.warning(uniqueMessages,'Please check your submission.', { "progressBar": true, positionClass: 'toast-top-center' });
@@ -761,13 +807,13 @@ var ItemTotal = function() {
           });
           self.invDowns(JSON.stringify(downs));
           self.invStatus('sent');
-          document.getElementById('invoice-form').dispatchEvent(new Event('submit'));
+          document.getElementById('invoice-form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
       }
       else {
-        toastr.warning(uniqueMessages,'Please check your submission.', { "progressBar": true, positionClass: 'toast-top-center' });
+        toastr.error(uniqueMessages,'Please check your submission.', { "progressBar": true, positionClass: 'toast-top-center' });
       }
       } else {
-        toastr.warning('Total amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
+        toastr.error('Total amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
       }
     }
 
@@ -789,5 +835,12 @@ var ItemTotal = function() {
 };
 
 ko.applyBindings(new ItemTotal());
+</script>
+<script>
+  function changeDiscountType(type) {
+      document.querySelector('#btn-discount').innerText = type;
+      dsctype = type == '%'? 'percent':'amount';
+      $('#discount-type').val(dsctype).trigger('change');
+  }
 </script>
 @endsection

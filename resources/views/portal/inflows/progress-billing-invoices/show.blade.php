@@ -109,8 +109,12 @@
                 <table id="breakdowns" class="table text-end ps-5 mb-5">
                   <tbody>
                     <tr>
-                      <td>Total Amount:</td>
-                      <td>{{ monefy($invoice->total) }}</td>
+                      <td>Subtotal Amount:</td>
+                      <td>{{ monefy($invoice->subtotal) }}</td>
+                    </tr>
+                    <tr>
+                      <td>Discount{{ $invoice->discounts[0]->type == 'percent'? '('. $invoice->discounts[0]->amount .'):':':' }}</td>
+                      <td class="text-red">-{{ monefy($invoice->discount) }}</td>
                     </tr>
                     <tr>
                       <td>VAT Sales:</td>

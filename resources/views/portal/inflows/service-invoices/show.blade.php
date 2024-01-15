@@ -42,7 +42,7 @@
 
                 <div class="mb-2">
                   <span class="me-1">Project:</span>
-                  <span class="fw-semibold">{{ $invoice->project->name }}</span>
+                  <span class="fw-semibold">{{ $invoice->project?->name }}</span>
                 </div>
 
               </div>
@@ -106,8 +106,12 @@
                 <table id="breakdowns" class="table text-end ps-5 mb-5">
                   <tbody>
                     <tr>
-                      <td>Total Amount:</td>
-                      <td>{{ monefy($invoice->total) }}</td>
+                      <td>Subtotal Amount:</td>
+                      <td>{{ monefy($invoice->subtotal) }}</td>
+                    </tr>
+                    <tr>
+                      <td>Discount{{ $invoice->discounts[0]->type == 'percent'? '('. $invoice->discounts[0]->amount .'):':':' }}</td>
+                      <td class="text-red">-{{ monefy($invoice->discount) }}</td>
                     </tr>
                     <tr>
                       <td>VAT Sales:</td>
@@ -130,7 +134,7 @@
                       <td>{{ monefy($invoice->vat) }}</td>
                     </tr>
                     <tr id="total-1">
-                      <td>Total Amount Due for Non withholding Tax Agent:</td>
+                      <td>Total Amount Due for Non withholding <br />Tax Agent:</td>
                       <td>{{ monefy($invoice->total) }}</td>
                     </tr>
                     <tr>
@@ -170,6 +174,9 @@
     <div class="col-md-12 col-lg-3">
       <div class="row">
         <div class="col-md-6 col-lg-12">
+          @php
+            $ptd_new = $invoice->histories->sum('pivot.amount');
+          @endphp
           @switch($invoice->currentStatus()->name)
             @case('Draft')
               @include('_particles.inflows-cta.service-draft', [
@@ -184,8 +191,13 @@
                     <form action="{{ route('portal.collection-histories.store', $cipher) }}" method="POST">
                       @csrf
                       <div class="d-grid gap-2">
-                        <a data-bs-toggle="offcanvas" href="#history-add" role="button" aria-controls="offcanvasEnd"
-                          href="#" class="btn btn-primary store-record">
+                        <!-- <a data-bs-toggle="offcanvas" href="#history-add" role="button" aria-controls="offcanvasEnd"
+                          href="#" class="btn btn-primary store-record"
+                          data-ptd="{{ $ptd_new }}">
+                            <i class="ti ti-file-plus icon"></i>
+                          Add Collection History
+                        </a> -->
+                        <a href="#history-add" data-ptd="{{ $ptd_new }}" class="btn btn-primary store-record" data-bs-toggle="modal" data-bs-target="#history-add">
                             <i class="ti ti-file-plus icon"></i>
                           Add Collection History
                         </a>
@@ -206,8 +218,13 @@
                   <form action="{{ route('portal.collection-histories.store', $cipher) }}" method="POST">
                     @csrf
                     <div class="d-grid gap-2">
-                      <a data-bs-toggle="offcanvas" href="#history-add" role="button" aria-controls="offcanvasEnd"
-                        href="#" class="btn btn-primary store-record">
+                      <!-- <a data-bs-toggle="offcanvas" href="#history-add" role="button" aria-controls="offcanvasEnd"
+                        href="#" class="btn btn-primary store-record"
+                        data-ptd="{{ $ptd_new }}">
+                          <i class="ti ti-file-plus icon"></i>
+                        Add Collection History
+                      </a> -->
+                      <a href="#history-add" data-ptd="{{ $ptd_new }}" class="btn btn-primary store-record" data-bs-toggle="modal" data-bs-target="#history-add">
                           <i class="ti ti-file-plus icon"></i>
                         Add Collection History
                       </a>
@@ -279,6 +296,7 @@
     $('#form-title').text('New Collection History');
 
     offcanvas.attr('action', url);
+    offcanvas.find('input[id=ptd]').val($(this).data('ptd'));
     offcanvas.find('input[name=_method]').val('POST');``
 
     $(':input','#offcanvas-form')
@@ -288,4 +306,6 @@
       .prop('selected', false);
   });
 </script>
+@include('_partials.validation-js')
+
 @endsection
