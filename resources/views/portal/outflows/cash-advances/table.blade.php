@@ -7,15 +7,15 @@
           <th class="dtheader">@sortablelink('code', 'CAID')<x-sorter/></th>
           <th class="dtheader">@sortablelink('status')<x-sorter/></th>
           <th class="dtheader">@sortablelink('requestor', 'Requested By')<x-sorter/></th>
-          <th class="dtheader">Purpose</th>
-          <th class="dtheader">Budget Amount (PHP)</th>
-          <th class="dtheader">Actual Amount (PHP)</th>
-          <th class="dtheader">(over)/under budget</th>
+          <th class="dtheader">@sortablelink('purpose', 'Purpose')<x-sorter/></th>
+          <th class="dtheader">@sortablelink('budget_amt', 'Budget Amount (PHP)')<x-sorter/></th>
+          <th class="dtheader">@sortablelink('actual_amt', 'Actual Amount (PHP)')<x-sorter/></th>
+          <th class="dtheader">@sortablelink('variance_value', '(over)/under budget')<x-sorter/></th>
           <th class="dtheader">@sortablelink('payment_request_id', 'PRFID')<x-sorter/></th>
           <th class="dtheader">@sortablelink('request_date', 'Request Date')<x-sorter/></th>
           {{-- <th class="dtheader">Project</th> --}}
           <th class="dtheader text-center">@sortablelink('created_at', 'Created At')<x-sorter/></th>
-          <th class="dtheader text-center">@sortablelink('creator_id', 'Created By')<x-sorter/></th>
+          <th class="dtheader text-center">Created By</th>
           <th class="dtheader text-center">Actions</th>
         </tr>
       </thead>

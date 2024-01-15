@@ -11,12 +11,14 @@ use App\Models\Vendor;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Kyslik\ColumnSortable\Sortable;
 
 class CashVoucher extends Model
 {
     use HasFactory;
     use Searchable;
     use SoftDeletes;
+    use Sortable;
 
     protected $fillable = [
         'code',
@@ -34,6 +36,25 @@ class CashVoucher extends Model
         'submitted_date',
         'uploaded_date',
         'approved_date',
+    ];
+
+    public $sortable = [
+        'code',
+        'date',
+        'status',
+        'address',
+        'payment_request_id',
+        'organization_id',
+        'payee_id',
+        'total_amt',
+        'receiver',
+        'tax_code_id',
+        'creator_id',
+        'drafted_date',
+        'submitted_date',
+        'uploaded_date',
+        'approved_date',
+        'created_at'
     ];
 
     protected $searchableFields = ['*'];

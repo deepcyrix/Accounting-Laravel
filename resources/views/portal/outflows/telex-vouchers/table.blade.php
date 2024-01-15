@@ -4,13 +4,13 @@
       <thead>
         <tr>
           <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
-          <th class="dtheader">TLXID</th>
-          <th class="dtheader">Status</th>
-          <th class="dtheader">Payee</th>
-          <th class="dtheader text-end">Total Amt (PHP)</th>
-          <th class="dtheader">Receiver</th>
+          <th class="dtheader">@sortablelink('code', 'TLXID') <x-sorter /></th>
+          <th class="dtheader">@sortablelink('status', 'Status') <x-sorter /></th>
+          <th class="dtheader">@sortablelink('payee_id', 'Payee') <x-sorter /></th>
+          <th class="dtheader text-end">@sortablelink('total_amt', 'Total Amt (PHP)') <x-sorter /></th>
+          <th class="dtheader">@sortablelink('receiver', 'Receiver') <x-sorter /></th>
           <th class="dtheader">PRFID</th>
-          <th class="dtheader text-center">Created At</th>
+          <th class="dtheader text-center">@sortablelink('created_at', 'Created At') <x-sorter /></th>
           <th class="dtheader text-center">Created By</th>
           <th class="dtheader text-center">Actions</th>
         </tr>
@@ -61,7 +61,7 @@
           </td>
           <td class="text-center">{{ $cv->created_at->diffForHumans() }}</td>
           <td class="text-center">{{ $cv->creator->full_name }}</td>
-          <td class="text-end">
+          <td class="text-center">
             @if(!$cv->deleted_at)
               <span class="text-nowrap">
                 @if($cv->status == 'draft')

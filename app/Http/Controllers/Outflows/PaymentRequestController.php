@@ -65,6 +65,7 @@ class PaymentRequestController extends Controller
 
         $search = $request->get('search', '');
         $paymentRequests = $this->moduleClass::organizationWide()
+            ->sortable()
             ->search($search)
             ->latest();
 

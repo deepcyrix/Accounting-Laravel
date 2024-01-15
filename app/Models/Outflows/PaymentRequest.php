@@ -41,6 +41,25 @@ class PaymentRequest extends Model
         'request_date',
     ];
 
+    public $sortable = [
+        'organization_id',
+        'code',
+        'requestor',
+        'type',
+        'mop',
+        'purpose',
+        'req_payment_date',
+        'payee_id',
+        'total_amt',
+        'instructions',
+        'status',
+        'payee_id',
+        'request_date',
+        'created_at',
+        'paymentBreakdown',
+        'project',
+    ];
+
     protected $searchableFields = ['*'];
     protected $table = 'payment_requests';
 

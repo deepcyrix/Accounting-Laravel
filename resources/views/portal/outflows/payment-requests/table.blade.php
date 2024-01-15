@@ -4,17 +4,17 @@
       <thead>
         <tr>
           <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
-          <th class="dtheader">PRID</th>
+          <th class="dtheader">@sortablelink('code', 'PRID')<x-sorter /></th>
           <th class="dtheader">Status</th>
-          <th class="dtheader">Requested By</th>
-          <th class="dtheader">Type</th>
-          <th class="dtheader">MOP</th>
-          <th class="dtheader">Purpose</th>
-          <th class="dtheader">Needed Date</th>
-          <th class="dtheader">Total Breakdown</th>
+          <th class="dtheader">@sortablelink('requestor', 'Requested By') <x-sorter /></th>
+          <th class="dtheader">@sortablelink('type', 'Type') <x-sorter /></th>
+          <th class="dtheader">@sortablelink('mop', 'MOP') <x-sorter /></th>
+          <th class="dtheader">@sortablelink('purpose', 'Purpose') <x-sorter /></th>
+          <th class="dtheader">@sortablelink('req_payment_date', 'Needed Date') <x-sorter /></th>
+          <th class="dtheader">@sortablelink('total_amt', 'Total Breakdown')<x-sorter /></th>
           <th class="dtheader">Project</th>
-          <th class="dtheader text-center">Created At</th>
-          <th class="dtheader text-center">Created By</th>
+          <th class="dtheader text-center">@sortablelink('created_at', 'Created At')<x-sorter /></th>
+          <th class="dtheader text-center">@sortablelink('creator_id', 'Created By')<x-sorter /></th>
           <th class="dtheader text-center">Actions</th>
         </tr>
       </thead>
