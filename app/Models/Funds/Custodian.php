@@ -23,12 +23,14 @@ class Custodian extends Model
     ];
 
     protected $searchableFields = ['*'];
-    protected $sortable = [
+    public $sortable = [
         'organization_id',
         'name',
         'position',
         'email',
         'contact_num',
+        'code',
+        'created_at'
     ];
 
     public function organization()

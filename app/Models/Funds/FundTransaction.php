@@ -46,6 +46,8 @@ class FundTransaction extends Model
         'fund_account_id',
         'source_doc',
         'transaction_status_id',
+        'reference',
+        'created_at'
     ];
     protected $table = 'fund_transactions';
     protected $casts = [
