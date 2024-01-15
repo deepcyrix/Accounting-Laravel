@@ -38,6 +38,23 @@ class Project extends Model
         'sig_contractors',
     ];
 
+    protected $sortable = [
+        'organization_id',
+        'customer_id',
+        'vendor_id',
+        'code',
+        'name',
+        'remarks',
+        'amount',
+        'contract_date',
+        'ammended_date',
+        'start_date',
+        'completion_date',
+        'tax_type',
+        'sig_client',
+        'sig_contractors',
+    ];
+
     protected $searchableFields = ['*'];
 
     // protected $casts = [

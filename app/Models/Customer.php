@@ -8,12 +8,14 @@ use App\Models\Scopes\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Kyslik\ColumnSortable\Sortable;
 
 class Customer extends Model
 {
     use HasFactory;
     use Searchable;
     use SoftDeletes;
+    use Sortable;
 
     protected $fillable = [
         'organization_id',
@@ -26,6 +28,20 @@ class Customer extends Model
         'is_active',
         'contact_num',
         'tin',
+    ];
+
+    protected $sortable = [
+        'organization_id',
+        'address_id',
+        'code',
+        'company_name',
+        'first_name',
+        'middle_name',
+        'last_name',
+        'is_active',
+        'contact_num',
+        'tin',
+        'code',
     ];
 
     protected $connection = 'mysql';

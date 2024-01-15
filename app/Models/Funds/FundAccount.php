@@ -25,13 +25,15 @@ class FundAccount extends Model
     ];
 
     protected $searchableFields = ['*'];
-    protected $sortable = [
+    public $sortable = [
         'organization_id',
         'custodian_id',
         'currency_id',
         'category',
         'purpose',
         'label',
+        'code',
+        'created_at'
     ];
 
     public function getBeginningEntryAttribute()

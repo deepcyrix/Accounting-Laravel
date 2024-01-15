@@ -5,20 +5,20 @@
         <th id="checksort-rem" class="w-1" style="background: #fff; color: #206bc4;">
           <input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all record">
         </th>
-        <th style="background: #fff; color: #206bc4;">Fund Code</th>
-        <th style="background: #fff; color: #206bc4;">Trans Date</th>
-        <th style="background: #fff; color: #206bc4;">Description</th>
-        <th style="background: #fff; color: #206bc4;">Withdrawal</th>
-        <th style="background: #fff; color: #206bc4;">Deposit</th>
-        <th style="background: #fff; color: #206bc4;">Balance</th>
-        <th style="background: #fff; color: #206bc4;">Remarks</th>
-        <th style="background: #fff; color: #206bc4;">Reference ID</th>
+        <th style="background: #fff; color: #206bc4;">@sortablelink('code', 'Fund Code') <x-sorter /></th>
+        <th style="background: #fff; color: #206bc4;">@sortablelink('date', 'Trans Date') <x-sorter /></th>
+        <th style="background: #fff; color: #206bc4;">@sortablelink('desc', 'Description') <x-sorter /></th>
+        <th style="background: #fff; color: #206bc4;">@sortablelink('withdrawal', 'Withdrawal')<x-sorter /></th>
+        <th style="background: #fff; color: #206bc4;">@sortablelink('deposit') <x-sorter /></th>
+        <th style="background: #fff; color: #206bc4;">@sortablelink('balance') <x-sorter /></th>
+        <th style="background: #fff; color: #206bc4;">@sortablelink('remarks') <x-sorter /></th>
+        <th style="background: #fff; color: #206bc4;">@sortablelink('reference', 'Reference ID') <x-sorter /></th>
         <th style="background: #fff; color: #206bc4;">Source <br/ >Docs</th>
-        <th style="background: #fff; color: #206bc4;">VAT Input</th>
-        <th style="background: #fff; color: #206bc4;">VAT Output</th>
+        <th style="background: #fff; color: #206bc4;">@sortablelink('vat_input', 'VAT Input') <x-sorter /></th>
+        <th style="background: #fff; color: #206bc4;">@sortablelink('vat_output', 'VAT Output') <x-sorter /></th>
         {{-- <th style="background: #fff; color: #206bc4;">Tags</th> --}}
-        <th style="background: #fff; color: #206bc4;">Created At</th>
-        <th style="background: #fff; color: #206bc4;"></th>
+        <th style="background: #fff; color: #206bc4;">@sortablelink('created_at', 'Created At') <x-sorter /></th>
+        <th style="background: #fff; color: #206bc4;">Actions</th>
       </tr>
     </thead>
     <tbody id="entitybody">

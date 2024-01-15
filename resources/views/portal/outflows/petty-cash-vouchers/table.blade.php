@@ -9,7 +9,7 @@
           <th class="dtheader">@sortablelink('total_amt', 'Total Amt (PHP)')<x-sorter/></th>
           <th class="dtheader">@sortablelink('payor', 'Payor')<x-sorter/></th>
           <th class="dtheader">@sortablelink('payee', 'Payee')<x-sorter/></th>
-          <th class="dtheader">@sortablelink('payment_request_id', 'PRID')<x-sorter/></th>
+          <th class="dtheader">PRID</th>
           <th class="dtheader text-center">@sortablelink('created_at', 'Created At')<x-sorter/></th>
           <th class="dtheader text-center">Created By</th>
           <th class="dtheader text-end">Actions</th>

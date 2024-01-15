@@ -65,6 +65,7 @@ class FundTransactionController extends Controller
         $perPage = $request->get('perPage', 20);
         $fundTransactions = FundTransaction::query()
             ->organizationWide()
+            ->sortable()
             ->whereFundAccountId($fundAcctId)
             ->whereYear('date', $year)
             ->search($search)

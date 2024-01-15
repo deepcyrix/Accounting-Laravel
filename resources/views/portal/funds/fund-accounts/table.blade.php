@@ -5,12 +5,12 @@
         <tr>
           <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
           <th class="dtheader">@sortablelink('code','FUID')<x-sorter/></th>
-          <th class="dtheader">@sortablelink('custodian_id','Custodian')</th>
-          <th class="dtheader">@sortablelink('category')</th>
-          <th class="dtheader">@sortablelink('purpose','Purpose')</th>
-          <th class="dtheader">@sortablelink('label','Label')</th>
-          <th class="dtheader">@sortablelink('currency_id', 'Currency')</th>
-          <th class="dtheader text-center">Created At</th>
+          <th class="dtheader">@sortablelink('custodian_id','Custodian') <x-sorter/></th>
+          <th class="dtheader">@sortablelink('category')<x-sorter/></th>
+          <th class="dtheader">@sortablelink('purpose','Purpose')<x-sorter/></th>
+          <th class="dtheader text-center ">@sortablelink('label','Label')<x-sorter/></th>
+          <th class="dtheader text-center ">@sortablelink('currency_id', 'Currency')<x-sorter/></th>
+          <th class="dtheader text-center">@sortablelink('created_at', 'Created At')<x-sorter /></th>
           <th class="dtheader text-center">Actions</th>
         </tr>
       </thead>

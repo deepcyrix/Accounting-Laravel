@@ -66,6 +66,7 @@ class BaseVoucherController extends Controller
 
         $search = $request->get('search', '');
         $vouchers = $this->moduleClass::organizationWide()
+            ->sortable()
             ->search($search)
             ->latest();
 

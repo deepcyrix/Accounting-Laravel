@@ -39,6 +39,7 @@ class MasterListController extends Controller
 
         $search = $request->get('search', '');
         $customers = Customer::organizationWide()
+            ->sortable()
             ->search($search)
             ->paginate(10);
 
@@ -70,6 +71,7 @@ class MasterListController extends Controller
         $search = $request->get('search', '');
 
         $projects = Project::organizationWide()
+            ->sortable()
             ->search($search)
             ->paginate(10);
 
@@ -99,6 +101,7 @@ class MasterListController extends Controller
 
         $search = $request->get('search', '');
         $serviceItems = ServiceItem::organizationWide()
+            ->sortable()
             ->whereNull('project_id')
             ->search($search)
             ->paginate(10);
@@ -129,6 +132,7 @@ class MasterListController extends Controller
 
         $search = $request->get('search', '');
         $vendors = Vendor::organizationWide()
+            ->sortable()
             // ->whereNull('project_id')
             ->search($search)
             ->paginate(10);

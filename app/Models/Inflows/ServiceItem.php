@@ -7,13 +7,32 @@ use App\Models\Scopes\Searchable;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Kyslik\ColumnSortable\Sortable;
 
 class ServiceItem extends Model
 {
     use HasFactory;
     use Searchable;
+    use Sortable;
 
     protected $fillable = [
+        'code',
+        'organization_id',
+        'project_id',
+        'name',
+        'category',
+        'amount',
+        'unit',
+        'duration',
+        'kind',
+        'vat_type',
+        'availability',
+        'description',
+        'created_by',
+        'modified_by',
+    ];
+
+    public $sortable = [
         'code',
         'organization_id',
         'project_id',

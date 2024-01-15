@@ -5,12 +5,12 @@
         <tr>
           <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
           <th class="dtheader">@sortablelink('code','INVID')<x-sorter/></th>
-          <th class="dtheader text-start">@sortablelink('status')<x-sorter/></th>
+          <th class="dtheader text-start">Status</th>
           <th class="dtheader">@sortablelink('project_id','Project')<x-sorter/></th>
           <th class="dtheader">Percentage</th>
           <th class="dtheader">@sortablelink('customer_id','Customer')<x-sorter/></th>
           <th class="dtheader text-end">@sortablelink('total','Amount(PHP)')<x-sorter/></th>
-          <th class="dtheader text-center">Invoice Date</th>
+          <th class="dtheader text-center">@sortablelink('due_date','Invoice Date')<x-sorter /></th>
           <th class="dtheader text-center">@sortablelink('due_date','Due Date')<x-sorter/></th>
           <th class="dtheader text-center">@sortablelink('created_at', 'Created At')<x-sorter/></th>
           <th class="dtheader text-center">Actions</th>
