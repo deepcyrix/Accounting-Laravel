@@ -1,198 +1,309 @@
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Reset Password | {{ env('APP_NAME') }}</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;1,100;1,200;1,300;1,400;1,500;1,600&display=swap" rel="stylesheet">
-    <style>
-      body {
-        background-color: #f3f4f4;
-        font-family: Poppins, Helvetica, Verdana, Arial, sans-serif;
-        font-size: .95rem;
-        color: #485f7b;
-      }
-      .mail-wrapper {
-        border-radius: 8px;
-        background-color: #ffffff;
-        border: 1px solid #5cbdfa;
-        margin: 50px 80px;
-        width: 600px;
-      }
-      .header {
-        background: #5cbdfa;
-        padding: 10px 0 5px 15px;
-      }
-      .content {
-        text-align: center; 
-        font-family: Poppins, Helvetica, Verdana, Arial, sans-serif;
-        /* font-size: .95rem; */
-        color: #485f7b;    
-      }
-      .message {
-        padding: 0px 50px 20px;
-        color: #506683;
-      }
-      /* CTA CSS START */
-      a.cta-btn {
-        background: #5cbdfa;
-        padding: 10px 20px;
-        color: #ffffff;
-        border-radius: 5px;
-        text-decoration : none;
-      }
-      a.cta-btn:hover {
-        background: #2aa4f2;
-      }
-      /* CTA CSS END */
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/1999/xhtml">
 
-      /* SOC MED START */
-      .socials {
-       margin: 20px;
-      }
-      .socials a {
-        background: #9eb1c9;
-        color: #fff;
-        padding: 7px 7px 3px 7px;
-        margin: 5px;
-        border-radius: 50%;
-      }
-      a.website:hover {
-        background: #2963ae;
-        color: #fff;
-      }
-      a.facebook:hover {
-        background: #0c91f2;
-        color: #fff;
-      }
-      a.twitter:hover {
-        background: #2aa4f2;
-        color: #fff;
-      }
-      a.linkedin:hover {
-        background: #1d79ab;
-        color: #fff;
-      }
-      
-      /* SOCMED END */
-
-
-      .content-footer {
-        padding: 40px 30px 20px 30px;
-      }
-      .address {
-        color:#6f8197;
-        font-size:0.9rem;
-      }
-      .permission-notice {
-        color:#9da7b3;
-        font-size:.85rem;
-        font-weight:300;
-      }
-      a{
-        text-decoration: none;
-        color: #2aa4f2;
-        font-weight: bold;
-      }
-
-      /* RESPONSIVE START */
-      @media only screen and (max-device-width: 600px), only screen and (max-width: 600px) {						
-        .mail-wrapper, content, .responsive-img{
-          width: 100% !important;
-          margin: auto;
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta content="telephone=no" name="format-detection" />
+  <title></title>
+  <link rel="stylesheet" href="{{ asset('assets/icons/tabler-icons-2.20.0/webfont/tabler-icons.min.css') }}"> 
+  <link rel="stylesheet" href="{{ asset ('assets/email-assets/grid-theme.css') }}" />
+  <style type="text/css" data-premailer="ignore">
+      @import url(https://fonts.googleapis.com/css?family=Open+Sans:300,400,500,600,700);
+  </style>
+  <style data-premailer="ignore">
+    @media screen and (max-width: 600px) {
+        u+.body {
+            width: 100vw !important;
         }
-      }
-    </style>
-  </head>
+    }
 
-  <body>
+    a[x-apple-data-detectors] {
+        color: inherit !important;
+        text-decoration: none !important;
+        font-size: inherit !important;
+        font-family: inherit !important;
+        font-weight: inherit !important;
+        line-height: inherit !important;
+    }
+   
+    .box{
+        border-radius: 23px;
+        box-shadow: 4px 10px 24px -4px rgba(0, 0, 0, 0.25);
+    }
+    .maxima-logo{
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+      width: 161px;
+      height: 50px;
+      display: block;
+    }
+    .email-img{
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+      width: 230px;
+      height: 250px;
+      display: block;
+    }
+    .deep-logo{
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+      /*width: 173px;*/
+      height: 40px;
+      display: block;
+    }
+    .email-title {
+      font-weight: 500;
+      text-align: center;
+      color: #1C3664;
+    }
+    a.email-link-btn {
+      background-color: #2487C8;
+      color: #fff;
+      padding: 7px 25px;
+      border-radius: 8px;
+      text-decoration: none;
+    }
+    a.email-link-btn:hover {
+      background-color: #0073bf;
+    }
+    .hi-txt{
+        font-size: 20px;
+        font-weight: 500;
+        color: #1B3564;
+    }
+    .name-txt{
+        font-size: 20px;
+        font-weight: 500;
+        color:#2886C7;
+        margin-left: 0.5em;
+    }
+    .msg{
+        font-size: 14px;
+        font-weight: 500;
+        color: #1B3564;
+        margin-top:1.3em;
+    }
+    .msg-2{
+        /* width: 362px;
+        height: 50px; */
+        font-size: 14px;
+        font-weight: 500;
+        color: #1B3564;
+        margin-top:1.3em;
+    }
+    .flex{
+        display:flex;
+        flex-direction: column;   
+    }
+    .btn{
+        width: 140px;
+        height: 47px;
+        border-radius: 5px;
+        background: rgba(40, 134, 199, 0.80);
+        color:#FFFFFF;
+        font-weight: 500;
+        font-size: 14px;
+        border:none;
+        margin-top:1.3em;
+    }
+    .curve-img{
+       background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center; 
+     /* width: 640px;
+      height: 50px;*/
+      display: block;
+      overflow-x: visible;
+      margin: 0px 0px 0px -19px;
+    }
+    .fw-700{
+        font-weight: 700;
+    }
+    .contact-info{
+        color: #1B3564;
+        font-size: 11px;
+        font-style: normal;
+        font-weight: 300;
+        line-height: 15px;
+        padding-top: 20px;
+    }
+    .contact-info i {
+        color:#3787C7;
+        font-size: 12px;
+        margin-right: 10px;
+    }
+    .contact-info td {
+      vertical-align: top;
+    }
+    .wrap .content-wrap{
+        border-radius: 23px;
+        /* background: pink; */
+    }
+    .wrap{
+        border-spacing: 10px;
+        background: #D6E3F0;
+    }
 
-    <div class="mail-wrapper" style="margin-left: auto;margin-right: auto;">
-      <section class="content">
-        {{-- <img src="{{ asset('/doi/deep.png') }}" alt="deepoffice_logo" title="Logo" height="22px" width="auto"> --}}
-        <img src="{{ asset('doi//email-img/email-header.png') }}" class="responsive-img">
-        <div class="app-logo text-center">
-            <img src="{{ asset('doi/assets/branding/Final Logo-2.png') }}" alt="maxima_logo" height="75px">
-        </div>
-        <div class="content-header" style="margin-bottom: 10px">
-          <img src="{{ asset('doi/email-img/reset-password-img.png') }}" style="width: 320px;">
-        </div>
+    table {
+    border-collapse: separate;
+    border-spacing: 0;
+    }
+
+    td {
+    border-style: none;
+    }
+    
+    .bg-body{
+        background: white;
+        color: #1C3664;
+    }
+    .gradient-wrap tr .gradient{
+        border-radius: 23px;
+        background: linear-gradient(0deg, #D6E2EF 3.96%, rgba(217, 217, 217, 0.00) 64.15%)
+    }
+    .td-curve {
+      width: 106%;
+      height: 85px;
+      background-image: url('{{ asset('assets/email-assets/wave.png') }}');
+      background-size: cover;
+      background-position: center; 
+      background-repeat: no-repeat;
+      display: block;
+      overflow-x: visible;
+      margin: 0px -19px;
+    }
+  </style>
+    <!--[if mso]>
+      <style type="text/css">
+        body, table, td {
+          font-family: Arial, Helvetica, sans-serif !important;
+        }
         
-        <div class="message">
-            <h2>Password Reset</h2>
-            <p style="text-align: left;">Dear <b>Maxima</b> User,</p>
-            {{-- <p style="text-align: left;">Dear <strong>{{ $details['firstname'] }}</strong>,</p> --}}
-            <p>A password reset for your account was requested. 
-              Please click the button below to change your password.</p> <br>
+        img {
+          -ms-interpolation-mode: bicubic;
+        }
+        
+        .box {
+          border-color: #eee !important;
+        }
+      </style>
+    <![endif]-->
+    
+</head>
 
-            <p><a class="cta-btn" href="{{$url}}" target="_blank">Change Password</a></p> <br>
+<body class="bg-body">
+  <center>
+    <table class="main bg-body" width="100%" cellspacing="0" cellpadding="6">
+      <tr>
+        <td align="center" valign="top">
+              <!--[if (gte mso 9)|(IE)]>
+        <table border="0" cellspacing="0" cellpadding="0">
+          <tr>
+            <td align="center" valign="top" width="640">
+      <![endif]-->
+          <span class="preheader">Password Reset</span>
+          <table class="wrap" cellspacing="0" cellpadding="0">
+            <tr class="content-wrap">
+              <td class="p-sm" style="border:none;">
+                <div class="main-content" >
+                  <table class="box gradient-wrap" cellpadding="0" cellspacing="0" >
+                    <tr >
+                      <td >
+                        <table cellpadding="0" cellspacing="0" >
+                          <tr>
+                            <td class="content pb-0" align="center">
+                              <table class="" cellspacing="0" cellpadding="0">
+                                <tr>
+                                  <td valign="middle" align="center">
+                                    <span class="maxima-logo" style="background-image: url({{ asset('/assets/email-assets/maxima-logo.png') }})" ></span>
+                                  </td>
+                                </tr>
+                              </table>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="content pb-2" style="padding-top:15px; padding-bottom:10px;">
+                              <table class="row" cellspacing="0" cellpadding="0">
+                                <tr>
+                                  <td class="col msg-2" align="left">
+                                    <h3>Dear [User's Name],</h3>
+                                    <p>You are receiving this email because we received a password reset request for your account.</p>
 
-            <p>Note that this link is valid for <b>24 hours</b>. After the time limit has expired, 
-              you will have to resubmit the request for a password reset.</p>
+                                    <div align="center" style="margin-top:20px; margin-bottom: 30px"><a href="#" class="email-link-btn">Reset Password</a></div>
+                                    <p>Please note that this link is only valid for <b>60 minutes</b>, so make sure to complete the password reset process promptly.</p>
 
-            <p>If you did not authorize this change, please contact us immediately.</p>
+                                    <p>If you did not initiate this request or if you believe it is an error, please ignore this email, and your password will remain unchanged.</p>
 
-            <p>Should you have questions or clarifications regarding your account, 
-              kindly email the administrator at <b>maxima@deepofficehub.com</b>.</p>
-  
-            <p>Thank you.</p> <br>
-  
-            <p>Sincerely yours,<br/>
-            <b>{{ env('APP_NAME') }} Team</b></p>
-          </div>
+                                    <p>For security purposes, we recommend choosing a strong and unique password. Ensure it includes a combination of uppercase and lowercase letters, numbers, and special characters.</p>
 
-        <hr style="border:1px solid #dfdfdf">
+                                    <p>If you continue to experience issues or have any questions, please contact our support team at <b>info@deepofficeprime.com</b>.</p>
 
-        <section class="content-footer">
-          <table>
-            <tr>
-              <td style="text-align: left">
-                <div class="address">
-                  <div>
-                    <img src="{{ asset('/doi/email-img/icons/phone-call.png') }}" alt="telephone" height="15px"> +632 683 7565</div>
-                  <div>
-                  <img src="{{ asset('/doi/email-img/icons/map.png') }}" alt="location" height="15px">  7/F Unit B, 8 Rockwell, Hidalgo Dr, Rockwell Center, Makati City 1210</div>
-                </div>
-                
-              </td>
-              <td>
-                <img src="{{ asset('doi/images/branding/doi-logo.png') }}" class="logo-end" alt="overflow_by_deepoffice_logo" height="50px">
-              </td>
-            </tr>
-            <tr>
-              <td colspan="2">
-                <div class="socials">
-                  <a class="website" href="https://www.deepofficegroup.com" style="margin-left: auto;margin-right: auto;">
-                    <img src="{{ asset('/doi/email-img/icons/globe.png') }}" alt="website" width="15px">
-                  </a>
-                  <a class="facebook" href="https://www.facebook.com/deepoffice">
-                    <img src="{{ asset('/doi/email-img/icons/facebook.png') }}" alt="facebook" width="15px">
-                  </a>
-                  <a class="twitter" href="https://www.twitter.com/deepofficegroup">
-                    <img src="{{ asset('/doi/email-img/icons/twitter.png') }}" alt="twitter" width="15px">
-                  </a>
-                  <a class="linkedin" href="https://www.linkedin.com/company/deepoffice">
-                    <img src="{{ asset('/doi/email-img/icons/linkedin.png') }}" alt="linkedin" width="15px">
-                  </a>
+                                    <p>Best regards, <br />
+                                    <b>DeepOffice Team</b></p>
+                                  </td>
+                                </tr>
+                              </table>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="td-curve"></td>
+                          </tr>
+                          <tr style="">
+                              <td class="content pt-0 gradient">
+                                  <table class="row" cellspacing="0" cellpadding="0" style="margin-top: 2em;">
+                                      <tr>
+                                          <td valign="middle" align="right" style="">
+                                              <span class="deep-logo" style="background-image: url({{ asset('/assets/email-assets/doi-logo.png') }}); margin-top: 20px" ></span>
+                                          </td> 
+                                          <td class="col-mobile-spacer" style="width:47px"></td>                                                                  
+                                          <td class="col-mobile-spacer" style="border-left: 1px solid black; width:47px; height: 78px"></td>
+                                          <td class="col-mobile">
+                                            <table class="contact-info">
+                                              <tr>
+                                                <td><i class="ti ti-phone"></i></td>
+                                                <td>+632 683 7565</td>
+                                              </tr>
+                                              <tr>
+                                                <td><i class="ti ti-map-pin"></i></td>
+                                                <td>7/F Unit B, 8 Rockwell, Hidalgo Drive,<br/>Rockwell Center, Makati City 1210</td>
+                                              </tr>
+                                            </table>
+                                          </td>
+                                      </tr>
+                                  </table>
+                                  <table class="row text-center font-sm " cellspacing="0" cellpadding="0" style="margin-top: 5em;">
+                                      <tr>
+                                          <td class="col" valign="middle" align="center">
+                                              <div class="flex" style="justify-content: center;font-size: 12px;line-height: 1.5;color:#1c3464;"><i>
+                                                  You are receiving this email because you are subscribed to Maxima website or in our DeepOffice 
+                                                  services. If you think you received this by mistake, kindly disregard this message.</i>
+                                              </div>
+                                          </td>
+                                      </tr>
+                                  </table>
+                              </td>
+                          </tr>
+                        </table>
+                      </td>
+                    </tr>
+                  </table>
                 </div>
               </td>
             </tr>
           </table>
-          <br>
-          <div class="permission-notice">
-            <p>
-              <i>You are receiving this email because you are subscribed to our PrimeCC website or 
-                  in our DeepOffice services. If you think you are receiving this by mistake, 
-                  kindly disregard this message. For inquiries and comments, kindly contact us.
-              </i>
-            </p>
-          </div>
-        </section>
-      </section>
-    </div>
-    
-  </body>
-</html>
+<!--[if (gte mso 9)|(IE)]>
+  </td>
+</tr>
+</table>
+  <![endif]-->
+        </td>
+      </tr>
+    </table>
+  </center>
+</body>
 
+</html>

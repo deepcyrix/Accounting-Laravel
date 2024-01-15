@@ -1,322 +1,329 @@
-{{-- <p>Hi, </p>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/1999/xhtml">
 
-<p>Someone has invited you to access their account.</p>
-
-<a href="{{ route('invitations.accept', $details->token) }}">Click here</a> to activate! --}}
-
-<!DOCTYPE html>
-<html>
 <head>
-	<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>{{ env('APP_NAME') }} | Invitation</title>
-	<style type m m="text/css">
-		*{
-			font-family: Arial, Helvetica, sans-serif;
-		}
-    /* CTA BUTTON */
-		a.cta-btn {
-      background-color: #5cbdfa;
-      padding: 10px 15px;
-      color: #ffffff;
-      border-radius: 5px;
-      text-decoration : none;
-      }
-    a.cta-btn:hover {
-      background-color: #2aa4f2;
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta content="telephone=no" name="format-detection" />
+  <title></title>
+  <link rel="stylesheet" href="{{ asset('assets/icons/tabler-icons-2.20.0/webfont/tabler-icons.min.css') }}"> 
+  <link rel="stylesheet" href="{{ asset ('assets/email-assets/grid-theme.css') }}" />
+  <style type="text/css" data-premailer="ignore">
+      @import url(https://fonts.googleapis.com/css?family=Open+Sans:300,400,500,600,700);
+  </style>
+  <style data-premailer="ignore">
+    @media screen and (max-width: 600px) {
+        u+.body {
+            width: 100vw !important;
+        }
     }
 
-    /* SOCMED BUTTONS */
-    .website {
-      background-color: #9eb1c9 ;
+    a[x-apple-data-detectors] {
+        color: inherit !important;
+        text-decoration: none !important;
+        font-size: inherit !important;
+        font-family: inherit !important;
+        font-weight: inherit !important;
+        line-height: inherit !important;
     }
-    .facebook {
-      background-color: #9eb1c9;
+   
+    .box{
+        border-radius: 23px;
+        box-shadow: 4px 10px 24px -4px rgba(0, 0, 0, 0.25);
     }
-    .twitter {
-      background-color: #9eb1c9;
+    .maxima-logo{
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+      width: 161px;
+      height: 50px;
+      display: block;
     }
-    .linkedin{
-      background-color: #9eb1c9;
+    .email-img{
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+      /*width: 230px;*/
+      height: 250px;
+      display: block;
     }
-    .website:hover {
-      background-color: #2963ae;
+    .deep-logo{
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+      /*width: 173px;*/
+      height: 40px;
+      display: block;
     }
-    .facebook:hover {
-      background-color: #0c91f2;
+    .email-title {
+      font-weight: 500;
+      text-align: center;
+      color: #1C3664;
     }
-    .twitter:hover {
-      background-color: #2aa4f2;
+    .wel-msg{
+        font-size: 36px;
+        font-weight: 500;
+        text-align: center;
+        color: #1C3664;
     }
-    .linkedin:hover {
-      background-color: #1d79ab;
+    a.email-link-btn {
+      background-color: #2487C8;
+      color: #fff;
+      padding: 7px 25px;
+      border-radius: 8px;
+      text-decoration: none;
+    }
+    a.email-link-btn:hover {
+      background-color: #0073bf;
+    }
+    .hi-txt{
+        font-size: 20px;
+        font-weight: 500;
+        color: #1B3564;
+    }
+    .name-txt{
+        font-size: 20px;
+        font-weight: 500;
+        color:#2886C7;
+        margin-left: 0.5em;
+    }
+    .msg{
+        font-size: 14px;
+        font-weight: 500;
+        color: #1B3564;
+        margin-top:1.3em;
+    }
+    .msg-2{
+        /* width: 362px;
+        height: 50px; */
+        font-size: 14px;
+        font-weight: 500;
+        color: #1B3564;
+        margin-top:1.3em;
+    }
+    .flex{
+        display:flex;
+        flex-direction: column;   
+    }
+    .btn{
+        width: 140px;
+        height: 47px;
+        border-radius: 5px;
+        background: rgba(40, 134, 199, 0.80);
+        color:#FFFFFF;
+        font-weight: 500;
+        font-size: 14px;
+        border:none;
+        margin-top:1.3em;
+    }
+    .curve-img{
+       background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center; 
+     /* width: 640px;
+      height: 50px;*/
+      display: block;
+      overflow-x: visible;
+      margin: 0px 0px 0px -19px;
+    }
+    .fw-700{
+        font-weight: 700;
+    }
+    .contact-info{
+        color: #1B3564;
+        font-size: 11px;
+        font-style: normal;
+        font-weight: 300;
+        line-height: 15px;
+        padding-top: 20px;
+    }
+    .contact-info i {
+        color:#3787C7;
+        font-size: 12px;
+        margin-right: 10px;
+    }
+    .contact-info td {
+      vertical-align: top;
+    }
+    .wrap .content-wrap{
+        border-radius: 23px;
+        /* background: pink; */
+    }
+    .wrap{
+        border-spacing: 10px;
+        background: #D6E3F0;
+    }
+
+    table {
+    border-collapse: separate;
+    border-spacing: 0;
+    }
+
+    td {
+    border-style: none;
     }
     
-		@media only screen and (max-device-width: 600px),
-	        only screen and (max-width: 600px) {						
-	            .fluid{
-	            	width: 100% !important;
-	            	margin: auto;
-	            }
-	            .fluidImg {
-			        width: 100% !important;
-			        height: auto !important;
-			        display: block !important;
-			    }
-				
-				.fluidImg2{
-					width: 80% !important;
-			        height: auto !important;
-			        display: block !important;
-				}
-				.block{
-					display: block !important;
-					margin-bottom: 20px;
-				}
-	        }
-	</style>
+    .bg-body{
+        background: white;
+        color: #1C3664;
+    }
+    .gradient-wrap tr .gradient{
+        border-radius: 23px;
+        background: linear-gradient(0deg, #D6E2EF 3.96%, rgba(217, 217, 217, 0.00) 64.15%)
+    }
+    .td-curve {
+      width: 106%;
+      height: 85px;
+      background-image: url('{{ asset('assets/email-assets/wave.png') }}');
+      background-size: cover;
+      background-position: center; 
+      background-repeat: no-repeat;
+      display: block;
+      overflow-x: visible;
+      margin: 0px -19px;
+    }
+    .attribution a {
+      float: right;
+      padding: 5px 15px 0 0;
+      font-size: 11px;
+      color: #9db2c7;
+    }
+  </style>
+    <!--[if mso]>
+      <style type="text/css">
+        body, table, td {
+          font-family: Arial, Helvetica, sans-serif !important;
+        }
+        
+        img {
+          -ms-interpolation-mode: bicubic;
+        }
+        
+        .box {
+          border-color: #eee !important;
+        }
+      </style>
+    <![endif]-->
+    
 </head>
 
-<body style="padding: 0; margin: 0;">
-	<table 
-    cellpadding="0"
-    cellspacing="0"
-    width="100%"
-    style="border-collapse: collapse; margin: auto; background-color: #f8fafc">
-		<tr>
-			<td style="padding: 0px !important; margin: auto">
-				<table
-					class="fluid"
-          cellpadding="0"
-          cellspacing="0"
-          width="600"
-          style="border-collapse: collapse; margin: 20px auto; border: 1px solid #5cbdfa; background-color: white; ">
-					<tr>
-						<td style="padding: 0px !important; margin: auto; background-color: white;">
-							<table
-								class="fluid"
-                cellpadding="0"
-                cellspacing="0"
-                width="600"
-                style="border-collapse: collapse; margin: auto;">
-                {{-- Header --}}
-                <tr>
-                  <td style="margin: auto">
-                    <a href="#">
-                      <img class="fluidImg" src="{{ asset('doi/email-img/email-header.png')}}" 
-                      alt="PrimeCC Header" width="600" style="display: block; margin: 0 auto;">
-                    </a>
-                  </td>
-                </tr>
-                <tr>
-                  <td style="padding: 20px 0px !important; margin: auto">
-                    <a href="#">
-                      <img src="{{ asset('doi/prime-logo.png') }}" 
-                      alt="PrimeCC Logo" width="150" style="display: block; margin: 0 auto;">
-                    </a>
-                  </td>
-                </tr>
-						    </table>
-						</td>
-					</tr>
-					
-          {{-- CONTENT --}}
-					<tr>
-						<td style="padding: 0px !important; margin: auto">
-							<table
-								class="fluid"
-                cellpadding="0"
-                cellspacing="0"
-                width="600"
-                style="border-collapse: collapse; margin: auto">
-                <tr>
-                  <td style="padding: 0px !important; margin: auto;">
-                    <a href="#" target="_blank">
-                        <img class="fluidImg2" src="{{ asset('doi/email-img/welcome-img.png') }}"  
-                              alt="Welcome!" width="400" style="display: block; margin: 0 auto;">
-                    </a>
-									</td>
-								</tr>
-								<tr>
-                  <td 
-                    style="padding: 0 !important;
-                    font-family: Arial, Helvetica, sans-serif;
-                    text-align: center;
-                    margin: auto;
-                    color: #506683;">
-                    <h2>Welcome to your PrimeCC Account!</h2>
-                  </td>
-                </tr>
-                <tr>
-                  <td 
-                    style="padding: 0 30px 30px!important;
-                    font-family: Arial, Helvetica, sans-serif;
-                    font-size: 14px;
-                    line-height: 140%;
-                    text-align: center;
-                    background-color:white; 
-                    color: #506683;
-                    margin: auto">
-                    <p>Dear <strong>{{ $details->first_name }}</strong>,</p>
-                    <p>
-                      Kindly verify your email address by clicking the 
-                      <strong>Verify Email and Activate Account</strong> button below. 
-                      You may set up your password thereafter to complete your PrimeCC Account activation process.</p>
-                    
-                    {{-- <p><a class="cta-btn" href="{{ $details->role == 'Client' ? route('invitations.complete', $details->token): route('invitations.accept', $details->token) }}" target="_blank">Verify Email and Activate Account</a></p><br /> --}}
-                    <p style="margin: 30px;"><a class="cta-btn" href="{{ route('invitations.accept', $details->token) }}" target="_blank">Verify Email and Activate Account</a></p>
-                    {{-- <p><a class="cta-btn" href="{{ route('invitations.accept', $details->token) }}" target="_blank">Verify Email and Activate Account</a></p><br /> --}}
-                    
-                    <p>Should you have questions or clarifications regarding your account, 
-                      kindly email the administrator at <strong>primecc@deepofficehub.com</strong>.</p>
-
-                    <p>Thank you.</p>
-
-                    <p>Sincerely yours,<br />
-                    <b>PrimeCC Team</b></p>
-
-                  </td>
-                </tr>
-							</table>
-						</td>
-					</tr>
-
+<body class="bg-body">
+  <center>
+    <table class="main bg-body" width="100%" cellspacing="0" cellpadding="6">
+      <tr>
+        <td align="center" valign="top">
+              <!--[if (gte mso 9)|(IE)]>
+        <table border="0" cellspacing="0" cellpadding="0">
           <tr>
-            <td style="padding: 0px !important; margin: auto">
-              <hr width="80%">
-            </td>
-          </tr>
-					
-          {{-- FOOTER --}}
-					<tr>
-						<td style="padding: 0 !important; margin: auto">
-							<table
-								class="fluid"
-                cellpadding="0"
-                cellspacing="0"
-                width="600"
-                style="border-collapse: collapse; margin: auto; background-color: white">
-                <tr>
-                  <td style="padding: 30px 0 0 !important; margin: auto">
-                    <a href="#">
-                      <img src="{{ asset('doi/assets/branding/fw-logo.png') }}" alt="Filewell Logo" width="140" style="display: block; margin: 0 auto;">
-                    </a>
-                  </td>
-                </tr>
+            <td align="center" valign="top" width="640">
+      <![endif]-->
+          <span class="preheader">Welcome to Maxima</span>
+          <table class="wrap" cellspacing="0" cellpadding="0">
+            <tr class="content-wrap">
+              <td class="p-sm" style="border:none;padding-bottom:0">
+                <div class="main-content" >
+                  <table class="box gradient-wrap" cellpadding="0" cellspacing="0" >
+                    <tr >
+                      <td >
+                        <table cellpadding="0" cellspacing="0" >
+                          <tr>
+                            <td class="content pb-0" align="center">
+                              <table class="" cellspacing="0" cellpadding="0">
+                                <tr>
+                                  <td valign="middle" align="center">
+                                      <span class="maxima-logo" style="background-image: url({{ asset('/assets/email-assets/maxima-logo.png') }})" ></span>
+                                  </td>
+                                </tr>
+                              </table>
+                              <h1 class="text-center m-0 mt-md wel-msg">Welcome to Maxima!</h1>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="content" style="padding-top: 0px; padding-bottom: 0px;">
+                              <table class="row" cellspacing="0" cellpadding="0">
+                                <tr>
+                                  <td class="col" align="center">
+                                    <span class="email-img" style="background-image: url({{ asset('/doi/images/illustrations/maxima/hello.gif') }})" ></span>
+                                  </td>
+                                </tr>
+                              </table>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="content pb-2" style="padding-top:15px; padding-bottom:10px;">
+                              <table class="row" cellspacing="0" cellpadding="0">
+                                <tr>
+                                  <td class="col msg-2" align="left">
+                                    <h3>Dear [User's Name],</h3>
+                                    <p>You have been invited to Maxima!</p>
 
-						    <tr>
-                  <td style="padding: 30px !important;margin: auto;
-                      font-family: Arial, Helvetica, sans-serif;
-                      text-align: center;
-                      color:#6f8197;
-                      font-size:0.9rem;">
-                    <p> 
-                      <img src="{{ asset('/doi/email-img/icons/phone-call.png') }}" alt="telephone" height="15px"> 
-                      +632 683 7565 <br>
-                      <img src="{{ asset('/doi/email-img/icons/map.png') }}" alt="location" height="15px">  
-                      7/F Unit B, 8 Rockwell, Hidalgo Dr, Rockwell Center, Makati City 1210
-                    </p>
-                    
-                  </td>
-                </tr>
-                <tr>
-                  <td style="padding: 0px !important; margin: auto">
-                    <table
-                      cellpadding="0"
-                      cellspacing="0"
-                      width="200px"
-                      style="border-collapse: collapse; margin: auto;background-color:">
-                      
-                      <tr>
-                        <td style="padding: 0px !important; margin: auto;">
-                          <a href="https://www.deepofficegroup.com" title="DeepOffice Inc." target="_blank">
-                            <img src="{{ asset('/doi/email-img/icons/globe.png') }}" 
-                                class="website"
-                                alt="DeepOffice Inc. Website" width="15" height="15" 
-                                style="display: block; margin: 0 auto;
-                                /* background-color: #9eb1c9; */
-                                color: #fff;
-                                border-radius: 50%;
-                                padding:10px">
-                          </a>
-                        </td>
-                        <td style="padding: 0px !important; margin: auto;">
-                          <a href="https://www.facebook.com/deepoffice" title="DeepOffice Facebook" target="_blank">
-                            <img src="{{ asset('/doi/email-img/icons/facebook.png') }}" 
-                                class="facebook"
-                                alt="DeepOffice Inc. Facebook" width="15" height="15" 
-                                style="display: block; margin: 0 auto;
-                                /* background-color: #9eb1c9; */
-                                color: #fff;
-                                border-radius: 50%;
-                                padding:10px">
-                          </a>
-                        </td>
-                        <td style="padding: 0px !important; margin: auto;">
-                          <a href="https://www.twitter.com/deepofficegroup" title="DeepOffice Twitter" target="_blank">
-                            <img src="{{ asset('/doi/email-img/icons/twitter.png') }}" 
-                                class="twitter"
-                                alt="DeepOffice Inc. Twitter" width="15" height="15" 
-                                style="display: block; margin: 0 auto;
-                                /* background-color: #9eb1c9; */
-                                color: #fff;
-                                border-radius: 50%;
-                                padding:10px">
-                          </a>
-                        </td>
-                        <td style="padding: 0px !important; margin: auto;">
-                          <a href="https://www.linkedin.com/company/deepoffice" title="DeepOffice LinkedIn" target="_blank">
-                            <img src="{{ asset('/doi/email-img/icons/linkedin.png') }}" 
-                                class="linkedin"
-                                alt="DeepOffice Inc. LinkedIn" width="15" height="15" 
-                                style="display: block; margin: 0 auto;
-                                /* background-color: #9eb1c9; */
-                                color: #fff;
-                                border-radius: 50%;
-                                padding:10px">
-                          </a>
-                        </td>
-                      </tr>
-                      </table>
+                                    <p>Kindly click the button link below to start setting up your account.</p>
+                                    
+                                    <div align="center" style="margin-top:20px; margin-bottom: 30px"><a href="#" class="email-link-btn">Setup your account</a></div>
 
-                  </td>
-                </tr>
-
-                <tr>
-                  <td style="padding: 0px !important; margin: auto;">
-                    <table
-                      cellpadding="0"
-                      cellspacing="0"
-                      width="100%"
-                      style="border-collapse: collapse; margin: auto; ">
-                      <tr>
-                        <td style="padding: 20px !important; margin: auto; 
-                          color:#9da7b3;
-                          text-align: center;
-                          font-size:.85rem;
-                          font-weight:300;">
-                          <p><i>You are receiving this email because you are subscribed 
-                            to our PrimeCC website or in our PrimeCC services. 
-                            If you think you are receiving this by mistake, kindly disregard this message. 
-                            For inquiries and comments, kindly contact us.</i></p>
-                          
-                    </td>
-                      </tr>
+                                    <p>Best regards, <br />
+                                    <b>DeepOffice Team</b></p>
+                                  </td>
+                                </tr>
+                              </table>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="td-curve"></td>
+                          </tr>
+                          <tr style="">
+                              <td class="content pt-0 gradient">
+                                  <table class="row" cellspacing="0" cellpadding="0" style="margin-top: 2em;">
+                                      <tr>
+                                          <td valign="middle" align="right" style="">
+                                              <span class="deep-logo" style="background-image: url({{ asset('/assets/email-assets/doi-logo.png') }}); margin-top: 20px" ></span>
+                                          </td> 
+                                          <td class="col-mobile-spacer" style="width:47px"></td>                                                                  
+                                          <td class="col-mobile-spacer" style="border-left: 1px solid black; width:47px; height: 78px"></td>
+                                          <td class="col-mobile">
+                                            <table class="contact-info">
+                                              <tr>
+                                                <td><i class="ti ti-phone"></i></td>
+                                                <td>+632 683 7565</td>
+                                              </tr>
+                                              <tr>
+                                                <td><i class="ti ti-map-pin"></i></td>
+                                                <td>7/F Unit B, 8 Rockwell, Hidalgo Drive,<br/>Rockwell Center, Makati City 1210</td>
+                                              </tr>
+                                            </table>
+                                          </td>
+                                      </tr>
+                                  </table>
+                                  <table class="row text-center font-sm " cellspacing="0" cellpadding="0" style="margin-top: 5em;">
+                                      <tr>
+                                          <td class="col" valign="middle" align="center">
+                                              <div class="flex" style="justify-content: center;font-size: 12px;line-height: 1.5;color:#1c3464;"><i>
+                                                  You are receiving this email because you are subscribed to Maxima website or in our DeepOffice 
+                                                  services. If you think you received this by mistake, kindly disregard this message.</i>
+                                              </div>
+                                          </td>
+                                      </tr>
+                                  </table>
+                              </td>
+                          </tr>
+                        </table>
+                      </td>
+                    </tr>
                   </table>
-
-                  </td>
-                </tr>
-						    </table>
-						</td>
-					</tr>
-					
-				</table>
-						</td>
-					</tr>
-					
-				</table>
-			</td>
-		</tr>
-	</table>
+                  <span class="attribution"><a href="https://storyset.com/people" target="_blank">Storyset Illustrations</a></span>
+                </div>
+              </td>
+            </tr>
+          </table>
+          <!--[if (gte mso 9)|(IE)]>
+  </td>
+</tr>
+</table>
+  <![endif]-->
+        </td>
+      </tr>
+    </table>
+  </center>
 </body>
+
 </html>
