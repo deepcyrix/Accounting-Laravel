@@ -187,7 +187,7 @@
 <script src="{{asset('doi/js/scripts/forms/select2.js')}}"></script>
 <script type="text/javascript">
   $(document).on('click', '#filter-btn', function () {
-    $("#filter-zone").toggle();
+    $(".filter-zone").toggle();
   });
 </script>
 

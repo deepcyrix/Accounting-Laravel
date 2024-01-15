@@ -897,8 +897,8 @@
       $("#filter-zone").toggle();
     });
   </script>
-  <script>
 
+  <script>
   $('#sel_bank_account').on('change', function (data) {
     var cipher = $('#sel_bank_account').find(":selected").val();
     $('#selform').attr('action', route('{{ userSide() }}' + '.bank-transactions.index', cipher))

@@ -1,4 +1,5 @@
 
+
 @foreach($bankAccounts as $ba)
 <div class="card pb-0 mb-3 bank-card" id="bank-acc" data-bank-account-id="{{ $ba->id }}">
   <div class="mb-0 pt-3 px-3 fs-4 fw-bold"><a href="{{ route(userSide().'.bank-transactions.index', encrypt($ba->id)) }}" target="_blank">{{ $ba->bank_filter }}</a></div>

@@ -1,11 +1,4 @@
-<style>
-  .thead th{
-    background-color:#f4f7fb !important;
-    color:#206bc4;
-    text-align: center;
-    width:100px;
-  }
-  </style>
+
   <div class="text-center loader-per none" id="loader-per" style="display:none;">
     <div class="spinner-grow text-blue" role="status"></div><br>
     Loading..
