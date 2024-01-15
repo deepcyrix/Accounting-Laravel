@@ -11,7 +11,6 @@
     }
 
     function formatNumber(value) {
-        console.log('Magic')
         var parts = value.toString().split('.');
         parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
         return parts.join('.');
@@ -67,7 +66,7 @@
     $('.repeater .maskedInput[readonly]').each(function() {
         updateDisplayedCost($(this));
     });
-    
+
 
 
     // // Initialize existing repeater inputs
