@@ -171,8 +171,8 @@
       @include('_partials.form-group-buttons', [
         'removeDraft' => false,
         'hasKnockout' => true,
-        'submitText' => 'Save for Printing',
-        'submitIcon' => 'printer'
+        'submitText' => 'Save',
+        'submitIcon' => 'send'
       ])
       </div>
     </div>
