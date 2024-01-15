@@ -62,19 +62,23 @@
       dropdownAutoWidth: true,
       width: '100%',
       placeholder: "Select a country",
-      dropdownParent: $('#modal-create')
+      // dropdownParent: $('#modal-create')
+      dropdownParent: $('#country').parent()
     });
     $("#region").select2({
       dropdownAutoWidth: true,
       width: '100%',
       placeholder: "Select a region",
-      dropdownParent: $('#modal-create')
+      // dropdownParent: $('#modal-create')
+      dropdownParent: $('#region').parent()
     });
     $("#city").select2({
       dropdownAutoWidth: true,
       width: '100%',
       placeholder: "Select a city",
-      dropdownParent: $('#modal-create')
+      // dropdownParent: $('#modal-create')
+      dropdownParent: $('#city').parent()
+
     });
     var country = $('#country');
     $.get(route('api.world.countries'), function (data) {
@@ -91,56 +95,58 @@
     })
   });
 
-  $('#country').change(function () {
-    var name = this.value
-    var region = $('#region')
-    var city = $('#city')
-    if(name){
-      $.get(route('api.world.states', name), function (data) {
-        region
-          .find('option')
-          .remove()
-          .end()
-          .append('<option></option>')
-        city
-          .find('option')
-          .remove()
-          .end()
-          .append('<option></option>')
-        data.forEach(element => {
-          region.append(
-            $('<option></option>').val(element.name).html(element.name)
-          )
-        });
-      })
-    }
-
-    // Update Select2 after changing options
-    region.val(null).trigger('change');
-    city.val(null).trigger('change');
-  })
-
-  $('#region').change(function () {
-    let name = $(this).val();
-    let country = $('#country').find(':selected').val()
-    var city = $('#city');
-    if (country !== null && country.trim() !== '' && name !== null && name.trim() !== '') {
-      $.get(route('api.world.cities', {country: country, state: name}), function (data) {
-        city
-          .find('option')
-          .remove()
-          .end()
-          .append('<option></option>')
-        data.forEach(element => {
-          city.append(
-            $('<option></option').val(element.name).html(element.name)
-          )
-        });
+  // Function to populate options for Select2
+  function populateSelect2($select2,params, data) {
+      $select2.empty(); // Clear existing options
+      $select2.append('<option></option>'); // Add an empty option
+      data.forEach(function (element) {
+          $select2.append($('<option></option>').val(element.name).html(element.name));
       });
-    }
-    city.trigger('change');
+      $select2.trigger('change'); // Trigger change event to update Select2
+      if(params){
+        $select2.val(params).trigger('change');
+      }
+  }
+
+  // Function to make an Ajax request and populate Select2
+  function populateSelect2Options(route, params, $select2) {
+      $.get(route, params, function (data) {
+        populateSelect2($select2,params, data);
+      });
+  }
+
+  // Country change event
+  $('#country').change(function () {
+      var country = this.value;
+      var $region = $('#region');
+      var $city = $('#city');
+      var params = $('#hidden-region').val();
+
+      if (country) {
+        // Make an Ajax request to get regions for the selected country
+        populateSelect2Options(route('api.world.states', country), params, $region);
+      } else {
+        // If no country is selected, clear and trigger change for dependent dropdowns
+        $region.empty().trigger('change');
+        $city.empty().trigger('change');
+      }
   });
 
+  // Region change event
+  $('#region').change(function () {
+      var region = this.value;
+      var country = $('#country').val();
+      var $city = $('#city');
+      var params = $('#hidden-city').val();
+
+      if (country && region) {
+        // Make an Ajax request to get cities for the selected country and region
+        populateSelect2Options(route('api.world.cities', { country: country, state: region }), params, $city);
+      } else {
+          // If no country or region is selected, clear and trigger change for dependent dropdown
+          $city.empty().trigger('change');
+      }
+  });
 </script>
 <script>
   $(document).ready(function() {

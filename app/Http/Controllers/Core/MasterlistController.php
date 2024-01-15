@@ -161,8 +161,32 @@ class MasterlistController extends Controller
         $entry->contact_num = $request->contact_num;
         $entry->save();
 
+        if ($request->line) {
+            // Validate the request data
+            $request->validate([
+                'line' => 'required',
+                'city' => 'required',
+                'region' => 'required',
+                'country' => 'required',
+                'zip' => 'required',
+                // Add any other validation rules as needed
+            ]);
+
+            $address = $entry->addresses()->find($entry->address_id);
+            $address->type = 'primary';
+            $address->line = $request->line;
+            $address->city = $request->city;
+            $address->region = $request->region;
+            $address->country = $request->country;
+            $address->zip = $request->zip;
+            $address->is_active = true;
+            $address->save();
+            // $entry->addresses()->save($address);
+        }
+
         return redirect()
-            ->route($this->getReturnPath('index'))
+            ->back()
+            // ->route($this->getReturnPath('index'))
             ->withSuccess("Successfully updated $this->ucModuleSingle");
     }
 

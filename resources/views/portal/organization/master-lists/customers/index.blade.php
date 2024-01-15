@@ -59,6 +59,8 @@
 @include('_partials.modals.batch-delete', ['url' => route('portal.customers.batchDelete')])
 @include('_partials.modals.delete', ['entity' => 'Customer'])
 @include('_partials.modals.customer-create-nullable')
+<input type="hidden" id="hidden-region">
+<input type="hidden" id="hidden-city">
 
 <div class="modal modal-blur fade" id="entity-import" tabindex="-1" role="dialog" aria-hidden="true">
   <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
@@ -137,6 +139,7 @@
     var form = $('#create-customer-form');
     form[0].reset();
     form.attr('action', url);
+    form.find('input[name=_method]').val('POST');
     modal.find('.modal-title').text('Create Customer with Address');
     modal.find('#form-submit-btn').text('Create Customer');
     modal.find('#customer-type').val('ind').trigger('change');
@@ -149,12 +152,15 @@
       .prop('selected', false);
 
     $('#country').val(null).trigger('change');
+    $('#hidden-region').val('');
+    $('#hidden-city').val('');
   });
 
   $(document).on('click', '.update-customerx', function () {
-    var url = route('core.customers.ajaxUpdate');
     var cust_id = $(this).data('id');
+    var url = route('core.customers.update',cust_id);
     var form = $('#create-customer-form');
+    form.find('input[name=_method]').val('PATCH');
     form[0].reset();
     form.attr('action', url);
     form.find('input[name="customer_edit_id"]').remove();
@@ -180,9 +186,12 @@
       modal.find('#email_address').val(data.customer.email);
       modal.find('#contact_num').val(data.customer.contact_num);
       modal.find('#line').val(data.customer.line);
-      modal.find('#city').val(data.customer.city);
-      modal.find('#region').val(data.customer.region);
-      modal.find('#country').val(data.customer.country);
+
+      setTimeout(function() {
+        modal.find('#country').val(data.customer.country).trigger('change');
+      }, 500);
+      $('#hidden-region').val(data.customer.region);
+      $('#hidden-city').val(data.customer.city);
       modal.find('#zip').val(data.customer.zip);
     });
   });
