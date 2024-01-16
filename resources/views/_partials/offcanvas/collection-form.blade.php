@@ -83,7 +83,7 @@
     position: relative;
     margin-bottom: 1em;
   }
- 
+
   .data-field span{
     margin-left: 1em;
     margin-top: 0.5em;
@@ -205,11 +205,9 @@
   $(document).ready(function() {
     $('#amount-entered').on('input', function() {
       var enteredValue = convertToFloat($(this).val());
-      // var enteredValue = $('#collectionAmt').val();
       var balanceLeft = parseFloat($('#balance').val());
       var ptd = parseFloat($('#ptd').val());
       var overall = enteredValue + ptd;
-      // console.log(overall,ptd);
 
       var amount = enteredValue;
       var credit = 0; // Initialize credit to zero

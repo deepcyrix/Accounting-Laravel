@@ -422,8 +422,7 @@ var DownLine = function(rootViewModel){
         }
     };
   self.dwn_amt = ko.pureComputed(function (){
-    var projectAmt = rootViewModel.projectAmt(); // This should fetch the updated value
-    // console.log(projectAmt);
+    var projectAmt = rootViewModel.projectAmt();
     var rtn = rootViewModel.amtDueTotal();
     num = self.dwn_percent();
     if(num){
@@ -435,7 +434,6 @@ var DownLine = function(rootViewModel){
     return less.toFixed(2);
   });
   self.errors = ko.validation.group(self);
-  //self.dwn_amt = ko.observable(parseFloat(0));
 }
 
 var ItemLine = function(rootViewModel) {
@@ -660,18 +658,11 @@ var ItemTotal = function() {
     var rtn = self.subtotalSales();
     num = self.atcPercent();
     var atc = $('.atcselect option:selected').data('rate');
-    // const numx = parseInt(atc.split(": ")[1]);
-    console.log(atc);
-
     if(atc){
-      // less = rtn * ( numx /100);
-      console.log('yes atc');
-      console.log(rtn);
       less = rtn * atc;
     } else{
       less = 0;
     }
-    console.log(less);
     return less.toFixed(2);
   });
 
@@ -683,9 +674,6 @@ var ItemTotal = function() {
 
   self.amtDueTotal = ko.pureComputed(function() {
     var total = 0;
-    // $.each(self.downlines(), function() {
-    //   total += parseFloat(this.dwn_amt());
-    // });
     if(total > 0){
       var rtn = parseFloat(self.grandTotal()) - parseFloat(total);
       return rtn.toFixed(2);
@@ -708,7 +696,7 @@ var ItemTotal = function() {
   });
 
   self.percentTotal = ko.pureComputed(function() {
-    var total = 0; //var chs = 0;
+    var total = 0;
     $.each(self.lines(), function() {
       total += parseFloat(this.quantity());
     });
@@ -831,7 +819,6 @@ var ItemTotal = function() {
     self.clearSelection = function() {
       // Check if the selected option is the default caption
       if (self.atcPercent() === 0) {
-        // Clear the selection
         self.atcPercent(null);
       }
     };

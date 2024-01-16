@@ -399,7 +399,6 @@
           $('#budget-total-amt-double').text("{{ monefy($ca->budget_amt) }}");
 
           var mapLiquidations = {!! $ca->liquidations->toJson() !!};
-          // console.log(mapLiquidations);
           var msx = '';
           mapLiquidations.forEach(function(lq) {
             msx = msx + `<div class="col-5">` + lq.budget_item + `</div><div class="col-5">SD` + lq.purpose + `</div><div class="col-2 text-end">` + formatCurrency(lq.budget_amt) + `</div>`;
