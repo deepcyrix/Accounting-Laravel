@@ -40,7 +40,7 @@
 
                   <div class="mb-2">
                     <span class="me-1">Project:</span>
-                    <span class="fw-semibold">{{ $order->project->name }}</span>
+                    <span class="fw-semibold">{{ $order->project?->name }}</span>
                   </div>
                   <div class="mb-2">
                     <span class="me-1">Status:</span>
@@ -183,7 +183,7 @@
                 <div class="col-12">
                   <div class="fs-3">Related Sales Invoice No.:</div>
                   <div class="fs-3"><a id="related-inv-link" href="{{ route(userSide(). '.sales-invoices.show', encrypt($order->invoice->code)) }}"><i class="ti ti-external-link me-1"></i>{{ $order->invoice->code }}</a><br>
-                    < {{ $order->invoice->customer ? $order->invoice->customer->entry : '-' }} >: {{ monefy($order->invoice->balance) }}
+                    < {{ $order->invoice->customer ? $order->invoice->customer?->entry : '-' }} >: {{ monefy($order->invoice->balance) }}
                   </div>
                 </div>
               </div>

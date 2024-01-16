@@ -42,7 +42,7 @@
 
                 <div class="mb-2">
                   <span class="me-1">Project:</span>
-                  <span class="fw-semibold">{{ $invoice->project->name }}</span>
+                  <span class="fw-semibold">{{ $invoice->project?->name }}</span>
                 </div>
 
               </div>
@@ -77,7 +77,7 @@
                         <td>{{ $invi->description }}</td>
                       @endif
                       <td class="text-end">
-                        {{ monefy($invoice->project->amount) }}
+                        {{ monefy($invoice->project?->amount) }}
                       </td>
                       @if($invi->itemBreakdowns()->count() > 0)
                         <td class="text-center">
@@ -288,14 +288,16 @@
             @break
           @endswitch
         </div>
-        @foreach ($project->invoices as $invoicex)
+        @if ($project)
+        @foreach ($project?->invoices as $invoicex)
           @foreach ($invoicex->invoiceItems as $item)
             @php
               $sum = $item->sum('qty');
             @endphp
           @endforeach
         @endforeach
-        @if($sum != 100)
+        @endif
+        @if(isset($sum) && $sum != 100)
           @if($invoicex->currentStatus()->name != 'Draft')
           <div class="col-md-6 col-lg-12">
             <div class="card border-0 mb-3">
@@ -345,7 +347,7 @@
 <script>
   $(document).on('change','#termSelect', function(){
     var term = $(this).val();
-    var project_amount = {{ $invoice->project->amount }};
+    var project_amount = {{ $invoice->project?->amount }};
     var value = project_amount * term /100;
 
     $('#subtotal').val(value);

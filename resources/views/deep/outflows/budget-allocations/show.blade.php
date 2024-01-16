@@ -66,7 +66,7 @@
                   </tr>
                   <tr class="row">
                     <td class="col-3"><label class="form-label mb-0">Payee Name:</label></td>
-                    <td class="col">{{ $allocation->payee->entry }}</td>
+                    <td class="col">{{ $allocation->payee?->entry }}</td>
                   </tr>
                   <tr class="row">
                     <td class="col-3"><label class="form-label mb-0">Expense Description and Breakdown:

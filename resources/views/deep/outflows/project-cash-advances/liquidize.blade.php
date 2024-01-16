@@ -116,7 +116,7 @@
                       <tr>
                         <td class="col-4 trlabel ps-2">Project Name:</td>
                         <td class="col-8 p-1">
-                          {{ $advanceEntry->project->name }}
+                          {{ $advanceEntry->project?->name }}
                         </td>
                       </tr>
                       <tr>

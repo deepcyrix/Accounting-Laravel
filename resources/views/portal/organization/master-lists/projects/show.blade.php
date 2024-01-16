@@ -144,7 +144,7 @@
                           <td><i class="ti ti-user-star icon text-muted me-3"></i></td>
                           <td>
                             @if($project->customer)
-                              <span class="fs-3">{{ $project->customer->entry }}</span>
+                              <span class="fs-3">{{ $project->customer?->entry }}</span>
                             @else
                               <p class="text-muted"><i>Customer Name</i></p>
                             @endif
@@ -979,7 +979,7 @@
                   <div class="col-12 mb-3">
                     <select class="customer-select" name="customer_id">
                       @foreach($customers as $customer)
-                      <option value="{{ $customer->id }}" {{ $project->customer_id == $customer->id? 'selected':'' }}>{{ $customer->entry }}</option>
+                      <option value="{{ $customer->id }}" {{ $project->customer_id == $customer->id? 'selected':'' }}>{{ $customer?->entry }}</option>
                       @endforeach
                     </select>
                   </div>

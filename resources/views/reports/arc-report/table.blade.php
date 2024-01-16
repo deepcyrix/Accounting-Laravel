@@ -32,23 +32,23 @@
         @forelse($projects as $project)
         <tr>
           <td class="text-primary">
-            <a class="show-record" href="{{ route('portal.projects.show', encrypt($project->code)) }}">
-              PRJ{{ $project->code }}
+            <a class="show-record" href="{{ route('portal.projects.show', encrypt($project?->code)) }}">
+              PRJ{{ $project?->code }}
             </a>
           </td>
-          <td class="text-start">{{ strtoupper($project->name) }}</td>
-          <td class="text-start">{{ strtoupper($project->customer?->entry) }}</td>
-          <td class="text-start">CTR{{ $project->customer?->code }}</td>
-          <td>{{ strtoupper($project->tax_type ?? 'No info') }}</td>
+          <td class="text-start">{{ strtoupper($project?->name) }}</td>
+          <td class="text-start">{{ strtoupper($project?->customer?->entry) }}</td>
+          <td class="text-start">CTR{{ $project?->customer?->code }}</td>
+          <td>{{ strtoupper($project?->tax_type ?? 'No info') }}</td>
           <td>
-            {{ $project->contract_date? date('M d, Y', strtotime($project->contract_date)):'-' }}
+            {{ $project?->contract_date? date('M d, Y', strtotime($project?->contract_date)):'-' }}
           </td>
-          <td class="text-end">{{ numReport($project->exvat) }}</td>
-          <td class="text-end">{{ numReport($project->vat) }}</td>
-          <td class="text-end">{{ numReport($project->amount) }}</td>
-          <td class="text-end">{{ numReport($project->invoices?->sum('subtotal_sales')) }}</td>
-          <td class="text-end">{{ numReport($project->invoices?->sum('vat')) }}</td>
-          <td class="text-end">{{ numReport($project->invoices?->sum('total')) }}</td>
+          <td class="text-end">{{ numReport($project?->exvat) }}</td>
+          <td class="text-end">{{ numReport($project?->vat) }}</td>
+          <td class="text-end">{{ numReport($project?->amount) }}</td>
+          <td class="text-end">{{ numReport($project?->invoices?->sum('subtotal_sales')) }}</td>
+          <td class="text-end">{{ numReport($project?->invoices?->sum('vat')) }}</td>
+          <td class="text-end">{{ numReport($project?->invoices?->sum('total')) }}</td>
           <td class="text-end">
             {{ numReport($projectCollection[$project->id]) }}
           </td>
@@ -60,10 +60,10 @@
           </td>
           <td class="text-end">{{ numReport($projectTcr[$project->id]) }}</td>
           <td class="text-end">
-            {{ numReport(floatval($project->invoices?->sum('total')) - floatval($project->invoices?->sum('ptd'))) }}
+            {{ numReport(floatval($project?->invoices?->sum('total')) - floatval($project?->invoices?->sum('ptd'))) }}
           </td>
           <td class="text-end">
-            {{ numReport($project->amount - $project->invoices?->sum('total')) }}
+            {{ numReport($project->amount - $project?->invoices?->sum('total')) }}
           </td>
           <td></td>
           <td class="text-end">{{ numReport($projectPercent[$project->id]) }}%</td>
@@ -85,8 +85,8 @@
         @endforelse
       </tbody>
       @php
-        $totalSum = $projects->flatMap(function ($project) { return $project->invoices->pluck('total'); })->sum();
-        $totalPtd = $projects->flatMap(function ($project) { return $project->invoices->pluck('ptd'); })->sum();
+        $totalSum = $projects->flatMap(function ($project) { return $project?->invoices->pluck('total'); })->sum();
+        $totalPtd = $projects->flatMap(function ($project) { return $project?->invoices->pluck('ptd'); })->sum();
         $totalUnbilled = floatval($projects->sum('amount')) - floatval($projects->flatMap(function ($project) { return $project->invoices->pluck('total'); })->sum());
         $totalBilled = floatval($totalSum) - floatval($totalPtd);
       @endphp
@@ -102,12 +102,12 @@
           </td>
           <td class="ar-total">
             <div class="ar-total-amt">
-              {{ numReport($projects->flatMap(function ($project) { return $project->invoices->pluck('subtotal_sales'); })->sum()) }}
+              {{ numReport($projects->flatMap(function ($project) { return $project?->invoices->pluck('subtotal_sales'); })->sum()) }}
             </div>
           </td>
           <td class="ar-total">
             <div class="ar-total-amt">
-              {{ numReport($projects->flatMap(function ($project) { return $project->invoices->pluck('vat'); })->sum()) }}
+              {{ numReport($projects->flatMap(function ($project) { return $project?->invoices->pluck('vat'); })->sum()) }}
             </div>
           </td>
           <td class="ar-total">

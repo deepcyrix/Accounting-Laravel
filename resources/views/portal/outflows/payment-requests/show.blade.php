@@ -133,7 +133,7 @@
                   </tr>
                   <tr class="row">
                     <td class="col-3"><label class="form-label mb-0">Payee Name:</label></td>
-                    <td class="col">{{ $pr->payee->entry }}</td>
+                    <td class="col">{{ $pr->payee?->entry }}</td>
                   </tr>
                   <tr class="row">
                     @switch($pr->type)

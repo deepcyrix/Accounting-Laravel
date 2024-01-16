@@ -48,7 +48,7 @@
             {{ $pcv->payor }}
           </td>
           <td>
-            {{ ucwords($pcv->payee->entry) }}
+            {{ ucwords($pcv->payee?->entry) }}
           </td>
           <td>
             @if($pcv->paymentRequest)

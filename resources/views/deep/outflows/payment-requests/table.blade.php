@@ -105,7 +105,7 @@
             {{ accting_format($pr->total_amt) }}
           </td>
           <td>
-            {{ $pr->project->name }}
+            {{ $pr->project?->name }}
           </td>
           <td class="text-center">{{ $pr->created_at->diffForHumans() }}</td>
           <td class="text-center">{{ $pr->creator->full_name }}</td>

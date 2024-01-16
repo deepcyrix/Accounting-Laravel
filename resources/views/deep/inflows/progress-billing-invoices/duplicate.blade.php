@@ -43,7 +43,7 @@
                       </div>
                   <div class="col-md-8">
                     {{-- @include('_partials.forms.fields.customers-dropdown') --}}
-                    <input type="text" name="customer_id" id="customer_id" class="form-control" value="{{ $invoice->customer->entry }}" readonly>
+                    <input type="text" name="customer_id" id="customer_id" class="form-control" value="{{ $invoice->customer?->entry }}" readonly>
                   </div>
                 </div>
                 <div class="col-md-6">

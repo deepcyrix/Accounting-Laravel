@@ -443,7 +443,7 @@
 					@forelse($paymentRequests as $pr)
 					<tr>
 						<td>{{ $pr->project->name }}</td>
-						<td>{{ $pr->payee->entry }}</td>
+						<td>{{ $pr->payee?->entry }}</td>
 						<td>{{ $pr->code }}</td>
 						<td>{{ $pr->purpose }}</td>
 						<td class="py-0">
@@ -487,7 +487,7 @@
 					@forelse($budgetAllocations as $ba)
 					<tr>
 						<td>{{ $ba->project->name }}</td>
-						<td>{{ $ba->payee->entry }}</td>
+						<td>{{ $ba->payee?->entry }}</td>
 						{{-- <td>{{ $ba->notes }}</td> --}}
 						<td>
 						<ul>
@@ -832,7 +832,7 @@
           @forelse($paymentRequests as $pr)
           <tr>
             <td>{{ $pr->project->name }}</td>
-            <td>{{ $pr->payee->entry }}</td>
+            <td>{{ $pr->payee?->entry }}</td>
             <td>{{ $pr->code }}</td>
             <td>{{ $pr->purpose }}</td>
             <td class="py-0">
@@ -878,7 +878,7 @@
           @forelse($budgetAllocations as $ba)
           <tr>
             <td>{{ $ba->project->name }}</td>
-            <td>{{ $ba->payee->entry }}</td>
+            <td>{{ $ba->payee?->entry }}</td>
             <td>
               <ul>
               @foreach($ba->allocationItems as $ai)
