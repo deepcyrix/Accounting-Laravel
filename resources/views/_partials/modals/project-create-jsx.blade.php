@@ -16,8 +16,8 @@
         url: '/get-projects/' + select2CustomerValue,
         dataType: 'json',
         success: function (data) {
-          preloadedData = data; // Store the data in the variable
-          initializeProject(preloadedData); // Initialize Select2 with the data
+          preloadedData = data;
+          initializeProject(preloadedData);
         },
         error: function (error) {
           console.error(error);
@@ -62,18 +62,12 @@
 
     function setDefaultProject($id) {
       const project_id = $id;
-      // if (select2Project.find("option[value='" + project_id + "']").length === 0) {
         $.ajax({
           type: 'GET',
           url: route('project.fetch', project_id),
         }).then(function (data) {
-          // var selectedOption = new Option(data.name, data.id, true, true);
-          // select2Project.append(selectedOption).trigger('change');
           select2Project.val(data.id).trigger('change');
         });
-      // } else {
-      //   select2Project.val(project_id).trigger('change');
-      // }
     }
 
     select2Project.on('change', function () {

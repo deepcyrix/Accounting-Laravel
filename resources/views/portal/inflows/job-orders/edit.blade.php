@@ -403,7 +403,7 @@ var ItemTotal = function() {
           document.getElementById('so-form').dispatchEvent(new Event('submit'));
         }
         else{
-          toastr.error(uniqueMessages,'Please check your submission.', { "progressBar": true, positionClass: 'toast-top-center' });
+          toastr.warning(uniqueMessages,'Please check your submission.', { "progressBar": true, positionClass: 'toast-top-center' });
         }
       } else {
         toastr.error('Invalid amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
@@ -417,7 +417,7 @@ var ItemTotal = function() {
           document.getElementById('so-form').dispatchEvent(new Event('submit'));
         }
         else{
-          toastr.error(uniqueMessages,'Please check your submission.', { "progressBar": true, positionClass: 'toast-top-center' });
+          toastr.warning(uniqueMessages,'Please check your submission.', { "progressBar": true, positionClass: 'toast-top-center' });
         }
       } else {
         toastr.error('Invalid amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });

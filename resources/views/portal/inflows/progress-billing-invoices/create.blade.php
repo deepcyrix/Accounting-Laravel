@@ -422,8 +422,7 @@ var DownLine = function(rootViewModel){
         }
     };
   self.dwn_amt = ko.pureComputed(function (){
-    var projectAmt = rootViewModel.projectAmt(); // This should fetch the updated value
-    // console.log(projectAmt);
+    var projectAmt = rootViewModel.projectAmt();
     var rtn = rootViewModel.amtDueTotal();
     num = self.dwn_percent();
     if(num){
@@ -435,7 +434,6 @@ var DownLine = function(rootViewModel){
     return less.toFixed(2);
   });
   self.errors = ko.validation.group(self);
-  //self.dwn_amt = ko.observable(parseFloat(0));
 }
 
 var ItemLine = function(rootViewModel) {
@@ -604,10 +602,9 @@ var ItemTotal = function() {
         vamt = 0;
       }
 
+      newVamt = vamt;
       if(vamt > 0 && vamt <= 100) {
         newVamt = (vamt / 100) * grandSubtotal;
-      } else {
-        newVamt = vamt;
       }
       return newVamt.toFixed(2);
     } else { //dscntType == 'amount'
@@ -661,12 +658,9 @@ var ItemTotal = function() {
     var rtn = self.subtotalSales();
     num = self.atcPercent();
     var atc = $('.atcselect option:selected').data('rate');
-    // const numx = parseInt(atc.split(": ")[1]);
     if(atc){
-      // less = rtn * ( numx /100);
       less = rtn * atc;
-    }
-    else{
+    } else{
       less = 0;
     }
     return less.toFixed(2);
@@ -680,9 +674,6 @@ var ItemTotal = function() {
 
   self.amtDueTotal = ko.pureComputed(function() {
     var total = 0;
-    // $.each(self.downlines(), function() {
-    //   total += parseFloat(this.dwn_amt());
-    // });
     if(total > 0){
       var rtn = parseFloat(self.grandTotal()) - parseFloat(total);
       return rtn.toFixed(2);
@@ -705,7 +696,7 @@ var ItemTotal = function() {
   });
 
   self.percentTotal = ko.pureComputed(function() {
-    var total = 0; //var chs = 0;
+    var total = 0;
     $.each(self.lines(), function() {
       total += parseFloat(this.quantity());
     });
@@ -781,7 +772,7 @@ var ItemTotal = function() {
           });
           self.invDowns(JSON.stringify(downs));
           self.invStatus('draft');
-            document.getElementById('invoice-form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+            document.getElementById('invoice-form').dispatchEvent(new Event('submit'));
         }
         else {
           toastr.warning(uniqueMessages,'Please check your submission.', { "progressBar": true, positionClass: 'toast-top-center' });
@@ -807,10 +798,10 @@ var ItemTotal = function() {
           });
           self.invDowns(JSON.stringify(downs));
           self.invStatus('sent');
-          document.getElementById('invoice-form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+          document.getElementById('invoice-form').dispatchEvent(new Event('submit'));
       }
       else {
-        toastr.error(uniqueMessages,'Please check your submission.', { "progressBar": true, positionClass: 'toast-top-center' });
+        toastr.warning(uniqueMessages,'Please check your submission.', { "progressBar": true, positionClass: 'toast-top-center' });
       }
       } else {
         toastr.error('Total amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
@@ -828,7 +819,6 @@ var ItemTotal = function() {
     self.clearSelection = function() {
       // Check if the selected option is the default caption
       if (self.atcPercent() === 0) {
-        // Clear the selection
         self.atcPercent(null);
       }
     };
