@@ -72,7 +72,7 @@
                     </dt>
                     <dd class="col-sm-6 d-flex justify-content-md-end">
                       <div class="w-100">
-                        <input type="date" name="due_date" value="{{ date( 'Y-m-d', strtotime( '+5 days' ) ) }}" class="form-control" />
+                        <input type="date" name="due_date" value="{{ date( 'Y-m-d', strtotime( '+5 days' ) ) }}" class="form-control" required/>
                         @include('_partials.validation', [
                           'invalid' => 'enter due date'
                         ])
@@ -149,7 +149,7 @@
                             </tr>
                         </tbody>
                     </table>
-                    <a href='#' data-bind='click: $root.addBreakline' data-cy="add-breakdown-btn">Add Breakdown</a>
+                    <a href='#' class="addBreakdown" data-bind='click: $root.addBreakline'><small>Add Breakdown</small></a>
                     </td>
                     <td>
                       <input type="number" data-bind='value: quantity, valueUpdate: "afterkeydown"' data-cy="quantity" class="form-control @error('quantity') is-invalid @enderror" style="width:60px;" placeholder="Quantity" min="1" step="0.1">
@@ -165,7 +165,7 @@
                         <input class="maskedInput form-control display_cost input-rigth-radius" data-bind="value: displayCost, event: { input: updateMaskedNumber }" data-cy="amount"/>
                         <input type="hidden" data-bind='value: unit_cost, valueUpdate: "afterkeydown"' name="unit_cost">
                         @include('_partials.validation', [
-                          'invalid' => 'enter amount'
+                            'invalid' => 'Enter Amount'
                         ])
                       </div>
                       <i id="vat-sales-info"><small><i class="ti ti-info-circle"></i> If VAT type is VAT Sales, include tax on amount.</small></i>
@@ -535,29 +535,15 @@ var ItemTotal = function() {
   self.discountType = ko.observable('percent');
 
   self.invDiscount = ko.pureComputed(function() {
-    dscntType = self.discountType();
-    vamt = self.discountAmt();
-    grandSubtotal = self.grandSubtotal();
-    if(dscntType == 'percent'){
-      if(vamt > 100) {
-        vamt = 100;
-      }
-      if(vamt < 0) {
-        vamt = 0;
-      }
+    const dscntType = self.discountType();
+    let vamt = parseFloat(self.discountAmt()) || 0;
+    const grandSubtotal = self.grandSubtotal();
 
-      if(vamt > 0 && vamt <= 100) {
-        newVamt = (vamt / 100) * grandSubtotal;
-      } else {
-        newVamt = vamt;
-      }
-      return newVamt.toFixed(2);
-    } else { //dscntType == 'amount'
-      if(vamt < grandSubtotal) {
-        return vamt;
-      } else {
-        return 0;
-      }
+    if (dscntType === 'percent') {
+        vamt = Math.min(100, Math.max(0, vamt));
+        return (vamt > 0 && vamt <= 100) ? (vamt / 100) * grandSubtotal.toFixed(2) : 0;
+    } else { // dscntType === 'amount'
+        return (vamt < grandSubtotal) ? vamt.toFixed(2) : 0;
     }
   }).extend({ notify: 'always' });
 

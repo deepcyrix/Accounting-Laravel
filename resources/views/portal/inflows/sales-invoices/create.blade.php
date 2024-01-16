@@ -408,8 +408,8 @@ var ItemLine = function() {
     required: {message:'Item Description is required '} ,
   });
   self.quantity = ko.observable(1);
-  self.maskedNumber = ko.observable(1.0);
   self.unit_cost = ko.observable(1.0);
+  self.maskedNumber = ko.observable(1.0);
   self.updateMaskedNumber = function (data, event) {
       var inputElement = event.target; // Get the current input element
       var inputValue = inputElement.value.replace(/[^\d.]/g, '');
@@ -522,29 +522,15 @@ var ItemTotal = function() {
   self.discountType = ko.observable('percent');
 
   self.invDiscount = ko.pureComputed(function() {
-    dscntType = self.discountType();
-    vamt = self.discountAmt();
-    grandSubtotal = self.grandSubtotal();
-    if(dscntType == 'percent'){
-      if(vamt > 100) {
-        vamt = 100;
-      }
-      if(vamt < 0) {
-        vamt = 0;
-      }
+    const dscntType = self.discountType();
+    let vamt = parseFloat(self.discountAmt()) || 0;
+    const grandSubtotal = self.grandSubtotal();
 
-      if(vamt > 0 && vamt <= 100) {
-        newVamt = (vamt / 100) * grandSubtotal;
-      } else {
-        newVamt = vamt;
-      }
-      return newVamt.toFixed(2);
-    } else { //dscntType == 'amount'
-      if(vamt < grandSubtotal) {
-        return vamt;
-      } else {
-        return 0;
-      }
+    if (dscntType === 'percent') {
+        vamt = Math.min(100, Math.max(0, vamt));
+        return (vamt > 0 && vamt <= 100) ? (vamt / 100) * grandSubtotal.toFixed(2) : 0;
+    } else { // dscntType === 'amount'
+        return (vamt < grandSubtotal) ? vamt.toFixed(2) : 0;
     }
   }).extend({ notify: 'always' });
 
