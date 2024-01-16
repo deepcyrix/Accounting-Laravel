@@ -604,10 +604,9 @@ var ItemTotal = function() {
         vamt = 0;
       }
 
+      newVamt = vamt;
       if(vamt > 0 && vamt <= 100) {
         newVamt = (vamt / 100) * grandSubtotal;
-      } else {
-        newVamt = vamt;
       }
       return newVamt.toFixed(2);
     } else { //dscntType == 'amount'
@@ -662,13 +661,17 @@ var ItemTotal = function() {
     num = self.atcPercent();
     var atc = $('.atcselect option:selected').data('rate');
     // const numx = parseInt(atc.split(": ")[1]);
+    console.log(atc);
+
     if(atc){
       // less = rtn * ( numx /100);
+      console.log('yes atc');
+      console.log(rtn);
       less = rtn * atc;
-    }
-    else{
+    } else{
       less = 0;
     }
+    console.log(less);
     return less.toFixed(2);
   });
 

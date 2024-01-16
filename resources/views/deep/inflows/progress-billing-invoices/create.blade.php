@@ -544,6 +544,7 @@ var ItemTotal = function() {
     else{
       less = 0;
     }
+    console.log(less);
     return less.toFixed(2);
   });
 
