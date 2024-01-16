@@ -335,7 +335,8 @@ class MasterlistController extends Controller
         }
 
         return redirect()
-            ->route($this->getReturnPath('index'))
+            ->back()
+            // ->route($this->getReturnPath('index'))
             ->withSuccess('Selected entries have been deleted!');
     }
 
