@@ -45,7 +45,7 @@
             @endswitch
           </td>
           <td>
-            {{  $item->project ? ucwords($item->project->name) : '-' }}
+            {{  $item->project ? ucwords($item->project?->name) : '-' }}
           </td>
           <td>
             {{  $item->customer ? ucwords($item->customer?->entry) : '-' }}

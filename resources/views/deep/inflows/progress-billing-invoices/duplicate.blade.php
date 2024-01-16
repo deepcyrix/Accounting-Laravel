@@ -75,7 +75,7 @@
                     </dt>
                     <dd class="col-sm-6 d-flex justify-content-md-end">
                       {{-- @include('_partials.forms.fields.projects-dropdown') --}}
-                      <input type="text" name="project_id" id="project_id" class="form-control" value="{{ $invoice->project->name }}" readonly>
+                      <input type="text" name="project_id" id="project_id" class="form-control" value="{{ $invoice->project?->name }}" readonly>
                     </dd>
                   </dl>
                 </div>

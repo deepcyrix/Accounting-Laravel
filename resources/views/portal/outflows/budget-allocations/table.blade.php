@@ -28,7 +28,7 @@
             <a class="show-record" href="{{ route('portal.budget-allocations.show', encrypt($record->code)) }}">{{ $record->code }}</a>
           </td>
           <td>
-            {{ $record->project->name }}
+            {{ $record->project?->name }}
           </td>
           <td>
             @switch($record->status)

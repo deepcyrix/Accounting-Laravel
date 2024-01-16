@@ -25,7 +25,7 @@
           <td class="text-primary">
             <a href="{{ route('deep.other-inflows.show', encrypt($record->code)) }}">{{ $record->code }}</a>
           </td>
-          <td>{{ $record->project->name ?? '' }}</td>
+          <td>{{ $record->project?->name ?? '' }}</td>
           <td>
             @switch($record->status)
               @case('received')

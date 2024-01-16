@@ -96,17 +96,17 @@
                               $project = optional($invoice->first())->project;
                             @endphp
                             <div class="text-blue">
-                              {{ $project->name }}
+                              {{ $project?->name }}
                             </div>
                             <div class="ms-auto">
                               <div>
                                 Gross amount:
-                                {{ $project->amount }}
+                                {{ $project?->amount }}
                               </div>
                               <div>
                                 Unbilled:
                                 @php
-                                  $total = $project->amount - $invoice->sum('total');
+                                  $total = $project?->amount - $invoice->sum('total');
                                 @endphp
                                 {{ $total }}
                               </div>
