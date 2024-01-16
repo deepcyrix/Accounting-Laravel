@@ -6,8 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta content="telephone=no" name="format-detection" />
     <title></title>
-    <link rel="stylesheet" href="{{ asset('assets/icons/tabler-icons-2.20.0/webfont/tabler-icons.min.css') }}"> 
-    <link rel="stylesheet" href="{{ asset ('assets/email-assets/grid-theme.css') }}" />
+    <link rel="stylesheet" href="{{ asset('assets/icons/tabler-icons-2.45.0/webfont/tabler-icons.min.css') }}"> 
+    <link rel="stylesheet" href="{{ asset('assets/email-assets/grid-theme.css') }}" />
     <style type="text/css" data-premailer="ignore">
         @import url(https://fonts.googleapis.com/css?family=Open+Sans:300,400,500,600,700);
     </style>
