@@ -59,6 +59,8 @@
 @include('_partials.modals.vendor-create')
 @include('_partials.modals.batch-delete', ['url' => route('portal.vendors.batchDelete')])
 @include('_partials.modals.delete', ['entity' => 'Vendor'])
+<input type="hidden" id="hidden-region">
+<input type="hidden" id="hidden-city">
 
 <div class="modal modal-blur fade" id="entity-import" tabindex="-1" role="dialog" aria-hidden="true">
   <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
@@ -103,7 +105,7 @@
 
 @section('vendor-scripts')
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-@include('_partials.modals.vendor-create-js')
+{{-- @include('_partials.modals.vendor-create-js') --}}
 @endsection
 
 @section('page-scripts')
@@ -115,29 +117,52 @@
 @include('_partials.modals.delete-js')
 
 <script>
+  // Modal related
+  $(document).on('change', '#vendor-type', function() {
+    const vendorType = $(this).val();
+
+    // Set 'required' property and toggle visibility based on vendorType
+    $('#first_name, #last_name').prop('required', vendorType === 'ind');
+    $('.ind-div').toggle(vendorType === 'ind');
+
+    $('#company_name').prop('required', vendorType === 'corp');
+    $('#corp-div').toggle(vendorType === 'corp');
+
+    // Adjust the class of #tin-div based on vendorType
+    $('#tin-div').toggleClass('col-lg-6', vendorType !== 'corp');
+    $('#tin-div').toggleClass('col-lg-12', vendorType === 'corp');
+  });
+
   $(document).on('click', '.store-vendor', function() {
-    var url = route('core.vendors.ajaxStore');
-    var modal = $('#modal-create');
+    var url = route('core.vendors.store');
+    var modal = $('#modal-vendor-create');
     var form = $('#create-vendor-form');
     form[0].reset();
     form.attr('action', url);
+    form.find('input[name=_method]').val('POST');
     modal.find('.modal-title').text('Create Vendor with Address');
     modal.find('#form-submit-btn').text('Create Vendor');
+    modal.find('#vendor-type').val('ind').trigger('change');
 
     //Clears out the whole inputs in the form
-    $(':input', '#modal-create')
+    $(':input', '#modal-vendor-create')
       .not(':button, :submit, :reset, :hidden')
       .val('')
       .prop('checked', false)
       .prop('selected', false);
+
+    $('#country').val(null).trigger('change');
+    $('#hidden-region').val('');
+    $('#hidden-city').val('');
   });
 
   $(document).on('click', '.update-vendorx', function() {
-    var url = route('core.vendors.ajaxUpdate');
     var vendor_id = $(this).data('id');
+    var url = route('core.vendors.update',vendor_id);
     var form = $('#create-vendor-form');
     form[0].reset();
     form.attr('action', url);
+    form.find('input[name=_method]').val('PATCH');
 
     // Remove or update the vendor_edit_id input
     form.find('input[name="vendor_edit_id"]').remove();
@@ -169,16 +194,20 @@
       modal.find('#email_address').val(data.vendor.email);
       modal.find('#contact_num').val(data.vendor.contact_num);
       modal.find('#line').val(data.vendor.line);
-      modal.find('#city').val(data.vendor.city);
-      modal.find('#region').val(data.vendor.region);
-      modal.find('#country').val(data.vendor.country);
+      // modal.find('#city').val(data.vendor.city);
+      // modal.find('#region').val(data.vendor.region);
+      setTimeout(function() {
+        modal.find('#country').val(data.vendor.country).trigger('change');
+      }, 500);
+      $('#hidden-region').val(data.vendor.region);
+      $('#hidden-city').val(data.vendor.city);
       modal.find('#zip').val(data.vendor.zip);
     });
   });
 
-  $(document).on('click','#form-submit-btn', function(){
-    window.location.reload();
-  });
+  // $(document).on('click','#form-submit-btn', function(){
+  //   window.location.reload();
+  // });
 </script>
 
 @endsection

@@ -136,8 +136,8 @@ Route::group(['prefix'=>'core', 'middleware'=> ['type:deepend', 'auth', 'verifie
     // Route::resource('/customers', CustomerController::class)->except(['create', 'show']);
     // Route::post('/customers/batch-delete', [CustomerController::class, 'batchDelete'])->name('customers.batchDelete');
 
-    Route::resource('/vendors', VendorController::class)->except(['create', 'show']);
-    Route::post('/vendors/batch-delete', [VendorController::class, 'batchDelete'])->name('vendors.batchDelete');
+    // Route::resource('/vendors', VendorController::class)->except(['create', 'show']);
+    // Route::post('/vendors/batch-delete', [VendorController::class, 'batchDelete'])->name('vendors.batchDelete');
 
     //Excel Report
     Route::controller(ExcelController::class)->prefix('reports')
@@ -159,6 +159,8 @@ Route::group(['prefix'=>'core', 'middleware'=> ['auth', 'verified', 'caffeinated
     Route::get('/media-files/{uuid}/attachment', [MediaController::class, 'retrieve'])->name('media-files.retrieve');
     Route::get('/media-files/{uuid}/attachment-img', [MediaController::class, 'retrieveImg'])->name('media-files.retrieveImg');
 
+    Route::resource('/vendors', VendorController::class)->except(['create', 'show']);
+    Route::post('/vendors/batch-delete', [VendorController::class, 'batchDelete'])->name('vendors.batchDelete');
     Route::get('/vendors/fetch', [VendorController::class, 'fetch'])->name('vendors.fetch');
     Route::post('/vendors/ajaxStore', [VendorController::class, 'ajaxStore'])->name('vendors.ajaxStore');
     Route::post('/vendors/ajaxUpdate', [VendorController::class, 'ajaxUpdate'])->name('vendors.ajaxUpdate');

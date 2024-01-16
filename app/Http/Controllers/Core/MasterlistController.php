@@ -173,15 +173,28 @@ class MasterlistController extends Controller
             ]);
 
             $address = $entry->addresses()->find($entry->address_id);
-            $address->type = 'primary';
-            $address->line = $request->line;
-            $address->city = $request->city;
-            $address->region = $request->region;
-            $address->country = $request->country;
-            $address->zip = $request->zip;
-            $address->is_active = true;
-            $address->save();
-            // $entry->addresses()->save($address);
+            if($address){
+                $address->type = 'primary';
+                $address->line = $request->line;
+                $address->city = $request->city;
+                $address->region = $request->region;
+                $address->country = $request->country;
+                $address->zip = $request->zip;
+                $address->is_active = true;
+                $address->save();
+            }
+            else{
+                $address = new Address();
+                $address->type = 'primary';
+                $address->line = $request->line;
+                $address->city = $request->city;
+                $address->region = $request->region;
+                $address->country = $request->country;
+                $address->zip = $request->zip;
+                $address->is_active = true;
+                $address->save();
+                $entry->addresses()->save($address);
+            }
         }
 
         return redirect()
