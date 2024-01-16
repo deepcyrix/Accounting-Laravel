@@ -16,6 +16,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Kyslik\ColumnSortable\Sortable;
 
+use function PHPSTORM_META\map;
+
 class SalesOrder extends Model
 {
     use HasFactory;
@@ -38,8 +40,13 @@ class SalesOrder extends Model
     ];
 
     protected $searchableFields = [
-        //'customer,name',
-        // 'statusFlags.name',
+        'statusFlags.name',
+        'customer.first_name',
+        'customer.middle_name',
+        'customer.last_name',
+        'code',
+        'amount',
+        'date',
     ];
     protected $sortable = [
         'organization_id',
