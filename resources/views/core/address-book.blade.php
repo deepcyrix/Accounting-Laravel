@@ -72,7 +72,7 @@
                   {{-- <a href="#">{{ $address->is_active == true ? '' : 'Set as Default' }}</a> --}}
                 </h4>
                 <div class="text-muted">
-                  {!! $address->entry ?? '-' !!}
+                  {!! $address?->entry ?? '-' !!}
                 </div>
               </div>
             </div>

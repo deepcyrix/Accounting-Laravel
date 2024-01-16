@@ -68,7 +68,7 @@
                       {{-- <input type="text" class="form-control form-control-sm"> --}}
                     </div>
                     <div class="col">
-                      <strong>{{ strtoupper($voucher->payee->entry) }}</strong>
+                      <strong>{{ strtoupper($voucher->payee?->entry) }}</strong>
                     </div>
                     <div class="col">
                       <strong>{{ $voucher->address }}</strong>

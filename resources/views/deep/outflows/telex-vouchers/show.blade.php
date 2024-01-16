@@ -71,7 +71,7 @@
                 <div class="form-group row">
                   <label class="form-label col-4">Paid to:</label>
                   <div class="col">
-                    <strong>{{ strtoupper($voucher->payee->entry) }}</strong>
+                    <strong>{{ strtoupper($voucher->payee?->entry) }}</strong>
                   </div>
                 </div>
                 <div class="form-group row">

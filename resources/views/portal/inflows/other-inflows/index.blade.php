@@ -93,7 +93,7 @@
             <option value="" selected disabled>Select Project</option>
             @foreach ($projects as $project)
               <option value="{{$project->id}}">
-                {{$project->name}}
+                {{$project?->name}}
               </option>
             @endforeach
           </select>
@@ -106,7 +106,7 @@
           <select class="customerselect form-select" name="customer_id" id="customer-select" required>
             <option value="" selected disabled>Select Customer</option>
             @foreach($customers as $customer)
-              <option value="{{ $customer->id }}">{{ $customer->entry }}</option>
+              <option value="{{ $customer->id }}">{{ $customer?->entry }}</option>
             @endforeach
           </select>
           @include('_partials.validation', [

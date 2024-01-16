@@ -64,7 +64,7 @@
           <label class="form-label required">Customers <i>(can select multiple)</i></label>
           <select class="cust-select" id="custselect" name="selentries[]" multiple>
             @foreach($customers as $cust)
-              <option value="{{ $cust->id }}">{{ $cust->entry }}</option>
+              <option value="{{ $cust->id }}">{{ $cust?->entry }}</option>
             @endforeach
           </select>
           <div class="valid-feedback">
@@ -78,7 +78,7 @@
           <label class="form-label required">Vendors <i>(can select multiple)</i></label>
           <select class="vend-select" id="vendselect" name="selentries[]" multiple>
             @foreach($vendors as $vend)
-              <option value="{{ $vend->id }}">{{ $vend->entry }}</option>
+              <option value="{{ $vend->id }}">{{ $vend?->entry }}</option>
             @endforeach
           </select>
           <div class="valid-feedback">

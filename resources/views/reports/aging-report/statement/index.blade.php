@@ -23,7 +23,7 @@
          <select name="customer" id="" class="form-select calfselect">
             <option selected disabled>-- Select Customer --</option>
             @foreach ($customers as $customer)
-              <option value="{{ $customer->id }}" {{ session()->get('customer') == $customer->id ? 'selected' : '' }}>{{ $customer->entry }}</option>
+              <option value="{{ $customer->id }}" {{ session()->get('customer') == $customer->id ? 'selected' : '' }}>{{ $customer?->entry }}</option>
             @endforeach
           </select>
         </div>
@@ -88,7 +88,7 @@
               <div class="d-flex justify-content-between">
                 <div class="invoice-to px-4">
                   <p class="fw-bold fs-3 mb-1 subtitle">Customer:</p>
-                  <p id="customer-name" class="fw-bold mb-1">{{ $person->entry }}</p>
+                  <p id="customer-name" class="fw-bold mb-1">{{ $person?->entry }}</p>
                   <div class="mb-1">
                     <span class="me-1">Address:</span>
                     <span id="customer-address1"  class="fw-semibold">

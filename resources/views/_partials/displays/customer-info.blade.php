@@ -1,21 +1,21 @@
 <div class="invoice-to px-4">
-  <p id="customer-name" class="fw-bold mb-1">{{ $customer->entry }}</p>
+  <p id="customer-name" class="fw-bold mb-1">{{ $customer?->entry }}</p>
   <div class="mb-1">
-    @if($customer->billingAddress())
+    @if($customer?->billingAddress())
       <span class="me-1">Address:</span>
       <span id="customer-address1" class="fw-semibold">
-        {{ $customer->billingAddress()->line }}
+        {{ $customer?->billingAddress()->line }}
       </span>
       <div id="customer-address2" class="fw-semibold" style="">
-        {{ $customer->billingAddress()->city . ', ' . $customer->billingAddress()->region . ', ' . $customer->billingAddress()->zip . ' ' . $customer->billingAddress()->country; }}
+        {{ $customer?->billingAddress()->city . ', ' . $customer?->billingAddress()->region . ', ' . $customer?->billingAddress()->zip . ' ' . $customer?->billingAddress()->country; }}
       </div>
-    @elseif($customer->primaryAddress())
+    @elseif($customer?->primaryAddress())
     <span class="me-1">Address:</span>
     <span id="customer-address1" class="fw-semibold">
-      {{ $customer->primaryAddress()->line }}
+      {{ $customer?->primaryAddress()->line }}
     </span>
     <div id="customer-address2" class="fw-semibold" style="">
-      {{ $customer->primaryAddress()->city . ', ' . $customer->primaryAddress()->region . ', ' . $customer->primaryAddress()->zip . ' ' . $customer->primaryAddress()->country; }}
+      {{ $customer?->primaryAddress()->city . ', ' . $customer?->primaryAddress()->region . ', ' . $customer?->primaryAddress()->zip . ' ' . $customer?->primaryAddress()->country; }}
     </div>
     @else
     <span id="customer-address1" class="fw-semibold">
@@ -23,22 +23,22 @@
     </span>
     @endif
   </div>
-  @if($customer->tin)
+  @if($customer?->tin)
   <div class="mb-1">
       <span class="me-1">TIN:</span>
-      <span id="customer-tin">{{ $customer->tin }}</span>
+      <span id="customer-tin">{{ $customer?->tin }}</span>
   </div>
   @endif
-  @if($customer->email)
+  @if($customer?->email)
   <div class="mb-1">
       <span class="me-1">Email:</span>
-      <span id="customer-email">{{ $customer->email }}</span>
+      <span id="customer-email">{{ $customer?->email }}</span>
   </div>
   @endif
-  @if($customer->contact_num)
+  @if($customer?->contact_num)
   <div class="mb-1">
       <span class="me-1">Contact:</span>
-      <span id="customer-contact">{{ $customer->contact_num }}</span>
+      <span id="customer-contact">{{ $customer?->contact_num }}</span>
   </div>
   @endif
 </div>

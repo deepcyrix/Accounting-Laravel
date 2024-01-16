@@ -45,10 +45,10 @@
             @endswitch
           </td>
           <td>
-            {{  $item->project ? ucwords($item->project->name) : '-' }}
+            {{  $item->project ? ucwords($item->project?->name) : '-' }}
           </td>
           <td>
-            {{  $item->customer ? ucwords($item->customer->entry) : '-' }}
+            {{  $item->customer ? ucwords($item->customer?->entry) : '-' }}
           </td>
           <td style="max-width: 300px;" class="text-end">
             {{ accting_format($item->total) }}

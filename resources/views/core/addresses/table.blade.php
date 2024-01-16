@@ -31,7 +31,7 @@
             @elseif($address->addressable instanceof App\Models\Organization)
               {{ $address->addressable->name }}
             @else
-              {{ $address->addressable->entry }}
+              {{ $address->addressable?->entry }}
             @endif
           </td>
           <td>{{ ucfirst($address->type) }}</td>
@@ -84,4 +84,4 @@
       {!! $addresses->render() !!}
     </div>
 </div>
-  
+

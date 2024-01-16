@@ -48,13 +48,13 @@
                       <tr>
                         <td class="col-4 trlabel ps-2">Project:</td>
                         <td class="col-8 p-1">
-                          {{ $ot->project->name }}
+                          {{ $ot->project?->name }}
                         </td>
                       </tr>
                       <tr>
                         <td class="col-4 trlabel ps-2">Customer:</td>
                         <td class="col-8 p-1">
-                          {{ $ot->customer ? $ot->customer->entry : '-' }}
+                          {{ $ot->customer ? $ot->customer?->entry : '-' }}
                         </td>
                       </tr>
                       <tr>
