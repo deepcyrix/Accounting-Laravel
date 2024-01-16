@@ -193,12 +193,12 @@ style="border-collapse: collapse; margin: auto; background-color: #f8fafc">
                 {{-- <p><a class="cta-btn" href="{{ route('invitations.accept', $details->token) }}" target="_blank">Verify Email and Activate Account</a></p><br /> --}}
 
                 <p>If you have questions or clarifications regarding this account,
-                  kindly email the administrator at <strong>info@deepofficepro.com</strong>.</p>
+                  kindly email the administrator at <strong>maxima@deepofficehub.com</strong>.</p>
 
                 <p>Thank you.</p>
 
                 <p>Sincerely yours,<br />
-                <b>DeepOffice Team</b></p>
+                <b>Maxima Team</b></p>
 
               </td>
             </tr>
@@ -321,7 +321,7 @@ style="border-collapse: collapse; margin: auto; background-color: #f8fafc">
                       font-size:.85rem;
                       font-weight:300;">
                       <p><i>You are receiving this email because you are subscribed
-                        to our Maxima website or in our DeepOffice services.
+                        to our Maxima website.
                         If you think you are receiving this by mistake, kindly disregard this message.
                         For inquiries and comments, kindly contact us.</i></p>
 

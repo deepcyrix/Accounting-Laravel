@@ -109,10 +109,12 @@
                       <td>Subtotal Amount:</td>
                       <td>{{ monefy($invoice->subtotal) }}</td>
                     </tr>
+                    @if($invoice->discounts->count() > 0)
                     <tr>
                       <td>Discount{{ $invoice->discounts[0]->type == 'percent'? '('. $invoice->discounts[0]->amount .'):':':' }}</td>
                       <td class="text-red">-{{ monefy($invoice->discount) }}</td>
                     </tr>
+                    @endif
                     <tr>
                       <td>VAT Sales:</td>
                       <td>{{ monefy($invoice->vatable) }}</td>
