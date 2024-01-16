@@ -154,15 +154,10 @@
                             </tr>
                         </tbody>
                     </table>
-                    <a href='#' class="addBreakdown" data-bind='click: $root.addBreakline'>Add Breakdown</a>
+                    <a href='#' class="addBreakdown" data-bind='click: $root.addBreakline'><small>Add Breakdown</small></a>
                     </td>
                     <td>
                       <input type="number" data-bind='value: quantity, valueUpdate: "afterkeydown"' class="form-control @error('quantity') is-invalid @enderror" style="width:60px;" placeholder="Quantity" min="1" step="0.1">
-                        @error('quantity')
-                          <span class="invalid-feedback" role="alert">
-                            <strong>{{ $message }}</strong>
-                          </span>
-                        @enderror
                         @include('_partials.validation', [
                           'invalid' => 'enter quantity'
                         ])
@@ -172,14 +167,10 @@
                         <span class="input-group-text" style="height: 36px; background-color: transparent;">
                           &#8369;
                         </span>
-                        <input type="number" data-bind='value: unit_cost, valueUpdate: "afterkeydown"' class="form-control regexInput @error('unit_cost') is-invalid @enderror" placeholder="Unit Cost" value="0.00" step="0.1">
-                        @error('unit_cost')
-                          <span class="invalid-feedback" role="alert">
-                            <strong>{{ $message }}</strong>
-                          </span>
-                        @enderror
+                        <input class="form-control display_cost input-right-radius" data-bind="value: displayCost, event: { input: updateMaskedNumber }" />
+                        <input type="hidden" data-bind='value: unit_cost, valueUpdate: "afterkeydown"' name="unit_cost">
                         @include('_partials.validation', [
-                          'invalid' => 'enter amount'
+                            'invalid' => 'Enter Amount'
                         ])
                       </div>
                       <i id="vat-sales-info"><small><i class="ti ti-info-circle"></i> If VAT type is VAT Sales, include tax on amount.</small></i>
@@ -410,6 +401,32 @@ var ItemLine = function(orderItem) {
   });
   self.quantity = ko.observable(orderItem? orderItem.qty : 1);
   self.unit_cost = ko.observable(orderItem? orderItem.unit_cost : 1.0);
+  self.maskedNumber = ko.observable(orderItem? orderItem.unit_cost : 1.0);
+  self.updateMaskedNumber = function (data, event) {
+      var inputElement = event.target; // Get the current input element
+      var inputValue = inputElement.value.replace(/[^\d.]/g, '');
+      var formattedValue = self.formatNumber(inputValue);
+
+      self.maskedNumber(formattedValue);
+      self.unit_cost(inputValue);
+  };
+
+  self.formatNumber = function (value) {
+      var parts = value.toString().split('.');
+      parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+      return parts.join('.');
+  };
+
+  self.displayCost = ko.computed({
+      read: function () {
+          return self.formatNumber(self.maskedNumber());
+      },
+      write: function (value) {
+          var cleanedValue = value.replace(/[^\d.]/g, '');
+          self.maskedNumber(cleanedValue);
+          self.unit_cost(cleanedValue);
+      }
+  });
   self.subtotal = ko.pureComputed(function() {
     return self.quantity() * self.unit_cost();
   });
@@ -508,29 +525,15 @@ var ItemTotal = function() {
   self.discountType = ko.observable('percent');
 
   self.invDiscount = ko.pureComputed(function() {
-    dscntType = self.discountType();
-    vamt = self.discountAmt();
-    grandSubtotal = self.grandSubtotal();
-    if(dscntType == 'percent'){
-      if(vamt > 100) {
-        vamt = 100;
-      }
-      if(vamt < 0) {
-        vamt = 0;
-      }
+    const dscntType = self.discountType();
+    let vamt = parseFloat(self.discountAmt()) || 0;
+    const grandSubtotal = self.grandSubtotal();
 
-      if(vamt > 0 && vamt <= 100) {
-        newVamt = (vamt / 100) * grandSubtotal;
-      } else {
-        newVamt = vamt;
-      }
-      return newVamt.toFixed(2);
-    } else { //dscntType == 'amount'
-      if(vamt < grandSubtotal) {
-        return vamt;
-      } else {
-        return 0;
-      }
+    if (dscntType === 'percent') {
+        vamt = Math.min(100, Math.max(0, vamt));
+        return (vamt > 0 && vamt <= 100) ? (vamt / 100) * grandSubtotal.toFixed(2) : 0;
+    } else { // dscntType === 'amount'
+        return (vamt < grandSubtotal) ? vamt.toFixed(2) : 0;
     }
   }).extend({ notify: 'always' });
 
