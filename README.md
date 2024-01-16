@@ -1,5 +1,5 @@
 
-![Logo](https://maxima.deepofficehub.com/doi/assets/branding/Final Logo-2.png)
+![Logo](https://maxima.deepofficehub.com/doi/assets/branding/Final%20Logo-2.png)
 
 
 # Maxima
