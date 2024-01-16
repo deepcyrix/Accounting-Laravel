@@ -35,9 +35,9 @@ crossorigin="anonymous"></script>
 
 @if (count($errors) > 0)
 	@foreach($errors->all() as $error)
-		<!-- <script type="text/javascript">
+		 <script type="text/javascript">
 			toastr.error('{{ $error }}', 'Something\'s wrong!', { "progressBar": true });
-		</script> -->
+		</script>
   @endforeach
 @endif
 

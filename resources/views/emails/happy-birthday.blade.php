@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta content="telephone=no" name="format-detection" />
   <title></title>
-  <link rel="stylesheet" href="{{ asset('assets/icons/tabler-icons-2.20.0/webfont/tabler-icons.min.css') }}"> 
+  <link rel="stylesheet" href="{{ asset('assets/icons/tabler-icons-2.20.0/webfont/tabler-icons.min.css') }}">
   <link rel="stylesheet" href="{{ asset ('assets/email-assets/grid-theme.css') }}" />
   <style type="text/css" data-premailer="ignore">
       @import url(https://fonts.googleapis.com/css?family=Open+Sans:300,400,500,600,700);
@@ -26,7 +26,7 @@
         font-weight: inherit !important;
         line-height: inherit !important;
     }
-   
+
     .box{
         border-radius: 23px;
         box-shadow: 4px 10px 24px -4px rgba(0, 0, 0, 0.25);
@@ -97,7 +97,7 @@
     }
     .flex{
         display:flex;
-        flex-direction: column;   
+        flex-direction: column;
     }
     .btn{
         width: 140px;
@@ -113,7 +113,7 @@
     .curve-img{
        background-size: contain;
       background-repeat: no-repeat;
-      background-position: center; 
+      background-position: center;
      /* width: 640px;
       height: 50px;*/
       display: block;
@@ -156,7 +156,7 @@
     td {
     border-style: none;
     }
-    
+
     .bg-body{
         background: white;
         color: #1C3664;
@@ -170,7 +170,7 @@
       height: 85px;
       background-image: url('{{ asset('assets/email-assets/wave.png') }}');
       background-size: cover;
-      background-position: center; 
+      background-position: center;
       background-repeat: no-repeat;
       display: block;
       overflow-x: visible;
@@ -181,24 +181,24 @@
       padding: 5px 15px 0 0;
       font-size: 11px;
       color: #9db2c7;
-    } 
+    }
   </style>
     <!--[if mso]>
       <style type="text/css">
         body, table, td {
           font-family: Arial, Helvetica, sans-serif !important;
         }
-        
+
         img {
           -ms-interpolation-mode: bicubic;
         }
-        
+
         .box {
           border-color: #eee !important;
         }
       </style>
     <![endif]-->
-    
+
 </head>
 
 <body class="bg-body">
@@ -276,8 +276,8 @@
                                       <tr>
                                           <td valign="middle" align="right" style="">
                                               <span class="deep-logo" style="background-image: url({{ asset('/assets/email-assets/doi-logo.png') }}); margin-top: 20px" ></span>
-                                          </td> 
-                                          <td class="col-mobile-spacer" style="width:47px"></td>                                                                  
+                                          </td>
+                                          <td class="col-mobile-spacer" style="width:47px"></td>
                                           <td class="col-mobile-spacer" style="border-left: 1px solid black; width:47px; height: 78px"></td>
                                           <td class="col-mobile">
                                             <table class="contact-info">
@@ -297,7 +297,7 @@
                                       <tr>
                                           <td class="col" valign="middle" align="center">
                                               <div class="flex" style="justify-content: center;font-size: 12px;line-height: 1.5;color:#1c3464;"><i>
-                                                  You are receiving this email because you are subscribed to Maxima website or in our DeepOffice 
+                                                  You are receiving this email because you are subscribed to {{ env('APP_NAME') }} website or in our DeepOffice
                                                   services. If you think you received this by mistake, kindly disregard this message.</i>
                                               </div>
                                           </td>

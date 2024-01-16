@@ -37,15 +37,6 @@ class FortifyServiceProvider extends ServiceProvider
                 } elseif ($role == 'clientend') {
                     return redirect()->intended();
                 }
-                // $role = auth()->user()->type;
-                // $previousUrl = session('url.intended');
-                // $isLockScreen = $previousUrl === route('lock-screen');
-                // $isUnlockScreen = $previousUrl === route('unlock-screen');
-                // if ($isLockScreen || $isUnlockScreen) {
-                //     return redirect()->to('/');
-                // } elseif ($role == 'deepend' || $role == 'clientend') {
-                //     return redirect()->intended();
-                // }
             }
         });
     }

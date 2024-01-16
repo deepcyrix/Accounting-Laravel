@@ -3,7 +3,7 @@
 <head>
 	<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>Maxima | Invitation</title>
+	<title>{{ env('APP_NAME') }} | Invitation</title>
 	<style type m m="text/css">
 		*{
 			font-family: Arial, Helvetica, sans-serif;
@@ -105,7 +105,7 @@
                   <td style="padding: 20px 0px !important; margin: auto">
                     <a href="#">
                       <img src="{{ asset('doi/primecc-logo.png') }}"
-                      alt="Maxima Logo" width="150" style="display: block; margin: 0 auto;">
+                      alt="{{ env('APP_NAME') }} Logo" width="150" style="display: block; margin: 0 auto;">
                     </a>
                   </td>
                 </tr>
@@ -289,7 +289,7 @@
                           font-size:.85rem;
                           font-weight:300;">
                           <p><i>You are receiving this email because you are subscribed
-                            to our Maxima website or in our DeepOffice services.
+                            to our {{ env('APP_NAME') }} website or in our DeepOffice services.
                             If you think you are receiving this by mistake, kindly disregard this message.
                             For inquiries and comments, kindly contact us.</i></p>
 
