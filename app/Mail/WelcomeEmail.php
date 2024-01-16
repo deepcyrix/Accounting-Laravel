@@ -30,6 +30,6 @@ class WelcomeEmail extends Mailable
     public function build()
     {
         return $this->view('emails.welcome')->with('details', $this->details)
-        ->subject(Lang::get('Welcome to PrimeCC'));
+        ->subject(Lang::get('Welcome to Maxima'));
     }
 }
