@@ -739,10 +739,10 @@ var ItemTotal = function() {
             }
           });
           self.invStatus('draft');
-          document.getElementById('invoice-form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+          document.getElementById('invoice-form').dispatchEvent(new Event('submit'));
         }
         else {
-          toastr.error(uniqueMessages,'Please check your submission.', { "progressBar": true, positionClass: 'toast-top-center' });
+          toastr.warning(uniqueMessages,'Please check your submission.', { "progressBar": true, positionClass: 'toast-top-center' });
         }
       } else {
         toastr.error('Total amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
@@ -780,7 +780,7 @@ var ItemTotal = function() {
           });
         }
         else {
-          toastr.error(uniqueMessages,'Please check your submission.', { "progressBar": true, positionClass: 'toast-top-center' });
+          toastr.warning(uniqueMessages,'Please check your submission.', { "progressBar": true, positionClass: 'toast-top-center' });
         }
       } else {
         toastr.error('Total amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
