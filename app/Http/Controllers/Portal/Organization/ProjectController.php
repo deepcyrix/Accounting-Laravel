@@ -126,6 +126,7 @@ class ProjectController extends Controller
             ];
             $allInvoices->push($record);
         }
+        $sampleInvoices =  $project->invoices()->paginate(10);
 
         return view('portal.organization.master-lists.projects.show', compact(
             'breadcrumbs',
@@ -138,7 +139,8 @@ class ProjectController extends Controller
             'allInvoices',
             'invoicesx',
             'totalPaidVat',
-            'totalPaidEx'
+            'totalPaidEx',
+            'sampleInvoices'
         ));
     }
 
