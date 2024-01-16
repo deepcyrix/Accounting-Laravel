@@ -149,7 +149,7 @@
     document.getElementById('so-form').dispatchEvent(new Event('submit'));
   });
   $('#submit-btn').click(function() {
-    $('#so-status').val('submit');
+    $('#so-status').val('sent');
     document.getElementById('so-form').dispatchEvent(new Event('submit'));
   });
   $('#reset-btn').click(function() {
