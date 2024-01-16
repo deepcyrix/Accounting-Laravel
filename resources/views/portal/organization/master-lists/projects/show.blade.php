@@ -733,7 +733,7 @@
                 </div>
               </div>
             </div>
-            @if($sampleInvoices->count() > 0)
+            @if($allInvoices->count() > 0)
             <div class="col-lg-12 mb-3">
               <div class="card mb-3">
                 <div class="card-header d-flex py-2">

@@ -137,7 +137,8 @@ class ProjectController extends Controller
             'termDrafts',
             'allInvoices',
             'invoicesx',
-            'totalPaidVat'
+            'totalPaidVat',
+            'totalPaidEx'
         ));
     }
 
