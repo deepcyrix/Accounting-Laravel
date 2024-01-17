@@ -5,7 +5,7 @@
         <h5 class="modal-title">Create Customer with Address</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
-      <form id="create-customer-form" method="POST" enctype="multipart/form-data">
+      <form class="needs-validation" novalidate id="create-customer-form" method="POST" enctype="multipart/form-data">
         @csrf
         @method('POST')
         <div class="modal-body">
@@ -14,53 +14,79 @@
               <div class="col-lg-12">
                 <div class="mb-3">
                   <label class="form-label required">Type</label>
-                  <select class="form-control" name="type" id="customer-type">
+                  <select class="form-control" name="type" id="customer-type" required>
                     <option value="ind" selected>Individual</option>
                     <option value="corp">Corporate</option>
                   </select>
+                  @include('_partials.validation', [
+                    'invalid' => 'select customer type'
+                  ])
                 </div>
               </div>
               <div class="col-lg-12" id="corp-div" style="display: none;">
                 <div class="mb-3">
                   <label class="form-label required">Company Name</label>
-                  <!-- <input type="text" class="form-control" name="company_name" placeholder="Please Enter Company Name" id="company_name"> -->
-                  <input type="text" class="form-control" name="company_name" placeholder="Please Enter Company Name" id="company_name">
+                  <input type="text" class="form-control" name="company_name" placeholder="Please Enter Company Name" id="company_name" required>
+                  @include('_partials.validation', [
+                    'invalid' => 'enter company name'
+                  ])
                 </div>
               </div>
               <div class="col-lg-6 ind-div">
                 <div class="mb-3">
                   <label class="form-label required">First Name</label>
-                  <input type="text" class="form-control" name="first_name" placeholder="Your first name" id="first_name">
+                  <input type="text" class="form-control" name="first_name" placeholder="Your first name" id="first_name" required>
+                  @include('_partials.validation', [
+                    'invalid' => 'enter first name'
+                  ])
                 </div>
               </div>
               <div class="col-lg-6 ind-div">
                 <div class="mb-3">
                   <label class="form-label">Middle Name</label>
                   <input type="text" class="form-control" name="middle_name" placeholder="Your middle name" id="middle_name">
+                  <div class="valid-feedback">
+                    Looks good!
+                  </div>
                 </div>
               </div>
               <div class="col-lg-6 ind-div">
                 <div class="mb-3">
                   <label class="form-label required">Last Name</label>
-                  <input type="text" class="form-control" name="last_name" placeholder="Your last name" id="last_name">
+                  <input type="text" class="form-control" name="last_name" placeholder="Your last name" id="last_name" required>
+                  @include('_partials.validation', [
+                    'invalid' => 'enter last name'
+                  ])
                 </div>
               </div>
               <div class="col-lg-6" id="tin-div">
                 <div class="mb-3">
                   <label class="form-label">TIN</label>
                   <input type="text" class="regexInput form-control" name="tin" placeholder="Please Enter TIN" id="tin" maxlength="12" minlength="9">
+                  <div class="valid-feedback">
+                    Looks good!
+                  </div>
+                </div>
+                <div class="valid-feedback">
+                  Looks good!
                 </div>
               </div>
               <div class="col-lg-12">
                 <div class="mb-3">
                   <label class="form-label">Email Address</label>
                   <input type="email" class="form-control" name="email" placeholder="Your email address" id="email_address">
+                  <div class="valid-feedback">
+                    Looks good!
+                  </div>
                 </div>
               </div>
               <div class="col-lg-12">
                 <div class="mb-3">
                   <label class="form-label">Contact</label>
                   <input type="text" class="regexInput form-control" maxlength="12" minlength="7" name="contact_num" placeholder="Please enter contact number" id="contact_num">
+                  <div class="valid-feedback">
+                    Looks good!
+                  </div>
                 </div>
               </div>
             </div>
@@ -81,3 +107,4 @@
     </div>
   </div>
 </div>
+ 

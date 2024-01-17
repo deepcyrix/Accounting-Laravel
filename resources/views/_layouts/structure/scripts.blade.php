@@ -51,9 +51,9 @@ crossorigin="anonymous"></script>
 @endif
 
 @if ($message = session('danger'))
-	<script type="text/javascript">
+	<!-- <script type="text/javascript">
 		toastr.error('{{ $message }}', 'Error!', { "progressBar": true });
-	</script>
+	</script> -->
 @endif
 
 @if ($message = session('info'))

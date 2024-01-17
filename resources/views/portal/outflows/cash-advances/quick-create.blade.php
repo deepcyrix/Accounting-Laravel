@@ -104,6 +104,7 @@
       </div>
     </div>
   </div>
+@include('_partials.validation-js')
 @endsection
 
 @section('vendor-scripts')
@@ -113,7 +114,6 @@
 @endsection
 
 @section('page-scripts')
-@include('_partials.validation-js')
 @include('_partials.signatories.create-page-js', [
   'module' => 'cash-advances'
 ])
