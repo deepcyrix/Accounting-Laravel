@@ -594,13 +594,13 @@ var ItemTotal = function() {
   self.invDiscount = ko.pureComputed(function() {
     const dscntType = self.discountType();
     let vamt = parseFloat(self.discountAmt()) || 0;
-    const grandSubtotal = self.grandSubtotal();
+    const grandSub = self.grandSubtotal();
 
     if (dscntType === 'percent') {
         vamt = Math.min(100, Math.max(0, vamt));
-        return (vamt > 0 && vamt <= 100) ? (vamt / 100) * grandSubtotal.toFixed(2) : 0;
+        return (vamt > 0 && vamt <= 100) ? (vamt / 100) * grandSub : 0;
     } else { // dscntType === 'amount'
-        return (vamt < grandSubtotal) ? vamt.toFixed(2) : 0;
+        return (vamt < grandSub) ? vamt : 0;
     }
   }).extend({ notify: 'always' });
 
