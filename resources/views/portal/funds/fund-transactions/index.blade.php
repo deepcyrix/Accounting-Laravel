@@ -108,6 +108,7 @@
               <div class="col-5 me-0">
                 <div class="form-floating">
                   <input type="hidden" name="rec_fund_account" id="rec_fund_account" value="{{ $latestAcct->id }}">
+                  <input type="hidden" name="id" value="{{ request('id') }}">
                   <input type="hidden" name="vault_rec_fund_account" id="vault_rec_fund_account" value="{{ encrypt($latestAcct->id) }}">
                   <select class="form-select filter-select" name="fund_account_id" id="sel_fund_account" aria-label="Select Fund Account">
                     <option value="" selected disabled>--</option>
@@ -234,10 +235,13 @@
                 <div class="dropdown me-1">
                   <a name="perPage" href="#" class="btn dropdown-toggle" data-bs-toggle="dropdown">Per page {{ request('perPage', '20') }}</a>
                   <div class="dropdown-menu">
-                    <a class="dropdown-item" href="{{ route('portal.fund-transactions.index', ['id' => encrypt($latestAcct->id), 'perPage' => 10]) }}">10</a>
-                    <a class="dropdown-item" href="{{ route('portal.fund-transactions.index', ['id' => encrypt($latestAcct->id), 'perPage' => 20]) }}">20</a>
-                    <a class="dropdown-item" href="{{ route('portal.fund-transactions.index', ['id' => encrypt($latestAcct->id), 'perPage' => 50]) }}">50</a>
-                    <a class="dropdown-item" href="{{ route('portal.fund-transactions.index', ['id' => encrypt($latestAcct->id), 'perPage' => 100]) }}">100</a>
+                    @php
+                      $addString = str_contains(url()->full(), '?') ? '&perPage=' : '?perPage='
+                    @endphp
+                    <a class="dropdown-item" href="{{ url()->full() . $addString }}10" @selected(request('perPage', 20) == 10)>10</a>
+                    <a class="dropdown-item" href="{{ url()->full() . $addString }}20" @selected(request('perPage', 20) == 20)>20</a>
+                    <a class="dropdown-item" href="{{ url()->full() . $addString }}50" @selected(request('perPage', 20) == 50)>50</a>
+                    <a class="dropdown-item" href="{{ url()->full() . $addString }}100" @selected(request('perPage', 20) == 100)>100</a>
                   </div>
                 </div>
                 <button type="button" class="btn btn-outline-primary mx-1" id="filter-btn">
@@ -258,7 +262,23 @@
             <div class="col">
               <div class="d-flex justify-content-lg-end mb-1">
                 <div class="mx-1">
-                  @include('_partials.forms.search')
+                  {{-- @include('_partials.forms.search') --}}
+                  {{-- START OF SEARCH COMPONENT --}}
+                    <div class="search-categories">
+                      <form id="search-model" >
+                        <span class="input-icon">
+                          @foreach (request()->query() as $key => $value)
+                            <input type="hidden" name="{{ $key }}" value="{{ $value }}">
+                          @endforeach
+                          <input id="indexSearch" type="text" class="form-control" placeholder="Search…" name="search" value="{{ request()->search ?? '' }}">
+                          <span class="input-icon-addon me-3">
+                            <!-- Download SVG icon from http://tabler-icons.io/i/search -->
+                            <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><circle cx="10" cy="10" r="7" /><line x1="21" y1="21" x2="15" y2="15" /></svg>
+                          </span>
+                        </span>
+                      </form>
+                    </div>
+                  {{-- END OF SEARCH COMPONENT --}}
                 </div>
                 @can('create fundtransactions')
                   <div class="dropdown">
@@ -785,11 +805,39 @@
 <script>
 $(document).ready(function(){
   $('#sel_year').on('change', function (data) {
-    var xfund_account_id = $('#vault_rec_fund_account').val();
+    var cipher = $('#sel_bank_account').find(":selected").val();
     var year = $('#sel_year').find(":selected").val();
-    var actionUrl = route('portal.fund-transactions.index', {id: xfund_account_id, year: year});
+    var id = '{{ request()->get('id', '') }}'
+    var actionUrl = route('{{ userSide() }}' + '.fund-transactions.index');
 
-    window.location.href = route('portal.fund-transactions.index', {id: xfund_account_id, year: year});
+
+    if(year < moment().year()) {
+      $('<input>').attr({
+        type: 'hidden',
+        name: 'startDate',
+        value: year + '-1-1'
+      }).appendTo('#selform');
+
+      $('<input>').attr({
+        type: 'hidden',
+        name: 'endDate',
+        value: year + '-12-31'
+      }).appendTo('#selform');
+    }
+
+    $('<input>').attr({
+        type: 'hidden',
+        name: 'id',
+        value: id
+    }).appendTo('#selform');
+    $('<input>').attr({
+      type: 'hidden',
+      name: 'year',
+      value: year
+    }).appendTo('#selform');
+
+    $('#selform').attr('action', actionUrl)
+    $('#selform').submit()
   });
 });
 </script>
@@ -1220,5 +1268,48 @@ $(document).on('change', '#sel_year', function() {
       }
     });
   });
+</script>
+
+<script>
+  $(function () {
+    // Get the start date from the request or use the first day of the current month
+    let momentStart = '{{ request()->get("startDate") }}';
+    if (!momentStart) {
+        momentStart = moment().startOf('month').format('YYYY-MM-DD');
+    }
+
+    // Get the end date from the request or use today's date
+    let momentEnd = '{{ request()->get("endDate") }}';
+    if (!momentEnd) {
+        momentEnd = moment().endOf('month').format('YYYY-MM-DD');
+    }
+
+    // $('#sel_txn_daterange').daterangepicker();
+    $('#sel_txn_daterange').daterangepicker({
+      startDate: moment(momentStart, "YYYY-MM-DD"),
+      endDate: moment(momentEnd, "YYYY-MM-DD")
+    }, function (start, end, label) {
+      var newParameter1 = 'startDate';
+      var parameterValue1 = start.format('YYYY-MM-DD');
+
+
+      var newParameter2 = 'endDate';
+      var parameterValue2 = end.format('YYYY-MM-DD');
+
+      $('<input>').attr({
+        type: 'hidden',
+        name: 'startDate',
+        value: parameterValue1
+      }).appendTo('#selform');
+
+      $('<input>').attr({
+        type: 'hidden',
+        name: 'endDate',
+        value: parameterValue2
+      }).appendTo('#selform');
+
+      $('#selform').submit()
+    })
+  })
 </script>
 @endsection
