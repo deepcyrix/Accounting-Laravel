@@ -38,7 +38,15 @@ class TelexVoucher extends Model
         'approved_date',
     ];
 
-    protected $searchableFields = ['*'];
+    protected $searchableFields = [
+        'code',
+        'status',
+        'payee.first_name',
+        'payee.middle_name',
+        'payee.last_name',
+        'total_amt',
+        'receiver',
+    ];
 
     protected $table = 'telex_vouchers';
 

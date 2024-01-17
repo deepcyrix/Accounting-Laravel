@@ -14,6 +14,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Kyslik\ColumnSortable\Sortable;
 
+use function PHPSTORM_META\map;
+
 class BudgetAllocation extends Model
 {
     use HasFactory;
@@ -40,7 +42,18 @@ class BudgetAllocation extends Model
         'notes',
     ];
 
-    protected $searchableFields = ['project.name', 'code'];
+    protected $searchableFields = [
+        'code',
+        'project.name',
+        'requestor',
+        'purpose',
+        'frequency',
+        'approx_date',
+        'start_date',
+        'end_date',
+        'request_date',
+        'total_amt'
+    ];
 
     protected $sortable = [
         'organization_id',

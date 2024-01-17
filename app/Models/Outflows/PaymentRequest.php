@@ -60,7 +60,17 @@ class PaymentRequest extends Model
         'project',
     ];
 
-    protected $searchableFields = ['*'];
+    protected $searchableFields = [
+        'code',
+        'statusFlags.name',
+        'requestor',
+        'type',
+        'mop',
+        'purpose',
+        'req_payment_date',
+        'total_amt',
+        'project.name',
+    ];
     protected $table = 'payment_requests';
 
     protected $casts = [

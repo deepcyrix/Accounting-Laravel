@@ -35,7 +35,15 @@ class PettyCashVoucher extends Model
         'approved_date',
     ];
 
-    protected $searchableFields = ['*'];
+    protected $searchableFields = [
+        'code',
+        'status',
+        'total_amt',
+        'payee.first_name',
+        'payee.middle_name',
+        'payee.last_name',
+        'payor',
+    ];
 
     protected $table = 'petty_cash_vouchers';
 

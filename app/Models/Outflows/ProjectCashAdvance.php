@@ -40,7 +40,21 @@ class ProjectCashAdvance extends Model
         'approved_date',
     ];
 
-    protected $searchableFields = ['*'];
+    protected $searchableFields = [
+        'code',
+        'status',
+        'budget_amt',
+        'actual_amt',
+        'purpose',
+        'project.name',
+        'requestor',
+        'purpose',
+        'variance',
+        'variance_value',
+        'request_date',
+        'status'
+    ];
+
     public $sortable = [
         'organization_id',
         'payment_request_id',
