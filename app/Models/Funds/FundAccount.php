@@ -24,7 +24,13 @@ class FundAccount extends Model
         'label',
     ];
 
-    protected $searchableFields = ['*'];
+    protected $searchableFields = [
+        'code',
+        'category',
+        'purpose',
+        'label',
+        'custodian.name'
+    ];
     public $sortable = [
         'organization_id',
         'custodian_id',
