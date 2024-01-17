@@ -173,7 +173,7 @@ class MasterlistController extends Controller
             ]);
 
             $address = $entry->addresses()->find($entry->address_id);
-            if($address){
+            if ($address) {
                 $address->type = 'primary';
                 $address->line = $request->line;
                 $address->city = $request->city;
@@ -182,8 +182,7 @@ class MasterlistController extends Controller
                 $address->zip = $request->zip;
                 $address->is_active = true;
                 $address->save();
-            }
-            else{
+            } else {
                 $address = new Address();
                 $address->type = 'primary';
                 $address->line = $request->line;

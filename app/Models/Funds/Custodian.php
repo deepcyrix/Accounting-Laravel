@@ -30,7 +30,7 @@ class Custodian extends Model
         'email',
         'contact_num',
         'code',
-        'created_at'
+        'created_at',
     ];
 
     public function organization()

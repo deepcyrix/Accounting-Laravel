@@ -54,7 +54,7 @@ class CashVoucher extends Model
         'submitted_date',
         'uploaded_date',
         'approved_date',
-        'created_at'
+        'created_at',
     ];
 
     protected $searchableFields = ['*'];

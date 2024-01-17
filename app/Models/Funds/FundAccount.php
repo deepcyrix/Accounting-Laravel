@@ -33,7 +33,7 @@ class FundAccount extends Model
         'purpose',
         'label',
         'code',
-        'created_at'
+        'created_at',
     ];
 
     public function getBeginningEntryAttribute()

@@ -288,7 +288,7 @@ class BaseInvoiceController extends Controller
         $project = $invoice->project;
         $for_unbilled = 0;
         if ($this->kbModulePlural == 'progress-billing-invoices') {
-            if($project){
+            if ($project) {
                 foreach ($project->invoices as $invoicex) {
                     $for_unbilled += $invoicex->invoiceItems->where('created_at', '<=', $invoice->created_at)->sum('subtotal');
                 }

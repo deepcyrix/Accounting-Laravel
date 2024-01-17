@@ -40,7 +40,7 @@ class Vendor extends Model
         'created_at',
         'email',
         'tin',
-        'contact_num'
+        'contact_num',
     ];
 
     protected $connection = 'mysql';
@@ -48,7 +48,7 @@ class Vendor extends Model
     protected $casts = [
         'is_active' => 'boolean',
     ];
-    protected $appends = ['entry', 'address_id','line', 'city', 'region', 'country', 'zip'];
+    protected $appends = ['entry', 'address_id', 'line', 'city', 'region', 'country', 'zip'];
 
     // Add the following method to override the connection
     // public function getConnectionName()

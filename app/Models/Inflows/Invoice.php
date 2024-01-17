@@ -90,7 +90,7 @@ class Invoice extends Model
         'attachment',
         'uploaded_date',
         'uuid',
-        'created_at'
+        'created_at',
     ];
 
     protected $casts = [
