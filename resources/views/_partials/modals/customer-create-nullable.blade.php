@@ -23,6 +23,7 @@
               <div class="col-lg-12" id="corp-div" style="display: none;">
                 <div class="mb-3">
                   <label class="form-label required">Company Name</label>
+                  <!-- <input type="text" class="form-control" name="company_name" placeholder="Please Enter Company Name" id="company_name"> -->
                   <input type="text" class="form-control" name="company_name" placeholder="Please Enter Company Name" id="company_name">
                 </div>
               </div>

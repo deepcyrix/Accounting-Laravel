@@ -35,8 +35,11 @@ crossorigin="anonymous"></script>
 
 @if (count($errors) > 0)
 	@foreach($errors->all() as $error)
-		 <script type="text/javascript">
-			toastr.error('{{ $error }}', 'Something\'s wrong!', { "progressBar": true });
+		<script type="text/javascript">
+			// toastr.error('{{ $error }}', 'Something\'s wrong!', { "progressBar": true });
+      let alert = document.getElementById("alert")
+      alert.classList.remove("d-none");
+      document.getElementById("error-msg").innerHTML = '{{ $error }}'
 		</script>
   @endforeach
 @endif

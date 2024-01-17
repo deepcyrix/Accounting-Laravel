@@ -66,6 +66,7 @@
                             <td class="col-3 trlabel ps-2 no-bb" style="border:none">Date:<x-req /></td>
                             <td class="col-9 p-1 no-bb" style="border:none">
                               <input type="date" class="form-control @error('date') is-invalid @enderror" name="date" required value="{{ date('Y-m-d') }}">
+                              <!-- <input type="text" name="date" id="" class="form-control"> -->
                               @error('date')
                                 <span class="invalid-feedback">
                                   <strong>{{ $message }}</strong>
@@ -99,6 +100,7 @@
 
       </div>
       <div class="col-lg-3">
+        @include('_partials.alert')
         @include('_partials.form-group-buttons', ['hasKnockout' => false])
       </div>
     </div>

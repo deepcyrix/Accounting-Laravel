@@ -196,6 +196,7 @@
       </div>
 
       <div class="col-lg-3">
+        @include('_partials.alert')
         @include('_partials.form-group-buttons', ['hasKnockout' => true])
       </div>
     </div>
