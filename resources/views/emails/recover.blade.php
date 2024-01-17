@@ -95,7 +95,7 @@ style="border-collapse: collapse; margin: auto; background-color: #f8fafc">
               <td style="padding: 20px 0px !important; margin: auto">
                 <a href="#">
                   <img src="{{ asset('doi/prime-logo.png') }}"
-                  alt="Maxima Logo" width="150" style="display: block; margin: 0 auto;">
+                  alt="{{ env('APP_NAME') }} Logo" width="150" style="display: block; margin: 0 auto;">
                 </a>
               </td>
             </tr>
@@ -198,7 +198,7 @@ style="border-collapse: collapse; margin: auto; background-color: #f8fafc">
                 <p>Thank you.</p>
 
                 <p>Sincerely yours,<br />
-                <b>Maxima Team</b></p>
+                <b>{{ env('APP_NAME') }} Team</b></p>
 
               </td>
             </tr>
@@ -321,7 +321,7 @@ style="border-collapse: collapse; margin: auto; background-color: #f8fafc">
                       font-size:.85rem;
                       font-weight:300;">
                       <p><i>You are receiving this email because you are subscribed
-                        to our Maxima website.
+                        to our {{ env('APP_NAME') }} website.
                         If you think you are receiving this by mistake, kindly disregard this message.
                         For inquiries and comments, kindly contact us.</i></p>
 

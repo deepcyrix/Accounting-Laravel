@@ -7,7 +7,7 @@
                 {{-- @include("larecipe::partials.logo") --}}
 
                 <p class="inline-block font-semibold mx-1 text-grey-dark">
-                    {{-- Maxima --}}
+                    {{-- {{ env('APP_NAME') }} --}}
                     @include("larecipe::partials.logo")
                 </p>
             </a>

@@ -217,7 +217,7 @@
           <tr>
             <td align="center" valign="top" width="640">
       <![endif]-->
-          <span class="preheader">Welcome to Maxima</span>
+          <span class="preheader">Welcome to {{ env('APP_NAME') }}</span>
           <table class="wrap" cellspacing="0" cellpadding="0">
             <tr class="content-wrap">
               <td class="p-sm" style="border:none;padding-bottom:0">
@@ -235,7 +235,7 @@
                                   </td>
                                 </tr>
                               </table>
-                              <h1 class="text-center m-0 mt-md wel-msg">Welcome to Maxima!</h1>
+                              <h1 class="text-center m-0 mt-md wel-msg">Welcome to {{ env('APP_NAME') }}!</h1>
                             </td>
                           </tr>
                           <tr>
@@ -254,15 +254,15 @@
                               <table class="row" cellspacing="0" cellpadding="0">
                                 <tr>
                                   <td class="col msg-2" align="left">
-                                    <h3>Dear [User's Name],</h3>
-                                    <p>You have been invited to Maxima!</p>
+                                    <h3>Dear {{ $details->first_name }},</h3>
+                                    <p>You have been invited to {{ env('APP_NAME') }}!</p>
 
                                     <p>Kindly click the button link below to start setting up your account.</p>
 
-                                    <div align="center" style="margin-top:20px; margin-bottom: 30px"><a href="#" class="email-link-btn">Setup your account</a></div>
+                                    <div align="center" style="margin-top:20px; margin-bottom: 30px"><a href="{{ route('invitations.accept', $details->token) }}" target="_blank" class="email-link-btn">Setup your account</a></div>
 
                                     <p>Best regards, <br />
-                                    <b>Maxima Team</b></p>
+                                    <b>{{ env('APP_NAME') }} Team</b></p>
                                   </td>
                                 </tr>
                               </table>
@@ -298,7 +298,7 @@
                                       <tr>
                                           <td class="col" valign="middle" align="center">
                                               <div class="flex" style="justify-content: center;font-size: 12px;line-height: 1.5;color:#1c3464;"><i>
-                                                  You are receiving this email because you are subscribed to Maxima website. If you think you received this by mistake, kindly disregard this message.</i>
+                                                  You are receiving this email because you are invited to {{ env('APP_NAME') }} website. If you think you received this by mistake, kindly disregard this message.</i>
                                               </div>
                                           </td>
                                       </tr>

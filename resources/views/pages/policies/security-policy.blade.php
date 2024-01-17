@@ -22,7 +22,7 @@
               </div>
 
               <p>
-                Maxima is committed to protecting the privacy and security of the personal information collected and processed through our cash flow management system. This Data Privacy Policy outlines how we handle and safeguard your data:
+                {{ env('APP_NAME') }} is committed to protecting the privacy and security of the personal information collected and processed through our cash flow management system. This Data Privacy Policy outlines how we handle and safeguard your data:
               </p>
               <h2>Data Security Measures:</h2>
               <p>We employ industry-standard physical, technical, and administrative safeguards to protect your data against unauthorized access, disclosure, alteration, or destruction. These measures include, but are not limited to, encryption, access controls, firewalls, and regular security audits.</p>

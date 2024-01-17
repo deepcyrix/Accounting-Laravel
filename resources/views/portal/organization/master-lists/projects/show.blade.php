@@ -840,7 +840,7 @@
                       </tr>
                        ====== If empty end ==== --}}
                     </tbody>
-                    <tbody class="total-billed">
+                    <!-- <tbody class="total-billed">
                       @php
                         $textClass = 'text-muted';
                         if ($totalPercent == 0) {
@@ -862,7 +862,7 @@
                         <th class="text-muted text-end pe-2">{{ $totalOb }}</th>
                         <th></th>
                       </tr>
-                    </tbody>
+                    </tbody> -->
                     <tbody class="draft-section">
                       @foreach($allInvoices->where('status','Draft') as $inv)
                       @php
@@ -887,7 +887,9 @@
                         </td>
                       </tr>
                       @endforeach
+                    </tbody>
                   </table>
+                  @include('_partials.tables.table-pagination')
                 </div>
               </div>
             </div>
@@ -1567,4 +1569,5 @@
     });
   });
 </script>
+
 @endsection

@@ -74,20 +74,8 @@ class CustomResetPasswordNotification extends Notification
      */
     protected function buildMailMessage($url)
     {
-        /*
-         * Use this
-         * put $url in the <a href="{{$url}}"
-         * change email.welcome into emails.yourFile
-         */
         return (new MailMessage)->view('emails.reset-password', ['url' => $url])
             ->subject(Lang::get('Reset Password'));
-        // return (new MailMessage)
-        //     ->line(Lang::get('Sample Line Lang pows'))
-        //     ->subject(Lang::get('Reset Password Notification'))
-        //     ->line(Lang::get('You are receiving this email because we received a password reset request for your account.'))
-        //     ->action(Lang::get('Reset Password'), $url)
-        //     ->line(Lang::get('This password reset link will expire in :count minutes.', ['count' => config('auth.passwords.'.config('auth.defaults.passwords').'.expire')]))
-        //     ->line(Lang::get('If you did not request a password reset, no further action is required.'));
     }
 
     /**

@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta content="telephone=no" name="format-detection" />
     <title></title>
-    <link rel="stylesheet" href="{{ asset('assets/icons/tabler-icons-2.45.0/webfont/tabler-icons.min.css') }}"> 
+    <link rel="stylesheet" href="{{ asset('assets/icons/tabler-icons-2.45.0/webfont/tabler-icons.min.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/email-assets/grid-theme.css') }}" />
     <style type="text/css" data-premailer="ignore">
         @import url(https://fonts.googleapis.com/css?family=Open+Sans:300,400,500,600,700);
@@ -26,7 +26,7 @@
             font-weight: inherit !important;
             line-height: inherit !important;
         }
-       
+
         .box{
             border-radius: 23px;
             box-shadow: 4px 10px 24px -4px rgba(0, 0, 0, 0.25);
@@ -88,7 +88,7 @@
         }
         .flex{
             display:flex;
-            flex-direction: column;   
+            flex-direction: column;
         }
         .btn{
             width: 140px;
@@ -141,7 +141,7 @@
         td {
         border-style: none;
         }
-        
+
         .bg-body{
             background: white;
         }
@@ -155,8 +155,8 @@
        /* .p-sm{
         border-radius: 23px;
        } */
-/*     
-        
+/*
+
         .curve-img {
             position: absolute;
             left: -50px;
@@ -167,17 +167,17 @@
         body, table, td {
           font-family: Arial, Helvetica, sans-serif !important;
         }
-        
+
         img {
           -ms-interpolation-mode: bicubic;
         }
-        
+
         .box {
           border-color: #eee !important;
         }
       </style>
     <![endif]-->
-    
+
 </head>
 
 <body class="bg-body">
@@ -208,7 +208,7 @@
                                                               </td>
                                                           </tr>
                                                       </table>
-                                                      <h1 class="text-center m-0 mt-md wel-msg">Welcome to Maxima!</h1>
+                                                      <h1 class="text-center m-0 mt-md wel-msg">Welcome to {{ env('APP_NAME') }}!</h1>
                                                   </td>
                                               </tr>
                                               <tr>
@@ -244,7 +244,7 @@
                                                   </td>
                                               </tr>
                                               <tr>
-                                                  <td class="td-curve" style="text-align:center;"> 
+                                                  <td class="td-curve" style="text-align:center;">
                                                       <img class="curve-img" src="{{ asset('assets/email-assets/wave.png') }}"/>
                                                   </td>
                                               </tr>
@@ -261,7 +261,7 @@
                                               </tr>
                                               <!-- <tr>
                                                   <td class="content pt-0">
-                                                      
+
                                                   </td>
                                               </tr> -->
                                               <tr style="">
@@ -270,8 +270,8 @@
                                                           <tr>
                                                               <td valign="middle" align="right" style="">
                                                                   <span class="deep-logo" style="background-image: url({{ asset('/assets/email-assets/doi-logo.png') }}); margin-top: 20px" ></span>
-                                                              </td> 
-                                                              <td class="col-mobile-spacer" style="width:47px"></td>                                                                  
+                                                              </td>
+                                                              <td class="col-mobile-spacer" style="width:47px"></td>
                                                               <td class="col-mobile-spacer" style="border-left: 1px solid black; width:47px; height: 78px"></td>
                                                               <td class="col-mobile" style="height: 78px">
                                                                   <div class="flex" style="justify-content: center; height: 58px; padding-top: 20px;">
@@ -286,7 +286,7 @@
                                                           <tr>
                                                               <td class="col" valign="middle" align="center">
                                                                   <div class="flex" style="justify-content: center;font-size: 12px;line-height: 1.5;color:#1c3464;"><i>
-                                                                      You are receiving this email because you are subscribed to Maxima website or in our DeepOffice 
+                                                                      You are receiving this email because you are subscribed to {{ env('APP_NAME') }} website or in our DeepOffice
                                                                       services. If you think you received this by mistake, kindly disregard this message.</i>
                                                                   </div>
                                                               </td>
