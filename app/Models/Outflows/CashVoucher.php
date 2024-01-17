@@ -13,8 +13,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Kyslik\ColumnSortable\Sortable;
 
-use function PHPSTORM_META\map;
-
 class CashVoucher extends Model
 {
     use HasFactory;
