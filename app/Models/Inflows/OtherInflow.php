@@ -55,6 +55,17 @@ class OtherInflow extends Model
         'notes',
     ];
 
+    protected $searchableFields = [
+        'code',
+        'project.name',
+        'status',
+        'description',
+        'expected_date',
+        'frequency',
+        'total_expected_amt',
+        'received_date',
+    ];
+
     protected $table = 'other_inflows';
 
     //Custom Event observable

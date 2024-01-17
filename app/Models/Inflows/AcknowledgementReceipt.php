@@ -39,7 +39,15 @@ class AcknowledgementReceipt extends Model
         'creator_id',
     ];
 
-    protected $searchableFields = ['*'];
+    protected $searchableFields = [
+        'code',
+        'received_from',
+        'receiver',
+        'amount',
+        'reference',
+        'purpose',
+        'received_date',
+    ];
     protected $sortable = [
         'code',
         'organization_id',

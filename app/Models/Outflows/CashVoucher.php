@@ -57,7 +57,15 @@ class CashVoucher extends Model
         'created_at',
     ];
 
-    protected $searchableFields = ['*'];
+    protected $searchableFields = [
+        'code',
+        'status',
+        'payee.first_name',
+        'payee.middle_name',
+        'payee.last_name',
+        'total_amt',
+        'receiver',
+    ];
 
     protected $table = 'cash_vouchers';
 
