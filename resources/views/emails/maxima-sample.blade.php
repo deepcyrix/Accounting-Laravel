@@ -253,7 +253,7 @@
                                                       <table class="row" cellspacing="0" cellpadding="0">
                                                           <tr>
                                                               <td valign="middle" align="center">
-                                                                  <span class="{{-- msg-2 --}}" style="font-size:14px;color:#1c3464;"{{-- style="font-size: 12px" --}}>If you have questions and clarification, kindly email administrator at <span class="fw-700">info@deepofficeprime.com</span></span>
+                                                                  <span class="{{-- msg-2 --}}" style="font-size:14px;color:#1c3464;"{{-- style="font-size: 12px" --}}>If you have questions and clarification, kindly email administrator at <span class="fw-700">maxima@deepofficehub.com</span></span>
                                                               </td>
                                                           </tr>
                                                       </table>

@@ -3,7 +3,7 @@
 <head>
 	<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>{{ env('APP_NAME') }} | Invitation</title>
+	<title>Email Update | {{ env('APP_NAME') }}</title>
 	<style type m m="text/css">
 		*{
 			font-family: Arial, Helvetica, sans-serif;
@@ -155,18 +155,14 @@
                     <p>Old: {{ $details }}</p>
                     <p>New: {{ $newEmail }}</p>
 
-                    {{-- <p><a class="cta-btn" href="{{ $details->role == 'Client' ? route('invitations.complete', $details->token): route('invitations.accept', $details->token) }}" target="_blank">Verify Email and Activate Account</a></p><br /> --}}
-                    {{-- <p style="margin: 30px;"><a class="cta-btn" href="{{$url}}" target="_blank">Verify Email Address</a></p> --}}
-                    {{-- <p><a class="cta-btn" href="{{ route('invitations.accept', $details->token) }}" target="_blank">Verify Email and Activate Account</a></p><br /> --}}
-
                     <p></p>
                     <p>If you did not make this change,
-                      kindly email the administrator at <strong>info@deepofficepro.com</strong>.</p>
+                      kindly email the administrator at <strong>maxima@deepofficehub.com</strong>.</p>
 
                     <p>Thank you.</p>
 
                     <p>Sincerely yours,<br />
-                    <b>DeepOffice Team</b></p>
+                    <b>{{ env('APP_NAME') }} Team</b></p>
 
                   </td>
                 </tr>
@@ -289,7 +285,7 @@
                           font-size:.85rem;
                           font-weight:300;">
                           <p><i>You are receiving this email because you are subscribed
-                            to our {{ env('APP_NAME') }} website or in our DeepOffice services.
+                            to our {{ env('APP_NAME') }} website.
                             If you think you are receiving this by mistake, kindly disregard this message.
                             For inquiries and comments, kindly contact us.</i></p>
 

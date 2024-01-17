@@ -44,9 +44,9 @@
     .linkedin:hover {
       background-color: #1d79ab;
     }
-    
+
 		@media only screen and (max-device-width: 600px),
-      only screen and (max-width: 600px) {						
+      only screen and (max-width: 600px) {
           .fluid{
             width: 100% !important;
             margin: auto;
@@ -56,7 +56,7 @@
           height: auto !important;
           display: block !important;
 			    }
-				
+
           .fluidImg2{
             width: 80% !important;
                 height: auto !important;
@@ -96,7 +96,7 @@
 						    </table>
 						</td>
 					</tr>
-					
+
                     {{-- CONTENT --}}
 					<tr>
 						<td style="padding: 0px !important; margin: auto">
@@ -118,14 +118,14 @@
                                         {{-- <p><strong>Hello {{ $details->first_name }}!</strong>,</p> --}}
                                         <p><strong>Hello First Name</strong></p>
                                         <p>Please click the button below to verify your email address.</p>
-                                        
+
                                         {{-- <p><a class="cta-btn" href="{{ $details->role == 'Client' ? route('invitations.complete', $details->token): route('invitations.accept', $details->token) }}" target="_blank">Verify Email and Activate Account</a></p><br /> --}}
                                         <p style="margin: 30px;"><a class="cta-btn" href="" target="_blank">Verify Email Address</a></p>
                                         {{-- <p><a class="cta-btn" href="{{ route('invitations.accept', $details->token) }}" target="_blank">Verify Email and Activate Account</a></p><br /> --}}
-                                        
+
                                         <p>If you did not create an account, no further action is required.</p>
-                                        <p>If you have questions or clarifications regarding this account, 
-                                        kindly email the administrator at <strong>info@deepofficepro.com</strong>.</p>
+                                        <p>If you have questions or clarifications regarding this account,
+                                        kindly email the administrator at <strong>maxima@deepofficehub.com</strong>.</p>
 
                                         <p>Thank you.</p>
 
@@ -143,7 +143,7 @@
                         <hr width="80%">
                         </td>
                     </tr>
-					
+
                     {{-- FOOTER --}}
 					<tr>
 						<td style="padding: 0 !important; margin: auto;">
@@ -158,10 +158,10 @@
 
                                 <tr>
                                     <td style="padding: 30px !important;margin: auto; font-family: Arial, Helvetica, sans-serif; text-align: center; color:#6f8197; font-size:0.9rem;">
-                                        <p> 
-                                            <img src="{{ asset('/doi/email-img/icons/phone-call.png') }}" alt="telephone" height="15px"> 
+                                        <p>
+                                            <img src="{{ asset('/doi/email-img/icons/phone-call.png') }}" alt="telephone" height="15px">
                                             +632 683 7565 <br>
-                                            <img src="{{ asset('/doi/email-img/icons/map.png') }}" alt="location" height="15px">  
+                                            <img src="{{ asset('/doi/email-img/icons/map.png') }}" alt="location" height="15px">
                                             7/F Unit B, 8 Rockwell, Hidalgo Dr, Rockwell Center, Makati City 1210
                                         </p>
                                     </td>
@@ -200,11 +200,11 @@
                                         <table cellpadding="0" cellspacing="0" width="100%" style="border-collapse: collapse; margin: auto; ">
                                             <tr>
                                                 <td style="padding: 20px !important; margin: auto; color:#9da7b3; text-align: center; font-size:.85rem;  font-weight:300;">
-                                                    <p><i>You are receiving this email because you are subscribed 
-                                                        to our Prime91 website or in our DeepOffice services. 
-                                                        If you think you are receiving this by mistake, kindly disregard this message. 
+                                                    <p><i>You are receiving this email because you are subscribed
+                                                        to our Prime91 website or in our DeepOffice services.
+                                                        If you think you are receiving this by mistake, kindly disregard this message.
                                                         For inquiries and comments, kindly contact us.</i></p>
-                                                
+
                                                 </td>
                                             </tr>
                                         </table>
@@ -221,10 +221,10 @@
 						    </table>
 						</td>
 					</tr>
-					
+
 				</table>
             </td>
-        </tr>	
-    </table>		
+        </tr>
+    </table>
 </body>
 </html>

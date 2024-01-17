@@ -297,8 +297,7 @@
                                       <tr>
                                           <td class="col" valign="middle" align="center">
                                               <div class="flex" style="justify-content: center;font-size: 12px;line-height: 1.5;color:#1c3464;"><i>
-                                                  You are receiving this email because you are subscribed to {{ env('APP_NAME') }} website or in our DeepOffice
-                                                  services. If you think you received this by mistake, kindly disregard this message.</i>
+                                                  You are receiving this email because you are subscribed to {{ env('APP_NAME') }} website. If you think you received this by mistake, kindly disregard this message.</i>
                                               </div>
                                           </td>
                                       </tr>

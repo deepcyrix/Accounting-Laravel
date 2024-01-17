@@ -58,7 +58,7 @@
             height: auto !important;
             display: block !important;
           }
-          
+
           .fluidImg2{
             width: 100px !important;
             height: auto !important;
@@ -91,7 +91,7 @@
                     <tr>
                       <td>
                         <a href="#">
-                          <img class="fluidImg2" src="{{ asset('doi/deepofficelogo.png') }}" 
+                          <img class="fluidImg2" src="{{ asset('doi/deepofficelogo.png') }}"
                           alt="Prime91" width="129" style="display: block; margin: auto;">
                         </a>
                       </td>
@@ -101,7 +101,7 @@
               </td>
             </tr>
           </table>
-          <table class="fluid" cellpadding="0" cellspacing="0" width="600" 
+          <table class="fluid" cellpadding="0" cellspacing="0" width="600"
                 style="background-color: #FFFFFF; margin: 20px auto; border-radius: 15px">
             <tbody>
               <tr>
@@ -115,8 +115,8 @@
                           <tbody>
                             <tr>
                               <td>
-                                <img class="fluidImg" src="{{ asset('doi/email-img/email-header-prime-1.jpg') }}" 
-                                  alt="Prime91" width="600" 
+                                <img class="fluidImg" src="{{ asset('doi/email-img/email-header-prime-1.jpg') }}"
+                                  alt="Prime91" width="600"
                                   style="border-top-left-radius: 15px; border-top-right-radius: 15px;"/>
                               </td>
                             </tr>
@@ -135,7 +135,7 @@
                             <tr>
                               <td>
                                 <img class="fluidImg"
-                                  src="{{ asset('doi/email-img/birthday.png') }}" 
+                                  src="{{ asset('doi/email-img/birthday.png') }}"
                                   alt="Welcome" width="350" style="display: block; margin: 50px auto 0;"/>
                               </td>
                             </tr>
@@ -152,7 +152,7 @@
                         <table class="fluid"  cellpadding="0" cellspacing="0" width="600">
                             <!-- Email Title -->
                             <tr>
-                              <td 
+                              <td
                                 style="padding: 0 !important;
                                 font-family: Arial, Helvetica, sans-serif;
                                 font-size: 1.1rem;
@@ -164,7 +164,7 @@
                             </tr>
                             <!--Email Text -->
                             <tr>
-                              <td 
+                              <td
                                 style="padding: 0 20px !important;
                                 font-family: Arial, Helvetica, sans-serif;
                                 text-align: center;
@@ -174,14 +174,14 @@
                                   This email is to inform you that you have successfully added <strong class="text-primary">Elyon Cypher Dela Cruz</strong> as a new <b>user</b> to your account.
                                   he/she will have access to use your account.
                                 </p>
-                  
+
                                 <p>If you did not authorize this change, please contact us immediately.</p>
-                    
-                                <p>If you have questions or clarifications regarding your account, 
-                                  kindly email the administrator at <b>info@deepofficeprime.com</b>.</p>
-                      
+
+                                <p>If you have questions or clarifications regarding your account,
+                                  kindly email the administrator at <b>maxima@deepofficehub.com</b>.</p>
+
                                 <p>Thank you.</p> <br>
-                      
+
                                 <p>Sincerely yours,<br/>
                                 <b class="text-primary">DeepOffice Team</b></p>
                               </td>
@@ -205,12 +205,12 @@
                                       text-align: center;
                                       color:#6f8197;
                                       font-size:0.9rem;">
-                                    <p> 
+                                    <p>
                                       <span>
                                         <img src="{{ asset('/doi/email-img/icons/phone-call.png') }}" alt="telephone" width="15" height="15">
-                                      </span> 
+                                      </span>
                                       +632 683 7565 <br>
-                                      <img src="{{ asset('/doi/email-img/icons/map.png') }}" alt="location" height="15px">  
+                                      <img src="{{ asset('/doi/email-img/icons/map.png') }}" alt="location" height="15px">
                                       7/F Unit B, 8 Rockwell, Hidalgo Dr, Rockwell Center, Makati City 1210
                                     </p>
                                   </td>
@@ -239,13 +239,13 @@
                           cellspacing="0"
                           width="200px"
                           style="border-collapse: collapse; margin: auto;background-color:">
-                          
+
                           <tr>
                             <td style="padding: 0px !important; margin: auto;">
                               <a href="https://www.deepofficegroup.com" title="DeepOffice" target="_blank">
-                                <img src="{{ asset('/doi/email-img/icons/globe.png') }}" 
+                                <img src="{{ asset('/doi/email-img/icons/globe.png') }}"
                                     class="smBtn"
-                                    alt="DeepOffice Inc. Website" width="15" height="15" 
+                                    alt="DeepOffice Inc. Website" width="15" height="15"
                                     style="display: block; margin: 0 auto;
                                     /* background-color: #9eb1c9; */
                                     color: #fff;
@@ -255,9 +255,9 @@
                             </td>
                             <td style="padding: 0px !important; margin: auto;">
                               <a href="https://www.facebook.com/deepoffice" title="DeepOffice Facebook" target="_blank">
-                                <img src="{{ asset('/doi/email-img/icons/facebook.png') }}" 
+                                <img src="{{ asset('/doi/email-img/icons/facebook.png') }}"
                                     class="smBtn"
-                                    alt="DeepOffice Inc. Facebook" width="15" height="15" 
+                                    alt="DeepOffice Inc. Facebook" width="15" height="15"
                                     style="display: block; margin: 0 auto;
                                     /* background-color: #9eb1c9; */
                                     color: #fff;
@@ -267,9 +267,9 @@
                             </td>
                             <td style="padding: 0px !important; margin: auto;">
                               <a href="https://www.twitter.com/deepofficegroup" title="DeepOffice Twitter" target="_blank">
-                                <img src="{{ asset('/doi/email-img/icons/twitter.png') }}" 
+                                <img src="{{ asset('/doi/email-img/icons/twitter.png') }}"
                                     class="smBtn"
-                                    alt="DeepOffice Inc. Twitter" width="15" height="15" 
+                                    alt="DeepOffice Inc. Twitter" width="15" height="15"
                                     style="display: block; margin: 0 auto;
                                     /* background-color: #9eb1c9; */
                                     color: #fff;
@@ -279,9 +279,9 @@
                             </td>
                             <td style="padding: 0px !important; margin: auto;">
                               <a href="https://www.linkedin.com/company/deepoffice" title="DeepOffice LinkedIn" target="_blank">
-                                <img src="{{ asset('/doi/email-img/icons/linkedin.png') }}" 
+                                <img src="{{ asset('/doi/email-img/icons/linkedin.png') }}"
                                     class="smBtn"
-                                    alt="DeepOffice Inc. LinkedIn" width="15" height="15" 
+                                    alt="DeepOffice Inc. LinkedIn" width="15" height="15"
                                     style="display: block; margin: 0 auto;
                                     /* background-color: #9eb1c9; */
                                     color: #fff;
@@ -297,16 +297,16 @@
                       <td class="column" colspan="2">
                         <table>
                           <tr>
-                            <td style="padding: 20px !important; margin: auto; 
+                            <td style="padding: 20px !important; margin: auto;
                               color:#9da7b3;
                               text-align: center;
                               font-size:.85rem;
                               font-weight:300;">
-                              <p><i>You are receiving this email because you are subscribed 
-                                to our Prime91 website or in our DeepOffice services. 
-                                If you think you are receiving this by mistake, kindly disregard this message. 
+                              <p><i>You are receiving this email because you are subscribed
+                                to our Prime91 website or in our DeepOffice services.
+                                If you think you are receiving this by mistake, kindly disregard this message.
                                 For inquiries and comments, kindly contact us.</i></p>
-                              
+
                             </td>
                           </tr>
                         </table>
@@ -322,7 +322,7 @@
                           <tbody>
                             <tr>
                               <td>
-                                <img class="fluidImg" src="{{ asset('doi/email-img/email-footer-1.jpg') }}" alt="picsum" width="600" 
+                                <img class="fluidImg" src="{{ asset('doi/email-img/email-footer-1.jpg') }}" alt="picsum" width="600"
                                 style="border-bottom-left-radius: 15px; border-bottom-right-radius: 15px;"/>
                                 </p>
                               </td>

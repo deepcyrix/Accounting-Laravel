@@ -230,7 +230,7 @@
                               <table class="row" cellspacing="0" cellpadding="0">
                                 <tr>
                                   <td class="col msg-2" align="left">
-                                    <h3>Dear {{ request()->email ?? '{{ env('APP_NAME') }} User' }},</h3>
+                                    <h3>Dear {{ request()->email ?? env('APP_NAME') .' User' }},</h3>
                                     <p>You are receiving this email because we received a password reset request for your account.</p>
 
 

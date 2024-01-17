@@ -3,7 +3,7 @@
 <head>
 	<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>{{ env('APP_NAME') }} | Recovery Code</title>
+	<title>Recovery Code | {{ env('APP_NAME') }}</title>
 	<style type m m="text/css">
 		*{
 			font-family: Arial, Helvetica, sans-serif;
@@ -43,9 +43,9 @@
     .linkedin:hover {
       background-color: #1d79ab;
     }
-    
+
 		@media only screen and (max-device-width: 600px),
-      only screen and (max-width: 600px) {						
+      only screen and (max-width: 600px) {
           .fluid{
             width: 100% !important;
             margin: auto;
@@ -55,7 +55,7 @@
           height: auto !important;
           display: block !important;
 			    }
-				
+
           .fluidImg2{
             width: 80% !important;
                 height: auto !important;
@@ -70,7 +70,7 @@
 </head>
 
 <body style="padding: 0; margin: 0;">
-	
+
 <table
 cellpadding="0"
 cellspacing="0"
@@ -96,7 +96,7 @@ style="border-collapse: collapse; margin: auto; background-color: #f8fafc">
             <tr>
               <td style="margin: auto">
                 <a href="#">
-                  <img class="fluidImg" src="{{ asset('doi/email-img/email-header.png')}}" 
+                  <img class="fluidImg" src="{{ asset('doi/email-img/email-header.png')}}"
                   alt="DeepOffice Header" width="600" style="display: block; margin: 0 auto;">
                 </a>
               </td>
@@ -104,7 +104,7 @@ style="border-collapse: collapse; margin: auto; background-color: #f8fafc">
             <tr>
               <td style="padding: 20px 0px !important; margin: auto">
                 <a href="#">
-                  <img src="{{ asset('doi/prime-logo.png') }}" 
+                  <img src="{{ asset('doi/prime-logo.png') }}"
                   alt="{{ env('APP_NAME') }} Logo" width="150" style="display: block; margin: 0 auto;">
                 </a>
               </td>
@@ -112,7 +112,7 @@ style="border-collapse: collapse; margin: auto; background-color: #f8fafc">
             </table>
         </td>
       </tr>
-      
+
       {{-- CONTENT --}}
       <tr>
         <td style="padding: 0px !important; margin: auto">
@@ -122,20 +122,20 @@ style="border-collapse: collapse; margin: auto; background-color: #f8fafc">
             cellspacing="0"
             width="600"
             style="border-collapse: collapse; margin: auto">
-            
-            
+
+
             <tr>
-              <td 
+              <td
                 style="padding: 0 30px 30px!important;
                 font-family: Arial, Helvetica, sans-serif;
                 font-size: 14px;
                 line-height: 140%;
                 text-align: center;
-                background-color:white; 
+                background-color:white;
                 color: #506683;
                 margin: auto">
                 <h3><strong>Welcome to {{ env('APP_NAME') }} by DeepOffice!</strong>,</h3>
-                <p>Hi <strong>{{ $details->first_name }}</strong>,</p> 
+                <p>Hi <strong>{{ $details->first_name }}</strong>,</p>
                 <p>
                   Thank you for completing the registration.<br>
                   This system uses a high-grade encryption to secure your passwords.<br>
@@ -144,7 +144,7 @@ style="border-collapse: collapse; margin: auto; background-color: #f8fafc">
                   <a class="cta-btn" href="#" target="_blank">Get Started</a></p>
                 {{-- <p><a class="cta-btn" href="{{ $details['url'] }}" target="_blank">Get Started</a></p> --}}
                 <p>
-                  Should you have questions or clarifications regarding your account, kindly email the administrator <i>system@deepofficeprime.com</i>.
+                  Should you have questions or clarifications regarding your account, kindly email the administrator <i>maxima@deepofficehub.com</i>.
                 </p>
                 <p>Sincerely yours,<br />
                 <b>{{ env('APP_NAME') }} Team</b></p>
@@ -158,7 +158,7 @@ style="border-collapse: collapse; margin: auto; background-color: #f8fafc">
           <hr width="80%">
         </td>
       </tr>
-      
+
       {{-- FOOTER --}}
       <tr>
         <td style="padding: 0 !important; margin: auto">
@@ -182,13 +182,13 @@ style="border-collapse: collapse; margin: auto; background-color: #f8fafc">
                   text-align: center;
                   color:#6f8197;
                   font-size:0.9rem;">
-                <p> 
-                  <img src="{{ asset('/doi/email-img/icons/phone-call.png') }}" alt="telephone" height="15px"> 
+                <p>
+                  <img src="{{ asset('/doi/email-img/icons/phone-call.png') }}" alt="telephone" height="15px">
                   +632 683 7565 <br>
-                  <img src="{{ asset('/doi/email-img/icons/map.png') }}" alt="location" height="15px">  
+                  <img src="{{ asset('/doi/email-img/icons/map.png') }}" alt="location" height="15px">
                   7/F Unit B, 8 Rockwell, Hidalgo Dr, Rockwell Center, Makati City 1210
                 </p>
-                
+
               </td>
             </tr>
             <tr>
@@ -198,13 +198,13 @@ style="border-collapse: collapse; margin: auto; background-color: #f8fafc">
                   cellspacing="0"
                   width="200px"
                   style="border-collapse: collapse; margin: auto;background-color:">
-                  
+
                   <tr>
                     <td style="padding: 0px !important; margin: auto;">
                       <a href="https://www.deepofficegroup.com" title="DeepOffice" target="_blank">
-                        <img src="{{ asset('/doi/email-img/icons/globe.png') }}" 
+                        <img src="{{ asset('/doi/email-img/icons/globe.png') }}"
                             class="website"
-                            alt="DeepOffice Inc. Website" width="15" height="15" 
+                            alt="DeepOffice Inc. Website" width="15" height="15"
                             style="display: block; margin: 0 auto;
                             /* background-color: #9eb1c9; */
                             color: #fff;
@@ -214,9 +214,9 @@ style="border-collapse: collapse; margin: auto; background-color: #f8fafc">
                     </td>
                     <td style="padding: 0px !important; margin: auto;">
                       <a href="https://www.facebook.com/deepoffice" title="DeepOffice Facebook" target="_blank">
-                        <img src="{{ asset('/doi/email-img/icons/facebook.png') }}" 
+                        <img src="{{ asset('/doi/email-img/icons/facebook.png') }}"
                             class="facebook"
-                            alt="DeepOffice Inc. Facebook" width="15" height="15" 
+                            alt="DeepOffice Inc. Facebook" width="15" height="15"
                             style="display: block; margin: 0 auto;
                             /* background-color: #9eb1c9; */
                             color: #fff;
@@ -226,9 +226,9 @@ style="border-collapse: collapse; margin: auto; background-color: #f8fafc">
                     </td>
                     <td style="padding: 0px !important; margin: auto;">
                       <a href="https://www.twitter.com/deepofficegroup" title="DeepOffice Twitter" target="_blank">
-                        <img src="{{ asset('/doi/email-img/icons/twitter.png') }}" 
+                        <img src="{{ asset('/doi/email-img/icons/twitter.png') }}"
                             class="twitter"
-                            alt="DeepOffice Inc. Twitter" width="15" height="15" 
+                            alt="DeepOffice Inc. Twitter" width="15" height="15"
                             style="display: block; margin: 0 auto;
                             /* background-color: #9eb1c9; */
                             color: #fff;
@@ -238,9 +238,9 @@ style="border-collapse: collapse; margin: auto; background-color: #f8fafc">
                     </td>
                     <td style="padding: 0px !important; margin: auto;">
                       <a href="https://www.linkedin.com/company/deepoffice" title="DeepOffice LinkedIn" target="_blank">
-                        <img src="{{ asset('/doi/email-img/icons/linkedin.png') }}" 
+                        <img src="{{ asset('/doi/email-img/icons/linkedin.png') }}"
                             class="linkedin"
-                            alt="DeepOffice Inc. LinkedIn" width="15" height="15" 
+                            alt="DeepOffice Inc. LinkedIn" width="15" height="15"
                             style="display: block; margin: 0 auto;
                             /* background-color: #9eb1c9; */
                             color: #fff;
@@ -262,16 +262,16 @@ style="border-collapse: collapse; margin: auto; background-color: #f8fafc">
                   width="100%"
                   style="border-collapse: collapse; margin: auto; ">
                   <tr>
-                    <td style="padding: 20px !important; margin: auto; 
+                    <td style="padding: 20px !important; margin: auto;
                       color:#9da7b3;
                       text-align: center;
                       font-size:.85rem;
                       font-weight:300;">
-                      <p><i>You are receiving this email because you are subscribed 
-                        to our {{ env('APP_NAME') }} website or in our DeepOffice services. 
-                        If you think you are receiving this by mistake, kindly disregard this message. 
+                      <p><i>You are receiving this email because you are subscribed
+                        to our {{ env('APP_NAME') }} website.
+                        If you think you are receiving this by mistake, kindly disregard this message.
                         For inquiries and comments, kindly contact us.</i></p>
-                      
+
                 </td>
                   </tr>
               </table>
@@ -281,11 +281,11 @@ style="border-collapse: collapse; margin: auto; background-color: #f8fafc">
             </table>
         </td>
       </tr>
-      
+
     </table>
         </td>
       </tr>
-      
+
     </table>
   </td>
 </tr>

@@ -43,9 +43,9 @@
     .linkedin:hover {
       background-color: #1d79ab;
     }
-    
+
 		@media only screen and (max-device-width: 600px),
-      only screen and (max-width: 600px) {						
+      only screen and (max-width: 600px) {
           .fluid{
             width: 100% !important;
             margin: auto;
@@ -55,7 +55,7 @@
           height: auto !important;
           display: block !important;
 			    }
-				
+
           .fluidImg2{
             width: 80% !important;
                 height: auto !important;
@@ -70,7 +70,7 @@
 </head>
 
 <body style="padding: 0; margin: 0;">
-	
+
   <table cellpadding="0" cellspacing="0" width="100%" style="border-collapse: collapse; margin: auto; background-color: #f8fafc">
     <tr>
       <td style="padding: 0px !important; margin: auto">
@@ -92,15 +92,15 @@
                     </table>
                 </td>
             </tr>
-          
+
           {{-- CONTENT --}}
-          
+
           <tr>
             <td class="column">
               <table class="fluid"  cellpadding="0" cellspacing="0" width="600">
                   <!-- Email Title -->
                   <tr>
-                    <td 
+                    <td
                       style="padding: 0 !important;
                       font-family: Arial, Helvetica, sans-serif;
                       font-size: 1.1rem;
@@ -120,18 +120,18 @@
                       <p>June 26, 2022 of 9:30am</p>
                       <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Nulla explicabo fugiat laudantium dignissimos adipisci et repudiandae, delectus deserunt! Nobis aspernatur ea excepturi iure accusamus, in tenetur omnis fugiat sed maiores. </p>
                       </div>
-          
+
                       <p style="margin: 40px;">
                         <a class="cta-btn" href="" target="_blank">
                           Check on Prime91
                         </a>
                       </p>
 
-                      <p>If you have questions or clarifications regarding your account, 
-                        kindly email the administrator at <b>info@deepofficeprime.com</b>.</p>
-            
+                      <p>If you have questions or clarifications regarding your account,
+                        kindly email the administrator at <b>maxima@deepofficehub.com</b>.</p>
+
                       <p>Thank you.</p> <br>
-            
+
                       <p>Sincerely yours,<br/>
                       <b class="text-primary">DeepOffice Team</b></p>
                     </td>
@@ -139,13 +139,13 @@
               </table>
             </td>
           </tr>
-            
+
           <tr>
             <td style="padding: 0px !important; margin: auto">
               <hr width="80%">
             </td>
           </tr>
-          
+
           {{-- FOOTER --}}
           <tr>
             <td style="padding: 0 !important; margin: auto">
@@ -160,19 +160,19 @@
 
                 <tr>
                   <td style="padding: 30px !important;margin: auto; font-family: Arial, Helvetica, sans-serif; text-align: center; color:#6f8197; font-size:0.9rem;">
-                    <p> 
-                      <img src="{{ asset('/doi/email-img/icons/phone-call.png') }}" alt="telephone" height="15px"> 
+                    <p>
+                      <img src="{{ asset('/doi/email-img/icons/phone-call.png') }}" alt="telephone" height="15px">
                       +632 683 7565 <br>
-                      <img src="{{ asset('/doi/email-img/icons/map.png') }}" alt="location" height="15px">  
+                      <img src="{{ asset('/doi/email-img/icons/map.png') }}" alt="location" height="15px">
                       7/F Unit B, 8 Rockwell, Hidalgo Dr, Rockwell Center, Makati City 1210
                     </p>
-                    
+
                   </td>
                 </tr>
                 <tr>
                   <td style="padding: 0px !important; margin: auto">
                     <table cellpadding="0" cellspacing="0" width="200px" style="border-collapse: collapse; margin: auto;background-color:">
-                      
+
                       <tr>
                         <td style="padding: 0px !important; margin: auto;">
                           <a href="https://www.deepofficegroup.com" title="DeepOffice" target="_blank">
@@ -204,16 +204,16 @@
                     <table cellpadding="0" cellspacing="0" width="100%" style="border-collapse: collapse; margin: auto; ">
                       <tr>
                         <td style="padding: 20px !important; margin: auto; color:#9da7b3; text-align: center; font-size:.85rem; font-weight:300;">
-                          <p><i>You are receiving this email because you are subscribed 
-                            to our Prime91 website or our DeepOffice services. 
-                            If you think you are receiving this by mistake, kindly disregard this message. 
+                          <p><i>You are receiving this email because you are subscribed
+                            to our Prime91 website or our DeepOffice services.
+                            If you think you are receiving this by mistake, kindly disregard this message.
                             For inquiries and comments, kindly contact us.</i></p>
                         </td>
                       </tr>
                     </table>
                   </td>
                 </tr>
-                
+
                 <tr>
                   <td style="margin: auto">
                     <a href="#">
@@ -221,13 +221,13 @@
                     </a>
                   </td>
                 </tr>
-                
+
               </table>
             </td>
           </tr>
         </table>
       </td>
-    </tr>   
+    </tr>
   </table>
 
 </body>

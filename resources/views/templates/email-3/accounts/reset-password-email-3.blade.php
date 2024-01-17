@@ -26,10 +26,10 @@
         padding: 10px 0 5px 15px;
       }
       .content {
-        text-align: center; 
+        text-align: center;
         font-family: Poppins, Helvetica, Verdana, Arial, sans-serif;
         /* font-size: .95rem; */
-        color: #485f7b;    
+        color: #485f7b;
       }
       .message {
         padding: 0px 50px 20px;
@@ -75,7 +75,7 @@
         background: #1d79ab;
         color: #fff;
       }
-      
+
       /* SOCMED END */
 
 
@@ -98,7 +98,7 @@
       }
 
       /* RESPONSIVE START */
-      @media only screen and (max-device-width: 600px), only screen and (max-width: 600px) {						
+      @media only screen and (max-device-width: 600px), only screen and (max-width: 600px) {
         .mail-wrapper, content, .responsive-img{
           width: 100% !important;
           margin: auto;
@@ -119,26 +119,26 @@
         <div class="content-header" style="margin-bottom: 10px">
           <img src="{{ asset('doi/email-img/reset-password-img.png') }}" style="width: 320px;">
         </div>
-        
+
         <div class="message">
             <h2>Password Reset</h2>
             <p style="text-align: left;">Hi <strong>First Name</strong>,</p>
             {{-- <p style="text-align: left;">Dear <strong>{{ $details['firstname'] }}</strong>,</p> --}}
-            <p>A password reset for your account was requested. 
+            <p>A password reset for your account was requested.
               Please click the button below to change your password.</p> <br>
 
             <p><a class="cta-btn" href="#" target="_blank">Change Password</a></p> <br>
 
-            <p>Note that this link is valid for <b>24 hours</b>. After the time limit has expired, 
+            <p>Note that this link is valid for <b>24 hours</b>. After the time limit has expired,
               you will have to resubmit the request for a password reset.</p>
 
             <p>If you did not authorize this change, please contact us immediately.</p>
 
-            <p>Should you have questions or clarifications regarding your account, 
-              kindly email the administrator at <b>info@deepofficepro.com</b>.</p>
-  
+            <p>Should you have questions or clarifications regarding your account,
+              kindly email the administrator at <b>maxima@deepofficehub.com</b>.</p>
+
             <p>Thank you.</p> <br>
-  
+
             <p>Sincerely yours,<br/>
             <b>Prime91 Team</b></p>
           </div>
@@ -157,10 +157,10 @@
 
             <tr>
               <td style="padding: 30px !important;margin: auto; font-family: Arial, Helvetica, sans-serif; text-align: center; color:#6f8197; font-size:0.9rem;">
-                  <p> 
-                      <img src="{{ asset('/doi/email-img/icons/phone-call.png') }}" alt="telephone" height="15px"> 
+                  <p>
+                      <img src="{{ asset('/doi/email-img/icons/phone-call.png') }}" alt="telephone" height="15px">
                       +632 683 7565 <br>
-                      <img src="{{ asset('/doi/email-img/icons/map.png') }}" alt="location" height="15px">  
+                      <img src="{{ asset('/doi/email-img/icons/map.png') }}" alt="location" height="15px">
                       7/F Unit B, 8 Rockwell, Hidalgo Dr, Rockwell Center, Makati City 1210
                   </p>
               </td>
@@ -187,8 +187,8 @@
           <br>
           <div class="permission-notice">
             <p>
-              <i>You are receiving this email because you are subscribed to our Prime91 website or 
-                  in our DeepOffice services. If you think you are receiving this by mistake, 
+              <i>You are receiving this email because you are subscribed to our Prime91 website or
+                  in our DeepOffice services. If you think you are receiving this by mistake,
                   kindly disregard this message. For inquiries and comments, kindly contact us.
               </i>
             </p>
@@ -196,7 +196,7 @@
         </section>
       </section>
     </div>
-    
+
   </body>
 </html>
 

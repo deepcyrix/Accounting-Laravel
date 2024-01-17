@@ -60,25 +60,8 @@
             <div class="card-body py-4">
               <h2 class="greeting mb-3">Welcome to {{ env('APP_NAME') }}, {{ auser()->first_name }}!</h2>
               <span class="verse">{{ quote()  }}</span>
-              <!--div class="pt-4 text-center">
-                <img src="{{ asset('doi/images/illustrations/welcome-hello.png') }}" height="230" alt="">
-              </div-->
             </div>
           </div>
-
-          <!--div class="card">
-            <div class="card-body py-2">
-              <div class="empty">
-                <div class="mb-2">
-                  <img src="{{ asset('doi/images/illustrations/coming-soon.png') }}" height="150" alt="">
-                </div>
-                <p class="empty-title {{-- text-primary --}}">Coming Soon</p>
-                <p class="empty-subtitle">
-                  Stay tuned for upcoming features!
-                </p>
-              </div>
-            </div>
-          </div-->
         </div>
         <div class="col-lg-9">
           <div id="overview-widgets" class="row mb-1">
@@ -90,7 +73,7 @@
                     <div class="mb-2">
                       <img src="{{ asset('doi/assets/illustrations/coming-soon.png') }}" height="150" alt="">
                     </div>
-                    <p class="empty-title {{-- text-primary --}}">Coming Soon</p>
+                    <p class="empty-title">Coming Soon</p>
                     <p class="empty-subtitle">
                       Stay tuned for upcoming features!
                     </p>
