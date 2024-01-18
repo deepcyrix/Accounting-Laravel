@@ -43,7 +43,7 @@
           </td>
           <td class="text-left">{{ substr($user->bio, 0, 20). '..' ?? 'Not set..' }}</td>
           <td class="text-center">
-            <span class="badge badge-light-No"> {{ status($user->is_active) }}</span>
+            <span class="badge badge-light-No">{{ $user->is_active? 'Active':'Inactive' }}</span>
           </td>
           <td class="text-center">
             <span class="text-nowrap">

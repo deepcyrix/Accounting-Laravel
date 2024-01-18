@@ -11,7 +11,6 @@ use App\Http\Controllers\Deep\OrganizationRoleController;
 use App\Http\Controllers\Deep\OrganizationUserController;
 use App\Http\Controllers\Deep\PerspectiveController;
 use App\Http\Controllers\Deep\PlatformController;
-use App\Http\Controllers\Deep\UserController;
 use App\Http\Controllers\HomeController;
 use Illuminate\Support\Facades\Route;
 
@@ -41,21 +40,6 @@ Route::group(['prefix'=>'deep', 'middleware'=> ['type:deepend', 'auth', 'verifie
     Route::resource('/organization/{uuid}/org-roles', OrganizationRoleController::class)->only(['index', 'create']);
 
     Route::resource('/organization/{uuid}/org-profile', OrganizationProfileController::class)->except(['index', 'create', 'show']);
-
-    //USERS
-    Route::get('/users/{uuid}/avatar', [UserController::class, 'retrieve'])->name('users.retrieve');
-    Route::get('/users/archives', [UserController::class, 'archives'])->name('users.archives');
-    Route::post('/users/{id}/activate', [UserController::class, 'activate'])->name('users.activate');
-    Route::post('/users/{id}/deactivate', [UserController::class, 'deactivate'])->name('users.deactivate');
-    Route::post('/users/batch-delete', [UserController::class, 'batchDelete'])->name('users.batchDelete');
-    Route::post('/users/restore', [UserController::class, 'batchRestore'])->name('users.batchRestore');
-    Route::post('/users/force-delete', [UserController::class, 'batchForceDelete'])->name('users.batchForceDelete');
-    Route::post('/users/export', [UserController::class, 'batchExport'])->name('users.batchExport');
-    Route::post('/users/export-pdf', [UserController::class, 'batchExportToPdf'])->name('users.batchExportToPdf');
-    Route::delete('/users/force-delete/{id}', [UserController::class, 'forceDelete'])->name('users.forceDelete');
-    Route::get('/users/restore/{id}', [UserController::class, 'restore'])->name('users.restore');
-    Route::post('/users/recovery-code', [UserController::class, 'sendRecover'])->name('users.sendRecover');
-    Route::resource('/users', UserController::class)->except(['create']);
 
     //Invitation System
     Route::resource('/invitations', InvitationController::class)->only(['index', 'destroy']);

@@ -22,11 +22,13 @@
           </td>
           <td><a href="{{ route(userside(). '.bank-transactions.index', encrypt($bankAccount->id)) }}">{{ $bankAccount->label }}</a></td>
           <td>{{ $bankAccount->bank->name }}</td>
-          <td><span class="badge bg-{{ $bankAccount->is_active? 'success':'danger' }}-lt">{{ $bankAccount->bank_filter }}</span></td>
+          <td>
+            <a href="{{ route(userside(). '.bank-transactions.index', encrypt($bankAccount->id)) }}">
+            <span class="badge bg-{{ $bankAccount->is_active? 'success':'danger' }}-lt">{{ $bankAccount->bank_filter }}</span></a>
+          </td>
           <td>{{ '*****' . substr(decrypt($bankAccount->account_number), -4) }}</td>
           <td>{{ $bankAccount->routing_number }}</td>
           <td>{{ $bankAccount->currency?->country_symbol }}</td>
-          {{-- <td class="text-end"><a href="/portal/banking/bank-transactions?bank_account_id={{ encrypt($bankAccount->id) }}">{{ decimy($bankAccount->latest_entry?->balance) }}</a></td> --}}
           <td class="text-end"><a href="{{ route(userside(). '.bank-transactions.index', encrypt($bankAccount->id)) }}">{{ decimy($bankAccount->latest_entry?->balance) }}</a></td>
           <td class="text-center">{{ $bankAccount->created_at?->diffForHumans() }}</td>
           <td class="text-center">
