@@ -70,8 +70,6 @@ Route::middleware(['auth', 'verified', 'caffeinated'])->group(function () {
 
 //ADMIN GROUP
 Route::group(['prefix'=>'core', 'middleware'=> ['type:deepend', 'auth', 'verified', 'caffeinated'], 'as'=>'core.'], function () {
-    // Route::get('/', [HomeController::class, 'index'])->name('home');
-
     Route::post('/modules/batch-delete', [ModuleController::class, 'batchDelete'])->name('modules.batchDelete');
     Route::resource('modules', ModuleController::class)->except(['create', 'show'])->middleware(['auth', 'verified']);
     Route::post('/verbs/batch-delete', [VerbController::class, 'batchDelete'])->name('verbs.batchDelete');
@@ -86,10 +84,6 @@ Route::group(['prefix'=>'core', 'middleware'=> ['type:deepend', 'auth', 'verifie
     Route::post('/permissions/fetch', [PermissionController::class, 'fetch'])->name('permissions.fetch');
 
     Route::resource('/organization-roles', OrgRoleManagementController::class)->only(['index', 'edit', 'update']);
-
-    //Timezone
-    Route::resource('/timezones', TimezoneController::class)->except(['create', 'show', 'edit']);
-    Route::post('/timezones/batch-delete', [TimezoneController::class, 'batchDelete'])->name('timezones.batchDelete');
 
     Route::resource('/banks', BankController::class)->except(['create', 'show', 'edit']);
     Route::post('/banks/batch-delete', [BankController::class, 'batchDelete'])->name('banks.batchDelete');
@@ -115,12 +109,6 @@ Route::group(['prefix'=>'core', 'middleware'=> ['type:deepend', 'auth', 'verifie
 
     Route::resource('/projects', ProjectController::class)->except(['create', 'show']);
     Route::post('/projects/batch-delete', [ProjectController::class, 'batchDelete'])->name('projects.batchDelete');
-
-    // Route::resource('/customers', CustomerController::class)->except(['create', 'show']);
-    // Route::post('/customers/batch-delete', [CustomerController::class, 'batchDelete'])->name('customers.batchDelete');
-
-    // Route::resource('/vendors', VendorController::class)->except(['create', 'show']);
-    // Route::post('/vendors/batch-delete', [VendorController::class, 'batchDelete'])->name('vendors.batchDelete');
 
     //Excel Report
     Route::controller(ExcelController::class)->prefix('reports')

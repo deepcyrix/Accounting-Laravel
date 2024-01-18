@@ -61,12 +61,6 @@ Route::group(['prefix'=>'deep', 'middleware'=> ['type:deepend', 'auth', 'verifie
             Route::get('/reports/bank-accounts-xlsx', 'generateBankAccounts')->name('bank-accounts-xlsx');
         });
 
-    //Multiple Upload
-    // Route::get('/media-files/{folder}/{model}/{id}', [MediaController::class, 'index'])->name('media-files.index');
-    // Route::post('/media-files/multiple/store/{folder}/{model}/{id}', [MediaController::class, 'multipleStore'])->name('media-files.multipleStore');
-    // Route::get('/media-files/{uuid}/attachment', [MediaController::class, 'retrieve'])->name('media-files.retrieve');
-    // Route::get('/media-files/{uuid}/attachment-img', [MediaController::class, 'retrieveImg'])->name('media-files.retrieveImg');
-
     Route::group(['prefix'=>'settings', 'middleware'=> ['type:deepend', 'auth', 'verified', 'caffeinated'], 'as'=>'settings.'], function () {
         Route::resource('perspectives', PerspectiveController::class)->except(['show', 'destroy']);
     });
