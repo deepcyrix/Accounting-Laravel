@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Http\Controllers\Deep\Funds;
+namespace App\Http\Controllers\Funding;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Deep\FundAccountStoreRequest;
-use App\Http\Requests\Deep\FundAccountUpdateRequest;
+use App\Http\Requests\FundAccountStoreRequest;
+use App\Http\Requests\FundAccountUpdateRequest;
 use App\Models\Currency;
 use App\Models\Funds\Custodian;
 use App\Models\Funds\FundAccount;
@@ -39,11 +39,11 @@ class FundAccountController extends Controller
         $custodians = Custodian::select('id', 'name')->get();
 
         if ($request->ajax()) {
-            return view('deep.funds.fund-accounts.table', compact('fundAccounts'));
+            return view('funding.fund-accounts.table', compact('fundAccounts'));
         }
 
         return view(
-            'deep.funds.fund-accounts.index',
+            'funding.fund-accounts.index',
             compact('breadcrumbs', 'fundAccounts', 'currencies', 'custodians')
         );
     }
@@ -64,18 +64,6 @@ class FundAccountController extends Controller
         $fa->creator_id = auser()->id;
         $fa->save();
 
-        // $bbf = FundBalance::accountWide($fa->id)
-        //     ->whereRemarks('beginning balance')->first();
-        // if (!$bbf) {
-        //     $bb = FundBalance::create([
-        //         'organization_id' => $organization->id,
-        //         'fund_account_id' => $fa->id,
-        //         'date' => date('Y-m-d'),
-        //         'balance' => 0,
-        //         'remarks' => 'beginning balance',
-        //     ]);
-        // }
-
         FundBalance::accountWide($fa->id)
             ->whereRemarks('beginning balance')
             ->firstOrCreate([
@@ -87,9 +75,7 @@ class FundAccountController extends Controller
                 'remarks' => 'beginning balance',
             ]);
 
-        // return redirect()->route('deep.fund-accounts.index')
-        //     ->withSuccess('Successfully Created Fund Account');
-        return redirect()->route('deep.fund-transactions.index')
+        return redirect()->route(userside().'.fund-transactions.index')
             ->withSuccess('Successfully Created Fund Account');
     }
 
@@ -116,7 +102,7 @@ class FundAccountController extends Controller
         $fa->custodian_id = $request->custodian_id;
         $fa->save(); //saveQuietly() if want to disable update event
 
-        return redirect()->route('deep.fund-accounts.index')
+        return redirect()->route(userside().'.fund-accounts.index')
             ->withSuccess('Successfully Updated Fund Account');
     }
 
@@ -124,9 +110,9 @@ class FundAccountController extends Controller
     {
         $this->authorize('delete', FundAccount::class);
 
-        FundAccount::findOrFail($id)->deleteQuietly(); //deleteQuietly disable deleted event
+        FundAccount::findOrFail($id)->delete(); //deleteQuietly disable deleted event
 
-        return redirect()->route('deep.fund-accounts.index')
+        return redirect()->route(userside().'.fund-accounts.index')
             ->withSuccess('Successfully Deleted Fund Account');
     }
 
@@ -144,10 +130,10 @@ class FundAccountController extends Controller
         $records = FundAccount::whereIn('id', $bulkids)->get();
 
         foreach ($records as $record) {
-            $record->deleteQuietly();
+            $record->delete();
         }//deleteQuietly disable deleted event
 
-        return redirect()->route('deep.fund-accounts.index')
+        return redirect()->route(userside().'.fund-accounts.index')
             ->withSuccess('Selected entries have been deleted!');
     }
 
@@ -211,7 +197,6 @@ class FundAccountController extends Controller
     public function fetchBalance($id)
     {
         $ba = FundAccount::find($id);
-        //$bb = BankBalance::accountWide($ba->id)->todate()->confirmed()->latest()->first() ?? ['balance'=> 0.00];
         $bb = $ba->current_balance ?? '0.00';
         $currency = $ba->currency;
 

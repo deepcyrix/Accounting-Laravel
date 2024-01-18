@@ -31,7 +31,7 @@
               </a>
               @endcan
               @can('delete custodians')
-              <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.custodians.destroy', $custodian->id) }}"><i class="ti ti-trash"></i>
+              <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route(userside().'.custodians.destroy', $custodian->id) }}"><i class="ti ti-trash"></i>
               </a>
               @endcan
             </span>

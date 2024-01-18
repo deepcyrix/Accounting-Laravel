@@ -1,4 +1,4 @@
-@extends('_layouts.portal')
+@extends('_layouts.'.userside())
 
 @section('title', 'Fund Transactions')
 
@@ -102,7 +102,7 @@
   <div class="col-auto ms-auto">
     <div class="btn-list">
       <div class="col-12 mb-3" id="filter-zone">
-        <form id="selform" action="{{-- {{ route('portal.fund-trans') }} --}}" method="GET">
+        <form id="selform" action="{{-- {{ route(userside().'.fund-trans') }} --}}" method="GET">
         @csrf
             <div class="row">
               <div class="col-5 me-0">
@@ -252,7 +252,7 @@
                   <i class="ti ti-filter icon me-0"></i>
                 </button>
                 @can('export fundtransactions')
-                  <a class="btn btn-outline-primary" href="{{ route('portal.reports.fund-transactions-xlsx')}}">
+                  <a class="btn btn-outline-primary" href="{{ route(userside().'.reports.fund-transactions-xlsx')}}">
                     <i class="ti ti-database-export me-1"></i> Export
                   </a>
                 @endcan
@@ -339,7 +339,7 @@
               </div>
             </div>
           </div>
-          @include('portal.funds.fund-transactions.table')
+          @include('funding.fund-transactions.table')
         </div>
       </div>
     </div>
@@ -446,12 +446,12 @@
 @endsection
 
 @section('modals')
-@include('_partials.modals.batch-delete', ['url' => route('portal.fund-transactions.batchDelete')])
+@include('_partials.modals.batch-delete', ['url' => route(userside().'.fund-transactions.batchDelete')])
 @include('_partials.modals.delete', ['entity' => 'fund Transaction'])
 
 <div class="modal modal-blur fade" id="entity-import" tabindex="-1" role="dialog" aria-hidden="true">
   <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
-    <form id="batch-import-form" action="{{ route('portal.fund-transactions.import') }}" method="POST" enctype="multipart/form-data">
+    <form id="batch-import-form" action="{{ route(userside().'.fund-transactions.import') }}" method="POST" enctype="multipart/form-data">
     @csrf
       <div class="modal-content">
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -502,7 +502,7 @@
       </div>
       <div class="modal-footer">
         <div class="w-100">
-          <form id="modal-confirm-form" action="{{ route('portal.fund-accounts.confirm') }}" method="POST">
+          <form id="modal-confirm-form" action="{{ route(userside().'.fund-accounts.confirm') }}" method="POST">
             @csrf
             <input type="hidden" name="beb_date" id="beb_date">
             <input type="hidden" name="fund_account_id" id="fund_account_idx">
@@ -540,7 +540,7 @@
       </div>
       <div class="modal-footer">
         <div class="w-100">
-          <form id="modal-unconfirm-form" action="{{ route('portal.fund-accounts.unconfirm') }}" method="POST">
+          <form id="modal-unconfirm-form" action="{{ route(userside().'.fund-accounts.unconfirm') }}" method="POST">
             @csrf
             <input type="hidden" name="beb_date" id="beb_datex">
             <input type="hidden" name="fund_account_id" id="fund_account_idxx">
@@ -612,7 +612,7 @@
         <h5 class="modal-title">Set Beginning Balance</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
-      <form action="{{ route('portal.fund-accounts.updateBeginning') }}" method="POST">
+      <form action="{{ route(userside().'.fund-accounts.updateBeginning') }}" method="POST">
         @csrf
         <div class="modal-body">
           <div class="mb-3">
@@ -877,7 +877,7 @@ $(document).on('change', '#sel_fund_account', function() {
     $('.fund_filter').html(customAttributeValue);
 
     fetchActiveBalance(xfund_account_id);
-    window.location.href = route('portal.fund-transactions.index', {id : vault_id, year: xyear})
+    window.location.href = route('{{ userside() }}' + '.fund-transactions.index', {id : vault_id, year: xyear})
 });
 $(document).on('change', '#sel_year', function() {
     $('#rec_fund_account').val($('#sel_fund_account').val());
@@ -900,7 +900,7 @@ $(document).on('change', '#sel_year', function() {
 </script>
 <script type="text/javascript">
   function fetchActiveBalance(acct_id){
-    $.get(route('portal.fund-accounts.fetchBalance', acct_id), function (data) {
+    $.get(route('{{ userside() }}' + '.fund-accounts.fetchBalance', acct_id), function (data) {
       var formatter = new Intl.NumberFormat('en-US', {
         style: 'currency',
         currency: data[1].iso_code,
@@ -941,7 +941,7 @@ $(document).on('change', '#sel_year', function() {
 
 <script>
   $(document).on('click', '.store-record', function () {
-    var url = route('portal.fund-transactions.store');
+    var url = route('{{ userside() }}' + '.fund-transactions.store');
     $('input[name="_method"]').val('POST'); //Remove PATCH method
     $('#update-form').attr('action',url);
 
@@ -1008,11 +1008,11 @@ $(document).on('change', '#sel_year', function() {
   $(document).on('click', '.edit-record', function () {
     var id = $(this).data('id');
     console.log(id)
-    var url = route('portal.fund-transactions.update',id);
+    var url = route('{{ userside() }}' + '.fund-transactions.update',id);
     $('#update-form').attr('action',url);
     $('#update-form').find('input[name=_method]').val('PATCH');
     //Fetch the json data
-    $.get(route('portal.fund-transactions.edit', id), function (data) {
+    $.get(route('{{ userside() }}' + '.fund-transactions.edit', id), function (data) {
       $('input[name="date"]').val(data.formattedDate);
       $('textarea[name="desc"]').val(data.desc);
 
@@ -1064,14 +1064,14 @@ $(document).on('change', '#sel_year', function() {
     $('#group_date').val($(this).data('group'));
     $('#group_datex').html($(this).data('group'));
     let fund_id = $('#cipher_code').val();
-    myDropzone.options.url = route('portal.fund-transactions.uploadStatement', fund_id);
+    myDropzone.options.url = route('{{ userside() }}' + '.fund-transactions.uploadStatement', fund_id);
   });
 </script>
 <script>
   $(document).on('click','#datePeriod_btn',function(e){
     $('.cipher_code').val($(this).data('id'));
     let fund_id = $('.cipher_code').val();
-    myDropzone2.options.url = route('portal.fund-transactions.multipleUpload', fund_id);
+    myDropzone2.options.url = route('{{ userside() }}' + '.fund-transactions.multipleUpload', fund_id);
 
   });
 </script>
@@ -1177,7 +1177,7 @@ $(document).on('change', '#sel_year', function() {
     fund_account_id = $('#rec_fund_account').val();
     var htmlList ='';
     $.ajax({
-      url: route('portal.fund-transactions.fetchBalanceHistory'),
+      url: route('{{ userside() }}' + '.fund-transactions.fetchBalanceHistory'),
       type: "POST",
       data:{
         fund_account_id: fund_account_id,
@@ -1232,7 +1232,7 @@ $(document).on('change', '#sel_year', function() {
     fund_account_id = $('#rec_fund_account').val();
     var htmlList ='';
     $.ajax({
-      url: route('portal.fund-transactions.fetchFundStatement'),
+      url: route('{{ userside() }}' + '.fund-transactions.fetchFundStatement'),
       type: "POST",
       data:{
         fund_account_id: fund_account_id,
@@ -1253,7 +1253,7 @@ $(document).on('change', '#sel_year', function() {
             // loop through the nested array
             response.grouped[key].forEach(function(item) {
               // output the filename property
-              url = route('portal.media-files.retrieve', item.uuid);
+              url = route('{{ userside() }}' + '.media-files.retrieve', item.uuid);
               htmlList += `<div class="mb-2">
                             <a href="`+ url +`" id="bs-file-item" target="_blank">
                               <i class="ti ti-file-text me-2"></i>

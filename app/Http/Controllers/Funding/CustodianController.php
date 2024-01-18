@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Portal\Funds;
+namespace App\Http\Controllers\Funding;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\CustodianStoreRequest;
@@ -33,11 +33,11 @@ class CustodianController extends Controller
             ->withQueryString();
 
         if ($request->ajax()) {
-            return view('portal.funds.custodians.table', compact('custodians'));
+            return view('funding.custodians.table', compact('custodians'));
         }
 
         return view(
-            'portal.funds.custodians.index',
+            'funding.custodians.index',
             compact('breadcrumbs', 'custodians', 'currencies')
         );
     }
@@ -56,7 +56,7 @@ class CustodianController extends Controller
         $cd->creator_id = auser()->id;
         $cd->save();
 
-        return redirect()->route('portal.custodians.index')
+        return redirect()->route(userSide() .'.custodians.index')
             ->withSuccess('Successfully Created Custodian');
     }
 
@@ -80,7 +80,7 @@ class CustodianController extends Controller
         $cd->contact_num = $request->contact_num;
         $cd->save(); //saveQuietly() if want to disable update event
 
-        return redirect()->route('portal.custodians.index')
+        return redirect()->route(userSide() . '.custodians.index')
             ->withSuccess('Successfully Created Custodian');
     }
 
@@ -90,7 +90,7 @@ class CustodianController extends Controller
 
         Custodian::findOrFail($id)->delete(); //deleteQuietly disable deleted event
 
-        return redirect()->route('portal.custodians.index')
+        return redirect()->route(userSide() . '.custodians.index')
             ->withSuccess('Successfully Deleted Custodian');
     }
 
@@ -111,7 +111,7 @@ class CustodianController extends Controller
             $record->delete();
         }//deleteQuietly disable deleted event
 
-        return redirect()->route('portal.custodians.index')
+        return redirect()->route(userSide() . '.custodians.index')
             ->withSuccess('Selected entries have been deleted!');
     }
 }
