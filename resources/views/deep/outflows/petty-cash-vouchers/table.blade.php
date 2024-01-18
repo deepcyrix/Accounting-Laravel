@@ -59,7 +59,7 @@
             -
             @endif
           </td>
-          <td class="text-center">{{ $pcv->created_at->diffForHumans() }}</td>
+          <td class="text-center">{{ $pcv->created_at?->diffForHumans() }}</td>
           <td class="text-center">{{ $pcv->creator_id == auser()->id? 'You': $pcv->creator->full_name }}</td>
           <td class="text-end">
             @if(!$pcv->deleted_at)

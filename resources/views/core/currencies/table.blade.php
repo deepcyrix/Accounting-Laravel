@@ -21,7 +21,7 @@
           <td>{{ $currency->name }}</td>
           <td>{{ $currency->symbol }}</td>
           <td>{{ $currency->subunit }}</td>
-          <td class="text-center">{{ $currency->created_at->diffForHumans() }}</td>
+          <td class="text-center">{{ $currency->created_at?->diffForHumans() }}</td>
           <td class="text-center">
             <span class="text-nowrap">
               <a class="me-1 update-record" data-id="{{ $currency->id }}" data-bs-toggle="offcanvas" href="#add-currency" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
@@ -64,4 +64,4 @@
       {!! $currencies->render() !!}
     </div>
 </div>
-  
+

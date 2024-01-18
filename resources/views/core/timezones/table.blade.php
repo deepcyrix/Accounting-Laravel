@@ -19,7 +19,7 @@
           <td>{{ $timezone->country }}</td>
           <td>{{ $timezone->city }}</td>
           <td>{{ $timezone->timezone }}</td>
-          <td class="text-center">{{ $timezone->created_at->diffForHumans() }}</td>
+          <td class="text-center">{{ $timezone->created_at?->diffForHumans() }}</td>
           <td class="text-center">
             <span class="text-nowrap">
               <a class="me-1 update-record" data-id="{{ $timezone->id }}" data-bs-toggle="offcanvas" href="#add-timezone" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
@@ -62,4 +62,4 @@
       {!! $timezones->render() !!}
     </div>
 </div>
-  
+

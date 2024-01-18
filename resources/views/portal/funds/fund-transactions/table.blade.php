@@ -81,7 +81,7 @@
             @endif
             <td>{{ $item->vat_input }}</td>
             <td>{{ $item->vat_output }}</td>
-            <td>{{ $item->created_at->diffForHumans() }}</td>
+            <td>{{ $item->created_at?->diffForHumans() }}</td>
             <td>
               @can('update fundtransactions')
                 <span class="text-nowrap"><a class="me-1 edit-record" data-bs-toggle="offcanvas" href="#addfundTrans"

@@ -40,7 +40,7 @@
             {{ $record->label  }}
           </td>
           <td style="max-width: 300px;" class="text-center">{{ $record->currency->name }}</td>
-          <td class="text-center">{{ $record->created_at->diffForHumans() }}</td>
+          <td class="text-center">{{ $record->created_at?->diffForHumans() }}</td>
           <td class="text-center">
             @if(!$record->deleted_at)
             <!-- Start of Index Actions -->

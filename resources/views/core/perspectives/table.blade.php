@@ -25,7 +25,7 @@
               </span>
             @endforeach
           </td>
-          <td class="text-center">{{ $perspective->created_at->diffForHumans() }}</td>
+          <td class="text-center">{{ $perspective->created_at?->diffForHumans() }}</td>
           <td class="text-center">
             <span class="text-nowrap">
               <a class="me-1 update-record" data-id="{{ $perspective->id }}" data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
@@ -68,4 +68,4 @@
       {!! $perspectives->render() !!}
     </div>
 </div>
-  
+

@@ -27,7 +27,7 @@
           <td>{{ $bankAccount->label }}</td>
           <td>{{ $bankAccount->currency->country_symbol }}</td>
           <td><a href="/deep/banking/bank-transactions?bank_account_id={{ encrypt($bankAccount->id) }}">{{ decimy(optional($bankAccount->latest_entry)->balance) }}</a></td>
-          <td class="text-center">{{ $bankAccount->created_at->diffForHumans() }}</td>
+          <td class="text-center">{{ $bankAccount->created_at?->diffForHumans() }}</td>
           <td class="text-center">
             <span class="text-nowrap">
               <a class="me-1 update-record" data-id="{{ $bankAccount->id }}" data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>

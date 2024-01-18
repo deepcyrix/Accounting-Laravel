@@ -23,7 +23,7 @@
                   <a href="#" class="heading stretched-link">{{ $entity }} {{ $activity->event }}</a>
                   <div class="text-alternate">{{ date('M j, Y h:i A', strtotime($activity->created_at)) }}</div>
                   <div class="text-muted mt-1">
-                    {{ $activity->created_at->diffForHumans() }}
+                    {{ $activity->created_at?->diffForHumans() }}
                     <p class="text-muted mt-1">
                       {{ $entity }} has been {{ $activity->description }} by <strong>{{ $activity->causer_id? $activity->causer->full_name:'system' }}</strong>
                     </p>
@@ -51,7 +51,7 @@
                   <a href="#" class="heading stretched-link pt-0">{{ $entity }} {{ $activity->event }}</a>
                   <div class="text-alternate">{{ date('M j, Y h:i A', strtotime($activity->created_at)) }}</div>
                   <div class="text-muted mt-1">
-                    {{ $activity->created_at->diffForHumans() }}
+                    {{ $activity->created_at?->diffForHumans() }}
                     <p class="text-muted mt-1">
                       {{ $entity }} has been {{ $activity->description }} by {{ $activity->causer_id? $activity->causer->full_name:'system' }}
                     </p>
@@ -81,7 +81,7 @@
                   <a href="#" class="heading stretched-link">{{ $entity }} {{ $activity->event }}</a>
                   <div class="text-alternate">{{ date('M j, Y h:i A', strtotime($activity->created_at)) }}</div>
                   <div class="text-muted mt-1">
-                    {{ $activity->created_at->diffForHumans() }}
+                    {{ $activity->created_at?->diffForHumans() }}
                     <p class="text-muted mt-1">
                       {{ $entity }} has been {{ $activity->description }} by {{ $activity->causer_id? $activity->causer->full_name:'system' }}
                     </p>

@@ -23,7 +23,7 @@
           <td>{{ $custodian->position }}</td>
           <td>{{ $custodian->email }}</td>
           <td>{{ $custodian->contact_num }}</td>
-          <td class="text-center">{{ $custodian->created_at->diffForHumans() }}</td>
+          <td class="text-center">{{ $custodian->created_at?->diffForHumans() }}</td>
           <td class="text-center">
             <span class="text-nowrap">
               <a class="me-1 update-record" data-id="{{ $custodian->id }}" data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>

@@ -23,7 +23,7 @@
           <td>{{ $custodian->position }}</td>
           <td>{{ $custodian->email }}</td>
           <td>{{ $custodian->contact_num }}</td>
-          <td class="text-center">{{ $custodian->created_at->diffForHumans() }}</td>
+          <td class="text-center">{{ $custodian->created_at?->diffForHumans() }}</td>
           <td class="text-center">
             <span class="text-nowrap">
               @can('update custodians')

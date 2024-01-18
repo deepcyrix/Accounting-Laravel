@@ -59,7 +59,7 @@
             -
             @endif
           </td>
-          <td class="text-center">{{ $chv->created_at->diffForHumans() }}</td>
+          <td class="text-center">{{ $chv->created_at?->diffForHumans() }}</td>
           <td class="text-center">{{ $chv->creator->full_name }}</td>
           <td class="text-end">
             @if(!$chv->deleted_at)

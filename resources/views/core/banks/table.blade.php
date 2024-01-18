@@ -17,7 +17,7 @@
           </td>
           <td>{{ $bank->name }}</td>
           <td>{{ $bank->alias }}</td>
-          <td class="text-center">{{ $bank->created_at->diffForHumans() }}</td>
+          <td class="text-center">{{ $bank->created_at?->diffForHumans() }}</td>
           <td class="text-center">
             <span class="text-nowrap">
               <a class="me-1 update-record" data-id="{{ $bank->id }}" data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
@@ -60,4 +60,4 @@
       {!! $banks->render() !!}
     </div>
 </div>
-  
+

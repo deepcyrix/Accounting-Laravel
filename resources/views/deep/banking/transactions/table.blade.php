@@ -72,7 +72,7 @@
         @endif
         <td>{{ $item->vat_input }}</td>
         <td>{{ $item->vat_output }}</td>
-        <td>{{ $item->created_at->diffForHumans() }}</td>
+        <td>{{ $item->created_at?->diffForHumans() }}</td>
         <td>
           @can('update banktransactions')
           <span class="text-nowrap">

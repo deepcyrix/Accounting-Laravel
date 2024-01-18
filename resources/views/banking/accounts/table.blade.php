@@ -28,7 +28,7 @@
           <td>{{ $bankAccount->currency?->country_symbol }}</td>
           {{-- <td class="text-end"><a href="/portal/banking/bank-transactions?bank_account_id={{ encrypt($bankAccount->id) }}">{{ decimy($bankAccount->latest_entry?->balance) }}</a></td> --}}
           <td class="text-end"><a href="{{ route(userside(). '.bank-transactions.index', encrypt($bankAccount->id)) }}">{{ decimy($bankAccount->latest_entry?->balance) }}</a></td>
-          <td class="text-center">{{ $bankAccount->created_at->diffForHumans() }}</td>
+          <td class="text-center">{{ $bankAccount->created_at?->diffForHumans() }}</td>
           <td class="text-center">
             <span class="text-nowrap">
               @can('update bankaccounts')

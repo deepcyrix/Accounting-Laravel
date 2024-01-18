@@ -297,7 +297,7 @@ class FundTransactionController extends Controller
                 $dataItem['confirmed_beb'] = $fundTran->confirmedBeb();
                 $dataItem['with_fund_statement'] = $fundTran->hasFundStatement();
                 $dataItem['fund_statement_file'] = $fundTran->hasFundStatementFile();
-                $dataItem['created_at'] = $fundTran->created_at->diffForHumans();
+                $dataItem['created_at'] = $fundTran->created_at?->diffForHumans();
                 $dataItem['vaultInCode'] = $fundTran->vaultInCode;
                 $data[] = $dataItem;
             }

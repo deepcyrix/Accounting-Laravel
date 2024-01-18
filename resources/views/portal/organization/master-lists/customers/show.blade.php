@@ -164,7 +164,7 @@
                         </td>
                         <td>{{ $record->ptd }}</td>
                         <td>{{ $record->total }}</td>
-                        <td class="text-center">{{ $record->created_at->diffForHumans() }}</td>
+                        <td class="text-center">{{ $record->created_at?->diffForHumans() }}</td>
                       </tr>
                     @endforeach
                     @empty

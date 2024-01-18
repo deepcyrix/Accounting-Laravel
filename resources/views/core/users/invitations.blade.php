@@ -20,7 +20,7 @@
                 <table class="table table-border table-striped datatable zero-configuration filter_table">
                     <thead class="text-md-center">
                         <tr>
-                            <th><input class="form-check-input m-0 align-middle checkAll" 
+                            <th><input class="form-check-input m-0 align-middle checkAll"
                               type="checkbox" aria-label="Select all records"></th>
                             <th>Name</th>
                             <th>Email</th>
@@ -34,14 +34,14 @@
                       @foreach ($invitations as $invitation)
                         <tr>
                           <td>
-                            <input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select invoice" 
+                            <input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select invoice"
                             value="{{ $invitation->id }}">
                         </td>
                           <td>{{ $invitation->first_name }} {{ $invitation->last_name }}</td>
                           <td>{{ $invitation->email }}</td>
                           <td>{{ $invitation->token }}</td>
                           <td>{{ $invitation->role }}</td>
-                          <td>{{ $invitation->created_at->diffForHumans() }}</td>
+                          <td>{{ $invitation->created_at?->diffForHumans() }}</td>
                           <td>
                             <div class="dropdown">
                               <button class="btn dropdown-toggle align-text-top" data-bs-boundary="viewport" data-bs-toggle="dropdown">Actions</button>
@@ -51,7 +51,7 @@
                                 data-bs-toggle="modal"
                                 data-bs-target="#modal-resend"
                                 data-url="{{ route('core.invitations.resend', $invitation->token) }}">
-                                <i class="ti ti-repeat me-2"></i> Resend 
+                                <i class="ti ti-repeat me-2"></i> Resend
                                 </a>
                                 <a class="dropdown-item"
                                 data-bs-toggle="modal"
@@ -65,7 +65,7 @@
                               data-bs-toggle="modal"
                               data-bs-target="#modal-resend"
                               data-url="{{ route('core.invitations.resend', $invitation->token) }}">
-                              Resend 
+                              Resend
                             </a>
                             <a href="#" class="btn btn-danger"
                               data-bs-toggle="modal"
@@ -108,7 +108,7 @@
         <h3 class="mt-3">Are you sure?</h3>
         <div class="text-muted">Do you really want to <b>resend</b> user invitation?</div>
         </div>
-        
+
       </div>
       <div class="modal-footer">
         <div class="w-100">
@@ -144,7 +144,7 @@
         <h3 class="mt-3">Are you sure?</h3>
         <div class="text-muted">Do you really want to <b>resend ALL</b> user invitation?</div>
         </div>
-        
+
       </div>
       <div class="modal-footer">
         <div class="w-100">

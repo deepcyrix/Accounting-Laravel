@@ -21,7 +21,7 @@
           <td>{{ date('M j, Y', strtotime($balance->date)) }}</td>
           <td class="text-end">{{ $balance->balance }}</td>
           <td class="text-center">{{ $balance->status }}</td>
-          <td class="text-center">{{ $balance->created_at->diffForHumans() }}</td>
+          <td class="text-center">{{ $balance->created_at?->diffForHumans() }}</td>
           <td class="text-center">
             <span class="text-nowrap">
               @can('update bankaccounts')

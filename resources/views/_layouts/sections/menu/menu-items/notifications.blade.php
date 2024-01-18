@@ -30,7 +30,7 @@
         </div>
         <div class="col-auto">
           <div class="text-muted fs-5 float-end">
-            {{ $notification->created_at->diffForHumans() }}
+            {{ $notification->created_at?->diffForHumans() }}
           </div>
           <div class=" fs-5">
             <a href="#" class="mark-as-read float-end" data-id="{{ $notification->id }}">Mark as read</a>
