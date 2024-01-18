@@ -197,6 +197,7 @@
       </div>
     </div>
   </div>
+@include('_partials.validation-js')
 @endsection
 
 @section('modals')

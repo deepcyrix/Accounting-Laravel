@@ -1,16 +1,19 @@
 <script>
   (function () {
     'use strict'
-
     var forms = document.querySelectorAll('.needs-validation');
     Array.prototype.slice.call(forms)
       .forEach(function (form) {
         form.addEventListener('submit', function (event) {
+          var ajax = $(this).data('ajax');
           if (!form.checkValidity()) {
             event.preventDefault();
           }
           else{
-            form.submit();
+            if(!ajax){
+              form.submit();
+            }
+            
           }
           form.classList.add('was-validated')
           //Remove existing custom style tags

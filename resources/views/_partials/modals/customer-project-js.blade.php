@@ -354,40 +354,91 @@
   });
 
   $(document).ready(function() {
+    // $('#create-customer-form').submit(function(event) {
+    //   event.preventDefault();
+    //   var form = $(this);
+    //   var formData = new FormData(form[0]);
+    //   var submitBtn = $('#form-submit-btn');
+    //   $.ajax({
+    //     url: form.attr('action'),
+    //     type: 'POST',
+    //     data: formData,
+    //     processData: false,
+    //     contentType: false,
+    //     success: function(response) {
+    //       $('#modal-create').modal('hide');
+    //       const customer_id = response.customer_edit_id;
+    //       custElmt.empty();
+    //       custElmt.append('<option value=""></option>');
+    //       loadInitialData();
+    //       if(customer_id){
+    //         setDefaultCustomer(customer_id);
+    //         getProjects(customer_id);
+    //         setProjectFromModel();
+    //       }
+
+    //       form[0].reset();
+    //       toastr.success('' + response.message, 'Success!', {
+    //         "progressBar": true
+    //       });
+    //     },
+    //     error: function(xhr, status, error) {
+    //       toastr.error('' + xhr.responseJSON.message, 'Error!', {
+    //         "progressBar": true
+    //       });
+    //     }
+    //   });
+    // });
     $('#create-customer-form').submit(function(event) {
       event.preventDefault();
       var form = $(this);
-      var formData = new FormData(form[0]);
-      var submitBtn = $('#form-submit-btn');
-      $.ajax({
-        url: form.attr('action'),
-        type: 'POST',
-        data: formData,
-        processData: false,
-        contentType: false,
-        success: function(response) {
-          $('#modal-create').modal('hide');
-          const customer_id = response.customer_edit_id;
-          custElmt.empty();
-          custElmt.append('<option value=""></option>');
-          loadInitialData();
-          if(customer_id){
-            setDefaultCustomer(customer_id);
-            getProjects(customer_id);
-            setProjectFromModel();
-          }
+      // Check if the form is valid
+      if (form[0].checkValidity() === false) {
+        event.preventDefault();
+      }
+      else{
+        var formData = new FormData(form[0]);
+        var submitBtn = $('#form-submit-btn');
+        $.ajax({
+          url: form.attr('action'),
+          type: 'POST',
+          data: formData,
+          processData: false,
+          contentType: false,
+          success: function(response) {
+            $('#modal-create').modal('hide');
+            const customer_id = response.customer_edit_id;
+            custElmt.empty();
+            custElmt.append('<option value=""></option>');
+            loadInitialData();
+            if(customer_id){
+              setDefaultCustomer(customer_id);
+              getProjects(customer_id);
+              setProjectFromModel();
+            }
 
-          form[0].reset();
-          toastr.success('' + response.message, 'Success!', {
-            "progressBar": true
-          });
-        },
-        error: function(xhr, status, error) {
-          toastr.error('' + xhr.responseJSON.message, 'Error!', {
-            "progressBar": true
-          });
-        }
-      });
+            form[0].reset();
+            // toastr.success('' + response.message, 'Success!', {
+            //   "progressBar": true
+            // });
+            let alert = document.getElementById("alert-success")
+            alert.classList.remove("d-none");
+            document.getElementById("success-msg").innerHTML = response.message;
+          },
+          error: function(xhr, status, error) {
+            $('#modal-create').modal('hide');
+            // toastr.error('' + xhr.responseJSON.message, 'Error!', {
+            //   "progressBar": true
+            // });
+            let alert = document.getElementById("alert")
+            alert.classList.remove("d-none");
+            document.getElementById("error-msg").innerHTML = xhr.responseJSON.message;
+          }
+        });
+
+      }
+      // Trigger Bootstrap form validation
+      form.addClass('was-validated');
     });
   });
 
@@ -408,39 +459,93 @@
       });
     });
 
+    // $('#project-create-form').submit(function(event) {
+    //   event.preventDefault();
+    //   var form = $('#project-create-form');
+    //   var formData = new FormData(this);
+    //   $.ajax({
+    //     url: form.attr('action'),
+    //     type: 'POST',
+    //     data: formData,
+    //     processData: false,
+    //     contentType: false,
+    //     success: function(response) {
+    //       $('#project-create-modal').modal('hide');
+    //       $('#project-create-form')[0].reset();
+    //       toastr.success(''+response.message, 'Success!', { "progressBar": true });
+
+    //       const project_id = response.project.id;
+    //       const customer_id = response.project.customer_id;
+
+    //       projElmt.empty();
+    //       if(customer_id){
+    //         getProjects(customer_id);
+    //         setDefaultProject(project_id);
+    //       }
+    //     },
+    //     complete: function ()
+    //     {
+    //       $('#project-submit-btn').html('Create Project')
+    //       $('#project-title').html('Create Project')
+    //     },
+    //     error: function(xhr, status, error) {
+    //       toastr.error(''+xhr.responseText, 'Error!', { "progressBar": true });
+    //     }
+    //   });
+    // });
+
     $('#project-create-form').submit(function(event) {
       event.preventDefault();
       var form = $('#project-create-form');
-      var formData = new FormData(this);
-      $.ajax({
-        url: form.attr('action'),
-        type: 'POST',
-        data: formData,
-        processData: false,
-        contentType: false,
-        success: function(response) {
-          $('#project-create-modal').modal('hide');
-          $('#project-create-form')[0].reset();
-          toastr.success(''+response.message, 'Success!', { "progressBar": true });
+      // Check if the form is valid
+      if (form[0].checkValidity() === false) {
+        console.log("invalid")
+        event.preventDefault();
+      }
+      else{
+        console.log("valid")
+        var formData = new FormData(form[0]);
+        $.ajax({
+          url: form.attr('action'),
+          type: 'POST',
+          data: formData,
+          processData: false,
+          contentType: false,
+          success: function(response) {
+            $('#project-create-modal').modal('hide');
+            $('#project-create-form')[0].reset();
+            // toastr.success(''+response.message, 'Success!', { "progressBar": true });
+            let alert = document.getElementById("alert-success")
+            alert.classList.remove("d-none");
+            document.getElementById("success-msg").innerHTML = response.message;
+            
 
-          const project_id = response.project.id;
-          const customer_id = response.project.customer_id;
+            const project_id = response.project.id;
+            const customer_id = response.project.customer_id;
 
-          projElmt.empty();
-          if(customer_id){
-            getProjects(customer_id);
-            setDefaultProject(project_id);
+            projElmt.empty();
+            if(customer_id){
+              getProjects(customer_id);
+              setDefaultProject(project_id);
+            }
+          },
+          complete: function ()
+          {
+            $('#project-submit-btn').html('Create Project')
+            $('#project-title').html('Create Project')
+          },
+          error: function(xhr, status, error) {
+            $('#project-create-modal').modal('hide');
+            // toastr.error(''+xhr.responseText, 'Error!', { "progressBar": true });
+            let alert = document.getElementById("alert")
+            alert.classList.remove("d-none");
+            document.getElementById("error-msg").innerHTML = xhr.responseText;
           }
-        },
-        complete: function ()
-        {
-          $('#project-submit-btn').html('Create Project')
-          $('#project-title').html('Create Project')
-        },
-        error: function(xhr, status, error) {
-          toastr.error(''+xhr.responseText, 'Error!', { "progressBar": true });
-        }
-      });
+        });
+
+      }
+      // Trigger Bootstrap form validation
+      form.addClass('was-validated');
     });
   // End Modal related
   </script>

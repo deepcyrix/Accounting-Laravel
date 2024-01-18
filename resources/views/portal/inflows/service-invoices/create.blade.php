@@ -292,6 +292,7 @@
     </div>
   </div>
 </div>
+@include('_partials.validation-js')
 @endsection
 
 @section('modals')
@@ -327,7 +328,6 @@
 
 @section('page-scripts')
 @include('_partials.jshelpers.strings')
-@include('_partials.validation-js')
 @include('_partials.signatories.create-page-js', [
   'module' => 'service-invoices'
 ])

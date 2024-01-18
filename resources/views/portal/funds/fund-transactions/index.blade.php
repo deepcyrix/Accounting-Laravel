@@ -186,6 +186,11 @@
       // ==
       // ======================================================================== -->
     {{-- @if($latestAcct->hasBeginningEntry()) --}}
+    <div class="d-flex justify-content-end">
+      <div style="width: 442px">
+      @include('_partials.alert')
+      </div>
+    </div>
     <div class="dip-link col-md-6 mb-3 d-flex align-items-stretch">
       <div class="card dip-item w-100">
         <div class="card-body d-flex flex-column">
@@ -213,7 +218,6 @@
     <!-- ========================================================================
       // == END
       // ======================================================================== -->
-
     <div class="dip-link col-md-6 mb-3 d-flex align-items-stretch">
       <div class="card dip-item w-100">
         <div class="card-body d-flex flex-column">
@@ -350,7 +354,7 @@
     <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
   </div>
   <div class="offcanvas-body">
-    <form action="" id="update-form" method="POST" enctype="multipart/form-data">
+    <form action="" class="needs-validation" novalidate id="update-form" method="POST" enctype="multipart/form-data">
       @csrf
       @method('PATCH')
       <input type="hidden" name="fund_account_id" value="{{ $latestAcct->id }}">
@@ -368,23 +372,38 @@
             name="date"
             id="date"
             required value="{{ date('Y-m-d') }}">
+            @include('_partials.validation', [
+              'invalid' => 'enter transaction date'
+            ])
         </div>
       </div>
       <div class="mb-3">
         <label class="form-label required">Description</label>
-         <textarea class="form-control" name="desc" rows="2" placeholder="Description"></textarea>
+         <textarea class="form-control" name="desc" rows="2" placeholder="Description" required></textarea>
+         @include('_partials.validation', [
+          'invalid' => 'enter description'
+         ])
       </div>
       <div class="mb-3" id="withdrawal-div" style="display: none;">
         <label class="form-label required">Withdrawal</label>
-        <input type="number" id="withdrawal-field" step="0.1" class="form-control" name="withdrawal" placeholder="Withdrawal">
+        <input type="number" id="withdrawal-field" step="0.1" class="form-control" name="withdrawal" placeholder="Withdrawal" required>
+        @include('_partials.validation', [
+          'invalid' => 'enter widthdrawal'
+        ])
       </div>
       <div class="mb-3" id="deposit-div" style="display: none;">
         <label class="form-label required">Deposit</label>
-        <input type="number" id="deposit-field" step="0.1" class="form-control" name="deposit" placeholder="Deposit">
+        <input type="number" id="deposit-field" step="0.1" class="form-control" name="deposit" placeholder="Deposit" required>
+        @include('_partials.validation', [
+          'invalid' => 'enter toggle Deposit'
+        ])
       </div>
       <div class="mb-3">
         <label class="form-label required">Balance</label>
-        <input type="number" step="0.1" id="balance" class="form-control" name="balance" placeholder="Balance">
+        <input type="number" step="0.1" id="balance" class="form-control" name="balance" placeholder="Balance" required>
+        @include('_partials.validation', [
+          'invalid' => 'enter balance'
+        ])
       </div>
       <div class="mb-3">
         <label class="form-label">Remarks</label>
