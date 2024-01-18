@@ -2,7 +2,7 @@
 
 use App\Http\Controllers\Funding\CustodianController;
 use App\Http\Controllers\Funding\FundAccountController;
-use App\Http\Controllers\Deep\Funds\FundTransactionController;
+use App\Http\Controllers\Funding\FundTransactionController;
 use Illuminate\Support\Facades\Route;
 
 Route::group(['prefix'=>'deep/funds', 'middleware'=> ['type:deepend',

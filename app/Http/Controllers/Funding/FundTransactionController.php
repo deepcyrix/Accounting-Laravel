@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Http\Controllers\Deep\Funds;
+namespace App\Http\Controllers\Funding;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Deep\FundTransactionStoreRequest;
-use App\Http\Requests\Deep\FundTransactionUpdateRequest;
+use App\Http\Requests\FundTransactionStoreRequest;
+use App\Http\Requests\FundTransactionUpdateRequest;
 use App\Models\Funds\FundAccount;
 use App\Models\Funds\FundBalance;
 use App\Models\Funds\FundStatement;
@@ -27,18 +27,26 @@ class FundTransactionController extends Controller
         $breadcrumbs = [
             ['link' => '/', 'name'=>'Home'],
             ['name' => $organization->name],
-            ['link' => '/deep/funds/fund-transactions', 'name' => 'Fund Accounts'],
+            ['link' => route(userside() .'.fund-transactions.index'), 'name' => 'Fund Accounts'],
             ['name' => 'Fund Transactions'],
         ];
 
-        $latestAcct = FundAccount::organizationWide()->latest()->first();
-        if (!$latestAcct) {
-            return redirect()->route('deep.fund-accounts.index')
-            ->with('info', 'Please create Fund Account first..');
+        if ($request->get('id') == null) {
+            $latestAcct = FundAccount::organizationWide()->latest()->first();
+
+            if (!$latestAcct) {
+                return redirect()->route(userside().'.fund-accounts.index')
+                ->with('info', 'Please create Fund Account first..');
+            } else {
+                return redirect()->route(userside().'.fund-transactions.index', ['id' => encrypt($latestAcct->id)]);
+            }
         }
 
-        if ($request->has('fund_account_id')) {
-            $latestAcct = FundAccount::find(decrypt($request->fund_account_id));
+        $latestAcct = FundAccount::find(decrypt($request->get('id')));
+
+        if (!$latestAcct) {
+            return redirect()->route(userside().'.fund-accounts.index')
+                ->with('info', 'Error fund id is not found..');
         }
 
         if ($latestAcct->balances()->count() > 1) {
@@ -50,13 +58,30 @@ class FundTransactionController extends Controller
         }
 
         $fundAcctId = $latestAcct->id;
-        $year = date('Y');
-
         $fundAccounts = FundAccount::organizationWide()->get();
 
+        $year = $request->get('year', date('Y'));
+        $search = $request->get('search', '');
+        $perPage = $request->get('perPage', 20);
+        $fundTransactions = FundTransaction::query()
+            ->organizationWide()
+            ->sortable()
+            ->whereFundAccountId($fundAcctId)
+            ->whereYear('date', $year)
+            ->search($search)
+            ->orderBy('date', 'desc')
+            ->paginate($perPage)
+            ->withQueryString();
+
+        $fundTransactions->setCollection($fundTransactions->groupBy('viewDate'));
+
+        if ($request->ajax()) {
+            return view('funding.fund-transactions.table', ['fundTransactions' => $fundTransactions]);
+        }
+
         return view(
-            'deep.funds.fund-transactions.index',
-            compact('breadcrumbs', 'organization', 'fundAccounts', 'latestAcct', 'acctDate', 'acctBalance', 'year')
+            'funding.fund-transactions.index',
+            compact('breadcrumbs', 'organization', 'fundAccounts', 'latestAcct', 'acctDate', 'acctBalance', 'year', 'fundTransactions')
         );
     }
 
@@ -150,7 +175,7 @@ class FundTransactionController extends Controller
                 storeSftpFile($path, $file);
 
                 $media = new MediaFile([
-                    'name' => $filename,
+                    'name' => $basicName,
                     'uuid' => $uuid,
                     'attachment' => $path,
                     'type' => 'ff',
@@ -196,7 +221,7 @@ class FundTransactionController extends Controller
                 storeSftpFile($path, $file);
 
                 $media = new MediaFile([
-                    'name' => $filename,
+                    'name' => $basicName,
                     'uuid' => $uuid,
                     'attachment' => $path,
                     'type' => 'ff',
@@ -212,7 +237,7 @@ class FundTransactionController extends Controller
         $fb->balance = $request->balance;
         $fb->save();
 
-        return redirect()->route('deep.fund-transactions.index')
+        return redirect()->route(userside().'.fund-transactions.index')
             ->withSuccess('Successfully Updated Fund Transaction');
     }
 
@@ -222,9 +247,7 @@ class FundTransactionController extends Controller
 
         FundTransaction::findOrFail($id)->delete();
 
-        return redirect()
-            ->route('deep.fund-transactions.index')
-            ->withSuccess('Successfully Deleted Fund Transaction');
+        return redirect()->route(userside().'.fund-transactions.index')->with('success', 'Successfully Deleted Fund Transaction');
     }
 
     public function batchDelete(Request $request)
@@ -244,7 +267,7 @@ class FundTransactionController extends Controller
             $bt->delete();
         }
 
-        return redirect()->route('deep.fund-transactions.index')
+        return redirect()->route(userside().'.fund-transactions.index')
             ->with('success', 'Selected entries have been deleted!');
     }
 
@@ -349,11 +372,13 @@ class FundTransactionController extends Controller
 
                 if (request()->hasFile('entity_upload_file')) {
                     $file = request()->file('entity_upload_file');
-                    $filename = $bt->organization->code . '/fund-transactions/sf/' . $basicName;
+                    $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
+                    $filename = $bt->organization->code . '/fund-transactions/ff/' . $basicName;
                     $path = $filename;
                     storeSftpFile($path, $file);
+
                     $media = new MediaFile([
-                        'name' => $filename,
+                        'name' => $basicName,
                         'uuid' => $uuid,
                         'attachment' => $path,
                         'type' => 'sf',
@@ -410,12 +435,12 @@ class FundTransactionController extends Controller
                 if (request()->hasFile('entity_upload_file')) {
                     $file = request()->file('entity_upload_file');
                     $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
-                    $filename = $bt->organization->code . '/fund-statements/sf/' . $basicName;
+                    $filename = $bt->organization->code . '/source-docs/ff/' . $basicName;
                     $path = $filename;
                     storeSftpFile($path, $file);
 
                     $media = new MediaFile([
-                        'name' => $filename,
+                        'name' => $basicName,
                         'uuid' => $uuid,
                         'attachment' => $path,
                         'type' => 'sf',
@@ -569,9 +594,9 @@ class FundTransactionController extends Controller
                 return $fundTransaction;
             });
 
-            return redirect()
-                ->route('deep.fund-transactions.index', $request->fund_account_id)
-                ->withSuccess('Fund Transaction data has been imported! Existing entries were updated!');
+            session()->flash('success', 'Fund Transaction data has been imported! Existing entries were updated!');
+
+            return redirect()->route(userside().'.fund-transactions.index', $request->fund_account_id);
         }
     }
 }
