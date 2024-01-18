@@ -5,7 +5,6 @@ use App\Http\Controllers\Deep\CompanyController;
 use App\Http\Controllers\Deep\ExcelController;
 use App\Http\Controllers\Deep\InvitationController;
 use App\Http\Controllers\Deep\MediaController as DeepMediaController;
-use App\Http\Controllers\Deep\OrganizationController;
 use App\Http\Controllers\Deep\OrganizationProfileController;
 use App\Http\Controllers\Deep\OrganizationRoleController;
 use App\Http\Controllers\Deep\OrganizationUserController;
@@ -29,12 +28,6 @@ Route::group(['prefix'=>'deep', 'middleware'=> ['type:deepend', 'auth', 'verifie
     Route::get('/platform/{uuid}/logo', [PlatformController::class, 'retrieve'])->name('platforms.retrieve');
 
     Route::resource('media-files', DeepMediaController::class)->except(['create', 'edit']);
-
-    Route::get('/organization/{uuid}/logo', [OrganizationController::class, 'retrieve'])->name('organizations.retrieve');
-    Route::post('/organizations/batch-delete', [OrganizationController::class, 'batchDelete'])->name('organizations.batchDelete');
-    Route::get('/organizations/{uuid}/sub-orgs', [OrganizationController::class, 'showSubOrgs'])->name('organizations.sub-orgs');
-    Route::get('/organizations/{uuid}/subscribe-apps', [OrganizationController::class, 'showSubApps'])->name('organizations.sub-apps');
-    Route::resource('organizations', OrganizationController::class)->except(['create'])->middleware(['auth', 'verified']);
 
     Route::resource('/organization/{uuid}/org-users', OrganizationUserController::class)->only(['index']);
     Route::resource('/organization/{uuid}/org-roles', OrganizationRoleController::class)->only(['index', 'create']);
