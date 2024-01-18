@@ -1,4 +1,4 @@
-@extends('_layouts.portal')
+@extends('_layouts.'.userside())
 
 @section('title', 'Fund Accounts')
 
@@ -31,7 +31,7 @@
 <div class="container-fluid">
   @widget('fund_account')
   <div id="tag_container">
-    @include('portal.funds.fund-accounts.table')
+    @include('funding.fund-accounts.table')
   </div>
 </div>
 @endsection
@@ -126,7 +126,7 @@
 @endsection
 
 @section('modals')
-@include('_partials.modals.batch-delete', ['url' => route('portal.fund-accounts.batchDelete')])
+@include('_partials.modals.batch-delete', ['url' => route(userside().'.fund-accounts.batchDelete')])
 @include('_partials.modals.delete', ['entity' => 'Fund'])
 @endsection
 
@@ -154,7 +154,7 @@
 
 <script>
   $(document).on('click', '.store-record', function () {
-    var url = route('portal.fund-accounts.store');
+    var url = route('{{ userside() }}' + '.fund-accounts.store');
     var offcanvas = $('#offcanvas-form');
 
     $('#form-title').text('Add Fund Account');
@@ -179,13 +179,13 @@
   $(document).on('click', '.update-record', function () {
     var mod_id = $(this).data('id');
     var offcanvas = $('#offcanvas-form');
-    var url = route('portal.fund-accounts.update', mod_id);
+    var url = route('{{ userside() }}' + '.fund-accounts.update', mod_id);
 
     $('#form-title').text('Edit Fund Account');
     offcanvas.attr('action', url);
     offcanvas.find('input[name=_method]').val('PATCH');
 
-    $.get(route('portal.fund-accounts.edit', mod_id), function (data) {
+    $.get(route('{{ userside() }}' + '.fund-accounts.edit', mod_id), function (data) {
       offcanvas.find('#custodian_id').val(data[0].custodian_id).trigger('change');
       offcanvas.find('#category').val(data[0].category).attr('selected', 'selected');
       offcanvas.find('#label').val(data[0].label);

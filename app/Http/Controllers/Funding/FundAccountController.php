@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Portal\Funds;
+namespace App\Http\Controllers\Funding;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\FundAccountStoreRequest;
@@ -39,11 +39,11 @@ class FundAccountController extends Controller
         $custodians = Custodian::select('id', 'name')->get();
 
         if ($request->ajax()) {
-            return view('portal.funds.fund-accounts.table', compact('fundAccounts'));
+            return view('funding.fund-accounts.table', compact('fundAccounts'));
         }
 
         return view(
-            'portal.funds.fund-accounts.index',
+            'funding.fund-accounts.index',
             compact('breadcrumbs', 'fundAccounts', 'currencies', 'custodians')
         );
     }
@@ -75,7 +75,7 @@ class FundAccountController extends Controller
                 'remarks' => 'beginning balance',
             ]);
 
-        return redirect()->route('portal.fund-transactions.index')
+        return redirect()->route(userside().'.fund-transactions.index')
             ->withSuccess('Successfully Created Fund Account');
     }
 
@@ -102,7 +102,7 @@ class FundAccountController extends Controller
         $fa->custodian_id = $request->custodian_id;
         $fa->save(); //saveQuietly() if want to disable update event
 
-        return redirect()->route('portal.fund-accounts.index')
+        return redirect()->route(userside().'.fund-accounts.index')
             ->withSuccess('Successfully Updated Fund Account');
     }
 
@@ -112,7 +112,7 @@ class FundAccountController extends Controller
 
         FundAccount::findOrFail($id)->delete(); //deleteQuietly disable deleted event
 
-        return redirect()->route('portal.fund-accounts.index')
+        return redirect()->route(userside().'.fund-accounts.index')
             ->withSuccess('Successfully Deleted Fund Account');
     }
 
@@ -133,7 +133,7 @@ class FundAccountController extends Controller
             $record->delete();
         }//deleteQuietly disable deleted event
 
-        return redirect()->route('portal.fund-accounts.index')
+        return redirect()->route(userside().'.fund-accounts.index')
             ->withSuccess('Selected entries have been deleted!');
     }
 

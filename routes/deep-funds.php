@@ -1,7 +1,7 @@
 <?php
 
 use App\Http\Controllers\Funding\CustodianController;
-use App\Http\Controllers\Deep\Funds\FundAccountController;
+use App\Http\Controllers\Funding\FundAccountController;
 use App\Http\Controllers\Deep\Funds\FundTransactionController;
 use Illuminate\Support\Facades\Route;
 
