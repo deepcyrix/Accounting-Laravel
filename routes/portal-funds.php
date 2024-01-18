@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Controllers\Portal\Funds\CustodianController;
+use App\Http\Controllers\Funding\CustodianController;
 use App\Http\Controllers\Portal\Funds\FundAccountController;
 use App\Http\Controllers\Portal\Funds\FundTransactionController;
 use Illuminate\Support\Facades\Route;
