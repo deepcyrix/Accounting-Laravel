@@ -116,15 +116,16 @@ class ProjectController extends Controller
             $termDrafts->push($record);
         }
 
-        $allInvoices = collect([]);
-        foreach ($project->invoices()?->where('category', '!=', 'progress-billing')->get() as $inv) {
-            $invoice = $inv;
-            $status = $invoice?->currentStatus()->name;
-            $record = [
-                'invoice' => $invoice,
-                'status' => $status,
-            ];
-            $allInvoices->push($record);
+        $allInvoices = $project
+            ->invoices()
+            ?->where('category', '!=', 'progress-billing')
+            ->orderBy('code','desc')
+            ->paginate(10);
+
+        if ($request->ajax()) {
+            return view('portal.organization.master-lists.projects.table-invoice-show', compact(
+                'allInvoices',
+            ));
         }
 
         return view('portal.organization.master-lists.projects.show', compact(
