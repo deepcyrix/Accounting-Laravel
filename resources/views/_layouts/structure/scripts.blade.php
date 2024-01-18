@@ -46,7 +46,10 @@ crossorigin="anonymous"></script>
 
 @if($message = session('success'))
 	<script type="text/javascript">
-		toastr.success('{{ $message }}', 'Success!', { "progressBar": true });
+		// toastr.success('{{ $message }}', 'Success!', { "progressBar": true });
+    let alert = document.getElementById("alert-success")
+      alert.classList.remove("d-none");
+      document.getElementById("success-msg").innerHTML = '{{ $message }}'
 	</script>
 @endif
 

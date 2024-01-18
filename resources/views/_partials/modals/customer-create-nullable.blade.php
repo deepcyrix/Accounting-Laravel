@@ -5,7 +5,7 @@
         <h5 class="modal-title">Create Customer with Address</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
-      <form class="needs-validation" novalidate id="create-customer-form" method="POST" enctype="multipart/form-data">
+      <form class="needs-validation" data-ajax="true" novalidate id="create-customer-form" method="POST" enctype="multipart/form-data">
         @csrf
         @method('POST')
         <div class="modal-body">

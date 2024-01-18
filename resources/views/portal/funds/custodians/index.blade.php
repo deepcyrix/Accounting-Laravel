@@ -29,6 +29,11 @@
 
 @section('content')
 <div class="container-fluid">
+  <div class="d-flex justify-content-end">
+    <div style="width: 442px">
+    @include('_partials.alert')
+    </div>
+  </div>
   <div id="tag_container">
     @include('portal.funds.custodians.table')
   </div>
