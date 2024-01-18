@@ -34,7 +34,7 @@
 @endsection
 
 @section('modals')
-@include('_partials.modals.batch-delete', ['url' => route('deep.organizations.batchDelete')])
+{{-- @include('_partials.modals.batch-delete', ['url' => route('deep.modules.batchDelete')]) --}}
 @include('_partials.modals.delete', ['entity' => 'Module'])
 @endsection
 

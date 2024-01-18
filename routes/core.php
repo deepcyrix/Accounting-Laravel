@@ -17,7 +17,6 @@ use App\Http\Controllers\Core\ProjectController;
 use App\Http\Controllers\Core\RoleController;
 use App\Http\Controllers\Core\SignatoryController;
 use App\Http\Controllers\Core\TaxCodeController;
-use App\Http\Controllers\Core\TimezoneController;
 use App\Http\Controllers\Core\VendorController;
 use App\Http\Controllers\Core\VerbController;
 use App\Http\Controllers\HomeController;
