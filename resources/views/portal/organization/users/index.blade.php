@@ -50,6 +50,9 @@
                 @include('_partials.forms.search')
               </div>
               <div class="col-auto ms-auto">
+                <a href="{{ route('portal.organization.invitations.index') }}" class="btn btn-outline-primary">
+                  Invited Users
+                </a>
                 <a data-bs-toggle="modal" href="#editUser" role="button"
                   href="#" class="btn btn-primary store-record">
                     <i class="ti ti-user-plus icon"></i>

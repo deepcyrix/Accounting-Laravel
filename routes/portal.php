@@ -7,6 +7,7 @@ use App\Http\Controllers\Portal\Organization\ContractFileController;
 use App\Http\Controllers\Portal\Organization\ContractTermController;
 use App\Http\Controllers\Portal\Organization\CustomerController;
 use App\Http\Controllers\Portal\Organization\DataController;
+use App\Http\Controllers\Portal\Organization\InvitationController;
 use App\Http\Controllers\Portal\Organization\MasterListController;
 use App\Http\Controllers\Portal\Organization\ProfileController;
 use App\Http\Controllers\Portal\Organization\ProjectController;
@@ -40,6 +41,16 @@ Route::group(['prefix'=>'portal', 'middleware'=> ['type:clientend',
         /*
          * Organization User Management
          */
+        Route::controller(InvitationController::class)->prefix('invitations')
+        ->name('invitations.')->group(function () {
+            Route::post('batch-delete', 'batchDelete')->name('batchDelete');
+            Route::post('resend/{id}', 'resend')->name('resend');
+            Route::post('process', 'process')->name('process');
+            Route::post('batch-delete', 'batchDelete')->name('batchDelete');
+        });
+        Route::resource('invitations', InvitationController::class)
+            ->only(['index', 'destroy']);
+
         Route::get('/users', [OrganizationUserController::class, 'index'])->name('users');
         Route::post('/users/invitation', [OrganizationUserController::class, 'process'])->name('users.process');
         Route::get('/users/{user}/edit', [OrganizationUserController::class, 'edit'])->name('users.edit');

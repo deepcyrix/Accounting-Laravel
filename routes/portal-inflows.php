@@ -21,7 +21,6 @@ Route::group(['prefix'=>'portal/inflows', 'middleware'=> ['web', 'type:clientend
 
     Route::controller(SalesOrderController::class)->prefix('sales-orders')
         ->name('sales-orders.')->group(function () {
-            Route::post('batch-delete', 'batchDelete')->name('batchDelete');
             Route::post('{cipher}/submit', 'submit')->name('submit');
             Route::post('{cipher}/upload', 'upload')->name('upload');
             Route::post('{cipher}/approve', 'approve')->name('approve');
