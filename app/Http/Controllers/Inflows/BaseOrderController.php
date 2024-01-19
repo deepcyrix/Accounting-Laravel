@@ -327,6 +327,7 @@ class BaseOrderController extends Controller
             ]);
             $order->statusFlags()->save($status);
             tracelog($order, 'sent to client for review');
+            Notification::send($order->creator, new StatusChangedNotification($order));
         }
 
         return redirect()
