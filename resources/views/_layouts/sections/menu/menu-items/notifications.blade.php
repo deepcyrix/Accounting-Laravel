@@ -18,7 +18,7 @@
         <div class="col-auto">
           @if(isset($notification->data['uuid']))
             @php
-              $notif_user = App\Models\User::where('uuid',$notification->data['uuid'])->first();
+              $notif_user = App\Models\User::select('uuid','avatar')->where('uuid',$notification->data['uuid'])->first();
             @endphp
             @if($notif_user->avatar)
               <img class="avatar rounded-circle" src="{{ getSftpFile($notif_user->avatar) }}" alt="">
