@@ -49,6 +49,9 @@ class CollectionHistoryController extends Controller
             ]);
             $invoice->statusFlags()->save($status);
             tracelog($invoice, 'set to partially collected');
+            if($invoice->statusFlags()->where('name','Partially collected')->count() == 1){
+                Notification::send($invoice->creator, new StatusChangedNotification($invoice));
+            }
 
             if ($balanceLeft <= 0) {
                 $invoice->ptd = $invoice->histories->sum('pivot.amount');

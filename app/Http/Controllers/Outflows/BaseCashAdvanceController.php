@@ -384,6 +384,7 @@ class BaseCashAdvanceController extends Controller
             } else {
                 $advanceEntry->submitted_date = date('Y-m-d H:i:s');
                 $advanceEntry->save();
+                Notification::send($advanceEntry->creator, new StatusChangedNotification($advanceEntry));
                 tracelog($advanceEntry, 'submitted');
             }
             DB::commit();
