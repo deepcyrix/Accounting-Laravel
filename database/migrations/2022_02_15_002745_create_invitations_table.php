@@ -16,8 +16,8 @@ class CreateInvitationsTable extends Migration
         if (!Schema::connection('mysql2')->hasTable('invitations')) {
             Schema::connection('mysql2')->create('invitations', function (Blueprint $table) {
                 $table->id();
-                $table->string('first_name');
-                $table->string('last_name');
+                $table->string('first_name')->nullable();
+                $table->string('last_name')->nullable();
                 $table->string('email');
                 $table->string('position')->nullable();
                 $table->string('token', 16)->unique();

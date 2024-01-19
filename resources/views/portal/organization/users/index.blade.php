@@ -44,7 +44,7 @@
         </div>
         <div class="col d-flex flex-column mb-4">
           <div class="card-body">
-            <h2 class="mt-1 mb-4">Users</h2>
+            {{-- <h2 class="mt-1 mb-4">Users</h2> --}}
             <div class="row mb-3">
               <div class="col-4">
                 @include('_partials.forms.search')
@@ -82,7 +82,7 @@
         <div class="scroll-track-visible">
           <div class="row">
             <div class="col-md-4 mb-3">
-              <label class="form-label required">First Name</label>
+              <label id="firstNameLabel" class="form-label required">First Name</label>
               <input type="text" class="form-control" name="first_name" placeholder="First Name" required>
               <div class="valid-feedback">
                 Looks good!
@@ -92,7 +92,7 @@
               </div>
             </div>
             <div class="col-md-4 mb-3">
-              <label class="form-label required">Middle Name</label>
+              <label id="middleNameLabel" class="form-label required">Middle Name</label>
               <input type="text" class="form-control" name="middle_name" placeholder="Middle Name">
               <div class="valid-feedback">
                 Looks good!
@@ -102,7 +102,7 @@
               </div>
             </div>
             <div class="col-md-4 mb-3">
-              <label class="form-label required">Last Name</label>
+              <label id="lastNameLabel" class="form-label required">Last Name</label>
               <input type="text" class="form-control" name="last_name" placeholder="Last Name" required>
               <div class="valid-feedback">
                 Looks good!
@@ -416,6 +416,16 @@
 
     offcanvas.attr('action', url);
     offcanvas.find('input[name=_method]').val('POST');
+
+    offcanvas.find('input[name=first_name]').prop('required',false);
+    offcanvas.find('#firstNameLabel').removeClass('required');
+
+    offcanvas.find('input[name=middle_name]').prop('required',false);
+    offcanvas.find('#middleNameLabel').removeClass('required');
+
+    offcanvas.find('input[name=last_name]').prop('required',false);
+    offcanvas.find('#lastNameLabel').removeClass('required');
+
     offcanvas.find('#form-submit-btn').text('Invite');
     $("#role-select").val('').trigger('change');
 
@@ -437,6 +447,15 @@
     $('#editUserLabel').text('Edit User');
     offcanvas.attr('action', url);
     offcanvas.find('input[name=_method]').val('PATCH');
+
+    offcanvas.find('input[name=first_name]').prop('required',true);
+    offcanvas.find('#firstNameLabel').addClass('required');
+
+    offcanvas.find('input[name=middle_name]').prop('required',true);
+    offcanvas.find('#middleNameLabel').addClass('required');
+
+    offcanvas.find('input[name=last_name]').prop('required',true);
+    offcanvas.find('#lastNameLabel').addClass('required');
 
     $.get(route('portal.organization.users.edit', user_id), function (data) {
       offcanvas.find('input[name="first_name"]').val(data.user.first_name);
