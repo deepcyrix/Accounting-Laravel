@@ -28,7 +28,7 @@
           <div class="d-flex">
             <div class="font-weight-bold ">{{ $date }}</div>
             @if($items->first()->hasFundStatement())
-            <a href="{{ route('portal.media-files.retrieve', $items->first()->hasFundStatementFile()->uuid) }}" id="view-bs" target="_blank" class="ms-auto">
+            <a href="{{ route(userside().'.media-files.retrieve', $items->first()->hasFundStatementFile()->uuid) }}" id="view-bs" target="_blank" class="ms-auto">
               <i class="ti ti-file-invoice"></i>  View fund Statement
             </a>
             @else
@@ -72,7 +72,7 @@
             <td>{{ $item->reference }}</td>
             @if($item->attachments()->first())
             <td class="text-center">
-              <a href="{{ route('portal.media-files.retrieve', $item->attachments()->first()->uuid) }}" class="file-attach text-center " target="_blank">
+              <a href="{{ route(userside().'.media-files.retrieve', $item->attachments()->first()->uuid) }}" class="file-attach text-center " target="_blank">
                 <i class="ti ti-file" data-bs-toggle="tooltip" data-bs-placement="top" title="Download File"></i>
               </a>
             </td>
@@ -89,7 +89,7 @@
                 </span>
                 @endcan
                 @can('delete fundtransactions')
-                <a class="delete-record me-1" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.fund-transactions.destroy', $item->id) }}">
+                <a class="delete-record me-1" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route(userside().'.fund-transactions.destroy', $item->id) }}">
                   <i class="ti ti-trash"></i>
                 </a>
                 @endcan

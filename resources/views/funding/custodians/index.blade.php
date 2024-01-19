@@ -1,4 +1,4 @@
-@extends('_layouts.portal')
+@extends('_layouts.'.userside())
 
 @section('title', 'Custodians')
 
@@ -35,7 +35,7 @@
     </div>
   </div>
   <div id="tag_container">
-    @include('portal.funds.custodians.table')
+    @include('funding.custodians.table')
   </div>
 </div>
 @endsection
@@ -100,12 +100,12 @@
 @endsection
 
 @section('modals')
-@include('_partials.modals.batch-delete', ['url' => route('portal.custodians.batchDelete')])
+@include('_partials.modals.batch-delete', ['url' => route(userside(). '.custodians.batchDelete')])
 @include('_partials.modals.delete', ['entity' => 'Custodian'])
 @endsection
 
 @section('vendor-scripts')
-<script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script></script>
+<script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script>
 @endsection
 
 @section('page-scripts')
@@ -118,13 +118,13 @@
 
 <script>
   $(document).on('click', '.store-record', function () {
-    var url = route('portal.custodians.store');
+    var url = route('{{ userside() }}' + '.custodians.store');
     var offcanvas = $('#offcanvas-form');
 
     $('#form-title').text('Add Custodian');
 
     offcanvas.attr('action', url);
-    offcanvas.find('input[name=_method]').val('POST');``
+    offcanvas.find('input[name=_method]').val('POST');
 
     //Clears out the whole inputs in the form
     $(':input','#offcanvas-form')
@@ -139,13 +139,13 @@
   $(document).on('click', '.update-record', function () {
     var mod_id = $(this).data('id');
     var offcanvas = $('#offcanvas-form');
-    var url = route('portal.custodians.update', mod_id);
+    var url = route('{{ userside() }}' + '.custodians.update', mod_id);
 
     $('#form-title').text('Edit Custodian');
     offcanvas.attr('action', url);
     offcanvas.find('input[name=_method]').val('PATCH');
 
-    $.get(route('portal.custodians.edit', mod_id), function (data) {
+    $.get(route('{{ userside() }}' + '.custodians.edit', mod_id), function (data) {
       offcanvas.find('#custodian_name').val(data.name);
       offcanvas.find('#custodian_position').val(data.position);
       offcanvas.find('#custodian_email').val(data.email);
