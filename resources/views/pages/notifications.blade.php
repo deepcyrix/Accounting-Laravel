@@ -52,14 +52,17 @@
                 <div class="tab-pane fade show active" id="all-notif-avatar1" role="tabpanel" aria-labelledby="all-notif-tab">
                   <div class="list-group list-group-flush list-group-hoverable">
                     @forelse($notifications as $notification)
-
                     <div class="list-group-item list-group-item-action" id="all-tab{{ $notification->id }}">
                       <div class="row align-items-center">
                         <div class="col-auto">
                           <span class="status-dot status-dot-animated {{$notification->read_at ? 'bg-primary' : 'bg-danger'}} d-block"></span>
                         </div>
                         <div class="col-auto">
-                          <img class="avatar rounded-circle" src="{{ $notification->data['uuid'] ? route('account.users.retrieve', $notification->data['uuid']) : asset('doi/prime-icon.png') }}">
+                          {{-- <img class="avatar rounded-circle" src="{{ $notification->data['uuid'] ? route('account.users.retrieve', $notification->data['uuid']) : asset('doi/prime-icon.png') }}"> --}}
+                          @php
+                            $notif_user = App\Models\User::where('uuid',$notification->data['uuid'])->first();
+                          @endphp
+                          <img class="avatar rounded-circle" src="{{ getSftpFile($notif_user->avatar) }}" alt="">
                         </div>
                         <div class="col">
                           <a href="{{$notification->data['link']}}" class="text-body text-primary fw-bold d-block">{{$notification->data['title']}}</a>
@@ -104,7 +107,11 @@
                           <span class="status-dot status-dot-animated bg-primary d-block"></span>
                         </div>
                         <div class="col-auto">
-                          <img class="avatar rounded-circle" src="{{ $notif->data['uuid'] ? route('account.users.retrieve', $notification->data['uuid']) : asset('doi/prime-icon.png') }}">
+                          {{-- <img class="avatar rounded-circle" src="{{ $notif->data['uuid'] ? route('account.users.retrieve', $notification->data['uuid']) : asset('doi/prime-icon.png') }}"> --}}
+                          @php
+                            $notif_user = App\Models\User::where('uuid',$notification->data['uuid'])->first();
+                          @endphp
+                          <img class="avatar rounded-circle" src="{{ getSftpFile($notif_user->avatar) }}" alt="">
                         </div>
                         <div class="col">
                           <a href="{{$notif->data['link']}}" class="text-body d-block">{{$notif->data['title']}}</a>
