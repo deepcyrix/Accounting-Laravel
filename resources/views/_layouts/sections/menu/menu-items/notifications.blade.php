@@ -20,8 +20,12 @@
             @php
               $notif_user = App\Models\User::where('uuid',$notification->data['uuid'])->first();
             @endphp
+            @if($notif_user->avatar)
+              <img class="avatar rounded-circle" src="{{ getSftpFile($notif_user->avatar) }}" alt="">
+            @else
+              <img class="avatar rounded-circle" src="{{ asset('doi/prime-icon.png') }}">
+            @endif
           {{-- <img class="avatar rounded-circle" src="{{ route('account.users.retrieve', $notification->data['uuid']) }}"> --}}
-            <img class="avatar rounded-circle" src="{{ getSftpFile($notif_user->avatar) }}" alt="">
           @else
           <img class="avatar rounded-circle" src="{{ asset('doi/prime-icon.png') }}">
           @endif

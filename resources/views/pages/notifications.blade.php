@@ -62,7 +62,11 @@
                           @php
                             $notif_user = App\Models\User::where('uuid',$notification->data['uuid'])->first();
                           @endphp
-                          <img class="avatar rounded-circle" src="{{ getSftpFile($notif_user->avatar) }}" alt="">
+                          @if($notif_user->avatar)
+                            <img class="avatar rounded-circle" src="{{ getSftpFile($notif_user->avatar) }}" alt="">
+                          @else
+                            <img class="avatar rounded-circle" src="{{ asset('doi/prime-icon.png') }}">
+                          @endif
                         </div>
                         <div class="col">
                           <a href="{{$notification->data['link']}}" class="text-body text-primary fw-bold d-block">{{$notification->data['title']}}</a>
@@ -111,7 +115,11 @@
                           @php
                             $notif_user = App\Models\User::where('uuid',$notification->data['uuid'])->first();
                           @endphp
-                          <img class="avatar rounded-circle" src="{{ getSftpFile($notif_user->avatar) }}" alt="">
+                          @if($notif_user->avatar)
+                            <img class="avatar rounded-circle" src="{{ getSftpFile($notif_user->avatar) }}" alt="">
+                          @else
+                            <img class="avatar rounded-circle" src="{{ asset('doi/prime-icon.png') }}">
+                          @endif
                         </div>
                         <div class="col">
                           <a href="{{$notif->data['link']}}" class="text-body d-block">{{$notif->data['title']}}</a>
