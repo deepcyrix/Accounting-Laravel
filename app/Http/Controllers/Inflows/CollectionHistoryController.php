@@ -67,6 +67,7 @@ class CollectionHistoryController extends Controller
                 tracelog($invoice, 'set to fully collected');
                 Notification::send($invoice->creator, new StatusChangedNotification($invoice));
             }
+            $invoice->received();
 
             return redirect()
                 ->route(userSide() . '.' . $request->inv_type . '.show', $request->cipher)
