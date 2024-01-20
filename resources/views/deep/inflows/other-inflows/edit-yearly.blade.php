@@ -1,4 +1,4 @@
-@extends('_layouts.portal')
+@extends('_layouts.deep')
 
 @section('title', 'New Other Inflow')
 
@@ -30,8 +30,9 @@
   <div class="container-fluid px-4">
     <div class="row">
       <div class="col-lg-9 mb-3">
-        <form id="oi-form" class="needs-validation" novalidate action="{{ route('portal.other-inflows.store') }}" method="POST" enctype="multipart/form-data">
+        <form id="oi-form" class="needs-validation" action="{{ route('deep.other-inflows.update', encrypt($ot->code)) }}" method="POST" enctype="multipart/form-data">
           @csrf
+          @method('PATCH')
         <div class="card card-lg">
           <div class="card-body p-3">
             @include('_partials.displays.org-info', ['organization' => $organization])
@@ -39,61 +40,42 @@
               <h1 class="text-center">OTHER INFLOW</h1>
               <div id="doc-id" class="text-center mb-3">
                 <strong>OIFs No.
-                  <span class="text-muted fs-4"><<<span> Auto <span>>></span>
+                  <span class="text-muted fs-4"><<<span> {{ $ot->code }} <span>>></span>
                 </strong>
               </div>
             </section>
             <div class="row mb-3">
               <div class="col-1"></div>
               <div class="col-10">
-                <div class="card-table table-responsive">
+                <div class="card-table">
                   <table class="table table-vcenter">
                     <tbody>
                       <tr>
-                        <td class="col-4 trlabel ps-2">Project/Client Name:</td>
-                        <td class="col-8 ps-2" id="ca_project_readonly" style="display:none;">
-                          <span id="project_readonly_span"></span>
-                        </td>
-                        <td class="col-8 p-1" id="ca_project_required">
+                        <td class="col-4 trlabel ps-2" style="border: none;">Project/Client Name:</td>
+                        <td class="col-8 p-2" id="ca_project_required" style="border: none;">
                           @include('_partials.forms.fields.projects-dropdown')
                         </td>
                       </tr>
                       <tr>
-                        <td class="col-4 trlabel ps-2">Customer Name:</td>
-                        <td class="col-8 p-2">
+                        <td class="col-4 trlabel ps-2" style="border: none;">Customer Name:</td>
+                        <td class="col-8 p-2" style="border: none;">
                           @include('_partials.forms.fields.customers-dropdown')
                         </td>
                       </tr>
                       <tr>
-                        <td class="col-4 trlabel ps-2">Description:</td>
-                        <td class="col-8 p-1">
-                          <textarea class="form-control" data-bs-toggle="autosize" name="description" placeholder="Write description here..." style="overflow: hidden; overflow-wrap: break-word; resize: none; height: 56px;" required></textarea>
+                        <td class="col-4 trlabel ps-2" style="border: none;">Description:</td>
+                        <td class="col-8 p-2" style="border: none;">
+                          <textarea class="form-control" data-bs-toggle="autosize" name="description" placeholder="Write description here..." style="overflow: hidden; overflow-wrap: break-word; resize: none; height: 56px;" required>{{ $ot->description }}</textarea>
                           @include('_partials.validation', [
                             'invalid' => 'enter description',
                           ])
                         </td>
                       </tr>
-                      <tr>
-                        <td class="col-4 trlabel ps-2">Frequency:</td>
-                        <td class="col-8 p-2">
-                          <select class="basic tblr-input-round" name="frequency" id="freq-type">
-                            <option></option>
-                            <option value="onetime" selected>Onetime</option>
-                            <option value="daily">Daily</option>
-                            <option value="weekly">Weekly</option>
-                            <option value="monthly">Monthly</option>
-                            <option value="quarterly">Quarterly</option>
-                            <option value="yearly">Yearly</option>
-                          </select>
-                          @include('_partials.validation', [
-                            'invalid' => 'select frequency'
-                          ])
-                        </td>
-                      </tr>
+                      <input type="hidden" name="frequency" value="yearly">
                       <tr id="approx-date-tr">
-                        <td class="col-4 trlabel ps-2">Expected Date:</td>
-                        <td class="col-8 p-1">
-                          <input id="approx-date-input" type="date" class="form-control @error('expected_date') is-invalid @enderror" name="expected_date" required value="{{ date('Y-m-d') }}">
+                        <td class="col-4 trlabel ps-2" style="border: none;">Expected Date:</td>
+                        <td class="col-8 p-2" style="border: none;">
+                          <input id="approx-date-input" type="date" class="form-control @error('expected_date') is-invalid @enderror" name="expected_date" required value="{{ $ot->expected_date ?? date('Y-m-d') }}">
                           <i><small id="date-small" class="text-muted"></small></i>
                           @error('expected_date')
                             <span class="invalid-feedback" role="alert">
@@ -105,29 +87,10 @@
                           ])
                         </td>
                       </tr>
-                      <tr id="approx-date-weekly-tr">
-                        <td class="col-4 trlabel ps-2">Weekday:</td>
-                        <td class="col-8 p-1">
-                          <select id="weekday-select" name="weekday" class="form-control @error('weekday') is-invalid @enderror" role="select" required>
-                            <option selected disabled>Select Weekday</option>
-                            <option value="1">Monday</option>
-                            <option value="2">Tuesday</option>
-                            <option value="3">Wednesday</option>
-                            <option value="4">Thursday</option>
-                            <option value="5">Friday</option>
-                          </select>
-                          <i><small id="weekday-small" class="text-muted"></small></i>
-                          @error('weekday')
-                            <span class="invalid-feedback" role="alert">
-                              <strong>{{ $message }}</strong>
-                            </span>
-                          @enderror
-                        </td>
-                      </tr>
-                      <tr id="rangedate-tr" style="display: none;">
-                        <td class="col-4 trlabel ps-2">Applicable Period:</td>
-                        <td class="col-8 p-1">
-                          <input type="text" id="reportrange" class="form-control @error('range_date') is-invalid @enderror" name="range_date" required value="{{ date('Y-m-d') }}">
+                      <tr id="rangedate-tr">
+                        <td class="col-4 trlabel ps-2" style="border: none;">Applicable Period:</td>
+                        <td class="col-8 p-2" style="border: none;">
+                          <input type="text" id="reportrangex" class="form-control @error('range_date') is-invalid @enderror" name="range_date" required value="{{ date('Y-m-d') }}">
                           @error('range_date')
                             <span class="invalid-feedback" role="alert">
                               <strong>{{ $message }}</strong>
@@ -136,8 +99,8 @@
                         </td>
                       </tr>
                       <tr>
-                        <td class="col-4 trlabel ps-2">Inflow Breakdown:<br><i class="trnorm">(as applicable)</i></td>
-                        <td class="col-8 pritem-repeater m-0 pb-0 pt-1">
+                        <td class="col-4 trlabel ps-2" style="border: none;">Inflow Breakdown:<br><i class="trnorm">(as applicable)</i></td>
+                        <td class="col-8 pritem-repeater m-0 pb-0 pt-1" style="border: none;">
                         <div>
                           <div class="row">
                             <div class="col-12 mb-1">
@@ -146,14 +109,14 @@
                           </div>
                           <div class="row mb-1" data-bind='foreach: lines'>
                             <div class="col-md-11 col-11">
-                              <div class="input-group">
-                                <div class="flex flex-row me-1">
+                              <div class="input-group row">
+                                <div class="col-8">
                                   <input type="text" data-bind='value: inflow_item' aria-label="Inflow Item" class="form-control @error('inflow_item') is-invalid @enderror" placeholder="Inflow Item" required>
                                   @include('_partials.validation', [
                                     'invalid' => 'enter inflow item'
                                   ])
                                 </div>
-                                <div class="flex flex-row">
+                                <div class="col">
                                   <div class="input-group">
                                       <span class="input-group-text" style="height: 36px; background-color: transparent;">
                                         &#8369;
@@ -185,8 +148,8 @@
                       </tr>
                       <tr>
                         <td class="col-4 trlabel ps-2">Notes:<br><i class="trnorm">(add bank details, etc.)</i></td>
-                        <td class="col-8 p-1">
-                          <textarea class="form-control" data-bs-toggle="autosize" name="notes" placeholder="Write notes here..…" style="overflow: hidden; overflow-wrap: break-word; resize: none; height: 56px;"></textarea>
+                        <td class="col-8 p-2">
+                          <textarea class="form-control" data-bs-toggle="autosize" name="notes" placeholder="Write notes here..…" style="overflow: hidden; overflow-wrap: break-word; resize: none; height: 56px;">{{ $ot->notes }}</textarea>
                           @include('_partials.validation', [ ])
                         </td>
                       </tr>
@@ -204,15 +167,17 @@
       </div>
 
       <div class="col-lg-3">
+      @include('_partials.alert')
       @include('_partials.form-group-buttons', [
         'removeDraft' => false,
         'hasKnockout' => true,
-        'submitText' => 'Save for Printing',
-        'submitIcon' => 'printer'
+        'submitText' => 'Save',
+        'submitIcon' => 'send'
       ])
       </div>
     </div>
   </div>
+@include('_partials.validation-js')
 @endsection
 
 @section('modals')
@@ -248,7 +213,6 @@
 
 @section('page-scripts')
 @include('_partials.jshelpers.strings')
-@include('_partials.validation-js')
 @include('_partials.signatories.create-page-js', [
   'module' => 'other-inflows'
 ])
@@ -259,6 +223,22 @@
     placeholder: "Select Frequency",
     dropdownAutoWidth: true,
     width: '100%'
+  });
+</script>
+<script>
+  momentStart = moment('{{ $ot->start_date }}').format('MM/DD/YYYY hh:mm:ss');
+  momentEnd = moment('{{ $ot->end_date }}').format('MM/DD/YYYY hh:mm:ss');
+  $('#reportrangex').daterangepicker({
+    ranges: {
+          'Today': [moment(), moment()],
+          'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
+          'Last 7 Days': [moment().subtract(6, 'days'), moment()],
+          'Last 30 Days': [moment().subtract(29, 'days'), moment()],
+          'This Month': [moment().startOf('month'), moment().endOf('month')],
+          'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')]
+    },
+    startDate: moment(momentStart, "MM/DD/YYYY hh:mm:ss"),
+    endDate: moment(momentEnd, "MM/DD/YYYY hh:mm:ss")
   });
 </script>
 <script type="text/javascript">
@@ -281,114 +261,26 @@
   }
 </script>
 
-<script>
-  var weekdayRow = document.getElementById('approx-date-weekly-tr');
-  var weekdaySelect = document.getElementById('weekday-select');
-  var approxDateRow = document.getElementById('approx-date-tr');
-  var approxDateInput = document.getElementById('approx-date-input');
-  var applicablePeriodRow = document.getElementById('rangedate-tr');
-  var reportRangeInput = document.getElementById('reportrange');
-  var dateSmall = document.getElementById('date-small');
-  var now = new Date();
-  var todayDate = now.toISOString().slice(0, 10);
-
-  weekdayRow.style.display = 'none';
-  weekdaySelect.removeAttribute('required');
-  approxDateRow.style.display = 'table-row';
-  approxDateInput.setAttribute('required', 'required');
-
-  $(document).on('change', '#freq-type', function(){
-    var frequency = this.value;
-    approxDateInput.value = todayDate;
-    var modifiedFrequency = frequency.replace(/ly$/, '');
-    var smallText = 'Set date of the ' + modifiedFrequency.toLowerCase();
-
-    switch(frequency) {
-      case 'onetime':
-        weekdayRow.style.display = 'none';
-        weekdaySelect.removeAttribute('required');
-        approxDateRow.style.display = 'table-row';
-        approxDateInput.setAttribute('required', 'required');
-        applicablePeriodRow.style.display = 'none';
-        reportRangeInput.removeAttribute('required');
-        break;
-      case 'daily':
-        weekdayRow.style.display = 'none';
-        weekdaySelect.removeAttribute('required');
-        approxDateRow.style.display = 'none';
-        approxDateInput.removeAttribute('required');
-        applicablePeriodRow.style.display = 'table-row';
-        reportRangeInput.setAttribute('required', 'required');
-        break;
-      case 'weekly':
-        dateSmall.textContent = smallText;
-        weekdayRow.style.display = 'table-row';
-        weekdaySelect.setAttribute('required', 'required');
-        approxDateRow.style.display = 'none';
-        approxDateInput.removeAttribute('required');
-        applicablePeriodRow.style.display = 'table-row';
-        reportRangeInput.setAttribute('required', 'required');
-        break;
-      case 'monthly':
-        dateSmall.textContent = smallText;
-        weekdayRow.style.display = 'none';
-        weekdaySelect.removeAttribute('required');
-        approxDateRow.style.display = 'table-row';
-        approxDateInput.setAttribute('required', 'required');
-        applicablePeriodRow.style.display = 'table-row';
-        reportRangeInput.setAttribute('required', 'required');
-        break;
-      case 'quarterly':
-        dateSmall.textContent = smallText;
-        weekdayRow.style.display = 'none';
-        weekdaySelect.removeAttribute('required');
-        approxDateRow.style.display = 'table-row';
-        approxDateInput.setAttribute('required', 'required');
-        applicablePeriodRow.style.display = 'table-row';
-        reportRangeInput.setAttribute('required', 'required');
-        break;
-      case 'yearly':
-        dateSmall.textContent = smallText;
-        weekdayRow.style.display = 'none';
-        weekdaySelect.removeAttribute('required');
-        approxDateRow.style.display = 'table-row';
-        approxDateInput.setAttribute('required', 'required');
-        applicablePeriodRow.style.display = 'table-row';
-        reportRangeInput.setAttribute('required', 'required');
-        break;
-      default:
-        break;
-    }
-  });
-</script>
-
-<script>
-  var approxDateRow = document.getElementById('approx-date-tr');
-  var approxDateInput = document.getElementById('approx-date-input');
-
-  if (approxDateRow.style.display !== 'none') {
-    approxDateInput.addEventListener('change', function() {
-      var selectedDate = this.value;
-    });
-  }
-</script>
-
 <script type="text/javascript">
-  var ItemLine = function() {
+  var ItemLine = function(allocItem) {
     var self = this;
-    self.inflow_item = ko.observable();
-    self.expected_amt = ko.observable(1);
+    self.id = ko.observable(allocItem? allocItem.id : '');
+    self.inflow_item = ko.observable(allocItem ? allocItem.inflow_item : '');
+    self.expected_amt = ko.observable(allocItem ? allocItem.expected_amt: 1);
   };
 
   var ItemTotal = function() {
     var self = this;
     self.soItems = ko.observable();
-    self.lines = ko.observableArray([new ItemLine()]);
+    var allocationItems = @json($ot->items);
+    var mappedOrders = $.map(allocationItems, function(item) { return new ItemLine(item) });
+    self.lines = ko.observableArray(mappedOrders);
     self.grandTotal = ko.pureComputed(function() {
         let total = 0;
         $.each(self.lines(), function() { total += parseInt(this.expected_amt()) });
         var dataToSave = $.map(self.lines(), function(line) {
           return {
+            id: line.id(),
             inflow_item: line.inflow_item(),
             expected_amt: line.expected_amt(),
           }
@@ -402,6 +294,7 @@
 
     self.submitForm = function() {
       if(self.grandTotal() > 0){
+        $('#prf_status').val('submitted');
         document.getElementById('oi-form').dispatchEvent(new Event('submit'));
       } else {
         toastr.error('Invalid amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
@@ -410,6 +303,7 @@
 
     self.draftForm = function() {
       if(self.grandTotal() > 0){
+        $('#prf_status').val('draft');
         document.getElementById('oi-form').dispatchEvent(new Event('submit'));
       } else {
         toastr.error('Invalid amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });

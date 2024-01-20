@@ -16,32 +16,32 @@
 @endsection
 
 @section('content')
-  <div class="container-xl">
+  <div class="container-fluid px-4">
     <div class="row">
       <div class="col-lg-9 mb-3">
-        <form id="so-form" class="needs-validation" novalidate action="{{ route('deep.job-orders.store') }}" method="POST" enctype="multipart/form-data">
-          @csrf
+        <div class="row">
         <div class="card card-lg">
+            <form id="so-form" class="needs-validation" novalidate action="{{ route(userSide(). '.job-orders.store') }}" method="POST" enctype="multipart/form-data">
+              @csrf
           <div class="card-body p-3">
             @include('_partials.displays.org-info', ['organization' => $organization])
-            <div class="row mb-3">
-              <div class="col">
-              </div>
-              <div class="col-6 text-center">
-                <h1 style="font-weight:800">JOB ORDER FORM</h1>
-              </div>
-              <div class="col">
-              </div>
+                <section id="doc-title">
+                  <h1 class="text-center">JOB ORDER FORM</h1>
+                  <div id="doc-id" class="text-center mb-3">
+                    <strong>JO No.
+                      <span class="text-muted fs-4"><<<span> Auto <span>>></span>
+                    </strong>
             </div>
+                </section>
             <div class="row mb-3">
               <div class="col"></div>
               <div class="col-10">
-                <div class="card-table table-responsive">
+                    <div class="card-table">
                   <table class="table">
                     <tbody>
                       <tr>
-                        <td class="col-3 trlabel no-bb ps-2">Customer:<x-req /></td>
-                        <td class="col-9 p-1 no-bb">
+                            <td class="col-3 trlabel no-bb ps-2" style="border:none">Customer:<x-req /></td>
+                            <td class="col-9 p-1 no-bb" style="border:none">
                           <div class="position-relative">
                             @include('_partials.forms.fields.customers-dropdown')
                             <div class="position-absolute top-50 start-50 translate-middle d-none" id="select-loader">
@@ -51,8 +51,8 @@
                         </td>
                       </tr>
                       <tr>
-                        <td class="col-3 trlabel no-bb ps-2">Project:<x-req /></td>
-                        <td class="col-9 p-1 no-bb">
+                            <td class="col-3 trlabel no-bb ps-2" style="border:none">Project:<x-req /></td>
+                            <td class="col-9 p-1 no-bb" style="border:none">
                           <div class="position-relative">
                             @include('_partials.forms.fields.projects-dropdown')
                             <div class="position-absolute top-50 start-50 translate-middle d-none" id="select-loader">
@@ -62,21 +62,15 @@
                         </td>
                       </tr>
                       <tr>
-                        <td class="col-3 trlabel ps-2 no-bb">Date:<x-req /></td>
-                        <td class="col-9 p-1 no-bb">
+                            <td class="col-3 trlabel ps-2 no-bb" style="border:none">Date:<x-req /></td>
+                            <td class="col-9 p-1 no-bb" style="border:none">
                           <input type="date" class="form-control @error('date') is-invalid @enderror" name="date" required value="{{ date('Y-m-d') }}">
-                          @error('date')
-                            <span class="invalid-feedback" role="alert">
-                              <strong>{{ $message }}</strong>
-                            </span>
-                          @enderror
+                              @include('_partials.validation', [
+                                'invalid' => 'enter date'
+                              ])
                         </td>
                       </tr>
                       <input type="hidden" id="so-status" name="status" value="draft">
-                      <tr>
-                        <td class="col-3"></td>
-                        <td class="col-9"></td>
-                      </tr>
                     </tbody>
                   </table>
                 </div>
@@ -92,7 +86,9 @@
             <div class="row">
               <div class="col"></div>
               <div class="col-10">
-                <button class="btn btn-sm-new-variation btn-outline-primary" type="button" data-bind='click: addLine'><i class="ti ti-code-plus"></i>Add Job Order Item</button>
+                    <button class="btn btn-sm-new-variation btn-outline-primary me-2" type="button" data-bind='click: addLine'><i class="ti ti-plus"></i> New Order Item</button>
+                    <a class="btn btn-sm-new-variation btn-outline-primary" href="{{ route(userSide(). '.master-lists.service-items') }}" target="_blank">Manage Service Items
+                    </a>
                 <div class="card-table table-responsive">
                   <table class="table">
                     <thead>
@@ -105,61 +101,66 @@
                         <th style="background: #fff; color: #206bc4;" width='10%'>Actions</th>
                       </tr>
                     </thead>
-                    <tbody data-bind='foreach: lines'>
+                        <tbody id="body-lines" class="repeater" data-bind="foreach: lines">
+                          <tr class="default-pos" valign="top">
                       <td>
-                        <input type="text" data-bind='value: item' class="form-control @error('item') is-invalid @enderror" name="item" value="{{ old('item') }}" placeholder="Enter item name.." required>
-                        @error('item')
-                          <span class="invalid-feedback" role="alert">
-                            <strong>{{ $message }}</strong>
-                          </span>
-                        @enderror
+                              <select name="item" class="orderservices form-select form-control mt-1" data-bind="value: item" required>
+                                <option value="" selected disabled>Select Item</option>
+                              </select>
+                              @include('_partials.validation', [
+                                'invalid' => 'Select an Item',
+                              ])
+                              <input type="hidden" name="itemText" class="itemText" data-bind="value: itemText">
                       </td>
                       <td>
-                        <input type="text" data-bind='value: description' class="form-control @error('description') is-invalid @enderror" name="description" value="{{ old('item') }}" placeholder="Enter item description.." required>
-                        @error('description')
-                          <span class="invalid-feedback" role="alert">
-                            <strong>{{ $message }}</strong>
-                          </span>
-                        @enderror
-                        <table>
-                          <tbody data-bind="foreach: breakdowns">
+                              <div class="grow-wrap">
+                                <input type="text" name="description" data-bind='value: description' class="description form-control @error('description') is-invalid @enderror" value="{{ old('description') }}" placeholder="Enter item description.." required>
+                                @include('_partials.validation', [
+                                  'invalid' => 'enter description'
+                                ])
+                                <table style="border-collapse: separate">
+                                  <tbody class="sv-breakdowns" data-bind="foreach: breakdowns">
                               <tr>
-                                <td>
+                                      <td style="padding:0px;">
                                   <input placeholder="description" data-bind='value: brk_desc'
-                                  class="form-control form-control-sm d-inline" style="width: 100%" />
+                                        class="brkdescription form-control form-control-sm" style="width: 100%" required />
+                                        @include('_partials.validation', [
+                                          'valid' => 'Looks good!'
+                                        ])
                                 </td>
-                                <td>
+                                      <td style="padding:0px">
                                   <input type="text" placeholder="quantity" data-bind='value: brk_qty'
-                                  class="form-control form-control-sm d-inline" style="width: 100%"
-                                  onkeypress="validateInput(event)" />
+                                        class="brkqty form-control form-control-sm d-inline" style="width: 100%"
+                                        onkeypress="validateInput(event)" required/>
+                                        @include('_partials.validation', [
+                                          'valid' => 'Looks good!'
+                                        ])
                                 </td>
-                                <td class="text-center">
+                                      <td class="text-center" style="padding:0px">
                                   <a class="icon" href="javascript:void(0);" data-bind='click: $root.removeBreakline'><i class="ti ti-trash text-danger"></i></a>
                                 </td>
                               </tr>
                           </tbody>
                         </table>
-                        <a href='#' data-bind='click: $root.addBreakline'>Add Breakdown</a>
+                                <a href='#' class="addBreakdown" data-bind='click: $root.addBreakline'><small>Add Breakdown</small></a>
+                              </div>
                       </td>
                       <td>
-                        <input type="number" data-bind='value: quantity, valueUpdate: "afterkeydown"' name="quantity" class="form-control @error('quantity') is-invalid @enderror" placeholder="Quantity" value="0.00" step="0.1">
-                          @error('quantity')
-                            <span class="invalid-feedback" role="alert">
-                              <strong>{{ $message }}</strong>
-                            </span>
-                          @enderror
+                              <input type="number" data-bind='value: quantity, valueUpdate: "afterkeydown"' name="quantity" class="form-control @error('quantity') is-invalid @enderror" placeholder="Quantity" min="1" step="0.1">
+                              @include('_partials.validation', [
+                                'valid' => 'Looks good!'
+                              ])
                       </td>
                       <td>
-                        <div class="input-icon">
-                          <span class="input-icon-addon" style="width:10px">
+                              <div class="input-group">
+                                <span class="input-group-text" style="height: 36px; background-color: transparent">
                             &#8369;
                           </span>
-                          <input type="number" data-bind='value: unit_cost, valueUpdate: "afterkeydown"' name="unit_cost" class="form-control @error('unit_cost') is-invalid @enderror" placeholder="Unit Cost" value="0.00" step="0.1">
-                          @error('unit_cost')
-                            <span class="invalid-feedback" role="alert">
-                              <strong>{{ $message }}</strong>
-                            </span>
-                          @enderror
+                                <input class="maskedInput form-control input-rigth-radius display_cost" data-bind="value: displayCost, event: { input: updateMaskedNumber }" />
+                                <input type="hidden" data-bind='value: unit_cost, valueUpdate: "afterkeydown"' name="unit_cost">
+                                @include('_partials.validation', [
+                                  'valid' => 'Looks good!'
+                                ])
                         </div>
                       </td>
                       <td>
@@ -171,6 +172,7 @@
                           <i class="ti ti-trash icon"></i>
                         </button>
                       </td>
+                          </tr>
                     </tbody>
                     <tfoot>
                       <td colspan="4" class="text-end">Total Amount:</td>
@@ -188,11 +190,13 @@
             </div>
             @include('_partials.signatories.create-page')
           </div>
-        </div>
         </form>
+      </div>
+        </div>
       </div>
 
       <div class="col-lg-3">
+        @include('_partials.alert')
         @include('_partials.form-group-buttons', ['hasKnockout' => true])
       </div>
     </div>
@@ -225,8 +229,9 @@
   <script src="//cdnjs.cloudflare.com/ajax/libs/numeral.js/2.0.6/numeral.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/knockout-validation/2.0.4/knockout.validation.js"></script>
   <script src="{{ asset('doi/js/vendors/jquery.repeater.min.js') }}"></script>
-  @include('_partials.modals.customer-create-js')
-  @include('_partials.modals.project-create-js')
+  @include('_partials.amount-masking-repeater-js')
+  @include('_partials.order-service-items')
+  @include('_partials.modals.customer-project-js')
 @endsection
 
 @section('page-scripts')
@@ -237,6 +242,15 @@
 ])
 
 @include('_partials.jshelpers.currency-format-js')
+
+<script type="text/javascript">
+  $(document).ready(function () {
+    $('.orderservices').select2({
+      dropdownAutoWidth: true,
+      width: '100%',
+    });
+  });
+</script>
 <script type="text/javascript">
 function validateInput(event) {
   const specialChars = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]+/;
@@ -276,12 +290,65 @@ var ItemBreakdown = function(){
 }
 var ItemLine = function() {
   var self = this;
-  self.item = ko.observable().extend({
-    required: {message:'Item name is required '} ,
+  self.item = ko.observable();
+  self.itemText = ko.observable();
+
+  self.item.subscribe(function (serviceItemId) {
+    if (serviceItemId) {
+      $.ajax({
+        url: route('service.fetch', serviceItemId),
+        method: 'GET',
+        dataType: 'json',
+        success: function (data) {
+          self.itemText(data.itemText);
+          self.description(data.description);
+          self.breakdowns.removeAll();
+          if (data.breakdowns && data.breakdowns.length > 0) {
+            data.breakdowns.forEach(function (breakdown) {
+              var newBreakdown = new ItemBreakdown();
+              newBreakdown.brk_desc(breakdown.description);
+              newBreakdown.brk_qty(breakdown.qty);
+              self.breakdowns.push(newBreakdown);
+            });
+          }
+        },
+        error: function (error) {
+          console.error(error);
+        }
+      });
+    }
   });
+
   self.description = ko.observable();
   self.quantity = ko.observable(1);
+  self.maskedNumber = ko.observable(1);
   self.unit_cost = ko.observable(1);
+  self.updateMaskedNumber = function (data, event) {
+      var inputElement = event.target; // Get the current input element
+      var inputValue = inputElement.value.replace(/[^\d.]/g, '');
+      var formattedValue = self.formatNumber(inputValue);
+
+      self.maskedNumber(formattedValue);
+      self.unit_cost(inputValue);
+  };
+
+  self.formatNumber = function (value) {
+      var parts = value.toString().split('.');
+      parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+      return parts.join('.');
+  };
+
+  self.displayCost = ko.computed({
+      read: function () {
+          return self.formatNumber(self.maskedNumber());
+      },
+      write: function (value) {
+          var cleanedValue = value.replace(/[^\d.]/g, '');
+          self.maskedNumber(cleanedValue);
+          self.unit_cost(cleanedValue);
+      }
+  });
+
   self.subtotal = ko.pureComputed(function() {
     return self.quantity() * self.unit_cost();
   });
@@ -332,7 +399,7 @@ var ItemTotal = function() {
             return { brk_desc: brkline.brk_desc(), brk_qty: brkline.brk_qty() }
         });
         return {
-          item: line.item(),
+          item: line.itemText(),
           description: line.description(),
           quantity: line.quantity(),
           unit_cost: line.unit_cost(),
@@ -344,7 +411,16 @@ var ItemTotal = function() {
       return total;
   });
 
-  self.addLine = function() { self.lines.push(new ItemLine()) };
+  self.addLine = function() {
+    self.lines.push(new ItemLine());
+    setTimeout(function () {
+      $('.orderservices').select2({
+        dropdownAutoWidth: true,
+        width: '100%',
+      });
+    }, 100);
+    getServiceItems();
+  };
   self.removeLine = function(line) { self.lines.remove(line) };
 
   self.addBreakline = function(line) {
@@ -362,21 +438,8 @@ var ItemTotal = function() {
     var uniqueMessages = [...new Set(errorMessages.flat())];
     if(self.grandTotal() > 0){
       if (self.errors().every(function(value) { return value['length'] === 0 })) {
-        Swal.fire({
-          title: "Are you sure to save form as draft?",
-          text: "Confirm to proceed..",
-          icon: "question",
-          showCancelButton: true,
-          confirmButtonText: "Yes, submit!",
-          cancelButtonText: "No, cancel!",
-          reverseButtons: true,
-          }).then(function(result) {
-          if (result.value) {
             $('#so-status').val('draft');
-            $("#so-form")[0].submit();
-          } else if (result.dismiss === "cancel") {
-          }
-        });
+        document.getElementById('so-form').dispatchEvent(new Event('submit'));
       }
       else{
         toastr.warning(uniqueMessages,'Please check your submission.', { "progressBar": true, positionClass: 'toast-top-center' });
@@ -393,21 +456,8 @@ var ItemTotal = function() {
     var uniqueMessages = [...new Set(errorMessages.flat())];
     if(self.grandTotal() > 0){
       if (self.errors().every(function(value) { return value['length'] === 0 })) {
-        Swal.fire({
-          title: "Are you sure to submit form?",
-          text: "Confirm to proceed..",
-          icon: "question",
-          showCancelButton: true,
-          confirmButtonText: "Yes, submit!",
-          cancelButtonText: "No, cancel!",
-          reverseButtons: true,
-          }).then(function(result) {
-          if (result.value) {
             $('#so-status').val('sent');
-            $("#so-form")[0].submit();
-          } else if (result.dismiss === "cancel") {
-          }
-        });
+        document.getElementById('so-form').dispatchEvent(new Event('submit'));
       }
       else{
         toastr.warning(uniqueMessages,'Please check your submission.', { "progressBar": true, positionClass: 'toast-top-center' });
@@ -418,21 +468,8 @@ var ItemTotal = function() {
   }
 
   self.resetForm = function(event){
-    Swal.fire({
-      title: "Are you sure to reset form?",
-      text: "You will lose unsaved changes..",
-      icon: "question",
-      showCancelButton: true,
-      confirmButtonText: "Yes, reset!",
-      cancelButtonText: "No, cancel!",
-      reverseButtons: true,
-      }).then(function(result) {
-      if (result.value) {
         toastr.success('Form Reset!', 'Success!', { "progressBar": true });
-        $("#so-form")[0].reset();
-      } else if (result.dismiss === "cancel") {
-      }
-    });
+    document.getElementById('so-form').reset();
   }
 };
 

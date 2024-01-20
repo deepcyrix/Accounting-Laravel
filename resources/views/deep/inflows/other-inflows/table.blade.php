@@ -5,15 +5,15 @@
         <tr>
           <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
           <th class="dtheader">@sortablelink('code','OTID')<x-sorter/></th>
-          <th class="dtheader">@sortablelink('project_id','Project')</th>
-          <th class="dtheader">@sortablelink('status')</th>
-          <th class="dtheader">@sortablelink('description','Description')</th>
-          <th class="dtheader">@sortablelink('expected_date','Expected Date')</th>
-          <th class="dtheader">@sortablelink('frequency')</th>
+          <th class="dtheader">@sortablelink('project_id','Project')<x-sorter/></th>
+          <th class="dtheader">@sortablelink('status')<x-sorter/></th>
+          <th class="dtheader">@sortablelink('description','Description')<x-sorter/></th>
+          <th class="dtheader">@sortablelink('expected_date','Expected Date')<x-sorter/></th>
+          <th class="dtheader">@sortablelink('frequency')<x-sorter/></th>
           <th class="dtheader text-center">Applicable Period</th>
-          <th class="dtheader">@sortablelink('expected_amt', 'Expected Amount')</th>
-          <th class="dtheader text-end">@sortablelink('received_date','Received Date')</th>
-          <th class="dtheader text-center">Created At</th>
+          <th class="dtheader text-end">@sortablelink('expected_amt', 'Expected Amount(PHP)')<x-sorter/></th>
+          <th class="dtheader text-end">@sortablelink('received_date','Received Date')<x-sorter/></th>
+          <th class="dtheader text-center">@sortablelink('created_at', 'Created At')<x-sorter /></th>
           <th class="dtheader text-center">Actions</th>
         </tr>
       </thead>
@@ -25,14 +25,14 @@
           <td class="text-primary">
             <a href="{{ route('deep.other-inflows.show', encrypt($record->code)) }}">{{ $record->code }}</a>
           </td>
-          <td>{{ $record->project?->name ?? '' }}</td>
+          <td>{{ $record->project?->name }}</td>
           <td>
             @switch($record->status)
               @case('received')
-                <span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Received</span>
+                <span class="mt-2 badge badge-outline text-teal text-capitalize fw-normal fs-6 mb-2">Received</span>
                 @break
               @case('active')
-                <span class="mt-2 badge badge-outline text-warning text-capitalize fw-normal fs-6 mb-2">Active</span>
+                <span class="mt-2 badge badge-outline text-lime text-capitalize fw-normal fs-6 mb-2">Active</span>
                 @break
               @default
                 <span class="mt-2 badge badge-outline text-info text-capitalize fw-normal fs-6 mb-2">None</span>
@@ -51,7 +51,7 @@
             -
             @endif
           </td>
-          <td style="max-width: 300px;" class="text-center">{{ accting_format($record->total_expected_amt) }}</td>
+          <td style="max-width: 300px;" class="text-end">{{ accting_format($record->total_expected_amt) }}</td>
           <td class="text-center">
             {{ $record->received_date? date('M d, Y', strtotime($record->received_date)) : '-'  }}
           </td>
@@ -62,7 +62,7 @@
             <span class="text-nowrap">
               @can('update otherinflows')
                 @if($record->status != 'received')
-                <a class="me-1 update-recordx" href="{{ route('deep.other-inflows.edit', encrypt($record->code)) }}"><i class="ti ti-edit"></i>
+                <a class="me-1 update-recordx" href="{{ route('deep.other-inflows.edit', ['cipher' => encrypt($record->code), 'type' => $record->frequency]) }}"><i class="ti ti-edit"></i>
                 </a>
                 @endif
               @endcan
@@ -106,7 +106,7 @@
         </tr>
         @empty
         <tr>
-          <td colspan="11" class="text-center">
+          <td colspan="12" class="text-center">
             @include('_partials.empty-with-add')
           </td>
         </tr>

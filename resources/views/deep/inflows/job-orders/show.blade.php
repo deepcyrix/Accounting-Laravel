@@ -32,7 +32,7 @@
               @include('_partials.displays.customer-info', ['customer' => $order->customer])
               <div class="invoice-info px-4" style="margin-top:-6px;">
                 <span class="fw-bold form-title">JOB ORDER</span>
-                <p id="form-control-no" class="subtitle mb-2"><strong>SO#{{ $order->code }}</strong></p>
+                <p id="form-control-no" class="subtitle mb-2"><strong>JO#{{ $order->code }}</strong></p>
                 <div class="mb-2">
                   <span class="me-1">Date Issued:</span>
                   <span class="fw-semibold">{{ date('M d, Y', strtotime($order->date)) }}</span>
@@ -118,10 +118,11 @@
             </div>
           </div>
           </section>
-
+          <div class="row d-flex justify-content-center text-center">
           @include('_partials.signatories.show-page', ['entry' => $order])
         </div>
       </div>
+    </div>
     </div>
     <div class="col-md-12 col-lg-3">
       <div class="row">
@@ -137,7 +138,7 @@
               @if($order->hasFormFile())
                 <div class="card border-0 mb-3">
                   <div class="card-body row m-1">
-                    <form action="{{ route('deep.job-orders.approve', $cipher) }}" method="POST">
+                    <form action="{{ route(userSide(). '.job-orders.approve', $cipher) }}" method="POST">
                       @csrf
                       <div class="d-grid gap-2">
                         <button type="submit" id="approve-entry-btn" class="btn btn-success mb-1"><i class="ti ti-file-like icon"></i>Mark as Approved by Client</button>
@@ -147,14 +148,14 @@
                 </div>
               @else
                 @include('_partials.forms.file-upload', [
-                  'url' => route('deep.job-orders.upload', $cipher),
+                  'url' => route(userSide(). '.job-orders.upload', $cipher),
                   'entity' => 'Job Order'
                 ])
               @endif
               @break
             @case('Approved by client')
               @include('_partials.forms.invoice-create', [
-                'url' => route('deep.service-invoices.create'),
+                'url' => route(userSide(). '.service-invoices.create'),
                 'entity' => 'Service Invoice',
                 'cipher' => $cipher
               ])
@@ -162,10 +163,10 @@
             @case('With service invoice')
               <div class="card border-0 mb-3">
                 <div class="card-body row m-1">
-                  <form action="{{ route('deep.job-orders.fulfill', $cipher) }}" method="POST">
+                  <form action="{{ route(userSide(). '.job-orders.fulfill', $cipher) }}" method="POST">
                     @csrf
                     <div class="d-grid gap-2">
-                      <button type="submit" id="fulfill-entry-btn" class="btn btn-success mb-1"><i class="ti ti-file-like icon"></i>Mark as fulfilled</button>
+                      <button type="submit" id="fulfill-entry-btn" class="btn btn-success mb-1"><i class="ti ti-file-like icon"></i>Mark as served</button>
                     </div>
                   </form>
                 </div>
@@ -193,7 +194,7 @@
 
         <div class="col-md-6 col-lg-12">
           @if($order->currentStatus()->name == 'done')
-            <x-cardBorder.done url="{{ route('deep.job-orders.submit', encrypt($order->code)) }}"
+            <x-cardBorder.done url="{{ route(userSide(). '.job-orders.submit', encrypt($order->code)) }}"
               message="Attach File">
             </x-cardBorder.done>
           @endif
@@ -219,6 +220,12 @@
 @endsection
 
 @section('page-scripts')
+  @include('_partials.validation-js')
   <script src="{{ asset('doi/js/scripts/functions/doc-loadprint.js') }}"></script>
   <script src="{{ asset('doi/js/scripts/functions/doc-dynamic-text.js') }}"></script>
+  <script>
+  $('#form-submit-btn').click(function() {
+    document.getElementById('entityUploadForm').dispatchEvent(new Event('submit'));
+  });
+  </script>
 @endsection

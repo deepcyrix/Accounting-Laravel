@@ -16,22 +16,22 @@
     <div class="btn-list">
       @include('_partials.forms.search')
       @can('create otherinflows')
-      <a href="{{ route('deep.other-inflows.create') }}" class="btn btn-primary store-record">
+      @include('_particles.oi-multi-new', ['side' => 'deep'])
+      {{-- <a href="{{ route('deep.other-inflows.create') }}" class="btn btn-primary store-record">
         <i class="ti ti-plus icon"></i>
-        New Other Inflow
-      </a>
+        New
+      </a> --}}
       @endcan
+      @canany(['batch-delete otherinflows','export otherinflows'])
+      @include('_partials.drop-actions', ['xlxs' => route('portal.reports.others-xlsx')])
+      @endcanany
+      <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon mx-0"></i>
+      </a>
       @canany(['delete otherinflows','restore otherinflows','permanent-delete otherinflows'])
       <a href="{{ route('deep.other-inflows.archives') }}" class="btn btn-outline-primary" id="archive-btn">
-        <i class="ti ti-archive icon"></i>
-        Archive
+        <i class="ti ti-archive icon mx-0"></i>
       </a>
       @endcanany
-      @canany(['batch-delete otherinflows','export otherinflows'])
-      @include('_partials.drop-actions', ['xlxs' => route('deep.reports.others-xlsx')])
-      @endcanany
-      <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon ms-1"></i>
-      </a>
     </div>
   </div>
 @endsection
@@ -58,7 +58,7 @@
   </div>
   <div class="offcanvas-body">
       <form action="{{ route('deep.other-inflows.index') }}" method="GET">
-      @csrf
+        @csrf
         <div class="form-floating mb-3">
           <input type="text" name="daterange" class="form-control daterange" id="floating-input" autocomplete="off">
           <label for="floating-input">Date</label>
@@ -77,132 +77,10 @@
       </form>
   </div>
 </div>
-<div class="offcanvas offcanvas-end" tabindex="-1" id="entity-add" aria-labelledby="offcanvasEndLabel">
-  <div class="offcanvas-header">
-      <h2 class="offcanvas-title" id="offcanvasEndLabel"><i class="ti ti-building-bank me-1"></i><span id="form-title">Add Bank Account</span></h2>
-      <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
-  </div>
-    <div class="offcanvas-body">
-      <form action="" class="needs-validation" novalidate id="offcanvas-form" method="POST" enctype="multipart/form-data">
-      @csrf
-      @method('PATCH')
-      <div class="row">
-        <div class="mb-3">
-          <label class="form-label required">Project</label>
-          <select class="basic form-select" name="project_id" id="project_id" required>
-            <option value="" selected disabled>Select Project</option>
-            @foreach ($projects as $project)
-              <option value="{{$project->id}}">
-                {{$project->name}}
-              </option>
-            @endforeach
-          </select>
-          @include('_partials.validation', [
-            'invalid' => 'select project'
-          ])
-        </div>
-        <div class="mb-3">
-          <label class="form-label required">Customer</label>
-          <select class="customerselect form-select" name="customer_id" id="customer-select" required>
-            <option value="" selected disabled>Select Customer</option>
-            @foreach($customers as $customer)
-              <option value="{{ $customer->id }}">{{ $customer?->entry }}</option>
-            @endforeach
-          </select>
-          @include('_partials.validation', [
-            'invalid' => 'select customer'
-          ])
-        </div>
-        <div class="mb-3">
-          <label class="form-label required">Description</label>
-          <textarea class="form-control" name="description" rows="2" placeholder="Description" required></textarea>
-          @include('_partials.validation', [
-            'invalid' => 'enter description'
-          ])
-        </div>
-
-        <div class="mb-3">
-          <label class="form-label">Frequency</label>
-          <select class="basic tblr-input-round" name="frequency" id="freq-type">
-            <option></option>
-            <option value="onetime">Onetime</option>
-            <option value="daily">Daily</option>
-            <option value="weekly">Weekly</option>
-            <option value="monthly">Monthly</option>
-            <option value="quarterly">Quarterly</option>
-            <option value="yearly">Yearly</option>
-          </select>
-          @include('_partials.validation', [
-            'invalid' => 'select frequency'
-          ])
-        </div>
-        <div id="expected-div" class="mb-3">
-          <label class="form-label required">Expected Date</label>
-          <input type="date" class="form-control" name="expected_date" required="true">
-          @include('_partials.validation', [
-            'invalid' => 'enter expected date'
-          ])
-        </div>
-        <div id="period-div" class="mb-3" style="display: none;">
-          <label class="form-label required">Applicable Period</label>
-          <input id="reportrange" type="text" class="form-control" name="range_date" required="false">
-          @include('_partials.validation', [
-            'invalid' => 'select applicable period'
-            ])
-        </div>
-
-				<div class="mb-3">
-          <label class="form-label required">Expected Amount</label>
-          <input type="number" class="form-control" name="expected_amt" required>
-          @include('_partials.validation', [
-            'invalid' => 'enter expected amount'
-          ])
-        </div>
-				<div class="mb-3">
-          <label class="form-label">Actual Amount(optional)</label>
-          <input type="number" class="form-control" name="actual_amt">
-          @include('_partials.validation', [
-            'invalid' => 'enter actual amount'
-          ])
-        </div>
-				{{-- <div class="mb-3">
-          <label class="form-label required">Status</label>
-          <select class="basic form-select" name="status" id="status" required>
-            <option value="" selected disabled>Select status</option>
-						<option value="active">Active</option>
-						<option value="received">Received</option>
-          </select>
-          @include('_partials.validation', [
-            'invalid' => 'select project'
-          ])
-        </div>
-				<div class="mb-3">
-          <label class="form-label">Received Date</label>
-          <input type="date" class="form-control" name="received_date">
-          @include('_partials.validation', [
-            'invalid' => 'enter received date'
-          ])
-        </div> --}}
-				<div class="mb-3">
-          <label class="form-label">Notes</label>
-          <textarea class="form-control" name="notes" rows="2" placeholder="Notes"></textarea>
-          @include('_partials.validation', [
-            'invalid' => 'enter notes'
-          ])
-        </div>
-      </div>
-    </div>
-    <div class="offcanvas-footer">
-      <button id="form-submit-btn" class="btn btn-primary float-end" type="submit">
-        SAVE
-      </button>
-    </div>
-  </form>
-</div>
 @endsection
 
 @section('vendor-scripts')
-
+<script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script>
 <script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
   <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
   <script type="text/javascript" src="{{ asset('doi/js/scripts/forms/date-range-picker.js') }}"></script>
@@ -241,7 +119,7 @@
 </script>
 <script>
   $(document).on('click', '.store-record', function () {
-    var url = route('deep.other-inflows.store');
+    var url = route('portal.other-inflows.store');
     var offcanvas = $('#offcanvas-form');
 
     $('#form-title').text('Add Other Inflow');
@@ -262,13 +140,13 @@
     var mod_id = $(this).data('id');
     var code = $(this).data('code');
     var offcanvas = $('#offcanvas-form');
-    var url = route('deep.other-inflows.update', code);
+    var url = route('portal.other-inflows.update', code);
 
     $('#form-title').text('Edit Other Inflow');
     offcanvas.attr('action', url);
     offcanvas.find('input[name=_method]').val('PATCH');
 
-    $.get(route('deep.other-inflows.edit', mod_id), function (data) {
+    $.get(route('portal.other-inflows.edit', mod_id), function (data) {
       offcanvas.find('#project_id').val(data.project_id).trigger('change');
       offcanvas.find('.customerselect').val(data.customer_id).trigger('change');
       offcanvas.find('textarea[name="description"]').val(data.description);
