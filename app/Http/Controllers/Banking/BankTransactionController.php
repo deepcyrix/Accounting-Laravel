@@ -53,12 +53,12 @@ class BankTransactionController extends Controller
         $acctDate = null;
         $acctBalance = null;
         if($bankAcct) {
-            $acctDate = $bankAcct->beginning_entry->date;
-            $acctBalance = $bankAcct->beginning_entry->balance;
+            $acctDate = $bankAcct->beginning_entry?->date;
+            $acctBalance = $bankAcct->beginning_entry?->balance;
 
             if ($bankAcct->balances && $bankAcct->balances->count() > 1) {
-                $acctDate = $bankAcct->latest_entry->date;
-                $acctBalance = $bankAcct->latest_entry->balance;
+                $acctDate = $bankAcct->latest_entry?->date;
+                $acctBalance = $bankAcct->latest_entry?->balance;
             }
         }
 
