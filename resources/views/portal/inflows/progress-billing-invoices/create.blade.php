@@ -173,13 +173,11 @@
                         <span class="input-group-text" style="height: 36px; background-color: transparent;">
                           &#8369;
                         </span>
-                        {{-- <input type="text" data-bind="value: something, valueUpdate: 'input'"> --}}
                         <input class="unitcost form-control input-rigth-radius" data-bind='value: unit_cost, valueUpdate: "input"' readonly/>
                         <input type="hidden" class="unitcost" id="unitCost" name="amount" />
                         @include('_partials.validation', [
                             'invalid' => 'Enter Amount',
                         ])
-                        {{-- <span data-bind="text: something()"></span> --}}
                       </div>
                       <i id="vat-sales-info"><small><i class="ti ti-info-circle"></i> ExVAT.</small></i>
                     </td>
@@ -468,37 +466,19 @@ var ItemLine = function(rootViewModel) {
       });
     }
   });
-
   self.description = ko.observable().extend({
     required: {message:'Item Description is required '} ,
   });
   self.quantity = ko.observable(1);
   self.percentage = ko.observable();
-  // self.unit_cost = ko.observable(1.0);
-  // self.unit_cost = ko.pureComputed(function (){
-  //   var projectAmt = rootViewModel.projectAmt(); // This should fetch the updated value
-  //   var rtn = rootViewModel.amtDueTotal();
-  //   num = self.quantity();
-  //   if(projectAmt != 0){
-  //     less = projectAmt * num /100;
-  //   }
-  //   else{
-  //     less = 0;
-  //   }
-  //   return less.toFixed(2);
-  // });
   self.unit_cost = ko.observable(0);
 
-  // self.subtotal = ko.pureComputed(function() {
-  //   return self.quantity() * self.unit_cost();
-  // });
   self.subtotal = ko.pureComputed(function() {
     if(isNaN(self.unit_cost())) {
       return 0.00
     }
     return self.unit_cost();
   });
-
   self.breakdowns = ko.observableArray();
   // Subscribe to changes in the quantity value and update the breakdowns
   self.total_breakdown = ko.pureComputed(function(){
@@ -511,12 +491,6 @@ var ItemLine = function(rootViewModel) {
     });
     return vat
   })
-  // .extend({
-  //   notGreater: {
-  //     params: self.quantity,
-  //     message: 'Quantity Breakdown must not be greater than quantity '
-  //   }
-  // })
   .extend({validatable: true});
 
   self.errors = ko.validation.group(self);
@@ -525,7 +499,6 @@ var ItemLine = function(rootViewModel) {
   self.vatableTotal = ko.computed(function() {
       var rtn = 0;
       if(self.vat_type() == 'VATable'){
-        // rtn = self.unit_cost() * self.quantity() * (100/112);
         rtn = self.unit_cost() * (100/112);
       }
       return rtn;
@@ -533,7 +506,6 @@ var ItemLine = function(rootViewModel) {
   self.vatExempt = ko.computed(function() {
     var rtn = 0;
     if(self.vat_type() == 'VAT Exempt'){
-      //rtn = self.unit_cost() * self.quantity();
       rtn = self.unit_cost();
     }
     return parseFloat(rtn);
@@ -542,7 +514,6 @@ var ItemLine = function(rootViewModel) {
   self.zeroRated = ko.computed(function() {
     var rtn = 0;
     if(self.vat_type() == 'VAT Zero_Rated'){
-      //rtn = self.unit_cost() * self.quantity();
       rtn = self.unit_cost();
     }
     return parseFloat(rtn);
@@ -550,7 +521,6 @@ var ItemLine = function(rootViewModel) {
   self.vatTotal = ko.computed(function() {
       var rtn = 0;
       if(self.vat_type() == 'VATable'){
-        //rtn = self.unit_cost() * self.quantity() * (12/112);
         rtn = self.unit_cost() * (12/112);
       }
       return parseFloat(rtn);

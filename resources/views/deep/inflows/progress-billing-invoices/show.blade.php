@@ -40,15 +40,10 @@
                   <span class="fw-semibold">{{ date('M d, Y', strtotime($invoice->due_date)) }}</span>
                 </div>
 
-            {{-- Added Project field in Sales Order --}}
                 <div class="mb-2">
                   <span class="me-1">Project:</span>
                   <span class="fw-semibold">{{ $invoice->project?->name }}</span>
                 </div>
-                {{-- <div class="mb-2">
-                  <span class="me-1">Status:</span>
-                  <span class="fw-semibold">{{ $order->currentStatus()->name }}</span>
-                </div> --}}
 
               </div>
             </div>
@@ -59,11 +54,12 @@
               <table id="doc-items-list" class="table border-top">
                 <thead>
                   <tr>
-                    <th>Item</th>
-                    <th>Description</th>
-                    <th class="text-center">Qty</th>
-                    <th class="text-center">Unit Price</th>
-                    <th class="text-center">Amount</th>
+                    <th class="dtheader">Item</th>
+                    <th class="dtheader">Description</th>
+                    <th class="dtheader text-end">PROJECT CONTRACT AMOUNT</th>
+                    <th class="text-center dtheader">Percentage</th>
+                    {{-- <th class="text-center">Unit Price</th> --}}
+                    <th class="text-end dtheader">Amount</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -80,6 +76,9 @@
                       @else
                         <td>{{ $invi->description }}</td>
                       @endif
+                      <td class="text-end">
+                        {{ monefy($invoice->project?->amount) }}
+                      </td>
                       @if($invi->itemBreakdowns()->count() > 0)
                         <td class="text-center">
                           <div class="main-item">{{ $invi->qty }} {{ $invi->unit_type }}</div>
@@ -88,9 +87,8 @@
                           @endforeach
                         </td>
                       @else
-                        <td>{{ $invi->qty }}</td>
+                        <td class="text-center">{{ $invi->qty }}%</td>
                       @endif
-                      <td class="text-center">{{ monefy($invi->unit_cost) }}</td>
                       <td class="text-end">{{ monefy($invi->subtotal) }}</td>
                     </tr>
                   @endforeach
@@ -101,18 +99,25 @@
 
           <section id="payment-info">
             <div class="d-flex justify-content-between">
-              <div id="invoice-notes" class="mt-5 ps-3 pe-4">
+              <div id="doc-notes" class="mt-5 ps-3 pe-4">
                 <p>
                   @include('_partials.forms.fields.sanitized-tags', ['content' => $invoice->public_notes])
+                </p>
               </div>
 
               <div id="total-breakdown" class="ms-auto pt-4 px-2">
                 <table id="breakdowns" class="table text-end ps-5 mb-5">
                   <tbody>
                     <tr>
-                      <td>Total Amount:</td>
-                      <td>{{ monefy($invoice->total) }}</td>
+                      <td>Subtotal Amount:</td>
+                      <td>{{ monefy($invoice->subtotal) }}</td>
                     </tr>
+                    @if($invoice->discounts->count() > 0)
+                    <tr>
+                      <td>Discount{{ $invoice->discounts[0]->type == 'percent'? '('. $invoice->discounts[0]->amount .'):':':' }}</td>
+                      <td class="text-red">-{{ monefy($invoice->discount) }}</td>
+                    </tr>
+                    @endif
                     <tr>
                       <td>VAT Sales:</td>
                       <td>{{ monefy($invoice->vatable) }}</td>
@@ -150,15 +155,11 @@
                     </tr>
                     @endif
                     <tr><td class="pt-5"></td></tr>
-                    <tr>
-                      <td>Paid to Date:</td>
-                      <td>{{ monefy($invoice->ptd ?? 0) }}</td>
-                    </tr>
-                    <tr>
-                      <td>Balance:</td>
-                      <td>{{ monefy($invoice->balance ?? 0) }}</td>
-                    </tr>
-                    <tr>
+                    {{-- <tr>
+                      <td>Total Project Amount</td>
+                      <td>{{ monefy($invoice->project->amount) }}</td>
+                    </tr> --}}
+                    {{-- <tr>
                       <td class="border-top">
                         @if($invoice->downpayments->count() > 0)
                           @foreach($invoice->downpayments as $dp)
@@ -173,13 +174,50 @@
                           @endforeach
                         @endif
                       </td>
+                    </tr> --}}
+                    {{-- <tr>
+                      <td class="border-top">
+                        @if($invoice->invoiceItems->count() > 0)
+                          @foreach($invoice->invoiceItems as $dp)
+                            <p class="mb-2">{{ $dp->item.': '.$dp->qty }}%</p>
+                          @endforeach
+                        @endif
+                      </td>
+                      <td class="border-top">
+                        @if($invoice->invoiceItems->count() > 0)
+                          @foreach($invoice->invoiceItems as $dp)
+                            <p class="fw-semibold mb-2">{{ monefy($dp->subtotal ?? 0) }}</p>
+                          @endforeach
+                        @endif
+                      </td>
                     </tr>
+                    <tr>
+                      <td>Unbilled Balance</td>
+                      @php
+                        $total = $invoice->project->amount - $for_unbilled;
+                        //$invoice->invoiceItems->sum('subtotal');
+                      @endphp
+                      <td>{{ monefy($total) }}</td>
+                    </tr> --}}
+
+                    <hr>
+                    <tr>
+                      <td>Paid to Date:</td>
+                      <td>{{ monefy($invoice->ptd ?? 0) }}</td>
+                    </tr>
+                    <tr>
+                      <td>Outstanding Balance:</td>
+                      <td>{{ monefy($invoice->balance ?? 0) }}</td>
+                    </tr>
+
                   </tbody>
                 </table>
               </div>
             </div>
           </section>
-          @include('_partials.signatories.show-page', ['entry' => $invoice])
+          <div class="row d-flex justify-content-center text-center">
+            @include('_partials.signatories.show-page', ['entry' => $invoice])
+          </div>
         </div>
       </div>
       @include('_partials.displays.private-notes')
@@ -188,6 +226,9 @@
     <div class="col-md-12 col-lg-3">
       <div class="row">
         <div class="col-md-6 col-lg-12">
+          @php
+            $ptd_new = $invoice->histories->sum('pivot.amount');
+          @endphp
           @switch($invoice->currentStatus()->name)
             @case('Draft')
               @include('_particles.inflows-cta.progress-billing-draft', [
@@ -203,7 +244,8 @@
                       @csrf
                       <div class="d-grid gap-2">
                         <a data-bs-toggle="offcanvas" href="#history-add" role="button" aria-controls="offcanvasEnd"
-                          href="#" class="btn btn-primary store-record">
+                          href="#" class="btn btn-primary store-record"
+                          data-ptd="{{ $ptd_new }}">
                             <i class="ti ti-file-plus icon"></i>
                           Add Collection History
                         </a>
@@ -225,7 +267,8 @@
                     @csrf
                     <div class="d-grid gap-2">
                       <a data-bs-toggle="offcanvas" href="#history-add" role="button" aria-controls="offcanvasEnd"
-                        href="#" class="btn btn-primary store-record">
+                        href="#" class="btn btn-primary store-record"
+                        data-ptd="{{ $ptd_new }}">
                           <i class="ti ti-file-plus icon"></i>
                         Add Collection History
                       </a>
@@ -247,8 +290,17 @@
             @break
           @endswitch
         </div>
-
-        @if($invoice->currentStatus()->name != 'Draft')
+        @if ($project)
+        @foreach ($project?->invoices as $invoicex)
+          @foreach ($invoicex->invoiceItems as $item)
+            @php
+              $sum = $item->sum('qty');
+            @endphp
+          @endforeach
+        @endforeach
+        @endif
+        @if(isset($sum) && $sum != 100)
+          @if($invoicex->currentStatus()->name != 'Draft')
           <div class="col-md-6 col-lg-12">
             <div class="card border-0 mb-3">
               <div class="card-body row m-1">
@@ -261,6 +313,7 @@
               </div>
             </div>
           </div>
+          @endif
         @endif
 
         <div class="col-md-6 col-lg-12">
@@ -269,10 +322,7 @@
             'model' => $invoice
           ])
 
-          @if($invoice->currentStatus()->name != 'Draft')
-            @include('_particles.print-doc')
-          @endif
-
+          @include('_particles.print-doc')
           @include('_partials.displays.collection-log', ['histories' => $invoice->histories])
           @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Progress Billing Invoice'])
         </div>
@@ -283,56 +333,9 @@
 @endsection
 
 @section('offcanvas')
-<div class="offcanvas offcanvas-end" tabindex="-1" id="history-add" aria-labelledby="offcanvasEndLabel">
-  <div class="offcanvas-header">
-      <h2 class="offcanvas-title" id="offcanvasEndLabel"><i class="ti ti-file-plus me-1"></i><span id="form-title">Add Collection History</span></h2>
-      <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
-  </div>
-    <div class="offcanvas-body">
-      <form action="" class="needs-validation" novalidate id="offcanvas-form" method="POST" enctype="multipart/form-data">
-      @csrf
-      @method('PATCH')
-      <div class="row">
-        <input type="hidden" name="cipher" value="{{ $cipher }}">
-        <input type="hidden" name="inv_type" value="progress-billing-invoices">
-        <div class="mb-3">
-          <label for="form-label required">Date</label>
-          <input type="date" class="form-control
-            @error('date') is-invalid @enderror" name="date" value="{{ date("m/d/Y") }}" required>
-          @include('_partials.validation', [
-            'invalid' => 'enter start date'
-          ])
-        </div>
-        <div class="mb-3">
-          <label class="form-label required">Amount</label>
-          <input type="number" step="0.01" id="amount" class="form-control" name="amount" placeholder="Amount" required>
-          @include('_partials.validation', [
-            'invalid' => 'enter amount'
-          ])
-        </div>
-        <div class="mb-3">
-          <label class="form-label">Reference ID</label>
-          <input type="text" class="form-control" name="reference" placeholder="Reference ID" required>
-          @include('_partials.validation', [
-            'invalid' => 'enter reference'
-          ])
-        </div>
-        <div class="mb-3">
-          <label class="form-label">Remarks</label>
-           <textarea class="form-control" name="remarks" rows="2" placeholder="Remarks"></textarea>
-           @include('_partials.validation', [
-            'invalid' => 'write remarks..'
-          ])
-        </div>
-      </div>
-    </div>
-    <div class="offcanvas-footer">
-      <button id="form-submit-btn" class="btn btn-primary float-end" type="submit">
-        SAVE
-      </button>
-    </div>
-  </form>
-</div>
+@include('_partials.offcanvas.collection-form', [
+  'module' => 'progress-billing-invoices'
+])
 @endsection
 
 @section('vendor-scripts')
@@ -340,8 +343,18 @@
 
 @section('page-scripts')
 @include('_partials.validation-js')
+@include('_partials.amount-masking-js')
 <script src="{{ asset('doi/js/scripts/functions/doc-loadprint.js') }}"></script>
 <script src="{{ asset('doi/js/scripts/functions/doc-dynamic-text.js') }}"></script>
+<script>
+  $(document).on('change','#termSelect', function(){
+    var term = $(this).val();
+    var project_amount = {{ $invoice->project?->amount }};
+    var value = project_amount * term /100;
+
+    $('#subtotal').val(value);
+  });
+</script>
 <script>
   $(document).on('click', '.store-record', function () {
     var url = route('deep.collection-histories.store');
@@ -350,7 +363,8 @@
     $('#form-title').text('New Collection History');
 
     offcanvas.attr('action', url);
-    offcanvas.find('input[name=_method]').val('POST');``
+    offcanvas.find('input[id=ptd]').val($(this).data('ptd'));
+    offcanvas.find('input[name=_method]').val('POST');
 
     $(':input','#offcanvas-form')
       .not(':button, :submit, :reset, :hidden')
@@ -359,4 +373,5 @@
       .prop('selected', false);
   });
 </script>
+
 @endsection
