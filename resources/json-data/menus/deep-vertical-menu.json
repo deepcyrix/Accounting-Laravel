@@ -9,6 +9,10 @@
       "permission": "view dashboard area"
     },
     {
+      "type": "navheader",
+      "navheader": "PrimeCC"
+    },
+    {
       "type": "url",
       "url": "{PRIMECC_URL}/deep/platforms",
       "name": "Platforms",
@@ -37,17 +41,46 @@
       "permission": "list invitations"
     },
     {
-      "type": "navheader",
-      "navheader": "Media Management",
-      "permission": "view data settings area"
+      "type": "url",
+      "url": "{PRIMECC_URL}/core/banks",
+      "name": "Banks",
+      "icon": "building-bank",
+      "permission": "list banks"
     },
     {
-      "type": "",
-      "url": "deep/media-files",
-      "name": "Media Files",
-      "slug": "deep.media-files.index",
-      "icon": "photo",
-      "permission": "list addresses"
+      "type": "url",
+      "url": "{PRIMECC_URL}/core/currencies",
+      "name": "Currencies",
+      "icon": "battery-automotive",
+      "permission": "list currencies"
+    },
+    {
+      "type": "url",
+      "url": "{PRIMECC_URL}/core/tax-codes",
+      "name": "Tax Codes",
+      "icon": "scale",
+      "permission": "list taxcodes"
+    },
+    {
+      "type": "url",
+      "url": "{PRIMECC_URL}/core/industries",
+      "name": "Industries",
+      "icon": "building-factory-2",
+      "permission": "list industries"
+    },
+    {
+      "type": "url",
+      "url": "{PRIMECC_URL}/core/verbs",
+      "name": "Module Verbs",
+      "icon": "atom",
+      "permission": "list verbs"
+    },
+    {
+      "type": "url",
+      "url": "{PRIMECC_URL}/core/timezones",
+      "name": "Timezones",
+      "icon": "clock",
+      "permission": "list timezones"
     },
     {
       "type": "navheader",
@@ -70,13 +103,6 @@
       "icon": "scale"
     },
     {
-      "type": "url",
-      "url": "{PRIMECC_URL}/core/banks",
-      "name": "Banks",
-      "icon": "building-bank",
-      "permission": "list banks"
-    },
-    {
       "type": "",
       "url": "core/categories",
       "name": "Categories",
@@ -91,28 +117,6 @@
       "slug": "core.perspectives.index",
       "icon": "triangle-square-circle",
       "permission": "list perspectives"
-    },
-
-    {
-      "type": "url",
-      "url": "{PRIMECC_URL}/core/currencies",
-      "name": "Currencies",
-      "icon": "battery-automotive",
-      "permission": "list currencies"
-    },
-    {
-      "type": "url",
-      "url": "{PRIMECC_URL}/core/tax-codes",
-      "name": "Tax Codes",
-      "icon": "scale",
-      "permission": "list taxcodes"
-    },
-    {
-      "type": "url",
-      "url": "{PRIMECC_URL}/core/industries",
-      "name": "Industries",
-      "icon": "building-factory-2",
-      "permission": "list industries"
     },
     {
       "type": "",
@@ -151,13 +155,6 @@
       "permission": "view system area"
     },
     {
-      "type": "url",
-      "url": "{PRIMECC_URL}/core/timezones",
-      "name": "Timezones",
-      "icon": "clock",
-      "permission": "list timezones"
-    },
-    {
       "type": "",
       "url": "/core/organization-roles",
       "name": "Organization Role Management",
@@ -170,13 +167,6 @@
       "name": "Modules",
       "icon": "battery-automotive",
       "permission": "list modules"
-    },
-    {
-      "type": "url",
-      "url": "{PRIMECC_URL}/core/verbs",
-      "name": "Module Verbs",
-      "icon": "atom",
-      "permission": "list verbs"
     },
     {
       "type": "",
@@ -193,6 +183,14 @@
       "slug": "core.permissions.index",
       "icon": "lock-open",
       "permission": "list permissions"
+    },
+    {
+      "type": "",
+      "url": "deep/media-files",
+      "name": "Media Files",
+      "slug": "deep.media-files.index",
+      "icon": "photo",
+      "permission": "list addresses"
     }
   ]
 }

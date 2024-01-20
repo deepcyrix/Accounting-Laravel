@@ -3,8 +3,6 @@
 @section('title', 'Modules')
 
 @section('vendor-styles')
-<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-first-style.css')}}">
-<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-second-style.css')}}">
 @endsection
 
 @section('page-styles')
@@ -34,7 +32,6 @@
 @endsection
 
 @section('modals')
-{{-- @include('_partials.modals.batch-delete', ['url' => route('deep.modules.batchDelete')]) --}}
 @include('_partials.modals.delete', ['entity' => 'Module'])
 @endsection
 
@@ -95,7 +92,6 @@
 @endsection
 
 @section('vendor-scripts')
-<script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script>
 @endsection
 
 @section('page-scripts')

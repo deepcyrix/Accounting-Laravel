@@ -3,14 +3,10 @@
 @section('title', 'Create Organization Role')
 
 @section('vendor-styles')
-<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-first-style.css')}}">
-<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-second-style.css')}}">
 @endsection
 
 @section('content')
   <div class="container-fluid">
-    {{-- @include('_partials.org-header-menu', ['org' => $org]) --}}
-
     <div class="row mb-2 mt-0">
     </div>
 
@@ -18,7 +14,6 @@
       <div class="card">
         <div class="card-body">
           <form action="{{ route('core.roles.store') }}" method="POST" enctype="multipart/form-data">
-            {{-- <input type="hidden" name="active_organization_id" value="{{ auser()->active_organization_id }}"> --}}
             @csrf
             @method('POST')
             <div class="row">
@@ -177,7 +172,6 @@
 @endsection
 
 @section('vendor-scripts')
-<script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script>
 @endsection
 
 @section('page-scripts')

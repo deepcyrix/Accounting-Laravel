@@ -40,7 +40,7 @@ class BankTransactionController extends Controller
             ['link' => '/', 'name'=>'Home'],
             ['name' => $organization->name],
             ['link' => route(userside() . '.bank-accounts.index'), 'name' => 'Banks Accounts'],
-            ['name' => $bankAcct->bank_filter],
+            ['name' => $bankAcct?->bank_filter],
         ];
 
         $bankAcctId = $bankAcct->id;
