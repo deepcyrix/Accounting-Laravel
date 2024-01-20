@@ -43,7 +43,7 @@
             @endswitch
           </td>
           <td>
-            {{ $order->customer ? ucwords($order->customer?->entry) : '-' }}
+            {{ ucwords($order->customer?->entry ?? '-') }}
           </td>
           <td style="max-width: 300px;" class="text-end">
             {{ accting_format($order->amount) }}

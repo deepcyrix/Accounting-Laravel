@@ -1,6 +1,6 @@
 @extends('_layouts.deep')
 
-@section('title', 'Sales Orders')
+@section('title', 'Archived Sales Orders')
 
 @section('vendor-styles')
 <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />

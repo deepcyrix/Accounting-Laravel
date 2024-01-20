@@ -81,7 +81,6 @@ message="Do you really want to restore the selected entries?" button="Restore">
 @endsection
 
 @section('vendor-scripts')
-
 @endsection
 
 @section('page-scripts')
