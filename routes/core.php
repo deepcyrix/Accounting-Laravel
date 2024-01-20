@@ -1,10 +1,8 @@
 <?php
 
 use App\Http\Controllers\Core\AddressController;
-use App\Http\Controllers\Core\BankController;
 use App\Http\Controllers\Core\CategoryController;
 use App\Http\Controllers\Core\ConversionRateController;
-use App\Http\Controllers\Core\CurrencyController;
 use App\Http\Controllers\Core\CustomerController;
 use App\Http\Controllers\Core\ExcelController;
 use App\Http\Controllers\Core\InterfaceController;
@@ -16,7 +14,6 @@ use App\Http\Controllers\Core\PerspectiveController;
 use App\Http\Controllers\Core\ProjectController;
 use App\Http\Controllers\Core\RoleController;
 use App\Http\Controllers\Core\SignatoryController;
-use App\Http\Controllers\Core\TaxCodeController;
 use App\Http\Controllers\Core\VendorController;
 use App\Http\Controllers\Core\VerbController;
 use App\Http\Controllers\HomeController;
@@ -82,15 +79,6 @@ Route::group(['prefix'=>'core', 'middleware'=> ['type:deepend', 'auth', 'verifie
     Route::post('/permissions/fetch', [PermissionController::class, 'fetch'])->name('permissions.fetch');
 
     Route::resource('/organization-roles', OrgRoleManagementController::class)->only(['index', 'edit', 'update']);
-
-    Route::resource('/banks', BankController::class)->except(['create', 'show', 'edit']);
-    Route::post('/banks/batch-delete', [BankController::class, 'batchDelete'])->name('banks.batchDelete');
-
-    Route::resource('/currencies', CurrencyController::class)->except(['create', 'show', 'edit']);
-    Route::post('/currencies/batch-delete', [CurrencyController::class, 'batchDelete'])->name('currencies.batchDelete');
-
-    Route::resource('/tax-codes', TaxCodeController::class)->except(['create', 'show', 'edit']);
-    Route::post('/tax-codes/batch-delete', [TaxCodeController::class, 'batchDelete'])->name('tax-codes.batchDelete');
 
     Route::controller(CategoryController::class)->prefix('categories')
         ->name('categories.')->group(function () {
