@@ -5,11 +5,11 @@
         <tr>
           <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
           <th class="dtheader">@sortablelink('code','INVID')<x-sorter/></th>
-          <th class="dtheader text-start">@sortablelink('status')<x-sorter/></th>
+          <th class="dtheader">Status</th>
           <th class="dtheader">@sortablelink('customer_id','Customer')<x-sorter/></th>
           <th class="dtheader text-end">@sortablelink('total','Amount(PHP)')<x-sorter/></th>
-          <th class="dtheader text-end">@sortablelink('collection_status','Collection Status')<x-sorter/></th>
-          <th class="dtheader text-center">Invoice Date</th>
+          <th class="dtheader text-center">Collection Status</th>
+          <th class="dtheader text-center">@sortablelink('inv_date','Invoice Date')<x-sorter/></th>
           <th class="dtheader text-center">@sortablelink('due_date','Due Date')<x-sorter/></th>
           <th class="dtheader text-center">@sortablelink('created_at', 'Created At')<x-sorter/></th>
           <th class="dtheader text-center">Actions</th>
@@ -29,13 +29,13 @@
                 <span class="mt-2 badge badge-outline text-secondary text-capitalize fw-normal fs-6 mb-2">Draft</span>
                 @break
               @case('Sent to client')
-                <span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Sent to client</span>
+                <span class="mt-2 badge badge-outline text-cyan text-capitalize fw-normal fs-6 mb-2">Sent to client</span>
                 @break
               @case('Partially collected')
-                <span class="mt-2 badge badge-outline text-primary text-capitalize fw-normal fs-6 mb-2">Partially collected</span>
+                <span class="mt-2 badge badge-outline text-yellow text-capitalize fw-normal fs-6 mb-2">Partially collected</span>
                 @break
               @case('Fully collected')
-                <span class="mt-2 badge badge-outline text-warning text-capitalize fw-normal fs-6 mb-2">Fully collected</span>
+                <span class="mt-2 badge badge-outline text-green text-capitalize fw-normal fs-6 mb-2">{{ $item->tax_code_id? 'Tax Certificate Receivable': 'Fully collected'}}</span>
                 @break
               @case('Tax certificate on-hand')
                 <span class="mt-2 badge badge-outline text-warning text-capitalize fw-normal fs-6 mb-2">Tax certificate on-hand</span>

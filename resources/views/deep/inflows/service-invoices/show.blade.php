@@ -40,15 +40,10 @@
                   <span class="fw-semibold">{{ date('M d, Y', strtotime($invoice->due_date)) }}</span>
                 </div>
 
-            {{-- Added Project field in Sales Order --}}
                 <div class="mb-2">
                   <span class="me-1">Project:</span>
                   <span class="fw-semibold">{{ $invoice->project?->name }}</span>
                 </div>
-                {{-- <div class="mb-2">
-                  <span class="me-1">Status:</span>
-                  <span class="fw-semibold">{{ $order->currentStatus()->name }}</span>
-                </div> --}}
 
               </div>
             </div>
@@ -62,50 +57,37 @@
                     <th>Item</th>
                     <th>Description</th>
                     <th class="text-center">Qty</th>
-                    <th class="text-center">Unit Price</th>
-                    <th class="text-center">Amount</th>
+                    <th class="text-end">Unit Price</th>
+                    <th class="text-end">Amount</th>
                   </tr>
                 </thead>
                 <tbody>
                   @foreach($invoice->invoiceItems as $invi)
                     <tr>
                       <td>{{ $invi->item }}</td>
-                      <td>{{ $invi->description }}</td>
-                      <td class="text-center">{{ numerify($invi->qty) }}</td>
-                      <td class="text-center">{{ monefy($invi->unit_cost) }}</td>
-                      <td class="text-end">{{ monefy($invi->subtotal) }}</td>
-                    </tr>
-                    @if($invi->itemBreakdowns()->count() > 0)
-                      @foreach($invi->itemBreakdowns as $bd)
                       @if($invi->itemBreakdowns()->count() > 0)
-                      <tr>
-                        <td class="fw-bold">{{ $invi->item }}</td>
                         <td>
                           <div class="main-item fw-bold">{{ $invi->description }}</div>
                           @foreach($invi->itemBreakdowns as $sb)
                           <div class="sub-item">{{ $sb->description }}</div>
                           @endforeach
                         </td>
+                      @else
+                        <td>{{ $invi->description }}</td>
+                      @endif
+                      @if($invi->itemBreakdowns()->count() > 0)
                         <td class="text-center">
-                          <div class="main-item">{{ $invi->qty }} {{ $invi->unit_type }}</div>
+                          <div class="main-item">{{ remDec($invi->qty) }}</div>
                           @foreach($invi->itemBreakdowns as $sb)
                           <div class="sub-item">{{ $sb->qty }}</div>
                           @endforeach
                         </td>
-                        <td class="text-center">{{ monefy($invi->unit_cost) }}</td>
-                        <td class="text-end">{{ monefy($invi->amount) }}</td>
-                      </tr>
                       @else
-                      <tr>
-                          <td class="fw-bold">{{ $invi->item }}</td>
-                          <td>{{ $invi->description ?? '-' }}</td>
-                          <td class="text-center">{{ $invi->qty }} {{ $invi->unit_type }}</td>
-                          <td class="text-center">{{ monefy($invi->unit_cost) }}</td>
-                          <td class="text-end">{{ monefy($invi->amount) }}</td>
-                      </tr>
+                        <td class="text-center">{{ remDec($invi->qty) }}</td>
                       @endif
-                      @endforeach
-                    @endif
+                      <td class="text-end">{{ monefy($invi->unit_cost) }}</td>
+                      <td class="text-end">{{ monefy($invi->subtotal) }}</td>
+                    </tr>
                   @endforeach
                 </tbody>
               </table>
@@ -114,18 +96,25 @@
 
           <section id="payment-info">
             <div class="d-flex justify-content-between">
-              <div id="invoice-notes" class="mt-5 ps-3 pe-4">
+              <div id="doc-notes" class="mt-5 ps-3 pe-4">
                 <p>
                   @include('_partials.forms.fields.sanitized-tags', ['content' => $invoice->public_notes])
+                </p>
               </div>
 
               <div id="total-breakdown" class="ms-auto pt-4 px-2">
                 <table id="breakdowns" class="table text-end ps-5 mb-5">
                   <tbody>
                     <tr>
-                      <td>Total Amount:</td>
-                      <td>{{ monefy($invoice->total) }}</td>
+                      <td>Subtotal Amount:</td>
+                      <td>{{ monefy($invoice->subtotal) }}</td>
                     </tr>
+                    @if($invoice->discounts->count() > 0)
+                    <tr>
+                      <td>Discount{{ $invoice->discounts[0]->type == 'percent'? '('. $invoice->discounts[0]->amount .'):':':' }}</td>
+                      <td class="text-red">-{{ monefy($invoice->discount) }}</td>
+                    </tr>
+                    @endif
                     <tr>
                       <td>VAT Sales:</td>
                       <td>{{ monefy($invoice->vatable) }}</td>
@@ -147,7 +136,7 @@
                       <td>{{ monefy($invoice->vat) }}</td>
                     </tr>
                     <tr id="total-1">
-                      <td>Total Amount Due for Non withholding Tax Agent:</td>
+                      <td>Total Amount Due for Non withholding <br />Tax Agent:</td>
                       <td>{{ monefy($invoice->total) }}</td>
                     </tr>
                     <tr>
@@ -176,7 +165,9 @@
               </div>
             </div>
           </section>
-          @include('_partials.signatories.show-page')
+          <div class="row d-flex justify-content-center text-center">
+            @include('_partials.signatories.show-page', ['entry' => $invoice])
+          </div>
         </div>
       </div>
       @include('_partials.displays.private-notes')
@@ -185,6 +176,9 @@
     <div class="col-md-12 col-lg-3">
       <div class="row">
         <div class="col-md-6 col-lg-12">
+          @php
+            $ptd_new = $invoice->histories->sum('pivot.amount');
+          @endphp
           @switch($invoice->currentStatus()->name)
             @case('Draft')
               @include('_particles.inflows-cta.service-draft', [
@@ -199,8 +193,13 @@
                     <form action="{{ route('deep.collection-histories.store', $cipher) }}" method="POST">
                       @csrf
                       <div class="d-grid gap-2">
-                        <a data-bs-toggle="offcanvas" href="#history-add" role="button" aria-controls="offcanvasEnd"
-                          href="#" class="btn btn-primary store-record">
+                        <!-- <a data-bs-toggle="offcanvas" href="#history-add" role="button" aria-controls="offcanvasEnd"
+                          href="#" class="btn btn-primary store-record"
+                          data-ptd="{{ $ptd_new }}">
+                            <i class="ti ti-file-plus icon"></i>
+                          Add Collection History
+                        </a> -->
+                        <a href="#history-add" data-ptd="{{ $ptd_new }}" class="btn btn-primary store-record" data-bs-toggle="modal" data-bs-target="#history-add">
                             <i class="ti ti-file-plus icon"></i>
                           Add Collection History
                         </a>
@@ -221,8 +220,13 @@
                   <form action="{{ route('deep.collection-histories.store', $cipher) }}" method="POST">
                     @csrf
                     <div class="d-grid gap-2">
-                      <a data-bs-toggle="offcanvas" href="#history-add" role="button" aria-controls="offcanvasEnd"
-                        href="#" class="btn btn-primary store-record">
+                      <!-- <a data-bs-toggle="offcanvas" href="#history-add" role="button" aria-controls="offcanvasEnd"
+                        href="#" class="btn btn-primary store-record"
+                        data-ptd="{{ $ptd_new }}">
+                          <i class="ti ti-file-plus icon"></i>
+                        Add Collection History
+                      </a> -->
+                      <a href="#history-add" data-ptd="{{ $ptd_new }}" class="btn btn-primary store-record" data-bs-toggle="modal" data-bs-target="#history-add">
                           <i class="ti ti-file-plus icon"></i>
                         Add Collection History
                       </a>
@@ -261,9 +265,7 @@
             'model' => $invoice
           ])
 
-          @if($invoice->currentStatus()->name != 'Draft')
-            @include('_particles.print-doc')
-          @endif
+          @include('_particles.print-doc')
 
           @include('_partials.displays.collection-log', ['histories' => $invoice->histories])
           @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Service Invoice'])
@@ -275,56 +277,9 @@
 @endsection
 
 @section('offcanvas')
-<div class="offcanvas offcanvas-end" tabindex="-1" id="history-add" aria-labelledby="offcanvasEndLabel">
-  <div class="offcanvas-header">
-      <h2 class="offcanvas-title" id="offcanvasEndLabel"><i class="ti ti-file-plus me-1"></i><span id="form-title">Add Collection History</span></h2>
-      <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
-  </div>
-    <div class="offcanvas-body">
-      <form action="" class="needs-validation" novalidate id="offcanvas-form" method="POST" enctype="multipart/form-data">
-      @csrf
-      @method('PATCH')
-      <div class="row">
-        <input type="hidden" name="cipher" value="{{ $cipher }}">
-        <input type="hidden" name="inv_type" value="service-invoices">
-        <div class="mb-3">
-          <label for="form-label required">Date</label>
-          <input type="date" class="form-control
-            @error('date') is-invalid @enderror" name="date" value="{{ date("m/d/Y") }}" required>
-          @include('_partials.validation', [
-            'invalid' => 'enter start date'
-          ])
-        </div>
-        <div class="mb-3">
-          <label class="form-label required">Amount</label>
-          <input type="number" step="0.01" id="amount" class="form-control" name="amount" placeholder="Amount" required>
-          @include('_partials.validation', [
-            'invalid' => 'enter amount'
-          ])
-        </div>
-        <div class="mb-3">
-          <label class="form-label">Reference ID</label>
-          <input type="text" class="form-control" name="reference" placeholder="Reference ID" required>
-          @include('_partials.validation', [
-            'invalid' => 'enter reference'
-          ])
-        </div>
-        <div class="mb-3">
-          <label class="form-label">Remarks</label>
-           <textarea class="form-control" name="remarks" rows="2" placeholder="Remarks"></textarea>
-           @include('_partials.validation', [
-            'invalid' => 'write remarks..'
-          ])
-        </div>
-      </div>
-    </div>
-    <div class="offcanvas-footer">
-      <button id="form-submit-btn" class="btn btn-primary float-end" type="submit">
-        SAVE
-      </button>
-    </div>
-  </form>
-</div>
+@include('_partials.offcanvas.collection-form', [
+  'module' => 'service-invoices'
+])
 @endsection
 
 @section('vendor-scripts')
@@ -332,6 +287,7 @@
 
 @section('page-scripts')
 @include('_partials.validation-js')
+@include('_partials.amount-masking-js')
 <script src="{{ asset('doi/js/scripts/functions/doc-loadprint.js') }}"></script>
 <script src="{{ asset('doi/js/scripts/functions/doc-dynamic-text.js') }}"></script>
 <script>
@@ -342,6 +298,7 @@
     $('#form-title').text('New Collection History');
 
     offcanvas.attr('action', url);
+    offcanvas.find('input[id=ptd]').val($(this).data('ptd'));
     offcanvas.find('input[name=_method]').val('POST');``
 
     $(':input','#offcanvas-form')
@@ -351,4 +308,6 @@
       .prop('selected', false);
   });
 </script>
+@include('_partials.validation-js')
+
 @endsection
