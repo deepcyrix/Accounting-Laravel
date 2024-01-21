@@ -19,168 +19,157 @@
   <div class="container-fluid px-4">
     <div class="row">
       <div class="col-lg-9 mb-3">
-        <form id="ca-form" class="needs-validation" novalidate action="{{ route('deep.project-cash-advances.update', $cipher) }}" method="POST" enctype="multipart/form-data">
-          @csrf
-          @method('PATCH')
-        <div class="card card-lg">
-          <div class="card-body p-3">
-            @include('_partials.displays.org-info', ['organization' => $organization])
-            <section id="doc-title">
-              <h1 class="text-center">PROJECT CASH ADVANCE FORM</h1>
-              <div id="doc-id" class="text-center mb-3">
-                <strong>PCALF No. <u>{{ $advanceEntry->code }}</u></strong>
-              </div>
-            </section>
-            <div class="row mb-3">
-              <div class="col-1"></div>
-              <div class="col-10">
-                <div class="card-table table-responsive">
-                  <table class="table">
-                    <tbody>
-                      <tr>
-                        <td class="col-3 trlabel no-bb ps-2">Project Name:<x-req /></td>
-                        <td class="col-9 p-1 no-bb">
-                          @include('_partials.forms.fields.projects-dropdown')
-                        </td>
-                      </tr>
-                      <tr>
-                        <td class="col-3 trlabel no-bb ps-2">Requested By:<x-req /></td>
-                        <td class="col-9 p-1 no-bb">
-                          <input type="text" class="form-control @error('requestor') is-invalid @enderror" name="requestor" value="{{ $advanceEntry->requestor ?? old('requestor') }}" size="40" placeholder="Enter requestor name.." required>
-                          @error('requestor')
-                            <span class="invalid-feedback" role="alert">
-                              <strong>{{ $message }}</strong>
-                            </span>
-                          @enderror
-                        </td>
-                      </tr>
-                      <tr>
-                        <td class="col-3 trlabel ps-2 no-bb">Request Date:<x-req /></td>
-                        <td class="col-9 p-1 no-bb">
-                          <input type="date" class="form-control @error('request_date') is-invalid @enderror" name="request_date" size="40" required value="{{ $advanceEntry->request_date ?? date('Y-m-d') }}">
-                          @error('request_date')
-                            <span class="invalid-feedback" role="alert">
-                              <strong>{{ $message }}</strong>
-                            </span>
-                          @enderror
-                        </td>
-                      </tr>
-                      <tr>
-                        <td class="col-3 trlabel ps-2 no-bb">Purpose:<x-req /></td>
-                        <td class="col-9 p-1 no-bb">
-                          <input type="text" class="form-control @error('purpose') is-invalid @enderror" name="purpose" value="{{ $advanceEntry->purpose ?? old('purpose') }}" size="40" placeholder="Enter purpose..">
-                          @error('purpose')
-                            <span class="invalid-feedback" role="alert">
-                              <strong>{{ $message }}</strong>
-                            </span>
-                          @enderror
-                        </td>
-                      </tr>
-                      <tr>
-                        <td class="col-3"></td>
-                        <td class="col-9"></td>
-                      </tr>
-                      @if(count($advanceEntry->liquidations) > 0)
-                      <tr>
-                        <td class="col-3 trlabel ps-2 no-bb">Budget Breakdown:<x-req /><br><i class="trnorm">(as estimated)</i></td>
-                        <td class="col-9 lqitem-repeater m-0 pb-0 pt-1 no-bb">
-                          <div data-repeater-list="lq_item_group">
-                            <div class="row">
-                              <div class="col-12 mb-1">
-                                <button class="btn btn-sm-new-variation btn-outline-primary" type="button" data-repeater-create><i class="ti ti-code-plus"></i>Add Budget Item</button>
-                              </div>
-                            </div>
-                            @foreach($advanceEntry->liquidations as $lq)
-                            <div class="row mb-1" data-repeater-item>
-                              <div class="col-md-11 col-11">
+        <div class="row">
+          <div class="card card-lg">
+            <form id="ca-form" class="needs-validation" novalidate action="{{ route('deep.project-cash-advances.update', $cipher) }}" method="POST" enctype="multipart/form-data">
+            @csrf
+            @method('PATCH')
+              <div class="card-body p-3">
+                @include('_partials.displays.org-info', ['organization' => $organization])
+                <section id="doc-title">
+                  <h1 class="text-center">PROJECT CASH ADVANCE FORM</h1>
+                  <div id="doc-id" class="text-center mb-3">
+                    <strong>PCALF No. <u>{{ $advanceEntry->code }}</u></strong>
+                  </div>
+                </section>
+                <div class="row mb-3">
+                  <div class="col-1"></div>
+                  <div class="col-10">
+                    <div class="card-table table-responsive">
+                      <table class="table table-bordered" style="border-color:black;">
+                        <tbody>
+                          <tr>
+                            <td class="col-3 trlabel no-bb ps-2">Project Name:<x-req /></td>
+                            <td class="col-9 p-2 no-bb">
+                              @include('_partials.forms.fields.projects-dropdown')
+                              @include('_partials.validation', [
+                                'invalid' => 'enter project name'
+                              ])
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="col-3 trlabel no-bb ps-2">Requested By:<x-req /></td>
+                            <td class="col-9 p-1 no-bb">
+                              <input type="text" class="form-control @error('requestor') is-invalid @enderror" name="requestor" value="{{ $advanceEntry->requestor ?? old('requestor') }}"  placeholder="Enter requestor name.." required>
+                              @include('_partials.validation', [
+                                'invalid' => 'enter requestor name'
+                              ])
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="col-3 trlabel ps-2 no-bb">Request Date:<x-req /></td>
+                            <td class="col-9 p-1 no-bb">
+                              <input type="date" class="form-control @error('request_date') is-invalid @enderror" name="request_date"  required value="{{ $advanceEntry->request_date ?? date('Y-m-d') }}">
+                              @include('_partials.validation', [
+                                'invalid' => 'enter date of the request'
+                              ])
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="col-3 trlabel ps-2 no-bb">Purpose:<x-req /></td>
+                            <td class="col-9 p-1 no-bb">
+                              <input type="text" class="form-control @error('purpose') is-invalid @enderror" name="purpose" value="{{ $advanceEntry->purpose ?? old('purpose') }}"  placeholder="Enter purpose.." required>
+                              @include('_partials.validation', [
+                                'invalid' => 'enter purpose of your request'
+                              ])
+                            </td>
+                          </tr>
+                          @if(count($advanceEntry->liquidations) > 0)
+                          <tr>
+                            <td class="col-3 trlabel ps-2 no-bb">Budget Breakdown:<x-req /><br><i class="trnorm">(as estimated)</i></td>
+                            <td class="col-9 lqitem-repeater m-0 pb-0 pt-1 no-bb">
+                              <div data-repeater-list="lq_item_group">
                                 <div class="row">
-                                  <div class="col-4">
-                                    <div class="form-floating mb-3">
-                                      <input type="text" class="form-control lq_budget_item @error('lq_budget_item') is-invalid @enderror" name="lq_budget_item" autocomplete="off" value="{{ $lq->budget_item }}">
-                                      <label for="lq_budget_item">Budget Item <x-req /></label>
-                                      @error('lq_budget_item')
-                                          <span class="invalid-feedback" role="alert">
-                                            <strong>{{ $message }}</strong>
-                                          </span>
-                                        @enderror
-                                    </div>
-                                  </div>
-                                  <div class="col-4">
-                                    <div class="form-floating input-icon mb-3">
-                                      <span class="input-icon-addon mt-3" style="width:10px;">
-                                        &#8369;
-                                        </span>
-                                      <input type="number" class="form-control lq_budget_amt @error('lq_budget_amt') is-invalid @enderror" name="lq_budget_amt" autocomplete="off" value="{{ $lq->budget_amt }}">
-                                      <label for="lq_budget_amt">Budget Amount <x-req /></label>
-                                      @error('lq_budget_amt')
-                                          <span class="invalid-feedback" role="alert">
-                                            <strong>{{ $message }}</strong>
-                                          </span>
-                                        @enderror
-                                    </div>
-                                  </div>
-                                  <div class="col-4">
-                                    <div class="form-floating mb-3">
-                                      <input type="text" class="form-control lq_purpose @error('lq_purpose') is-invalid @enderror" name="lq_purpose" autocomplete="off" value="{{ $lq->purpose }}">
-                                      <label for="lq_purpose">Purpose <x-req /></label>
-                                      @error('lq_purpose')
-                                          <span class="invalid-feedback" role="alert">
-                                            <strong>{{ $message }}</strong>
-                                          </span>
-                                        @enderror
-                                    </div>
+                                  <div class="col-12 mb-1">
+                                    <button class="btn btn-sm-new-variation btn-outline-primary" type="button" data-repeater-create><i class="ti ti-code-plus"></i>Add Budget Item</button>
                                   </div>
                                 </div>
+                                @foreach($advanceEntry->liquidations as $lq)
+                                <div class="row mb-1" data-repeater-item>
+                                  <div class="col-md-11 col-11">
+                                    <div class="row">
+                                      <div class="col-4">
+                                        <div class="form-floating mb-1">
+                                          <input type="text" class="form-control lq_budget_item @error('lq_budget_item') is-invalid @enderror" name="lq_budget_item" autocomplete="off" value="{{ $lq->budget_item }}" required>
+                                          <label for="lq_budget_item">Budget Item <x-req /></label>
+                                          @include('_partials.validation', [
+                                            'invalid' => 'enter buget item'
+                                          ])
+                                        </div>
+                                      </div>
+                                      <div class="col-4">
+                                        <div class="form-floating input-icon mb-1">
+                                          <span class="input-icon-addon mt-3" style="width:10px;">
+                                            &#8369;
+                                          </span>
+
+                                          <input type="number" class="form-control lq_budget_amt @error('lq_budget_amt') is-invalid @enderror" name="lq_budget_amt" autocomplete="off" value="{{ $lq->budget_amt }}" required>
+                                          <label for="lq_budget_amt">Budget Amount <x-req /></label>
+                                          @include('_partials.validation', [
+                                            'invalid' => 'enter budget amount'
+                                          ])
+                                        </div>
+                                      </div>
+                                      <div class="col-4">
+                                        <div class="form-floating mb-1">
+                                          <input type="text" class="form-control lq_purpose @error('lq_purpose') is-invalid @enderror" name="lq_purpose" autocomplete="off" value="{{ $lq->purpose }}" required>
+                                          <label for="lq_purpose">Purpose <x-req /></label>
+                                          @include('_partials.validation', [
+                                            'invalid' => 'enter purpose'
+                                          ])
+                                        </div>
+                                      </div>
+                                    </div>
+                                  </div>
+                                  <div class="py-2 ps-2 col-md-1 col-1">
+                                    <button class="btn btn-icon btn-ghost-danger pr-item-delete" type="button" data-bs-toggle="modal" data-bs-target="#pr-item-delete-modal" data-repeater-delete>
+                                      <i class="ti ti-trash icon"></i>
+                                    </button>
+                                  </div>
+                                </div>
+                                @endforeach
                               </div>
-                              <div class="col-md-1 col-1">
-                                <button class="btn btn-icon btn-ghost-danger pr-item-delete" type="button" data-bs-toggle="modal" data-bs-target="#pr-item-delete-modal" data-repeater-delete>
-                                  <i class="ti ti-trash icon"></i>
-                                </button>
+                              <div class="mt-1 mb-1">
+                                <input type="hidden" name="budget_amt" id="budget_amt" value="{{ $advanceEntry->budget_amt }}" required>
+                                  <strong>Total Budget Amount:</strong>
+                                  <strong id="total_amt_breakdown"><span class="text-success me-1">{{ monefy($advanceEntry->budget_amt) }}</span><i class="ti ti-checks text-success"></i></strong>
+                                </div>
+                            </td>
+                          </tr>
+                          <input type="hidden" name="liquidation_flag" value="1" id="liquidation_flag">
+                          @else
+                          <tr>
+                            <td class="col-3 trlabel ps-2 no-bb">Budget Amount:<x-req /></td>
+                            <td class="col-9 p-1 no-bb">
+                              <div class="input-icon">
+                                <span class="input-icon-addon" style="width:10px">
+                                  &#8369;
+                                </span>
+                                <input type="number" name="budget_amt" id="budget_amt" class="form-control @error('unit_budget_amtcost') is-invalid @enderror"  placeholder="Budget Amount"
+                                value="{{ $advanceEntry->budget_amt }}" step="0.1" required>
+                                @include('_partials.validation', [
+                                  'invalid' => 'enter budget amount'
+                                ])
                               </div>
-                            </div>
-                            @endforeach
-                          </div>
-                          <div class="mt-2">
-                            <input type="hidden" name="budget_amt" id="budget_amt" value="{{ $advanceEntry->budget_amt }}">
-                              <strong>Total Budget Amount:</strong>
-                              <strong id="total_amt_breakdown"><span class="text-success me-1">{{ monefy($advanceEntry->budget_amt) }}</span><i class="ti ti-checks text-success"></i></strong>
-                            </div>
-                        </td>
-                      </tr>
-                      @else
-                      <tr>
-                        <td class="col-3 trlabel ps-2 no-bb">Budget Amount:<x-req /></td>
-                        <td class="col-9 p-1 no-bb">
-                          <div class="input-icon">
-                            <span class="input-icon-addon" style="width:10px">
-                              &#8369;
-                            </span>
-                            <input type="number" name="budget_amt" id="budget_amt" class="form-control @error('unit_budget_amtcost') is-invalid @enderror" size="40" placeholder="Budget Amount"
-                            value="{{ $advanceEntry->budget_amt }}" step="0.1">
-                            @error('budget_amt')
-                              <span class="invalid-feedback" role="alert">
-                                <strong>{{ $message }}</strong>
-                              </span>
-                            @enderror
-                          </div>
-                        </td>
-                      </tr>
-                      @endif
-                      <input type="hidden" name="liquidation_flag" value="1" id="liquidation_flag">
-                      <input type="hidden" name="status" value="draft" id="ca_status">
-                    </tbody>
-                  </table>
+                            </td>
+                          </tr>
+                          @endif
+                          <input type="hidden" name="status" value="draft" id="ca_status">
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                  <div class="col-1"></div>
                 </div>
+                @include('_partials.signatories.create-page')
               </div>
-              <div class="col-1"></div>
-            </div>
-            @include('_partials.signatories.create-page')
+            </form>
           </div>
         </div>
-        </form>
       </div>
 
       <div class="col-lg-3">
+        @include('_partials.alert')
         @include('_partials.form-group-buttons', [
           'submitText' => 'Save for Printing',
           'submitIcon' => 'printer'
@@ -188,6 +177,7 @@
       </div>
     </div>
   </div>
+@include('_partials.validation-js')
 @endsection
 
 @section('modals')
@@ -219,14 +209,12 @@
 
 @section('page-scripts')
 @include('_partials.jshelpers.strings')
-@include('_partials.validation-js')
 @include('_partials.signatories.edit-page-js', [
   'module' => 'project-cash-advances',
   'entry' => $advanceEntry->id,
   'modelClass' => get_class($advanceEntry)
 ])
 @include('_partials.jshelpers.currency-format-js')
-
  <script type="text/javascript">
   if ($(".lqitem-repeater").length) {
     $(".lqitem-repeater").repeater({
@@ -277,27 +265,14 @@
 <script type="text/javascript" defer>
   $('#reset-btn').click(function(event) {
     event.preventDefault();
-    Swal.fire({
-      title: "Are you sure to reset form?",
-      text: "You will lose unsaved changes..",
-      icon: "question",
-      showCancelButton: true,
-      confirmButtonText: "Yes, reset!",
-      cancelButtonText: "No, cancel!",
-      reverseButtons: true,
-      }).then(function(result) {
-      if (result.value) {
-        toastr.success('Form Reset!', 'Success!', { "progressBar": true });
-        $("#ca-form")[0].reset();
-      } else if (result.dismiss === "cancel") {
-      }
-    });
+    toastr.success('Form Reset!', 'Success!', { "progressBar": true });
+    document.getElementById('ca-form').reset()
   });
   $('#draft-btn').click(function() {
     var budg_amt = parseFloat($('#budget_amt').val());
     if(budg_amt > 0){
       $('#ca_status').val('draft');
-      $("#ca-form")[0].submit();
+      document.getElementById('ca-form').dispatchEvent(new Event('submit'));
     } else {
       toastr.error('Budget amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
     }
@@ -305,21 +280,8 @@
   $('#submit-btn').click(function() {
     var budg_amt = parseFloat($('#budget_amt').val());
     if(budg_amt > 0){
-      Swal.fire({
-        title: "Are you sure to submit form?",
-        text: "Confirm to proceed..",
-        icon: "question",
-        showCancelButton: true,
-        confirmButtonText: "Yes, submit!",
-        cancelButtonText: "No, cancel!",
-        reverseButtons: true,
-        }).then(function(result) {
-        if (result.value) {
-          $('#ca_status').val('submitted');
-          $("#ca-form")[0].submit();
-        } else if (result.dismiss === "cancel") {
-        }
-      });
+      $('#ca_status').val('submitted');
+      document.getElementById('ca-form').dispatchEvent(new Event('submit'));
     } else {
       toastr.error('Budget amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
     }

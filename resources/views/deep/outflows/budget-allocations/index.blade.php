@@ -15,22 +15,22 @@
     <div class="btn-list">
       @include('_partials.forms.search')
       @can('create budgetallocations')
-      <a href="{{ route('deep.budget-allocations.create') }}" class="btn btn-primary store-record">
+      {{-- <a href="{{ route('deep.budget-allocations.create') }}" class="btn btn-primary store-record">
         <i class="ti ti-plus icon"></i>
-        New Budget Allocation
-      </a>
+        New
+      </a> --}}
+      @include('_particles.ba-multi-new', ['side' => 'deep'])
       @endcan
-      @canany(['delete budgetallocations','restore budgetallocations','permanent-delete budgetallocations'])
-      <a id="archive-btn" href="{{ route('deep.budget-allocations.archives') }}" id="archive-btn" class="btn btn-outline-primary">
-        <i class="ti ti-archive icon"></i>
-        Archive
-      </a>
-      @endcanany
       @canany(['batch-delete budgetallocations','export budgetallocations'])
       @include('_partials.drop-actions', ['xlxs' => route('deep.reports.budget-xlsx')])
       @endcanany
-      <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon ms-1"></i>
+      <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon mx-0"></i>
       </a>
+      @canany(['delete budgetallocations','restore budgetallocations','permanent-delete budgetallocations'])
+      <a id="archive-btn" href="{{ route('deep.budget-allocations.archives') }}" id="archive-btn" class="btn btn-outline-primary">
+        <i class="ti ti-archive icon mx-0"></i>
+      </a>
+      @endcanany
     </div>
   </div>
 @endsection
@@ -81,6 +81,8 @@
 @section('vendor-scripts')
 <script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
 <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
+@include('_partials.amount-masking-repeater-js')
+@include('_partials.amount-masking-js')
 @endsection
 
 @section('page-scripts')
@@ -90,4 +92,7 @@
 @include('_partials.modals.batch-delete-js')
 @include('_partials.modals.delete-js')
 @include('_partials.calendar-js')
+@include('_partials.amount-masking-repeater-js')
+@include('_partials.amount-masking-js')
+
 @endsection

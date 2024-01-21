@@ -18,150 +18,160 @@
   <div class="container-fluid px-4">
     <div class="row mb-3">
       <div class="col-9">
-        <div class="card">
-          <form class="project-repeater" id="cv-form" action="{{ route('deep.telex-vouchers.update', encrypt($voucher->code)) }}" method="POST" enctype="multipart/form-data">
-            @csrf
-            @method('PATCH')
-            <div class="card-body">
-              <div class="row d-flex justify-content-between">
-                @include('_partials.displays.org-info', ['organization' => $organization])
-                <div class="col-lg-6 col-sm-12 order-2 order-md-1">
-                  <div class="form-group row">
-                    <label class="form-label col-3">R.C No.</label>
-                    <div class="col">
-                      {{-- <input type="text" class="form-control form-control-sm"> --}}
+        <div class="row">
+          <div class="card">
+            <form class="project-repeater needs-validation" novalidation id="cv-form" action="{{ route('deep.telex-vouchers.update', encrypt($voucher->code)) }}" method="POST" enctype="multipart/form-data">
+              @csrf
+              @method('PATCH')
+              <div class="card-body">
+                <div class="row d-flex justify-content-between">
+                  @include('_partials.displays.org-info', ['organization' => $organization])
+                  <div class="col-lg-6 col-sm-12 order-2 order-md-1">
+                    <div class="form-group row">
+                      <label class="form-label col-3">R.C No.</label>
+                      <div class="col">
+                        {{-- <input type="text" class="form-control form-control-sm"> --}}
+                      </div>
+                    </div>
+                    <div class="form-group row">
+                      <label class="form-label col col-3">Date: </label>
+                      <div class="col">
+                        {{-- <input class="form-control form-control-sm" id="datepicker-1" value=""/> --}}
+                      </div>
+                    </div>
+                    <div class="form-group  row">
+                      <label class="form-label col-3">Place</label>
+                      <div class="col">
+                        {{-- <input type="text" class="form-control form-control-sm"> --}}
+                      </div>
+                    </div>
+                    <div class="form-group row">
+                      <label class="form-label col-3">Paid to</label>
+                      <div class="col">
+                        @include('_partials.forms.fields.vendors-dropdown')
+                        @include('_partials.validation', [
+                          'invalid' => "enter vendor's name"
+                        ])
+                      </div>
+                    </div>
+                    <div class="form-group row">
+                      <label class="form-label col-3">Address</label>
+                      <div class="col">
+                        <input type="text" name="address" class="form-control form-control-sm"
+                        value="{{ $voucher->address }}" required>
+                        @include('_partials.validation', [
+                          'invalid' => "enter address"
+                        ])
+                      </div>
                     </div>
                   </div>
-                  <div class="form-group row">
-                    <label class="form-label col col-3">Date: </label>
-                    <div class="col">
-                      {{-- <input class="form-control form-control-sm" id="datepicker-1" value=""/> --}}
+                  <div class="col-lg-4 col-sm-12 order-last">
+                    <h1 class="text-center">TELEX VOUCHER</h1>
+                    <div class="form-group row">
+                      <label class="form-label col-3">TXV No.</label>
+                      <div class="col">
+                        <strong><u>{{ $voucher->code }}</u></strong>
+                      </div>
                     </div>
-                  </div>
-                  <div class="form-group  row">
-                    <label class="form-label col-3">Place</label>
-                    <div class="col">
-                      {{-- <input type="text" class="form-control form-control-sm"> --}}
-                    </div>
-                  </div>
-                  <div class="form-group row">
-                    <label class="form-label col-3">Paid to</label>
-                    <div class="col">
-                      @include('_partials.forms.fields.vendors-dropdown')
-                    </div>
-                  </div>
-                  <div class="form-group row">
-                    <label class="form-label col-3">Address</label>
-                    <div class="col">
-                      <input type="text" name="address" class="form-control form-control-sm"
-                      value="{{ $voucher->address }}">
+                    <div class="form-group row">
+                      <label class="form-label col col-3">Date: </label>
+                      <div class="col">
+                        <input type="date" name="request_date" class="form-control form-control-sm"
+                        id="datepicker-2" value="{{ $voucher->request_date ?? date('Y-m-d') }}" required/>
+                        @include('_partials.validation', [
+                          'invalid' => "enter request date"
+                        ])
+                      </div>
                     </div>
                   </div>
                 </div>
-                <div class="col-lg-4 col-sm-12 order-last">
-                  <h1 class="text-center">TELEX VOUCHER</h1>
-                  <div class="form-group row">
-                    <label class="form-label col-3">TXV No.</label>
-                    <div class="col">
-                      <strong><u>{{ $voucher->code }}</u></strong>
+                <div class="row cvitem-repeater">
+                  <table data-repeater-list="cv_item_group" class="table table-hover">
+                    <div class="text-end mb-1">
+                      <button class="btn btn-sm-new-variation btn-outline-primary" type="button" data-repeater-create><i class="ti ti-code-plus"></i>Add Item</button>
                     </div>
-                  </div>
-                  <div class="form-group row">
-                    <label class="form-label col col-3">Date: </label>
-                    <div class="col">
-                      <input type="date" name="request_date" class="form-control form-control-sm"
-                      id="datepicker-2" value="{{ $voucher->request_date ?? date('Y-m-d') }}"/>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div class="row cvitem-repeater">
-                <table data-repeater-list="cv_item_group" class="table table-bordered table-hover">
-                  <div class="text-end mb-1">
-                    <button class="btn btn-sm-new-variation btn-outline-primary" type="button" data-repeater-create><i class="ti ti-code-plus"></i>Add Item</button>
-                  </div>
-                  <thead>
-                    <tr>
-                      <th class="col-md-9">Particulars(Describe nature of transaction):</th>
-                      <th class="col-md-3">Amount:</th>
-                      <th class="col"></th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    @foreach($voucher->telexItems as $item)
-                    <tr data-repeater-item>
-                      <input type="hidden" aria-label="Particular Item" name="particular_id" value="{{ $item->id }}">
-                      <td>
-                        <input type="text" aria-label="Particular Item" name="particular_item"
-                        class="form-control @error('particular_item') is-invalid @enderror"
-                        placeholder="Particular Item" value="{{ $item->name }}">
-                        @error('particular_item')
-                          <span class="invalid-feedback" role="alert">
-                            <strong>{{ $message }}</strong>
-                          </span>
-                        @enderror
-                      </td>
-                      <td>
-                        <div class="input-icon">
-                          <span class="input-icon-addon" style="width:10px">
-                            &#x20B1;
-                          </span>
-                          <input type="number" name="particular_amt" class="form-control particular_amt
-                          @error('particular_amt') is-invalid @enderror" placeholder="Amount"
-                          value="{{ $item->amt }}" step="0.1">
-                          @error('particular_amt')
-                            <span class="invalid-feedback" role="alert">
-                              <strong>{{ $message }}</strong>
+                    <thead>
+                      <tr>
+                        <th class="col-md-9">Particulars(Describe nature of transaction):</th>
+                        <th class="col-md-3 text-end">Amount:</th>
+                        <th class="col"></th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @foreach($voucher->telexItems as $item)
+                      <tr data-repeater-item>
+                        <input type="hidden" aria-label="Particular Item" name="particular_id" value="{{ $item->id }}">
+                        <td class="p-2">
+                          <input type="text" aria-label="Particular Item" name="particular_item"
+                          class="form-control @error('particular_item') is-invalid @enderror"
+                          placeholder="Particular Item" value="{{ $item->name }}" required>
+                          @include('_partials.validation', [
+                            'invalid' => "enter item"
+                          ])
+                        </td>
+                        <td class="py-2 ps-2">
+                          <div class="input-group">
+                            <span class="input-group-text" style="height: 36px; background-color: transparent;">
+                              &#x20B1;
                             </span>
-                          @enderror
-                        </div>
-                      </td>
-                      <td>
-                        <button class="btn btn-icon btn-ghost-danger cv-item-delete" type="button" data-repeater-delete>
-                          <i class="ti ti-trash icon"></i>
-                        </button>
-                      </td>
-                    </tr>
-                    @endforeach
-                  </tbody>
-                  <tfoot>
-                    <tr>
-                      <td class="text-end fw-bold">
-                        TOTAL:
-                      </td>
-                      <td>
-                        @if($pr)
-                          <input type="hidden" name="prid" value="{{ $prid }}">
-                        @endif
-                        <input type="hidden" name="total_amt" id="total_amt" value="{{ $voucher->total_amt }}">
-                        <span id="total_amt_breakdown">&#x20B1;<strong class="text-success"> {{ $voucher->total_amt }} </strong></span>
-                        <input type="hidden" name="status" value="draft" id="cv_status">
-                        {{-- <input type="hidden" name="reviewer_id" id="reviewer_inp"> --}}
-                      </td>
-                      <th class="col"></th>
-                    </tr>
-                  </tfoot>
-                </table>
-              </div>
-              <div class="row">
-                <div class="col-lg-6 col-sm-12 order-2 order-md-1">
-                  {{-- <div class="mb-3">
-                    <input type="text" class="form-control form-control-sm">
-                    <label class="form-label text-center">Approver</label>
-                  </div> --}}
+                            <input type="number" name="particular_amt" class="form-control particular_amt
+                            @error('particular_amt') is-invalid @enderror text-end input-rigth-radius" placeholder="Amount"
+                            value="{{ $item->amt }}" step="0.01" style="padding-right:1.5em;" required>
+                            @include('_partials.validation', [
+                              'invalid' => "enter amount"
+                            ])
+                          </div>
+                        </td>
+                        <td class="py-2">
+                          <button class="btn btn-icon btn-ghost-danger cv-item-delete" type="button" data-repeater-delete>
+                            <i class="ti ti-trash icon"></i>
+                          </button>
+                        </td>
+                      </tr>
+                      @endforeach
+                    </tbody>
+                    <tfoot>
+                      <tr>
+                        <td class="text-end fw-bold">
+                          <span class="me-2">TOTAL:</span>
+                        </td>
+                        <td class="text-end" style="font-size:15px;">
+                          @if($pr)
+                            <input type="hidden" name="prid" value="{{ $prid }}">
+                          @endif
+                          <input type="hidden" name="total_amt" id="total_amt" value="{{ $voucher->total_amt }}">
+                          <span id="total_amt_breakdown" class="me-2">&#x20B1;{{ $voucher->total_amt }} </span>
+                          <input type="hidden" name="status" value="draft" id="cv_status">
+                          {{-- <input type="hidden" name="reviewer_id" id="reviewer_inp"> --}}
+                        </td>
+                        <th class="col"></th>
+                      </tr>
+                    </tfoot>
+                  </table>
                 </div>
-                <div class="col-lg-6 col-sm-12 order-1 order-md-2">
-                  <p>
-                      RECEIVED from
-                      <input type="text" name="receiver" class="form-control form-control-sm d-inline"
-                      style="width: 75%" value="{{ $voucher->receiver }}">
-                      in full payment of amount describe above.
-                  </p>
+                <div class="row">
+                  <div class="col-lg-6 col-sm-12 order-2 order-md-1">
+                    {{-- <div class="mb-3">
+                      <input type="text" class="form-control form-control-sm">
+                      <label class="form-label text-center">Approver</label>
+                    </div> --}}
+                  </div>
+                  <div class="col-lg-6 col-sm-12 order-1 order-md-2">
+                    <p>
+                        RECEIVED from
+                        <input type="text" name="receiver" class="form-control form-control-sm d-inline"
+                        style="width: 75%" value="{{ $voucher->receiver }}" required>
+                        @include('_partials.validation', [
+                          'invalid' => "enter received from"
+                        ])
+                        in full payment of amount describe above.
+                    </p>
+                  </div>
                 </div>
+                @include('_partials.signatories.create-page')
               </div>
-              @include('_partials.signatories.create-page')
-            </div>
-          </form>
+            </form>
+          </div>
         </div>
       </div>
       <div class="col-lg-3">
@@ -178,6 +188,7 @@
       </div>
     </div>
   </div>
+@include('_partials.validation-js')
 @endsection
 
 @section('modals')
@@ -209,7 +220,6 @@
 
 @section('page-scripts')
 @include('_partials.jshelpers.strings')
-@include('_partials.validation-js')
 @include('_partials.signatories.edit-page-js', [
   'module' => 'telex-vouchers',
   'entry' => $voucher->id,
@@ -266,28 +276,15 @@
   <script type="text/javascript" defer>
     $('#reset-btn').click(function(event) {
       event.preventDefault();
-      Swal.fire({
-        title: "Are you sure to reset form?",
-        text: "You will lose unsaved changes..",
-        icon: "question",
-        showCancelButton: true,
-        confirmButtonText: "Yes, reset!",
-        cancelButtonText: "No, cancel!",
-        reverseButtons: true,
-        }).then(function(result) {
-        if (result.value) {
-          toastr.success('Form Reset!', 'Success!', { "progressBar": true });
-          $("#cv-form")[0].reset();
-        } else if (result.dismiss === "cancel") {
-        }
-      });
+      toastr.success('Form Reset!', 'Success!', { "progressBar": true });
+      document.getElementById('cv-form').reset()
     });
 
     $('#draft-btn').click(function() {
       var total_amt = parseFloat($('#total_amt').val());
       if(total_amt > 0){
         $('#cv_status').val('draft');
-        $("#cv-form")[0].submit();
+        document.getElementById('cv-form').dispatchEvent(new Event('submit'));
       } else {
         toastr.error('Total amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
       }
@@ -296,21 +293,8 @@
     $('#submit-btn').click(function() {
       var total_amt = parseFloat($('#total_amt').val());
       if(total_amt > 0){
-        Swal.fire({
-          title: "Are you sure to submit form?",
-          text: "Confirm to proceed..",
-          icon: "question",
-          showCancelButton: true,
-          confirmButtonText: "Yes, submit!",
-          cancelButtonText: "No, cancel!",
-          reverseButtons: true,
-          }).then(function(result) {
-          if (result.value) {
-            $('#cv_status').val('submitted');
-            $("#cv-form")[0].submit();
-          } else if (result.dismiss === "cancel") {
-          }
-        });
+        $('#cv_status').val('submitted');
+        document.getElementById('cv-form').dispatchEvent(new Event('submit'));
       } else {
         toastr.error('Total amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
       }

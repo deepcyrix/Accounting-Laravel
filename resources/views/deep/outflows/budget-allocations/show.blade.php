@@ -113,9 +113,9 @@
               </table>
             </div>
           </section>
-
-          @include('_partials.signatories.show-page', ['entry' => $allocation])
-
+          <div class="row d-flex justify-content-center">
+            @include('_partials.signatories.show-page', ['entry' => $allocation])
+          </div>
         </div>
       </div>
     </div>
@@ -131,7 +131,7 @@
             <div class="card-body row m-1">
               <div class="col-12">
                 <div class="d-grid gap-2">
-                  <a href="{{ route('deep.budget-allocations.edit', $cipher) }}"
+                  <a href="{{ route('deep.budget-allocations.edit', ['id' => $cipher, 'type' => $allocation->frequency]) }}"
                     class="btn btn-outline-primary mb-1 update-record">
                     <i class="ti ti-edit icon"></i>
                     <span>

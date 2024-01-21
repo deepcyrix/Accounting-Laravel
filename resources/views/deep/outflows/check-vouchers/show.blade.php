@@ -52,8 +52,8 @@
               <div class="col-8 my-auto">
                 <div class="form-group my-auto">
                   <div class="row mb-2">
-                    <label class="form-label col-3 my-auto text-uppercase">Payee: </label>
-                    <div class="col">
+                    <div class="d-flex">
+                     <label class="form-label my-auto text-uppercase me-3">Payee: </label>
                       <strong>{{ strtoupper(optional($voucher->payee)->entry) }}</strong>
                     </div>
                   </div>
@@ -62,13 +62,13 @@
               <div class="col-4">
                 <h2 class="text-center text-uppercase">Check Voucher</h2>
                 <div class="form-group row">
-                  <label class="form-label col-3">No.:</label>
+                  <label class="form-label col-2">No.:</label>
                   <div class="col">
                     <strong>CHV{{ $voucher->code }}</strong>
                   </div>
                 </div>
                 <div class="form-group row">
-                  <label class="form-label col col-3">Date: </label>
+                  <label class="form-label col col-2">Date: </label>
                   <div class="col">
                     <strong>{{ date('M d, Y', strtotime($voucher->date)) }}</strong>
                   </div>
@@ -79,7 +79,7 @@
               <thead>
                 <tr>
                   <th class="col-md-8">Particulars:</th>
-                  <th class="col-md-4">Amount:</th>
+                  <th class="col-md-4 text-end">Amount:</th>
                 </tr>
               </thead>
               <tbody>
@@ -130,32 +130,48 @@
                         </table> --}}
 
                 </td>
-                <td class="block p-2">
-                        <div class="form-group row">
-                          <label class="form-label col-3">PESOS:</label>
-                          <div class="col">
-                            <strong>{{ strtoupper(wordify($voucher->total_amt)) }}</strong>
-                          </div>
-                        </div>
-                        <div class="form-group row">
-                          <label class="form-label col-3">Bank:</label>
-                          <div class="col" >
-                            <strong>{{ $voucher->bank->name }}</strong>
-                          </div>
-                        </div>
 
-                        <div class="form-group row">
-                          <label class="form-label col-3">Check No.:</label>
-                          <div class="col">
-                            <strong>{{ $voucher->check_num }}</strong>
-                          </div>
-                        </div>
+                  <!-- <div class="form-group row">
+                    <label class="form-label col-auto">PESOS:</label>
+                    <div class="col">
+                      <strong>{{ strtoupper(wordify($voucher->total_amt)) }}</strong>
+                    </div>
+                  </div>
+                  <div class="d-flex">
 
-                        <div class="mb-3">
-                          <label class="form-label">Received Payment By:</label>
-                          <strong>{{ strtoupper($voucher->receiver) }}</strong>
-                        </div>
-                </td>
+                  </div>
+                  <div class="form-group row">
+                    <label class="form-label col-auto">Bank:</label>
+                    <div class="col" >
+                      <strong>{{ $voucher->bank->name }}</strong>
+                    </div>
+                  </div>
+                  <div class="form-group row">
+                    <label class="form-label col-auto">Check No.:</label>
+                    <div class="col">
+                      <strong>{{ $voucher->check_num }}</strong>
+                    </div>
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label col-auto">Received Payment By:</label>
+                    <strong>{{ strtoupper($voucher->receiver) }}</strong>
+                  </div> -->
+                  <div class="d-flex">
+                    <div class="d-flex flex-column">
+                      <label class="form-label">PESOS:</label>
+                      <label class="form-label">Bank:</label>
+                      <label class="form-label">Check No.:</label>
+                      <label class="form-label me-3">Received Payment By:</label>
+                    </div>
+                    <div class="d-flex flex-column">
+                      <strong class="text-start mb-2">{{ strtoupper(wordify($voucher->total_amt)) }}</strong>
+                      <strong class="text-start mb-2">{{ $voucher->bank->name }}</strong>
+                      <strong class="text-start mb-2">{{ $voucher->check_num }}</strong>
+                      <strong class="text-start mb-2">{{ strtoupper($voucher->receiver) }}</strong>
+                    </div>
+                  </div>
+
+
               </tr>
             </table>
 
@@ -255,7 +271,9 @@
               </tr>
             </table> --}}
 
-            @include('_partials.signatories.show-page', ['entry' => $voucher])
+            <div class="row d-flex justify-content-center">
+              @include('_partials.signatories.show-page', ['entry' => $voucher])
+            </div>
           </div>
         </div>
       </div>
@@ -285,7 +303,8 @@
           @if($voucher->status == 'uploaded' || $voucher->status == 'approved')
             @include('_partials.forms.prf-create', [
               'side' => 'deep',
-              'entry' => $voucher
+              'entry' => $voucher,
+              'model_type' => encrypt("CheckVoucher")
             ])
           @endif
         @endif
@@ -319,6 +338,12 @@
 @endsection
 
 @section('page-scripts')
-<script src="{{ asset('doi/js/scripts/functions/doc-loadprint.js') }}"></script>
-<script src="{{ asset('doi/js/scripts/functions/doc-dynamic-text.js') }}"></script>
+  <script src="{{ asset('doi/js/scripts/functions/doc-loadprint.js') }}"></script>
+  <script src="{{ asset('doi/js/scripts/functions/doc-dynamic-text.js') }}"></script>
+  @include('_partials.validation-js')
+  <script>
+    $('#form-submit-btn').click(function() {
+      document.getElementById('entityUploadForm').dispatchEvent(new Event('submit'));
+    });
+  </script>
 @endsection

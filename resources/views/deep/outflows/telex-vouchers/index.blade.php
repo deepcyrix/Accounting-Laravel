@@ -17,20 +17,19 @@
       @can('create telexvouchers')
       <a href="{{ route('deep.telex-vouchers.create') }}" class="btn btn-primary store-record">
         <i class="ti ti-plus icon"></i>
-        New Telex Voucher
+        New
       </a>
       @endcan
-      @canany(['delete telexvouchers','restore telexvouchers','permanent-delete telexvouchers'])
-      <a href="{{ route('deep.telex-vouchers.archives') }}" id="archive-btn" class="btn btn-outline-primary">
-        <i class="ti ti-archive icon"></i>
-        Archive
-      </a>
-      @endcanany
       @canany(['batch-delete telexvouchers','export telexvouchers'])
       @include('_partials.drop-actions', ['xlxs' => route('deep.reports.cv-xlsx')])
       @endcanany
-      <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon ms-1"></i>
+      <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon mx-0"></i>
       </a>
+      @canany(['delete telexvouchers','restore telexvouchers','permanent-delete telexvouchers'])
+      <a href="{{ route('deep.telex-vouchers.archives') }}" id="archive-btn" class="btn btn-outline-primary">
+        <i class="ti ti-archive icon mx-0"></i>
+      </a>
+      @endcanany
     </div>
   </div>
 @endsection
@@ -79,7 +78,7 @@
 @endsection
 
 @section('vendor-scripts')
-
+<script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script>
 <script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
 <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
 @endsection

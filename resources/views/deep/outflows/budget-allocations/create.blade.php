@@ -38,7 +38,7 @@
               <div class="col-1"></div>
               <div class="col-10">
                 <div class="card-table table-responsive">
-                  <table class="table table-vcenter">
+                  <table class="table table-bordered table-vcenter" style="border-color: black;">
                     <tbody>
                       <tr>
                         <td class="col-4 trlabel ps-2">Project/Client Name:</td>
@@ -47,13 +47,19 @@
                         </td>
                         <td class="col-8 p-1" id="ca_project_required">
                           @include('_partials.forms.fields.projects-dropdown')
+                          @include('_partials.validation', [
+                            'invalid' => 'select projects'
+                          ])
                         </td>
                       </tr>
                       <tr>
                         <td class="col-4 trlabel ps-2">Payee Name:<br><i class="trnorm"><small>(Who will receive the payment? i.e., Name on Check)</small></i></td>
-                        <td class="col-8 p-2">
+                        <td class="col-8 p-1">
                           <div class="position-relative">
                             @include('_partials.forms.fields.vendors-dropdown')
+                            @include('_partials.validation', [
+                              'invalid' => 'select vendor'
+                            ])
                             <div class="position-absolute top-50 start-50 translate-middle d-none" id="select-loader">
                               <div class="spinner-border" role="status"></div>
                             </div>
@@ -67,28 +73,24 @@
                         </td>
                         <td class="col-8 p-1" id="ca_requestor_required">
                           <input type="text" class="form-control @error('requestor') is-invalid @enderror" name="requestor" value="{{ old('requestor') }}" id="requestor-input" placeholder="Enter requestor name.." required>
-                          @error('requestor')
-                            <span class="invalid-feedback" role="alert">
-                              <strong>{{ $message }}</strong>
-                            </span>
-                          @enderror
+                          @include('_partials.validation', [
+                            'invalid' => "enter requestor's name"
+                          ])
                         </td>
                       </tr>
                       <tr>
                         <td class="col-4 trlabel ps-2">Request Date:</td>
                         <td class="col-8 p-1">
                           <input type="date" class="form-control @error('request_date') is-invalid @enderror" name="request_date" required value="{{ date('Y-m-d') }}">
-                          @error('request_date')
-                            <span class="invalid-feedback" role="alert">
-                              <strong>{{ $message }}</strong>
-                            </span>
-                          @enderror
+                          @include('_partials.validation', [
+                            'invalid' => 'enter request date'
+                          ])
                         </td>
                       </tr>
                       <tr>
                         <td class="col-4 trlabel ps-2">Frequency:</td>
-                        <td class="col-8 p-2">
-                          <select class="basic tblr-input-round" name="frequency" id="freq-type">
+                        <td class="col-8 p-1">
+                          <select class="basic tblr-input-round" name="frequency" id="freq-type" required>
                             <option></option>
                             <option value="onetime" selected>Onetime</option>
                             <option value="daily">Daily</option>
@@ -97,6 +99,9 @@
                             <option value="quarterly">Quarterly</option>
                             <option value="yearly">Yearly</option>
                           </select>
+                          @include('_partials.validation', [
+                            'invalid' => 'select frequency'
+                          ])
                         </td>
                       </tr>
                       <tr id="approx-date-tr">
@@ -104,11 +109,9 @@
                         <td class="col-8 p-1">
                           <input id="approx-date-input" type="date" class="form-control @error('approx_date') is-invalid @enderror" name="approx_date" required value="{{ date('Y-m-d') }}">
                           <i><small id="date-small" class="text-muted"></small></i>
-                          @error('approx_date')
-                            <span class="invalid-feedback" role="alert">
-                              <strong>{{ $message }}</strong>
-                            </span>
-                          @enderror
+                          @include('_partials.validation', [
+                            'invalid' => 'enter approximate date'
+                          ])
                         </td>
                       </tr>
                       <tr id="approx-date-weekly-tr">
@@ -122,23 +125,19 @@
                             <option value="4">Thursday</option>
                             <option value="5">Friday</option>
                           </select>
+                          @include('_partials.validation', [
+                            'invalid' => 'select frequency'
+                          ])
                           <i><small id="weekday-small" class="text-muted"></small></i>
-                          @error('weekday')
-                            <span class="invalid-feedback" role="alert">
-                              <strong>{{ $message }}</strong>
-                            </span>
-                          @enderror
                         </td>
                       </tr>
                       <tr id="rangedate-tr" style="display: none;">
                         <td class="col-4 trlabel ps-2">Applicable Period:</td>
                         <td class="col-8 p-1">
                           <input type="text" id="reportrange" class="form-control @error('range_date') is-invalid @enderror" name="range_date" required value="{{ date('Y-m-d') }}">
-                          @error('range_date')
-                            <span class="invalid-feedback" role="alert">
-                              <strong>{{ $message }}</strong>
-                            </span>
-                          @enderror
+                          @include('_partials.validation', [
+                            'invalid' => 'enter applicable date'
+                          ])
                         </td>
                       </tr>
                       <tr>
@@ -148,11 +147,9 @@
                         </td>
                         <td class="col-8 p-1" id="ca_purpose_required">
                           <input type="text" class="form-control @error('purpose') is-invalid @enderror" name="purpose" value="{{ old('purpose') }}" placeholder="Enter purpose.." required>
-                          @error('purpose')
-                            <span class="invalid-feedback" role="alert">
-                              <strong>{{ $message }}</strong>
-                            </span>
-                          @enderror
+                          @include('_partials.validation', [
+                            'invalid' => 'enter purpose'
+                          ])
                         </td>
                       </tr>
                       <tr>
@@ -166,23 +163,21 @@
                           </div>
                           <div class="row mb-1" data-bind='foreach: lines'>
                             <div class="col-md-11 col-11">
-                              <div class="input-group">
-                                <input size="4" type="text" data-bind='value: budget_item' aria-label="Expense Item" class="form-control @error('budget_item') is-invalid @enderror" placeholder="Expense Item">
-                                @error('budget_item')
-                                  <span class="invalid-feedback" role="alert">
-                                    <strong>{{ $message }}</strong>
-                                  </span>
-                                @enderror
-                                <div class="input-icon">
-                                  <span class="input-icon-addon" style="width:10px">
+                              <div class="d-flex flex-row">
+                                <div class="d-flex flex-column me-1">
+                                  <input type="text" data-bind='value: budget_item' aria-label="Expense Item" class="form-control @error('budget_item') is-invalid @enderror" placeholder="Expense Item" required>
+                                  @include('_partials.validation', [
+                                    'invalid' => 'enter item'
+                                  ])
+                                </div>
+                                <div class="input-group">
+                                  <span class="input-group-text" style="height: 36px; background-color: transparent;">
                                     &#8369;
                                   </span>
-                                  <input type="number" data-bind='value: budget_amt, valueUpdate: "afterkeydown"' class="form-control budget_amt @error('budget_amt') is-invalid @enderror" placeholder="Amount" value="0.00" step="0.1">
-                                  @error('budget_amt')
-                                    <span class="invalid-feedback" role="alert">
-                                      <strong>{{ $message }}</strong>
-                                    </span>
-                                  @enderror
+                                  <input type="number" data-bind='value: budget_amt, valueUpdate: "afterkeydown"' class="form-control budget_amt @error('budget_amt') is-invalid @enderror input-rigth-radius" placeholder="Amount" value="0.00" step="0.01" required>
+                                  @include('_partials.validation', [
+                                    'invalid' => 'enter amount'
+                                  ])
                                 </div>
                               </div>
                             </div>
@@ -196,8 +191,10 @@
                         <div class="mb-2">
                           <input type="hidden" name="total_amt_breakdown_inp" id="total_amt_breakdown_inp" data-bind='value: grandTotal()' >
                           <input type="hidden" name="so_lines" data-bind='value: soItems'>
-                          <strong>Total:</strong>
-                          <strong id="total_amt_breakdown" style="border-bottom-style: double;"><h4 data-bind='text: formatCurrency(grandTotal())'></h4></strong>
+                          <div class="d-flex">
+                            <strong class="me-1">Total:</strong>
+                            <strong id="total_amt_breakdown" style="border-bottom-style: double;"><h4 data-bind='text: formatCurrency(grandTotal())'></h4></strong>
+                          </div>
                           <strong id="breakdown_cta"></strong>
                         </div>
                       </tr>
@@ -205,6 +202,8 @@
                         <td class="col-4 trlabel ps-2">Notes:<br><i class="trnorm">(add bank details, etc.)</i></td>
                         <td class="col-8 p-1">
                           <textarea class="form-control" data-bs-toggle="autosize" name="notes" placeholder="Write notes here..…" style="overflow: hidden; overflow-wrap: break-word; resize: none; height: 56px;"></textarea>
+                          @include('_partials.validation', [
+                          ])
                         </td>
                       </tr>
                     </tbody>
@@ -259,8 +258,8 @@
   <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
   <script type="text/javascript" src="{{ asset('doi/js/scripts/forms/date-range-picker.js') }}"></script>
   @include('_partials.modals.project-create-js')
-
-  @endsection
+  @include('_partials.modals.vendor-create-js')
+@endsection
 
 @section('page-scripts')
 @include('_partials.jshelpers.strings')
@@ -418,20 +417,8 @@
 
     self.submitForm = function() {
       if(self.grandTotal() > 0){
-        Swal.fire({
-          title: "Are you sure to submit form?",
-          text: "Confirm to proceed..",
-          icon: "question",
-          showCancelButton: true,
-          confirmButtonText: "Yes, submit!",
-          cancelButtonText: "No, cancel!",
-          reverseButtons: true,
-          }).then(function(result) {
-          if (result.value) {
-            $("#prf-form")[0].submit();
-          } else if (result.dismiss === "cancel") {
-          }
-        });
+        $('#prf_status').val('submitted');
+        document.getElementById('prf-form').dispatchEvent(new Event('submit'));
       } else {
         toastr.error('Invalid amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
       }
@@ -439,41 +426,16 @@
 
     self.draftForm = function() {
       if(self.grandTotal() > 0){
-        Swal.fire({
-          title: "Are you sure to submit form?",
-          text: "Confirm to proceed..",
-          icon: "question",
-          showCancelButton: true,
-          confirmButtonText: "Yes, submit!",
-          cancelButtonText: "No, cancel!",
-          reverseButtons: true,
-          }).then(function(result) {
-          if (result.value) {
-            $("#prf-form")[0].submit();
-          } else if (result.dismiss === "cancel") {
-          }
-        });
+        $('#prf_status').val('draft');
+        document.getElementById('prf-form').dispatchEvent(new Event('submit'));
       } else {
         toastr.error('Invalid amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
       }
     }
 
     self.resetForm = function(event){
-      Swal.fire({
-        title: "Are you sure to reset form?",
-        text: "You will lose unsaved changes..",
-        icon: "question",
-        showCancelButton: true,
-        confirmButtonText: "Yes, reset!",
-        cancelButtonText: "No, cancel!",
-        reverseButtons: true,
-        }).then(function(result) {
-        if (result.value) {
-          toastr.success('Form Reset!', 'Success!', { "progressBar": true });
-          $("#prf-form")[0].reset();
-        } else if (result.dismiss === "cancel") {
-        }
-      });
+      toastr.success('Form Reset!', 'Success!', { "progressBar": true });
+      document.getElementById('prf-form').reset()
     }
   };
 

@@ -36,13 +36,13 @@
 
           <section id="prf-body" class="outflow-body px-5">
             <div class="table-responsive px-2">
-              <table id="tbl-info" class="table-vcenter">
+              <table id="tbl-info" class="table table-vcenter mb-3">
                 <tbody>
                   @if($pr->type == 'ca' || $pr->type == 'pca')
                     @if($pr->type == 'ca' && $pr->cashAdvance)
                       <tr class="row">
                         <td class="col-3"><label class="form-label mb-0">Related CALF Entry:</label></td>
-                        <td class="col">
+                        <td class="col-9">
                           <input type="hidden" name="cash_advance_id" value="{{ $pr->cashAdvance->id }}">
                           <a id="cash-advance-link" href="{{ route('deep.cash-advances.show', encrypt($pr->cashAdvance->code)) }}"><i class="ti ti-external-link me-1"></i>{{ $pr->cashAdvance->code }}</a>
                         </td>
@@ -290,7 +290,7 @@
           </section>
 
           @if($pr->paymentRequestItems()->count() > 0)
-            <hr class="mt-0">
+            {{-- <hr class="mt-3"> --}}
             <div class="row mt-3 pagebreak">
               <div class="col-3">
               </div>
@@ -425,7 +425,7 @@
                   @case('cav')
                     @if($pr->cashVoucher)
                       @include('_partials.displays.span-check', ['log' => 'Related Cash Voucher exists'])
-                      @if($pr->cashVoucher->status == 'approved')
+                      @if($pr->cashVoucher->status != 'submitted')
                         @include('_partials.displays.span-check', ['log' => 'Related Cash Voucher is closed'])
                       @else
                         @include('_partials.displays.span-x', ['log' => 'Related Cash Voucher is not closed'])
@@ -449,7 +449,7 @@
                   @case('pcv')
                     @if($pr->pettyCashVoucher)
                       @include('_partials.displays.span-check', ['log' => 'Related Petty Cash Voucher exists'])
-                      @if($pr->pettyCashVoucher->status == 'closed')
+                      @if($pr->pettyCashVoucher->status != 'closed')
                         @include('_partials.displays.span-x', ['log' => 'Related Petty Cash Voucher is not closed'])
                       @else
                         @include('_partials.displays.span-check', ['log' => 'Related Petty Cash Voucher is closed'])
@@ -461,7 +461,7 @@
                   @case('txv')
                     @if($pr->telexVoucher)
                       @include('_partials.displays.span-check', ['log' => 'Related Telex Voucher exists'])
-                      @if($pr->telexVoucher->status == 'closed')
+                      @if($pr->telexVoucher->status != 'closed')
                         @include('_partials.displays.span-x', ['log' => 'Related Telex Voucher is not closed'])
                       @else
                         @include('_partials.displays.span-check', ['log' => 'Related TelexVoucher is closed'])
