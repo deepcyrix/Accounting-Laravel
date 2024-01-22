@@ -328,7 +328,12 @@
      }
     }
     self.resetForm = function(event){
-      toastr.success('Form Reset!', 'Success!', { "progressBar": true });
+      let alert = document.getElementById("alert-success")
+      alert.classList.remove("d-none");
+      document.getElementById("success-msg").innerHTML = 'Form Reset, Success!'
+      setTimeout(function() {
+        alert.classList.add('fade-out');
+      }, 1100);      
       document.getElementById('oi-form').reset()
     }
   };

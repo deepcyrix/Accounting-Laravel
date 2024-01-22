@@ -302,7 +302,8 @@ var errorToast = `
               <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
           </div>
         `;
-        $('#alert-con').append(errorToast);         }
+        $('#alert-con').append(errorToast);         
+      }
     });
 
     $('#submit-btn').click(function() {
@@ -324,7 +325,8 @@ var errorToast = `
               <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
           </div>
         `;
-        $('#alert-con').append(errorToast);         }
+        $('#alert-con').append(errorToast);        
+       }
     });
   </script>
 @endsection

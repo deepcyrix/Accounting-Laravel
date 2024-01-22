@@ -701,8 +701,20 @@ var ItemTotal = function() {
           document.getElementById('invoice-form').dispatchEvent(new Event('submit'));
         }
         else {
-          toastr.warning(uniqueMessages,'Please check your submission.', { "progressBar": true, positionClass: 'toast-top-center' });
-        }
+          var warning = `
+        <div class="alert alert-important bg-warning-lt alert-dismissible" role="alert">
+          <div class="d-flex">
+            <div class="me-1">
+              <i class="ti ti-alert-triangle"></i>
+            </div>
+            <div>
+              ${uniqueMessages},Please check your submission.
+            </div>
+          </div>
+          <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
+        </div>
+        `;
+        $('#alert-con').append(warning);          }
       } else {
 var errorToast = `
         <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
@@ -738,8 +750,20 @@ var errorToast = `
           document.getElementById('invoice-form').dispatchEvent(new Event('submit'));
       }
       else {
-        toastr.warning(uniqueMessages,'Please check your submission.', { "progressBar": true, positionClass: 'toast-top-center' });
-      }
+        var warning = `
+        <div class="alert alert-important bg-warning-lt alert-dismissible" role="alert">
+          <div class="d-flex">
+            <div class="me-1">
+              <i class="ti ti-alert-triangle"></i>
+            </div>
+            <div>
+              ${uniqueMessages},Please check your submission.
+            </div>
+          </div>
+          <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
+        </div>
+        `;
+        $('#alert-con').append(warning);        }
       } else {
 var errorToast = `
         <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">

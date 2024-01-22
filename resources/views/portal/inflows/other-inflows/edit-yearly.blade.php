@@ -335,12 +335,13 @@ var errorToast = `
     }
 
     self.resetForm = function(event){
-let alert = document.getElementById("alert-success")
-            alert.classList.remove("d-none");
-            document.getElementById("success-msg").innerHTML = response.message;
-            setTimeout(function() {
-              alert.classList.add('fade-out');
-            }, 1100);      document.getElementById('oi-form').reset()
+    let alert = document.getElementById("alert-success")
+      alert.classList.remove("d-none");
+      document.getElementById("success-msg").innerHTML = response.message;
+      setTimeout(function() {
+        alert.classList.add('fade-out');
+      }, 1100);      
+      document.getElementById('oi-form').reset()
     }
   };
 

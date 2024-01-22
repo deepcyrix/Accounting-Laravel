@@ -305,7 +305,7 @@
       if(self.grandTotal() > 0){
         document.getElementById('oi-form').dispatchEvent(new Event('submit'));
       } else {
-var errorToast = `
+      var errorToast = `
       <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
             <div class="d-flex">
             <div class="me-1">
@@ -325,7 +325,7 @@ var errorToast = `
       if(self.grandTotal() > 0){
         document.getElementById('oi-form').dispatchEvent(new Event('submit'));
       } else {
-var errorToast = `
+      var errorToast = `
       <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
             <div class="d-flex">
             <div class="me-1">
@@ -338,16 +338,18 @@ var errorToast = `
             <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
         </div>
       `;
-     $('#alert-con').append(errorToast);       }
+     $('#alert-con').append(errorToast);       
+      }
     }
 
     self.resetForm = function(event){
-let alert = document.getElementById("alert-success")
-            alert.classList.remove("d-none");
-            document.getElementById("success-msg").innerHTML = response.message;
-            setTimeout(function() {
-              alert.classList.add('fade-out');
-            }, 1100);      document.getElementById('oi-form').reset()
+    let alert = document.getElementById("alert-success")
+    alert.classList.remove("d-none");
+    document.getElementById("success-msg").innerHTML = response.message;
+    setTimeout(function() {
+      alert.classList.add('fade-out');
+    }, 1100);      
+    document.getElementById('oi-form').reset()
     }
   };
 

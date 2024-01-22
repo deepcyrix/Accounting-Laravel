@@ -143,21 +143,9 @@ var AckModel = function() {
     self.amount = ko.observable(serverData.amount);
     self.submitForm = function() {
       if(self.amount() > 0){
-        Swal.fire({
-          title: "Are you sure to submit form?",
-          icon: "question",
-          showCancelButton: true,
-          confirmButtonText: "Yes, submit!",
-          cancelButtonText: "No, cancel!",
-          reverseButtons: true,
-          }).then(function(result) {
-          if (result.value) {
-            $("#ar-form")[0].submit();
-          } else if (result.dismiss === "cancel") {
-          }
-        });
+        document.getElementById('ar-form').dispatchEvent(new Event('submit'));
       } else {
-var errorToast = `
+      var errorToast = `
       <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
             <div class="d-flex">
             <div class="me-1">
@@ -174,21 +162,8 @@ var errorToast = `
     }
 
     self.resetForm = function(){
-      Swal.fire({
-        title: "Are you sure to reset form?",
-        text: "You will lose unsaved changes..",
-        icon: "question",
-        showCancelButton: true,
-        confirmButtonText: "Yes, reset!",
-        cancelButtonText: "No, cancel!",
-        reverseButtons: true,
-        }).then(function(result) {
-        if (result.value) {
-          toastr.success('Form Reset!', 'Success!', { "progressBar": true });
-          $("#ar-form")[0].reset();
-        } else if (result.dismiss === "cancel") {
-        }
-      });
+      toastr.success('Form Reset!', 'Success!', { "progressBar": true });
+      document.getElementById('ar-form').reset();
     }
 };
 

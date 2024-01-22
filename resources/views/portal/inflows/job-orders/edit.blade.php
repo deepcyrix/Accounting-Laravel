@@ -404,7 +404,20 @@ var ItemTotal = function() {
           document.getElementById('so-form').dispatchEvent(new Event('submit'));
         }
         else{
-          toastr.warning(uniqueMessages,'Please check your submission.', { "progressBar": true, positionClass: 'toast-top-center' });
+          var warning = `
+          <div class="alert alert-important bg-warning-lt alert-dismissible" role="alert">
+            <div class="d-flex">
+              <div class="me-1">
+                <i class="ti ti-alert-triangle"></i>
+              </div>
+              <div>
+                ${uniqueMessages},Please check your submission.
+              </div>
+            </div>
+            <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
+          </div>
+          `;
+          $('#alert-con').append(warning);  
         }
       } else {
 var errorToast = `
@@ -462,7 +475,12 @@ var errorToast = `
     }
 
     self.resetForm = function(event){
-      toastr.success('Form Reset!', 'Success!', { "progressBar": true });
+      let alert = document.getElementById("alert-success")
+      alert.classList.remove("d-none");
+      document.getElementById("success-msg").innerHTML = 'Form Reset, Success!'
+      setTimeout(function() {
+        alert.classList.add('fade-out');
+      }, 1100);
       document.getElementById('so-form').reset()
     }
 

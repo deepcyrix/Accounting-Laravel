@@ -340,7 +340,8 @@ let alert = document.getElementById("alert-success")
             document.getElementById("success-msg").innerHTML = response.message;
             setTimeout(function() {
               alert.classList.add('fade-out');
-            }, 1100);      document.getElementById('oi-form').reset()
+            }, 1100);      
+            document.getElementById('oi-form').reset()
     }
   };
 
