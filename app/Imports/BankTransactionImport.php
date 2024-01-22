@@ -30,6 +30,7 @@ class BankTransactionImport extends DefaultValueBinder implements ToModel, WithH
     use SkipsFailures;
 
     public $bank_account_id;
+    public BankAccount $bankAccount;
     public $organization_id;
     public $creator_id;
 
@@ -57,6 +58,7 @@ class BankTransactionImport extends DefaultValueBinder implements ToModel, WithH
         $this->bank_account_id = $bank_account_id;
         $this->organization_id = $organization_id;
         $this->creator_id = $creator_id;
+        $this->bankAccount = BankAccount::with('bank')->find($bank_account_id);
     }
 
     public function rules(): array
@@ -76,28 +78,36 @@ class BankTransactionImport extends DefaultValueBinder implements ToModel, WithH
 
     public function model(array $row)
     {
-        $bankAccount = BankAccount::find($this->bank_account_id);
-        if (isset($row['bank_account']) && $row['bank_account'] !== $bankAccount->bank_filter) {
+        if (isset($row['bank_account']) && $row['bank_account'] !== $this->bankAccount->bank_filter) {
             return null; // Skip this row (ignore it)
         }
 
-        $bankTransaction = BankTransaction::where('organization_id', $this->organization_id)
-            ->where('code', '=', $row['code'])->first();
+        $bankTransaction = null;
+        if(isset($row['code'])) {
+            $bankTransaction = BankTransaction::where('organization_id', $this->organization_id)
+                ->where('code', '=', $row['code'])->first();
+        }
+
 
         // Assuming it's a string date representation
         $requestDate = Carbon::parse($row['transaction_date']);
 
-        $runningEntry = BankBalance::accountWide($this->bank_account_id)
-            ->dateWide($requestDate) //get runing entry by date
-            ->whereStatus('running')->latest()->first();
         $confirmedEntry = BankBalance::accountWide($this->bank_account_id)
             ->dateWide($requestDate) //get runing entry by date
-            ->whereStatus('confirmed')->latest()->first();
+            ->whereStatus('confirmed')
+            ->latest()
+            ->first();
 
         if ($confirmedEntry) {
             //case: balance for date has been confirmed, abort new transaction entry for this date
             return null; // Skip this row (ignore it)
         }
+
+
+        $runningEntry = BankBalance::accountWide($this->bank_account_id)
+            ->dateWide($requestDate) //get runing entry by date
+            ->whereStatus('running')->latest()->first();
+
 
         if (!$runningEntry) {
             BankBalance::updateOrCreate(
@@ -107,7 +117,7 @@ class BankTransactionImport extends DefaultValueBinder implements ToModel, WithH
                 ],
                 [
                     'organization_id' => $this->organization_id,
-                    'bank_account_id' => $bankAccount->id,
+                    'bank_account_id' => $this->bankAccount->id,
                     'date' => $requestDate,
                     'balance' => $row['balance'],
                     'status' => 'running',
@@ -136,8 +146,8 @@ class BankTransactionImport extends DefaultValueBinder implements ToModel, WithH
             } else {
                 $bankTransaction->level = 1;
             }
-            $num = BankTransaction::where('bank_account_id', $bankTransaction->bank_account_id)->max('id') + 1;
-            $bankTransaction->code = $bankTransaction->bankAccount?->bank?->alias . substr(decrypt($bankTransaction->bankAccount?->account_number), -4) . $bankTransaction->bankAccount?->currency_code . str_pad($num, 7, '0', STR_PAD_LEFT);
+            $num = BankTransaction::where('bank_account_id', $this->bankAccount->id)->max('id') + 1;
+            $bankTransaction->code = $this->bankAccount?->bank?->alias . substr(decrypt($this->bankAccount?->account_number), -4) . $this->bankAccount?->currency_code . str_pad($num, 7, '0', STR_PAD_LEFT);
         }
         $bankTransaction->date = $requestDate;
         $bankTransaction->desc = $row['description'];
