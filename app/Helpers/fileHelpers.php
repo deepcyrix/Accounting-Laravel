@@ -40,6 +40,10 @@ use Illuminate\Support\Facades\Storage;
 //     }
 // }
 
+function filesizeUrl($url) {
+	return ($data = @file_get_contents( $url )) ? strlen( $data ) : false;
+}
+
 if (!function_exists('getRemoteFileSize')) {
     /**
      * Get the file size from a remote URL.

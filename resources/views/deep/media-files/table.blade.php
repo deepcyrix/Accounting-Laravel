@@ -8,7 +8,7 @@
             <div class="col-auto mb-3">
               <div class="file-entry">
                 <div class="file-name text-{{ $file->type == 'ff'? 'green':'primary' }}">{{ $file->name }}</div>
-                {{-- <div>Size: {{ getRemoteFileSize(getSftpFile($file->attachment)) }}</div> --}}
+                {{-- <div>Size: {{ filesizeUrl(getSftpFile($file->attachment)) }}</div> --}}
                 <small>Last Modified: {{ $file->updated_at?->diffForHumans() }}</small>
                 <div class="mt-3">
                   <a href="#" class="btn btn-primary btn-sm">Download</a>
