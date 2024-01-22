@@ -25,12 +25,12 @@ class MediaController extends Controller
             ->orderBy('mediable_id')
             ->orderBy('type')
             ->latest()
-            ->paginate(9)
+            ->paginate(25)
             ->withQueryString();
         $groupedMediaFiles = $mediaFiles->groupBy('mediable_type');
 
         if ($request->ajax()) {
-            return view('deep.media-files.table', compact('roles'));
+            return view('deep.media-files.table', compact('mediaFiles', 'groupedMediaFiles'));
         }
 
         return view('deep.media-files.index', compact('breadcrumbs', 'mediaFiles', 'groupedMediaFiles', 'search'));
