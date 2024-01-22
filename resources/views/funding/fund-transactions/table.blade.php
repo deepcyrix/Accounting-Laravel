@@ -11,6 +11,7 @@
         <th style="background: #fff; color: #206bc4;">@sortablelink('withdrawal', 'Withdrawal')<x-sorter /></th>
         <th style="background: #fff; color: #206bc4;">@sortablelink('deposit') <x-sorter /></th>
         <th style="background: #fff; color: #206bc4;">@sortablelink('balance') <x-sorter /></th>
+        <th style="background: #fff; color: #206bc4;" class="text-end">Variance</th>
         <th style="background: #fff; color: #206bc4;">@sortablelink('remarks') <x-sorter /></th>
         <th style="background: #fff; color: #206bc4;">@sortablelink('reference', 'Reference ID') <x-sorter /></th>
         <th style="background: #fff; color: #206bc4;">Source <br/ >Docs</th>
@@ -24,7 +25,7 @@
     <tbody id="entitybody">
       @forelse ($fundTransactions as $date => $items)
       <tr>
-        <td colspan="14" style="background-color:#d9e7f3">
+        <td colspan="15" style="background-color:#d9e7f3">
           <div class="d-flex">
             <div class="font-weight-bold ">{{ $date }}</div>
             @if($items->first()->hasFundStatement())
@@ -68,6 +69,11 @@
             <td>{{ $item->withdrawal }}</td>
             <td>{{ $item->deposit }}</td>
             <td >{{ $item->balance }}</td>
+            @php
+              $cbalance = $item->previousBalance - $item->withdrawal + $item->deposit;
+              $variance = $item->balance - $cbalance;
+            @endphp
+            <td class="text-end text-danger">{{ format2Dec($variance) }}</td>
             <td>{{ $item->remarks }}</td>
             <td>{{ $item->reference }}</td>
             @if($item->attachments()->first())
@@ -84,7 +90,7 @@
             <td>{{ $item->created_at?->diffForHumans() }}</td>
             <td>
               @can('update fundtransactions')
-                <span class="text-nowrap"><a class="me-1 edit-record" data-bs-toggle="offcanvas" href="#addfundTrans"
+                <span class="text-nowrap"><a class="me-1 edit-record" data-bs-toggle="offcanvas" href="#addFundTrans"
                 data-id="{{ encrypt($item->code) }}"><i class="ti ti-edit"></i></a>
                 </span>
                 @endcan

@@ -19,69 +19,74 @@ use Storage;
 
 class FundTransactionController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request, $cipher = null)
     {
         $this->authorize('view-any', FundTransaction::class);
-
         $organization = auser()->organization;
+        if ($cipher != null) {
+            $fundAcct = FundAccount::find(decrypt($cipher));
+        } else {
+            $fundAcct = FundAccount::organizationWide()->latest()->first();
+        }
+
+        if (!$fundAcct) {
+            return redirect()
+                ->route(userside() . '.fund-accounts.index')
+                ->withInfo('Please create Fund Account first..');
+        }
+
         $breadcrumbs = [
             ['link' => '/', 'name'=>'Home'],
             ['name' => $organization->name],
-            ['link' => route(userside() . '.fund-transactions.index'), 'name' => 'Fund Accounts'],
-            ['name' => 'Fund Transactions'],
+            ['link' => route(userside() . '.fund-accounts.index'), 'name' => 'Funds Accounts'],
+            ['name' => $fundAcct?->fund_filter],
         ];
 
-        if ($request->get('id') == null) {
-            $latestAcct = FundAccount::organizationWide()->latest()->first();
+        $fundAcctId = $fundAcct->id;
+        $year = $request->query('year') ?? date('Y');
 
-            if (!$latestAcct) {
-                return redirect()->route(userside() . '.fund-accounts.index')
-                ->with('info', 'Please create Fund Account first..');
-            } else {
-                return redirect()->route(userside() . '.fund-transactions.index', ['id' => encrypt($latestAcct->id)]);
+        session()->forget(['fund_account_id', 'xyear']);
+        session()->put('fund_account_id', $fundAcctId);
+        session()->put('xyear', $year);
+
+        $acctDate = null;
+        $acctBalance = null;
+        if($fundAcct) {
+            $acctDate = $fundAcct->beginning_entry?->date;
+            $acctBalance = $fundAcct->beginning_entry?->balance;
+
+            if ($fundAcct->balances && $fundAcct->balances->count() > 1) {
+                $acctDate = $fundAcct->latest_entry?->date;
+                $acctBalance = $fundAcct->latest_entry?->balance;
             }
         }
 
-        $latestAcct = FundAccount::find(decrypt($request->get('id')));
-
-        if (!$latestAcct) {
-            return redirect()->route(userside() . '.fund-accounts.index')
-                ->with('info', 'Error fund id is not found..');
-        }
-
-        if ($latestAcct->balances()->count() > 1) {
-            $acctDate = $latestAcct->latest_entry->date;
-            $acctBalance = $latestAcct->latest_entry->balance;
-        } else {
-            $acctDate = $latestAcct->beginning_entry->date;
-            $acctBalance = $latestAcct->beginning_entry->balance;
-        }
-
-        $fundAcctId = $latestAcct->id;
         $fundAccounts = FundAccount::organizationWide()->get();
 
-        $year = $request->get('year', date('Y'));
         $search = $request->get('search', '');
         $perPage = $request->get('perPage', 20);
         $fundTransactions = FundTransaction::query()
             ->organizationWide()
-            ->sortable()
             ->whereFundAccountId($fundAcctId)
             ->whereYear('date', $year)
+            ->when($request->get('startDate') && $request->get('endDate'), function ($q) use ($request) {
+                $startDate = Carbon::parse($request->get('startDate'))->format('Y-m-d');
+                $endDate = Carbon::parse($request->get('endDate'))->format('Y-m-d');
+                $q->whereBetween('date', [$startDate, $endDate]);
+            })
             ->search($search)
             ->orderBy('date', 'desc')
+            ->orderBy('level', 'desc')
             ->paginate($perPage)
             ->withQueryString();
-
         $fundTransactions->setCollection($fundTransactions->groupBy('viewDate'));
 
         if ($request->ajax()) {
             return view('funding.fund-transactions.table', ['fundTransactions' => $fundTransactions]);
         }
 
-        return view(
-            'funding.fund-transactions.index',
-            compact('breadcrumbs', 'organization', 'fundAccounts', 'latestAcct', 'acctDate', 'acctBalance', 'year', 'fundTransactions')
+        return view('funding.fund-transactions.index',
+            compact('breadcrumbs', 'organization', 'fundAccounts', 'fundAcct', 'acctDate', 'acctBalance', 'year', 'fundTransactions')
         );
     }
 

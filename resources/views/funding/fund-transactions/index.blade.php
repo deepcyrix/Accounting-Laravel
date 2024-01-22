@@ -1,4 +1,4 @@
-@extends('_layouts.'.userside())
+@extends('_layouts.'.userSide())
 
 @section('title', 'Fund Transactions')
 
@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="https://unpkg.com/@tabler/core@1.0.0-beta10/dist/css/tabler-flags.min.css">
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/vendors/dropzone/dropzone.min.css')}}">
 <link rel="stylesheet" href="{{ asset('doi/css/styles/interface/plugins/sweetalert2.min.css')}}">
+@livewireStyles
 @endsection
 
 @section('page-styles')
@@ -102,18 +103,16 @@
   <div class="col-auto ms-auto">
     <div class="btn-list">
       <div class="col-12 mb-3" id="filter-zone">
-        <form id="selform" action="{{-- {{ route(userside().'.fund-trans') }} --}}" method="GET">
+        <form id="selform" action="" method="GET">
         @csrf
             <div class="row">
               <div class="col-5 me-0">
                 <div class="form-floating">
-                  <input type="hidden" name="rec_fund_account" id="rec_fund_account" value="{{ $latestAcct->id }}">
-                  <input type="hidden" name="id" value="{{ request('id') }}">
-                  <input type="hidden" name="vault_rec_fund_account" id="vault_rec_fund_account" value="{{ encrypt($latestAcct->id) }}">
+                  <input type="hidden" name="rec_fund_account" id="rec_fund_account" value="{{ $fundAcct->id }}">
                   <select class="form-select filter-select" name="fund_account_id" id="sel_fund_account" aria-label="Select Fund Account">
                     <option value="" selected disabled>--</option>
                     @foreach($fundAccounts as $fundAcct)
-                    <option data-filter="{{$fundAcct->label}}" value="{{ $fundAcct->id }}" {{ $latestAcct->id == $fundAcct->id? 'selected':'' }} data-vault={{ encrypt($fundAcct->id) }}>{{ $fundAcct->label }}</option>
+                    <option data-filter="{{$fundAcct->label}}" value="{{ $fundAcct->id }}" {{ $fundAcct->id == $fundAcct->id? 'selected':'' }} data-vault={{ encrypt($fundAcct->id) }}>{{ $fundAcct->label }}</option>
                     @endforeach
                   </select>
                   <label for="sel_fund_account">Fund Account</label>
@@ -153,7 +152,7 @@
 <div class="container-fluid">
   <div class="row">
 
-   <!-- ========================================================================
+  <!-- ========================================================================
       // ==
       // == TO INPUT BEGINNING BAL
       // ==
@@ -168,7 +167,7 @@
               <input type="number" class="form-control text-line" name="beg_bal" placeholder="Add Fund Beginning Balance">
             </div>
             <a href="#" class="btn btn-primary btn-pill">
-             Save
+            Save
             </a>
           </div>
         </div>
@@ -180,44 +179,46 @@
       // ======================================================================== -->
 
 
-   <!-- ========================================================================
+  <!-- ========================================================================
       // ==
       // == WITH BEGINNING BAL
       // ==
       // ======================================================================== -->
-    {{-- @if($latestAcct->hasBeginningEntry()) --}}
-    <div class="d-flex justify-content-end">
-      <div style="width: 442px">
-      
-      </div>
-    </div>
     <div class="dip-link col-md-6 mb-3 d-flex align-items-stretch">
       <div class="card dip-item w-100">
         <div class="card-body d-flex flex-column">
           <div class="my-2 d-flex align-items-center">
             <div class="fw-bold" style="font-size: 0.89rem">
-              @if($latestAcct->latestEntry->status == 'confirmed')
+              @if($fundAcct->latestEntry->status == 'confirmed')
                 <span class="text-blue">Confirmed Balance:</span>
               @else
-                <span class="text-blue">{{ $latestAcct->balances()->count() > 1? 'Running': 'Beginning' }} Balance:</span>
+                <span class="text-blue">{{ $fundAcct->balances()->count() > 1? 'Running': 'Beginning' }} Balance:</span>
               @endif
               <span class="text-azure">{{ date('F j, Y', strtotime($acctDate)) }}</span>
               <a class="fs-3 edit-bal" id="view-balance-history" data-bs-toggle="modal" data-bs-target="#balance-history"><i class="ti ti-list-search" data-bs-toggle="tooltip" data-bs-placement="top" title="" data-bs-original-title="View Account Balance History"></i></a>
             </div>
             <div id="beg_bal" class="fs-3 ms-auto me-2">
-              {{ $latestAcct->currency->symbol }}
+              {{ $fundAcct->currency->symbol }}
               <span id="current_bal">{{ format2dec($acctBalance) }}
               </span>
             </div>
-            <a class="fs-3 me-1 edit-bal" href="" data-bs-toggle="modal" data-bs-target="#modal-editbb"><i class="ti ti-edit" data-bs-toggle="tooltip" data-bs-placement="top" title="" data-bs-original-title="Edit Latest Running Balance"></i></a>
+            {{-- @if($fundAcct->beginning_entry)
+              <a class="fs-3 me-1 edit-bal" href="" data-bs-toggle="modal" data-bs-target="{{ $fundAcct->balances()->count() > 1? '#modal-editcb' : '#modal-editbb'}}">
+                <i class="ti ti-edit" data-bs-toggle="tooltip" data-bs-placement="top" title="" data-bs-original-title="Edit Latest Running Balance"></i>
+              </a>
+            @else
+              <a class="fs-3 me-1 edit-bal" href="" data-bs-toggle="modal" data-bs-target="#modal-editbb">
+                <i class="ti ti-edit" data-bs-toggle="tooltip" data-bs-placement="top" title="" data-bs-original-title="Edit Beginning Balance"></i>
+              </a>
+            @endif --}}
           </div>
         </div>
       </div>
     </div>
-    {{-- @endif --}}
     <!-- ========================================================================
       // == END
       // ======================================================================== -->
+
     <div class="dip-link col-md-6 mb-3 d-flex align-items-stretch">
       <div class="card dip-item w-100">
         <div class="card-body d-flex flex-column">
@@ -229,7 +230,6 @@
         </div>
       </div>
     </div>
-
     <div class="col-sm-12 mb-3">
       <div class="card">
         <div class="card-body">
@@ -242,6 +242,7 @@
                     @php
                       $addString = str_contains(url()->full(), '?') ? '&perPage=' : '?perPage='
                     @endphp
+                    {{-- @dd(url()->full() . $addString, $addString); --}}
                     <a class="dropdown-item" href="{{ url()->full() . $addString }}10" @selected(request('perPage', 20) == 10)>10</a>
                     <a class="dropdown-item" href="{{ url()->full() . $addString }}20" @selected(request('perPage', 20) == 20)>20</a>
                     <a class="dropdown-item" href="{{ url()->full() . $addString }}50" @selected(request('perPage', 20) == 50)>50</a>
@@ -251,91 +252,91 @@
                 <button type="button" class="btn btn-outline-primary mx-1" id="filter-btn">
                   <i class="ti ti-filter icon me-0"></i>
                 </button>
-                @can('export fundtransactions')
-                  <a class="btn btn-outline-primary" href="{{ route(userside().'.reports.fund-transactions-xlsx')}}">
+                {{-- @can('export fundtransactions')
+                  <a data-bs-toggle="modal" data-bs-target="#entity-export" class="btn btn-outline-primary mx-1">
                     <i class="ti ti-database-export me-1"></i> Export
                   </a>
                 @endcan
                 @can('import fundtransactions')
-                  <a data-bs-toggle="modal" data-bs-target="#entity-import" class="btn btn-outline-primary">
+                  <a data-bs-toggle="modal" data-bs-target="#entity-import" class="btn btn-outline-primary mx-1">
                     <i class="ti ti-database-import me-1"></i> Import
                   </a>
-                @endcan
+                @endcan --}}
+
               </div>
             </div>
             <div class="col">
               <div class="d-flex justify-content-lg-end mb-1">
-                <div class="mx-1">
-                  {{-- @include('_partials.forms.search') --}}
-                  {{-- START OF SEARCH COMPONENT --}}
-                    <div class="search-categories">
-                      <form id="search-model" >
-                        <span class="input-icon">
-                          @foreach (request()->query() as $key => $value)
-                            <input type="hidden" name="{{ $key }}" value="{{ $value }}">
-                          @endforeach
-                          <input id="indexSearch" type="text" class="form-control" placeholder="Search…" name="search" value="{{ request()->search ?? '' }}">
-                          <span class="input-icon-addon me-3">
-                            <!-- Download SVG icon from http://tabler-icons.io/i/search -->
-                            <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><circle cx="10" cy="10" r="7" /><line x1="21" y1="21" x2="15" y2="15" /></svg>
-                          </span>
-                        </span>
-                      </form>
-                    </div>
-                  {{-- END OF SEARCH COMPONENT --}}
+                {{-- @include('_partials.forms.search', ['retains_query' => true]) --}}
+
+                {{-- START OF SEARCH COMPONENT --}}
+                <div class="search-categories">
+                  <form id="search-model" >
+                    <span class="input-icon">
+                      @foreach (request()->query() as $key => $value)
+                        <input type="hidden" name="{{ $key }}" value="{{ $value }}">
+                      @endforeach
+                      <input id="indexSearch" type="text" class="form-control" placeholder="Search…" name="search" value="{{ request()->search ?? '' }}">
+                      <span class="input-icon-addon me-3">
+                        <!-- Download SVG icon from http://tabler-icons.io/i/search -->
+                        <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><circle cx="10" cy="10" r="7" /><line x1="21" y1="21" x2="15" y2="15" /></svg>
+                      </span>
+                    </span>
+                  </form>
                 </div>
+                {{-- END OF SEARCH COMPONENT --}}
                 @can('create fundtransactions')
-                  <div class="dropdown">
-                    <button class="btn btn-outline-primary dropdown-toggle" data-bs-boundary="viewport" data-bs-toggle="dropdown">
-                      <i class="ti ti-plus me-1"></i> Create Entry
-                    </button>
-                    <div class="dropdown-menu dropdown-menu-end">
-                      <a class="dropdown-item store-record" data-bs-toggle="offcanvas" href="#addfundTrans" onclick="toggleDeposit()" role="button" aria-controls="#addfundTrans">
-                        <i class="ti ti-chart-arrows-vertical me-2"></i> Deposit
-                      </a>
-                      <a class="dropdown-item store-record" data-bs-toggle="offcanvas" href="#addfundTrans" onclick="toggleWithdrawal()" role="button" aria-controls="#addfundTrans" id="withdrawal-link">
-                        <i class="ti ti-chart-arrows me-2"></i> Withdrawal
-                      </a>
-                    </div>
+                <div class="dropdown mx-1">
+                  <button class="btn btn-outline-primary dropdown-toggle" data-bs-boundary="viewport" data-bs-toggle="dropdown">
+                    <i class="ti ti-plus me-1"></i> Create Entry
+                  </button>
+                  <div class="dropdown-menu dropdown-menu-end">
+                    <a class="dropdown-item store-record  " data-bs-toggle="offcanvas" href="#addFundTrans" onclick="toggleDeposit()" role="button" aria-controls="#addFundTrans">
+                      <i class="ti ti-chart-arrows-vertical me-2"></i> Deposit
+                    </a>
+                    <a class="dropdown-item store-record" data-bs-toggle="offcanvas" href="#addFundTrans" onclick="toggleWithdrawal()" role="button" aria-controls="#addFundTrans" id="withdrawal-link">
+                      <i class="ti ti-chart-arrows me-2"></i> Withdrawal
+                    </a>
                   </div>
+                </div>
                 @endcan
-                @canany(['import fundtransactions', 'export fundtransactions', 'batch-delete fundtransactions'])
-                    <div class="dropdown">
-                      <button class="btn btn-outline-primary dropdown-toggle" data-bs-boundary="viewport" data-bs-toggle="dropdown">
-                        <i class="ti ti-command me-1"></i> Bulk Actions
-                      </button>
-                      <div class="dropdown-menu dropdown-menu-end">
-                        <a class="dropdown-item" data-bs-target="#batch-delete" data-bs-toggle="modal">
-                          <i class="ti ti-trash me-2"></i> Delete Selected
-                        </a>
-                        <a
-                          class="dropdown-item"
-                          data-bs-target="#datePeriod"
-                          data-bs-toggle="modal"
-                          data-id="`+ fundAcctId +`"
-                          id="datePeriod_btn"
-                          >
-                          <i class="ti ti-calendar-plus me-2"></i> Upload by Date Period
-                        </a>
-                        <a
-                          class="dropdown-item"
-                          data-bs-target="#bulk-export"
-                          data-bs-toggle="modal"
-                          id="export_btn"
-                          >
-                          <i class="ti ti-file-export me-2"></i> Export as xlxs
-                        </a>
-                        <a
-                          class="dropdown-item"
-                          data-bs-target="#bulk-export-to-pdf"
-                          data-bs-toggle="modal"
-                          id="export_to_pdf_btn"
-                          >
-                          <i class="ti ti-file-export me-2"></i> Export as PDF
-                        </a>
-                      </div>
-                    </div>
-                  @endcan
+                @canany(['export fundtransactions', 'batch-delete fundtransactions'])
+                <div class="dropdown mx-1">
+                  <button class="btn btn-outline-primary dropdown-toggle" data-bs-boundary="viewport" data-bs-toggle="dropdown">
+                    <i class="ti ti-command me-1"></i> Bulk Actions
+                  </button>
+                  <div class="dropdown-menu dropdown-menu-end">
+                    <a class="dropdown-item" data-bs-target="#batch-delete" data-bs-toggle="modal">
+                      <i class="ti ti-trash me-2"></i> Delete Selected
+                    </a>
+                    <a
+                      class="dropdown-item"
+                      data-bs-target="#datePeriod"
+                      data-bs-toggle="modal"
+                      data-id="`+ fundAcctId +`"
+                      id="datePeriod_btn"
+                      >
+                      <i class="ti ti-calendar-plus me-2"></i> Upload by Date Period
+                    </a>
+                    {{-- <a
+                      class="dropdown-item"
+                      data-bs-target="#bulk-export"
+                      data-bs-toggle="modal"
+                      id="export_btn"
+                      >
+                      <i class="ti ti-file-export me-2"></i> Export as xlxs
+                    </a>
+                    <a
+                      class="dropdown-item"
+                      data-bs-target="#bulk-export-to-pdf"
+                      data-bs-toggle="modal"
+                      id="export_to_pdf_btn"
+                      >
+                      <i class="ti ti-file-export me-2"></i> Export as PDF
+                    </a> --}}
+                  </div>
+                </div>
+                @endcan
               </div>
             </div>
           </div>
@@ -348,21 +349,21 @@
 @endsection
 
 @section('offcanvas')
-<div class="offcanvas offcanvas-end" tabindex="-1" id="addfundTrans" aria-labelledby="addfundTransLabel">
+<div class="offcanvas offcanvas-end" tabindex="-1" id="addFundTrans" aria-labelledby="addFundTransLabel">
   <div class="offcanvas-header">
-    <h2 class="offcanvas-title" id="addfundTransLabel">Add fund Transaction</h2>
+    <h2 class="offcanvas-title" id="addFundTransLabel">Add Fund Transaction</h2>
     <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
   </div>
   <div class="offcanvas-body">
-    <form action="" class="needs-validation" novalidate id="update-form" method="POST" enctype="multipart/form-data">
+    <form action="" id="update-form" method="POST" enctype="multipart/form-data">
       @csrf
       @method('PATCH')
-      <input type="hidden" name="fund_account_id" value="{{ $latestAcct->id }}">
+      <input type="hidden" name="fund_account_id" id="account_id" value="{{ $fundAcct->id }}">
     <div>
       <input type="hidden" name="txntype" id="txntype">
       <div class="mb-3">
         <label class="form-label">Fund Code</label>
-        <h4 class="fund_filter">{{ $latestAcct->fund_filter }}</h4>
+        <h4 class="fund_filter">{{ $fundAcct->fund_filter }}</h4>
       </div>
       <div class="mb-3">
         <label class="form-label required">Transaction Date</label>
@@ -371,39 +372,28 @@
             @error('date') is-invalid @enderror"
             name="date"
             id="date"
-            required value="{{ date('Y-m-d') }}">
-            @include('_partials.validation', [
-              'invalid' => 'enter transaction date'
-            ])
+            required value="{{ date('Y-m-d') }}"
+            data-bind='value: date'>
         </div>
       </div>
       <div class="mb-3">
         <label class="form-label required">Description</label>
-         <textarea class="form-control" name="desc" rows="2" placeholder="Description" required></textarea>
-         @include('_partials.validation', [
-          'invalid' => 'enter description'
-         ])
+         <textarea class="form-control" name="desc" rows="2" placeholder="Description"></textarea>
       </div>
       <div class="mb-3" id="withdrawal-div" style="display: none;">
         <label class="form-label required">Withdrawal</label>
-        <input type="number" id="withdrawal-field" step="0.1" class="form-control" name="withdrawal" placeholder="Withdrawal" required>
-        @include('_partials.validation', [
-          'invalid' => 'enter widthdrawal'
-        ])
+        <input type="text" id="withdrawal-field" step="0.01" data-bind='value: withdrawal' class="maskedInput form-control" placeholder="Withdrawal" data-hidden-input="amount_withdrawal">
+        <input type="hidden" id="amount_withdrawal" name="withdrawal" />
       </div>
       <div class="mb-3" id="deposit-div" style="display: none;">
         <label class="form-label required">Deposit</label>
-        <input type="number" id="deposit-field" step="0.1" class="form-control" name="deposit" placeholder="Deposit" required>
-        @include('_partials.validation', [
-          'invalid' => 'enter toggle Deposit'
-        ])
+        <input type="text" id="deposit-field" step="0.01" data-bind='value: deposit' class="maskedInput form-control" placeholder="Deposit" data-hidden-input="amount_deposit">
+        <input type="hidden" id="amount_deposit" name="deposit" />
       </div>
       <div class="mb-3">
         <label class="form-label required">Balance</label>
-        <input type="number" step="0.1" id="balance" class="form-control" name="balance" placeholder="Balance" required>
-        @include('_partials.validation', [
-          'invalid' => 'enter balance'
-        ])
+        <input type="text" step="0.01" id="balance-field" class="maskedInput form-control" placeholder="Balance" data-hidden-input="amount_balance" required>
+        <input type="hidden" id="amount_balance" name="balance" data-bind='value: balance' />
       </div>
       <div class="mb-3">
         <label class="form-label">Remarks</label>
@@ -419,18 +409,12 @@
       </div>
       <div class="mb-3">
         <label class="form-label">VAT Input</label>
-        <input type="number" step="0.1" class="form-control" name="vat_input" placeholder="VAT Input">
+        <input type="number" step="0.01" class="form-control" name="vat_input" placeholder="VAT Input">
       </div>
       <div class="mb-5">
         <label class="form-label">VAT Output</label>
-        <input type="number" step="0.1" class="form-control" name="vat_output" placeholder="VAT Output">
+        <input type="number" step="0.01" class="form-control" name="vat_output" placeholder="VAT Output">
       </div>
-      {{-- <div class="mb-5">
-        <label class="form-check form-switch">
-          <input class="form-check-input" type="checkbox">
-          <span class="form-check-label">Set as Ending Balance</span>
-        </label>
-      </div> --}}
     </div>
     <div class="d-flex align-items-end my-3">
         <button type="submit" class="btn btn-primary me-2">
@@ -446,388 +430,445 @@
 @endsection
 
 @section('modals')
-@include('_partials.modals.batch-delete', ['url' => route(userside().'.fund-transactions.batchDelete')])
-@include('_partials.modals.delete', ['entity' => 'fund Transaction'])
+  @include('_partials.modals.batch-delete', ['url' => route(userSide(). '.fund-transactions.batchDelete')])
+  @include('_partials.modals.delete', ['entity' => 'Fund Transaction'])
 
-<div class="modal modal-blur fade" id="entity-import" tabindex="-1" role="dialog" aria-hidden="true">
-  <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
-    <form id="batch-import-form" action="{{ route(userside().'.fund-transactions.import') }}" method="POST" enctype="multipart/form-data">
-    @csrf
-      <div class="modal-content">
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        <div class="modal-status bg-primary"></div>
-        <div class="modal-body text-center py-4">
-          <!-- Download SVG icon from http://tabler-icons.io/i/alert-triangle -->
-          <svg xmlns="http://www.w3.org/2000/svg" class="icon mb-2 text-primary icon-lg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-            <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-            <path d="M14 3v4a1 1 0 0 0 1 1h4"></path>
-            <path d="M5 13v-8a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2h-5.5m-9.5 -2h7m-3 -3l3 3l-3 3"></path>
-         </svg>
-          <h3>Import a xlsx format file.</h3>
-          <div class="modal-body">
-            <div class="input-group custom-file-button">
-              <label class="input-group-text" for="inputGroupFile"><i class="ti ti-cloud-upload icon"></i></label>
-              <input type="file" class="form-control" name="importfile" id="inputGroupFile">
-              <input type="hidden" name="fund_account_id" value="{{ encrypt($latestAcct->id) }}">
-            </div>
-            <small class="text-muted form-text">Please upload file less than 25 MB.</small>
-        </div>
-        </div>
-        <div class="modal-footer">
-          <div class="w-100">
-            <div class="row">
-              <div class="col"><a href="#" class="btn w-100" data-bs-dismiss="modal">
-                  Cancel
-                </a></div>
-              <div class="col"><button type="submit" class="btn btn-primary w-100" data-bs-dismiss="modal">
-                  <i class="ti ti-file-import me-1"></i> Upload
-                </button></div>
-            </div>
+  <div class="modal modal-blur fade" id="entity-import" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
+      <form id="batch-import-form" action="{{ route(userSide(). '.fund-transactions.import') }}" method="POST" enctype="multipart/form-data">
+      @csrf
+        <div class="modal-content">
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          <div class="modal-status bg-primary"></div>
+          <div class="modal-body text-center py-4">
+            <!-- Download SVG icon from http://tabler-icons.io/i/alert-triangle -->
+            <svg xmlns="http://www.w3.org/2000/svg" class="icon mb-2 text-primary icon-lg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+              <path d="M14 3v4a1 1 0 0 0 1 1h4"></path>
+              <path d="M5 13v-8a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2h-5.5m-9.5 -2h7m-3 -3l3 3l-3 3"></path>
+          </svg>
+            <h3>Import a xlsx format file.</h3>
+            <div class="modal-body">
+              <div class="input-group custom-file-button">
+                <label class="input-group-text" for="inputGroupFile"><i class="ti ti-cloud-upload icon"></i></label>
+                <input type="file" class="form-control" name="importfile" id="inputGroupFile">
+                <input type="hidden" name="fund_account_id" value="{{ encrypt($fundAcct->id) }}">
+              </div>
+              <small class="text-muted form-text">Please upload file less than 25 MB.</small>
           </div>
-        </div>
-      </div>
-    </form>
-  </div>
-</div>
-
-<div class="modal modal-blur fade" id="modal-confirm-beb" tabindex="-1" role="dialog" aria-hidden="true">
-  <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
-    <div class="modal-content">
-      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      <div class="modal-status bg-success"></div>
-      <div class="modal-body text-center py-4">
-        <svg xmlns="http://www.w3.org/2000/svg" class="icon mb-2 text-green icon-lg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><circle cx="12" cy="12" r="9" /><path d="M9 12l2 2l4 -4" /></svg>
-        <h3>Are you sure you want to confirm fund ending balance?</h3>
-        <div class="text-muted">Kindly check and confirm all entries before closing this fund date transactions.</div>
-      </div>
-      <div class="modal-footer">
-        <div class="w-100">
-          <form id="modal-confirm-form" action="{{ route(userside().'.fund-accounts.confirm') }}" method="POST">
-            @csrf
-            <input type="hidden" name="beb_date" id="beb_date">
-            <input type="hidden" name="fund_account_id" id="fund_account_idx">
-            <div class="row">
-              <div class="col-auto">
-                <a href="#" class="btn w-100" data-bs-dismiss="modal">
-                  Cancel
-                </a>
-             </div>
-              <div class="col">
-                <button type="button" id="modal-confirm-btn" class="btn btn-success w-100">
-                Yes, I confirm all entries
-                </button>
+          </div>
+          <div class="modal-footer">
+            <div class="w-100">
+              <div class="row">
+                <div class="col"><a href="#" class="btn w-100" data-bs-dismiss="modal">
+                    Cancel
+                  </a></div>
+                <div class="col"><button type="submit" class="btn btn-primary w-100" data-bs-dismiss="modal">
+                    <i class="ti ti-file-import me-1"></i> Upload
+                  </button></div>
               </div>
             </div>
-          </form>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div class="modal modal-blur fade" id="modal-unconfirm-beb" tabindex="-1" role="dialog" aria-hidden="true">
-  <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
-    <div class="modal-content">
-      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      <div class="modal-status bg-warning"></div>
-      <div class="modal-body text-center py-4">
-       <svg xmlns="http://www.w3.org/2000/svg" class="icon mb-2 text-warning icon-lg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-          <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-          <path d="M12 9v2m0 4v.01"></path>
-          <path d="M5 19h14a2 2 0 0 0 1.84 -2.75l-7.1 -12.25a2 2 0 0 0 -3.5 0l-7.1 12.25a2 2 0 0 0 1.75 2.75"></path>
-        </svg>
-        <h3>Are you sure you want to undo confirmation of fund ending balance?</h3>
-      </div>
-      <div class="modal-footer">
-        <div class="w-100">
-          <form id="modal-unconfirm-form" action="{{ route(userside().'.fund-accounts.unconfirm') }}" method="POST">
-            @csrf
-            <input type="hidden" name="beb_date" id="beb_datex">
-            <input type="hidden" name="fund_account_id" id="fund_account_idxx">
-            <div class="row">
-              <div class="col-auto">
-                <a href="#" class="btn" data-bs-dismiss="modal">
-                  Cancel
-                </a>
-              </div>
-              <div class="col">
-                <button type="button" id="modal-unconfirm-btn" class="btn btn-success w-100">
-                  Yes, undo confirmation
-                </button>
-              </div>
-            </div>
-          </form>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div class="modal modal-blur fade" id="balance-history" tabindex="-1" role="dialog" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-scrollable" role="balance-history">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title">Balance History</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body">
-        <div class="text-center none" id="loader">
-          <div class="spinner-grow text-blue" role="status"></div>
-        </div>
-        <div class="scroll-track-visible ms-3" id="balance-history-list">
-        </div>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn" data-bs-dismiss="modal">Close</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div class="modal modal-blur fade" id="bs-files-list" tabindex="-1" role="dialog" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" role="bs-files-list">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title">Fund Statements Files</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body">
-        <div class="text-center none" id="loader2">
-          <div class="spinner-grow text-blue" role="status"></div>
-        </div>
-        <div class="scroll-track-visible ms-3" id="fund-statement-list">
-        </div>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn" data-bs-dismiss="modal">Close</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div class="modal modal-blur fade" id="modal-editbb" tabindex="-1" role="dialog" aria-hidden="true">
-  <div class="modal-dialog modal-dialog" role="document">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title">Set Beginning Balance</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <form action="{{ route(userside().'.fund-accounts.updateBeginning') }}" method="POST">
-        @csrf
-        <div class="modal-body">
-          <div class="mb-3">
-            <label class="form-label">Fund Code</label>
-            <input type="hidden" name="fund_account_id" value="{{ encrypt($latestAcct->id) }}">
-            <h4 class="fund_filter">{{ $latestAcct->fund_filter }}</h4>
           </div>
-          <div class="mb-3">
-            <label class="form-label required">Balance Date</label>
-            <div class="row mx-1">
-                <input type="date" class="form-control
-                @error('date') is-invalid @enderror"
-                name="date" required value="{{ $acctDate }}">
-            </div>
-          </div>
-          <div class="mb-3">
-            <label class="form-label required">Balance ({{ $latestAcct->currency->iso_code }})</label>
-            <input type="number" id="modal-bb-balance" step="0.1" class="form-control" name="balance" placeholder="Balance" value="{{ $acctBalance }}">
-          </div>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn me-auto" data-bs-dismiss="modal">Close</button>
-          <button type="submit" class="btn btn-primary">Update</button>
         </div>
       </form>
     </div>
   </div>
-</div>
 
-<!-- Upload Fund Statement -->
-<div class="modal fade scroll-out align-top" id="uploadFile" tabindex="-1" role="dialog" aria-labelledby="overlayInviteUsersLabel" aria-hidden="true">
-  <div class="modal-dialog modal-lg modal-dialog-scrollable short">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="overlayInviteUsersLabel"><i class="ti ti-user-plus icon"></i> Upload Fund Statement</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body">
-        <div class="scroll-track-visible">
-          <h4>Uploading on Date: <span id="group_datex"></span> </h4>
-          <form class="needs-validation upload-file"
-          id="upload-fund" novalidate action="" method="POST"
-          enctype="multipart/form-data">
-            <input type="text" name="code" id="cipher_code" hidden>
-            <input type="text" name="group_date" id="group_date" hidden>
-            <div class="row">
-              <div class="col-12 mb-3">
-                <label class="form-label required">Fund Statement File</label>
-                <div class="dropzone" id="myDropzone"></div>
+  <div class="modal modal-blur fade" id="entity-export" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-md" role="document">
+      <form id="batch-import-form" action="{{ route(userSide(). '.reports.transactions-xlsx') }}" method="POST" enctype="multipart/form-data">
+      @csrf
+        <div class="modal-content">
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          <div class="modal-status bg-primary"></div>
+          <div class="modal-body text-center py-4">
+            <!-- Download SVG icon from http://tabler-icons.io/i/alert-triangle -->
+            <svg xmlns="http://www.w3.org/2000/svg" class="icon mb-2 text-primary icon-lg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+              <path d="M14 3v4a1 1 0 0 0 1 1h4"></path>
+              <path d="M5 13v-8a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2h-5.5m-9.5 -2h7m-3 -3l3 3l-3 3"></path>
+            </svg>
+            <h3>Export a xlsx format file.</h3>
+            <div class="modal-body">
+              <label class="form-label required">File Name</label>
+              <div class="input-group custom-file-button">
+                <input type="text" name="file_name" id="file_name" class="form-control" value="{{ $fundAcct->fund_filter }}-fund-transactions-report" required>
+                <input type="hidden" name="fund_account_id" value="{{ encrypt($fundAcct->id) }}">
               </div>
+              </div>
+          </div>
+          <div class="modal-footer">
+            <div class="w-100">
               <div class="row">
-                <div class="col-md-6 mb-3">
-                  <label class="form-label">Reference</label>
-                  <input type="text" class="form-control" name="ref" id="mref" placeholder="Reference">
-                  <div class="valid-feedback">
-                    Looks good!
-                  </div>
-                  <div class="invalid-feedback">
-                    Please enter reference
-                  </div>
-                </div>
-                <div class="col-md-6 mb-3">
-                  <label class="form-label">Description</label>
-                  <input type="text" class="form-control" name="description" id="mdescription" placeholder="Description">
-                  <div class="valid-feedback">
-                    Looks good!
-                  </div>
-                  <div class="invalid-feedback">
-                    Please enter description
-                  </div>
-                </div>
-                <div class="col-md-6 mb-3">
-                  <label class="form-label">Remarks</label>
-                  <input type="text" class="form-control" name="remarks" id="mremarks" placeholder="Remarks">
-                  <div class="valid-feedback">
-                    Looks good!
-                  </div>
-                  <div class="invalid-feedback">
-                    Please enter remarks
-                  </div>
-                </div>
+                <div class="col"><a href="#" class="btn w-100" data-bs-dismiss="modal">
+                    Cancel
+                  </a></div>
+                <div class="col"><button type="submit" class="btn btn-primary w-100" data-bs-dismiss="modal">
+                    <i class="ti ti-file-import me-1"></i> Export
+                  </button></div>
               </div>
             </div>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal modal-blur fade" id="modal-confirm-beb" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
+      <div class="modal-content">
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <div class="modal-status bg-success"></div>
+        <div class="modal-body text-center py-4">
+          <svg xmlns="http://www.w3.org/2000/svg" class="icon mb-2 text-green icon-lg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><circle cx="12" cy="12" r="9" /><path d="M9 12l2 2l4 -4" /></svg>
+          <h3>Are you sure you want to confirm fund ending balance?</h3>
+          <div class="text-muted">Kindly check and confirm all entries before closing this fund date transactions.</div>
+        </div>
+        <div class="modal-footer">
+          <div class="w-100">
+            <form id="modal-confirm-form" class="needs-validation" novalidate action="{{ route(userSide(). '.fund-accounts.confirm') }}" method="POST">
+              @csrf
+              <input type="hidden" name="beb_date" id="beb_date">
+              <input type="hidden" name="fund_account_id" id="fund_account_idx">
+              <div class="mb-3">
+                <label class="form-label required" id="bebdate_label">Transactions for </label>
+                <select class="form-control" name="trans_code" id="transactionDropdown" required>
+                  <option value="" disabled>Select</option>
+                </select>
+                <div class="valid-feedback">
+                  Looks good!
+                </div>
+                <div class="invalid-feedback">
+                  Please select transaction entry
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-auto">
+                  <a href="#" class="btn w-100" data-bs-dismiss="modal">
+                    Cancel
+                  </a>
+              </div>
+                <div class="col">
+                  <button type="button" id="modal-confirm-btn" class="btn btn-success w-100">
+                  Yes, I confirm all entries
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
         </div>
       </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="submit" id="submit-all" class="btn btn-primary submit-all">Upload</button>
+    </div>
+  </div>
+
+  <div class="modal modal-blur fade" id="modal-unconfirm-beb" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
+      <div class="modal-content">
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <div class="modal-status bg-warning"></div>
+        <div class="modal-body text-center py-4">
+        <svg xmlns="http://www.w3.org/2000/svg" class="icon mb-2 text-warning icon-lg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+            <path d="M12 9v2m0 4v.01"></path>
+            <path d="M5 19h14a2 2 0 0 0 1.84 -2.75l-7.1 -12.25a2 2 0 0 0 -3.5 0l-7.1 12.25a2 2 0 0 0 1.75 2.75"></path>
+          </svg>
+          <h3>Are you sure you want to undo confirmation of fund ending balance?</h3>
+        </div>
+        <div class="modal-footer">
+          <div class="w-100">
+            <form id="modal-unconfirm-form" action="{{ route(userSide(). '.fund-accounts.unconfirm') }}" method="POST">
+              @csrf
+              <input type="hidden" name="beb_date" id="beb_datex">
+              <input type="hidden" name="fund_account_id" id="fund_account_idxx">
+              <div class="row">
+                <div class="col-auto">
+                  <a href="#" class="btn" data-bs-dismiss="modal">
+                    Cancel
+                  </a>
+                </div>
+                <div class="col">
+                  <button type="button" id="modal-unconfirm-btn" class="btn btn-success w-100">
+                    Yes, undo confirmation
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal modal-blur fade" id="balance-history" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable" role="balance-history">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Balance History</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="text-center none" id="loader">
+            <div class="spinner-grow text-blue" role="status"></div>
+          </div>
+          <div class="scroll-track-visible ms-3" id="balance-history-list">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal modal-blur fade" id="bs-files-list" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" role="bs-files-list">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Fund Statements Files</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="text-center none" id="loader2">
+            <div class="spinner-grow text-blue" role="status"></div>
+          </div>
+          <div class="scroll-track-visible ms-3" id="fund-statement-list">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal modal-blur fade" id="modal-editbb" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog" role="document">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Set Beginning Balance</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form action="{{ route(userSide(). '.fund-accounts.updateBeginning') }}" method="POST">
+          @csrf
+          <div class="modal-body">
+            <div class="mb-3">
+              <label class="form-label">Fund Code</label>
+              <input type="hidden" name="fund_account_id" value="{{ encrypt($fundAcct->id) }}">
+              <h4 class="fund_filter">{{ $fundAcct->fund_filter }}</h4>
+            </div>
+            <div class="mb-3">
+              <label class="form-label required">Balance Date</label>
+              <div class="row mx-1">
+                  <input type="date" class="form-control
+                  @error('date') is-invalid @enderror"
+                  name="date" required value="{{ $acctDate }}">
+              </div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label required">Balance ({{ $fundAcct->currency->iso_code }})</label>
+              <input type="number" id="modal-bb-balance" step="0.01" class="form-control" name="balance" placeholder="Balance" value="{{ $acctBalance }}">
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn me-auto" data-bs-dismiss="modal">Close</button>
+            <button type="submit" class="btn btn-primary">Update</button>
+          </div>
         </form>
       </div>
     </div>
   </div>
-</div>
 
-<!-- ===================================================================
-  DATE PERIOD UPLOAD fund STATEMENT
-========================================================================-->
-
-<div class="modal fade scroll-out align-top" id="datePeriod" tabindex="-1" role="dialog" aria-labelledby="overlayInviteUsersLabel" aria-hidden="true">
-  <div class="modal-dialog modal-lg modal-dialog-scrollable short">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="overlayInviteUsersLabel"><i class="ti ti-user-plus icon"></i> Upload Fund Statement</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body">
-        <div class="scroll-track-visible">
-          <form class="needs-validation upload-file"
-          id="date-period-form" novalidate action="" method="POST"
-          enctype="multipart/form-data">
-            <input type="text" name="code" class="cipher_code" hidden>
-            <div class="row">
-              <div class="col-12 mb-3">
-                <label class="form-label required">Fund Statement File</label>
-                <div class="dropzone" id="myDropzone2"></div>
-              </div>
-              <div class="row">
-                <div class="col-md-6 mb-3">
-                  <label class="form-label">Date</label>
-                  <input type="text" name="group_date" class="form-control daterange" id="group_date2" autocomplete="off" required>
-                  <div class="valid-feedback">
-                    Looks good!
-                  </div>
-                  <div class="invalid-feedback">
-                    Please enter date
-                  </div>
-                </div>
-                <div class="col-md-6 mb-3">
-                  <label class="form-label">Reference</label>
-                  <input type="text" class="form-control" name="ref" id="mref2" placeholder="Reference">
-                  <div class="valid-feedback">
-                    Looks good!
-                  </div>
-                  <div class="invalid-feedback">
-                    Please enter reference
-                  </div>
-                </div>
-                <div class="col-md-6 mb-3">
-                  <label class="form-label">Description</label>
-                  <input type="text" class="form-control" name="description" id="mdescription2" placeholder="Description">
-                  <div class="valid-feedback">
-                    Looks good!
-                  </div>
-                  <div class="invalid-feedback">
-                    Please enter description
-                  </div>
-                </div>
-                <div class="col-md-6 mb-3">
-                  <label class="form-label">Remarks</label>
-                  <input type="text" class="form-control" name="remarks" id="mremarks2" placeholder="Remarks">
-                  <div class="valid-feedback">
-                    Looks good!
-                  </div>
-                  <div class="invalid-feedback">
-                    Please enter remarks
-                  </div>
-                </div>
-              </div>
-            </div>
+  <!-- Upload Fund Statement -->
+  <div class="modal fade scroll-out align-top" id="uploadFile" tabindex="-1" role="dialog" aria-labelledby="overlayInviteUsersLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable short">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="overlayInviteUsersLabel"><i class="ti ti-user-plus icon"></i> Upload Fund Statement</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="submit" id="submit-all" class="btn btn-primary submit-all">Upload</button>
-        </form>
+        <div class="modal-body">
+          <div class="scroll-track-visible">
+            <h4>Uploading on Date: <span id="group_datex"></span> </h4>
+            <form class="needs-validation upload-file"
+            id="upload-fund" novalidate action="" method="POST"
+            enctype="multipart/form-data">
+              <input type="text" name="code" id="cipher_code" hidden>
+              <input type="text" name="group_date" id="group_date" hidden>
+              <div class="row">
+                <div class="col-12 mb-3">
+                  <label class="form-label required">Fund Statement File</label>
+                  <div class="dropzone" id="myDropzone"></div>
+                </div>
+                <div class="row">
+                  <div class="col-md-6 mb-3">
+                    <label class="form-label">Reference</label>
+                    <input type="text" class="form-control" name="ref" id="mref" placeholder="Reference">
+                    <div class="valid-feedback">
+                      Looks good!
+                    </div>
+                    <div class="invalid-feedback">
+                      Please enter reference
+                    </div>
+                  </div>
+                  <div class="col-md-6 mb-3">
+                    <label class="form-label">Description</label>
+                    <input type="text" class="form-control" name="description" id="mdescription" placeholder="Description">
+                    <div class="valid-feedback">
+                      Looks good!
+                    </div>
+                    <div class="invalid-feedback">
+                      Please enter description
+                    </div>
+                  </div>
+                  <div class="col-md-6 mb-3">
+                    <label class="form-label">Remarks</label>
+                    <input type="text" class="form-control" name="remarks" id="mremarks" placeholder="Remarks">
+                    <div class="valid-feedback">
+                      Looks good!
+                    </div>
+                    <div class="invalid-feedback">
+                      Please enter remarks
+                    </div>
+                  </div>
+                </div>
+              </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+          <button type="submit" id="submit-all" class="btn btn-primary submit-all">Upload</button>
+          </form>
+        </div>
       </div>
     </div>
   </div>
-</div>
+
+  <!-- ===================================================================
+    DATE PERIOD UPLOAD BANK STATEMENT
+  ========================================================================-->
+
+  <div class="modal fade scroll-out align-top" id="datePeriod" tabindex="-1" role="dialog" aria-labelledby="overlayInviteUsersLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable short">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="overlayInviteUsersLabel"><i class="ti ti-user-plus icon"></i> Upload Fund Statement</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="scroll-track-visible">
+            <form class="needs-validation upload-file"
+            id="date-period-form" novalidate action="" method="POST"
+            enctype="multipart/form-data">
+              <input type="text" name="code" class="cipher_code" hidden>
+              <div class="row">
+                <div class="col-12 mb-3">
+                  <label class="form-label required">Fund Statement File</label>
+                  <div class="dropzone" id="myDropzone2"></div>
+                </div>
+                <div class="row">
+                  <div class="col-md-6 mb-3">
+                    <label class="form-label">Date</label>
+                    <input type="text" name="group_date" class="form-control daterange" id="group_date2" autocomplete="off" required>
+                    <div class="valid-feedback">
+                      Looks good!
+                    </div>
+                    <div class="invalid-feedback">
+                      Please enter date
+                    </div>
+                  </div>
+                  <div class="col-md-6 mb-3">
+                    <label class="form-label">Reference</label>
+                    <input type="text" class="form-control" name="ref" id="mref2" placeholder="Reference">
+                    <div class="valid-feedback">
+                      Looks good!
+                    </div>
+                    <div class="invalid-feedback">
+                      Please enter reference
+                    </div>
+                  </div>
+                  <div class="col-md-6 mb-3">
+                    <label class="form-label">Description</label>
+                    <input type="text" class="form-control" name="description" id="mdescription2" placeholder="Description">
+                    <div class="valid-feedback">
+                      Looks good!
+                    </div>
+                    <div class="invalid-feedback">
+                      Please enter description
+                    </div>
+                  </div>
+                  <div class="col-md-6 mb-3">
+                    <label class="form-label">Remarks</label>
+                    <input type="text" class="form-control" name="remarks" id="mremarks2" placeholder="Remarks">
+                    <div class="valid-feedback">
+                      Looks good!
+                    </div>
+                    <div class="invalid-feedback">
+                      Please enter remarks
+                    </div>
+                  </div>
+                </div>
+              </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+          <button type="submit" id="submit-all" class="btn btn-primary submit-all">Upload</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
 @endsection
 
 @section('vendor-scripts')
-<script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
-<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
-<script src="{{asset('doi/js/vendors/dropdown-hover.js')}}"></script>
-<script src="{{ asset('doi/js/vendors/sweet-alert2/sweetalert2.min.js')}}"></script>
-<script src="https://cdn.datatables.net/1.11.4/js/jquery.dataTables.min.js"></script>
-<script src="https://cdn.datatables.net/1.11.4/js/dataTables.bootstrap5.min.js"></script>
-<script src="https://cdn.datatables.net/rowgroup/1.0.2/js/dataTables.rowGroup.min.js"></script>
-<script src="https://cdn.datatables.net/plug-ins/1.12.1/sorting/natural.js"></script>
-<script src="https://cdn.datatables.net/fixedcolumns/4.2.1/js/dataTables.fixedColumns.min.js"></script>
-<script src="{{asset('doi/js/vendors/dropzone/dropzone.min.js')}}"></script>
+  <script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
+  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
+  <script src="{{asset('doi/js/vendors/dropdown-hover.js')}}"></script>
+  <script src="{{ asset('doi/js/vendors/sweet-alert2/sweetalert2.min.js')}}"></script>
+  <script src="https://cdn.datatables.net/1.11.4/js/jquery.dataTables.min.js"></script>
+  <script src="https://cdn.datatables.net/1.11.4/js/dataTables.bootstrap5.min.js"></script>
+  <script src="https://cdn.datatables.net/rowgroup/1.0.2/js/dataTables.rowGroup.min.js"></script>
+  <script src="https://cdn.datatables.net/plug-ins/1.12.1/sorting/natural.js"></script>
+  <script src="{{asset('doi/js/vendors/dropzone/dropzone.min.js')}}"></script>
+  @livewireScripts
 @endsection
 
 @section('page-scripts')
-<script src="{{ asset('doi/js/scripts/interface/plugins/sweet-alert2.js')}}"></script>
-@include('_partials.validation-js')
-@include('_partials.checkbox-js')
-@include('_partials.modals.batch-delete-js')
-@include('_partials.modals.delete-js')
-@include('_partials.jshelpers.currency-format-js')
-@include('_partials.forms.search-js')
+  @include('_partials.calendar-js')
+  <script src="{{ asset('doi/js/scripts/interface/plugins/sweet-alert2.js')}}"></script>
+  @include('_partials.validation-js')
+  @include('_partials.checkbox-js')
+  @include('_partials.modals.batch-delete-js')
+  @include('_partials.modals.delete-js')
+  @include('_partials.jshelpers.currency-format-js')
+  @include('_partials.forms.search-js')
+  @include('_partials.amount-masking-js')
+  <script>
+    $(".fundsel").select2({
+      placeholder: "Select Fund",
+      dropdownAutoWidth: true,
+      allowClear: true,
+      width: '100%',
+      dropdownParent: $('#addFundTrans')
+    });
+  </script>
+  <script type="text/javascript">
+    $(document).on('click', '#filter-btn', function () {
+      $("#filter-zone").toggle();
+    });
+  </script>
 
-<script>
-  $(".fundsel").select2({
-    placeholder: "Select fund",
-    dropdownAutoWidth: true,
-    allowClear: true,
-    width: '100%',
-    dropdownParent: $('#addfundTrans')
-  });
-</script>
-@include('_partials.calendar-js')
-<script type="text/javascript">
-  $(document).on('click', '#filter-btn', function () {
-    $("#filter-zone").toggle();
-  });
-</script>
-<script>
-$(document).ready(function(){
+  <script>
+  $('#sel_fund_account').on('change', function (data) {
+    var cipher = $('#sel_fund_account').find(":selected").val();
+    $('#selform').attr('action', route('{{ userSide() }}' + '.fund-transactions.index', cipher))
+    $('#selform').submit()
+  })
+
   $('#sel_year').on('change', function (data) {
-    var cipher = $('#sel_bank_account').find(":selected").val();
+    var cipher = $('#sel_fund_account').find(":selected").val();
     var year = $('#sel_year').find(":selected").val();
-    var id = '{{ request()->get('id', '') }}'
-    var actionUrl = route('{{ userSide() }}' + '.fund-transactions.index');
+    var actionUrl = route('{{ userSide() }}' + '.fund-transactions.index', cipher) + '?year=' + year;
 
 
     if(year < moment().year()) {
@@ -844,491 +885,547 @@ $(document).ready(function(){
       }).appendTo('#selform');
     }
 
-    $('<input>').attr({
-        type: 'hidden',
-        name: 'id',
-        value: id
-    }).appendTo('#selform');
-    $('<input>').attr({
-      type: 'hidden',
-      name: 'year',
-      value: year
-    }).appendTo('#selform');
-
     $('#selform').attr('action', actionUrl)
     $('#selform').submit()
-  });
-});
-</script>
-<script type="text/javascript">
-$(document).on('change', '#sel_fund_account', function() {
-    $('#rec_fund_account').val($('#sel_fund_account').val());
-    $('#vault_rec_fund_account').val($('#sel_fund_account').data('vault-id'));
-    xfund_account_id = $('#rec_fund_account').val();
-    vault_id = $('#sel_fund_account').find(':selected').data('vault')
-    xyear = $('#sel_year').val();
-
-    $('input[name=fund_account_id]').val($('#sel_fund_account').val());
-
-    //Change fund Filter in create
-    var dropdown = document.getElementById("sel_fund_account");
-    var selectedOption = dropdown.options[dropdown.selectedIndex];
-    var customAttributeValue = selectedOption.dataset.filter;
-    $('.fund_filter').html(customAttributeValue);
-
-    fetchActiveBalance(xfund_account_id);
-    window.location.href = route('{{ userside() }}' + '.fund-transactions.index', {id : vault_id, year: xyear})
-});
-$(document).on('change', '#sel_year', function() {
-    $('#rec_fund_account').val($('#sel_fund_account').val());
-    xfund_account_id = $('#rec_fund_account').val();
-    xyear = $('#sel_year').val();
-
-    // load_table(xfund_account_id, xyear);
-
-    // hidden input in form
-    $('input[name=fund_account_id]').val($('#sel_fund_account').val());
-
-    //Change fund Filter in create
-    var dropdown = document.getElementById("sel_fund_account");
-    var selectedOption = dropdown.options[dropdown.selectedIndex];
-    var customAttributeValue = selectedOption.dataset.filter;
-    $('.fund_filter').html(customAttributeValue);
-
-    fetchActiveBalance(xfund_account_id);
-});
-</script>
-<script type="text/javascript">
-  function fetchActiveBalance(acct_id){
-    $.get(route('{{ userside() }}' + '.fund-accounts.fetchBalance', acct_id), function (data) {
-      var formatter = new Intl.NumberFormat('en-US', {
-        style: 'currency',
-        currency: data[1].iso_code,
+  })
+  </script>
+  <script type="text/javascript">
+    $(function(){
+      $("#upload_link").on('click', function(e){
+          e.preventDefault();
+          $("#upload_bs:hidden").trigger('click');
       });
-      $('#modal-bb-balance').val(data[0]);
-      $('#beg_bal').text(formatter.format(data[0]));
     });
-  }
-</script>
-<script type="text/javascript">
-  $(function(){
-    $("#upload_link").on('click', function(e){
-        e.preventDefault();
-        $("#upload_bs:hidden").trigger('click');
+  </script>
+
+  <script type="text/javascript">
+    $('#modal-confirm-beb').on('show.bs.modal', function(e) {
+      var link = $(e.relatedTarget),
+        bebdate = link.data('beb_date'),
+        fundAccount = $('#rec_fund_account').val(),
+        modal = $(this);
+        modal.find('#beb_date').val(bebdate);
+        modal.find('#fund_account_idx').val(fundAccount);
+
+        $.get(route('{{ userSide() }}' + '.fund-transactions.fetchDayTransactions', [fundAccount, bebdate]), function (data) {
+          const transactions = data.transactions;
+          $('#bebdate_label').text('Transaction Date: ' + data.transactions[0].formattedDate);
+          const selectElement = document.getElementById("transactionDropdown");
+          selectElement.innerHTML = '';
+          transactions.forEach(transaction => {
+            const option = document.createElement("option");
+            option.value = transaction.code;
+            option.text = `${transaction.code}: ` + formatCurrency(transaction.balance, data.currency);
+            selectElement.appendChild(option);
+          });
+
+          if (transactions.length > 0) {
+            selectElement.selectedIndex = transactions.length - 1;
+          }
+        });
     });
-  });
-</script>
+  </script>
 
-<script type="text/javascript">
-  $('#modal-confirm-beb').on('show.bs.modal', function(e) {
-    var link = $(e.relatedTarget),
-      bebdate = link.data('beb_date'),
-      modal = $(this);
-      modal.find('#beb_date').val(bebdate);
-      modal.find('#fund_account_idx').val($('#rec_fund_account').val());
-  });
-</script>
+  <script type="text/javascript">
+    $('#modal-unconfirm-beb').on('show.bs.modal', function(e) {
+      var link = $(e.relatedTarget),
+        bebdate = link.data('beb_date'),
+        modal = $(this);
+        modal.find('#beb_datex').val(bebdate);
+        modal.find('#fund_account_idxx').val($('#rec_fund_account').val());
+    });
+  </script>
 
-<script type="text/javascript">
-  $('#modal-unconfirm-beb').on('show.bs.modal', function(e) {
-    var link = $(e.relatedTarget),
-      bebdate = link.data('beb_date'),
-      modal = $(this);
-      modal.find('#beb_datex').val(bebdate);
-      modal.find('#fund_account_idxx').val($('#rec_fund_account').val());
-  });
-</script>
+  <script>
+    $(document).on('click', '.store-record', function () {
+      var url = route('{{ userSide() }}' + '.fund-transactions.store');
+      $('input[name="_method"]').val('POST'); //Remove PATCH method
+      $('#update-form').attr('action',url);
+      $('#date').attr('readonly',false);
 
-<script>
-  $(document).on('click', '.store-record', function () {
-    var url = route('{{ userside() }}' + '.fund-transactions.store');
-    $('input[name="_method"]').val('POST'); //Remove PATCH method
-    $('#update-form').attr('action',url);
+      //Clears out the whole inputs in the form
+      $(':input','#update-form')
+        .not(':button, :submit, :reset, :hidden')
+        .val('')
+        .prop('checked', false)
+        .prop('selected', false);
 
-    //Clears out the whole inputs in the form
-    $(':input','#update-form')
-      .not(':button, :submit, :reset, :hidden')
-      .val('')
-      .prop('checked', false)
-      .prop('selected', false);
-  });
-</script>
+      $('#deposit-field').val('').trigger('input');
+      $('#withdrawal-field').val('').trigger('input');
+      $('#amount_withdrawal').val('');
+      $('#balance-field').val(null);
+      $('#amount_deposit').val('');
+      $('#amount_balance').val('');
+    });
+  </script>
 
-<script type="text/javascript">
-  $(document).on('click', '#modal-confirm-btn', function () {
-    $.ajax({
-      url: $('#modal-confirm-form').attr('action'),
-      type: 'POST',
-      data: {
-        _token: $('meta[name="csrf-token"]').attr('content'),
-        beb_date: $('#beb_date').val(),
-        fund_account_id: $('#fund_account_idx').val()
-      },
-      success: function(response) {
-        $('#modal-confirm-beb').modal('hide');
-        if(response.type == 'success') {
+  <script type="text/javascript">
+    $(document).on('click', '#modal-confirm-btn', function () {
+      $.ajax({
+        url: $('#modal-confirm-form').attr('action'),
+        type: 'POST',
+        data: {
+          _token: $('meta[name="csrf-token"]').attr('content'),
+          beb_date: $('#beb_date').val(),
+          fund_account_id: $('#fund_account_idx').val(),
+          trans_code: $('#transactionDropdown').val()
+        },
+        success: function(response) {
+          $('#modal-confirm-beb').modal('hide');
+          if(response.type == 'success') {
+            window.location.reload();
+          toastr.success(response.msg, 'Success!', { "progressBar": true });
           toastr.success(response.msg, 'Success!', { "progressBar": true });
           $('#dt-fund-trans').DataTable().destroy();
           // load_table($('#rec_fund_account').val(), $('#sel_year').val());
-        } else {
-          toastr.error(response.msg, 'Error!', { "progressBar": false });
+            toastr.success(response.msg, 'Success!', { "progressBar": true });
+          $('#dt-fund-trans').DataTable().destroy();
+          // load_table($('#rec_fund_account').val(), $('#sel_year').val());
+          } else {
+            toastr.error(response.msg, 'Error!', { "progressBar": false });
+          }
+        },
+        error: function(jqXHR, textStatus, errorThrown) {
+          toastr.error('Error with confirming fund ending balance..', 'Error!', { "progressBar": false });
         }
-      },
-      error: function(jqXHR, textStatus, errorThrown) {
-        toastr.error('Error with confirming fund ending balance..', 'Error!', { "progressBar": false });
-      }
+      });
     });
-  });
-</script>
+  </script>
 
-<script type="text/javascript">
-  $(document).on('click', '#modal-unconfirm-btn', function () {
-    $.ajax({
-      url: $('#modal-unconfirm-form').attr('action'),
-      type: 'POST',
-      data: {
-        _token: $('meta[name="csrf-token"]').attr('content'),
-        beb_date: $('#beb_datex').val(),
-        fund_account_id: $('#fund_account_idxx').val()
-      },
-      success: function(response) {
-        $('#modal-unconfirm-beb').modal('hide');
+  <script type="text/javascript">
+    $(document).on('click', '#modal-unconfirm-btn', function () {
+      $.ajax({
+        url: $('#modal-unconfirm-form').attr('action'),
+        type: 'POST',
+        data: {
+          _token: $('meta[name="csrf-token"]').attr('content'),
+          beb_date: $('#beb_datex').val(),
+          fund_account_id: $('#fund_account_idxx').val()
+        },
+        success: function(response) {
+          $('#modal-unconfirm-beb').modal('hide');
+          window.location.reload();
+        toastr.success(response.msg, 'Success!', { "progressBar": true });
         toastr.success(response.msg, 'Success!', { "progressBar": true });
         $('#dt-fund-trans').DataTable().destroy();
         // load_table($('#rec_fund_account').val(), $('#sel_year').val());
-      },
-      error: function(jqXHR, textStatus, errorThrown) {
-        toastr.error('Error with removing fund ending balance..', 'Error!', { "progressBar": true });
-      }
+          toastr.success(response.msg, 'Success!', { "progressBar": true });
+        $('#dt-fund-trans').DataTable().destroy();
+        // load_table($('#rec_fund_account').val(), $('#sel_year').val());
+        },
+        error: function(jqXHR, textStatus, errorThrown) {
+          toastr.error('Error with removing fund ending balance..', 'Error!', { "progressBar": true });
+        }
+      });
     });
-  });
-</script>
+  </script>
 
-<script>
-  $(document).on('click', '.edit-record', function () {
-    var id = $(this).data('id');
-    console.log(id)
-    var url = route('{{ userside() }}' + '.fund-transactions.update',id);
-    $('#update-form').attr('action',url);
-    $('#update-form').find('input[name=_method]').val('PATCH');
-    //Fetch the json data
-    $.get(route('{{ userside() }}' + '.fund-transactions.edit', id), function (data) {
-      $('input[name="date"]').val(data.formattedDate);
-      $('textarea[name="desc"]').val(data.desc);
+  <script>
+    var globalId;
+    $(document).on('click', '.edit-record', function () {
+      globalId = $(this).data('id');
+      var url = route('{{ userSide() }}' + '.fund-transactions.update',globalId);
+      $('#update-form').attr('action',url);
+      $('#update-form').find('input[name=_method]').val('PATCH');
+      $('#date').attr('readonly',true);
+      //Fetch the json data
+      $.get(route('{{ userSide() }}' + '.fund-transactions.edit', globalId), function (data) {
+        $('input[name="date"]').val(data.formattedDate).trigger('input');
+        $('textarea[name="desc"]').val(data.desc);
 
-
-      $('input[name="balance"]').val(data.balance);
-      $('textarea[name="remarks"]').val(data.remarks);
-      $('input[name="vat_input"]').val(data.vat_input);
-      $('input[name="vat_output"]').val(data.vat_output);
-      $('input[name="reference"]').val(data.reference);
-      if(data.withdrawal){
-        toggleWithdrawal();
-        $('input[name="withdrawal"]').val(data.withdrawal);
-        $('#addfundTransLabel').text('Edit Withdrawal Transaction');
-        $('input[name="deposit"]').val('');
-      }
-      if(data.deposit){
-        toggleDeposit();
-        $('input[name="deposit"]').val(data.deposit);
-        $('#addfundTransLabel').text('Edit Deposit Transaction');
-        $('input[name="withdrawal"]').val('');
-      }
-      // $('#fund_account_id').val([data.fund_account_id]);
-      // $('#fund_account_id').trigger('change');
+        // $('#balance-field').val(data.balance);
+        // updateMaskedInput($('#balance-field'));
+        $('textarea[name="remarks"]').val(data.remarks);
+        $('input[name="vat_input"]').val(data.vat_input);
+        $('input[name="vat_output"]').val(data.vat_output);
+        $('input[name="reference"]').val(data.reference);
+        if(data.withdrawal){
+          toggleWithdrawal();
+          $('#withdrawal-field').val(data.withdrawal).trigger('input');
+          updateMaskedInput($('#withdrawal-field'));
+          $('#addFundTransLabel').text('Edit Withdrawal Transaction');
+          $('#deposit-field').val('');
+        }
+        if(data.deposit){
+          toggleDeposit();
+          $('#deposit-field').val(data.deposit).trigger('input');
+          updateMaskedInput($('#deposit-field'));
+          $('#addFundTransLabel').text('Edit Deposit Transaction');
+          $('#withdrawal-field').val('');
+        }
+      });
     });
-  });
-</script>
-<script type="text/javascript">
-  function toggleWithdrawal(){
-    $('#withdrawal-div').show();
-    $('#deposit-div').hide();
-    $('#addfundTransLabel').text('Add Withdrawal Transaction');
-    $('#txntype').val('withdrawal');
-    $("#withdrawal-field").prop('required',true);
-    $("#deposit-field").prop('required',false);
-  }
+  </script>
+  <script type="text/javascript">
+    function toggleWithdrawal(){
+      $('#withdrawal-div').show();
+      $('#deposit-div').hide();
+      $('#addFundTransLabel').text('Add Withdrawal Transaction');
+      $('#txntype').val('withdrawal');
+      $("#withdrawal-field").prop('required',true);
+      $("#deposit-field").prop('required',false);
+    }
 
-  function toggleDeposit(){
-    $('#withdrawal-div').hide();
-    $('#deposit-div').show();
-    $('#addfundTransLabel').text('Add Deposit Transaction');
-    $('#txntype').val('deposit');
-    $("#withdrawal-field").prop('required',false);
-    $("#deposit-field").prop('required',true);
-  }
-</script>
-<script>
-  $(document).on('click','#uploadfund',function(e){
-    $('#cipher_code').val($(this).data('id'));
-    $('#group_date').val($(this).data('group'));
-    $('#group_datex').html($(this).data('group'));
-    let fund_id = $('#cipher_code').val();
-    myDropzone.options.url = route('{{ userside() }}' + '.fund-transactions.uploadStatement', fund_id);
-  });
-</script>
-<script>
-  $(document).on('click','#datePeriod_btn',function(e){
-    $('.cipher_code').val($(this).data('id'));
-    let fund_id = $('.cipher_code').val();
-    myDropzone2.options.url = route('{{ userside() }}' + '.fund-transactions.multipleUpload', fund_id);
+    function toggleDeposit(){
+      $('#withdrawal-div').hide();
+      $('#deposit-div').show();
+      $('#addFundTransLabel').text('Add Deposit Transaction');
+      $('#txntype').val('deposit');
+      $("#withdrawal-field").prop('required',false);
+      $("#deposit-field").prop('required',true);
+    }
+  </script>
+  <script>
+    $(document).on('click','#uploadFund',function(e){
+      $('#cipher_code').val($(this).data('id'));
+      $('#group_date').val($(this).data('group'));
+      $('#group_datex').html($(this).data('group'));
+      let fund_id = $('#cipher_code').val();
+      myDropzone.options.url = route('{{ userSide() }}' + '.fund-transactions.uploadStatement', fund_id);
+    });
+  </script>
+  <script>
+    $(document).on('click','#datePeriod_btn',function(e){
+      $('.cipher_code').val($(this).data('id'));
+      let fund_id = $('.cipher_code').val();
+      myDropzone2.options.url = route('{{ userSide() }}' + '.fund-transactions.multipleUpload', fund_id);
 
-  });
-</script>
-<script>
-  var myDropzoneOptions = {
-    url: "#", // This will be the url where the action attribute
-    autoProcessQueue: false, // false for autoprocessQueue since it will be use along with the other data
-    addRemoveLinks: true, // This include the remove button
-    parallelUploads: 1,
-    maxFiles: 1,
-    maxFilesize: 5, // MB
-    paramName: "entity_upload_file", // this will be the parameter name of the dropzone
-    headers: { 'X-CSRF-TOKEN': "{{ csrf_token() }}" }, // generate another csrf_token as this is another url
-    init: function(){
-      var dzClosure = this;
-      //every upload of file will create a form
-      this.on("addedfile", file => {
-        if(file.size > (1024 * 1024 * 5)) // not more than 5mb and will remove the files
-        {
-          $('#uploadFile').modal('hide');
+    });
+  </script>
+
+  <script>
+    var ViewModel = function() {
+      var self = this;
+      this.date = ko.observable();
+      this.previousBalance = ko.observable();
+      this.date.subscribe(function (dateData) {
+        var fund_account_id = $('#account_id').val();
+        if (dateData) {
+          $.ajax({
+            url: route('funding.previousBalance.fetch', {id:fund_account_id ,date:dateData,code:globalId}),
+            method: 'GET',
+            dataType: 'json',
+            success: function (data) {
+              if(data.transaction){
+                // previousBalance = data.transaction.balance;
+                if(data.type){
+                  self.previousBalance(data.transaction.previousBalance)
+                }
+                else{
+                  self.previousBalance(data.transaction.balance)
+                }
+              }
+            },
+            error: function (error) {
+              console.error(error);
+            }
+          });
+        }
+      });
+
+      this.withdrawal = ko.observable();
+      this.deposit = ko.observable();
+
+      $(document).on('click', '.store-record', function () {
+        self.withdrawal(null);
+        self.deposit(null);
+        $('#balance-field').val(null).trigger('input');
+        updateMaskedInput($('#balance-field'));
+      });
+
+      $(document).on('click', '.edit-record', function () {
+        $.get(route('{{ userSide() }}' + '.fund-transactions.edit', globalId), function (data) {
+          //Withdraw
+          self.withdrawal(data.withdrawal);
+          $('#withdrawal-field').val(data.withdrawal).trigger('input');
+          updateMaskedInput($('#withdrawal-field'));
+
+          //deposit
+          self.deposit(data.deposit);
+          $('#deposit-field').val(data.deposit).trigger('input');
+          updateMaskedInput($('#deposit-field'));
+
+          self.previousBalance(data.previousBalance)
+        });
+      });
+
+      this.balance = ko.pureComputed(function() {
+        // Parse input values to numbers or default to 0 if they are non-numeric or empty
+        var withdrawalValue = parseFloat((this.withdrawal() || '0').replace(/,/g, ''));
+        var depositValue = parseFloat((this.deposit() || '0').replace(/,/g, ''));
+
+        // Perform the arithmetic operation
+        var balance = (self.previousBalance() - withdrawalValue + depositValue).toFixed(2);
+        if(balance < 0){
           Swal.fire({
-            title: "Error Occured",
-            text: "Please upload less than 5MB",
+            title: "Insufficient Balance",
+            text: "Your withdrawal amount exceeds your balance",
             icon: "error",
             confirmButtonText: "Ok, I Understand!",
             reverseButtons: true,
           });
-          this.removeAllFiles(true);
+          $('#balance-field').val(null);
+          updateMaskedInput($('#balance-field'));
+          return null;
         }
-      });
-      $(".submit-all").click(function (e) {
-        e.preventDefault();
-        dzClosure.processQueue();
-      });
-      this.on('maxfilesexceeded',file=>{
-        $('#uploadFile').modal('hide');
-        Swal.fire({
-          title: "Error Occured",
-          text: "Max File to upload Exceeded only 1 file only please",
-          icon: "error",
-          confirmButtonText: "Ok, I Understand!",
-          reverseButtons: true,
+        //Display balance value
+        $('#balance-field').val(balance);
+        updateMaskedInput($('#balance-field'));
+        return balance;
+      }, this);
+    };
+
+    ko.applyBindings(new ViewModel());
+  </script>
+
+  <script>
+    var myDropzoneOptions = {
+      url: "#", // This will be the url where the action attribute
+      autoProcessQueue: false, // false for autoprocessQueue since it will be use along with the other data
+      addRemoveLinks: true, // This include the remove button
+      parallelUploads: 1,
+      maxFiles: 1,
+      maxFilesize: 5, // MB
+      paramName: "entity_upload_file", // this will be the parameter name of the dropzone
+      headers: { 'X-CSRF-TOKEN': "{{ csrf_token() }}" }, // generate another csrf_token as this is another url
+      init: function(){
+        var dzClosure = this;
+        //every upload of file will create a form
+        this.on("addedfile", file => {
+          if(file.size > (1024 * 1024 * 5)) // not more than 5mb and will remove the files
+          {
+            $('#uploadFile').modal('hide');
+            Swal.fire({
+              title: "Error Occured",
+              text: "Please upload less than 5MB",
+              icon: "error",
+              confirmButtonText: "Ok, I Understand!",
+              reverseButtons: true,
+            });
+            this.removeAllFiles(true);
+          }
         });
-        //resets the dropzone
-        this.removeAllFiles(true);
-      });
-      //Gets triggered when submitted.
-      dzClosure.on('sending', function(file, xhr, formData){
-        //this will be sent in controllers along with the file
-        let ref = document.getElementById('mref').value;
-        let description = document.getElementById('mdescription').value;
-        let remarks = document.getElementById('mremarks').value;
-        let group_date = document.getElementById('group_date').value;
-        formData.append('ref', ref);
-        formData.append('description', description);
-        formData.append('remarks', remarks);
-        formData.append('group_date', group_date);
+        $(".submit-all").click(function (e) {
+          e.preventDefault();
+          dzClosure.processQueue();
+        });
+        this.on('maxfilesexceeded',file=>{
+          $('#uploadFile').modal('hide');
+          Swal.fire({
+            title: "Error Occured",
+            text: "Max File to upload Exceeded only 1 file only please",
+            icon: "error",
+            confirmButtonText: "Ok, I Understand!",
+            reverseButtons: true,
+          });
+          //resets the dropzone
+          this.removeAllFiles(true);
+        });
+        //Gets triggered when submitted.
+        dzClosure.on('sending', function(file, xhr, formData){
+          //this will be sent in controllers along with the file
+          let ref = document.getElementById('mref').value;
+          let description = document.getElementById('mdescription').value;
+          let remarks = document.getElementById('mremarks').value;
+          let group_date = document.getElementById('group_date').value;
+          formData.append('ref', ref);
+          formData.append('description', description);
+          formData.append('remarks', remarks);
+          formData.append('group_date', group_date);
 
-        let ref2 = document.getElementById('mref2').value;
-        let description2 = document.getElementById('mdescription2').value;
-        let remarks2 = document.getElementById('mremarks2').value;
-        let group_date2 = document.getElementById('group_date2').value;
-        formData.append('ref2', ref2);
-        formData.append('description2', description2);
-        formData.append('remarks2', remarks2);
-        formData.append('group_date2', group_date2);
-      });
-      this.on("success", function (file, response) {
-        this.removeAllFiles(true);
-        toastr.success('Successfully Uploaded fund Statement', 'Success!', { "progressBar": true });
-        $('#uploadFile').modal('hide');
-        $(':input','#upload-fund')
-        .not(':button, :submit, :reset, :hidden')
-        .val('')
-        .prop('checked', false)
-        .prop('selected', false);
+          let ref2 = document.getElementById('mref2').value;
+          let description2 = document.getElementById('mdescription2').value;
+          let remarks2 = document.getElementById('mremarks2').value;
+          let group_date2 = document.getElementById('group_date2').value;
+          formData.append('ref2', ref2);
+          formData.append('description2', description2);
+          formData.append('remarks2', remarks2);
+          formData.append('group_date2', group_date2);
+        });
+        this.on("success", function (file, response) {
+          this.removeAllFiles(true);
+          window.location.reload();
+          toastr.success('Successfully Uploaded Fund Statement', 'Success!', { "progressBar": true });
+          $('#uploadFile').modal('hide');
+          $(':input','#upload-fund')
+          .not(':button, :submit, :reset, :hidden')
+          .val('')
+          .prop('checked', false)
+          .prop('selected', false);
 
-        $('#datePeriod').modal('hide');
-        $(':input','#date-period-form')
-        .not(':button, :submit, :reset, :hidden')
-        .val('')
-        .prop('checked', false)
-        .prop('selected', false);
+          $('#datePeriod').modal('hide');
+          $(':input','#date-period-form')
+          .not(':button, :submit, :reset, :hidden')
+          .val('')
+          .prop('checked', false)
+          .prop('selected', false);
 
-        xfund_account_id = $('#rec_fund_account').val();
-        xyear = $('#sel_year').val();
+          xfund_account_id = $('#rec_fund_account').val();
+          xyear = $('#sel_year').val();
 
-        $('#dt-fund-trans').DataTable().destroy();
-        // load_table(xfund_account_id, xyear);
-      });
-    }
-  };
-  //let id = $('#cipher_code').val();
-  var myDropzone = new Dropzone("div#myDropzone", myDropzoneOptions);
-  var myDropzone2 = new Dropzone("div#myDropzone2", myDropzoneOptions);
-
-  Dropzone.autoDiscover = false;
-</script>
-
-<script>
-  $(document).on('click','#view-balance-history', function(e){
-    e.preventDefault();
-    fund_account_id = $('#rec_fund_account').val();
-    var htmlList ='';
-    $.ajax({
-      url: route('{{ userside() }}' + '.fund-transactions.fetchBalanceHistory'),
-      type: "POST",
-      data:{
-        fund_account_id: fund_account_id,
-      },
-      dataType:"json",
-      beforeSend: function ()
-      {
-        $('#loader').show();
-        $('#balance-history-list')[0].innerHTML = '';
-      },
-      //<span>` + item.date + `:</span>
-      success: function (response) {
-        if(response.grouped.length != 0){
-          for (var key in response.grouped) {
-            htmlList += `<div class="group group-start">
-                          <h4>`+ key +`</h4>
-                        </div>`
-            response.grouped[key].forEach(function(item) {
-              htmlList += `<div class="mb-1">
-                            <span>` + formatCurrency(item.balance, item.currency) + `</span>(` + item.status + ` balance)
-                          </div>`
-            });
-          }
-          $('#balance-history-list')[0].innerHTML = htmlList;
-        }
-        else{
-          $('#balance-history-list')[0].innerHTML =
-                `<div class="empty">
-                  <div class="mb-4">
-                    <img src="{{ asset('assets/illustrations/undraw_quitting_time_dm8t.svg') }}" height="128" alt="">
-                  </div>
-                  <p class="empty-title">No history found</p>
-                  <p class="empty-subtitle text-muted">
-                    No fund balance history found on this account.
-                  </p>
-                </div>`;
-        }
-      },
-      complete: function() {
-        $('#loader').hide();
-      },
-      error: function(data) {
-        console.log('Error');
+        });
       }
-    });
-  });
-</script>
+    };
+    //let id = $('#cipher_code').val();
+    var myDropzone = new Dropzone("div#myDropzone", myDropzoneOptions);
+    var myDropzone2 = new Dropzone("div#myDropzone2", myDropzoneOptions);
 
-<script>
-  $(document).on('click','#view-bs-files', function(e){
-    e.preventDefault();
-    fund_account_id = $('#rec_fund_account').val();
-    var htmlList ='';
-    $.ajax({
-      url: route('{{ userside() }}' + '.fund-transactions.fetchFundStatement'),
-      type: "POST",
-      data:{
-        fund_account_id: fund_account_id,
-      },
-      dataType:"json",
-      beforeSend: function ()
-      {
-        $('#loader2').show();
-        $('#fund-statement-list')[0].innerHTML = '';
-      },
-      success: function (response) {
-        if(response.grouped.length != 0){
-          for (var key in response.grouped) {
-            // output the key
-            htmlList += `<div class="group group-start">
-                          <h4>`+ key +`</h4>
-                        </div>`
-            // loop through the nested array
-            response.grouped[key].forEach(function(item) {
-              // output the filename property
-              url = route('{{ userside() }}' + '.media-files.retrieve', item.uuid);
-              htmlList += `<div class="mb-2">
-                            <a href="`+ url +`" id="bs-file-item" target="_blank">
-                              <i class="ti ti-file-text me-2"></i>
-                              `+ item.filename +`
-                            </a>
+    Dropzone.autoDiscover = false;
+  </script>
+
+  <script>
+    $(document).on('click','#view-balance-history', function(e){
+      e.preventDefault();
+      fund_account_id = $('#rec_fund_account').val();
+      var htmlList ='';
+      $.ajax({
+        url: route('{{ userSide() }}' + '.fund-transactions.fetchBalanceHistory'),
+        type: "POST",
+        data:{
+          fund_account_id: fund_account_id,
+        },
+        dataType:"json",
+        beforeSend: function ()
+        {
+          $('#loader').show();
+          $('#balance-history-list')[0].innerHTML = '';
+        },
+        success: function (response) {
+          if(response.grouped.length != 0){
+            for (var key in response.grouped) {
+              htmlList += `<div class="group group-start">
+                            <h4>`+ key +`</h4>
                           </div>`
-            });
+              response.grouped[key].forEach(function(item) {
+                htmlList += `<div class="mb-1">
+                              <span>` + formatCurrency(item.balance, item.currency) + `</span>(` + item.status + ` balance)
+                            </div>`
+              });
+            }
+            $('#balance-history-list')[0].innerHTML = htmlList;
           }
-          $('#fund-statement-list')[0].innerHTML = htmlList;
+          else{
+            $('#balance-history-list')[0].innerHTML =
+                  `<div class="empty">
+                    <div class="mb-4">
+                      <img src="{{ asset('assets/illustrations/undraw_quitting_time_dm8t.svg') }}" height="128" alt="">
+                    </div>
+                    <p class="empty-title">No history found</p>
+                    <p class="empty-subtitle text-muted">
+                      No fund balance history found on this account.
+                    </p>
+                  </div>`;
+          }
+        },
+        complete: function() {
+          $('#loader').hide();
+        },
+        error: function(data) {
         }
-        else{
-          $('#fund-statement-list')[0].innerHTML =
-                `<div class="empty">
-                  <div class="mb-4">
-                    <img src="{{ asset('assets/illustrations/undraw_quitting_time_dm8t.svg') }}" height="128" alt="">
-                  </div>
-                  <p class="empty-title">No attachments found</p>
-                  <p class="empty-subtitle text-muted">
-                    No fund statement files are uploaded yet for this fund.
-                  </p>
-                </div>`;
-        }
-
-      },
-      complete: function ()
-      {
-        $('#loader2').hide();
-      },
-      error: function(data){
-        console.log('Error');
-      }
+      });
     });
-  });
-</script>
+  </script>
 
-<script>
-  $(function () {
-    // Get the start date from the request or use the first day of the current month
-    let momentStart = '{{ request()->get("startDate") }}';
-    if (!momentStart) {
-        momentStart = moment().startOf('month').format('YYYY-MM-DD');
-    }
+  <script>
+    $(document).on('click','#view-bs-files', function(e){
+      e.preventDefault();
+      fund_account_id = $('#rec_fund_account').val();
+      var htmlList ='';
+      $.ajax({
+        url: route('{{ userSide() }}' + '.fund-transactions.fetchFundStatement'),
+        type: "POST",
+        data:{
+          xyear: $('#sel_year').val(),
+          fund_account_id: fund_account_id,
+        },
+        dataType:"json",
+        beforeSend: function ()
+        {
+          $('#loader2').show();
+          $('#fund-statement-list')[0].innerHTML = '';
+        },
+        success: function (response) {
+          if(response.grouped.length != 0){
+            for (var key in response.grouped) {
+              htmlList += `<div class="group group-start">
+                            <h4>`+ key +`</h4>
+                          </div>`
+              response.grouped[key].forEach(function(item) {
+                url = route('{{ userSide() }}' + '.media-files.retrieve', item.uuid);
+                htmlList += `<div class="mb-2">
+                              <a href="`+ url +`" id="bs-file-item" target="_blank">
+                                <i class="ti ti-file-text me-2"></i>
+                                `+ item.filename +`
+                              </a>
+                            </div>`
+              });
+            }
+            $('#fund-statement-list')[0].innerHTML = htmlList;
+          }
+          else{
+            $('#fund-statement-list')[0].innerHTML =
+                  `<div class="empty">
+                    <div class="mb-4">
+                      <img src="{{ asset('assets/illustrations/undraw_quitting_time_dm8t.svg') }}" height="128" alt="">
+                    </div>
+                    <p class="empty-title">No attachments found</p>
+                    <p class="empty-subtitle text-muted">
+                      No fund statement files are uploaded yet for this fund.
+                    </p>
+                  </div>`;
+          }
 
-    // Get the end date from the request or use today's date
-    let momentEnd = '{{ request()->get("endDate") }}';
-    if (!momentEnd) {
-        momentEnd = moment().endOf('month').format('YYYY-MM-DD');
-    }
+        },
+        complete: function ()
+        {
+          $('#loader2').hide();
+        },
+        error: function(data){
+        }
+      });
+    });
+  </script>
 
-    // $('#sel_txn_daterange').daterangepicker();
-    $('#sel_txn_daterange').daterangepicker({
-      startDate: moment(momentStart, "YYYY-MM-DD"),
-      endDate: moment(momentEnd, "YYYY-MM-DD")
-    }, function (start, end, label) {
-      var newParameter1 = 'startDate';
-      var parameterValue1 = start.format('YYYY-MM-DD');
+  <script>
+    $(function () {
+      // Get the start date from the request or use the first day of the current month
+      let momentStart = '{{ request()->get("startDate") }}';
+      if (!momentStart) {
+          momentStart = moment().startOf('month').format('YYYY-MM-DD');
+      }
+
+      // Get the end date from the request or use today's date
+      let momentEnd = '{{ request()->get("endDate") }}';
+      if (!momentEnd) {
+          momentEnd = moment().endOf('month').format('YYYY-MM-DD');
+      }
+
+      // $('#sel_txn_daterange').daterangepicker();
+      $('#sel_txn_daterange').daterangepicker({
+        startDate: moment(momentStart, "YYYY-MM-DD"),
+        endDate: moment(momentEnd, "YYYY-MM-DD")
+      }, function (start, end, label) {
+        var newParameter1 = 'startDate';
+        var parameterValue1 = start.format('YYYY-MM-DD');
 
 
-      var newParameter2 = 'endDate';
-      var parameterValue2 = end.format('YYYY-MM-DD');
+        var newParameter2 = 'endDate';
+        var parameterValue2 = end.format('YYYY-MM-DD');
 
-      $('<input>').attr({
-        type: 'hidden',
-        name: 'startDate',
-        value: parameterValue1
-      }).appendTo('#selform');
+        $('<input>').attr({
+          type: 'hidden',
+          name: 'startDate',
+          value: parameterValue1
+        }).appendTo('#selform');
 
-      $('<input>').attr({
-        type: 'hidden',
-        name: 'endDate',
-        value: parameterValue2
-      }).appendTo('#selform');
+        $('<input>').attr({
+          type: 'hidden',
+          name: 'endDate',
+          value: parameterValue2
+        }).appendTo('#selform');
 
-      $('#selform').submit()
+        $('#selform').submit()
+      })
     })
-  })
-</script>
+  </script>
 @endsection

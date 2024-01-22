@@ -55,7 +55,7 @@ class FundTransaction extends Model
         'date' => 'date',
     ];
 
-    protected $appends = ['formattedDate', 'viewDate'];
+    protected $appends = ['formattedDate', 'viewDate','previousBalance'];
 
     public function getFormattedDateAttribute()
     {
@@ -98,6 +98,35 @@ class FundTransaction extends Model
     public function hasSourceDoc()
     {
         return $this->attachments()->whereType('ff')->first() ? true : false;
+    }
+
+    public function getPreviousBalanceAttribute()
+    {
+        return $this->getPreviousBalance($this->date, $this->fund_account_id, $this->level, $this->id);
+    }
+
+    public function getPreviousBalance($date, $fundAccountId, $level, $currentTransactionId)
+    {
+        $beginning = FundBalance::accountWide($fundAccountId)->where('status', 'beginning')->first();
+        // Get the previous transaction for the same fund account and date
+        $previousTransaction = self::where('fund_account_id', $fundAccountId)
+        ->where(function ($query) use ($date, $level) {
+            $query->where('date', '<', $date)
+                ->orWhere(function ($subQuery) use ($date, $level) {
+                    $subQuery->where('date', $date)
+                        ->where('level', '<', $level);
+                });
+        })
+        ->orderBy('date', 'desc')
+        ->orderBy('level', 'desc')
+        ->first();
+
+        // If there is a previous transaction, return its balance; otherwise, return 0
+        if ($previousTransaction) {
+            return $previousTransaction ? $previousTransaction->balance : 0;
+        } else {
+            return $beginning->balance;
+        }
     }
 
     public function getUuidAttribute()
