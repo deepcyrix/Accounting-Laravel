@@ -184,6 +184,7 @@
       // == WITH BEGINNING BAL
       // ==
       // ======================================================================== -->
+   
     <div class="dip-link col-md-6 mb-3 d-flex align-items-stretch">
       <div class="card dip-item w-100">
         <div class="card-body d-flex flex-column">
@@ -356,7 +357,7 @@
     <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
   </div>
   <div class="offcanvas-body">
-    <form action="" id="update-form" method="POST" enctype="multipart/form-data">
+    <form action="" class="needs-validation" novalidate id="update-form" method="POST" enctype="multipart/form-data">
       @csrf
       @method('PATCH')
       <input type="hidden" name="bank_account_id" id="account_id" value="{{ $bankAcct->id }}">
@@ -375,26 +376,41 @@
             id="date"
             required value="{{ date('Y-m-d') }}"
             data-bind='value: date'>
+            @include('_partials.validation', [
+              'invalid' => 'enter date'
+            ])
         </div>
       </div>
       <div class="mb-3">
         <label class="form-label required">Description</label>
-         <textarea class="form-control" name="desc" rows="2" placeholder="Description"></textarea>
+         <textarea class="form-control" name="desc" rows="2" placeholder="Description" required></textarea>
+         @include('_partials.validation', [
+          'invalid' => 'enter description'
+        ])
       </div>
       <div class="mb-3" id="withdrawal-div" style="display: none;">
         <label class="form-label required">Withdrawal</label>
-        <input type="text" id="withdrawal-field" step="0.01" data-bind='value: withdrawal' class="maskedInput form-control" placeholder="Withdrawal" data-hidden-input="amount_withdrawal">
+        <input type="text" id="withdrawal-field" step="0.01" data-bind='value: withdrawal' class="maskedInput form-control" placeholder="Withdrawal" data-hidden-input="amount_withdrawal" required>
+        @include('_partials.validation', [
+          'invalid' => 'enter amount to withdraw'
+        ])
         <input type="hidden" id="amount_withdrawal" name="withdrawal" />
       </div>
       <div class="mb-3" id="deposit-div" style="display: none;">
         <label class="form-label required">Deposit</label>
-        <input type="text" id="deposit-field" step="0.01" data-bind='value: deposit' class="maskedInput form-control" placeholder="Deposit" data-hidden-input="amount_deposit">
+        <input type="text" id="deposit-field" step="0.01" data-bind='value: deposit' class="maskedInput form-control" placeholder="Deposit" data-hidden-input="amount_deposit" required>
         <input type="hidden" id="amount_deposit" name="deposit" />
+        @include('_partials.validation', [
+          'invalid' => 'enter amount to deposit'
+        ])
       </div>
       <div class="mb-3">
         <label class="form-label required">Balance</label>
         <input type="text" step="0.01" id="balance-field" class="maskedInput form-control" placeholder="Balance" data-hidden-input="amount_balance" required>
         <input type="hidden" id="amount_balance" name="balance" data-bind='value: balance' />
+        @include('_partials.validation', [
+          'invalid' => 'enter balance'
+        ])
       </div>
       <div class="mb-3">
         <label class="form-label">Remarks</label>

@@ -33,16 +33,41 @@ crossorigin="anonymous"></script>
 };
 </script>
 
-@if (count($errors) > 0)
+<!-- @if (count($errors) > 0)
 	@foreach($errors->all() as $error)
 		<script type="text/javascript">
 			// toastr.error('{{ $error }}', 'Something\'s wrong!', { "progressBar": true });
-      let alert = document.getElementById("alert")
-      alert.classList.remove("d-none");
-      document.getElementById("error-msg").innerHTML = '{{ $error }}'
+     
+      let alerts = document.querySelectorAll(".alert");
+      alerts.forEach(function(alert) {
+        alert.classList.remove("d-none");
+        alert.querySelector(".error-msg").innerHTML = '{{ $error }}';
+      });
 		</script>
   @endforeach
-@endif
+@endif -->
+<script>
+@if (count($errors) > 0)
+    @foreach($errors->all() as $error)
+      var errorToast = `
+           <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
+                <div class="d-flex">
+                <div class="me-1">
+                    <i class="ti ti-alert-circle icon"></i>
+                </div>
+                <div id="error-msg" class="error-msg">
+                  {{ $error }}
+                </div>
+                </div>
+                <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
+            </div>
+          `;
+
+        $('#alert-con').append(errorToast);
+    @endforeach
+@endif        
+</script>
+   
 
 @if($message = session('success'))
 	<script type="text/javascript">
@@ -50,14 +75,42 @@ crossorigin="anonymous"></script>
     let alert = document.getElementById("alert-success")
       alert.classList.remove("d-none");
       document.getElementById("success-msg").innerHTML = '{{ $message }}'
+      setTimeout(function() {
+        alert.classList.add('fade-out');
+      }, 1100);
 	</script>
 @endif
 
+
+<!-- @if ($message = session('danger'))
+
+  <script type="text/javascript">
+     let alert = document.getElementById("alert")
+      alert.classList.remove("d-none");
+      document.getElementById("error-msg").innerHTML = '{{ $message }}'
+  </script>
+
+@endif -->
+
+<script>
 @if ($message = session('danger'))
-	<!-- <script type="text/javascript">
-		toastr.error('{{ $message }}', 'Error!', { "progressBar": true });
-	</script> -->
+    var errorToast = `
+      <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
+            <div class="d-flex">
+            <div class="me-1">
+                <i class="ti ti-alert-circle icon"></i>
+            </div>
+            <div id="error-msg" class="error-msg">
+              {{ $message }}
+            </div>
+            </div>
+            <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
+        </div>
+      `;
+    $('#alert-con').append(errorToast);
 @endif
+</script>
+
 
 @if ($message = session('info'))
 	<script type="text/javascript">

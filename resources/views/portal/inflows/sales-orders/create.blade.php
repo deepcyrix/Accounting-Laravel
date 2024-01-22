@@ -100,12 +100,11 @@
 
       </div>
       <div class="col-lg-3">
-        @include('_partials.alert')
+        
         @include('_partials.form-group-buttons', ['hasKnockout' => false])
       </div>
     </div>
   </div>
-@include('_partials.validation-js')
 @endsection
 
 @section('modals')
@@ -141,6 +140,7 @@
 
 @section('page-scripts')
 @include('_partials.jshelpers.strings')
+@include('_partials.validation-js')
 @include('_partials.signatories.create-page-js', [
   'module' => 'sales-orders'
 ])
@@ -314,8 +314,20 @@ var ItemTotal = function() {
         $('#so-status').val('draft');
       }
       else{
-        toastr.warning(uniqueMessages,'Please check your submission.', { "progressBar": true, positionClass: 'toast-top-center' });
-      }
+       var warning = `
+        <div class="alert alert-important bg-warning-lt alert-dismissible" role="alert">
+          <div class="d-flex">
+            <div class="me-1">
+              <i class="ti ti-alert-triangle"></i>
+            </div>
+            <div>
+              ${uniqueMessages},Please check your submission.
+            </div>
+          </div>
+          <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
+        </div>
+        `;
+        $('#alert-con').append(warning);        }
     } else {
       toastr.error('Invalid amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
     }
@@ -331,8 +343,20 @@ var ItemTotal = function() {
         $('#so-status').val('sent');
       }
       else{
-        toastr.warning(uniqueMessages,'Please check your submission.', { "progressBar": true, positionClass: 'toast-top-center' });
-      }
+       var warning = `
+        <div class="alert alert-important bg-warning-lt alert-dismissible" role="alert">
+          <div class="d-flex">
+            <div class="me-1">
+              <i class="ti ti-alert-triangle"></i>
+            </div>
+            <div>
+              ${uniqueMessages},Please check your submission.
+            </div>
+          </div>
+          <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
+        </div>
+        `;
+        $('#alert-con').append(warning);        }
     } else {
       toastr.error('Invalid amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
     }

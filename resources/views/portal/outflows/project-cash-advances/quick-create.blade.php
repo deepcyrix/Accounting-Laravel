@@ -102,7 +102,7 @@
       </div>
 
       <div class="col-lg-3">
-        @include('_partials.alert')
+        
         @include('_partials.form-group-buttons', [
           'submitText' => 'Save for Printing',
           'submitIcon' => 'printer'
@@ -110,7 +110,6 @@
       </div>
     </div>
   </div>
-@include('_partials.validation-js')
 @endsection
 
 @section('modals')

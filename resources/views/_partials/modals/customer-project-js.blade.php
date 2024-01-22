@@ -418,21 +418,29 @@
             }
 
             form[0].reset();
-            // toastr.success('' + response.message, 'Success!', {
-            //   "progressBar": true
-            // });
             let alert = document.getElementById("alert-success")
             alert.classList.remove("d-none");
             document.getElementById("success-msg").innerHTML = response.message;
+            setTimeout(function() {
+              alert.classList.add('fade-out');
+            }, 1100);
           },
           error: function(xhr, status, error) {
             $('#modal-create').modal('hide');
-            // toastr.error('' + xhr.responseJSON.message, 'Error!', {
-            //   "progressBar": true
-            // });
-            let alert = document.getElementById("alert")
-            alert.classList.remove("d-none");
-            document.getElementById("error-msg").innerHTML = xhr.responseJSON.message;
+            var errorToast = `
+            <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
+                  <div class="d-flex">
+                  <div class="me-1">
+                      <i class="ti ti-alert-circle icon"></i>
+                  </div>
+                  <div id="error-msg" class="error-msg">
+                    ${xhr.responseJSON.message}
+                  </div>
+                  </div>
+                  <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
+              </div>
+            `;
+          $('#alert-con').append(errorToast);
           }
         });
 
@@ -518,6 +526,9 @@
             let alert = document.getElementById("alert-success")
             alert.classList.remove("d-none");
             document.getElementById("success-msg").innerHTML = response.message;
+            setTimeout(function() {
+              alert.classList.add('fade-out');
+            }, 1100);
             
 
             const project_id = response.project.id;
@@ -536,10 +547,20 @@
           },
           error: function(xhr, status, error) {
             $('#project-create-modal').modal('hide');
-            // toastr.error(''+xhr.responseText, 'Error!', { "progressBar": true });
-            let alert = document.getElementById("alert")
-            alert.classList.remove("d-none");
-            document.getElementById("error-msg").innerHTML = xhr.responseText;
+            var errorToast = `
+            <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
+                  <div class="d-flex">
+                  <div class="me-1">
+                      <i class="ti ti-alert-circle icon"></i>
+                  </div>
+                  <div id="error-msg" class="error-msg">
+                    ${xhr.responseText }
+                  </div>
+                  </div>
+                  <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
+              </div>
+            `;
+          $('#alert-con').append(errorToast);
           }
         });
 

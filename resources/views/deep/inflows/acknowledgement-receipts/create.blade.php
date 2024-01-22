@@ -125,6 +125,7 @@
 @section('page-scripts')
 @include('_partials.jshelpers.strings')
 @include('_partials.validation-js')
+@include('_partials.validation-js')
 @include('_partials.signatories.create-page-js', [
   'module' => 'acknowledgement-receipts'
 ])
@@ -149,8 +150,20 @@ var AckModel = function() {
           }
         });
       } else {
-        toastr.error('Invalid amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
-      }
+var errorToast = `
+      <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
+            <div class="d-flex">
+            <div class="me-1">
+                <i class="ti ti-alert-circle icon"></i>
+            </div>
+            <div id="error-msg" class="error-msg">
+              Invalid amount should be greater than zero.
+            </div>
+            </div>
+            <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
+        </div>
+      `;
+     $('#alert-con').append(errorToast);       }
     }
 
     self.resetForm = function(){

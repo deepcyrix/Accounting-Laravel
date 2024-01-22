@@ -212,6 +212,7 @@
 @section('page-scripts')
 @include('_partials.jshelpers.strings')
 @include('_partials.validation-js')
+@include('_partials.validation-js')
 @include('_partials.signatories.edit-page-js', [
   'module' => 'cash-advances',
   'entry' => $advanceEntry->id,

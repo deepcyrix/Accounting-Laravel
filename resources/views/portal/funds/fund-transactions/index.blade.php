@@ -187,7 +187,7 @@
     {{-- @if($latestAcct->hasBeginningEntry()) --}}
     <div class="d-flex justify-content-end">
       <div style="width: 442px">
-      @include('_partials.alert')
+      
       </div>
     </div>
     <div class="dip-link col-md-6 mb-3 d-flex align-items-stretch">

@@ -229,5 +229,4 @@
     width: '100%'
   });
 </script>
-@include('_partials.validation-js')
 @endsection
