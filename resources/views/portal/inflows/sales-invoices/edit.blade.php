@@ -118,7 +118,7 @@
                             <option value="VAT Exempt">VAT Exempt</option>
                           </select>
                           @include('_partials.validation', [
-                            'invalid' => 'select vat type'
+                        'invalid' => 'select VAT type'
                           ])
                         </div>
                       </td>
@@ -200,9 +200,26 @@
                         <input type="hidden" name="invStatus" data-bind='value: invStatus'>
                         <input type="hidden" name="invLines" data-bind='value: invItems' required>
                         <input type="hidden" name="subtotal" id="subtotal" data-bind='value: grandSubtotal()' required>
-                        <span class="w-px-100">Total Amount</span>
+                      <span class="w-px-100">Subtotal Amount</span>
                         <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(grandSubtotal())'></span>
                       </div>
+                    @if($invoice->firstDiscount)
+                      <div class="d-flex align-items-center mb-2">
+                        <input type="hidden" name="invDiscount" data-bind='value: invDiscount' value="{{ $invoice->discount  }}">
+                        <span class="me-2">Discount</span>
+                        <div class="input-group w-50">
+                          <input type="text" id="discount-amt" name="discountAmt" class="form-control" aria-label="Discount input" data-bind='value: discountAmt, valueUpdate: "afterkeydown"' value="{{ $invoice->firstDiscount->amount }}">
+                          <button id="btn-discount" type="button" class="btn dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" style="height:36px;">%</button>
+                          <input type="hidden" name="discountType" id="discount-type" value="{{ $invoice->firstDiscount->type }}" data-bind='value: discountType, valueUpdate: "afterkeydown"'>
+                          <div class="dropdown-menu">
+                            <a class="dropdown-item" onclick="changeDiscountType('%')">%</a>
+                            <a class="dropdown-item" onclick="changeDiscountType('Amount')">Amount</a>
+                          </div>
+                        </div>
+                        <span class="align-items-center fw-semibold ms-auto text-red text-end">- <span data-bind='text: formatCurrency(invDiscount())'>0.00</span></span>
+                      </div>
+                    @endif
+                    <hr class="mb-3 mt-3" />
                       <div class="d-flex justify-content-between mb-2">
                         <input type="hidden" name="vatable" data-bind='value: vaTable()'>
                         <span class="w-px-100">VAT Sales</span>
@@ -524,6 +541,22 @@ var ItemTotal = function() {
         self.invItems(JSON.stringify(dataToSave));
         return total;
     });
+  self.discountAmt = ko.observable({{ $invoice->firstDiscount?->amount }});
+  self.discountType = ko.observable('{{ $invoice->firstDiscount?->type }}');
+
+  self.invDiscount = ko.pureComputed(function() {
+    const dscntType = self.discountType();
+    let vamt = parseFloat(self.discountAmt()) || 0;
+    const grandSubtotal = self.grandSubtotal();
+
+    if (dscntType === 'percent') {
+        vamt = Math.min(100, Math.max(0, vamt));
+        return (vamt > 0 && vamt <= 100) ? (vamt / 100) * grandSubtotal.toFixed(2) : 0;
+    } else { // dscntType === 'amount'
+        return (vamt < grandSubtotal) ? vamt.toFixed(2) : 0;
+    }
+  }).extend({ notify: 'always' });
+
     self.vaTable = ko.pureComputed(function() {
       var vat = 0;
       $.each(self.lines(), function() { vat += this.vatableTotal()});
@@ -578,7 +611,8 @@ var ItemTotal = function() {
   });
 
   self.grandTotal = ko.pureComputed(function() {
-    rtn = parseFloat(self.grandSubtotal());
+    dscnt = self.invDiscount();
+    rtn = parseFloat(self.grandSubtotal()) - parseFloat(dscnt);
     return rtn.toFixed(2);
   });
 
@@ -733,7 +767,7 @@ var ItemTotal = function() {
           toastr.warning(uniqueMessages,'Please check your submission.', { "progressBar": true, positionClass: 'toast-top-center' });
         }
       } else {
-        toastr.error('Total amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
+        toastr.warning('Total amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
       }
     }
 
@@ -764,17 +798,25 @@ var ItemTotal = function() {
 
     self.resetForm = function(){
       toastr.success('Form Reset!', 'Success!', { "progressBar": true });
-      document.getElementById('invoice-form').reset()
+      document.getElementById('invoice-form').reset();
     }
     self.clearSelection = function() {
-      // Check if the selected option is the default caption
       if (self.atcPercent() === 0) {
-        // Clear the selection
         self.atcPercent(null);
       }
     };
 };
 
 ko.applyBindings(new ItemTotal());
+</script>
+<script>
+  @if($invoice->discount > 0)
+    changeDiscountType('{{ ucfirst($invoice->firstDiscount?->type) }}');
+  @endif
+  function changeDiscountType(type) {
+      document.querySelector('#btn-discount').innerText = type;
+      dsctype = type == '%'? 'percent':'amount';
+      $('#discount-type').val(dsctype).trigger('change');
+  }
 </script>
 @endsection
