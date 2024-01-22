@@ -5,7 +5,7 @@
         <h5 class="modal-title">Create Payee with Address</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
-      <form id="create-vendor-form" method="POST" enctype="multipart/form-data" action="{{ route('core.vendors.ajaxStore') }}">
+      <form id="create-vendor-form" class="needs-validation" novalidate data-ajax="true" method="POST" enctype="multipart/form-data" action="{{ route('core.vendors.ajaxStore') }}">
         @csrf
         @method('POST')
         <div class="modal-body">
@@ -18,18 +18,27 @@
                     <option value="ind" selected>Individual</option>
                     <option value="corp">Corporate</option>
                   </select>
+                  @include('_partials.validation', [
+                    'invalid' => "select type"
+                  ])
                 </div>
               </div>
               <div class="col-lg-12" id="corp-div" style="display: none;">
                 <div class="mb-3">
                   <label class="form-label required">Company Name</label>
                   <input type="text" class="form-control" name="company_name" placeholder="Please Enter Company Name" id="company_name">
+                  @include('_partials.validation', [
+                    'invalid' => "enter company name"
+                  ])
                 </div>
               </div>
               <div class="col-lg-6 ind-div">
                 <div class="mb-3">
                   <label class="form-label required">First Name</label>
                   <input type="text" class="form-control" name="first_name" placeholder="Your first name" id="first_name">
+                  @include('_partials.validation', [
+                    'invalid' => "enter first name"
+                  ])
                 </div>
               </div>
               <div class="col-lg-6 ind-div">
@@ -42,6 +51,9 @@
                 <div class="mb-3">
                   <label class="form-label required">Last Name</label>
                   <input type="text" class="form-control" name="last_name" placeholder="Your last name" id="last_name">
+                  @include('_partials.validation', [
+                    'invalid' => "enter last name"
+                  ])
                 </div>
               </div>
               <div class="col-lg-6" id="tin-div">

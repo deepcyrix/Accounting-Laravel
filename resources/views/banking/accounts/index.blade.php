@@ -30,16 +30,6 @@
 
 @section('content')
 <div class="container-fluid"> 
-  <!-- <div class="d-flex justify-content-end">
-    <div style="width: 448px">
-    @if (count($errors) > 0)
-      @foreach($errors->all() as $error)
-        
-      @endforeach
-    @endif
-    </div>
-   
-  </div> -->
   @widget('bank_account')
   <div id="tag_container">
     @include('banking.accounts.table')

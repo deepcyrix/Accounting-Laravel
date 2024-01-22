@@ -511,7 +511,6 @@
         event.preventDefault();
       }
       else{
-        console.log("valid")
         var formData = new FormData(form[0]);
         $.ajax({
           url: form.attr('action'),
