@@ -61,6 +61,10 @@ class BalanceController extends Controller
                 ->latest('date')
                 ->orderBy('level', 'desc')
                 ->first();
+            if(!$latestTransaction){
+                $latestTransaction = $account->balances()->where('date', '<=', $latestDateFormatted)
+                ->latest('date')->first();
+            }
             $latestDatebalanceEntry = FundBalance::accountWide($account->id)
                 ->dateWide($latestDateFormatted)->get();
             $countEntries = $latestDatebalanceEntry->where('status', 'running')->count();

@@ -26,6 +26,7 @@ class FundTransaction extends Model
         'vat_output',
         'remarks',
         'balance',
+        'level',
         'fund_account_id',
         'source_doc',
         'transaction_status_id',
@@ -114,11 +115,6 @@ class FundTransaction extends Model
         return $this->belongsTo(fundAccount::class);
     }
 
-    public function transactionStatus()
-    {
-        return $this->belongsTo(TransactionStatus::class);
-    }
-
     public function attachments()
     {
         return $this->morphMany(MediaFile::class, 'mediable');
@@ -153,6 +149,18 @@ class FundTransaction extends Model
         });
 
         static::creating(function ($model) {
+            $lastTransaction = self::
+                whereDate('date', $model->date)
+                ->where('fund_account_id', $model->fund_account_id)
+                ->orderByDesc('level')
+                ->first();
+            // If there's a transaction on the same date, increment the level; otherwise, set level to 1
+            if ($lastTransaction) {
+                $model->level = $lastTransaction->level + 1;
+            } else {
+                $model->level = 1;
+            }
+
             $model->organization_id = auser()->active_organization_id ?? 1;
             $num = self::whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
             $model->code = $model->fundAccount->code . str_pad($num, 7, '0', STR_PAD_LEFT);
