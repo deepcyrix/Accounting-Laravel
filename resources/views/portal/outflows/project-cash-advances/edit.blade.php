@@ -169,7 +169,7 @@
       </div>
 
       <div class="col-lg-3">
-        @include('_partials.alert')
+        
         @include('_partials.form-group-buttons', [
           'submitText' => 'Save for Printing',
           'submitIcon' => 'printer'
@@ -177,7 +177,6 @@
       </div>
     </div>
   </div>
-@include('_partials.validation-js')
 @endsection
 
 @section('modals')
@@ -209,6 +208,7 @@
 
 @section('page-scripts')
 @include('_partials.jshelpers.strings')
+@include('_partials.validation-js')
 @include('_partials.signatories.edit-page-js', [
   'module' => 'project-cash-advances',
   'entry' => $advanceEntry->id,
@@ -274,8 +274,20 @@
       $('#ca_status').val('draft');
       document.getElementById('ca-form').dispatchEvent(new Event('submit'));
     } else {
-      toastr.error('Budget amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
-    }
+      var errorToast = `
+      <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
+            <div class="d-flex">
+            <div class="me-1">
+                <i class="ti ti-alert-circle icon"></i>
+            </div>
+            <div id="error-msg" class="error-msg">
+              Invalid amount should be greater than zero.
+            </div>
+            </div>
+            <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
+        </div>
+      `;
+     $('#alert-con').append(errorToast);     }
   });
   $('#submit-btn').click(function() {
     var budg_amt = parseFloat($('#budget_amt').val());
@@ -283,8 +295,20 @@
       $('#ca_status').val('submitted');
       document.getElementById('ca-form').dispatchEvent(new Event('submit'));
     } else {
-      toastr.error('Budget amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
-    }
+      var errorToast = `
+      <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
+            <div class="d-flex">
+            <div class="me-1">
+                <i class="ti ti-alert-circle icon"></i>
+            </div>
+            <div id="error-msg" class="error-msg">
+              Invalid amount should be greater than zero.
+            </div>
+            </div>
+            <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
+        </div>
+      `;
+     $('#alert-con').append(errorToast);     }
   });
 </script>
 @endsection

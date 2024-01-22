@@ -290,12 +290,11 @@
       </div>
     </div>
     <div class="col-3">
-      @include('_partials.alert')
+      
       @include('_partials.form-group-buttons', ['hasKnockout' => true])
     </div>
   </div>
 </div>
-@include('_partials.validation-js')
 @endsection
 
 @section('modals')
@@ -331,6 +330,7 @@
 
 @section('page-scripts')
 @include('_partials.jshelpers.strings')
+@include('_partials.validation-js')
 @include('_partials.signatories.edit-page-js', [
   'module' => 'service-invoices',
   'entry' => $invoice->id,
@@ -777,10 +777,35 @@ var ItemTotal = function() {
           document.getElementById('invoice-form').dispatchEvent(new Event('submit'));
         }
         else {
-          toastr.warning(uniqueMessages,'Please check your submission.', { "progressBar": true, positionClass: 'toast-top-center' });
-        }
+          var warning = `
+        <div class="alert alert-important bg-warning-lt alert-dismissible" role="alert">
+          <div class="d-flex">
+            <div class="me-1">
+              <i class="ti ti-alert-triangle"></i>
+            </div>
+            <div>
+              ${uniqueMessages},Please check your submission.
+            </div>
+          </div>
+          <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
+        </div>
+        `;
+        $('#alert-con').append(warning);          }
       } else {
-        toastr.warning('Total amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
+var errorToast = `
+        <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
+              <div class="d-flex">
+              <div class="me-1">
+                  <i class="ti ti-alert-circle icon"></i>
+              </div>
+              <div id="error-msg" class="error-msg">
+                Invalid amount should be greater than zero.
+              </div>
+              </div>
+              <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
+          </div>
+        `;
+        $('#alert-con').append(errorToast);
       }
     }
 
@@ -802,16 +827,44 @@ var ItemTotal = function() {
           document.getElementById('invoice-form').dispatchEvent(new Event('submit'));
         }
         else {
-          toastr.warning(uniqueMessages,'Please check your submission.', { "progressBar": true, positionClass: 'toast-top-center' });
-        }
+          var warning = `
+        <div class="alert alert-important bg-warning-lt alert-dismissible" role="alert">
+          <div class="d-flex">
+            <div class="me-1">
+              <i class="ti ti-alert-triangle"></i>
+            </div>
+            <div>
+              ${uniqueMessages},Please check your submission.
+            </div>
+          </div>
+          <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
+        </div>
+        `;
+        $('#alert-con').append(warning);          }
       } else {
-        toastr.error('Total amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
-      }
+var errorToast = `
+        <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
+              <div class="d-flex">
+              <div class="me-1">
+                  <i class="ti ti-alert-circle icon"></i>
+              </div>
+              <div id="error-msg" class="error-msg">
+                Invalid amount should be greater than zero.
+              </div>
+              </div>
+              <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
+          </div>
+        `;
+        $('#alert-con').append(errorToast);         }
     }
 
     self.resetForm = function(){
-          toastr.success('Form Reset!', 'Success!', { "progressBar": true });
-      document.getElementById('invoice-form').reset();
+    let alert = document.getElementById("alert-success")
+            alert.classList.remove("d-none");
+            document.getElementById("success-msg").innerHTML = response.message;
+            setTimeout(function() {
+              alert.classList.add('fade-out');
+            }, 1100);      document.getElementById('invoice-form').reset();
     }
     self.clearSelection = function() {
       if (self.atcPercent() === 0) {

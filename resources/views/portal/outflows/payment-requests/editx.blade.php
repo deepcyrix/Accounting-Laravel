@@ -578,76 +578,67 @@
   <script type="text/javascript" defer>
     $('#reset-btn').click(function(event) {
       event.preventDefault();
-      Swal.fire({
-        title: "Are you sure to reset form?",
-        text: "You will lose unsaved changes..",
-        icon: "question",
-        showCancelButton: true,
-        confirmButtonText: "Yes, reset!",
-        cancelButtonText: "No, cancel!",
-        reverseButtons: true,
-        }).then(function(result) {
-        if (result.value) {
-          toastr.success('Form Reset!', 'Success!', { "progressBar": true });
-          $("#prf-form")[0].reset();
-        } else if (result.dismiss === "cancel") {
-        }
-      });
+      let alert = document.getElementById("alert-success")
+      alert.classList.remove("d-none");
+      document.getElementById("success-msg").innerHTML = response.message;
+      setTimeout(function() {
+        alert.classList.add('fade-out');
+      }, 1100);          
+      document.getElementById('prf-form').reset()
     });
     $('#draft-btn').click(function() {
       caFlag = $('#ca_selected').val();
       if(caFlag){
         $('#prf_status').val('draft');
-        $("#prf-form")[0].submit();
+        document.getElementById('prf-form').dispatchEvent(new Event('submit'));
+        // $("#prf-form")[0].submit();
       } else {
         var total_amt = parseFloat($('#total_amt_breakdown_inp').val());
         if(total_amt > 0){
           $('#prf_status').val('draft');
-          $("#prf-form")[0].submit();
+          document.getElementById('prf-form').dispatchEvent(new Event('submit'));
         } else {
-          toastr.error('Total expense amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
-        }
+          var errorToast = `
+            <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
+                  <div class="d-flex">
+                  <div class="me-1">
+                      <i class="ti ti-alert-circle icon"></i>
+                  </div>
+                  <div id="error-msg" class="error-msg">
+                    Total expense amount should be greater than zero.
+                  </div>
+                  </div>
+                  <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
+              </div>
+            `;
+            $('#alert-con').append(errorToast);         }
       }
     });
     $('#submit-btn').click(function() {
       caFlag = $('#ca_selected').val();
       if(caFlag){
-        Swal.fire({
-          title: "Are you sure to submit form?",
-          text: "Confirm to proceed..",
-          icon: "question",
-          showCancelButton: true,
-          confirmButtonText: "Yes, submit!",
-          cancelButtonText: "No, cancel!",
-          reverseButtons: true,
-          }).then(function(result) {
-          if (result.value) {
-            $('#prf_status').val('submitted');
-            $("#prf-form")[0].submit();
-          } else if (result.dismiss === "cancel") {
-          }
-        });
+        $('#prf_status').val('submitted');
+        document.getElementById('prf-form').dispatchEvent(new Event('submit'));
       } else {
         var total_amt = parseFloat($('#total_amt_breakdown_inp').val());
           if(total_amt > 0){
-            Swal.fire({
-              title: "Are you sure to submit form?",
-              text: "Confirm to proceed..",
-              icon: "question",
-              showCancelButton: true,
-              confirmButtonText: "Yes, submit!",
-              cancelButtonText: "No, cancel!",
-              reverseButtons: true,
-              }).then(function(result) {
-              if (result.value) {
-                $('#prf_status').val('submitted');
-                $("#prf-form")[0].submit();
-              } else if (result.dismiss === "cancel") {
-              }
-            });
+            $('#prf_status').val('submitted');
+            document.getElementById('prf-form').dispatchEvent(new Event('submit'));
           } else {
-            toastr.error('Total expense amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
-          }
+            var errorToast = `
+            <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
+                  <div class="d-flex">
+                  <div class="me-1">
+                      <i class="ti ti-alert-circle icon"></i>
+                  </div>
+                  <div id="error-msg" class="error-msg">
+                    Total expense amount should be greater than zero.
+                  </div>
+                  </div>
+                  <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
+              </div>
+            `;
+            $('#alert-con').append(errorToast);           }
       }
     });
   </script>

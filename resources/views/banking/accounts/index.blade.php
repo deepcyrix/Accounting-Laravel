@@ -7,6 +7,7 @@
 
 @section('page-styles')
   @include('_partials.tables.styles.header-dark')
+
 @endsection
 
 @section('header-actions')
@@ -28,7 +29,7 @@
 @endsection
 
 @section('content')
-<div class="container-fluid">
+<div class="container-fluid"> 
   @widget('bank_account')
   <div id="tag_container">
     @include('banking.accounts.table')

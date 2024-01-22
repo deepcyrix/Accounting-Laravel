@@ -37,6 +37,19 @@
       .was-validated .form-select:valid + .select2-container--default .select2-selection--single{
         border: 1px solid #2fb344 !important;
       }
+      /* custom toast */
+      .alert-container{
+        padding: 0px 2em;
+        width: 100%;
+        display: flex;
+        justify-content: end;
+        align-items: end;
+        flex-direction: column;
+
+      }
+      .toast{
+        background: 
+      }
     </style>
     
   </head>
@@ -44,7 +57,8 @@
     <div class="page content-tblr">
       <div class="overlay"></div>
       <div  id="content" class="page-wrapper">
-
+        @include('_partials.alert-overlay')
+       
         @include('_layouts.sections.menu.portal-menu')
 
         @if(!empty($breadcrumbs))
@@ -53,6 +67,9 @@
           @include('_layouts.sections.page-title.container-fluid-header')
         @endif
         <div class="page-body">
+          <div class="alert-container" id="alert-con">
+            
+          </div>
           @yield('content')
         </div>
        @include('_layouts.sections.footer.footer-fluid')

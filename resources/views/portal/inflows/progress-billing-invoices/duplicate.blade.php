@@ -814,38 +814,51 @@
       var uniqueMessages = [...new Set(errorMessages.flat())];
         if(self.grandTotal() > 0){
           if (self.errors().every(function(value) { return value['length'] === 0 })) {
-            Swal.fire({
-              title: "Are you sure to save form as draft?",
-              text: "Confirm to proceed..",
-              icon: "question",
-              showCancelButton: true,
-              confirmButtonText: "Yes, submit!",
-              cancelButtonText: "No, cancel!",
-              reverseButtons: true,
-              }).then(function(result) {
-              if (result.value) {
-                var downs = $.map(self.downlines().concat(self.downlinesNew()), function(down) {
-                  return {
-                    id: down.id(),
-                    dwn_desc: down.dwn_desc(),
-                    dwn_percent: down.dwn_percent(),
-                    dwn_amt: down.dwn_amt(),
-                  }
-                });
-                self.invDowns(JSON.stringify(downs));
-                self.invStatus('draft');
-                $('input[name="customer_id"]').val({{ $invoice->customer_id }});
-                $('input[name="project_id"]').val({{ $invoice->project_id }});
-                $("#invoice-form")[0].submit();
-              } else if (result.dismiss === "cancel") {
+            var downs = $.map(self.downlines().concat(self.downlinesNew()), function(down) {
+              return {
+                id: down.id(),
+                dwn_desc: down.dwn_desc(),
+                dwn_percent: down.dwn_percent(),
+                dwn_amt: down.dwn_amt(),
               }
             });
+            self.invDowns(JSON.stringify(downs));
+            self.invStatus('draft');
+            $('input[name="customer_id"]').val({{ $invoice->customer_id }});
+            $('input[name="project_id"]').val({{ $invoice->project_id }});
+            $("#invoice-form")[0].submit();
           }
           else {
-            toastr.warning(uniqueMessages,'Please check your submission.', { "progressBar": true, positionClass: 'toast-top-center' });
-          }
+            var warning = `
+            <div class="alert alert-important bg-warning-lt alert-dismissible" role="alert">
+              <div class="d-flex">
+                <div class="me-1">
+                  <i class="ti ti-alert-triangle"></i>
+                </div>
+                <div>
+                  ${uniqueMessages},Please check your submission.
+                </div>
+              </div>
+              <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
+            </div>
+            `;
+            $('#alert-con').append(warning);            
+         }
         } else {
-          toastr.warning('Total amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
+          var errorToast = `
+          <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
+                <div class="d-flex">
+                <div class="me-1">
+                    <i class="ti ti-alert-circle icon"></i>
+                </div>
+                <div id="error-msg" class="error-msg">
+                  Total amount should be greater than zero.
+                </div>
+                </div>
+                <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
+            </div>
+          `;
+          $('#alert-con').append(errorToast);  
         }
       }
 
@@ -856,55 +869,60 @@
         var uniqueMessages = [...new Set(errorMessages.flat())];
         if(self.grandTotal() > 0){
           if (self.errors().every(function(value) { return value['length'] === 0 })) {
-            Swal.fire({
-              title: "Are you sure to submit form?",
-              text: "Confirm to proceed..",
-              icon: "question",
-              showCancelButton: true,
-              confirmButtonText: "Yes, submit!",
-              cancelButtonText: "No, cancel!",
-              reverseButtons: true,
-              }).then(function(result) {
-              if (result.value) {
-                var downs = $.map(self.downlines().concat(self.downlinesNew()), function(down) {
-                  return {
-                    id: down.id(),
-                    dwn_desc: down.dwn_desc(),
-                    dwn_percent: down.dwn_percent(),
-                    dwn_amt: down.dwn_amt(),
-                  }
-                });
-                self.invDowns(JSON.stringify(downs));
-                self.invStatus('sent');
-                $("#invoice-form")[0].submit();
-              } else if (result.dismiss === "cancel") {
+            var downs = $.map(self.downlines().concat(self.downlinesNew()), function(down) {
+              return {
+                id: down.id(),
+                dwn_desc: down.dwn_desc(),
+                dwn_percent: down.dwn_percent(),
+                dwn_amt: down.dwn_amt(),
               }
             });
+            self.invDowns(JSON.stringify(downs));
+            self.invStatus('sent');
+            $("#invoice-form")[0].submit();
           }
           else {
-            toastr.warning(uniqueMessages,'Please check your submission.', { "progressBar": true, positionClass: 'toast-top-center' });
+            var warning = `
+            <div class="alert alert-important bg-warning-lt alert-dismissible" role="alert">
+              <div class="d-flex">
+                <div class="me-1">
+                  <i class="ti ti-alert-triangle"></i>
+                </div>
+                <div>
+                  ${uniqueMessages},Please check your submission.
+                </div>
+              </div>
+              <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
+            </div>
+            `;
+            $('#alert-con').append(warning);           
           }
         } else {
-          toastr.warning('Total amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
+          var errorToast = `
+          <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
+                <div class="d-flex">
+                <div class="me-1">
+                    <i class="ti ti-alert-circle icon"></i>
+                </div>
+                <div id="error-msg" class="error-msg">
+                  Total amount should be greater than zero.
+                </div>
+                </div>
+                <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
+            </div>
+          `;
+          $('#alert-con').append(errorToast);          
         }
       }
 
       self.resetForm = function(){
-        Swal.fire({
-          title: "Are you sure to reset form?",
-          text: "You will lose unsaved changes..",
-          icon: "question",
-          showCancelButton: true,
-          confirmButtonText: "Yes, reset!",
-          cancelButtonText: "No, cancel!",
-          reverseButtons: true,
-          }).then(function(result) {
-          if (result.value) {
-            toastr.success('Form Reset!', 'Success!', { "progressBar": true });
-            $("#invoice-form")[0].reset();
-          } else if (result.dismiss === "cancel") {
-          }
-        });
+        let alert = document.getElementById("alert-success")
+        alert.classList.remove("d-none");
+        document.getElementById("success-msg").innerHTML = response.message;
+        setTimeout(function() {
+          alert.classList.add('fade-out');
+        }, 1100);            
+        document.getElementById('invoice-form').reset()
       }
       self.clearSelection = function() {
         // Check if the selected option is the default caption

@@ -209,7 +209,7 @@
       </div>
 
       <div class="col-lg-3">
-        @include('_partials.alert')
+        
         @include('_partials.form-group-buttons', [
           'submitText' => 'Save for Printing',
           'submitIcon' => 'printer'
@@ -217,7 +217,6 @@
       </div>
     </div>
   </div>
-@include('_partials.validation-js')
 @endsection
 
 @section('modals')
@@ -251,6 +250,7 @@
 
 @section('page-scripts')
 @include('_partials.jshelpers.strings')
+@include('_partials.validation-js')
 @include('_partials.signatories.create-page-js', [
   'module' => 'payment-requests'
 ])
@@ -269,8 +269,12 @@
 </script>
   <script type="text/javascript" defer>
     $('#reset-btn').click(function(event) {
-      toastr.success('Form Reset!', 'Success!', { "progressBar": true });
-      document.getElementById('prf-form').reset();
+let alert = document.getElementById("alert-success")
+            alert.classList.remove("d-none");
+            document.getElementById("success-msg").innerHTML = response.message;
+            setTimeout(function() {
+              alert.classList.add('fade-out');
+            }, 1100);      document.getElementById('prf-form').reset();
     });
     $('#draft-btn').click(function() {
       $('#prf_status').val('draft');

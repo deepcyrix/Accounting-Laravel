@@ -93,12 +93,12 @@
       </div>
 
       <div class="col-lg-3">
-        @include('_partials.alert')
+        
         @include('_partials.form-group-buttons', ['hasKnockout' => true, 'removeDraft' => false, 'submitText' => 'Update'])
       </div>
     </div>
   </div>
-@include('_partials.validation-js')
+
 @endsection
 
 @section('modals')
@@ -129,6 +129,7 @@
 
 @section('page-scripts')
 @include('_partials.jshelpers.strings')
+@include('_partials.validation-js')
 @include('_partials.signatories.edit-page-js', [
   'module' => 'acknowledgement-receipts',
   'entry' => $receipt->id,
@@ -142,40 +143,27 @@ var AckModel = function() {
     self.amount = ko.observable(serverData.amount);
     self.submitForm = function() {
       if(self.amount() > 0){
-        Swal.fire({
-          title: "Are you sure to submit form?",
-          icon: "question",
-          showCancelButton: true,
-          confirmButtonText: "Yes, submit!",
-          cancelButtonText: "No, cancel!",
-          reverseButtons: true,
-          }).then(function(result) {
-          if (result.value) {
-            $("#ar-form")[0].submit();
-          } else if (result.dismiss === "cancel") {
-          }
-        });
+        document.getElementById('ar-form').dispatchEvent(new Event('submit'));
       } else {
-        toastr.error('Invalid amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
-      }
+      var errorToast = `
+      <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
+            <div class="d-flex">
+            <div class="me-1">
+                <i class="ti ti-alert-circle icon"></i>
+            </div>
+            <div id="error-msg" class="error-msg">
+              Invalid amount should be greater than zero.
+            </div>
+            </div>
+            <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
+        </div>
+      `;
+     $('#alert-con').append(errorToast);       }
     }
 
     self.resetForm = function(){
-      Swal.fire({
-        title: "Are you sure to reset form?",
-        text: "You will lose unsaved changes..",
-        icon: "question",
-        showCancelButton: true,
-        confirmButtonText: "Yes, reset!",
-        cancelButtonText: "No, cancel!",
-        reverseButtons: true,
-        }).then(function(result) {
-        if (result.value) {
-          toastr.success('Form Reset!', 'Success!', { "progressBar": true });
-          $("#ar-form")[0].reset();
-        } else if (result.dismiss === "cancel") {
-        }
-      });
+      toastr.success('Form Reset!', 'Success!', { "progressBar": true });
+      document.getElementById('ar-form').reset();
     }
 };
 

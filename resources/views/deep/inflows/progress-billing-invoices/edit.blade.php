@@ -378,6 +378,12 @@
 
 @section('page-scripts')
 @include('_partials.jshelpers.strings')
+@include('_partials.validation-js')
+
+@include('_partials.signatories.edit-page-js', [
+  'module' => 'progress-billing-invoices',
+  'entry' => $invoice->id,
+  'modelClass' => get_class($invoice) ])
 @include('_partials.signatories.create-page-js', [
   'module' => 'progress-billing-invoices'
 ])
@@ -782,6 +788,73 @@
       return dataToSave,down;
     })
 
+  self.draftForm = function() {
+    var errorMessages = self.errors().map(function(error) {
+      return error['messages'];
+    });
+    var uniqueMessages = [...new Set(errorMessages.flat())];
+      if(self.grandTotal() > 0){
+        if (self.errors().every(function(value) { return value['length'] === 0 })) {
+          Swal.fire({
+            title: "Are you sure to save form as draft?",
+            text: "Confirm to proceed..",
+            icon: "question",
+            showCancelButton: true,
+            confirmButtonText: "Yes, submit!",
+            cancelButtonText: "No, cancel!",
+            reverseButtons: true,
+            }).then(function(result) {
+            if (result.value) {
+              var downs = $.map(self.downlines(), function(down) {
+                return {
+                  id: down.id(),
+                  dwn_desc: down.dwn_desc(),
+                  dwn_percent: down.dwn_percent(),
+                  dwn_amt: down.dwn_amt(),
+                }
+              });
+              self.invDowns(JSON.stringify(downs));
+              self.invStatus('draft');
+              $("#invoice-form")[0].submit();
+            } else if (result.dismiss === "cancel") {
+            }
+          });
+        }
+        else {
+          var warning =`
+          <div class="alert alert-important bg-warning-lt alert-dismissible" role="alert">
+                <div class="d-flex">
+                  <div class="me-1">
+                    <i class="ti ti-alert-triangle icon"></i>
+                  </div>
+                  <div>
+                   ${uniqueMessages},'Please check your submission.
+                  </div>
+                </div>
+                <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
+          </div>
+          `;
+          $('#alert-con').append(warning);  
+        }
+      } else {
+        var errorToast = `
+        <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
+              <div class="d-flex">
+              <div class="me-1">
+                  <i class="ti ti-alert-circle icon"></i>
+              </div>
+              <div id="error-msg" class="error-msg">
+              Invalid amount should be greater than zero.
+              </div>
+              </div>
+              <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
+          </div>
+        `;
+        $('#alert-con').append(errorToast);         
+      }
+    }
+
+  
     self.draftForm = function() {
       var errorMessages = self.errors().map(function(error) {
         return error['messages'];
@@ -805,11 +878,72 @@
           }
           else {
             toastr.warning(uniqueMessages,'Please check your submission.', { "progressBar": true, positionClass: 'toast-top-center' });
+            var warning =`
+            <div class="alert alert-important bg-warning-lt alert-dismissible" role="alert">
+                  <div class="d-flex">
+                    <div class="me-1">
+                    <i class="ti ti-alert-triangle icon"></i>
+                    </div>
+                    <div>
+                    ${uniqueMessages},'Please check your submission.
+                    </div>
+                  </div>
+                  <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
+            </div>
+            `;
+            $('#alert-con').append(warning); 
           }
         } else {
-          toastr.warning('Total amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
+          var errorToast = `
+          <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
+                <div class="d-flex">
+                <div class="me-1">
+                    <i class="ti ti-alert-circle icon"></i>
+                </div>
+                <div id="error-msg" class="error-msg">
+                  Invalid amount should be greater than zero.
+                </div>
+                </div>
+                <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
+            </div>
+          `;
+          $('#alert-con').append(errorToast);         
         }
+        else {
+          var warning =`
+          <div class="alert alert-important bg-warning-lt alert-dismissible" role="alert">
+                <div class="d-flex">
+                  <div class="me-1">
+                  <i class="ti ti-alert-triangle icon"></i>
+                  </div>
+                  <div>
+                   ${uniqueMessages},'Please check your submission.
+                  </div>
+                </div>
+                <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
+          </div>
+          `;
+          $('#alert-con').append(warning);  
+        }
+      } 
+      else {
+      var errorToast = `
+        <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
+              <div class="d-flex">
+              <div class="me-1">
+                  <i class="ti ti-alert-circle icon"></i>
+              </div>
+              <div id="error-msg" class="error-msg">
+                Invalid amount should be greater than zero.
+              </div>
+              </div>
+              <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
+          </div>
+        `;
+        $('#alert-con').append(errorToast);         
       }
+    }
+    
 
       self.submitForm = function() {
         var errorMessages = self.errors().map(function(error) {
@@ -831,11 +965,37 @@
             document.getElementById('invoice-form').dispatchEvent(new Event('submit'));
           }
           else {
-            toastr.warning(uniqueMessages,'Please check your submission.', { "progressBar": true, positionClass: 'toast-top-center' });
+            var warning =`
+            <div class="alert alert-important bg-warning-lt alert-dismissible" role="alert">
+                  <div class="d-flex">
+                    <div class="me-1">
+                    <i class="ti ti-alert-triangle icon"></i>
+                    </div>
+                    <div>
+                    ${uniqueMessages},'Please check your submission.
+                    </div>
+                  </div>
+                  <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
+            </div>
+            `;
+            $('#alert-con').append(warning);
           }
         } else {
-          toastr.warning('Total amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
-        }
+          var errorToast = `
+          <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
+                <div class="d-flex">
+                <div class="me-1">
+                    <i class="ti ti-alert-circle icon"></i>
+                </div>
+                <div id="error-msg" class="error-msg">
+                  Invalid amount should be greater than zero.
+                </div>
+                </div>
+                <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
+            </div>
+          `;
+          $('#alert-con').append(errorToast);  
+       }
       }
 
       self.resetForm = function(){
@@ -850,7 +1010,7 @@
           self.atcPercent(null);
         }
       };
-  };
+  
 
   ko.applyBindings(new ItemTotal());
 </script>

@@ -171,7 +171,7 @@
         
       </div>
       <div class="col-lg-3">
-        @include('_partials.alert')
+        
         @if($pr)
           @include('_particles.related-prf', [
             'side' => 'portal',
@@ -185,7 +185,6 @@
       </div>
     </div>
   </div>
-@include('_partials.validation-js')
 @endsection
 
 @include('_partials.modals.confirm', [
@@ -215,6 +214,7 @@
 
 @section('page-scripts')
 @include('_partials.jshelpers.strings')
+@include('_partials.validation-js')
 @include('_partials.signatories.create-page-js', [
   'module' => 'check-vouchers'
 ])
@@ -277,8 +277,12 @@
   <script type="text/javascript" defer>
     $('#reset-btn').click(function(event) {
       event.preventDefault();
-      toastr.success('Form Reset!', 'Success!', { "progressBar": true });
-      document.getElementById('cv-form').reset()
+let alert = document.getElementById("alert-success")
+            alert.classList.remove("d-none");
+            document.getElementById("success-msg").innerHTML = response.message;
+            setTimeout(function() {
+              alert.classList.add('fade-out');
+            }, 1100);      document.getElementById('cv-form').reset()
     });
 
     $('#draft-btn').click(function() {
@@ -287,8 +291,20 @@
         $('#cv_status').val('draft');
         document.getElementById('cv-form').dispatchEvent(new Event('submit'));
       } else {
-        toastr.error('Total amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
-      }
+var errorToast = `
+        <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
+              <div class="d-flex">
+              <div class="me-1">
+                  <i class="ti ti-alert-circle icon"></i>
+              </div>
+              <div id="error-msg" class="error-msg">
+                Invalid amount should be greater than zero.
+              </div>
+              </div>
+              <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
+          </div>
+        `;
+        $('#alert-con').append(errorToast);         }
     });
 
     $('#submit-btn').click(function() {
@@ -297,8 +313,20 @@
         $('#cv_status').val('submitted');
         document.getElementById('cv-form').dispatchEvent(new Event('submit'));
       } else {
-        toastr.error('Total amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
-      }
+var errorToast = `
+        <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
+              <div class="d-flex">
+              <div class="me-1">
+                  <i class="ti ti-alert-circle icon"></i>
+              </div>
+              <div id="error-msg" class="error-msg">
+                Invalid amount should be greater than zero.
+              </div>
+              </div>
+              <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
+          </div>
+        `;
+        $('#alert-con').append(errorToast);         }
     });
   </script>
 @endsection
