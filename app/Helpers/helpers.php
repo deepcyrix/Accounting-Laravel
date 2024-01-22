@@ -46,6 +46,11 @@ function userSide()
     return auser()->type == 'deepend' ? 'deep' : 'portal';
 }
 
+function getLastWord($string) {
+    $parts = explode('\\', $string);
+    return end($parts);
+}
+
 /**
  * @param string $searchValue
  * @return bool
