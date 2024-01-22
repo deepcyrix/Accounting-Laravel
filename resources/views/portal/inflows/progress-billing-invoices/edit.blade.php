@@ -53,15 +53,17 @@
                     <dt class="col-sm-6 mb-2 mb-sm-0 text-md-end">
                       <span class="h4 text-capitalize mb-0 text-nowrap">Invoice No:</span>
                     </dt>
-                    <dd class="col-sm-6">
-                      <span class="text-muted fs-4 fw-bold"><<<span> Auto <span>>></span>
+                      <dd class="col-sm-6 d-flex justify-content-md-end">
+                        <div class="w-px-150">
+                          <strong>{{ $invoice->code }}</strong>
+                        </div>
                     </dd>
                     <dt class="col-sm-6 mb-2 mb-sm-0 text-md-end">
                       <span class="fw-normal">Invoice Date:</span>
                     </dt>
                     <dd class="col-sm-6 d-flex justify-content-md-end">
-                      <div class="w-100{{-- w-px-150 --}}">
-                        <input type="date" name="inv_date" class="form-control" value="{{ date('Y-m-d') }}" />
+                      <div class="w-100">
+                        <input type="date" name="inv_date" class="form-control" value="{{ date('Y-m-d', strtotime($invoice->inv_date)) }}" />
                         @include('_partials.validation', [
                           'invalid' => 'Enter invoice date',
                         ])
@@ -99,7 +101,6 @@
                       <th style="background: #fff; color: #206bc4;">Project Contract Amount</th>
                       <th style="background: #fff; color: #206bc4;">Percentage</th>
                       <th style="background: #fff; color: #206bc4;" class="text-end">Subtotal</th>
-                      {{-- <th style="background: #fff; color: #206bc4;">Subtotal</th> --}}
                       <th class="text-center" style="background: #fff; color: #206bc4;" width='10%'>Actions</th>
                     </tr>
                   </thead>
@@ -109,22 +110,17 @@
                       @include('_partials.validation', [
                           'invalid' => 'Select item',
                       ])
-                      {{-- <input type="hidden" data-bind="value: vat_type" name="vat_type" id="vat_type" value="VATable"> --}}
-                      <table>
-                        <tbody>
-                          <tr>
-                            <td>
-                              <select name="vat_type" id="vat_type" class="form-control mt-1" data-bind="value: vat_type">
-                                {{-- <option value="" selected disabled>Select VAT Type</option> --}}
-                                <option value="VATable" selected>VAT Sales</option>
+                        <div>
+                          <select name="vat_type" id="vat_type" class="form-control mt-1" data-bind="value: vat_type" required data-cy="vat_type">
+                            <option value="" selected disabled>Select VAT Type</option>
+                            <option value="VATable">VAT Sales</option>
+                            <option value="VAT Zero_Rated">Zero Rated</option>
+                            <option value="VAT Exempt">VAT Exempt</option>
                               </select>
                               @include('_partials.validation', [
-                                'invalid' => 'Select VAT Type',
+                        'invalid' => 'select VAT type'
                               ])
-                            </td>
-                          </tr>
-                        </tbody>
-                      </table>
+                        </div>
                     </td>
                     <td>
                       <input type="text" data-bind='value: description' class="form-control @error('description') is-invalid @enderror" value="{{ old('item') }}" placeholder="Enter item description.." required>
@@ -164,23 +160,6 @@
                         </span>
                         <input type="number" data-bind='value: $root.projectAmt()' class="form-control money-format input-rigth-radius" pattern="^\$\d{1,3}(,\d{3})*(\.\d+)?$" data-type='currency' placeholder="Project Amount" value="0.00" step="0.1" readonly>
                       </div>
-
-                      {{-- <input type="number" name="currency-field" id="currency-field" pattern="^\$\d{1,3}(,\d{3})*(\.\d+)?$" value="" data-type="currency" placeholder="$1,000,000.00" value="0.00" step="0.1"> --}}
-
-                      {{-- <div class="input-group">
-                        <div class="input-group">
-                          <span class="input-group-text" style="height: 36px; background-color: transparent;">
-                            &#8369;
-                          </span>
-                          <input type="number" data-bind='value: $root.projectAmt()' class="form-control @error('unit_cost') is-invalid @enderror" placeholder="Unit Cost" value="0.00" step="0.1" readonly>
-                          <span class="m-1">x</span>
-                          @error('unit_cost')
-                            <span class="invalid-feedback" role="alert">
-                              <strong>{{ $message }}</strong>
-                            </span>
-                          @enderror
-                        </div>
-                      </div> --}}
                     </td>
                     <td>
                       <select id="termSelect" class="form-control termSelect" data-bind='value: percentage, valueUpdate: "afterkeydown"'>
@@ -190,22 +169,6 @@
                       @include('_partials.validation', [
                         'invalid' => 'Select term percentage',
                       ])
-                      {{-- <div class="input-icon">
-                        <input type="number" data-bind='value: quantity, valueUpdate: "afterkeydown" ,event: { keyup: restrictToRange }' value="1" class="form-control" placeholder="Quantity"  min="1" step="0.1">
-                        <span class="input-icon-addon">
-                          <!-- Download SVG icon from http://tabler-icons.io/i/percentage -->
-                          <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><circle cx="17" cy="17" r="1" /><circle cx="7" cy="7" r="1" /><line x1="6" y1="18" x2="18" y2="6" /></svg>
-                        </span>
-                      </div> --}}
-                      {{-- <div class="input-group">
-                        <input type="number" data-bind='value: quantity, valueUpdate: "afterkeydown" ,event: { keyup: restrictToRange }' class="form-control @error('quantity') is-invalid @enderror" style="width:60px;" placeholder="Quantity" min="1" step="0.1">
-                        <span class="m-1">%</span>
-                        @error('quantity')
-                          <span class="invalid-feedback" role="alert">
-                            <strong>{{ $message }}</strong>
-                          </span>
-                        @enderror
-                      </div> --}}
                     </td>
                     <td>
                       <div class="input-group">
@@ -219,10 +182,7 @@
                       </div>
                       <i id="vat-sales-info"><small><i class="ti ti-info-circle"></i> ExVAT.</small></i>
                     </td>
-                    {{-- <td> --}}
                       <input type="hidden" data-bind='value: subtotal()'>
-                      {{-- <h4 class="mt-2 text-end" data-bind='text: formatCurrency(subtotal())' > </h4>
-                    </td> --}}
                     <td class="text-center">
                       <a class="me-1 icon" href="javascript:void(0);" data-bind='click: $parent.removeLine'><i class="ti ti-trash text-danger"></i></a>
                     </td>
@@ -231,7 +191,6 @@
               </div>
               <div class="row">
                 <div class="col-12">
-                  {{-- <button type="button" class="btn btn-primary" data-bind='click: addLine'>Add Item</button> --}}
                 </div>
               </div>
               <hr class="my-2 mx-n4" />
@@ -249,9 +208,26 @@
                       <input type="hidden" name="invLines" data-bind='value: invItems' required>
                       <input type="hidden" name="downpayments" data-bind='value: invDowns'>
                       <input type="hidden" name="subtotal" id="subtotal" data-bind='value: grandSubtotal()' required>
-                      <span class="w-px-100">Total Amount</span>
+                      <span class="w-px-100">Subtotal Amount</span>
                       <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(grandSubtotal())'></span>
                     </div>
+                    @if($invoice->firstDiscount)
+                      <div class="d-flex align-items-center mb-2">
+                        <input type="hidden" name="invDiscount" data-bind='value: invDiscount' value="{{ $invoice->discount  }}">
+                        <span class="me-2">Discount</span>
+                        <div class="input-group w-50">
+                          <input type="text" id="discount-amt" name="discountAmt" class="form-control" aria-label="Discount input" data-bind='value: discountAmt, valueUpdate: "afterkeydown"' value="{{ $invoice->firstDiscount->amount }}">
+                          <button id="btn-discount" type="button" class="btn dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" style="height:36px;">%</button>
+                          <input type="hidden" name="discountType" id="discount-type" value="{{ $invoice->firstDiscount->type }}" data-bind='value: discountType, valueUpdate: "afterkeydown"'>
+                          <div class="dropdown-menu">
+                            <a class="dropdown-item" onclick="changeDiscountType('%')">%</a>
+                            <a class="dropdown-item" onclick="changeDiscountType('Amount')">Amount</a>
+                          </div>
+                        </div>
+                        <span class="align-items-center fw-semibold ms-auto text-red text-end">- <span data-bind='text: formatCurrency(invDiscount())'>0.00</span></span>
+                      </div>
+                    @endif
+                    <hr class="mb-3 mt-3" />
                     <div class="d-flex justify-content-between mb-2">
                       <input type="hidden" name="vatable" data-bind='value: vaTable()'>
                       <span class="w-px-100">VAT Sales</span>
@@ -307,25 +283,11 @@
                       <span class="w-px-100"><strong>Total Amount Due For Withholding Tax Agent</strong></span>
                       <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(amtDueTotal())'></span>
                     </div>
-
-                    {{-- <div data-bind="foreach: downlines">
-                      <div class="d-flex justify-content-end mb-2">
-                        <input placeholder="description" data-bind='value: dwn_desc' class="form-control form-control-sm d-inline" />
-                        <div class="input-group" style="width:30%">
-                          <input type="number" class="form-control form-control-sm d-inline" data-bind='value: dwn_percent, valueUpdate: "afterkeydown",event: { keyup: restrictToRange }' max="100" maxlength="3" placeholder="%" step="0.1" />
-                          <span class="me-1">%</span>
-                        </div>
-                        <input type="number" placeholder="amount" id="ewt_amt" data-bind='value: dwn_amt, valueUpdate: "afterkeydown"' class="form-control form-control-sm d-inline" style="width:50%" step="0.1" readonly/>
-                        <a class="icon" href="javascript:void(0);" data-bind='click: $root.removeDownline'><i class="ti ti-trash text-danger"></i></a>
-                      </div>
-                    </div>
-                    <a href='#' data-bind='click: $root.addDownline'>Add Progress Billing Percentage</a> --}}
-
                     <hr class="mb-3 mt-3" />
                     <div class="d-flex justify-content-between">
                       <input type="hidden" name="totalDue" data-bind='value: grandTotal()' required>
                       <span class="w-px-100"><strong>Balance</strong></span>
-                      <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(grandTotal())'></span>
+                      <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(amtDueTotal())'></span>
                     </div>
                   </div>
                 </div>
@@ -488,18 +450,7 @@
     });
     self.quantity = ko.observable(invItem ? invItem.qty : 1);
     self.percentage = ko.observable(invItem ? invItem.qty : 1);
-    // self.unit_cost = ko.pureComputed(function (){
-    //   var projectAmt = rootViewModel.projectAmt(); // This should fetch the updated value
-    //   num = self.quantity();
-    //   if(projectAmt != 0){
-    //     less = projectAmt * num /100;
-    //   }
-    //   else{
-    //     less = 0;
-    //   }
-    //   return less.toFixed(2);
-    // });
-    self.unit_cost = ko.observable(0);
+    self.unit_cost = ko.observable(invItem ? invItem.subtotal : 0);
     self.subtotal = ko.pureComputed(function() {
       if(isNaN(self.unit_cost())) {
         return 0.00
@@ -538,7 +489,6 @@
     self.vatableTotal = ko.computed(function() {
         var rtn = 0;
         if(self.vat_type() == 'VATable'){
-          // rtn = self.unit_cost() * self.quantity() * (100/112);
           rtn = self.unit_cost() * (100/112);
         }
         return rtn;
@@ -546,7 +496,6 @@
     self.vatExempt = ko.computed(function() {
       var rtn = 0;
       if(self.vat_type() == 'VAT Exempt'){
-        //rtn = self.unit_cost() * self.quantity();
         rtn = self.unit_cost();
       }
       return parseFloat(rtn);
@@ -555,7 +504,6 @@
     self.zeroRated = ko.computed(function() {
       var rtn = 0;
       if(self.vat_type() == 'VAT Zero_Rated'){
-        //rtn = self.unit_cost() * self.quantity();
         rtn = self.unit_cost();
       }
       return parseFloat(rtn);
@@ -563,7 +511,6 @@
     self.vatTotal = ko.computed(function() {
         var rtn = 0;
         if(self.vat_type() == 'VATable'){
-          //rtn = self.unit_cost() * self.quantity() * (12/112);
           rtn = self.unit_cost() * (12/112);
         }
         return parseFloat(rtn);
@@ -610,6 +557,21 @@
           self.invItems(JSON.stringify(dataToSave));
           return total;
       });
+  self.discountAmt = ko.observable({{ $invoice->firstDiscount?->amount }});
+  self.discountType = ko.observable('{{ $invoice->firstDiscount?->type }}');
+
+  self.invDiscount = ko.pureComputed(function() {
+    const dscntType = self.discountType();
+    let vamt = parseFloat(self.discountAmt()) || 0;
+    const grandSubtotal = self.grandSubtotal();
+
+    if (dscntType === 'percent') {
+        vamt = Math.min(100, Math.max(0, vamt));
+        return (vamt > 0 && vamt <= 100) ? (vamt / 100) * grandSubtotal : 0;
+    } else { // dscntType === 'amount'
+        return (vamt < grandSubtotal) ? vamt.toFixed(2) : 0;
+    }
+  }).extend({ notify: 'always' });
 
       self.vaTable = ko.pureComputed(function() {
         var vat = 0;
@@ -665,15 +627,13 @@
     });
 
     self.grandTotal = ko.pureComputed(function() {
-      rtn = parseFloat(self.grandSubtotal());
+    dscnt = self.invDiscount();
+    rtn = parseFloat(self.grandSubtotal()) - parseFloat(dscnt);
       return rtn.toFixed(2);
     });
 
     self.amtDueTotal = ko.pureComputed(function() {
       var total = 0;
-      // $.each(self.downlines(), function() {
-      //   total += parseFloat(this.dwn_amt());
-      // });
       if(total > 0){
         var rtn = parseFloat(self.grandTotal()) - parseFloat(total);
         return rtn.toFixed(2);
@@ -845,14 +805,22 @@
       }
 
       self.clearSelection = function() {
-        // Check if the selected option is the default caption
         if (self.atcPercent() === 0) {
-          // Clear the selection
           self.atcPercent(null);
         }
       };
   };
 
   ko.applyBindings(new ItemTotal());
+</script>
+<script>
+  @if($invoice->discount > 0)
+    changeDiscountType('{{ $invoice->firstDiscount?->type == 'percent'? '%' : ucfirst($invoice->firstDiscount?->type) }}');
+  @endif
+  function changeDiscountType(type) {
+      document.querySelector('#btn-discount').innerText = type;
+      dsctype = type == '%'? 'percent':'amount';
+      $('#discount-type').val(dsctype).trigger('change');
+  }
 </script>
 @endsection

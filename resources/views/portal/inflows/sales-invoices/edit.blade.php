@@ -792,7 +792,7 @@ var ItemTotal = function() {
           toastr.warning(uniqueMessages,'Please check your submission.', { "progressBar": true, positionClass: 'toast-top-center' });
         }
       } else {
-        toastr.error('Total amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
+          toastr.warning('Total amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
       }
     }
 
@@ -811,7 +811,7 @@ ko.applyBindings(new ItemTotal());
 </script>
 <script>
   @if($invoice->discount > 0)
-    changeDiscountType('{{ ucfirst($invoice->firstDiscount?->type) }}');
+    changeDiscountType('{{ $invoice->firstDiscount?->type == 'percent'? '%' : ucfirst($invoice->firstDiscount?->type) }}');
   @endif
   function changeDiscountType(type) {
       document.querySelector('#btn-discount').innerText = type;

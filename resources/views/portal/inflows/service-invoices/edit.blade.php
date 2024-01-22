@@ -824,7 +824,7 @@ ko.applyBindings(new ItemTotal());
 </script>
 <script>
   @if($invoice->discount > 0)
-    changeDiscountType('{{ ucfirst($invoice->firstDiscount?->type) }}');
+    changeDiscountType('{{ $invoice->firstDiscount?->type == 'percent'? '%' : ucfirst($invoice->firstDiscount?->type) }}');
   @endif
   function changeDiscountType(type) {
       document.querySelector('#btn-discount').innerText = type;
