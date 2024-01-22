@@ -576,9 +576,7 @@ var ItemTotal = function() {
     var rtn = self.subtotalSales();
     num = self.atcPercent();
     var atc = $('.atcselect option:selected').data('rate');
-    // const numx = parseInt(atc.split(": ")[1]);
     if(atc){
-      // less = rtn * ( numx /100);
       less = rtn * atc;
     }
     else{
