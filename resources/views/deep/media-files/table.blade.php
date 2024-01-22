@@ -1,7 +1,7 @@
 <div id="fileManager">
   @foreach ($groupedMediaFiles as $type => $files)
     <div class="card mb-3">
-      <h5 class="card-header">{{ pascalToWords(getLastWord($type)) }}</h5>
+      <h3 class="card-header">{{ pascalToWords(getLastWord($type)) }}</h3>
       <div class="card-body">
         <div class="row">
           @foreach ($files as $file)

@@ -6,73 +6,13 @@
 @endsection
 
 @section('page-styles')
-<style>
-  body {
-      font-family: Arial, sans-serif;
-  }
-  .file-manager {
-      width: 100%;
-      max-width: 600px;
-      margin: 0 auto;
-  }
-  .file-list {
-      list-style: none;
-      padding: 0;
-      margin: 0;
-  }
-  .file-list li {
-      border-bottom: 1px solid #ddd;
-      padding: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-  }
-  .file-list li:last-child {
-      border-bottom: none;
-  }
-  .file-name {
-      flex-grow: 1;
-  }
-  .file-size {
-      margin-left: 20px;
-  }
-</style>
-<style>
-  .subheader-2 {
-    font-size: 0.9rem;
-    font-weight: 400;
-  }
-  .perspect-item > span.perspect-name:hover {
-    font-weight: 600 !important;
-  }
-  .card.dip-item {
-    border: 1px solid transparent;
-  }
-  .dip-icon > a  {
-    font-size: 1rem;
-    font-weight: 400;
-    text-decoration: none;
-    color: #989da3;
-  }
-  .dip-icon > .ico-view:hover {
-    color: var(--tblr-blue);
-  }
-  .dip-icon > .ico-edit:hover {
-    color: var(--tblr-primary);
-  }
-  .dip-icon > .ico-delete:hover {
-    color: var(--tblr-red);
-  }
-</style>
 @endsection
 
 @section('header-actions')
   <div class="col-auto ms-auto">
     <div class="btn-list">
       @include('_partials.forms.search')
-
-      <a data-bs-toggle="offcanvas" href="#add-platform" role="button" aria-controls="offcanvasEnd"
-        href="#" class="btn btn-primary store-record" data-cy="entity-add-btn">
+      <a href="#" class="btn btn-primary store-record" data-cy="entity-add-btn">
           <i class="ti ti-apps icon"></i>
         Media Upload
       </a>
@@ -82,7 +22,9 @@
 
 @section('content')
 <div class="container-fluid">
-  @include('deep.media-files.table')
+  <div id="tag_container">
+    @include('deep.media-files.table')
+  </div>
 </div>
 @endsection
 
@@ -176,55 +118,4 @@
 @include('_partials.tables.ajax-table-js')
 @include('_partials.forms.search-js')
 @include('_partials.modals.delete-js')
-<script>
-  $(document).on('click', '.store-record', function () {
-    var url = route('deep.platforms.store');
-    var offcanvas = $('#offcanvas-form');
-
-    $('#form-title').text('Add Platform');
-
-    offcanvas.attr('action', url);
-    offcanvas.find('input[name=_method]').val('POST');
-
-    var srcfile = '{{ asset('doi/assets/branding/fw-logo-icon.png') }}';
-    var logostyle = 'background-image: url(' + srcfile + ')';
-    offcanvas.find('#logo-span').attr('style', logostyle);
-    offcanvas.find('#form-submit-btn').text('SAVE');
-
-    //Clears out the whole inputs in the form
-    $(':input','#update-form')
-      .not(':button, :submit, :reset, :hidden')
-      .val('')
-      .prop('checked', false)
-      .prop('selected', false);
-  });
-</script>
-
-<script>
-  $(document).on('click', '.update-record', function () {
-    var platform_id = $(this).data('id');
-    var offcanvas = $('#offcanvas-form');
-    var url = route('deep.platforms.update', platform_id);
-
-    $('#form-title').text('Edit Platform');
-    offcanvas.attr('action', url);
-    offcanvas.find('input[name=_method]').val('PATCH');
-
-    $.get(route('deep.platforms.edit', platform_id), function (data) {
-      if(data.logo && data.uuid){
-        var logostyle = 'background-image: url(' + route('deep.platforms.retrieve', data.uuid) + ')';
-      } else {
-        var srcfile2 = '{{ asset('doi/assets/branding/fw-logo-icon.png') }}';
-        var logostyle2 = 'background-image: url(' + srcfile2 + ')';
-      }
-      offcanvas.find('#logo-span').attr('style', logostyle);
-      offcanvas.find('input[name="name"]').val(data.name);
-      offcanvas.find('input[name="alias"]').val(data.alias);
-      offcanvas.find('#description').val(data.description);
-      offcanvas.find('input[name="url"]').val(data.url);
-
-      offcanvas.find('#form-submit-btn').text('UPDATE');
-    });
-  });
-</script>
 @endsection

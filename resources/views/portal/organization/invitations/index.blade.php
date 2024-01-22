@@ -11,7 +11,6 @@
 @section('header-actions')
   <div class="col-auto ms-auto">
     <div class="btn-list">
-      {{-- @include('_partials.search-form') --}}
       <div class="dropdown">
         <button class="btn btn-outline-primary dropdown-toggle" data-bs-boundary="viewport" data-bs-toggle="dropdown">
           <i class="ti ti-command me-1"></i> Bulk Actions
@@ -91,7 +90,6 @@
   </div>
 </div>
 
-{{-- @include('_partials.batch-delete-modal', ['url' => route('portal.invitations.batchDelete')]) --}}
 @include('_partials.modals.batch-delete', ['url' => route('portal.organization.invitations.batchDelete')])
 @include('_partials.modals.delete', ['entity' => 'Invited User'])
 @endsection
