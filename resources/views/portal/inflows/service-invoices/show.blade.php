@@ -109,9 +109,9 @@
                       <td>Subtotal Amount:</td>
                       <td>{{ monefy($invoice->subtotal) }}</td>
                     </tr>
-                    @if($invoice->discounts->count() > 0)
+                    @if($invoice->firstDiscount)
                     <tr>
-                      <td>Discount{{ $invoice->discounts[0]->type == 'percent'? '('. $invoice->discounts[0]->amount .'):':':' }}</td>
+                      <td>Discount{{ $invoice->firstDiscount->type == 'percent'? '('. numReport($invoice->firstDiscount->amount) .'%):':':' }}</td>
                       <td class="text-red">-{{ monefy($invoice->discount) }}</td>
                     </tr>
                     @endif

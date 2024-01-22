@@ -98,7 +98,6 @@
                       <th style="background: #fff; color: #206bc4;">Project Contract Amount</th>
                       <th style="background: #fff; color: #206bc4;">Percentage</th>
                       <th style="background: #fff; color: #206bc4;" class="text-end">Subtotal</th>
-                      {{-- <th style="background: #fff; color: #206bc4;">Subtotal</th> --}}
                       <th class="text-center" style="background: #fff; color: #206bc4;" width='10%'>Actions</th>
                     </tr>
                   </thead>
@@ -288,7 +287,7 @@
                     <div class="d-flex justify-content-between">
                       <input type="hidden" name="totalDue" data-bind='value: grandTotal()' required>
                       <span class="w-px-100"><strong>Balance</strong></span>
-                      <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(grandTotal())'></span>
+                      <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(amtDueTotal())'></span>
                     </div>
                   </div>
                 </div>

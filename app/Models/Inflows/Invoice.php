@@ -107,6 +107,11 @@ class Invoice extends Model
     // protected $observables = ['uploaded', 'submitted'];
     protected $appends = ['viewProject', 'viewCustomer'];
 
+    public function getFirstDiscountAttribute()
+    {
+        return $this->discounts[0];
+    }
+
     public function getViewProjectAttribute()
     {
         return $this->project?->name;
@@ -252,7 +257,7 @@ class Invoice extends Model
 
     /**Start Custom Events here for observer*/
     protected $observables = ['received'];
-    
+
     public function received()
     {
         $this->fireModelEvent('received');

@@ -128,8 +128,7 @@
                         <tbody data-bind="foreach: breakdowns">
                             <tr>
                               <td>
-                                <input placeholder="description" data-bind='value: brk_desc'
-                                class="form-control form-control-sm d-inline" style="width: 100%" data-cy="brk_desc" required/>
+                                <input placeholder="description" data-bind='value: brk_desc' class="form-control form-control-sm d-inline" style="width: 100%" data-cy="brk_desc" required/>
                                 @include('_partials.validation', [
                                   'invalid' => 'enter description'
                                 ])
@@ -577,9 +576,7 @@ var ItemTotal = function() {
     var rtn = self.subtotalSales();
     num = self.atcPercent();
     var atc = $('.atcselect option:selected').data('rate');
-    // const numx = parseInt(atc.split(": ")[1]);
     if(atc){
-      // less = rtn * ( numx /100);
       less = rtn * atc;
     }
     else{
@@ -720,7 +717,6 @@ var errorToast = `
       toastr.success('Form Reset!', 'Success!', { "progressBar": true });
       document.getElementById('invoice-form').reset();
     }
-
     self.clearSelection = function() {
       // Check if the selected option is the default caption
       if (self.atcPercent() === 0) {
