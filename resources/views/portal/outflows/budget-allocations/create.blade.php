@@ -264,7 +264,6 @@
 @section('page-scripts')
 @include('_partials.jshelpers.strings')
 @include('_partials.validation-js')
-@include('_partials.validation-js')
 @include('_partials.signatories.create-page-js', [
   'module' => 'budget-allocations'
 ])
@@ -459,8 +458,12 @@ var errorToast = `
     }
 
     self.resetForm = function(event){
-      toastr.success('Form Reset!', 'Success!', { "progressBar": true });
-      document.getElementById('prf-form').reset()
+let alert = document.getElementById("alert-success")
+            alert.classList.remove("d-none");
+            document.getElementById("success-msg").innerHTML = response.message;
+            setTimeout(function() {
+              alert.classList.add('fade-out');
+            }, 1100);      document.getElementById('prf-form').reset()
     }
   };
 

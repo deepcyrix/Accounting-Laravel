@@ -507,7 +507,6 @@
       var form = $('#project-create-form');
       // Check if the form is valid
       if (form[0].checkValidity() === false) {
-        console.log("invalid")
         event.preventDefault();
       }
       else{

@@ -372,8 +372,12 @@ var ItemTotal = function() {
       reverseButtons: true,
       }).then(function(result) {
       if (result.value) {
-        toastr.success('Form Reset!', 'Success!', { "progressBar": true });
-        $("#so-form")[0].reset();
+  let alert = document.getElementById("alert-success")
+            alert.classList.remove("d-none");
+            document.getElementById("success-msg").innerHTML = response.message;
+            setTimeout(function() {
+              alert.classList.add('fade-out');
+            }, 1100);        $("#so-form")[0].reset();
       } else if (result.dismiss === "cancel") {
       }
     });

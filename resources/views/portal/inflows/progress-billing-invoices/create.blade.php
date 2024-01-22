@@ -780,8 +780,12 @@ var errorToast = `
     self.resetForm = function(){
       then(function(result) {
         if (result.value) {
-          toastr.success('Form Reset!', 'Success!', { "progressBar": true });
-          document.getElementById('invoice-form').reset()
+    let alert = document.getElementById("alert-success")
+            alert.classList.remove("d-none");
+            document.getElementById("success-msg").innerHTML = response.message;
+            setTimeout(function() {
+              alert.classList.add('fade-out');
+            }, 1100);          document.getElementById('invoice-form').reset()
         }
       });
     }

@@ -578,8 +578,12 @@
   </script>
   <script type="text/javascript" defer>
     $('#reset-btn').click(function(event) {
-      toastr.success('Form Reset!', 'Success!', { "progressBar": true });
-      document.getElementById('prf-form').reset();
+let alert = document.getElementById("alert-success")
+            alert.classList.remove("d-none");
+            document.getElementById("success-msg").innerHTML = response.message;
+            setTimeout(function() {
+              alert.classList.add('fade-out');
+            }, 1100);      document.getElementById('prf-form').reset();
     });
     $('#draft-btn').click(function() {
       caFlag = $('#ca_selected').val();
