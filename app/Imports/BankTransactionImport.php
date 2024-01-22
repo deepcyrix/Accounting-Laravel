@@ -33,6 +33,7 @@ class BankTransactionImport extends DefaultValueBinder implements ToModel, WithH
     public BankAccount $bankAccount;
     public $organization_id;
     public $creator_id;
+    public $decrypted_account_number;
 
     // set the preferred date format
     private $date_format = 'Y-m-d';
@@ -59,6 +60,7 @@ class BankTransactionImport extends DefaultValueBinder implements ToModel, WithH
         $this->organization_id = $organization_id;
         $this->creator_id = $creator_id;
         $this->bankAccount = BankAccount::with('bank')->find($bank_account_id);
+        $this->decrypted_account_number = decrypt($this->bankAccount->account_number);
     }
 
     public function rules(): array
@@ -147,7 +149,7 @@ class BankTransactionImport extends DefaultValueBinder implements ToModel, WithH
                 $bankTransaction->level = 1;
             }
             $num = BankTransaction::where('bank_account_id', $this->bankAccount->id)->max('id') + 1;
-            $bankTransaction->code = $this->bankAccount?->bank?->alias . substr(decrypt($this->bankAccount?->account_number), -4) . $this->bankAccount?->currency_code . str_pad($num, 7, '0', STR_PAD_LEFT);
+            $bankTransaction->code = $this->bankAccount?->bank?->alias . substr($this->decrypted_account_number, -4) . $this->bankAccount?->currency_code . str_pad($num, 7, '0', STR_PAD_LEFT);
         }
         $bankTransaction->date = $requestDate;
         $bankTransaction->desc = $row['description'];
