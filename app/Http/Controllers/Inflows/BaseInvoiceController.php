@@ -564,7 +564,7 @@ class BaseInvoiceController extends Controller
         $invoice->vatz = $request->vatz;
         $invoice->vat = $request->vat;
         $invoice->total = $request->total;
-        $invoice->balance = $request->totalDue;
+        $invoice->balance = $request->total_lewt ?? $request->totalDue;
 
         $invoice->private_notes = $request->private_notes;
         $invoice->public_notes = $request->public_notes;
