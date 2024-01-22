@@ -21,15 +21,19 @@ class BTExportJob implements ShouldQueue
 
     protected $fileName;
 
-    public function __construct($bank_account_id = null, $organization_id = null, $fileName = null)
+    protected $xyear;
+
+    public function __construct($bank_account_id = null, $organization_id = null, $fileName = null, $xyear = null)
     {
         $this->bank_account_id = $bank_account_id;
         $this->organization_id = $organization_id;
         $this->fileName = $fileName;
+        $this->xyear = $xyear;
     }
 
     public function handle()
     {
-        (new BankTransactionExport($this->bank_account_id, $this->organization_id))->store('public/' . $this->fileName . '.xlsx');
+        (new BankTransactionExport($this->bank_account_id, $this->organization_id,$this->xyear))
+            ->store('public/' . $this->fileName . '.xlsx');
     }
 }

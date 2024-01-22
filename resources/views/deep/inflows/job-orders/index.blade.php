@@ -15,22 +15,21 @@
     <div class="btn-list">
       @include('_partials.forms.search')
       @can('create salesorders')
-      <a href="{{ route('deep.job-orders.create') }}" id="create-btn" class="btn btn-primary store-record">
+      <a href="{{ route(userSide(). '.job-orders.create') }}" id="create-btn" class="btn btn-primary store-record">
         <i class="ti ti-plus icon"></i>
-        New Job Order
+        New
       </a>
       @endcan
-      @canany(['delete salesorders','restore salesorders','permanent-delete salesorders'])
-      <a id="archive-btn" href="{{ route('deep.job-orders.archives') }}" id="archive-btn" class="btn btn-outline-primary">
-        <i class="ti ti-archive icon"></i>
-        Archive
-      </a>
-      @endcanany
       @canany(['batch-delete salesorders','export salesorders'])
-      @include('_partials.drop-actions', ['xlxs' => route('deep.reports.sales-xlsx')])
+      @include('_partials.drop-actions', ['xlxs' => route(userSide(). '.reports.sales-xlsx')])
       @endcanany
-      <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon ms-1"></i>
+      <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon mx-0"></i>
       </a>
+      @canany(['delete salesorders','restore salesorders','permanent-delete salesorders'])
+      <a id="archive-btn" href="{{ route(userSide(). '.job-orders.archives') }}" id="archive-btn" class="btn btn-outline-primary">
+        <i class="ti ti-archive icon mx-0"></i>
+      </a>
+      @endcanany
     </div>
   </div>
 @endsection
@@ -45,7 +44,7 @@
 @endsection
 
 @section('modals')
-@include('_partials.modals.batch-delete', ['url' => route('deep.job-orders.batchDelete')])
+@include('_partials.modals.batch-delete', ['url' => route(userSide(). '.job-orders.batchDelete')])
 @include('_partials.modals.delete', ['entity' => 'Job Order'])
 @endsection
 
@@ -56,7 +55,7 @@
       <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
   </div>
   <div class="offcanvas-body">
-    @include('components.side-filter', ['route' => route('deep.job-orders.index'), 'listedStatus' => $listedStatus])
+    @include('components.side-filter', ['route' => route(userSide(). '.job-orders.index'), 'listedStatus' => $listedStatus])
   </div>
 </div>
 @endsection

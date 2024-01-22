@@ -9,6 +9,7 @@
 @section('page-styles')
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css') }}">
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/outflows.css')}}">
 @include('_partials.solarform-style')
 @endsection
@@ -18,92 +19,84 @@
   <div class="container-fluid px-4">
     <div class="row">
       <div class="col-lg-9 mb-3">
-        <form id="ca-form" class="needs-validation" novalidate action="{{ route('deep.cash-advances.quickstore') }}" method="POST" enctype="multipart/form-data">
-          @csrf
-        <div class="card card-lg">
-          <div class="card-body p-3">
-            @include('_partials.displays.org-info', ['organization' => $organization])
-            <section id="doc-title">
-              <h1 class="text-center">CASH ADVANCE FORM</h1>
-              <div id="doc-id" class="text-center mb-3">
-                <strong>CALF No.
-                  <span class="text-muted fs-4"><<<span> Auto <span>>></span>
-                </strong>
-              </div>
-            </section>
-            <div class="row mb-3">
-              <div class="col-1"></div>
-              <div class="col-10">
-                <div class="card-table table-responsive">
-                  <table class="table">
-                    <tbody>
-                      <tr>
-                        <td class="col-3 trlabel no-bb ps-2">Requested By:<x-req /></td>
-                        <td class="col-9 p-1 no-bb">
-                          <input type="text" class="form-control @error('requestor') is-invalid @enderror" name="requestor" value="{{ old('requestor') }}" size="40" placeholder="Enter requestor name.." required>
-                          @error('requestor')
-                            <span class="invalid-feedback" role="alert">
-                              <strong>{{ $message }}</strong>
-                            </span>
-                          @enderror
-                        </td>
-                      </tr>
-                      <tr>
-                        <td class="col-3 trlabel ps-2 no-bb">Request Date:<x-req /></td>
-                        <td class="col-9 p-1 no-bb">
-                          <input type="date" class="form-control @error('request_date') is-invalid @enderror" name="request_date" size="40" required value="{{ date('Y-m-d') }}">
-                          @error('request_date')
-                            <span class="invalid-feedback" role="alert">
-                              <strong>{{ $message }}</strong>
-                            </span>
-                          @enderror
-                        </td>
-                      </tr>
-                      <tr>
-                        <td class="col-3 trlabel ps-2 no-bb">Purpose:<x-req /></td>
-                        <td class="col-9 p-1 no-bb">
-                          <input type="text" class="form-control @error('purpose') is-invalid @enderror" name="purpose" value="{{ old('purpose') }}" size="40" placeholder="Enter purpose.." required>
-                          @error('purpose')
-                            <span class="invalid-feedback" role="alert">
-                              <strong>{{ $message }}</strong>
-                            </span>
-                          @enderror
-                        </td>
-                      </tr>
-                      <tr>
-                        <td class="col-3 trlabel ps-2 no-bb">Budget Amount:<x-req /></td>
-                        <td class="col-9 p-1 no-bb">
-                          <div class="input-icon">
-                            <span class="input-icon-addon" style="width:10px">
-                              &#8369;
-                            </span>
-                            <input type="number" name="budget_amt" id="budget_amt" class="form-control @error('unit_budget_amtcost') is-invalid @enderror" size="40" placeholder="Budget Amount" value="0.00" step="0.1">
-                            @error('budget_amt')
-                              <span class="invalid-feedback" role="alert">
-                                <strong>{{ $message }}</strong>
-                              </span>
-                            @enderror
-                          </div>
-                        </td>
-                      </tr>
-                      {{-- <tr>
-                        <td class="col-3"></td>
-                        <td class="col-9"></td>
-                      </tr> --}}
-                      <input type="hidden" name="status" value="draft" id="ca_status">
-                    </tbody>
-                  </table>
+        <div class="row">
+          <div class="card card-lg">
+            <form id="ca-form" class="needs-validation" novalidate action="{{ route('deep.cash-advances.quickstore') }}" method="POST" enctype="multipart/form-data">
+              @csrf
+              <div class="card-body p-3">
+                @include('_partials.displays.org-info', ['organization' => $organization])
+                <section id="doc-title">
+                  <h1 class="text-center">CASH ADVANCE FORM</h1>
+                  <div id="doc-id" class="text-center mb-3">
+                    <strong>CALF No.
+                      <span class="text-muted fs-4"><<<span> Auto <span>>></span>
+                    </strong>
+                  </div>
+                </section>
+                <div class="row mb-3">
+                  <div class="col-1"></div>
+                  <div class="col-10">
+                    <div class="card-table table-responsive">
+                      <table class="table table-bordered table-vcenter" style="border-color: black;">
+                        <tbody>
+                          <tr>
+                            <td class="col-3 trlabel no-bb ps-2">Requested By:<x-req /></td>
+                            <td class="col-9 p-1 no-bb">
+                              <input type="text" class="form-control @error('requestor') is-invalid @enderror" name="requestor" value="{{ old('requestor') }}"  placeholder="Enter requestor name.." required>
+                              @include('_partials.validation', [
+                                'invalid' => 'enter requestor name'
+                              ])
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="col-3 trlabel ps-2 no-bb">Request Date:<x-req /></td>
+                            <td class="col-9 p-1 no-bb">
+                              <input type="date" class="form-control @error('request_date') is-invalid @enderror" name="request_date"  required value="{{ date('Y-m-d') }}">
+                              @include('_partials.validation', [
+                                'invalid' => 'enter requested date'
+                              ])
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="col-3 trlabel ps-2 no-bb">Purpose:<x-req /></td>
+                            <td class="col-9 p-1 no-bb">
+                              <input type="text" class="form-control @error('purpose') is-invalid @enderror" name="purpose" value="{{ old('purpose') }}"  placeholder="Enter purpose.." required>
+                              @include('_partials.validation', [
+                                'invalid' => 'enter the request purpose'
+                              ])
+                            </td>
+                          </tr>
+                          <tr>
+                            <td class="col-3 trlabel ps-2 no-bb">Budget Amount:<x-req /></td>
+                            <td class="col-9 p-1 no-bb">
+                              <div class="input-group">
+                                <span class="input-group-text" style="height: 36px; background-color: transparent;">
+                                  &#8369;
+                                </span>
+                                <input class="maskedInput form-control input-rigth-radius" id="budget-amount" data-hidden-input="budget_amt" min="0"  placeholder="Amount" required />
+                                <input type="hidden" id="budget_amt" name="budget_amt" />
+                                @include('_partials.validation', [
+                                  'invalid' => 'enter amount'
+                                ])
+                              </div>
+                            </td>
+                          </tr>
+                          <input type="hidden" name="status" value="draft" id="ca_status">
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                  <div class="col-1"></div>
                 </div>
+                @include('_partials.signatories.create-page')
               </div>
-              <div class="col-1"></div>
-            </div>
-            @include('_partials.signatories-form', ['signatories' => $signatories])
+            </form>
           </div>
         </div>
-        </form>
       </div>
 
       <div class="col-lg-3">
+        @include('_partials.alert')
         @include('_partials.form-group-buttons', [
           'submitText' => 'Save for Printing',
           'submitIcon' => 'printer'
@@ -111,6 +104,7 @@
       </div>
     </div>
   </div>
+@include('_partials.validation-js')
 @endsection
 
 @section('vendor-scripts')
@@ -120,44 +114,21 @@
 @endsection
 
 @section('page-scripts')
-@include('_partials.validation-js')
+@include('_partials.signatories.create-page-js', [
+  'module' => 'cash-advances'
+])
+@include('_partials.amount-masking-js')
 <script type="text/javascript" defer>
   $('#reset-btn').click(function(event) {
     event.preventDefault();
-    Swal.fire({
-      title: "Are you sure to reset form?",
-      text: "You will lose unsaved changes..",
-      icon: "question",
-      showCancelButton: true,
-      confirmButtonText: "Yes, reset!",
-      cancelButtonText: "No, cancel!",
-      reverseButtons: true,
-      }).then(function(result) {
-      if (result.value) {
-        toastr.success('Form Reset!', 'Success!', { "progressBar": true });
-        $("#ca-form")[0].reset();
-      } else if (result.dismiss === "cancel") {
-      }
-    });
+    toastr.success('Form Reset!', 'Success!', { "progressBar": true });
+    document.getElementById('ca-form').reset()
   });
   $('#draft-btn').click(function() {
     var budg_amt = parseFloat($('#budget_amt').val());
     if(budg_amt > 0){
-      Swal.fire({
-        title: "Are you sure to submit form?",
-        text: "Confirm to proceed..",
-        icon: "question",
-        showCancelButton: true,
-        confirmButtonText: "Yes, submit!",
-        cancelButtonText: "No, cancel!",
-        reverseButtons: true,
-      }).then(function(result) {
-        if (result.value) {
-          $('#ca_status').val('draft');
-          $("#ca-form")[0].submit();
-        } else if (result.dismiss === "cancel") {
-        }
-      });
+      $('#ca_status').val('draft');
+      document.getElementById('ca-form').dispatchEvent(new Event('submit'));
     } else {
       toastr.error('Budget amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
     }
@@ -165,21 +136,8 @@
   $('#submit-btn').click(function() {
     var budg_amt = parseFloat($('#budget_amt').val());
     if(budg_amt > 0){
-      Swal.fire({
-        title: "Are you sure to submit form?",
-        text: "Confirm to proceed..",
-        icon: "question",
-        showCancelButton: true,
-        confirmButtonText: "Yes, submit!",
-        cancelButtonText: "No, cancel!",
-        reverseButtons: true,
-        }).then(function(result) {
-        if (result.value) {
-          $('#ca_status').val('submitted');
-          $("#ca-form")[0].submit();
-        } else if (result.dismiss === "cancel") {
-        }
-      });
+      $('#ca_status').val('submitted');
+      document.getElementById('ca-form').dispatchEvent(new Event('submit'));
     } else {
       toastr.error('Budget amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
     }

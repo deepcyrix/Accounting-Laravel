@@ -1,6 +1,6 @@
 @extends('_layouts.deep')
 
-@section('title', 'Cash Advances')
+@section('title', 'Archived Cash Advances')
 
 @section('vendor-styles')
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-second-style.css')}}">

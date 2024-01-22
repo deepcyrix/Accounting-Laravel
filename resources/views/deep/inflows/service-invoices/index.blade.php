@@ -15,24 +15,21 @@
     <div class="btn-list">
       @include('_partials.forms.search')
       @can('create invoices')
-      <a href="{{ route('deep.service-invoices.create') }}" id="create-btn" class="btn btn-primary store-record">
+      <a href="{{ route('deep.service-invoices.create') }}" id="create-btn" class="btn btn-primary store-record" data-cy="service-invoice-create">
         <i class="ti ti-plus icon"></i>
-        New Service Invoice
+        New
       </a>
       @endcan
+      @canany(['batch-delete invoices','export invoices'])
+      @include('_partials.drop-actions', ['xlxs' => route('deep.reports.invoices-xlsx')])
+      @endcanany
+      <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon mx-0"></i>
+      </a>
       @canany(['delete invoices','restore invoices','permanent-delete invoices'])
       <a href="{{ route('deep.service-invoices.archives') }}" class="btn btn-outline-primary">
-        <i class="ti ti-archive icon"></i>
-        Archive
+        <i class="ti ti-archive icon mx-0"></i>
       </a>
       @endcanany
-      @canany(['batch-delete invoices','export invoices'])
-      @include('_partials.drop-actions', [
-        'xlxs' => route('deep.reports.invoices-xlsx')
-      ])
-      @endcanany
-      <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon ms-1"></i>
-      </a>
     </div>
   </div>
 @endsection

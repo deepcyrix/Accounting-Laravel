@@ -8,7 +8,7 @@
 <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/date-range-picker.css') }}" />
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/modals.css') }}">
-@include('portal.reports.aging-report.ar-layout')
+@include('reports.aging-report.ar-layout')
 @endsection
 
 @section('header-actions')
@@ -16,7 +16,7 @@
 
 @section('content')
 <div class="container-fluid">
-  <h3 class="fw-normal mb-2">Customer Overpayments</h3>  
+  <h3 class="fw-normal mb-2">Customer Overpayments</h3>
   <div class="card mb-3">
     <div class="table-responsive">
       <table class="table  table-vcenter text-nowrap">
@@ -44,7 +44,7 @@
             <td class="text-center pe-3">
               <span class="text-nowrap">
                 <a class="me-1 update-co" data-bs-toggle="modal" data-bs-target="#modal-edit-co" role="button"><i class="ti ti-edit"></i>
-                </a>              
+                </a>
               </span>
             </td>
           </tr>
@@ -58,7 +58,7 @@
             <td class="text-center pe-3">
               <span class="text-nowrap">
                 <a class="me-1 update-co" data-bs-toggle="modal" data-bs-target="#modal-edit-co" role="button"><i class="ti ti-edit"></i>
-                </a>              
+                </a>
               </span></td>
           </tr>
           <tr>
@@ -71,11 +71,11 @@
             <td class="text-center pe-3">
               <span class="text-nowrap">
                 <a class="me-1 update-co" data-bs-toggle="modal" data-bs-target="#modal-edit-co" role="button"><i class="ti ti-edit"></i>
-                </a>              
+                </a>
               </span></td>
           </tr>
         </tbody>
-        
+
         <tfoot id="ar-detailed" class="ar-totals-footer text-end">
           <tr>
             <td colspan="3" class="subheader fs-5 text-end"><span class="pe-4">T o t a l </span></td>

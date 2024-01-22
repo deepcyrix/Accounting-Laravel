@@ -31,7 +31,7 @@
           <td>{{ $record->vendor?->entry }}</td>
           <td>{{ kebabToWords($record->status) }}</td>
           <td>{{ $record->remarks ?? '...' }}</td>
-          <td class="text-center">{{ $record->created_at->diffForHumans() }}</td>
+          <td class="text-center">{{ $record->created_at?->diffForHumans() }}</td>
           <td class="text-center">
             <span class="text-nowrap">
               <a class="me-1 project-edit" id="project-edit" data-id="{{ $record->id }}" data-cipher="{{ encrypt($record->code) }}" data-bs-toggle="modal" data-bs-target="#project-create-modal"><i class="ti ti-edit"></i>

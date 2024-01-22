@@ -10,6 +10,8 @@ class StatusChangedNotification extends Notification
 {
     use Queueable;
 
+    protected $entity;
+
     /**
      * Create a new notification instance.
      *

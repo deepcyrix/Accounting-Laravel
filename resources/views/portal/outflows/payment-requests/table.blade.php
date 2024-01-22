@@ -107,7 +107,7 @@
           <td>
             {{ $pr->project?->name }}
           </td>
-          <td class="text-center">{{ $pr->created_at->diffForHumans() }}</td>
+          <td class="text-center">{{ $pr->created_at?->diffForHumans() }}</td>
           <td class="text-center">{{ $pr->creator->full_name }}</td>
           <td class="text-center">
             @if(!$pr->deleted_at)

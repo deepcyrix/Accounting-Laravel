@@ -1,10 +1,8 @@
 <?php
 
 use App\Http\Controllers\Core\AddressController;
-use App\Http\Controllers\Core\BankController;
 use App\Http\Controllers\Core\CategoryController;
 use App\Http\Controllers\Core\ConversionRateController;
-use App\Http\Controllers\Core\CurrencyController;
 use App\Http\Controllers\Core\CustomerController;
 use App\Http\Controllers\Core\ExcelController;
 use App\Http\Controllers\Core\InterfaceController;
@@ -16,9 +14,6 @@ use App\Http\Controllers\Core\PerspectiveController;
 use App\Http\Controllers\Core\ProjectController;
 use App\Http\Controllers\Core\RoleController;
 use App\Http\Controllers\Core\SignatoryController;
-use App\Http\Controllers\Core\TaxCodeController;
-use App\Http\Controllers\Core\TimezoneController;
-use App\Http\Controllers\Core\UserController;
 use App\Http\Controllers\Core\VendorController;
 use App\Http\Controllers\Core\VerbController;
 use App\Http\Controllers\HomeController;
@@ -70,29 +65,10 @@ Route::middleware(['auth', 'verified', 'caffeinated'])->group(function () {
 
 //ADMIN GROUP
 Route::group(['prefix'=>'core', 'middleware'=> ['type:deepend', 'auth', 'verified', 'caffeinated'], 'as'=>'core.'], function () {
-    // Route::get('/', [HomeController::class, 'index'])->name('home');
-
     Route::post('/modules/batch-delete', [ModuleController::class, 'batchDelete'])->name('modules.batchDelete');
     Route::resource('modules', ModuleController::class)->except(['create', 'show'])->middleware(['auth', 'verified']);
     Route::post('/verbs/batch-delete', [VerbController::class, 'batchDelete'])->name('verbs.batchDelete');
     Route::resource('verbs', VerbController::class)->except(['create', 'show', 'edit'])->middleware(['auth', 'verified']);
-
-    //USERS
-    Route::get('/users/{uuid}/avatar', [UserController::class, 'retrieve'])->name('users.retrieve');
-    Route::get('/users/archives', [UserController::class, 'archives'])->name('users.archives');
-    Route::resource('/users', UserController::class);
-    Route::post('/{id}/activate', [UserController::class, 'activate'])->name('users.activate');
-    Route::post('/{id}/deactivate', [UserController::class, 'deactivate'])->name('users.deactivate');
-    Route::post('/users/fetch', [UserController::class, 'fetch'])->name('users.fetch');
-    Route::post('/user/filter', [UserController::class, 'filter'])->name('user.filter');
-    Route::post('/users/bulk-delete', [UserController::class, 'bulkDelete'])->name('users.bulkDelete');
-    Route::post('/users/restore', [UserController::class, 'bulkRestore'])->name('users.bulkRestore');
-    Route::post('/users/force-delete', [UserController::class, 'bulkForceDelete'])->name('users.bulkForceDelete');
-    Route::post('/users/export', [UserController::class, 'bulkExport'])->name('users.bulkExport');
-    Route::post('/users/export-pdf', [UserController::class, 'bulkExportToPdf'])->name('users.bulkExportToPdf');
-    Route::delete('/users/force-delete/{id}', [UserController::class, 'forceDelete'])->name('users.forceDelete');
-    Route::get('/users/restore/{id}', [UserController::class, 'restore'])->name('users.restore');
-    Route::post('/users/recovery-code', [UserController::class, 'sendRecover'])->name('users.sendRecover');
 
     //Permissions and Roles
     Route::post('/permissions/refresh', [PermissionController::class, 'refresh'])->name('permissions.refresh');
@@ -103,19 +79,6 @@ Route::group(['prefix'=>'core', 'middleware'=> ['type:deepend', 'auth', 'verifie
     Route::post('/permissions/fetch', [PermissionController::class, 'fetch'])->name('permissions.fetch');
 
     Route::resource('/organization-roles', OrgRoleManagementController::class)->only(['index', 'edit', 'update']);
-
-    //Timezone
-    Route::resource('/timezones', TimezoneController::class)->except(['create', 'show', 'edit']);
-    Route::post('/timezones/batch-delete', [TimezoneController::class, 'batchDelete'])->name('timezones.batchDelete');
-
-    Route::resource('/banks', BankController::class)->except(['create', 'show', 'edit']);
-    Route::post('/banks/batch-delete', [BankController::class, 'batchDelete'])->name('banks.batchDelete');
-
-    Route::resource('/currencies', CurrencyController::class)->except(['create', 'show', 'edit']);
-    Route::post('/currencies/batch-delete', [CurrencyController::class, 'batchDelete'])->name('currencies.batchDelete');
-
-    Route::resource('/tax-codes', TaxCodeController::class)->except(['create', 'show', 'edit']);
-    Route::post('/tax-codes/batch-delete', [TaxCodeController::class, 'batchDelete'])->name('tax-codes.batchDelete');
 
     Route::controller(CategoryController::class)->prefix('categories')
         ->name('categories.')->group(function () {
@@ -132,12 +95,6 @@ Route::group(['prefix'=>'core', 'middleware'=> ['type:deepend', 'auth', 'verifie
 
     Route::resource('/projects', ProjectController::class)->except(['create', 'show']);
     Route::post('/projects/batch-delete', [ProjectController::class, 'batchDelete'])->name('projects.batchDelete');
-
-    // Route::resource('/customers', CustomerController::class)->except(['create', 'show']);
-    // Route::post('/customers/batch-delete', [CustomerController::class, 'batchDelete'])->name('customers.batchDelete');
-
-    // Route::resource('/vendors', VendorController::class)->except(['create', 'show']);
-    // Route::post('/vendors/batch-delete', [VendorController::class, 'batchDelete'])->name('vendors.batchDelete');
 
     //Excel Report
     Route::controller(ExcelController::class)->prefix('reports')

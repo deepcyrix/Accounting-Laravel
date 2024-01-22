@@ -75,7 +75,7 @@
                           @endforeach
                         </td>
                         <td class="text-center">
-                          <div class="main-item">{{ $soi->qty }} {{ $soi->unit_type }}</div>
+                          <div class="main-item fw-bold">{{ decToWhole($soi->qty) }} {{ $soi->unit_type }}</div>
                           @foreach($soi->itemBreakdowns as $sb)
                           <div class="sub-item">{{ $sb->qty }}</div>
                           @endforeach
@@ -87,7 +87,7 @@
                         <tr>
                           <td class="fw-bold">{{ $soi->item }}</td>
                           <td>{{ $soi->description ?? '-' }}</td>
-                          <td class="text-center">{{ $soi->qty }} {{ $soi->unit_type }}</td>
+                          <td class="text-center">{{ decToWhole($soi->qty) }} {{ $soi->unit_type }}</td>
                           <td class="text-center">{{ monefy($soi->unit_cost) }}</td>
                           <td class="text-end">{{ monefy($soi->amount) }}</td>
                         </tr>
@@ -118,10 +118,11 @@
                 </div>
               </div>
             </section>
-
+            <div class="row d-flex justify-content-center text-center">
             @include('_partials.signatories.show-page', ['entry' => $order])
           </div>
         </div>
+      </div>
       </div>
       <div class="col-md-12 col-lg-3">
         <div class="row">
@@ -137,7 +138,7 @@
                 @if($order->hasFormFile())
                   <div class="card border-0 mb-3">
                     <div class="card-body row m-1">
-                      <form action="{{ route('deep.sales-orders.approve', $cipher) }}" method="POST">
+                      <form action="{{ route(userSide(). '.sales-orders.approve', $cipher) }}" method="POST">
                         @csrf
                         <div class="d-grid gap-2">
                           <button type="submit" id="approve-entry-btn" class="btn btn-success mb-1"><i class="ti ti-file-like icon"></i>Mark as Approved by Client</button>
@@ -147,14 +148,14 @@
                   </div>
                 @else
                   @include('_partials.forms.file-upload', [
-                    'url' => route('deep.sales-orders.upload', $cipher),
+                    'url' => route(userSide(). '.sales-orders.upload', $cipher),
                     'entity' => 'Sales Order'
                   ])
                 @endif
                 @break
               @case('Approved by client')
                 @include('_partials.forms.invoice-create', [
-                  'url' => route('deep.sales-invoices.create'),
+                  'url' => route(userSide(). '.sales-invoices.create'),
                   'entity' => 'Sales Invoice',
                   'cipher' => $cipher
                 ])
@@ -162,7 +163,7 @@
               @case('With sales invoice')
                 <div class="card border-0 mb-3">
                   <div class="card-body row m-1">
-                    <form action="{{ route('deep.sales-orders.fulfill', $cipher) }}" method="POST">
+                    <form action="{{ route(userSide(). '.sales-orders.fulfill', $cipher) }}" method="POST">
                       @csrf
                       <div class="d-grid gap-2">
                         <button type="submit" id="fulfill-entry-btn" class="btn btn-success mb-1"><i class="ti ti-file-like icon"></i>Mark as fulfilled</button>
@@ -183,7 +184,7 @@
                 <div class="col-12">
                   <div class="fs-3">Related Sales Invoice No.:</div>
                   <div class="fs-3"><a id="related-inv-link" href="{{ route(userSide(). '.sales-invoices.show', encrypt($order->invoice->code)) }}"><i class="ti ti-external-link me-1"></i>{{ $order->invoice->code }}</a><br>
-                    < {{ $order->invoice->customer ? $order->invoice->customer?->entry : '-' }} >: {{ monefy($order->invoice->balance) }}
+                    < {{ $order->invoice->customer_id ? $order->invoice->customer?->entry : '-' }} >: {{ monefy($order->invoice->balance) }}
                   </div>
                 </div>
               </div>
@@ -193,7 +194,7 @@
 
           <div class="col-md-6 col-lg-12">
             @if($order->currentStatus()->name == 'done')
-              <x-cardBorder.done url="{{ route('deep.sales-orders.submit', encrypt($order->code)) }}"
+              <x-cardBorder.done url="{{ route(userSide(). '.sales-orders.submit', encrypt($order->code)) }}"
                 message="Attach File">
               </x-cardBorder.done>
             @endif

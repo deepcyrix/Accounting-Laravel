@@ -3,12 +3,9 @@
 @section('title', 'Organization Roles Management')
 
 @section('vendor-styles')
-<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-first-style.css')}}">
-<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-second-style.css')}}">
 @endsection
 
 @section('page-styles')
-  {{-- @include('_partials.table-header-dark') --}}
 @endsection
 
 @section('header-actions')
@@ -21,7 +18,6 @@
 
 @section('content')
 <div class="container-fluid">
-  {{-- @widget('user_widget') --}}
   <div id="tag_container">
     @include('core.org-roles.table')
   </div>

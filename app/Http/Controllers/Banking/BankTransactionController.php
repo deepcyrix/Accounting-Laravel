@@ -30,11 +30,17 @@ class BankTransactionController extends Controller
             $bankAcct = BankAccount::organizationWide()->active()->latest()->first();
         }
 
+        if (!$bankAcct) {
+            return redirect()
+                ->route(userside() . '.bank-accounts.index')
+                ->withInfo('Please create Bank Account first..');
+        }
+
         $breadcrumbs = [
             ['link' => '/', 'name'=>'Home'],
             ['name' => $organization->name],
             ['link' => route(userside() . '.bank-accounts.index'), 'name' => 'Banks Accounts'],
-            ['name' => $bankAcct->bank_filter],
+            ['name' => $bankAcct?->bank_filter],
         ];
 
         $bankAcctId = $bankAcct->id;
@@ -44,18 +50,16 @@ class BankTransactionController extends Controller
         session()->put('bank_account_id', $bankAcctId);
         session()->put('xyear', $year);
 
-        if (!$bankAcct) {
-            return redirect()
-                ->route(userside() . '.bank-accounts.index')
-                ->withInfo('Please create Bank Account first..');
-        }
+        $acctDate = null;
+        $acctBalance = null;
+        if($bankAcct) {
+            $acctDate = $bankAcct->beginning_entry?->date;
+            $acctBalance = $bankAcct->beginning_entry?->balance;
 
-        if ($bankAcct->balances && $bankAcct->balances->count() > 1) {
-            $acctDate = $bankAcct->latest_entry->date;
-            $acctBalance = $bankAcct->latest_entry->balance;
-        } else {
-            $acctDate = $bankAcct->beginning_entry->date;
-            $acctBalance = $bankAcct->beginning_entry->balance;
+            if ($bankAcct->balances && $bankAcct->balances->count() > 1) {
+                $acctDate = $bankAcct->latest_entry?->date;
+                $acctBalance = $bankAcct->latest_entry?->balance;
+            }
         }
 
         $bankAccounts = BankAccount::organizationWide()->active()->get();
@@ -82,8 +86,7 @@ class BankTransactionController extends Controller
             return view('banking.transactions.table', ['transactions' => $transactions]);
         }
 
-        return view(
-            'banking.transactions.index',
+        return view('banking.transactions.index',
             compact('breadcrumbs', 'organization', 'bankAccounts', 'bankAcct', 'acctDate', 'acctBalance', 'year', 'transactions')
         );
     }

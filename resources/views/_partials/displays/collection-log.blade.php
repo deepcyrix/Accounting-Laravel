@@ -31,7 +31,7 @@
                   </a>
                   <div class="text-alternate">{{ date('M j, Y', strtotime($history->date)) }}</div>
                   <div class="text-muted mt-1">
-                    <small>Recorded {{ $history->created_at->diffForHumans() }}</small>
+                    <small>Recorded {{ $history->created_at?->diffForHumans() }}</small>
                     <p class="text-muted mt-1">
                       {{ monefy($history->pivot->amount) }} : {{ $history->remarks ?? 'No remarks..' }}
                     </p>
@@ -70,7 +70,7 @@
                   </a>
                   <div class="text-alternate">{{ date('M j, Y', strtotime($history->date)) }}</div>
                   <div class="text-muted mt-1">
-                    <small>Recorded {{ $history->created_at->diffForHumans() }}</small>
+                    <small>Recorded {{ $history->created_at?->diffForHumans() }}</small>
                     <p class="text-muted mt-1">
                       {{ monefy($history->pivot->amount) }} : {{ $history->remarks ?? 'No remarks..' }}
                     </p>
@@ -111,7 +111,7 @@
                   </a>
                   <div class="text-alternate">{{ date('M j, Y', strtotime($history->date)) }}</div>
                   <div class="text-muted mt-1">
-                    <small>Recorded {{ $history->created_at->diffForHumans() }}</small>
+                    <small>Recorded {{ $history->created_at?->diffForHumans() }}</small>
                     <p class="text-muted mt-1">
                       {{ monefy($history->pivot->amount) }} : {{ $history->remarks ?? 'No remarks..' }}
                     </p>

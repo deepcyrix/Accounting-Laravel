@@ -6,10 +6,10 @@ use App\Jobs\SendWelcomeEmail;
 use App\Models\Client;
 use App\Models\Invitation;
 use App\Models\User;
-use App\Notifications\NewUserNotification;
-use App\Notifications\WelcomeNotification;
+// use App\Notifications\NewUserNotification;
+// use App\Notifications\WelcomeNotification;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Notification;
+// use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -73,9 +73,9 @@ class CreateNewUser implements CreatesNewUsers
         // Notification::send($recipients, new NewUserNotification($user));
 
         //job
-        dispatch(new SendWelcomeEmail($user->email, $user));
+        // dispatch(new SendWelcomeEmail($user->email, $user));
         //Notif
-        Notification::send($user, new WelcomeNotification($user));
+        // Notification::send($user, new WelcomeNotification($user));
 
         return $user;
     }

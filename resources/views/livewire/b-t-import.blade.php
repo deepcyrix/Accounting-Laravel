@@ -53,15 +53,20 @@
               </a></div>
             <div class="col">
               <button type="submit" class="btn btn-primary w-100"
-              @if($importing && !$importFinished) disabled @endif>
+              @if($importError || $importFinished || $importing) disabled @endif>
                 <i class="ti ti-file-import me-1"></i> Import
               </button>
-              @if($importing && !$importFinished)
-                <div class="text-info" wire:poll="updateImportProgress">Importing...please wait.</div>
+              @if($importing && !$importFinished && !$importError)
+                <div class="text-info" wire:poll="importStatus">Importing...please wait.</div>
+              @endif
+              @if ($importError)
+                <div class="text-warning">
+                  Finished importing.{{ $count }} rows skipped.
+                </div>
               @endif
               @if($importFinished)
                 <div class="text-success">
-                  Finished importing.
+                  Finished importing.All rows successfully imported
                 </div>
               @endif
             </div>

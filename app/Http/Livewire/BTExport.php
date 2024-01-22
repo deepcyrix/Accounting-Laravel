@@ -24,11 +24,12 @@ class BTExport extends Component
 
         $organization = auser()->organization;
         $bank_account_id = session('bank_account_id');
+        $xyear = session('xyear');
 
         $this->exporting = true;
         $this->exportFinished = false;
         $batch = Bus::batch([
-            new BTExportJob($bank_account_id, $organization->id, $this->file_name),
+            new BTExportJob($bank_account_id, $organization->id, $this->file_name,$xyear),
         ])->dispatch();
 
         $this->batchId = $batch->id;

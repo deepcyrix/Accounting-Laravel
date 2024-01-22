@@ -62,13 +62,12 @@
             <p class="pt-2"> Note: This Acknowledgement Receipt can be used as proof of payment. This document is not valid for claim of Input Taxes.</p>
           </section>
         </div>
-
+        <div class="row d-flex justify-content-center text-center px-3">
         @include('_partials.signatories.show-page', ['entry' => $receipt])
       </div>
     </div>
+    </div>
     <div class="col-md-12 col-lg-3">
-      <div class="row">
-        <div class="col-md-6 col-lg-12">
           <div class="card border-0 mb-3">
             <div class="card-body row m-1">
               <div class="col-12">
@@ -78,15 +77,13 @@
               </div>
             </div>
           </div>
-        </div>
-        <div class="col-md-6 col-lg-12">
           @if(!$receipt->hasFormFile())
             @include('_partials.forms.file-upload', [
               'url' => route('deep.acknowledgement-receipts.upload', encrypt($receipt->code)),
               'entity' => 'Acknowledgement Receipt'
             ])
           @endif
-        </div>
+
 
         @include('_partials.multiple-uploads', [
           'folder' => 'Inflows',
@@ -97,7 +94,6 @@
         @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Acknowledgement Receipt'])
       </div>
     </div>
-  </div>
 </div>
 @endsection
 
@@ -107,4 +103,5 @@
 @section('page-scripts')
 <script src="{{ asset('doi/js/scripts/functions/doc-loadprint.js') }}"></script>
 <script src="{{ asset('doi/js/scripts/functions/doc-dynamic-text.js') }}"></script>
+@include('_partials.validation-js')
 @endsection

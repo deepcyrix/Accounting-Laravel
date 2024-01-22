@@ -129,3 +129,19 @@ function compressPDF($file)
 
     return false; // File is not a PDF, no compression performed
 }
+
+function scanDirectory($directory = '') {
+    $allFiles = [];
+    $files = Storage::files($directory);
+    $directories = Storage::directories($directory);
+
+    foreach ($files as $file) {
+        $allFiles[] = $file;
+    }
+
+    foreach ($directories as $dir) {
+        $allFiles = array_merge($allFiles, scanDirectory($dir));
+    }
+
+    return $allFiles;
+}

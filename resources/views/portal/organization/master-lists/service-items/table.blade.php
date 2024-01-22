@@ -37,7 +37,7 @@
           <td>{{ $item->vat_type }}</td>
           {{-- <td>{{ $item->availability }}</td> --}}
           <td>{{ $item->description }}</td>
-          <td class="text-center">{{ $item->created_at->diffForHumans() }}</td>
+          <td class="text-center">{{ $item->created_at?->diffForHumans() }}</td>
           <td class="text-center">
             <span class="text-nowrap">
               <a class="me-1 update-service" id="item-edit" data-id="{{ $item->id }}" data-bs-toggle="modal" data-bs-target="#modal-edit-service"><i class="ti ti-edit"></i>

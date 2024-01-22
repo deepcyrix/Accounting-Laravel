@@ -3,10 +3,12 @@
 namespace App\Http\Livewire;
 
 use App\Jobs\BTImportJob;
+use App\Imports\BankTransactionImport;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Component;
 use Livewire\WithFileUploads;
+use Maatwebsite\Excel\Facades\Excel;
 
 class BTImport extends Component
 {
@@ -17,6 +19,8 @@ class BTImport extends Component
     public $importing = false;
     public $importFilePath;
     public $importFinished = false;
+    public $importError = false;
+    public $count = 0;
 
     protected $rules = [
         'importFile' => 'required|file|mimes:xlsx', // Define the validation rule
@@ -33,11 +37,37 @@ class BTImport extends Component
         $bank_account_id = session('bank_account_id');
         $creator = auser()->id;
 
-        $batch = Bus::batch([
-            new BTImportJob($this->importFilePath, $bank_account_id, $organization->id, $creator),
-        ])->dispatch();
+        // $batch = Bus::batch([
+        //     new BTImportJob($this->importFilePath, $bank_account_id, $organization->id, $creator),
+        // ])->dispatch();
 
-        $this->batchId = $batch->id;
+        // $this->batchId = $batch->id;
+
+        $import = new BankTransactionImport($bank_account_id, $organization->id, $creator);
+        $import->import($this->importFilePath);
+        foreach($import->failures() as $failure){
+            $this->count += 1;
+            $failure->row(); // row that went wrong
+            $failure->attribute(); // either heading key (if using heading row concern) or column index
+            $failure->errors(); // Actual error messages from Laravel validator
+            $failure->values(); // The values of the row that has failed.
+        }
+        
+        if($this->count > 0){
+            $this->importError = true;
+        }
+
+        if($this->count == 0){
+            $this->importFinished = true;
+        }
+
+    }
+
+    public function importStatus()
+    {
+        if($this->importFinished){
+            $this->importing = false;
+        }
     }
 
     public function getImportBatchProperty()

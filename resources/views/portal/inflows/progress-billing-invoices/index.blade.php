@@ -32,8 +32,6 @@
         <i class="ti ti-archive icon mx-0"></i>
       </a>
       @endcanany
-      
-     
     </div>
   </div>
 @endsection
@@ -41,6 +39,21 @@
 @section('content')
 <div class="container-fluid">
   @widget('progress_billing_invoice')
+  @if(request()->has('daterange') || request()->has('status'))
+  <div class="alert alert-important bg-info-lt alert-dismissible" role="alert" id="alert">
+    <div class="d-flex">
+    <div class="me-1">
+        <i class="ti ti-alert-circle icon"></i>
+        Active Filter: <br>
+        Daterange: {{ request()->daterange }} <br>
+        Status: {{ request()->status }}
+    </div>
+    <div id="error-msg">
+    </div>
+    </div>
+    <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
+  </div>
+  @endif
   <div id="tag_container">
     @include('portal.inflows.progress-billing-invoices.table')
   </div>

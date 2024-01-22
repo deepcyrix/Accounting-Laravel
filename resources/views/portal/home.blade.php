@@ -10,31 +10,31 @@
 
 @section('page-styles')
   <link rel="stylesheet" href="{{ asset('doi/css/styles/interface/contents/avatar.css')}}">
-<link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
-<style>
-  span.verse {
-    font-size: 1.15em;
-  }
-  table.table thead tr th {
-    background: #f4f6fa!important;
-  }
-  table#ar-overview tr th,
-  table#ar-overview tr td {
-    text-align: center;
-  }
-  table#ar-overview td:first-child > div.amount {
-    font-weight: 500;
-  }
-  table#ar-overview .amount {
-    font-size: 1.15em;
-    font-weight: 400;
-  }
-  .dtheader {
-    /* background: #fff !important; */
-    /* color: #1ea1f1 !important; */
-  }
+  <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
+  <style>
+    span.verse {
+      font-size: 1.15em;
+    }
+    table.table thead tr th {
+      background: #f4f6fa!important;
+    }
+    table#ar-overview tr th,
+    table#ar-overview tr td {
+      text-align: center;
+    }
+    table#ar-overview td:first-child > div.amount {
+      font-weight: 500;
+    }
+    table#ar-overview .amount {
+      font-size: 1.15em;
+      font-weight: 400;
+    }
+    .dtheader {
+      /* background: #fff !important; */
+      /* color: #1ea1f1 !important; */
+    }
 
-</style>
+  </style>
 @endsection
 
 @section('content')

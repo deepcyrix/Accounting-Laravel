@@ -2,7 +2,6 @@
 
 use App\Http\Controllers\Account\DeviceController;
 use App\Http\Controllers\Account\ProfileController;
-use App\Http\Controllers\Core\UserController;
 use App\Http\Controllers\Deep\InvitationController;
 use App\Http\Controllers\ForgotPasswordController;
 use App\Http\Controllers\LockScreenController;
@@ -67,9 +66,6 @@ Route::group(['prefix'=>'account', 'as'=>'account.', 'middleware'=> ['auth', 've
         ->name('devices.logoutDevice');
 
     Route::view('security-setting', 'account.core.security-setting')->name('security-setting');
-
-    //Profile Pic
-    Route::get('/user/{uuid}/avatar', [UserController::class, 'retrieve'])->name('users.retrieve');
 
     // Notification Mark Read
     Route::post('/mark-read', [NotificationController::class, 'markRead'])->name('notifications.read');

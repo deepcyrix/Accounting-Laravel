@@ -5,11 +5,11 @@
         <tr>
           <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
           <th class="dtheader">@sortablelink('code','SOID')<x-sorter/></th>
-          <th class="dtheader">@sortablelink('inflow_status_id','Status')<x-sorter/></th>
+          <th class="dtheader">Status</th>
           <th class="dtheader">@sortablelink('customer_id','Customer')<x-sorter/></th>
           <th class="dtheader text-end">@sortablelink('amount', 'Amount(PHP)')<x-sorter/></th>
           <th class="dtheader text-center">@sortablelink('date')<x-sorter/></th>
-          <th class="dtheader text-center">Created At</th>
+          <th class="dtheader text-center">@sortablelink('created_at', 'Created At')<x-sorter/></th>
           <th class="dtheader text-center">Actions</th>
         </tr>
       </thead>
@@ -27,16 +27,16 @@
                 <span class="mt-2 badge badge-outline text-secondary text-capitalize fw-normal fs-6 mb-2">Draft</span>
                 @break
               @case('Sent to client')
-                <span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Sent to client</span>
+                <span class="mt-2 badge badge-outline text-cyan text-capitalize fw-normal fs-6 mb-2">Sent to client</span>
                 @break
               @case('Approved by client')
-                <span class="mt-2 badge badge-outline text-primary text-capitalize fw-normal fs-6 mb-2">Approved by client</span>
+                <span class="mt-2 badge badge-outline text-lime text-capitalize fw-normal fs-6 mb-2">Approved by client</span>
                 @break
               @case('With sales invoice')
-                <span class="mt-2 badge badge-outline text-warning text-capitalize fw-normal fs-6 mb-2">With sales invoice</span>
+                <span class="mt-2 badge badge-outline text-azure text-capitalize fw-normal fs-6 mb-2">With sales invoice</span>
                 @break
               @case('Fulfilled')
-                <span class="mt-2 badge badge-outline text-warning text-capitalize fw-normal fs-6 mb-2">Sales order fulfilled</span>
+                <span class="mt-2 badge badge-outline text-teal text-capitalize fw-normal fs-6 mb-2">Sales order fulfilled</span>
                 @break
               @default
                 <span class="mt-2 badge badge-outline text-info text-capitalize fw-normal fs-6 mb-2">None</span>
@@ -51,7 +51,7 @@
           <td class="text-center">
             {{  date('M d, Y', strtotime($order->date))  }}
           </td>
-          <td class="text-center">{{ $order->created_at->diffForHumans() }}</td>
+          <td class="text-center">{{ $order->created_at?->diffForHumans() }}</td>
           <td class="text-center">
             @if(!$order->deleted_at)
             <!-- Start of Index Actions -->

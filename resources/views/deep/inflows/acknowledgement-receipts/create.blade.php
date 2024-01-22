@@ -51,16 +51,17 @@
                 </div>
               </section>
               <p align="center" style="margin:0 50px; ">&nbsp;</p>
-              <p align="left" style="margin:0 50px; ">Received from <input type="text" name="received_from" placeholder="received from" class="form-control form-control-sm d-inline" style="width: 40%" required> the total amount of <input type="number" step="0.1" min="0" name="amount" data-bind='value: amount' placeholder="amount" class="form-control form-control-sm d-inline" style="width: 33%" required> ( <select class="form-control form-control-sm d-inline" name="bank_id" style="width: 38%">
-                <option selected disabled>Select..</option>
+              <p align="left" style="margin:0 50px; ">Received from <input type="text" name="received_from" placeholder="received from" class="form-control form-control-sm d-inline" style="width: 40%" required>@include('_partials.validation', ['invalid' => 'enter where you received from',])
+              the total amount of <span><input type="number" step="0.1" min="0" name="amount" data-bind='value: amount' placeholder="amount" class="form-control form-control-sm d-inline" style="width: 33%" required>@include('_partials.validation', ['invalid' => 'enter amount'])</span> ( <span><select class="form-control form-control-sm d-inline" name="bank_id" style="width: 38%" required>
+                <option selected value="" disabled>Select Bank...</option>
                 @foreach($banks as $bank)
                   <option value="{{ $bank->id }}">{{ $bank->name }}</option>
                 @endforeach
-              </select> <input type="text" name="branch" placeholder="bank branch" class="form-control form-control-sm d-inline" style="width: 32%"> # <input type="text" name="reference" placeholder="reference number" class="form-control form-control-sm d-inline" style="width: 25%">) received on <input type="date" name="received_date" value="{{ date('Y-m-d') }}" class="form-control form-control-sm d-inline" style="width: 15%" required> representing the payment of: </p>
+              </select>@include('_partials.validation', ['invalid' => 'select your bank'])</span> <span><input type="text" name="branch" placeholder="bank branch" class="form-control form-control-sm d-inline" style="width: 32%" required>@include('_partials.validation', ['invalid' => 'enter bank branch'])</span> <span># <input type="text" name="reference" placeholder="reference number" class="form-control form-control-sm d-inline" style="width: 25%" required>@include('_partials.validation', ['invalid' => 'enter reference#'])</span>) received on <span><input type="date" name="received_date" value="{{ date('Y-m-d') }}" class="form-control form-control-sm d-inline" style="width: 15%" required>@include('_partials.validation', ['invalid' => 'enter the date received on'])</span>representing the payment of: </p>
               <p align="left" style="margin-top: 0; margin-bottom: 0">&nbsp;</p>
-              <p align="left" style="margin-top: 0; margin-bottom: 0; margin-left:75px"> <input type="text" name="terms" placeholder="Write terms.." class="form-control form-control-sm d-inline" style="width: 80%"> </p>
+              <p align="left" style="margin-top: 0; margin-bottom: 0; margin-left:75px"> <input type="text" name="terms" placeholder="Write terms.." class="form-control form-control-sm d-inline" style="width: 80%" required> @include('_partials.validation', ['invalid' => 'enter term'])</p>
               <p align="left" style="margin-top: 0; margin-bottom: 0">&nbsp;</p>
-              <p align="left" style="margin:0 50px; ">for <input type="text" name="purpose" placeholder="Write purpose.." class="form-control form-control-sm d-inline" style="width: 80%"> </p>
+              <p align="left" style="margin:0 50px; ">for <input type="text" name="purpose" placeholder="Write purpose.." class="form-control form-control-sm d-inline" style="width: 80%" required> @include('_partials.validation', ['invalid' => 'enter your purpose'])</p>
               <p align="left" style="margin:0 50px; ">&nbsp;</p>
               <p align="left" style="margin:0 50px; ">&nbsp;</p>
               <p align="left" style="margin:0 50px; ">Received by:</p>
@@ -68,12 +69,14 @@
               <p align="left" style="margin:0 50px; ">_______________________</p>
               <p align="left" style="margin:0 50px; ">
                 <input type="text" name="receiver" placeholder="receiver" class="form-control form-control-sm d-inline" style="width: 25%" required>
+                @include('_partials.validation', ['invalid' => 'enter the receiver'])
               </p>
               <p align="left" style="margin:0 50px; ">
-                <input type="text" name="receiver_position" placeholder="position" class="form-control form-control-sm d-inline" style="width: 25%">
+                <input type="text" name="receiver_position" placeholder="position" class="form-control form-control-sm d-inline" style="width: 25%" required>
+                @include('_partials.validation', ['invalid' => 'enter position'])
               </p>
               <p align="left" style="margin:0 50px; ">&nbsp;</p>
-              <p align="left" style="margin:20px 50px; ">Date Received: <input type="date" name="received_date" value="{{ date('Y-m-d') }}" class="form-control form-control-sm d-inline" style="width: 15%" required></p>
+              <p align="left" style="margin:20px 50px; ">Date Received: <input type="date" name="received_date" value="{{ date('Y-m-d') }}" class="form-control form-control-sm d-inline" style="width: 15%" required>@include('_partials.validation', ['invalid' => 'enter the date received'])</p>
               <font face="Bookman Old Style" size="2">
                 <p align="left" style="margin-top: 0; margin-bottom: 0">&nbsp;</p>
                 <p align="left" style="margin-top: 0; margin-bottom: 0">&nbsp;</p>
@@ -82,7 +85,7 @@
                 <p class="pt-2"> Note: This Acknowledgement Receipt can be used as proof of payment. This document is not valid for claim of Input Taxes.</p>
               </section>
           </div>
-          <div class="row d-flex justify-content-center text-center px-5">
+          <div class="row d-flex justify-content-center text-center px-3">
             @include('_partials.signatories.create-page')
           </div>
         </div>
@@ -90,10 +93,12 @@
       </div>
 
       <div class="col-lg-3">
+        @include('_partials.alert')
         @include('_partials.form-group-buttons', ['hasKnockout' => true, 'removeDraft' => false, 'submitText' => 'Save'])
       </div>
     </div>
   </div>
+@include('_partials.validation-js')
 @endsection
 
 @section('modals')
@@ -125,7 +130,6 @@
 @section('page-scripts')
 @include('_partials.jshelpers.strings')
 @include('_partials.validation-js')
-@include('_partials.validation-js')
 @include('_partials.signatories.create-page-js', [
   'module' => 'acknowledgement-receipts'
 ])
@@ -135,20 +139,7 @@ var AckModel = function() {
     self.amount = ko.observable();
     self.submitForm = function() {
       if(self.amount() > 0){
-        Swal.fire({
-          title: "Are you sure to submit form?",
-          // text: "Confirm to proceed..",
-          icon: "question",
-          showCancelButton: true,
-          confirmButtonText: "Yes, submit!",
-          cancelButtonText: "No, cancel!",
-          reverseButtons: true,
-          }).then(function(result) {
-          if (result.value) {
-            $("#ar-form")[0].submit();
-          } else if (result.dismiss === "cancel") {
-          }
-        });
+        document.getElementById('ar-form').dispatchEvent(new Event('submit'));
       } else {
 var errorToast = `
       <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
@@ -167,21 +158,8 @@ var errorToast = `
     }
 
     self.resetForm = function(){
-      Swal.fire({
-        title: "Are you sure to reset form?",
-        text: "You will lose unsaved changes..",
-        icon: "question",
-        showCancelButton: true,
-        confirmButtonText: "Yes, reset!",
-        cancelButtonText: "No, cancel!",
-        reverseButtons: true,
-        }).then(function(result) {
-        if (result.value) {
           toastr.success('Form Reset!', 'Success!', { "progressBar": true });
-          $("#ar-form")[0].reset();
-        } else if (result.dismiss === "cancel") {
-        }
-      });
+      document.getElementById('ar-form').reset();
     }
 };
 

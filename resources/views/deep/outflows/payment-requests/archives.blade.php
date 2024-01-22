@@ -1,6 +1,6 @@
 @extends('_layouts.deep')
 
-@section('title', 'Payment Requests')
+@section('title', 'Archived Payment Requests')
 
 @section('vendor-styles')
 <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
@@ -81,7 +81,7 @@ message="Do you really want to restore the selected entries?" button="Restore">
 @endsection
 
 @section('vendor-scripts')
-
+<script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script>
 @endsection
 
 @section('page-scripts')

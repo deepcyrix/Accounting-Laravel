@@ -250,18 +250,14 @@ class Invoice extends Model
         return $this->belongsTo(User::class);
     }
 
-    /**Start Custom Events here */
-    public function uploaded()
+    /**Start Custom Events here for observer*/
+    protected $observables = ['received'];
+    
+    public function received()
     {
-        $this->fireModelEvent('uploaded');
+        $this->fireModelEvent('received');
     }
-
-    public function submitted()
-    {
-        $this->fireModelEvent('submitted');
-    }
-
-    /**End Custom Events here */
+    /**End Custom Events here for observer*/
     public function getTableName()
     {
         return $this->category . '_' . $this->getTable();

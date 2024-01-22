@@ -1,4 +1,4 @@
-@extends('_layouts.deep')
+@extends('_layouts.deep-header')
 
 @section('title', 'Dashboard')
 
@@ -10,32 +10,78 @@
 
 @section('page-styles')
   <link rel="stylesheet" href="{{ asset('doi/css/styles/interface/contents/avatar.css')}}">
-<style>
-  .cc-widget {
-    position: relative;
-  }
-  .cc-widget > i {
-    font-size: 4rem;
-    position: absolute;
-    bottom: 0px;
-    right: 0px;
-  }
-  a.app-item:hover {
-    border: 1px solid var(--tblr-primary);
-  }
-</style>
+  <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
+  <style>
+    span.verse {
+      font-size: 1.15em;
+    }
+    table.table thead tr th {
+      background: #f4f6fa!important;
+    }
+    table#ar-overview tr th,
+    table#ar-overview tr td {
+      text-align: center;
+    }
+    table#ar-overview td:first-child > div.amount {
+      font-weight: 500;
+    }
+    table#ar-overview .amount {
+      font-size: 1.15em;
+      font-weight: 400;
+    }
+    .dtheader {
+      /* background: #fff !important; */
+      /* color: #1ea1f1 !important; */
+    }
+
+  </style>
 @endsection
 
 @section('content')
   <div class="container-fluid">
     <div class="row">
-      <div class="col-3">
-        {{-- <div class="card"> --}}
-          {{-- <div class="card-body"> --}}
-            <h2>Hi, <b>{{ auser()->first_name }}!</b></h2>
-            @include('portal.timezone')
-          {{-- </div> --}}
-        {{-- </div> --}}
+      <div class="dashboard-heading pb-3">
+        <div class="d-flex justify-content-between">
+          <div>
+            <h1 class="greeting mb-0">{{ greetings() }}, {{ auser()->first_name }}</h1>
+            <span class="date">{{ date('d F') }},</span> <span class="day">{{ date('l') }}</span>
+          </div>
+          <div class="time">
+            <h1 class="mb-0">
+              {{ date('h:i A') }}
+            </h1>
+            <span class="country float-end">Philippines</span>
+          </div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-lg-3">
+          <div class="card mb-3">
+            <div class="card-body py-4">
+              <h2 class="greeting mb-3">Welcome to {{ env('APP_NAME') }}, {{ auser()->first_name }}!</h2>
+              <span class="verse">{{ quote()  }}</span>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-9">
+          <div id="overview-widgets" class="row mb-1">
+            <div class="col-lg-12 mb-3">
+              <div class="card">
+                <div class="card-body">
+                  <div class="empty">
+                    <div class="mb-2">
+                      <img src="{{ asset('doi/assets/illustrations/coming-soon.png') }}" height="150" alt="">
+                    </div>
+                    <p class="empty-title">Coming Soon</p>
+                    <p class="empty-subtitle">
+                      Stay tuned for upcoming features!
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </div>

@@ -46,7 +46,7 @@
           <td>
             {{ date('M d, Y', strtotime($item->received_date)) }}
           </td>
-          <td class="text-center">{{ $item->created_at->diffForHumans() }}</td>
+          <td class="text-center">{{ $item->created_at?->diffForHumans() }}</td>
           <td class="text-center">
             @if(!$item->deleted_at)
             <!-- Start of Index Actions -->

@@ -17,11 +17,11 @@
           <option value="all">All status</option>
           @if(Arr::isAssoc($listedStatus))
           @foreach ($listedStatus as $key => $value)
-            <option value="{{ $key }}">{{ $value }}</option>
+            <option value="{{ $key }}" @selected($key == request('status'))>{{ $value }}</option>
           @endforeach
           @else
           @foreach ($listedStatus as $status)
-            <option value="{{ $status }}">{{ $status }}</option>
+            <option value="{{ $status }}" @selected($status == request('status'))>{{ $status }}</option>
           @endforeach
           @endif
         </select>

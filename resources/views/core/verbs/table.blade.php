@@ -15,7 +15,7 @@
           <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $verb->id }}">
           </td>
           <td>{{ $verb->name }}</td>
-          <td class="text-center">{{ $verb->created_at->diffForHumans() }}</td>
+          <td class="text-center">{{ $verb->created_at?->diffForHumans() }}</td>
           <td class="text-center">
             <span class="text-nowrap">
               <a class="me-1 update-record" data-id="{{ $verb->id }}" data-bs-toggle="offcanvas" href="#add-verb" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
@@ -58,4 +58,4 @@
       {!! $verbs->render() !!}
     </div>
 </div>
-  
+

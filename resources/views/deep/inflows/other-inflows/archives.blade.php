@@ -1,6 +1,6 @@
 @extends('_layouts.deep')
 
-@section('title', 'Other Inflow')
+@section('title', 'Archived Other Inflow')
 
 @section('vendor-styles')
 <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
@@ -81,7 +81,6 @@ message="Do you really want to restore the selected entries?" button="Restore">
 @endsection
 
 @section('vendor-scripts')
-
 @endsection
 
 @section('page-scripts')

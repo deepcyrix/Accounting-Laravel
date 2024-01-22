@@ -17,20 +17,19 @@
       @can('create paymentrequests')
       <a href="{{ route('deep.payment-requests.create') }}" class="btn btn-primary store-record">
         <i class="ti ti-plus icon"></i>
-        New Payment Request
+        New
       </a>
       @endcan
-      @canany(['delete paymentrequests','restore paymentrequests','permanent-delete paymentrequests'])
-      <a href="{{ route('deep.payment-requests.archives') }}" class="btn btn-outline-primary">
-        <i class="ti ti-archive icon"></i>
-        Archive
-      </a>
-      @endcanany
       @canany(['batch-delete paymentrequests','export paymentrequests'])
       @include('_partials.drop-actions', ['xlxs' => route('deep.reports.pr-xlsx')])
       @endcanany
-      <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon ms-1"></i>
+      <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon mx-0"></i>
       </a>
+      @canany(['delete paymentrequests','restore paymentrequests','permanent-delete paymentrequests'])
+      <a href="{{ route('deep.payment-requests.archives') }}" class="btn btn-outline-primary">
+        <i class="ti ti-archive icon mx-0"></i>
+      </a>
+      @endcanany
     </div>
   </div>
 @endsection
@@ -79,7 +78,7 @@
 @endsection
 
 @section('vendor-scripts')
-
+<script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script>
 <script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
 <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
 @endsection

@@ -51,7 +51,7 @@
               <i class="ti ti-address-book"></i>
             </a>
           </td>
-          <td class="text-center">{{ $record->created_at->diffForHumans() }}</td>
+          <td class="text-center">{{ $record->created_at?->diffForHumans() }}</td>
           <td class="text-center">
             <span class="text-nowrap">
               <a class="me-1 update-record update-vendorx" data-id="{{ $record->id }}" data-bs-toggle="modal" data-bs-target="#modal-vendor-create"><i class="ti ti-edit"></i>

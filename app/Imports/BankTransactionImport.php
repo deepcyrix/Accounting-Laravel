@@ -6,15 +6,50 @@ use App\Models\Banking\BankAccount;
 use App\Models\Banking\BankBalance;
 use App\Models\Banking\BankTransaction;
 use Carbon\Carbon;
+use Maatwebsite\Excel\Validators\Failure;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Maatwebsite\Excel\Concerns\Importable;
+use Maatwebsite\Excel\Concerns\SkipsEmptyRows;
+use Maatwebsite\Excel\Concerns\SkipsOnFailure;
+use Maatwebsite\Excel\Concerns\SkipsFailures;
 use Maatwebsite\Excel\Concerns\ToModel;
+use Maatwebsite\Excel\Concerns\WithBatchInserts;
 use Maatwebsite\Excel\Concerns\WithChunkReading;
+use Maatwebsite\Excel\Concerns\WithCustomValueBinder;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
+use Maatwebsite\Excel\Concerns\WithUpserts;
+use Maatwebsite\Excel\Concerns\WithValidation;
+use Maatwebsite\Excel\DefaultValueBinder;
+use PhpOffice\PhpSpreadsheet\Cell\Cell;
+use PhpOffice\PhpSpreadsheet\Cell\DataType;
+use PhpOffice\PhpSpreadsheet\Shared\Date;
 
-class BankTransactionImport implements ToModel, WithHeadingRow, WithChunkReading
+class BankTransactionImport extends DefaultValueBinder implements ToModel, WithHeadingRow,SkipsEmptyRows,WithUpserts,WithValidation,SkipsOnFailure,WithCustomValueBinder,WithChunkReading,WithBatchInserts
 {
+    use Importable;
+    use SkipsFailures;
+
     public $bank_account_id;
     public $organization_id;
     public $creator_id;
+
+    // set the preferred date format
+    private $date_format = 'Y-m-d';
+
+    // set the columns to be formatted as dates
+    // Specify the cell location not column name
+    private $date_columns = ['C'];
+
+    // bind date formats to column defined above
+    public function bindValue(Cell $cell, $value)
+    {
+        if (in_array($cell->getColumn(), $this->date_columns)) {
+            $cell->setValueExplicit(Date::excelToDateTimeObject($value)->format($this->date_format), DataType::TYPE_STRING);
+            return true;
+        }
+        // else return default behavior
+        return parent::bindValue($cell, $value);
+    }
 
     public function __construct($bank_account_id, $organization_id, $creator_id)
     {
@@ -22,6 +57,21 @@ class BankTransactionImport implements ToModel, WithHeadingRow, WithChunkReading
         $this->bank_account_id = $bank_account_id;
         $this->organization_id = $organization_id;
         $this->creator_id = $creator_id;
+    }
+
+    public function rules(): array
+    {
+        return [
+            'transaction_date' => ['required','date'],
+            'description' => ['required','max:255','string'],
+            'withdrawal' => ['nullable','numeric'],
+            'deposit' =>  ['nullable','numeric'],
+            'vat_output'=> ['nullable','numeric'],
+            'vat_input' => ['nullable','numeric'],
+            'remarks'=> ['nullable','string','max:255'],
+            'reference'=> ['nullable','string','max:255'],
+            'balance'=> ['required','numeric']
+        ];
     }
 
     public function model(array $row)
@@ -34,13 +84,8 @@ class BankTransactionImport implements ToModel, WithHeadingRow, WithChunkReading
         $bankTransaction = BankTransaction::where('organization_id', $this->organization_id)
             ->where('code', '=', $row['code'])->first();
 
-        if (is_numeric($row['transaction_date'])) {
-            //Converts Numeric into date
-            $requestDate = Carbon::instance(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($row['transaction_date']));
-        } else {
-            // Assuming it's a string date representation
-            $requestDate = Carbon::parse($row['transaction_date']);
-        }
+        // Assuming it's a string date representation
+        $requestDate = Carbon::parse($row['transaction_date']);
 
         $runningEntry = BankBalance::accountWide($this->bank_account_id)
             ->dateWide($requestDate) //get runing entry by date
@@ -70,43 +115,61 @@ class BankTransactionImport implements ToModel, WithHeadingRow, WithChunkReading
                 ]
             );
         }
-
-        if ($bankTransaction) {
-            $bankTransaction->date = $requestDate;
-            $bankTransaction->desc = $row['description'];
-            $bankTransaction->withdrawal = intval($row['withdrawal']) ?? null;
-            $bankTransaction->deposit = intval($row['deposit']) ?? null;
-            $bankTransaction->balance = $row['balance'];
-            $bankTransaction->vat_input = $row['vat_input'] != null ? $row['vat_input'] : null;
-            $bankTransaction->vat_output = $row['vat_output'] != null ? $row['vat_output'] : null;
-            $bankTransaction->remarks = $row['remarks'];
-            $bankTransaction->reference = $row['reference'];
-            $bankTransaction->bank_account_id = $this->bank_account_id;
-            // $bankTransaction->source_doc = $row['Source Doc'];
-            $bankTransaction->creator_id = $this->creator_id;
-            $bankTransaction->save();
-        } else {
-            $bankTransaction = new BankTransaction([
-                'date' => $requestDate,
-                'desc' => $row['description'],
-                'withdrawal' => $row['withdrawal'],
-                'deposit' => $row['deposit'],
-                'vat_input' => $row['vat_input'],
-                'vat_output' => $row['vat_output'],
-                'reference' => $row['reference'],
-                'remarks' => $row['remarks'],
-                'balance' => $row['balance'],
-                // 'bank_account_id' => $this->users[$row['user']]
-                'bank_account_id' => $this->bank_account_id,
-                'creator_id' => $this->creator_id,
-            ]);
+        if($runningEntry){
+            $runningEntry->balance = $row['balance'];
+            $runningEntry->save();
         }
+
+        if(!$bankTransaction){
+            $bankTransaction = new BankTransaction();
+            ////////////////////////////////////
+            ///// generated Code from Model ////
+            ////////////////////////////////////
+            $lastTransaction = BankTransaction::
+                whereDate('date', $bankTransaction->date)
+                ->where('bank_account_id', $bankTransaction->bank_account_id)
+                ->orderByDesc('level')
+                ->first();
+            // If there's a transaction on the same date, increment the level; otherwise, set level to 1
+            if ($lastTransaction) {
+                $bankTransaction->level = $lastTransaction->level + 1;
+            } else {
+                $bankTransaction->level = 1;
+            }
+            $num = BankTransaction::where('bank_account_id', $bankTransaction->bank_account_id)->max('id') + 1;
+            $bankTransaction->code = $bankTransaction->bankAccount?->bank?->alias . substr(decrypt($bankTransaction->bankAccount?->account_number), -4) . $bankTransaction->bankAccount?->currency_code . str_pad($num, 7, '0', STR_PAD_LEFT);
+        }
+        $bankTransaction->date = $requestDate;
+        $bankTransaction->desc = $row['description'];
+        $bankTransaction->withdrawal = intval($row['withdrawal']) ?? null;
+        $bankTransaction->deposit = intval($row['deposit']) ?? null;
+        $bankTransaction->balance = $row['balance'];
+        $bankTransaction->vat_input = $row['vat_input'] != null ? $row['vat_input'] : null;
+        $bankTransaction->vat_output = $row['vat_output'] != null ? $row['vat_output'] : null;
+        $bankTransaction->remarks = $row['remarks'];
+        $bankTransaction->reference = $row['reference'];
+        $bankTransaction->bank_account_id = $this->bank_account_id;
+        // $bankTransaction->source_doc = $row['Source Doc'];
+        $bankTransaction->creator_id = $this->creator_id;
+
+        $bankTransaction->organization_id = $this->organization_id;
+        $bankTransaction->save();
 
         return $bankTransaction;
     }
 
     public function chunkSize(): int
     {
-        return 5000;
+        return 1000;
+    }
+
+    public function batchSize(): int
+    {
+        return 1000;
+    }
+
+    public function uniqueBy()
+    {
+        return 'code';
     }
 }

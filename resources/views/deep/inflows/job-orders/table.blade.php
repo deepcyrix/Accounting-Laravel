@@ -5,11 +5,11 @@
         <tr>
           <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
           <th class="dtheader">@sortablelink('code','JOID')<x-sorter/></th>
-          <th class="dtheader">@sortablelink('inflow_status_id','Status')<x-sorter/></th>
+          <th class="dtheader">Status</th>
           <th class="dtheader">@sortablelink('customer_id','Customer')<x-sorter/></th>
           <th class="dtheader text-end">@sortablelink('amount', 'Amount(PHP)')<x-sorter/></th>
           <th class="dtheader text-center">@sortablelink('date')<x-sorter/></th>
-          <th class="dtheader text-center">Created At</th>
+          <th class="dtheader text-center">@sortablelink('created_at', 'Created At')<x-sorter/></th>
           <th class="dtheader text-center">Actions</th>
         </tr>
       </thead>
@@ -27,23 +27,23 @@
                 <span class="mt-2 badge badge-outline text-secondary text-capitalize fw-normal fs-6 mb-2">Draft</span>
                 @break
               @case('Sent to client')
-                <span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Sent to client</span>
+                <span class="mt-2 badge badge-outline text-cyan text-capitalize fw-normal fs-6 mb-2">Sent to client</span>
                 @break
               @case('Approved by client')
-                <span class="mt-2 badge badge-outline text-primary text-capitalize fw-normal fs-6 mb-2">Approved by client</span>
+                <span class="mt-2 badge badge-outline text-lime text-capitalize fw-normal fs-6 mb-2">Approved by client</span>
                 @break
               @case('With service invoice')
-                <span class="mt-2 badge badge-outline text-warning text-capitalize fw-normal fs-6 mb-2">With service invoice</span>
+                <span class="mt-2 badge badge-outline text-azure text-capitalize fw-normal fs-6 mb-2">With service invoice</span>
                 @break
               @case('Served')
-                <span class="mt-2 badge badge-outline text-warning text-capitalize fw-normal fs-6 mb-2">Job order served</span>
+                <span class="mt-2 badge badge-outline text-teal text-capitalize fw-normal fs-6 mb-2">Job order served</span>
                 @break
               @default
                 <span class="mt-2 badge badge-outline text-info text-capitalize fw-normal fs-6 mb-2">None</span>
             @endswitch
           </td>
           <td>
-            {{ $jo->customer ? ucwords($jo->customer?->entry) : '-' }}
+            {{ ucwords($jo->customer?->entry ?? '-') }}
           </td>
           <td style="max-width: 300px;" class="text-end">
             {{ accting_format($jo->amount) }}
@@ -51,7 +51,7 @@
           <td class="text-center">
             {{  date('M d, Y', strtotime($jo->date))  }}
           </td>
-          <td class="text-center">{{ $jo->created_at->diffForHumans() }}</td>
+          <td class="text-center">{{ $jo->created_at?->diffForHumans() }}</td>
           <td class="text-center">
             @if(!$jo->deleted_at)
             <!-- Start of Index Actions -->

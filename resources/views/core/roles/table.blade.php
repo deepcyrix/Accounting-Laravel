@@ -19,7 +19,7 @@
             <td>{{ $role->id }}</td>
             <td>{{ $role->name }}</td>
             <td>{{ $role->organization?->name }}</td>
-            <td>{{ $role->created_at->diffForHumans() }}</td>
+            <td>{{ $role->created_at?->diffForHumans() }}</td>
             <td>
               <span class="text-nowrap">
                 <a class="me-1 update-record" href=" {{ route('core.roles.edit', $role->id) }}"><i class="ti ti-edit"></i>

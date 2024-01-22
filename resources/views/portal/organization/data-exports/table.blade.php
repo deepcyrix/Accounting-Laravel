@@ -37,7 +37,7 @@
           <td>
             {{ formatBytes($exp->filesize) }}
           </td>
-          <td class="text-center">{{ $exp->created_at->diffForHumans() }}</td>
+          <td class="text-center">{{ $exp->created_at?->diffForHumans() }}</td>
           <td class="text-center">
             <a class="me-1 delete-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.organization.data-management.destroy', $exp->id) }}"><i class="ti ti-trash"></i>
             </a>

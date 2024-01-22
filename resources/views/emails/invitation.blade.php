@@ -254,7 +254,7 @@
                               <table class="row" cellspacing="0" cellpadding="0">
                                 <tr>
                                   <td class="col msg-2" align="left">
-                                    <h3>Dear {{ $details->first_name }},</h3>
+                                    <h3>Dear {{ $details->first_name ?? $details->email ?? 'Maxima User' }},</h3>
                                     <p>You have been invited to {{ env('APP_NAME') }}!</p>
 
                                     <p>Kindly click the button link below to start setting up your account.</p>

@@ -43,7 +43,7 @@
             @endswitch
           </td>
           <td>
-            {{ $order->customer ? ucwords($order->customer?->entry) : '-' }}
+            {{ ucwords($order->customer?->entry ?? '-') }}
           </td>
           <td style="max-width: 300px;" class="text-end">
             {{ accting_format($order->amount) }}
@@ -51,7 +51,7 @@
           <td class="text-center">
             {{  date('M d, Y', strtotime($order->date))  }}
           </td>
-          <td class="text-center">{{ $order->created_at->diffForHumans() }}</td>
+          <td class="text-center">{{ $order->created_at?->diffForHumans() }}</td>
           <td class="text-center">
             @if(!$order->deleted_at)
             <!-- Start of Index Actions -->

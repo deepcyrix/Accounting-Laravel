@@ -633,7 +633,6 @@ class ExcelController extends Controller
                 'Tax Purpose' => $pri->purpose,
                 'Tax Type' => $pri->input_tax_type ? inputTaxType($pri->input_tax_type) : '-',
                 'Tax Amount' => $pri->input_tax ?? '-',
-                // 'Attachment' => route('deep.payment-request-items.retrieve', $pri->uuid),
 
                 'Budget Item' => null,
                 'Purpose' => null,
@@ -642,15 +641,6 @@ class ExcelController extends Controller
                 'Creator' => $pr->creator->full_name,
                 'Date Drafted' => $pr->drafted_date ? date('m/d/Y H:i:s', strtotime($pr->drafted_date)) : null,
                 'Date Submitted' => $pr->submitted_date ? date('m/d/Y H:i:s', strtotime($pr->submitted_date)) : null,
-
-                // 'Reviewer' => $pr->reviewer ? $pr->reviewer->full_name : null,
-                // 'Date Reviewed' => $pr->reviewed_date ? date('m/d/Y H:i:s', strtotime($pr->reviewed_date)) : null,
-                // 'Review Notes' => $pr->review_notes ?? null,
-
-                // 'Approver' => $pr->approver ? $pr->approver->full_name : null,
-                // 'Date Approved' => $pr->approved_date ? date('m/d/Y H:i:s', strtotime($pr->approved_date)) : null,
-                // 'Date Rejected' => $pr->rejected_date ? date('m/d/Y H:i:s', strtotime($pr->rejected_date)) : null,
-                // 'Decline Reason' => $pr->decline_reason ?? null,
 
                 'Created At' => date('m/d/Y H:i A', strtotime($pri->created_at)),
                 'Last Update' => date('m/d/Y H:i A', strtotime($pri->updated_at)),

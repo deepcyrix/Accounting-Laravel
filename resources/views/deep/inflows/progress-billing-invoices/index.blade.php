@@ -17,22 +17,21 @@
       @can('create invoices')
       <a href="{{ route('deep.progress-billing-invoices.create') }}" id="create-btn" class="btn btn-primary store-record">
         <i class="ti ti-plus icon"></i>
-        New Progress Billing Invoice
+        New
       </a>
       @endcan
-      @canany(['delete invoices','restore invoices','permanent-delete invoices'])
-      <a id="archive-btn" href="{{ route('deep.progress-billing-invoices.archives') }}" class="btn btn-outline-primary">
-        <i class="ti ti-archive icon"></i>
-        Archive
-      </a>
-      @endcanany
       @canany(['batch-delete invoices','export invoices'])
       @include('_partials.drop-actions', [
         'xlxs' => route('deep.reports.invoices-xlsx')
       ])
       @endcanany
-      <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon ms-1"></i>
+      <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon mx-0"></i>
       </a>
+      @canany(['delete invoices','restore invoices','permanent-delete invoices'])
+      <a id="archive-btn" href="{{ route('deep.progress-billing-invoices.archives') }}" class="btn btn-outline-primary">
+        <i class="ti ti-archive icon mx-0"></i>
+      </a>
+      @endcanany
     </div>
   </div>
 @endsection
@@ -40,6 +39,21 @@
 @section('content')
 <div class="container-fluid">
   @widget('progress_billing_invoice')
+  @if(request()->has('daterange') || request()->has('status'))
+  <div class="alert alert-important bg-info-lt alert-dismissible" role="alert" id="alert">
+    <div class="d-flex">
+    <div class="me-1">
+        <i class="ti ti-alert-circle icon"></i>
+        Active Filter: <br>
+        Daterange: {{ request()->daterange }} <br>
+        Status: {{ request()->status }}
+    </div>
+    <div id="error-msg">
+    </div>
+    </div>
+    <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
+  </div>
+  @endif
   <div id="tag_container">
     @include('deep.inflows.progress-billing-invoices.table')
   </div>

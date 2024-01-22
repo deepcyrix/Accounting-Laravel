@@ -755,141 +755,8 @@
                     <i class="ti ti-plus fs-3 me-1"></i> Create Invoice
                   </a> --}}
                 </div>
-
-                <div class="table-responsive">
-                  <table id="tbl-billing-payment" class="table card-table text-nowrap table-bordered">
-                    <thead>
-                      <tr class="sub-tblheader">
-                        <th>INVID</th>
-                        <th>Category</th>
-                        <th>Invoice Date</th>
-                        <th>Invoice Due Date</th>
-                        <th>Invoice Status</th>
-                        <th class="text-end">Paid to Date</th>
-                        <th class="text-end">Outstanding Balance</th>
-                        <th class="text-center">Aging Days</th>
-                      </tr>
-                    </thead>
-                    <tbody id="entitybody">
-                      @php
-                        $totalPtd = 0;
-                        $totalOb = 0;
-                      @endphp
-                      @forelse ($allInvoices->where('status','!=','Draft') as $inv)
-                        @php
-                          $totalPtd += $inv['invoice']?->ptd;
-                          $totalOb += $inv['invoice']?->balance;
-                        @endphp
-                        @php
-                          $route = 'sales-invoices';
-                          if($inv['invoice']?->category == 'service'){
-                            $route = 'service-invoices';
-                          }
-                        @endphp
-                        <tr>
-                          <td><a href="{{ route(userSide().".$route.show",encrypt($inv['invoice']?->code)) }}" target="_blank">{{ $inv['invoice']?->code }}</a></td>
-                          <td class="text-center">{{ $inv['invoice']?->category }}</td>
-                          <td class="text-center">{{ date('M d, Y', strtotime($inv['invoice']?->inv_date)) }}</td>
-                          <td class="text-center">{{ date('M d, Y', strtotime($inv['invoice']?->due_date)) }}</td>
-                          <td>
-                            @switch($inv['status'])
-                              @case('Sent to client')
-                                <span class="badge badge-outline text-success text-capitalize fw-normal fs-6">Sent to client</span>
-                                @break
-                              @case('Partially collected')
-                                <span class="badge badge-outline text-primary text-capitalize fw-normal fs-6">Partially collected</span>
-                                @break
-                              @case('Fully collected')
-                                <span class="badge badge-outline text-warning text-capitalize fw-normal fs-6">{{ $inv['invoice']->tax_code_id? 'Tax Certificate Receivable': 'Fully collected'}}</span>
-                                @break
-                              @case('Tax certificate on-hand')
-                                <span class="badge badge-outline text-warning text-capitalize fw-normal fs-6">Tax certificate on-hand</span>
-                                @break
-                              @default
-                                <span class="badge badge-outline text-info text-capitalize fw-normal fs-6">Draft</span>
-                            @endswitch
-                            {{-- <span class="badge badge-outline text-success text-capitalize fw-normal fs-6">
-                              {{ $term['status'] }}
-                            </span> --}}
-                          </td>
-                          <td class="text-end">
-                            {{ $inv['invoice']?->ptd }}
-                          </td>
-                          <td class="text-end">{{ $inv['invoice']?->balance }}</td>
-                          <td class="text-center">
-                            @if ($inv['status'] == 'Fully collected' || $inv['status'] == 'Tax certificate on-hand')
-                              <span class="badge badge-link bg-green-lt text-capitalize fw-normal fs-6">Fully Paid</span>
-                            @else
-                              {{ daysPastDue($inv['invoice']?->due_date, date('Y-m-d')) ?? 0 }}
-                            @endif
-                          </td>
-                        </tr>
-                      @empty
-                        <tr>
-                          <td colspan="10">
-                            @include('portal.organization.master-lists.projects.empty-table')
-                          </td>
-                        </tr>
-                      @endforelse
-
-                      {{-- ====== If empty: =======
-                      <tr>
-                        <td colspan="10">
-                          @include('portal.organization.master-lists.projects.empty-table')
-                        </td>
-                      </tr>
-                       ====== If empty end ==== --}}
-                    </tbody>
-                    <!-- <tbody class="total-billed">
-                      @php
-                        $textClass = 'text-muted';
-                        if ($totalPercent == 0) {
-                            $textClass = 'text-muted';
-                        } elseif ($totalPercent > 0.01 && $totalPercent <= 99.99) {
-                            $textClass = 'text-yellow';
-                        }
-                        elseif ($totalPercent >= 100) {
-                            $textClass = 'text-green';
-                        }
-                      @endphp
-                      <tr>
-                        <th></th>
-                        <th></th>
-                        <th></th>
-                        <th></th>
-                        <th></th>
-                        <th class="text-muted text-end">{{ $totalPtd }}</th>
-                        <th class="text-muted text-end pe-2">{{ $totalOb }}</th>
-                        <th></th>
-                      </tr>
-                    </tbody> -->
-                    <tbody class="draft-section">
-                      @foreach($allInvoices->where('status','Draft') as $inv)
-                      @php
-                        $route = 'sales-invoices';
-                        if($inv['invoice']?->category == 'service'){
-                          $route = 'service-invoices';
-                        }
-                      @endphp
-                      <tr>
-                        <td><a href="{{ route(userSide().".$route.show",encrypt($inv['invoice']?->code)) }}" target="_blank">{{ $inv['invoice']?->code }}</a></td>
-                        <td class="text-muted text-center">{{ $inv['invoice']?->category }}</td>
-                        <td class="text-muted text-center">{{ date('M d, Y', strtotime($inv['invoice']?->inv_date)) }}</td>
-                        <td class="text-muted text-center">{{ date('M d, Y', strtotime($inv['invoice']?->due_date)) }}</td>
-                        <td><span class="badge badge-outline text-muted text-capitalize fw-normal fs-6">{{ $inv['status'] }}</span></td>
-                        <td class="text-end"><span class="badge badge-link bg-pink-lt text-capitalize fw-normal fs-6">Unbilled</span>
-                        </td>
-                        <td class="text-end">
-                          <span class="badge badge-link bg-pink-lt text-capitalize fw-normal fs-6">Unbilled</span>
-                        </td>
-                        <td class="text-center">
-                          <span class="badge badge-link bg-pink-lt text-capitalize fw-normal fs-6">Unbilled</span>
-                        </td>
-                      </tr>
-                      @endforeach
-                    </tbody>
-                  </table>
-                  @include('_partials.tables.table-pagination')
+                <div id="tag_container">
+                  @include('portal.organization.master-lists.projects.table-invoice-show')
                 </div>
               </div>
             </div>
@@ -1330,6 +1197,8 @@
 @section('page-scripts')
 @include('_partials.validation-js')
 @include('_partials.modals.delete-js')
+@include('_partials.tables.ajax-table-js')
+@include('_partials.forms.search-js')
 <script src="{{ asset('libs/litepicker/dist/litepicker.js') }}"></script>
 <script src="{{ asset ('doi/js/scripts/forms/form-elements.js')}}"></script>
 <script type="text/javascript">

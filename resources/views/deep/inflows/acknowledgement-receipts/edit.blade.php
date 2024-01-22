@@ -42,17 +42,18 @@
   <div class="container-fluid px-4">
     <div class="row">
       <div class="col-lg-9 mb-3">
-        <form class="needs-validation source-item py-sm-1" novalidate id="ar-form" action="{{ route('deep.acknowledgement-receipts.update', encrypt($receipt->code)) }}" method="POST" enctype="multipart/form-data">
+        <div class="row">
+          <div class="card" id="form-printable">
+            <form class="needs-validation source-item py-sm-1" novalidate id="ar-form" action="{{ route('deep.acknowledgement-receipts.update', encrypt($receipt->code)) }}" method="POST" enctype="multipart/form-data">
           @csrf
           @method('PATCH')
-        <div class="card" id="form-printable">
           <div class="card-body px-4">
             @include('_partials.displays.org-info', ['organization' => $organization])
               <section id="doc-header" class="text-center pb-3">
                 <h1 class="doc-title">ACKNOWLEDGEMENT RECEIPT</h1>
                 <div id=""><strong>AR No. <u>{{ $receipt->code }}</u></strong></div>
               </section>
-              <p align="left" style="margin:0 50px; ">Received from <input type="text" name="received_from" value="{{ $receipt->received_from }}" placeholder="received from" class="form-control form-control-sm d-inline" style="width: 40%" required> the total amount of <input type="number" step="0.1" min="0" name="amount" data-bind='value: amount' placeholder="amount" class="form-control form-control-sm d-inline" style="width: 33%" required> ( <select class="form-control form-control-sm d-inline" name="bank_id" style="width: 38%">
+                  <p align="left" style="margin:0 50px; ">Received from <input type="text" name="received_from" value="{{ $receipt->received_from }}" placeholder="received from" class="form-control form-control-sm d-inline" style="width: 40%" required>@include('_partials.validation', ['invalid' => 'enter where you received from',]) the total amount of <input type="number" step="0.1" min="0" name="amount" data-bind='value: amount' placeholder="amount" class="form-control form-control-sm d-inline" style="width: 33%" required> ( <select class="form-control form-control-sm d-inline" name="bank_id" style="width: 38%">
                 <option selected disabled>Select..</option>
                 @foreach($banks as $bank)
                   <option value="{{ $bank->id }}" {{ $bank->id == $receipt->bank_id? 'selected':'' }}>{{ $bank->name }}</option>
@@ -82,27 +83,22 @@
                 <p class="pt-2"> Note: This Acknowledgement Receipt can be used as proof of payment. This document is not valid for claim of Input Taxes.</p>
               </section>
           </div>
-          <div class="row d-flex justify-content-center text-center px-5">
+              <div class="row d-flex justify-content-center text-center px-2">
             @include('_partials.signatories.create-page')
           </div>
-        </div>
         </form>
       </div>
+          </div>
+
+        </div>
 
       <div class="col-lg-3">
-        <div class="card border-0 mb-3">
-          <div class="card-body row m-1">
-            <div class="col-12">
-              <div class="d-grid gap-2">
-                <button class="btn btn-outline-primary" data-bind='click: submitForm'><i class="ti ti-send icon"></i> <span data-bs-toggle="tooltip" title="Save Acknowledgement Receipt" data-bs-placement="top">Update</span></button>
-                <button data-bind='click: resetForm' class="btn btn-outline-pink"><i class="ti ti-refresh icon"></i> <span>Reset Form</span></button>
-              </div>
-            </div>
-          </div>
-        </div>
+        @include('_partials.alert')
+        @include('_partials.form-group-buttons', ['hasKnockout' => true, 'removeDraft' => false, 'submitText' => 'Update'])
       </div>
     </div>
   </div>
+@include('_partials.validation-js')
 @endsection
 
 @section('modals')
@@ -133,7 +129,6 @@
 
 @section('page-scripts')
 @include('_partials.jshelpers.strings')
-@include('_partials.validation-js')
 @include('_partials.validation-js')
 @include('_partials.signatories.edit-page-js', [
   'module' => 'acknowledgement-receipts',
