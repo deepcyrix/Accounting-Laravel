@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Banking\BankTransaction;
 use App\Models\Customer;
 use App\Models\DefaultSignatory;
+use App\Models\Funds\FundTransaction;
 use App\Models\Inflows\AcknowledgementReceipt;
 use App\Models\Inflows\ContractTerm;
 use App\Models\Inflows\Invoice;
@@ -295,6 +296,34 @@ class InterfaceController extends Controller
         $type = true;
         if (!$transaction) {
             $transaction = BankTransaction::accountWide($bank_account_id)
+            ->where('date', '<=', $date)
+            ->orderBy('date', 'desc')
+            ->orderBy('level', 'desc')
+            ->first();
+            $type = false;
+        }
+
+        return response()->json([
+            'transaction' => $transaction,
+            'type' => $type,
+        ]);
+    }
+    
+    public function getFundingPreviousBalance($fund_account_id, $date, $code = null)
+    {
+        $decipher = null;
+        if ($code) {
+            $decipher = decrypt($code);
+        }
+        $transaction = FundTransaction::accountWide($fund_account_id)
+            ->where('code', $decipher)
+            ->where('date', '<=', $date)
+            ->orderBy('date', 'desc')
+            ->orderBy('level', 'desc')
+            ->first();
+        $type = true;
+        if (!$transaction) {
+            $transaction = FundTransaction::accountWide($fund_account_id)
             ->where('date', '<=', $date)
             ->orderBy('date', 'desc')
             ->orderBy('level', 'desc')

@@ -26,6 +26,7 @@ class FundTransaction extends Model
         'vat_output',
         'remarks',
         'balance',
+        'level',
         'fund_account_id',
         'source_doc',
         'transaction_status_id',
@@ -54,7 +55,7 @@ class FundTransaction extends Model
         'date' => 'date',
     ];
 
-    protected $appends = ['formattedDate', 'viewDate'];
+    protected $appends = ['formattedDate', 'viewDate','previousBalance'];
 
     public function getFormattedDateAttribute()
     {
@@ -99,6 +100,35 @@ class FundTransaction extends Model
         return $this->attachments()->whereType('ff')->first() ? true : false;
     }
 
+    public function getPreviousBalanceAttribute()
+    {
+        return $this->getPreviousBalance($this->date, $this->fund_account_id, $this->level, $this->id);
+    }
+
+    public function getPreviousBalance($date, $fundAccountId, $level, $currentTransactionId)
+    {
+        $beginning = FundBalance::accountWide($fundAccountId)->where('status', 'beginning')->first();
+        // Get the previous transaction for the same fund account and date
+        $previousTransaction = self::where('fund_account_id', $fundAccountId)
+        ->where(function ($query) use ($date, $level) {
+            $query->where('date', '<', $date)
+                ->orWhere(function ($subQuery) use ($date, $level) {
+                    $subQuery->where('date', $date)
+                        ->where('level', '<', $level);
+                });
+        })
+        ->orderBy('date', 'desc')
+        ->orderBy('level', 'desc')
+        ->first();
+
+        // If there is a previous transaction, return its balance; otherwise, return 0
+        if ($previousTransaction) {
+            return $previousTransaction ? $previousTransaction->balance : 0;
+        } else {
+            return $beginning->balance;
+        }
+    }
+
     public function getUuidAttribute()
     {
         return optional($this->attachments()->whereType('ff')->first())->uuid;
@@ -112,11 +142,6 @@ class FundTransaction extends Model
     public function fundAccount()
     {
         return $this->belongsTo(fundAccount::class);
-    }
-
-    public function transactionStatus()
-    {
-        return $this->belongsTo(TransactionStatus::class);
     }
 
     public function attachments()
@@ -153,6 +178,18 @@ class FundTransaction extends Model
         });
 
         static::creating(function ($model) {
+            $lastTransaction = self::
+                whereDate('date', $model->date)
+                ->where('fund_account_id', $model->fund_account_id)
+                ->orderByDesc('level')
+                ->first();
+            // If there's a transaction on the same date, increment the level; otherwise, set level to 1
+            if ($lastTransaction) {
+                $model->level = $lastTransaction->level + 1;
+            } else {
+                $model->level = 1;
+            }
+
             $model->organization_id = auser()->active_organization_id ?? 1;
             $num = self::whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
             $model->code = $model->fundAccount->code . str_pad($num, 7, '0', STR_PAD_LEFT);

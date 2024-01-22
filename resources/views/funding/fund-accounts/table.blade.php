@@ -4,12 +4,13 @@
       <thead>
         <tr>
           <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
+          <th class="dtheader">@sortablelink('label')</th>
           <th class="dtheader">@sortablelink('code','FUID')<x-sorter/></th>
           <th class="dtheader">@sortablelink('custodian_id','Custodian') <x-sorter/></th>
           <th class="dtheader">@sortablelink('category')<x-sorter/></th>
           <th class="dtheader">@sortablelink('purpose','Purpose')<x-sorter/></th>
-          <th class="dtheader text-center ">@sortablelink('label','Label')<x-sorter/></th>
           <th class="dtheader text-center ">@sortablelink('currency_id', 'Currency')<x-sorter/></th>
+          <th class="dtheader text-end">Balance</th>
           <th class="dtheader text-center">@sortablelink('created_at', 'Created At')<x-sorter /></th>
           <th class="dtheader text-center">Actions</th>
         </tr>
@@ -19,6 +20,7 @@
         <tr>
           <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $record->id }}">
           </td>
+          <td><a href="{{ route(userside(). '.fund-transactions.index', encrypt($record->id)) }}">{{ $record->label }}</a></td>
           <td class="text-primary">
             <a href="javascript:void(0);">{{ $record->code }}</a>
           </td>
@@ -36,10 +38,8 @@
             @endswitch
           </td>
           <td>{{ $record->purpose }}</td>
-          <td class="text-center">
-            {{ $record->label  }}
-          </td>
           <td style="max-width: 300px;" class="text-center">{{ $record->currency->name }}</td>
+          <td class="text-end"><a href="{{ route(userside(). '.fund-transactions.index', encrypt($record->id)) }}">{{ decimy($record->latest_entry?->balance) }}</a></td>
           <td class="text-center">{{ $record->created_at?->diffForHumans() }}</td>
           <td class="text-center">
             @if(!$record->deleted_at)
@@ -49,7 +49,7 @@
               <a class="me-1 update-record" data-id="{{ $record->id }}" data-code="{{ encrypt($record->code) }}" data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
               </a>
               @endcan
-              @can('delete')
+              @can('delete fundaccounts')
               <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route(userside().'.fund-accounts.destroy', $record->id) }}"><i class="ti ti-trash"></i>
               </a>
               @endcan
@@ -58,8 +58,12 @@
               <i class="ti ti-dots-vertical"></i>
             </a>
             <ul class="dropdown-menu dropdown-menu-end">
-              <li><a class="dropdown-item" href="javascript:void(0);"><i class="ti ti-file-symlink me-1"></i>View PRF</a></li>
-              <li><a class="dropdown-item" href="javascript:void(0);"><i class="ti ti-file-report me-1"></i>View Liquidation</a></li>
+              @can('view fundtransactions')
+              <li><a class="dropdown-item" href="{{ route(userside(). '.fund-transactions.index', encrypt($record->id)) }}"><i class="ti ti-file-report me-1"></i>View Transactions</a></li>
+              @endcan
+              @can('view fundtransactions')
+              <li><a class="dropdown-item" href="{{ route(userside(). '.fund-balances.index', encrypt($record->id)) }}"><i class="ti ti-file-report me-1"></i>Balance History</a></li>
+              @endcan
               <li>
                 <hr class="dropdown-divider">
               </li>

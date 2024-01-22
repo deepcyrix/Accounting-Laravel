@@ -18,6 +18,7 @@ return new class extends Migration {
             $table->string('code')->unique()->index();
             $table->date('date');
             $table->string('desc');
+            $table->unsignedBigInteger('level');
             $table->decimal('withdrawal', 15, 2)->nullable();
             $table->decimal('deposit', 15, 2)->nullable();
             $table->decimal('vat_input', 15, 2)->nullable();
