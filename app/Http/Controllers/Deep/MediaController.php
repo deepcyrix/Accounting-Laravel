@@ -21,10 +21,18 @@ class MediaController extends Controller
 
         $search = $request->get('search', '');
         $mediaFiles = MediaFile::search($search)
+            ->orderBy('mediable_type')
+            ->orderBy('mediable_id')
+            ->orderBy('type')
             ->latest()
             ->paginate(9)
             ->withQueryString();
+        $groupedMediaFiles = $mediaFiles->groupBy('mediable_type');
 
-        return view('deep.media-files.index', compact('breadcrumbs', 'mediaFiles', 'search'));
+        if ($request->ajax()) {
+            return view('deep.media-files.table', compact('roles'));
+        }
+
+        return view('deep.media-files.index', compact('breadcrumbs', 'mediaFiles', 'groupedMediaFiles', 'search'));
     }
 }

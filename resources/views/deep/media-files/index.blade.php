@@ -7,6 +7,37 @@
 
 @section('page-styles')
 <style>
+  body {
+      font-family: Arial, sans-serif;
+  }
+  .file-manager {
+      width: 100%;
+      max-width: 600px;
+      margin: 0 auto;
+  }
+  .file-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+  }
+  .file-list li {
+      border-bottom: 1px solid #ddd;
+      padding: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+  }
+  .file-list li:last-child {
+      border-bottom: none;
+  }
+  .file-name {
+      flex-grow: 1;
+  }
+  .file-size {
+      margin-left: 20px;
+  }
+</style>
+<style>
   .subheader-2 {
     font-size: 0.9rem;
     font-weight: 400;
@@ -50,64 +81,9 @@
 @endsection
 
 @section('content')
- <div class="container-fluid">
-    <div class="perspect-list">
-      <div class="row">
-        @forelse($mediaFiles as $item)
-          <div class="dip-link col-lg-4 col-md-6 mb-3 d-flex align-items-stretch">
-          <div class="card dip-item w-100">
-            <div class="card-header align-items-start border-0">
-              <div>
-                <div class="card-title">
-                  <a href="#">{{ $item->name }} ({{ $item->mediable_name }})
-                  </a>
-                </div>
-              </div>
-              <div class="card-actions" style="z-index: 99">
-                <div class="dropdown">
-                  <a href="javascript:void(0);" class="card-dropdown" data-bs-toggle="dropdown" aria-expanded="false" data-cy="entity-three-dots">
-                    <i class="ti ti-dots-vertical icon"></i>
-                  </a>
-                  <div class="dropdown-menu dropdown-menu-end" style="">
-                    <a class="me-1 dropdown-item update-record" data-id="{{ $item->id }}" data-bs-toggle="offcanvas" href="#add-mediafile" role="button" aria-controls="offcanvasEnd" data-cy="entity-update-btn"><i class="ti ti-edit me-1"></i>Edit
-                    </a>
-                    @can('delete platform')
-                    <a class="dropdown-item" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('deep.media-files.destroy', $item->id) }}" data-cy="entity-delete-btn"><i class="ti ti-trash me-1"></i>Delete
-                    </a>
-                    @endcan
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div class="card-body d-flex flex-column pt-0">
-              <div class="row g-2 align-items-center">
-                <div class="col-auto">
-                  @if($item->uuid && $item->attachment)
-                    <span class="avatar avatar" style="background-image: url({{ getLocalFile($item->attachment) }})">
-                    </span>
-                  @else
-                    <span class="avatar avatar" style="background-image: url({{ asset('/doi/assets/branding/fw-logo-icon.png') }})">
-                    </span>
-                  @endif
-                </div>
-                <div class="col">
-                  <div class="text-muted">
-                    {{ $item->remarks ?? '-' }}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-        @empty
-          No Items Found
-        @endforelse
-      </div>
-      <div class="text-center mt-4">
-        {!! $mediaFiles->render() !!}
-      </div>
-    </div>
-  </div>
+<div class="container-fluid">
+  @include('deep.media-files.table')
+</div>
 @endsection
 
 @section('modals')

@@ -40,6 +40,30 @@ use Illuminate\Support\Facades\Storage;
 //     }
 // }
 
+if (!function_exists('getRemoteFileSize')) {
+    /**
+     * Get the file size from a remote URL.
+     *
+     * @param string $url
+     * @return int|false File size in bytes or false on failure
+     */
+    function getRemoteFileSize($url)
+    {
+        // Open a file pointer to the URL
+        $fp = fopen($url, 'rb');
+
+        if ($fp === false) {
+            return false;
+        }
+
+        // Get the file size
+        $filesize = strlen(stream_get_contents($fp));
+        fclose($fp);
+
+        return $filesize;
+    }
+}
+
 function storeSftpFile($path, $file)
 {
     $sftpDisk = Storage::disk('sftp');
