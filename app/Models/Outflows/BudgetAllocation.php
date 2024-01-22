@@ -14,8 +14,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Kyslik\ColumnSortable\Sortable;
 
-use function PHPSTORM_META\map;
-
 class BudgetAllocation extends Model
 {
     use HasFactory;
@@ -52,7 +50,7 @@ class BudgetAllocation extends Model
         'start_date',
         'end_date',
         'request_date',
-        'total_amt'
+        'total_amt',
     ];
 
     protected $sortable = [

@@ -33,7 +33,7 @@ class BTExportJob implements ShouldQueue
 
     public function handle()
     {
-        (new BankTransactionExport($this->bank_account_id, $this->organization_id,$this->xyear))
+        (new BankTransactionExport($this->bank_account_id, $this->organization_id, $this->xyear))
             ->store('public/' . $this->fileName . '.xlsx');
     }
 }

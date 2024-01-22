@@ -130,7 +130,8 @@ function compressPDF($file)
     return false; // File is not a PDF, no compression performed
 }
 
-function scanDirectory($directory = '') {
+function scanDirectory($directory = '')
+{
     $allFiles = [];
     $files = Storage::files($directory);
     $directories = Storage::directories($directory);

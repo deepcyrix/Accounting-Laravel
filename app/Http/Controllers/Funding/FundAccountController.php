@@ -75,7 +75,7 @@ class FundAccountController extends Controller
                 'remarks' => 'beginning balance',
             ]);
 
-        return redirect()->route(userside().'.fund-transactions.index')
+        return redirect()->route(userside() . '.fund-transactions.index')
             ->withSuccess('Successfully Created Fund Account');
     }
 
@@ -102,7 +102,7 @@ class FundAccountController extends Controller
         $fa->custodian_id = $request->custodian_id;
         $fa->save(); //saveQuietly() if want to disable update event
 
-        return redirect()->route(userside().'.fund-accounts.index')
+        return redirect()->route(userside() . '.fund-accounts.index')
             ->withSuccess('Successfully Updated Fund Account');
     }
 
@@ -112,7 +112,7 @@ class FundAccountController extends Controller
 
         FundAccount::findOrFail($id)->delete(); //deleteQuietly disable deleted event
 
-        return redirect()->route(userside().'.fund-accounts.index')
+        return redirect()->route(userside() . '.fund-accounts.index')
             ->withSuccess('Successfully Deleted Fund Account');
     }
 
@@ -133,7 +133,7 @@ class FundAccountController extends Controller
             $record->delete();
         }//deleteQuietly disable deleted event
 
-        return redirect()->route(userside().'.fund-accounts.index')
+        return redirect()->route(userside() . '.fund-accounts.index')
             ->withSuccess('Selected entries have been deleted!');
     }
 

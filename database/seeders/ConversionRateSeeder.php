@@ -4,7 +4,6 @@ namespace Database\Seeders;
 
 use App\Models\ConversionRate;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Benchmark;
 
 class ConversionRateSeeder extends Seeder
 {
@@ -392,6 +391,7 @@ class ConversionRateSeeder extends Seeder
         ['date' => '2024-01-16', 'amount' => '55.881'],
         ['date' => '2024-01-17', 'amount' => '55.885'],
     ];
+
     /**
      * Run the database seeds.
      *

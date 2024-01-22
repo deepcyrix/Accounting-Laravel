@@ -119,7 +119,7 @@ class ProjectController extends Controller
         $allInvoices = $project
             ->invoices()
             ?->where('category', '!=', 'progress-billing')
-            ->orderBy('code','desc')
+            ->orderBy('code', 'desc')
             ->paginate(10);
 
         if ($request->ajax()) {

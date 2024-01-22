@@ -16,8 +16,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Kyslik\ColumnSortable\Sortable;
 
-use function PHPSTORM_META\map;
-
 class SalesOrder extends Model
 {
     use HasFactory;

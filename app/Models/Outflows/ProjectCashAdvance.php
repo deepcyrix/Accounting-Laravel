@@ -52,7 +52,7 @@ class ProjectCashAdvance extends Model
         'variance',
         'variance_value',
         'request_date',
-        'status'
+        'status',
     ];
 
     public $sortable = [

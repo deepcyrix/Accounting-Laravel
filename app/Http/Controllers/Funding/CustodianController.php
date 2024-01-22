@@ -56,7 +56,7 @@ class CustodianController extends Controller
         $cd->creator_id = auser()->id;
         $cd->save();
 
-        return redirect()->route(userSide() .'.custodians.index')
+        return redirect()->route(userSide() . '.custodians.index')
             ->withSuccess('Successfully Created Custodian');
     }
 

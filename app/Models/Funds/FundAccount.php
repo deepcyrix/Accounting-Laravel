@@ -29,7 +29,7 @@ class FundAccount extends Model
         'category',
         'purpose',
         'label',
-        'custodian.name'
+        'custodian.name',
     ];
     public $sortable = [
         'organization_id',

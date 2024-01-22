@@ -2,13 +2,12 @@
 
 namespace App\Http\Livewire;
 
-use App\Jobs\BTImportJob;
 use App\Imports\BankTransactionImport;
+use App\Jobs\BTImportJob;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Component;
 use Livewire\WithFileUploads;
-use Maatwebsite\Excel\Facades\Excel;
 
 class BTImport extends Component
 {
@@ -45,27 +44,26 @@ class BTImport extends Component
 
         $import = new BankTransactionImport($bank_account_id, $organization->id, $creator);
         $import->import($this->importFilePath);
-        foreach($import->failures() as $failure){
+        foreach ($import->failures() as $failure) {
             $this->count += 1;
             $failure->row(); // row that went wrong
             $failure->attribute(); // either heading key (if using heading row concern) or column index
             $failure->errors(); // Actual error messages from Laravel validator
             $failure->values(); // The values of the row that has failed.
         }
-        
-        if($this->count > 0){
+
+        if ($this->count > 0) {
             $this->importError = true;
         }
 
-        if($this->count == 0){
+        if ($this->count == 0) {
             $this->importFinished = true;
         }
-
     }
 
     public function importStatus()
     {
-        if($this->importFinished){
+        if ($this->importFinished) {
             $this->importing = false;
         }
     }

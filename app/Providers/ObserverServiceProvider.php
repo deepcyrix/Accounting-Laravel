@@ -3,7 +3,6 @@
 namespace App\Providers;
 
 use App\Models\Inflows\AcknowledgementReceipt;
-use App\Models\Inflows\CollectionHistory;
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\OtherInflow;
 use App\Models\Inflows\SalesOrder;
@@ -92,12 +91,12 @@ class ObserverServiceProvider extends ServiceProvider
     {
         /** @var \Illuminate\Database\Eloquent\Model[] $MODELS */
         $models = [
-            Invoice::class
+            Invoice::class,
             // ...... more models here
         ];
 
         foreach ($models as $model) {
             $model::observe(NotifObserver::class);
         }
-    }   
+    }
 }

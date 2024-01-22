@@ -27,7 +27,7 @@ class FundTransactionController extends Controller
         $breadcrumbs = [
             ['link' => '/', 'name'=>'Home'],
             ['name' => $organization->name],
-            ['link' => route(userside() .'.fund-transactions.index'), 'name' => 'Fund Accounts'],
+            ['link' => route(userside() . '.fund-transactions.index'), 'name' => 'Fund Accounts'],
             ['name' => 'Fund Transactions'],
         ];
 
@@ -35,17 +35,17 @@ class FundTransactionController extends Controller
             $latestAcct = FundAccount::organizationWide()->latest()->first();
 
             if (!$latestAcct) {
-                return redirect()->route(userside().'.fund-accounts.index')
+                return redirect()->route(userside() . '.fund-accounts.index')
                 ->with('info', 'Please create Fund Account first..');
             } else {
-                return redirect()->route(userside().'.fund-transactions.index', ['id' => encrypt($latestAcct->id)]);
+                return redirect()->route(userside() . '.fund-transactions.index', ['id' => encrypt($latestAcct->id)]);
             }
         }
 
         $latestAcct = FundAccount::find(decrypt($request->get('id')));
 
         if (!$latestAcct) {
-            return redirect()->route(userside().'.fund-accounts.index')
+            return redirect()->route(userside() . '.fund-accounts.index')
                 ->with('info', 'Error fund id is not found..');
         }
 
@@ -237,7 +237,7 @@ class FundTransactionController extends Controller
         $fb->balance = $request->balance;
         $fb->save();
 
-        return redirect()->route(userside().'.fund-transactions.index')
+        return redirect()->route(userside() . '.fund-transactions.index')
             ->withSuccess('Successfully Updated Fund Transaction');
     }
 
@@ -247,7 +247,7 @@ class FundTransactionController extends Controller
 
         FundTransaction::findOrFail($id)->delete();
 
-        return redirect()->route(userside().'.fund-transactions.index')->with('success', 'Successfully Deleted Fund Transaction');
+        return redirect()->route(userside() . '.fund-transactions.index')->with('success', 'Successfully Deleted Fund Transaction');
     }
 
     public function batchDelete(Request $request)
@@ -267,7 +267,7 @@ class FundTransactionController extends Controller
             $bt->delete();
         }
 
-        return redirect()->route(userside().'.fund-transactions.index')
+        return redirect()->route(userside() . '.fund-transactions.index')
             ->with('success', 'Selected entries have been deleted!');
     }
 
@@ -596,7 +596,7 @@ class FundTransactionController extends Controller
 
             session()->flash('success', 'Fund Transaction data has been imported! Existing entries were updated!');
 
-            return redirect()->route(userside().'.fund-transactions.index', $request->fund_account_id);
+            return redirect()->route(userside() . '.fund-transactions.index', $request->fund_account_id);
         }
     }
 }

@@ -2,13 +2,12 @@
 
 namespace App\Http\Controllers\Portal\Organization;
 
+use App\Http\Controllers\Controller;
 use App\Jobs\SendInvitationEmail;
 use App\Mail\InvitationCreated;
 use App\Models\Invitation;
-use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\Notification;
 
 class InvitationController extends Controller
 {
@@ -17,12 +16,12 @@ class InvitationController extends Controller
         $breadcrumbs = [
             ['link' => '/', 'name'=>'Home'],
             ['link' => route('portal.organization.users'), 'name' => 'Users'],
-            ['name' => 'Invitations']
+            ['name' => 'Invitations'],
         ];
 
         $search = $request->get('search', '');
         $invitations = Invitation::search($search)
-            ->where('organizations', 'LIKE', '%'. auser()->active_organization_id .'%')
+            ->where('organizations', 'LIKE', '%' . auser()->active_organization_id . '%')
             ->latest()
             ->paginate(10)
             ->withQueryString();
@@ -68,6 +67,7 @@ class InvitationController extends Controller
             foreach ($invitations as $invitation) {
                 Mail::to($invitation->email)->send(new InvitationCreated($invitation));
             }
+
             return redirect()->back()
                 ->withSuccess('Selected entries have been resent!');
         } else {

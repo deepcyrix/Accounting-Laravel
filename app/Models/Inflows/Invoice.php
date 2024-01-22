@@ -66,7 +66,7 @@ class Invoice extends Model
         'customer.middle_name',
         'customer.last_name',
         'collection_status',
-        'statusFlags.name'
+        'statusFlags.name',
     ];
     protected $sortable = [
         'organization_id',
@@ -262,6 +262,7 @@ class Invoice extends Model
     {
         $this->fireModelEvent('received');
     }
+
     /**End Custom Events here for observer*/
     public function getTableName()
     {

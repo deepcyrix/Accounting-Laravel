@@ -29,7 +29,7 @@ class BTExport extends Component
         $this->exporting = true;
         $this->exportFinished = false;
         $batch = Bus::batch([
-            new BTExportJob($bank_account_id, $organization->id, $this->file_name,$xyear),
+            new BTExportJob($bank_account_id, $organization->id, $this->file_name, $xyear),
         ])->dispatch();
 
         $this->batchId = $batch->id;

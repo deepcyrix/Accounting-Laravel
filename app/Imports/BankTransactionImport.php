@@ -6,12 +6,10 @@ use App\Models\Banking\BankAccount;
 use App\Models\Banking\BankBalance;
 use App\Models\Banking\BankTransaction;
 use Carbon\Carbon;
-use Maatwebsite\Excel\Validators\Failure;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Maatwebsite\Excel\Concerns\Importable;
 use Maatwebsite\Excel\Concerns\SkipsEmptyRows;
-use Maatwebsite\Excel\Concerns\SkipsOnFailure;
 use Maatwebsite\Excel\Concerns\SkipsFailures;
+use Maatwebsite\Excel\Concerns\SkipsOnFailure;
 use Maatwebsite\Excel\Concerns\ToModel;
 use Maatwebsite\Excel\Concerns\WithBatchInserts;
 use Maatwebsite\Excel\Concerns\WithChunkReading;
@@ -24,7 +22,7 @@ use PhpOffice\PhpSpreadsheet\Cell\Cell;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Shared\Date;
 
-class BankTransactionImport extends DefaultValueBinder implements ToModel, WithHeadingRow,SkipsEmptyRows,WithUpserts,WithValidation,SkipsOnFailure,WithCustomValueBinder,WithChunkReading,WithBatchInserts
+class BankTransactionImport extends DefaultValueBinder implements ToModel, WithHeadingRow, SkipsEmptyRows, WithUpserts, WithValidation, SkipsOnFailure, WithCustomValueBinder, WithChunkReading, WithBatchInserts
 {
     use Importable;
     use SkipsFailures;
@@ -45,6 +43,7 @@ class BankTransactionImport extends DefaultValueBinder implements ToModel, WithH
     {
         if (in_array($cell->getColumn(), $this->date_columns)) {
             $cell->setValueExplicit(Date::excelToDateTimeObject($value)->format($this->date_format), DataType::TYPE_STRING);
+
             return true;
         }
         // else return default behavior
@@ -62,15 +61,15 @@ class BankTransactionImport extends DefaultValueBinder implements ToModel, WithH
     public function rules(): array
     {
         return [
-            'transaction_date' => ['required','date'],
-            'description' => ['required','max:255','string'],
-            'withdrawal' => ['nullable','numeric'],
-            'deposit' =>  ['nullable','numeric'],
-            'vat_output'=> ['nullable','numeric'],
-            'vat_input' => ['nullable','numeric'],
-            'remarks'=> ['nullable','string','max:255'],
-            'reference'=> ['nullable','string','max:255'],
-            'balance'=> ['required','numeric']
+            'transaction_date' => ['required', 'date'],
+            'description' => ['required', 'max:255', 'string'],
+            'withdrawal' => ['nullable', 'numeric'],
+            'deposit' =>  ['nullable', 'numeric'],
+            'vat_output'=> ['nullable', 'numeric'],
+            'vat_input' => ['nullable', 'numeric'],
+            'remarks'=> ['nullable', 'string', 'max:255'],
+            'reference'=> ['nullable', 'string', 'max:255'],
+            'balance'=> ['required', 'numeric'],
         ];
     }
 
@@ -115,12 +114,12 @@ class BankTransactionImport extends DefaultValueBinder implements ToModel, WithH
                 ]
             );
         }
-        if($runningEntry){
+        if ($runningEntry) {
             $runningEntry->balance = $row['balance'];
             $runningEntry->save();
         }
 
-        if(!$bankTransaction){
+        if (!$bankTransaction) {
             $bankTransaction = new BankTransaction();
             ////////////////////////////////////
             ///// generated Code from Model ////

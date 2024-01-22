@@ -3,7 +3,6 @@
 namespace App\Notifications;
 
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
@@ -63,7 +62,7 @@ class PaymentReceivedNotification extends Notification
         return [
             'type' => 'payment-received',
             'title'=> 'Payment Received for ' . snakeToWords(singularize(method_exists($this->entity, 'getTableName') ? $this->entity->getTableName() : $this->entity->getTable())) . '.',
-            'message'=> 'Payment of ' . $amount->amount .' has been received for '. $this->entity->code . ' by ' . $user->full_name,
+            'message'=> 'Payment of ' . $amount->amount . ' has been received for ' . $this->entity->code . ' by ' . $user->full_name,
             'link'=> route($user_side . '.' . underscoreToDash(method_exists($this->entity, 'getTableName') ? $this->entity->getTableName() : $this->entity->getTable()) . '.show', encrypt($this->entity->code)),
             'uuid' => $user->uuid,
         ];

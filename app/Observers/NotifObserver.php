@@ -2,8 +2,8 @@
 
 namespace App\Observers;
 
-use Illuminate\Database\Eloquent\Model;
 use App\Notifications\PaymentReceivedNotification;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Notification;
 
 class NotifObserver
@@ -23,7 +23,6 @@ class NotifObserver
         // Merge the users and make the collection unique
         $recipients = collect([$creator, $logged_user])->unique('id');
         Notification::send($recipients, new PaymentReceivedNotification($model));
-
     }
 
     /**

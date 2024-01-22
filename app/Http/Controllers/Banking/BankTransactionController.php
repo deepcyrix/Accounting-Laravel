@@ -52,7 +52,7 @@ class BankTransactionController extends Controller
 
         $acctDate = null;
         $acctBalance = null;
-        if($bankAcct) {
+        if ($bankAcct) {
             $acctDate = $bankAcct->beginning_entry?->date;
             $acctBalance = $bankAcct->beginning_entry?->balance;
 
@@ -86,7 +86,8 @@ class BankTransactionController extends Controller
             return view('banking.transactions.table', ['transactions' => $transactions]);
         }
 
-        return view('banking.transactions.index',
+        return view(
+            'banking.transactions.index',
             compact('breadcrumbs', 'organization', 'bankAccounts', 'bankAcct', 'acctDate', 'acctBalance', 'year', 'transactions')
         );
     }
