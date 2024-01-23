@@ -109,7 +109,7 @@ class Invoice extends Model
 
     public function getFirstDiscountAttribute()
     {
-        return $this->discounts[0];
+        return $this->discounts[0] ?? null;
     }
 
     public function getViewProjectAttribute()
