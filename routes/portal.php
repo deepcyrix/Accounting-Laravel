@@ -89,6 +89,9 @@ Route::group(['prefix'=>'portal', 'middleware'=> ['type:clientend',
     Route::get('/media-files/{uuid}/attachment', [MediaController::class, 'retrieve'])->name('media-files.retrieve');
     Route::get('/media-files/{uuid}/attachment-img', [MediaController::class, 'retrieveImg'])->name('media-files.retrieveImg');
 
+    Route::post('/media-files-replace/{uuid}', [MediaController::class, 'replace'])->name('media-files.replace');
+    Route::resource('media-files', MediaController::class)->only(['destroy']);
+
     Route::group(['prefix'=>'company', 'middleware'=> ['type:clientend', 'auth', 'verified', 'caffeinated'], 'as'=>'.'], function () {
     });
 

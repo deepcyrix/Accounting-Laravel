@@ -36,9 +36,5 @@ class MediaFile extends Model
     public static function boot()
     {
         parent::boot();
-
-        static::deleting(function ($model) {
-            $model->mediable->delete();
-        });
     }
 }
