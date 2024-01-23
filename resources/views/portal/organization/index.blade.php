@@ -285,7 +285,8 @@ var country = $('#country');
       $('.address-input').each(function() {
         // Check if the element is a select element
         if ($(this).is('select')) {
-          if ($(this).find(":selected:not(:disabled)").length > 0) {
+          var selectedOption = $(this).val();
+          if (selectedOption !== null && selectedOption.trim() !== '') {
             anyFieldValue = true;
             return false; // Break out of the loop once a non-empty and non-disabled field is found
           }
@@ -303,7 +304,7 @@ var country = $('#country');
     }
 
     // Attach the event listener to input fields
-    $('.address-input').on('input change', updateRequired);
+    $('.address-input').on('input', updateRequired);
   });
 </script>
 
