@@ -96,6 +96,9 @@
     width: 20px !important;
     z-index: 999;
   }
+  .fw-500{
+   font-weight: 500;
+  }
 </style>
 @endsection
 
@@ -451,7 +454,7 @@
   @include('_partials.modals.delete', ['entity' => 'Bank Transaction'])
 
   <div class="modal modal-blur fade" id="entity-import" tabindex="-1" role="dialog" aria-hidden="true">
-    <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
+    <div class="modal-dialog modal-dialog-centered" role="document">
       {{-- <form id="batch-import-form" action="{{ route(userSide(). '.bank-transactions.import') }}" method="POST" enctype="multipart/form-data">
       @csrf
         <div class="modal-content">
@@ -887,6 +890,7 @@
   <script src="https://cdn.datatables.net/plug-ins/1.12.1/sorting/natural.js"></script>
   <script src="{{asset('doi/js/vendors/dropzone/dropzone.min.js')}}"></script>
   @livewireScripts
+
 @endsection
 
 @section('page-scripts')

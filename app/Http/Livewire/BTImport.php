@@ -4,6 +4,7 @@ namespace App\Http\Livewire;
 
 use App\Imports\BankTransactionImport;
 use App\Jobs\BTImportJob;
+use App\Models\Banking\BankAccount;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Component;
@@ -20,6 +21,9 @@ class BTImport extends Component
     public $importFinished = false;
     public $importError = false;
     public $count = 0;
+    public $progress = false;
+
+
 
     protected $rules = [
         'importFile' => 'required|file|mimes:xlsx', // Define the validation rule
@@ -27,8 +31,9 @@ class BTImport extends Component
 
     public function import()
     {
+        $this->progress = true;
         $this->validate();
-
+        
         $this->importing = true;
         $this->importFilePath = $this->importFile->store('imports');
 
@@ -58,6 +63,7 @@ class BTImport extends Component
 
         if ($this->count == 0) {
             $this->importFinished = true;
+            $this->progress = false;
         }
     }
 
@@ -68,26 +74,10 @@ class BTImport extends Component
         }
     }
 
-    public function getImportBatchProperty()
-    {
-        if (!$this->batchId) {
-            return null;
-        }
-
-        return Bus::findBatch($this->batchId);
-    }
-
-    public function updateImportProgress()
-    {
-        $this->importFinished = $this->importBatch->finished();
-        if ($this->importFinished) {
-            Storage::delete($this->importFilePath);
-            $this->importing = false;
-        }
-    }
 
     public function render()
     {
-        return view('livewire.b-t-import');
+        $bankAccount = BankAccount::find(session('bank_account_id'));
+        return view('livewire.b-t-import',compact('bankAccount'));
     }
 }

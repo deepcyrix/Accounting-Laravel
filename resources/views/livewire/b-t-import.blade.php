@@ -22,28 +22,101 @@
     <div class="modal-content">
       <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       <div class="modal-status bg-primary"></div>
-      <div class="modal-body text-center py-4">
-        <!-- Download SVG icon from http://tabler-icons.io/i/alert-triangle -->
-        <svg xmlns="http://www.w3.org/2000/svg" class="icon mb-2 text-primary icon-lg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-          <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-          <path d="M14 3v4a1 1 0 0 0 1 1h4"></path>
-          <path d="M5 13v-8a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2h-5.5m-9.5 -2h7m-3 -3l3 3l-3 3"></path>
-      </svg>
-        <h3>Import a xlsx format file.</h3>
-        <div class="modal-body">
-          <div class="input-group custom-file-button">
-            <label class="input-group-text" for="inputGroupFile"><i class="ti ti-cloud-upload icon"></i></label>
-            <input type="file" wire:model="importFile" class="form-control @error('importFile') is-invalid @enderror">
+      <div class="modal-body text-center py-3">
+      <h3 class="text-start mt-1">Import to Bank : <span class="text-blue">{{ $bankAccount->bank_filter }}</span></h4>
+        <div class="modal-body py-0 mt-3">
+          <!-- import guides -->
+          <h4 class="text-start">Important Guidelines:</h4>
+          <div class="d-flex flex-column">
+            <div class="d-flex guide-1 text-start">
+              <span class="me-1">1.</span>
+              <span>Please ensure that the bank account specified for the import is accurate. Confirm the details before initiating the import process to avoid any discrepancies.</span>
+            </div>
+            <div class="d-flex guide-1 text-start mt-3">
+              <span class="me-1">2.</span>
+              <span>Ensure that your import file adheres to the correct format. To assist you, you may download our sample import file for comparison or directly input your data into the provided template.</span>
+            </div>
           </div>
-          <small class="text-muted form-text">Please upload file less than 25 MB.</small>
+          <!-- download template -->
+          <a class="btn btn-primary w-50 my-3" href="{{ asset('doi/import-templates/Sample-Bank-Transaction-Template.xlsx') }}" download="Sample-Bank-Transaction-Template.xlsx">Download Template</a>
+          <!-- <button class="btn btn-primary w-50 my-3"></button> -->
+          <div class="alert alert-important bg-warning-lt">
+            <div class="d-flex">
+              <div class="me-1">
+              <i class="ti ti-alert-triangle icon text-yellow"></i>
+
+              </div>
+              <div class="text-start text-muted">
+                Note: If the import file is in incorrect format, it may result in data corruption or processing errors, leading to inaccurate information in your account.
+              </div>
+            </div>
+          </div>
+          <!-- input fileupload -->
+          <div class="input-group custom-file-button  py-3 px-5">
+              <label class="input-group-text" for="inputGroupFile"><i class="ti ti-cloud-upload icon"></i></label>
+              <input type="file" wire:model="importFile" class="form-control @error('importFile') is-invalid @enderror rounded-end" accept=".xls, .xlsx">
+              <small class="text-muted form-text text-center w-100">Please upload a file less than 30 MB. Supported File Formats: XLS, XLSX</small>
+          </div>
           <p>
             <small>
-              @error('importFile')
-                <span class="text-danger">{{ $message }}</span>
-              @enderror
+                @error('importFile')
+                    <span class="text-danger">{{ $message }}</span>
+                @enderror
             </small>
           </p>
-      </div>
+          <div class="alert alert-important bg-blue-lt">
+            <div class="d-flex flex-column mt-1">
+              <div class="d-flex guide-1 text-start text-muted">
+                <div class="d-flex me-1">
+                  <i class="ti ti-info-circle icon text-blue"></i>
+                </div>
+                <div class="d-flex flex-column">
+                  <span class="alert-title">Tips:</span>
+                  <div class="d-flex mt-2">
+                    <span class="me-1 fw-500">1.</span>
+                    <span class="fw-500">File Format Conversion:</span>
+                  </div>
+                  <div class="d-flex">
+                    <span class="me-1">&#x2022;</span>
+                    <span>If your files are in different formats, consider using online or offline converters to convert them into the accepted file format.</span>
+                  </div>
+                  <div class="d-flex mt-1">
+                    <span class="me-1 fw-500">2.</span>
+                    <span class="fw-500">Data Consistency:</span>
+                  </div>
+                  <div class="d-flex">
+                    <span class="me-1">&#x2022;</span>
+                    <span>Ensure that the data in your import file is consistent and follows the required conventions. Inconsistent or improperly formatted data may lead to import errors.</span>
+                  </div>
+                  <div class="d-flex mt-1">
+                    <span class="me-1 fw-500">3.</span>
+                    <span class="fw-500">Column Headings Accuracy:</span>
+                  </div>
+                  <div class="d-flex">
+                    <span class="me-1">&#x2022;</span>
+                    <span>Double-check the accuracy of column headings in your file. Accurate column headings help in seamless mapping and prevent misinterpretation of data during the import process.</span>
+                  </div>
+                  <div class="d-flex mt-1">
+                    <span class="me-1 fw-500">4.</span>
+                    <span class="fw-500">Remove Unnecessary Information:</span>
+                  </div>
+                  <div class="d-flex">
+                    <span class="me-1">&#x2022;</span>
+                    <span>Prior to uploading, remove any unnecessary or redundant information from your file. This streamlines the import process and reduces the risk of errors.</span>
+                  </div>
+                  <div class="d-flex mt-1">
+                    <span class="me-1 fw-500">5.</span>
+                    <span class="fw-500">Backup Your Data:</span>
+                  </div>
+                  <div class="d-flex">
+                    <span class="me-1">&#x2022;</span>
+                    <span>Before initiating the import, consider creating a backup of your data. This precautionary step ensures that you can revert to the previous state in case of unexpected issues.</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
       <div class="modal-footer">
         <div class="w-100">
@@ -75,4 +148,5 @@
       </div>
     </div>
   </form>
+
 </div>
