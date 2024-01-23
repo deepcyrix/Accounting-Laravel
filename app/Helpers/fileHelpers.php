@@ -2,44 +2,6 @@
 
 use Illuminate\Support\Facades\Storage;
 
-/**
- * Store a file on an SFTP disk.
- *
- * @param string $path The path where the file should be stored.
- * @param mixed $file The file to be stored. This can be a file path or an uploaded file object.
- *
- * @return bool|string Returns the stored file path on success, or false on failure.
- */
-// function transferSftpFile($path, $file)
-// {
-//     return Storage::put($path, file_get_contents($file), 'public');
-// }
-
-// function storeSftpFile($path, $file)
-// {
-//     if ($file->getClientOriginalExtension() === 'pdf') {
-//         $fileSizeMB = $file->getSize() / 1024 / 1024;
-//         if ($fileSizeMB > 5) {
-//             $compressed = compressPDF($file);
-//             if ($compressed) {
-//                 transferSftpFile($path, $file);
-//                 unlink($file->path());
-//             } else {
-//                 // dd('compression failed');
-//                 // Compression failed
-//                 // echo 'Compression failed or the file is not a PDF.';
-//                 // You might want to handle this case appropriately
-//             }
-//         } else {
-//             // ok to transfer
-//             transferSftpFile($path, $file);
-//         }
-//     } else {
-//         // File is not a PDF, handle accordingly
-//         transferSftpFile($path, $file);
-//     }
-// }
-
 function filesizeUrl($url) {
 	return ($data = @file_get_contents( $url )) ? strlen( $data ) : false;
 }
@@ -98,6 +60,28 @@ function getSftpFile($url)
 
     return $directoryPath . '/' . $path;
 }
+
+/**
+ * Delete a file from the SFTP server.
+ *
+ * @param string $url The URL or path to the file on the SFTP server.
+ * @return bool True if the file was deleted successfully, false otherwise.
+ */
+// function deleteSftpFile($url)
+// {
+//     try {
+//         $sftpDisk = Storage::disk('sftp');
+//         $path = $sftpDisk->path($url);
+
+//         if ($sftpDisk->exists($url)) {
+//             return $sftpDisk->delete($url);
+//         } else {
+//             return false;
+//         }
+//     } catch (Exception $e) {
+//         return false;
+//     }
+// }
 
 /**
  * @param string $uuid

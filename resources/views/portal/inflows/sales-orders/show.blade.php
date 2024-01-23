@@ -223,6 +223,7 @@
 @section('page-scripts')
   <script src="{{ asset('doi/js/scripts/functions/doc-loadprint.js') }}"></script>
   <script src="{{ asset('doi/js/scripts/functions/doc-dynamic-text.js') }}"></script>
+  @include('_partials.modals.delete-js')
   @include('_partials.validation-js')
   <script>
     $('#form-submit-btn').click(function() {

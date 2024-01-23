@@ -87,6 +87,65 @@ class MediaController extends Controller
         }
     }
 
+    public function replace(Request $request, $uuid)
+    {
+        $request->validate([
+            'replacementFile' => 'required|file|max:10240|mimes:pdf',
+        ]);
+        $this->reupload($uuid);
+        $module = singularize(ucwords(kebabToWords(request()->modelClass)));
+
+        return redirect()->back()
+            ->withSuccess("$module form file has been reuploaded.");
+    }
+
+    protected function reupload($uuid)
+    {
+        $organization = auser()->organization;
+        $decipher = decrypt(request()->modelCode);
+        $modelClass = 'App\\Models\\' . request()->modelFolder . '\\' . ucfirst(request()->modelClass);
+        $modelName = ucwords(kebabToWords(request()->modelClass));
+
+        if (!class_exists($modelClass)) {
+            abort(404);
+        }
+
+        $modelEntry = $modelClass::where('code', $decipher)->first();
+        $media = MediaFile::where('uuid', $uuid)->first();
+
+        if ($media) {
+            deleteSftpFile($media->attachment);
+            $media->delete();
+            if (request()->hasFile('replacementFile')) {
+                $file = request()->file('replacementFile');
+                $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
+                $filename = $organization->code . "/$modelName/$decipher/ff/" . $basicName;
+                $path = $filename;
+                storeSftpFile($path, $file);
+
+                $media = new MediaFile([
+                    'name' => $basicName,
+                    'uuid' => $uuid,
+                    'attachment' => $path,
+                    'type' => 'ff',
+                    'creator_id' => auser()->id,
+                ]);
+                $modelEntry->attachments()->save($media);
+            }
+            tracelog($modelEntry, 'reuploaded with form file');
+        }
+    }
+
+    public function destroy(Request $request, $id)
+    {
+        $media = MediaFile::findOrFail(decrypt($id));
+        deleteSftpFile($media->attachment);
+        $media->delete();
+
+        return redirect()->back()
+            ->withSuccess('Media file deleted successfully!');
+    }
+
     public function retrieve($uuid)
     {
         $file = MediaFile::whereUuid($uuid)->firstOrFail();
