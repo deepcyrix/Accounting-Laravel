@@ -31,7 +31,7 @@ class PortalOrganizationUpdateRequest extends FormRequest
             'tin' => ['nullable', 'string', 'max:40'],
             'website' => ['nullable', 'url'],
             'contact_number' => ['nullable', 'max:255'],
-            'line_one' => ['nullable','max:255'],
+            'line_one' => ['nullable', 'max:255'],
             'line_two' => ['nullable', 'max:255'],
             'country' => ['nullable'],
             'region' => ['nullable'],

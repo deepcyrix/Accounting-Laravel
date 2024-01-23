@@ -310,9 +310,11 @@ function kebabToPascal($kebab)
     return singularize(str_replace('-', '', ucwords($kebab, '-')));
 }
 
-function pascalToWords($input) {
+function pascalToWords($input)
+{
     $words = preg_split('/(?=[A-Z])/', $input);
     $result = implode(' ', array_map('ucfirst', $words));
+
     return Str::plural($result);
 }
 

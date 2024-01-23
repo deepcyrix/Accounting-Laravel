@@ -6,7 +6,6 @@ use App\Imports\BankTransactionImport;
 use App\Jobs\BTImportJob;
 use App\Models\Banking\BankAccount;
 use Illuminate\Support\Facades\Bus;
-use Illuminate\Support\Facades\Storage;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 
@@ -23,8 +22,6 @@ class BTImport extends Component
     public $count = 0;
     public $progress = false;
 
-
-
     protected $rules = [
         'importFile' => 'required|file|mimes:xlsx', // Define the validation rule
     ];
@@ -33,7 +30,7 @@ class BTImport extends Component
     {
         $this->progress = true;
         $this->validate();
-        
+
         $this->importing = true;
         $this->importFilePath = $this->importFile->store('imports');
 
@@ -78,10 +75,10 @@ class BTImport extends Component
         }
     }
 
-
     public function render()
     {
         $bankAccount = BankAccount::find(session('bank_account_id'));
-        return view('livewire.b-t-import',compact('bankAccount'));
+
+        return view('livewire.b-t-import', compact('bankAccount'));
     }
 }

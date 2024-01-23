@@ -51,7 +51,7 @@ class FundTransactionController extends Controller
 
         $acctDate = null;
         $acctBalance = null;
-        if($fundAcct) {
+        if ($fundAcct) {
             $acctDate = $fundAcct->beginning_entry?->date;
             $acctBalance = $fundAcct->beginning_entry?->balance;
 
@@ -85,7 +85,8 @@ class FundTransactionController extends Controller
             return view('funding.fund-transactions.table', ['fundTransactions' => $fundTransactions]);
         }
 
-        return view('funding.fund-transactions.index',
+        return view(
+            'funding.fund-transactions.index',
             compact('breadcrumbs', 'organization', 'fundAccounts', 'fundAcct', 'acctDate', 'acctBalance', 'year', 'fundTransactions')
         );
     }

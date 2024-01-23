@@ -55,7 +55,7 @@ class FundTransaction extends Model
         'date' => 'date',
     ];
 
-    protected $appends = ['formattedDate', 'viewDate','previousBalance'];
+    protected $appends = ['formattedDate', 'viewDate', 'previousBalance'];
 
     public function getFormattedDateAttribute()
     {

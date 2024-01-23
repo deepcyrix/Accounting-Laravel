@@ -61,7 +61,7 @@ class BalanceController extends Controller
                 ->latest('date')
                 ->orderBy('level', 'desc')
                 ->first();
-            if(!$latestTransaction){
+            if (!$latestTransaction) {
                 $latestTransaction = $account->balances()->where('date', '<=', $latestDateFormatted)
                 ->latest('date')->first();
             }

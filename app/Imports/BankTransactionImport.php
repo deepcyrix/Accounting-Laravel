@@ -19,7 +19,6 @@ use Maatwebsite\Excel\Concerns\WithHeadingRow;
 use Maatwebsite\Excel\Concerns\WithUpserts;
 use Maatwebsite\Excel\Concerns\WithValidation;
 use Maatwebsite\Excel\DefaultValueBinder;
-use Maatwebsite\Excel\Validators\Failure;
 use PhpOffice\PhpSpreadsheet\Cell\Cell;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Shared\Date;
@@ -76,6 +75,7 @@ class BankTransactionImport extends DefaultValueBinder implements ToModel, WithH
                 $date = DateTime::createFromFormat('Y-m-d', $value);
                 if (!$date || $date->format('Y-m-d') !== $value) {
                     $fail("The $attribute must be in the format YYYY-MM-DD.");
+
                     return;
                 }
                 $confirmedEntry = BankBalance::accountWide($this->bank_account_id)
@@ -83,7 +83,7 @@ class BankTransactionImport extends DefaultValueBinder implements ToModel, WithH
                     ->whereStatus('confirmed')
                     ->latest()
                     ->first();
-    
+
                 if ($confirmedEntry) {
                     $fail("The $attribute date has a confirmed balance.");
                 }
@@ -106,11 +106,10 @@ class BankTransactionImport extends DefaultValueBinder implements ToModel, WithH
         }
 
         $bankTransaction = null;
-        if(isset($row['code'])) {
+        if (isset($row['code'])) {
             $bankTransaction = BankTransaction::where('organization_id', $this->organization_id)
                 ->where('code', '=', $row['code'])->first();
         }
-
 
         // Assuming it's a string date representation
         $requestDate = Carbon::parse($row['transaction_date']);
@@ -126,11 +125,9 @@ class BankTransactionImport extends DefaultValueBinder implements ToModel, WithH
             return null; // Skip this row (ignore it)
         }
 
-
         $runningEntry = BankBalance::accountWide($this->bank_account_id)
             ->dateWide($requestDate) //get runing entry by date
             ->whereStatus('running')->latest()->first();
-
 
         if (!$runningEntry) {
             BankBalance::updateOrCreate(

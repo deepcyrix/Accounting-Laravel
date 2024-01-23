@@ -303,7 +303,7 @@ class InterfaceController extends Controller
             ->first();
             $type = false;
         }
-        if(!$transaction) {
+        if (!$transaction) {
             $transaction = BankBalance::accountWide($bank_account_id)
                 ->whereStatus('beginning')
                 ->first();
@@ -314,7 +314,7 @@ class InterfaceController extends Controller
             'type' => $type,
         ]);
     }
-    
+
     public function getFundingPreviousBalance($fund_account_id, $date, $code = null)
     {
         $decipher = null;
@@ -336,7 +336,7 @@ class InterfaceController extends Controller
             ->first();
             $type = false;
         }
-        if(!$transaction) {
+        if (!$transaction) {
             $transaction = BankBalance::accountWide($fund_account_id)
                 ->whereStatus('beginning')
                 ->first();
