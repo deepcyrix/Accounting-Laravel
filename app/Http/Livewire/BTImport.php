@@ -44,13 +44,17 @@ class BTImport extends Component
 
         $import = new BankTransactionImport($bank_account_id, $organization->id, $creator);
         $import->import($this->importFilePath);
+        $collection = collect();
+        // $this->count = $import->failures()->count();
         foreach ($import->failures() as $failure) {
-            $this->count += 1;
+            // $this->count += 1;
+            $collection->push($failure->row());
             $failure->row(); // row that went wrong
             $failure->attribute(); // either heading key (if using heading row concern) or column index
             $failure->errors(); // Actual error messages from Laravel validator
             $failure->values(); // The values of the row that has failed.
         }
+        $this->count = $collection->unique()->count();
 
         if ($this->count > 0) {
             $this->importError = true;
