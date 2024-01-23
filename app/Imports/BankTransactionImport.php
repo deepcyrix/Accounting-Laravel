@@ -6,6 +6,7 @@ use App\Models\Banking\BankAccount;
 use App\Models\Banking\BankBalance;
 use App\Models\Banking\BankTransaction;
 use Carbon\Carbon;
+use DateTime;
 use Maatwebsite\Excel\Concerns\Importable;
 use Maatwebsite\Excel\Concerns\SkipsEmptyRows;
 use Maatwebsite\Excel\Concerns\SkipsFailures;
@@ -18,6 +19,7 @@ use Maatwebsite\Excel\Concerns\WithHeadingRow;
 use Maatwebsite\Excel\Concerns\WithUpserts;
 use Maatwebsite\Excel\Concerns\WithValidation;
 use Maatwebsite\Excel\DefaultValueBinder;
+use Maatwebsite\Excel\Validators\Failure;
 use PhpOffice\PhpSpreadsheet\Cell\Cell;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Shared\Date;
@@ -65,15 +67,35 @@ class BankTransactionImport extends DefaultValueBinder implements ToModel, WithH
     public function rules(): array
     {
         return [
-            'transaction_date' => ['required', 'date'],
+            'bank_account' => ['required', 'string', function ($attribute, $value, $fail) {
+                if ($value !== $this->bankAccount->bank_filter) {
+                    $fail("The $attribute does not match the expected bank account.");
+                }
+            }],
+            'transaction_date' => ['required', 'date', function ($attribute, $value, $fail) {
+                $date = DateTime::createFromFormat('Y-m-d', $value);
+                if (!$date || $date->format('Y-m-d') !== $value) {
+                    $fail("The $attribute must be in the format YYYY-MM-DD.");
+                    return;
+                }
+                $confirmedEntry = BankBalance::accountWide($this->bank_account_id)
+                    ->dateWide($date)
+                    ->whereStatus('confirmed')
+                    ->latest()
+                    ->first();
+    
+                if ($confirmedEntry) {
+                    $fail("The $attribute date has a confirmed balance.");
+                }
+            }],
             'description' => ['required', 'max:255', 'string'],
             'withdrawal' => ['nullable', 'numeric'],
-            'deposit' =>  ['nullable', 'numeric'],
-            'vat_output'=> ['nullable', 'numeric'],
+            'deposit' => ['nullable', 'numeric'],
+            'vat_output' => ['nullable', 'numeric'],
             'vat_input' => ['nullable', 'numeric'],
-            'remarks'=> ['nullable', 'string', 'max:255'],
-            'reference'=> ['nullable', 'string', 'max:255'],
-            'balance'=> ['required', 'numeric'],
+            'remarks' => ['nullable', 'string', 'max:255'],
+            'reference' => ['nullable', 'string', 'max:255'],
+            'balance' => ['required', 'numeric'],
         ];
     }
 
