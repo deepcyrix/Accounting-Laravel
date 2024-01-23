@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Core;
 
 use App\Http\Controllers\Controller;
+use App\Models\Banking\BankBalance;
 use App\Models\Banking\BankTransaction;
 use App\Models\Customer;
 use App\Models\DefaultSignatory;
@@ -302,6 +303,11 @@ class InterfaceController extends Controller
             ->first();
             $type = false;
         }
+        if(!$transaction) {
+            $transaction = BankBalance::accountWide($bank_account_id)
+                ->whereStatus('beginning')
+                ->first();
+        }
 
         return response()->json([
             'transaction' => $transaction,
@@ -329,6 +335,11 @@ class InterfaceController extends Controller
             ->orderBy('level', 'desc')
             ->first();
             $type = false;
+        }
+        if(!$transaction) {
+            $transaction = BankBalance::accountWide($fund_account_id)
+                ->whereStatus('beginning')
+                ->first();
         }
 
         return response()->json([
