@@ -64,16 +64,19 @@
               </div>
             </div>
             <h3 class="card-title mt-4 text-primary">Billing Information</h3>
-            <form class="row g-3 mb-3" action="{{ route('portal.organization.update', encrypt($organization->id)) }}" method="POST">
+            <form class="row g-3 mb-3 needs-validation" novalidate action="{{ route('portal.organization.update', encrypt($organization->id)) }}" method="POST">
               @csrf
               @method('PUT')
               <input type="hidden" name="org_id" value="{{ encrypt($organization->id) }}">
 
               <div class="col-12 col-md-6 px-3">
                 <div class="form-group mb-2">
-                  <div class="form-label">Billing Name: </div>
+                  <div class="form-label required">Billing Name: </div>
                   <input type="text" class="form-control" placeholder="Billing Name" name="organization_name"
-                    value="{{ $organization->name ?? '' }}">
+                    value="{{ $organization->name ?? '' }}" required>
+                    @include('_partials.validation', [
+                      'invalid' => 'Enter Billing Name'
+                    ])
                 </div>
                 <div class="form-group mb-2">
                   <div class="form-label">TIN No.: </div>
@@ -98,7 +101,10 @@
               <div class="col-12 col-md-6 px-3">
                 <div class="form-group mb-2">
                   <div class="form-label">Line 1: </div>
-                  <input type="text" class="form-control" placeholder="Line One" name="line_one" value="{{ $primaryAddress?->line }}">
+                  <input type="text" class="form-control address-input" placeholder="Line One" name="line_one" value="{{ $primaryAddress?->line }}">
+                  @include('_partials.validation', [
+                    'invalid' => 'Enter line 1'
+                  ])
                 </div>
                 <div class="form-group mb-2">
                   <div class="form-label">Line 2: </div>
@@ -106,18 +112,23 @@
                 </div>
                 <div class="form-group mb-2">
                   <div class="form-label">Country: </div>
-                  <select class="form-select" name="country" id="country">
-                    <option disabled @selected(! $hasAddress)> --SELECT COUNTRY-- </option>
+                  <select class="form-select address-input" name="country" id="country">
+                    {{-- <option disabled @selected(! $hasAddress)> --SELECT COUNTRY-- </option> --}}
+                    @if ($hasAddress)
                     @foreach ($countries as $country)
                     <option value="{{ $country }}" @selected($hasAddress && $primaryAddress?->country == $country)>{{
                       $country }}</option>
                     @endforeach
+                    @endif
                   </select>
+                  @include('_partials.validation', [
+                    'invalid' => 'Select Country'
+                  ])
                 </div>
                 <div class="form-group mb-2">
                   <div class="form-label">Region: </div>
-                  <select class="form-select" name="region" id="region">
-                    <option disabled @selected(! $hasAddress)> --SELECT REGION-- </option>
+                  <select class="form-select address-input" name="region" id="region">
+                    {{-- <option disabled @selected(! $hasAddress)> --SELECT REGION-- </option> --}}
                     @if ($hasAddress)
                     @foreach ($regions as $region)
                     <option value="{{ $region['name'] }}" @selected($hasAddress && $primaryAddress?->
@@ -125,11 +136,14 @@
                     @endforeach
                     @endif
                   </select>
+                  @include('_partials.validation', [
+                    'invalid' => 'Select Region'
+                  ])
                 </div>
                 <div class="form-group mb-2">
                   <div class="form-label">City: </div>
-                  <select class="form-select" name="city" id="city">
-                    <option disabled @selected(! $hasAddress)> --SELECT CITY-- </option>
+                  <select class="form-select address-input" name="city" id="city">
+                    {{-- <option disabled @selected(! $hasAddress)> --SELECT CITY-- </option> --}}
                     @if ($hasAddress)
                     @foreach ($cities as $city)
                     <option value="{{ $city['name'] }}" @selected($hasAddress && $primaryAddress?->city
@@ -137,11 +151,17 @@
                     @endforeach
                     @endif
                   </select>
+                  @include('_partials.validation', [
+                    'invalid' => 'Select City'
+                  ])
                 </div>
                 <div class="form-group mb-2">
                   <div class="form-label">Zip: </div>
-                  <input type="text" name="zip" class="form-control" placeholder="Zip code"
+                  <input type="text" name="zip" class="form-control address-input" placeholder="Zip code"
                     value="{{ $primaryAddress?->zip ?? '' }}">
+                    @include('_partials.validation', [
+                      'invalid' => 'Enter zip'
+                    ])
                 </div>
                 {{-- @can('update organizations') --}}
                 <div class="bg-transparent mt-auto">
@@ -162,73 +182,129 @@
 
 @section('vendor-scripts')
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+@include('_partials.validation-js')
 @endsection
 
 @section('page-scripts')
 <script type="text/javascript">
   $("#country").select2({
     dropdownAutoWidth: true,
-    width: '100%'
+    width: '100%',
+    placeholder: "Select a country",
   });
   $("#region").select2({
     dropdownAutoWidth: true,
-    width: '100%'
+    width: '100%',
+    placeholder: "Select a region",
   });
   $("#city").select2({
     dropdownAutoWidth: true,
-    width: '100%'
+    width: '100%',
+    placeholder: "Select a city",
+  });
+  
+  
+</script>
+@if (!$hasAddress)
+<script>
+var country = $('#country');
+  $.get(route('api.world.countries'), function (data) {
+    country
+      .find('option')
+      .remove()
+      .end()
+      .append('<option></option>')
+    data.forEach(element => {
+      country.append(
+        $('<option></option>').val(element).html(element)
+      )
+    });
+  })
+</script>
+@endif
+<script>
+  // Function to populate options for Select2
+  function populateSelect2($select2,params, data) {
+      $select2.empty(); // Clear existing options
+      $select2.append('<option></option>'); // Add an empty option
+      data.forEach(function (element) {
+          $select2.append($('<option></option>').val(element.name).html(element.name));
+      });
+      $select2.trigger('change'); // Trigger change event to update Select2
+      if(params){
+        $select2.val(params).trigger('change');
+      }
+  }
+
+  // Function to make an Ajax request and populate Select2
+  function populateSelect2Options(route, params, $select2) {
+      $.get(route, params, function (data) {
+        populateSelect2($select2,params, data);
+      });
+  }
+  // Country change event
+  $('#country').change(function () {
+      var country = this.value;
+      var $region = $('#region');
+      var $city = $('#city');
+      var params = $('#hidden-region').val();
+
+      if (country) {
+        // Make an Ajax request to get regions for the selected country
+        populateSelect2Options(route('api.world.states', country), params, $region);
+      } else {
+        // If no country is selected, clear and trigger change for dependent dropdowns
+        $region.empty().trigger('change');
+        $city.empty().trigger('change');
+      }
+  });
+
+  // Region change event
+  $('#region').change(function () {
+      var region = this.value;
+      var country = $('#country').val();
+      var $city = $('#city');
+      var params = $('#hidden-city').val();
+
+      if (country && region) {
+        // Make an Ajax request to get cities for the selected country and region
+        populateSelect2Options(route('api.world.cities', { country: country, state: region }), params, $city);
+      } else {
+          // If no country or region is selected, clear and trigger change for dependent dropdown
+          $city.empty().trigger('change');
+      }
   });
 </script>
+
 <script>
-  $('#country').change(function () {
-    var name = this.value
-    var region = $('#region')
-    var city = $('#city')
-    $.get(route('api.world.states', name), function (data) {
-      region
-        .find('option')
-        .remove()
-        .end()
-        .append('<option disabled selected> --SELECT REGION-- </option>')
-      city
-        .find('option')
-        .remove()
-        .end()
-        .append('<option disabled selected> --SELECT CITY-- </option>')
-      data.forEach(element => {
-        region.append(
-          $('<option></option>').val(element.name).html(element.name)
-        )
+  $(document).ready(function() {
+    // Function to update the required attribute based on input values
+    function updateRequired() {
+      // Check if any of the fields have a value
+      var anyFieldValue = false;
+      $('.address-input').each(function() {
+        // Check if the element is a select element
+        if ($(this).is('select')) {
+          if ($(this).find(":selected:not(:disabled)").length > 0) {
+            anyFieldValue = true;
+            return false; // Break out of the loop once a non-empty and non-disabled field is found
+          }
+        } else {
+          // For other input elements, use .val().trim() as before
+        if ($(this).val().trim() !== '') {
+          anyFieldValue = true;
+          return false; // Break out of the loop once a non-empty field is found
+          }
+        }
       });
-    })
-    // Update Select2 after changing options
-    region.trigger('change');
-    city.trigger('change');
-  })
 
-  $('#region').change(function () {
-    var name = this.value
-    var country = $('#country').find(':selected').val()
-    var city = $('#city')
+      // Set or unset the required attribute based on the result
+      $('.address-input').prop('required', anyFieldValue);
+    }
 
-    $.get(route('api.world.cities', {country: country, state: name}), function (data) {
-      city
-        .find('option')
-        .remove()
-        .end()
-        .append('<option disabled selected> --SELECT CITY-- </option>')
-      data.forEach(element => {
-        city.append(
-          $('<option></option>').val(element.name).html(element.name)
-        )
-      });
-    });
-
-    // Update Select2 after changing options
-    city.trigger('change');
+    // Attach the event listener to input fields
+    $('.address-input').on('input change', updateRequired);
   });
-
-  ;
 </script>
 
 
