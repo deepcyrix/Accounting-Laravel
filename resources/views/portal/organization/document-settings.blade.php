@@ -84,7 +84,7 @@
       @method('PATCH')
       <div class="mb-3">
         <label class="form-label">Apply to:</label>
-        <select id="mod-select" class="modselect" name="document_type">
+        <select id="mod-select" class="form-select modselect" name="document_type" required>
           <option value="">None</option>
           @foreach($modules as $module)
             <option value="{{ $module }}">{{ kebabToWords($module) }}</option>
