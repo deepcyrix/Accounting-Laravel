@@ -1,6 +1,6 @@
 @extends('_layouts.'.userside())
 
-@section('title', 'Fund Transactions')
+@section('title', 'Fund Transactions ('. $fundAcct->category .')')
 
 @section('vendor-styles')
 <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
@@ -111,8 +111,8 @@
                   <input type="hidden" name="rec_fund_account" id="rec_fund_account" value="{{ $fundAcct->id }}">
                   <select class="form-select filter-select" name="fund_account_id" id="sel_fund_account" aria-label="Select Fund Account">
                     <option value="" selected disabled>--</option>
-                    @foreach($fundAccounts as $fundAcct)
-                    <option data-filter="{{$fundAcct->label}}" value="{{ $fundAcct->id }}" {{ $fundAcct->id == $fundAcct->id? 'selected':'' }} data-vault={{ encrypt($fundAcct->id) }}>{{ $fundAcct->label }}</option>
+                    @foreach($fundAccounts as $acct)
+                    <option data-filter="{{$acct->label}}" value="{{ encrypt($acct->id) }}" {{ $acct->id == $fundAcct->id? 'selected':'' }}>{{ $acct->label }}</option>
                     @endforeach
                   </select>
                   <label for="sel_fund_account">Fund Account</label>
@@ -292,10 +292,10 @@
                   </button>
                   <div class="dropdown-menu dropdown-menu-end">
                     <a class="dropdown-item store-record  " data-bs-toggle="offcanvas" href="#addFundTrans" onclick="toggleDeposit()" role="button" aria-controls="#addFundTrans">
-                      <i class="ti ti-chart-arrows-vertical me-2"></i> Deposit
+                      <i class="ti ti-chart-arrows-vertical me-2"></i> Replenishment
                     </a>
                     <a class="dropdown-item store-record" data-bs-toggle="offcanvas" href="#addFundTrans" onclick="toggleWithdrawal()" role="button" aria-controls="#addFundTrans" id="withdrawal-link">
-                      <i class="ti ti-chart-arrows me-2"></i> Withdrawal
+                      <i class="ti ti-chart-arrows me-2"></i> Expenses
                     </a>
                   </div>
                 </div>
@@ -381,13 +381,13 @@
          <textarea class="form-control" name="desc" rows="2" placeholder="Description"></textarea>
       </div>
       <div class="mb-3" id="withdrawal-div" style="display: none;">
-        <label class="form-label required">Withdrawal</label>
+        <label class="form-label required">Expenses</label>
         <input type="text" id="withdrawal-field" step="0.01" data-bind='value: withdrawal' class="maskedInput form-control" placeholder="Withdrawal" data-hidden-input="amount_withdrawal">
         <input type="hidden" id="amount_withdrawal" name="withdrawal" />
       </div>
       <div class="mb-3" id="deposit-div" style="display: none;">
-        <label class="form-label required">Deposit</label>
-        <input type="text" id="deposit-field" step="0.01" data-bind='value: deposit' class="maskedInput form-control" placeholder="Deposit" data-hidden-input="amount_deposit">
+        <label class="form-label required">Replenishment</label>
+        <input type="text" id="deposit-field" step="0.01" data-bind='value: deposit' class="maskedInput form-control" placeholder="Replenishment" data-hidden-input="amount_deposit">
         <input type="hidden" id="amount_deposit" name="deposit" />
       </div>
       <div class="mb-3">
@@ -1043,14 +1043,14 @@
           toggleWithdrawal();
           $('#withdrawal-field').val(data.withdrawal).trigger('input');
           updateMaskedInput($('#withdrawal-field'));
-          $('#addFundTransLabel').text('Edit Withdrawal Transaction');
+          $('#addFundTransLabel').text('Edit Expenses Transaction');
           $('#deposit-field').val('');
         }
         if(data.deposit){
           toggleDeposit();
           $('#deposit-field').val(data.deposit).trigger('input');
           updateMaskedInput($('#deposit-field'));
-          $('#addFundTransLabel').text('Edit Deposit Transaction');
+          $('#addFundTransLabel').text('Edit Replenishment Transaction');
           $('#withdrawal-field').val('');
         }
       });
@@ -1060,7 +1060,7 @@
     function toggleWithdrawal(){
       $('#withdrawal-div').show();
       $('#deposit-div').hide();
-      $('#addFundTransLabel').text('Add Withdrawal Transaction');
+      $('#addFundTransLabel').text('Add Expenses Transaction');
       $('#txntype').val('withdrawal');
       $("#withdrawal-field").prop('required',true);
       $("#deposit-field").prop('required',false);
@@ -1069,7 +1069,7 @@
     function toggleDeposit(){
       $('#withdrawal-div').hide();
       $('#deposit-div').show();
-      $('#addFundTransLabel').text('Add Deposit Transaction');
+      $('#addFundTransLabel').text('Add Replenishment Transaction');
       $('#txntype').val('deposit');
       $("#withdrawal-field").prop('required',false);
       $("#deposit-field").prop('required',true);
