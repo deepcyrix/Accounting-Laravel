@@ -2,19 +2,22 @@
   <h4 class="subheader d-none d-md-block">Settings</h4>
   <div class="list-group list-group-transparent">
 
-    @include('_partials.sidemenu-item', [
-      'route' => 'portal.organization.index',
-      'label' => 'Invoice Settings',
-      'description' => 'Setup billing invoice information',
-      'icon' => 'file-invoice'
-    ])
-
-    @include('_partials.sidemenu-item', [
-      'route' => 'portal.organization.document-settings.index',
-      'label' => 'Document Settings',
-      'description' => 'Setup document-related settings',
-      'icon' => 'file'
-    ])
+    @can('view organizations')
+      @include('_partials.sidemenu-item', [
+        'route' => 'portal.organization.index',
+        'label' => 'Invoice Settings',
+        'description' => 'Setup billing invoice information',
+        'icon' => 'file-invoice'
+      ])
+    @endcan
+    @can('list organizations')
+      @include('_partials.sidemenu-item', [
+        'route' => 'portal.organization.document-settings.index',
+        'label' => 'Document Settings',
+        'description' => 'Setup document-related settings',
+        'icon' => 'file'
+      ])
+    @endcan
 
     {{-- @include('_partials.sidemenu-item', [
       'route' => 'portal.organization.data-management.index',
