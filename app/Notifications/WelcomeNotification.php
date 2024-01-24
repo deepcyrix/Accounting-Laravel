@@ -10,6 +10,8 @@ class WelcomeNotification extends Notification
 {
     use Queueable;
 
+    protected $user;
+
     /**
      * Create a new notification instance.
      *
@@ -60,6 +62,7 @@ class WelcomeNotification extends Notification
             'link'=> '#',
             'name' => $this->user->full_name,
             'email' => $this->user->email,
+            'organization' => $this->user->active_organization_id,
             'uuid' => $this->user->uuid,
         ];
     }
