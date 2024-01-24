@@ -1,19 +1,19 @@
 <?php
 
-namespace App\Console\Commands;
+namespace App\Console\Commands\Banking;
 
 use App\Models\Banking\BankAccount;
 use App\Models\Banking\BankBalance;
 use Illuminate\Console\Command;
 
-class createBalanceEntryWithDate extends Command
+class CreateBalanceEntryWithDate extends Command
 {
     /**
      * The name and signature of the console command.
      *
      * @var string
      */
-    protected $signature = 'bank-balances:create-wd {date : The date for which to create the bank balance entry (YYYY-MM-DD)}';
+    protected $signature = 'maxima:banking:balances-create-wd {date : The date for which to create the bank balance entry (YYYY-MM-DD)}';
 
     /**
      * The console command description.

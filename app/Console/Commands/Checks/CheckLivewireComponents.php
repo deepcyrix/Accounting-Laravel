@@ -1,13 +1,13 @@
 <?php
 
-namespace App\Console\Commands;
+namespace App\Console\Commands\Checks;
 
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
 
 class CheckLivewireComponents extends Command
 {
-    protected $signature = 'check:livewire-components';
+    protected $signature = 'maxima:check:livewire-components';
     protected $description = 'Check for Livewire components in Blade files';
 
     public function __construct()
