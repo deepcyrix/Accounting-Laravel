@@ -238,7 +238,6 @@ Lock Screen Feature Backlog June 08, 2023
 
 <script>
   function checkZero(input) {
-    console.log('tes')
     if (input.value == 0) {
       input.setCustomValidity('The number must not be zero.');
     } else {
