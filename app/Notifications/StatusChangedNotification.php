@@ -65,6 +65,7 @@ class StatusChangedNotification extends Notification
             'title'=> 'Your ' . snakeToWords(singularize(method_exists($this->entity, 'getTableName') ? $this->entity->getTableName() : $this->entity->getTable())) . ' entry has changed status.',
             'message'=> 'The entry #' . $this->entity->code . ' status has been changed into ' . $this->entity->currentStatus()->name . ' by ' . $user->full_name,
             'link'=> route($user_side . '.' . underscoreToDash(method_exists($this->entity, 'getTableName') ? $this->entity->getTableName() : $this->entity->getTable()) . '.show', encrypt($this->entity->code)),
+            'organization' => $user->active_organization_id,
             'uuid' => $user->uuid,
         ];
     }
