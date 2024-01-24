@@ -99,6 +99,12 @@
   .fw-500{
    font-weight: 500;
   }
+  .import-details-wrapper{
+    max-height: 200px;
+    height: 200px;
+    overflow-y: scroll;
+
+  }
 </style>
 @endsection
 
@@ -454,7 +460,7 @@
   @include('_partials.modals.delete', ['entity' => 'Bank Transaction'])
 
   <div class="modal modal-blur fade" id="entity-import" tabindex="-1" role="dialog" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
       {{-- <form id="batch-import-form" action="{{ route(userSide(). '.bank-transactions.import') }}" method="POST" enctype="multipart/form-data">
       @csrf
         <div class="modal-content">
