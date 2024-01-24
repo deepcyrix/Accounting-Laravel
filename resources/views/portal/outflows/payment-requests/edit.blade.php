@@ -224,7 +224,7 @@
                                             <span class="input-group-text" style="height: 36px; background-color: transparent;">
                                               &#8369;
                                             </span>
-                                            <input type="number" name="expense_item_amt" value="{{ $item->amt }}" class="form-control expense_item_amt @error('expense_item_amt') is-invalid @enderror input-rigth-radius" placeholder="Amount" value="0.00" step="0.1">
+                                            <input type="number" name="expense_item_amt" value="{{ $item->amt }}" class="maskedInput form-control expense_item_amt @error('expense_item_amt') is-invalid @enderror input-rigth-radius" placeholder="Amount" value="0.00" step="0.1">
                                             @include('_partials.validation', [
                                               'invalid' => 'enter expense item amount',
                                             ])
