@@ -1,4 +1,4 @@
-@extends('_layouts.'.userSide())
+@extends('_layouts.'.userside())
 
 @section('title', 'Bank Transactions')
 
@@ -193,7 +193,7 @@
       // == WITH BEGINNING BAL
       // ==
       // ======================================================================== -->
-   
+
     <div class="dip-link col-md-6 mb-3 d-flex align-items-stretch">
       <div class="card dip-item w-100">
         <div class="card-body d-flex flex-column">
@@ -263,7 +263,7 @@
                   <i class="ti ti-filter icon me-0"></i>
                 </button>
                 @can('export banktransactions')
-                  {{-- <a class="btn btn-outline-primary mx-1" href="{{ route(userSide(). '.reports.transactions-xlsx') }}"> --}}
+                  {{-- <a class="btn btn-outline-primary mx-1" href="{{ route(userside(). '.reports.transactions-xlsx') }}"> --}}
                   <a data-bs-toggle="modal" data-bs-target="#entity-export" class="btn btn-outline-primary mx-1">
                     <i class="ti ti-database-export me-1"></i> Export
                   </a>
@@ -456,12 +456,12 @@
 @endsection
 
 @section('modals')
-  @include('_partials.modals.batch-delete', ['url' => route(userSide(). '.bank-transactions.batchDelete')])
+  @include('_partials.modals.batch-delete', ['url' => route(userside(). '.bank-transactions.batchDelete')])
   @include('_partials.modals.delete', ['entity' => 'Bank Transaction'])
 
   <div class="modal modal-blur fade" id="entity-import" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
-      {{-- <form id="batch-import-form" action="{{ route(userSide(). '.bank-transactions.import') }}" method="POST" enctype="multipart/form-data">
+      {{-- <form id="batch-import-form" action="{{ route(userside(). '.bank-transactions.import') }}" method="POST" enctype="multipart/form-data">
       @csrf
         <div class="modal-content">
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -503,7 +503,7 @@
 
   <div class="modal modal-blur fade" id="entity-export" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-md" role="document">
-      <form id="batch-import-form" action="{{ route(userSide(). '.reports.transactions-xlsx') }}" method="POST" enctype="multipart/form-data">
+      <form id="batch-import-form" action="{{ route(userside(). '.reports.transactions-xlsx') }}" method="POST" enctype="multipart/form-data">
       @csrf
         <div class="modal-content">
           {{-- <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -554,7 +554,7 @@
         </div>
         <div class="modal-footer">
           <div class="w-100">
-            <form id="modal-confirm-form" class="needs-validation" novalidate action="{{ route(userSide(). '.bank-accounts.confirm') }}" method="POST">
+            <form id="modal-confirm-form" class="needs-validation" novalidate action="{{ route(userside(). '.bank-accounts.confirm') }}" method="POST">
               @csrf
               <input type="hidden" name="beb_date" id="beb_date">
               <input type="hidden" name="bank_account_id" id="bank_account_idx">
@@ -604,7 +604,7 @@
         </div>
         <div class="modal-footer">
           <div class="w-100">
-            <form id="modal-unconfirm-form" action="{{ route(userSide(). '.bank-accounts.unconfirm') }}" method="POST">
+            <form id="modal-unconfirm-form" action="{{ route(userside(). '.bank-accounts.unconfirm') }}" method="POST">
               @csrf
               <input type="hidden" name="beb_date" id="beb_datex">
               <input type="hidden" name="bank_account_id" id="bank_account_idxx">
@@ -676,7 +676,7 @@
           <h5 class="modal-title">Set Beginning Balance</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
-        <form action="{{ route(userSide(). '.bank-accounts.updateBeginning') }}" method="POST">
+        <form action="{{ route(userside(). '.bank-accounts.updateBeginning') }}" method="POST">
           @csrf
           <div class="modal-body">
             <div class="mb-3">
@@ -713,7 +713,7 @@
           <h5 class="modal-title">Set Current Balance</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
-        <form action="{{ route(userSide(). '.bank-accounts.updateCurrent') }}" method="POST">
+        <form action="{{ route(userside(). '.bank-accounts.updateCurrent') }}" method="POST">
           @csrf
           <div class="modal-body">
             <div class="mb-3">
@@ -927,14 +927,14 @@
   <script>
   $('#sel_bank_account').on('change', function (data) {
     var cipher = $('#sel_bank_account').find(":selected").val();
-    $('#selform').attr('action', route('{{ userSide() }}' + '.bank-transactions.index', cipher))
+    $('#selform').attr('action', route('{{ userside() }}' + '.bank-transactions.index', cipher))
     $('#selform').submit()
   })
 
   $('#sel_year').on('change', function (data) {
     var cipher = $('#sel_bank_account').find(":selected").val();
     var year = $('#sel_year').find(":selected").val();
-    var actionUrl = route('{{ userSide() }}' + '.bank-transactions.index', cipher) + '?year=' + year;
+    var actionUrl = route('{{ userside() }}' + '.bank-transactions.index', cipher) + '?year=' + year;
 
 
     if(year < moment().year()) {
@@ -973,7 +973,7 @@
         modal.find('#beb_date').val(bebdate);
         modal.find('#bank_account_idx').val(bankAccount);
 
-        $.get(route('{{ userSide() }}' + '.bank-transactions.fetchDayTransactions', [bankAccount, bebdate]), function (data) {
+        $.get(route('{{ userside() }}' + '.bank-transactions.fetchDayTransactions', [bankAccount, bebdate]), function (data) {
           const transactions = data.transactions;
           $('#bebdate_label').text('Transaction Date: ' + data.transactions[0].formattedDate);
           const selectElement = document.getElementById("transactionDropdown");
@@ -1004,7 +1004,7 @@
 
   <script>
     $(document).on('click', '.store-record', function () {
-      var url = route('{{ userSide() }}' + '.bank-transactions.store');
+      var url = route('{{ userside() }}' + '.bank-transactions.store');
       $('input[name="_method"]').val('POST'); //Remove PATCH method
       $('#update-form').attr('action',url);
       $('#date').attr('readonly',false);
@@ -1078,12 +1078,12 @@
     var globalId;
     $(document).on('click', '.edit-record', function () {
       globalId = $(this).data('id');
-      var url = route('{{ userSide() }}' + '.bank-transactions.update',globalId);
+      var url = route('{{ userside() }}' + '.bank-transactions.update',globalId);
       $('#update-form').attr('action',url);
       $('#update-form').find('input[name=_method]').val('PATCH');
       $('#date').attr('readonly',true);
       //Fetch the json data
-      $.get(route('{{ userSide() }}' + '.bank-transactions.edit', globalId), function (data) {
+      $.get(route('{{ userside() }}' + '.bank-transactions.edit', globalId), function (data) {
         $('input[name="date"]').val(data.formattedDate).trigger('input');
         $('textarea[name="desc"]').val(data.desc);
 
@@ -1135,14 +1135,14 @@
       $('#group_date').val($(this).data('group'));
       $('#group_datex').html($(this).data('group'));
       let bank_id = $('#cipher_code').val();
-      myDropzone.options.url = route('{{ userSide() }}' + '.bank-transactions.uploadStatement', bank_id);
+      myDropzone.options.url = route('{{ userside() }}' + '.bank-transactions.uploadStatement', bank_id);
     });
   </script>
   <script>
     $(document).on('click','#datePeriod_btn',function(e){
       $('.cipher_code').val($(this).data('id'));
       let bank_id = $('.cipher_code').val();
-      myDropzone2.options.url = route('{{ userSide() }}' + '.bank-transactions.multipleUpload', bank_id);
+      myDropzone2.options.url = route('{{ userside() }}' + '.bank-transactions.multipleUpload', bank_id);
 
     });
   </script>
@@ -1188,7 +1188,7 @@
       });
 
       $(document).on('click', '.edit-record', function () {
-        $.get(route('{{ userSide() }}' + '.bank-transactions.edit', globalId), function (data) {
+        $.get(route('{{ userside() }}' + '.bank-transactions.edit', globalId), function (data) {
           //Withdraw
           self.withdrawal(data.withdrawal);
           $('#withdrawal-field').val(data.withdrawal).trigger('input');
@@ -1333,7 +1333,7 @@
       bank_account_id = $('#rec_bank_account').val();
       var htmlList ='';
       $.ajax({
-        url: route('{{ userSide() }}' + '.bank-transactions.fetchBalanceHistory'),
+        url: route('{{ userside() }}' + '.bank-transactions.fetchBalanceHistory'),
         type: "POST",
         data:{
           bank_account_id: bank_account_id,
@@ -1386,7 +1386,7 @@
       bank_account_id = $('#rec_bank_account').val();
       var htmlList ='';
       $.ajax({
-        url: route('{{ userSide() }}' + '.bank-transactions.fetchBankStatement'),
+        url: route('{{ userside() }}' + '.bank-transactions.fetchBankStatement'),
         type: "POST",
         data:{
           xyear: $('#sel_year').val(),
@@ -1405,7 +1405,7 @@
                             <h4>`+ key +`</h4>
                           </div>`
               response.grouped[key].forEach(function(item) {
-                url = route('{{ userSide() }}' + '.media-files.retrieve', item.uuid);
+                url = route('{{ userside() }}' + '.media-files.retrieve', item.uuid);
                 htmlList += `<div class="mb-2">
                               <a href="`+ url +`" id="bs-file-item" target="_blank">
                                 <i class="ti ti-file-text me-2"></i>
