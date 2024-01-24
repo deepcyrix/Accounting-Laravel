@@ -1,13 +1,13 @@
 <?php
 
-namespace App\Console\Commands;
+namespace App\Console\Commands\Checks;
 
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
 
 class CheckBladeViewsFromController extends Command
 {
-    protected $signature = 'controller:check-blades {--eo : Set to 1 if errors only}';
+    protected $signature = 'maxima:check:controller-views {--eo : Set to 1 if errors only}';
 
     protected $description = 'Check if referenced blade views in controllers exist';
 
@@ -19,14 +19,10 @@ class CheckBladeViewsFromController extends Command
     public function handle()
     {
         $optionValue = $this->option('eo') ?? 0;
-        // Get the path to the app/Http/Controllers directory
         $controllersDirectory = app_path('Http/Controllers');
-
-        // Get all PHP files in the controllers directory
         $controllerFiles = File::allFiles($controllersDirectory);
 
         foreach ($controllerFiles as $file) {
-            // Get the content of the controller file
             $fileContent = file_get_contents($file->getPathname());
 
             // Use regular expressions to find method calls that return views
@@ -34,7 +30,6 @@ class CheckBladeViewsFromController extends Command
 
             if (!empty($matches[1])) {
                 foreach ($matches[1] as $view) {
-                    // Replace dot notation with directory separator '/'
                     $viewPath = str_replace('.', '/', $view);
 
                     if (File::exists(resource_path("views/{$viewPath}.blade.php"))) {

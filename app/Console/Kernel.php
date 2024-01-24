@@ -15,10 +15,9 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule)
     {
-        $schedule->command('Query:Follow-Up-Email')->dailyAt('8:00');
-        $schedule->command('User:Permanent-Delete')->monthly();
-        $schedule->command('bank-balances:create')
-             ->dailyAt('05:00');
+        // $schedule->command('User:Permanent-Delete')->monthly();
+        // $schedule->command('bank-balances:create')
+        //      ->dailyAt('05:00');
     }
 
     /**
@@ -29,6 +28,9 @@ class Kernel extends ConsoleKernel
     protected function commands()
     {
         $this->load(__DIR__ . '/Commands');
+        $this->load(__DIR__ . '/Commands/Banking');
+        $this->load(__DIR__ . '/Commands/Checks');
+        $this->load(__DIR__ . '/Commands/Media');
 
         require base_path('routes/console.php');
     }

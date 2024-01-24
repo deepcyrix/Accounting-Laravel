@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Console\Commands;
+namespace App\Console\Commands\Banking;
 
 use App\Models\Banking\BankAccount;
 use App\Models\Banking\BankBalance;
@@ -14,7 +14,7 @@ class AccountDateBalance extends Command
      *
      * @var string
      */
-    protected $signature = 'account:balance {bank_account_id} {date : The date for which to create the bank balance entry (YYYY-MM-DD)}';
+    protected $signature = 'maxima:banking:create-balance {bank_account_id} {date : The date for which to create the bank balance entry (YYYY-MM-DD)}';
 
     /**
      * The console command description.

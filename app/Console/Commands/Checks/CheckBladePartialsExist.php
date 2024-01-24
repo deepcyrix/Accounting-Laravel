@@ -1,13 +1,13 @@
 <?php
 
-namespace App\Console\Commands;
+namespace App\Console\Commands\Checks;
 
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
 
 class CheckBladePartialsExist extends Command
 {
-    protected $signature = 'blade:check-partials {--eo : Set to 1 if errors only}';
+    protected $signature = 'maxima:check:blade-partials {--eo : Set to 1 if errors only}';
 
     protected $description = 'Check if Blade partials exist';
 

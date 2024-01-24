@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Console\Commands;
+namespace App\Console\Commands\Media;
 
 use App\Facades\Compressor;
 use Illuminate\Console\Command;
@@ -14,7 +14,7 @@ class FileCompress extends Command
      *
      * @var string
      */
-    protected $signature = 'file:compress {--directory= : The directory to compress files in (optional)}';
+    protected $signature = 'maxima:media:compress-file {--directory= : The directory to compress files in (optional)}';
 
     /**
      * The console command description.
