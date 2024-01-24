@@ -26,7 +26,7 @@
       <h3 class="text-start mt-1">Import to Bank : <span class="text-blue">{{ $bankAccount->bank_filter }}</span></h4>
         <div class="modal-body py-0 mt-3">
           <!-- import guides -->
-          <h4 class="text-start">Important Guidelines:</h4>
+          <h4 class="text-start">Import Guidelines:</h4>
           <div class="d-flex flex-column">
             <div class="d-flex guide-1 text-start">
               <span class="me-1">1.</span>
@@ -64,6 +64,21 @@
                 @enderror
             </small>
           </p>
+
+          <div class="d-flex flex-column bg-muted-lt mb-4 w-100 rounded import-details-wrapper p-3 text-start">
+            <span class="text-muted">[500] rows <span class="fst-italic">successfully imported...</span></span>
+            <span class="text-muted">[9] rows <span class=fst-italic>skipped...</span></span>
+            <span class="text-muted">Row 3 date column : <span class="fst-italic">The transaction date is not a valid date.</span></span>
+            <span class="text-muted">Row 8 reference id column : <span class="fst-italic">This transaction is already exist.</span></span>
+            <span class="text-muted">Row 5 reference id column : <span class="fst-italic">This transaction is already exist.</span></span>
+            <span class="text-muted">Row 81 reference id column : <span class="fst-italic">This transaction is already exist.</span></span>
+            <span class="text-muted">Row 21 reference id column : <span class="fst-italic">This transaction is already exist.</span></span>
+            <span class="text-muted">Row 97 reference id column : <span class="fst-italic">This transaction is already exist.</span></span>
+            <span class="text-muted">Row 22 reference id column : <span class="fst-italic">This transaction is already exist.</span>.</span>
+            <span class="text-muted">Row 15 reference id column : <span class="fst-italic">This transaction is already exist.</span></span>
+            <span class="text-muted">Row 21 reference id column : <span class="fst-italic">This transaction is already exist.</span></span>
+          </div>
+
           <div class="alert alert-important bg-blue-lt">
             <div class="d-flex flex-column mt-1">
               <div class="d-flex guide-1 text-start text-muted">
@@ -73,44 +88,39 @@
                 <div class="d-flex flex-column">
                   <span class="alert-title">Tips:</span>
                   <div class="d-flex mt-2">
-                    <span class="me-1 fw-500">1.</span>
+                    <span class="me-2 fw-500">1.</span>
                     <span class="fw-500">File Format Conversion:</span>
                   </div>
                   <div class="d-flex">
-                    <span class="me-1">&#x2022;</span>
-                    <span>If your files are in different formats, consider using online or offline converters to convert them into the accepted file format.</span>
+                    <span class="ms-3">If your files are in different formats, consider using online or offline converters to convert them into the accepted file format.</span>
                   </div>
                   <div class="d-flex mt-1">
                     <span class="me-1 fw-500">2.</span>
                     <span class="fw-500">Data Consistency:</span>
                   </div>
                   <div class="d-flex">
-                    <span class="me-1">&#x2022;</span>
-                    <span>Ensure that the data in your import file is consistent and follows the required conventions. Inconsistent or improperly formatted data may lead to import errors.</span>
+                    <span class="ms-3">Ensure that the data in your import file is consistent and follows the required conventions. Inconsistent or improperly formatted data may lead to import errors.</span>
                   </div>
                   <div class="d-flex mt-1">
                     <span class="me-1 fw-500">3.</span>
                     <span class="fw-500">Column Headings Accuracy:</span>
                   </div>
                   <div class="d-flex">
-                    <span class="me-1">&#x2022;</span>
-                    <span>Double-check the accuracy of column headings in your file. Accurate column headings help in seamless mapping and prevent misinterpretation of data during the import process.</span>
+                    <span class="ms-3">Double-check the accuracy of column headings in your file. Accurate column headings help in seamless mapping and prevent misinterpretation of data during the import process.</span>
                   </div>
                   <div class="d-flex mt-1">
                     <span class="me-1 fw-500">4.</span>
                     <span class="fw-500">Remove Unnecessary Information:</span>
                   </div>
                   <div class="d-flex">
-                    <span class="me-1">&#x2022;</span>
-                    <span>Prior to uploading, remove any unnecessary or redundant information from your file. This streamlines the import process and reduces the risk of errors.</span>
+                    <span class="ms-3">Prior to uploading, remove any unnecessary or redundant information from your file. This streamlines the import process and reduces the risk of errors.</span>
                   </div>
                   <div class="d-flex mt-1">
                     <span class="me-1 fw-500">5.</span>
                     <span class="fw-500">Backup Your Data:</span>
                   </div>
                   <div class="d-flex">
-                    <span class="me-1">&#x2022;</span>
-                    <span>Before initiating the import, consider creating a backup of your data. This precautionary step ensures that you can revert to the previous state in case of unexpected issues.</span>
+                    <span class="ms-3">Before initiating the import, consider creating a backup of your data. This precautionary step ensures that you can revert to the previous state in case of unexpected issues.</span>
                   </div>
                 </div>
               </div>
