@@ -9,7 +9,7 @@ use Illuminate\Support\Str;
 
 class ValidRoutes extends Command
 {
-    protected $signature = 'maxima:checks:valid-routes';
+    protected $signature = 'maxima:check:valid-routes';
     protected $description = 'Check route functions in controller and view files for valid routes';
 
     public function handle()
