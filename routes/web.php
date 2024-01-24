@@ -65,18 +65,10 @@ Route::group(['prefix'=>'account', 'as'=>'account.', 'middleware'=> ['auth', 've
     Route::get('devices/logout/{device_id}', [DeviceController::class, 'logoutDevice'])
         ->name('devices.logoutDevice');
 
-    Route::view('security-setting', 'account.core.security-setting')->name('security-setting');
-
-    // Notification Mark Read
+    // Notifications
     Route::post('/mark-read', [NotificationController::class, 'markRead'])->name('notifications.read');
-
-    // View all Notifications
     Route::get('notifications', [NotificationController::class, 'index'])->name('notifications');
 });
-
-Route::get('special/announcement', function () {
-    return view('deep.announcement');
-})->name('special-announcement');
 
 Route::prefix('_testing')
     ->middleware(['testing'])

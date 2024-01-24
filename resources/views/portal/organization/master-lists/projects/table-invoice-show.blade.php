@@ -21,7 +21,7 @@
           }
         @endphp
         <tr>
-          <td><a href="{{ route(userSide().".$route.show",encrypt($inv?->code)) }}" target="_blank">{{ $inv?->code }}</a></td>
+          <td><a href="{{ route(userside().".$route.show",encrypt($inv?->code)) }}" target="_blank">{{ $inv?->code }}</a></td>
           <td class="text-center">{{ $inv?->category }}</td>
           <td class="text-center">{{ date('M d, Y', strtotime($inv?->inv_date)) }}</td>
           <td class="text-center">{{ date('M d, Y', strtotime($inv?->due_date)) }}</td>

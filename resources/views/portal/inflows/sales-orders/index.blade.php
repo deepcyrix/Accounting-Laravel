@@ -15,18 +15,18 @@
     <div class="btn-list">
       @include('_partials.forms.search')
       @can('create salesorders')
-      <a id="create-btn" href="{{ route(userSide(). '.sales-orders.create') }}" class="btn btn-primary store-record">
+      <a id="create-btn" href="{{ route(userside(). '.sales-orders.create') }}" class="btn btn-primary store-record">
         <i class="ti ti-plus icon"></i>
         New
       </a>
       @endcan
       @canany(['batch-delete salesorders','export salesorders'])
-      @include('_partials.drop-actions', ['xlxs' => route(userSide(). '.reports.sales-xlsx'), 'import' => route(userSide(). '.sales-orders.import')])
+      @include('_partials.drop-actions', ['xlxs' => route(userside(). '.reports.sales-xlsx'), 'import' => route(userside(). '.sales-orders.import')])
       @endcanany
       <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon mx-0"></i>
       </a>
       @canany(['delete salesorders','restore salesorders','permanent-delete salesorders'])
-      <a id="archive-btn" href="{{ route(userSide(). '.sales-orders.archives') }}" id="archive-btn" class="btn btn-outline-primary" data-bs-toggle="tooltip" data-bs-placement="left" title="Go to Archived List">
+      <a id="archive-btn" href="{{ route(userside(). '.sales-orders.archives') }}" id="archive-btn" class="btn btn-outline-primary" data-bs-toggle="tooltip" data-bs-placement="left" title="Go to Archived List">
         <i class="ti ti-archive icon mx-0"></i>
       </a>
       @endcanany
@@ -44,7 +44,7 @@
 @endsection
 
 @section('modals')
-@include('_partials.modals.batch-delete', ['url' => route(userSide(). '.sales-orders.batchDelete')])
+@include('_partials.modals.batch-delete', ['url' => route(userside(). '.sales-orders.batchDelete')])
 @include('_partials.modals.delete', ['entity' => 'Sales Order'])
 @endsection
 
@@ -55,7 +55,7 @@
       <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
   </div>
   <div class="offcanvas-body">
-    @include('components.side-filter', ['route' => route(userSide(). '.sales-orders.index'), 'listedStatus' => $listedStatus])
+    @include('components.side-filter', ['route' => route(userside(). '.sales-orders.index'), 'listedStatus' => $listedStatus])
   </div>
 </div>
 @endsection
