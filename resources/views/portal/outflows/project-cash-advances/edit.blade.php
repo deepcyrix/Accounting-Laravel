@@ -146,7 +146,7 @@
                                   &#8369;
                                 </span>
                                 <input type="number" name="budget_amt" id="budget_amt" class="form-control @error('unit_budget_amtcost') is-invalid @enderror"  placeholder="Budget Amount"
-                                value="{{ $advanceEntry->budget_amt }}" step="0.1" required>
+                                value="{{ $advanceEntry->budget_amt }}" step="0.1" required oninput="checkZero(this)">
                                 @include('_partials.validation', [
                                   'invalid' => 'enter budget amount'
                                 ])
@@ -169,7 +169,7 @@
       </div>
 
       <div class="col-lg-3">
-        
+
         @include('_partials.form-group-buttons', [
           'submitText' => 'Save for Printing',
           'submitIcon' => 'printer'

@@ -221,7 +221,7 @@
                                             &#8369;
                                           </span>
                                           {{-- <input type="number" name="expense_item_amt" class="form-control expense_item_amt @error('expense_item_amt') is-invalid @enderror input-rigth-radius" placeholder="Amount" value="0.00" step="0.01" required> --}}
-                                          <input class="maskedInput form-control expense_item_amt @error('expense_item_amt') is-invalid @enderror input-rigth-radius" data-hidden-input="prfAmt" placeholder="Amount" step="0.01" value="0.00" required />
+                                          <input class="maskedInput form-control expense_item_amt @error('expense_item_amt') is-invalid @enderror input-rigth-radius" data-hidden-input="prfAmt" placeholder="Amount" step="0.01" value="0.00" required oninput="checkZero(this)" />
                                           <input type="hidden"  class="prfAmt" id="prfAmt" name="expense_item_amt" required/>
                                           @include('_partials.validation', [
                                             'invalid' => 'enter expense item amount',
@@ -317,7 +317,7 @@
       </div>
 
       <div class="col-lg-3">
-        
+
         @include('_partials.form-group-buttons', [
           'submitText' => 'Save for Printing',
           'submitIcon' => 'printer'
@@ -530,7 +530,7 @@
     //Iterate through each repeater Textbox and add change event handler
     repeater.on("change", ".expense_item_amt", function () {
       var total = 0;
-      
+
       repeater.find(".prfAmt").each(function () {
           if (!isNaN(this.value) && this.value.length != 0) {
             total += parseFloat(this.value);
@@ -548,7 +548,7 @@
       document.getElementById("success-msg").innerHTML = response.message;
       setTimeout(function() {
         alert.classList.add('fade-out');
-      }, 1100);      
+      }, 1100);
       document.getElementById('prf-form').reset()
     });
     $('#draft-btn').click(function() {
@@ -576,7 +576,7 @@
                   <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
               </div>
             `;
-            $('#alert-con').append(errorToast);         
+            $('#alert-con').append(errorToast);
           }
       }
     });
@@ -604,7 +604,7 @@
                   <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
               </div>
             `;
-            $('#alert-con').append(errorToast); 
+            $('#alert-con').append(errorToast);
           }
       }
     });

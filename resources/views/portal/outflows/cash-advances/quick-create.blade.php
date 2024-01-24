@@ -73,7 +73,7 @@
                                 <span class="input-group-text" style="height: 36px; background-color: transparent;">
                                   &#8369;
                                 </span>
-                                <input class="maskedInput form-control input-rigth-radius" id="budget-amount" data-hidden-input="budget_amt" min="0"  placeholder="Amount" required />
+                                <input class="maskedInput form-control input-rigth-radius" id="budget-amount" data-hidden-input="budget_amt" min="1"  placeholder="Amount" required oninput="checkZero(this)" />
                                 <input type="hidden" id="budget_amt" name="budget_amt" />
                                 @include('_partials.validation', [
                                   'invalid' => 'enter amount'
@@ -96,7 +96,7 @@
       </div>
 
       <div class="col-lg-3">
-        
+
         @include('_partials.form-group-buttons', [
           'submitText' => 'Save for Printing',
           'submitIcon' => 'printer'
@@ -148,7 +148,7 @@
             <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
         </div>
       `;
-      $('#alert-con').append(errorToast);    
+      $('#alert-con').append(errorToast);
     }
   });
   $('#submit-btn').click(function() {
@@ -156,7 +156,7 @@
     if(budg_amt > 0){
       $('#ca_status').val('submitted');
       document.getElementById('ca-form').dispatchEvent(new Event('submit'));
-    } 
+    }
     else {
       var errorToast = `
       <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
@@ -171,7 +171,7 @@
             <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
         </div>
       `;
-      $('#alert-con').append(errorToast);    
+      $('#alert-con').append(errorToast);
     }
   });
 </script>

@@ -136,7 +136,7 @@
                                       <span class="input-group-text" style="height: 36px; background-color: transparent;">
                                         &#8369;
                                       </span>
-                                      <input data-bind='value: displayAmount, valueUpdate: "afterkeydown"' class="maskedInput form-control budget_amt @error('budget_amt') is-invalid @enderror input-rigth-radius" placeholder="Amount" value="0.00" step="0.01" required>
+                                      <input oninput="checkZero(this)" data-bind='value: displayAmount, valueUpdate: "afterkeydown"' class="maskedInput form-control budget_amt @error('budget_amt') is-invalid @enderror input-rigth-radius" placeholder="Amount" value="0.00" step="0.01" required>
                                       <input type="hidden" data-bind='value: budget_amt, valueUpdate: "afterkeydown"' id="budget_amt" name="budget_amt" class="budget_amt" />
                                       @include('_partials.validation', [
                                         'invalid' => 'enter amount'
@@ -183,7 +183,7 @@
       </div>
 
       <div class="col-lg-3">
-        
+
         @include('_partials.form-group-buttons', [
           'hasKnockout' => true,
           'submitText' => 'Save for Printing',

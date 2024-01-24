@@ -117,7 +117,7 @@
                                 <div class="col-md-11 col-11">
                                   <div class="row">
                                     <div class="col-8">
-                                      <input type="text" data-bind='value: budget_item' aria-label="Expense Item" class="form-control @error('budget_item') is-invalid @enderror" placeholder="Expense Item" required>
+                                      <input type="text" data-bind='value: budget_item' aria-label="Expense Item" class="form-control @error('budget_item') is-invalid @enderror" placeholder="Expense Item" required oninput="checkZero(this)">
                                       @include('_partials.validation', [
                                         'invalid' => 'enter item'
                                       ])
@@ -173,7 +173,7 @@
 
       </div>
       <div class="col-lg-3">
-        
+
         @include('_partials.form-group-buttons', [
           'hasKnockout' => true,
           'submitText' => 'Save for Printing',

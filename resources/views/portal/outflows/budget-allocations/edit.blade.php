@@ -160,7 +160,7 @@
                                     <span class="input-group-text" style="height: 36px; background-color: transparent;">
                                       &#8369;
                                     </span>
-                                    <input type="number" data-bind='value: budget_amt, valueUpdate: "afterkeydown"' name="budget_amt" class="form-control budget_amt @error('budget_amt') is-invalid @enderror input-rigth-radius" placeholder="Amount" value="0.00" step="0.1">
+                                    <input type="number" data-bind='value: budget_amt, valueUpdate: "afterkeydown"' name="budget_amt" class="form-control budget_amt @error('budget_amt') is-invalid @enderror input-rigth-radius" placeholder="Amount" value="0.00" step="0.1" oninput="checkZero(this)">
                                     @include('_partials.validation', [
                                       'invalid' => 'enter amount'
                                     ])
@@ -489,7 +489,7 @@ var errorToast = `
             <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
         </div>
       `;
-     $('#alert-con').append(errorToast);       
+     $('#alert-con').append(errorToast);
     }
     }
 
