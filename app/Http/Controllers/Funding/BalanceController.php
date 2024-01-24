@@ -87,7 +87,7 @@ class BalanceController extends Controller
         }
 
         return redirect()
-            ->route(userSide() . '.fund-balances.index', $cipher)
+            ->route(userside() . '.fund-balances.index', $cipher)
             ->withSuccess('Fund balance history synced to date..');
     }
 
@@ -99,6 +99,6 @@ class BalanceController extends Controller
 
         $cipher = encrypt($balance->fundAccount->id);
 
-        return redirect()->route(userSide() . '.fund-balances.index', $cipher)->withSuccess('Fund Balance Updated Successfully');
+        return redirect()->route(userside() . '.fund-balances.index', $cipher)->withSuccess('Fund Balance Updated Successfully');
     }
 }

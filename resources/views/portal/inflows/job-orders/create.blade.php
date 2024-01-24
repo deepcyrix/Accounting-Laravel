@@ -21,7 +21,7 @@
       <div class="col-lg-9 mb-3">
         <div class="row">
           <div class="card card-lg">
-            <form id="so-form" class="needs-validation" novalidate action="{{ route(userSide(). '.job-orders.store') }}" method="POST" enctype="multipart/form-data">
+            <form id="so-form" class="needs-validation" novalidate action="{{ route(userside(). '.job-orders.store') }}" method="POST" enctype="multipart/form-data">
               @csrf
               <div class="card-body p-3">
                 @include('_partials.displays.org-info', ['organization' => $organization])
@@ -87,7 +87,7 @@
                   <div class="col"></div>
                   <div class="col-10">
                     <button class="btn btn-sm-new-variation btn-outline-primary me-2" type="button" data-bind='click: addLine'><i class="ti ti-plus"></i> New Order Item</button>
-                    <a class="btn btn-sm-new-variation btn-outline-primary" href="{{ route(userSide(). '.master-lists.service-items') }}" target="_blank">Manage Service Items
+                    <a class="btn btn-sm-new-variation btn-outline-primary" href="{{ route(userside(). '.master-lists.service-items') }}" target="_blank">Manage Service Items
                     </a>
                     <div class="card-table table-responsive">
                       <table class="table">
@@ -196,7 +196,7 @@
       </div>
 
       <div class="col-lg-3">
-        
+
         @include('_partials.form-group-buttons', ['hasKnockout' => true])
       </div>
     </div>
@@ -500,7 +500,7 @@ var ItemTotal = function() {
           <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
         </div>
         `;
-        $('#alert-con').append(warning);      
+        $('#alert-con').append(warning);
       }
     } else {
       var errorToast = `
@@ -516,7 +516,7 @@ var ItemTotal = function() {
             <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
         </div>
       `;
-     $('#alert-con').append(errorToast);    
+     $('#alert-con').append(errorToast);
     }
   }
 

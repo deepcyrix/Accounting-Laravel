@@ -1,4 +1,4 @@
-@extends('_layouts.'. userSide())
+@extends('_layouts.'. userside())
 
 @section('title', 'Two-Factor Authentication')
 

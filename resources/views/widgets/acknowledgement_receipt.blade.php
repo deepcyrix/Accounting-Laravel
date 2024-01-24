@@ -1,5 +1,5 @@
-<div id="si-widgets" class="d-flex justify-content-center row px-5 mb-3">
-  <div class="col-sm-6 col-lg-2">
+<div id="si-widgets" class="d-flex justify-content-center row px-5 mb-2">
+  <div class="col-sm-6 col-lg-3 mb-2">
     <a href="#" class="card card-sm border-0 p-0">
       <div class="card-body p-2">
         <div class="row align-items-center">
@@ -14,7 +14,22 @@
       </div>
     </a>
   </div>
-  <div class="col-sm-6 col-lg-2">
+  <div class="col-sm-6 col-lg-3 mb-2">
+    <a href="#" class="card card-sm border-0 p-0">
+      <div class="card-body p-2">
+        <div class="row align-items-center">
+          <div class="col-auto ps-3">
+            <span class="avatar avatar-sm bg-muted-lt"><i class="ti ti-edit icon"></i></span>
+          </div>
+          <div class="col">
+            <div class="subheader">Draft</div>
+            <div class="fw-bold fs-2">{{ $pendingCount }}</div>
+          </div>
+        </div>
+      </div>
+    </a>
+  </div>
+  <div class="col-sm-6 col-lg-3 mb-2">
     <a href="#" class="card card-sm border-0 p-0">
       <div class="card-body p-2">
         <div class="row align-items-center">
@@ -22,14 +37,14 @@
             <span class="avatar avatar-sm bg-yellow-lt"><i class="ti ti-rotate-clockwise-2 icon"></i></span>
           </div>
           <div class="col">
-            <div class="subheader">Pending</div>
+            <div class="subheader">Pending Supporting Doc</div>
             <div class="fw-bold fs-2">{{ $pendingCount }}</div>
           </div>
         </div>
       </div>
     </a>
   </div>
-  <div class="col-sm-6 col-lg-2">
+  <div class="col-sm-6 col-lg-3 mb-2">
     <a href="#" class="card card-sm border-0 p-0">
       <div class="card-body p-2">
         <div class="row align-items-center">
@@ -44,7 +59,7 @@
       </div>
     </a>
   </div>
-  <div class="col-sm-6 col-lg-2">
+  {{-- <div class="col-sm-6 col-lg">
     <a href="#" class="card card-sm border-0 p-0">
       <div class="card-body p-2">
         <div class="row align-items-center">
@@ -58,5 +73,5 @@
         </div>
       </div>
     </a>
-  </div>
+  </div> --}}
 </div>

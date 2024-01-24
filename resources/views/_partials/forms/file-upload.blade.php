@@ -14,7 +14,7 @@
           @include('_partials.validation', [
             'invalid' => 'upload a supporting document'
           ])
-          <span class="text-muted text-center">Please upload file less than 5MB. Supported File Formats: XLS, XLSX</span>
+          <span class="text-muted text-center">Please upload file less than 5MB. Supported File Format: PDF</span>
         </div>
       </div>
       <button id="form-submit-btn" class="btn btn-primary float-end" type="button">UPLOAD</button>

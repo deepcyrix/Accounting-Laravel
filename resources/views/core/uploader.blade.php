@@ -1,4 +1,4 @@
-@extends('_layouts.'. userSide())
+@extends('_layouts.'. userside())
 
 @section('title', 'Media Uploader for '. snakeToWords(singularize(method_exists($modelClass,'getTableName') ? $modelClass->getTableName() : $modelClass->getTable())))
 {{-- @section('title', 'Media Uploader for '. class_basename($modelClass)) --}}
@@ -39,7 +39,7 @@
 <div class="d-flex justify-content-center">
   <div class="card p-3 m-5 mt-4 mb-4" style="width:70%">
     <div class="container-fluid">
-      {{-- <a href="{{ route(userSide().'.'.underscoreToDash(method_exists($modelClass,'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()).'.show', encrypt($modelClass->code)) }}" class="btn btn-primary">
+      {{-- <a href="{{ route(userside().'.'.underscoreToDash(method_exists($modelClass,'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()).'.show', encrypt($modelClass->code)) }}" class="btn btn-primary">
         Go Back
       </a> --}}
       <form action="">

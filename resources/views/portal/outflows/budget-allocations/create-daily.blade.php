@@ -117,7 +117,7 @@
                                 <div class="col-md-11 col-11">
                                   <div class="row">
                                     <div class="col-8">
-                                      <input type="text" data-bind='value: budget_item' aria-label="Expense Item" class="form-control @error('budget_item') is-invalid @enderror" placeholder="Expense Item" required>
+                                      <input type="text" data-bind='value: budget_item' aria-label="Expense Item" class="form-control @error('budget_item') is-invalid @enderror" placeholder="Expense Item" required oninput="checkZero(this)">
                                       @include('_partials.validation', [
                                         'invalid' => 'enter item'
                                       ])
@@ -126,7 +126,7 @@
                                       <span class="input-group-text" style="height: 36px; background-color: transparent;">
                                         &#8369;
                                       </span>
-                                      <input data-bind='value: displayAmount, valueUpdate: "afterkeydown"' class="maskedInput form-control budget_amt @error('budget_amt') is-invalid @enderror input-rigth-radius" placeholder="Amount" value="0.00" step="0.01" required>
+                                      <input data-bind='value: displayAmount, valueUpdate: "afterkeydown"' class="maskedInput form-control budget_amt @error('budget_amt') is-invalid @enderror input-rigth-radius" placeholder="Amount" step="0.01" required>
                                       <input type="hidden" data-bind='value: budget_amt, valueUpdate: "afterkeydown"' id="budget_amt" name="budget_amt" class="budget_amt" />
                                       @include('_partials.validation', [
                                         'invalid' => 'enter amount'
@@ -173,7 +173,7 @@
 
       </div>
       <div class="col-lg-3">
-        
+
         @include('_partials.form-group-buttons', [
           'hasKnockout' => true,
           'submitText' => 'Save for Printing',

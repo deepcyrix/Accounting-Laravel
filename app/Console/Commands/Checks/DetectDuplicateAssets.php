@@ -3,7 +3,6 @@
 namespace App\Console\Commands\Checks;
 
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\Blade;
 
 class DetectDuplicateAssets extends Command
 {

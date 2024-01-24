@@ -8,8 +8,8 @@
         <th style="background: #fff; color: #206bc4;">@sortablelink('code', 'Fund Code') <x-sorter /></th>
         <th style="background: #fff; color: #206bc4;">@sortablelink('date', 'Trans Date') <x-sorter /></th>
         <th style="background: #fff; color: #206bc4;">@sortablelink('desc', 'Description') <x-sorter /></th>
-        <th style="background: #fff; color: #206bc4;">@sortablelink('withdrawal', 'Withdrawal')<x-sorter /></th>
-        <th style="background: #fff; color: #206bc4;">@sortablelink('deposit') <x-sorter /></th>
+        <th style="background: #fff; color: #206bc4;">@sortablelink('withdrawal', 'Expenses')<x-sorter /></th>
+        <th style="background: #fff; color: #206bc4;">@sortablelink('deposit', 'Replenishment') <x-sorter /></th>
         <th style="background: #fff; color: #206bc4;">@sortablelink('balance') <x-sorter /></th>
         <th style="background: #fff; color: #206bc4;" class="text-end">Variance</th>
         <th style="background: #fff; color: #206bc4;">@sortablelink('remarks') <x-sorter /></th>
@@ -25,7 +25,7 @@
     <tbody id="entitybody">
       @forelse ($fundTransactions as $date => $items)
       <tr>
-        <td colspan="15" style="background-color:#d9e7f3">
+        {{-- <td colspan="15" style="background-color:#d9e7f3">
           <div class="d-flex">
             <div class="font-weight-bold ">{{ $date }}</div>
             @if($items->first()->hasFundStatement())
@@ -55,7 +55,7 @@
             </div>
             @endif
           </div>
-        </td>
+        </td> --}}
         @foreach ($items as $item)
           <tr>
             <td>

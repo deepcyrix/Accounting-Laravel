@@ -3,11 +3,11 @@
   <div class="card-body row m-1">
     <div class="col-12">
       <div class="d-grid gap-2">
-        <a href="{{ route(userSide() .'.sales-orders.edit', $cipher) }}" class="btn btn-outline-primary mb-1"><i class="ti ti-edit icon"></i> <span>Edit Sales Order</span></a>
+        <a href="{{ route(userside() .'.sales-orders.edit', $cipher) }}" class="btn btn-outline-primary mb-1"><i class="ti ti-edit icon"></i> <span>Edit Sales Order</span></a>
       </div>
     </div>
     <hr class="mt-0 mb-1">
-    <form action="{{ route(userSide() .'.sales-orders.submit', $cipher) }}" method="POST">
+    <form action="{{ route(userside() .'.sales-orders.submit', $cipher) }}" method="POST">
       @csrf
       <div class="d-grid gap-2">
         <button type="submit" class="btn btn-success mb-1"><i class="ti ti-send icon"></i> <span>Mark Sent to Client</span></button>

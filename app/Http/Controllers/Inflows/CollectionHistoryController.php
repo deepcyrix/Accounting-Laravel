@@ -70,7 +70,7 @@ class CollectionHistoryController extends Controller
             $invoice->received();
 
             return redirect()
-                ->route(userSide() . '.' . $request->inv_type . '.show', $request->cipher)
+                ->route(userside() . '.' . $request->inv_type . '.show', $request->cipher)
                 ->withSuccess("Collection history for invoice #$invoice->code was added successfully!");
         }
     }
@@ -150,7 +150,7 @@ class CollectionHistoryController extends Controller
             }
 
             return redirect()
-                ->route(userSide() . '.' . $request->inv_type . '.show', $request->cipher)
+                ->route(userside() . '.' . $request->inv_type . '.show', $request->cipher)
                 ->withSuccess("Collection history for invoice #$invoice->code was updated successfully!");
         }
     }

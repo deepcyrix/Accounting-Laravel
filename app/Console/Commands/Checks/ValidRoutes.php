@@ -5,6 +5,7 @@ namespace App\Console\Commands\Checks;
 use Illuminate\Console\Command;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Str;
 
 class ValidRoutes extends Command
 {
@@ -27,10 +28,44 @@ class ValidRoutes extends Command
                 $lines = explode(PHP_EOL, $contents);
 
                 foreach ($lines as $lineNumber => $line) {
-                    if (preg_match('/route\(\'([^\']+)\'/', $line, $matches)) {
-                        $routeName = $matches[1];
-                        if (!Route::has($routeName)) {
-                            $this->error("Invalid route found in {$file->getPathname()} (Line " . ($lineNumber + 1) . "): {$routeName}");
+                    // Check for 'userside()' and remove the next open and close parenthesis
+                    if (preg_match('/userside\s*\(\s*\)/', $line)) {
+                        // Remove the next open and close parenthesis after 'userside'
+                        $modifiedLine = preg_replace('/userside\s*\(\s*\)/', 'userside', $line);
+
+                        // Extract the content inside the route function
+                        if (preg_match('/route\s*\(\s*([^)]+)\)/', $modifiedLine, $matches)) {
+                            $routeContent = $matches[1];
+
+                            // Remove anything after a comma (',')
+                            $routeContent = preg_replace('/,.*$/', '', $routeContent);
+
+                            // Handle cases where userside is inside curly braces
+                            $routeContent = preg_replace('/{{\s*userside\s*}}/', '', $routeContent);
+
+                            // Remove 'userside.' and single quotes
+                            $routeContent = preg_replace('/userside\s*\.\s*/', '', $routeContent);
+                            $routeContent = trim($routeContent, '\'');
+
+                            // Remove any occurrences of '..', spaces, and '+' in the route content
+                            $routeContent = str_replace(['..', ' ', '+', '\''], '', $routeContent);
+
+                            // Create an array with routes to check
+                            $routesToCheck = [
+                                'deep' . $routeContent,
+                                'portal' . $routeContent,
+                            ];
+
+                            // Check the route validity for each route
+                            foreach ($routesToCheck as $routeToCheck) {
+                                if (!empty($routeToCheck) && Route::has($routeToCheck)) {
+                                    $relativePath = Str::after($file->getPathname(), base_path());
+                                    $this->info("Valid route found in {$relativePath} (Line " . ($lineNumber + 1) . "): {$routeToCheck}");
+                                } else {
+                                    $relativePath = Str::after($file->getPathname(), base_path());
+                                    $this->error("Invalid route found in {$relativePath} (Line " . ($lineNumber + 1) . "): {$routeToCheck}");
+                                }
+                            }
                         }
                     }
                 }
