@@ -100,7 +100,7 @@
                                           <span class="input-icon-addon mt-3" style="width:10px;">
                                             &#8369;
                                           </span>
-                                          <input type="text" class="maskedInput form-control lq_budget_amtx" data-hidden-input="lq_budget_amt1" value="0.00" autocomplete="off" required oninput="checkZero(this)"/>
+                                          <input type="text" class="maskedInput form-control lq_budget_amtx" data-hidden-input="lq_budget_amt1" autocomplete="off" required oninput="checkZero(this)"/>
                                           <input type="hidden" id="lq_budget_amt1" name="lq_budget_amt" class="lq_budget_amt" />
                                           <label for="lq_budget_amt">Budget Amount <x-req /></label>
                                           @include('_partials.validation', [

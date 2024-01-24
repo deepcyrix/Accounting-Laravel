@@ -221,7 +221,7 @@
                                             &#8369;
                                           </span>
                                           {{-- <input type="number" name="expense_item_amt" class="form-control expense_item_amt @error('expense_item_amt') is-invalid @enderror input-rigth-radius" placeholder="Amount" value="0.00" step="0.01" required> --}}
-                                          <input class="maskedInput form-control expense_item_amt @error('expense_item_amt') is-invalid @enderror input-rigth-radius" data-hidden-input="prfAmt" placeholder="Amount" step="0.01" value="0.00" required oninput="checkZero(this)" />
+                                          <input class="maskedInput form-control expense_item_amt @error('expense_item_amt') is-invalid @enderror input-rigth-radius" data-hidden-input="prfAmt" placeholder="Amount" step="0.01" required oninput="checkZero(this)" />
                                           <input type="hidden"  class="prfAmt" id="prfAmt" name="expense_item_amt" required/>
                                           @include('_partials.validation', [
                                             'invalid' => 'enter expense item amount',

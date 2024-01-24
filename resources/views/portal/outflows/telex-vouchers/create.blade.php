@@ -107,7 +107,7 @@
                             <span class="input-group-text" style="height: 36px; background-color: transparent;">
                               &#x20B1;
                             </span>
-                            <input type="number" name="particular_amt" class="form-control particular_amt @error('particular_amt') is-invalid @enderror text-end input-rigth-radius" placeholder="Amount" value="0.00" step="0.01" style="padding-right:1.5em" required oninput="checkZero(this)">
+                            <input type="number" name="particular_amt" class="form-control particular_amt @error('particular_amt') is-invalid @enderror text-end input-rigth-radius" placeholder="Amount" step="0.01" style="padding-right:1.5em" required oninput="checkZero(this)">
                             @include('_partials.validation', [
                               'invalid' => "enter amount"
                             ])
