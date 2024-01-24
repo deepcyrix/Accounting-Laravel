@@ -778,14 +778,17 @@
           <h5 class="modal-title">Edit Project Info</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
-          <form action="{{ route('portal.projects.update', $cipher) }}" method="POST" enctype="multipart/form-data">
+          <form class="needs-validation" novalidate action="{{ route('portal.projects.update', $cipher) }}" method="POST" enctype="multipart/form-data">
             @csrf
             @method('PATCH')
             <input type="hidden" name="source" value="info">
           <div class="modal-body">
             <div class="mb-3">
               <label class="form-label">Name</label>
-              <input type="text" class="form-control" name="name" placeholder="Project Name" value="{{ $project->name }}">
+              <input type="text" class="form-control" name="name" placeholder="Project Name" value="{{ $project->name }}" required>
+              @include('_partials.validation', [
+                'invalid' => 'enter project name'
+              ])
             </div>
             <div class="w-100 mb-3">
               <label class="form-label">Status</label>
@@ -797,6 +800,9 @@
                 <option value="completed" {{ $project->status == 'completed'? 'selected':'' }}>Completed</option>
                 <option value="cancelled" {{ $project->status == 'cancelled'? 'selected':'' }}>Cancelled</option>
               </select>
+              @include('_partials.validation', [
+                'invalid' => 'select status'
+              ])
             </div>
             <div class="mb-3">
               <label class="form-label">Lead</label>

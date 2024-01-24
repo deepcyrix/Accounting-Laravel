@@ -61,46 +61,51 @@
         <h5 class="modal-title" id="project-title">Create Project</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
-      <form id="project-create-form" method="POST" enctype="multipart/form-data" action="{{ route('portal.projects.quickCreate') }}">
+      <form class="needs-validation" novalidate id="project-create-form" method="POST" enctype="multipart/form-data" action="{{ route('portal.projects.quickCreate') }}">
         @csrf
         <div class="modal-body">
           <div class="row">
             <div class="col-12 mb-3">
-              <label for="type" class="form-label required">Select Type</label>
+              <label for="type" class="form-label required" required>Select Type</label>
               <select name="type" class="form-select" id="type" required>
                 <option value="" selected disabled>Select ..</option>
                 <option value="vendor">For Vendor</option>
                 <option value="customer">For Customer</option>
               </select>
+              @include('_partials.validation', [
+                'invalid' => 'select Type'
+              ])
             </div>
             <div class="col-12 mb-3" id="for-vendor" style="display: none;">
               <label for="vendor_id" class="form-label required">For Vendor</label>
-              <select name="vendor_id" class="form-select customerselect">
+              <select name="vendor_id" class="form-select customerselect" id="vendor_id"  required>
                 <option value=""></option>
                 @foreach(auser()->organization?->vendors as $vendor)
                   <option value="{{ $vendor->id }}">{{ $vendor?->entry }}</option>
                 @endforeach
               </select>
+              @include('_partials.validation', [
+                'invalid' => 'select Vendor'
+              ])
             </div>
             <div class="col-12 mb-3" id="for-customer" style="display: none;">
               <label for="customer_id" class="form-label required">For Customer</label>
-              <select name="customer_id" class="form-select customerselect" id="customer_id">
+              <select name="customer_id" class="form-select customerselect" id="customer_id" required>
                 <option value=""></option>
                 @foreach(auser()->organization?->customers as $customer)
                   <option value="{{ $customer->id }}">{{ $customer?->entry }}</option>
                 @endforeach
               </select>
+              @include('_partials.validation', [
+                'invalid' => 'select Customer'
+              ])
             </div>
             <div class="col-12 mb-3">
               <label for="project-name" class="form-label required">Name</label>
-              <input type="text" name="name" id="project-name" class="form-control" placeholder="Name">
-              <div class="valid-feedback">
-                Looks good!
-              </div>
-              <div class="invalid-feedback">
-                Please enter name
-              </div>
-            </div>
+              <input type="text" name="name" id="project-name" class="form-control" placeholder="Name" required>
+              @include('_partials.validation', [
+                  'invalid' => 'enter name'
+                ])
             <div class="col-12 mb-3">
               <label class="form-label">Remarks <span class="text-small">(Optional)</span></label>
 					    <textarea id="remarks" class="form-control" name="remarks" rows="4" placeholder="Enter Remarks"></textarea>
@@ -132,7 +137,7 @@
     dropdownAutoWidth: true,
     width: '100%',
     placeholder: "Select..",
-    allowClear: true,
+    // allowClear: true,
     dropdownParent: $('#project-create-modal')
   });
 </script>
@@ -198,9 +203,13 @@
         if (selectedOption === 'vendor') {
             $('#for-vendor').show();
             $('#for-customer').hide();
+            $('#vendor_id').prop('disabled',false)
+            $('#customer_id').prop('disabled',true)
         } else if (selectedOption === 'customer') {
             $('#for-vendor').hide();
             $('#for-customer').show();
+            $('#customer_id').prop('disabled',false)
+            $('#vendor_id').prop('disabled',true)
         } else {
             $('#for-vendor').hide();
             $('#for-customer').hide();

@@ -153,7 +153,7 @@
 
       </div>
       <div class="col-lg-3">
-        @include('_partials.alert')
+        
         @if($pr)
           @include('_particles.related-prf', [
             'side' => 'deep',

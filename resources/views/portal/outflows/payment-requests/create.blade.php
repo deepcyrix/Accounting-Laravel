@@ -230,7 +230,7 @@
                                       </div>
                                       <div class="d-flex flex-row">
                                         <div class="d-flex flex-column me-1">
-                                          <input type="file" name="expense_item_file" aria-label="Attachment" class="form-control mt-1 me-1 @error('expense_item_file') is-invalid @enderror" placeholder="Attachment" required>
+                                          <input type="file" name="expense_item_file" aria-label="Attachment" class="form-control mt-1 me-1 @error('expense_item_file') is-invalid @enderror" placeholder="Attachment" accept=".pdf, .jpeg, .jpg, .png" required>
                                           @include('_partials.validation', [
                                             'invalid' => 'file upload is required',
                                           ])
