@@ -24,7 +24,7 @@ class SolarFlowSeeder extends Seeder
 
         $banking = ['Bank Account', 'Bank Transaction'];
         $funds = ['Custodian', 'Fund Account', 'Fund Transaction'];
-        $reports = ['Cash Position', 'Rolling Cash Forecast'];
+        $reports = ['Cash Position', 'Rolling Cash Forecast', 'Aging Report', 'Arc Report', 'Overpayment'];
         $management = ['Masterlist','Organization','Project','Customer','Vendor','Service Item'];
         $others = ['User', 'Module', 'Role', 'Permission','Address'];
 
@@ -73,6 +73,7 @@ class SolarFlowSeeder extends Seeder
         $createModulePermissions($banking, 'banking');
         $createModulePermissions($funds, 'funds');
         $createModulePermissions($reports, 'reports');
+        $createModulePermissions($management, 'management');
         $mgr->syncPermissions($permissions);
         $createModulePermissions($others, 'others');
 

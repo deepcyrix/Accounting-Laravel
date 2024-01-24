@@ -30,17 +30,23 @@
             </div>
             <div class="col-auto ms-auto">
               <div class="d-flex align-items-center">
-                <a class="store-customer btn btn-primary store-record me-2" data-bs-toggle="modal" data-bs-target="#modal-create">
-                    <i class="ti ti-plus icon"></i>
-                  New
-                </a>
-                <a data-bs-toggle="modal" data-bs-target="#entity-import"
-                class="btn btn-outline-primary me-2">
-                  Import
-                </a>
-                @include('_partials.drop-actions', [
-                  'xlxs' => route('portal.master-lists.customers-xlsx')
-                ])
+                @can('create customers')
+                  <a class="store-customer btn btn-primary store-record me-2" data-bs-toggle="modal" data-bs-target="#modal-create">
+                      <i class="ti ti-plus icon"></i>
+                    New
+                  </a>
+                @endcan
+                @can('import customers')
+                  <a data-bs-toggle="modal" data-bs-target="#entity-import"
+                  class="btn btn-outline-primary me-2">
+                    Import
+                  </a>
+                @endcan
+                @canany(['batch-delete customers','export customers'])
+                  @include('_partials.drop-actions', [
+                    'xlxs' => route('portal.master-lists.customers-xlsx')
+                  ])
+                @endcanany
               </div>
             </div>
           </div>

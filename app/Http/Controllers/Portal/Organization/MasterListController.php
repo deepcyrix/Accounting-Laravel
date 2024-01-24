@@ -30,6 +30,7 @@ class MasterListController extends Controller
 
     public function customers(Request $request)
     {
+        $this->authorize('view-any', Customer::class);
         $organization = auser()->organization;
         $breadcrumbs = [
             ['link' => '/', 'name'=>'Home'],
