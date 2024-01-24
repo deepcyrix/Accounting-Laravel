@@ -53,7 +53,8 @@ function getLastWord($string)
     return end($parts);
 }
 
-function parseRouteContent($code) {
+function parseRouteContent($code)
+{
     $parsedRoutes = [];
 
     // Use a regular expression to match 'route()' calls while ignoring 'userside()' calls

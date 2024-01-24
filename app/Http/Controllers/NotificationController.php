@@ -9,10 +9,10 @@ class NotificationController extends Controller
 {
     public function index()
     {
-        $notifications = auth()->user()->notifications->filter(function ($notification){
+        $notifications = auth()->user()->notifications->filter(function ($notification) {
             return isset($notification->data['organization']) && $notification->data['organization'] == auth()->user()->active_organization_id;
         })->where('created_at', '>=', Carbon::now()->subdays(15));
-        $unread_notifs = auth()->user()->unreadNotifications->filter(function ($notification){
+        $unread_notifs = auth()->user()->unreadNotifications->filter(function ($notification) {
             return isset($notification->data['organization']) && $notification->data['organization'] == auth()->user()->active_organization_id;
         });
 
