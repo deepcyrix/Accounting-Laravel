@@ -224,7 +224,7 @@
                                             <span class="input-group-text" style="height: 36px; background-color: transparent;">
                                               &#8369;
                                             </span>
-                                            <input type="number" name="expense_item_amt" value="{{ $item->amt }}" class="maskedInput form-control expense_item_amt @error('expense_item_amt') is-invalid @enderror input-rigth-radius" placeholder="Amount" value="0.00" step="0.1">
+                                            <input type="number" name="expense_item_amt" value="{{ $item->amt }}" class="maskedInput form-control expense_item_amt @error('expense_item_amt') is-invalid @enderror input-rigth-radius" placeholder="Amount" step="0.1" oninput="checkZero(this)">
                                             @include('_partials.validation', [
                                               'invalid' => 'enter expense item amount',
                                             ])
@@ -325,7 +325,7 @@
       </div>
 
       <div class="col-lg-3">
-        
+
         @include('_partials.form-group-buttons', [
           'submitText' => 'Save for Printing',
           'submitIcon' => 'printer'
@@ -619,7 +619,7 @@ let alert = document.getElementById("alert-success")
                   <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
               </div>
             `;
-            $('#alert-con').append(errorToast);         
+            $('#alert-con').append(errorToast);
           }
       }
     });
@@ -647,7 +647,7 @@ let alert = document.getElementById("alert-success")
                   <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
               </div>
             `;
-            $('#alert-con').append(errorToast);           
+            $('#alert-con').append(errorToast);
           }
       }
     });
