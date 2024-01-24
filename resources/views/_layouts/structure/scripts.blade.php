@@ -37,7 +37,7 @@ crossorigin="anonymous"></script>
 	@foreach($errors->all() as $error)
 		<script type="text/javascript">
 			// toastr.error('{{ $error }}', 'Something\'s wrong!', { "progressBar": true });
-     
+
       let alerts = document.querySelectorAll(".alert");
       alerts.forEach(function(alert) {
         alert.classList.remove("d-none");
@@ -65,9 +65,9 @@ crossorigin="anonymous"></script>
 
         $('#alert-con').append(errorToast);
     @endforeach
-@endif        
+@endif
 </script>
-   
+
 
 @if($message = session('success'))
 	<script type="text/javascript">
@@ -233,4 +233,17 @@ Lock Screen Feature Backlog June 08, 2023
         })
       });
   });
+
+</script>
+
+<script>
+  function checkZero(input) {
+    console.log('tes')
+    if (input.value == 0) {
+      input.setCustomValidity('The number must not be zero.');
+    } else {
+      // input is fine -- reset the error message
+      input.setCustomValidity('');
+    }
+  }
 </script>
