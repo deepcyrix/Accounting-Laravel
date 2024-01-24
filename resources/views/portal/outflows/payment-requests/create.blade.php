@@ -222,7 +222,7 @@
                                           </span>
                                           {{-- <input type="number" name="expense_item_amt" class="form-control expense_item_amt @error('expense_item_amt') is-invalid @enderror input-rigth-radius" placeholder="Amount" value="0.00" step="0.01" required> --}}
                                           <input class="maskedInput form-control expense_item_amt @error('expense_item_amt') is-invalid @enderror input-rigth-radius" data-hidden-input="prfAmt" placeholder="Amount" step="0.01" value="0.00" required />
-                                          <input type="hidden" id="prfAmt" name="expense_item_amt" />
+                                          <input type="hidden"  class="prfAmt" id="prfAmt" name="expense_item_amt" required/>
                                           @include('_partials.validation', [
                                             'invalid' => 'enter expense item amount',
                                           ])
@@ -530,7 +530,8 @@
     //Iterate through each repeater Textbox and add change event handler
     repeater.on("change", ".expense_item_amt", function () {
       var total = 0;
-      repeater.find(".expense_item_amt").each(function () {
+      
+      repeater.find(".prfAmt").each(function () {
           if (!isNaN(this.value) && this.value.length != 0) {
             total += parseFloat(this.value);
           }
@@ -557,6 +558,7 @@
         document.getElementById('prf-form').dispatchEvent(new Event('submit'));
       } else {
         var total_amt = parseFloat($('#total_amt_breakdown_inp').val());
+        console.log(total_amt)
         if(total_amt > 0){
           $('#prf_status').val('draft');
           document.getElementById('prf-form').dispatchEvent(new Event('submit'));
