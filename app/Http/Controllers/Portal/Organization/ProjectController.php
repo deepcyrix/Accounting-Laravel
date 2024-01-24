@@ -14,6 +14,7 @@ class ProjectController extends Controller
 {
     public function quickCreate(Request $request)
     {
+        $this->authorize('create', Project::class);
         $request->validate([
             'name' => 'required|string',
             'type' => 'required|string|in:vendor,customer',
@@ -45,6 +46,7 @@ class ProjectController extends Controller
         ]);
 
         $project = Project::whereCode(decrypt($cipher))->first();
+        $this->authorize('update', $project, Project::class);
         if ($project) {
             $project->name = $request->name;
             $project->customer_id = $request->customer_id;
@@ -67,6 +69,7 @@ class ProjectController extends Controller
         $organization = auser()->organization;
         $decipher = decrypt($cipher);
         $project = Project::where('code', $decipher)->with('invoices')->first();
+        $this->authorize('view', $project, Project::class);
         $invoices = $project->invoices()?->categoryWide('progress-billing')->paginate(10);
         $invoicesx = $project->invoices()?->categoryWide('progress-billing')->get();
         if ($invoices) {
@@ -232,13 +235,16 @@ class ProjectController extends Controller
 
     public function destroy($id)
     {
-        $si = Project::findOrFail($id)->delete();
+        $project = Project::findOrFail($id);
+        $this->authorize('delete', $project, Project::class);
+        $project->delete();
 
         return redirect()->route('portal.master-lists.projects')->with('success', 'Successfully Deleted Project');
     }
 
     public function batchDelete(BulkActionsRequest $request)
     {
+        $this->authorize('delete-any', Project::class);
         $bulkids = explode(',', $request->bulkids);
         $projects = Project::find($bulkids);
 

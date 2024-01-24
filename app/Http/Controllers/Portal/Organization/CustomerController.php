@@ -46,6 +46,7 @@ class CustomerController extends Controller
 
     public function batchDelete(BulkActionsRequest $request)
     {
+        $this->authorize('delete-any', Customer::class);
         $bulkids = explode(',', $request->bulkids);
         $customers = Customer::find($bulkids);
 

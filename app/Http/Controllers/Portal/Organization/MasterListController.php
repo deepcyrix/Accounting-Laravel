@@ -61,6 +61,7 @@ class MasterListController extends Controller
 
     public function projects(Request $request)
     {
+        $this->authorize('view-any', Project::class);
         $organization = auser()->organization;
         $breadcrumbs = [
             ['link' => '/', 'name'=>'Home'],
