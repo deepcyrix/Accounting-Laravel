@@ -42,7 +42,7 @@
                 @endcan
                 @canany(['export serviceitems', 'batch-delete serviceitems'])
                   @include('_partials.drop-actions', [
-                    'xlxs' => route('portal.master-lists.customers-xlsx')
+                    // 'xlxs' => route('portal.master-lists.customers-xlsx')
                   ])
                 @endcanany
               </div>

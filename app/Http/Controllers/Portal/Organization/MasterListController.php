@@ -126,6 +126,7 @@ class MasterListController extends Controller
 
     public function vendors(Request $request)
     {
+        $this->authorize('view-any', Vendor::class);
         $organization = auser()->organization;
         $breadcrumbs = [
             ['link' => '/', 'name'=>'Home'],
@@ -163,7 +164,9 @@ class MasterListController extends Controller
      */
     public function destroy($id)
     {
-        $this->moduleClass::findOrFail($id)->delete();
+        $entity = $this->moduleClass::findOrFail($id);
+        $this->authorize('delete', $entity, $this->moduleClass);
+        $entity->delete();
 
         return redirect()
             // ->route($this->getReturnPath('index'))
