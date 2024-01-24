@@ -162,7 +162,6 @@ var AckModel = function() {
     }
 
     self.resetForm = function(){
-      toastr.success('Form Reset!', 'Success!', { "progressBar": true });
       document.getElementById('ar-form').reset();
     }
 };
