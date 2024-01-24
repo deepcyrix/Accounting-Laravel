@@ -94,6 +94,7 @@ class MasterListController extends Controller
 
     public function serviceItems(Request $request)
     {
+        $this->authorize('view-any', ServiceItem::class);
         $organization = auser()->organization;
         $breadcrumbs = [
             ['link' => '/', 'name'=>'Home'],
