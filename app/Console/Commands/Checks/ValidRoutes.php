@@ -1,15 +1,15 @@
 <?php
 
-namespace App\Console\Commands;
+namespace App\Console\Commands\Checks;
 
 use Illuminate\Console\Command;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Facades\Route;
 
-class CheckRoutes extends Command
+class ValidRoutes extends Command
 {
-    protected $signature = 'route:check';
-    protected $description = 'Check route() functions in controller and view files for valid routes';
+    protected $signature = 'maxima:check:valid-routes';
+    protected $description = 'Check route functions in controller and view files for valid routes';
 
     public function handle()
     {

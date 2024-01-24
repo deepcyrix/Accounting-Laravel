@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Console\Commands;
+namespace App\Console\Commands\Banking;
 
 use App\Models\Banking\BankAccount;
 use App\Models\Banking\BankBalance;
@@ -14,7 +14,7 @@ class CreateBankBalanceEntry extends Command
      *
      * @var string
      */
-    protected $signature = 'bank-balances:create';
+    protected $signature = 'maxima:banking:create-balances';
 
     /**
      * The console command description.
