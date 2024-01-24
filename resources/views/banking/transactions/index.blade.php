@@ -187,7 +187,7 @@
       // == WITH BEGINNING BAL
       // ==
       // ======================================================================== -->
-   
+
     <div class="dip-link col-md-6 mb-3 d-flex align-items-stretch">
       <div class="card dip-item w-100">
         <div class="card-body d-flex flex-column">
@@ -318,7 +318,7 @@
                       class="dropdown-item"
                       data-bs-target="#datePeriod"
                       data-bs-toggle="modal"
-                      data-id="`+ bankAcctId +`"
+                      data-id="{{ $bankAcct->id }}"
                       id="datePeriod_btn"
                       >
                       <i class="ti ti-calendar-plus me-2"></i> Upload by Date Period
@@ -1137,7 +1137,6 @@
       $('.cipher_code').val($(this).data('id'));
       let bank_id = $('.cipher_code').val();
       myDropzone2.options.url = route('{{ userSide() }}' + '.bank-transactions.multipleUpload', bank_id);
-
     });
   </script>
 
