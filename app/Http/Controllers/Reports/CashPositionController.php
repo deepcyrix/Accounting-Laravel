@@ -19,7 +19,7 @@ class CashPositionController extends Controller
 
         $latestAcct = BankAccount::organizationWide()->active()->latest()->first();
         if (!$latestAcct) {
-            return redirect()->route(userSide() . '.bank-accounts.index')
+            return redirect()->route(userside() . '.bank-accounts.index')
             ->with('info', 'Please create Bank Account first..');
         }
 

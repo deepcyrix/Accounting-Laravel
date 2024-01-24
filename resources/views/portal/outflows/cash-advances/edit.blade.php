@@ -135,7 +135,7 @@
                                 <span class="input-icon-addon" style="width:10px">
                                   &#8369;
                                 </span>
-                                <input type="number" name="budget_amt" id="budget_amt" class="form-control @error('unit_budget_amtcost') is-invalid @enderror"  placeholder="Budget Amount"
+                                <input type="number" name="budget_amt" id="budget_amt" class="form-control @error('unit_budget_amtcost') is-invalid @enderror" oninput="checkZero(this)"  placeholder="Budget Amount"
                                 value="{{ $advanceEntry->budget_amt }}" step="0.1">
                                 @error('budget_amt')
                                   <span class="invalid-feedback" role="alert">
@@ -162,7 +162,7 @@
       </div>
 
       <div class="col-lg-3">
-        
+
         @include('_partials.form-group-buttons', [
           'submitText' => 'Save for Printing',
           'submitIcon' => 'printer'
@@ -280,7 +280,7 @@
               <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
           </div>
         `;
-        $('#alert-con').append(errorToast);    
+        $('#alert-con').append(errorToast);
       }
   });
   $('#submit-btn').click(function() {

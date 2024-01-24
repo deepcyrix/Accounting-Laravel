@@ -8,12 +8,12 @@
           <div class="form-label">Multiple Upload</div>
         </div>
         @if(auser()->type == 'deepend')
-        <a href="{{ route(userSide() .'.media-files.index', [
+        <a href="{{ route(userside() .'.media-files.index', [
           'folder'=> $folder, 'model'=> class_basename($model),'id' => encrypt($model->code)
         ]) }}"
         class="btn btn-outline-primary">Upload</a>
         @else
-        <a href="{{ route(userSide() .'.media-files.index', [
+        <a href="{{ route(userside() .'.media-files.index', [
           'folder'=> $folder, 'model'=> class_basename($model),'id' => encrypt($model->code)
         ]) }}"
         class="btn btn-outline-primary">Upload</a>
@@ -31,7 +31,7 @@
               <input type="hidden" name="modelCode" value="{{ encrypt($model->code) }}">
             </form>
             <div class="form-label mb-0">Form File</div>
-            <a href="{{ route(userSide(). '.media-files.retrieve', $model->ff_uuid) }}" target="_blank"><i class="link ti ti-file-symlink me-1"></i>View Uploaded Form File</a>
+            <a href="{{ route(userside(). '.media-files.retrieve', $model->ff_uuid) }}" target="_blank"><i class="link ti ti-file-symlink me-1"></i>View Uploaded Form File</a>
             <a class="me-1 delete-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-replace"><i class="ti ti-refresh text-danger" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Reupload"></i>
             </a>
           @endif
@@ -39,7 +39,7 @@
             @if (in_array("Tax certificate on-hand", $statuses))
               @if($model->hasEwtFile())
               <div class="form-label mt-1 mb-0">EWT File</div>
-                <a href="{{ route(userSide(). '.media-files.retrieve', $model->ewt_uuid) }}" target="_blank"><i class="ti ti-file-symlink me-1"></i>View uploaded EWT File</a>
+                <a href="{{ route(userside(). '.media-files.retrieve', $model->ewt_uuid) }}" target="_blank"><i class="ti ti-file-symlink me-1"></i>View uploaded EWT File</a>
               @endif
             @endif
           @endif
@@ -50,7 +50,7 @@
               @continue
             @endif
             @if($file->type == 'sf')
-              <a href="{{ route(userSide(). '.media-files.retrieve', $file->uuid) }}"
+              <a href="{{ route(userside(). '.media-files.retrieve', $file->uuid) }}"
                 target="_blank"><i class="ti ti-file-symlink me-1"></i>{{$file->name}}</a>
                 @can('delete salesorders')
                   <a class="me-1 delete-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.media-files.destroy', encrypt($file->id)) }}"><i class="ti ti-x text-danger" data-bs-toggle="tooltip" data-bs-placement="right" title="" data-bs-original-title="Delete"></i>

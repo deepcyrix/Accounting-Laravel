@@ -39,10 +39,10 @@ class BaseOrderController extends Controller
 
     private function getReturnPath($redirect, $isView = false)
     {
-        $userSide = userSide();
+        $userside = userside();
         $moduleGroup = $isView ? "inflows.$this->kbModulePlural" : $this->kbModulePlural;
 
-        return "$userSide.$moduleGroup.$redirect";
+        return "$userside.$moduleGroup.$redirect";
     }
 
     private function getOrganization()

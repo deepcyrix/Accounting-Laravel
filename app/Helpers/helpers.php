@@ -41,7 +41,7 @@ function getUserAvatar()
 /**
  * @return string
  */
-function userSide()
+function userside()
 {
     return auser()->type == 'deepend' ? 'deep' : 'portal';
 }
@@ -51,6 +51,25 @@ function getLastWord($string)
     $parts = explode('\\', $string);
 
     return end($parts);
+}
+
+function parseRouteContent($code) {
+    $parsedRoutes = [];
+
+    // Use a regular expression to match 'route()' calls while ignoring 'userside()' calls
+    $pattern = "/route\([^)]+\)|userside\([^)]+\)/";
+
+    // Find all matches in the input code
+    preg_match_all($pattern, $code, $matches);
+
+    // Filter out 'userside()' calls and add 'route()' calls to the result
+    foreach ($matches[0] as $match) {
+        if (strpos($match, 'userside(') === false) {
+            $parsedRoutes[] = trim($match, " \t\n\r\0\x0B");
+        }
+    }
+
+    return $parsedRoutes;
 }
 
 /**

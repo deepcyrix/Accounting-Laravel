@@ -22,7 +22,10 @@
       <i class="ti ti-sun icon"></i>
     </a>   --}}
     <div class="nav-item dropdown d-md-flex">
-      @include('_layouts.sections.menu.menu-items.user-notifications', ['notifications' => auser()->unreadNotifications])
+      @include('_layouts.sections.menu.menu-items.user-notifications', ['notifications' => auser()->unreadNotifications->filter(function ($notification){
+          return isset($notification->data['organization']) && $notification->data['organization'] == auth()->user()->active_organization_id;
+        })
+      ])
     </div>
   </div>
 

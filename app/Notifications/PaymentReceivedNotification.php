@@ -64,6 +64,7 @@ class PaymentReceivedNotification extends Notification
             'title'=> 'Payment Received for ' . snakeToWords(singularize(method_exists($this->entity, 'getTableName') ? $this->entity->getTableName() : $this->entity->getTable())) . '.',
             'message'=> 'Payment of ' . $amount->amount . ' has been received for ' . $this->entity->code . ' by ' . $user->full_name,
             'link'=> route($user_side . '.' . underscoreToDash(method_exists($this->entity, 'getTableName') ? $this->entity->getTableName() : $this->entity->getTable()) . '.show', encrypt($this->entity->code)),
+            'organization' => $user->active_organization_id,
             'uuid' => $user->uuid,
         ];
     }

@@ -138,7 +138,7 @@
               @if($order->hasFormFile())
                 <div class="card border-0 mb-3">
                   <div class="card-body row m-1">
-                    <form action="{{ route(userSide(). '.job-orders.approve', $cipher) }}" method="POST">
+                    <form action="{{ route(userside(). '.job-orders.approve', $cipher) }}" method="POST">
                       @csrf
                       <div class="d-grid gap-2">
                         <button type="submit" id="approve-entry-btn" class="btn btn-success mb-1"><i class="ti ti-file-like icon"></i>Mark as Approved by Client</button>
@@ -148,14 +148,14 @@
                 </div>
               @else
                 @include('_partials.forms.file-upload', [
-                  'url' => route(userSide(). '.job-orders.upload', $cipher),
+                  'url' => route(userside(). '.job-orders.upload', $cipher),
                   'entity' => 'Job Order'
                 ])
               @endif
               @break
             @case('Approved by client')
               @include('_partials.forms.invoice-create', [
-                'url' => route(userSide(). '.service-invoices.create'),
+                'url' => route(userside(). '.service-invoices.create'),
                 'entity' => 'Service Invoice',
                 'cipher' => $cipher
               ])
@@ -163,7 +163,7 @@
             @case('With service invoice')
               <div class="card border-0 mb-3">
                 <div class="card-body row m-1">
-                  <form action="{{ route(userSide(). '.job-orders.fulfill', $cipher) }}" method="POST">
+                  <form action="{{ route(userside(). '.job-orders.fulfill', $cipher) }}" method="POST">
                     @csrf
                     <div class="d-grid gap-2">
                       <button type="submit" id="fulfill-entry-btn" class="btn btn-success mb-1"><i class="ti ti-file-like icon"></i>Mark as served</button>
@@ -183,7 +183,7 @@
               <div class="card-body row m-1">
                 <div class="col-12">
                   <div class="fs-3">Related Sales Invoice No.:</div>
-                  <div class="fs-3"><a id="related-inv-link" href="{{ route(userSide(). '.service-invoices.show', encrypt($order->invoice->code)) }}"><i class="ti ti-external-link me-1"></i>{{ $order->invoice->code }}</a><br>
+                  <div class="fs-3"><a id="related-inv-link" href="{{ route(userside(). '.service-invoices.show', encrypt($order->invoice->code)) }}"><i class="ti ti-external-link me-1"></i>{{ $order->invoice->code }}</a><br>
                     < {{ $order->invoice->customer ? $order->invoice->customer?->entry : '-' }} >: {{ monefy($order->invoice->balance) }}
                   </div>
                 </div>
@@ -194,7 +194,7 @@
 
         <div class="col-md-6 col-lg-12">
           @if($order->currentStatus()->name == 'done')
-            <x-cardBorder.done url="{{ route(userSide(). '.job-orders.submit', encrypt($order->code)) }}"
+            <x-cardBorder.done url="{{ route(userside(). '.job-orders.submit', encrypt($order->code)) }}"
               message="Attach File">
             </x-cardBorder.done>
           @endif

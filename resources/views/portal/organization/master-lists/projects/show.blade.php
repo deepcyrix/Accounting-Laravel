@@ -619,7 +619,7 @@
                           <td></td>
                           <td class="text-end">{{ "{$term['term']->term}: {$term['term']->percentage}" }}%</td>
                           <td class="text-end">{{ $term['term']->amount }}</td>
-                          <td><a href="{{ route(userSide().'.progress-billing-invoices.show',encrypt($term['invoice']?->code)) }}" target="_blank">{{ $term['invoice']?->code }}</a></td>
+                          <td><a href="{{ route(userside().'.progress-billing-invoices.show',encrypt($term['invoice']?->code)) }}" target="_blank">{{ $term['invoice']?->code }}</a></td>
                           <td class="text-center">{{ date('M d, Y', strtotime($term['invoice']?->inv_date)) }}</td>
                           <td class="text-center">{{ date('M d, Y', strtotime($term['invoice']?->due_date)) }}</td>
                           <td>
@@ -715,7 +715,7 @@
                         <td></td>
                         <td class="text-muted text-end">{{ "{$term['term']->term}: {$term['term']->percentage}" }}% </td>
                         <td class="text-muted text-end">{{ $term['term']->amount }} </td>
-                        <td><a href="{{ route(userSide().'.progress-billing-invoices.show',encrypt($term['invoice']?->code)) }}" target="_blank">{{ $term['invoice']?->code }}</a></td>
+                        <td><a href="{{ route(userside().'.progress-billing-invoices.show',encrypt($term['invoice']?->code)) }}" target="_blank">{{ $term['invoice']?->code }}</a></td>
                         <td class="text-muted text-center">{{ date('M d, Y', strtotime($term['invoice']?->inv_date)) }}</td>
                         <td class="text-muted text-center">{{ date('M d, Y', strtotime($term['invoice']?->due_date)) }}</td>
                         <td><span class="badge badge-outline text-muted text-capitalize fw-normal fs-6">{{ $term['status'] }}</span></td>

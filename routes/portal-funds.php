@@ -39,6 +39,7 @@ Route::group(['prefix'=>'portal/funds', 'middleware'=> ['type:clientend',
 
     Route::controller(FundTransactionController::class)->prefix('fund-transactions')
     ->name('fund-transactions.')->group(function () {
+        Route::get('/{cipher?}', 'index')->name('index');
         // Route::post('upload/multiple/{id}', 'multipleUpload')->name('multipleUpload');
         Route::post('import', 'import')->name('import');
         Route::post('upload/{id}', 'uploadStatement')->name('uploadStatement');
@@ -47,5 +48,5 @@ Route::group(['prefix'=>'portal/funds', 'middleware'=> ['type:clientend',
         Route::post('batch-delete', 'batchDelete')->name('batchDelete');
     });
 
-    Route::resource('fund-transactions', FundTransactionController::class)->except(['create', 'show']);
+    Route::resource('fund-transactions', FundTransactionController::class)->except(['index','create', 'show']);
 });

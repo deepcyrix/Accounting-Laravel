@@ -28,7 +28,7 @@
           <div class="d-flex fw-bolder">
             <div>{{ $date }}</div>
             @if($items->first()->hasBankStatementFile())
-            <a href="{{ route(userSide(). '.media-files.retrieve', $items->first()->hasBankStatementFile()->uuid) }}" id="view-bs" target="_blank" class="ms-auto">
+            <a href="{{ route(userside(). '.media-files.retrieve', $items->first()->hasBankStatementFile()->uuid) }}" id="view-bs" target="_blank" class="ms-auto">
               <i class="ti ti-file-invoice"></i>  View Bank Statement
             </a>
             @else
@@ -75,7 +75,7 @@
           <td>{{ $item->reference }} </td>
           @if($item->hasSourceDoc())
           <td>
-            <a href="{{ route(userSide(). '.media-files.retrieve', $item->getUuidAttribute()) }}" target="_blank">View</a>
+            <a href="{{ route(userside(). '.media-files.retrieve', $item->getUuidAttribute()) }}" target="_blank">View</a>
           </td>
           @else
           <td> None </td>
@@ -92,7 +92,7 @@
             </span>
             @endcan
             @can('delete banktransactions')
-            <a class="delete-record me-1" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route(userSide(). '.bank-transactions.destroy', $item->id)}}"><i class="ti ti-trash"></i></a></span>
+            <a class="delete-record me-1" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route(userside(). '.bank-transactions.destroy', $item->id)}}"><i class="ti ti-trash"></i></a></span>
             @endcan
           </td>
         </tr>
