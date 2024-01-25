@@ -8,7 +8,7 @@
           <form class="mt-1" action="{{ route($side .'.reimbursements.store') }}" method="POST">
             @csrf
             <input type="hidden" name="caid" value="{{ $advanceEntry->code }}">
-            <input type="hidden" name="type" value="ca" readonly>
+            <input type="hidden" name="type" value="{{ isset($type) ? $type : 'ca' }}" readonly>
             <label class="form-label">Cash Reimbursed <x-req /></label>
             <div class="input-icon mb-1">
               <span class="input-icon-addon" style="width:10px">
@@ -50,7 +50,7 @@
           <form class="mt-1" action="{{ route($side .'.cash-returns.store') }}" method="POST">
             @csrf
             <input type="hidden" name="caid" value="{{ $advanceEntry->code }}">
-            <input type="hidden" name="type" value="ca" readonly>
+            <input type="hidden" name="type" value="{{ isset($type) ? $type : 'ca' }}" readonly>
             <label class="form-label">Cash Returned <x-req /></label>
             <div class="input-icon mb-1">
               <span class="input-icon-addon" style="width:10px">

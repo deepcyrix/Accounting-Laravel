@@ -166,7 +166,7 @@
                   </div>
                   <div class="col-1"></div>
                 </div>
-                @if($advanceEntry->reimbursemnt || $advanceEntry->cashReturn)
+                @if($advanceEntry->reimbursement || $advanceEntry->cashReturn)
                 <div class="row mt-3 pagebreak">
                   <div class="col-3">
                   </div>
@@ -318,7 +318,7 @@
         @endif
 
         @if($advanceEntry->status == 'liquidated')
-          @include('_partials.forms.cash-end', ['ca' => $advanceEntry, 'side' => 'deep'])
+          @include('_partials.forms.cash-end', ['ca' => $advanceEntry, 'type' => 'ca', 'side' => 'deep'])
         @endif
 
         @if($advanceEntry->status == 'uploaded')
