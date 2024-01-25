@@ -64,20 +64,20 @@
                 @enderror
             </small>
           </p>
-
-          <div class="d-flex flex-column bg-muted-lt mb-4 w-100 rounded import-details-wrapper p-3 text-start">
-            <span class="text-muted">[500] rows <span class="fst-italic">successfully imported...</span></span>
-            <span class="text-muted">[9] rows <span class=fst-italic>skipped...</span></span>
-            <span class="text-muted">Row 3 date column : <span class="fst-italic">The transaction date is not a valid date.</span></span>
-            <span class="text-muted">Row 8 reference id column : <span class="fst-italic">This transaction is already exist.</span></span>
-            <span class="text-muted">Row 5 reference id column : <span class="fst-italic">This transaction is already exist.</span></span>
-            <span class="text-muted">Row 81 reference id column : <span class="fst-italic">This transaction is already exist.</span></span>
-            <span class="text-muted">Row 21 reference id column : <span class="fst-italic">This transaction is already exist.</span></span>
-            <span class="text-muted">Row 97 reference id column : <span class="fst-italic">This transaction is already exist.</span></span>
-            <span class="text-muted">Row 22 reference id column : <span class="fst-italic">This transaction is already exist.</span>.</span>
-            <span class="text-muted">Row 15 reference id column : <span class="fst-italic">This transaction is already exist.</span></span>
-            <span class="text-muted">Row 21 reference id column : <span class="fst-italic">This transaction is already exist.</span></span>
-          </div>
+          @if($importFinished || $importError)
+            <div class="d-flex flex-column bg-muted-lt mb-4 w-100 rounded import-details-wrapper p-3 text-start">
+              <!--Start Success Handler -->
+              <span class="text-muted">[{{ $success }}] rows <span class="fst-italic">successfully imported...</span></span>
+              <!--End Success Handler -->
+              
+              <!--Start Error Handler -->
+              <span class="text-muted">[{{ $count }}] rows <span class=fst-italic>skipped...</span></span>
+              @foreach ($failures as $failure)
+                <span class="text-muted">Row {{ $failure->row() }} {{ $failure->attribute() }} column : <span class="fst-italic">{{ $failure->errors()[0] }}</span></span>
+              @endforeach
+              <!--End Error Handler -->
+            </div>
+          @endif
 
           <div class="alert alert-important bg-blue-lt">
             <div class="d-flex flex-column mt-1">
@@ -144,7 +144,7 @@
               @endif
               @if ($importError)
                 <div class="text-warning">
-                  Finished importing.{{ $count }} rows skipped.
+                  Finished importing.
                 </div>
               @endif
               @if($importFinished)
