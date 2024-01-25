@@ -30,13 +30,18 @@
             </div>
             <div class="col-auto ms-auto">
               <div class="d-flex align-items-center">
-                <a class="store-project btn btn-primary store-record me-2" id="project-create" data-bs-toggle="modal" data-bs-target="#project-create-modal">
+                @can('create projects')
+                  <a class="store-project btn btn-primary store-record me-2" id="project-create" data-bs-toggle="modal" data-bs-target="#project-create-modal">
                     <i class="ti ti-plus icon"></i>
-                  New
-                </a>
-                @include('_partials.drop-actions', [
-                  'xlxs' => route('portal.master-lists.customers-xlsx')
-                ])
+                    New
+                  </a>
+                @endcan
+                @canany(['batch-delete projects', 'export projects'])
+                  @include('_partials.drop-actions', [
+                    'xlxs' => route('portal.master-lists.customers-xlsx')
+                  ])
+                @endcanany
+                
               </div>
             </div>
           </div>

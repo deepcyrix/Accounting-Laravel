@@ -4,12 +4,14 @@ namespace App\Http\Controllers\Reports;
 
 use App\Http\Controllers\Controller;
 use App\Models\Inflows\Invoice;
+use App\Policies\OverpaymentPolicy;
 use Illuminate\Http\Request;
 
 class OverpaymentController extends Controller
 {
     public function index(Request $request)
     {
+        $this->authorize('view-any', OverpaymentPolicy::class);
         $organization = auser()->organization;
         $breadcrumbs = [
             ['link' => '/', 'name'=>'Home'],

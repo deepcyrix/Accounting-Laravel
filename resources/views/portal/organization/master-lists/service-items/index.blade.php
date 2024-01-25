@@ -34,13 +34,17 @@
             </div>
             <div class="col-auto ms-auto">
               <div class="d-flex align-items-center">
-                <a class="store-service-item btn btn-primary store-service me-2" id="service-item-create" data-bs-toggle="modal" data-bs-target="#modal-edit-service">
-                  <i class="ti ti-plus icon"></i>
-                  New
-                </a>
-                @include('_partials.drop-actions', [
-                  'xlxs' => route('portal.master-lists.customers-xlsx')
-                ])
+                @can('create serviceitems')
+                  <a class="store-service-item btn btn-primary store-service me-2" id="service-item-create" data-bs-toggle="modal" data-bs-target="#modal-edit-service">
+                    <i class="ti ti-plus icon"></i>
+                    New
+                  </a>
+                @endcan
+                @canany(['export serviceitems', 'batch-delete serviceitems'])
+                  @include('_partials.drop-actions', [
+                    // 'xlxs' => route('portal.master-lists.customers-xlsx')
+                  ])
+                @endcanany
               </div>
             </div>
           </div>

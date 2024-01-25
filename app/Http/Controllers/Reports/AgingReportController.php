@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Reports;
 use App\Http\Controllers\Controller;
 use App\Models\Customer;
 use App\Models\Inflows\Invoice;
+use App\Policies\AgingReportPolicy;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
@@ -12,11 +13,13 @@ class AgingReportController extends Controller
 {
     public function index()
     {
+        $this->authorize('view-any', AgingReportPolicy::class);
         return redirect()->route(userside() . '.aging-reports.detailedReport');
     }
 
     public function detailedReport(Request $request)
     {
+        $this->authorize('view-any', AgingReportPolicy::class);
         $organization = auser()->organization;
         $breadcrumbs = [
             ['link' => '/', 'name'=>'Home'],
@@ -86,6 +89,7 @@ class AgingReportController extends Controller
 
     public function perCustomer(Request $request)
     {
+        $this->authorize('view-any', AgingReportPolicy::class);
         $organization = auser()->organization;
         $breadcrumbs = [
             ['link' => '/', 'name'=>'Home'],
@@ -161,6 +165,7 @@ class AgingReportController extends Controller
 
     public function statement(Request $request)
     {
+        $this->authorize('view-any', AgingReportPolicy::class);
         $organization = auser()->organization;
         $breadcrumbs = [
             ['link' => '/', 'name'=>'Home'],

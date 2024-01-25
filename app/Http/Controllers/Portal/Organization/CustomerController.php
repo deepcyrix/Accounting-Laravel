@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Portal\Organization;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\BulkActionsRequest;
 use App\Models\Customer;
 use Illuminate\Http\Request;
 
@@ -13,6 +14,7 @@ class CustomerController extends Controller
         $organization = auser()->organization;
         $decipher = decrypt($cipher);
         $customer = Customer::where('code', $decipher)->with('invoices')->first();
+        $this->authorize('view', $customer, Customer::class);
         $invoices = $customer->invoices()->where('category', 'progress-billing')->paginate(10);
 
         $invoices->setCollection($invoices->groupBy('project'));
@@ -35,13 +37,16 @@ class CustomerController extends Controller
 
     public function destroy($id)
     {
-        $si = Customer::findOrFail($id)->delete();
+        $customer = Customer::findOrFail($id);
+        $this->authorize('delete', $customer, Customer::class);
+        $customer->delete();
 
         return redirect()->route('portal.master-lists.customers')->with('success', 'Successfully Deleted Customer');
     }
 
     public function batchDelete(BulkActionsRequest $request)
     {
+        $this->authorize('delete-any', Customer::class);
         $bulkids = explode(',', $request->bulkids);
         $customers = Customer::find($bulkids);
 
