@@ -23,10 +23,10 @@
             @if($notif_user->avatar)
               <img class="avatar rounded-circle" src="{{ getSftpFile($notif_user->avatar) }}" alt="">
             @else
-              <img class="avatar rounded-circle" src="{{ asset('doi/prime-icon.png') }}">
+              <img class="avatar rounded-circle" src="{{ auser()->initialName() }}">
             @endif
           @else
-          <img class="avatar rounded-circle" src="{{ asset('doi/prime-icon.png') }}">
+          <img class="avatar rounded-circle" src="{{ auser()->initialName() }}">
           @endif
         </div>
         <div class="col text-truncate">
