@@ -382,7 +382,6 @@
           processData: false,
           contentType: false,
           success: function(response) {
-            console.log('success')
             $('#project-create-modal').modal('hide');
             $('#project-create-form')[0].reset();
             let alert = document.getElementById("alert-success")

@@ -138,7 +138,6 @@
         });
       }
       $('#type').change(function() {
-        console.log("luh")
         var selectedOption = $(this).val();
         $('.pcustomerselect').val('').trigger('change');
 
