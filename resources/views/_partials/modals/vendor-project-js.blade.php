@@ -382,7 +382,6 @@
           processData: false,
           contentType: false,
           success: function(response) {
-            console.log('success')
             $('#project-create-modal').modal('hide');
             $('#project-create-form')[0].reset();
             let alert = document.getElementById("alert-success")
@@ -393,7 +392,7 @@
             }, 1100);
 
             const project_id = response.project.id;
-            const payee_id = response.project.payee_id;
+            const payee_id = response.project.vendor_id;
 
             projElmt.empty();
             if(payee_id){
