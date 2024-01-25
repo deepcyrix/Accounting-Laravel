@@ -150,7 +150,7 @@ class AcknowledgementReceiptController extends Controller
     {
         $organization = $this->getOrganization();
         $receipt = $this->moduleClass::whereCode(decrypt($cipher))
-            ->lockForUpdate()->first();
+            ->first();
         $this->authorize('update', $receipt, $this->moduleClass);
         $breadcrumbs = [
             ['link' => '/', 'name' => 'Home'],
@@ -171,7 +171,7 @@ class AcknowledgementReceiptController extends Controller
     {
         $decipher = decrypt($cipher);
         $receipt = $this->moduleClass::organizationWide()
-            ->where('code', $decipher)->first();
+            ->where('code', $decipher)->lockForUpdate()->first();
         $this->authorize('update', $receipt, $this->moduleClass);
         $receipt->update([
             'organization_id' => auser()->active_organization_id,

@@ -346,6 +346,7 @@ class BankTransactionController extends Controller
             $group = date('Y-m-d', strtotime($request->group_date));
             $bt = BankTransaction::where('bank_account_id', $id)
                 ->where('date', $group)
+                ->lockForUpdate()
                 ->firstOrFail();
 
             if ($bt) {

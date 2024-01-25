@@ -364,6 +364,7 @@ class FundTransactionController extends Controller
             $group = date('Y-m-d', strtotime($request->group_date));
             $bt = FundTransaction::where('fund_account_id', $id)
                 ->where('date', $group)
+                ->lockForUpdate()
                 ->firstOrFail();
 
             if ($bt) {
