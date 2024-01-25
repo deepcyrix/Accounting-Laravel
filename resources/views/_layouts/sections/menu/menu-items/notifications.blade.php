@@ -25,7 +25,6 @@
             @else
               <img class="avatar rounded-circle" src="{{ asset('doi/prime-icon.png') }}">
             @endif
-          {{-- <img class="avatar rounded-circle" src="{{ route('account.users.retrieve', $notification->data['uuid']) }}"> --}}
           @else
           <img class="avatar rounded-circle" src="{{ asset('doi/prime-icon.png') }}">
           @endif
