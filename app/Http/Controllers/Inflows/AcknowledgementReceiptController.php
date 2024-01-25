@@ -10,6 +10,7 @@ use App\Models\Bank;
 use App\Models\DefaultSignatory;
 use App\Models\Inflows\AcknowledgementReceipt;
 use App\Models\MediaFile;
+use App\Models\StatusFlag;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -48,11 +49,14 @@ class AcknowledgementReceiptController extends Controller
             ['name' => 'Documents'],
             ['name' => $this->ucModulePlural . ' for ' . $organization->name],
         ];
+        $listedStatus = listStatuses('acknowledgement-receipts', '');
 
         $search = $request->get('search', '');
+        $status = $request->get('status', '');
         $banks = Bank::all();
         $receipts = $this->moduleClass::organizationWide()
             ->search($search)
+            ->statusSort($status, $listedStatus)
             ->sortable()
             ->latest();
 
@@ -63,7 +67,7 @@ class AcknowledgementReceiptController extends Controller
 
         return view(
             $this->getReturnPath('index', 1),
-            compact('breadcrumbs', 'organization', 'receipts', 'banks')
+            compact('breadcrumbs', 'organization', 'receipts', 'banks', 'listedStatus')
         );
     }
 
@@ -103,6 +107,9 @@ class AcknowledgementReceiptController extends Controller
             'received_date' => $request->received_date ?? date('Y-m-d'),
             'creator_id' => auser()->id,
         ]);
+        $receipt->statusFlags()->save(new StatusFlag([
+            'name' => $request->status == 'Draft' ? 'Draft' : 'Pending'
+        ]));
         createSignatories($receipt, $request);
 
         return redirect()
@@ -151,6 +158,13 @@ class AcknowledgementReceiptController extends Controller
         $organization = $this->getOrganization();
         $receipt = $this->moduleClass::whereCode(decrypt($cipher))
             ->lockForUpdate()->first();
+
+        if($receipt->currentStatus()->name != 'Draft') {
+            return redirect()
+                ->route($this->getReturnPath('index'))
+                ->withInfo('Cannot update resource on not draft status');
+        }
+
         $this->authorize('update', $receipt, $this->moduleClass);
         $breadcrumbs = [
             ['link' => '/', 'name' => 'Home'],
@@ -172,6 +186,13 @@ class AcknowledgementReceiptController extends Controller
         $decipher = decrypt($cipher);
         $receipt = $this->moduleClass::organizationWide()
             ->where('code', $decipher)->first();
+
+        if($receipt->currentStatus()->name != 'Draft') {
+            return redirect()
+                ->route($this->getReturnPath('index'))
+                ->withInfo('Cannot update resource on not draft status');
+        }
+
         $this->authorize('update', $receipt, $this->moduleClass);
         $receipt->update([
             'organization_id' => auser()->active_organization_id,
@@ -186,6 +207,12 @@ class AcknowledgementReceiptController extends Controller
             'receiver_position' => $request->receiver_position,
             'received_date' => $request->received_date ?? date('Y-m-d'),
         ]);
+
+        if($receipt->currentStatus()->name != $request->status) {
+            $receipt->statusFlags()->save(new StatusFlag([
+                'name' => $request->status
+            ]));
+        }
 
         if ($request->signatories && count($request->signatories) > 0) {
             createSignatories($receipt, $request);
@@ -254,6 +281,9 @@ class AcknowledgementReceiptController extends Controller
                 $receipt->attachment = $path;
             }
             $receipt->saveQuietly();
+            $receipt->statusFlags()->save(new StatusFlag([
+                'name' => 'Received'
+            ]));
             $receipt->uploaded();
         }
 

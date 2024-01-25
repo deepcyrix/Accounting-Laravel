@@ -86,6 +86,7 @@
               <div class="row d-flex justify-content-center text-center px-2">
                 @include('_partials.signatories.create-page')
               </div>
+              <input type="hidden" id="status" name="status" value="{{ $receipt->currentStatus()->name }}">
             </form>
           </div>
         </div>
@@ -93,8 +94,7 @@
       </div>
 
       <div class="col-lg-3">
-        
-        @include('_partials.form-group-buttons', ['hasKnockout' => true, 'removeDraft' => false, 'submitText' => 'Update'])
+        @include('_partials.form-group-buttons', ['hasKnockout' => true, 'submitText' => 'Update as Pending', 'draftText' => 'Update as Draft'])
       </div>
     </div>
   </div>
@@ -141,7 +141,8 @@ var AckModel = function() {
     var serverData = @json($receipt);
 
     self.amount = ko.observable(serverData.amount);
-    self.submitForm = function() {
+    self.draftForm = function() {
+      $('#status').val('Draft')
       if(self.amount() > 0){
         document.getElementById('ar-form').dispatchEvent(new Event('submit'));
       } else {
@@ -158,7 +159,29 @@ var AckModel = function() {
             <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
         </div>
       `;
-     $('#alert-con').append(errorToast);       }
+     $('#alert-con').append(errorToast);
+     }
+    }
+    self.submitForm = function() {
+      $('#status').val('Pending')
+      if(self.amount() > 0){
+        document.getElementById('ar-form').dispatchEvent(new Event('submit'));
+      } else {
+      var errorToast = `
+      <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
+            <div class="d-flex">
+            <div class="me-1">
+                <i class="ti ti-alert-circle icon"></i>
+            </div>
+            <div id="error-msg" class="error-msg">
+              Invalid amount should be greater than zero.
+            </div>
+            </div>
+            <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
+        </div>
+      `;
+     $('#alert-con').append(errorToast);
+     }
     }
 
     self.resetForm = function(){
