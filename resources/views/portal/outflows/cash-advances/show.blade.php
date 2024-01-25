@@ -166,7 +166,7 @@
                   </div>
                   <div class="col-1"></div>
                 </div>
-                @if($advanceEntry->reimbursemnt || $advanceEntry->cashReturn)
+                @if($advanceEntry->reimbursement || $advanceEntry->cashReturn)
                 <div class="row mt-3 pagebreak">
                   <div class="col-3">
                   </div>
@@ -260,6 +260,8 @@
               @include('_partials.displays.span-check', ['log' => 'Payment Request exists'])
               @if($advanceEntry->reimbursement || $advanceEntry->cashReturn)
                 @include('_partials.displays.span-check', ['log' => 'Cash Return/Reimbursement exists'])
+              @elseif($advanceEntry->budget_amt == $advanceEntry->actual_amt)
+
               @else
                 @include('_partials.displays.span-x', ['log' => 'Cash Return/Reimbursement does not exist'])
               @endif
@@ -269,6 +271,10 @@
 
         @if($advanceEntry->status == 'liquidated' && $advanceEntry->paymentRequest && $advanceEntry->paymentRequest->status == 'Closed' && $advanceEntry->liquidations->whereNotNull('actual_amt')->count() > 0)
           @if($advanceEntry->reimbursement || $advanceEntry->cashReturn)
+            @include('_partials.forms.approve-entry', [
+              'url' => route('portal.cash-advances.approve', $cipher)
+            ])
+          @elseif($advanceEntry->budget_amt == $advanceEntry->actual_amt)
             @include('_partials.forms.approve-entry', [
               'url' => route('portal.cash-advances.approve', $cipher)
             ])
@@ -318,7 +324,7 @@
         @endif
 
         @if($advanceEntry->status == 'liquidated')
-          @include('_partials.forms.cash-end', ['ca' => $advanceEntry, 'side' => 'portal'])
+          @include('_partials.forms.cash-end', ['ca' => $advanceEntry, 'type' => 'ca', 'side' => 'portal'])
         @endif
 
         @if($advanceEntry->status == 'uploaded')
