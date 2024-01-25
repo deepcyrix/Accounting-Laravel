@@ -558,7 +558,6 @@
         document.getElementById('prf-form').dispatchEvent(new Event('submit'));
       } else {
         var total_amt = parseFloat($('#total_amt_breakdown_inp').val());
-        console.log(total_amt)
         if(total_amt > 0){
           $('#prf_status').val('draft');
           document.getElementById('prf-form').dispatchEvent(new Event('submit'));

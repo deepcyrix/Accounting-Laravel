@@ -311,7 +311,6 @@
       var form = $('#create-vendor-form');
 
       if (form[0].checkValidity() === false) {
-        console.log("invalid")
         event.preventDefault();
       }
       else{

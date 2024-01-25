@@ -53,8 +53,8 @@
               ])
             </div>
             <div class="col-12 mb-3">
-              <label for="project-name" class="form-label ">Name</label>
-              <input type="text" name="name" id="project-name" class="form-control" placeholder="Name">
+              <label for="project-name" class="form-label required">Name</label>
+              <input type="text" name="name" id="project-name" class="form-control" placeholder="Name" required>
               @include('_partials.validation', [
                 'invalid' => 'enter name'
               ])
@@ -138,7 +138,6 @@
         });
       }
       $('#type').change(function() {
-        console.log("luh")
         var selectedOption = $(this).val();
         $('.pcustomerselect').val('').trigger('change');
 
