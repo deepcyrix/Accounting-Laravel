@@ -205,6 +205,14 @@ function listStatuses($model, $entry)
                 }
             }
             break;
+        case 'acknowledgement-receipts':
+            $statuses = [
+                'Draft',
+                'Pending',
+                'Received',
+                'With File'
+            ];
+            break;
 
         default:
             $statuses = [

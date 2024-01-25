@@ -50,7 +50,15 @@
 @endsection
 
 @section('offcanvas')
-@include('_partials.filter-offcanvas')
+<div class="offcanvas offcanvas-end" tabindex="-1" id="filtercanvas" aria-labelledby="offcanvasEndLabel">
+  <div class="offcanvas-header">
+      <h2 class="offcanvas-title" id="offcanvasEndLabel">Filter</h2>
+      <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+  </div>
+  <div class="offcanvas-body">
+    @include('components.side-filter', ['route' => route(userside(). '.acknowledgement-receipts.index'), 'listedStatus' => $listedStatus])
+  </div>
+</div>
 @endsection
 
 @section('vendor-scripts')

@@ -6,7 +6,9 @@ use App\Models\Bank;
 use App\Models\MediaFile;
 use App\Models\Organization;
 use App\Models\Scopes\Searchable;
+use App\Models\Scopes\StatusSortable;
 use App\Models\Signatory;
+use App\Models\StatusFlag;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -19,6 +21,7 @@ class AcknowledgementReceipt extends Model
     use Searchable;
     use SoftDeletes;
     use Sortable;
+    use StatusSortable;
 
     protected $fillable = [
         'code',
@@ -113,6 +116,16 @@ class AcknowledgementReceipt extends Model
     public function creator()
     {
         return $this->belongsTo(User::class, 'creator_id');
+    }
+
+    public function statusFlags()
+    {
+        return $this->morphMany(StatusFlag::class, 'flaggable');
+    }
+
+    public function currentStatus()
+    {
+        return $this->statusFlags()->latest('id')->first();
     }
 
     /**Start Custom Events here */

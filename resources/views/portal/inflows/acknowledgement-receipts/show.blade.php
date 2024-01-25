@@ -68,6 +68,7 @@
       </div>
     </div>
     <div class="col-md-12 col-lg-3">
+      @if($receipt->currentStatus()->name == 'Draft')
       <div class="card border-0 mb-3">
         <div class="card-body row m-1">
           <div class="col-12">
@@ -77,7 +78,8 @@
           </div>
         </div>
       </div>
-      @if(!$receipt->hasFormFile())
+      @endif
+      @if(!$receipt->hasFormFile() && $receipt->currentStatus()->name == 'Pending')
         @include('_partials.forms.file-upload', [
           'url' => route('portal.acknowledgement-receipts.upload', encrypt($receipt->code)),
           'entity' => 'Acknowledgement Receipt'
