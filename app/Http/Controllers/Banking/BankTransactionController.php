@@ -400,7 +400,8 @@ class BankTransactionController extends Controller
             $startdate = Carbon::createFromFormat('m/d/Y', $ranges[0]);
             $enddate = Carbon::createFromFormat('m/d/Y', $ranges[1]);
 
-            $bts = BankTransaction::where('bank_account_id', 1)
+
+            $bts = BankTransaction::where('bank_account_id', $id)
                 ->whereBetween('date', [$startdate->startOfDay(), $enddate->endOfDay()])
                 ->get()
                 ->groupBy(function ($statement) {
@@ -408,11 +409,10 @@ class BankTransactionController extends Controller
                 });
 
             foreach ($bts as $key => $rows) {
-                foreach ($rows as $bt) {
-                    if ($bt->hasBankStatement) {
-                        continue;
-                    }
+                if($rows->first()->hasBankStatement()) {
+                    continue;
                 }
+
                 $uuid = Str::uuid();
                 $bs = new BankStatement();
                 $bs->date = $key;
@@ -424,7 +424,7 @@ class BankTransactionController extends Controller
                 if (request()->hasFile('entity_upload_file')) {
                     $file = request()->file('entity_upload_file');
                     $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
-                    $filename = $bt->organization->code . '/bank-statements/sf/' . $basicName;
+                    $filename = $rows->first()->organization->code . '/bank-statements/sf/' . $basicName;
                     $path = $filename;
                     storeSftpFile($path, $file);
                     $media = new MediaFile([
@@ -443,7 +443,7 @@ class BankTransactionController extends Controller
         } catch (\Exception $e) {
             DB::rollback();
 
-            return response()->json($e);
+            return response()->json($e->getMessage());
         }
     }
 

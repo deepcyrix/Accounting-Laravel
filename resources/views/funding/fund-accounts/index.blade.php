@@ -16,7 +16,7 @@
       @can('create fundaccounts')
       <a data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd"
         href="#" class="btn btn-primary store-record">
-          <i class="ti ti-flag icon"></i>
+        <i class="ti ti-plus me-1 icon"></i>        
         New
       </a>
       @endcan

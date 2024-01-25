@@ -15,6 +15,7 @@ class OrganizationController extends Controller
     public function index()
     {
         $organization = auser()->organization;
+        $this->authorize('view', $organization, Organization::class);
         $breadcrumbs = [
             ['link' => '/', 'name'=>'Home'],
             ['name' => 'Organization'],
@@ -65,6 +66,7 @@ class OrganizationController extends Controller
     public function update(PortalOrganizationUpdateRequest $request, $org_id)
     {
         $organization = Organization::query()->find(decrypt($org_id));
+        $this->authorize('update', $organization, Organization::class);
 
         abort_if(!$organization, 404);
         $this->authorize('update', $organization);

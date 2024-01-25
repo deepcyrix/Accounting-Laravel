@@ -27,11 +27,13 @@
               <form id="upload-logo-form" action="{{ route('portal.uploadLogo') }}" method="post"
                 enctype="multipart/form-data">
                 @csrf
-                <div class="me-3">
-                  <label class="form-label">Upload Business Logo</label>
-                  <input type="file" class="form-control" name="logo" id="logo" accept="image/*" required>
-                  <small class="text-muted">Kindly upload a PNG file with no background for your logo</small>
-                </div>
+                @can('update organizations')
+                  <div class="me-3">
+                    <label class="form-label">Upload Business Logo</label>
+                    <input type="file" class="form-control" name="logo" id="logo" accept="image/*" required>
+                    <small class="text-muted">Kindly upload a PNG file with no background for your logo</small>
+                  </div>
+                @endcan
               </form>
 
               <div class="logo-preview">
@@ -48,11 +50,13 @@
               <form id="upload-icon-form" action="{{ route('portal.uploadIcon') }}" method="post"
                 enctype="multipart/form-data">
                 @csrf
-                <div class="me-3">
-                  <label class="form-label">Upload Business Icon</label>
-                  <input type="file" class="form-control" name="icon" id="icon" accept="image/*" required>
-                  <small class="text-muted">Kindly upload a PNG file with no background for your icon</small>
-                </div>
+                @can('update organizations')
+                  <div class="me-3">
+                    <label class="form-label">Upload Business Icon</label>
+                    <input type="file" class="form-control" name="icon" id="icon" accept="image/*" required>
+                    <small class="text-muted">Kindly upload a PNG file with no background for your icon</small>
+                  </div>
+                @endcan
               </form>
 
               <div class="icon-preview">
@@ -73,46 +77,49 @@
                 <div class="form-group mb-2">
                   <div class="form-label required">Billing Name: </div>
                   <input type="text" class="form-control" placeholder="Billing Name" name="organization_name"
-                    value="{{ $organization->name ?? '' }}" required>
+                    value="{{ $organization->name ?? '' }}" required
+                    @cannot('update organizations') disabled @endcannot>
                     @include('_partials.validation', [
                       'invalid' => 'Enter Billing Name'
                     ])
                 </div>
                 <div class="form-group mb-2">
                   <div class="form-label">TIN No.: </div>
-                  <input type="text" class="form-control" placeholder="TIN No." value="{{ $profile->tin ?? '' }}" name="tin">
+                  <input type="text" class="form-control" placeholder="TIN No." value="{{ $profile->tin ?? '' }}" name="tin" @cannot('update organizations') disabled @endcannot>
                 </div>
                 <div class="form-group mb-2">
                   <div class="form-label">Website: </div>
-                  <input type="text" class="form-control" placeholder="Website" value="{{ $profile->website ?? '' }}" name="website">
+                  <input type="text" class="form-control" placeholder="Website" value="{{ $profile->website ?? '' }}" name="website" @cannot('update organizations') disabled @endcannot>
                 </div>
                 <div class="form-group mb-2">
                   <div class="form-label">Billing Email: </div>
                   <input type="text" class="form-control" placeholder="Billing Email"
-                    value="{{ $profile->email ?? '' }}" name="email">
+                    value="{{ $profile->email ?? '' }}" name="email"
+                    @cannot('update organizations') disabled @endcannot>
                 </div>
                 <div class="form-group mb-2">
                   <div class="form-label">Company Contact No.:</div>
                   <input type="text" class="form-control" placeholder="Company Contact No."
-                    value="{{ $profile->telephone ?? '' }}" name="contact_number">
+                    value="{{ $profile->telephone ?? '' }}" name="contact_number"
+                    @cannot('update organizations') disabled @endcannot>
                 </div>
               </div>
               {{-- If Billing Address is Philippines --}}
               <div class="col-12 col-md-6 px-3">
                 <div class="form-group mb-2">
                   <div class="form-label">Line 1: </div>
-                  <input type="text" class="form-control address-input" placeholder="Line One" name="line_one" value="{{ $primaryAddress?->line }}">
+                  <input type="text" class="form-control address-input" placeholder="Line One" name="line_one" value="{{ $primaryAddress?->line }}" @cannot('update organizations') disabled @endcannot>
                   @include('_partials.validation', [
                     'invalid' => 'Enter line 1'
                   ])
                 </div>
                 <div class="form-group mb-2">
                   <div class="form-label">Line 2: </div>
-                  <input type="text" class="form-control" placeholder="Line Two" name="line_two" value="{{ $primaryAddress?->line2 }}">
+                  <input type="text" class="form-control" placeholder="Line Two" name="line_two" value="{{ $primaryAddress?->line2 }}" @cannot('update organizations') disabled @endcannot>
                 </div>
                 <div class="form-group mb-2">
                   <div class="form-label">Country: </div>
-                  <select class="form-select address-input" name="country" id="country">
+                  <select class="form-select address-input" name="country" id="country" @cannot('update organizations') disabled @endcannot>
                     {{-- <option disabled @selected(! $hasAddress)> --SELECT COUNTRY-- </option> --}}
                     @if ($hasAddress)
                     @foreach ($countries as $country)
@@ -127,7 +134,7 @@
                 </div>
                 <div class="form-group mb-2">
                   <div class="form-label">Region: </div>
-                  <select class="form-select address-input" name="region" id="region">
+                  <select class="form-select address-input" name="region" id="region" @cannot('update organizations') disabled @endcannot>
                     {{-- <option disabled @selected(! $hasAddress)> --SELECT REGION-- </option> --}}
                     @if ($hasAddress)
                     @foreach ($regions as $region)
@@ -142,7 +149,7 @@
                 </div>
                 <div class="form-group mb-2">
                   <div class="form-label">City: </div>
-                  <select class="form-select address-input" name="city" id="city">
+                  <select class="form-select address-input" name="city" id="city" @cannot('update organizations') disabled @endcannot>
                     {{-- <option disabled @selected(! $hasAddress)> --SELECT CITY-- </option> --}}
                     @if ($hasAddress)
                     @foreach ($cities as $city)
@@ -158,18 +165,18 @@
                 <div class="form-group mb-2">
                   <div class="form-label">Zip: </div>
                   <input type="text" name="zip" class="form-control address-input" placeholder="Zip code"
-                    value="{{ $primaryAddress?->zip ?? '' }}">
+                    value="{{ $primaryAddress?->zip ?? '' }}" @cannot('update organizations') disabled @endcannot>
                     @include('_partials.validation', [
                       'invalid' => 'Enter zip'
                     ])
                 </div>
-                {{-- @can('update organizations') --}}
+                @can('update organizations')
                 <div class="bg-transparent mt-auto">
                   <div class="btn-list justify-content-end">
                     <input type="submit" value="Update" class="btn btn-primary">
                   </div>
                 </div>
-                {{-- @endcan --}}
+                @endcan
               </div>
             </form>
           </div>

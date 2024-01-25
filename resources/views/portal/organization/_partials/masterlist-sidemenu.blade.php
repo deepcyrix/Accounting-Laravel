@@ -9,25 +9,31 @@
       'icon' => 'users'
     ])
 
-    @include('_partials.sidemenu-item', [
-      'route' => 'portal.master-lists.projects',
-      'label' => 'Projects',
-      'description' => 'List of all the organizations project',
-      'icon' => 'checklist'
-    ])
+    @can('list projects')
+      @include('_partials.sidemenu-item', [
+        'route' => 'portal.master-lists.projects',
+        'label' => 'Projects',
+        'description' => 'List of all the organizations project',
+        'icon' => 'checklist'
+      ])
+    @endcan
 
-    @include('_partials.sidemenu-item', [
-      'route' => 'portal.master-lists.service-items',
-      'label' => 'Service Items',
-      'description' => 'List of all the service items',
-      'icon' => 'dice'
-    ])
-
-  @include('_partials.sidemenu-item', [
-    'route' => 'portal.master-lists.vendors',
-    'label' => 'Vendors',
-    'description' => 'List of all the vendors',
-    'icon' => 'building-store'
-  ])
+    @can('list serviceitems')
+      @include('_partials.sidemenu-item', [
+        'route' => 'portal.master-lists.service-items',
+        'label' => 'Service Items',
+        'description' => 'List of all the service items',
+        'icon' => 'dice'
+      ])
+    @endcan
+    
+    @can('list vendors')
+      @include('_partials.sidemenu-item', [
+        'route' => 'portal.master-lists.vendors',
+        'label' => 'Vendors',
+        'description' => 'List of all the vendors',
+        'icon' => 'building-store'
+      ])
+    @endcan
   </div>
 </div>

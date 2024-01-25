@@ -54,10 +54,14 @@
           <td class="text-center">{{ $record->created_at?->diffForHumans() }}</td>
           <td class="text-center">
             <span class="text-nowrap">
-              <a class="me-1 update-record update-vendorx" data-id="{{ $record->id }}" data-bs-toggle="modal" data-bs-target="#modal-vendor-create"><i class="ti ti-edit"></i>
-              </a>
-              <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.vendors.destroy-vendor', $record->id) }}"><i class="ti ti-trash"></i>
-              </a>
+              @can('update vendors')
+                <a class="me-1 update-record update-vendorx" data-id="{{ $record->id }}" data-bs-toggle="modal" data-bs-target="#modal-vendor-create"><i class="ti ti-edit"></i>
+                </a>
+              @endcan
+              @can('delete vendors')
+                <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.vendors.destroy-vendor', $record->id) }}"><i class="ti ti-trash"></i>
+                </a>
+              @endcan
             </span>
           </td>
         </tr>

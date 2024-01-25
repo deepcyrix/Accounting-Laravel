@@ -324,7 +324,7 @@
                       class="dropdown-item"
                       data-bs-target="#datePeriod"
                       data-bs-toggle="modal"
-                      data-id="`+ bankAcctId +`"
+                      data-id="{{ $bankAcct->id }}"
                       id="datePeriod_btn"
                       >
                       <i class="ti ti-calendar-plus me-2"></i> Upload by Date Period
@@ -1142,8 +1142,7 @@
     $(document).on('click','#datePeriod_btn',function(e){
       $('.cipher_code').val($(this).data('id'));
       let bank_id = $('.cipher_code').val();
-      myDropzone2.options.url = route('{{ userside() }}' + '.bank-transactions.multipleUpload', bank_id);
-
+      myDropzone2.options.url = route('{{ userSide() }}' + '.bank-transactions.multipleUpload', bank_id);
     });
   </script>
 
