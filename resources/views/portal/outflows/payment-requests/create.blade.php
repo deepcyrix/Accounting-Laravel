@@ -361,7 +361,7 @@
 @include('_partials.signatories.create-page-js', [
   'module' => 'payment-requests'
 ])
-@include('_partials.amount-masking-js')
+@include('_partials.amount-masking-repeater-js')
 @include('_partials.jshelpers.currency-format-js')
 
 <script type="text/javascript">
