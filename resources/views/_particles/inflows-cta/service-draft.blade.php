@@ -2,11 +2,11 @@
 <div class="card border-0 mb-3">
   <div class="card-body row m-1">
     @include('_partials.cta.entity-edit', [
-      'edit_url' => route(userSide() .'.service-invoices.edit', $cipher),
+      'edit_url' => route(userside() .'.service-invoices.edit', $cipher),
       'entity' => 'Invoice'
     ])
     <hr class="mt-0 mb-1">
-    <form action="{{ route(userSide() .'.service-invoices.submit', $cipher) }}" method="POST">
+    <form action="{{ route(userside() .'.service-invoices.submit', $cipher) }}" method="POST">
       @csrf
       <div class="d-grid gap-2">
         <button type="submit" class="btn btn-success mb-1"><i class="ti ti-send icon"></i> <span>Mark Sent to Client</span></button>

@@ -33,10 +33,10 @@ class OtherInflowController extends Controller
 
     private function getReturnPath($redirect, $isView = false)
     {
-        $userSide = userSide();
+        $userside = userside();
         $moduleGroup = $isView ? "inflows.$this->kbModulePlural" : $this->kbModulePlural;
 
-        return "$userSide.$moduleGroup.$redirect";
+        return "$userside.$moduleGroup.$redirect";
     }
 
     private function getOrganization()
@@ -347,7 +347,7 @@ class OtherInflowController extends Controller
         $organization = $this->getOrganization();
         $ot = $this->moduleClass::with('items')
             ->whereCode(decrypt($cipher))
-            ->lockForUpdate()->first();
+            ->first();
         $this->authorize('update', $ot, $this->moduleClass);
 
         $breadcrumbs = [
@@ -386,7 +386,8 @@ class OtherInflowController extends Controller
         DB::beginTransaction();
         try {
             $organization = $this->getOrganization();
-            $ot = $this->moduleClass::where('code', decrypt($cipher))->first();
+            $ot = $this->moduleClass::where('code', decrypt($cipher))
+                ->lockForUpdate()->first();
             $this->authorize('update', $ot, $this->moduleClass);
             $ot->organization_id = $organization->id;
             $ot->description = $request->description;

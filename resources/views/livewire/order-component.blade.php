@@ -83,7 +83,6 @@
                       <input class="maskedInput form-control input-rigth-radius"
                       data-hidden-input="unit_cost" placeholder="0.00" required
                       wire:model="itemArray.{{ $itemIndex }}.unit_cost_display" value="{{ $item['unit_cost'] }}"
-                      oninput="check(this)"
                       />
                       <input type="hidden" id="unit_cost" name="unit_cost"
                       wire:model="itemArray.{{ $itemIndex }}.unit_cost"
@@ -131,17 +130,4 @@
     <div class="col"></div>
   </div>
 </div>
-
-@push('scripts')
-<script>
-  function check(input) {
-    if (input.value == 0) {
-      input.setCustomValidity('The number must not be zero.');
-    } else {
-      // input is fine -- reset the error message
-      input.setCustomValidity('');
-    }
-  }
-</script>
-@endpush
 

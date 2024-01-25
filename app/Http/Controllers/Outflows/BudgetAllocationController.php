@@ -33,10 +33,10 @@ class BudgetAllocationController extends Controller
 
     private function getReturnPath($redirect, $isView = false)
     {
-        $userSide = userSide();
+        $userside = userside();
         $moduleGroup = $isView ? "outflows.$this->kbModulePlural" : $this->kbModulePlural;
 
-        return "$userSide.$moduleGroup.$redirect";
+        return "$userside.$moduleGroup.$redirect";
     }
 
     private function getOrganization()
@@ -356,7 +356,8 @@ class BudgetAllocationController extends Controller
 
         DB::beginTransaction();
         try {
-            $ba = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
+            $ba = $this->moduleClass::whereCode(decrypt($cipher))
+                ->lockForUpdate()->firstOrFail();
             if ($ba && $ba->creator_id == auser()->id) {
                 $ba->status = 'processed';
                 $ba->processed_date = date('Y-m-d H:i:s');
@@ -522,7 +523,7 @@ class BudgetAllocationController extends Controller
         $organization = $this->getOrganization();
         $ba = $this->moduleClass::with('allocationItems')
             ->whereCode(decrypt($cipher))
-            ->lockForUpdate()->first();
+            ->first();
         $this->authorize('update', $ba, $this->moduleClass);
 
         $breadcrumbs = [
@@ -558,7 +559,8 @@ class BudgetAllocationController extends Controller
         try {
             $decipher = decrypt($cipher);
             $ba = $this->moduleClass::organizationWide()
-                ->whereCode($decipher)->first();
+                ->whereCode($decipher)
+                ->lockForUpdate()->first();
             $this->authorize('update', $ba, $this->moduleClass);
             $ba->organization_id = $organization->id;
             $ba->requestor = $request->requestor;

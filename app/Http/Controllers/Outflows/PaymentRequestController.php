@@ -43,10 +43,10 @@ class PaymentRequestController extends Controller
 
     private function getReturnPath($redirect, $isView = false)
     {
-        $userSide = userSide();
+        $userside = userside();
         $moduleGroup = $isView ? "outflows.$this->kbModulePlural" : $this->kbModulePlural;
 
-        return "$userSide.$moduleGroup.$redirect";
+        return "$userside.$moduleGroup.$redirect";
     }
 
     private function getOrganization()
@@ -365,7 +365,7 @@ class PaymentRequestController extends Controller
 
         $pr = $this->moduleClass::organizationWide()
             ->whereCode(decrypt($cipher))
-            ->lockForUpdate()->first();
+            ->first();
         $this->authorize('update', $pr, $this->moduleClass);
 
         $taxCodes = TaxCode::all();
@@ -422,7 +422,8 @@ class PaymentRequestController extends Controller
         try {
             $organization = $this->getOrganization();
             $pr = $this->moduleClass::organizationWide()
-                ->where('code', decrypt($cipher))->first();
+                ->where('code', decrypt($cipher))
+                ->lockForUpdate()->first();
             $this->authorize('update', $pr, $this->moduleClass);
             $pr->organization_id = $organization->id;
             $pr->creator_id = auser()->id;
@@ -567,7 +568,8 @@ class PaymentRequestController extends Controller
         try {
             $organization = $this->getOrganization();
             $pr = $this->moduleClass::organizationWide()
-                ->where('code', decrypt($cipher))->first();
+                ->where('code', decrypt($cipher))
+                ->lockForUpdate()->first();
             $this->authorize('update', $pr, $this->moduleClass);
             $pr->organization_id = $organization->id;
             $pr->creator_id = auser()->id;
@@ -708,7 +710,8 @@ class PaymentRequestController extends Controller
 
         DB::beginTransaction();
         try {
-            $pr = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
+            $pr = $this->moduleClass::whereCode(decrypt($cipher))
+                ->lockForUpdate()->firstOrFail();
             if ($pr && $pr->creator_id == auser()->id) {
                 $uuid = Str::uuid();
                 if (request()->hasFile('entity_upload_file')) {
@@ -762,7 +765,8 @@ class PaymentRequestController extends Controller
 
         DB::beginTransaction();
         try {
-            $pr = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
+            $pr = $this->moduleClass::whereCode(decrypt($cipher))
+                ->lockForUpdate()->firstOrFail();
             if ($pr && $pr->creator_id == auser()->id) {
                 $uuid = Str::uuid();
                 if (request()->hasFile('entity_upload_file')) {
@@ -816,7 +820,8 @@ class PaymentRequestController extends Controller
 
         DB::beginTransaction();
         try {
-            $pr = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
+            $pr = $this->moduleClass::whereCode(decrypt($cipher))
+                ->lockForUpdate()->firstOrFail();
             if ($pr && $pr->creator_id == auser()->id) {
                 $uuid = Str::uuid();
                 if (request()->hasFile('entity_upload_file')) {

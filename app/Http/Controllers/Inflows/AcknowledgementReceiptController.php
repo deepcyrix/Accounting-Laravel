@@ -28,10 +28,10 @@ class AcknowledgementReceiptController extends Controller
 
     private function getReturnPath($redirect, $isView = false)
     {
-        $userSide = userSide();
+        $userside = userside();
         $moduleGroup = $isView ? "inflows.$this->kbModulePlural" : $this->kbModulePlural;
 
-        return "$userSide.$moduleGroup.$redirect";
+        return "$userside.$moduleGroup.$redirect";
     }
 
     private function getOrganization()
@@ -150,7 +150,7 @@ class AcknowledgementReceiptController extends Controller
     {
         $organization = $this->getOrganization();
         $receipt = $this->moduleClass::whereCode(decrypt($cipher))
-            ->lockForUpdate()->first();
+            ->first();
         $this->authorize('update', $receipt, $this->moduleClass);
         $breadcrumbs = [
             ['link' => '/', 'name' => 'Home'],
@@ -171,7 +171,7 @@ class AcknowledgementReceiptController extends Controller
     {
         $decipher = decrypt($cipher);
         $receipt = $this->moduleClass::organizationWide()
-            ->where('code', $decipher)->first();
+            ->where('code', $decipher)->lockForUpdate()->first();
         $this->authorize('update', $receipt, $this->moduleClass);
         $receipt->update([
             'organization_id' => auser()->active_organization_id,

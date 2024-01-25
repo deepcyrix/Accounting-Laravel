@@ -45,10 +45,10 @@ class BaseInvoiceController extends Controller
 
     private function getReturnPath($redirect, $isView = false)
     {
-        $userSide = userSide();
+        $userside = userside();
         $moduleGroup = $isView ? "inflows.$this->kbModulePlural" : $this->kbModulePlural;
 
-        return "$userSide.$moduleGroup.$redirect";
+        return "$userside.$moduleGroup.$redirect";
     }
 
     private function getOrganization()
@@ -115,7 +115,7 @@ class BaseInvoiceController extends Controller
             $soid_cipher = $request->soid;
             $order = SalesOrder::with('salesOrderItems.itemBreakdowns')
             ->whereCode(decrypt($soid_cipher))
-            ->lockForUpdate()->first();
+            ->first();
             $invoice = $this->moduleClass::where('sales_order_id', $order->id)->first();
 
             if ($invoice) {
@@ -210,7 +210,7 @@ class BaseInvoiceController extends Controller
         $organization = $this->getOrganization();
         $invoice = $this->moduleClass::with('invoiceItems.itemBreakdowns')
             ->whereCode(decrypt($cipher))
-            ->lockForUpdate()->first();
+            ->first();
         $this->authorize('update', $invoice, $this->moduleClass);
 
         $breadcrumbs = [
@@ -258,7 +258,8 @@ class BaseInvoiceController extends Controller
 
         DB::beginTransaction();
         try {
-            $invoice = $this->moduleClass::whereCode(decrypt($cipher))->first();
+            $invoice = $this->moduleClass::whereCode(decrypt($cipher))
+                ->lockForUpdate()->first();
             $this->authorize('update', $invoice, $this->moduleClass);
 
             $this->storeInvoice($invoice, $request);
@@ -761,7 +762,7 @@ class BaseInvoiceController extends Controller
         $organization = $this->getOrganization();
         $invoice = $this->moduleClass::with('invoiceItems.itemBreakdowns')
             ->whereCode(decrypt($cipher))
-            ->lockForUpdate()->first();
+            ->first();
         $this->authorize('update', $invoice, $this->moduleClass);
 
         $breadcrumbs = [

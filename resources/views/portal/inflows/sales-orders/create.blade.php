@@ -22,7 +22,7 @@
       <div class="col-lg-9 mb-3">
         <div class="row">
           <div class="card card-lg">
-            <form id="so-form" class="needs-validation" novalidate action="{{ route(userSide(). '.sales-orders.store') }}" method="POST" enctype="multipart/form-data">
+            <form id="so-form" class="needs-validation" novalidate action="{{ route(userside(). '.sales-orders.store') }}" method="POST" enctype="multipart/form-data">
               @csrf
               <div class="card-body p-3">
                 @include('_partials.displays.org-info', ['organization' => $organization])
@@ -99,7 +99,7 @@
 
       </div>
       <div class="col-lg-3">
-        
+
         @include('_partials.form-group-buttons', ['hasKnockout' => false])
       </div>
     </div>
@@ -370,20 +370,20 @@ var ItemTotal = function() {
               <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
           </div>
         `;
-        $('#alert-con').append(errorToast);   
+        $('#alert-con').append(errorToast);
       }
   }
 
   self.resetForm = function(event){
-   
+
   let alert = document.getElementById("alert-success")
   alert.classList.remove("d-none");
   document.getElementById("success-msg").innerHTML = response.message;
   setTimeout(function() {
     alert.classList.add('fade-out');
-  }, 1100);        
+  }, 1100);
   $("#so-form")[0].reset();
-  
+
 };
 
 ko.applyBindings(new ItemTotal());

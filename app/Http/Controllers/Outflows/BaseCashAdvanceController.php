@@ -55,10 +55,10 @@ class BaseCashAdvanceController extends Controller
 
     private function getReturnPath($redirect, $isView = false)
     {
-        $userSide = userSide();
+        $userside = userside();
         $moduleGroup = $isView ? "outflows.$this->kbModulePlural" : $this->kbModulePlural;
 
-        return "$userSide.$moduleGroup.$redirect";
+        return "$userside.$moduleGroup.$redirect";
     }
 
     private function getOrganization()
@@ -318,7 +318,7 @@ class BaseCashAdvanceController extends Controller
 
         $advanceEntry = $this->moduleClass::organizationWide()
             ->whereCode(decrypt($cipher))
-            ->lockForUpdate()->first();
+            ->first();
         $this->authorize('update', $advanceEntry, $this->moduleClass);
 
         $projects = null;
@@ -345,7 +345,8 @@ class BaseCashAdvanceController extends Controller
         try {
             $organization = $this->getOrganization();
             $advanceEntry = $this->moduleClass::organizationWide()
-                ->whereCode(decrypt($cipher))->first();
+                ->whereCode(decrypt($cipher))
+                ->lockForUpdate()->first();
             $this->authorize('update', $advanceEntry, $this->moduleClass);
             $advanceEntry->request_date = $request->request_date;
             $advanceEntry->requestor = $request->requestor;
@@ -430,7 +431,8 @@ class BaseCashAdvanceController extends Controller
 
         DB::beginTransaction();
         try {
-            $advanceEntry = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
+            $advanceEntry = $this->moduleClass::whereCode(decrypt($cipher))
+                ->lockForUpdate()->firstOrFail();
             if ($advanceEntry && $advanceEntry->creator_id == auser()->id) {
                 $advanceEntry->status = 'uploaded';
                 $advanceEntry->uploaded_date = date('Y-m-d H:i:s');

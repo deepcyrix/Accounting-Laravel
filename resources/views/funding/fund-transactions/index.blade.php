@@ -1,6 +1,6 @@
-@extends('_layouts.'.userSide())
+@extends('_layouts.'.userside())
 
-@section('title', 'Fund Transactions')
+@section('title', 'Fund Transactions ('. $fundAcct->category .')')
 
 @section('vendor-styles')
 <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
@@ -111,8 +111,8 @@
                   <input type="hidden" name="rec_fund_account" id="rec_fund_account" value="{{ $fundAcct->id }}">
                   <select class="form-select filter-select" name="fund_account_id" id="sel_fund_account" aria-label="Select Fund Account">
                     <option value="" selected disabled>--</option>
-                    @foreach($fundAccounts as $fundAcct)
-                    <option data-filter="{{$fundAcct->label}}" value="{{ $fundAcct->id }}" {{ $fundAcct->id == $fundAcct->id? 'selected':'' }} data-vault={{ encrypt($fundAcct->id) }}>{{ $fundAcct->label }}</option>
+                    @foreach($fundAccounts as $acct)
+                    <option data-filter="{{$acct->label}}" value="{{ encrypt($acct->id) }}" {{ $acct->id == $fundAcct->id? 'selected':'' }}>{{ $acct->label }}</option>
                     @endforeach
                   </select>
                   <label for="sel_fund_account">Fund Account</label>
@@ -292,10 +292,10 @@
                   </button>
                   <div class="dropdown-menu dropdown-menu-end">
                     <a class="dropdown-item store-record  " data-bs-toggle="offcanvas" href="#addFundTrans" onclick="toggleDeposit()" role="button" aria-controls="#addFundTrans">
-                      <i class="ti ti-chart-arrows-vertical me-2"></i> Deposit
+                      <i class="ti ti-chart-arrows-vertical me-2"></i> Replenishment
                     </a>
                     <a class="dropdown-item store-record" data-bs-toggle="offcanvas" href="#addFundTrans" onclick="toggleWithdrawal()" role="button" aria-controls="#addFundTrans" id="withdrawal-link">
-                      <i class="ti ti-chart-arrows me-2"></i> Withdrawal
+                      <i class="ti ti-chart-arrows me-2"></i> Expenses
                     </a>
                   </div>
                 </div>
@@ -381,13 +381,13 @@
          <textarea class="form-control" name="desc" rows="2" placeholder="Description"></textarea>
       </div>
       <div class="mb-3" id="withdrawal-div" style="display: none;">
-        <label class="form-label required">Withdrawal</label>
+        <label class="form-label required">Expenses</label>
         <input type="text" id="withdrawal-field" step="0.01" data-bind='value: withdrawal' class="maskedInput form-control" placeholder="Withdrawal" data-hidden-input="amount_withdrawal">
         <input type="hidden" id="amount_withdrawal" name="withdrawal" />
       </div>
       <div class="mb-3" id="deposit-div" style="display: none;">
-        <label class="form-label required">Deposit</label>
-        <input type="text" id="deposit-field" step="0.01" data-bind='value: deposit' class="maskedInput form-control" placeholder="Deposit" data-hidden-input="amount_deposit">
+        <label class="form-label required">Replenishment</label>
+        <input type="text" id="deposit-field" step="0.01" data-bind='value: deposit' class="maskedInput form-control" placeholder="Replenishment" data-hidden-input="amount_deposit">
         <input type="hidden" id="amount_deposit" name="deposit" />
       </div>
       <div class="mb-3">
@@ -430,12 +430,12 @@
 @endsection
 
 @section('modals')
-  @include('_partials.modals.batch-delete', ['url' => route(userSide(). '.fund-transactions.batchDelete')])
+  @include('_partials.modals.batch-delete', ['url' => route(userside(). '.fund-transactions.batchDelete')])
   @include('_partials.modals.delete', ['entity' => 'Fund Transaction'])
 
   <div class="modal modal-blur fade" id="entity-import" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
-      <form id="batch-import-form" action="{{ route(userSide(). '.fund-transactions.import') }}" method="POST" enctype="multipart/form-data">
+      <form id="batch-import-form" action="{{ route(userside(). '.fund-transactions.import') }}" method="POST" enctype="multipart/form-data">
       @csrf
         <div class="modal-content">
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -476,7 +476,7 @@
 
   <div class="modal modal-blur fade" id="entity-export" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-md" role="document">
-      <form id="batch-import-form" action="{{ route(userSide(). '.reports.transactions-xlsx') }}" method="POST" enctype="multipart/form-data">
+      <form id="batch-import-form" action="{{ route(userside(). '.reports.transactions-xlsx') }}" method="POST" enctype="multipart/form-data">
       @csrf
         <div class="modal-content">
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -526,7 +526,7 @@
         </div>
         <div class="modal-footer">
           <div class="w-100">
-            <form id="modal-confirm-form" class="needs-validation" novalidate action="{{ route(userSide(). '.fund-accounts.confirm') }}" method="POST">
+            <form id="modal-confirm-form" class="needs-validation" novalidate action="{{ route(userside(). '.fund-accounts.confirm') }}" method="POST">
               @csrf
               <input type="hidden" name="beb_date" id="beb_date">
               <input type="hidden" name="fund_account_id" id="fund_account_idx">
@@ -576,7 +576,7 @@
         </div>
         <div class="modal-footer">
           <div class="w-100">
-            <form id="modal-unconfirm-form" action="{{ route(userSide(). '.fund-accounts.unconfirm') }}" method="POST">
+            <form id="modal-unconfirm-form" action="{{ route(userside(). '.fund-accounts.unconfirm') }}" method="POST">
               @csrf
               <input type="hidden" name="beb_date" id="beb_datex">
               <input type="hidden" name="fund_account_id" id="fund_account_idxx">
@@ -648,7 +648,7 @@
           <h5 class="modal-title">Set Beginning Balance</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
-        <form action="{{ route(userSide(). '.fund-accounts.updateBeginning') }}" method="POST">
+        <form action="{{ route(userside(). '.fund-accounts.updateBeginning') }}" method="POST">
           @csrf
           <div class="modal-body">
             <div class="mb-3">
@@ -861,14 +861,14 @@
   <script>
   $('#sel_fund_account').on('change', function (data) {
     var cipher = $('#sel_fund_account').find(":selected").val();
-    $('#selform').attr('action', route('{{ userSide() }}' + '.fund-transactions.index', cipher))
+    $('#selform').attr('action', route('{{ userside() }}' + '.fund-transactions.index', cipher))
     $('#selform').submit()
   })
 
   $('#sel_year').on('change', function (data) {
     var cipher = $('#sel_fund_account').find(":selected").val();
     var year = $('#sel_year').find(":selected").val();
-    var actionUrl = route('{{ userSide() }}' + '.fund-transactions.index', cipher) + '?year=' + year;
+    var actionUrl = route('{{ userside() }}' + '.fund-transactions.index', cipher) + '?year=' + year;
 
 
     if(year < moment().year()) {
@@ -907,7 +907,7 @@
         modal.find('#beb_date').val(bebdate);
         modal.find('#fund_account_idx').val(fundAccount);
 
-        $.get(route('{{ userSide() }}' + '.fund-transactions.fetchDayTransactions', [fundAccount, bebdate]), function (data) {
+        $.get(route('{{ userside() }}' + '.fund-transactions.fetchDayTransactions', [fundAccount, bebdate]), function (data) {
           const transactions = data.transactions;
           $('#bebdate_label').text('Transaction Date: ' + data.transactions[0].formattedDate);
           const selectElement = document.getElementById("transactionDropdown");
@@ -938,7 +938,7 @@
 
   <script>
     $(document).on('click', '.store-record', function () {
-      var url = route('{{ userSide() }}' + '.fund-transactions.store');
+      var url = route('{{ userside() }}' + '.fund-transactions.store');
       $('input[name="_method"]').val('POST'); //Remove PATCH method
       $('#update-form').attr('action',url);
       $('#date').attr('readonly',false);
@@ -1024,12 +1024,12 @@
     var globalId;
     $(document).on('click', '.edit-record', function () {
       globalId = $(this).data('id');
-      var url = route('{{ userSide() }}' + '.fund-transactions.update',globalId);
+      var url = route('{{ userside() }}' + '.fund-transactions.update',globalId);
       $('#update-form').attr('action',url);
       $('#update-form').find('input[name=_method]').val('PATCH');
       $('#date').attr('readonly',true);
       //Fetch the json data
-      $.get(route('{{ userSide() }}' + '.fund-transactions.edit', globalId), function (data) {
+      $.get(route('{{ userside() }}' + '.fund-transactions.edit', globalId), function (data) {
         $('input[name="date"]').val(data.formattedDate).trigger('input');
         $('textarea[name="desc"]').val(data.desc);
 
@@ -1043,14 +1043,14 @@
           toggleWithdrawal();
           $('#withdrawal-field').val(data.withdrawal).trigger('input');
           updateMaskedInput($('#withdrawal-field'));
-          $('#addFundTransLabel').text('Edit Withdrawal Transaction');
+          $('#addFundTransLabel').text('Edit Expenses Transaction');
           $('#deposit-field').val('');
         }
         if(data.deposit){
           toggleDeposit();
           $('#deposit-field').val(data.deposit).trigger('input');
           updateMaskedInput($('#deposit-field'));
-          $('#addFundTransLabel').text('Edit Deposit Transaction');
+          $('#addFundTransLabel').text('Edit Replenishment Transaction');
           $('#withdrawal-field').val('');
         }
       });
@@ -1060,7 +1060,7 @@
     function toggleWithdrawal(){
       $('#withdrawal-div').show();
       $('#deposit-div').hide();
-      $('#addFundTransLabel').text('Add Withdrawal Transaction');
+      $('#addFundTransLabel').text('Add Expenses Transaction');
       $('#txntype').val('withdrawal');
       $("#withdrawal-field").prop('required',true);
       $("#deposit-field").prop('required',false);
@@ -1069,7 +1069,7 @@
     function toggleDeposit(){
       $('#withdrawal-div').hide();
       $('#deposit-div').show();
-      $('#addFundTransLabel').text('Add Deposit Transaction');
+      $('#addFundTransLabel').text('Add Replenishment Transaction');
       $('#txntype').val('deposit');
       $("#withdrawal-field").prop('required',false);
       $("#deposit-field").prop('required',true);
@@ -1081,14 +1081,14 @@
       $('#group_date').val($(this).data('group'));
       $('#group_datex').html($(this).data('group'));
       let fund_id = $('#cipher_code').val();
-      myDropzone.options.url = route('{{ userSide() }}' + '.fund-transactions.uploadStatement', fund_id);
+      myDropzone.options.url = route('{{ userside() }}' + '.fund-transactions.uploadStatement', fund_id);
     });
   </script>
   <script>
     $(document).on('click','#datePeriod_btn',function(e){
       $('.cipher_code').val($(this).data('id'));
       let fund_id = $('.cipher_code').val();
-      myDropzone2.options.url = route('{{ userSide() }}' + '.fund-transactions.multipleUpload', fund_id);
+      myDropzone2.options.url = route('{{ userside() }}' + '.fund-transactions.multipleUpload', fund_id);
 
     });
   </script>
@@ -1134,7 +1134,7 @@
       });
 
       $(document).on('click', '.edit-record', function () {
-        $.get(route('{{ userSide() }}' + '.fund-transactions.edit', globalId), function (data) {
+        $.get(route('{{ userside() }}' + '.fund-transactions.edit', globalId), function (data) {
           //Withdraw
           self.withdrawal(data.withdrawal);
           $('#withdrawal-field').val(data.withdrawal).trigger('input');
@@ -1279,7 +1279,7 @@
       fund_account_id = $('#rec_fund_account').val();
       var htmlList ='';
       $.ajax({
-        url: route('{{ userSide() }}' + '.fund-transactions.fetchBalanceHistory'),
+        url: route('{{ userside() }}' + '.fund-transactions.fetchBalanceHistory'),
         type: "POST",
         data:{
           fund_account_id: fund_account_id,
@@ -1332,7 +1332,7 @@
       fund_account_id = $('#rec_fund_account').val();
       var htmlList ='';
       $.ajax({
-        url: route('{{ userSide() }}' + '.fund-transactions.fetchFundStatement'),
+        url: route('{{ userside() }}' + '.fund-transactions.fetchFundStatement'),
         type: "POST",
         data:{
           xyear: $('#sel_year').val(),
@@ -1351,7 +1351,7 @@
                             <h4>`+ key +`</h4>
                           </div>`
               response.grouped[key].forEach(function(item) {
-                url = route('{{ userSide() }}' + '.media-files.retrieve', item.uuid);
+                url = route('{{ userside() }}' + '.media-files.retrieve', item.uuid);
                 htmlList += `<div class="mb-2">
                               <a href="`+ url +`" id="bs-file-item" target="_blank">
                                 <i class="ti ti-file-text me-2"></i>

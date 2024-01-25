@@ -45,7 +45,7 @@
       </div>
       <div class="modal-footer">
         <div class="w-100">
-          <form id="modal-confirm-form" class="needs-validation" novalidate action="{{ route(userSide(). '.bank-balances.sync', $cipher) }}" method="POST">
+          <form id="modal-confirm-form" class="needs-validation" novalidate action="{{ route(userside(). '.bank-balances.sync', $cipher) }}" method="POST">
             @csrf
             <div class="row">
               <div class="col-auto">
