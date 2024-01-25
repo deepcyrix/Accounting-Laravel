@@ -19,6 +19,8 @@ class BTImport extends Component
     public $importFilePath;
     public $importFinished = false;
     public $importError = false;
+    public $success = 0;
+    public $failures;
     public $count = 0;
     public $progress = false;
 
@@ -38,12 +40,6 @@ class BTImport extends Component
         $bank_account_id = session('bank_account_id');
         $creator = auser()->id;
 
-        // $batch = Bus::batch([
-        //     new BTImportJob($this->importFilePath, $bank_account_id, $organization->id, $creator),
-        // ])->dispatch();
-
-        // $this->batchId = $batch->id;
-
         $import = new BankTransactionImport($bank_account_id, $organization->id, $creator);
         $import->import($this->importFilePath);
         $collection = collect();
@@ -56,7 +52,9 @@ class BTImport extends Component
             $failure->errors(); // Actual error messages from Laravel validator
             $failure->values(); // The values of the row that has failed.
         }
+        $this->failures = $import->failures();
         $this->count = $collection->unique()->count();
+        $this->success = $import->getRowCount();
 
         if ($this->count > 0) {
             $this->importError = true;
