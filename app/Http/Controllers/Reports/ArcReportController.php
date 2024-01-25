@@ -4,12 +4,14 @@ namespace App\Http\Controllers\Reports;
 
 use App\Http\Controllers\Controller;
 use App\Models\Project;
+use App\Policies\ArcReportPolicy;
 use Illuminate\Http\Request;
 
 class ArcReportController extends Controller
 {
     public function index(Request $request)
     {
+        $this->authorize('view-any', ArcReportPolicy::class);
         $organization = auser()->organization;
         $breadcrumbs = [
             ['link' => '/', 'name'=>'Home'],

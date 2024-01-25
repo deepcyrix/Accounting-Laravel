@@ -164,7 +164,7 @@ class AcknowledgementReceiptController extends Controller
                 ->route($this->getReturnPath('index'))
                 ->withInfo('Cannot update resource on not draft status');
         }
-
+      
         $this->authorize('update', $receipt, $this->moduleClass);
         $breadcrumbs = [
             ['link' => '/', 'name' => 'Home'],
@@ -192,7 +192,7 @@ class AcknowledgementReceiptController extends Controller
                 ->route($this->getReturnPath('index'))
                 ->withInfo('Cannot update resource on not draft status');
         }
-
+      
         $this->authorize('update', $receipt, $this->moduleClass);
         $receipt->update([
             'organization_id' => auser()->active_organization_id,

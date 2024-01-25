@@ -43,12 +43,12 @@ class UpdateUserProfileInformation implements UpdatesUserProfileInformation
             $user instanceof MustVerifyEmail) {
             // $this->updateVerifiedUser($user, $input);
             // Implement additional security measures for email updates
-            $cooldownPeriodInMinutes = 60;
+            $cooldownPeriodInMinutes = 30;
             $lastUpdateTimestamp = $user->last_email_update_at;
             $cooldownTimestamp = Carbon::parse($lastUpdateTimestamp)->addMinutes($cooldownPeriodInMinutes);
             if ($cooldownTimestamp->isFuture()) {
                 throw ValidationException::withMessages([
-                    'email' => 'You can update your email again after the cooldown period.',
+                    'email' => 'You can update your email again after 30 minutes.',
                 ]);
             }
 

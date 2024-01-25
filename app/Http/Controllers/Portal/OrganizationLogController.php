@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Portal;
 
 use App\Http\Controllers\Controller;
 use App\Models\Activity;
+use App\Models\Organization;
 
 class OrganizationLogController extends Controller
 {

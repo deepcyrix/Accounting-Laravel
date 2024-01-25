@@ -157,7 +157,7 @@ class BaseOrderController extends Controller
         $organization = $this->getOrganization();
         $order = $this->moduleClass::with('salesOrderItems.itemBreakdowns')
             ->whereCode(decrypt($cipher))
-            ->lockForUpdate()->first();
+            ->first();
         $this->authorize('update', $order, $this->moduleClass);
         $breadcrumbs = [
             ['link'=> '/', 'name' => 'Home'],
@@ -188,7 +188,8 @@ class BaseOrderController extends Controller
         try {
             $decipher = decrypt($cipher);
             $order = $this->moduleClass::organizationWide()
-                ->whereCode($decipher)->first();
+                ->whereCode($decipher)
+                ->lockForUpdate()->first();
             $this->authorize('update', $order, $this->moduleClass);
             $this->updateOrder($order, $request);
             DB::commit();

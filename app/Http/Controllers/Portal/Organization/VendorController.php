@@ -18,6 +18,7 @@ class VendorController extends MasterlistController
         $organization = auser()->organization;
         $decipher = decrypt($cipher);
         $vendor = Vendor::where('code', $decipher)->first();
+        $this->authorize('view', $vendor, Vendor::class);
         // $invoices = $customer->invoices()->where('category', 'progress-billing')->paginate(10);
 
         // $invoices->setCollection($invoices->groupBy('project'));
@@ -40,6 +41,7 @@ class VendorController extends MasterlistController
 
     public function batchDelete(BulkActionsRequest $request)
     {
+        $this->authorize('delete-any', Vendor::class);
         $bulkids = explode(',', $request->bulkids);
         $lists = Vendor::find($bulkids);
         foreach ($lists as $entry) {

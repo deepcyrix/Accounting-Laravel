@@ -19,7 +19,8 @@ class ContractFileController extends Controller
         $organization = auser()->organization;
         DB::beginTransaction();
         try {
-            $project = Project::where('code', decrypt($request->project_cipher))->first();
+            $project = Project::where('code', decrypt($request->project_cipher))
+                ->lockForUpdate()->first();
             $cf = ContractFile::create([
                 'project_id' => $project->id,
                 'type' => $request->doc_type,

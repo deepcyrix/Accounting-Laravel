@@ -30,15 +30,19 @@
             </div>
             <div class="col-auto ms-auto">
               <div class="d-flex align-items-center">
-                <a class="store-vendor btn btn-primary store-record me-2" data-bs-toggle="modal" data-bs-target="#modal-vendor-create"
+                @can('create vendors')
+                  <a class="store-vendor btn btn-primary store-record me-2" data-bs-toggle="modal" data-bs-target="#modal-vendor-create"
                   href="#">
                     <i class="ti ti-tag icon"></i>
-                  New
-                </a>
-                <a data-bs-toggle="modal" data-bs-target="#entity-import"
-                class="btn btn-outline-primary me-2">
-                  Import
-                </a>
+                    New
+                  </a>
+                @endcan
+                @can('import vendors')
+                  <a data-bs-toggle="modal" data-bs-target="#entity-import"
+                  class="btn btn-outline-primary me-2">
+                    Import
+                  </a>
+                @endcan
                 @include('_partials.drop-actions', [
                   // 'xlxs' => route('portal.master-lists.customers-xlsx')
                 ])

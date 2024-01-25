@@ -30,6 +30,7 @@ class MasterListController extends Controller
 
     public function customers(Request $request)
     {
+        $this->authorize('view-any', Customer::class);
         $organization = auser()->organization;
         $breadcrumbs = [
             ['link' => '/', 'name'=>'Home'],
@@ -60,6 +61,7 @@ class MasterListController extends Controller
 
     public function projects(Request $request)
     {
+        $this->authorize('view-any', Project::class);
         $organization = auser()->organization;
         $breadcrumbs = [
             ['link' => '/', 'name'=>'Home'],
@@ -92,6 +94,7 @@ class MasterListController extends Controller
 
     public function serviceItems(Request $request)
     {
+        $this->authorize('view-any', ServiceItem::class);
         $organization = auser()->organization;
         $breadcrumbs = [
             ['link' => '/', 'name'=>'Home'],
@@ -123,6 +126,7 @@ class MasterListController extends Controller
 
     public function vendors(Request $request)
     {
+        $this->authorize('view-any', Vendor::class);
         $organization = auser()->organization;
         $breadcrumbs = [
             ['link' => '/', 'name'=>'Home'],
@@ -160,7 +164,9 @@ class MasterListController extends Controller
      */
     public function destroy($id)
     {
-        $this->moduleClass::findOrFail($id)->delete();
+        $entity = $this->moduleClass::findOrFail($id);
+        $this->authorize('delete', $entity, $this->moduleClass);
+        $entity->delete();
 
         return redirect()
             // ->route($this->getReturnPath('index'))

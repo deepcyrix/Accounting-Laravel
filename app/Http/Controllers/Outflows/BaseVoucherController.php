@@ -244,7 +244,7 @@ class BaseVoucherController extends Controller
 
         $voucher = $this->moduleClass::organizationWide()
             ->whereCode(decrypt($cipher))
-            ->lockForUpdate()->first();
+            ->first();
         $this->authorize('update', $voucher, $this->moduleClass);
 
         if ($voucher && $voucher->status == 'draft' && $voucher->organization_id == auser()->active_organization_id) {
@@ -265,7 +265,8 @@ class BaseVoucherController extends Controller
         try {
             $organization = $this->getOrganization();
             $voucher = $this->moduleClass::organizationWide()
-                ->whereCode(decrypt($cipher))->first();
+                ->whereCode(decrypt($cipher))
+                ->lockForUpdate()->first();
             $this->authorize('update', $voucher, $this->moduleClass);
             $voucher->payment_request_id = $request->prid ?? null;
 
