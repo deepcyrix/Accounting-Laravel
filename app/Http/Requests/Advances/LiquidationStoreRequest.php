@@ -45,6 +45,7 @@ class LiquidationStoreRequest extends FormRequest
         $messages = [
             'ca_actual_amt.required' => 'Total Actual Amount is required.',
             'lq_item_group.*.lq_attachment.mimes' => 'The file must be a JPG, JPEG, PDF or PNG file.',
+            'lq_item_group.*.lq_attachment.required' => 'The file is required',
             'lq_item_group.*.lq_id.numeric' => 'Liquidation id must be a number',
             'lq_item_group.*.lq_budget_item.required' => 'Liquidation budget item is required',
             'lq_item_group.*.lq_budget_item.string' => 'Liquidation budget item must be a string',
