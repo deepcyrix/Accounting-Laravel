@@ -627,7 +627,7 @@
     </div>
   </div>
 
-  <div class="modal modal-blur fade" id="balance-history" tabindex="-1" role="dialog" aria-hidden="true">
+  {{-- <div class="modal modal-blur fade" id="balance-history" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-dialog-scrollable" role="balance-history">
       <div class="modal-content">
         <div class="modal-header">
@@ -645,6 +645,12 @@
           <button type="button" class="btn" data-bs-dismiss="modal">Close</button>
         </div>
       </div>
+    </div>
+  </div> --}}
+
+  <div class="modal modal-blur fade" id="balance-history" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable" role="balance-history">
+      @livewire('bank-balance', ['bankAccountId' => $bankAcct->id])
     </div>
   </div>
 
