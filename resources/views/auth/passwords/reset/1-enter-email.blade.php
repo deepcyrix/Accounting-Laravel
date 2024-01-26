@@ -25,7 +25,12 @@
             </div>
             <div class="mb-3">
               <label class="form-label">Email address</label>
-              <input type="email" name="email" class="form-control" placeholder="Enter email" value="{{ request()->email }}" autocomplete="email" autofocus>
+              <input type="email" name="email" class="form-control @error('email') is-invalid @enderror" placeholder="Enter email" value="{{ request()->email }}" autocomplete="email" autofocus>
+              @error('email')
+                <span class="invalid-feedback" role="alert">
+                  <strong>{{ $message }}</strong>
+                </span>
+              @enderror
             </div>
             <div class="form-footer">
               <button type="submit" class="btn btn-primary w-100">Continue</button>

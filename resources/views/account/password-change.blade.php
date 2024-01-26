@@ -13,7 +13,7 @@
         @include('account.partials.settings-sidemenu')
       </div>
       <div class="col d-flex flex-column">
-        <form method="POST" action="{{ route('user-password.update') }}" class="needs-validation" novalidate>
+        <form method="POST" class="needs-validation" novalidate action="{{ route('user-password.update') }}">
           @csrf
           @method('PUT')
           <div class="card-body">
@@ -26,14 +26,15 @@
                 <div class="col-12 mb-3">
                   <label class="form-label required">Old Password: </label>
                   <input type="password" name="current_password" class="form-control   @error('current_password','updatePassword') is-invalid @enderror" required placeholder="Enter Your Old Password">
+                  @error('current_password','updatePassword')
+                  @include('_partials.validation', [
+                    'invalid' => 'enter old password'
+                  ])
                   <!-- @error('current_password','updatePassword')
                     <span class="invalid-feedback" role="alert">
                       <strong>{{$message}}</strong>
                     </span>
                   @enderror -->
-                  @include('_partials.validation', [
-                  'invalid' => 'enter your old password'
-                  ])
                 </div>
                 <div class="col-12 mb-3">
                   <label class="form-label required">New Password: </label>
@@ -44,6 +45,7 @@
                     </button>
                     @include('_partials.validation', [
                       'invalid' => 'enter your new password'
+                    'invalid' => 'enter new password'
                     ])
                   </div>
                   <!-- @error('password','updatePassword')
@@ -60,7 +62,7 @@
                       <span class="eye-icon ti ti-eye"></span>
                     </button>
                     @include('_partials.validation', [
-                      'invalid' => 're-enter your password'
+                    'invalid' => 'retype new password'
                     ])
                   </div>
                   <!-- @error('password_confirmation','updatePassword')

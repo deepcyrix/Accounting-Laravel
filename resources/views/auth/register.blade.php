@@ -16,7 +16,9 @@
           <div class="col p-4">
             <div class="card-body">
             <h1 class="mb-3">{{ __('Register') }}</h1>
+            <div class="alert-container" id="auth-alert-con" style="">
             
+            </div>
             <div class="mb-3">
               <div class="input-block">
                 <input id="first_name" type="text" class="@error('first_name') is-invalid @enderror" name="first_name" value="{{ old('first_name') }}" required autocomplete="name" autofocus>
