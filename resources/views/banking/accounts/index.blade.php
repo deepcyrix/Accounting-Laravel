@@ -17,7 +17,7 @@
       @can('create bankaccounts')
         <a data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd"
         href="#" class="btn btn-primary store-record">
-        <i class="ti ti-plus me-1 icon"></i>          
+        <i class="ti ti-plus me-1 icon"></i>
         New
         </a>
       @endcan
@@ -29,7 +29,7 @@
 @endsection
 
 @section('content')
-<div class="container-fluid"> 
+<div class="container-fluid">
   @widget('bank_account')
   <div id="tag_container">
     @include('banking.accounts.table')
@@ -62,14 +62,14 @@
         </div>
         <div class="mb-3">
           <label class="form-label required">Account Number</label>
-          <input type="number" min="10" maxlength="12" class="form-control" name="account_number" placeholder="Enter account number" id="account_number" required>
+          <input type="text" minlength="10" maxlength="12" pattern="\d{10,12}" class="form-control" name="account_number" placeholder="Enter account number" id="account_number" required>
           @include('_partials.validation', [
             'invalid' => 'enter account number'
           ])
         </div>
         <div class="mb-3">
           <label class="form-label">Routing Number</label>
-          <input type="number" min="9" maxlength="12" class="form-control" name="routing_number" placeholder="Enter routing number" id="routing_number">
+          <input type="text" minlength="9" maxlength="10" pattern="\d{9,10}" class="form-control" name="routing_number" placeholder="Enter routing number" id="routing_number">
           @include('_partials.validation', [
             'invalid' => 'enter routing number'
           ])
