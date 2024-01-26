@@ -1,15 +1,3 @@
-{{-- @foreach ($bankStatements as $statement)
-    <div>
-        {{ $statement->date }} {{ $amount }}
-    </div>
-@endforeach
-@if ($bankStatements->hasMorePages())
-    <button wire:click="load" class="btn btn-outline-primary px-4">
-        <span wire:loading.remove>See More</span>
-        <span wire:loading>Loading...</span>
-    </button>
-@endif --}}
-
 <div class="modal-content">
     <div class="modal-header">
         <h5 class="modal-title">Bank Statements Files</h5>
@@ -27,13 +15,18 @@
                       <i class="ti ti-file-text me-2"></i>
                       {{ $statement->attachments->first()->uuid }}
                     </a>
+                    <a href="#"
+                    data-url="{{ route( userSide().'.bank-transactions.bankStatementDestroy', $statement->id) }}"
+                    data-bs-toggle="modal" data-bs-target="#entity-delete"
+                    data-bs-toggle="tooltip" data-bs-placement="top" title="Permanent Delete">
+                      <i class="ti ti-trash ms-2 text-danger "></i>
+                    </a>
                   </div>
               </div>
             @empty
                 <div class="empty">
                     <div class="mb-4">
-                        <img src="{{ asset('assets/illustrations/undraw_quitting_time_dm8t.svg') }}" height="128"
-                            alt="">
+                        <img src="{{ asset('assets/illustrations/undraw_quitting_time_dm8t.svg') }}" height="128" alt="">
                     </div>
                     <p class="empty-title">No attachments found</p>
                     <p class="empty-subtitle text-muted">
@@ -53,30 +46,3 @@
         <button type="button" class="btn" data-bs-dismiss="modal">Close</button>
     </div>
 </div>
-
-{{-- <div class="modal modal-blur fade" id="bs-files-list" tabindex="-1" role="dialog" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" role="bs-files-list">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">Bank Statements Files</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body">
-                @foreach ($bankStatements as $statement)
-                    <div>
-                        {{ $statement->date }} {{ $amount }}
-                    </div>
-                @endforeach
-                @if ($bankStatements->hasMorePages())
-                    <button wire:click="load" class="btn btn-outline-primary px-4">
-                        <span wire:loading.remove>See More</span>
-                        <span wire:loading>Loading...</span>
-                    </button>
-                @endif
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn" data-bs-dismiss="modal">Close</button>
-            </div>
-        </div>
-    </div>
-</div> --}}

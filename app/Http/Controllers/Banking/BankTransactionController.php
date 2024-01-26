@@ -657,4 +657,21 @@ class BankTransactionController extends Controller
             return redirect()->route(userside() . '.bank-transactions.index', $request->bank_account_id);
         }
     }
+
+    public function bankStatementDestroy($id)
+    {
+        $bankStatement = BankStatement::query()->with('attachments')->findOrFail($id);
+        if($bankStatement->attachments->count() > 1) {
+            $bankStatement->attachments->map(function (MediaFile $file) {
+                deleteSftpFile($file->attachment);
+            });
+
+            $bankStatement->attachments()->delete();
+        }
+        $bankStatement->delete();
+
+        return redirect()
+            ->back()
+            ->withSuccess('Remove bank statement successfully');
+    }
 }

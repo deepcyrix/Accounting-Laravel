@@ -24,7 +24,6 @@ class BankStatement extends Component
             ->with('attachments')
             ->latest()
             ->paginate($this->amount);
-            dd($bankStatements);
 
         return view('livewire.bank-statement', compact('bankStatements'));
     }
