@@ -34,10 +34,10 @@
       <div class="card-body p-2">
         <div class="row align-items-center">
           <div class="col-auto ps-3">
-            <span class="avatar avatar-sm bg-yellow-lt"><i class="ti ti-printer icon"></i></span>
+            <span class="avatar avatar-sm bg-yellow-lt"><i class="ti ti-file-alert icon"></i></span>
           </div>
           <div class="col">
-            <div class="subheader">For Printing</div>
+            <div class="subheader">For Approval</div>
             <div class="fw-bold fs-2">{{ $printingCount }}</div>
           </div>
         </div>
@@ -49,10 +49,10 @@
       <div class="card-body p-2">
         <div class="row align-items-center">
           <div class="col-auto ps-3">
-            <span class="avatar avatar-sm bg-lime-lt"><i class="ti ti-file-check icon"></i></span>
+            <span class="avatar avatar-sm bg-lime-lt"><i class="ti ti-file-like icon"></i></span>
           </div>
           <div class="col-auto">
-            <div class="subheader">Approved/Uploaded PDF</div>
+            <div class="subheader">Approved</div>
             <div class="fw-bold fs-2">{{ $approveCount }}</div>
           </div>
         </div>
@@ -64,7 +64,7 @@
       <div class="card-body p-2">
         <div class="row align-items-center">
           <div class="col-auto ps-3">
-            <span class="avatar avatar-sm bg-teal-lt"><i class="ti ti-file-like icon"></i></span>
+            <span class="avatar avatar-sm bg-teal-lt"><i class="ti ti-file-check icon"></i></span>
           </div>
           <div class="col-auto">
             <div class="subheader">Closed</div>
