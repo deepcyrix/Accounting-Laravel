@@ -40,6 +40,7 @@ Route::group(['prefix'=>'portal/banking', 'middleware'=> ['type:clientend',
         Route::post('upload/{id}', 'uploadStatement')->name('uploadStatement');
         Route::post('upload/fetch/statement', 'fetchBankStatement')->name('fetchBankStatement');
         Route::post('batch-delete', 'batchDelete')->name('batchDelete');
+        Route::delete('statements/{id}', 'bankStatementDestroy')->name('bankStatementDestroy');
     });
 
     Route::resource('bank-transactions', BankTransactionController::class)->except(['index', 'create']);

@@ -627,7 +627,7 @@
     </div>
   </div>
 
-  <div class="modal modal-blur fade" id="balance-history" tabindex="-1" role="dialog" aria-hidden="true">
+  {{-- <div class="modal modal-blur fade" id="balance-history" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-dialog-scrollable" role="balance-history">
       <div class="modal-content">
         <div class="modal-header">
@@ -646,26 +646,17 @@
         </div>
       </div>
     </div>
+  </div> --}}
+
+  <div class="modal modal-blur fade" id="balance-history" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable" role="balance-history">
+      @livewire('bank-balance', ['bankAccountId' => $bankAcct->id])
+    </div>
   </div>
 
   <div class="modal modal-blur fade" id="bs-files-list" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" role="bs-files-list">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title">Bank Statements Files</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <div class="modal-body">
-          <div class="text-center none" id="loader2">
-            <div class="spinner-grow text-blue" role="status"></div>
-          </div>
-          <div class="scroll-track-visible ms-3" id="bank-statement-list">
-          </div>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn" data-bs-dismiss="modal">Close</button>
-        </div>
-      </div>
+      @livewire('bank-statement', ['bankAccountId' => $bankAcct->id])
     </div>
   </div>
 
