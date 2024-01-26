@@ -3,6 +3,7 @@
 use App\Http\Controllers\Account\DeviceController;
 use App\Http\Controllers\Account\ProfileController;
 use App\Http\Controllers\Deep\InvitationController;
+use App\Http\Controllers\CacheController;
 use App\Http\Controllers\ForgotPasswordController;
 use App\Http\Controllers\LockScreenController;
 use App\Http\Controllers\NotificationController;
@@ -23,6 +24,10 @@ use Illuminate\Support\Facades\Route;
 // Route::post('/unlock-screen', [LockScreenController::class, 'unlock'])->name('unlock-screen');
 
 Route::redirect('/', 'login')->middleware(['caffeinated']);
+
+Route::get('/reset-cache', [CacheController::class, 'resetCache'])
+    ->name('cache.reset')
+    ->middleware(['auth', 'verified']);
 
 Route::get('/email-received', [ForgotPasswordController::class, 'received'])->name('password.email-received');
 Route::post('/forgot-password', [ForgotPasswordController::class, 'store'])->name('password.email');
