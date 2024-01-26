@@ -1,5 +1,6 @@
 @include('_partials.modals.delete', ['entity' => 'Media File'])
 @include('_partials.modals.replace', ['entity' => 'Media File'])
+@include('_partials.modals.replacewt', ['entity' => 'Bank Transfer File'])
 <div class="card border-0 mb-3">
   <div class="card-body row m-1">
     <div class="col-12">
@@ -52,10 +53,19 @@
             @if($file->type == 'sf')
               <a href="{{ route(userside(). '.media-files.retrieve', $file->uuid) }}"
                 target="_blank"><i class="ti ti-file-symlink me-1"></i>{{$file->name}}</a>
-                @can('delete salesorders')
-                  <a class="me-1 delete-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.media-files.destroy', encrypt($file->id)) }}"><i class="ti ti-x text-danger" data-bs-toggle="tooltip" data-bs-placement="right" title="" data-bs-original-title="Delete"></i>
-                  </a>
-                @endcan
+              @if($file->remarks == 'wt_doc')
+                <form class="d-none" action="{{ route('portal.media-files.replacewt', $file->uuid) }}" method="POST" enctype="multipart/form-data" id="replacementwt-form">
+                  @csrf
+                  <input type="file" name="replacementFile" accept=".pdf,.docx,.png,.jpg" id="filewt-input" style="display: none;" required>
+                  <input type="hidden" name="modelFolder" value="{{ $folder }}">
+                  <input type="hidden" name="modelClass" value="{{ class_basename($model) }}">
+                  <input type="hidden" name="modelCode" value="{{ encrypt($model->code) }}">
+                </form>
+                <a class="me-1 delete-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-replacewt"><i class="ti ti-refresh text-danger" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Reupload"></i></a>
+              @else
+                <a class="me-1 delete-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.media-files.destroy', encrypt($file->id)) }}"><i class="ti ti-x text-danger" data-bs-toggle="tooltip" data-bs-placement="right" title="" data-bs-original-title="Delete"></i>
+                </a>
+              @endif
                 <br>
             @endif
           @endforeach
@@ -76,6 +86,17 @@
 
         $('#file-input').on('change', function () {
             $('#replacement-form').submit();
+        });
+    });
+  </script>
+  <script>
+    $(document).ready(function() {
+        $('#replacewt-btn').on('click', function () {
+            $('#filewt-input').click();
+        });
+
+        $('#filewt-input').on('change', function () {
+            $('#replacementwt-form').submit();
         });
     });
   </script>

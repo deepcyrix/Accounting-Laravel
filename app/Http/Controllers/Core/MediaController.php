@@ -87,6 +87,40 @@ class MediaController extends Controller
         }
     }
 
+    public function replacewt(Request $request, $uuid)
+    {
+        $request->validate([
+            'replacementFile' => 'required|file|max:10240|mimes:pdf,png,jpg',
+        ]);
+        $media = MediaFile::where('uuid', $uuid)
+            ->lockForUpdate()->first();
+        if ($media && $media->remarks == 'wt_doc') {
+            deleteSftpFile($media->attachment);
+            if (request()->hasFile('replacementFile')) {
+                $file = request()->file('replacementFile');
+                $last_slash_position = strrpos($media->attachment, "/");
+                if ($last_slash_position !== false) {
+                    $result_string = substr($media->attachment, 0, $last_slash_position);
+                    $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
+                    $path = $result_string . '/' . $basicName;
+                    storeSftpFile($path, $file);
+
+                    $media->attachment = $path;
+                    $media->name = $basicName;
+                    $media->save();
+                    return redirect()->back()
+                        ->withSuccess("Bank/Wire transfer file has been reuploaded.");
+                } else {
+                    return redirect()->back()
+                        ->withDanger("Invalid media path.");
+                }
+            }
+        } else {
+            return redirect()->back()
+                ->withDanger("No Media to be updated.");
+        }
+    }
+
     public function replace(Request $request, $uuid)
     {
         $request->validate([
