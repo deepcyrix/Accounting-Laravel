@@ -1040,13 +1040,44 @@
           $('#modal-confirm-beb').modal('hide');
           if(response.type == 'success') {
             window.location.reload();
-            toastr.success(response.msg, 'Success!', { "progressBar": true });
+            let alert = document.getElementById("alert-success")
+            alert.classList.remove("d-none");
+            document.getElementById("success-msg").innerHTML = response.msg + ',' + 'Success!'
+            setTimeout(function() {
+              alert.classList.add('fade-out');
+            }, 1100);
           } else {
-            toastr.error(response.msg, 'Error!', { "progressBar": false });
+            var errorToast = `
+            <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
+                <div class="d-flex">
+                <div class="me-1">
+                    <i class="ti ti-alert-circle icon"></i>
+                </div>
+                <div id="error-msg" class="error-msg">
+                  ${response.msg}, 'Error!'
+                </div>
+                </div>
+                <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
+            </div>
+            `;
+            $('#alert-con').append(errorToast);
           }
         },
         error: function(jqXHR, textStatus, errorThrown) {
-          toastr.error('Error with confirming bank ending balance..', 'Error!', { "progressBar": false });
+          var errorToast = `
+           <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
+                <div class="d-flex">
+                <div class="me-1">
+                    <i class="ti ti-alert-circle icon"></i>
+                </div>
+                <div id="error-msg" class="error-msg">
+                  Error with confirming bank ending balance.., 'Error!'
+                </div>
+                </div>
+                <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
+            </div>
+          `;
+          $('#alert-con').append(errorToast);
         }
       });
     });
@@ -1065,10 +1096,28 @@
         success: function(response) {
           $('#modal-unconfirm-beb').modal('hide');
           window.location.reload();
-          toastr.success(response.msg, 'Success!', { "progressBar": true });
+          let alert = document.getElementById("alert-success")
+          alert.classList.remove("d-none");
+          document.getElementById("success-msg").innerHTML = response.msg + ','+'Success!'
+          setTimeout(function() {
+            alert.classList.add('fade-out');
+          }, 1100);
         },
         error: function(jqXHR, textStatus, errorThrown) {
-          toastr.error('Error with removing bank ending balance..', 'Error!', { "progressBar": true });
+          var errorToast = `
+           <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
+                <div class="d-flex">
+                <div class="me-1">
+                    <i class="ti ti-alert-circle icon"></i>
+                </div>
+                <div id="error-msg" class="error-msg">
+                  Error with removing bank ending balance.., 'Error!'
+                </div>
+                </div>
+                <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
+            </div>
+          `;
+          $('#alert-con').append(errorToast);
         }
       });
     });
@@ -1298,7 +1347,12 @@
         this.on("success", function (file, response) {
           this.removeAllFiles(true);
           window.location.reload();
-          toastr.success('Successfully Uploaded Bank Statement', 'Success!', { "progressBar": true });
+          let alert = document.getElementById("alert-success")
+          alert.classList.remove("d-none");
+          document.getElementById("success-msg").innerHTML = 'Successfully Uploaded Bank Statement'
+          setTimeout(function() {
+            alert.classList.add('fade-out');
+          }, 1100);
           $('#uploadFile').modal('hide');
           $(':input','#upload-bank')
           .not(':button, :submit, :reset, :hidden')

@@ -66,7 +66,7 @@
                               <span id="requestor_readonly_span"></span>
                             </td>
                             <td class="col-8 p-1" id="ca_requestor_required">
-                              <input type="text" class="form-control @error('requestor') is-invalid @enderror" name="requestor" value="{{ old('requestor') }}" id="requestor-input" placeholder="Enter requestor name.." required>
+                              <!-- <input type="text" class="form-control @error('requestor') is-invalid @enderror" name="requestor" value="{{ old('requestor') }}" id="requestor-input" placeholder="Enter requestor name.." required>
                               @error('requestor')
                                 @include('_partials.validation', [
                                   'invalid' => $message,
@@ -74,7 +74,8 @@
                               @enderror
                               @include('_partials.validation', [
                                   'invalid' => 'enter requestor name',
-                              ])
+                              ]) -->
+                              <input type="text" class="form-control @error('requestor') is-invalid @enderror" name="requestor" value="{{ old('requestor') }}" id="requestor-input" placeholder="Enter requestor name.." required>
                             </td>
                           </tr>
                           <tr>

@@ -68,11 +68,20 @@
         }
         if (!response.project || !response.project.terms) {
           errorMessage += ' <br>Project Contract Terms is missing.';
-        }
-        toastr.options.allowHtml = true;
-        toastr.warning(errorMessage, 'Notice!', {
-          "progressBar": true
-        });
+        }        
+        var warningAlert = `
+        <div class="alert alert-important bg-warning-lt alert-dismissible" role="alert">
+          <div class="d-flex">
+            <div class="me-1">
+              <i class="ti ti-alert-triangle icon"></i>
+            </div>
+            <div>
+              ${errorMessage}, 'Notice!'
+            </div>
+          </div>
+          <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
+        </div>`;
+        $('#alert-con').append(warningAlert);
       }
     }
 
@@ -147,10 +156,27 @@
                 disabled: term.invoice_id !== null
               })).trigger('change');
             });
-            toastr.success('Project amount and billing progress percentage loaded..', 'Success!', { "progressBar": true });
+            let alert = document.getElementById("alert-success")
+            alert.classList.remove("d-none");
+            document.getElementById("success-msg").innerHTML = 'Project amount and billing progress percentage loaded.., Success'
+            setTimeout(function() {
+              alert.classList.add('fade-out');
+            }, 1100);
           } else {
             if(response.message) {
-              toastr.warning(response.message, 'Warning!', { "progressBar": true });
+              var warningAlert = `
+              <div class="alert alert-important bg-warning-lt alert-dismissible" role="alert">
+                <div class="d-flex">
+                  <div class="me-1">
+                    <i class="ti ti-alert-triangle icon"></i>
+                  </div>
+                  <div>
+                    ${response.message}, 'Warning!'
+                  </div>
+                </div>
+                <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
+              </div>`;
+              $('#alert-con').append(warningAlert);
             }
           }
         } else {
@@ -208,7 +234,12 @@
         success: function(response) {
           $('#project-create-modal').modal('hide');
           $('#project-create-form')[0].reset();
-          toastr.success(''+response.message, 'Success!', { "progressBar": true });
+          let alert = document.getElementById("alert-success")
+          alert.classList.remove("d-none");
+          document.getElementById("success-msg").innerHTML = response.message +','+'Success!'
+          setTimeout(function() {
+            alert.classList.add('fade-out');
+          }, 1100);
           const project_id = response.project.id;
           select2Project.empty();
           loadInitialData();
@@ -222,7 +253,20 @@
           $('#project-title').html('Create Project')
         },
         error: function(xhr, status, error) {
-          toastr.error(''+xhr.responseText, 'Error!', { "progressBar": true });
+          var errorToast = `
+           <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
+                <div class="d-flex">
+                <div class="me-1">
+                    <i class="ti ti-alert-circle icon"></i>
+                </div>
+                <div id="error-msg" class="error-msg">
+                  ${xhr.responseText}, 'Error!'
+                </div>
+                </div>
+                <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
+            </div>
+          `;
+          $('#alert-con').append(errorToast);
         }
       });
     });

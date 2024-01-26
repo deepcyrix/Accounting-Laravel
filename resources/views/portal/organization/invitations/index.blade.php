@@ -112,7 +112,12 @@
 <script type="text/javascript">
   $(function() {
    $('.copy-url').on('click', function () {
-    toastr.success('Invitation link has been copied to clipboard.', 'Copy success!', { "progressBar": true });
+    let alert = document.getElementById("alert-success")
+      alert.classList.remove("d-none");
+      document.getElementById("success-msg").innerHTML = 'Invitation link has been copied to clipboard.' + 'Copy success!'
+      setTimeout(function() {
+        alert.classList.add('fade-out');
+      }, 1100);
     });
   });
 </script>

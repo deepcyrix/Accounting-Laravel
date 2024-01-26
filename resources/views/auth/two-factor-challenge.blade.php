@@ -32,7 +32,7 @@
         <img src="{{ asset('doi/images/illustrations/otp.png') }}" width="250">
       </div>
       <div class="card-title text-center mb-1">Verification Code</div>
-      <form method="POST" action="{{ route('two-factor.login') }}" role="form" id="passForm">
+      <form method="POST" class="needs-validation" novalidate action="{{ route('two-factor.login') }}" role="form" id="passForm">
         @csrf
       <div class="text-center mx-2">
         <p class="text-muted">Please confirm your account by entering tthe authorization code.</p>
@@ -82,7 +82,7 @@
       <div class="modal-body">
         <div class="modal-title">Enter Recovery Code</div>
         <p>Please enter your recovery code if you have lost the code for authentication from google.</p>
-        <form method="POST" action="{{ route('two-factor.login') }}">
+        <form method="POST" action="{{ route('two-factor.login') }}" class="needs-validation" novalidate>
           @csrf
           <div class="form-group mb-3 ">
             <label for="recovery_code" class="form-label required">Recovery Code</label>
@@ -109,6 +109,7 @@
 @endsection
 
 @section('page-scripts')
+@include('_partials.validation-js')
 <script>
   const $inp = $(".passInput");
 

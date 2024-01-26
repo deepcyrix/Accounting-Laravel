@@ -27,7 +27,7 @@
                   id="attachment-avatar-tag">{{ auser()->initialName() }}</span>
                 @endif
               <div>
-                <form id="upload-avatar-form" action="{{ route('account.uploadAvatar') }}" method="post" enctype="multipart/form-data">
+                <form id="upload-avatar-form" class="needs-validation" novalidate action="{{ route('account.uploadAvatar') }}" method="post" enctype="multipart/form-data">
                   @csrf
                   <div class="me-3">
                     <label class="form-label">Upload your profile image</label>
