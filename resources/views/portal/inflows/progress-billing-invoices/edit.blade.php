@@ -411,7 +411,19 @@
     self.restrictToRange = function (data, event) {
           var value = parseFloat(self.dwn_percent());
           if(rootViewModel.percentTotal() > 100){
-            toastr.warning('Total percent should not be greater than 100%', { "progressBar": true, positionClass: 'toast-top-center' });
+            var warningAlert = `
+            <div class="alert alert-important bg-warning-lt alert-dismissible" role="alert">
+              <div class="d-flex">
+                <div class="me-1">
+                  <i class="ti ti-alert-triangle icon"></i>
+                </div>
+                <div>
+                  Total percent should not be greater than 100%
+                </div>
+              </div>
+              <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
+            </div>`;
+            $('#alert-con').append(warningAlert);
             self.dwn_percent(1);
           }
           // Check if the value is less than 1, set it to 1
@@ -698,7 +710,19 @@
 
     self.addDownline = function() {
       if(self.percentTotal() >= 100){
-        toastr.warning('Total percent should not be greater than 100%', { "progressBar": true, positionClass: 'toast-top-center' });
+        var warningAlert = `
+        <div class="alert alert-important bg-warning-lt alert-dismissible" role="alert">
+          <div class="d-flex">
+            <div class="me-1">
+              <i class="ti ti-alert-triangle icon"></i>
+            </div>
+            <div>
+              Total percent should not be greater than 100%
+            </div>
+          </div>
+          <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
+        </div>`;
+        $('#alert-con').append(warningAlert);
       } else {
         self.downlinesNew.push(new DownLine(self))
       }
@@ -765,10 +789,36 @@
             document.getElementById('invoice-form').dispatchEvent(new Event('submit'));
           }
           else {
-            toastr.warning(uniqueMessages,'Please check your submission.', { "progressBar": true, positionClass: 'toast-top-center' });
+            var errorToast = `
+            <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
+                  <div class="d-flex">
+                  <div class="me-1">
+                      <i class="ti ti-alert-circle icon"></i>
+                  </div>
+                  <div id="error-msg" class="error-msg">
+                    ${uniqueMessages},'Please check your submission'
+                  </div>
+                  </div>
+                  <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
+              </div>
+            `;
+            $('#alert-con').append(errorToast);
           }
         } else {
-          toastr.warning('Total amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
+          var errorToast = `
+          <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
+            <div class="d-flex">
+            <div class="me-1">
+                <i class="ti ti-alert-circle icon"></i>
+            </div>
+            <div id="error-msg" class="error-msg">
+              Total amount should be greater than zero.
+            </div>
+            </div>
+            <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
+          </div>
+          `;
+          $('#alert-con').append(errorToast);
         }
       }
 

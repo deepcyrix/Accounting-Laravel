@@ -13,7 +13,7 @@
         @include('account.partials.settings-sidemenu')
       </div>
       <div class="col d-flex flex-column">
-        <form method="POST" action="{{ route('user-password.update') }}">
+        <form method="POST" action="{{ route('user-password.update') }}" class="needs-validation" novalidate>
           @csrf
           @method('PUT')
           <div class="card-body">
@@ -26,26 +26,31 @@
                 <div class="col-12 mb-3">
                   <label class="form-label required">Old Password: </label>
                   <input type="password" name="current_password" class="form-control   @error('current_password','updatePassword') is-invalid @enderror" required placeholder="Enter Your Old Password">
-                  @error('current_password','updatePassword')
+                  <!-- @error('current_password','updatePassword')
                     <span class="invalid-feedback" role="alert">
                       <strong>{{$message}}</strong>
                     </span>
-                  @enderror
+                  @enderror -->
+                  @include('_partials.validation', [
+                  'invalid' => 'enter your old password'
+                  ])
                 </div>
                 <div class="col-12 mb-3">
                   <label class="form-label required">New Password: </label>
                   <div class="input-group">
                     <input id="password" type="password" class="form-control  @error('password','updatePassword') is-invalid @enderror" name="password" required placeholder="Password">
-
                     <button id="show_password" class="btn" type="button" style="padding:9px;">
                       <span class="eye-icon-password ti ti-eye"></span>
                     </button>
+                    @include('_partials.validation', [
+                      'invalid' => 'enter your new password'
+                    ])
                   </div>
-                  @error('password','updatePassword')
+                  <!-- @error('password','updatePassword')
                     <span class="text-danger small" role="alert">
                       <strong>{{$message}}</strong>
                     </span>
-                  @enderror
+                  @enderror -->
                 </div>
                 <div class="col-12 mb-3">
                   <label class="form-label required">Retype New Password: </label>
@@ -54,12 +59,15 @@
                     <button id="show_confirm_password" class="btn" type="button" style="padding:9px;">
                       <span class="eye-icon ti ti-eye"></span>
                     </button>
+                    @include('_partials.validation', [
+                      'invalid' => 're-enter your password'
+                    ])
                   </div>
-                  @error('password_confirmation','updatePassword')
+                  <!-- @error('password_confirmation','updatePassword')
                     <span class="text-danger small" role="alert">
                       <strong>{{ $message }}</strong>
                     </span>
-                    @enderror
+                  @enderror -->
                 </div>
               </div>
             </div>
@@ -79,7 +87,7 @@
 @endsection
 
 @section('page-scripts')
-
+@include('_partials.validation-js')
 <script src="{{asset('doi/js/core/jquery.min.js')}}"></script>
 
 <script>

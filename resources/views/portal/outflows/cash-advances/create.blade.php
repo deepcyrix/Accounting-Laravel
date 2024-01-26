@@ -234,7 +234,12 @@
 <script type="text/javascript" defer>
   $('#reset-btn').click(function(event) {
     event.preventDefault();
-    toastr.success('Form Reset!', 'Success!', { "progressBar": true });
+    let alert = document.getElementById("alert-success")
+    alert.classList.remove("d-none");
+    document.getElementById("success-msg").innerHTML = 'Form Reset!, Success!'
+    setTimeout(function() {
+      alert.classList.add('fade-out');
+    }, 1100);
     document.getElementById('ca-form').reset()
   });
   $('#draft-btn').click(function() {

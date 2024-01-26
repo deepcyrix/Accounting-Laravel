@@ -62,7 +62,6 @@ crossorigin="anonymous"></script>
                 <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
             </div>
           `;
-
         $('#alert-con').append(errorToast);
     @endforeach
 @endif
@@ -71,7 +70,6 @@ crossorigin="anonymous"></script>
 
 @if($message = session('success'))
 	<script type="text/javascript">
-		// toastr.success('{{ $message }}', 'Success!', { "progressBar": true });
     let alert = document.getElementById("alert-success")
       alert.classList.remove("d-none");
       document.getElementById("success-msg").innerHTML = '{{ $message }}'
@@ -113,14 +111,39 @@ crossorigin="anonymous"></script>
 
 
 @if ($message = session('info'))
-	<script type="text/javascript">
-		toastr.info('{{ $message }}', 'Notice!', { "progressBar": true });
+	<script type="text/javascript">    
+    var infoAlert = `
+      <div class="alert alert-important bg-blue-lt alert-dismissible" role="alert">
+        <div class="d-flex">
+          <div class="me-1">
+            <i class="ti ti-info-circle"></i>
+          </div>
+          <div>
+            {{ $message }}
+          </div>
+        </div>
+        <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
+      </div>
+      `;
+    $('#alert-con').append(infoAlert);
 	</script>
 @endif
 
 @if ($message = session('warning'))
 	<script type="text/javascript">
-		toastr.warning('{{ $message }}', 'Notice!', { "progressBar": true });
+    var warningAlert = `
+    <div class="alert alert-important bg-warning-lt alert-dismissible" role="alert">
+      <div class="d-flex">
+        <div class="me-1">
+          <i class="ti ti-alert-triangle icon"></i>
+        </div>
+        <div>
+          {{ $message }}, 'Notice!'
+        </div>
+      </div>
+      <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
+    </div>`;
+    $('#alert-con').append(warningAlert);
 	</script>
 @endif
 

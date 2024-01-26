@@ -458,7 +458,6 @@ var ItemTotal = function() {
         $('#alert-con').append(warning);
       }
     } else {
-      toastr.error('Invalid amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
       var errorToast = `
       <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
             <div class="d-flex">

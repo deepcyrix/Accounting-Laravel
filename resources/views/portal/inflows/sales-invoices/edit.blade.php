@@ -639,7 +639,19 @@ var ItemTotal = function() {
 
   self.addDownline = function() {
     if(self.percentTotal() >= 100){
-      toastr.warning('Total percent should not be greater than 100%', { "progressBar": true, positionClass: 'toast-top-center' });
+      var warningAlert = `
+      <div class="alert alert-important bg-warning-lt alert-dismissible" role="alert">
+        <div class="d-flex">
+          <div class="me-1">
+            <i class="ti ti-alert-triangle icon"></i>
+          </div>
+          <div>
+            Total percent should not be greater than 100%
+          </div>
+        </div>
+        <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
+      </div>`;
+      $('#alert-con').append(warningAlert);
     } else {
       self.downlines.push(new DownLine())
     }

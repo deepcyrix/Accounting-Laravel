@@ -561,43 +561,6 @@
     </div>
   </div>
 
-  <div class="modal modal-blur fade" id="modal-unconfirm-beb" tabindex="-1" role="dialog" aria-hidden="true">
-    <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
-      <div class="modal-content">
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        <div class="modal-status bg-warning"></div>
-        <div class="modal-body text-center py-4">
-        <svg xmlns="http://www.w3.org/2000/svg" class="icon mb-2 text-warning icon-lg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-            <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-            <path d="M12 9v2m0 4v.01"></path>
-            <path d="M5 19h14a2 2 0 0 0 1.84 -2.75l-7.1 -12.25a2 2 0 0 0 -3.5 0l-7.1 12.25a2 2 0 0 0 1.75 2.75"></path>
-          </svg>
-          <h3>Are you sure you want to undo confirmation of fund ending balance?</h3>
-        </div>
-        <div class="modal-footer">
-          <div class="w-100">
-            <form id="modal-unconfirm-form" action="{{ route(userside(). '.fund-accounts.unconfirm') }}" method="POST">
-              @csrf
-              <input type="hidden" name="beb_date" id="beb_datex">
-              <input type="hidden" name="fund_account_id" id="fund_account_idxx">
-              <div class="row">
-                <div class="col-auto">
-                  <a href="#" class="btn" data-bs-dismiss="modal">
-                    Cancel
-                  </a>
-                </div>
-                <div class="col">
-                  <button type="button" id="modal-unconfirm-btn" class="btn btn-success w-100">
-                    Yes, undo confirmation
-                  </button>
-                </div>
-              </div>
-            </form>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
 
   <div class="modal modal-blur fade" id="balance-history" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-dialog-scrollable" role="balance-history">
@@ -926,16 +889,6 @@
     });
   </script>
 
-  <script type="text/javascript">
-    $('#modal-unconfirm-beb').on('show.bs.modal', function(e) {
-      var link = $(e.relatedTarget),
-        bebdate = link.data('beb_date'),
-        modal = $(this);
-        modal.find('#beb_datex').val(bebdate);
-        modal.find('#fund_account_idxx').val($('#rec_fund_account').val());
-    });
-  </script>
-
   <script>
     $(document).on('click', '.store-record', function () {
       var url = route('{{ userside() }}' + '.fund-transactions.store');
@@ -956,67 +909,6 @@
       $('#balance-field').val(null);
       $('#amount_deposit').val('');
       $('#amount_balance').val('');
-    });
-  </script>
-
-  <script type="text/javascript">
-    $(document).on('click', '#modal-confirm-btn', function () {
-      $.ajax({
-        url: $('#modal-confirm-form').attr('action'),
-        type: 'POST',
-        data: {
-          _token: $('meta[name="csrf-token"]').attr('content'),
-          beb_date: $('#beb_date').val(),
-          fund_account_id: $('#fund_account_idx').val(),
-          trans_code: $('#transactionDropdown').val()
-        },
-        success: function(response) {
-          $('#modal-confirm-beb').modal('hide');
-          if(response.type == 'success') {
-            window.location.reload();
-          toastr.success(response.msg, 'Success!', { "progressBar": true });
-          toastr.success(response.msg, 'Success!', { "progressBar": true });
-          $('#dt-fund-trans').DataTable().destroy();
-          // load_table($('#rec_fund_account').val(), $('#sel_year').val());
-            toastr.success(response.msg, 'Success!', { "progressBar": true });
-          $('#dt-fund-trans').DataTable().destroy();
-          // load_table($('#rec_fund_account').val(), $('#sel_year').val());
-          } else {
-            toastr.error(response.msg, 'Error!', { "progressBar": false });
-          }
-        },
-        error: function(jqXHR, textStatus, errorThrown) {
-          toastr.error('Error with confirming fund ending balance..', 'Error!', { "progressBar": false });
-        }
-      });
-    });
-  </script>
-
-  <script type="text/javascript">
-    $(document).on('click', '#modal-unconfirm-btn', function () {
-      $.ajax({
-        url: $('#modal-unconfirm-form').attr('action'),
-        type: 'POST',
-        data: {
-          _token: $('meta[name="csrf-token"]').attr('content'),
-          beb_date: $('#beb_datex').val(),
-          fund_account_id: $('#fund_account_idxx').val()
-        },
-        success: function(response) {
-          $('#modal-unconfirm-beb').modal('hide');
-          window.location.reload();
-        toastr.success(response.msg, 'Success!', { "progressBar": true });
-        toastr.success(response.msg, 'Success!', { "progressBar": true });
-        $('#dt-fund-trans').DataTable().destroy();
-        // load_table($('#rec_fund_account').val(), $('#sel_year').val());
-          toastr.success(response.msg, 'Success!', { "progressBar": true });
-        $('#dt-fund-trans').DataTable().destroy();
-        // load_table($('#rec_fund_account').val(), $('#sel_year').val());
-        },
-        error: function(jqXHR, textStatus, errorThrown) {
-          toastr.error('Error with removing fund ending balance..', 'Error!', { "progressBar": true });
-        }
-      });
     });
   </script>
 
@@ -1245,7 +1137,12 @@
         this.on("success", function (file, response) {
           this.removeAllFiles(true);
           window.location.reload();
-          toastr.success('Successfully Uploaded Fund Statement', 'Success!', { "progressBar": true });
+          let alert = document.getElementById("alert-success")
+          alert.classList.remove("d-none");
+          document.getElementById("success-msg").innerHTML = 'Successfully Uploaded Fund Statement'
+          setTimeout(function() {
+            alert.classList.add('fade-out');
+          }, 1100);
           $('#uploadFile').modal('hide');
           $(':input','#upload-fund')
           .not(':button, :submit, :reset, :hidden')

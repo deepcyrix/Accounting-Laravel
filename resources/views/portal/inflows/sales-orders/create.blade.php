@@ -154,7 +154,12 @@
     document.getElementById('so-form').dispatchEvent(new Event('submit'));
   });
   $('#reset-btn').click(function() {
-    toastr.success('Form Reset!', 'Success!', { "progressBar": true });
+    let alert = document.getElementById("alert-success")
+    alert.classList.remove("d-none");
+    document.getElementById("success-msg").innerHTML = 'Form Reset!' + 'Success!'
+    setTimeout(function() {
+      alert.classList.add('fade-out');
+    }, 1100);
     document.getElementById('so-form').reset()
   });
 </script>
@@ -328,7 +333,20 @@ var ItemTotal = function() {
         `;
         $('#alert-con').append(warning);        }
     } else {
-      toastr.error('Invalid amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
+      var errorToast = `
+        <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
+            <div class="d-flex">
+            <div class="me-1">
+                <i class="ti ti-alert-circle icon"></i>
+            </div>
+            <div id="error-msg" class="error-msg">
+              Invalid amount should be greater than zero.
+            </div>
+            </div>
+            <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
+        </div>
+      `;
+      $('#alert-con').append(errorToast);
     }
   }
 
