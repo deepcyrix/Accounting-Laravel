@@ -28,10 +28,16 @@
                 <div class="col-6">
                   <label class="form-label">First Name</label>
                   <input name="first_name" type="text" value="{{ $invitation?->first_name }}" class="form-control" placeholder="Enter first name" required>
+                  @include('_partials.validation', [
+                    'invalid' => 'enter first name'
+                  ])
                 </div>
                 <div class="col-6">
                   <label class="form-label">Last Name</label>
                   <input name="last_name" type="text" value="{{ $invitation?->last_name }}" class="form-control" placeholder="Enter last name" required>
+                  @include('_partials.validation', [
+                    'invalid' => 'enter last name'
+                  ])
                 </div>
               </div>
             </div>
@@ -88,6 +94,7 @@
 @endsection
 
 @section("page-scripts")
+@include('_partials.validation-js')
 <script type="text/javascript">
   const passwordFields = document.querySelectorAll(".password-field");
   const toggleButtons = document.querySelectorAll(".toggle-password");
