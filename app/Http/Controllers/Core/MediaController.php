@@ -98,7 +98,7 @@ class MediaController extends Controller
             deleteSftpFile($media->attachment);
             if (request()->hasFile('replacementFile')) {
                 $file = request()->file('replacementFile');
-                $last_slash_position = strrpos($media->attachment, "/");
+                $last_slash_position = strrpos($media->attachment, '/');
                 if ($last_slash_position !== false) {
                     $result_string = substr($media->attachment, 0, $last_slash_position);
                     $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
@@ -108,16 +108,17 @@ class MediaController extends Controller
                     $media->attachment = $path;
                     $media->name = $basicName;
                     $media->save();
+
                     return redirect()->back()
-                        ->withSuccess("Bank/Wire transfer file has been reuploaded.");
+                        ->withSuccess('Bank/Wire transfer file has been reuploaded.');
                 } else {
                     return redirect()->back()
-                        ->withDanger("Invalid media path.");
+                        ->withDanger('Invalid media path.');
                 }
             }
         } else {
             return redirect()->back()
-                ->withDanger("No Media to be updated.");
+                ->withDanger('No Media to be updated.');
         }
     }
 

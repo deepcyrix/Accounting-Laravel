@@ -67,6 +67,7 @@ class ProjectPolicy
     {
         return $user->hasPermissionTo('delete projects');
     }
+
     public function deleteAny(User $user)
     {
         return $user->hasPermissionTo('batch-delete projects');
@@ -83,6 +84,7 @@ class ProjectPolicy
     {
         return $user->hasPermissionTo('restore projects');
     }
+
     public function restoreAny(User $user)
     {
         return $user->hasPermissionTo('batch-restore projects');
@@ -99,6 +101,7 @@ class ProjectPolicy
     {
         return $user->hasPermissionTo('permanent-delete projects');
     }
+
     public function forceDeleteAny(User $user)
     {
         return $user->hasPermissionTo('batch-permanent-delete projects');

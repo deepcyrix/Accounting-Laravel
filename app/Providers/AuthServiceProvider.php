@@ -23,7 +23,7 @@ class AuthServiceProvider extends ServiceProvider
         RollingCashPolicy::class => RollingCashPolicy::class,
         AgingReportPolicy::class => AgingReportPolicy::class,
         ArcReportPolicy::class => ArcReportPolicy::class,
-        OverpaymentPolicy::class => OverpaymentPolicy::class
+        OverpaymentPolicy::class => OverpaymentPolicy::class,
     ];
 
     /**

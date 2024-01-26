@@ -16,6 +16,7 @@ class AcknowledgementReceipt extends AbstractWidget
     protected $config = [];
 
     protected Model $model;
+
     /**
      * Treat this method as a controller action.
      * Return view() or other content to display.

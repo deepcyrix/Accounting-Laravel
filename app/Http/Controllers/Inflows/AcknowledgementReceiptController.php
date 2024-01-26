@@ -108,7 +108,7 @@ class AcknowledgementReceiptController extends Controller
             'creator_id' => auser()->id,
         ]);
         $receipt->statusFlags()->save(new StatusFlag([
-            'name' => $request->status == 'Draft' ? 'Draft' : 'Pending'
+            'name' => $request->status == 'Draft' ? 'Draft' : 'Pending',
         ]));
         createSignatories($receipt, $request);
 
@@ -159,12 +159,12 @@ class AcknowledgementReceiptController extends Controller
         $receipt = $this->moduleClass::whereCode(decrypt($cipher))
             ->lockForUpdate()->first();
 
-        if($receipt->currentStatus()->name != 'Draft') {
+        if ($receipt->currentStatus()->name != 'Draft') {
             return redirect()
                 ->route($this->getReturnPath('index'))
                 ->withInfo('Cannot update resource on not draft status');
         }
-      
+
         $this->authorize('update', $receipt, $this->moduleClass);
         $breadcrumbs = [
             ['link' => '/', 'name' => 'Home'],
@@ -187,12 +187,12 @@ class AcknowledgementReceiptController extends Controller
         $receipt = $this->moduleClass::organizationWide()
             ->where('code', $decipher)->first();
 
-        if($receipt->currentStatus()->name != 'Draft') {
+        if ($receipt->currentStatus()->name != 'Draft') {
             return redirect()
                 ->route($this->getReturnPath('index'))
                 ->withInfo('Cannot update resource on not draft status');
         }
-      
+
         $this->authorize('update', $receipt, $this->moduleClass);
         $receipt->update([
             'organization_id' => auser()->active_organization_id,
@@ -208,9 +208,9 @@ class AcknowledgementReceiptController extends Controller
             'received_date' => $request->received_date ?? date('Y-m-d'),
         ]);
 
-        if($receipt->currentStatus()->name != $request->status) {
+        if ($receipt->currentStatus()->name != $request->status) {
             $receipt->statusFlags()->save(new StatusFlag([
-                'name' => $request->status
+                'name' => $request->status,
             ]));
         }
 
@@ -282,7 +282,7 @@ class AcknowledgementReceiptController extends Controller
             }
             $receipt->saveQuietly();
             $receipt->statusFlags()->save(new StatusFlag([
-                'name' => 'Received'
+                'name' => 'Received',
             ]));
             $receipt->uploaded();
         }

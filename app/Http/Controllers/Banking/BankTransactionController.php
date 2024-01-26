@@ -400,7 +400,6 @@ class BankTransactionController extends Controller
             $startdate = Carbon::createFromFormat('m/d/Y', $ranges[0]);
             $enddate = Carbon::createFromFormat('m/d/Y', $ranges[1]);
 
-
             $bts = BankTransaction::where('bank_account_id', $id)
                 ->whereBetween('date', [$startdate->startOfDay(), $enddate->endOfDay()])
                 ->get()
@@ -409,7 +408,7 @@ class BankTransactionController extends Controller
                 });
 
             foreach ($bts as $key => $rows) {
-                if($rows->first()->hasBankStatement()) {
+                if ($rows->first()->hasBankStatement()) {
                     continue;
                 }
 
@@ -661,7 +660,7 @@ class BankTransactionController extends Controller
     public function bankStatementDestroy($id)
     {
         $bankStatement = BankStatement::query()->with('attachments')->findOrFail($id);
-        if($bankStatement->attachments->count() > 1) {
+        if ($bankStatement->attachments->count() > 1) {
             $bankStatement->attachments->map(function (MediaFile $file) {
                 deleteSftpFile($file->attachment);
             });

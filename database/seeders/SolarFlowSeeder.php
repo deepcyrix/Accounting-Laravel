@@ -25,8 +25,8 @@ class SolarFlowSeeder extends Seeder
         $banking = ['Bank Account', 'Bank Transaction'];
         $funds = ['Custodian', 'Fund Account', 'Fund Transaction'];
         $reports = ['Cash Position', 'Rolling Cash Forecast', 'Aging Report', 'Arc Report', 'Overpayment'];
-        $management = ['Masterlist','Organization','Project','Customer','Vendor','Service Item'];
-        $others = ['User', 'Module', 'Role', 'Permission','Address'];
+        $management = ['Masterlist', 'Organization', 'Project', 'Customer', 'Vendor', 'Service Item'];
+        $others = ['User', 'Module', 'Role', 'Permission', 'Address'];
 
         // Refresh related entries on primecc
         $modules = array_merge($inflows, $outflows, $banking, $funds, $reports, $management, $others);

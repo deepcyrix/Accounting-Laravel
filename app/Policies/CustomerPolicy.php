@@ -67,6 +67,7 @@ class CustomerPolicy
     {
         return $user->hasPermissionTo('delete customers');
     }
+
     public function deleteAny(User $user)
     {
         return $user->hasPermissionTo('batch-delete customers');

@@ -210,7 +210,7 @@ function listStatuses($model, $entry)
                 'Draft',
                 'Pending',
                 'Received',
-                'With File'
+                'With File',
             ];
             break;
 

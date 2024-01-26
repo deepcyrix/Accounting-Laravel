@@ -67,6 +67,7 @@ class ServiceItemPolicy
     {
         return $user->hasPermissionTo('delete serviceitems');
     }
+
     public function deleteAny(User $user)
     {
         return $user->hasPermissionTo('batch-delete serviceitems');
@@ -83,6 +84,7 @@ class ServiceItemPolicy
     {
         return $user->hasPermissionTo('restore serviceitems');
     }
+
     public function restoreAny(User $user)
     {
         return $user->hasPermissionTo('batch-restore serviceitems');
@@ -99,6 +101,7 @@ class ServiceItemPolicy
     {
         return $user->hasPermissionTo('permanent-delete serviceitems');
     }
+
     public function forceDeleteAny(User $user)
     {
         return $user->hasPermissionTo('batch-permanent-delete serviceitems');

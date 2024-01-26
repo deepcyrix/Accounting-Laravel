@@ -67,6 +67,7 @@ class VendorPolicy
     {
         return $user->hasPermissionTo('delete vendors');
     }
+
     public function deleteAny(User $user)
     {
         return $user->hasPermissionTo('batch-delete vendors');
@@ -83,6 +84,7 @@ class VendorPolicy
     {
         return $user->hasPermissionTo('restore vendors');
     }
+
     public function restoreAny(User $user)
     {
         return $user->hasPermissionTo('batch-restore vendors');
@@ -99,6 +101,7 @@ class VendorPolicy
     {
         return $user->hasPermissionTo('permanent-delete vendors');
     }
+
     public function forceDeleteAny(User $user)
     {
         return $user->hasPermissionTo('batch-permanent-delete vendors');

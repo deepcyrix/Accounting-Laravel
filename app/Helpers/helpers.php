@@ -26,8 +26,9 @@ function lastLoggedIn($user)
     }
 }
 
-function customRot13($input) {
-    $output = "";
+function customRot13($input)
+{
+    $output = '';
     $length = strlen($input);
 
     for ($i = 0; $i < $length; $i++) {

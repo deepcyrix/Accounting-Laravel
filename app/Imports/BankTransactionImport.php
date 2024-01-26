@@ -186,7 +186,8 @@ class BankTransactionImport extends DefaultValueBinder implements ToModel, WithH
         $bankTransaction->organization_id = $this->organization_id;
         $bankTransaction->save();
 
-        ++$this->success_rows;
+        $this->success_rows++;
+
         return $bankTransaction;
     }
 
