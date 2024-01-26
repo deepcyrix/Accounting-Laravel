@@ -36,14 +36,15 @@ $(function() {
   $('#reportrange').daterangepicker({
       startDate: start,
       endDate: end,
-      ranges: {
-          'Today': [moment(), moment()],
-          'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
-          'Last 7 Days': [moment().subtract(6, 'days'), moment()],
-          'Last 30 Days': [moment().subtract(29, 'days'), moment()],
-          'This Month': [moment().startOf('month'), moment().endOf('month')],
-          'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')]
-      }
+      minDate: moment(), // Set the minimum date to today
+        ranges: {
+           'Today': [moment(), moment()],
+           'Tomorrow': [moment().add(1, 'days'), moment().add(1, 'days')],
+           'Next 7 Days': [moment().add(1, 'days'), moment().add(7, 'days')],
+           'Next 30 Days': [moment().add(1, 'days'), moment().add(30, 'days')],
+           'This Month': [moment(), moment().endOf('month')],
+           'Next Month': [moment().add(1, 'month').startOf('month'), moment().add(1, 'month').endOf('month')]
+        }
   }, cb);
 
   cb(start, end);

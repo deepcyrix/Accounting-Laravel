@@ -1,14 +1,14 @@
 @if(!$advanceEntry->cashReturn && !$advanceEntry->reimbursement)
   @if($advanceEntry->liquidations->whereNotNull('actual_amt')->count() > 0)
-  <div class="card border-0 mb-3">
-    <div class="card-body row m-1">
         @if($advanceEntry->variance_value < 0)
+          <div class="card border-0 mb-3">
+            <div class="card-body row m-1">
           <!-- reimbursement form here -->
           <!-- code, caid, type, cash reimbursed, reimbursed by, reimbursed date, variance, variance value -->
           <form class="mt-1" action="{{ route($side .'.reimbursements.store') }}" method="POST">
             @csrf
             <input type="hidden" name="caid" value="{{ $advanceEntry->code }}">
-            <input type="hidden" name="type" value="ca" readonly>
+            <input type="hidden" name="type" value="{{ isset($type) ? $type : 'ca' }}" readonly>
             <label class="form-label">Cash Reimbursed <x-req /></label>
             <div class="input-icon mb-1">
               <span class="input-icon-addon" style="width:10px">
@@ -42,11 +42,15 @@
               <button type="submit" id="cash-rei-btn" class="btn btn-primary mb-1"><i class="ti ti-send icon"></i> <span>Submit Reimbursement</span></button>
             </div>
           </form>
+            </div>
+          </div>
         @elseif($advanceEntry->variance_value > 0)
+          <div class="card border-0 mb-3">
+            <div class="card-body row m-1">
           <form class="mt-1" action="{{ route($side .'.cash-returns.store') }}" method="POST">
             @csrf
             <input type="hidden" name="caid" value="{{ $advanceEntry->code }}">
-            <input type="hidden" name="type" value="ca" readonly>
+            <input type="hidden" name="type" value="{{ isset($type) ? $type : 'ca' }}" readonly>
             <label class="form-label">Cash Returned <x-req /></label>
             <div class="input-icon mb-1">
               <span class="input-icon-addon" style="width:10px">
@@ -80,9 +84,11 @@
               <button type="submit" id="cash-ret-btn" class="btn btn-primary mb-1"><i class="ti ti-send icon"></i> <span>Submit Cash Return</span></button>
             </div>
           </form>
+            </div>
+          </div>
         @else
         @endif
-    </div>
-  </div>
+    {{-- </div>
+  </div> --}}
   @endif
 @endif

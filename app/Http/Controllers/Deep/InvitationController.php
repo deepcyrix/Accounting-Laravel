@@ -146,17 +146,18 @@ class InvitationController extends Controller
     public function complete(Request $request)
     {
         $validated = $request->validate([
+            'first_name' => 'required|string|min:2',
+            'last_name' => 'required|string|min:2',
             'password' => 'required|string|min:6',
             'email' => 'required|exists:mysql2.invitations,email',
         ]);
-        //|regex:/[a-z]/|regex:/[A-Z]/|regex:/[0-9]/|regex:/[@$!%*#?&]/
         $invitation = Invitation::whereEmail($request->email)->first();
         if ($invitation) {
             DB::beginTransaction();
             try {
                 $user = User::create([
-                    'first_name' => $invitation->first_name,
-                    'last_name' => $invitation->last_name,
+                    'first_name' => $invitation->first_name ?? $request->first_name,
+                    'last_name' => $invitation->last_name ?? $request->last_name,
                     'email' => $invitation->email,
                     'bio' => $invitation->position,
                     'password' => bcrypt($request->password),
@@ -193,11 +194,7 @@ class InvitationController extends Controller
                     }
                 }
 
-                // foreach ($roles as $role) {
-                //     $user->assignRole($role);
-                // }
                 $user->markEmailAsVerified();
-
                 $invitation->delete();
                 DB::commit();
 
@@ -205,12 +202,12 @@ class InvitationController extends Controller
                 Notification::send($user, new WelcomeNotification($user));
 
                 return redirect()->route('login')
-                    ->with('success', 'Profile Completed successfully! You can now login.');
+                    ->withSuccess('Profile Completed successfully! You can now login.');
             } catch (\Throwable $e) {
                 DB::rollback();
 
                 return redirect()->route('login')
-                    ->with('danger', $e . 'Something went wrong. Please try again.');
+                    ->withDanger($e . 'Something went wrong. Please try again.');
             }
         }
     }

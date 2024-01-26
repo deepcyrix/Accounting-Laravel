@@ -23,11 +23,11 @@
             @if($notif_user->avatar)
               <img class="avatar rounded-circle" src="{{ getSftpFile($notif_user->avatar) }}" alt="">
             @else
-              <img class="avatar rounded-circle" src="{{ asset('doi/prime-icon.png') }}">
+              {{-- <img class="avatar rounded-circle" src="{{ auser()->initialName() }}"> --}}
+              <span class="avatar avatar-sm rounded-circle" style="height:40px;width:40px;">{{ auser()->initialName() }}</span>
             @endif
-          {{-- <img class="avatar rounded-circle" src="{{ route('account.users.retrieve', $notification->data['uuid']) }}"> --}}
           @else
-          <img class="avatar rounded-circle" src="{{ asset('doi/prime-icon.png') }}">
+          <span class="avatar avatar-sm rounded-circle" style="height:40px;width:40px;">{{ auser()->initialName() }}</span>
           @endif
         </div>
         <div class="col text-truncate">

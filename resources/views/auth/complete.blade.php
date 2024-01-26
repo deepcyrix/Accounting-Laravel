@@ -1,6 +1,6 @@
 @extends('_layouts.auth')
 
-@section('title', 'Login')
+@section('title', 'Profile Completion')
 
 @section('page-styles')
   <link href="{{ asset('doi/css/styles/pages/authentication/auth-style.css') }}" rel="stylesheet"/>
@@ -27,11 +27,11 @@
               <div class="row">
                 <div class="col-6">
                   <label class="form-label">First Name</label>
-                  <input type="text" value="{{ $invitation->first_name }}" class="form-control" placeholder="Enter name" readonly>
+                  <input name="first_name" type="text" value="{{ $invitation?->first_name }}" class="form-control" placeholder="Enter first name" required>
                 </div>
                 <div class="col-6">
                   <label class="form-label">Last Name</label>
-                  <input type="text" value="{{ $invitation->last_name }}" class="form-control" placeholder="Enter name" readonly>
+                  <input name="last_name" type="text" value="{{ $invitation?->last_name }}" class="form-control" placeholder="Enter last name" required>
                 </div>
               </div>
             </div>
@@ -40,7 +40,20 @@
               <input type="email" name="email" value="{{ $invitation->email }}" class="form-control" placeholder="Enter email" readonly>
             </div>
             <div class="mb-3">
-              <label class="form-label">Password</label>
+              <div class="input-group input-group-flat">
+                <input id="password" type="password" class="form-control password-field @error('password') is-invalid @enderror" name="password" required placeholder="Password">
+                <span class="input-group-text p-2">
+                  <a id="show-pass" href="#" class="link-secondary toggle-password" title="Show password" data-bs-toggle="tooltip">
+                    <i class="ti ti-eye icon"></i>
+                  </a>
+                </span>
+                @error('password')
+                    <span class="invalid-feedback" role="alert">
+                        <strong>{{ $message }}</strong>
+                    </span>
+                @enderror
+              </div>
+              {{-- <label class="form-label">Password</label>
               <div class="input-group input-group-flat">
               <input type="password" name="password" value="{{ old('password') }}" class="form-control @error('password') is-invalid @enderror"  placeholder="Password" id="passfield" autocomplete="off" required>
               <span class="input-group-text">
@@ -48,7 +61,7 @@
                   <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><circle cx="12" cy="12" r="2" /><path d="M22 12c-2.667 4.667 -6 7 -10 7s-7.333 -2.333 -10 -7c2.667 -4.667 6 -7 10 -7s7.333 2.333 10 7" /></svg>
                   </a>
               </span>
-              </div>
+              </div> --}}
               @error('password')
                 <span class="invalid-feedback" role="alert">
                   <strong>{{ $message }}</strong>

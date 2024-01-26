@@ -362,7 +362,7 @@
 @include('_partials.signatories.create-page-js', [
   'module' => 'payment-requests'
 ])
-@include('_partials.amount-masking-js')
+@include('_partials.amount-masking-repeater-js')
 @include('_partials.jshelpers.currency-format-js')
 
 <script type="text/javascript">
@@ -559,7 +559,6 @@
         document.getElementById('prf-form').dispatchEvent(new Event('submit'));
       } else {
         var total_amt = parseFloat($('#total_amt_breakdown_inp').val());
-        console.log(total_amt)
         if(total_amt > 0){
           $('#prf_status').val('draft');
           document.getElementById('prf-form').dispatchEvent(new Event('submit'));
@@ -615,7 +614,7 @@
     var totalBrkdwnAmt = $('#total_amt_breakdown_inp').val();
     var totalAmt = $('#total_amt').val();
     var totalmsg = $('#breakdown_cta');
-
+    
     if(totalBrkdwnAmt == totalAmt){
       totalmsg.html('Amount requested and breakdown <strong>matched</strong>.');
     } else {

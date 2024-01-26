@@ -5,6 +5,7 @@
         <tr>
           <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
           <th class="dtheader">@sortablelink('code','ARID')<x-sorter /></th>
+          <th class="dtheader">Status</th>
           <th class="dtheader">@sortablelink('received_from','Received From')<x-sorter/></th>
           <th class="dtheader">@sortablelink('bank_id','Bank')<x-sorter/></th>
           <th class="dtheader">@sortablelink('receiver')<x-sorter/></th>
@@ -23,6 +24,21 @@
           </td>
           <td class="text-primary">
             <a class="show-record" href="{{ route('portal.acknowledgement-receipts.show', encrypt($item->code)) }}">{{ $item->code }}</a>
+          </td>
+          <td>
+            @switch($item->currentStatus()->name)
+            @case('Draft')
+              <span class="mt-2 badge badge-outline text-secondary text-capitalize fw-normal fs-6 mb-2">Draft</span>
+              @break
+            @case('Pending')
+              <span class="mt-2 badge badge-outline text-yellow text-capitalize fw-normal fs-6 mb-2">Pending</span>
+              @break
+            @case('Received')
+              <span class="mt-2 badge badge-outline text-lime text-capitalize fw-normal fs-6 mb-2">Received</span>
+              @break
+            @default
+              <span class="mt-2 badge badge-outline text-info text-capitalize fw-normal fs-6 mb-2">None</span>
+          @endswitch
           </td>
           <td style="max-width: 300px;">
             {{ substr($item->received_from, 0, 20).'...' }}
@@ -51,10 +67,12 @@
             @if(!$item->deleted_at)
             <!-- Start of Index Actions -->
             <span class="text-nowrap">
-              @can('update acknowledgmentreceipts')
-              <a class="me-1 update-record" data-id="{{ $item->id }}" href="{{route('portal.acknowledgement-receipts.edit',encrypt($item->code))}}" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
-              </a>
-              @endcan
+              @if($item->currentStatus()->name == 'Draft')
+                @can('update acknowledgmentreceipts')
+                <a class="me-1 update-record" data-id="{{ $item->id }}" href="{{route('portal.acknowledgement-receipts.edit',encrypt($item->code))}}" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
+                </a>
+                @endcan
+              @endif
               @can('delete acknowledgmentreceipts')
               <a class="me-1 delete-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.acknowledgement-receipts.destroy', $item->id) }}"><i class="ti ti-trash"></i>
               </a>

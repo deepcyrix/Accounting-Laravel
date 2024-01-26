@@ -17,6 +17,7 @@
         "barryvdh/laravel-dompdf": "^2.0",
         "beyondcode/laravel-websockets": "^1.13",
         "binarytorch/larecipe": "^2.6",
+        "calebporzio/sushi": "^2.4",
         "camroncade/timezone": "0.1",
         "darkaonline/l5-swagger": "^8.5",
         "deanblackborough/php-quill-renderer": "^4.01",
@@ -57,6 +58,7 @@
     "require-dev": {
         "barryvdh/laravel-ide-helper": "^2.12",
         "brianium/paratest": "^6.4",
+        "enlightn/laravel-security-checker": "^1.1",
         "fakerphp/faker": "^1.21",
         "laracasts/cypress": "^3.0",
         "laravel/dusk": "^6.22",

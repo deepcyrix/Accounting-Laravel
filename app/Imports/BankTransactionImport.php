@@ -33,6 +33,7 @@ class BankTransactionImport extends DefaultValueBinder implements ToModel, WithH
     public $organization_id;
     public $creator_id;
     public $decrypted_account_number;
+    public $success_rows = 0;
 
     // set the preferred date format
     private $date_format = 'Y-m-d';
@@ -185,6 +186,7 @@ class BankTransactionImport extends DefaultValueBinder implements ToModel, WithH
         $bankTransaction->organization_id = $this->organization_id;
         $bankTransaction->save();
 
+        ++$this->success_rows;
         return $bankTransaction;
     }
 
@@ -201,5 +203,10 @@ class BankTransactionImport extends DefaultValueBinder implements ToModel, WithH
     public function uniqueBy()
     {
         return 'code';
+    }
+
+    public function getRowCount(): int
+    {
+        return $this->success_rows;
     }
 }

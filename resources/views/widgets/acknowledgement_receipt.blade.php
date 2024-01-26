@@ -23,7 +23,7 @@
           </div>
           <div class="col">
             <div class="subheader">Draft</div>
-            <div class="fw-bold fs-2">{{ $pendingCount }}</div>
+            <div class="fw-bold fs-2">{{ $draftCount }}</div>
           </div>
         </div>
       </div>
@@ -52,8 +52,8 @@
             <span class="avatar avatar-sm bg-green-lt"><i class="ti ti-login icon"></i></span>
           </div>
           <div class="col">
-            <div class="subheader">Recieved</div>
-            <div class="fw-bold fs-2">{{ $recievedCount }}</div>
+            <div class="subheader">Received</div>
+            <div class="fw-bold fs-2">{{ $receivedCount }}</div>
           </div>
         </div>
       </div>
