@@ -23,6 +23,7 @@ class BankBalance extends Component
             ->with(['bankAccount', 'bankAccount.currency'])
             ->accountWide($this->bankAccountId)
             ->limit($this->amount)
+            ->latest()
             ->get()
             ->groupBy(fn ($balance) => $balance->date);
 
