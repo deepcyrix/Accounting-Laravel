@@ -212,7 +212,7 @@
                                     <div class="d-flex flex-column">
                                       <div class="d-flex flex-row">
                                         <div class="d-flex flex-column me-1">
-                                          <input type="text" aria-label="Expense Item" name="expense_item" class="form-control @error('expense_item') is-invalid @enderror me-1" placeholder="Expense Item">
+                                          <input type="text" aria-label="Expense Item" name="expense_item" class="form-control @error('expense_item') is-invalid @enderror me-1" placeholder="Expense Item" required>
                                           @include('_partials.validation', [
                                             'invalid' => 'enter expense item',
                                           ])
@@ -221,7 +221,6 @@
                                           <span class="input-group-text" style="height: 36px; background-color: transparent;">
                                             &#8369;
                                           </span>
-                                          {{-- <input type="number" name="expense_item_amt" class="form-control expense_item_amt @error('expense_item_amt') is-invalid @enderror input-rigth-radius" placeholder="Amount" value="0.00" step="0.01" required> --}}
                                           <input class="maskedInput form-control expense_item_amt @error('expense_item_amt') is-invalid @enderror input-rigth-radius" data-hidden-input="prfAmt" placeholder="Amount" step="0.01" required oninput="checkZero(this)" />
                                           <input type="hidden"  class="prfAmt" id="prfAmt" name="expense_item_amt" required/>
                                           @include('_partials.validation', [
@@ -614,7 +613,7 @@
     var totalBrkdwnAmt = $('#total_amt_breakdown_inp').val();
     var totalAmt = $('#total_amt').val();
     var totalmsg = $('#breakdown_cta');
-    
+
     if(totalBrkdwnAmt == totalAmt){
       totalmsg.html('Amount requested and breakdown <strong>matched</strong>.');
     } else {

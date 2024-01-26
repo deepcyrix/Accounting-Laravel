@@ -189,7 +189,6 @@
                               <div class="row" id="liquid-breakdown"></div>
                               <hr class="m-0 mt-0">
                               <div class="row">
-                                {{-- <div class="col-6"></div> --}}
                                 <div class="col-9 fw-bold text-end">Total Amount Requested:</div>
                                 <div class="col-3 text-end" id="budget-total-amt-double" style="border-bottom-style: double;">
                                 </div>
@@ -211,7 +210,7 @@
                                     <div class="d-flex flex-column">
                                       <div class="d-flex flex-row">
                                         <div class="d-flex flex-column me-1">
-                                          <input type="text" aria-label="Expense Item" name="expense_item" class="form-control @error('expense_item') is-invalid @enderror me-1" placeholder="Expense Item">
+                                          <input type="text" aria-label="Expense Item" name="expense_item" class="form-control @error('expense_item') is-invalid @enderror me-1" placeholder="Expense Item" required>
                                           @include('_partials.validation', [
                                             'invalid' => 'enter expense item',
                                           ])
@@ -220,9 +219,8 @@
                                           <span class="input-group-text" style="height: 36px; background-color: transparent;">
                                             &#8369;
                                           </span>
-                                          {{-- <input type="number" name="expense_item_amt" class="form-control expense_item_amt @error('expense_item_amt') is-invalid @enderror input-rigth-radius" placeholder="Amount" value="0.00" step="0.01" required> --}}
                                           <input class="maskedInput form-control expense_item_amt @error('expense_item_amt') is-invalid @enderror input-rigth-radius" data-hidden-input="prfAmt" placeholder="Amount" step="0.01" value="0.00" required />
-                                          <input type="hidden" id="prfAmt" name="expense_item_amt" />
+                                          <input type="hidden" id="prfAmt" name="expense_item_amt" required />
                                           @include('_partials.validation', [
                                             'invalid' => 'enter expense item amount',
                                           ])
@@ -317,7 +315,7 @@
       </div>
 
       <div class="col-lg-3">
-        
+
         @include('_partials.form-group-buttons', [
           'submitText' => 'Save for Printing',
           'submitIcon' => 'printer'
