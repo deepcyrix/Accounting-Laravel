@@ -22,7 +22,7 @@ class BankStatement extends Component
             accountWide($this->bankAccountId)
             ->has('attachments')
             ->with('attachments')
-            ->latest()
+            ->latest('date')
             ->paginate($this->amount);
 
         return view('livewire.bank-statement', compact('bankStatements'));
