@@ -26,6 +26,40 @@ function lastLoggedIn($user)
     }
 }
 
+function customRot13($input) {
+    $output = "";
+    $length = strlen($input);
+
+    for ($i = 0; $i < $length; $i++) {
+        $char = $input[$i];
+
+        if (ctype_alpha($char)) {
+            $is_upper = ctype_upper($char);
+            $range_start = $is_upper ? ord('A') : ord('a');
+            $range_end = $is_upper ? ord('Z') : ord('z');
+            $rotated = ord($char) + 13;
+
+            if ($rotated > $range_end) {
+                $rotated -= 26;
+            }
+
+            $output .= chr($rotated);
+        } elseif (ctype_digit($char)) {
+            $rotated = ord($char) + 5;
+
+            if ($rotated > ord('9')) {
+                $rotated -= 10;
+            }
+
+            $output .= chr($rotated);
+        } else {
+            $output .= $char; // Keep non-alphanumeric characters as-is.
+        }
+    }
+
+    return $output;
+}
+
 /**
  * @return string
  */

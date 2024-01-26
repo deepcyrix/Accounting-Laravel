@@ -95,9 +95,10 @@ class PaymentRequestController extends Controller
         $taxCodes = TaxCode::all();
         $cashAdvances = CashAdvance::organizationWide()
             ->whereStatus('uploaded')
-            ->where('payment_request_id', null)->get();
+            ->whereNull('payment_request_id')->get();
         $projectCashAdvances = ProjectCashAdvance::organizationWide()
-            ->whereStatus('uploaded')->get();
+            ->whereStatus('uploaded')
+            ->whereNull('payment_request_id')->get();
 
         if ($request->has('caid') && $request->has('model_type')) {
             $code = decrypt($request->caid);
@@ -110,7 +111,6 @@ class PaymentRequestController extends Controller
                 'CheckVoucher' => CheckVoucher::class,
                 'PettyCashVoucher' => PettyCashVoucher::class,
                 'TelexVoucher' => TelexVoucher::class,
-                // Add more mappings as needed
             ];
 
             if (array_key_exists($modelType, $modelTypeMapping)) {

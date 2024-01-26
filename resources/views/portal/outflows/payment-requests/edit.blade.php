@@ -215,7 +215,7 @@
                                       <div class="d-flex flex-column">
                                         <div class="d-flex flex-row">
                                           <div class="d-flex flex-column me-1">
-                                            <input type="text" aria-label="Expense Item" name="expense_item" value="{{ $item->name }}" class="form-control @error('expense_item') is-invalid @enderror" placeholder="Expense Item">
+                                            <input type="text" aria-label="Expense Item" name="expense_item" value="{{ $item->name }}" class="form-control @error('expense_item') is-invalid @enderror" placeholder="Expense Item" required>
                                             @include('_partials.validation', [
                                               'invalid' => 'enter expense item',
                                             ])
@@ -224,7 +224,7 @@
                                             <span class="input-group-text" style="height: 36px; background-color: transparent;">
                                               &#8369;
                                             </span>
-                                            <input type="number" name="expense_item_amt" value="{{ $item->amt }}" class="maskedInput form-control expense_item_amt @error('expense_item_amt') is-invalid @enderror input-rigth-radius" placeholder="Amount" step="0.1" oninput="checkZero(this)">
+                                            <input type="number" name="expense_item_amt" value="{{ $item->amt }}" class="maskedInput form-control expense_item_amt @error('expense_item_amt') is-invalid @enderror input-rigth-radius" placeholder="Amount" step="0.1" oninput="checkZero(this)" required>
                                             @include('_partials.validation', [
                                               'invalid' => 'enter expense item amount',
                                             ])
