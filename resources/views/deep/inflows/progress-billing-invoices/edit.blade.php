@@ -248,9 +248,25 @@
                       <input type="hidden" name="invLines" data-bind='value: invItems' required>
                       <input type="hidden" name="downpayments" data-bind='value: invDowns'>
                       <input type="hidden" name="subtotal" id="subtotal" data-bind='value: grandSubtotal()' required>
-                      <span class="w-px-100">Total Amount</span>
+                      <span class="w-px-100">Subtotal Amount</span>
                       <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(grandSubtotal())'></span>
                     </div>
+                    @if($invoice->firstDiscount)
+                      <div class="d-flex align-items-center mb-2">
+                        <input type="hidden" name="invDiscount" data-bind='value: invDiscount' value="{{ $invoice->discount  }}">
+                        <span class="me-2">Discount</span>
+                        <div class="input-group w-50">
+                          <input type="text" id="discount-amt" name="discountAmt" class="form-control" aria-label="Discount input" data-bind='textInput: discountAmt, valueUpdate: "afterkeydown", event: {input: updateDiscountAmt}' value="{{ $invoice->firstDiscount->amount }}">
+                          <button id="btn-discount" type="button" class="btn dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" style="height:36px;">%</button>
+                          <input type="hidden" name="discountType" id="discount-type" value="{{ $invoice->firstDiscount->type }}" data-bind='value: discountType, valueUpdate: "afterkeydown"'>
+                          <div class="dropdown-menu">
+                            <a class="dropdown-item" onclick="changeDiscountType('%')">%</a>
+                            <a class="dropdown-item" onclick="changeDiscountType('Amount')">Amount</a>
+                          </div>
+                        </div>
+                        <span class="align-items-center fw-semibold ms-auto text-red text-end">- <span data-bind='text: formatCurrency(invDiscount())'>0.00</span></span>
+                      </div>
+                    @endif
                     <div class="d-flex justify-content-between mb-2">
                       <input type="hidden" name="vatable" data-bind='value: vaTable()'>
                       <span class="w-px-100">VAT Sales</span>
@@ -337,7 +353,7 @@
       </div>
     </div>
     <div class="col-3">
-      
+
       @include('_partials.form-group-buttons', ['hasKnockout' => true])
     </div>
   </div>
@@ -379,11 +395,6 @@
 @section('page-scripts')
 @include('_partials.jshelpers.strings')
 @include('_partials.validation-js')
-
-@include('_partials.signatories.edit-page-js', [
-  'module' => 'progress-billing-invoices',
-  'entry' => $invoice->id,
-  'modelClass' => get_class($invoice) ])
 @include('_partials.signatories.create-page-js', [
   'module' => 'progress-billing-invoices'
 ])
@@ -454,7 +465,19 @@
     self.restrictToRange = function (data, event) {
           var value = parseFloat(self.dwn_percent());
           if(rootViewModel.percentTotal() > 100){
-            toastr.warning('Total percent should not be greater than 100%', { "progressBar": true, positionClass: 'toast-top-center' });
+            var warningAlert = `
+            <div class="alert alert-important bg-warning-lt alert-dismissible" role="alert">
+              <div class="d-flex">
+                <div class="me-1">
+                  <i class="ti ti-alert-triangle icon"></i>
+                </div>
+                <div>
+                  Total percent should not be greater than 100%
+                </div>
+              </div>
+              <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
+            </div>`;
+            $('#alert-con').append(warningAlert);
             self.dwn_percent(1);
           }
           // Check if the value is less than 1, set it to 1
@@ -493,18 +516,7 @@
     });
     self.quantity = ko.observable(invItem ? invItem.qty : 1);
     self.percentage = ko.observable(invItem ? invItem.qty : 1);
-    // self.unit_cost = ko.pureComputed(function (){
-    //   var projectAmt = rootViewModel.projectAmt(); // This should fetch the updated value
-    //   num = self.quantity();
-    //   if(projectAmt != 0){
-    //     less = projectAmt * num /100;
-    //   }
-    //   else{
-    //     less = 0;
-    //   }
-    //   return less.toFixed(2);
-    // });
-    self.unit_cost = ko.observable(0);
+    self.unit_cost = ko.observable(invItem ? invItem.subtotal : 0);
     self.subtotal = ko.pureComputed(function() {
       if(isNaN(self.unit_cost())) {
         return 0.00
@@ -543,7 +555,6 @@
     self.vatableTotal = ko.computed(function() {
         var rtn = 0;
         if(self.vat_type() == 'VATable'){
-          // rtn = self.unit_cost() * self.quantity() * (100/112);
           rtn = self.unit_cost() * (100/112);
         }
         return rtn;
@@ -551,7 +562,6 @@
     self.vatExempt = ko.computed(function() {
       var rtn = 0;
       if(self.vat_type() == 'VAT Exempt'){
-        //rtn = self.unit_cost() * self.quantity();
         rtn = self.unit_cost();
       }
       return parseFloat(rtn);
@@ -560,7 +570,6 @@
     self.zeroRated = ko.computed(function() {
       var rtn = 0;
       if(self.vat_type() == 'VAT Zero_Rated'){
-        //rtn = self.unit_cost() * self.quantity();
         rtn = self.unit_cost();
       }
       return parseFloat(rtn);
@@ -568,7 +577,6 @@
     self.vatTotal = ko.computed(function() {
         var rtn = 0;
         if(self.vat_type() == 'VATable'){
-          //rtn = self.unit_cost() * self.quantity() * (12/112);
           rtn = self.unit_cost() * (12/112);
         }
         return parseFloat(rtn);
@@ -615,6 +623,28 @@
           self.invItems(JSON.stringify(dataToSave));
           return total;
       });
+  self.discountAmt = ko.observable({{ $invoice->firstDiscount?->amount }});
+  self.discountType = ko.observable('{{ $invoice->firstDiscount?->type }}');
+
+  self.updateDiscountAmt = function (data, event) {
+    var inputElement = event.target; // Get the current input element
+    var inputValue = inputElement.value.replace(/[^\d.]/g, '');
+
+    self.discountAmt(inputValue);
+  };
+
+  self.invDiscount = ko.pureComputed(function() {
+    const dscntType = self.discountType();
+    let vamt = parseFloat(self.discountAmt()) || 0;
+    const grandSubtotal = self.grandSubtotal();
+
+    if (dscntType === 'percent') {
+        vamt = Math.min(100, Math.max(0, vamt));
+        return (vamt > 0 && vamt <= 100) ? (vamt / 100) * grandSubtotal : 0;
+    } else { // dscntType === 'amount'
+        return (vamt < grandSubtotal) ? vamt.toFixed(2) : 0;
+    }
+  }).extend({ notify: 'always' });
 
       self.vaTable = ko.pureComputed(function() {
         var vat = 0;
@@ -670,15 +700,13 @@
     });
 
     self.grandTotal = ko.pureComputed(function() {
-      rtn = parseFloat(self.grandSubtotal());
+    dscnt = self.invDiscount();
+    rtn = parseFloat(self.grandSubtotal()) - parseFloat(dscnt);
       return rtn.toFixed(2);
     });
 
     self.amtDueTotal = ko.pureComputed(function() {
       var total = 0;
-      // $.each(self.downlines(), function() {
-      //   total += parseFloat(this.dwn_amt());
-      // });
       if(total > 0){
         var rtn = parseFloat(self.grandTotal()) - parseFloat(total);
         return rtn.toFixed(2);
@@ -743,7 +771,19 @@
 
     self.addDownline = function() {
       if(self.percentTotal() >= 100){
-        toastr.warning('Total percent should not be greater than 100%', { "progressBar": true, positionClass: 'toast-top-center' });
+        var warningAlert = `
+        <div class="alert alert-important bg-warning-lt alert-dismissible" role="alert">
+          <div class="d-flex">
+            <div class="me-1">
+              <i class="ti ti-alert-triangle icon"></i>
+            </div>
+            <div>
+              Total percent should not be greater than 100%
+            </div>
+          </div>
+          <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
+        </div>`;
+        $('#alert-con').append(warningAlert);
       } else {
         self.downlinesNew.push(new DownLine(self))
       }
@@ -788,73 +828,6 @@
       return dataToSave,down;
     })
 
-  self.draftForm = function() {
-    var errorMessages = self.errors().map(function(error) {
-      return error['messages'];
-    });
-    var uniqueMessages = [...new Set(errorMessages.flat())];
-      if(self.grandTotal() > 0){
-        if (self.errors().every(function(value) { return value['length'] === 0 })) {
-          Swal.fire({
-            title: "Are you sure to save form as draft?",
-            text: "Confirm to proceed..",
-            icon: "question",
-            showCancelButton: true,
-            confirmButtonText: "Yes, submit!",
-            cancelButtonText: "No, cancel!",
-            reverseButtons: true,
-            }).then(function(result) {
-            if (result.value) {
-              var downs = $.map(self.downlines(), function(down) {
-                return {
-                  id: down.id(),
-                  dwn_desc: down.dwn_desc(),
-                  dwn_percent: down.dwn_percent(),
-                  dwn_amt: down.dwn_amt(),
-                }
-              });
-              self.invDowns(JSON.stringify(downs));
-              self.invStatus('draft');
-              $("#invoice-form")[0].submit();
-            } else if (result.dismiss === "cancel") {
-            }
-          });
-        }
-        else {
-          var warning =`
-          <div class="alert alert-important bg-warning-lt alert-dismissible" role="alert">
-                <div class="d-flex">
-                  <div class="me-1">
-                    <i class="ti ti-alert-triangle icon"></i>
-                  </div>
-                  <div>
-                   ${uniqueMessages},'Please check your submission.
-                  </div>
-                </div>
-                <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
-          </div>
-          `;
-          $('#alert-con').append(warning);  
-        }
-      } else {
-        var errorToast = `
-        <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
-              <div class="d-flex">
-              <div class="me-1">
-                  <i class="ti ti-alert-circle icon"></i>
-              </div>
-              <div id="error-msg" class="error-msg">
-              Invalid amount should be greater than zero.
-              </div>
-              </div>
-              <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
-          </div>
-        `;
-        $('#alert-con').append(errorToast);         
-      }
-    }
-
-  
     self.draftForm = function() {
       var errorMessages = self.errors().map(function(error) {
         return error['messages'];
@@ -877,73 +850,38 @@
             document.getElementById('invoice-form').dispatchEvent(new Event('submit'));
           }
           else {
-            toastr.warning(uniqueMessages,'Please check your submission.', { "progressBar": true, positionClass: 'toast-top-center' });
-            var warning =`
-            <div class="alert alert-important bg-warning-lt alert-dismissible" role="alert">
+            var errorToast = `
+            <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
                   <div class="d-flex">
-                    <div class="me-1">
-                    <i class="ti ti-alert-triangle icon"></i>
-                    </div>
-                    <div>
-                    ${uniqueMessages},'Please check your submission.
-                    </div>
+                  <div class="me-1">
+                      <i class="ti ti-alert-circle icon"></i>
+                  </div>
+                  <div id="error-msg" class="error-msg">
+                    ${uniqueMessages},'Please check your submission'
+                  </div>
                   </div>
                   <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
-            </div>
+              </div>
             `;
-            $('#alert-con').append(warning); 
+            $('#alert-con').append(errorToast);
           }
         } else {
           var errorToast = `
           <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
-                <div class="d-flex">
-                <div class="me-1">
-                    <i class="ti ti-alert-circle icon"></i>
-                </div>
-                <div id="error-msg" class="error-msg">
-                  Invalid amount should be greater than zero.
-                </div>
-                </div>
-                <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
+            <div class="d-flex">
+            <div class="me-1">
+                <i class="ti ti-alert-circle icon"></i>
             </div>
-          `;
-          $('#alert-con').append(errorToast);         
-        }
-        else {
-          var warning =`
-          <div class="alert alert-important bg-warning-lt alert-dismissible" role="alert">
-                <div class="d-flex">
-                  <div class="me-1">
-                  <i class="ti ti-alert-triangle icon"></i>
-                  </div>
-                  <div>
-                   ${uniqueMessages},'Please check your submission.
-                  </div>
-                </div>
-                <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
+            <div id="error-msg" class="error-msg">
+              Total amount should be greater than zero.
+            </div>
+            </div>
+            <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
           </div>
           `;
-          $('#alert-con').append(warning);  
+          $('#alert-con').append(errorToast);
         }
-      } 
-      else {
-      var errorToast = `
-        <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
-              <div class="d-flex">
-              <div class="me-1">
-                  <i class="ti ti-alert-circle icon"></i>
-              </div>
-              <div id="error-msg" class="error-msg">
-                Invalid amount should be greater than zero.
-              </div>
-              </div>
-              <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
-          </div>
-        `;
-        $('#alert-con').append(errorToast);         
       }
-    }
-    
 
       self.submitForm = function() {
         var errorMessages = self.errors().map(function(error) {
@@ -965,53 +903,66 @@
             document.getElementById('invoice-form').dispatchEvent(new Event('submit'));
           }
           else {
-            var warning =`
+            var warning = `
             <div class="alert alert-important bg-warning-lt alert-dismissible" role="alert">
-                  <div class="d-flex">
-                    <div class="me-1">
-                    <i class="ti ti-alert-triangle icon"></i>
-                    </div>
-                    <div>
-                    ${uniqueMessages},'Please check your submission.
-                    </div>
-                  </div>
-                  <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
+              <div class="d-flex">
+                <div class="me-1">
+                  <i class="ti ti-alert-triangle"></i>
+                </div>
+                <div>
+                  ${uniqueMessages},Please check your submission.
+                </div>
+              </div>
+              <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
             </div>
             `;
             $('#alert-con').append(warning);
-          }
+        }
         } else {
           var errorToast = `
-          <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
-                <div class="d-flex">
-                <div class="me-1">
-                    <i class="ti ti-alert-circle icon"></i>
-                </div>
-                <div id="error-msg" class="error-msg">
-                  Invalid amount should be greater than zero.
-                </div>
-                </div>
-                <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
-            </div>
-          `;
-          $('#alert-con').append(errorToast);  
-       }
+        <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
+              <div class="d-flex">
+              <div class="me-1">
+                  <i class="ti ti-alert-circle icon"></i>
+              </div>
+              <div id="error-msg" class="error-msg">
+                Invalid amount should be greater than zero.
+              </div>
+              </div>
+              <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
+          </div>
+        `;
+        $('#alert-con').append(errorToast);
+      }
       }
 
       self.resetForm = function(){
-        toastr.success('Form Reset!', 'Success!', { "progressBar": true });
-        document.getElementById('invoice-form').reset()
+  let alert = document.getElementById("alert-success")
+            alert.classList.remove("d-none");
+            document.getElementById("success-msg").innerHTML = response.message;
+            setTimeout(function() {
+              alert.classList.add('fade-out');
+            }, 1100);
+             document.getElementById('invoice-form').reset()
       }
 
       self.clearSelection = function() {
-        // Check if the selected option is the default caption
         if (self.atcPercent() === 0) {
-          // Clear the selection
           self.atcPercent(null);
         }
       };
-  
+  };
 
   ko.applyBindings(new ItemTotal());
+</script>
+<script>
+  @if($invoice->discount > 0)
+    changeDiscountType('{{ $invoice->firstDiscount?->type == 'percent'? '%' : ucfirst($invoice->firstDiscount?->type) }}');
+  @endif
+  function changeDiscountType(type) {
+      document.querySelector('#btn-discount').innerText = type;
+      dsctype = type == '%'? 'percent':'amount';
+      $('#discount-type').val(dsctype).trigger('change');
+  }
 </script>
 @endsection
