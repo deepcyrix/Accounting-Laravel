@@ -134,7 +134,7 @@
                                 ])
                               </td>
                               <td>
-                                <input type="number" placeholder="quantity" data-bind='value: brk_qty'
+                                <input type="text" placeholder="quantity" data-bind='value: brk_qty'
                                 class="form-control form-control-sm d-inline" style="width: 100%"
                                 onkeypress="validateInput(event)" data-cy="brk_qty" required/>
                                 @include('_partials.validation', [
