@@ -163,7 +163,7 @@
                           <span class="input-group-text" style="height: 36px; background-color: transparent;">
                             &#8369;
                           </span>
-                          <input class="form-control display_cost input-rigth-radius" data-bind="value: displayCost, event: { input: updateMaskedNumber }" data-cy="amount" />
+                          <input class="form-control display_cost input-rigth-radius" data-bind="textInput: displayCost, event: { input: updateMaskedNumber }" data-cy="amount" />
                           <input type="hidden" data-bind='value: unit_cost, valueUpdate: "afterkeydown"' name="unit_cost">
                           @include('_partials.validation', [
                             'invalid' => 'enter amount'
@@ -200,9 +200,25 @@
                         <input type="hidden" name="invStatus" data-bind='value: invStatus'>
                         <input type="hidden" name="invLines" data-bind='value: invItems' required>
                         <input type="hidden" name="subtotal" id="subtotal" data-bind='value: grandSubtotal()' required>
-                        <span class="w-px-100">Total Amount</span>
+                        <span class="w-px-100">Subtotal Amount</span>
                         <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(grandSubtotal())'></span>
                       </div>
+                      @if($invoice->firstDiscount)
+                        <div class="d-flex align-items-center mb-2">
+                          <input type="hidden" name="invDiscount" data-bind='value: invDiscount' value="{{ $invoice->discount  }}">
+                          <span class="me-2">Discount</span>
+                          <div class="input-group w-50">
+                            <input type="text" id="discount-amt" name="discountAmt" class="form-control" aria-label="Discount input" data-bind='textInput: discountAmt, event: { input: updateDiscountAmt }' value="{{ $invoice->firstDiscount->amount }}">
+                            <button id="btn-discount" type="button" class="btn dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" style="height:36px;">%</button>
+                            <input type="hidden" name="discountType" id="discount-type" value="{{ $invoice->firstDiscount->type }}" data-bind='value: discountType, valueUpdate: "afterkeydown"'>
+                            <div class="dropdown-menu">
+                              <a class="dropdown-item" onclick="changeDiscountType('%')">%</a>
+                              <a class="dropdown-item" onclick="changeDiscountType('Amount')">Amount</a>
+                            </div>
+                          </div>
+                          <span class="align-items-center fw-semibold ms-auto text-red text-end">- <span data-bind='text: formatCurrency(invDiscount())'>0.00</span></span>
+                        </div>
+                      @endif
                       <div class="d-flex justify-content-between mb-2">
                         <input type="hidden" name="vatable" data-bind='value: vaTable()'>
                         <span class="w-px-100">VAT Sales</span>
@@ -272,7 +288,7 @@
       </div>
     </div>
     <div class="col-3">
-      
+
       @include('_partials.form-group-buttons', ['hasKnockout' => true])
     </div>
   </div>
@@ -396,37 +412,27 @@ var DownLine = function(item){
 var ItemLine = function(invItem) {
   var self = this;
 
-  self.id = ko.observable(invItem ? invItem.id : '');
-  self.item = ko.observable(invItem ? invItem.item : '')
-  self.description = ko.observable(invItem ? invItem.description : '')
-  self.quantity = ko.observable(invItem ? invItem.qty : 1);
-  self.maskedNumber = ko.observable(invItem ? invItem.unit_cost : 1.0);
-  self.unit_cost = ko.observable(invItem ? invItem.unit_cost : 1.0);
-  self.updateMaskedNumber = function (data, event) {
-      var inputElement = event.target; // Get the current input element
-      var inputValue = inputElement.value.replace(/,/g, '');
-      var formattedValue = self.formatNumber(inputValue);
-
-      self.maskedNumber(formattedValue);
-      self.unit_cost(inputValue);
-  };
-
   self.formatNumber = function (value) {
       var parts = value.toString().split('.');
       parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
       return parts.join('.');
   };
 
-  self.displayCost = ko.computed({
-      read: function () {
-          return self.formatNumber(self.maskedNumber());
-      },
-      write: function (value) {
-          var cleanedValue = value.replace(/[^\d.]/g, '');
-          self.maskedNumber(cleanedValue);
-          self.unit_cost(cleanedValue);
-      }
-  });
+  self.id = ko.observable(invItem ? invItem.id : '');
+  self.item = ko.observable(invItem ? invItem.item : '')
+  self.description = ko.observable(invItem ? invItem.description : '')
+  self.quantity = ko.observable(invItem ? invItem.qty : 1);
+  self.displayCost = ko.observable(invItem ? self.formatNumber(invItem.unit_cost) : 1.0);
+  self.unit_cost = ko.observable(invItem ? invItem.unit_cost : 1.0);
+  self.updateMaskedNumber = function (data, event) {
+      var inputElement = event.target; // Get the current input element
+      var inputValue = inputElement.value.replace(/[^\d.]/g, '');
+      var formattedValue = self.formatNumber(inputValue);
+
+      self.unit_cost(inputValue);
+      self.displayCost(formattedValue);
+  };
+
   self.subtotal = ko.pureComputed(function() {
     return self.quantity() * self.unit_cost();
   });
@@ -525,6 +531,29 @@ var ItemTotal = function() {
         self.invItems(JSON.stringify(dataToSave));
         return total;
     });
+  self.discountAmt = ko.observable({{ $invoice->firstDiscount?->amount }});
+  self.discountType = ko.observable('{{ $invoice->firstDiscount?->type }}');
+
+  self.updateDiscountAmt = function (data, event) {
+    var inputElement = event.target; // Get the current input element
+    var inputValue = inputElement.value.replace(/[^\d.]/g, '');
+
+    self.discountAmt(inputValue);
+  };
+
+  self.invDiscount = ko.pureComputed(function() {
+    const dscntType = self.discountType();
+    let vamt = parseFloat(self.discountAmt()) || 0;
+    const grandSubtotal = self.grandSubtotal();
+
+    if (dscntType === 'percent') {
+        vamt = Math.min(100, Math.max(0, vamt));
+        return (vamt > 0 && vamt <= 100) ? (vamt / 100) * grandSubtotal.toFixed(2) : 0;
+    } else { // dscntType === 'amount'
+        return (vamt <= grandSubtotal) ? vamt.toFixed(2) : 0;
+    }
+  }).extend({ notify: 'always' });
+
     self.vaTable = ko.pureComputed(function() {
       var vat = 0;
       $.each(self.lines(), function() { vat += this.vatableTotal()});
@@ -579,7 +608,8 @@ var ItemTotal = function() {
   });
 
   self.grandTotal = ko.pureComputed(function() {
-    rtn = parseFloat(self.grandSubtotal());
+    dscnt = self.invDiscount();
+    rtn = parseFloat(self.grandSubtotal()) - parseFloat(dscnt);
     return rtn.toFixed(2);
   });
 
@@ -606,7 +636,19 @@ var ItemTotal = function() {
 
   self.addDownline = function() {
     if(self.percentTotal() >= 100){
-      toastr.warning('Total percent should not be greater than 100%', { "progressBar": true, positionClass: 'toast-top-center' });
+      var warningAlert = `
+      <div class="alert alert-important bg-warning-lt alert-dismissible" role="alert">
+        <div class="d-flex">
+          <div class="me-1">
+            <i class="ti ti-alert-triangle icon"></i>
+          </div>
+          <div>
+            Total percent should not be greater than 100%
+          </div>
+        </div>
+        <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
+      </div>`;
+      $('#alert-con').append(warningAlert);
     } else {
       self.downlines.push(new DownLine())
     }
@@ -731,10 +773,23 @@ var ItemTotal = function() {
           document.getElementById('invoice-form').dispatchEvent(new Event('submit'));
         }
         else {
-          toastr.warning(uniqueMessages,'Please check your submission.', { "progressBar": true, positionClass: 'toast-top-center' });
-        }
+         var warning = `
+        <div class="alert alert-important bg-warning-lt alert-dismissible" role="alert">
+          <div class="d-flex">
+            <div class="me-1">
+              <i class="ti ti-alert-triangle"></i>
+            </div>
+            <div>
+              ${uniqueMessages},Please check your submission.
+            </div>
+          </div>
+          <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
+        </div>
+        `;
+        $('#alert-con').append(warning);
+      }
       } else {
-var errorToast = `
+        var errorToast = `
         <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
               <div class="d-flex">
               <div class="me-1">
@@ -747,7 +802,8 @@ var errorToast = `
               <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
           </div>
         `;
-        $('#alert-con').append(errorToast);         }
+        $('#alert-con').append(errorToast);
+      }
     }
 
     self.submitForm = function() {
@@ -768,8 +824,20 @@ var errorToast = `
           document.getElementById('invoice-form').dispatchEvent(new Event('submit'));
         }
         else {
-          toastr.warning(uniqueMessages,'Please check your submission.', { "progressBar": true, positionClass: 'toast-top-center' });
-        }
+         var warning = `
+        <div class="alert alert-important bg-warning-lt alert-dismissible" role="alert">
+          <div class="d-flex">
+            <div class="me-1">
+              <i class="ti ti-alert-triangle"></i>
+            </div>
+            <div>
+              ${uniqueMessages},Please check your submission.
+            </div>
+          </div>
+          <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
+        </div>
+        `;
+        $('#alert-con').append(warning);          }
       } else {
 var errorToast = `
         <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
@@ -784,22 +852,35 @@ var errorToast = `
               <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
           </div>
         `;
-        $('#alert-con').append(errorToast);         }
+        $('#alert-con').append(errorToast);
+      }
     }
 
     self.resetForm = function(){
-      toastr.success('Form Reset!', 'Success!', { "progressBar": true });
-      document.getElementById('invoice-form').reset()
+let alert = document.getElementById("alert-success")
+            alert.classList.remove("d-none");
+            document.getElementById("success-msg").innerHTML = response.message;
+            setTimeout(function() {
+              alert.classList.add('fade-out');
+            }, 1100);      document.getElementById('invoice-form').reset();
     }
     self.clearSelection = function() {
-      // Check if the selected option is the default caption
       if (self.atcPercent() === 0) {
-        // Clear the selection
         self.atcPercent(null);
       }
     };
 };
 
 ko.applyBindings(new ItemTotal());
+</script>
+<script>
+  @if($invoice->discount > 0)
+    changeDiscountType('{{ $invoice->firstDiscount?->type == 'percent'? '%' : ucfirst($invoice->firstDiscount?->type) }}');
+  @endif
+  function changeDiscountType(type) {
+      document.querySelector('#btn-discount').innerText = type;
+      dsctype = type == '%'? 'percent':'amount';
+      $('#discount-type').val(dsctype).trigger('change');
+  }
 </script>
 @endsection

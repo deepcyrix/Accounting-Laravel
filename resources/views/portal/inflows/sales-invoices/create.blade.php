@@ -512,10 +512,10 @@ var ItemTotal = function() {
   self.discountType = ko.observable('percent');
 
   self.updateDiscountAmt = function (data, event) {
-      var inputElement = event.target; // Get the current input element
-      var inputValue = inputElement.value.replace(/[^\d.]/g, '');
+    var inputElement = event.target; // Get the current input element
+    var inputValue = inputElement.value.replace(/[^\d.]/g, '');
 
-      self.discountAmt(inputValue);
+    self.discountAmt(inputValue);
   };
 
   self.invDiscount = ko.pureComputed(function() {
@@ -527,7 +527,7 @@ var ItemTotal = function() {
         vamt = Math.min(100, Math.max(0, vamt));
         return (vamt > 0 && vamt <= 100) ? (vamt / 100) * grandSubtotal.toFixed(2) : 0;
     } else { // dscntType === 'amount'
-        return (vamt < grandSubtotal) ? vamt.toFixed(2) : 0;
+        return (vamt <= grandSubtotal) ? vamt.toFixed(2) : 0;
     }
   }).extend({ notify: 'always' });
 
