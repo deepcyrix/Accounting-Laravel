@@ -167,7 +167,7 @@
                         <span class="input-group-text" style="height: 36px; background-color: transparent;">
                           &#8369;
                         </span>
-                        <input class="form-control display_cost input-right-radius" data-bind="value: displayCost, event: { input: updateMaskedNumber }" />
+                        <input class="form-control display_cost input-right-radius" data-bind="textInput: displayCost, event: { input: updateMaskedNumber }" />
                         <input type="hidden" data-bind='value: unit_cost, valueUpdate: "afterkeydown"' name="unit_cost">
                         @include('_partials.validation', [
                             'invalid' => 'Enter Amount'
@@ -214,7 +214,7 @@
                       <input type="hidden" name="invDiscount" data-bind='value: invDiscount'>
                       <span class="me-2">Discount</span>
                       <div class="input-group w-50">
-                        <input type="text" id="discount-amt" name="discountAmt" class="form-control" aria-label="Discount input" data-bind='value: discountAmt, valueUpdate: "afterkeydown"'>
+                        <input type="text" id="discount-amt" name="discountAmt" class="form-control" aria-label="Discount input" data-bind='textInput: discountAmt, valueUpdate: "afterkeydown", event: {input: updateDiscountAmt}'>
                         <button id="btn-discount" type="button" class="btn dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" style="height:36px;">%</button>
                         <input type="hidden" name="discountType" id="discount-type" data-bind='value: discountType, valueUpdate: "afterkeydown"'>
                         <div class="dropdown-menu">
@@ -292,7 +292,7 @@
       </div>
     </div>
     <div class="col-3">
-      
+
       @include('_partials.form-group-buttons', ['hasKnockout' => true])
     </div>
   </div>
@@ -394,6 +394,11 @@ var DownLine = function(){
 
 var ItemLine = function(orderItem) {
   var self = this;
+  self.formatNumber = function (value) {
+      var parts = value.toString().split('.');
+      parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+      return parts.join('.');
+  };
   self.item = ko.observable(orderItem ? orderItem.item : '').extend({
     required: {message:'Item Name is required '} ,
   });
@@ -402,32 +407,16 @@ var ItemLine = function(orderItem) {
   });
   self.quantity = ko.observable(orderItem? orderItem.qty : 1);
   self.unit_cost = ko.observable(orderItem? orderItem.unit_cost : 1.0);
-  self.maskedNumber = ko.observable(orderItem? orderItem.unit_cost : 1.0);
+  self.displayCost = ko.observable(orderItem? self.formatNumber(orderItem.unit_cost) : 1.0);
   self.updateMaskedNumber = function (data, event) {
       var inputElement = event.target; // Get the current input element
       var inputValue = inputElement.value.replace(/[^\d.]/g, '');
       var formattedValue = self.formatNumber(inputValue);
 
-      self.maskedNumber(formattedValue);
+      self.displayCost(formattedValue);
       self.unit_cost(inputValue);
   };
 
-  self.formatNumber = function (value) {
-      var parts = value.toString().split('.');
-      parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-      return parts.join('.');
-  };
-
-  self.displayCost = ko.computed({
-      read: function () {
-          return self.formatNumber(self.maskedNumber());
-      },
-      write: function (value) {
-          var cleanedValue = value.replace(/[^\d.]/g, '');
-          self.maskedNumber(cleanedValue);
-          self.unit_cost(cleanedValue);
-      }
-  });
   self.subtotal = ko.pureComputed(function() {
     return self.quantity() * self.unit_cost();
   });
@@ -524,6 +513,12 @@ var ItemTotal = function() {
     });
   self.discountAmt = ko.observable(0);
   self.discountType = ko.observable('percent');
+  self.updateDiscountAmt = function (data, event) {
+    var inputElement = event.target; // Get the current input element
+    var inputValue = inputElement.value.replace(/[^\d.]/g, '');
+
+    self.discountAmt(inputValue);
+  };
 
   self.invDiscount = ko.pureComputed(function() {
     const dscntType = self.discountType();
@@ -702,7 +697,7 @@ var ItemTotal = function() {
           <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
         </div>
         `;
-        $('#alert-con').append(warning);                
+        $('#alert-con').append(warning);
       }
       } else {
 var errorToast = `
@@ -752,7 +747,7 @@ var errorToast = `
           <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
         </div>
         `;
-        $('#alert-con').append(warning);                
+        $('#alert-con').append(warning);
       }
       } else {
 var errorToast = `
