@@ -322,10 +322,7 @@
           'model' => $voucher
         ])
 
-        @if($voucher->status != 'draft')
-          @include('_particles.print-doc')
-        @endif
-
+        @include('_particles.print-doc')
         @include('_partials.displays.activity-log', [
           'activities' => $activities, 'entity' => 'Check Voucher'
         ])

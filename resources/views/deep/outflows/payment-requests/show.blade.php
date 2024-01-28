@@ -621,10 +621,7 @@
           'model' => $pr
         ])
 
-        @if($pr->currentStatus()->name != 'Draft')
-          @include('_particles.print-doc')
-        @endif
-
+        @include('_particles.print-doc')
         @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Payment Request'])
       </div>
     </div>

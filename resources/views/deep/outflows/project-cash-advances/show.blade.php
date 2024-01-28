@@ -346,10 +346,7 @@
               'model' => $advanceEntry
             ])
 
-            @if($advanceEntry->status != 'draft')
-              @include('_particles.print-doc')
-            @endif
-
+            @include('_particles.print-doc')
             @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Project Cash Advance'])
           </div>
         </div>

@@ -539,18 +539,4 @@
   });
 </script>
 @include('_particles.print-doc-js', ['entity' => 'Rolling Cash Forecast'])
-{{-- <script type="text/javascript">
-  function docprint(){
-    $("#form-printable").print({
-      addGlobalStyles : true,
-      stylesheet : null,
-      rejectWindow : true,
-      noPrintSelector : ".no-print",
-      iframe : true,
-      append : null,
-      prepend : null,
-      title: '',
-    });
-  }
-</script> --}}
 @endsection

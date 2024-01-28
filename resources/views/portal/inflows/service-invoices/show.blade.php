@@ -266,7 +266,6 @@
           ])
 
           @include('_particles.print-doc')
-
           @include('_partials.displays.collection-log', ['histories' => $invoice->histories])
           @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Service Invoice'])
         </div>
