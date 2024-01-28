@@ -29,7 +29,7 @@
       </div>
     </a>
   </div>
-  <div class="col-sm-6 col-lg-2">
+  {{-- <div class="col-sm-6 col-lg-2">
     <a href="#" class="card card-sm border-0 p-0">
       <div class="card-body p-2">
         <div class="row align-items-center">
@@ -43,7 +43,7 @@
         </div>
       </div>
     </a>
-  </div>
+  </div> --}}
   <div class="col-sm-6 col-lg-2">
     <a href="#" class="card card-sm border-0 p-0">
       <div class="card-body p-2">
@@ -53,7 +53,7 @@
           </div>
           <div class="col">
             <div class="subheader">Closed</div>
-            <div class="fw-bold fs-2">{{ $active }}</div>
+            <div class="fw-bold fs-2">{{ $inactive }}</div>
           </div>
         </div>
       </div>
