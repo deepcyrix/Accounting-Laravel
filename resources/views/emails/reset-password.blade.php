@@ -258,7 +258,8 @@
                                   <table class="row" cellspacing="0" cellpadding="0" style="margin-top: 2em;">
                                       <tr>
                                           <td valign="middle" align="right" style="">
-                                              <span class="deep-logo" style="background-image: url({{ asset('/assets/email-assets/doi-logo.png') }}); margin-top: 20px" ></span>
+                                            @include('_layouts.sections.branding.logo')
+                                              {{-- <span class="deep-logo" style="background-image: url({{ asset('/assets/email-assets/doi-logo.png') }}); margin-top: 20px" ></span> --}}
                                           </td>
                                           <td class="col-mobile-spacer" style="width:47px"></td>
                                           <td class="col-mobile-spacer" style="border-left: 1px solid black; width:47px; height: 78px"></td>

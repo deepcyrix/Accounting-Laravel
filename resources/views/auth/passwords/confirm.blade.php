@@ -16,8 +16,8 @@
                         <div class="col-7">
                             <div class="row">
                                 <div class="text-center mb-4">
-                                    <img src="{{ asset('doi/images/branding/doi-logo.png') }}" height="50" alt="">
-                                </div>  
+                                  @include('_layouts.sections.branding.logo')
+                                </div>
                                 <div class="col-12 mb-0 pb-0">
                                     <h3>{{ __('Confirm Password') }}</h3>
                                     {{ __('Please confirm your password before continuing.') }}
@@ -53,11 +53,11 @@
                                             </div>
                                         </div>
                                     </form>
-                                </div> 
-                            </div>                                                   
+                                </div>
+                            </div>
                         </div>
                     </div>
-                    
+
                 </div>
             </div>
         </div>

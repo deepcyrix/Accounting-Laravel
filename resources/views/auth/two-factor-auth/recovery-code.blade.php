@@ -15,7 +15,7 @@
       <div id="login-form" class="col-12 col-lg-6 col-xl-5 bg-white d-flex align-items-center justify-content-center text-center overflow-auto py-5">
         <div class="container px-5">
           <div class="text-center mb-4">
-            <a href="#" class="navbar-brand navbar-brand-autodark"><img src="{{ asset('doi/images/branding/doi-logo.png') }}" height="38" alt="doi_logo"></a>
+            @include('_layouts.sections.branding.logo')
           </div>
           <h2 class="card-title mb-3">Two-Factor Authentication</h2>
           <div class="mb-4">

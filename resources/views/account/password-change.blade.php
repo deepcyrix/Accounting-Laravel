@@ -26,15 +26,9 @@
                 <div class="col-12 mb-3">
                   <label class="form-label required">Old Password: </label>
                   <input type="password" name="current_password" class="form-control   @error('current_password','updatePassword') is-invalid @enderror" required placeholder="Enter Your Old Password">
-                  @error('current_password','updatePassword')
                   @include('_partials.validation', [
                     'invalid' => 'enter old password'
                   ])
-                  <!-- @error('current_password','updatePassword')
-                    <span class="invalid-feedback" role="alert">
-                      <strong>{{$message}}</strong>
-                    </span>
-                  @enderror -->
                 </div>
                 <div class="col-12 mb-3">
                   <label class="form-label required">New Password: </label>
@@ -45,14 +39,8 @@
                     </button>
                     @include('_partials.validation', [
                       'invalid' => 'enter your new password'
-                    'invalid' => 'enter new password'
                     ])
                   </div>
-                  <!-- @error('password','updatePassword')
-                    <span class="text-danger small" role="alert">
-                      <strong>{{$message}}</strong>
-                    </span>
-                  @enderror -->
                 </div>
                 <div class="col-12 mb-3">
                   <label class="form-label required">Retype New Password: </label>
@@ -65,11 +53,6 @@
                     'invalid' => 'retype new password'
                     ])
                   </div>
-                  <!-- @error('password_confirmation','updatePassword')
-                    <span class="text-danger small" role="alert">
-                      <strong>{{ $message }}</strong>
-                    </span>
-                  @enderror -->
                 </div>
               </div>
             </div>
@@ -90,8 +73,6 @@
 
 @section('page-scripts')
 @include('_partials.validation-js')
-<script src="{{asset('doi/js/core/jquery.min.js')}}"></script>
-
 <script>
   $('#show_password').on("mousedown", function functionName() {
     $('#password').attr('type', 'text');
@@ -101,7 +82,6 @@
     $('.eye-icon-password').removeClass('ti-eye-off').addClass('ti-eye');
   });
 </script>
-
 <script>
   $('#show_confirm_password').on("mousedown", function functionName() {
     $('#password_confirmation').attr('type', 'text');
@@ -111,5 +91,4 @@
     $('.eye-icon').removeClass('ti-eye-off').addClass('ti-eye');
   });
 </script>
-
 @endsection
