@@ -191,9 +191,9 @@
               <div class="row">
                 <div class="col-12">
                   <button type="button" class="btn btn-primary me-1" data-bind='click: addLine'>Add Item</button>
-                  <a id="service_anchor" class="d-none" href="{{ route('deep.master-lists.service-items') }}" target="_blank">
+                  {{-- <a id="service_anchor" class="d-none" href="{{ route('deep.master-lists.service-items') }}" target="_blank">
                     <i class="ti ti-external-link"></i> Manage Service Items
-                  </a>
+                  </a> --}}
                 </div>
               </div>
               <hr class="my-2 mx-n4" />
@@ -218,7 +218,7 @@
                       <input type="hidden" name="invDiscount" data-bind='value: invDiscount'>
                       <span class="me-2">Discount</span>
                       <div class="input-group w-50">
-                        <input type="text" id="discount-amt" name="discountAmt" class="form-control" aria-label="Discount input" data-bind='value: discountAmt, valueUpdate: "afterkeydown"'>
+                        <input type="text" id="discount-amt" name="discountAmt" class="form-control" aria-label="Discount input" data-bind='textInput: discountAmt, valueUpdate: "afterkeydown", event: {input: updateDiscountAmt}'>
                         <button id="btn-discount" type="button" class="btn dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" style="height:36px;">%</button>
                         <input type="hidden" name="discountType" id="discount-type" data-bind='value: discountType, valueUpdate: "afterkeydown"'>
                         <div class="dropdown-menu">
@@ -301,7 +301,7 @@
       </div>
     </div>
     <div class="col-3">
-      
+
       @include('_partials.form-group-buttons', ['hasKnockout' => true])
     </div>
   </div>
@@ -562,6 +562,13 @@ var ItemTotal = function() {
   self.discountAmt = ko.observable(0);
   self.discountType = ko.observable('percent');
 
+  self.updateDiscountAmt = function (data, event) {
+      var inputElement = event.target; // Get the current input element
+      var inputValue = inputElement.value.replace(/[^\d.]/g, '');
+
+      self.discountAmt(inputValue);
+  };
+
   self.invDiscount = ko.pureComputed(function() {
     const dscntType = self.discountType();
     let vamt = parseFloat(self.discountAmt()) || 0;
@@ -720,7 +727,7 @@ var ItemTotal = function() {
         return error['messages'];
       });
       var uniqueMessages = [...new Set(errorMessages.flat())];
-      if(self.grandTotal() > 0){
+      if(self.grandTotal() > 0) {
         if (self.errors().every(function(value) { return value['length'] === 0 })) {
               var downs = $.map(self.downlines(), function(down) {
                 return {
@@ -729,11 +736,10 @@ var ItemTotal = function() {
                   dwn_amt: down.dwn_amt(),
                 }
               });
-              self.invDowns(JSON.stringify(downs));
-              self.invStatus('draft');
+            self.invDowns(JSON.stringify(downs));
+            self.invStatus('draft');
             document.getElementById('invoice-form').dispatchEvent(new Event('submit'));
-        }
-        else {
+        } else {
           toastr.warning(uniqueMessages,'Total amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
         }
       } else {
@@ -750,7 +756,7 @@ var ItemTotal = function() {
               <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
           </div>
         `;
-        $('#alert-con').append(errorToast);         }
+        $('#alert-con').append(errorToast);
       }
     }
 

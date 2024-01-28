@@ -572,7 +572,9 @@ class BaseInvoiceController extends Controller
         $invoice->save();
 
         if ($request->invDiscount > 0 && $request->discountAmt > 0) {
-            Discount::create([
+            Discount::updateOrCreate(
+            ['invoice_id' => $invoice->id ?? ''],
+            [
                 'invoice_id' => $invoice->id,
                 'amount' => $request->discountAmt,
                 'type' => $request->discountType,

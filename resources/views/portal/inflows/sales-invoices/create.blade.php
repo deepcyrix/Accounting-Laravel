@@ -160,7 +160,7 @@
                         <span class="input-group-text" style="height: 36px; background-color: transparent;">
                           &#8369;
                         </span>
-                        <input class="maskedInput form-control display_cost input-rigth-radius" data-bind="value: displayCost, event: { input: updateMaskedNumber }" data-cy="amount"/>
+                        <input class="maskedInput form-control display_cost input-rigth-radius" data-bind="textInput: displayCost, event: { input: updateMaskedNumber }" data-cy="amount"/>
                         <input type="hidden" data-bind='value: unit_cost, valueUpdate: "afterkeydown"' name="unit_cost">
                         @include('_partials.validation', [
                           'invalid' => 'enter amount'
@@ -204,7 +204,7 @@
                       <input type="hidden" name="invDiscount" data-bind='value: invDiscount'>
                       <span class="me-2">Discount</span>
                       <div class="input-group w-50">
-                        <input type="text" id="discount-amt" name="discountAmt" class="form-control" aria-label="Discount input" data-bind='value: discountAmt, valueUpdate: "afterkeydown"'>
+                        <input id="discount-amt" name="discountAmt" class="form-control" aria-label="Discount input" data-bind="textInput: discountAmt, event: { input: updateDiscountAmt }">
                         <button id="btn-discount" type="button" class="btn dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" style="height:36px;">%</button>
                         <input type="hidden" name="discountType" id="discount-type" data-bind='value: discountType, valueUpdate: "afterkeydown"'>
                         <div class="dropdown-menu">
@@ -283,7 +283,7 @@
       </div>
     </div>
     <div class="col-3">
-      
+
       @include('_partials.form-group-buttons', ['hasKnockout' => true])
     </div>
   </div>
@@ -409,13 +409,13 @@ var ItemLine = function() {
   });
   self.quantity = ko.observable(1);
   self.unit_cost = ko.observable(1.0);
-  self.maskedNumber = ko.observable(1.0);
+  self.displayCost = ko.observable(1.0);
   self.updateMaskedNumber = function (data, event) {
       var inputElement = event.target; // Get the current input element
       var inputValue = inputElement.value.replace(/[^\d.]/g, '');
       var formattedValue = self.formatNumber(inputValue);
 
-      self.maskedNumber(formattedValue);
+      self.displayCost(formattedValue);
       self.unit_cost(inputValue);
   };
 
@@ -425,16 +425,6 @@ var ItemLine = function() {
       return parts.join('.');
   };
 
-  self.displayCost = ko.computed({
-      read: function () {
-          return self.formatNumber(self.maskedNumber());
-      },
-      write: function (value) {
-          var cleanedValue = value.replace(/[^\d.]/g, '');
-          self.maskedNumber(cleanedValue);
-          self.unit_cost(cleanedValue);
-      }
-  });
   self.subtotal = ko.pureComputed(function() {
     return self.quantity() * self.unit_cost();
   });
@@ -521,6 +511,13 @@ var ItemTotal = function() {
   self.discountAmt = ko.observable(0);
   self.discountType = ko.observable('percent');
 
+  self.updateDiscountAmt = function (data, event) {
+    var inputElement = event.target; // Get the current input element
+    var inputValue = inputElement.value.replace(/[^\d.]/g, '');
+
+    self.discountAmt(inputValue);
+  };
+
   self.invDiscount = ko.pureComputed(function() {
     const dscntType = self.discountType();
     let vamt = parseFloat(self.discountAmt()) || 0;
@@ -530,7 +527,7 @@ var ItemTotal = function() {
         vamt = Math.min(100, Math.max(0, vamt));
         return (vamt > 0 && vamt <= 100) ? (vamt / 100) * grandSubtotal.toFixed(2) : 0;
     } else { // dscntType === 'amount'
-        return (vamt < grandSubtotal) ? vamt.toFixed(2) : 0;
+        return (vamt <= grandSubtotal) ? vamt.toFixed(2) : 0;
     }
   }).extend({ notify: 'always' });
 
@@ -745,7 +742,7 @@ var ItemTotal = function() {
               <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
             </div>
             `;
-            $('#alert-con').append(warning);       
+            $('#alert-con').append(warning);
       }
       } else {
 var errorToast = `

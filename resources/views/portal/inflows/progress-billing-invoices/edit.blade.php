@@ -216,7 +216,7 @@
                         <input type="hidden" name="invDiscount" data-bind='value: invDiscount' value="{{ $invoice->discount  }}">
                         <span class="me-2">Discount</span>
                         <div class="input-group w-50">
-                          <input type="text" id="discount-amt" name="discountAmt" class="form-control" aria-label="Discount input" data-bind='value: discountAmt, valueUpdate: "afterkeydown"' value="{{ $invoice->firstDiscount->amount }}">
+                          <input type="text" id="discount-amt" name="discountAmt" class="form-control" aria-label="Discount input" data-bind='textInput: discountAmt, valueUpdate: "afterkeydown", event: {input: updateDiscountAmt}' value="{{ $invoice->firstDiscount->amount }}">
                           <button id="btn-discount" type="button" class="btn dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" style="height:36px;">%</button>
                           <input type="hidden" name="discountType" id="discount-type" value="{{ $invoice->firstDiscount->type }}" data-bind='value: discountType, valueUpdate: "afterkeydown"'>
                           <div class="dropdown-menu">
@@ -300,7 +300,7 @@
       </div>
     </div>
     <div class="col-3">
-      
+
       @include('_partials.form-group-buttons', ['hasKnockout' => true])
     </div>
   </div>
@@ -571,6 +571,13 @@
       });
   self.discountAmt = ko.observable({{ $invoice->firstDiscount?->amount }});
   self.discountType = ko.observable('{{ $invoice->firstDiscount?->type }}');
+
+  self.updateDiscountAmt = function (data, event) {
+    var inputElement = event.target; // Get the current input element
+    var inputValue = inputElement.value.replace(/[^\d.]/g, '');
+
+    self.discountAmt(inputValue);
+  };
 
   self.invDiscount = ko.pureComputed(function() {
     const dscntType = self.discountType();
@@ -855,7 +862,7 @@
               <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
             </div>
             `;
-            $('#alert-con').append(warning);          
+            $('#alert-con').append(warning);
         }
         } else {
           var errorToast = `
@@ -871,7 +878,7 @@
               <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
           </div>
         `;
-        $('#alert-con').append(errorToast);         
+        $('#alert-con').append(errorToast);
       }
       }
 
@@ -881,7 +888,7 @@
             document.getElementById("success-msg").innerHTML = response.message;
             setTimeout(function() {
               alert.classList.add('fade-out');
-            }, 1100);       
+            }, 1100);
              document.getElementById('invoice-form').reset()
       }
 
