@@ -14,19 +14,19 @@
   <div class="col-auto ms-auto">
     <div class="btn-list">
       @include('_partials.forms.search')
-      @can('create acknowledgmentreceipts')
+      @can('create acknowledgment-receipts')
       <a href="{{ route('portal.acknowledgement-receipts.create') }}" id="create-btn" class="btn btn-primary store-record">
         <i class="ti ti-plus icon"></i>
         New
       </a>
       @endcan
-      @canany(['batch-delete acknowledgmentreceipts','export acknowledgmentreceipts'])
+      @canany(['batch-delete acknowledgment-receipts','export acknowledgment-receipts'])
       @include('_partials.drop-actions', [
         'xlxs' => route('portal.reports.receipts-xlsx')
       ])
       @endcanany
       @include('_partials.filter-anchor')
-      @canany(['delete acknowledgmentreceipts','restore acknowledgmentreceipts','permanent-delete acknowledgmentreceipts'])
+      @canany(['delete acknowledgment-receipts','restore acknowledgment-receipts','permanent-delete acknowledgment-receipts'])
       <a href="{{ route('portal.acknowledgement-receipts.archives') }}" id="archive-btn" class="btn btn-outline-primary">
         <i class="ti ti-archive icon mx-0"></i>
       </a>

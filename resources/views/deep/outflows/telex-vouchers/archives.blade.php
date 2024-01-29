@@ -14,7 +14,7 @@
   <div class="col-auto ms-auto">
     <div class="btn-list">
       @include('_partials.forms.search')
-      @canany('batch-permanent-delete telexvouchers', 'batch-restore telexvouchers')
+      @canany('batch-permanent-delete telex-vouchers', 'batch-restore telex-vouchers')
       @include('_partials.drop-actions-archives')
       @endcanany
     </div>

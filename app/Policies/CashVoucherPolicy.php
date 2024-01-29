@@ -18,7 +18,7 @@ class CashVoucherPolicy
      */
     public function viewAny(User $user)
     {
-        return $user->hasPermissionTo('list cashvouchers');
+        return $user->hasPermissionTo('list cash-vouchers');
     }
 
     /**
@@ -30,7 +30,7 @@ class CashVoucherPolicy
      */
     public function view(User $user, CashVoucher $model)
     {
-        return $user->hasPermissionTo('view cashvouchers');
+        return $user->hasPermissionTo('view cash-vouchers');
     }
 
     /**
@@ -41,7 +41,7 @@ class CashVoucherPolicy
      */
     public function create(User $user)
     {
-        return $user->hasPermissionTo('create cashvouchers');
+        return $user->hasPermissionTo('create cash-vouchers');
     }
 
     /**
@@ -53,7 +53,7 @@ class CashVoucherPolicy
      */
     public function update(User $user, CashVoucher $model)
     {
-        return $user->hasPermissionTo('update cashvouchers');
+        return $user->hasPermissionTo('update cash-vouchers');
     }
 
     /**
@@ -65,7 +65,7 @@ class CashVoucherPolicy
      */
     public function delete(User $user, CashVoucher $model)
     {
-        return $user->hasPermissionTo('delete cashvouchers');
+        return $user->hasPermissionTo('delete cash-vouchers');
     }
 
     /**
@@ -77,7 +77,7 @@ class CashVoucherPolicy
      */
     public function archive(User $user)
     {
-        return $user->hasPermissionTo('delete cashvouchers');
+        return $user->hasPermissionTo('delete cash-vouchers');
     }
 
     /**
@@ -89,12 +89,12 @@ class CashVoucherPolicy
      */
     public function deleteAny(User $user)
     {
-        return $user->hasPermissionTo('batch-delete cashvouchers');
+        return $user->hasPermissionTo('batch-delete cash-vouchers');
     }
 
     public function restore(User $user, CashVoucher $model)
     {
-        return $user->hasPermissionTo('restore cashvouchers');
+        return $user->hasPermissionTo('restore cash-vouchers');
     }
 
     /**
@@ -106,7 +106,7 @@ class CashVoucherPolicy
      */
     public function restoreAny(User $user)
     {
-        return $user->hasPermissionTo('batch-restore cashvouchers');
+        return $user->hasPermissionTo('batch-restore cash-vouchers');
     }
 
     /**
@@ -118,11 +118,11 @@ class CashVoucherPolicy
      */
     public function forceDelete(User $user, CashVoucher $model)
     {
-        return $user->hasPermissionTo('permanent-delete cashvouchers');
+        return $user->hasPermissionTo('permanent-delete cash-vouchers');
     }
 
     public function forceDeleteAny(User $user)
     {
-        return $user->hasPermissionTo('batch-permanent-delete cashvouchers');
+        return $user->hasPermissionTo('batch-permanent-delete cash-vouchers');
     }
 }

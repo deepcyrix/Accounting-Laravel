@@ -18,7 +18,7 @@
       ])
     @endcan
 
-    @can('list serviceitems')
+    @can('list service-items')
       @include('_partials.sidemenu-item', [
         'route' => 'portal.master-lists.service-items',
         'label' => 'Service Items',
@@ -26,7 +26,7 @@
         'icon' => 'dice'
       ])
     @endcan
-    
+
     @can('list vendors')
       @include('_partials.sidemenu-item', [
         'route' => 'portal.master-lists.vendors',

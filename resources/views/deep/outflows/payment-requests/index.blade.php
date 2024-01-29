@@ -14,18 +14,18 @@
   <div class="col-auto ms-auto">
     <div class="btn-list">
       @include('_partials.forms.search')
-      @can('create paymentrequests')
+      @can('create payment-requests')
       <a href="{{ route('deep.payment-requests.create') }}" class="btn btn-primary store-record">
         <i class="ti ti-plus icon"></i>
         New
       </a>
       @endcan
-      @canany(['batch-delete paymentrequests','export paymentrequests'])
+      @canany(['batch-delete payment-requests','export payment-requests'])
       @include('_partials.drop-actions', ['xlxs' => route('deep.reports.pr-xlsx')])
       @endcanany
       <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon mx-0"></i>
       </a>
-      @canany(['delete paymentrequests','restore paymentrequests','permanent-delete paymentrequests'])
+      @canany(['delete payment-requests','restore payment-requests','permanent-delete payment-requests'])
       <a href="{{ route('deep.payment-requests.archives') }}" class="btn btn-outline-primary">
         <i class="ti ti-archive icon mx-0"></i>
       </a>

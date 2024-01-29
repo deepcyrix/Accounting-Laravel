@@ -75,17 +75,17 @@
             <!-- Start of Index Actions -->
             <span class="text-nowrap">
               @if($record->status == 'active')
-              @can('update budgetallocations')
+              @can('update budget-allocations')
               <a class="me-1 update-record" href="{{ route('portal.budget-allocations.edit', ['id' => encrypt($record->code), 'type' => $record->frequency]) }}"><i class="ti ti-edit"></i>
               </a>
               @endcan
               @endif
-              @can('delete budgetallocations')
+              @can('delete budget-allocations')
               <a class="delete-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.budget-allocations.destroy', $record->id) }}"><i class="ti ti-trash"></i>
               </a>
               @endcan
             </span>
-            @can('view budgetallocations')
+            @can('view budget-allocations')
             <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
               <i class="ti ti-dots-vertical"></i>
             </a>
@@ -101,7 +101,7 @@
             @else
             <!--Start of Archive Actions -->
             <span class="text-nowrap">
-              @can('restore budgetallocations')
+              @can('restore budget-allocations')
               <a class="me-1 delete-record" href="javascript:void(0);"
                 data-url="{{ route('portal.budget-allocations.forceDelete', $record->id) }}"
                 data-bs-toggle="modal" data-bs-target="#entity-delete"
@@ -109,7 +109,7 @@
                 <i class="ti ti-trash icon"></i>
               </a>
               @endcan
-              @can('permanent-delete budgetallocations')
+              @can('permanent-delete budget-allocations')
               <a class="me-1 restore-record" href="javascript:void(0);"
                 data-url="{{ route('portal.budget-allocations.restore', $record->id) }}"
                 data-bs-toggle="modal" data-bs-target="#entity-restore"

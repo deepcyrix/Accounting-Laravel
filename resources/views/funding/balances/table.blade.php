@@ -24,11 +24,11 @@
           <td class="text-center">{{ $balance->created_at?->diffForHumans() }}</td>
           <td class="text-center">
             <span class="text-nowrap">
-              @can('update fundaccounts')
+              @can('update fund-accounts')
               <a class="me-1 update-record" data-id="{{ $balance->id }}" data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
               </a>
               @endcan
-              @can('delete fundaccounts')
+              @can('delete fund-accounts')
               {{-- <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route(userside().'.fund-balances.destroy', $balance->id) }}"><i class="ti ti-trash"></i>
               </a> --}}
               @endcan

@@ -42,10 +42,6 @@
                     <h4>Invoice To: </h4>
                       </div>
                   <div class="col-md-8">
-                    {{-- @include('_partials.forms.fields.customers-dropdown') --}}
-                    {{-- <input type="hidden" name="customer_id" id="customer_id" value="{{ $invoice->customer_id }}"> --}}
-                    {{-- {{ $invoice->customer->entry }} --}}
-                    {{-- @include('_partials.displays.customer-info', ['customer' => $invoice->customer]) --}}
                     @include('_partials.forms.fields.customers-dropdown')
                   </div>
                 </div>
@@ -61,7 +57,7 @@
                       <span class="fw-normal">Invoice Date:</span>
                     </dt>
                     <dd class="col-sm-6 d-flex justify-content-md-end">
-                      <div class="w-100{{-- w-px-150 --}}">
+                      <div class="w-100">
                         <input type="date" name="inv_date" class="form-control" value="{{ date('Y-m-d') }}" />
                       </div>
                     </dd>
@@ -866,7 +862,7 @@
               <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
             </div>
             `;
-            $('#alert-con').append(warning);            
+            $('#alert-con').append(warning);
          }
         } else {
           var errorToast = `
@@ -882,7 +878,7 @@
                 <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
             </div>
           `;
-          $('#alert-con').append(errorToast);  
+          $('#alert-con').append(errorToast);
         }
       }
 
@@ -919,7 +915,7 @@
               <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
             </div>
             `;
-            $('#alert-con').append(warning);           
+            $('#alert-con').append(warning);
           }
         } else {
           var errorToast = `
@@ -935,7 +931,7 @@
                 <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
             </div>
           `;
-          $('#alert-con').append(errorToast);          
+          $('#alert-con').append(errorToast);
         }
       }
 
@@ -945,7 +941,7 @@
         document.getElementById("success-msg").innerHTML = response.message;
         setTimeout(function() {
           alert.classList.add('fade-out');
-        }, 1100);            
+        }, 1100);
         document.getElementById('invoice-form').reset()
       }
       self.clearSelection = function() {

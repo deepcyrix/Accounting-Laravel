@@ -11,6 +11,6 @@ class AgingReportPolicy
 
     public function viewAny(User $user): bool
     {
-        return $user->hasPermissionTo('list agingreports');
+        return $user->hasPermissionTo('list aging-reports');
     }
 }

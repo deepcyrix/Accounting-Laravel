@@ -33,11 +33,11 @@
           <td class="text-center">{{ $bankAccount->created_at?->diffForHumans() }}</td>
           <td class="text-center">
             <span class="text-nowrap">
-              @can('update bankaccounts')
+              @can('update bank-accounts')
               <a class="me-1 update-record" data-id="{{ $bankAccount->id }}" data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
               </a>
               @endcan
-              @can('delete bankaccounts')
+              @can('delete bank-accounts')
               <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route(userside().'.bank-accounts.destroy', $bankAccount->id) }}"><i class="ti ti-trash"></i>
               </a>
               @endcan
@@ -46,16 +46,16 @@
               <i class="ti ti-dots-vertical"></i>
             </a>
             <ul class="dropdown-menu dropdown-menu-end">
-              @can('view banktransactions')
+              @can('view bank-transactions')
               <li><a class="dropdown-item" href="{{ route(userside(). '.bank-transactions.index', encrypt($bankAccount->id)) }}"><i class="ti ti-file-report me-1"></i>View Transactions</a></li>
               @endcan
-              @can('view banktransactions')
+              @can('view bank-transactions')
               <li><a class="dropdown-item" href="{{ route(userside(). '.bank-balances.index', encrypt($bankAccount->id)) }}"><i class="ti ti-file-report me-1"></i>Balance History</a></li>
               @endcan
               <li>
                 <hr class="dropdown-divider">
               </li>
-              @can('update bankaccounts')
+              @can('update bank-accounts')
               <li>
                 <form action="{{ route(userside(). '.bank-accounts.toggleActive', encrypt($bankAccount->id)) }}" id="toggle-redirect" method="post">
                   @csrf

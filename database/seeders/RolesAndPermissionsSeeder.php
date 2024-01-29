@@ -37,8 +37,8 @@ class RolesAndPermissionsSeeder extends Seeder
         Permission::create(['name' => 'update company']);
 
         //Reports
-        Permission::create(['name' => 'view cash-position']);
-        Permission::create(['name' => 'view rolling-cash']);
+        Permission::create(['name' => 'view cash-positions']);
+        Permission::create(['name' => 'view rolling-cash-forecasts']);
         Permission::create(['name' => 'view aging-report']);
         Permission::create(['name' => 'export aging-report']);
         Permission::create(['name' => 'view arc-report']);

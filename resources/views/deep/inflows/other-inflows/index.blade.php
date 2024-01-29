@@ -15,19 +15,19 @@
   <div class="col-auto ms-auto">
     <div class="btn-list">
       @include('_partials.forms.search')
-      @can('create otherinflows')
+      @can('create other-inflows')
       @include('_particles.oi-multi-new', ['side' => 'deep'])
       {{-- <a href="{{ route('deep.other-inflows.create') }}" class="btn btn-primary store-record">
         <i class="ti ti-plus icon"></i>
         New
       </a> --}}
       @endcan
-      @canany(['batch-delete otherinflows','export otherinflows'])
+      @canany(['batch-delete other-inflows','export other-inflows'])
       @include('_partials.drop-actions', ['xlxs' => route('portal.reports.others-xlsx')])
       @endcanany
       <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon mx-0"></i>
       </a>
-      @canany(['delete otherinflows','restore otherinflows','permanent-delete otherinflows'])
+      @canany(['delete other-inflows','restore other-inflows','permanent-delete other-inflows'])
       <a href="{{ route('deep.other-inflows.archives') }}" class="btn btn-outline-primary" id="archive-btn">
         <i class="ti ti-archive icon mx-0"></i>
       </a>
