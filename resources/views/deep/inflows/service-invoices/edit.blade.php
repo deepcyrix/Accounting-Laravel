@@ -204,14 +204,14 @@
                       <span class="w-px-100">Subtotal Amount</span>
                       <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(grandSubtotal())'></span>
                     </div>
-                    @if($invoice->firstDiscount)
+                    {{-- @if($invoice->firstDiscount) --}}
                       <div class="d-flex align-items-center mb-2">
                         <input type="hidden" name="invDiscount" data-bind='value: invDiscount' value="{{ $invoice->discount  }}">
                         <span class="me-2">Discount</span>
                         <div class="input-group w-50">
-                          <input type="text" id="discount-amt" name="discountAmt" class="form-control" aria-label="Discount input" data-bind='textInput: discountAmt, valueUpdate: "afterkeydown", event: {input: updateDiscountAmt}' value="{{ $invoice->firstDiscount->amount }}">
+                          <input type="text" id="discount-amt" name="discountAmt" class="form-control" aria-label="Discount input" data-bind='textInput: discountAmt, valueUpdate: "afterkeydown", event: {input: updateDiscountAmt}' value="{{ $invoice->firstDiscount?->amount }}">
                           <button id="btn-discount" type="button" class="btn dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" style="height:36px;">%</button>
-                          <input type="hidden" name="discountType" id="discount-type" value="{{ $invoice->firstDiscount->type }}" data-bind='value: discountType, valueUpdate: "afterkeydown"'>
+                          <input type="hidden" name="discountType" id="discount-type" value="{{ $invoice->firstDiscount?->type }}" data-bind='value: discountType, valueUpdate: "afterkeydown"'>
                           <div class="dropdown-menu">
                             <a class="dropdown-item" onclick="changeDiscountType('%')">%</a>
                             <a class="dropdown-item" onclick="changeDiscountType('Amount')">Amount</a>
@@ -219,7 +219,7 @@
                         </div>
                         <span class="align-items-center fw-semibold ms-auto text-red text-end">- <span data-bind='text: formatCurrency(invDiscount())'>0.00</span></span>
                       </div>
-                    @endif
+                    {{-- @endif --}}
                     <div class="d-flex justify-content-between mb-2">
                       <input type="hidden" name="vatable" data-bind='value: vaTable()'>
                       <span class="w-px-100">VAT Sales</span>
