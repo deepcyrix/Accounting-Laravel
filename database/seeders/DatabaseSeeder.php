@@ -37,8 +37,6 @@ class DatabaseSeeder extends Seeder
         $file->cleanDirectory('storage/app/avatars');
         $file->cleanDirectory('storage/app/logos');
 
-        // $this->call(TestAccountsSeeder::class);
-
         $this->command->info('done seeding..');
     }
 }

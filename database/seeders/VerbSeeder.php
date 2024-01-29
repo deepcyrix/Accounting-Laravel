@@ -26,5 +26,6 @@ class VerbSeeder extends Seeder
         Verb::create(['name' => 'batch-delete']);
         Verb::create(['name' => 'batch-restore']);
         Verb::create(['name' => 'batch-permanent-delete']);
+        Verb::create(['name' => 'print']);
     }
 }

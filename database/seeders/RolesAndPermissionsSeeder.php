@@ -36,6 +36,14 @@ class RolesAndPermissionsSeeder extends Seeder
         Permission::create(['name' => 'view company']);
         Permission::create(['name' => 'update company']);
 
+        //Reports
+        Permission::create(['name' => 'view cash position']);
+        Permission::create(['name' => 'view rolling cash']);
+        Permission::create(['name' => 'view aging report']);
+        Permission::create(['name' => 'export aging report']);
+        Permission::create(['name' => 'view arc report']);
+        Permission::create(['name' => 'view overpayments']);
+
         // create roles and assign created permissions
         $admin = Role::create(['name' => 'Administrator', 'active_organization_id' => null]);
         setPermissionsTeamId(1);
