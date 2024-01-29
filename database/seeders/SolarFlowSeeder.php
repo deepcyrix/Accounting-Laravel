@@ -36,7 +36,7 @@ class SolarFlowSeeder extends Seeder
         // Delete permissions based on module names
         Permission::where(function ($query) use ($modules) {
             foreach ($modules as $module) {
-                $query->orWhere('name', 'like', '%' . strtolower(Str::slug(Str::plural($moduleName), '-')));
+                $query->orWhere('name', 'like', '%' . strtolower(Str::slug(Str::plural($module), '-')));
             }
         })->delete();
 

@@ -14,6 +14,7 @@ class BankAccount extends AbstractWidget
         $total = BankingBankAccount::organizationWide()->count();
         $active = BankingBankAccount::organizationWide()->active()->count();
         $inactive = BankingBankAccount::organizationWide()->inactive()->count();
+        $closed = BankingBankAccount::organizationWide()->closed()->count();
 
         $primaryCurrency = BankingBankAccount::organizationWide()
             ->whereCurrencyId(auser()->organization?->currency?->id)
@@ -30,6 +31,7 @@ class BankAccount extends AbstractWidget
             'total' => $total,
             'active' => $active,
             'inactive' => $inactive,
+            'closed' => $closed,
             'primary' => $primaryCurrency,
             'secondary' => $secondaryCurrency,
         ]);
