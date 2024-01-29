@@ -6,7 +6,7 @@ use App\Models\Inflows\SalesOrder;
 use App\Models\User;
 use Illuminate\Auth\Access\HandlesAuthorization;
 
-class SalesOrderPolicy
+class JobOrderPolicy
 {
     use HandlesAuthorization;
 
