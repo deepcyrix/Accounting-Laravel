@@ -15,7 +15,7 @@
       </span>
       <div class="d-flex flex-column">
         {{ auser()->full_name }}
-        <span class="text-muted">Admin</span>
+        <span class="text-muted">{{  auser()->bio }}</span>
       </div>
     </div>
     <a href="{{ route('account.profile') }}" class="dropdown-item {{ activeMenu('account.profile') }} ps-3"><i class="ti ti-settings me-1"></i>My Account</a>
