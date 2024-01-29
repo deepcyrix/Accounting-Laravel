@@ -56,17 +56,17 @@
                       <li class="list-group-item">
                         <div class="checkbox">
                           <input type="checkbox" id="module" class="form-check-input module-chk">
-                          <a data-bs-toggle="collapse" href=".verbs{{ pluralize($module->name) }}" data-cy="{{ 'module-' . $module->name }}">
+                          <a data-bs-toggle="collapse" href=".verbs{{ kebize($module->name) }}" data-cy="{{ 'module-' . $module->name }}">
                             <label>{{$module->name}}</label>
                           </a>
                         </div>
                         <div class="row">
                           <div class="col-md-4">
-                            <ul class="list-group-flush collapse verbs{{ pluralize($module->name) }}">
+                            <ul class="list-group-flush collapse verbs{{ kebize($module->name) }}">
                               @foreach($module->verbs->take($module->verbs->count()/3) as $verb)
                               <li class="list-group-item">
                                 <div class="checkbox">
-                                  <input type="checkbox" id="{{ $module->name . '.' .$verb->name }}" name="permissions[]" value="{{ $verb->name . ' ' . pluralize($module->name) }}" class="form-check-input" data-cy="{{ 'perms-'. $verb->name . ' ' . pluralize($module->name) }}">
+                                  <input type="checkbox" id="{{ $module->name . '.' .$verb->name }}" name="permissions[]" value="{{ $verb->name . ' ' . kebize($module->name) }}" class="form-check-input" data-cy="{{ 'perms-'. $verb->name . ' ' . kebize($module->name) }}">
                                   <label for="{{ $module->name . '.' .$verb->name }}">{{ $verb->name }}</label>
                                 </div>
                               </li>
@@ -74,11 +74,11 @@
                             </ul>
                           </div>
                           <div class="col-md-4">
-                            <ul class="list-group-flush collapse verbs{{ pluralize($module->name) }}" style="padding-left: 10px;">
+                            <ul class="list-group-flush collapse verbs{{ kebize($module->name) }}" style="padding-left: 10px;">
                               @foreach($module->verbs->slice($module->verbs->count()/3, $module->verbs->count()/3) as $verb)
                               <li class="list-group-item">
                                 <div class="checkbox">
-                                  <input type="checkbox" id="{{ $module->name . '.' .$verb->name }}" name="permissions[]" value="{{ $verb->name . ' ' . pluralize($module->name) }}" class="form-check-input" data-cy="{{ 'perms-'. $verb->name . ' ' . pluralize($module->name) }}">
+                                  <input type="checkbox" id="{{ $module->name . '.' .$verb->name }}" name="permissions[]" value="{{ $verb->name . ' ' . kebize($module->name) }}" class="form-check-input" data-cy="{{ 'perms-'. $verb->name . ' ' . kebize($module->name) }}">
                                   <label for="{{ $module->name . '.' .$verb->name }}">{{ $verb->name }}</label>
                                 </div>
                               </li>
@@ -86,11 +86,11 @@
                             </ul>
                           </div>
                           <div class="col-md-4">
-                            <ul class="list-group-flush collapse verbs{{ pluralize($module->name) }}" style="padding-left: 10px;">
+                            <ul class="list-group-flush collapse verbs{{ kebize($module->name) }}" style="padding-left: 10px;">
                               @foreach($module->verbs->slice($module->verbs->count()*2/3) as $verb)
                               <li class="list-group-item">
                                 <div class="checkbox">
-                                  <input type="checkbox" id="{{ $module->name . '.' .$verb->name }}" name="permissions[]" value="{{ $verb->name . ' ' . pluralize($module->name) }}" class="form-check-input" data-cy="{{ 'perms-'. $verb->name . ' ' . pluralize($module->name) }}">
+                                  <input type="checkbox" id="{{ $module->name . '.' .$verb->name }}" name="permissions[]" value="{{ $verb->name . ' ' . kebize($module->name) }}" class="form-check-input" data-cy="{{ 'perms-'. $verb->name . ' ' . kebize($module->name) }}">
                                   <label for="{{ $module->name . '.' .$verb->name }}">{{ $verb->name }}</label>
                                 </div>
                               </li>
@@ -108,17 +108,17 @@
                       <li class="list-group-item">
                         <div class="checkbox">
                           <input type="checkbox" id="module" class="form-check-input module-chk">
-                          <a data-bs-toggle="collapse" href=".verbs{{ pluralize($module->name) }}" data-cy="{{ 'module-' . $module->name }}">
+                          <a data-bs-toggle="collapse" href=".verbs{{ kebize($module->name) }}" data-cy="{{ 'module-' . $module->name }}">
                             <label>{{$module->name}}</label>
                           </a>
                         </div>
                         <div class="row">
                           <div class="col-md-4">
-                            <ul class="list-group-flush collapse verbs{{ pluralize($module->name) }}">
+                            <ul class="list-group-flush collapse verbs{{ kebize($module->name) }}">
                               @foreach($module->verbs->take($module->verbs->count()/3) as $verb)
                               <li class="list-group-item">
                                 <div class="checkbox">
-                                  <input type="checkbox" id="{{ $module->name . '.' .$verb->name }}" name="permissions[]" value="{{ $verb->name . ' ' . pluralize($module->name) }}" class="form-check-input" data-cy="{{ 'perms-'. $verb->name . ' ' . pluralize($module->name) }}">
+                                  <input type="checkbox" id="{{ $module->name . '.' .$verb->name }}" name="permissions[]" value="{{ $verb->name . ' ' . kebize($module->name) }}" class="form-check-input" data-cy="{{ 'perms-'. $verb->name . ' ' . kebize($module->name) }}">
                                   <label for="{{ $module->name . '.' .$verb->name }}">{{ $verb->name }}</label>
                                 </div>
                               </li>
@@ -126,11 +126,11 @@
                             </ul>
                           </div>
                           <div class="col-md-4">
-                            <ul class="list-group-flush collapse verbs{{ pluralize($module->name) }}" style="padding-left: 10px;">
+                            <ul class="list-group-flush collapse verbs{{ kebize($module->name) }}" style="padding-left: 10px;">
                               @foreach($module->verbs->slice($module->verbs->count()/3, $module->verbs->count()/3) as $verb)
                               <li class="list-group-item">
                                 <div class="checkbox">
-                                  <input type="checkbox" id="{{ $module->name . '.' .$verb->name }}" name="permissions[]" value="{{ $verb->name . ' ' . pluralize($module->name) }}" class="form-check-input" data-cy="{{ 'perms-'. $verb->name . ' ' . pluralize($module->name) }}">
+                                  <input type="checkbox" id="{{ $module->name . '.' .$verb->name }}" name="permissions[]" value="{{ $verb->name . ' ' . kebize($module->name) }}" class="form-check-input" data-cy="{{ 'perms-'. $verb->name . ' ' . kebize($module->name) }}">
                                   <label for="{{ $module->name . '.' .$verb->name }}">{{ $verb->name }}</label>
                                 </div>
                               </li>
@@ -138,11 +138,11 @@
                             </ul>
                           </div>
                           <div class="col-md-4">
-                            <ul class="list-group-flush collapse verbs{{ pluralize($module->name) }}" style="padding-left: 10px;">
+                            <ul class="list-group-flush collapse verbs{{ kebize($module->name) }}" style="padding-left: 10px;">
                               @foreach($module->verbs->slice($module->verbs->count()*2/3) as $verb)
                               <li class="list-group-item">
                                 <div class="checkbox">
-                                  <input type="checkbox" id="{{ $module->name . '.' .$verb->name }}" name="permissions[]" value="{{ $verb->name . ' ' . pluralize($module->name) }}" class="form-check-input" data-cy="{{ 'perms-'. $verb->name . ' ' . pluralize($module->name) }}">
+                                  <input type="checkbox" id="{{ $module->name . '.' .$verb->name }}" name="permissions[]" value="{{ $verb->name . ' ' . kebize($module->name) }}" class="form-check-input" data-cy="{{ 'perms-'. $verb->name . ' ' . kebize($module->name) }}">
                                   <label for="{{ $module->name . '.' .$verb->name }}">{{ $verb->name }}</label>
                                 </div>
                               </li>

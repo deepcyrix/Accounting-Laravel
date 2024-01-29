@@ -11,61 +11,61 @@ class RollingCashPolicy
 
     public function viewAny(User $user): bool
     {
-        return $user->hasPermissionTo('list rollingcashforecasts');
+        return $user->hasPermissionTo('list rolling-cash-forecasts');
     }
 
     public function view(User $user): bool
     {
-        return $user->hasPermissionTo('view rollingcashforecasts');
+        return $user->hasPermissionTo('view rolling-cash-forecasts');
     }
 
     public function create(User $user): bool
     {
-        return $user->hasPermissionTo('create rollingcashforecasts');
+        return $user->hasPermissionTo('create rolling-cash-forecasts');
     }
 
     public function update(User $user): bool
     {
-        return $user->hasPermissionTo('update rollingcashforecasts');
+        return $user->hasPermissionTo('update rolling-cash-forecasts');
     }
 
     public function delete(User $user): bool
     {
-        return $user->hasPermissionTo('delete rollingcashforecasts');
+        return $user->hasPermissionTo('delete rolling-cash-forecasts');
     }
 
     public function forceDelete(User $user): bool
     {
-        return $user->hasPermissionTo('permanent-delete rollingcashforecasts');
+        return $user->hasPermissionTo('permanent-delete rolling-cash-forecasts');
     }
 
     public function deleteAny(User $user): bool
     {
-        return $user->hasPermissionTo('batch-delete rollingcashforecasts');
+        return $user->hasPermissionTo('batch-delete rolling-cash-forecasts');
     }
 
     public function forceDeleteAny(User $user): bool
     {
-        return $user->hasPermissionTo('batch-permanent-delete rollingcashforecasts');
+        return $user->hasPermissionTo('batch-permanent-delete rolling-cash-forecasts');
     }
 
     public function restore(User $user): bool
     {
-        return $user->hasPermissionTo('restore rollingcashforecasts');
+        return $user->hasPermissionTo('restore rolling-cash-forecasts');
     }
 
     public function restoreAny(User $user): bool
     {
-        return $user->hasPermissionTo('batch-restore rollingcashforecasts');
+        return $user->hasPermissionTo('batch-restore rolling-cash-forecasts');
     }
 
     public function import(User $user): bool
     {
-        return $user->hasPermissionTo('import rollingcashforecasts');
+        return $user->hasPermissionTo('import rolling-cash-forecasts');
     }
 
     public function export(User $user): bool
     {
-        return $user->hasPermissionTo('export rollingcashforecasts');
+        return $user->hasPermissionTo('export rolling-cash-forecasts');
     }
 }

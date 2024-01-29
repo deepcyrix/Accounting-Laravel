@@ -349,6 +349,13 @@ function pluralize($entity)
     return strtolower(Str::studly(Str::plural($entity)));
 }
 
+function kebize($entity)
+{
+    return strtolower(Str::slug(Str::plural($entity), '-'));
+}
+
+
+
 /**
  * @param string $str
  * @return string

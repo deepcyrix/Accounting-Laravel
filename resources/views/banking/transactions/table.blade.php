@@ -84,14 +84,14 @@
           <td class="text-end">{{ format2Dec($item->vat_output) }}</td>
           <td>{{ $item->created_at?->diffForHumans() }}</td>
           <td>
-            @can('update banktransactions')
+            @can('update bank-transactions')
             <span class="text-nowrap">
               <a class="me-1 edit-record" data-bs-toggle="offcanvas" href="#addBankTrans" data-id="{{ $item->vaultInCode }}">
                 <i class="ti ti-edit"></i>
               </a>
             </span>
             @endcan
-            @can('delete banktransactions')
+            @can('delete bank-transactions')
             <a class="delete-record me-1" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route(userside(). '.bank-transactions.destroy', $item->id)}}"><i class="ti ti-trash"></i></a></span>
             @endcan
           </td>

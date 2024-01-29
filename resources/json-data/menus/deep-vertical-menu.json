@@ -6,7 +6,7 @@
       "name": "Home",
       "slug": "deep.home",
       "icon": "home",
-      "permission": "view dashboard area"
+      "permission": "view dashboard-area"
     },
     {
       "type": "navheader",
@@ -152,7 +152,7 @@
     {
       "type": "navheader",
       "navheader": "System",
-      "permission": "view system area"
+      "permission": "view system-area"
     },
     {
       "type": "",

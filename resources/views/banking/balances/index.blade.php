@@ -13,7 +13,7 @@
   <div class="col-auto ms-auto">
     <div class="btn-list">
       @include('_partials.forms.search')
-      @can('create bankaccounts')
+      @can('create bank-accounts')
         <a data-bs-toggle="modal" href="#modal-confirm-beb" role="button"
         href="#" class="btn btn-warning store-record">
         <i class="ti ti-refresh-alert icon"></i>

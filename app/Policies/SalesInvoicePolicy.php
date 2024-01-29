@@ -18,7 +18,7 @@ class SalesInvoicePolicy
      */
     public function viewAny(User $user)
     {
-        return $user->hasPermissionTo('list salesinvoices');
+        return $user->hasPermissionTo('list sales-invoices');
     }
 
     /**
@@ -30,7 +30,7 @@ class SalesInvoicePolicy
      */
     public function view(User $user, Invoice $invoice)
     {
-        return $user->hasPermissionTo('view salesinvoices');
+        return $user->hasPermissionTo('view sales-invoices') && $invoice->category === 'sales';
     }
 
     /**
@@ -41,7 +41,7 @@ class SalesInvoicePolicy
      */
     public function create(User $user)
     {
-        return $user->hasPermissionTo('create salesinvoices');
+        return $user->hasPermissionTo('create sales-invoices');
     }
 
     /**
@@ -53,7 +53,7 @@ class SalesInvoicePolicy
      */
     public function update(User $user, Invoice $invoice)
     {
-        return $user->hasPermissionTo('update salesinvoices');
+        return $user->hasPermissionTo('update sales-invoices') && $invoice->category === 'sales';
     }
 
     /**
@@ -65,7 +65,7 @@ class SalesInvoicePolicy
      */
     public function delete(User $user, Invoice $invoice)
     {
-        return $user->hasPermissionTo('delete salesinvoices');
+        return $user->hasPermissionTo('delete sales-invoices') && $invoice->category === 'sales';
     }
 
     /**
@@ -77,7 +77,7 @@ class SalesInvoicePolicy
      */
     public function archive(User $user)
     {
-        return $user->hasPermissionTo('delete salesinvoices');
+        return $user->hasPermissionTo('delete sales-invoices');
     }
 
     /**
@@ -89,7 +89,7 @@ class SalesInvoicePolicy
      */
     public function deleteAny(User $user)
     {
-        return $user->hasPermissionTo('batch-delete salesinvoices');
+        return $user->hasPermissionTo('batch-delete sales-invoices');
     }
 
     /**
@@ -101,7 +101,7 @@ class SalesInvoicePolicy
      */
     public function restore(User $user, Invoice $invoice)
     {
-        return $user->hasPermissionTo('restore salesinvoices');
+        return $user->hasPermissionTo('restore sales-invoices') && $invoice->category === 'sales';
     }
 
     /**
@@ -113,7 +113,7 @@ class SalesInvoicePolicy
      */
     public function restoreAny(User $user)
     {
-        return $user->hasPermissionTo('batch-restore salesinvoices');
+        return $user->hasPermissionTo('batch-restore sales-invoices');
     }
 
     /**
@@ -125,11 +125,11 @@ class SalesInvoicePolicy
      */
     public function forceDelete(User $user, Invoice $invoice)
     {
-        return $user->hasPermissionTo('permanent-delete salesinvoices');
+        return $user->hasPermissionTo('permanent-delete sales-invoices') && $invoice->category === 'sales';
     }
 
     public function forceDeleteAny(User $user)
     {
-        return $user->hasPermissionTo('batch-permanent-delete salesinvoices');
+        return $user->hasPermissionTo('batch-permanent-delete sales-invoices');
     }
 }

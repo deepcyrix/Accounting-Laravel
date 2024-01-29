@@ -262,13 +262,13 @@
                 <button type="button" class="btn btn-outline-primary mx-1" id="filter-btn">
                   <i class="ti ti-filter icon me-0"></i>
                 </button>
-                @can('export banktransactions')
+                @can('export bank-transactions')
                   {{-- <a class="btn btn-outline-primary mx-1" href="{{ route(userside(). '.reports.transactions-xlsx') }}"> --}}
                   <a data-bs-toggle="modal" data-bs-target="#entity-export" class="btn btn-outline-primary mx-1">
                     <i class="ti ti-database-export me-1"></i> Export
                   </a>
                 @endcan
-                @can('import banktransactions')
+                @can('import bank-transactions')
                   <a data-bs-toggle="modal" data-bs-target="#entity-import" class="btn btn-outline-primary mx-1">
                     <i class="ti ti-database-import me-1"></i> Import
                   </a>
@@ -296,7 +296,7 @@
                   </form>
                 </div>
                 {{-- END OF SEARCH COMPONENT --}}
-                @can('create banktransactions')
+                @can('create bank-transactions')
                 <div class="dropdown mx-1">
                   <button class="btn btn-outline-primary dropdown-toggle" data-bs-boundary="viewport" data-bs-toggle="dropdown">
                     <i class="ti ti-plus me-1"></i> Create Entry
@@ -311,7 +311,7 @@
                   </div>
                 </div>
                 @endcan
-                @canany(['export banktransactions', 'batch-delete banktransactions'])
+                @canany(['export bank-transactions', 'batch-delete bank-transactions'])
                 <div class="dropdown mx-1">
                   <button class="btn btn-outline-primary dropdown-toggle" data-bs-boundary="viewport" data-bs-toggle="dropdown">
                     <i class="ti ti-command me-1"></i> Bulk Actions

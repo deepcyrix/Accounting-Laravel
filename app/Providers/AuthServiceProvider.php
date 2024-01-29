@@ -7,6 +7,11 @@ use App\Policies\ArcReportPolicy;
 use App\Policies\CashPositionPolicy;
 use App\Policies\OverpaymentPolicy;
 use App\Policies\RollingCashPolicy;
+use App\Policies\SalesOrderPolicy;
+use App\Policies\JobOrderPolicy;
+use App\Policies\SalesInvoicePolicy;
+use App\Policies\ServiceInvoicePolicy;
+use App\Policies\ProgressBillingInvoicePolicy;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
 use Illuminate\Support\Facades\Gate;
 
@@ -19,6 +24,11 @@ class AuthServiceProvider extends ServiceProvider
      */
     protected $policies = [
         'App\Models\Inflows\AcknowledgementReceipt' => 'App\Policies\AckReceiptPolicy',
+        SalesOrderPolicy::class => SalesOrderPolicy::class,
+        JobOrderPolicy::class => JobOrderPolicy::class,
+        SalesInvoicePolicy::class => SalesInvoicePolicy::class,
+        ServiceInvoicePolicy::class => ServiceInvoicePolicy::class,
+        ProgressBillingInvoicePolicy::class => ProgressBillingInvoicePolicy::class,
         CashPositionPolicy::class => CashPositionPolicy::class,
         RollingCashPolicy::class => RollingCashPolicy::class,
         AgingReportPolicy::class => AgingReportPolicy::class,

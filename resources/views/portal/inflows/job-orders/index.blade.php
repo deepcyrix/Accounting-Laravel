@@ -14,18 +14,18 @@
   <div class="col-auto ms-auto">
     <div class="btn-list">
       @include('_partials.forms.search')
-      @can('create salesorders')
+      @can('create job-orders')
       <a href="{{ route(userside(). '.job-orders.create') }}" id="create-btn" class="btn btn-primary store-record">
         <i class="ti ti-plus icon"></i>
         New
       </a>
       @endcan
-      @canany(['batch-delete salesorders','export salesorders'])
+      @canany(['batch-delete job-orders','export job-orders'])
       @include('_partials.drop-actions', ['xlxs' => route(userside(). '.reports.sales-xlsx')])
       @endcanany
       <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon mx-0"></i>
       </a>
-      @canany(['delete salesorders','restore salesorders','permanent-delete salesorders'])
+      @canany(['delete job-orders','restore job-orders','permanent-delete job-orders'])
       <a id="archive-btn" href="{{ route(userside(). '.job-orders.archives') }}" id="archive-btn" class="btn btn-outline-primary">
         <i class="ti ti-archive icon mx-0"></i>
       </a>

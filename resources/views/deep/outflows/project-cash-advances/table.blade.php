@@ -91,18 +91,18 @@
             @if(!$advanceEntry->deleted_at)
               <span class="text-nowrap">
                 @if($advanceEntry->status == 'draft')
-                  @can('update projectcashadvances')
+                  @can('update project-cash-advances')
                   <a href="{{ route('deep.project-cash-advances.edit', encrypt($advanceEntry->code)) }}" class="me-1">
                     <i class="ti ti-edit"></i>
                   </a>
                   @endcan
                 @endif
-                @can('delete projectcashadvances')
+                @can('delete project-cash-advances')
                 <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('deep.project-cash-advances.destroy', $advanceEntry->id) }}"><i class="ti ti-trash"></i>
                 </a>
                 @endcan
               </span>
-              @can('view projectcashadvances')
+              @can('view project-cash-advances')
               <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
                 <i class="ti ti-dots-vertical"></i>
               </a>
@@ -116,7 +116,7 @@
               @endcan
             @else
               <span class="text-nowrap">
-                @can('restore projectcashadvances')
+                @can('restore project-cash-advances')
                 <a class="me-1 restore-record" href="javascript:void(0);"
                   data-url="{{ route('deep.project-cash-advances.restore', $advanceEntry->id) }}"
                   data-bs-toggle="modal" data-bs-target="#entity-restore"
@@ -124,7 +124,7 @@
                   <i class="ti ti-repeat"></i>
                 </a>
                 @endcan
-                @can('permanent-delete projectcashadvances')
+                @can('permanent-delete project-cash-advances')
                 <a class="me-1 delete-record" href="javascript:void(0);"
                   data-url="{{ route('deep.project-cash-advances.forceDelete', $advanceEntry->id) }}"
                   data-bs-toggle="modal" data-bs-target="#entity-delete"

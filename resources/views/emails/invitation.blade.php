@@ -231,7 +231,7 @@
                               <table class="" cellspacing="0" cellpadding="0">
                                 <tr>
                                   <td valign="middle" align="center">
-                                      <span class="maxima-logo" style="background-image: url({{ asset('/assets/email-assets/maxima-logo.png') }})" ></span>
+                                      <span class="maxima-logo" style="background-image: url({{ asset('doi/assets/branding/maxima.png') }})" ></span>
                                   </td>
                                 </tr>
                               </table>

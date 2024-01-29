@@ -18,7 +18,7 @@ class ServiceItemPolicy
      */
     public function viewAny(User $user)
     {
-        return $user->hasPermissionTo('list serviceitems');
+        return $user->hasPermissionTo('list service-items');
     }
 
     /**
@@ -30,7 +30,7 @@ class ServiceItemPolicy
      */
     public function view(User $user, ServiceItem $serviceItem)
     {
-        return $user->hasPermissionTo('view serviceitems');
+        return $user->hasPermissionTo('view service-items');
     }
 
     /**
@@ -41,7 +41,7 @@ class ServiceItemPolicy
      */
     public function create(User $user)
     {
-        return $user->hasPermissionTo('create serviceitems');
+        return $user->hasPermissionTo('create service-items');
     }
 
     /**
@@ -53,7 +53,7 @@ class ServiceItemPolicy
      */
     public function update(User $user, ServiceItem $serviceItem)
     {
-        return $user->hasPermissionTo('update serviceitems');
+        return $user->hasPermissionTo('update service-items');
     }
 
     /**
@@ -65,12 +65,12 @@ class ServiceItemPolicy
      */
     public function delete(User $user, ServiceItem $serviceItem)
     {
-        return $user->hasPermissionTo('delete serviceitems');
+        return $user->hasPermissionTo('delete service-items');
     }
 
     public function deleteAny(User $user)
     {
-        return $user->hasPermissionTo('batch-delete serviceitems');
+        return $user->hasPermissionTo('batch-delete service-items');
     }
 
     /**
@@ -82,12 +82,12 @@ class ServiceItemPolicy
      */
     public function restore(User $user, ServiceItem $serviceItem)
     {
-        return $user->hasPermissionTo('restore serviceitems');
+        return $user->hasPermissionTo('restore service-items');
     }
 
     public function restoreAny(User $user)
     {
-        return $user->hasPermissionTo('batch-restore serviceitems');
+        return $user->hasPermissionTo('batch-restore service-items');
     }
 
     /**
@@ -99,11 +99,11 @@ class ServiceItemPolicy
      */
     public function forceDelete(User $user, ServiceItem $serviceItem)
     {
-        return $user->hasPermissionTo('permanent-delete serviceitems');
+        return $user->hasPermissionTo('permanent-delete service-items');
     }
 
     public function forceDeleteAny(User $user)
     {
-        return $user->hasPermissionTo('batch-permanent-delete serviceitems');
+        return $user->hasPermissionTo('batch-permanent-delete service-items');
     }
 }

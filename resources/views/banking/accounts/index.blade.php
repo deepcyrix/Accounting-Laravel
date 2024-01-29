@@ -14,14 +14,14 @@
   <div class="col-auto ms-auto">
     <div class="btn-list">
       @include('_partials.forms.search')
-      @can('create bankaccounts')
+      @can('create bank-accounts')
         <a data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd"
         href="#" class="btn btn-primary store-record">
         <i class="ti ti-plus me-1 icon"></i>
         New
         </a>
       @endcan
-      @canAny(['batch-delete bankaccounts', 'export bankaccounts'])
+      @canAny(['batch-delete bank-accounts', 'export bank-accounts'])
         @include('_partials.drop-actions', ['xlxs' => route(userside(). '.reports.bank-accounts-xlsx')])
       @endcan
     </div>
