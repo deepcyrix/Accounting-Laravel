@@ -104,7 +104,7 @@ style="border-collapse: collapse; margin: auto; background-color: #f8fafc">
             <tr>
               <td style="padding: 20px 0px !important; margin: auto">
                 <a href="#">
-                  <img src="{{ asset('doi/maxima-logo.png') }}"
+                  <img src="{{ asset('doi/assets/branding/maxima.png') }}"
                   alt="{{ env('APP_NAME') }} Logo" width="150" style="display: block; margin: 0 auto;">
                 </a>
               </td>
@@ -171,7 +171,7 @@ style="border-collapse: collapse; margin: auto; background-color: #f8fafc">
             <tr>
               <td style="padding: 30px 0 0 !important; margin: auto">
                 <a href="#">
-                  <img src="{{ asset('doi/maxima-logo.png') }}" alt="Prime Logo" width="140" style="display: block; margin: 0 auto;">
+                  <img src="{{ asset('doi/assets/branding/maxima.png') }}" alt="Prime Logo" width="140" style="display: block; margin: 0 auto;">
                 </a>
               </td>
             </tr>

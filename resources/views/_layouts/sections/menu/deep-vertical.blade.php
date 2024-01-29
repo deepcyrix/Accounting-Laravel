@@ -4,7 +4,7 @@
     {{-- Sidebar header starts --}}
     <div id="sidebar-header" class="d-flex align-items-center">
       <a href="/" class="navbar-brand navbar-brand-autodark">
-        <img src="{{ asset('doi/assets/branding/maxima-logo.png') }}" width="110" height="32" alt="Overflow" class="navbar-brand-image">
+        <img src="{{ asset('doi/assets/branding/maxima.png') }}" width="110" height="32" alt="{{ env('APP_NAME') }}" class="navbar-brand-image">
       </a>
       <a id="btn-closeSidebar" class="ms-auto">
         <i class="ti ti-chevrons-left"></i>
