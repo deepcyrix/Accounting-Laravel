@@ -67,18 +67,18 @@
               </li>
               @can('update bank-accounts')
               <li>
-                <form action="{{ route(userside() . '.bank-accounts.' . ($bankAccount->status == 'active' ? 'deactivate' : 'activate'), encrypt($bankAccount->id)) }}" id="toggle-redirect" method="post">
+                <form action="{{ route(userside() . '.bank-accounts.' . ($bankAccount->status == 'active' ? 'deactivate' : 'activate'), encrypt($bankAccount->id)) }}" id="toggle-redirect-{{ $bankAccount->id }}" method="post">
                   @csrf
                   @method('PATCH')
-                  <a href="javascript:void(0);" class="dropdown-item" style="color: {{ $bankAccount->status == 'active'? 'green':'red' }} !important;" onclick="$('#toggle-redirect').submit()"><i class="ti ti-file-symlink me-1"></i>{{ $bankAccount->status == 'active'? 'Deactivate': 'Reactivate' }} Account</a>
+                  <a href="javascript:void(0);" class="dropdown-item" style="color: {{ $bankAccount->status == 'active'? 'red':'green' }} !important;" onclick="$('#toggle-redirect-{{ $bankAccount->id }}').submit()"><i class="ti ti-file-symlink me-1"></i>{{ $bankAccount->status == 'active'? 'Deactivate': 'Reactivate' }} Account</a>
                 </form>
               </li>
               @if($bankAccount->status != 'closed')
               <li>
-                <form action="{{ route(userside(). '.bank-accounts.close', encrypt($bankAccount->id)) }}" id="toggle-redirectx" method="post">
+                <form action="{{ route(userside(). '.bank-accounts.close', encrypt($bankAccount->id)) }}" id="toggle-redirectx-{{ $bankAccount->id }}" method="post">
                   @csrf
                   @method('PATCH')
-                  <a href="javascript:void(0);" class="dropdown-item" style="color: red !important;" onclick="$('#toggle-redirectx').submit()"><i class="ti ti-file-symlink me-1"></i>Close Account</a>
+                  <a href="javascript:void(0);" class="dropdown-item" style="color: red !important;" onclick="$('#toggle-redirectx-{{ $bankAccount->id }}').submit()"><i class="ti ti-file-symlink me-1"></i>Close Account</a>
                 </form>
               </li>
               @endif
