@@ -17,10 +17,6 @@
       @include('_partials.forms.search')
       @can('create other-inflows')
       @include('_particles.oi-multi-new', ['side' => 'portal'])
-      {{-- <a href="{{ route('portal.other-inflows.create') }}" class="btn btn-primary store-record">
-        <i class="ti ti-plus icon"></i>
-        New
-      </a> --}}
       @endcan
       @canany(['batch-delete other-inflows','export other-inflows'])
       @include('_partials.drop-actions', ['xlxs' => route('portal.reports.others-xlsx')])

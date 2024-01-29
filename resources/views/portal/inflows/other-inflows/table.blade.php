@@ -4,7 +4,7 @@
       <thead>
         <tr>
           <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
-          <th class="dtheader">@sortablelink('code','OTID')<x-sorter/></th>
+          <th class="dtheader">@sortablelink('code','OIID')<x-sorter/></th>
           <th class="dtheader">@sortablelink('project_id','Project')<x-sorter/></th>
           <th class="dtheader">@sortablelink('status')<x-sorter/></th>
           <th class="dtheader">@sortablelink('description','Description')<x-sorter/></th>
@@ -23,7 +23,7 @@
           <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $record->id }}">
           </td>
           <td class="text-primary">
-            <a href="{{ route('portal.other-inflows.show', encrypt($record->code)) }}">{{ $record->code }}</a>
+            <a href="{{ route('portal.other-inflows.show', encrypt($record->code)) }}">OI{{ $record->code }}</a>
           </td>
           <td>{{ $record->project?->name }}</td>
           <td>
@@ -32,7 +32,7 @@
                 <span class="mt-2 badge badge-outline text-teal text-capitalize fw-normal fs-6 mb-2">Received</span>
                 @break
               @case('active')
-                <span class="mt-2 badge badge-outline text-lime text-capitalize fw-normal fs-6 mb-2">Active</span>
+                <span class="mt-2 badge badge-outline text-yellow text-capitalize fw-normal fs-6 mb-2">Ongoing</span>
                 @break
               @default
                 <span class="mt-2 badge badge-outline text-info text-capitalize fw-normal fs-6 mb-2">None</span>
