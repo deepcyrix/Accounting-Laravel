@@ -23,7 +23,7 @@
                   ])
                 </div>
               </div>
-              <!-- <div class="col-lg-12" id="corp-div" style="display: none;">
+              <div class="col-lg-12" id="corp-div" style="display: none;">
                 <div class="mb-3">
                   <label class="form-label required">Company Name</label>
                   <input type="text" class="form-control" name="company_name" placeholder="Please Enter Company Name" id="company_name" required>
@@ -31,7 +31,7 @@
                     'invalid' => 'enter company name'
                   ])
                 </div>
-              </div> -->
+              </div>
               <div class="col-lg-6 ind-div">
                 <div class="mb-3">
                   <label class="form-label required">First Name</label>
