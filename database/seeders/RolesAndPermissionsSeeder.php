@@ -26,22 +26,22 @@ class RolesAndPermissionsSeeder extends Seeder
 
         foreach ($entities as $entity) {
             foreach ($verbs as $verb) {
-                Permission::create(['name' => $verb . ' ' . strtolower(Str::studly($entity))]);
+                Permission::create(['name' => $verb . ' ' . strtolower(Str::slug(Str::plural($entity), '-'))]);
             }
         }
 
-        Permission::create(['name' => 'view dashboard area']);
-        Permission::create(['name' => 'view account area']);
-        Permission::create(['name' => 'view system area']);
+        Permission::create(['name' => 'view dashboard-area']);
+        Permission::create(['name' => 'view account-area']);
+        Permission::create(['name' => 'view system-area']);
         Permission::create(['name' => 'view company']);
         Permission::create(['name' => 'update company']);
 
         //Reports
-        Permission::create(['name' => 'view cash position']);
-        Permission::create(['name' => 'view rolling cash']);
-        Permission::create(['name' => 'view aging report']);
-        Permission::create(['name' => 'export aging report']);
-        Permission::create(['name' => 'view arc report']);
+        Permission::create(['name' => 'view cash-position']);
+        Permission::create(['name' => 'view rolling-cash']);
+        Permission::create(['name' => 'view aging-report']);
+        Permission::create(['name' => 'export aging-report']);
+        Permission::create(['name' => 'view arc-report']);
         Permission::create(['name' => 'view overpayments']);
 
         // create roles and assign created permissions
@@ -50,8 +50,6 @@ class RolesAndPermissionsSeeder extends Seeder
         $admin->givePermissionTo(Permission::all());
 
         $mgr = Role::create(['name' => 'Manager', 'active_organization_id' => 1]);
-        Permission::create(['name' => 'list cashadvances']);
-        $mgr->givePermissionTo(['list cashadvances']);
         $user = Role::create(['name' => 'User', 'active_organization_id' => 1]);
     }
 }

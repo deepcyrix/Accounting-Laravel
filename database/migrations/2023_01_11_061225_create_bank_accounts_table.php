@@ -23,7 +23,8 @@ return new class extends Migration {
             $table->string('currency_code')->nullable();
             $table->string('label')->nullable();
             $table->unsignedBigInteger('creator_id');
-            $table->boolean('is_active')->default(1);
+            // $table->boolean('is_active')->default(1);
+            $table->enum('status', ['active', 'inactive', 'closed']);
             $table->timestamps();
             $table->softDeletes();
         });

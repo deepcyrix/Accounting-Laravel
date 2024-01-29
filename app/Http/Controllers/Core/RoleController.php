@@ -103,6 +103,7 @@ class RoleController extends Controller
 
         $entities = Module::with('verbs')->get();
         $verbs = Verb::pluck('name');
+        dd($verbs);
         $organizations = Organization::all(['id', 'name']);
 
         $rolePermissions = DB::table('role_has_permissions')->where('role_has_permissions.role_id', $role->id)
