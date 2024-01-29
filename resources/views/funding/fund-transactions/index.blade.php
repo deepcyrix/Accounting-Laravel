@@ -219,7 +219,7 @@
       // == END
       // ======================================================================== -->
 
-    <div class="dip-link col-md-6 mb-3 d-flex align-items-stretch">
+    {{-- <div class="dip-link col-md-6 mb-3 d-flex align-items-stretch">
       <div class="card dip-item w-100">
         <div class="card-body d-flex flex-column">
           <div class="my-2 d-flex align-items-center">
@@ -229,7 +229,7 @@
           </div>
         </div>
       </div>
-    </div>
+    </div> --}}
     <div class="col-sm-12 mb-3">
       <div class="card">
         <div class="card-body">
@@ -309,7 +309,7 @@
                     <a class="dropdown-item" data-bs-target="#batch-delete" data-bs-toggle="modal">
                       <i class="ti ti-trash me-2"></i> Delete Selected
                     </a>
-                    <a
+                    {{-- <a
                       class="dropdown-item"
                       data-bs-target="#datePeriod"
                       data-bs-toggle="modal"
@@ -317,7 +317,7 @@
                       id="datePeriod_btn"
                       >
                       <i class="ti ti-calendar-plus me-2"></i> Upload by Date Period
-                    </a>
+                    </a> --}}
                     {{-- <a
                       class="dropdown-item"
                       data-bs-target="#bulk-export"
