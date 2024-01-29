@@ -146,13 +146,19 @@ class RollingCashController extends Controller
             $date = $dueDate;
         }
 
-        $paymentRequests = PaymentRequest::organizationWide()
+        $paymentRequests = collect();
+        $eloPaymentRequests = PaymentRequest::organizationWide()
             ->where('req_payment_date', '<=', end($rangeFromNow))
             ->whereHas('statusFlags', function ($query) {
                 $query->whereIn('name', ['Approved/Uploaded PDF', 'Closed']);
             })
             ->orderBy('req_payment_date')
             ->get();
+        foreach($eloPaymentRequests as $pr){
+            if($pr->currentStatus()->name != 'Closed'){
+                $paymentRequests->push($pr);
+            }
+        }
 
         $paymentRequestsByDueDate = $paymentRequests;
         $paymentRequestTotals = [];
