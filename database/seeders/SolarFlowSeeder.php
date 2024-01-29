@@ -20,7 +20,7 @@ class SolarFlowSeeder extends Seeder
      */
     public function run()
     {
-        $inflows = ['Sales Order', 'Invoice', 'Acknowledgment Receipt', 'Other Inflow'];
+        $inflows = ['Sales Order', 'Job Order', 'Sales Invoice', 'Service Invoice', 'Progress Billing Invoice', 'Acknowledgment Receipt', 'Other Inflow'];
         $outflows = ['Payment Request', 'Cash Advance', 'Project Cash Advance', 'Cash Voucher', 'Check Voucher', 'Petty Cash Voucher', 'Budget Allocation', 'Telex Voucher'];
 
         $banking = ['Bank Account', 'Bank Transaction'];
@@ -36,7 +36,7 @@ class SolarFlowSeeder extends Seeder
         // Delete permissions based on module names
         Permission::where(function ($query) use ($modules) {
             foreach ($modules as $module) {
-                $query->orWhere('name', 'like', '%' . pluralize($module));
+                $query->orWhere('name', 'like', '%' . strtolower(Str::slug(Str::plural($moduleName), '-')));
             }
         })->delete();
 

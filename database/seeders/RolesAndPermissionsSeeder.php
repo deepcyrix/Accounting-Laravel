@@ -39,9 +39,9 @@ class RolesAndPermissionsSeeder extends Seeder
         //Reports
         Permission::create(['name' => 'view cash-positions']);
         Permission::create(['name' => 'view rolling-cash-forecasts']);
-        Permission::create(['name' => 'view aging-report']);
-        Permission::create(['name' => 'export aging-report']);
-        Permission::create(['name' => 'view arc-report']);
+        Permission::create(['name' => 'view aging-reports']);
+        Permission::create(['name' => 'export aging-reports']);
+        Permission::create(['name' => 'view arc-reports']);
         Permission::create(['name' => 'view overpayments']);
 
         // create roles and assign created permissions
