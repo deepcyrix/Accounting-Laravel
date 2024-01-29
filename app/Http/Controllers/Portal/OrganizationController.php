@@ -131,7 +131,7 @@ class OrganizationController extends Controller
 
             return response()->download($pathToFile, null, [], null);
         } else {
-            $pathToFile = public_path() . '/doi/assets/branding/fw-logo-icon.png';
+            $pathToFile = public_path() . '/doi/assets/branding/maxima-icon.png';
 
             return response()->download($pathToFile, null, [], null);
         }
@@ -145,7 +145,7 @@ class OrganizationController extends Controller
 
             return response()->download($pathToFile, null, [], null);
         } else {
-            $pathToFile = public_path() . '/doi/assets/branding/fw-logo-icon.png';
+            $pathToFile = public_path() . '/doi/assets/branding/maxima-icon.png';
 
             return response()->download($pathToFile, null, [], null);
         }

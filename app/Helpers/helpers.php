@@ -526,24 +526,6 @@ function getDynamicFile($file)
  * @param string $url
  * @return string
  */
-function getPrimeFile($url)
-{
-    $pathToFile = config('solarflow.primecc_url') . '/storage/' . $url;
-    $response = Http::head($pathToFile);
-    if ($response->ok()) {
-        return $pathToFile;
-    } else {
-        return $pathToFile = asset('doi/assets/branding/fw-logo-icon-resize.png');
-    }
-    //$pathToFile = asset('static/avatars/003f.jpg');
-
-    return $pathToFile;
-}
-
-/**
- * @param string $url
- * @return string
- */
 function getLocalFile($url)
 {
     $pathToFile = url('/') . '/storage/' . $url;

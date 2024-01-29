@@ -26,7 +26,7 @@ class PlatformFactory extends Factory
             'name' => $this->faker->company,
             'description' => $this->faker->sentence(15),
             'url' => $this->faker->url,
-            // 'logo' => '/doi/assets/branding/fw-logo-icon.png',
+            // 'logo' => '/doi/assets/branding/maxima-icon.png',
             'uuid' => $this->faker->uuid(),
         ];
     }

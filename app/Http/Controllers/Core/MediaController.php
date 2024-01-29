@@ -189,7 +189,7 @@ class MediaController extends Controller
 
             return redirect()->away($pathToFile);
         } else {
-            $pathToFile = public_path() . '/doi/assets/branding/fw-logo-icon.png';
+            $pathToFile = public_path() . '/doi/assets/branding/maxima-icon.png';
 
             return response()->download($pathToFile, null, [], null);
         }
@@ -205,7 +205,7 @@ class MediaController extends Controller
         // $pathToFile = storage_path('app/' . $file->attachment);
         // return response()->download($pathToFile, null, [], null);
         } else {
-            $pathToFile = public_path() . '/doi/assets/branding/fw-logo-icon.png';
+            $pathToFile = public_path() . '/doi/assets/branding/maxima-icon.png';
 
             return response()->download($pathToFile, null, [], null);
         }

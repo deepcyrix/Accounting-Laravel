@@ -79,7 +79,7 @@
         </div>
         <div class="mb-3">
           <div class="d-flex py-1 align-items-center">
-            <span id="logo-span" class="avatar avatar-lg me-2" style="background-image: url({{ asset('doi/assets/branding/fw-logo-icon.png')  }})"></span>
+            <span id="logo-span" class="avatar avatar-lg me-2" style="background-image: url({{ asset('doi/assets/branding/maxima-icon.png')  }})"></span>
               <div class="flex-fill">
                 <div class="form-label">Logo <i>(Optional)</i></div>
                 <input type="file" name="logo" class="form-control" data-cy="platform-logo" />
