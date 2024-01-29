@@ -357,12 +357,12 @@
 						<td>{{ $invoice->project?->name }}</td>
 						<td>{{ $invoice->customer?->entry }}</td>
 						<td>{{ $invoice->code }}</td>
-						<td>{{ $invoice->invoiceItems->first()->description }}</td>
+						<td>{{ $invoice->invoiceItems->first()?->description }}</td>
 						<td>{{ ucfirst($invoice->category) }}</td>
 						<td class="py-0">
 						<span class="date">{{ date('M d, Y', strtotime($invoice->due_date)) }}</span>
-						@if(isPastDue($invoice->due_date, date('Y-m-d')))
-						<div class="d-flex"><a href="#" class="badge badge-link bg-pink-lt text-capitalize fw-normal fs-6 mb-2">{{ daysPastDue($invoice->due_date, date('Y-m-d')) }} Days Past Due</a></div>
+						@if(isPastDue($invoice->due_date, request()->reportDate ?? date('Y-m-d')))
+						<div class="d-flex"><a href="#" class="badge badge-link bg-pink-lt text-capitalize fw-normal fs-6 mb-2">{{ daysPastDue($invoice->due_date, request()->reportDate ?? date('Y-m-d')) }} Days Past Due</a></div>
 						@endif
 						</td>
 						<td>{{ decimy($invoice->total) }}</td>
@@ -404,8 +404,8 @@
 						<td>{{ $othInflow->description }}</td>
 						<td>
 						<span class="date">{{ date('M d, Y', strtotime($othInflow->expected_date)) }}</span>
-						@if(isPastDue($othInflow->expected_date, date('Y-m-d')))
-							<div class="d-flex"><a href="#" class="badge badge-link bg-pink-lt text-capitalize fw-normal fs-6 mb-2">{{ daysPastDue($othInflow->expected_date, date('Y-m-d')) }} Days Past Due</a></div>
+						@if(isPastDue($othInflow->expected_date, request()->reportDate ?? date('Y-m-d')))
+							<div class="d-flex"><a href="#" class="badge badge-link bg-pink-lt text-capitalize fw-normal fs-6 mb-2">{{ daysPastDue($othInflow->expected_date, request()->reportDate ?? date('Y-m-d')) }} Days Past Due</a></div>
 						@endif
 						</td>
 						<td>{{ decimy($othInflow->total_expected_amt) }}</td>
@@ -448,8 +448,8 @@
 						<td>{{ $pr->purpose }}</td>
 						<td class="py-0">
 						<span class="date">{{ date('M d, Y', strtotime($pr->req_payment_date)) }}</span>
-						@if(isPastDue($pr->req_payment_date, date('Y-m-d')))
-						<div class="d-flex"><a href="#" class="badge badge-link bg-pink-lt text-capitalize fw-normal fs-6 mb-2">{{ daysPastDue($pr->req_payment_date, date('Y-m-d')) }} Days Past Due</a></div>
+						@if(isPastDue($pr->req_payment_date, request()->reportDate ?? date('Y-m-d')))
+						<div class="d-flex"><a href="#" class="badge badge-link bg-pink-lt text-capitalize fw-normal fs-6 mb-2">{{ daysPastDue($pr->req_payment_date, request()->reportDate ?? date('Y-m-d')) }} Days Past Due</a></div>
 						@endif
 						</td>
 						<td>{{ decimy($pr->total_amt) }}</td>
@@ -492,15 +492,15 @@
 						<td>
 						<ul>
 						@foreach($ba->allocationItems as $ai)
-							<li>{{ $ai->budget_item }}</li>
+							<li>{{ $ai->allocation_item }}</li>
 						@endforeach
 						</ul>
 						</td>
 						<td>{{ $ba->purpose }}</td>
 						<td>
 						<span class="date">{{ date('M d, Y', strtotime($ba->approx_date)) }}</span>
-						@if(isPastDue($ba->approx_date, date('Y-m-d')))
-							<div class="d-flex"><a href="#" class="badge badge-link bg-pink-lt text-capitalize fw-normal fs-6 mb-2">{{ daysPastDue($ba->approx_date, date('Y-m-d')) }} Days Past Due</a></div>
+						@if(isPastDue($ba->approx_date, request()->reportDate ?? date('Y-m-d')))
+							<div class="d-flex"><a href="#" class="badge badge-link bg-pink-lt text-capitalize fw-normal fs-6 mb-2">{{ daysPastDue($ba->approx_date, request()->reportDate ?? date('Y-m-d')) }} Days Past Due</a></div>
 						@endif
 					</td>
 						<td>{{ decimy($ba->total_amt) }}</td>
@@ -742,12 +742,12 @@
               <td >{{ $invoice->project?->name }}</td>
               <td>{{ $invoice->customer?->entry }}</td>
               <td>{{ $invoice->code }}</td>
-              <td>{{ $invoice->invoiceItems->first()->description }}</td>
+              <td>{{ $invoice->invoiceItems->first()?->description }}</td>
               <td>{{ ucfirst($invoice->category) }}</td>
               <td class="py-0">
                 <span class="date">{{ date('M d, Y', strtotime($invoice->due_date)) }}</span>
-                @if(isPastDue($invoice->due_date, date('Y-m-d')))
-                <div class="d-flex"><a href="#" class="badge badge-link bg-pink-lt text-capitalize fw-normal fs-6 mb-2">{{ daysPastDue($invoice->due_date, date('Y-m-d')) }} Days Past Due</a></div>
+                @if(isPastDue($invoice->due_date, request()->reportDate ?? date('Y-m-d')))
+                <div class="d-flex"><a href="#" class="badge badge-link bg-pink-lt text-capitalize fw-normal fs-6 mb-2">{{ daysPastDue($invoice->due_date, request()->reportDate ?? date('Y-m-d')) }} Days Past Due</a></div>
                 @endif
               </td>
               <td class="text-end">{{ decimy($invoice->total) }}</td>
@@ -791,8 +791,8 @@
               <td>{{ $othInflow->description }}</td>
               <td>
                 <span class="date">{{ date('M d, Y', strtotime($othInflow->expected_date)) }}</span>
-                @if(isPastDue($othInflow->expected_date, date('Y-m-d')))
-                  <div class="d-flex"><a href="#" class="badge badge-link bg-pink-lt text-capitalize fw-normal fs-6 mb-2">{{ daysPastDue($othInflow->expected_date, date('Y-m-d')) }} Days Past Due</a></div>
+                @if(isPastDue($othInflow->expected_date, request()->reportDate ?? date('Y-m-d')))
+                  <div class="d-flex"><a href="#" class="badge badge-link bg-pink-lt text-capitalize fw-normal fs-6 mb-2">{{ daysPastDue($othInflow->expected_date, request()->reportDate ?? date('Y-m-d')) }} Days Past Due</a></div>
                 @endif
               </td>
               <td class="text-end">{{ decimy($othInflow->total_expected_amt) }}</td>
@@ -837,8 +837,8 @@
             <td>{{ $pr->purpose }}</td>
             <td class="py-0">
               <span class="date">{{ date('M d, Y', strtotime($pr->req_payment_date)) }}</span>
-              @if(isPastDue($pr->req_payment_date, date('Y-m-d')))
-              <div class="d-flex"><a href="#" class="badge badge-link bg-pink-lt text-capitalize fw-normal fs-6 mb-2">{{ daysPastDue($pr->req_payment_date, date('Y-m-d')) }} Days Past Due</a></div>
+              @if(isPastDue($pr->req_payment_date, request()->reportDate ?? date('Y-m-d')))
+              <div class="d-flex"><a href="#" class="badge badge-link bg-pink-lt text-capitalize fw-normal fs-6 mb-2">{{ daysPastDue($pr->req_payment_date, request()->reportDate ?? date('Y-m-d')) }} Days Past Due</a></div>
               @endif
             </td>
             <td class="text-end">{{ decimy($pr->total_amt) }}</td>
@@ -882,15 +882,15 @@
             <td>
               <ul>
               @foreach($ba->allocationItems as $ai)
-                <li>{{ $ai->budget_item }}</li>
+                <li>{{ $ai->allocation_item }}</li>
               @endforeach
               </ul>
             </td>
             <td>{{ $ba->purpose }}</td>
             <td>
 							<span class="date">{{ date('M d, Y', strtotime($ba->approx_date)) }}</span>
-							@if(isPastDue($ba->approx_date, date('Y-m-d')))
-                <div class="d-flex"><a href="#" class="badge badge-link bg-pink-lt text-capitalize fw-normal fs-6 mb-2">{{ daysPastDue($ba->approx_date, date('Y-m-d')) }} Days Past Due</a></div>
+							@if(isPastDue($ba->approx_date, request()->reportDate ?? date('Y-m-d')))
+                <div class="d-flex"><a href="#" class="badge badge-link bg-pink-lt text-capitalize fw-normal fs-6 mb-2">{{ daysPastDue($ba->approx_date, request()->reportDate ?? date('Y-m-d')) }} Days Past Due</a></div>
               @endif
 						</td>
             <td class="text-end">{{ decimy($ba->total_amt) }}</td>
