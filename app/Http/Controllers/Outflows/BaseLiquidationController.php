@@ -74,7 +74,7 @@ class BaseLiquidationController extends Controller
 
         $advanceField = $this->getCashAdvanceField();
         $count = count($request->lq_item_group);
-        for ($i = 1; $i < $count; $i++) {
+        for ($i = 1; $i <= $count; $i++) {
             if ($request->has('lq_item_group.' . $i . '.lq_id')) {
                 $lq_id = $request->lq_item_group[$i]['lq_id'];
                 $lq = $this->subModuleClass::find($lq_id);

@@ -448,7 +448,7 @@
                                         <span class="input-icon-addon mt-3" style="width:10px;">
                                             &#8369;
                                           </span>
-                                        <input type="number" class="form-control lq_budget_amt @error('lq_budget_amt') is-invalid @enderror" name="lq_budget_amt" value="0.00" readonly>
+                                        <input type="number" class="form-control lq_budget_amt @error('lq_budget_amt') is-invalid @enderror" name="lq_budget_amt" value="0.00">
                                         <label for="lq_budget_amt">Budget Amount <x-req /></label>
                                         @error('lq_budget_amt')
                                             <span class="invalid-feedback" role="alert">
@@ -516,6 +516,7 @@
                             </div>
                             <div class="mt-1 mb-2">
                               <input type="hidden" name="ca_actual_amt" id="ca_actual_amt" value="{{ $advanceEntry->actual_amt ?? 0 }}">
+                              <input type="hidden" name="ca_budget_amt" id="ca_budget_amt" value="{{ $advanceEntry->budget_amt ?? 0 }}">
                               <strong>Total Actual Amount:</strong>
                               <strong id="ca_amt_breakdown"><span class="text-success me-1">&nbsp;{{ monefy($advanceEntry->actual_amt) }}</span><i class="ti ti-checks text-success"></i></strong>
                               <small id="ca_amt_msg"></small>
@@ -603,6 +604,15 @@
     totalText.html('<span class="text-success me-1">' + formatter.format(total) + '</span><i class="ti ti-checks text-success"></i>');
     compareMsg();
   });
+  repeater.on("change", ".lq_budget_amt", function () {
+    var budgetTotal = 0;
+    repeater.find(".lq_budget_amt").each(function () {
+      if (!isNaN(this.value) && this.value.length != 0) {
+        budgetTotal += parseFloat(this.value);
+      }
+    });
+    $('#ca_budget_amt').val(budgetTotal);
+  });
 </script>
   <script type="text/javascript" defer>
     $('#lq-reset').click(function(event) {
@@ -651,7 +661,16 @@
   </script>
   <script>
     $('#lq-submit').on('click', function() {
+        //For the first item of the repeater
         $('.template-row').find('input, select, textarea').prop('disabled', true);
+        var total = $('#ca_budget_amt').val();
+        var setAmount = {{ $advanceEntry->budget_amt }};
+
+        if (total > setAmount) {
+            console.log("Total exceeds the set amount");
+        } else if (total < setAmount) {
+            console.log("Total is less than the set amount");
+        }
     });
   </script>
 @endsection
