@@ -33,7 +33,7 @@
       @include('_layouts.sections.menu.deep-vertical')
       <div class="overlay"></div>
       <div id="content" class="page-wrapper">
-
+        @include('_partials.alert-overlay')
         @include('_layouts.sections.menu.deep-horizontal')
         @if(!empty($breadcrumbs))
           @include('_layouts.sections.breadcrumb.arrow')

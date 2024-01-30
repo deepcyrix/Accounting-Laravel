@@ -21,7 +21,11 @@
           <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $cv->id }}">
           </td>
           <td class="text-primary">
-            <a href="{{ route('portal.telex-vouchers.show', encrypt($cv->code)) }}">{{ $cv->code }}</a>
+            @if($cv->deleted_at)
+            TV{{ $cv->code }}
+            @else
+            <a href="{{ route('portal.telex-vouchers.show', encrypt($cv->code)) }}">TV{{ $cv->code }}</a>
+            @endif
           </td>
           <td>
             @switch($cv->status)

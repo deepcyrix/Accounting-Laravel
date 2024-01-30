@@ -24,7 +24,11 @@
           <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $pr->id }}">
           </td>
           <td class="text-primary">
-            <a href="{{ route('portal.payment-requests.show', encrypt($pr->code)) }}">{{ $pr->code }}</a>
+            @if($pr->deleted_at)
+            PR{{ $pr->code }}
+            @else
+            <a href="{{ route('portal.payment-requests.show', encrypt($pr->code)) }}">PR{{ $pr->code }}</a>
+            @endif
           </td>
           <td>
             @switch($pr->currentStatus()->name)

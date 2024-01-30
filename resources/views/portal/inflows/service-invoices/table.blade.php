@@ -21,7 +21,11 @@
           <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $item->id }}">
           </td>
           <td class="text-primary">
-            <a class="show-record" href="{{ route('portal.service-invoices.show',encrypt($item->code)) }}">{{ $item->code }}</a>
+            @if($item->deleted_at)
+            INV{{ $item->code }}
+            @else
+            <a class="show-record" href="{{ route('portal.service-invoices.show',encrypt($item->code)) }}">INV{{ $item->code }}</a>
+            @endif
           </td>
           <td class="text-start">
             @switch($item->currentStatus()->name)

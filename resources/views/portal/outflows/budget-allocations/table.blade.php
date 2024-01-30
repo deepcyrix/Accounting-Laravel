@@ -25,7 +25,11 @@
           <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $record->id }}">
           </td>
           <td class="text-primary">
-            <a class="show-record" href="{{ route('portal.budget-allocations.show', encrypt($record->code)) }}">{{ $record->code }}</a>
+            @if($record->deleted_at)
+            BA{{ $record->code }}
+            @else
+            <a class="show-record" href="{{ route('portal.budget-allocations.show', encrypt($record->code)) }}">BA{{ $record->code }}</a>
+            @endif
           </td>
           <td>
             {{ $record->project?->name }}

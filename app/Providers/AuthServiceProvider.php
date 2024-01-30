@@ -45,7 +45,10 @@ class AuthServiceProvider extends ServiceProvider
     {
         // Automatically finding the Policies
         Gate::guessPolicyNamesUsing(function ($modelClass) {
-            return 'App\\Policies\\' . class_basename($modelClass) . 'Policy';
+            // dd($modelClass);
+            if($modelClass != 'App\Models\Inflows\Invoice') {
+                return 'App\\Policies\\' . class_basename($modelClass) . 'Policy';
+            }
         });
 
         $this->registerPolicies();

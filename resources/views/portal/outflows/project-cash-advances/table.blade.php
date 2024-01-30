@@ -25,7 +25,11 @@
           <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $advanceEntry->id }}">
           </td>
           <td class="text-primary">
-            <a href="{{ route('portal.project-cash-advances.show', encrypt($advanceEntry->code)) }}">{{ $advanceEntry->code }}</a>
+            @if($advanceEntry->deleted_at)
+            PCA{{ $advanceEntry->code }}
+            @else
+            <a href="{{ route('portal.project-cash-advances.show', encrypt($advanceEntry->code)) }}">PCA{{ $advanceEntry->code }}</a>
+            @endif
           </td>
           <td>
             @switch($advanceEntry->status)
