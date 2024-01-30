@@ -19,7 +19,11 @@
           <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $jo->id }}">
           </td>
           <td class="text-primary">
-            <a class="show-record" href="{{ route('portal.job-orders.show', encrypt($jo->code)) }}">{{ $jo->code }}</a>
+            @if($jo->deleted_at)
+            JO{{ $jo->code }}
+            @else
+            <a class="show-record" href="{{ route('portal.job-orders.show', encrypt($jo->code)) }}">JO{{ $jo->code }}</a>
+            @endif
           </td>
           <td>
             @switch($jo->currentStatus()->name)

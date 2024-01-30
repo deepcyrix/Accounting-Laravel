@@ -23,7 +23,11 @@
           <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $record->id }}">
           </td>
           <td class="text-primary">
+            @if($record->deleted_at)
+            OI{{ $record->code }}
+            @else
             <a href="{{ route('portal.other-inflows.show', encrypt($record->code)) }}">OI{{ $record->code }}</a>
+            @endif
           </td>
           <td>{{ $record->project?->name }}</td>
           <td>

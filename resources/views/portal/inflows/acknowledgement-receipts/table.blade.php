@@ -23,7 +23,11 @@
           <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $item->id }}">
           </td>
           <td class="text-primary">
-            <a class="show-record" href="{{ route('portal.acknowledgement-receipts.show', encrypt($item->code)) }}">{{ $item->code }}</a>
+            @if($item->deleted_at)
+            AR{{ $item->code }}
+            @else
+            <a class="show-record" href="{{ route('portal.acknowledgement-receipts.show', encrypt($item->code)) }}">AR{{ $item->code }}</a>
+            @endif
           </td>
           <td>
             @switch($item->currentStatus()->name)
