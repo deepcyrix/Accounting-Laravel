@@ -769,8 +769,8 @@
 @endsection
 
 @section('modals')
+@include('_partials.modals.repeater-delete') 
 @include('_partials.modals.delete', ['entity' => 'Contract Term'])
-
   <div class="modal modal-blur fade" id="modal-edit-project" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" role="document">
       <div class="modal-content">
@@ -1176,7 +1176,7 @@
                     <input type="text" class="regexInput form-control" name="qty" placeholder="enter quantity.." id="term_field" required>
                   </div>
                   <div class="col-1 mb-2">
-                    <button class="btn btn-icon btn-ghost-danger pr-item-delete" type="button" data-repeater-delete>
+                    <button class="btn btn-icon btn-ghost-danger pr-item-delete" data-bs-toggle="modal" data-bs-target="#modal-repeater-delete" type="button" data-repeater-delete>
                       <i class="ti ti-trash icon"></i>
                     </button>
                   </div>
@@ -1215,20 +1215,9 @@
         $(this).slideDown();
       },
       hide: function(deleteElement) {
-      Swal.fire({
-          title: "Are you sure to delete this item?",
-          text: "You will not able to revert this",
-          icon: "question",
-          showCancelButton: true,
-          confirmButtonText: "Yes, delete it!",
-          cancelButtonText: "No, revert it!",
-          reverseButtons: true,
-          }).then(function(result) {
-          if (result.value) {
-            deleteElement();
-          } else if (result.dismiss === "cancel") {
-          }
-      });
+        document.getElementById('repeater-delete').addEventListener('click', function(){
+          deleteElement();
+        })
       }
     });
   }

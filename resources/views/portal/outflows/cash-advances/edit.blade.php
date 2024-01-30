@@ -173,6 +173,7 @@
 @endsection
 
 @section('modals')
+@include('_partials.modals.repeater-delete') 
   @include('_partials.modals.confirm', [
     'modalId' => 'modal-remove-repeater-item',
     'modalTitle' => 'You are about to remove this signatory',
@@ -216,21 +217,10 @@
         $(this).slideDown();
       },
       hide: function(deleteElement) {
-      Swal.fire({
-          title: "Are you sure to delete this item?",
-          text: "You will not able to revert this",
-          icon: "question",
-          showCancelButton: true,
-          confirmButtonText: "Yes, delete it!",
-          cancelButtonText: "No, revert it!",
-          reverseButtons: true,
-          }).then(function(result) {
-          if (result.value) {
-            deleteElement();
-            $( ".lq_budget_amt" ).trigger( "change" );
-          } else if (result.dismiss === "cancel") {
-          }
-      });
+        document.getElementById('repeater-delete').addEventListener('click', function(){
+          deleteElement();
+          $( ".lq_budget_amt" ).trigger( "change" );
+        })
       }
     });
   }

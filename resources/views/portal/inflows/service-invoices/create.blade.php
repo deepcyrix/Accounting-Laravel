@@ -175,7 +175,7 @@
                       <h4 class="mt-2 text-end" data-bind='text: formatCurrency(subtotal())' > </h4>
                     </td>
                     <td class="text-center">
-                      <a class="me-1 icon" href="javascript:void(0);" data-bind='click: $parent.removeLine'><i class="ti ti-trash text-danger"></i></a>
+                      <a class="me-1 icon" data-bs-toggle="modal" data-bs-target="#modal-repeater-delete" href="javascript:void(0);" data-bind='click: $parent.removeLine'><i class="ti ti-trash text-danger"></i></a>
                     </td>
                   </tbody>
                 </table>
@@ -295,6 +295,9 @@
 @endsection
 
 @section('modals')
+  @include('_partials.modals.repeater-delete', [
+    'msg' => 'This could be undone. But adding atleast 1 breakdown entry is required.'
+  ]) 
   @include('_partials.modals.confirm', [
     'modalId' => 'modal-remove-repeater-item',
     'modalTitle' => 'You are about to remove this signatory',
@@ -664,8 +667,11 @@ var ItemTotal = function() {
     var proj_id = $('#project-select').val();
     getServiceItems(proj_id);
   };
-  self.removeLine = function(line) { self.lines.remove(line) };
-
+  self.removeLine = function(line) { 
+    document.getElementById('repeater-delete').addEventListener('click', function(){
+      self.lines.remove(line) 
+    })
+  };
    //Getting all the validation errors
   self.errors = ko.pureComputed(function() {
     var dataToSave = $.map(self.lines(), function(line) {

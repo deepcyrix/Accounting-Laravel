@@ -177,7 +177,7 @@
                       <h4 class="mt-2 text-end" data-bind='text: formatCurrency(subtotal())' > </h4>
                     </td>
                     <td class="text-center">
-                      <a class="me-1 icon" href="javascript:void(0);" data-bind='click: $parent.removeLine'><i class="ti ti-trash text-danger"></i></a>
+                      <a class="me-1 icon" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#modal-repeater-delete" data-bind='click: $parent.removeLine'><i class="ti ti-trash text-danger"></i></a>
                     </td>
                   </tbody>
                 </table>
@@ -298,6 +298,7 @@
 @endsection
 
 @section('modals')
+  @include('_partials.modals.repeater-delete') 
   @include('_partials.modals.confirm', [
     'modalId' => 'modal-remove-repeater-item',
     'modalTitle' => 'You are about to remove this signatory',
@@ -647,35 +648,6 @@ var ItemTotal = function() {
     }
   };
 
-  self.removeDownline = function(downline) {
-    $.each(self.downlines(), function() {
-      if(downline.id()){
-        Swal.fire({
-          title: "Are you sure to delete this item?",
-          text: "This can never be undone..",
-          icon: "question",
-          showCancelButton: true,
-          confirmButtonText: "Yes!",
-          cancelButtonText: "No, cancel!",
-          reverseButtons: true,
-          }).then(function(result) {
-            if (result.value) {
-              $.ajax({
-                url: route('portal.service-invoices.removeDown',downline.id()),
-                type: 'DELETE',
-                success: function(result){
-                  self.downlines.remove(downline)
-                }
-              });
-            } else if (result.dismiss === "cancel") {
-            }
-        });
-      }
-      else{
-        self.downlines.remove(downline)
-      }
-    })
-  };
 
   self.addBreakline = function(line) {
     line.breakdowns.push(new ItemBreakdown())
@@ -715,30 +687,19 @@ var ItemTotal = function() {
   };
   self.removeLine = function(line) {
     if(line.id()){
-        Swal.fire({
-        title: "Are you sure to delete this item?",
-        text: "This can never be undone..",
-        icon: "question",
-        showCancelButton: true,
-        confirmButtonText: "Yes!",
-        cancelButtonText: "No, cancel!",
-        reverseButtons: true,
-        }).then(function(result) {
-          if (result.value) {
-            $.ajax({
-              url: route('portal.service-invoices.removeItem',line.id()),
-              type: 'DELETE',
-              success: function(result){
-                self.lines.remove(line)
-              }
-            });
-          } else if (result.dismiss === "cancel") {
-          }
-        });
-      }
-      else{
-        self.lines.remove(line);
-      }
+        document.getElementById('repeater-delete').addEventListener('click', function(){
+          $.ajax({
+            url: route('portal.service-invoices.removeItem',line.id()),
+            type: 'DELETE',
+            success: function(result){
+              self.lines.remove(line)
+            }
+          });
+        })
+    }
+    else{
+      self.lines.remove(line);
+    }
   };
   //Getting all the validation errors
   self.errors = ko.pureComputed(function() {

@@ -1211,13 +1211,20 @@
         // Perform the arithmetic operation
         var balance = (self.previousBalance() - withdrawalValue + depositValue).toFixed(2);
         if(balance < 0){
-          Swal.fire({
-            title: "Insufficient Balance",
-            text: "Your withdrawal amount exceeds your balance",
-            icon: "error",
-            confirmButtonText: "Ok, I Understand!",
-            reverseButtons: true,
-          });
+          var errorToast = `
+          <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
+                <div class="d-flex">
+                <div class="me-1">
+                    <i class="ti ti-alert-circle icon"></i>
+                </div>
+                <div id="error-msg" class="error-msg">
+                  Your withdrawal amount exceeds your balance
+                </div>
+                </div>
+                <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
+            </div>
+          `;
+          $('#alert-con').append(errorToast);
           $('#balance-field').val(null);
           updateMaskedInput($('#balance-field'));
           return null;
@@ -1249,13 +1256,20 @@
           if(file.size > (1024 * 1024 * 5)) // not more than 5mb and will remove the files
           {
             $('#uploadFile').modal('hide');
-            Swal.fire({
-              title: "Error Occured",
-              text: "Please upload less than 5MB",
-              icon: "error",
-              confirmButtonText: "Ok, I Understand!",
-              reverseButtons: true,
-            });
+            var errorToast = `
+            <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
+                  <div class="d-flex">
+                  <div class="me-1">
+                      <i class="ti ti-alert-circle icon"></i>
+                  </div>
+                  <div id="error-msg" class="error-msg">
+                    Please upload less than 5MB
+                  </div>
+                  </div>
+                  <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
+              </div>
+            `;
+            $('#alert-con').append(errorToast);
             this.removeAllFiles(true);
           }
         });
@@ -1265,13 +1279,20 @@
         });
         this.on('maxfilesexceeded',file=>{
           $('#uploadFile').modal('hide');
-          Swal.fire({
-            title: "Error Occured",
-            text: "Max File to upload Exceeded only 1 file only please",
-            icon: "error",
-            confirmButtonText: "Ok, I Understand!",
-            reverseButtons: true,
-          });
+          var errorToast = `
+          <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
+              <div class="d-flex">
+              <div class="me-1">
+                <i class="ti ti-alert-circle icon"></i>
+              </div>
+              <div id="error-msg" class="error-msg">
+                Max File to upload Exceeded only 1 file only please
+              </div>
+              </div>
+              <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
+          </div>
+          `;
+          $('#alert-con').append(errorToast);
           //resets the dropzone
           this.removeAllFiles(true);
         });

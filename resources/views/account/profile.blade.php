@@ -154,11 +154,30 @@
       },
       success: function(response) {
         $('#attachment-img-tag').attr('src', response.path);
-        Swal.fire({
-          icon: response.success? 'success' : 'error',
-          title: response.success? 'Upload Successful' : 'Upload Failed',
-          text: response.success? 'Profile avatar was uploaded successfully.' : 'Profile avatar not uploaded',
-        });
+        if(response.success){
+          let alert = document.getElementById("alert-success")
+          alert.classList.remove("d-none");
+          document.getElementById("success-msg").innerHTML = 'Profile avatar was uploaded successfully.'
+          setTimeout(function() {
+            alert.classList.add('fade-out');
+          }, 1100);
+        }
+        else{
+          var errorToast = `
+          <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
+                <div class="d-flex">
+                <div class="me-1">
+                    <i class="ti ti-alert-circle icon"></i>
+                </div>
+                <div id="error-msg" class="error-msg">
+                  Profile avatar not uploaded
+                </div>
+                </div>
+                <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
+            </div>
+          `;
+          $('#alert-con').append(errorToast);
+        }
       },
       complete: function ()
       {
@@ -166,11 +185,20 @@
         $('#upload-avatar-form').show();
       },
       error: function(xhr, status, error) {
-        Swal.fire({
-          icon: 'error',
-          title: 'Upload Failed',
-          text: 'An error occurred while uploading the avatar.',
-        });
+        var errorToast = `
+          <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
+                <div class="d-flex">
+                <div class="me-1">
+                    <i class="ti ti-alert-circle icon"></i>
+                </div>
+                <div id="error-msg" class="error-msg">
+                  An error occurred while uploading the avatar.
+                </div>
+                </div>
+                <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
+            </div>
+          `;
+          $('#alert-con').append(errorToast);
       }
     });
   });
