@@ -352,7 +352,7 @@
       </div>
 
       <div class="col-lg-3">
-        
+
         @include('_partials.form-group-buttons', [
           'submitText' => 'Save for Printing',
           'submitIcon' => 'printer'
@@ -595,20 +595,8 @@ let alert = document.getElementById("alert-success")
           $('#prf_status').val('draft');
           document.getElementById('prf-form').dispatchEvent(new Event('submit'));
         } else {
-          var errorToast = `
-            <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
-                  <div class="d-flex">
-                  <div class="me-1">
-                      <i class="ti ti-alert-circle icon"></i>
-                  </div>
-                  <div id="error-msg" class="error-msg">
-                    Total expense amount should be greater than zero.
-                  </div>
-                  </div>
-                  <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
-              </div>
-            `;
-            $('#alert-con').append(errorToast);         }
+          flashAlert('Total expense amount must be greater than zero.');
+        }
       }
     });
     $('#submit-btn').click(function() {
@@ -622,20 +610,8 @@ let alert = document.getElementById("alert-success")
             $('#prf_status').val('submitted');
             document.getElementById('prf-form').dispatchEvent(new Event('submit'));
           } else {
-            var errorToast = `
-            <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
-                  <div class="d-flex">
-                  <div class="me-1">
-                      <i class="ti ti-alert-circle icon"></i>
-                  </div>
-                  <div id="error-msg" class="error-msg">
-                    Total expense amount should be greater than zero.
-                  </div>
-                  </div>
-                  <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
-              </div>
-            `;
-            $('#alert-con').append(errorToast);           }
+            flashAlert('Total expense amount must be greater than zero.');
+          }
       }
     });
   </script>

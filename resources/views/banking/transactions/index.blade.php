@@ -1038,37 +1038,11 @@
               alert.classList.add('fade-out');
             }, 1100);
           } else {
-            var errorToast = `
-            <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
-                <div class="d-flex">
-                <div class="me-1">
-                    <i class="ti ti-alert-circle icon"></i>
-                </div>
-                <div id="error-msg" class="error-msg">
-                  ${response.msg}, 'Error!'
-                </div>
-                </div>
-                <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
-            </div>
-            `;
-            $('#alert-con').append(errorToast);
+            flashAlert(`${response.msg}, 'Error!'`);
           }
         },
         error: function(jqXHR, textStatus, errorThrown) {
-          var errorToast = `
-           <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
-                <div class="d-flex">
-                <div class="me-1">
-                    <i class="ti ti-alert-circle icon"></i>
-                </div>
-                <div id="error-msg" class="error-msg">
-                  Error with confirming bank ending balance.., 'Error!'
-                </div>
-                </div>
-                <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
-            </div>
-          `;
-          $('#alert-con').append(errorToast);
+          flashAlert(`Error with confirming bank ending balance.., 'Error!'`);
         }
       });
     });
@@ -1095,20 +1069,7 @@
           }, 1100);
         },
         error: function(jqXHR, textStatus, errorThrown) {
-          var errorToast = `
-           <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
-                <div class="d-flex">
-                <div class="me-1">
-                    <i class="ti ti-alert-circle icon"></i>
-                </div>
-                <div id="error-msg" class="error-msg">
-                  Error with removing bank ending balance.., 'Error!'
-                </div>
-                </div>
-                <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
-            </div>
-          `;
-          $('#alert-con').append(errorToast);
+          flashAlert(`Error with removing bank ending balance.., 'Error!'`);
         }
       });
     });

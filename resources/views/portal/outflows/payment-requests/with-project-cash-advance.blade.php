@@ -209,7 +209,7 @@
       </div>
 
       <div class="col-lg-3">
-        
+
         @include('_partials.form-group-buttons', [
           'submitText' => 'Save for Printing',
           'submitIcon' => 'printer'
@@ -269,12 +269,13 @@
 </script>
   <script type="text/javascript" defer>
     $('#reset-btn').click(function(event) {
-let alert = document.getElementById("alert-success")
-            alert.classList.remove("d-none");
-            document.getElementById("success-msg").innerHTML = response.message;
-            setTimeout(function() {
-              alert.classList.add('fade-out');
-            }, 1100);      document.getElementById('prf-form').reset();
+      let alert = document.getElementById("alert-success")
+      alert.classList.remove("d-none");
+      document.getElementById("success-msg").innerHTML = response.message;
+      setTimeout(function() {
+        alert.classList.add('fade-out');
+      }, 1100);
+      document.getElementById('prf-form').reset();
     });
     $('#draft-btn').click(function() {
       $('#prf_status').val('draft');
