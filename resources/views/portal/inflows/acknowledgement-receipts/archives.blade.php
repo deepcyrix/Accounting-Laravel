@@ -15,7 +15,7 @@
   <div class="col-auto ms-auto">
     <div class="btn-list">
       @include('_partials.forms.search')
-      @canany(['batch-restore acknowledgmentreceipts','batch-permanent-delete acknowledgmentreceipts'])
+      @canany(['batch-restore acknowledgment-receipts','batch-permanent-delete acknowledgment-receipts'])
       @include('_partials.drop-actions-archives')
       @endcanany
     </div>

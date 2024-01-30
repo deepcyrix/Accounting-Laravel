@@ -6,7 +6,7 @@ use App\Models\Inflows\SalesOrder;
 use App\Models\User;
 use Illuminate\Auth\Access\HandlesAuthorization;
 
-class SalesOrderPolicy
+class JobOrderPolicy
 {
     use HandlesAuthorization;
 
@@ -18,7 +18,7 @@ class SalesOrderPolicy
      */
     public function viewAny(User $user)
     {
-        return $user->hasPermissionTo('list joborders');
+        return $user->hasPermissionTo('list job-orders');
     }
 
     /**
@@ -30,7 +30,7 @@ class SalesOrderPolicy
      */
     public function view(User $user, SalesOrder $salesOrder)
     {
-        return $user->hasPermissionTo('view joborders');
+        return $user->hasPermissionTo('view job-orders');
     }
 
     /**
@@ -41,7 +41,7 @@ class SalesOrderPolicy
      */
     public function create(User $user)
     {
-        return $user->hasPermissionTo('create joborders');
+        return $user->hasPermissionTo('create job-orders');
     }
 
     /**
@@ -53,7 +53,7 @@ class SalesOrderPolicy
      */
     public function update(User $user, SalesOrder $salesOrder)
     {
-        return $user->hasPermissionTo('update joborders');
+        return $user->hasPermissionTo('update job-orders');
     }
 
     /**
@@ -65,7 +65,7 @@ class SalesOrderPolicy
      */
     public function delete(User $user, SalesOrder $salesOrder)
     {
-        return $user->hasPermissionTo('delete joborders');
+        return $user->hasPermissionTo('delete job-orders');
     }
 
     /**
@@ -77,7 +77,7 @@ class SalesOrderPolicy
      */
     public function archive(User $user)
     {
-        return $user->hasPermissionTo('delete joborders');
+        return $user->hasPermissionTo('delete job-orders');
     }
 
     /**
@@ -89,7 +89,7 @@ class SalesOrderPolicy
      */
     public function deleteAny(User $user)
     {
-        return $user->hasPermissionTo('batch-delete joborders');
+        return $user->hasPermissionTo('batch-delete job-orders');
     }
 
     /**
@@ -101,7 +101,7 @@ class SalesOrderPolicy
      */
     public function restore(User $user, SalesOrder $salesOrder)
     {
-        return $user->hasPermissionTo('restore joborders');
+        return $user->hasPermissionTo('restore job-orders');
     }
 
     /**
@@ -113,7 +113,7 @@ class SalesOrderPolicy
      */
     public function restoreAny(User $user)
     {
-        return $user->hasPermissionTo('batch-restore joborders');
+        return $user->hasPermissionTo('batch-restore job-orders');
     }
 
     /**
@@ -125,11 +125,11 @@ class SalesOrderPolicy
      */
     public function forceDelete(User $user, SalesOrder $salesOrder)
     {
-        return $user->hasPermissionTo('permanent-delete joborders');
+        return $user->hasPermissionTo('permanent-delete job-orders');
     }
 
     public function forceDeleteAny(User $user)
     {
-        return $user->hasPermissionTo('batch-permanent-delete joborders');
+        return $user->hasPermissionTo('batch-permanent-delete job-orders');
     }
 }

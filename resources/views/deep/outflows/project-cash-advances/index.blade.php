@@ -14,15 +14,15 @@
   <div class="col-auto ms-auto">
     <div class="btn-list">
       @include('_partials.forms.search')
-      @can('create projectcashadvances')
+      @can('create project-cash-advances')
       @include('_particles.pca-multi-new', ['side' => 'deep'])
       @endcan
-      @canany(['batch-delete projectcashadvances','export projectcashadvances'])
+      @canany(['batch-delete project-cash-advances','export project-cash-advances'])
       @include('_partials.drop-actions', ['xlxs' => route('deep.reports.pca-xlsx')])
       @endcanany
       <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon mx-0"></i>
       </a>
-      @canany(['delete projectcashadvances','restore projectcashadvances','permanent-delete projectcashadvances'])
+      @canany(['delete project-cash-advances','restore project-cash-advances','permanent-delete project-cash-advances'])
       <a id="archive-btn" href="{{ route('deep.project-cash-advances.archives') }}" class="btn btn-outline-primary">
         <i class="ti ti-archive icon mx-0"></i>
       </a>

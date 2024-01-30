@@ -65,18 +65,18 @@
             @if(!$cv->deleted_at)
               <span class="text-nowrap">
                 @if($cv->status == 'draft')
-                  @can('update telexvouchers')
+                  @can('update telex-vouchers')
                   <a href="{{ route('portal.telex-vouchers.edit', ['telex_voucher'=>encrypt($cv->code), 'prid'=> $cv->paymentRequest ? encrypt($cv->paymentRequest->code) : null]) }}" class="me-1">
                     <i class="ti ti-edit"></i>
                   </a>
                   @endcan
                 @endif
-                @can('delete telexvouchers')
+                @can('delete telex-vouchers')
                 <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.telex-vouchers.destroy', $cv->id) }}"><i class="ti ti-trash"></i>
                 </a>
                 @endcan
               </span>
-              @can('view telexvouchers')
+              @can('view telex-vouchers')
               <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
                 <i class="ti ti-dots-vertical"></i>
               </a>
@@ -90,7 +90,7 @@
               @endcan
             @else
               <span class="text-nowrap">
-                @can('restore telexvouchers')
+                @can('restore telex-vouchers')
                 <a class="me-1 restore-record" href="javascript:void(0);"
                   data-url="{{ route('portal.telex-vouchers.restore', $cv->id) }}"
                   data-bs-toggle="modal" data-bs-target="#entity-restore"
@@ -98,7 +98,7 @@
                   <i class="ti ti-repeat"></i>
                 </a>
                 @endcan
-                @can('permanent-delete telexvouchers')
+                @can('permanent-delete telex-vouchers')
                 <a class="me-1 delete-record" href="javascript:void(0);"
                   data-url="{{ route('portal.telex-vouchers.forceDelete', $cv->id) }}"
                   data-bs-toggle="modal" data-bs-target="#entity-delete"

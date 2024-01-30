@@ -42,10 +42,6 @@
                     <h4>Invoice To: </h4>
                       </div>
                   <div class="col-md-8">
-                    {{-- @include('_partials.forms.fields.customers-dropdown') --}}
-                    {{-- <input type="hidden" name="customer_id" id="customer_id" value="{{ $invoice->customer_id }}"> --}}
-                    {{-- {{ $invoice->customer->entry }} --}}
-                    {{-- @include('_partials.displays.customer-info', ['customer' => $invoice->customer]) --}}
                     @include('_partials.forms.fields.customers-dropdown')
                   </div>
                 </div>
@@ -61,7 +57,7 @@
                       <span class="fw-normal">Invoice Date:</span>
                     </dt>
                     <dd class="col-sm-6 d-flex justify-content-md-end">
-                      <div class="w-100{{-- w-px-150 --}}">
+                      <div class="w-100">
                         <input type="date" name="inv_date" class="form-control" value="{{ date('Y-m-d') }}" />
                       </div>
                     </dd>
@@ -880,6 +876,7 @@
       if (self.atcPercent() === 0) {
         // Clear the selection
         self.atcPercent(null);
+
       }
     };
   };

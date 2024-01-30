@@ -23,8 +23,18 @@
           <td><a href="{{ route(userside(). '.bank-transactions.index', encrypt($bankAccount->id)) }}">{{ $bankAccount->label }}</a></td>
           <td>{{ $bankAccount->bank->name }}</td>
           <td>
+            @if($bankAccount->status == 'active')
             <a href="{{ route(userside(). '.bank-transactions.index', encrypt($bankAccount->id)) }}">
-            <span class="badge bg-{{ $bankAccount->is_active? 'success':'danger' }}-lt">{{ $bankAccount->bank_filter }}</span></a>
+              <span class="badge bg-success-lt">{{ $bankAccount->bank_filter }}</span></a>
+            @endif
+            @if($bankAccount->status == 'inactive')
+            <a href="{{ route(userside(). '.bank-transactions.index', encrypt($bankAccount->id)) }}">
+              <span class="badge bg-warning-lt">{{ $bankAccount->bank_filter }}</span></a>
+            @endif
+            @if($bankAccount->status == 'closed')
+            <a href="{{ route(userside(). '.bank-transactions.index', encrypt($bankAccount->id)) }}">
+              <span class="badge bg-danger-lt">{{ $bankAccount->bank_filter }}</span></a>
+            @endif
           </td>
           <td>{{ '*****' . substr(decrypt($bankAccount->account_number), -4) }}</td>
           <td>{{ $bankAccount->routing_number }}</td>
@@ -33,11 +43,11 @@
           <td class="text-center">{{ $bankAccount->created_at?->diffForHumans() }}</td>
           <td class="text-center">
             <span class="text-nowrap">
-              @can('update bankaccounts')
+              @can('update bank-accounts')
               <a class="me-1 update-record" data-id="{{ $bankAccount->id }}" data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
               </a>
               @endcan
-              @can('delete bankaccounts')
+              @can('delete bank-accounts')
               <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route(userside().'.bank-accounts.destroy', $bankAccount->id) }}"><i class="ti ti-trash"></i>
               </a>
               @endcan
@@ -46,23 +56,32 @@
               <i class="ti ti-dots-vertical"></i>
             </a>
             <ul class="dropdown-menu dropdown-menu-end">
-              @can('view banktransactions')
+              @can('view bank-transactions')
               <li><a class="dropdown-item" href="{{ route(userside(). '.bank-transactions.index', encrypt($bankAccount->id)) }}"><i class="ti ti-file-report me-1"></i>View Transactions</a></li>
               @endcan
-              @can('view banktransactions')
+              @can('view bank-transactions')
               <li><a class="dropdown-item" href="{{ route(userside(). '.bank-balances.index', encrypt($bankAccount->id)) }}"><i class="ti ti-file-report me-1"></i>Balance History</a></li>
               @endcan
               <li>
                 <hr class="dropdown-divider">
               </li>
-              @can('update bankaccounts')
+              @can('update bank-accounts')
               <li>
-                <form action="{{ route(userside(). '.bank-accounts.toggleActive', encrypt($bankAccount->id)) }}" id="toggle-redirect" method="post">
+                <form action="{{ route(userside() . '.bank-accounts.' . ($bankAccount->status == 'active' ? 'deactivate' : 'activate'), encrypt($bankAccount->id)) }}" id="toggle-redirect-{{ $bankAccount->id }}" method="post">
                   @csrf
                   @method('PATCH')
-                  <a href="javascript:void(0);" class="dropdown-item" style="color: {{ $bankAccount->is_active? 'red':'green' }} !important;" onclick="$('#toggle-redirect').submit()"><i class="ti ti-file-symlink me-1"></i>{{ $bankAccount->is_active? 'Close':'Reactivate' }} Account</a>
+                  <a href="javascript:void(0);" class="dropdown-item" style="color: {{ $bankAccount->status == 'active'? 'red':'green' }} !important;" onclick="$('#toggle-redirect-{{ $bankAccount->id }}').submit()"><i class="ti ti-file-symlink me-1"></i>{{ $bankAccount->status == 'active'? 'Deactivate': 'Reactivate' }} Account</a>
                 </form>
               </li>
+              @if($bankAccount->status != 'closed')
+              <li>
+                <form action="{{ route(userside(). '.bank-accounts.close', encrypt($bankAccount->id)) }}" id="toggle-redirectx-{{ $bankAccount->id }}" method="post">
+                  @csrf
+                  @method('PATCH')
+                  <a href="javascript:void(0);" class="dropdown-item" style="color: red !important;" onclick="$('#toggle-redirectx-{{ $bankAccount->id }}').submit()"><i class="ti ti-file-symlink me-1"></i>Close Account</a>
+                </form>
+              </li>
+              @endif
               @endcan
             </ul>
           </td>

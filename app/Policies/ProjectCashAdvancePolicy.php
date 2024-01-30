@@ -18,7 +18,7 @@ class ProjectCashAdvancePolicy
      */
     public function viewAny(User $user)
     {
-        return $user->hasPermissionTo('list projectcashadvances');
+        return $user->hasPermissionTo('list project-cash-advances');
     }
 
     /**
@@ -30,7 +30,7 @@ class ProjectCashAdvancePolicy
      */
     public function view(User $user, ProjectCashAdvance $model)
     {
-        return $user->hasPermissionTo('view projectcashadvances');
+        return $user->hasPermissionTo('view project-cash-advances');
     }
 
     /**
@@ -41,7 +41,7 @@ class ProjectCashAdvancePolicy
      */
     public function create(User $user)
     {
-        return $user->hasPermissionTo('create projectcashadvances');
+        return $user->hasPermissionTo('create project-cash-advances');
     }
 
     /**
@@ -53,7 +53,7 @@ class ProjectCashAdvancePolicy
      */
     public function update(User $user, ProjectCashAdvance $model)
     {
-        return $user->hasPermissionTo('update projectcashadvances');
+        return $user->hasPermissionTo('update project-cash-advances');
     }
 
     /**
@@ -65,7 +65,7 @@ class ProjectCashAdvancePolicy
      */
     public function delete(User $user, ProjectCashAdvance $model)
     {
-        return $user->hasPermissionTo('delete projectcashadvances');
+        return $user->hasPermissionTo('delete project-cash-advances');
     }
 
     /**
@@ -77,7 +77,7 @@ class ProjectCashAdvancePolicy
      */
     public function archive(User $user)
     {
-        return $user->hasPermissionTo('delete projectcashadvances');
+        return $user->hasPermissionTo('delete project-cash-advances');
     }
 
     /**
@@ -89,12 +89,12 @@ class ProjectCashAdvancePolicy
      */
     public function deleteAny(User $user)
     {
-        return $user->hasPermissionTo('batch-delete projectcashadvances');
+        return $user->hasPermissionTo('batch-delete project-cash-advances');
     }
 
     public function restore(User $user, ProjectCashAdvance $model)
     {
-        return $user->hasPermissionTo('restore projectcashadvances');
+        return $user->hasPermissionTo('restore project-cash-advances');
     }
 
     /**
@@ -106,7 +106,7 @@ class ProjectCashAdvancePolicy
      */
     public function restoreAny(User $user)
     {
-        return $user->hasPermissionTo('batch-restore projectcashadvances');
+        return $user->hasPermissionTo('batch-restore project-cash-advances');
     }
 
     /**
@@ -118,11 +118,11 @@ class ProjectCashAdvancePolicy
      */
     public function forceDelete(User $user, ProjectCashAdvance $model)
     {
-        return $user->hasPermissionTo('permanent-delete projectcashadvances');
+        return $user->hasPermissionTo('permanent-delete project-cash-advances');
     }
 
     public function forceDeleteAny(User $user)
     {
-        return $user->hasPermissionTo('batch-permanent-delete projectcashadvances');
+        return $user->hasPermissionTo('batch-permanent-delete project-cash-advances');
     }
 }

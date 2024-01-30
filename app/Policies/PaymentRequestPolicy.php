@@ -18,7 +18,7 @@ class PaymentRequestPolicy
      */
     public function viewAny(User $user)
     {
-        return $user->hasPermissionTo('list paymentrequests');
+        return $user->hasPermissionTo('list payment-requests');
     }
 
     /**
@@ -30,7 +30,7 @@ class PaymentRequestPolicy
      */
     public function view(User $user, PaymentRequest $model)
     {
-        return $user->hasPermissionTo('view paymentrequests');
+        return $user->hasPermissionTo('view payment-requests');
     }
 
     /**
@@ -41,7 +41,7 @@ class PaymentRequestPolicy
      */
     public function create(User $user)
     {
-        return $user->hasPermissionTo('create paymentrequests');
+        return $user->hasPermissionTo('create payment-requests');
     }
 
     /**
@@ -53,7 +53,7 @@ class PaymentRequestPolicy
      */
     public function update(User $user, PaymentRequest $model)
     {
-        return $user->hasPermissionTo('update paymentrequests');
+        return $user->hasPermissionTo('update payment-requests');
     }
 
     /**
@@ -65,7 +65,7 @@ class PaymentRequestPolicy
      */
     public function delete(User $user, PaymentRequest $model)
     {
-        return $user->hasPermissionTo('delete paymentrequests');
+        return $user->hasPermissionTo('delete payment-requests');
     }
 
     /**
@@ -77,7 +77,7 @@ class PaymentRequestPolicy
      */
     public function archive(User $user)
     {
-        return $user->hasPermissionTo('delete paymentrequests');
+        return $user->hasPermissionTo('delete payment-requests');
     }
 
     /**
@@ -89,7 +89,7 @@ class PaymentRequestPolicy
      */
     public function deleteAny(User $user)
     {
-        return $user->hasPermissionTo('batch-delete paymentrequests');
+        return $user->hasPermissionTo('batch-delete payment-requests');
     }
 
     /**
@@ -101,7 +101,7 @@ class PaymentRequestPolicy
      */
     public function restore(User $user, PaymentRequest $model)
     {
-        return $user->hasPermissionTo('restore paymentrequests');
+        return $user->hasPermissionTo('restore payment-requests');
     }
 
     /**
@@ -113,7 +113,7 @@ class PaymentRequestPolicy
      */
     public function restoreAny(User $user)
     {
-        return $user->hasPermissionTo('batch-restore paymentrequests');
+        return $user->hasPermissionTo('batch-restore payment-requests');
     }
 
     /**
@@ -125,11 +125,11 @@ class PaymentRequestPolicy
      */
     public function forceDelete(User $user, PaymentRequest $model)
     {
-        return $user->hasPermissionTo('permanent-delete paymentrequests');
+        return $user->hasPermissionTo('permanent-delete payment-requests');
     }
 
     public function forceDeleteAny(User $user)
     {
-        return $user->hasPermissionTo('batch-permanent-delete paymentrequests');
+        return $user->hasPermissionTo('batch-permanent-delete payment-requests');
     }
 }

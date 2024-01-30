@@ -27,15 +27,15 @@
   <div class="col-auto ms-auto">
     <div class="btn-list">
       @include('_partials.forms.search')
-      @can('create cashadvances')
+      @can('create cash-advances')
       @include('_particles.ca-multi-new', ['side' => 'deep'])
       @endcan
-      @canany(['batch-delete cashadvances','export cashadvances'])
+      @canany(['batch-delete cash-advances','export cash-advances'])
       @include('_partials.drop-actions', ['xlxs' => route('deep.reports.calf-xlsx')])
       @endcanany
       <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon mx-0"></i>
       </a>
-      @canany(['delete cashadvances','restore cashadvances','permanent-delete cashadvances'])
+      @canany(['delete cash-advances','restore cash-advances','permanent-delete cash-advances'])
       <a id="archive-btn" href="{{ route('deep.cash-advances.archives') }}" id="archive-btn" class="btn btn-outline-primary">
         <i class="ti ti-archive icon mx-0"></i>
       </a>

@@ -264,7 +264,7 @@
                             </div>
                             <div>
                               <span><img src="{{ asset('doi/assets/branding/maxima.ico') }}" height="40px" class="me-3  "></span>
-                              <span class="text-primary">Prime Overflow</span>
+                              <span class="text-primary">{{ env('APP_NAME') }}</span>
                             </div>
                           </div>
                         </label>

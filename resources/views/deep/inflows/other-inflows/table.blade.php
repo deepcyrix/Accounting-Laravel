@@ -60,18 +60,18 @@
             @if(!$record->deleted_at)
             <!-- Start of Index Actions -->
             <span class="text-nowrap">
-              @can('update otherinflows')
+              @can('update other-inflows')
                 @if($record->status != 'received')
                 <a class="me-1 update-recordx" href="{{ route('deep.other-inflows.edit', ['cipher' => encrypt($record->code), 'type' => $record->frequency]) }}"><i class="ti ti-edit"></i>
                 </a>
                 @endif
               @endcan
-              @can('delete otherinflows')
+              @can('delete other-inflows')
               <a class="me-1 delete-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('deep.other-inflows.destroy', $record->id) }}"><i class="ti ti-trash"></i>
               </a>
               @endcan
             </span>
-            @can('view otherinflows')
+            @can('view other-inflows')
             <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
               <i class="ti ti-dots-vertical"></i>
             </a>
@@ -83,7 +83,7 @@
             @else
               <!--Start of Archive Actions -->
               <span class="text-nowrap">
-                @can('permanent-delete otherinflows')
+                @can('permanent-delete other-inflows')
                 <a class="me-1 delete-record" href="javascript:void(0);"
                   data-url="{{ route('deep.other-inflows.forceDelete', $record->id) }}"
                   data-bs-toggle="modal" data-bs-target="#entity-delete"
@@ -91,7 +91,7 @@
                   <i class="ti ti-trash icon"></i>
                 </a>
                 @endcan
-                @can('restore otherinflows')
+                @can('restore other-inflows')
                 <a class="me-1 restore-record" href="javascript:void(0);"
                   data-url="{{ route('deep.other-inflows.restore', $record->id) }}"
                   data-bs-toggle="modal" data-bs-target="#entity-restore"

@@ -92,8 +92,8 @@
     </a>
   </div>
 </div> --}}
-<div id="ca-widgets" class="d-flex justify-content-center row px-5 mb-3">
-  <div class="col-sm-6 col-lg-2">
+<div id="ca-widgets" class="d-flex justify-content-center row px-5 mb-2">
+  <div class="col-sm-6 col-lg-2 mb-2">
     <a href="#" class="card card-sm border-0 p-0">
       <div class="card-body p-2">
         <div class="row align-items-center">
@@ -108,7 +108,7 @@
       </div>
     </a>
   </div>
-  <div class="col-sm-6 col-lg-2">
+  <div class="col-sm-6 col-lg-2 mb-2">
     <a href="#" class="card card-sm border-0 p-0">
       <div class="card-body p-2">
         <div class="row align-items-center">
@@ -123,7 +123,7 @@
       </div>
     </a>
   </div>
-  <div class="col-sm-6 col-lg-2">
+  <div class="col-sm-6 col-lg-2 mb-2">
     <a href="#" class="card card-sm border-0 p-0">
       <div class="card-body p-2">
         <div class="row align-items-center">
@@ -138,7 +138,7 @@
       </div>
     </a>
   </div>
-  <div class="col-sm-6 col-lg-2">
+  <div class="col-sm-6 col-lg-2 mb-2">
     <a href="#" class="card card-sm border-0 p-0">
       <div class="card-body p-2">
         <div class="row align-items-center">
@@ -153,7 +153,22 @@
       </div>
     </a>
   </div>
-  <div class="col-sm-6 col-lg-2">
+  <div class="col-sm-6 col-lg-2 mb-2">
+    <a href="#" class="card card-sm border-0 p-0">
+      <div class="card-body p-2">
+        <div class="row align-items-center">
+          <div class="col-auto ps-3">
+            <span class="avatar avatar-sm bg-lime-lt"><i class="ti ti-file-like icon"></i></span>
+          </div>
+          <div class="col">
+            <div class="subheader">Liquidated</div>
+            <div class="fw-bold fs-2">{{ $liquidated }}</div>
+          </div>
+        </div>
+      </div>
+    </a>
+  </div> 
+  <div class="col-sm-6 col-lg-2 mb-2">
     <a href="#" class="card card-sm border-0 p-0">
       <div class="card-body p-2">
         <div class="row align-items-center">
@@ -161,11 +176,41 @@
             <span class="avatar avatar-sm bg-teal-lt"><i class="ti ti-file-check icon"></i></span>
           </div>
           <div class="col">
-            <div class="subheader">Liquidated</div>
+            <div class="subheader">Closed</div>
             <div class="fw-bold fs-2">{{ $approved }}</div>
           </div>
         </div>
       </div>
     </a>
   </div>
+  {{-- <div class="col-sm-6 col-lg-2 mb-2">
+    <a href="#" class="card card-sm border-0 p-0">
+      <div class="card-body p-2">
+        <div class="row align-items-center">
+          <div class="col-auto ps-3">
+            <span class="avatar avatar-sm bg-blue-lt"><i class="ti ti-arrow-autofit-left icon"></i></span>
+          </div>
+          <div class="col">
+            <div class="subheader">Cash Return</div>
+            <div class="fw-bold fs-2">{{ $liquidated }}</div>
+          </div>
+        </div>
+      </div>
+    </a>
+  </div>
+  <div class="col-sm-6 col-lg-2 mb-2">
+    <a href="#" class="card card-sm border-0 p-0">
+      <div class="card-body p-2">
+        <div class="row align-items-center">
+          <div class="col-auto ps-3">
+            <span class="avatar avatar-sm bg-cyan-lt"><i class="ti ti-arrow-autofit-right icon"></i></span>
+          </div>
+          <div class="col">
+            <div class="subheader">Cash Reimbursement</div>
+            <div class="fw-bold fs-2">{{ $liquidated }}</div>
+          </div>
+        </div>
+      </div>
+    </a>
+  </div> --}}
 </div>

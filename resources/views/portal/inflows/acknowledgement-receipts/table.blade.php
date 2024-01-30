@@ -68,17 +68,17 @@
             <!-- Start of Index Actions -->
             <span class="text-nowrap">
               @if($item->currentStatus()->name == 'Draft')
-                @can('update acknowledgmentreceipts')
+                @can('update acknowledgment-receipts')
                 <a class="me-1 update-record" data-id="{{ $item->id }}" href="{{route('portal.acknowledgement-receipts.edit',encrypt($item->code))}}" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
                 </a>
                 @endcan
               @endif
-              @can('delete acknowledgmentreceipts')
+              @can('delete acknowledgment-receipts')
               <a class="me-1 delete-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.acknowledgement-receipts.destroy', $item->id) }}"><i class="ti ti-trash"></i>
               </a>
               @endcan
             </span>
-            @can('view acknowledgmentreceipts')
+            @can('view acknowledgment-receipts')
             <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
               <i class="ti ti-dots-vertical"></i>
             </a>
@@ -94,7 +94,7 @@
             @else
               <!--Start of Archive Actions -->
               <span class="text-nowrap">
-                @can('permanent-delete acknowledgmentreceipts')
+                @can('permanent-delete acknowledgment-receipts')
                 <a class="me-1 delete-record" href="javascript:void(0);"
                   data-url="{{ route('portal.acknowledgement-receipts.forceDelete', $item->id) }}"
                   data-bs-toggle="modal" data-bs-target="#entity-delete"
@@ -102,7 +102,7 @@
                   <i class="ti ti-trash icon"></i>
                 </a>
                 @endcan
-                @can('restore acknowledgmentreceipts')
+                @can('restore acknowledgment-receipts')
                 <a class="me-1 restore-record" href="javascript:void(0);"
                   data-url="{{ route('portal.acknowledgement-receipts.restore', $item->id) }}"
                   data-bs-toggle="modal" data-bs-target="#entity-restore"

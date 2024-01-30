@@ -21,6 +21,9 @@ use App\Models\Project;
 use App\Models\StatusFlag;
 use App\Models\TaxCode;
 use App\Notifications\StatusChangedNotification;
+use App\Policies\SalesInvoicePolicy;
+use App\Policies\ServiceInvoicePolicy;
+use App\Policies\ProgressBillingInvoicePolicy;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
@@ -61,9 +64,21 @@ class BaseInvoiceController extends Controller
         return moduleCategory($this->kbModulePlural);
     }
 
+    private function getCategoryPolicy()
+    {
+        $policyMap = [
+            'sales-invoices' => SalesInvoicePolicy::class,
+            'service-invoices' => ServiceInvoicePolicy::class,
+            'progress-billing-invoices' => ProgressBillingInvoicePolicy::class,
+        ];
+
+        $policyClass = $policyMap[$this->kbModulePlural] ?? $this->moduleClass;
+        return $policyClass;
+    }
+
     public function index(Request $request)
     {
-        $this->authorize('view-any', $this->moduleClass);
+        $this->authorize('view-any', $this->getCategoryPolicy());
         $organization = $this->getOrganization();
         $breadcrumbs = [
             ['link' => '/', 'name' => 'Home'],
@@ -98,7 +113,7 @@ class BaseInvoiceController extends Controller
 
     public function create(Request $request)
     {
-        $this->authorize('create', $this->moduleClass);
+        $this->authorize('create', $this->getCategoryPolicy());
         $organization = $this->getOrganization();
         $breadcrumbs = [
             ['link' => '/', 'name' => 'Home'],
@@ -149,7 +164,7 @@ class BaseInvoiceController extends Controller
 
     public function store(InvoiceStoreRequest $request)
     {
-        $this->authorize('create', $this->moduleClass);
+        $this->authorize('create', $this->getCategoryPolicy());
 
         if ($this->kbModulePlural == 'progress-billing-invoices') {
             $invoices = Invoice::categoryWide('progress-billing')
@@ -211,7 +226,7 @@ class BaseInvoiceController extends Controller
         $invoice = $this->moduleClass::with('invoiceItems.itemBreakdowns')
             ->whereCode(decrypt($cipher))
             ->first();
-        $this->authorize('update', $invoice, $this->moduleClass);
+        $this->authorize('update', $invoice, $this->getCategoryPolicy());
 
         $breadcrumbs = [
             ['link' => '/', 'name' => 'Home'],
@@ -260,7 +275,7 @@ class BaseInvoiceController extends Controller
         try {
             $invoice = $this->moduleClass::whereCode(decrypt($cipher))
                 ->lockForUpdate()->first();
-            $this->authorize('update', $invoice, $this->moduleClass);
+            $this->authorize('update', $invoice, $this->getCategoryPolicy());
 
             $this->storeInvoice($invoice, $request);
             createSignatories($invoice, $request);
@@ -295,7 +310,7 @@ class BaseInvoiceController extends Controller
                 }
             }
         }
-        $this->authorize('view', $invoice, $this->moduleClass);
+        $this->authorize('view', $invoice, $this->getCategoryPolicy());
 
         if ($invoice && $invoice->organization_id == auser()->active_organization_id) {
             $breadcrumbs = [
@@ -333,7 +348,7 @@ class BaseInvoiceController extends Controller
     {
         $invoice = $this->moduleClass::organizationWide()
             ->findOrFail($id);
-        $this->authorize('delete', $invoice, $this->moduleClass);
+        $this->authorize('delete', $invoice, $this->getCategoryPolicy());
         $invoice->delete();
         tracelog($invoice, 'deleted');
 
@@ -344,7 +359,7 @@ class BaseInvoiceController extends Controller
 
     public function batchDelete(BulkActionsRequest $request)
     {
-        $this->authorize('delete-any', $this->moduleClass);
+        $this->authorize('delete-any', $this->getCategoryPolicy());
         $bulkids = explode(',', $request->bulkids);
         $invoices = $this->moduleClass::find($bulkids);
         foreach ($invoices as $invoice) {
@@ -439,7 +454,7 @@ class BaseInvoiceController extends Controller
 
     public function archives(Request $request)
     {
-        $this->authorize('archive', $this->moduleClass);
+        $this->authorize('archive', $this->getCategoryPolicy());
         $organization = $this->getOrganization();
         $breadcrumbs = [
             ['link' => '/', 'name' => 'Home'],
@@ -473,7 +488,7 @@ class BaseInvoiceController extends Controller
         $invoice = $this->moduleClass::organizationWide()
             ->withTrashed()
             ->where('id', $id)->firstOrFail();
-        $this->authorize('force-delete', $invoice, $this->moduleClass);
+        $this->authorize('force-delete', $invoice, $this->getCategoryPolicy());
         foreach ($invoice->downpayments() as $dw) {
             $dw->delete();
         }
@@ -487,7 +502,7 @@ class BaseInvoiceController extends Controller
 
     public function batchForceDelete(BulkActionsRequest $request)
     {
-        $this->authorize('force-delete-any', $this->moduleClass);
+        $this->authorize('force-delete-any', $this->getCategoryPolicy());
         $bulkids = explode(',', $request->bulkids);
         $invoices = $this->moduleClass::withTrashed()->find($bulkids);
         foreach ($invoices as $invoice) {
@@ -503,7 +518,7 @@ class BaseInvoiceController extends Controller
     public function restore($id)
     {
         $invoice = $this->moduleClass::organizationWide()->withTrashed()->find($id);
-        $this->authorize('restore', $invoice, $this->moduleClass);
+        $this->authorize('restore', $invoice, $this->getCategoryPolicy());
         $invoice->restore();
         tracelog($invoice, 'restored');
 
@@ -514,7 +529,7 @@ class BaseInvoiceController extends Controller
 
     public function batchRestore(BulkActionsRequest $request)
     {
-        $this->authorize('restore-any', $this->moduleClass);
+        $this->authorize('restore-any', $this->getCategoryPolicy());
         $bulkids = explode(',', $request->bulkids);
         $invoices = $this->moduleClass::withTrashed()->find($bulkids);
         foreach ($invoices as $invoice) {
@@ -770,7 +785,7 @@ class BaseInvoiceController extends Controller
         $invoice = $this->moduleClass::with('invoiceItems.itemBreakdowns')
             ->whereCode(decrypt($cipher))
             ->first();
-        $this->authorize('update', $invoice, $this->moduleClass);
+        $this->authorize('update', $invoice, $this->getCategoryPolicy());
 
         $breadcrumbs = [
             ['link' => '/', 'name' => 'Home'],

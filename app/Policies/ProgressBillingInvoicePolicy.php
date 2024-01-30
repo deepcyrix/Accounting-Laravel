@@ -18,7 +18,7 @@ class ProgressBillingInvoicePolicy
      */
     public function viewAny(User $user)
     {
-        return $user->hasPermissionTo('list progressbillinginvoices');
+        return $user->hasPermissionTo('list progress-billing-invoices');
     }
 
     /**
@@ -30,7 +30,7 @@ class ProgressBillingInvoicePolicy
      */
     public function view(User $user, Invoice $invoice)
     {
-        return $user->hasPermissionTo('view progressbillinginvoices');
+        return $user->hasPermissionTo('view progress-billing-invoices');
     }
 
     /**
@@ -41,7 +41,7 @@ class ProgressBillingInvoicePolicy
      */
     public function create(User $user)
     {
-        return $user->hasPermissionTo('create progressbillinginvoices');
+        return $user->hasPermissionTo('create progress-billing-invoices');
     }
 
     /**
@@ -53,7 +53,7 @@ class ProgressBillingInvoicePolicy
      */
     public function update(User $user, Invoice $invoice)
     {
-        return $user->hasPermissionTo('update progressbillinginvoices');
+        return $user->hasPermissionTo('update progress-billing-invoices');
     }
 
     /**
@@ -65,7 +65,7 @@ class ProgressBillingInvoicePolicy
      */
     public function delete(User $user, Invoice $invoice)
     {
-        return $user->hasPermissionTo('delete progressbillinginvoices');
+        return $user->hasPermissionTo('delete progress-billing-invoices');
     }
 
     /**
@@ -77,7 +77,7 @@ class ProgressBillingInvoicePolicy
      */
     public function archive(User $user)
     {
-        return $user->hasPermissionTo('delete progressbillinginvoices');
+        return $user->hasPermissionTo('delete progress-billing-invoices');
     }
 
     /**
@@ -89,7 +89,7 @@ class ProgressBillingInvoicePolicy
      */
     public function deleteAny(User $user)
     {
-        return $user->hasPermissionTo('batch-delete progressbillinginvoices');
+        return $user->hasPermissionTo('batch-delete progress-billing-invoices');
     }
 
     /**
@@ -101,7 +101,7 @@ class ProgressBillingInvoicePolicy
      */
     public function restore(User $user, Invoice $invoice)
     {
-        return $user->hasPermissionTo('restore progressbillinginvoices');
+        return $user->hasPermissionTo('restore progress-billing-invoices');
     }
 
     /**
@@ -113,7 +113,7 @@ class ProgressBillingInvoicePolicy
      */
     public function restoreAny(User $user)
     {
-        return $user->hasPermissionTo('batch-restore progressbillinginvoices');
+        return $user->hasPermissionTo('batch-restore progress-billing-invoices');
     }
 
     /**
@@ -125,11 +125,11 @@ class ProgressBillingInvoicePolicy
      */
     public function forceDelete(User $user, Invoice $invoice)
     {
-        return $user->hasPermissionTo('permanent-delete progressbillinginvoices');
+        return $user->hasPermissionTo('permanent-delete progress-billing-invoices');
     }
 
     public function forceDeleteAny(User $user)
     {
-        return $user->hasPermissionTo('batch-permanent-delete progressbillinginvoices');
+        return $user->hasPermissionTo('batch-permanent-delete progress-billing-invoices');
     }
 }

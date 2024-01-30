@@ -13,14 +13,14 @@
   <div class="col-auto ms-auto">
     <div class="btn-list">
       @include('_partials.forms.search')
-      @can('create fundaccounts')
+      @can('create fund-accounts')
       <a data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd"
         href="#" class="btn btn-primary store-record">
-        <i class="ti ti-plus me-1 icon"></i>        
+        <i class="ti ti-plus me-1 icon"></i>
         New
       </a>
       @endcan
-      @canany(['batch-delete fundaccounts', 'export fundaccounts'])
+      @canany(['batch-delete fund-accounts', 'export fund-accounts'])
       @include('_partials.drop-actions')
       @endcan
     </div>

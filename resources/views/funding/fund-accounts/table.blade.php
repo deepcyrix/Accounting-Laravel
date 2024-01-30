@@ -45,11 +45,11 @@
             @if(!$record->deleted_at)
             <!-- Start of Index Actions -->
             <span class="text-nowrap">
-              @can('update fundaccounts')
+              @can('update fund-accounts')
               <a class="me-1 update-record" data-id="{{ $record->id }}" data-code="{{ encrypt($record->code) }}" data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
               </a>
               @endcan
-              @can('delete fundaccounts')
+              @can('delete fund-accounts')
               <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route(userside().'.fund-accounts.destroy', $record->id) }}"><i class="ti ti-trash"></i>
               </a>
               @endcan
@@ -58,10 +58,10 @@
               <i class="ti ti-dots-vertical"></i>
             </a>
             <ul class="dropdown-menu dropdown-menu-end">
-              @can('view fundtransactions')
+              @can('view fund-transactions')
               <li><a class="dropdown-item" href="{{ route(userside(). '.fund-transactions.index', encrypt($record->id)) }}"><i class="ti ti-file-report me-1"></i>View Transactions</a></li>
               @endcan
-              @can('view fundtransactions')
+              @can('view fund-transactions')
               <li><a class="dropdown-item" href="{{ route(userside(). '.fund-balances.index', encrypt($record->id)) }}"><i class="ti ti-file-report me-1"></i>Balance History</a></li>
               @endcan
               <li>
@@ -73,7 +73,7 @@
             @else
               <!--Start of Archive Actions -->
               <span class="text-nowrap">
-                @can('permanent-delete fundaccounts')
+                @can('permanent-delete fund-accounts')
                 <a class="me-1 delete-record" href="javascript:void(0);"
                   data-url="{{ route(userside().'.other-inflows.forceDelete', $record->id) }}"
                   data-bs-toggle="modal" data-bs-target="#entity-delete"
@@ -81,7 +81,7 @@
                   <i class="ti ti-trash icon"></i>
                 </a>
                 @endcan
-                @can('restore fundaccounts')
+                @can('restore fund-accounts')
                 <a class="me-1 restore-record" href="javascript:void(0);"
                 data-url="{{ route(userside().'.other-inflows.restore', $record->id) }}"
                 data-bs-toggle="modal" data-bs-target="#entity-restore"

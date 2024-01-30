@@ -18,7 +18,7 @@ class PettyCashVoucherPolicy
      */
     public function viewAny(User $user)
     {
-        return $user->hasPermissionTo('list pettycashvouchers');
+        return $user->hasPermissionTo('list petty-cash-vouchers');
     }
 
     /**
@@ -30,7 +30,7 @@ class PettyCashVoucherPolicy
      */
     public function view(User $user, PettyCashVoucher $model)
     {
-        return $user->hasPermissionTo('view pettycashvouchers');
+        return $user->hasPermissionTo('view petty-cash-vouchers');
     }
 
     /**
@@ -41,7 +41,7 @@ class PettyCashVoucherPolicy
      */
     public function create(User $user)
     {
-        return $user->hasPermissionTo('create pettycashvouchers');
+        return $user->hasPermissionTo('create petty-cash-vouchers');
     }
 
     /**
@@ -53,7 +53,7 @@ class PettyCashVoucherPolicy
      */
     public function update(User $user, PettyCashVoucher $model)
     {
-        return $user->hasPermissionTo('update pettycashvouchers');
+        return $user->hasPermissionTo('update petty-cash-vouchers');
     }
 
     /**
@@ -65,7 +65,7 @@ class PettyCashVoucherPolicy
      */
     public function delete(User $user, PettyCashVoucher $model)
     {
-        return $user->hasPermissionTo('delete pettycashvouchers');
+        return $user->hasPermissionTo('delete petty-cash-vouchers');
     }
 
     /**
@@ -77,7 +77,7 @@ class PettyCashVoucherPolicy
      */
     public function archive(User $user)
     {
-        return $user->hasPermissionTo('delete pettycashvouchers');
+        return $user->hasPermissionTo('delete petty-cash-vouchers');
     }
 
     /**
@@ -89,12 +89,12 @@ class PettyCashVoucherPolicy
      */
     public function deleteAny(User $user)
     {
-        return $user->hasPermissionTo('batch-delete pettycashvouchers');
+        return $user->hasPermissionTo('batch-delete petty-cash-vouchers');
     }
 
     public function restore(User $user, PettyCashVoucher $model)
     {
-        return $user->hasPermissionTo('restore pettycashvouchers');
+        return $user->hasPermissionTo('restore petty-cash-vouchers');
     }
 
     /**
@@ -106,7 +106,7 @@ class PettyCashVoucherPolicy
      */
     public function restoreAny(User $user)
     {
-        return $user->hasPermissionTo('batch-restore pettycashvouchers');
+        return $user->hasPermissionTo('batch-restore petty-cash-vouchers');
     }
 
     /**
@@ -118,11 +118,11 @@ class PettyCashVoucherPolicy
      */
     public function forceDelete(User $user, PettyCashVoucher $model)
     {
-        return $user->hasPermissionTo('permanent-delete pettycashvouchers');
+        return $user->hasPermissionTo('permanent-delete petty-cash-vouchers');
     }
 
     public function forceDeleteAny(User $user)
     {
-        return $user->hasPermissionTo('batch-permanent-delete pettycashvouchers');
+        return $user->hasPermissionTo('batch-permanent-delete petty-cash-vouchers');
     }
 }

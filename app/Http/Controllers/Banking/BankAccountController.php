@@ -305,16 +305,38 @@ class BankAccountController extends Controller
         }
     }
 
-    public function toggleActive($id)
+    public function activate($cipher)
     {
         $this->authorize('update', BankAccount::class);
-
-        $ba = BankAccount::findOrFail(decrypt($id));
-        $ba->is_active = !$ba->is_active;
+        $ba = BankAccount::findOrFail(decrypt($cipher));
+        $ba->status = 'active';
         $ba->save();
 
-        $msg = 'Bank account ' . $ba->bank_filter . ' has been ' . ($ba->is_active ? 'reactivated' : 'closed') . '!';
+        $msg = 'Bank account ' . $ba->bank_filter . ' has been reactivated.';
+        return redirect()->route(userside() . '.bank-accounts.index')
+            ->withSuccess($msg);
+    }
 
+    public function deactivate($cipher)
+    {
+        $this->authorize('update', BankAccount::class);
+        $ba = BankAccount::findOrFail(decrypt($cipher));
+        $ba->status = 'inactive';
+        $ba->save();
+
+        $msg = 'Bank account ' . $ba->bank_filter . ' has been set to inactive.';
+        return redirect()->route(userside() . '.bank-accounts.index')
+            ->withSuccess($msg);
+    }
+
+    public function close($cipher)
+    {
+        $this->authorize('update', BankAccount::class);
+        $ba = BankAccount::findOrFail(decrypt($cipher));
+        $ba->status = 'closed';
+        $ba->save();
+
+        $msg = 'Bank account ' . $ba->bank_filter . ' has been set to closed.';
         return redirect()->route(userside() . '.bank-accounts.index')
             ->withSuccess($msg);
     }

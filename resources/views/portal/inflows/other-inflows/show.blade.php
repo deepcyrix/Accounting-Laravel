@@ -223,6 +223,7 @@
 @endsection
 
 @section('page-scripts')
+@include('_partials.validation-js')
 <script type="text/javascript">
   $("#project_id").select2({
     dropdownAutoWidth: true,

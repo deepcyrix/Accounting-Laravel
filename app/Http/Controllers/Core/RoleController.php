@@ -49,7 +49,6 @@ class RoleController extends Controller
      */
     public function create()
     {
-        //$org = Organization::whereCode(decrypt($cipher))->first();
         $this->authorize('create roles');
         $role = Role::orderBy('id', 'DESC')->get();
         $organizations = Organization::all(['id', 'name']);
@@ -72,8 +71,6 @@ class RoleController extends Controller
      */
     public function store(Request $request)
     {
-        //RoleStore
-        // dd($request);
         $this->authorize('create roles');
         $role = Role::create([
             'name' => $request->role,
@@ -97,12 +94,12 @@ class RoleController extends Controller
     public function edit($id)
     {
         $role = Role::find($id);
-        // $org = Organization::whereCode(decrypt($cipher))->firstOrFail();
         $this->authorize('update', $role);
         $permissions = Permission::all();
 
         $entities = Module::with('verbs')->get();
         $verbs = Verb::pluck('name');
+
         $organizations = Organization::all(['id', 'name']);
 
         $rolePermissions = DB::table('role_has_permissions')->where('role_has_permissions.role_id', $role->id)

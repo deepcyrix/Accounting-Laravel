@@ -14,22 +14,22 @@
   <div class="col-auto ms-auto">
     <div class="btn-list">
       @include('_partials.forms.search')
-      @can('create cashvouchers')
+      @can('create cash-vouchers')
       <a href="{{ route('portal.cash-vouchers.create') }}" class="btn btn-primary store-record">
         <i class="ti ti-plus icon"></i>
         New
       </a>
       @endcan
-      @canany(['batch-delete cashvouchers','export cashvouchers'])
+      @canany(['batch-delete cash-vouchers','export cash-vouchers'])
       @include('_partials.drop-actions', ['xlxs' => route('portal.reports.cv-xlsx')])
       @endcanany
       <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon mx-0"></i>
       </a>
-      @canany(['delete cashvouchers','restore cashvouchers','permanent-delete cashvouchers'])
+      @canany(['delete cash-vouchers','restore cash-vouchers','permanent-delete cash-vouchers'])
       <a href="{{ route('portal.cash-vouchers.archives') }}" id="archive-btn" class="btn btn-outline-primary">
         <i class="ti ti-archive icon mx-0"></i>
       </a>
-      @endcanany  
+      @endcanany
     </div>
   </div>
 @endsection

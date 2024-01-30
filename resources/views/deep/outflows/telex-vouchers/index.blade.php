@@ -14,18 +14,18 @@
   <div class="col-auto ms-auto">
     <div class="btn-list">
       @include('_partials.forms.search')
-      @can('create telexvouchers')
+      @can('create telex-vouchers')
       <a href="{{ route('deep.telex-vouchers.create') }}" class="btn btn-primary store-record">
         <i class="ti ti-plus icon"></i>
         New
       </a>
       @endcan
-      @canany(['batch-delete telexvouchers','export telexvouchers'])
+      @canany(['batch-delete telex-vouchers','export telex-vouchers'])
       @include('_partials.drop-actions', ['xlxs' => route('deep.reports.cv-xlsx')])
       @endcanany
       <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon mx-0"></i>
       </a>
-      @canany(['delete telexvouchers','restore telexvouchers','permanent-delete telexvouchers'])
+      @canany(['delete telex-vouchers','restore telex-vouchers','permanent-delete telex-vouchers'])
       <a href="{{ route('deep.telex-vouchers.archives') }}" id="archive-btn" class="btn btn-outline-primary">
         <i class="ti ti-archive icon mx-0"></i>
       </a>

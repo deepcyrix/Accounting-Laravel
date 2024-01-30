@@ -9,6 +9,7 @@ use App\Models\Role;
 use App\Models\User;
 use App\Models\Verb;
 use Illuminate\Database\Seeder;
+use Str;
 
 class SolarFlowSeeder extends Seeder
 {
@@ -19,7 +20,7 @@ class SolarFlowSeeder extends Seeder
      */
     public function run()
     {
-        $inflows = ['Sales Order', 'Invoice', 'Acknowledgment Receipt', 'Other Inflow'];
+        $inflows = ['Sales Order', 'Job Order', 'Sales Invoice', 'Service Invoice', 'Progress Billing Invoice', 'Acknowledgment Receipt', 'Other Inflow'];
         $outflows = ['Payment Request', 'Cash Advance', 'Project Cash Advance', 'Cash Voucher', 'Check Voucher', 'Petty Cash Voucher', 'Budget Allocation', 'Telex Voucher'];
 
         $banking = ['Bank Account', 'Bank Transaction'];
@@ -30,28 +31,23 @@ class SolarFlowSeeder extends Seeder
 
         // Refresh related entries on primecc
         $modules = array_merge($inflows, $outflows, $banking, $funds, $reports, $management, $others);
-        // Delete modules
         Module::whereIn('name', $modules)->delete();
 
         // Delete permissions based on module names
         Permission::where(function ($query) use ($modules) {
             foreach ($modules as $module) {
-                $query->orWhere('name', 'like', '%' . pluralize($module));
+                $query->orWhere('name', 'like', '%' . strtolower(Str::slug(Str::plural($module), '-')));
             }
         })->delete();
 
         app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
 
         setPermissionsTeamId(1);
-        // $mgr = Role::whereName('Manager')->whereActiveOrganizationId(1)->first();
-        // $userRole = Role::whereName('User')->whereActiveOrganizationId(1)->first();
         $mgr = Role::create(['name' => 'Manager', 'active_organization_id' => 1]);
         $user = Role::create(['name' => 'User', 'active_organization_id' => 1]);
         $verbs = Verb::pluck('id');
 
         $admin = Role::create(['name' => 'Administrator', 'active_organization_id' => null]);
-        // $admin->givePermissionTo(Permission::all());
-
         $permissions = [];
 
         // Helper function to create modules, attach verbs, and create permissions
@@ -61,7 +57,7 @@ class SolarFlowSeeder extends Seeder
                 $mod->verbs()->sync($verbs);
 
                 foreach ($verbs as $verbId) {
-                    $pername = Verb::find($verbId)->name . ' ' . pluralize($moduleName);
+                    $pername = Verb::find($verbId)->name . ' ' . strtolower(Str::slug(Str::plural($moduleName), '-'));
                     $perm = Permission::firstOrCreate(['name' => $pername]);
                     $permissions[] = $perm;
                 }
@@ -76,8 +72,6 @@ class SolarFlowSeeder extends Seeder
         $createModulePermissions($management, 'management');
         $mgr->syncPermissions($permissions);
         $createModulePermissions($others, 'others');
-
-        // $permissions[] = 'list users';
 
         $organization = Organization::find(1);
         $organization->platforms()->attach(5);

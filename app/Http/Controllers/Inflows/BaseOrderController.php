@@ -17,6 +17,8 @@ use App\Models\Organization;
 use App\Models\Project;
 use App\Models\StatusFlag;
 use App\Notifications\StatusChangedNotification;
+use App\Policies\JobOrderPolicy;
+use App\Policies\SalesOrderPolicy;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
@@ -55,9 +57,20 @@ class BaseOrderController extends Controller
         return moduleCategory($this->kbModulePlural);
     }
 
+    private function getCategoryPolicy()
+    {
+        $policyMap = [
+            'sales-orders' => SalesOrderPolicy::class,
+            'job-orders' => JobOrderPolicy::class
+        ];
+
+        $policyClass = $policyMap[$this->kbModulePlural] ?? $this->moduleClass;
+        return $policyClass;
+    }
+
     public function index(Request $request)
     {
-        $this->authorize('view-any', $this->moduleClass);
+        $this->authorize('view-any', $this->getCategoryPolicy());
         $organization = $this->getOrganization();
         $breadcrumbs = [
             ['link' => '/', 'name' => 'Home'],
@@ -91,7 +104,7 @@ class BaseOrderController extends Controller
 
     public function create()
     {
-        $this->authorize('create', $this->moduleClass);
+        $this->authorize('create', $this->getCategoryPolicy());
         $organization = $this->getOrganization();
         $breadcrumbs = [
             ['link'=> '/', 'name' => 'Home'],
@@ -109,7 +122,7 @@ class BaseOrderController extends Controller
 
     public function store(SalesOrderStoreRequest $request)
     {
-        $this->authorize('create', $this->moduleClass);
+        $this->authorize('create', $this->getCategoryPolicy());
         $isValidJson = Str::isJson($request->so_lines);
 
         if (!$isValidJson) {
@@ -141,7 +154,7 @@ class BaseOrderController extends Controller
     {
         $salesOrder = $this->moduleClass::organizationWide()
             ->where('id', $id)->firstOrFail();
-        $this->authorize('delete', $salesOrder, $this->moduleClass);
+        $this->authorize('delete', $salesOrder, $this->getCategoryPolicy());
         foreach ($salesOrder->salesOrderItems() as $order) {
             $order->delete();
         }
@@ -158,7 +171,7 @@ class BaseOrderController extends Controller
         $order = $this->moduleClass::with('salesOrderItems.itemBreakdowns')
             ->whereCode(decrypt($cipher))
             ->first();
-        $this->authorize('update', $order, $this->moduleClass);
+        $this->authorize('update', $order, $this->getCategoryPolicy());
         $breadcrumbs = [
             ['link'=> '/', 'name' => 'Home'],
             ['name'=> 'Documents'],
@@ -190,7 +203,7 @@ class BaseOrderController extends Controller
             $order = $this->moduleClass::organizationWide()
                 ->whereCode($decipher)
                 ->lockForUpdate()->first();
-            $this->authorize('update', $order, $this->moduleClass);
+            $this->authorize('update', $order, $this->getCategoryPolicy());
             $this->updateOrder($order, $request);
             DB::commit();
 
@@ -212,7 +225,7 @@ class BaseOrderController extends Controller
         $decipher = decrypt($cipher);
         $order = $this->moduleClass::whereCode($decipher)->with('statusFlags')->first();
 
-        $this->authorize('view', $order, $this->moduleClass);
+        $this->authorize('view', $order, $this->getCategoryPolicy());
         if ($order && $order->organization_id == auser()->active_organization_id) {
             $breadcrumbs = [
                 ['link'=> '/', 'name' => 'Home'],
@@ -245,7 +258,7 @@ class BaseOrderController extends Controller
 
     public function batchDelete(BulkActionsRequest $request)
     {
-        $this->authorize('delete-any', $this->moduleClass);
+        $this->authorize('delete-any', $this->getCategoryPolicy());
         $bulkids = explode(',', $request->bulkids);
         $orders = $this->moduleClass::find($bulkids);
         foreach ($orders as $order) {
@@ -263,7 +276,7 @@ class BaseOrderController extends Controller
     {
         $salesOrder = $this->moduleClass::organizationWide()
             ->withTrashed()->where('id', $id)->first();
-        $this->authorize('force-delete', $salesOrder, $this->moduleClass);
+        $this->authorize('force-delete', $salesOrder, $this->getCategoryPolicy());
         foreach ($salesOrder->salesOrderItems() as $order) {
             $order->withTrashed()->forceDelete();
         }
@@ -275,7 +288,7 @@ class BaseOrderController extends Controller
 
     public function batchForceDelete(BulkActionsRequest $request)
     {
-        $this->authorize('forece-delete-any', $this->moduleClass);
+        $this->authorize('forece-delete-any', $this->getCategoryPolicy());
         $bulkids = explode(',', $request->bulkids);
         $orders = $this->moduleClass::withTrashed()->find($bulkids);
         foreach ($orders as $order) {
@@ -291,10 +304,8 @@ class BaseOrderController extends Controller
     public function restore($id)
     {
         $order = $this->moduleClass::organizationWide()->withTrashed()->find($id);
-        $this->authorize('restore', $order, $this->moduleClass);
-        // $order->withoutEvents(function () use ($order) {
+        $this->authorize('restore', $order, $this->getCategoryPolicy());
         $order->restore();
-        // });
         tracelog($order, 'restored');
 
         return redirect()
@@ -304,7 +315,7 @@ class BaseOrderController extends Controller
 
     public function batchRestore(BulkActionsRequest $request)
     {
-        $this->authorize('restore-any', $this->moduleClass);
+        $this->authorize('restore-any', $this->getCategoryPolicy());
         $bulkids = explode(',', $request->bulkids);
         $orders = $this->moduleClass::withTrashed()->find($bulkids);
         foreach ($orders as $order) {
@@ -351,7 +362,7 @@ class BaseOrderController extends Controller
     public function approve($cipher)
     {
         $order = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
-        $this->authorize('update', $order, $this->moduleClass);
+        $this->authorize('update', $order, $this->getCategoryPolicy());
         if ($order) {
             $status = new StatusFlag([
                 'name' => 'Approved by client',
@@ -370,7 +381,7 @@ class BaseOrderController extends Controller
     public function fulfill($cipher)
     {
         $order = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
-        $this->authorize('update', $order, $this->moduleClass);
+        $this->authorize('update', $order, $this->getCategoryPolicy());
         $action = ($this->kbModulePlural == 'sales-orders') ? 'fulfilled' : 'served';
         if ($order) {
             $status = new StatusFlag([
@@ -389,7 +400,7 @@ class BaseOrderController extends Controller
 
     public function archives(Request $request)
     {
-        $this->authorize('archive', $this->moduleClass);
+        $this->authorize('archive', $this->getCategoryPolicy());
         $organization = $this->getOrganization();
         $breadcrumbs = [
             ['link' => '/', 'name' => 'Home'],

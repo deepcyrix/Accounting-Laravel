@@ -18,7 +18,7 @@ class CashAdvancePolicy
      */
     public function viewAny(User $user)
     {
-        return $user->hasPermissionTo('list cashadvances');
+        return $user->hasPermissionTo('list cash-advances');
     }
 
     /**
@@ -30,7 +30,7 @@ class CashAdvancePolicy
      */
     public function view(User $user, CashAdvance $model)
     {
-        return $user->hasPermissionTo('view cashadvances');
+        return $user->hasPermissionTo('view cash-advances');
     }
 
     /**
@@ -41,7 +41,7 @@ class CashAdvancePolicy
      */
     public function create(User $user)
     {
-        return $user->hasPermissionTo('create cashadvances');
+        return $user->hasPermissionTo('create cash-advances');
     }
 
     /**
@@ -53,7 +53,7 @@ class CashAdvancePolicy
      */
     public function update(User $user, CashAdvance $model)
     {
-        return $user->hasPermissionTo('update cashadvances');
+        return $user->hasPermissionTo('update cash-advances');
     }
 
     /**
@@ -65,7 +65,7 @@ class CashAdvancePolicy
      */
     public function delete(User $user, CashAdvance $model)
     {
-        return $user->hasPermissionTo('delete cashadvances');
+        return $user->hasPermissionTo('delete cash-advances');
     }
 
     /**
@@ -77,7 +77,7 @@ class CashAdvancePolicy
      */
     public function archive(User $user)
     {
-        return $user->hasPermissionTo('delete cashadvances');
+        return $user->hasPermissionTo('delete cash-advances');
     }
 
     /**
@@ -89,12 +89,12 @@ class CashAdvancePolicy
      */
     public function deleteAny(User $user)
     {
-        return $user->hasPermissionTo('batch-delete cashadvances');
+        return $user->hasPermissionTo('batch-delete cash-advances');
     }
 
     public function restore(User $user, CashAdvance $model)
     {
-        return $user->hasPermissionTo('restore cashadvances');
+        return $user->hasPermissionTo('restore cash-advances');
     }
 
     /**
@@ -106,7 +106,7 @@ class CashAdvancePolicy
      */
     public function restoreAny(User $user)
     {
-        return $user->hasPermissionTo('batch-restore cashadvances');
+        return $user->hasPermissionTo('batch-restore cash-advances');
     }
 
     /**
@@ -118,11 +118,11 @@ class CashAdvancePolicy
      */
     public function forceDelete(User $user, CashAdvance $model)
     {
-        return $user->hasPermissionTo('permanent-delete cashadvances');
+        return $user->hasPermissionTo('permanent-delete cash-advances');
     }
 
     public function forceDeleteAny(User $user)
     {
-        return $user->hasPermissionTo('batch-permanent-delete cashadvances');
+        return $user->hasPermissionTo('batch-permanent-delete cash-advances');
     }
 }
