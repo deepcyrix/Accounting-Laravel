@@ -18,6 +18,10 @@ class Kernel extends ConsoleKernel
         // $schedule->command('User:Permanent-Delete')->monthly();
         // $schedule->command('bank-balances:create')
         //      ->dailyAt('05:00');
+
+        // $schedule->command('maxima:due-dates 2')->dailyAt('00:00'); // Schedule in 2 days due
+        // $schedule->command('maxima:due-dates 1')->dailyAt('00:00'); // Schedule in tommorow due
+        // $schedule->command('maxima:due-dates 0')->dailyAt('00:00'); // Schedule in today due
     }
 
     /**
