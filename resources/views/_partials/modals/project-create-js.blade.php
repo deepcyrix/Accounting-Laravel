@@ -132,11 +132,11 @@
             document.getElementById("success-msg").innerHTML = response.message;
             setTimeout(function() {
               alert.classList.add('fade-out');
-            }, 1100);   
+            }, 1100);
 
             const project_id = response.project.id;
             const vendor_id = response.project.vendor_id;
-            
+
             select2Project.empty();
             loadInitialData();
             if(project_id){
@@ -155,20 +155,9 @@
           },
           error: function(xhr, status, error) {
             $('#project-create-modal').modal('hide');
-            var errorToast = `
-            <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
-                  <div class="d-flex">
-                  <div class="me-1">
-                      <i class="ti ti-alert-circle icon"></i>
-                  </div>
-                  <div id="error-msg" class="error-msg">
-                    ${xhr.responseText }
-                  </div>
-                  </div>
-                  <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
-              </div>
-            `;
-          $('#alert-con').append(errorToast);          }
+
+            flashAlert(`${xhr.responseText}`);
+          }
         });
       }
     });

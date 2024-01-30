@@ -107,19 +107,9 @@
       $("#signatories-input-settings").hide();
       $("#btn-edit-sign").show();
       $(".signatories-output").show();
-      var warningAlert = `
-      <div class="alert alert-important bg-warning-lt alert-dismissible" role="alert">
-        <div class="d-flex">
-          <div class="me-1">
-            <i class="ti ti-alert-triangle icon"></i>
-          </div>
-          <div>
-            'Signatory changes are updated but not yet saved unless the ' ${kebabToWords(pluralToSingular(doctype))}, ' document is saved..!'
-          </div>
-        </div>
-        <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
-      </div>`;
-      $('#alert-con').append(warningAlert);
+
+      flashAlert(`Signatory changes are updated but not yet saved unless the ' ${kebabToWords(pluralToSingular(doctype))}, ' document is saved..!`, 'warning');
+
     });
 
     $('#modal-confirm').on('hidden.bs.modal', function () {

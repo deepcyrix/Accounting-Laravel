@@ -242,19 +242,7 @@
           }, 1100);
         } else {
           if(response.message) {
-            var warningAlert = `
-            <div class="alert alert-important bg-warning-lt alert-dismissible" role="alert">
-              <div class="d-flex">
-                <div class="me-1">
-                  <i class="ti ti-alert-triangle icon"></i>
-                </div>
-                <div>
-                  ${response.message},'Warning!'
-                </div>
-              </div>
-              <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
-            </div>`;
-            $('#alert-con').append(warningAlert);
+            flashAlert(`${response.message}, 'Notice!'`);
           }
         }
       } else {
@@ -444,20 +432,7 @@
           },
           error: function(xhr, status, error) {
             $('#modal-create').modal('hide');
-            var errorToast = `
-            <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
-                  <div class="d-flex">
-                  <div class="me-1">
-                      <i class="ti ti-alert-circle icon"></i>
-                  </div>
-                  <div id="error-msg" class="error-msg">
-                    ${xhr.responseJSON.message}
-                  </div>
-                  </div>
-                  <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
-              </div>
-            `;
-          $('#alert-con').append(errorToast);
+            flashAlert(`${xhr.responseJSON.message}, 'Error!'`)
           }
         });
 
@@ -544,7 +519,7 @@
             setTimeout(function() {
               alert.classList.add('fade-out');
             }, 1100);
-            
+
 
             const project_id = response.project.id;
             const customer_id = response.project.customer_id;
@@ -562,20 +537,7 @@
           },
           error: function(xhr, status, error) {
             $('#project-create-modal').modal('hide');
-            var errorToast = `
-            <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
-                  <div class="d-flex">
-                  <div class="me-1">
-                      <i class="ti ti-alert-circle icon"></i>
-                  </div>
-                  <div id="error-msg" class="error-msg">
-                    ${xhr.responseText }
-                  </div>
-                  </div>
-                  <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
-              </div>
-            `;
-          $('#alert-con').append(errorToast);
+            flashAlert(`${xhr.responseText}, 'Error!'`)
           }
         });
 
