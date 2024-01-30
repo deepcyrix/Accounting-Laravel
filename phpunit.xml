@@ -13,6 +13,7 @@
             <directory suffix="Test.php">./tests/Feature/Controllers/Core</directory>
             <directory suffix="Test.php">./tests/Feature/Controllers/Deep</directory>
             <directory suffix="Test.php">./tests/Feature/Controllers/Portal</directory>
+            <directory suffix="Test.php">./tests/Feature/Commands</directory>
         </testsuite>
     </testsuites>
     <coverage processUncoveredFiles="true">
