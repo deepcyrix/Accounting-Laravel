@@ -192,7 +192,7 @@
       </div>
 
       <div class="col-lg-3">
-        
+
         @include('_partials.form-group-buttons', ['hasKnockout' => true])
       </div>
     </div>
@@ -347,6 +347,7 @@ var ItemTotal = function() {
     //will return constructor of Item Line
     var mappedOrders = $.map(salesorders, function(item) { return new ItemLine(item) });
 
+    self.flashAlert = function (msg, type = 'error') { flashAlert(msg, type) }
     self.soItems = ko.observable();
     self.initialize = ko.observable(true);
     self.lines = ko.observableArray(mappedOrders);
@@ -404,36 +405,11 @@ var ItemTotal = function() {
           document.getElementById('so-form').dispatchEvent(new Event('submit'));
         }
         else{
-          var warning = `
-          <div class="alert alert-important bg-warning-lt alert-dismissible" role="alert">
-            <div class="d-flex">
-              <div class="me-1">
-                <i class="ti ti-alert-triangle"></i>
-              </div>
-              <div>
-                ${uniqueMessages},Please check your submission.
-              </div>
-            </div>
-            <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
-          </div>
-          `;
-          $('#alert-con').append(warning);  
+          self.flashAlert(uniqueMessages + 'Please check your submission.', 'warning');
         }
       } else {
-var errorToast = `
-      <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
-            <div class="d-flex">
-            <div class="me-1">
-                <i class="ti ti-alert-circle icon"></i>
-            </div>
-            <div id="error-msg" class="error-msg">
-              Invalid amount should be greater than zero.
-            </div>
-            </div>
-            <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
-        </div>
-      `;
-     $('#alert-con').append(errorToast);       }
+        self.flashAlert('Invalid, amount should be greater than zero.');
+      }
     }
 
     self.submitForm = function() {
@@ -443,35 +419,11 @@ var errorToast = `
           document.getElementById('so-form').dispatchEvent(new Event('submit'));
         }
         else{
-          var warning = `
-          <div class="alert alert-important bg-warning-lt alert-dismissible" role="alert">
-            <div class="d-flex">
-              <div class="me-1">
-                <i class="ti ti-alert-triangle"></i>
-              </div>
-              <div>
-                ${uniqueMessages},Please check your submission.
-              </div>
-            </div>
-            <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
-          </div>
-        `;
-        $('#alert-con').append(warning);          }
+          self.flashAlert(`${uniqueMessages},Please check your submission.`, 'warning');
+        }
       } else {
-        var errorToast = `
-        <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
-              <div class="d-flex">
-              <div class="me-1">
-                  <i class="ti ti-alert-circle icon"></i>
-              </div>
-              <div id="error-msg" class="error-msg">
-                Invalid amount should be greater than zero.
-              </div>
-              </div>
-              <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
-          </div>
-        `;
-     $('#alert-con').append(errorToast);      }
+        self.flashAlert('Invalid, amount should be greater than zero');
+      }
     }
 
     self.resetForm = function(event){

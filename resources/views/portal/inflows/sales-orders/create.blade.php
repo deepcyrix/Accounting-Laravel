@@ -259,6 +259,8 @@ var ItemLine = function() {
 
 var ItemTotal = function() {
   var self = this;
+  self.flashAlert = function (msg, type = 'error') { flashAlert(msg, type) };
+  self.flashAlertZero = function () { flashAlert('Invalid, amount should be greater than zero.') };
   self.soItems = ko.observable();
   self.lines = ko.observableArray([new ItemLine()]);
   self.errors = ko.pureComputed(function() {
@@ -316,37 +318,11 @@ var ItemTotal = function() {
     if(self.grandTotal() > 0){
       if (self.errors().every(function(value) { return value['length'] === 0 })) {
         $('#so-status').val('draft');
+      } else{
+        self.flashAlert(`${uniqueMessages}, Please check your submission.`, 'warning');
       }
-      else{
-       var warning = `
-        <div class="alert alert-important bg-warning-lt alert-dismissible" role="alert">
-          <div class="d-flex">
-            <div class="me-1">
-              <i class="ti ti-alert-triangle"></i>
-            </div>
-            <div>
-              ${uniqueMessages},Please check your submission.
-            </div>
-          </div>
-          <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
-        </div>
-        `;
-        $('#alert-con').append(warning);        }
     } else {
-      var errorToast = `
-        <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
-            <div class="d-flex">
-            <div class="me-1">
-                <i class="ti ti-alert-circle icon"></i>
-            </div>
-            <div id="error-msg" class="error-msg">
-              Invalid amount should be greater than zero.
-            </div>
-            </div>
-            <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
-        </div>
-      `;
-      $('#alert-con').append(errorToast);
+      self.flashAlertZero();
     }
   }
 
@@ -358,42 +334,15 @@ var ItemTotal = function() {
     if(self.grandTotal() > 0){
       if (self.errors().every(function(value) { return value['length'] === 0 })) {
         $('#so-status').val('sent');
+      } else {
+        self.flashAlert(`${uniqueMessages}, Please check your submission.`, 'warning');
       }
-      else{
-       var warning = `
-        <div class="alert alert-important bg-warning-lt alert-dismissible" role="alert">
-          <div class="d-flex">
-            <div class="me-1">
-              <i class="ti ti-alert-triangle"></i>
-            </div>
-            <div>
-              ${uniqueMessages},Please check your submission.
-            </div>
-          </div>
-          <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
-        </div>
-        `;
-        $('#alert-con').append(warning);        }
     } else {
-      var errorToast = `
-        <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
-              <div class="d-flex">
-              <div class="me-1">
-                  <i class="ti ti-alert-circle icon"></i>
-              </div>
-              <div id="error-msg" class="error-msg">
-                Invalid amount should be greater than zero.
-              </div>
-              </div>
-              <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
-          </div>
-        `;
-        $('#alert-con').append(errorToast);
-      }
+      self.flashAlertZero();
+    }
   }
 
   self.resetForm = function(event){
-
     let alert = document.getElementById("alert-success")
     alert.classList.remove("d-none");
     document.getElementById("success-msg").innerHTML = response.message;

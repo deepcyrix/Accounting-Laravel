@@ -68,7 +68,10 @@
         @endif
         <div class="page-body">
           <div class="alert-container" id="alert-con">
-
+            @include('_partials.error-alert')
+            @include('_partials.warning-alert')
+            @include('_partials.danger-alert')
+            @include('_partials.info-alert')
           </div>
           @yield('content')
         </div>
@@ -86,6 +89,5 @@
     @yield('vendor-scripts')
     @stack('scripts')
     @yield('page-scripts')
-
   </body>
 </html>

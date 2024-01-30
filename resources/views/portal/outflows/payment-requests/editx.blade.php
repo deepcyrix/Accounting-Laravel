@@ -583,7 +583,7 @@
       document.getElementById("success-msg").innerHTML = response.message;
       setTimeout(function() {
         alert.classList.add('fade-out');
-      }, 1100);          
+      }, 1100);
       document.getElementById('prf-form').reset()
     });
     $('#draft-btn').click(function() {
@@ -598,20 +598,8 @@
           $('#prf_status').val('draft');
           document.getElementById('prf-form').dispatchEvent(new Event('submit'));
         } else {
-          var errorToast = `
-            <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
-                  <div class="d-flex">
-                  <div class="me-1">
-                      <i class="ti ti-alert-circle icon"></i>
-                  </div>
-                  <div id="error-msg" class="error-msg">
-                    Total expense amount should be greater than zero.
-                  </div>
-                  </div>
-                  <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
-              </div>
-            `;
-            $('#alert-con').append(errorToast);         }
+          flashAlert('Total expense amount must be greater than zero.');
+        }
       }
     });
     $('#submit-btn').click(function() {
@@ -621,24 +609,12 @@
         document.getElementById('prf-form').dispatchEvent(new Event('submit'));
       } else {
         var total_amt = parseFloat($('#total_amt_breakdown_inp').val());
-          if(total_amt > 0){
-            $('#prf_status').val('submitted');
-            document.getElementById('prf-form').dispatchEvent(new Event('submit'));
-          } else {
-            var errorToast = `
-            <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
-                  <div class="d-flex">
-                  <div class="me-1">
-                      <i class="ti ti-alert-circle icon"></i>
-                  </div>
-                  <div id="error-msg" class="error-msg">
-                    Total expense amount should be greater than zero.
-                  </div>
-                  </div>
-                  <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
-              </div>
-            `;
-            $('#alert-con').append(errorToast);           }
+        if(total_amt > 0){
+          $('#prf_status').val('submitted');
+          document.getElementById('prf-form').dispatchEvent(new Event('submit'));
+        } else {
+          flashAlert('Total expense amount must be greater than zero.');
+        }
       }
     });
   </script>

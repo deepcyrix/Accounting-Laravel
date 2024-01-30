@@ -33,6 +33,18 @@ crossorigin="anonymous"></script>
 };
 </script>
 
+
+@if($message = session('success'))
+	<script type="text/javascript">
+    let alert = document.getElementById("alert-success")
+      alert.classList.remove("d-none");
+      document.getElementById("success-msg").innerHTML = '{{ $message }}'
+      setTimeout(function() {
+        alert.classList.add('fade-out');
+      }, 1100);
+	</script>
+@endif
+
 <!-- @if (count($errors) > 0)
 	@foreach($errors->all() as $error)
 		<script type="text/javascript">
@@ -46,7 +58,7 @@ crossorigin="anonymous"></script>
 		</script>
   @endforeach
 @endif -->
-<script>
+{{-- <script>
 @if (count($errors) > 0)
     @foreach($errors->all() as $error)
       var errorToast = `
@@ -65,22 +77,11 @@ crossorigin="anonymous"></script>
         $('#alert-con').append(errorToast);
     @endforeach
 @endif
-</script>
+</script> --}}
 
 
-@if($message = session('success'))
-	<script type="text/javascript">
-    let alert = document.getElementById("alert-success")
-      alert.classList.remove("d-none");
-      document.getElementById("success-msg").innerHTML = '{{ $message }}'
-      setTimeout(function() {
-        alert.classList.add('fade-out');
-      }, 1100);
-	</script>
-@endif
-
-
-<!-- @if ($message = session('danger'))
+{{--
+@if ($message = session('danger'))
 
   <script type="text/javascript">
      let alert = document.getElementById("alert")
@@ -88,9 +89,9 @@ crossorigin="anonymous"></script>
       document.getElementById("error-msg").innerHTML = '{{ $message }}'
   </script>
 
-@endif -->
+@endif --}}
 
-<script>
+{{-- <script>
 @if ($message = session('danger'))
     var errorToast = `
       <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
@@ -121,11 +122,11 @@ crossorigin="anonymous"></script>
     $('#alert-con').append(errorToast);
     $('#auth-alert-con').append(autherrorToast);
 @endif
-</script>
+</script> --}}
 
 
-@if ($message = session('info'))
-	<script type="text/javascript">    
+{{-- @if ($message = session('info'))
+	<script type="text/javascript">
     var infoAlert = `
       <div class="alert alert-important bg-blue-lt alert-dismissible" role="alert">
         <div class="d-flex">
@@ -141,9 +142,9 @@ crossorigin="anonymous"></script>
       `;
     $('#alert-con').append(infoAlert);
 	</script>
-@endif
+@endif --}}
 
-@if ($message = session('warning'))
+{{-- @if ($message = session('warning'))
 	<script type="text/javascript">
     var warningAlert = `
     <div class="alert alert-important bg-warning-lt alert-dismissible" role="alert">
@@ -159,7 +160,7 @@ crossorigin="anonymous"></script>
     </div>`;
     $('#alert-con').append(warningAlert);
 	</script>
-@endif
+@endif --}}
 
 @auth
 <!--
@@ -280,6 +281,83 @@ Lock Screen Feature Backlog June 08, 2023
     } else {
       // input is fine -- reset the error message
       input.setCustomValidity('');
+    }
+  }
+
+  function flashAlert(msg, type = 'error') {
+    if(! ['warning', 'info', 'danger', 'error'].includes(type)) {
+      throw new Error(`Type ${type} does not include on approved toast. WARNING, INFO, DANGER, ERROR`);
+    }
+
+    if(type == 'error') {
+      var error = `
+      <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
+        <div class="d-flex">
+          <div class="me-1">
+            <i class="ti ti-alert-circle icon"></i>
+          </div>
+          <div id="error-msg" class="error-msg">
+            ${msg}
+          </div>
+        </div>
+        <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
+      </div>`;
+      $('#alert-con').append(error);
+      return
+    }
+
+    if(type == 'danger') {
+      var danger = `
+      <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
+        <div class="d-flex">
+          <div class="me-1">
+              <i class="ti ti-alert-circle icon"></i>
+          </div>
+          <div id="error-msg" class="error-msg">
+            ${msg}
+          </div>
+        </div>
+        <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
+      </div>
+      `
+      $('#alert-con').append(danger);
+
+      return
+    }
+
+    if(type == 'warning') {
+      var warning = `
+      <div class="alert alert-important bg-warning-lt alert-dismissible" role="alert">
+        <div class="d-flex">
+          <div class="me-1">
+            <i class="ti ti-alert-triangle"></i>
+          </div>
+          <div>
+            ${msg}, Please check your submission.
+          </div>
+        </div>
+        <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
+      </div>
+      `
+      $('#alert-con').append(warning);
+      return
+    }
+
+    if(type == 'info') {
+      var info = `
+      <div class="alert alert-important bg-blue-lt alert-dismissible" role="alert">
+        <div class="d-flex">
+          <div class="me-1">
+            <i class="ti ti-info-circle"></i>
+          </div>
+          <div>
+            ${msg}
+          </div>
+        </div>
+        <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
+      </div>`
+      $('#alert-con').append(info)
+      return;
     }
   }
 </script>

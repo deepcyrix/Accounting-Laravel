@@ -504,6 +504,8 @@ var taxcodes = @json($taxcodes);
 
 var ItemTotal = function() {
   var self = this;
+  self.flashAlert = function (msg, type = 'error') { flashAlert(msg, type) };
+  self.flashAlertZero = function () { flashAlert('Invalid, amount should be greater than zero.') };
   self.invItems = ko.observable();
   self.invStatus = ko.observable();
   self.atcPercent = ko.observable();
@@ -633,19 +635,7 @@ var ItemTotal = function() {
 
   self.addDownline = function() {
     if(self.percentTotal() >= 100){
-      var warningAlert = `
-      <div class="alert alert-important bg-warning-lt alert-dismissible" role="alert">
-        <div class="d-flex">
-          <div class="me-1">
-            <i class="ti ti-alert-triangle icon"></i>
-          </div>
-          <div>
-            Total percent should not be greater than 100%
-          </div>
-        </div>
-        <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
-      </div>`;
-      $('#alert-con').append(warningAlert);
+      self.flashAlert('Total percent should not be greater than 100%', 'warning');
     } else {
       self.downlines.push(new DownLine())
     }
@@ -708,37 +698,12 @@ var ItemTotal = function() {
             });
           self.invStatus('draft');
           document.getElementById('invoice-form').dispatchEvent(new Event('submit'));
+        } else {
+          self.flashAlert(`${uniqueMessages}, Please check your submission.`, 'warning');
         }
-        else {
-          var warning = `
-        <div class="alert alert-important bg-warning-lt alert-dismissible" role="alert">
-          <div class="d-flex">
-            <div class="me-1">
-              <i class="ti ti-alert-triangle"></i>
-            </div>
-            <div>
-              ${uniqueMessages},Please check your submission.
-            </div>
-          </div>
-          <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
-        </div>
-        `;
-        $('#alert-con').append(warning);          }
       } else {
-var errorToast = `
-        <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
-              <div class="d-flex">
-              <div class="me-1">
-                  <i class="ti ti-alert-circle icon"></i>
-              </div>
-              <div id="error-msg" class="error-msg">
-                Invalid amount should be greater than zero.
-              </div>
-              </div>
-              <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
-          </div>
-        `;
-        $('#alert-con').append(errorToast);         }
+        self.flashAlertZero();
+      }
     }
 
     self.submitForm = function() {
@@ -757,46 +722,22 @@ var errorToast = `
           });
           self.invStatus('sent');
           document.getElementById('invoice-form').dispatchEvent(new Event('submit'));
-      }
-      else {
-        var warning = `
-        <div class="alert alert-important bg-warning-lt alert-dismissible" role="alert">
-          <div class="d-flex">
-            <div class="me-1">
-              <i class="ti ti-alert-triangle"></i>
-            </div>
-            <div>
-              ${uniqueMessages},Please check your submission.
-            </div>
-          </div>
-          <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
-        </div>
-        `;
-        $('#alert-con').append(warning);        }
+        } else {
+          self.flashAlert(`${uniqueMessages}, Please check your submission.`);
+        }
       } else {
-var errorToast = `
-        <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
-              <div class="d-flex">
-              <div class="me-1">
-                  <i class="ti ti-alert-circle icon"></i>
-              </div>
-              <div id="error-msg" class="error-msg">
-                Invalid amount should be greater than zero.
-              </div>
-              </div>
-              <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
-          </div>
-        `;
-        $('#alert-con').append(errorToast);         }
+        self.flashAlertZero();
+      }
     }
 
     self.resetForm = function(){
-let alert = document.getElementById("alert-success")
-            alert.classList.remove("d-none");
-            document.getElementById("success-msg").innerHTML = response.message;
-            setTimeout(function() {
-              alert.classList.add('fade-out');
-            }, 1100);      document.getElementById('invoice-form').reset();
+      let alert = document.getElementById("alert-success")
+      alert.classList.remove("d-none");
+      document.getElementById("success-msg").innerHTML = response.message;
+      setTimeout(function() {
+        alert.classList.add('fade-out');
+      }, 1100);
+      document.getElementById('invoice-form').reset();
     }
 
     self.clearSelection = function() {

@@ -291,12 +291,13 @@
   <script type="text/javascript" defer>
     $('#reset-btn').click(function(event) {
       event.preventDefault();
-let alert = document.getElementById("alert-success")
-            alert.classList.remove("d-none");
-            document.getElementById("success-msg").innerHTML = response.message;
-            setTimeout(function() {
-              alert.classList.add('fade-out');
-            }, 1100);      document.getElementById('cv-form').reset()
+      let alert = document.getElementById("alert-success")
+      alert.classList.remove("d-none");
+      document.getElementById("success-msg").innerHTML = response.message;
+      setTimeout(function() {
+        alert.classList.add('fade-out');
+      }, 1100);
+      document.getElementById('cv-form').reset()
     });
 
     $('#draft-btn').click(function() {
@@ -305,20 +306,8 @@ let alert = document.getElementById("alert-success")
         $('#cv_status').val('draft');
         document.getElementById('cv-form').dispatchEvent(new Event('submit'));
       } else {
-var errorToast = `
-        <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
-              <div class="d-flex">
-              <div class="me-1">
-                  <i class="ti ti-alert-circle icon"></i>
-              </div>
-              <div id="error-msg" class="error-msg">
-                Invalid amount should be greater than zero.
-              </div>
-              </div>
-              <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
-          </div>
-        `;
-        $('#alert-con').append(errorToast);         }
+        flashAlert('Invalid, amount must be greater than zero.');
+      }
     });
 
     $('#submit-btn').click(function() {
@@ -327,20 +316,8 @@ var errorToast = `
         $('#cv_status').val('submitted');
         document.getElementById('cv-form').dispatchEvent(new Event('submit'));
       } else {
-var errorToast = `
-        <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
-              <div class="d-flex">
-              <div class="me-1">
-                  <i class="ti ti-alert-circle icon"></i>
-              </div>
-              <div id="error-msg" class="error-msg">
-                Invalid amount should be greater than zero.
-              </div>
-              </div>
-              <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
-          </div>
-        `;
-        $('#alert-con').append(errorToast);         }
+        flashAlert('Invalid, amount must be greater than zero.');
+      }
     });
   </script>
 @endsection
