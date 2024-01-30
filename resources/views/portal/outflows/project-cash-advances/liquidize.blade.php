@@ -176,6 +176,114 @@
                                   <button class="btn btn-sm-new-variation btn-outline-primary" type="button" data-repeater-create><i class="ti ti-code-plus me-1"></i>Add Liquidation Item</button>
                                 </div>
                               </div>
+                              <div class="row mb-1 template-row" data-repeater-item style="display: none;">
+                                <hr class="mb-1 mt-1">
+                                <div class="col-md-11 col-11">
+                                  <div class="row mb-1">
+                                    <div class="col-3">
+                                      <div class="form-floating mb-3">
+                                        <input type="text" class="form-control lq_budget_item @error('lq_budget_item') is-invalid @enderror" name="lq_budget_item"autocomplete="off">
+                                        <label for="lq_budget_item">Budget Item <x-req /></label>
+                                        @error('lq_budget_item')
+                                            <span class="invalid-feedback" role="alert">
+                                              <strong>{{ $message }}</strong>
+                                            </span>
+                                          @enderror
+                                      </div>
+                                    </div>
+                                    <div class="col-6">
+                                      <div class="form-floating mb-3">
+                                        <input type="text" class="form-control lq_purpose @error('lq_purpose') is-invalid @enderror" name="lq_purpose" autocomplete="off">
+                                        <label for="lq_purpose">Purpose <x-req /></label>
+                                        @error('lq_purpose')
+                                            <span class="invalid-feedback" role="alert">
+                                              <strong>{{ $message }}</strong>
+                                            </span>
+                                          @enderror
+                                      </div>
+                                    </div>
+                                    <div class="col-3">
+                                      <div class="form-floating mb-3">
+                                        <input type="date" class="form-control lq_date @error('lq_date') is-invalid @enderror" name="lq_date" value="{{ date('Y-m-d') }}" autocomplete="off">
+                                        <label for="lq_date">Date <x-req /></label>
+                                        @error('lq_date')
+                                            <span class="invalid-feedback" role="alert">
+                                              <strong>{{ $message }}</strong>
+                                            </span>
+                                          @enderror
+                                      </div>
+                                    </div>
+                                  </div>
+                                  <div class="row">
+                                    <div class="col-3">
+                                      <div class="form-floating input-icon mb-3">
+                                        <span class="input-icon-addon mt-3" style="width:10px;">
+                                            &#8369;
+                                          </span>
+                                        <input type="number" class="form-control lq_budget_amt @error('lq_budget_amt') is-invalid @enderror" name="lq_budget_amt" value="0.00" readonly>
+                                        <label for="lq_budget_amt">Budget Amount <x-req /></label>
+                                        @error('lq_budget_amt')
+                                            <span class="invalid-feedback" role="alert">
+                                              <strong>{{ $message }}</strong>
+                                            </span>
+                                          @enderror
+                                      </div>
+                                    </div>
+                                    <div class="col-3">
+                                      <div class="form-floating input-icon mb-3">
+                                        <span class="input-icon-addon mt-3" style="width:10px;">
+                                            &#8369;
+                                          </span>
+                                        <input type="number" class="form-control lq_actual_amt @error('lq_actual_amt') is-invalid @enderror" value="0.00" name="lq_actual_amt" autocomplete="off">
+                                        <label for="lq_actual_amt">Actual Amount <x-req /></label>
+                                        @error('lq_actual_amt')
+                                            <span class="invalid-feedback" role="alert">
+                                              <strong>{{ $message }}</strong>
+                                            </span>
+                                          @enderror
+                                      </div>
+                                    </div>
+                                    <div class="col-3">
+                                      <div class="form-floating mb-3">
+                                        <input type="text" class="form-control lq_supplier @error('lq_supplier') is-invalid @enderror" name="lq_supplier" autocomplete="off">
+                                        <label for="lq_supplier">Supplier <x-req /></label>
+                                        @error('lq_supplier')
+                                            <span class="invalid-feedback" role="alert">
+                                              <strong>{{ $message }}</strong>
+                                            </span>
+                                          @enderror
+                                      </div>
+                                    </div>
+                                    <div class="col-3">
+                                      <div class="form-floating mb-3">
+                                        <input type="text" class="form-control lq_ref @error('lq_ref') is-invalid @enderror" name="lq_ref" autocomplete="off">
+                                        <label for="lq_ref">Reference No. <x-req /></label>
+                                        @error('lq_ref')
+                                            <span class="invalid-feedback" role="alert">
+                                              <strong>{{ $message }}</strong>
+                                            </span>
+                                          @enderror
+                                      </div>
+                                    </div>
+                                    <div class="col-12">
+                                      <div class="form-floating mb-3">
+                                        <input type="file" class="form-control lq_attachment @error('lq_attachment') is-invalid @enderror" name="lq_attachment" autocomplete="off">
+                                        <label for="lq_attachment">Attachment <x-req /></label>
+                                        @error('lq_attachment')
+                                            <span class="invalid-feedback" role="alert">
+                                              <strong>{{ $message }}</strong>
+                                            </span>
+                                          @enderror
+                                      </div>
+                                    </div>
+                                  </div>
+                                </div>
+                                <div class="col-md-1 col-1">
+                                  <button class="btn btn-icon btn-ghost-danger lq-item-delete" type="button" data-bs-toggle="modal" data-bs-target="#lq-item-delete-modal" data-repeater-delete>
+                                    <i class="ti ti-trash icon"></i>
+                                  </button>
+                                </div>
+                              </div>
                               @forelse($advanceEntry->liquidations as $lq)
                               <div class="row" data-repeater-item>
                                 {{-- {{ App\Models\Liquidation::find($lq->id) }} --}}
@@ -540,5 +648,10 @@
         }
       }
     }
+  </script>
+  <script>
+    $('#lq-submit').on('click', function() {
+        $('.template-row').find('input, select, textarea').prop('disabled', true);
+    });
   </script>
 @endsection
