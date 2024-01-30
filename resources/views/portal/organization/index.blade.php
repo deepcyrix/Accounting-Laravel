@@ -331,25 +331,44 @@ var country = $('#country');
         success: function(response) {
           if(response.success) {
             $('.logo-preview img').attr('src', response.path);
-            Swal.fire({
-              icon: 'success',
-              title: 'Upload Successful',
-              text: 'The logo was uploaded successfully.'
-            });
+            let alert = document.getElementById("alert-success")
+            alert.classList.remove("d-none");
+            document.getElementById("success-msg").innerHTML = 'The logo was uploaded successfully.'
+            setTimeout(function() {
+              alert.classList.add('fade-out');
+            }, 1100);
           } else {
-            Swal.fire({
-              icon: 'error',
-              title: 'Upload Failed',
-              text: 'Logo file not uploaded'
-            });
+            var errorToast = `
+            <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
+                  <div class="d-flex">
+                  <div class="me-1">
+                      <i class="ti ti-alert-circle icon"></i>
+                  </div>
+                  <div id="error-msg" class="error-msg">
+                    Logo file not uploaded
+                  </div>
+                  </div>
+                  <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
+              </div>
+            `;
+            $('#alert-con').append(errorToast);
           }
         },
         error: function(xhr, status, error) {
-          Swal.fire({
-            icon: 'error',
-            title: 'Upload Failed',
-            text: 'An error occurred while uploading the logo.'
-          });
+          var errorToast = `
+            <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
+              <div class="d-flex">
+              <div class="me-1">
+                  <i class="ti ti-alert-circle icon"></i>
+              </div>
+              <div id="error-msg" class="error-msg">
+                An error occurred while uploading the logo.
+              </div>
+              </div>
+              <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
+            </div>
+            `;
+            $('#alert-con').append(errorToast);
         }
       });
     });
@@ -367,25 +386,44 @@ var country = $('#country');
         success: function(response) {
           if (response.success) {
             $('.icon-preview img').attr('src', response.path);
-            Swal.fire({
-              icon: 'success',
-              title: 'Upload Successful',
-              text: 'The icon was uploaded successfully.'
-            });
+            let alert = document.getElementById("alert-success")
+            alert.classList.remove("d-none");
+            document.getElementById("success-msg").innerHTML = 'The icon was uploaded successfully.'
+            setTimeout(function() {
+              alert.classList.add('fade-out');
+            }, 1100);
           } else {
-            Swal.fire({
-              icon: 'error',
-              title: 'Upload Failed',
-              text: 'Icon file not uploaded'
-            });
+            var errorToast = `
+            <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
+                <div class="d-flex">
+                <div class="me-1">
+                    <i class="ti ti-alert-circle icon"></i>
+                </div>
+                <div id="error-msg" class="error-msg">
+                  Icon file not uploaded
+                </div>
+                </div>
+                <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
+            </div>
+            `;
+            $('#alert-con').append(errorToast);
           }
         },
         error: function(xhr, status, error) {
-          Swal.fire({
-            icon: 'error',
-            title: 'Upload Failed',
-            text: 'An error occurred while uploading the icon.'
-          });
+          var errorToast = `
+          <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
+              <div class="d-flex">
+              <div class="me-1">
+                  <i class="ti ti-alert-circle icon"></i>
+              </div>
+              <div id="error-msg" class="error-msg">
+                An error occurred while uploading the icon.
+              </div>
+              </div>
+              <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
+          </div>
+          `;
+          $('#alert-con').append(errorToast);
         }
       });
     });

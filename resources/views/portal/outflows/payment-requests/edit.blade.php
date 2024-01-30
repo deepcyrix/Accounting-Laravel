@@ -247,7 +247,7 @@
                                       </div>
                                     </div>
                                     <div class="col-md-1 col-1">
-                                      <button class="btn btn-icon btn-ghost-danger pr-item-delete" type="button" data-bs-toggle="modal" data-bs-target="#pr-item-delete-modal" data-repeater-delete>
+                                      <button class="btn btn-icon btn-ghost-danger pr-item-delete" type="button" data-bs-toggle="modal" data-bs-target="#modal-repeater-delete" data-repeater-delete>
                                         <i class="ti ti-trash icon"></i>
                                       </button>
                                     </div>
@@ -336,6 +336,7 @@
 @endsection
 
 @section('modals')
+@include('_partials.modals.repeater-delete') 
 @include('_partials.modals.confirm', [
     'modalId' => 'modal-remove-repeater-item',
     'modalTitle' => 'You are about to remove this signatory',
@@ -546,21 +547,10 @@
           $("#expense-portion").find("input, button, submit, textarea, select").removeAttr("disabled");
         },
         hide: function(deleteElement) {
-        Swal.fire({
-        title: "Are you sure to delete this item?",
-        text: "You will not able to revert this",
-        icon: "question",
-        showCancelButton: true,
-        confirmButtonText: "Yes, delete it!",
-        cancelButtonText: "No, revert it!",
-        reverseButtons: true,
-        }).then(function(result) {
-            if (result.value) {
-              deleteElement();
-              $( ".expense_item_amt" ).trigger( "change" );
-            } else if (result.dismiss === "cancel") {
-            }
-        });
+          document.getElementById('repeater-delete').addEventListener('click', function(){
+            deleteElement();
+            $( ".expense_item_amt" ).trigger( "change" );
+          })
         }
       });
     }

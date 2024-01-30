@@ -96,13 +96,20 @@
       this.on("addedfile", file => {
         if(file.size > (1024 * 1024 * 10)) // not more than 10mb and will remove the files
         {
-          Swal.fire({
-            title: "Error Occured",
-            text: "Please upload less than 10MB",
-            icon: "error",
-            confirmButtonText: "Ok, I Understand!",
-            reverseButtons: true,
-          });
+          var errorToast = `
+          <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
+              <div class="d-flex">
+              <div class="me-1">
+                <i class="ti ti-alert-circle icon"></i>
+              </div>
+              <div id="error-msg" class="error-msg">
+                Please upload less than 10MB
+              </div>
+              </div>
+              <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
+          </div>
+          `;
+          $('#alert-con').append(errorToast);
           this.removeFile(file);
         }
         $('#added-form').append(`<div class="row" id="`+file.upload.uuid+`">
@@ -137,25 +144,39 @@
 
         if (emptyFields.length > 0) {
             // Display an error message or perform any desired action
-            Swal.fire({
-                title: "Error",
-                text: "Please fill in all the name fields",
-                icon: "error",
-                confirmButtonText: "Ok",
-                reverseButtons: true,
-            });
+            var errorToast = `
+            <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
+                <div class="d-flex">
+                <div class="me-1">
+                  <i class="ti ti-alert-circle icon"></i>
+                </div>
+                <div id="error-msg" class="error-msg">
+                  Please fill in all the name fields
+                </div>
+                </div>
+                <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
+            </div>
+            `;
+            $('#alert-con').append(errorToast);
         } else {
             dzClosure.processQueue();
         }
       });
       this.on('maxfilesexceeded',file=>{
-        Swal.fire({
-          title: "Error Occured",
-          text: "Max File to upload Exceeded only 10 files only please",
-          icon: "error",
-          confirmButtonText: "Ok, I Understand!",
-          reverseButtons: true,
-        });
+        var errorToast = `
+        <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
+            <div class="d-flex">
+            <div class="me-1">
+              <i class="ti ti-alert-circle icon"></i>
+            </div>
+            <div id="error-msg" class="error-msg">
+              Max File to upload Exceeded only 10 file only please
+            </div>
+            </div>
+            <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
+        </div>
+        `;
+        $('#alert-con').append(errorToast);
         //resets the dropzone
         this.removeAllFiles(true);
       });

@@ -123,7 +123,7 @@
                           </div>
                         </td>
                         <td class="py-2">
-                          <button class="btn btn-icon btn-ghost-danger cv-item-delete" type="button" data-repeater-delete>
+                          <button class="btn btn-icon btn-ghost-danger cv-item-delete" data-bs-toggle="modal" data-bs-target="#modal-repeater-delete" type="button" data-repeater-delete>
                             <i class="ti ti-trash icon"></i>
                           </button>
                         </td>
@@ -191,6 +191,7 @@
 @endsection
 
 @section('modals')
+@include('_partials.modals.repeater-delete') 
 @include('_partials.modals.confirm', [
     'modalId' => 'modal-remove-repeater-item',
     'modalTitle' => 'You are about to remove this signatory',
@@ -234,21 +235,10 @@
           $(this).slideDown();
         },
         hide: function(deleteElement) {
-        Swal.fire({
-            title: "Are you sure to delete this item?",
-            text: "You will not able to revert this",
-            icon: "question",
-            showCancelButton: true,
-            confirmButtonText: "Yes, delete it!",
-            cancelButtonText: "No, revert it!",
-            reverseButtons: true,
-            }).then(function(result) {
-            if (result.value) {
-              deleteElement();
-              $( ".particular_amt" ).trigger( "change" );
-            } else if (result.dismiss === "cancel") {
-            }
-        });
+          document.getElementById('repeater-delete').addEventListener('click', function(){
+            deleteElement();
+            $( ".particular_amt" ).trigger( "change" );
+          })
         }
       });
     }

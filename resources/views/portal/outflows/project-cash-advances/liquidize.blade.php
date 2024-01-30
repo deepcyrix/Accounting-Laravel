@@ -287,7 +287,7 @@
                                   </div>
                                 </div>
                                 <div class="col-md-1 col-1">
-                                  <button class="btn btn-icon btn-ghost-danger lq-item-delete" type="button" data-bs-toggle="modal" data-bs-target="#lq-item-delete-modal" data-repeater-delete>
+                                  <button class="btn btn-icon btn-ghost-danger lq-item-delete" type="button" data-bs-toggle="modal" data-bs-target="#modal-repeater-delete" data-repeater-delete>
                                     <i class="ti ti-trash icon"></i>
                                   </button>
                                 </div>
@@ -448,6 +448,10 @@
   </div>
 @endsection
 
+@section('modals')
+@include('_partials.modals.repeater-delete') 
+@endsection
+
 @section('vendor-scripts')
 <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script src="{{asset('doi/js/vendors/jquery.repeater.min.js')}}"></script>
@@ -463,21 +467,10 @@
         $(this).slideDown();
       },
       hide: function(deleteElement) {
-      Swal.fire({
-          title: "Are you sure to delete this item?",
-          text: "You will not able to revert this",
-          icon: "question",
-          showCancelButton: true,
-          confirmButtonText: "Yes, delete it!",
-          cancelButtonText: "No, revert it!",
-          reverseButtons: true,
-          }).then(function(result) {
-          if (result.value) {
-            deleteElement();
-            $(".lq_actual_amt").trigger("change");
-          } else if (result.dismiss === "cancel") {
-          }
-      });
+        document.getElementById('repeater-delete').addEventListener('click', function(){
+          deleteElement();
+          $(".lq_actual_amt").trigger("change");
+        })
       }
     });
   }
@@ -505,46 +498,20 @@
   <script type="text/javascript" defer>
     $('#lq-reset').click(function(event) {
       event.preventDefault();
-      Swal.fire({
-        title: "Are you sure to reset form?",
-        text: "You will lose unsaved changes..",
-        icon: "question",
-        showCancelButton: true,
-        confirmButtonText: "Yes, reset!",
-        cancelButtonText: "No, cancel!",
-        reverseButtons: true,
-        }).then(function(result) {
-        if (result.value) {
-    let alert = document.getElementById("alert-success")
-            alert.classList.remove("d-none");
-            document.getElementById("success-msg").innerHTML = response.message;
-            setTimeout(function() {
-              alert.classList.add('fade-out');
-            }, 1100);          $("#lq-form")[0].reset();
-        } else if (result.dismiss === "cancel") {
-        }
-      });
+      let alert = document.getElementById("alert-success")
+      alert.classList.remove("d-none");
+      document.getElementById("success-msg").innerHTML = 'Form Reset, Successfuly'
+      setTimeout(function() {
+        alert.classList.add('fade-out');
+      }, 1100);          
+      $("#lq-form")[0].reset();
     });
 
     $('#lq-submit').click(function() {
       var totalActual = parseFloat($('#ca_actual_amt').val());
       var totalBudget = {{ $advanceEntry->budget_amt }};
       if(totalActual > 0){
-          Swal.fire({
-            title: "Are you sure to submit form?",
-            text: "Confirm to proceed..",
-            icon: "question",
-            showCancelButton: true,
-            confirmButtonText: "Yes, submit!",
-            cancelButtonText: "No, cancel!",
-            reverseButtons: true,
-            }).then(function(result) {
-            if (result.value) {
-              // $('#liquidation-hidden-item :input').attr('disabled', true);
-              $("#lq-form")[0].submit();
-            } else if (result.dismiss === "cancel") {
-            }
-          });
+        $("#lq-form")[0].submit();
       } else {
           var errorToast = `
           <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">

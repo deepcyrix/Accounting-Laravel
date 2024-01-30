@@ -168,7 +168,7 @@
                               </div>
                             </div>
                             <div class="col-md-1 col-1">
-                              <button class="btn btn-icon btn-ghost-danger pr-item-delete" type="button" data-bind='click: $parent.removeLine'>
+                              <button class="btn btn-icon btn-ghost-danger pr-item-delete" data-bs-toggle="modal" data-bs-target="#modal-repeater-delete" type="button" data-bind='click: $parent.removeLine'>
                                 <i class="ti ti-trash icon"></i>
                               </button>
                             </div>
@@ -216,6 +216,7 @@
 @endsection
 
 @section('modals')
+@include('_partials.modals.repeater-delete') 
 @include('_partials.modals.confirm', [
     'modalId' => 'modal-remove-repeater-item',
     'modalTitle' => 'You are about to remove this signatory',
@@ -423,26 +424,15 @@
     self.addLine = function() { self.lines.push(new ItemLine()) };
     self.removeLine = function(line) {
       if(line.id()){
-        Swal.fire({
-        title: "Are you sure to delete this item?",
-        text: "This can never be undone..",
-        icon: "question",
-        showCancelButton: true,
-        confirmButtonText: "Yes!",
-        cancelButtonText: "No, cancel!",
-        reverseButtons: true,
-        }).then(function(result) {
-          if (result.value) {
-            $.ajax({
-              url: route('portal.budget-allocations.removeItem',line.id()),
-              type: 'DELETE',
-              success: function(result){
-                self.lines.remove(line)
-              }
-            });
-          } else if (result.dismiss === "cancel") {
-          }
-        });
+        document.getElementById('repeater-delete').addEventListener('click', function(){
+          $.ajax({
+            url: route('portal.budget-allocations.removeItem',line.id()),
+            type: 'DELETE',
+            success: function(result){
+              self.lines.remove(line)
+            }
+          });
+        })
       }
       else{
         self.lines.remove(line);
