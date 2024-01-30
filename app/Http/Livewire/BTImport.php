@@ -23,7 +23,7 @@ class BTImport extends Component
     public $progress = false;
 
     protected $rules = [
-        'importFile' => 'required|file|mimes:xlsx', // Define the validation rule
+        'importFile' => 'required|file|mimes:xlsx|max:30720', // 30 MB
     ];
 
     public function import()
