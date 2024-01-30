@@ -158,7 +158,7 @@
       </div>
 
       <div class="col-lg-3">
-      
+
       @include('_partials.form-group-buttons', [
         'removeDraft' => false,
         'hasKnockout' => true,
@@ -240,6 +240,7 @@
 <script type="text/javascript">
   var ItemLine = function() {
     var self = this;
+
     self.inflow_item = ko.observable();
     self.expected_amt = ko.observable(1);
 
@@ -273,6 +274,8 @@
 
   var ItemTotal = function() {
     var self = this;
+    self.flashAlert = function (msg, type = 'error') { flashAlert(msg, type) };
+    self.flashAlertZero = function () { flashAlert('Invalid, amount should be greater than zero.') };
     self.soItems = ko.observable();
     self.lines = ko.observableArray([new ItemLine()]);
     self.grandTotal = ko.pureComputed(function() {
@@ -295,49 +298,26 @@
       if(self.grandTotal() > 0){
         document.getElementById('oi-form').dispatchEvent(new Event('submit'));
       } else {
-var errorToast = `
-      <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
-            <div class="d-flex">
-            <div class="me-1">
-                <i class="ti ti-alert-circle icon"></i>
-            </div>
-            <div id="error-msg" class="error-msg">
-              Invalid amount should be greater than zero.
-            </div>
-            </div>
-            <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
-        </div>
-      `;
-     $('#alert-con').append(errorToast);       }
+        self.flashAlertZero();
+      }
     }
 
     self.draftForm = function() {
       if(self.grandTotal() > 0){
         document.getElementById('oi-form').dispatchEvent(new Event('submit'));
       } else {
-var errorToast = `
-      <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
-            <div class="d-flex">
-            <div class="me-1">
-                <i class="ti ti-alert-circle icon"></i>
-            </div>
-            <div id="error-msg" class="error-msg">
-              Invalid amount should be greater than zero.
-            </div>
-            </div>
-            <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
-        </div>
-      `;
-     $('#alert-con').append(errorToast);       }
+        self.flashAlertZero();
+      }
     }
 
     self.resetForm = function(event){
-let alert = document.getElementById("alert-success")
-            alert.classList.remove("d-none");
-            document.getElementById("success-msg").innerHTML = response.message;
-            setTimeout(function() {
-              alert.classList.add('fade-out');
-            }, 1100);      document.getElementById('oi-form').reset()
+      let alert = document.getElementById("alert-success")
+      alert.classList.remove("d-none");
+      document.getElementById("success-msg").innerHTML = response.message;
+      setTimeout(function() {
+        alert.classList.add('fade-out');
+      }, 1100);
+      document.getElementById('oi-form').reset()
     }
   };
 

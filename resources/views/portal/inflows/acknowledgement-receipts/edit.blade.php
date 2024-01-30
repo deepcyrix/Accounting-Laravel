@@ -140,48 +140,23 @@ var AckModel = function() {
     var self = this;
     var serverData = @json($receipt);
 
+    self.flashAlert = function (msg, type = 'error') { flashAlert(msg, type) }
     self.amount = ko.observable(serverData.amount);
     self.draftForm = function() {
       $('#status').val('Draft')
       if(self.amount() > 0){
         document.getElementById('ar-form').dispatchEvent(new Event('submit'));
       } else {
-      var errorToast = `
-      <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
-            <div class="d-flex">
-            <div class="me-1">
-                <i class="ti ti-alert-circle icon"></i>
-            </div>
-            <div id="error-msg" class="error-msg">
-              Invalid amount should be greater than zero.
-            </div>
-            </div>
-            <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
-        </div>
-      `;
-     $('#alert-con').append(errorToast);
-     }
+        self.flashAlert('Invalid, amount should be greater than zero.')
+      }
     }
     self.submitForm = function() {
       $('#status').val('Pending')
       if(self.amount() > 0){
         document.getElementById('ar-form').dispatchEvent(new Event('submit'));
       } else {
-      var errorToast = `
-      <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
-            <div class="d-flex">
-            <div class="me-1">
-                <i class="ti ti-alert-circle icon"></i>
-            </div>
-            <div id="error-msg" class="error-msg">
-              Invalid amount should be greater than zero.
-            </div>
-            </div>
-            <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
-        </div>
-      `;
-     $('#alert-con').append(errorToast);
-     }
+        self.flashAlert('Invalid, amount should be greater than zero.')
+      }
     }
 
     self.resetForm = function(){
