@@ -44,9 +44,9 @@ class PrfStoreRequest extends FormRequest
             'pr_item_group.*.expense_item' => 'required_if:request_type,re,ip|string',
             'pr_item_group.*.expense_item_amt' => 'required_if:request_type,re,ip|regex:/^\d+(\.\d{1,2})?$/',
             'pr_item_group.*.expense_item_file' => 'required_if:request_type,re,ip|file|mimes:jpg,jpeg,png,pdf,doc,docx',
+            'pr_item_group.*.expense_item_purpose' => 'required_if:request_type,re,ip|string',
 
             'instructions' => 'nullable|string',
-            'approved_by' => 'nullable|string',
         ];
         $rules = array_merge($rules, getSignatoryRules());
 
