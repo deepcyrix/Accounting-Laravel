@@ -226,7 +226,7 @@ class BaseInvoiceController extends Controller
         $invoice = $this->moduleClass::with('invoiceItems.itemBreakdowns')
             ->whereCode(decrypt($cipher))
             ->first();
-        $this->authorize('update', $invoice, $this->getCategoryPolicy());
+        $this->authorize('update', [$this->getCategoryPolicy(), $invoice]);
 
         $breadcrumbs = [
             ['link' => '/', 'name' => 'Home'],
@@ -275,7 +275,7 @@ class BaseInvoiceController extends Controller
         try {
             $invoice = $this->moduleClass::whereCode(decrypt($cipher))
                 ->lockForUpdate()->first();
-            $this->authorize('update', $invoice, $this->getCategoryPolicy());
+            $this->authorize('update', [$this->getCategoryPolicy(), $invoice]);
 
             $this->storeInvoice($invoice, $request);
             createSignatories($invoice, $request);
@@ -310,7 +310,9 @@ class BaseInvoiceController extends Controller
                 }
             }
         }
-        $this->authorize('view', $invoice, $this->getCategoryPolicy());
+
+        // $this->authorize('view',$invoice, $this->getCategoryPolicy());
+        $this->authorize('view',[$this->getCategoryPolicy(), $invoice]);
 
         if ($invoice && $invoice->organization_id == auser()->active_organization_id) {
             $breadcrumbs = [
@@ -348,7 +350,7 @@ class BaseInvoiceController extends Controller
     {
         $invoice = $this->moduleClass::organizationWide()
             ->findOrFail($id);
-        $this->authorize('delete', $invoice, $this->getCategoryPolicy());
+        $this->authorize('delete', [$this->getCategoryPolicy(), $invoice]);
         $invoice->delete();
         tracelog($invoice, 'deleted');
 
@@ -488,7 +490,7 @@ class BaseInvoiceController extends Controller
         $invoice = $this->moduleClass::organizationWide()
             ->withTrashed()
             ->where('id', $id)->firstOrFail();
-        $this->authorize('force-delete', $invoice, $this->getCategoryPolicy());
+        $this->authorize('force-delete', [$this->getCategoryPolicy(), $invoice]);
         foreach ($invoice->downpayments() as $dw) {
             $dw->delete();
         }
@@ -518,7 +520,7 @@ class BaseInvoiceController extends Controller
     public function restore($id)
     {
         $invoice = $this->moduleClass::organizationWide()->withTrashed()->find($id);
-        $this->authorize('restore', $invoice, $this->getCategoryPolicy());
+        $this->authorize('restore', [$this->getCategoryPolicy(), $invoice]);
         $invoice->restore();
         tracelog($invoice, 'restored');
 
@@ -785,7 +787,7 @@ class BaseInvoiceController extends Controller
         $invoice = $this->moduleClass::with('invoiceItems.itemBreakdowns')
             ->whereCode(decrypt($cipher))
             ->first();
-        $this->authorize('update', $invoice, $this->getCategoryPolicy());
+        $this->authorize('update', [$this->getCategoryPolicy(), $invoice]);
 
         $breadcrumbs = [
             ['link' => '/', 'name' => 'Home'],
