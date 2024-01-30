@@ -34,7 +34,7 @@ class PrfStoreRequest extends FormRequest
 
             'purpose' => 'required_if:request_type,re,ip',
             'requestor' => 'required_if:request_type,re,ip',
-            'project_id' => 'required_if:request_type,re,ip,ca|exists:projects,id',
+            'project_id' => 'nullable|exists:projects,id',
             'total_amt_breakdown_inp' => 'required_if:request_type,re,ip|regex:/^\d+(\.\d{1,2})?$/',
 
             'request_date' => 'required|date',
