@@ -172,7 +172,7 @@
         </div>
         <div class="mb-3">
           <div class="d-flex py-1 align-items-center">
-            <span id="logo-span" class="avatar avatar-lg me-2" style="background-image: url({{ asset('doi/assets/branding/fw-logo-icon.png')  }})"></span>
+            <span id="logo-span" class="avatar avatar-lg me-2" style="background-image: url({{ asset('doi/assets/branding/maxima-icon.png')  }})"></span>
               <div class="flex-fill">
                 <div class="form-label">Full Logo <i>(Optional)</i></div>
                 <input type="file" name="logo" class="form-control" />
@@ -182,7 +182,7 @@
         </div>
         <div class="mb-3">
           <div class="d-flex py-1 align-items-center">
-            <span id="logo-span2" class="avatar avatar-lg me-2" style="background-image: url({{ asset('doi/assets/branding/fw-logo-icon.png')  }})"></span>
+            <span id="logo-span2" class="avatar avatar-lg me-2" style="background-image: url({{ asset('doi/assets/branding/maxima-icon.png')  }})"></span>
               <div class="flex-fill">
                 <div class="form-label">Icon Logo <i>(Optional)</i></div>
                 <input type="file" name="icon_logo" class="form-control" />
@@ -297,7 +297,7 @@
     offcanvas.attr('action', url);
     offcanvas.find('input[name=_method]').val('POST');
 
-    var logostyle = 'background-image: url(' + '{{ config('solarflow.primecc_url') }}' + '/doi/assets/branding/fw-logo-icon.png)';
+    var logostyle = 'background-image: url(' + '{{ config('solarflow.primecc_url') }}' + '/doi/assets/branding/maxima-icon.png)';
     offcanvas.find('#logo-span').attr('style', logostyle);
     offcanvas.find('#logo-span2').attr('style', logostyle);
     offcanvas.find('#platform-select').val('').trigger('change');
@@ -334,14 +334,14 @@
         // var logostyle = 'background-image: url(' + route('deep.organizations.retrieve', data[0].uuid) + ')';
         var logostyle = 'background-image: url(' + '{{ config('solarflow.primecc_url') }}' + '/storage/' + data[0].logo + ')';
       } else {
-        var logostyle = 'background-image: url(' + '{{ config('solarflow.primecc_url') }}' + '/doi/assets/branding/fw-logo-icon.png)';
+        var logostyle = 'background-image: url(' + '{{ config('solarflow.primecc_url') }}' + '/doi/assets/branding/maxima-icon.png)';
       }
       offcanvas.find('#logo-span').attr('style', logostyle);
 
       if(data[0].icon_logo && data[0].icon_uuid){
         var logostyle2 = 'background-image: url(' + '{{ config('solarflow.primecc_url') }}' + '/storage/' + data[0].icon_logo + ')';
       } else {
-        var logostyle2 = 'background-image: url(' + '{{ config('solarflow.primecc_url') }}' + '/doi/assets/branding/fw-logo-icon.png)';
+        var logostyle2 = 'background-image: url(' + '{{ config('solarflow.primecc_url') }}' + '/doi/assets/branding/maxima-icon.png)';
       }
       offcanvas.find('#logo-span2').attr('style', logostyle2);
       offcanvas.find('input[name="name"]').val(data[0].name);

@@ -1,1 +1,1 @@
-<a href="/" class="navbar-brand navbar-brand-autodark"><img src="{{ asset('doi/assets/branding/Final Logo-2.png') }}" height="{{ isset($height)? $height:75 }}" alt="{{ strtolower(env('APP_NAME')) }}-logo"></a>
+<a href="/" class="navbar-brand navbar-brand-autodark"><img src="{{ asset('doi/assets/branding/maxima.png') }}" height="{{ isset($height)? $height:75 }}" alt="{{ strtolower(env('APP_NAME')) }}-logo"></a>

@@ -15,16 +15,17 @@ class OrganizationSeeder extends Seeder
      */
     public function run()
     {
-        // Organization::factory()
-        //     ->count(500)
-        //     ->create();
+        $icon = asset('doi/assets/branding/doi-icon.png');
+        $logo = asset('doi/assets/branding/doi-logo.png');
+
+        $uuid = Str::uuid();
         $organization = Organization::create([
             'name' => 'DeepOffice Inc.',
             'type' => 'deep',
             'status' => 'active',
-            'uuid' => Str::uuid(),
+            'uuid' => $uuid,
             'logo' => 'logos/9a441423-6b9d-4e01-a09e-100c0f3925aa_330.png',
-            'logo' => 'logos/9a441423-6b9d-4e01-a09e-100c0f3925aa_icon_650.png',
+            'icon_logo' => 'logos/9a441423-6b9d-4e01-a09e-100c0f3925aa_icon_650.png',
         ]);
     }
 }

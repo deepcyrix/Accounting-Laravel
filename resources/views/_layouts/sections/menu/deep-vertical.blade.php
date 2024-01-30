@@ -1,17 +1,17 @@
 <aside class="navbar navbar-vertical navbar-expand-lg navbar-transparent">
   <div class="container-fluid">
- 
+
     {{-- Sidebar header starts --}}
     <div id="sidebar-header" class="d-flex align-items-center">
-      <a href="." class="navbar-brand navbar-brand-autodark">
-        <img src="{{ asset('doi/assets/branding/prime-logo.png') }}" width="110" height="32" alt="Overflow" class="navbar-brand-image">
+      <a href="/" class="navbar-brand navbar-brand-autodark">
+        <img src="{{ asset('doi/assets/branding/maxima.png') }}" width="110" height="32" alt="{{ env('APP_NAME') }}" class="navbar-brand-image">
       </a>
       <a id="btn-closeSidebar" class="ms-auto">
         <i class="ti ti-chevrons-left"></i>
       </a>
     </div>
     {{-- Sidebar header ends --}}
-      
+
     <div class="navbar-collapse" id="navbar-menu">
       <ul class="navbar-nav pt-lg-3">
         @if(!empty($menuData[1]) && isset($menuData[1]))

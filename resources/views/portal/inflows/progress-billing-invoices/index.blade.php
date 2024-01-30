@@ -14,20 +14,20 @@
   <div class="col-auto ms-auto">
     <div class="btn-list">
       @include('_partials.forms.search')
-      @can('create invoices')
+      @can('create progress-billing-invoices')
       <a href="{{ route('portal.progress-billing-invoices.create') }}" id="create-btn" class="btn btn-primary store-record">
         <i class="ti ti-plus icon"></i>
         New
       </a>
       @endcan
-      @canany(['batch-delete invoices','export invoices'])
+      @canany(['batch-delete progress-billing-invoices','export progress-billing-invoices'])
       @include('_partials.drop-actions', [
         'xlxs' => route('portal.reports.invoices-xlsx')
       ])
       @endcanany
       <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon mx-0"></i>
       </a>
-      @canany(['delete invoices','restore invoices','permanent-delete invoices'])
+      @canany(['delete progress-billing-invoices','restore progress-billing-invoices','permanent-delete progress-billing-invoices'])
       <a id="archive-btn" href="{{ route('portal.progress-billing-invoices.archives') }}" class="btn btn-outline-primary">
         <i class="ti ti-archive icon mx-0"></i>
       </a>

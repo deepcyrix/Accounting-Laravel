@@ -4,7 +4,7 @@
       <thead>
         <tr>
           <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
-          <th class="dtheader">@sortablelink('code','OTID')<x-sorter/></th>
+          <th class="dtheader">@sortablelink('code','OIID')<x-sorter/></th>
           <th class="dtheader">@sortablelink('project_id','Project')<x-sorter/></th>
           <th class="dtheader">@sortablelink('status')<x-sorter/></th>
           <th class="dtheader">@sortablelink('description','Description')<x-sorter/></th>
@@ -23,7 +23,11 @@
           <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $record->id }}">
           </td>
           <td class="text-primary">
-            <a href="{{ route('portal.other-inflows.show', encrypt($record->code)) }}">{{ $record->code }}</a>
+            @if($record->deleted_at)
+            OI{{ $record->code }}
+            @else
+            <a href="{{ route('portal.other-inflows.show', encrypt($record->code)) }}">OI{{ $record->code }}</a>
+            @endif
           </td>
           <td>{{ $record->project?->name }}</td>
           <td>
@@ -32,7 +36,7 @@
                 <span class="mt-2 badge badge-outline text-teal text-capitalize fw-normal fs-6 mb-2">Received</span>
                 @break
               @case('active')
-                <span class="mt-2 badge badge-outline text-lime text-capitalize fw-normal fs-6 mb-2">Active</span>
+                <span class="mt-2 badge badge-outline text-yellow text-capitalize fw-normal fs-6 mb-2">Ongoing</span>
                 @break
               @default
                 <span class="mt-2 badge badge-outline text-info text-capitalize fw-normal fs-6 mb-2">None</span>
@@ -60,18 +64,18 @@
             @if(!$record->deleted_at)
             <!-- Start of Index Actions -->
             <span class="text-nowrap">
-              @can('update otherinflows')
+              @can('update other-inflows')
                 @if($record->status != 'received')
                 <a class="me-1 update-recordx" href="{{ route('portal.other-inflows.edit', ['cipher' => encrypt($record->code), 'type' => $record->frequency]) }}"><i class="ti ti-edit"></i>
                 </a>
                 @endif
               @endcan
-              @can('delete otherinflows')
+              @can('delete other-inflows')
               <a class="me-1 delete-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.other-inflows.destroy', $record->id) }}"><i class="ti ti-trash"></i>
               </a>
               @endcan
             </span>
-            @can('view otherinflows')
+            @can('view other-inflows')
             <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
               <i class="ti ti-dots-vertical"></i>
             </a>
@@ -83,7 +87,7 @@
             @else
               <!--Start of Archive Actions -->
               <span class="text-nowrap">
-                @can('permanent-delete otherinflows')
+                @can('permanent-delete other-inflows')
                 <a class="me-1 delete-record" href="javascript:void(0);"
                   data-url="{{ route('portal.other-inflows.forceDelete', $record->id) }}"
                   data-bs-toggle="modal" data-bs-target="#entity-delete"
@@ -91,7 +95,7 @@
                   <i class="ti ti-trash icon"></i>
                 </a>
                 @endcan
-                @can('restore otherinflows')
+                @can('restore other-inflows')
                 <a class="me-1 restore-record" href="javascript:void(0);"
                   data-url="{{ route('portal.other-inflows.restore', $record->id) }}"
                   data-bs-toggle="modal" data-bs-target="#entity-restore"

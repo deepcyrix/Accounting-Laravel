@@ -48,17 +48,17 @@
 
       }
       .toast{
-        background: 
+        background:
       }
     </style>
-    
+
   </head>
   <body data-framework="laravel">
     <div class="page content-tblr">
       <div class="overlay"></div>
-      <div  id="content" class="page-wrapper">
+      <div id="content" class="page-wrapper">
         @include('_partials.alert-overlay')
-       
+
         @include('_layouts.sections.menu.portal-menu')
 
         @if(!empty($breadcrumbs))
@@ -68,7 +68,7 @@
         @endif
         <div class="page-body">
           <div class="alert-container" id="alert-con">
-            
+
           </div>
           @yield('content')
         </div>

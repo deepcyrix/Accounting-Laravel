@@ -12,6 +12,9 @@ use App\Models\Signatory;
 use App\Models\StatusFlag;
 use App\Models\TaxCode;
 use App\Models\User;
+use App\Policies\SalesInvoicePolicy;
+use App\Policies\ServiceInvoicePolicy;
+use App\Policies\ProgressBillingInvoicePolicy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -267,6 +270,22 @@ class Invoice extends Model
     public function getTableName()
     {
         return $this->category . '_' . $this->getTable();
+    }
+
+    protected function getPolicyFor($ability)
+    {
+        $category = $this->category;
+
+        switch ($category) {
+            case 'sales':
+                return SalesInvoicePolicy::class;
+            case 'service':
+                return ServiceInvoicePolicy::class;
+            case 'progress-billing':
+                return ProgressBillingInvoicePolicy::class;
+            default:
+                return InvoicePolicy::class;
+        }
     }
 
     public static function boot()

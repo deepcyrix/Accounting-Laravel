@@ -18,7 +18,7 @@ class OtherInflowPolicy
      */
     public function viewAny(User $user)
     {
-        return $user->hasPermissionTo('list otherinflows');
+        return $user->hasPermissionTo('list other-inflows');
     }
 
     /**
@@ -30,7 +30,7 @@ class OtherInflowPolicy
      */
     public function view(User $user, OtherInflow $otherInflow)
     {
-        return $user->hasPermissionTo('view otherinflows');
+        return $user->hasPermissionTo('view other-inflows');
     }
 
     /**
@@ -41,7 +41,7 @@ class OtherInflowPolicy
      */
     public function create(User $user)
     {
-        return $user->hasPermissionTo('create otherinflows');
+        return $user->hasPermissionTo('create other-inflows');
     }
 
     /**
@@ -53,7 +53,7 @@ class OtherInflowPolicy
      */
     public function update(User $user, OtherInflow $otherInflow)
     {
-        return $user->hasPermissionTo('update otherinflows');
+        return $user->hasPermissionTo('update other-inflows');
     }
 
     /**
@@ -65,7 +65,7 @@ class OtherInflowPolicy
      */
     public function delete(User $user, OtherInflow $otherInflow)
     {
-        return $user->hasPermissionTo('delete otherinflows');
+        return $user->hasPermissionTo('delete other-inflows');
     }
 
     /**
@@ -77,7 +77,7 @@ class OtherInflowPolicy
      */
     public function archive(User $user)
     {
-        return $user->hasPermissionTo('delete otherinflows');
+        return $user->hasPermissionTo('delete other-inflows');
     }
 
     /**
@@ -89,7 +89,7 @@ class OtherInflowPolicy
      */
     public function deleteAny(User $user)
     {
-        return $user->hasPermissionTo('batch-delete otherinflows');
+        return $user->hasPermissionTo('batch-delete other-inflows');
     }
 
     /**
@@ -101,7 +101,7 @@ class OtherInflowPolicy
      */
     public function restore(User $user, OtherInflow $otherInflow)
     {
-        return $user->hasPermissionTo('restore otherinflows');
+        return $user->hasPermissionTo('restore other-inflows');
     }
 
     /**
@@ -113,7 +113,7 @@ class OtherInflowPolicy
      */
     public function restoreAny(User $user)
     {
-        return $user->hasPermissionTo('batch-restore otherinflows');
+        return $user->hasPermissionTo('batch-restore other-inflows');
     }
 
     /**
@@ -125,11 +125,11 @@ class OtherInflowPolicy
      */
     public function forceDelete(User $user, OtherInflow $otherInflow)
     {
-        return $user->hasPermissionTo('permanent-delete otherinflows');
+        return $user->hasPermissionTo('permanent-delete other-inflows');
     }
 
     public function forceDeleteAny(User $user)
     {
-        return $user->hasPermissionTo('batch-permanent-delete otherinflows');
+        return $user->hasPermissionTo('batch-permanent-delete other-inflows');
     }
 }

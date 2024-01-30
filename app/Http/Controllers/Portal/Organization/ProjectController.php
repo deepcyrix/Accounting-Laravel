@@ -216,14 +216,17 @@ class ProjectController extends Controller
             $uuid = Str::uuid();
             if (request()->hasFile('entity_upload_file')) {
                 $file = request()->file('entity_upload_file');
-                $filename = str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+
+                $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
+                $filename = $project->organization->code . '/project-contracts/sf/' . $basicName;
                 $path = $filename;
-                $path = $file->storeAs('project-contracts/' . $project->organization->code, $path);
+                storeSftpFile($path, $file);
+
                 $media = new MediaFile([
-                    'name' => $filename,
+                    'name' => $basicName,
                     'uuid' => $uuid,
                     'attachment' => $path,
-                    'type' => $isForm ? 'ff' : 'sf',
+                    'type' => $isForm? 'ff' : 'sf',
                     'remarks' => $remarks,
                     'creator_id' => auser()->id,
                 ]);

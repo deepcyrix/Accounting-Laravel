@@ -349,6 +349,13 @@ function pluralize($entity)
     return strtolower(Str::studly(Str::plural($entity)));
 }
 
+function kebize($entity)
+{
+    return strtolower(Str::slug(Str::plural($entity), '-'));
+}
+
+
+
 /**
  * @param string $str
  * @return string
@@ -520,24 +527,6 @@ function getDynamicFile($file)
         // Return null or handle the case when $file is empty
         return null;
     }
-}
-
-/**
- * @param string $url
- * @return string
- */
-function getPrimeFile($url)
-{
-    $pathToFile = config('solarflow.primecc_url') . '/storage/' . $url;
-    $response = Http::head($pathToFile);
-    if ($response->ok()) {
-        return $pathToFile;
-    } else {
-        return $pathToFile = asset('doi/assets/branding/fw-logo-icon-resize.png');
-    }
-    //$pathToFile = asset('static/avatars/003f.jpg');
-
-    return $pathToFile;
 }
 
 /**

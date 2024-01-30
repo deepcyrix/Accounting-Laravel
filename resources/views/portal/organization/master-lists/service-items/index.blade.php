@@ -34,13 +34,13 @@
             </div>
             <div class="col-auto ms-auto">
               <div class="d-flex align-items-center">
-                @can('create serviceitems')
+                @can('create service-items')
                   <a class="store-service-item btn btn-primary store-service me-2" id="service-item-create" data-bs-toggle="modal" data-bs-target="#modal-edit-service">
                     <i class="ti ti-plus icon"></i>
                     New
                   </a>
                 @endcan
-                @canany(['export serviceitems', 'batch-delete serviceitems'])
+                @canany(['export service-items', 'batch-delete service-items'])
                   @include('_partials.drop-actions', [
                     // 'xlxs' => route('portal.master-lists.customers-xlsx')
                   ])

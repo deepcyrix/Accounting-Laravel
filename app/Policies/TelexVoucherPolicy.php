@@ -18,7 +18,7 @@ class TelexVoucherPolicy
      */
     public function viewAny(User $user)
     {
-        return $user->hasPermissionTo('list telexvouchers');
+        return $user->hasPermissionTo('list telex-vouchers');
     }
 
     /**
@@ -30,7 +30,7 @@ class TelexVoucherPolicy
      */
     public function view(User $user, TelexVoucher $model)
     {
-        return $user->hasPermissionTo('view telexvouchers');
+        return $user->hasPermissionTo('view telex-vouchers');
     }
 
     /**
@@ -41,7 +41,7 @@ class TelexVoucherPolicy
      */
     public function create(User $user)
     {
-        return $user->hasPermissionTo('create telexvouchers');
+        return $user->hasPermissionTo('create telex-vouchers');
     }
 
     /**
@@ -53,7 +53,7 @@ class TelexVoucherPolicy
      */
     public function update(User $user, TelexVoucher $model)
     {
-        return $user->hasPermissionTo('update telexvouchers');
+        return $user->hasPermissionTo('update telex-vouchers');
     }
 
     /**
@@ -65,7 +65,7 @@ class TelexVoucherPolicy
      */
     public function delete(User $user, TelexVoucher $model)
     {
-        return $user->hasPermissionTo('delete telexvouchers');
+        return $user->hasPermissionTo('delete telex-vouchers');
     }
 
     /**
@@ -77,7 +77,7 @@ class TelexVoucherPolicy
      */
     public function archive(User $user)
     {
-        return $user->hasPermissionTo('delete telexvouchers');
+        return $user->hasPermissionTo('delete telex-vouchers');
     }
 
     /**
@@ -89,12 +89,12 @@ class TelexVoucherPolicy
      */
     public function deleteAny(User $user)
     {
-        return $user->hasPermissionTo('batch-delete telexvouchers');
+        return $user->hasPermissionTo('batch-delete telex-vouchers');
     }
 
     public function restore(User $user, TelexVoucher $model)
     {
-        return $user->hasPermissionTo('restore telexvouchers');
+        return $user->hasPermissionTo('restore telex-vouchers');
     }
 
     /**
@@ -106,7 +106,7 @@ class TelexVoucherPolicy
      */
     public function restoreAny(User $user)
     {
-        return $user->hasPermissionTo('batch-restore telexvouchers');
+        return $user->hasPermissionTo('batch-restore telex-vouchers');
     }
 
     /**
@@ -118,11 +118,11 @@ class TelexVoucherPolicy
      */
     public function forceDelete(User $user, TelexVoucher $model)
     {
-        return $user->hasPermissionTo('permanent-delete telexvouchers');
+        return $user->hasPermissionTo('permanent-delete telex-vouchers');
     }
 
     public function forceDeleteAny(User $user)
     {
-        return $user->hasPermissionTo('batch-permanent-delete telexvouchers');
+        return $user->hasPermissionTo('batch-permanent-delete telex-vouchers');
     }
 }

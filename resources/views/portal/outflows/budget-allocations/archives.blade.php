@@ -15,7 +15,7 @@
   <div class="col-auto ms-auto">
     <div class="btn-list">
       @include('_partials.forms.search')
-      @canany('batch-permanent-delete budgetallocations', 'batch-restore budgetallocations')
+      @canany('batch-permanent-delete budget-allocations', 'batch-restore budget-allocations')
       @include('_partials.drop-actions-archives')
       @endcanany
     </div>

@@ -19,7 +19,11 @@
           <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $order->id }}">
           </td>
           <td class="text-primary">
-            <a class="show-record" href="{{ route('portal.sales-orders.show', encrypt($order->code)) }}">{{ $order->code }}</a>
+            @if($order->deleted_at)
+            SO{{ $order->code }}
+            @else
+            <a class="show-record" href="{{ route('portal.sales-orders.show', encrypt($order->code)) }}">SO{{ $order->code }}</a>
+            @endif
           </td>
           <td>
             @switch($order->currentStatus()->name)
@@ -57,17 +61,17 @@
             <!-- Start of Index Actions -->
             <span class="text-nowrap">
               @if($order->currentStatus()->name == 'Draft')
-                @can('update salesorders')
+                @can('update sales-orders')
                 <a class="me-1 update-record" data-id="{{ $order->id }}" href="{{route('portal.sales-orders.edit',encrypt($order->code))}}" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
                 </a>
                 @endcan
               @endif
-              @can('delete salesorders')
+              @can('delete sales-orders')
               <a class="me-1 delete-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.sales-orders.destroy', $order->id) }}"><i class="ti ti-trash"></i>
               </a>
               @endcan
             </span>
-            @can('view salesorders')
+            @can('view sales-orders')
             <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
               <i class="ti ti-dots-vertical"></i>
             </a>
@@ -83,7 +87,7 @@
             @else
               <!--Start of Archive Actions -->
               <span class="text-nowrap">
-                @can('permanent-delete salesorders')
+                @can('permanent-delete sales-orders')
                 <a class="me-1 delete-record" href="javascript:void(0);"
                   data-url="{{ route('portal.sales-orders.forceDelete', $order->id) }}"
                   data-bs-toggle="modal" data-bs-target="#entity-delete"
@@ -91,7 +95,7 @@
                   <i class="ti ti-trash icon"></i>
                 </a>
                 @endcan
-                @can('restore salesorders')
+                @can('restore sales-orders')
                 <a class="me-1 restore-record" href="javascript:void(0);"
                   data-url="{{ route('portal.sales-orders.restore', $order->id) }}"
                   data-bs-toggle="modal" data-bs-target="#entity-restore"

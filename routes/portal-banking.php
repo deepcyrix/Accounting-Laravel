@@ -16,7 +16,10 @@ Route::group(['prefix'=>'portal/banking', 'middleware'=> ['type:clientend',
         Route::post('unconfirm', 'unconfirm')->name('unconfirm');
         Route::get('{id}/balance/{day}', 'fetchDateBalance')->name('fetchDateBalance');
         Route::get('{id}/statement/{day}', 'fetchStatement')->name('fetchStatement');
-        Route::patch('{id}/toggle', 'toggleActive')->name('toggleActive');
+        // Route::patch('{id}/toggle', 'toggleActive')->name('toggleActive');
+        Route::patch('{cipher}/activate', 'activate')->name('activate');
+        Route::patch('{cipher}/deactivate', 'deactivate')->name('deactivate');
+        Route::patch('{cipher}/close', 'close')->name('close');
     });
     Route::resource('bank-accounts', BankAccountController::class)->except(['create', 'show']);
 

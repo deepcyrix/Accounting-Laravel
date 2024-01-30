@@ -18,7 +18,7 @@ class ServiceInvoicePolicy
      */
     public function viewAny(User $user)
     {
-        return $user->hasPermissionTo('list serviceinvoices');
+        return $user->hasPermissionTo('list service-invoices');
     }
 
     /**
@@ -30,7 +30,7 @@ class ServiceInvoicePolicy
      */
     public function view(User $user, Invoice $invoice)
     {
-        return $user->hasPermissionTo('view serviceinvoices');
+        return $user->hasPermissionTo('view service-invoices');
     }
 
     /**
@@ -41,7 +41,7 @@ class ServiceInvoicePolicy
      */
     public function create(User $user)
     {
-        return $user->hasPermissionTo('create serviceinvoices');
+        return $user->hasPermissionTo('create service-invoices');
     }
 
     /**
@@ -53,7 +53,7 @@ class ServiceInvoicePolicy
      */
     public function update(User $user, Invoice $invoice)
     {
-        return $user->hasPermissionTo('update serviceinvoices');
+        return $user->hasPermissionTo('update service-invoices');
     }
 
     /**
@@ -65,7 +65,7 @@ class ServiceInvoicePolicy
      */
     public function delete(User $user, Invoice $invoice)
     {
-        return $user->hasPermissionTo('delete serviceinvoices');
+        return $user->hasPermissionTo('delete service-invoices');
     }
 
     /**
@@ -77,7 +77,7 @@ class ServiceInvoicePolicy
      */
     public function archive(User $user)
     {
-        return $user->hasPermissionTo('delete serviceinvoices');
+        return $user->hasPermissionTo('delete service-invoices');
     }
 
     /**
@@ -89,7 +89,7 @@ class ServiceInvoicePolicy
      */
     public function deleteAny(User $user)
     {
-        return $user->hasPermissionTo('batch-delete serviceinvoices');
+        return $user->hasPermissionTo('batch-delete service-invoices');
     }
 
     /**
@@ -101,7 +101,7 @@ class ServiceInvoicePolicy
      */
     public function restore(User $user, Invoice $invoice)
     {
-        return $user->hasPermissionTo('restore serviceinvoices');
+        return $user->hasPermissionTo('restore service-invoices');
     }
 
     /**
@@ -113,7 +113,7 @@ class ServiceInvoicePolicy
      */
     public function restoreAny(User $user)
     {
-        return $user->hasPermissionTo('batch-restore serviceinvoices');
+        return $user->hasPermissionTo('batch-restore service-invoices');
     }
 
     /**
@@ -125,11 +125,11 @@ class ServiceInvoicePolicy
      */
     public function forceDelete(User $user, Invoice $invoice)
     {
-        return $user->hasPermissionTo('permanent-delete serviceinvoices');
+        return $user->hasPermissionTo('permanent-delete service-invoices');
     }
 
     public function forceDeleteAny(User $user)
     {
-        return $user->hasPermissionTo('batch-permanent-delete serviceinvoices');
+        return $user->hasPermissionTo('batch-permanent-delete service-invoices');
     }
 }

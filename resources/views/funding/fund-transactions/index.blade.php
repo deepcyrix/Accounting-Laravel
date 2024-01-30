@@ -219,7 +219,7 @@
       // == END
       // ======================================================================== -->
 
-    <div class="dip-link col-md-6 mb-3 d-flex align-items-stretch">
+    {{-- <div class="dip-link col-md-6 mb-3 d-flex align-items-stretch">
       <div class="card dip-item w-100">
         <div class="card-body d-flex flex-column">
           <div class="my-2 d-flex align-items-center">
@@ -229,7 +229,7 @@
           </div>
         </div>
       </div>
-    </div>
+    </div> --}}
     <div class="col-sm-12 mb-3">
       <div class="card">
         <div class="card-body">
@@ -252,12 +252,12 @@
                 <button type="button" class="btn btn-outline-primary mx-1" id="filter-btn">
                   <i class="ti ti-filter icon me-0"></i>
                 </button>
-                {{-- @can('export fundtransactions')
+                {{-- @can('export fund-transactions')
                   <a data-bs-toggle="modal" data-bs-target="#entity-export" class="btn btn-outline-primary mx-1">
                     <i class="ti ti-database-export me-1"></i> Export
                   </a>
                 @endcan
-                @can('import fundtransactions')
+                @can('import fund-transactions')
                   <a data-bs-toggle="modal" data-bs-target="#entity-import" class="btn btn-outline-primary mx-1">
                     <i class="ti ti-database-import me-1"></i> Import
                   </a>
@@ -285,7 +285,7 @@
                   </form>
                 </div>
                 {{-- END OF SEARCH COMPONENT --}}
-                @can('create fundtransactions')
+                @can('create fund-transactions')
                 <div class="dropdown mx-1">
                   <button class="btn btn-outline-primary dropdown-toggle" data-bs-boundary="viewport" data-bs-toggle="dropdown">
                     <i class="ti ti-plus me-1"></i> Create Entry
@@ -300,7 +300,7 @@
                   </div>
                 </div>
                 @endcan
-                @canany(['export fundtransactions', 'batch-delete fundtransactions'])
+                @canany(['export fund-transactions', 'batch-delete fund-transactions'])
                 <div class="dropdown mx-1">
                   <button class="btn btn-outline-primary dropdown-toggle" data-bs-boundary="viewport" data-bs-toggle="dropdown">
                     <i class="ti ti-command me-1"></i> Bulk Actions
@@ -309,7 +309,7 @@
                     <a class="dropdown-item" data-bs-target="#batch-delete" data-bs-toggle="modal">
                       <i class="ti ti-trash me-2"></i> Delete Selected
                     </a>
-                    <a
+                    {{-- <a
                       class="dropdown-item"
                       data-bs-target="#datePeriod"
                       data-bs-toggle="modal"
@@ -317,7 +317,7 @@
                       id="datePeriod_btn"
                       >
                       <i class="ti ti-calendar-plus me-2"></i> Upload by Date Period
-                    </a>
+                    </a> --}}
                     {{-- <a
                       class="dropdown-item"
                       data-bs-target="#bulk-export"

@@ -14,19 +14,19 @@
   <div class="col-auto ms-auto">
     <div class="btn-list">
       @include('_partials.forms.search')
-      @can('create budgetallocations')
+      @can('create budget-allocations')
       {{-- <a href="{{ route('deep.budget-allocations.create') }}" class="btn btn-primary store-record">
         <i class="ti ti-plus icon"></i>
         New
       </a> --}}
       @include('_particles.ba-multi-new', ['side' => 'deep'])
       @endcan
-      @canany(['batch-delete budgetallocations','export budgetallocations'])
+      @canany(['batch-delete budget-allocations','export budget-allocations'])
       @include('_partials.drop-actions', ['xlxs' => route('deep.reports.budget-xlsx')])
       @endcanany
       <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon mx-0"></i>
       </a>
-      @canany(['delete budgetallocations','restore budgetallocations','permanent-delete budgetallocations'])
+      @canany(['delete budget-allocations','restore budget-allocations','permanent-delete budget-allocations'])
       <a id="archive-btn" href="{{ route('deep.budget-allocations.archives') }}" id="archive-btn" class="btn btn-outline-primary">
         <i class="ti ti-archive icon mx-0"></i>
       </a>

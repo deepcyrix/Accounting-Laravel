@@ -5,9 +5,7 @@
 @section('content')
   <div class="container-narrow">
     <div class="text-center mb-4">
-      <a href="/" class="navbar-brand navbar-brand-autodark">
-        <img src="{{ asset('doi/assets/branding/fw-logo.png') }}" height="45" alt="">
-      </a>
+      @include('_layouts.sections.branding.logo')
     </div>
     <div class="card">
       <form method="POST" action="{{ route('register') }}">
@@ -17,7 +15,7 @@
             <div class="card-body">
             <h1 class="mb-3">{{ __('Register') }}</h1>
             <div class="alert-container" id="auth-alert-con" style="">
-            
+
             </div>
             <div class="mb-3">
               <div class="input-block">

@@ -1,4 +1,4 @@
-<div id="ca-widgets" class="d-flex justify-content-center row px-5 mb-3">
+{{-- <div id="ca-widgets" class="d-flex justify-content-center row px-5 mb-3">
   <div class="col-sm-6 col-lg-2">
     <a href="#" class="card card-sm border-0 p-0">
       <div class="card-body p-2">
@@ -76,7 +76,7 @@
       </div>
     </a>
   </div>
-</div>
+</div> --}}
 <div id="ca-widgets" class="d-flex justify-content-center row px-5 mb-3">
   <div class="col-sm-6 col-lg-2">
     <a href="#" class="card card-sm border-0 p-0">

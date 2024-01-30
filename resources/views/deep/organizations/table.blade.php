@@ -40,7 +40,7 @@
                 {{ getSftpFile($organization->icon_logo) }})">
               </span>
             @else
-              <span class="avatar avatar" style="background-image: url({{ asset('/doi/assets/branding/fw-logo-icon.png') }})">
+              <span class="avatar avatar" style="background-image: url({{ asset('/doi/assets/branding/maxima-icon.png') }})">
               </span>
             @endif
           </td>
