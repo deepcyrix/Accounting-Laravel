@@ -56,6 +56,8 @@
       </div>
       <div class="row">
         <div class="col-lg-3">
+          {{-- @widget('settings-onboarding') --}}
+          @include('widgets.settings-onboarding')
           <div class="card mb-3">
             <div class="card-body py-4">
               <h2 class="greeting mb-3">Welcome to {{ env('APP_NAME') }}, {{ auser()->first_name }}!</h2>
