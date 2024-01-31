@@ -78,7 +78,6 @@
                       <th class="dtheader">Status</th>
                       <th class="dtheader">Project</th>
                       <th class="dtheader">Customer</th>
-                      <th class="dtheader">Stage</th>
                       <th class="dtheader">Total Paid</th>
                       <th class="dtheader">Total Gross</th>
                       <th class="dtheader text-center">Created At</th>
@@ -97,30 +96,6 @@
                             @endphp
                             <div class="text-blue">
                               {{ $project?->name }}
-                            </div>
-                            <div class="ms-auto">
-                              <div>
-                                Gross amount:
-                                {{ $project?->amount }}
-                              </div>
-                              <div>
-                                Unbilled:
-                                @php
-                                  $total = $project?->amount - $invoice->sum('total');
-                                @endphp
-                                {{ $total }}
-                              </div>
-                              <div>
-                                AR Per Invoice:
-                                @php
-                                  $totalx += $invoice->sum('total') - $invoice->sum('ptd');
-                                @endphp
-                                {{ $totalx }}
-                              </div>
-                              <div>
-                                Total Collected:
-                                {{ $invoice->sum('ptd') }}
-                              </div>
                             </div>
                           </div>
                         </td>
@@ -157,11 +132,6 @@
                         </td>
                         <td>{{ optional($record->project)->name }}</td>
                         <td>{{ optional($record->customer)->entry }}</td>
-                        <td>{{ optional($record->downpayments->sortByDesc('id')->first())->description }}
-                          <p class="text-muted form-text text-green">
-                            {{ optional($record->downpayments)->sortByDesc('id')->first()->amt_percentage ?? 0 }}%
-                          </p>
-                        </td>
                         <td>{{ $record->ptd }}</td>
                         <td>{{ $record->total }}</td>
                         <td class="text-center">{{ $record->created_at?->diffForHumans() }}</td>
