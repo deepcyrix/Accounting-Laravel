@@ -157,7 +157,7 @@
                         <span class="input-group-text" style="height: 36px; background-color: transparent;">
                           &#8369;
                         </span>
-                        <input class="maskedInput form-control input-rigth-radius" data-bind='value: $root.projectAmt()' data-hidden-input="projectAmt" value="0.00" readonly />
+                        <input class="maskedInput form-control input-right-radius" data-bind='value: $root.projectAmt()' data-hidden-input="projectAmt" value="0.00" readonly />
                         <input type="hidden" id="projectAmt" name="amount"/>
                       </div>
                     </td>
@@ -172,7 +172,7 @@
                         <span class="input-group-text" style="height: 36px; background-color: transparent;">
                           &#8369;
                         </span>
-                        <input class="unitcost form-control input-rigth-radius" data-bind='value: unit_cost, valueUpdate: "input"' readonly/>
+                        <input class="unitcost form-control input-right-radius" data-bind='value: unit_cost, valueUpdate: "input"' readonly/>
                         <input type="hidden" class="unitcost" id="unitCost" name="amount" />
                         @include('_partials.validation', [
                             'invalid' => 'Enter Amount',
@@ -709,9 +709,9 @@ var ItemTotal = function() {
       self.lines.push(new ItemLine(self))
     }
   };
-  self.removeLine = function(line) { 
+  self.removeLine = function(line) {
     document.getElementById('repeater-delete').addEventListener('click', function(){
-      self.lines.remove(line) 
+      self.lines.remove(line)
     })
   };
 

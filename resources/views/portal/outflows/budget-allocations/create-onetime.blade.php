@@ -170,7 +170,7 @@
                                         <span class="input-group-text" style="height: 36px; background-color: transparent;">
                                           &#8369;
                                         </span>
-                                        <input type="text" oninput="checkZero(this)" data-bind='value: displayAmount, valueUpdate: "afterkeydown"' data-hidden-input="budget_amt" class="maskedInput form-control budget_amt @error('budget_amt') is-invalid @enderror input-rigth-radius" placeholder="Amount" step="0.01" required>
+                                        <input type="text" oninput="checkZero(this)" data-bind='value: displayAmount, valueUpdate: "afterkeydown"' data-hidden-input="budget_amt" class="maskedInput form-control budget_amt @error('budget_amt') is-invalid @enderror input-right-radius" placeholder="Amount" step="0.01" required>
                                         <input type="hidden" data-bind='value: budget_amt, valueUpdate: "afterkeydown"' id="budget_amt" name="budget_amt" class="budget_amt" />
                                         @include('_partials.validation', [
                                           'invalid' => 'enter amount'
@@ -232,7 +232,7 @@
 @section('modals')
 @include('_partials.modals.repeater-delete', [
   'msg' => 'This could be undone. But adding atleast 1 breakdown entry is required.'
-]) 
+])
 @include('_partials.modals.confirm', [
     'modalId' => 'modal-remove-repeater-item',
     'modalTitle' => 'You are about to remove this signatory',
@@ -346,9 +346,9 @@
     });
 
     self.addLine = function() { self.lines.push(new ItemLine()) };
-    self.removeLine = function(line) { 
+    self.removeLine = function(line) {
       document.getElementById('repeater-delete').addEventListener('click', function(){
-        self.lines.remove(line) 
+        self.lines.remove(line)
       })
     };
     self.submitForm = function() {

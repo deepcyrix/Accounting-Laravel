@@ -161,7 +161,7 @@
                         <span class="input-group-text" style="height: 36px; background-color: transparent;">
                           &#8369;
                         </span>
-                        <input class="maskedInput form-control display_cost input-rigth-radius" data-bind="textInput: displayCost, event: { input: updateMaskedNumber }" data-cy="amount"/>
+                        <input class="maskedInput form-control display_cost input-right-radius" data-bind="textInput: displayCost, event: { input: updateMaskedNumber }" data-cy="amount"/>
                         <input type="hidden" data-bind='value: unit_cost, valueUpdate: "afterkeydown"' name="unit_cost">
                         @include('_partials.validation', [
                           'invalid' => 'enter amount'

@@ -115,7 +115,7 @@
                               &#x20B1;
                             </span>
                             <input type="number" name="particular_amt" class="form-control particular_amt
-                            @error('particular_amt') is-invalid @enderror text-end input-rigth-radius" placeholder="Amount"
+                            @error('particular_amt') is-invalid @enderror text-end input-right-radius" placeholder="Amount"
                             value="{{ $item->amt }}" step="0.01" style="padding-right:1.5em;" required>
                             @include('_partials.validation', [
                               'invalid' => "enter amount"

@@ -140,7 +140,7 @@
                                       <span class="input-group-text" style="height: 36px; background-color: transparent;">
                                         &#8369;
                                       </span>
-                                      <input type="number" data-bind='value: expected_amt, valueUpdate: "afterkeydown"' class="form-control expected_amt @error('expected_amt') is-invalid @enderror input-rigth-radius" placeholder="Amount" value="0.00" step="0.1" required>
+                                      <input type="number" data-bind='value: expected_amt, valueUpdate: "afterkeydown"' class="form-control expected_amt @error('expected_amt') is-invalid @enderror input-right-radius" placeholder="Amount" value="0.00" step="0.1" required>
                                       @include('_partials.validation', [
                                         'invalid' => 'enter amount'
                                       ])
@@ -186,7 +186,7 @@
       </div>
 
       <div class="col-lg-3">
-      
+
       @include('_partials.form-group-buttons', [
         'removeDraft' => false,
         'hasKnockout' => true,

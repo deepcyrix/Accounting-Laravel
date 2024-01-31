@@ -35,7 +35,7 @@
                 <div class="row mb-3">
                   <div class="col-1"></div>
                   <div class="col-10">
-                    <div class="card-table table-responsive">
+                    <div class="card-table">
                       <table class="table table-bordered table-vcenter" style="border-color:black;">
                         <tbody>
                           <tr id="ca-widget" style="display:none;">
@@ -66,16 +66,10 @@
                               <span id="requestor_readonly_span"></span>
                             </td>
                             <td class="col-8 p-1" id="ca_requestor_required">
-                              <!-- <input type="text" class="form-control @error('requestor') is-invalid @enderror" name="requestor" value="{{ old('requestor') }}" id="requestor-input" placeholder="Enter requestor name.." required>
-                              @error('requestor')
-                                @include('_partials.validation', [
-                                  'invalid' => $message,
-                                ])
-                              @enderror
+                              <input type="text" class="form-control @error('requestor') is-invalid @enderror" name="requestor" value="{{ old('requestor') }}" id="requestor-input" placeholder="Enter requestor name.." required>
                               @include('_partials.validation', [
                                   'invalid' => 'enter requestor name',
-                              ]) -->
-                              <input type="text" class="form-control @error('requestor') is-invalid @enderror" name="requestor" value="{{ old('requestor') }}" id="requestor-input" placeholder="Enter requestor name.." required>
+                              ])
                             </td>
                           </tr>
                           <tr>
@@ -157,7 +151,7 @@
                               <span id="purpose_readonly_span"></span>
                             </td>
                             <td class="col-8 p-1" id="ca_purpose_required">
-                              <input type="text" class="form-control @error('purpose') is-invalid @enderror" name="purpose" value="{{ old('purpose') }}" placeholder="Enter purpose.." required>
+                              <input type="text" class="form-control @error('purpose') is-invalid @enderror" id="purpose-input" name="purpose" value="{{ old('purpose') }}" placeholder="Enter purpose.." required>
                               @include('_partials.validation', [
                                 'invalid' => 'enter the purpose of your request',
                               ])
@@ -190,7 +184,6 @@
                               <div class="row" id="liquid-breakdown"></div>
                               <hr class="m-0 mt-0">
                               <div class="row">
-                                {{-- <div class="col-6"></div> --}}
                                 <div class="col-9 fw-bold text-end">Total Amount Requested:</div>
                                 <div class="col-3 text-end" id="budget-total-amt-double" style="border-bottom-style: double;">
                                 </div>
@@ -212,7 +205,7 @@
                                     <div class="d-flex flex-column">
                                       <div class="d-flex flex-row">
                                         <div class="d-flex flex-column me-1">
-                                          <input type="text" aria-label="Expense Item" name="expense_item" class="form-control @error('expense_item') is-invalid @enderror me-1" placeholder="Expense Item" required>
+                                          <input type="text" aria-label="Expense Item" name="expense_item" class="expense_item form-control @error('expense_item') is-invalid @enderror me-1" placeholder="Expense Item" required>
                                           @include('_partials.validation', [
                                             'invalid' => 'enter expense item',
                                           ])
@@ -221,7 +214,7 @@
                                           <span class="input-group-text" style="height: 36px; background-color: transparent;">
                                             &#8369;
                                           </span>
-                                          <input class="maskedInput form-control expense_item_amt @error('expense_item_amt') is-invalid @enderror input-rigth-radius" data-hidden-input="prfAmt" placeholder="Amount" step="0.01" required oninput="checkZero(this)" />
+                                          <input class="maskedInput form-control expense_item_amt @error('expense_item_amt') is-invalid @enderror input-right-radius" data-hidden-input="prfAmt" placeholder="Amount" step="0.01" required oninput="checkZero(this)" />
                                           <input type="hidden"  class="prfAmt" id="prfAmt" name="expense_item_amt" required/>
                                           @include('_partials.validation', [
                                             'invalid' => 'enter expense item amount',
@@ -230,13 +223,13 @@
                                       </div>
                                       <div class="d-flex flex-row">
                                         <div class="d-flex flex-column me-1">
-                                          <input type="file" name="expense_item_file" aria-label="Attachment" class="form-control mt-1 me-1 @error('expense_item_file') is-invalid @enderror" placeholder="Attachment" accept=".pdf, .jpeg, .jpg, .png" required>
+                                          <input type="file" name="expense_item_file" aria-label="Attachment" class="expense_item_file form-control mt-1 me-1 @error('expense_item_file') is-invalid @enderror" placeholder="Attachment" accept=".pdf, .jpeg, .jpg, .png" required>
                                           @include('_partials.validation', [
                                             'invalid' => 'file upload is required',
                                           ])
                                         </div>
                                         <div class="d-flex flex-column">
-                                          <input type="text" name="expense_item_purpose" aria-label="Purpose" class="form-control mt-1" placeholder="Purpose" required>
+                                          <input type="text" name="expense_item_purpose" aria-label="Purpose" class="expense_item_purpose form-control mt-1" placeholder="Purpose" required>
                                           @include('_partials.validation', [
                                             'invalid' => 'write the purpose of you request',
                                           ])
@@ -330,10 +323,10 @@
 @section('modals')
 @include('_partials.modals.repeater-delete', [
   'msg' => 'This could be undone. But adding atleast 1 breakdown entry is required.'
-]) 
+])
 @include('_partials.modals.repeater-delete', [
   'msg' => 'This could be undone. But adding atleast 1 breakdown entry is required.'
-]) 
+])
 @include('_partials.modals.confirm', [
     'modalId' => 'modal-remove-repeater-item',
     'modalTitle' => 'You are about to remove this signatory',
@@ -466,6 +459,9 @@
       $('#expense-portion').hide();
       $("#expense-portion").find("input, button, submit, textarea, select").attr("disabled", "disabled");
       $('#expense-portion').prop('disabled', true);
+      $('#expense-portion').find('input[required], textarea[required], select[required]').removeAttr('required');
+      $('#purpose-input').prop('required', false);
+      $('#requestor-input').prop('required', false);
     } else if(document.getElementById('pcaid').checked) {
       clearform(1);
       $('#ca-widget').hide();
@@ -482,6 +478,9 @@
       $('#budget-portion').show();
       $("#expense-portion").find("input, button, submit, textarea, select").attr("disabled", "disabled");
       $('#expense-portion').prop('disabled', true);
+      $('#expense-portion').find('input[required], textarea[required], select[required]').removeAttr('required');
+      $('#purpose-input').prop('required', false);
+      $('#requestor-input').prop('required', false);
     } else {
       $('#ca-widget').hide();
       $('#pca-widget').hide();
@@ -496,6 +495,10 @@
       $('#budget-portion').hide();
       $('#expense-portion').show();
       $("#expense-portion").find("input, button, submit, textarea, select").removeAttr("disabled");
+      $('#expense-portion').find('input, textarea, select').attr('required', 'required');
+
+      $('#purpose-input').prop('required', true);
+      $('#requestor-input').prop('required', true);
     }
   });
   $("#rtype_conf input:radio:eq(1)").prop("checked", true).trigger("click")
