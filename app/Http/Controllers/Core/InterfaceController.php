@@ -7,6 +7,7 @@ use App\Models\Banking\BankBalance;
 use App\Models\Banking\BankTransaction;
 use App\Models\Customer;
 use App\Models\DefaultSignatory;
+use App\Models\Funds\FundBalance;
 use App\Models\Funds\FundTransaction;
 use App\Models\Inflows\AcknowledgementReceipt;
 use App\Models\Inflows\ContractTerm;
@@ -337,7 +338,7 @@ class InterfaceController extends Controller
             $type = false;
         }
         if (!$transaction) {
-            $transaction = BankBalance::accountWide($fund_account_id)
+            $transaction = FundBalance::accountWide($fund_account_id)
                 ->whereStatus('beginning')
                 ->first();
         }
