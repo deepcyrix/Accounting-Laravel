@@ -90,7 +90,7 @@
             <td>{{ $item->created_at?->diffForHumans() }}</td>
             <td>
               @can('update fund-transactions')
-                <span class="text-nowrap"><a class="me-1 edit-record" data-bs-toggle="offcanvas" href="#addFundTrans"
+                <span class="text-nowrap"><a class="me-1 edit-record" data-bs-toggle="modal" data-bs-target="#addFundTrans"
                 data-id="{{ encrypt($item->code) }}"><i class="ti ti-edit"></i></a>
                 </span>
                 @endcan

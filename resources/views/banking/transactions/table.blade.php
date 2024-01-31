@@ -86,7 +86,7 @@
           <td>
             @can('update bank-transactions')
             <span class="text-nowrap">
-              <a class="me-1 edit-record" data-bs-toggle="offcanvas" href="#addBankTrans" data-id="{{ $item->vaultInCode }}">
+              <a class="me-1 edit-record" data-bs-toggle="modal" data-bs-target="#addBankTrans" data-id="{{ $item->vaultInCode }}">
                 <i class="ti ti-edit"></i>
               </a>
             </span>

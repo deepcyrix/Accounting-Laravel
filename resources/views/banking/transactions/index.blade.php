@@ -273,7 +273,6 @@
                     <i class="ti ti-database-import me-1"></i> Import
                   </a>
                 @endcan
-
               </div>
             </div>
             <div class="col">
@@ -302,10 +301,11 @@
                     <i class="ti ti-plus me-1"></i> Create Entry
                   </button>
                   <div class="dropdown-menu dropdown-menu-end">
-                    <a class="dropdown-item store-record  " data-bs-toggle="offcanvas" href="#addBankTrans" onclick="toggleDeposit()" role="button" aria-controls="#addBankTrans">
+                    <a href="#" class="dropdown-item store-record" data-bs-toggle="modal" data-bs-target="#addBankTrans" onclick="toggleDeposit()">
                       <i class="ti ti-chart-arrows-vertical me-2"></i> Deposit
                     </a>
-                    <a class="dropdown-item store-record" data-bs-toggle="offcanvas" href="#addBankTrans" onclick="toggleWithdrawal()" role="button" aria-controls="#addBankTrans" id="withdrawal-link">
+                  
+                    <a href="#" class="dropdown-item store-record" data-bs-toggle="modal" data-bs-target="#addBankTrans" onclick="toggleWithdrawal()">
                       <i class="ti ti-chart-arrows me-2"></i> Withdrawal
                     </a>
                   </div>
@@ -359,103 +359,104 @@
 </div>
 @endsection
 
-@section('offcanvas')
-<div class="offcanvas offcanvas-end" tabindex="-1" id="addBankTrans" aria-labelledby="addBankTransLabel">
-  <div class="offcanvas-header">
-    <h2 class="offcanvas-title" id="addBankTransLabel">Add Bank Transaction</h2>
-    <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
-  </div>
-  <div class="offcanvas-body">
-    <form action="" class="needs-validation" novalidate id="update-form" method="POST" enctype="multipart/form-data">
-      @csrf
-      @method('PATCH')
-      <input type="hidden" name="bank_account_id" id="account_id" value="{{ $bankAcct->id }}">
-    <div>
-      <input type="hidden" name="txntype" id="txntype">
-      <div class="mb-3">
-        <label class="form-label">Bank Code</label>
-        <h4 class="bank_filter">{{ $bankAcct->bank_filter }}</h4>
-      </div>
-      <div class="mb-3">
-        <label class="form-label required">Transaction Date</label>
-        <div class="row mx-1">
-            <input type="date" class="form-control
-            @error('date') is-invalid @enderror"
-            name="date"
-            id="date"
-            required value="{{ date('Y-m-d') }}"
-            data-bind='value: date'>
-            @include('_partials.validation', [
-              'invalid' => 'enter date'
-            ])
+@section('modals')
+  <div class="modal modal-right fade" id="addBankTrans" tabindex="-1" role="dialog" aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="addBankTransLabel">Add Bank Transaction</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <form action="" class="needs-validation" novalidate id="update-form" method="POST" enctype="multipart/form-data">
+            <div class="modal-body">
+              @csrf
+              @method('PATCH')
+              <input type="hidden" name="bank_account_id" id="account_id" value="{{ $bankAcct->id }}">
+              <div>
+                <input type="hidden" name="txntype" id="txntype">
+                <div class="mb-3">
+                  <label class="form-label">Bank Code</label>
+                  <h4 class="bank_filter">{{ $bankAcct->bank_filter }}</h4>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label required">Transaction Date</label>
+                  <div class="row mx-1">
+                      <input type="date" class="form-control
+                      @error('date') is-invalid @enderror"
+                      name="date"
+                      id="date"
+                      required value="{{ date('Y-m-d') }}"
+                      data-bind='value: date'>
+                      @include('_partials.validation', [
+                        'invalid' => 'enter date'
+                      ])
+                  </div>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label required">Description</label>
+                  <textarea class="form-control" name="desc" rows="2" placeholder="Description" required></textarea>
+                  @include('_partials.validation', [
+                    'invalid' => 'enter description'
+                  ])
+                </div>
+                <div class="mb-3" id="withdrawal-div" style="display: none;">
+                  <label class="form-label required">Withdrawal</label>
+                  <input type="text" id="withdrawal-field" step="0.01" data-bind='value: withdrawal' class="maskedInput form-control" placeholder="Withdrawal" data-hidden-input="amount_withdrawal" required>
+                  @include('_partials.validation', [
+                    'invalid' => 'enter amount to withdraw'
+                  ])
+                  <input type="hidden" id="amount_withdrawal" name="withdrawal" />
+                </div>
+                <div class="mb-3" id="deposit-div" style="display: none;">
+                  <label class="form-label required">Deposit</label>
+                  <input type="text" id="deposit-field" step="0.01" data-bind='value: deposit' class="maskedInput form-control" placeholder="Deposit" data-hidden-input="amount_deposit" required>
+                  <input type="hidden" id="amount_deposit" name="deposit" />
+                  @include('_partials.validation', [
+                    'invalid' => 'enter amount to deposit'
+                  ])
+                </div>
+                <div class="mb-3">
+                  <label class="form-label required">Balance</label>
+                  <input type="text" step="0.01" id="balance-field" class="maskedInput form-control" placeholder="Balance" data-hidden-input="amount_balance" required>
+                  <input type="hidden" id="amount_balance" name="balance" data-bind='value: balance' />
+                  @include('_partials.validation', [
+                    'invalid' => 'enter balance'
+                  ])
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Remarks</label>
+                  <textarea class="form-control" name="remarks" rows="2" placeholder="Remarks"></textarea>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Reference ID</label>
+                  <input type="text" class="form-control" name="reference" placeholder="Reference ID">
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Source Document</label>
+                    <input type="file" class="form-control" name="source_doc[]" multiple max="5">
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">VAT Input</label>
+                  <input type="number" step="0.01" class="form-control" name="vat_input" placeholder="VAT Input">
+                </div>
+                <div class="mb-5">
+                  <label class="form-label">VAT Output</label>
+                  <input type="number" step="0.01" class="form-control" name="vat_output" placeholder="VAT Output">
+                </div>
+              </div>
+              <div class="modal-footer">
+                <button type="submit" class="btn btn-primary me-2">
+                Save
+                </button>
+                <a href="#" class="btn btn-light me-2"  data-bs-dismiss="modal">
+                Cancel
+                </a>
+              </div>
+            </div>
+          </form>
         </div>
       </div>
-      <div class="mb-3">
-        <label class="form-label required">Description</label>
-         <textarea class="form-control" name="desc" rows="2" placeholder="Description" required></textarea>
-         @include('_partials.validation', [
-          'invalid' => 'enter description'
-        ])
-      </div>
-      <div class="mb-3" id="withdrawal-div" style="display: none;">
-        <label class="form-label required">Withdrawal</label>
-        <input type="text" id="withdrawal-field" step="0.01" data-bind='value: withdrawal' class="maskedInput form-control" placeholder="Withdrawal" data-hidden-input="amount_withdrawal" required>
-        @include('_partials.validation', [
-          'invalid' => 'enter amount to withdraw'
-        ])
-        <input type="hidden" id="amount_withdrawal" name="withdrawal" />
-      </div>
-      <div class="mb-3" id="deposit-div" style="display: none;">
-        <label class="form-label required">Deposit</label>
-        <input type="text" id="deposit-field" step="0.01" data-bind='value: deposit' class="maskedInput form-control" placeholder="Deposit" data-hidden-input="amount_deposit" required>
-        <input type="hidden" id="amount_deposit" name="deposit" />
-        @include('_partials.validation', [
-          'invalid' => 'enter amount to deposit'
-        ])
-      </div>
-      <div class="mb-3">
-        <label class="form-label required">Balance</label>
-        <input type="text" step="0.01" id="balance-field" class="maskedInput form-control" placeholder="Balance" data-hidden-input="amount_balance" required>
-        <input type="hidden" id="amount_balance" name="balance" data-bind='value: balance' />
-        @include('_partials.validation', [
-          'invalid' => 'enter balance'
-        ])
-      </div>
-      <div class="mb-3">
-        <label class="form-label">Remarks</label>
-         <textarea class="form-control" name="remarks" rows="2" placeholder="Remarks"></textarea>
-      </div>
-      <div class="mb-3">
-        <label class="form-label">Reference ID</label>
-        <input type="text" class="form-control" name="reference" placeholder="Reference ID">
-      </div>
-      <div class="mb-3">
-        <label class="form-label">Source Document</label>
-          <input type="file" class="form-control" name="source_doc[]" multiple max="5">
-      </div>
-      <div class="mb-3">
-        <label class="form-label">VAT Input</label>
-        <input type="number" step="0.01" class="form-control" name="vat_input" placeholder="VAT Input">
-      </div>
-      <div class="mb-5">
-        <label class="form-label">VAT Output</label>
-        <input type="number" step="0.01" class="form-control" name="vat_output" placeholder="VAT Output">
-      </div>
-    </div>
-    <div class="d-flex align-items-end my-3">
-        <button type="submit" class="btn btn-primary me-2">
-        Save
-        </button>
-        <a href="#" class="btn btn-light me-2"  data-bs-dismiss="modal">
-        Cancel
-      </a>
-    </div>
-    </form>
   </div>
-</div>
-@endsection
-
-@section('modals')
   @include('_partials.modals.batch-delete', ['url' => route(userside(). '.bank-transactions.batchDelete')])
   @include('_partials.modals.delete', ['entity' => 'Bank Transaction'])
 
@@ -486,9 +487,11 @@
           <div class="modal-footer">
             <div class="w-100">
               <div class="row">
-                <div class="col"><a href="#" class="btn w-100" data-bs-dismiss="modal">
+                <div class="col">
+                  <a href="#" class="btn w-100" data-bs-dismiss="modal">
                     Cancel
-                  </a></div>
+                  </a>
+                </div>
                 <div class="col"><button type="submit" class="btn btn-primary w-100" data-bs-dismiss="modal">
                     <i class="ti ti-file-import me-1"></i> Upload
                   </button></div>
@@ -1150,7 +1153,7 @@
   <script>
     var ViewModel = function() {
       var self = this;
-      this.date = ko.observable();
+      this.date = ko.observable('{{date('Y-m-d')}}');
       this.previousBalance = ko.observable();
       this.date.subscribe(function (dateData) {
         var bank_account_id = $('#account_id').val();
