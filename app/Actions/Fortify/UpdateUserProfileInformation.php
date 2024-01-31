@@ -41,7 +41,7 @@ class UpdateUserProfileInformation implements UpdatesUserProfileInformation
 
         if ($input['email'] !== $user->email &&
             $user instanceof MustVerifyEmail) {
-            // $this->updateVerifiedUser($user, $input);
+            $this->updateVerifiedUser($user, $input);
             // Implement additional security measures for email updates
             $cooldownPeriodInMinutes = 30;
             $lastUpdateTimestamp = $user->last_email_update_at;
@@ -60,7 +60,7 @@ class UpdateUserProfileInformation implements UpdatesUserProfileInformation
                 ]);
             }
 
-            $this->updateVerifiedUser($user, $input);
+            // $this->updateVerifiedUser($user, $input);
             $user->email_updates_count++;
             $user->save();
         } else {
