@@ -26,6 +26,14 @@ class LiquidationStoreRequest extends FormRequest
         $rules = [
             'ca_code' => 'required|numeric',
             'ca_actual_amt' => 'required|numeric',
+            'ca_budget_amt' => ['required','numeric', function ($attribute, $value, $fail) {
+                if ($value > request()->checker_budget){
+                    $fail("The total budget amount exceeded the budget amount.");
+                }
+                else if ($value < request()->checker_budget){
+                    $fail("The total budget amount less than the budget amount.");
+                }
+            }],
             'lq_item_group' => 'required|array|min:1',
             'lq_item_group.*.lq_id' => 'nullable|numeric',
             'lq_item_group.*.lq_budget_item' => 'required|string',
