@@ -7,15 +7,15 @@
 @endsection
 
 @section('content')
-  <div class="row g-0 flex-fill h-100">
-    <div id="login-2-bg" class="col-12 col-lg-6 col-xl-8 d-none d-lg-flex">
+  <div class="d-flex g-0 flex-fill h-100">
+    <div id="login-2-bg" class="d-none d-lg-flex">
       <div class="d-flex align-items-end">
         <div class="app-title">
           @include('_layouts.sections.branding.description')
         </div>
       </div>
     </div>
-    <div id="login-2-form" class="col-12 col-lg-6 col-xl-4 bg-white d-flex flex-column justify-content-center">
+    <div id="login-2-form" class="bg-white d-flex flex-column justify-content-center" >
       <div class="container container-tight my-5 px-lg-5">
         <div class="text-center mb-4">
             @include('_layouts.sections.branding.logo')
