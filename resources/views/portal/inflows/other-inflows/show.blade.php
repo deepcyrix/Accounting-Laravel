@@ -181,12 +181,14 @@
       </div>
 
       <div class="col-lg-3">
-
         @if($ot->status == 'active')
           @include('_partials.forms.file-upload', [
             'url' => route('portal.other-inflows.upload',encrypt($ot->code)),
             'entity' => 'Other Inflow'
           ])
+        @endif
+
+        @if($ot->status == 'draft')
           <div class="card border-0 mb-3">
             <div class="card-body row m-1">
               <div class="col-12">

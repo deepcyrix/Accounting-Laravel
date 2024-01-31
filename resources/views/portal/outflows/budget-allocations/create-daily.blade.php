@@ -86,6 +86,7 @@
                             </td>
                           </tr>
                           <input type="hidden" name="frequency" value="daily">
+                          <input type="hidden" id="prf_status" name="status">
                           <tr id="rangedate-tr">
                             <td class="col-4 trlabel ps-2" style="border: none;">Applicable Period:</td>
                             <td class="col-8 p-1" style="border: none;">
@@ -187,7 +188,7 @@
 @section('modals')
 @include('_partials.modals.repeater-delete', [
   'msg' => 'This could be undone. But adding atleast 1 breakdown entry is required.'
-]) 
+])
 @include('_partials.modals.confirm', [
     'modalId' => 'modal-remove-repeater-item',
     'modalTitle' => 'You are about to remove this signatory',
@@ -301,14 +302,14 @@
     });
 
     self.addLine = function() { self.lines.push(new ItemLine()) };
-    self.removeLine = function(line) { 
+    self.removeLine = function(line) {
       document.getElementById('repeater-delete').addEventListener('click', function(){
-        self.lines.remove(line) 
+        self.lines.remove(line)
       })
     };
     self.submitForm = function() {
       if(self.grandTotal() > 0){
-        $('#prf_status').val('submitted');
+        $('#prf_status').val('active');
         document.getElementById('prf-form').dispatchEvent(new Event('submit'));
       } else {
         self.flashAlertZero();

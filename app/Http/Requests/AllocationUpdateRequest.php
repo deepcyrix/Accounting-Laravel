@@ -24,7 +24,7 @@ class AllocationUpdateRequest extends FormRequest
     public function rules()
     {
         $rules = [
-            'status' => 'required|in:draft,submitted',
+            'status' => 'required|in:draft,active',
             'purpose' => 'required|string',
             'requestor' => 'required|string',
             'total_amt_breakdown_inp' => 'required|regex:/^\d+(\.\d{1,2})?$/',

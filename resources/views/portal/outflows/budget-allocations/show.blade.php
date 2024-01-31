@@ -127,6 +127,8 @@
             'url' => route('portal.budget-allocations.upload', $cipher),
             'entity' => 'Budget Allocation'
           ])
+        @endif
+        @if($allocation->status == 'draft')
           <div class="card border-0 mb-3">
             <div class="card-body row m-1">
               <div class="col-12">

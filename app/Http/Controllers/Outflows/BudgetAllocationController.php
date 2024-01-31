@@ -144,7 +144,7 @@ class BudgetAllocationController extends Controller
         $ba->end_date = $endDate;
 
         $ba->total_amt = $request->total_amt_breakdown_inp;
-        $ba->status = 'active';
+        $ba->status = $request->status;
         $ba->notes = $request->notes;
         $ba->save();
         tracelog($ba, 'created');
@@ -538,6 +538,7 @@ class BudgetAllocationController extends Controller
 
         $viewPath = $frequencies[$type];
 
+        dump($this->getReturnPath($viewPath, 1));
         return view(
             $this->getReturnPath($viewPath, 1),
             compact('breadcrumbs', 'organization', 'ba')
@@ -586,7 +587,7 @@ class BudgetAllocationController extends Controller
             $ba->project_id = $request->project_id;
             $ba->creator_id = auser()->id;
             $ba->notes = $request->notes;
-            $ba->status = 'active';
+            $ba->status = $request->status;
             $ba->save();
             createSignatories($ba, $request);
 
@@ -614,12 +615,12 @@ class BudgetAllocationController extends Controller
             if ($ba->status == 'draft') {
                 tracelog($ba, 'drafted');
             } else {
-                tracelog($ba, 'submitted');
+                tracelog($ba, 'active');
             }
 
             $status_msg = [
                 'draft' => "$this->ucModuleSingle form saved as draft!",
-                'submitted' => "$this->ucModuleSingle form saved for printing!",
+                'active' => "$this->ucModuleSingle form saved for printing!",
             ];
 
             return redirect()
