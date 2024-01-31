@@ -20,26 +20,38 @@ class SalesOrders extends AbstractWidget
     {
         $this->model = new SalesOrder();
 
-        $total = SalesOrder::organizationWide()->whereCategory('sales')->count();
+        $totalCount = SalesOrder::organizationWide()->whereCategory('sales')->count();
+        $totalAmt = SalesOrder::organizationWide()->whereCategory('sales')->sum('amount');
 
         $draftCount = $this->queryStatusCount('Draft');
+        $draftAmt = $this->queryStatusAmt('Draft');
 
         $sentCount = $this->queryStatusCount('Sent to Client');
+        $sentAmt = $this->queryStatusAmt('Sent to Client');
 
         $approveCount = $this->queryStatusCount('Approved by client');
+        $approveAmt = $this->queryStatusAmt('Approved by client');
 
         $withInvoiceCount = $this->queryStatusCount('With sales invoice');
+        $withInvoiceAmt = $this->queryStatusAmt('With sales invoice');
 
         $fulfilledCount = $this->queryStatusCount('Fulfilled');
+        $fulfilledAmt = $this->queryStatusAmt('Fulfilled');
 
         return view('widgets.sales_orders', [
             'config' => $this->config,
-            'total' => $total,
+            'totalCount' => $totalCount,
+            'totalAmt' => $totalAmt,
             'draftCount' => $draftCount,
+            'draftAmt' => $draftAmt,
             'sentCount' => $sentCount,
+            'sentAmt' => $sentAmt,
             'approveCount' => $approveCount,
+            'approveAmt' => $approveAmt,
             'withInvoiceCount' => $withInvoiceCount,
+            'withInvoiceAmt' => $withInvoiceAmt,
             'fulfilledCount' => $fulfilledCount,
+            'fulfilledAmt' => $fulfilledAmt,
         ]);
     }
 
@@ -55,5 +67,20 @@ class SalesOrders extends AbstractWidget
                             ->where('status_flags.flaggable_type', $this->model->getMorphClass());
                     });
             })->count();
+    }
+
+    public function queryStatusAmt(string $statusName): int
+    {
+        $salesOrders = SalesOrder::organizationWide()->whereCategory('sales')
+            ->whereHas('statusFlags', function ($q) use ($statusName) {
+                $q->where('name', $statusName)
+                    ->where('id', function ($q) {
+                        $q->selectRaw('MAX(id)')
+                            ->from('status_flags')
+                            ->whereColumn('flaggable_id', $this->model->getTable() . '.' . $this->model->getKeyName())
+                            ->where('status_flags.flaggable_type', $this->model->getMorphClass());
+                    });
+            })->get();
+        return $salesOrders->sum('amount');
     }
 }
