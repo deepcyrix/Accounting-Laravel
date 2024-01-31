@@ -538,7 +538,6 @@ class BudgetAllocationController extends Controller
 
         $viewPath = $frequencies[$type];
 
-        dump($this->getReturnPath($viewPath, 1));
         return view(
             $this->getReturnPath($viewPath, 1),
             compact('breadcrumbs', 'organization', 'ba')
