@@ -16,16 +16,14 @@
 /* Final Logo 2 */
 #login-2-bg {
   height: 100vh;
-  background: rgb(93,181,241);
-  background: linear-gradient(153deg, rgba(93,181,241,0.8) 10%, rgba(36,135,200,0.8) 26%, rgba(22,50,100,0.8) 96%),
-  url('/doi/images/backgrounds/office.jpg') no-repeat 0 0 / cover;
+  background: url('/doi/images/backgrounds/office-2.png') no-repeat 0 0 / cover;
 }
 
     #login-2-form {
       height: 100vh;
     }
     .app-title {
-      padding: 2rem 5rem;
+      padding: 2rem 5rem 7em 5em;
       color: white;
     }
     .app-title > h1 {
@@ -33,10 +31,11 @@
       text-shadow: 0px 4px 3px rgba(2,22,123,0.4),
         0px 8px 13px rgba(2,22,123,0.1),
         0px 18px 23px rgba(2,22,123,0.1);
+      margin-bottom: 0.7em;
     }
-    .app-title > p {
-      font-size: 0.98rem;
-      margin-top: 1rem;
+    .app-title > span {
+      padding-top: 10em;
+      color: #5cb5f1;
     }
     @media (max-width: 1199.98px) { 
       .app-title > h1 {
