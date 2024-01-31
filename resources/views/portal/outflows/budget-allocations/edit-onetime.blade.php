@@ -87,6 +87,7 @@
                             </td>
                           </tr>
                           <input type="hidden" name="frequency" value="onetime">
+                          <input type="hidden" id="prf_status" name="status">
                           {{-- <tr>
                             <td class="col-4 trlabel ps-2">Frequency:</td>
                             <td class="col-8 p-1">
@@ -204,7 +205,6 @@
                               ])
                             </td>
                           </tr>
-                          <input type="hidden" name="status" value="draft" id="prf_status">
                         </tbody>
                       </table>
                     </div>
@@ -351,8 +351,9 @@
     self.removeLine = function(line) { self.lines.remove(line) };
 
     self.submitForm = function() {
+      console.log('')
+      $('#prf_status').val('active');
       if(self.grandTotal() > 0){
-        $('#prf_status').val('submitted');
         document.getElementById('prf-form').dispatchEvent(new Event('submit'));
       } else {
         self.flashAlertZero();
@@ -360,8 +361,8 @@
     }
 
     self.draftForm = function() {
+      $('#prf_status').val('draft');
       if(self.grandTotal() > 0){
-        $('#prf_status').val('draft');
         document.getElementById('prf-form').dispatchEvent(new Event('submit'));
       } else {
         self.flashAlertZero();

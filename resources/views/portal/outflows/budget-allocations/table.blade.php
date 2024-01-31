@@ -36,6 +36,9 @@
           </td>
           <td>
             @switch($record->status)
+              @case('draft')
+                <span class="mt-2 badge badge-outline text-secondary text-capitalize fw-normal fs-6 mb-2">Draft</span>
+                @break
               @case('processed')
                 <span class="mt-2 badge badge-outline text-teal text-capitalize fw-normal fs-6 mb-2">Processed</span>
                 @break
@@ -78,7 +81,7 @@
             @if(!$record->deleted_at)
             <!-- Start of Index Actions -->
             <span class="text-nowrap">
-              @if($record->status == 'active')
+              @if($record->status == 'draft')
               @can('update budget-allocations')
               <a class="me-1 update-record" href="{{ route('portal.budget-allocations.edit', ['id' => encrypt($record->code), 'type' => $record->frequency]) }}"><i class="ti ti-edit"></i>
               </a>

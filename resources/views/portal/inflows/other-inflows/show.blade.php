@@ -187,6 +187,7 @@
             'entity' => 'Other Inflow'
           ])
         @endif
+
         @if($ot->status == 'draft')
           <div class="card border-0 mb-3">
             <div class="card-body row m-1">

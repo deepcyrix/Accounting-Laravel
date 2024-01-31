@@ -28,6 +28,7 @@ class AllocationStoreRequest extends FormRequest
             'vendor_id' => 'required|exists:vendors,id',
             'purpose' => 'required|string',
             'requestor' => 'required|string',
+            'status' => 'required|in:draft,active',
 
             'so_lines' => 'required|json',
             'total_amt_breakdown_inp' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/',

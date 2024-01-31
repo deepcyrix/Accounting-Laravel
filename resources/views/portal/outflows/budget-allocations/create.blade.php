@@ -419,7 +419,7 @@
 
     self.submitForm = function() {
       if(self.grandTotal() > 0){
-        $('#prf_status').val('submitted');
+        $('#prf_status').val('active');
         document.getElementById('prf-form').dispatchEvent(new Event('submit'));
       } else {
         self.flashAlertZero();

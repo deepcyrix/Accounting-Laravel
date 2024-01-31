@@ -87,6 +87,7 @@
                             </td>
                           </tr>
                           <input type="hidden" name="frequency" value="monthly">
+                          <input type="hidden" id="prf_status" name="status">
                           <tr id="approx-date-tr">
                             <td class="col-4 trlabel ps-2" style="border: none;">Approximate Date:</td>
                             <td class="col-8 p-1" style="border: none;">
@@ -170,7 +171,6 @@
                               ])
                             </td>
                           </tr>
-                          <input type="hidden" name="status" value="draft" id="prf_status">
                         </tbody>
                       </table>
                     </div>
@@ -334,7 +334,7 @@
 
     self.submitForm = function() {
       if(self.grandTotal() > 0){
-        $('#prf_status').val('submitted');
+        $('#prf_status').val('active');
         document.getElementById('prf-form').dispatchEvent(new Event('submit'));
       } else {
         self.flashAlertZero();

@@ -86,6 +86,7 @@
                             </td>
                           </tr>
                           <input type="hidden" name="frequency" value="weekly">
+                          <input type="hidden" id="prf_status" name="status">
                           <tr id="approx-date-weekly-tr">
                             <td class="col-4 trlabel ps-2" style="border: none;">Weekday:</td>
                             <td class="col-8 p-1" style="border: none;">
@@ -325,7 +326,7 @@
     };
     self.submitForm = function() {
       if(self.grandTotal() > 0){
-        $('#prf_status').val('submitted');
+        $('#prf_status').val('active');
         document.getElementById('prf-form').dispatchEvent(new Event('submit'));
       } else {
         self.flashAlertZero();
