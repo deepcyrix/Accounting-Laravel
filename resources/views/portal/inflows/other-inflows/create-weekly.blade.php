@@ -142,6 +142,7 @@
                                 </div>
                               </div>
                               <div class="mb-2">
+                                <input type="hidden" name="status" data-bind="value: status">
                                 <input type="hidden" name="total_amt_breakdown_inp" id="total_amt_breakdown_inp" data-bind='value: grandTotal()' >
                                 <input type="hidden" name="brk_lines" data-bind='value: soItems'>
                                 <div class="d-flex">
@@ -174,7 +175,6 @@
       <div class="col-lg-3">
 
       @include('_partials.form-group-buttons', [
-        'removeDraft' => false,
         'hasKnockout' => true,
         'submitText' => 'Save',
         'submitIcon' => 'send'
@@ -293,7 +293,10 @@
 
   var ItemTotal = function() {
     var self = this;
+    self.flashAlert = function (msg, type = 'error') { flashAlert(msg, type) };
+    self.flashAlertZero = function () { flashAlert('Invalid, amount should be greater than zero.') };
     self.soItems = ko.observable();
+    self.status = ko.observable();
     self.lines = ko.observableArray([new ItemLine()]);
     self.grandTotal = ko.pureComputed(function() {
         let total = 0;
@@ -309,13 +312,14 @@
     });
 
     self.addLine = function() { self.lines.push(new ItemLine()) };
-    self.removeLine = function(line) { 
+    self.removeLine = function(line) {
       document.getElementById('repeater-delete').addEventListener('click', function(){
-        self.lines.remove(line) 
+        self.lines.remove(line)
       })
     };
 
     self.submitForm = function() {
+      self.status('active');
       if(self.grandTotal() > 0){
         document.getElementById('oi-form').dispatchEvent(new Event('submit'));
       } else {
@@ -324,6 +328,7 @@
     }
 
     self.draftForm = function() {
+      self.status('draft');
       if(self.grandTotal() > 0){
         document.getElementById('oi-form').dispatchEvent(new Event('submit'));
       } else {

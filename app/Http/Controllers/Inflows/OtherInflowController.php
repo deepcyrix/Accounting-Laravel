@@ -151,7 +151,7 @@ class OtherInflowController extends Controller
         $ot->project_id = $request->project_id;
         $ot->customer_id = $request->customer_id;
         $ot->notes = $request->notes;
-        $ot->status = 'active';
+        $ot->status = $request->status;
         $ot->creator_id = auser()->id;
         $ot->save();
         tracelog($ot, 'created');
@@ -412,7 +412,7 @@ class OtherInflowController extends Controller
             $ot->notes = $request->notes;
             $ot->project_id = $request->project_id;
             $ot->customer_id = $request->customer_id;
-            $ot->status = 'active';
+            $ot->status = $request->status;
             $ot->creator_id = auser()->id;
             $ot->save();
             createSignatories($ot, $request);

@@ -32,6 +32,9 @@
           <td>{{ $record->project?->name }}</td>
           <td>
             @switch($record->status)
+              @case('draft')
+                <span class="mt-2 badge badge-outline text-secondary text-capitalize fw-normal fs-6 mb-2">Draft</span>
+              @break
               @case('received')
                 <span class="mt-2 badge badge-outline text-teal text-capitalize fw-normal fs-6 mb-2">Received</span>
                 @break
@@ -65,7 +68,7 @@
             <!-- Start of Index Actions -->
             <span class="text-nowrap">
               @can('update other-inflows')
-                @if($record->status != 'received')
+                @if($record->status == 'draft')
                 <a class="me-1 update-recordx" href="{{ route('portal.other-inflows.edit', ['cipher' => encrypt($record->code), 'type' => $record->frequency]) }}"><i class="ti ti-edit"></i>
                 </a>
                 @endif

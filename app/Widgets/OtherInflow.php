@@ -21,12 +21,14 @@ class OtherInflow extends AbstractWidget
     public function run()
     {
         $total = InflowsOtherInflow::count();
+        $draftCount = InflowsOtherInflow::whereStatus('draft')->count();
         $activeCount = InflowsOtherInflow::whereStatus('active')->count();
         $recievedCount = InflowsOtherInflow::whereStatus('received')->count();
 
         return view('widgets.other_inflow', [
             'config' => $this->config,
             'total' => $total,
+            'draftCount' => $draftCount,
             'activeCount' => $activeCount,
             'receivedCount' => $recievedCount,
         ]);
