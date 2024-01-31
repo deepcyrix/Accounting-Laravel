@@ -15,7 +15,7 @@ class CustomerController extends Controller
         $decipher = decrypt($cipher);
         $customer = Customer::where('code', $decipher)->with('invoices')->first();
         $this->authorize('view', $customer, Customer::class);
-        $invoices = $customer->invoices()->where('category', 'progress-billing')->paginate(10);
+        $invoices = $customer->invoices()->paginate(10);
 
         $invoices->setCollection($invoices->groupBy('project'));
         $breadcrumbs = [
