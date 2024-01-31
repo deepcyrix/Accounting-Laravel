@@ -139,6 +139,7 @@
                         <div class="mb-2">
                           <input type="hidden" name="total_amt_breakdown_inp" id="total_amt_breakdown_inp" data-bind='value: grandTotal()' >
                           <input type="hidden" name="brk_lines" data-bind='value: soItems'>
+                          <input type="hidden" name="status" data-bind='value: status'>
                           <div class="d-flex">
                             <strong class="me-2">Total:</strong>
                             <strong id="total_amt_breakdown" style="border-bottom-style: double;"><h4 data-bind='text: formatCurrency(grandTotal())'></h4></strong>
@@ -169,7 +170,6 @@
       <div class="col-lg-3">
 
       @include('_partials.form-group-buttons', [
-        'removeDraft' => false,
         'hasKnockout' => true,
         'submitText' => 'Save',
         'submitIcon' => 'send'
@@ -271,6 +271,7 @@
 
   var ItemTotal = function() {
     var self = this;
+    self.status = ko.observable('{{ $ot->status }}');
     self.flashAlert = function (msg, type = 'error') { flashAlert(msg, type) };
     self.flashAlertZero = function () { flashAlert('Invalid, amount should be greater than zero.') };
     self.soItems = ko.observable();
@@ -295,6 +296,7 @@
     self.removeLine = function(line) { self.lines.remove(line) };
 
     self.submitForm = function() {
+      self.status('active');
       if(self.grandTotal() > 0){
         $('#prf_status').val('submitted');
         document.getElementById('oi-form').dispatchEvent(new Event('submit'));
@@ -304,6 +306,7 @@
     }
 
     self.draftForm = function() {
+      self.status('draft');
       if(self.grandTotal() > 0){
         $('#prf_status').val('draft');
         document.getElementById('oi-form').dispatchEvent(new Event('submit'));

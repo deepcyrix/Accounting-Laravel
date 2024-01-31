@@ -27,6 +27,7 @@ class OtherInflowUpdateRequest extends FormRequest
             'project_id' => 'required|numeric',
             'customer_id' => 'required|numeric',
             'description' => 'required|string',
+            'status' => 'required|in:draft,active',
 
             'brk_lines' => 'required|json',
             'total_amt_breakdown_inp' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/',
