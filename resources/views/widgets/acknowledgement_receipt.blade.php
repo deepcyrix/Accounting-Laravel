@@ -1,5 +1,5 @@
 <div id="si-widgets" class="d-flex justify-content-center row px-5 mb-2">
-  <div class="col-sm-6 col-lg-3 mb-2">
+  <div class="col-sm-6 col-lg-2 mb-2">
     <a href="#" class="card card-sm border-0 p-0">
       <div class="card-body p-2">
         <div class="row align-items-center">
@@ -14,7 +14,7 @@
       </div>
     </a>
   </div>
-  <div class="col-sm-6 col-lg-3 mb-2">
+  <div class="col-sm-6 col-lg-2 mb-2">
     <a href="#" class="card card-sm border-0 p-0">
       <div class="card-body p-2">
         <div class="row align-items-center">
@@ -29,7 +29,7 @@
       </div>
     </a>
   </div>
-  <div class="col-sm-6 col-lg-3 mb-2">
+  <div class="col-sm-6 col-lg-auto mb-2">
     <a href="#" class="card card-sm border-0 p-0">
       <div class="card-body p-2">
         <div class="row align-items-center">
@@ -44,7 +44,7 @@
       </div>
     </a>
   </div>
-  <div class="col-sm-6 col-lg-3 mb-2">
+  <div class="col-sm-6 col-lg-2 mb-2">
     <a href="#" class="card card-sm border-0 p-0">
       <div class="card-body p-2">
         <div class="row align-items-center">
