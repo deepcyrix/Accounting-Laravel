@@ -128,10 +128,7 @@ class ExcelController extends Controller
                         'VAT' => $record->vat ?? '-',
                         'Amount' => monefy($record->total),
                         'Breakdown' => '',
-                        'Breakdown Quantity' => '',
-                        'Downpayment'=> '',
-                        'Percentage'=>'',
-                        'Downpayment Amount'=> '',
+                        'Breakdown Quantity' => ''
                     ];
                     $list->push($records);
                     foreach ($row->itemBreakdowns as $ib) {
@@ -145,15 +142,7 @@ class ExcelController extends Controller
                     }
                     //$list->push($records);
                 }
-                foreach ($record->downpayments as $down) {
-                    $record_dw = [
-                        'Downpayment'=> $down->description,
-                        'Percentage' => $down->amt_percentage,
-                        'Downpayment Amount' => $down->amount,
-                    ];
-                    $records = array_merge($records, $record_dw);
-                    $list->push($records);
-                }
+                
             }
         });
         $date = ['Period', date('m/d/Y', strtotime($startdate)), date('m/d/Y', strtotime($enddate))];
@@ -188,7 +177,7 @@ class ExcelController extends Controller
                         'INVID' => $record->code,
                         'Status' => $record->status,
                         'Customer' => ucwords($record->customer->entry),
-                        'Amount' => monefy($record->total),
+                        'Amount' => $record->total,
                         'Invoice Date'=>  date('m/d/Y', strtotime($record->inv_date)),
                         'Due Date'=> date('m/d/Y', strtotime($record->due_date)) ?? '-',
                         'Item' => $row->item ?? $row->serviceItem->name,
@@ -215,7 +204,7 @@ class ExcelController extends Controller
                         'INVID' => $record->code,
                         'Status' => $record->status,
                         'Customer' => ucwords($record->customer->entry),
-                        'Amount' => monefy($record->total),
+                        'Amount' => $record->total,
                         'Invoice Date'=>  date('m/d/Y', strtotime($record->inv_date)),
                         'Due Date'=> date('m/d/Y', strtotime($record->due_date)) ?? '-',
                         'Downpayment'=> $down->description,
