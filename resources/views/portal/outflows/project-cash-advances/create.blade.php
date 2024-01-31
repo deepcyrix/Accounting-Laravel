@@ -35,7 +35,7 @@
                 <div class="row mb-3">
                   <div class="col-1"></div>
                   <div class="col-10">
-                    <div class="card-table table-responsive">
+                    <div class="card-table">
                       <table class="table table-bordered table-vcenter" style="border-color: black;">
                         <tbody>
                           <tr>
@@ -162,7 +162,7 @@
 @section('modals')
   @include('_partials.modals.repeater-delete', [
     'msg' => 'This could be undone. But adding atleast 1 breakdown entry is required.'
-  ]) 
+  ])
   @include('_partials.modals.confirm', [
     'modalId' => 'modal-remove-repeater-item',
     'modalTitle' => 'You are about to remove this signatory',

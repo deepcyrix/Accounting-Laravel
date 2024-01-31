@@ -366,12 +366,9 @@
 <script type="text/javascript">
   function clearform($flag){
     if($flag){
-      // $('#project_readonly').val('');
       $('#project_readonly_span').text('');
     }
-    // $('#requestor_readonly').val('');
     $('#requestor_readonly_span').text('');
-    // $('#purpose_readonly').val('');
     $('#purpose_readonly_span').text('');
     $('#budget-total-amt-double').text('');
     $('#liquid-breakdown').html('');
@@ -445,8 +442,10 @@
   $("#rtype_conf input:radio").click(() => {
     clearform();
     if(document.getElementById('caid').checked) {
+      clearform(1);
       $('#ca-widget').show();
       $('#pca-widget').hide();
+      $('#calf-portion').show();
 
       $('#ca_requestor_readonly').show();
       $('#ca_requestor_required').hide();
@@ -476,14 +475,17 @@
       $('#ca_project_required').hide();
 
       $('#budget-portion').show();
+      $('#expense-portion').hide();
       $("#expense-portion").find("input, button, submit, textarea, select").attr("disabled", "disabled");
       $('#expense-portion').prop('disabled', true);
       $('#expense-portion').find('input[required], textarea[required], select[required]').removeAttr('required');
       $('#purpose-input').prop('required', false);
       $('#requestor-input').prop('required', false);
     } else {
+      clearform(1);
       $('#ca-widget').hide();
       $('#pca-widget').hide();
+      $('#calf-portion').hide();
 
       $('#ca_requestor_readonly').hide();
       $('#ca_requestor_required').show();
@@ -511,6 +513,7 @@
           $(this).slideDown();
           $('#expense-portion').show();
           $("#expense-portion").find("input, button, submit, textarea, select").removeAttr("disabled");
+          $('#expense-portion').find('input, textarea, select').attr('required', 'required');
         },
         hide: function(deleteElement) {
           document.getElementById('repeater-delete').addEventListener('click', function(){
