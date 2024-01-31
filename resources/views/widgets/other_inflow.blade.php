@@ -23,7 +23,7 @@
           </div>
           <div class="col">
             <div class="subheader">Draft</div>
-            <div class="fw-bold fs-2">{{ $activeCount }}</div>
+            <div class="fw-bold fs-2">{{ $draftCount }}</div>
           </div>
         </div>
       </div>

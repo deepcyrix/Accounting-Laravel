@@ -189,7 +189,7 @@
       <div class="icon-circle"></div>
       <div class="icon-fix"></div>
     </div>
-    <span class="text-green mt-3 success-msg" id="success-msg">sdfghjklsdfghjklsdfgh</span>
+    <span class="text-green mt-3 success-msg" id="success-msg"></span>
   </div>
 </div>
 

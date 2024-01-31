@@ -291,10 +291,16 @@
                     <i class="ti ti-plus me-1"></i> Create Entry
                   </button>
                   <div class="dropdown-menu dropdown-menu-end">
-                    <a class="dropdown-item store-record  " data-bs-toggle="offcanvas" href="#addFundTrans" onclick="toggleDeposit()" role="button" aria-controls="#addFundTrans">
+                    <!-- <a class="dropdown-item store-record  " data-bs-toggle="offcanvas" href="#addFundTrans" onclick="toggleDeposit()" role="button" aria-controls="#addFundTrans">
+                      <i class="ti ti-chart-arrows-vertical me-2"></i> Replenishment
+                    </a> -->
+                    <a href="#" class="dropdown-item store-record" data-bs-toggle="modal" data-bs-target="#addFundTrans" onclick="toggleDeposit()">
                       <i class="ti ti-chart-arrows-vertical me-2"></i> Replenishment
                     </a>
-                    <a class="dropdown-item store-record" data-bs-toggle="offcanvas" href="#addFundTrans" onclick="toggleWithdrawal()" role="button" aria-controls="#addFundTrans" id="withdrawal-link">
+                    <!-- <a class="dropdown-item store-record" data-bs-toggle="offcanvas" href="#addFundTrans" onclick="toggleWithdrawal()" role="button" aria-controls="#addFundTrans" id="withdrawal-link">
+                      <i class="ti ti-chart-arrows me-2"></i> Expenses
+                    </a> -->
+                    <a href="#" class="dropdown-item store-record" data-bs-toggle="modal" data-bs-target="#addFundTrans" onclick="toggleWithdrawal()">
                       <i class="ti ti-chart-arrows me-2"></i> Expenses
                     </a>
                   </div>
@@ -349,7 +355,7 @@
 @endsection
 
 @section('offcanvas')
-<div class="offcanvas offcanvas-end" tabindex="-1" id="addFundTrans" aria-labelledby="addFundTransLabel">
+<!-- <div class="offcanvas offcanvas-end" tabindex="-1" id="addFundTrans" aria-labelledby="addFundTransLabel">
   <div class="offcanvas-header">
     <h2 class="offcanvas-title" id="addFundTransLabel">Add Fund Transaction</h2>
     <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
@@ -425,6 +431,98 @@
       </a>
     </div>
     </form>
+  </div>
+</div> -->
+<div class="modal modal-right fade" id="addFundTrans" tabindex="-1" role="dialog" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="addFundTransLabel">Add Fund Transaction</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form action="" class="needs-validation" novalidate id="update-form" method="POST" enctype="multipart/form-data">
+          @csrf
+          @method('PATCH')
+          <input type="hidden" name="fund_account_id" id="account_id" value="{{ $fundAcct->id }}">
+          <div>
+            <input type="hidden" name="txntype" id="txntype">
+            <div class="mb-3">
+              <label class="form-label">Fund Code</label>
+              <h4 class="fund_filter">{{ $fundAcct->fund_filter }}</h4>
+            </div>
+            <div class="mb-3">
+              <label class="form-label required">Transaction Date</label>
+              <div class="row mx-1">
+                  <input type="date" class="form-control
+                  @error('date') is-invalid @enderror"
+                  name="date"
+                  id="date"
+                  required value="{{ date('Y-m-d') }}"
+                  data-bind='value: date'>
+                  @include('_partials.validation', [
+                    'invalid' => 'enter transaction date'
+                  ])
+              </div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label required">Description</label>
+              <textarea class="form-control" name="desc" rows="2" placeholder="Description"></textarea>
+            </div>
+            <div class="mb-3" id="withdrawal-div" style="display: none;">
+              <label class="form-label required">Expenses</label>
+              <input type="text" id="withdrawal-field" step="0.01" data-bind='value: withdrawal' class="maskedInput form-control" placeholder="Withdrawal" data-hidden-input="amount_withdrawal">
+              <input type="hidden" id="amount_withdrawal" name="withdrawal" />
+              @include('_partials.validation', [
+                'invalid' => 'enter expense'
+              ])
+            </div>
+            <div class="mb-3" id="deposit-div" style="display: none;">
+              <label class="form-label required">Replenishment</label>
+              <input type="text" id="deposit-field" step="0.01" data-bind='value: deposit' class="maskedInput form-control" placeholder="Replenishment" data-hidden-input="amount_deposit">
+              <input type="hidden" id="amount_deposit" name="deposit" />
+              @include('_partials.validation', [
+                'invalid' => 'enter replenishment'
+              ])
+            </div>
+            <div class="mb-3">
+              <label class="form-label required">Balance</label>
+              <input type="text" step="0.01" id="balance-field" class="maskedInput form-control" placeholder="Balance" data-hidden-input="amount_balance" required>
+              <input type="hidden" id="amount_balance" name="balance" data-bind='value: balance' />
+              @include('_partials.validation', [
+                'invalid' => 'enter balance'
+              ])
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Remarks</label>
+              <textarea class="form-control" name="remarks" rows="2" placeholder="Remarks"></textarea>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Reference ID</label>
+              <input type="text" class="form-control" name="reference" placeholder="Reference ID">
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Source Document</label>
+                <input type="file" class="form-control" name="source_doc[]" multiple max="5">
+            </div>
+            <div class="mb-3">
+              <label class="form-label">VAT Input</label>
+              <input type="number" step="0.01" class="form-control" name="vat_input" placeholder="VAT Input">
+            </div>
+            <div class="mb-5">
+              <label class="form-label">VAT Output</label>
+              <input type="number" step="0.01" class="form-control" name="vat_output" placeholder="VAT Output">
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="submit" class="btn btn-primary me-2">
+            Save
+            </button>
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+          </div>
+        </form>
+      </div>   
+    </div>
   </div>
 </div>
 @endsection
@@ -988,7 +1086,7 @@
   <script>
     var ViewModel = function() {
       var self = this;
-      this.date = ko.observable();
+      this.date = ko.observable('{{ date('Y-m-d') }}');
       this.previousBalance = ko.observable();
       this.date.subscribe(function (dateData) {
         var fund_account_id = $('#account_id').val();

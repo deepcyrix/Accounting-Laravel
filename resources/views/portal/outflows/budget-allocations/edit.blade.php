@@ -160,7 +160,7 @@
                                     <span class="input-group-text" style="height: 36px; background-color: transparent;">
                                       &#8369;
                                     </span>
-                                    <input type="number" data-bind='value: budget_amt, valueUpdate: "afterkeydown"' name="budget_amt" class="form-control budget_amt @error('budget_amt') is-invalid @enderror input-rigth-radius" placeholder="Amount" step="0.1" oninput="checkZero(this)">
+                                    <input type="number" data-bind='value: budget_amt, valueUpdate: "afterkeydown"' name="budget_amt" class="form-control budget_amt @error('budget_amt') is-invalid @enderror input-right-radius" placeholder="Amount" step="0.1" oninput="checkZero(this)">
                                     @include('_partials.validation', [
                                       'invalid' => 'enter amount'
                                     ])
@@ -216,7 +216,7 @@
 @endsection
 
 @section('modals')
-@include('_partials.modals.repeater-delete') 
+@include('_partials.modals.repeater-delete')
 @include('_partials.modals.confirm', [
     'modalId' => 'modal-remove-repeater-item',
     'modalTitle' => 'You are about to remove this signatory',

@@ -174,7 +174,7 @@
                                   <span class="input-group-text" style="height: 36px; background-color: transparent;">
                                     &#8369;
                                   </span>
-                                  <input type="number" data-bind='value: budget_amt, valueUpdate: "afterkeydown"' class="form-control budget_amt @error('budget_amt') is-invalid @enderror input-rigth-radius" placeholder="Amount" value="0.00" step="0.01" required>
+                                  <input type="number" data-bind='value: budget_amt, valueUpdate: "afterkeydown"' class="form-control budget_amt @error('budget_amt') is-invalid @enderror input-right-radius" placeholder="Amount" value="0.00" step="0.01" required>
                                   @include('_partials.validation', [
                                     'invalid' => 'enter amount'
                                   ])

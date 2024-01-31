@@ -164,7 +164,7 @@
                         <span class="input-group-text" style="height: 36px; background-color: transparent;">
                           &#8369;
                         </span>
-                        <input class="form-control display_cost input-rigth-radius" data-bind="textInput: displayCost, event: { input: updateMaskedNumber }" />
+                        <input class="form-control display_cost input-right-radius" data-bind="textInput: displayCost, event: { input: updateMaskedNumber }" />
                         <input type="hidden" data-bind='value: unit_cost, valueUpdate: "afterkeydown"' name="unit_cost">
                         @include('_partials.validation', [
                         'invalid' => 'Enter amount',
@@ -298,7 +298,7 @@
 @endsection
 
 @section('modals')
-  @include('_partials.modals.repeater-delete') 
+  @include('_partials.modals.repeater-delete')
   @include('_partials.modals.confirm', [
     'modalId' => 'modal-remove-repeater-item',
     'modalTitle' => 'You are about to remove this signatory',

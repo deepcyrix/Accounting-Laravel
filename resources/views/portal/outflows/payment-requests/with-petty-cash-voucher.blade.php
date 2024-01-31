@@ -253,7 +253,7 @@
                                           <span class="input-group-text" style="height: 36px; background-color: transparent;">
                                               &#8369;
                                           </span>
-                                          <input type="number" name="expense_item_amt" class="form-control input-rigth-radius expense_item_amt @error('expense_item_amt') is-invalid @enderror" placeholder="Amount" value="0.00" step="0.1">
+                                          <input type="number" name="expense_item_amt" class="form-control input-right-radius expense_item_amt @error('expense_item_amt') is-invalid @enderror" placeholder="Amount" value="0.00" step="0.1">
                                           @error('expense_item_amt')
                                             <span class="invalid-feedback" role="alert">
                                               <strong>{{ $message }}</strong>
@@ -369,7 +369,7 @@
 @endsection
 
 @section('modals')
-@include('_partials.modals.repeater-delete') 
+@include('_partials.modals.repeater-delete')
 @include('_partials.modals.confirm', [
     'modalId' => 'modal-remove-repeater-item',
     'modalTitle' => 'You are about to remove this signatory',

@@ -16,7 +16,7 @@
 @endsection
 
 @section('content')
-  <div class="container-xl">
+  <div class="container-fluid">
     <div class="row">
       <div class="col-lg-9 mb-3">
         <div class="row">

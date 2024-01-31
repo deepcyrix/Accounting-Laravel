@@ -15,10 +15,9 @@
     <div class="btn-list">
       @include('_partials.forms.search')
       @can('create bank-accounts')
-        <a data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd"
-        href="#" class="btn btn-primary store-record">
-        <i class="ti ti-plus me-1 icon"></i>
-        New
+        <a href="#" class="btn btn-primary store-record" data-bs-toggle="modal" data-bs-target="#entity-add">
+          <i class="ti ti-plus me-1 icon"></i>
+          New
         </a>
       @endcan
       @canAny(['batch-delete bank-accounts', 'export bank-accounts'])
@@ -38,107 +37,111 @@
 @endsection
 
 @section('offcanvas')
-<div class="offcanvas offcanvas-end" tabindex="-1" id="entity-add" aria-labelledby="offcanvasEndLabel">
-  <div class="offcanvas-header">
-      <h2 class="offcanvas-title" id="offcanvasEndLabel"><i class="ti ti-building-bank me-1"></i><span id="form-title">Add Bank Account</span></h2>
-      <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
-  </div>
-    <div class="offcanvas-body">
-      <form action="" class="needs-validation" novalidate id="offcanvas-form" method="POST" enctype="multipart/form-data">
-      @csrf
-      @method('PATCH')
-      <div class="row">
-        <div class="mb-3">
-          <label class="form-label required">Bank</label>
-          <select class="basic form-select" name="bank_id" id="bank_id" required>
-            <option selected></option>
-            @foreach ($banks as $bank)
-              <option value="{{$bank->id}}">{{$bank->name}}</option>
-            @endforeach
-          </select>
-          @include('_partials.validation', [
-            'invalid' => 'select bank'
-          ])
+<div class="modal modal-right fade" id="entity-add" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title"><i class="ti ti-building-bank me-1"></i><span id="form-title">Add Bank Account</span></h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
-        <div class="mb-3">
-          <label class="form-label required">Account Number</label>
-          <input type="text" minlength="10" maxlength="12" pattern="\d{10,12}" class="form-control" name="account_number" placeholder="Enter account number" id="account_number" required>
-          @include('_partials.validation', [
-            'invalid' => 'enter account number'
-          ])
-        </div>
-        <div class="mb-3">
-          <label class="form-label">Routing Number</label>
-          <input type="text" minlength="9" maxlength="10" pattern="\d{9,10}" class="form-control" name="routing_number" placeholder="Enter routing number" id="routing_number">
-          @include('_partials.validation', [
-            'invalid' => 'enter routing number'
-          ])
-        </div>
-        <div class="mb-3">
-          <label class="form-label required">Account Label</label>
-          <input type="text" class="form-control" maxlength="20" name="label" placeholder="Enter account label" id="account_label" required>
-          @include('_partials.validation', [
-            'invalid' => 'enter account label'
-          ])
-        </div>
-        <div class="col-12">
-          <div class="mb-3">
-            <label class="form-label required">Account Type</label>
-            <select class="basic form-select" name="account_type_id" id="account_type_id" required>
-              <option value="" selected disabled>Select account type</option>
-              @foreach ($accountTypes as $type)
-                <option value="{{ $type->id }}">
-                  {{ $type->name }}
-                </option>
-              @endforeach
-            </select>
-            @include('_partials.validation', [
-              'invalid' => 'select account type'
-            ])
+        <form action="" class="needs-validation" id="modal-form" novalidate method="POST" enctype="multipart/form-data">
+          <div class="modal-body">
+            @csrf
+            @method('PATCH')
+            <div class="row">
+              <div class="mb-3">
+                <label class="form-label required">Bank</label>
+                <select class="basic form-select" name="bank_id" id="bank_id" required>
+                  <option selected></option>
+                  @foreach ($banks as $bank)
+                    <option value="{{$bank->id}}">{{$bank->name}}</option>
+                  @endforeach
+                </select>
+                @include('_partials.validation', [
+                  'invalid' => 'select bank'
+                ])
+              </div>
+              <div class="mb-3">
+                <label class="form-label required">Account Number</label>
+                <input type="text" minlength="10" maxlength="12" pattern="\d{10,12}" class="form-control" name="account_number" placeholder="Enter account number" id="account_number" required>
+                @include('_partials.validation', [
+                  'invalid' => 'enter account number'
+                ])
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Routing Number</label>
+                <input type="text" minlength="9" maxlength="10" pattern="\d{9,10}" class="form-control" name="routing_number" placeholder="Enter routing number" id="routing_number">
+                @include('_partials.validation', [
+                  'invalid' => 'enter routing number'
+                ])
+              </div>
+              <div class="mb-3">
+                <label class="form-label required">Account Label</label>
+                <input type="text" class="form-control" maxlength="20" name="label" placeholder="Enter account label" id="account_label" required>
+                @include('_partials.validation', [
+                  'invalid' => 'enter account label'
+                ])
+              </div>
+              <div class="col-12">
+                <div class="mb-3">
+                  <label class="form-label required">Account Type</label>
+                  <select class="basic form-select" name="account_type_id" id="account_type_id" required>
+                    <option value="" selected disabled>Select account type</option>
+                    @foreach ($accountTypes as $type)
+                      <option value="{{ $type->id }}">
+                        {{ $type->name }}
+                      </option>
+                    @endforeach
+                  </select>
+                  @include('_partials.validation', [
+                    'invalid' => 'select account type'
+                  ])
+                </div>
+              </div>
+              <div class="col-12">
+                <div class="mb-3">
+                  <label class="form-label required">Currency</label>
+                  <select class="basic form-select" name="currency_id" id="currency_id" required>
+                    <option value="" selected disabled>Select currency</option>
+                    @foreach ($currencies as $currency)
+                      <option value="{{$currency->id}}" {{ $currency->iso_code == 'PHP'? 'selected':'' }} data-iso_code="{{ $currency->iso_code }}">
+                        {{$currency->name}} ({{ $currency->iso_code }})
+                      </option>
+                    @endforeach
+                  </select>
+                  @include('_partials.validation', [
+                    'invalid' => 'select currency'
+                  ])
+                </div>
+              </div>
+              <div class="col-12">
+                <div class="mb-3">
+                  <label class="form-label">Balance Date</label>
+                  <input type="date" id="bb_date" class="form-control" name="date" value="{{ date('Y-m-d') }}">
+                  @include('_partials.validation', [
+                    'invalid' => 'select balance date'
+                  ])
+                </div>
+                <div class="mb-3">
+                  <label class="form-label" id="bb-label">Opening Balance</label>
+                  <input type="text" id="bb_balance" step="0.01" class="maskedInput form-control" name="" placeholder="Balance" value="0.00" data-hidden-input="amount_fieldx">
+                  <input type="hidden" id="amount_fieldx" name="balance" />
+                  @include('_partials.validation', [
+                    'invalid' => 'enter beginning balance'
+                  ])
+                </div>
+              </div>
+            </div>
           </div>
-        </div>
-        <div class="col-12">
-          <div class="mb-3">
-            <label class="form-label required">Currency</label>
-            <select class="basic form-select" name="currency_id" id="currency_id" required>
-              <option value="" selected disabled>Select currency</option>
-              @foreach ($currencies as $currency)
-                <option value="{{$currency->id}}" {{ $currency->iso_code == 'PHP'? 'selected':'' }} data-iso_code="{{ $currency->iso_code }}">
-                  {{$currency->name}} ({{ $currency->iso_code }})
-                </option>
-              @endforeach
-            </select>
-            @include('_partials.validation', [
-              'invalid' => 'select currency'
-            ])
+          <div class="modal-footer">
+            <button id="form-submit-btn" class="btn btn-primary float-end" type="submit">
+              SAVE
+            </button>
           </div>
-        </div>
-        <div class="col-12">
-          <div class="mb-3">
-            <label class="form-label">Balance Date</label>
-            <input type="date" id="bb_date" class="form-control" name="date" value="{{ date('Y-m-d') }}">
-            @include('_partials.validation', [
-              'invalid' => 'select balance date'
-            ])
-          </div>
-          <div class="mb-3">
-            <label class="form-label" id="bb-label">Opening Balance</label>
-            <input type="text" id="bb_balance" step="0.01" class="maskedInput form-control" name="" placeholder="Balance" value="0.00" data-hidden-input="amount_fieldx">
-            <input type="hidden" id="amount_fieldx" name="balance" />
-            @include('_partials.validation', [
-              'invalid' => 'enter beginning balance'
-            ])
-          </div>
-        </div>
+        </form>
       </div>
     </div>
-    <div class="offcanvas-footer">
-      <button id="form-submit-btn" class="btn btn-primary float-end" type="submit">
-        SAVE
-      </button>
-    </div>
-  </form>
-</div>
+  </div>
 @endsection
 
 @section('modals')
@@ -178,7 +181,7 @@
 <script>
   $(document).on('click', '.store-record', function () {
     var url = route('{{ userside() }}' + '.bank-accounts.store');
-    var offcanvas = $('#offcanvas-form');
+    var offcanvas = $('#modal-form');
 
     $('#form-title').text('Add Bank Account');
 
@@ -190,10 +193,10 @@
     offcanvas.find('#account_label').val('');
     offcanvas.find('#account_type_id').val('').trigger('change');
     offcanvas.find('#currency_id').val('').trigger('change');
-    offcanvas.find('#bb_date').val('');
+    offcanvas.find('#bb_date').val('{{date('Y-m-d')}}');
     offcanvas.find('#bb_balance').val('');
 
-    $(':input','#offcanvas-form')
+    $(':input','#modal-form')
       .not(':button, :submit, :reset, :hidden')
       .val('')
       .prop('checked', false)
@@ -204,7 +207,7 @@
 <script>
   $(document).on('click', '.update-record', function () {
     var mod_id = $(this).data('id');
-    var offcanvas = $('#offcanvas-form');
+    var offcanvas = $('#modal-form');
     var url = route('{{ userside() }}' + '.bank-accounts.update', mod_id);
 
     $('#form-title').text('Edit Bank Account');

@@ -110,7 +110,7 @@
                                           <span class="input-group-text" style="height: 36px; background-color: transparent;">
                                             &#8369;
                                           </span>
-                                          <input class="maskedInput form-control input-rigth-radius display_cost" data-bind="value: displayCost, event: { input: updateMaskedNumber }" required/>
+                                          <input class="maskedInput form-control input-right-radius display_cost" data-bind="value: displayCost, event: { input: updateMaskedNumber }" required/>
                                           <input type="hidden" data-bind='value: expected_amt, valueUpdate: "afterkeydown"' name="expected_amt">
                                           @include('_partials.validation', [
                                             'invalid' => 'enter amount'
@@ -129,6 +129,7 @@
                             <div class="mb-2">
                               <input type="hidden" name="total_amt_breakdown_inp" id="total_amt_breakdown_inp" data-bind='value: grandTotal()' >
                               <input type="hidden" name="brk_lines" data-bind='value: soItems'>
+                              <input type="hidden" name="status" data-bind='value: status' >
                               <div class="d-flex">
                                 <strong class="me-2">Total:</strong>
                                 <strong id="total_amt_breakdown" style="border-bottom-style: double;"><h4 data-bind='text: formatCurrency(grandTotal())'></h4></strong>
@@ -160,7 +161,6 @@
       <div class="col-lg-3">
 
       @include('_partials.form-group-buttons', [
-        'removeDraft' => false,
         'hasKnockout' => true,
         'submitText' => 'Save',
         'submitIcon' => 'send'
@@ -279,6 +279,7 @@
     var self = this;
     self.flashAlert = function (msg, type = 'error') { flashAlert(msg, type) };
     self.flashAlertZero = function () { flashAlert('Invalid, amount should be greater than zero.') };
+    self.status = ko.observable();
     self.soItems = ko.observable();
     self.lines = ko.observableArray([new ItemLine()]);
     self.grandTotal = ko.pureComputed(function() {
@@ -295,13 +296,14 @@
     });
 
     self.addLine = function() { self.lines.push(new ItemLine()) };
-    self.removeLine = function(line) { 
+    self.removeLine = function(line) {
       document.getElementById('repeater-delete').addEventListener('click', function(){
         self.lines.remove(line)
       })
     };
 
     self.submitForm = function() {
+      self.status('active');
       if(self.grandTotal() > 0){
         document.getElementById('oi-form').dispatchEvent(new Event('submit'));
       } else {
@@ -310,6 +312,7 @@
     }
 
     self.draftForm = function() {
+      self.status('draft');
       if(self.grandTotal() > 0){
         document.getElementById('oi-form').dispatchEvent(new Event('submit'));
       } else {

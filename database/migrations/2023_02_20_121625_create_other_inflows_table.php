@@ -22,7 +22,7 @@ return new class extends Migration {
             $table->decimal('total_expected_amt', 15, 2)->default(0);
 
             $table->enum('status', [
-                'active', 'received',
+                'draft', 'active', 'received',
             ]); //received: Actual Received amount in banks, then notes and then attachment
 
             $table->date('expected_date')->nullable();

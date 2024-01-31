@@ -63,40 +63,40 @@
           <td>
             @switch($pr->type)
               @case('ca')
-                <span class="mt-2 badge badge-outline text-secondary text-capitalize fw-normal fs-6 mb-2">Cash Advance</span>
+                <span class="mt-2 text-capitalize">Cash Advance</span>
                 @break
               @case('pca')
-                <span class="mt-2 badge badge-outline text-warning text-capitalize fw-normal fs-6 mb-2">Project Cash Advance</span>
+                <span class="mt-2 text-capitalize">Project Cash Advance</span>
                 @break
               @case('re')
-                <span class="mt-2 badge badge-outline text-primary text-capitalize fw-normal fs-6 mb-2">Reimbursement</span>
+                <span class="mt-2 text-capitalize">Reimbursement</span>
                 @break
               @case('ip')
-                <span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Invoice Payment</span>
+                <span class="mt-2 text-capitalize">Invoice Payment</span>
                 @break
               @default
-                <span class="mt-2 badge badge-outline text-info text-capitalize fw-normal fs-6 mb-2">None</span>
+                <span class="mt-2 text-capitalize">None</span>
             @endswitch
           </td>
           <td>
             @switch($pr->mop)
               @case('chv')
-                <span class="mt-2 badge badge-outline text-secondary text-capitalize fw-normal fs-6 mb-2">Check Voucher</span>
+                <span class="mt-2 text text-capitalize">Check Voucher</span>
                 @break
               @case('cav')
-                <span class="mt-2 badge badge-outline text-warning text-capitalize fw-normal fs-6 mb-2">Cash Voucher</span>
+                <span class="mt-2 text-capitalize">Cash Voucher</span>
                 @break
               @case('pcv')
-                <span class="mt-2 badge badge-outline text-primary text-capitalize fw-normal fs-6 mb-2">Petty Cash Voucher</span>
+                <span class="mt-2 text-capitalize">Petty Cash Voucher</span>
                 @break
               @case('txv')
-                <span class="mt-2 badge badge-outline text-primary text-capitalize fw-normal fs-6 mb-2">Telex Voucher</span>
+                <span class="mt-2 text-capitalize">Telex Voucher</span>
                 @break
               @case('wt')
-                <span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Wire Transfer</span>
+                <span class="mt-2 text-capitalize">Wire Transfer</span>
                 @break
               @default
-                <span class="mt-2 badge badge-outline text-info text-capitalize fw-normal fs-6 mb-2">None</span>
+                <span class="mt-2 text-capitalize">None</span>
             @endswitch
           </td>
           <td>

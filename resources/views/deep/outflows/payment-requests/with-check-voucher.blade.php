@@ -247,7 +247,7 @@
                                             <span class="input-group-text" style="height: 36px; background-color: transparent;">
                                                 &#8369;
                                             </span>
-                                            <input type="number" name="expense_item_amt" class="form-control input-rigth-radius expense_item_amt @error('expense_item_amt') is-invalid @enderror" placeholder="Amount" value="0.00" step="0.01" required>
+                                            <input type="number" name="expense_item_amt" class="form-control input-right-radius expense_item_amt @error('expense_item_amt') is-invalid @enderror" placeholder="Amount" value="0.00" step="0.01" required>
                                             @error('expense_item_amt')
                                               <span class="invalid-feedback" role="alert">
                                                 <strong>{{ $message }}</strong>
@@ -353,7 +353,7 @@
       </div>
 
       <div class="col-lg-3">
-        
+
         @include('_partials.form-group-buttons', [
           'submitText' => 'Save for Printing',
           'submitIcon' => 'printer'

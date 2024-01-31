@@ -28,7 +28,7 @@
     @stack('styles')
     @yield('page-styles')
     <style >
-      .input-rigth-radius{ßßßßß
+      .input-right-radius{
         border-radius: 0px 4px 4px 0px !important;
       }
       .was-validated .form-select:invalid + .select2-container--default .select2-selection--single{
