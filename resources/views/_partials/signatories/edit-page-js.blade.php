@@ -110,7 +110,7 @@
       $("#btn-edit-sign").show();
       $(".signatories-output").show();
 
-      flashAlert(`Signatory changes are updated but not yet saved unless the ' ${kebabToWords(pluralToSingular(doctype))}, ' document is saved..!`, 'warning');
+      flashAlert(`Please save ' ${kebabToWords(pluralToSingular(doctype))}, ' to update signatories..`, 'warning');
     });
 
     $('#modal-confirm').on('hidden.bs.modal', function () {

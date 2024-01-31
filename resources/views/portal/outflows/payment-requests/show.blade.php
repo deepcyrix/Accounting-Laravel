@@ -282,7 +282,10 @@
                   </tr>
                   <tr class="row">
                     <td class="col-3"><label class="form-label mb-0">Project/Client Name:</label></td>
-                    <td class="col">{{ optional($pr->project)->name }} /{{ $organization->name }}</td>
+                    <td class="col">
+                      @if($pr->project_id)
+                        {{ $pr->project?->name }} /{{ $organization->name }}</td>
+                      @endif
                   </tr>
                 </tbody>
               </table>
