@@ -262,7 +262,9 @@
             'model' => $invoice
           ])
 
-          @include('_particles.print-doc')
+          @can('print service-invoices')
+            @include('_particles.print-doc')
+          @endcan
           @include('_partials.displays.collection-log', ['histories' => $invoice->histories])
           @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Service Invoice'])
         </div>

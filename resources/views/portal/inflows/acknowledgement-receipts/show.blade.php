@@ -92,7 +92,9 @@
         'model' => $receipt
       ])
 
-      @include('_particles.print-doc')
+      @can('print acknowledgment-receipts')
+        @include('_particles.print-doc')
+      @endcan
       @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Acknowledgement Receipt'])
     </div>
   </div>

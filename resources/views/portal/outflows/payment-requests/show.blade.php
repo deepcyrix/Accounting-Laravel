@@ -624,7 +624,9 @@
           'model' => $pr
         ])
 
-        @include('_particles.print-doc')
+        @can('print payment-requests')
+          @include('_particles.print-doc')
+        @endcan
         @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Payment Request'])
       </div>
     </div>

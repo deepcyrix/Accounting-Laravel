@@ -184,7 +184,9 @@
           'model' => $voucher
         ])
 
-        @include('_particles.print-doc')
+        @can('print petty-cash-vouchers')
+          @include('_particles.print-doc')
+        @endcan
         @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Petty Cash Voucher'])
       </div>
     </div>

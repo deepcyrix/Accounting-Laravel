@@ -325,7 +325,9 @@
             'model' => $invoice
           ])
 
-          @include('_particles.print-doc')
+          @can('print progress-billing-invoices')
+            @include('_particles.print-doc')
+          @endcan
           @include('_partials.displays.collection-log', ['histories' => $invoice->histories])
           @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Progress Billing Invoice'])
         </div>

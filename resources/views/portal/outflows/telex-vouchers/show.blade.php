@@ -185,7 +185,9 @@
           'model' => $voucher
         ])
 
-        @include('_particles.print-doc')
+        @can('print telex-vouchers')
+          @include('_particles.print-doc')
+        @endcan
         @include('_partials.displays.activity-log', [
           'activities' => $activities, 'entity' => 'Telex Voucher'
         ])

@@ -346,7 +346,9 @@
               'model' => $advanceEntry
             ])
 
-            @include('_particles.print-doc')
+            @can('print project-cash-advances')
+              @include('_particles.print-doc')
+            @endcan
             @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Project Cash Advance'])
           </div>
         </div>

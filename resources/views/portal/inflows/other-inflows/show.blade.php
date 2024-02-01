@@ -210,7 +210,9 @@
           'model' => $ot
         ])
 
-        @include('_particles.print-doc')
+        @can('print other-inflows')
+          @include('_particles.print-doc')
+        @endcan
         @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Other Inflow'])
       </div>
     </div>

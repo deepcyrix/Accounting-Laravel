@@ -207,7 +207,9 @@
               'model' => $order
             ])
 
-            @include('_particles.print-doc')
+            @can('print sales-orders')
+              @include('_particles.print-doc')
+            @endcan
             @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Sales Order'])
           </div>
         </div>
