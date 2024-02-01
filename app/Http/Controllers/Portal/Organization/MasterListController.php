@@ -177,7 +177,7 @@ class MasterListController extends Controller
     public function import(Request $request)
     {
         $request->validate([
-            'importfile' => 'required|file|mimes:xlsx',
+            'importfile' => 'required|file|mimes:xlsx|max:30720',//30MB max size
         ]);
 
         if ($request->hasFile('importfile')) {
@@ -186,7 +186,7 @@ class MasterListController extends Controller
             $headers = (new FastExcel)->sheet(1)->import($filePath)->first();
             //Add the validation header here
             $requiredHeaders = ['Code', 'Company', 'First Name', 'Middle Name', 'Last Name', 'Email',
-            'TIN', 'Organization', 'Address ID', 'Address Type', 'Line 1', 'Line 2', 'City', 'Region', 'Country', 'Zip', 'Default', ];
+            'TIN', 'Organization', 'Address ID', 'Address Type', 'Line 1', 'Line 2', 'City', 'Region', 'Country', 'Zip', 'Set As Default Address(yes or no)', ];
 
             $missingHeaders = array_diff($requiredHeaders, array_keys($headers));
 
@@ -237,7 +237,7 @@ class MasterListController extends Controller
                         $address->region = $line['Region'];
                         $address->country = $line['Country'];
                         $address->zip = !empty($line['Zip']) ? $line['Zip'] : null;
-                        $address->is_active = $line['Default'] == 'yes' ? true : false;
+                        $address->is_active = $line['Set As Default Address(yes or no))'] == 'yes' ? true : false;
                         $address->save();
                     } else {
                         $address = Address::create(
@@ -248,7 +248,7 @@ class MasterListController extends Controller
                                 'city' => $line['City'],
                                 'region' => $line['Region'],
                                 'country' => $line['Country'],
-                                'is_active'=> $line['Default'] == 'yes' ? true : false,
+                                'is_active'=> $line['Set As Default Address(yes or no)'] == 'yes' ? true : false,
                                 'zip' => !empty($line['Zip']) ? $line['Zip'] : null,
                             ]
                         );
