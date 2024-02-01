@@ -62,17 +62,17 @@ class PettyCashVoucher extends Model
 
     public function getFfUuidAttribute()
     {
-        return optional($this->attachments()->whereType('ff')->first())->uuid;
+        return $this->attachments()->whereType('ff')->first()?->uuid;
     }
 
     public function getVoucherEntryAttribute()
     {
-        return $this->code . '<' . optional($this->payee)->entry . '>: ' . monefy($this->total_amt);
+        return $this->code . '<' . $this->payee?->entry . '>: ' . monefy($this->total_amt);
     }
 
     public function getVoucherDetailAttribute()
     {
-        return '<' . optional($this->payee)->entry . '>: ' . monefy($this->total_amt);
+        return '<' . $this->payee?->entry . '>: ' . monefy($this->total_amt);
     }
 
     public function scopeOrganizationWide($query)
@@ -160,7 +160,7 @@ class PettyCashVoucher extends Model
 
         static::creating(function ($model) {
             $num = self::withTrashed()->whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
-            $model->code = date('ymd') . str_pad($num, 6, '0', STR_PAD_LEFT);
+            $model->code = 'PCV'. date('ymd') . str_pad($num, 6, '0', STR_PAD_LEFT);
         });
     }
 }

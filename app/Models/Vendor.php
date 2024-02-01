@@ -77,32 +77,32 @@ class Vendor extends Model
 
     public function getAddressIdAttribute()
     {
-        return optional($this->primaryAddress())->id;
+        return $this->primaryAddress()?->id;
     }
 
     public function getLineAttribute()
     {
-        return optional($this->activeAddress())->line;
+        return $this->activeAddress()?->line;
     }
 
     public function getCityAttribute()
     {
-        return optional($this->activeAddress())->city;
+        return $this->activeAddress()?->city;
     }
 
     public function getRegionAttribute()
     {
-        return optional($this->activeAddress())->region;
+        return $this->activeAddress()?->region;
     }
 
     public function getCountryAttribute()
     {
-        return optional($this->activeAddress())->country;
+        return $this->activeAddress()?->country;
     }
 
     public function getZipAttribute()
     {
-        return optional($this->activeAddress())->zip;
+        return $this->activeAddress()?->zip;
     }
 
     public function addresses()
@@ -141,7 +141,7 @@ class Vendor extends Model
 
         static::creating(function ($model) {
             $num = self::withTrashed()->whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
-            $model->code = date('ymd') . str_pad($num, 6, '0', STR_PAD_LEFT);
+            $model->code = 'VN'. date('ymd') . str_pad($num, 6, '0', STR_PAD_LEFT);
         });
     }
 }

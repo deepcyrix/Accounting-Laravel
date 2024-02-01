@@ -58,7 +58,7 @@ class ProjectLiquidation extends Model
 
         static::creating(function ($model) {
             $num = self::withTrashed()->where('project_cash_advance_id', $model->project_cash_advance_id)->whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
-            $model->code = $model->project_cash_advance_id . str_pad($num, 3, '0', STR_PAD_LEFT);
+            $model->code = 'PLQ'. $model->project_cash_advance_id . str_pad($num, 3, '0', STR_PAD_LEFT);
         });
     }
 }

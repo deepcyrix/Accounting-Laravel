@@ -131,7 +131,7 @@ class FundTransaction extends Model
 
     public function getUuidAttribute()
     {
-        return optional($this->attachments()->whereType('ff')->first())->uuid;
+        return $this->attachments()->whereType('ff')->first()?->uuid;
     }
 
     public function organization()

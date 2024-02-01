@@ -160,8 +160,9 @@ class Invoice extends Model
 
     public function getEwtUuidAttribute()
     {
-        return optional($this->attachments()
-            ->where('remarks', 'LIKE', '%Tax certificate%')->first())->uuid;
+        return $this->attachments()
+            ->where('remarks', 'LIKE', '%Tax certificate%')
+            ->first()?->uuid;
     }
 
     public function organization()

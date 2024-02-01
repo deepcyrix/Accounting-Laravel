@@ -110,7 +110,7 @@ class AcknowledgementReceipt extends Model
 
     public function getFfUuidAttribute()
     {
-        return optional($this->attachments()->whereType('ff')->first())->uuid;
+        return $this->attachments()->whereType('ff')->first()?->uuid;
     }
 
     public function creator()

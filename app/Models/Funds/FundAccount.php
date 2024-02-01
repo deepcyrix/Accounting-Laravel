@@ -49,7 +49,9 @@ class FundAccount extends Model
 
     public function getCurrentBalanceAttribute()
     {
-        return $this->balances()->confirmed()->first() ? optional($this->balances()->confirmed()->first())->balance : ($this->balances()->running()->first() ? $this->balances()->running()->first()->balance : optional($this->balances()->beginning()->first())->balance);
+        return $this->balances()->confirmed()->first()?->balance
+            ?? $this->balances()->running()->first()?->balance
+            ?? $this->balances()->beginning()->first()?->balance;
     }
 
     public function getLatestEntryAttribute()
@@ -103,7 +105,7 @@ class FundAccount extends Model
 
         static::creating(function ($model) {
             $num = self::whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
-            $model->code = date('ymd') . str_pad($num, 6, '0', STR_PAD_LEFT);
+            $model->code = 'FA'. date('ymd') . str_pad($num, 6, '0', STR_PAD_LEFT);
         });
     }
 }

@@ -54,7 +54,7 @@
                   <div class="row mb-2">
                     <div class="d-flex">
                      <label class="form-label my-auto text-uppercase me-3">Payee: </label>
-                      <strong>{{ strtoupper(optional($voucher->payee)->entry) }}</strong>
+                      <strong>{{ strtoupper($voucher->payee?->entry) }}</strong>
                     </div>
                   </div>
                 </div>

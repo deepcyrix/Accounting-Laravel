@@ -33,7 +33,7 @@
                 @can('create vendors')
                   <a class="store-vendor btn btn-primary store-record me-2" data-bs-toggle="modal" data-bs-target="#modal-vendor-create"
                   href="#">
-                    <i class="ti ti-tag icon"></i>
+                    <i class="ti ti-plus icon"></i>
                     New
                   </a>
                 @endcan
@@ -109,7 +109,6 @@
 
 @section('vendor-scripts')
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-{{-- @include('_partials.modals.vendor-create-js') --}}
 @endsection
 
 @section('page-scripts')
