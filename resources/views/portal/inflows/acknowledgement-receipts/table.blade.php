@@ -24,9 +24,9 @@
           </td>
           <td class="text-primary">
             @if($item->deleted_at)
-            AR{{ $item->code }}
+            {{ $item->code }}
             @else
-            <a class="show-record" href="{{ route('portal.acknowledgement-receipts.show', encrypt($item->code)) }}">AR{{ $item->code }}</a>
+            <a class="show-record" href="{{ route('portal.acknowledgement-receipts.show', encrypt($item->code)) }}">{{ $item->code }}</a>
             @endif
           </td>
           <td>
@@ -48,7 +48,6 @@
             {{ substr($item->received_from, 0, 20).'...' }}
           </td>
           <td>
-            <!--Bank Column here -->
             {{ isset($item->bank) ? $item->bank->name : '' }}
           </td>
           <td style="max-width: 300px;">
