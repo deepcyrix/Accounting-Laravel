@@ -204,47 +204,6 @@
         $('#project_amt').change();
         $("#term-add").attr("href", "/portal/projects/" + response.cipher);
         $("#term-add").attr("target", "_blank");
-        var $select = $('#termSelect');
-        $select.empty();
-        $select.append($('<option>', {
-              value: "",
-              text: "Select %",
-              disabled: true,
-              selected: true
-        }));
-        if(response.terms) {
-          $.each(response.terms, function(index, term) {
-            var prefix = 'PB';
-            if (index === 0) {
-                prefix = 'DP';
-            } else if (index === response.terms.length - 1) {
-                prefix = 'FB';
-            }
-
-            if (prefix === 'PB') {
-                prefix = 'PB' + (index + 1);
-            }
-
-            $select.append($('<option>', {
-              // value: term.percentage,
-              value: term.id,
-              text: prefix + ": " + term.percentage + "%",
-              selected: term.invoice_id !== null,
-              disabled: term.invoice_id !== null,
-              'data-id': term.id
-            }));
-          });
-          let alert = document.getElementById("alert-success")
-          alert.classList.remove("d-none");
-          document.getElementById("success-msg").innerHTML = 'Project amount and billing progress percentage loaded.., Success!'
-          setTimeout(function() {
-            alert.classList.add('fade-out');
-          }, 1100);
-        } else {
-          if(response.message) {
-            flashAlert(`${response.message}, 'Notice!'`);
-          }
-        }
       } else {
         // console.log("PB required Element does not exist.");
       }
