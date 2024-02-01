@@ -3,9 +3,8 @@
 namespace App\Widgets;
 
 use App\Models\Outflows\TelexVoucher as OutflowsTelexVoucher;
-use Arrilot\Widgets\AbstractWidget;
 
-class TelexVoucher extends AbstractWidget
+class TelexVoucher extends AbstractBaseWidget
 {
     /**
      * The configuration array.
@@ -20,23 +19,62 @@ class TelexVoucher extends AbstractWidget
      */
     public function run()
     {
-        $total = OutflowsTelexVoucher::organizationWide()->count();
+        $totalCount = OutflowsTelexVoucher::organizationWide()->count();
+        $totalAmt = OutflowsTelexVoucher::organizationWide()->get()->sum('total_amt');
 
-        $drafts = OutflowsTelexVoucher::organizationWide()->whereStatus('draft')->count();
+        $draftCount = OutflowsTelexVoucher::organizationWide()->whereStatus('draft')->count();
+        $draftAmt = OutflowsTelexVoucher::organizationWide()->whereStatus('draft')->get()->sum('total_amt');
 
-        $submitted = OutflowsTelexVoucher::organizationWide()->whereStatus('submitted')->count();
+        $submittedCount = OutflowsTelexVoucher::organizationWide()->whereStatus('submitted')->count();
+        $submittedAmt = OutflowsTelexVoucher::organizationWide()->whereStatus('submitted')->get()->sum('total_amt');
 
-        $uploaded = OutflowsTelexVoucher::organizationWide()->whereStatus('uploaded')->count();
+        $uploadedCount = OutflowsTelexVoucher::organizationWide()->whereStatus('uploaded')->count();
+        $uploadedAmt = OutflowsTelexVoucher::organizationWide()->whereStatus('uploaded')->get()->sum('total_amt');
 
-        $approved = OutflowsTelexVoucher::organizationWide()->whereStatus('approved')->count();
+        $approvedCount = OutflowsTelexVoucher::organizationWide()->whereStatus('approved')->count();
+        $approvedAmt = OutflowsTelexVoucher::organizationWide()->whereStatus('approved')->get()->sum('total_amt');
+
+        $this->setLayout([
+            [
+                'icon' => 'ti-file-text',
+                'iconbg' => 'bg-blue-lt',
+                'header' => 'Petty Cash Voucher',
+                'content' => monefy($totalAmt),
+                'subheader' => "{$totalCount} entries"
+            ],
+            [
+                'icon' => 'ti-edit',
+                'iconbg' => 'bg-muted-lt',
+                'header' => 'Draft',
+                'content' => monefy($draftAmt),
+                'subheader' => "{$draftCount} entries"
+            ],
+            [
+                'icon' => 'ti-file-alert',
+                'iconbg' => 'bg-yellow-lt',
+                'header' => 'For Approval',
+                'content' => monefy($submittedAmt),
+                'subheader' => "{$submittedCount} entries"
+            ],
+            [
+                'icon' => 'ti-file-like',
+                'iconbg' => 'bg-lime-lt',
+                'header' => 'Approved',
+                'content' => monefy($uploadedAmt),
+                'subheader' => "{$uploadedCount} entries"
+            ],
+            [
+                'icon' => 'ti-file-like',
+                'iconbg' => 'bg-orange-lt',
+                'header' => 'Closed',
+                'content' => monefy($approvedAmt),
+                'subheader' => "{$approvedCount} entries"
+            ],
+        ]);
 
         return view('widgets.telex_voucher', [
             'config' => $this->config,
-            'total' => $total,
-            'drafts' => $drafts,
-            'submitted' => $submitted,
-            'uploaded' => $uploaded,
-            'approved' => $approved,
+            'layouts' => $this->getLayout()
         ]);
     }
 }
