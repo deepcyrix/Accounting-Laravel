@@ -79,7 +79,7 @@ class PaymentRequest extends Model
 
     public function hasFormFile()
     {
-        return $this->attachments()->whereType('ff')->first() ? true : false;
+        return $this->attachments()->whereType('ff')->exists();
     }
 
     public function hasVoucherFile()
@@ -97,31 +97,26 @@ class PaymentRequest extends Model
 
     public function hasApprovedVoucherFile()
     {
-        $voucherFlag = false;
-        if (optional($this->cashVoucher)->status == 'approved' ||
-            optional($this->checkVoucher)->status == 'approved' ||
-            optional($this->pettyCashVoucher)->status == 'approved' ||
-            optional($this->telexVoucher)->status == 'approved' ||
-            $this->hasWtFile()) {
-            $voucherFlag = true;
-        }
-
-        return $voucherFlag;
+        return $this->cashVoucher?->status === 'approved' ||
+            $this->checkVoucher?->status === 'approved' ||
+            $this->pettyCashVoucher?->status === 'approved' ||
+            $this->telexVoucher?->status === 'approved' ||
+            $this->hasWtFile();
     }
 
     public function getStatusAttribute()
     {
-        return optional($this->currentStatus())->name;
+        return $this->currentStatus()?->name;
     }
 
     public function getFfUuidAttribute()
     {
-        return optional($this->attachments()->whereType('ff')->first())->uuid;
+        return $this->attachments()->whereType('ff')->first()?->uuid;
     }
 
     public function hasWtFile()
     {
-        return $this->attachments()->whereRemarks('wt_doc')->first() ? true : false;
+        return $this->attachments()->whereRemarks('wt_doc')->exists();
     }
 
     public function getWtFile()
@@ -131,12 +126,12 @@ class PaymentRequest extends Model
 
     public function getWtUuidAttribute()
     {
-        return optional($this->attachments()->whereRemarks('wt_doc')->first())->uuid;
+        return $this->attachments()->whereRemarks('wt_doc')->first()?->uuid;
     }
 
     public function hasEWtFile()
     {
-        return $this->attachments()->whereRemarks('ewt_doc')->first() ? true : false;
+        return $this->attachments()->whereRemarks('ewt_doc')->exists();
     }
 
     public function getEwtFile()
@@ -146,7 +141,7 @@ class PaymentRequest extends Model
 
     public function getEwtUuidAttribute()
     {
-        return optional($this->attachments()->whereRemarks('ewt_doc')->first())->uuid;
+        return $this->attachments()->whereRemarks('ewt_doc')->first()?->uuid;
     }
 
     public function scopeOrganizationWide($query)
@@ -309,7 +304,7 @@ class PaymentRequest extends Model
 
         static::creating(function ($model) {
             $num = self::withTrashed()->whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
-            $model->code = date('ymd') . str_pad($num, 6, '0', STR_PAD_LEFT);
+            $model->code = 'PR' . date('ymd') . str_pad($num, 6, '0', STR_PAD_LEFT);
         });
     }
 }

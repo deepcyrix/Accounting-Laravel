@@ -105,12 +105,12 @@ class AcknowledgementReceipt extends Model
 
     public function hasFormFile()
     {
-        return $this->attachments()->whereType('ff')->first() ? true : false;
+        return $this->attachments()->whereType('ff')->exists();
     }
 
     public function getFfUuidAttribute()
     {
-        return optional($this->attachments()->whereType('ff')->first())->uuid;
+        return $this->attachments()->whereType('ff')->first()?->uuid;
     }
 
     public function creator()
@@ -141,7 +141,7 @@ class AcknowledgementReceipt extends Model
 
         static::creating(function ($model) {
             $num = self::withTrashed()->whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
-            $model->code = 'AR'. date('ymd') . str_pad($num, 6, '0', STR_PAD_LEFT);
+            $model->code = 'AR' . date('ymd') . str_pad($num, 6, '0', STR_PAD_LEFT);
         });
 
         static::deleting(function ($model) {

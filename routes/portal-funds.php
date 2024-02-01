@@ -48,5 +48,5 @@ Route::group(['prefix'=>'portal/funds', 'middleware'=> ['type:clientend',
         Route::post('batch-delete', 'batchDelete')->name('batchDelete');
     });
 
-    Route::resource('fund-transactions', FundTransactionController::class)->except(['index','create', 'show']);
+    Route::resource('fund-transactions', FundTransactionController::class)->except(['index', 'create', 'show']);
 });

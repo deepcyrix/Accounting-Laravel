@@ -153,7 +153,7 @@ class Project extends Model
 
     public function hasFormFile()
     {
-        return $this->attachments()->whereType('ff')->first() ? true : false;
+        return $this->attachments()->whereType('ff')->exists();
     }
 
     public function getFfUuidAttribute()
@@ -186,7 +186,7 @@ class Project extends Model
         parent::boot();
         static::creating(function ($model) {
             $num = self::withTrashed()->whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
-            $model->code = date('ymd') . str_pad($num, 6, '0', STR_PAD_LEFT);
+            $model->code = 'PRJ' . date('ymd') . str_pad($num, 6, '0', STR_PAD_LEFT);
             $model->organization_id = auser() ? auser()->active_organization_id : 1;
         });
     }

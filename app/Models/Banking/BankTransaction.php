@@ -74,9 +74,10 @@ class BankTransaction extends Model
     public function hasBankStatement()
     {
         $bx = BankStatement::accountWide($this->bank_account_id)
-            ->dateWide($this->date)->count();
+            ->dateWide($this->date)
+            ->count();
 
-        return $bx > 0 ? true : false;
+        return $bx > 0;
     }
 
     public function confirmedBeb()
@@ -84,25 +85,24 @@ class BankTransaction extends Model
         $bx = BankBalance::accountWide($this->bank_account_id)
             ->where('date', $this->date)
             ->orderBy('status', 'desc')
-            ->latest()->first();
+            ->latest()
+            ->first();
 
-        return $bx ? ($bx->status == 'confirmed' ? true : false) : false;
+        return $bx && $bx->status === 'confirmed';
     }
 
     public function hasBankStatementFile()
     {
         $bs = BankStatement::accountWide($this->bank_account_id)
-            ->dateWide($this->date)->first();
-        if ($bs && $bs->attachments()->exists()) {
-            return $bs->attachments()->first();
-        }
+            ->dateWide($this->date)
+            ->first();
 
-        return null;
+        return $bs?->attachments?->first();
     }
 
     public function hasSourceDoc()
     {
-        return $this->attachments()->whereType('ff')->exists() ? true : false;
+        return $this->attachments()->whereType('ff')->exists();
     }
 
     public function getUuidAttribute()
@@ -115,28 +115,50 @@ class BankTransaction extends Model
         return $this->getPreviousBalance($this->date, $this->bank_account_id, $this->level, $this->id);
     }
 
+    // public function getPreviousBalance($date, $bankAccountId, $level, $currentTransactionId)
+    // {
+    //     $beginning = BankBalance::accountWide($bankAccountId)->where('status', 'beginning')->first();
+    //     // Get the previous transaction for the same bank account and date
+    //     $previousTransaction = self::where('bank_account_id', $bankAccountId)
+    //     ->where(function ($query) use ($date, $level) {
+    //         $query->where('date', '<', $date)
+    //             ->orWhere(function ($subQuery) use ($date, $level) {
+    //                 $subQuery->where('date', $date)
+    //                     ->where('level', '<', $level);
+    //             });
+    //     })
+    //     ->orderBy('date', 'desc')
+    //     ->orderBy('level', 'desc')
+    //     ->first();
+
+    //     // If there is a previous transaction, return its balance; otherwise, return 0
+    //     if ($previousTransaction) {
+    //         return $previousTransaction ? $previousTransaction->balance : 0;
+    //     } else {
+    //         return $beginning->balance;
+    //     }
+    // }
+
     public function getPreviousBalance($date, $bankAccountId, $level, $currentTransactionId)
     {
-        $beginning = BankBalance::accountWide($bankAccountId)->where('status', 'beginning')->first();
+        // Get the beginning balance for the bank account
+        $beginning = BankBalance::accountWide($bankAccountId)->where('status', 'beginning')->value('balance');
+
         // Get the previous transaction for the same bank account and date
         $previousTransaction = self::where('bank_account_id', $bankAccountId)
-        ->where(function ($query) use ($date, $level) {
-            $query->where('date', '<', $date)
-                ->orWhere(function ($subQuery) use ($date, $level) {
-                    $subQuery->where('date', $date)
-                        ->where('level', '<', $level);
-                });
-        })
-        ->orderBy('date', 'desc')
-        ->orderBy('level', 'desc')
-        ->first();
+            ->where(function ($query) use ($date, $level) {
+                $query->where('date', '<', $date)
+                    ->orWhere(function ($subQuery) use ($date, $level) {
+                        $subQuery->where('date', $date)
+                            ->where('level', '<', $level);
+                    });
+            })
+            ->orderBy('date', 'desc')
+            ->orderBy('level', 'desc')
+            ->value('balance');
 
-        // If there is a previous transaction, return its balance; otherwise, return 0
-        if ($previousTransaction) {
-            return $previousTransaction ? $previousTransaction->balance : 0;
-        } else {
-            return $beginning->balance;
-        }
+        // If there is a previous transaction, return its balance; otherwise, return the beginning balance
+        return $previousTransaction !== null ? $previousTransaction : $beginning;
     }
 
     public function organization()

@@ -83,7 +83,7 @@
             {{ date('M d, Y', strtotime($advanceEntry->request_date)) }}
           </td>
           <td>
-            {{ $advanceEntry->project? optional($advanceEntry->project)->name:'-' }}
+            {{ $advanceEntry->project?->name ?? '-' }}
           </td>
           <td class="text-center">{{ $advanceEntry->created_at?->diffForHumans() }}</td>
           <td class="text-center">{{ $advanceEntry->creator_id == auser()->id? 'You': $advanceEntry->creator->full_name }}</td>

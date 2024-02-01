@@ -5,7 +5,7 @@ namespace App\Widgets;
 use App\Models\Inflows\OtherInflow as InflowsOtherInflow;
 use Arrilot\Widgets\AbstractWidget;
 
-class OtherInflow extends AbstractWidget
+class OtherInflow extends AbstractBaseWidget
 {
     /**
      * The configuration array.
@@ -20,17 +20,52 @@ class OtherInflow extends AbstractWidget
      */
     public function run()
     {
-        $total = InflowsOtherInflow::count();
-        $draftCount = InflowsOtherInflow::whereStatus('draft')->count();
-        $activeCount = InflowsOtherInflow::whereStatus('active')->count();
-        $recievedCount = InflowsOtherInflow::whereStatus('received')->count();
+        $totalCount = InflowsOtherInflow::organizationWide()->count();
+        $totalAmt = InflowsOtherInflow::organizationWide()->get()->sum('total_expected_amt');
+
+        $draftCount = InflowsOtherInflow::organizationWide()->whereStatus('draft')->count();
+        $draftAmt = InflowsOtherInflow::organizationWide()->whereStatus('draft')->get()->sum('total_expected_amt');
+
+        $activeCount = InflowsOtherInflow::organizationWide()->whereStatus('active')->count();
+        $activeAmt = InflowsOtherInflow::organizationWide()->whereStatus('active')->get()->sum('total_expected_amt');
+
+        $recievedCount = InflowsOtherInflow::organizationWide()->whereStatus('received')->count();
+        $recievedAmt = InflowsOtherInflow::organizationWide()->whereStatus('received')->get()->sum('total_expected_amt');
+
+        $this->setLayout([
+            [
+                'icon' => 'ti-file-description',
+                'iconbg' => 'bg-blue-lt',
+                'header' => 'Other Inflows',
+                'content' => monefy($totalAmt),
+                'subheader' => "{$totalCount} entries"
+            ],
+            [
+                'icon' => 'ti-edit',
+                'iconbg' => 'bg-muted-lt',
+                'header' => 'Draft',
+                'content' => monefy($draftAmt),
+                'subheader' => "{$draftCount} entries"
+            ],
+            [
+                'icon' => 'ti-rotate-clockwise-2',
+                'iconbg' => 'bg-yellow-lt',
+                'header' => 'Ongoing',
+                'content' => monefy($activeAmt),
+                'subheader' => "{$activeCount} entries"
+            ],
+            [
+                'icon' => 'ti-checkbox',
+                'iconbg' => 'bg-teal-lt',
+                'header' => 'Completed',
+                'content' => monefy($recievedAmt),
+                'subheader' => "{$recievedCount} entries"
+            ],
+        ]);
 
         return view('widgets.other_inflow', [
             'config' => $this->config,
-            'total' => $total,
-            'draftCount' => $draftCount,
-            'activeCount' => $activeCount,
-            'receivedCount' => $recievedCount,
+            'layouts' => $this->getLayout()
         ]);
     }
 }

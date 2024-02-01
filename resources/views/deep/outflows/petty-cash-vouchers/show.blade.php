@@ -60,7 +60,7 @@
                 <div class="d-flex">
                   <label class="form-label ms-2 me-3">To:</label>
                   <div class="col">
-                    <strong>{{ strtoupper(optional($voucher->payee)->entry) }}</strong>
+                    <strong>{{ strtoupper($voucher->payee?->entry) }}</strong>
                   </div>
                 </div>
               </div>

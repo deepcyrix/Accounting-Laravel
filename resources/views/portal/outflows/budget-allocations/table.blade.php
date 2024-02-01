@@ -26,9 +26,9 @@
           </td>
           <td class="text-primary">
             @if($record->deleted_at)
-            BA{{ $record->code }}
+            {{ $record->code }}
             @else
-            <a class="show-record" href="{{ route('portal.budget-allocations.show', encrypt($record->code)) }}">BA{{ $record->code }}</a>
+            <a class="show-record" href="{{ route('portal.budget-allocations.show', encrypt($record->code)) }}">{{ $record->code }}</a>
             @endif
           </td>
           <td>

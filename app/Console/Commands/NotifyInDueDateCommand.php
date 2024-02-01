@@ -27,18 +27,17 @@ class NotifyInDueDateCommand extends Command
 
     public function handle()
     {
-        /** VALIDATION */
-        if(Command::FAILURE === $this->validateDayArgument()) {
+        /* VALIDATION */
+        if (Command::FAILURE === $this->validateDayArgument()) {
             return Command::FAILURE;
         }
 
-        if($this->option('exclude')) {
-            if(Command::FAILURE === $this->validateExcludeOption()) {
+        if ($this->option('exclude')) {
+            if (Command::FAILURE === $this->validateExcludeOption()) {
                 return Command::FAILURE;
             }
         }
         /** END OF VALIDATION */
-
         $days = $this->argument('days');
         $exclude = $this->option('exclude');
 
@@ -50,13 +49,15 @@ class NotifyInDueDateCommand extends Command
 
         $invoices = $this->queryInvoice($targetDate, $exclude);
 
-        if($invoices == null) {
+        if ($invoices == null) {
             $this->info("Sent 0 invoice notification with a due date in {$days} days");
+
             return Command::SUCCESS;
         }
 
-        if($invoices->count() <= 0 ) {
+        if ($invoices->count() <= 0) {
             $this->info("Sent 0 invoice notification with a due date in {$days} days");
+
             return Command::SUCCESS;
         }
 
@@ -65,6 +66,7 @@ class NotifyInDueDateCommand extends Command
         });
 
         $this->info("Sent {$invoices->count()} invoice notification with a due date in {$days} days");
+
         return Command::SUCCESS;
     }
 
@@ -72,18 +74,21 @@ class NotifyInDueDateCommand extends Command
     {
         $days = $this->argument($key);
 
-        if($days === null) {
-            $this->error("Argument days is required. Null given");
+        if ($days === null) {
+            $this->error('Argument days is required. Null given');
+
             return Command::FAILURE;
         }
 
-        if(! is_numeric($days)) {
+        if (!is_numeric($days)) {
             $this->error("Argument days must be an integer. {$days} given.");
+
             return Command::FAILURE;
         }
 
-        if((int) $days < 0) {
-            $this->error("Day cannot be a negative integer");
+        if ((int) $days < 0) {
+            $this->error('Day cannot be a negative integer');
+
             return Command::FAILURE;
         }
 
@@ -97,9 +102,9 @@ class NotifyInDueDateCommand extends Command
         // Add or remove this according to the category if invoice table
         $acceptedStatus = [self::SALES, self::PROGRESS_BILLING, self::SERVICE];
 
-        if(is_array($exclude)) {
-            foreach($exclude as $status) {
-                if(! in_array($status, $acceptedStatus, true)) {
+        if (is_array($exclude)) {
+            foreach ($exclude as $status) {
+                if (!in_array($status, $acceptedStatus, true)) {
                     $sentence = sprintf(
                         "One of the values in exclude is invalid. Use '%s', '%s', and '%s'",
                         self::SALES,
@@ -107,6 +112,7 @@ class NotifyInDueDateCommand extends Command
                         self::SERVICE
                     );
                     $this->error($sentence);
+
                     return Command::FAILURE;
                 }
             }
@@ -114,7 +120,7 @@ class NotifyInDueDateCommand extends Command
             return Command::SUCCESS;
         }
 
-        if(! in_array($exclude, $acceptedStatus)) {
+        if (!in_array($exclude, $acceptedStatus)) {
             $sentence = sprintf(
                 "Value in exclude is invalid. Use '%s', '%s', and '%s'",
                 self::SALES,
@@ -138,12 +144,12 @@ class NotifyInDueDateCommand extends Command
             ->whereDate('due_date', '=', $targetDate)
             ->whereIn('collection_status', [self::PARTIALLY_PAID, self::UNPAID]);
 
-        if($exclude) {
-            if(is_array($exclude)) {
+        if ($exclude) {
+            if (is_array($exclude)) {
                 $invoice->whereNotIn('category', $exclude);
             }
 
-            if(is_string($exclude)) {
+            if (is_string($exclude)) {
                 $invoice->where('category', '!=', $exclude);
             }
         }

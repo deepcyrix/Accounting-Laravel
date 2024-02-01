@@ -341,6 +341,7 @@
   <script src="{{ asset('doi/js/vendors/jquery.repeater.min.js') }}"></script>
   @include('_partials.service-items')
   @include('_partials.modals.customer-project-js')
+  @include('_partials.modals.project-term-js')
   @include('_partials.modals.term-amount-js')
 @endsection
 

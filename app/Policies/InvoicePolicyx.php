@@ -6,7 +6,7 @@ use App\Models\Inflows\Invoice;
 use App\Models\User;
 use Illuminate\Auth\Access\HandlesAuthorization;
 
-class InvoicePolicy
+class InvoicePolicyx
 {
     use HandlesAuthorization;
 

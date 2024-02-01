@@ -1,7 +1,6 @@
 <?php
 
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -353,8 +352,6 @@ function kebize($entity)
 {
     return strtolower(Str::slug(Str::plural($entity), '-'));
 }
-
-
 
 /**
  * @param string $str

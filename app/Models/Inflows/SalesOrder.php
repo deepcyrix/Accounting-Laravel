@@ -67,12 +67,12 @@ class SalesOrder extends Model
 
     public function hasFormFile()
     {
-        return $this->attachments()->whereType('ff')->first() ? true : false;
+        return $this->attachments()->whereType('ff')->exists();
     }
 
     public function getFfUuidAttribute()
     {
-        return $this->attachments()->whereType('ff')->first()?->uuid ?? null;
+        return $this->attachments()->whereType('ff')->first()?->uuid;
     }
 
     public function scopeOrganizationWide($query)

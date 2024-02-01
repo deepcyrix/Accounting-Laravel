@@ -40,7 +40,7 @@
                       <tbody>
                     <tr class="row">
                       <td class="col-3"><label class="form-label mb-0">Project Name:</label></td>
-                      <td class="col">{{ optional($advanceEntry->project)->name }}</td>
+                      <td class="col">{{ $advanceEntry->project?->name }}</td>
                         </tr>
                     <tr class="row">
                       <td class="col-3"><label class="form-label mb-0">Requested By:</label></td>
