@@ -3,9 +3,8 @@
 namespace App\Widgets;
 
 use App\Models\Outflows\ProjectCashAdvance;
-use Arrilot\Widgets\AbstractWidget;
 
-class ProjectCashAdvances extends AbstractWidget
+class ProjectCashAdvances extends AbstractBaseWidget
 {
     /**
      * The configuration array.
@@ -20,27 +19,81 @@ class ProjectCashAdvances extends AbstractWidget
      */
     public function run()
     {
-        $total = ProjectCashAdvance::count();
-        $drafts = ProjectCashAdvance::whereStatus('draft')->count();
-        $submitted = ProjectCashAdvance::whereStatus('submitted')->count();
-        $uploaded = ProjectCashAdvance::whereStatus('uploaded')->count();
-        // $uploadedx = ProjectCashAdvance::attachments()->whereType('ff')->count();
-        $liquidated = ProjectCashAdvance::whereStatus('liquidated')->count();
-        $approved = ProjectCashAdvance::whereStatus('approved')->count();
+        $totalCount = ProjectCashAdvance::organizationWide()->count();
+        $totalAmt = ProjectCashAdvance::organizationWide()->get()->sum('budget_amt');
 
-        $uploadedx = ProjectCashAdvance::with('attachments')->get()
+        $draftCount = ProjectCashAdvance::organizationWide()->whereStatus('draft')->count();
+        $draftAmt = ProjectCashAdvance::organizationWide()->whereStatus('draft')->get()->sum('budget_amt');
+
+        $submittedCount = ProjectCashAdvance::organizationWide()->whereStatus('submitted')->count();
+        $submittedAmt = ProjectCashAdvance::organizationWide()->whereStatus('submitted')->get()->sum('budget_amt');
+
+        $uploadedCount = ProjectCashAdvance::organizationWide()->whereStatus('uploaded')->count();
+        $uploadedAmt = ProjectCashAdvance::organizationWide()->whereStatus('uploaded')->get()->sum('budget_amt');
+
+        $liquidatedCount = ProjectCashAdvance::organizationWide()->whereStatus('liquidated')->count();
+        $liquidatedAmt = ProjectCashAdvance::organizationWide()->whereStatus('liquidated')->get()->sum('budget_amt');
+
+        $approvedCount = ProjectCashAdvance::organizationWide()->whereStatus('approved')->count();
+        $approvedAmt = ProjectCashAdvance::organizationWide()->whereStatus('approved')->get()->sum('budget_amt');
+
+        $uploadedxCount = ProjectCashAdvance::organizationWide()->with('attachments')->get()
             ->loadMorphCount('mediable', [
-                ProjectCashAdvance::class => ['project_cash_advances'],
+                ProjectCashAdvance::class => ['cash_advances'],
             ])->count();
+        $uploadedxAmt = ProjectCashAdvance::organizationWide()->with('attachments')->get()
+            ->loadMorphCount('mediable', [
+                ProjectCashAdvance::class => ['cash_advances'],
+            ])->sum('budget_amt');
+
+        $this->setLayout([
+            [
+                'icon' => 'ti-file-text',
+                'iconbg' => 'bg-blue-lt',
+                'header' => 'Project Cash Advance',
+                'content' => monefy($totalAmt),
+                'subheader' => "{$totalCount} entries"
+            ],
+            [
+                'icon' => 'ti-edit',
+                'iconbg' => 'bg-muted-lt',
+                'header' => 'Draft',
+                'content' => monefy($draftAmt),
+                'subheader' => "{$draftCount} entries"
+            ],
+            [
+                'icon' => 'ti-file-alert',
+                'iconbg' => 'bg-yellow-lt',
+                'header' => 'For Approval',
+                'content' => monefy($submittedAmt),
+                'subheader' => "{$submittedCount} entries"
+            ],
+            [
+                'icon' => 'ti-file-dots',
+                'iconbg' => 'bg-orange-lt',
+                'header' => 'Pending Liquidation',
+                'content' => monefy($liquidatedAmt),
+                'subheader' => "{$liquidatedCount} entries"
+            ],
+            [
+                'icon' => 'ti-file-like',
+                'iconbg' => 'bg-orange-lt',
+                'header' => 'Liquidated',
+                'content' => monefy($liquidatedAmt),
+                'subheader' => "{$liquidatedCount} entries"
+            ],
+            [
+                'icon' => 'ti-file-like',
+                'iconbg' => 'bg-orange-lt',
+                'header' => 'Closed',
+                'content' => monefy($approvedAmt),
+                'subheader' => "{$approvedCount} entries"
+            ],
+        ]);
 
         return view('widgets.project_cash_advances', [
             'config' => $this->config,
-            'total' => $total,
-            'drafts' => $drafts,
-            'submitted' => $submitted,
-            'uploaded' => intval($uploaded) + intval($uploadedx),
-            'liquidated' => $liquidated,
-            'approved' => $approved,
+            'layouts' => $this->getLayout()
         ]);
     }
 }

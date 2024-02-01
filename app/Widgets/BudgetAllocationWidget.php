@@ -3,32 +3,59 @@
 namespace App\Widgets;
 
 use App\Models\Outflows\BudgetAllocation;
-use Arrilot\Widgets\AbstractWidget;
 
-class BudgetAllocationWidget extends AbstractWidget
+class BudgetAllocationWidget extends AbstractBaseWidget
 {
-    /**
-     * The configuration array.
-     *
-     * @var array
-     */
     protected $config = [];
 
-    /**
-     * Treat this method as a controller action.
-     * Return view() or other content to display.
-     */
     public function run()
     {
-        $total = BudgetAllocation::count();
-        $activeCount = BudgetAllocation::whereStatus('active')->count();
-        $processedCount = BudgetAllocation::whereStatus('processed')->count();
+        $totalCount = BudgetAllocation::organizationWide()->count();
+        $totalAmt = BudgetAllocation::organizationWide()->get()->sum('total_amt');
+
+        $draftCount = BudgetAllocation::organizationWide()->whereStatus('draft')->count();
+        $draftAmt = BudgetAllocation::organizationWide()->whereStatus('draft')->get()->sum('total_amt');
+
+        $activeCount = BudgetAllocation::organizationWide()->whereStatus('active')->count();
+        $activeAmt = BudgetAllocation::organizationWide()->whereStatus('active')->get()->sum('total_amt');
+
+        $recievedCount = BudgetAllocation::organizationWide()->whereStatus('processed')->count();
+        $recievedAmt = BudgetAllocation::organizationWide()->whereStatus('processed')->get()->sum('total_amt');
+
+        $this->setLayout([
+            [
+                'icon' => 'ti-file-description',
+                'iconbg' => 'bg-blue-lt',
+                'header' => 'Budget Allocations',
+                'content' => monefy($totalAmt),
+                'subheader' => "{$totalCount} entries"
+            ],
+            [
+                'icon' => 'ti-edit',
+                'iconbg' => 'bg-muted-lt',
+                'header' => 'Draft',
+                'content' => monefy($draftAmt),
+                'subheader' => "{$draftCount} entries"
+            ],
+            [
+                'icon' => 'ti-rotate-clockwise-2',
+                'iconbg' => 'bg-yellow-lt',
+                'header' => 'Ongoing',
+                'content' => monefy($activeAmt),
+                'subheader' => "{$activeCount} entries"
+            ],
+            [
+                'icon' => 'ti-checkbox',
+                'iconbg' => 'bg-teal-lt',
+                'header' => 'Completed',
+                'content' => monefy($recievedAmt),
+                'subheader' => "{$recievedCount} entries"
+            ],
+        ]);
 
         return view('widgets.budget-allocations', [
             'config' => $this->config,
-            'total' => $total,
-            'activeCount' => $activeCount,
-            'processedCount' => $processedCount,
+            'layouts' => $this->getLayout()
         ]);
     }
 }
