@@ -3,37 +3,69 @@
 namespace App\Widgets;
 
 use App\Models\Banking\BankAccount as BankingBankAccount;
-use Arrilot\Widgets\AbstractWidget;
 
-class BankAccount extends AbstractWidget
+class BankAccount extends AbstractBaseWidget
 {
     protected $config = [];
 
     public function run()
     {
-        $total = BankingBankAccount::organizationWide()->count();
-        $active = BankingBankAccount::organizationWide()->active()->count();
-        $inactive = BankingBankAccount::organizationWide()->inactive()->count();
-        $closed = BankingBankAccount::organizationWide()->closed()->count();
+        $currencySymbol = $this->getCurrencySymbol();
 
-        $primaryCurrency = BankingBankAccount::organizationWide()
-            ->whereCurrencyId(auser()->organization?->currency?->id)
-            ->get()
-            ->sum(fn (BankingBankAccount $account) => $account->getLatestEntryAttribute()?->balance);
+        $totalCount = BankingBankAccount::organizationWide()->count();
+        $totalAmt = BankingBankAccount::organizationWide()->get()->sum(function ($bankAccount) {
+            return $bankAccount->latest_entry?->balance ?? 0;
+        });
 
-        $secondaryCurrency = BankingBankAccount::organizationWide()
-            ->whereCurrencyId(auser()->organization?->secondary?->id)
-            ->get()
-            ->sum(fn (BankingBankAccount $account) => $account->getLatestEntryAttribute()?->balance);
+        $activeCount = BankingBankAccount::organizationWide()->active()->count();
+        $activeAmt = BankingBankAccount::organizationWide()->active()->get()->sum(function ($bankAccount) {
+            return $bankAccount->latest_entry?->balance ?? 0;
+        });
+
+        $inactiveCount = BankingBankAccount::organizationWide()->inactive()->count();
+        $inactiveAmt = BankingBankAccount::organizationWide()->inactive()->get()->sum(function ($bankAccount) {
+            return $bankAccount->latest_entry?->balance ?? 0;
+        });
+
+        $closedCount = BankingBankAccount::organizationWide()->closed()->count();
+        $closedAmt = BankingBankAccount::organizationWide()->closed()->get()->sum(function ($bankAccount) {
+            return $bankAccount->latest_entry?->balance ?? 0;
+        });
+
+        $this->setLayout([
+            [
+                'icon' => 'ti-file-text',
+                'iconbg' => 'bg-blue-lt',
+                'header' => 'Bank Account',
+                'content' => monefy($totalAmt, $currencySymbol),
+                'subheader' => "{$totalCount} entries"
+            ],
+            [
+                'icon' => 'ti-square-check',
+                'iconbg' => 'bg-lime-lt',
+                'header' => 'Active',
+                'content' => monefy($activeAmt, $currencySymbol),
+                'subheader' => "{$activeCount} entries"
+            ],
+            [
+                'icon' => 'ti-file-zzz',
+                'iconbg' => 'bg-muted-lt',
+                'header' => 'Inactive',
+                'content' => monefy($inactiveAmt, $currencySymbol),
+                'subheader' => "{$inactiveCount} entries"
+            ],
+            [
+                'icon' => 'ti-circle-off',
+                'iconbg' => 'bg-pink-lt',
+                'header' => 'Closed',
+                'content' => monefy($closedAmt, $currencySymbol),
+                'subheader' => "{$closedCount} entries"
+            ],
+        ]);
 
         return view('widgets.bank_account', [
             'config' => $this->config,
-            'total' => $total,
-            'active' => $active,
-            'inactive' => $inactive,
-            'closed' => $closed,
-            'primary' => $primaryCurrency,
-            'secondary' => $secondaryCurrency,
+            'layouts' => $this->getLayout()
         ]);
     }
 }
