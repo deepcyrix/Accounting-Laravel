@@ -17,6 +17,7 @@
                             <div class="row">
                                 <div class="text-center mb-4">
                                   @include('_layouts.sections.branding.logo')
+                                  bjkfglh;jkl
                                 </div>
                                 <div class="col-12 mb-0 pb-0">
                                     <h3>{{ __('Confirm Password') }}</h3>
