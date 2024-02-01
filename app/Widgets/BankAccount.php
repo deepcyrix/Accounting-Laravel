@@ -48,7 +48,7 @@ class BankAccount extends AbstractBaseWidget
                 'subheader' => "{$activeCount} entries"
             ],
             [
-                'icon' => 'ti-file-zzz',
+                'icon' => 'ti-zzz',
                 'iconbg' => 'bg-muted-lt',
                 'header' => 'Inactive',
                 'content' => monefy($inactiveAmt, $currencySymbol),
