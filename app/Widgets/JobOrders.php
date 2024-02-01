@@ -3,10 +3,9 @@
 namespace App\Widgets;
 
 use App\Models\Inflows\SalesOrder;
-use Arrilot\Widgets\AbstractWidget;
 use Illuminate\Database\Eloquent\Model;
 
-class JobOrders extends AbstractWidget
+class JobOrders extends AbstractBaseWidget
 {
     protected $config = [];
 
@@ -16,30 +15,76 @@ class JobOrders extends AbstractWidget
     {
         $this->model = new SalesOrder();
 
-        $total = SalesOrder::organizationWide()->whereCategory('service')->count();
+        $totalCount = SalesOrder::organizationWide()->whereCategory('service')->count();
+        $totalAmt = SalesOrder::organizationWide()->whereCategory('service')->get()->sum('amt');
 
-        $draftCount = $this->queryStatusCount('Draft');
+        $draftCount = $this->queryStatus('Draft')->count();
+        $draftAmt = $this->queryStatus('Draft')->get()->sum('amount');
 
-        $sentCount = $this->queryStatusCount('Sent to Client');
+        $sentCount = $this->queryStatus('Sent to Client')->count();
+        $sentAmt = $this->queryStatus('Sent to Client')->get()->sum('amount');
 
-        $approveCount = $this->queryStatusCount('Approved by client');
+        $approveCount = $this->queryStatus('Approved by client')->count();
+        $approveAmt = $this->queryStatus('Approved by client')->get()->sum('amount');
 
-        $withInvoiceCount = $this->queryStatusCount('With sales invoice');
+        $withInvoiceCount = $this->queryStatus('With sales invoice')->count();
+        $withInvoiceAmt = $this->queryStatus('With sales invoice')->get()->sum('amount');
 
-        $fulfilledCount = $this->queryStatusCount('Served');
+        $fulfilledCount = $this->queryStatus('Served')->count();
+        $fulfilledAmt = $this->queryStatus('Served')->get()->sum('amount');
+
+        $this->setLayout([
+            [
+                'icon' => 'ti-file-description',
+                'iconbg' => 'bg-blue-lt',
+                'header' => 'Job Orders',
+                'content' => monefy($totalAmt),
+                'subheader' => "{$totalCount} entries"
+            ],
+            [
+                'icon' => 'ti-file-description',
+                'iconbg' => 'bg-muted-lt',
+                'header' => 'Draft',
+                'content' => monefy($draftAmt),
+                'subheader' => "{$draftCount} entries"
+            ],
+            [
+                'icon' => 'ti-send',
+                'iconbg' => 'bg-cyan-lt',
+                'header' => 'Sent to Client',
+                'content' => monefy($sentAmt),
+                'subheader' => "{$sentCount} entries"
+            ],
+            [
+                'icon' => 'ti-user-check',
+                'iconbg' => 'bg-lime-lt',
+                'header' => 'Approved by Client',
+                'content' => monefy($approveAmt),
+                'subheader' => "{$approveCount} entries"
+            ],
+            [
+                'icon' => 'ti-files',
+                'iconbg' => 'bg-azure-lt',
+                'header' => 'With Invoice',
+                'content' => monefy($withInvoiceAmt),
+                'subheader' => "{$withInvoiceCount} entries"
+            ],
+            [
+                'icon' => 'ti-checkbox',
+                'iconbg' => 'bg-teal-lt',
+                'header' => 'Served',
+                'content' => monefy($fulfilledAmt),
+                'subheader' => "{$fulfilledCount} entries"
+            ],
+        ]);
 
         return view('widgets.job_orders', [
             'config' => $this->config,
-            'total' => $total,
-            'draftCount' => $draftCount,
-            'sentCount' => $sentCount,
-            'approveCount' => $approveCount,
-            'withInvoiceCount' => $withInvoiceCount,
-            'fulfilledCount' => $fulfilledCount,
+            'layouts' => $this->getLayout()
         ]);
     }
 
-    public function queryStatusCount(string $statusName): int
+    public function queryStatus(string $statusName)
     {
         return SalesOrder::organizationWide()->whereCategory('service')
             ->whereHas('statusFlags', function ($q) use ($statusName) {
@@ -50,6 +95,6 @@ class JobOrders extends AbstractWidget
                             ->whereColumn('flaggable_id', $this->model->getTable() . '.' . $this->model->getKeyName())
                             ->where('status_flags.flaggable_type', $this->model->getMorphClass());
                     });
-            })->count();
+            });
     }
 }
