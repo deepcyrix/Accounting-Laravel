@@ -1,6 +1,6 @@
 @extends('_layouts.'.userside())
 
-@section('title', 'Fund Transactions ('. $fundAcct->category .')')
+@section('title', 'Fund Transactions - '. ucfirst($fundAcct->category))
 
 @section('vendor-styles')
 <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
@@ -219,17 +219,6 @@
       // == END
       // ======================================================================== -->
 
-    {{-- <div class="dip-link col-md-6 mb-3 d-flex align-items-stretch">
-      <div class="card dip-item w-100">
-        <div class="card-body d-flex flex-column">
-          <div class="my-2 d-flex align-items-center">
-            <a href="" id="view-bs-files" class="text-blue fw-bold my-auto" data-bs-toggle="modal" data-bs-target="#bs-files-list" style="font-size: 0.89rem">
-              <i class="ti ti-eye me-2"></i>View All Fund Statement Attachments
-            </a>
-          </div>
-        </div>
-      </div>
-    </div> --}}
     <div class="col-sm-12 mb-3">
       <div class="card">
         <div class="card-body">
@@ -242,7 +231,6 @@
                     @php
                       $addString = str_contains(url()->full(), '?') ? '&perPage=' : '?perPage='
                     @endphp
-                    {{-- @dd(url()->full() . $addString, $addString); --}}
                     <a class="dropdown-item" href="{{ url()->full() . $addString }}10" @selected(request('perPage', 20) == 10)>10</a>
                     <a class="dropdown-item" href="{{ url()->full() . $addString }}20" @selected(request('perPage', 20) == 20)>20</a>
                     <a class="dropdown-item" href="{{ url()->full() . $addString }}50" @selected(request('perPage', 20) == 50)>50</a>
@@ -252,22 +240,11 @@
                 <button type="button" class="btn btn-outline-primary mx-1" id="filter-btn">
                   <i class="ti ti-filter icon me-0"></i>
                 </button>
-                {{-- @can('export fund-transactions')
-                  <a data-bs-toggle="modal" data-bs-target="#entity-export" class="btn btn-outline-primary mx-1">
-                    <i class="ti ti-database-export me-1"></i> Export
-                  </a>
-                @endcan
-                @can('import fund-transactions')
-                  <a data-bs-toggle="modal" data-bs-target="#entity-import" class="btn btn-outline-primary mx-1">
-                    <i class="ti ti-database-import me-1"></i> Import
-                  </a>
-                @endcan --}}
 
               </div>
             </div>
             <div class="col">
               <div class="d-flex justify-content-lg-end mb-1">
-                {{-- @include('_partials.forms.search', ['retains_query' => true]) --}}
 
                 {{-- START OF SEARCH COMPONENT --}}
                 <div class="search-categories">
@@ -291,15 +268,9 @@
                     <i class="ti ti-plus me-1"></i> Create Entry
                   </button>
                   <div class="dropdown-menu dropdown-menu-end">
-                    <!-- <a class="dropdown-item store-record  " data-bs-toggle="offcanvas" href="#addFundTrans" onclick="toggleDeposit()" role="button" aria-controls="#addFundTrans">
-                      <i class="ti ti-chart-arrows-vertical me-2"></i> Replenishment
-                    </a> -->
                     <a href="#" class="dropdown-item store-record" data-bs-toggle="modal" data-bs-target="#addFundTrans" onclick="toggleDeposit()">
                       <i class="ti ti-chart-arrows-vertical me-2"></i> Replenishment
                     </a>
-                    <!-- <a class="dropdown-item store-record" data-bs-toggle="offcanvas" href="#addFundTrans" onclick="toggleWithdrawal()" role="button" aria-controls="#addFundTrans" id="withdrawal-link">
-                      <i class="ti ti-chart-arrows me-2"></i> Expenses
-                    </a> -->
                     <a href="#" class="dropdown-item store-record" data-bs-toggle="modal" data-bs-target="#addFundTrans" onclick="toggleWithdrawal()">
                       <i class="ti ti-chart-arrows me-2"></i> Expenses
                     </a>
@@ -315,31 +286,6 @@
                     <a class="dropdown-item" data-bs-target="#batch-delete" data-bs-toggle="modal">
                       <i class="ti ti-trash me-2"></i> Delete Selected
                     </a>
-                    {{-- <a
-                      class="dropdown-item"
-                      data-bs-target="#datePeriod"
-                      data-bs-toggle="modal"
-                      data-id="`+ fundAcctId +`"
-                      id="datePeriod_btn"
-                      >
-                      <i class="ti ti-calendar-plus me-2"></i> Upload by Date Period
-                    </a> --}}
-                    {{-- <a
-                      class="dropdown-item"
-                      data-bs-target="#bulk-export"
-                      data-bs-toggle="modal"
-                      id="export_btn"
-                      >
-                      <i class="ti ti-file-export me-2"></i> Export as xlxs
-                    </a>
-                    <a
-                      class="dropdown-item"
-                      data-bs-target="#bulk-export-to-pdf"
-                      data-bs-toggle="modal"
-                      id="export_to_pdf_btn"
-                      >
-                      <i class="ti ti-file-export me-2"></i> Export as PDF
-                    </a> --}}
                   </div>
                 </div>
                 @endcan
@@ -355,84 +301,6 @@
 @endsection
 
 @section('offcanvas')
-<!-- <div class="offcanvas offcanvas-end" tabindex="-1" id="addFundTrans" aria-labelledby="addFundTransLabel">
-  <div class="offcanvas-header">
-    <h2 class="offcanvas-title" id="addFundTransLabel">Add Fund Transaction</h2>
-    <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
-  </div>
-  <div class="offcanvas-body">
-    <form action="" id="update-form" method="POST" enctype="multipart/form-data">
-      @csrf
-      @method('PATCH')
-      <input type="hidden" name="fund_account_id" id="account_id" value="{{ $fundAcct->id }}">
-    <div>
-      <input type="hidden" name="txntype" id="txntype">
-      <div class="mb-3">
-        <label class="form-label">Fund Code</label>
-        <h4 class="fund_filter">{{ $fundAcct->fund_filter }}</h4>
-      </div>
-      <div class="mb-3">
-        <label class="form-label required">Transaction Date</label>
-        <div class="row mx-1">
-            <input type="date" class="form-control
-            @error('date') is-invalid @enderror"
-            name="date"
-            id="date"
-            required value="{{ date('Y-m-d') }}"
-            data-bind='value: date'>
-        </div>
-      </div>
-      <div class="mb-3">
-        <label class="form-label required">Description</label>
-         <textarea class="form-control" name="desc" rows="2" placeholder="Description"></textarea>
-      </div>
-      <div class="mb-3" id="withdrawal-div" style="display: none;">
-        <label class="form-label required">Expenses</label>
-        <input type="text" id="withdrawal-field" step="0.01" data-bind='value: withdrawal' class="maskedInput form-control" placeholder="Withdrawal" data-hidden-input="amount_withdrawal">
-        <input type="hidden" id="amount_withdrawal" name="withdrawal" />
-      </div>
-      <div class="mb-3" id="deposit-div" style="display: none;">
-        <label class="form-label required">Replenishment</label>
-        <input type="text" id="deposit-field" step="0.01" data-bind='value: deposit' class="maskedInput form-control" placeholder="Replenishment" data-hidden-input="amount_deposit">
-        <input type="hidden" id="amount_deposit" name="deposit" />
-      </div>
-      <div class="mb-3">
-        <label class="form-label required">Balance</label>
-        <input type="text" step="0.01" id="balance-field" class="maskedInput form-control" placeholder="Balance" data-hidden-input="amount_balance" required>
-        <input type="hidden" id="amount_balance" name="balance" data-bind='value: balance' />
-      </div>
-      <div class="mb-3">
-        <label class="form-label">Remarks</label>
-         <textarea class="form-control" name="remarks" rows="2" placeholder="Remarks"></textarea>
-      </div>
-      <div class="mb-3">
-        <label class="form-label">Reference ID</label>
-        <input type="text" class="form-control" name="reference" placeholder="Reference ID">
-      </div>
-      <div class="mb-3">
-        <label class="form-label">Source Document</label>
-          <input type="file" class="form-control" name="source_doc[]" multiple max="5">
-      </div>
-      <div class="mb-3">
-        <label class="form-label">VAT Input</label>
-        <input type="number" step="0.01" class="form-control" name="vat_input" placeholder="VAT Input">
-      </div>
-      <div class="mb-5">
-        <label class="form-label">VAT Output</label>
-        <input type="number" step="0.01" class="form-control" name="vat_output" placeholder="VAT Output">
-      </div>
-    </div>
-    <div class="d-flex align-items-end my-3">
-        <button type="submit" class="btn btn-primary me-2">
-        Save
-        </button>
-        <a href="#" class="btn btn-light me-2"  data-bs-dismiss="modal">
-        Cancel
-      </a>
-    </div>
-    </form>
-  </div>
-</div> -->
 <div class="modal modal-right fade" id="addFundTrans" tabindex="-1" role="dialog" aria-hidden="true">
   <div class="modal-dialog">
     <div class="modal-content">
@@ -521,7 +389,7 @@
             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
           </div>
         </form>
-      </div>   
+      </div>
     </div>
   </div>
 </div>
@@ -1023,8 +891,6 @@
         $('input[name="date"]').val(data.formattedDate).trigger('input');
         $('textarea[name="desc"]').val(data.desc);
 
-        // $('#balance-field').val(data.balance);
-        // updateMaskedInput($('#balance-field'));
         $('textarea[name="remarks"]').val(data.remarks);
         $('input[name="vat_input"]').val(data.vat_input);
         $('input[name="vat_output"]').val(data.vat_output);
@@ -1199,7 +1065,7 @@
                   <i class="ti ti-alert-circle icon"></i>
                 </div>
                 <div id="error-msg" class="error-msg">
-                  Please upload less than 5MB                
+                  Please upload less than 5MB
                 </div>
                 </div>
                 <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
@@ -1416,7 +1282,6 @@
           momentEnd = moment().endOf('month').format('YYYY-MM-DD');
       }
 
-      // $('#sel_txn_daterange').daterangepicker();
       $('#sel_txn_daterange').daterangepicker({
         startDate: moment(momentStart, "YYYY-MM-DD"),
         endDate: moment(momentEnd, "YYYY-MM-DD")

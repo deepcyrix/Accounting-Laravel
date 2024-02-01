@@ -29,7 +29,7 @@ class MatchingInvoiceQuantities implements Rule
             ->skip($invoiceCount)
             ->first();
 
-        $expectedQty = $invoiceItem->qty;
+        $expectedQty = $invoiceItem?->qty ?? 0;
 
         return $expectedQty === $expectedPercentage;
     }
