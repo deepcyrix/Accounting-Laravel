@@ -79,7 +79,7 @@ class PaymentRequest extends Model
 
     public function hasFormFile()
     {
-        return $this->attachments()->whereType('ff')->first() ? true : false;
+        return $this->attachments()->whereType('ff')->exists();
     }
 
     public function hasVoucherFile()
@@ -116,7 +116,7 @@ class PaymentRequest extends Model
 
     public function hasWtFile()
     {
-        return $this->attachments()->whereRemarks('wt_doc')->first() ? true : false;
+        return $this->attachments()->whereRemarks('wt_doc')->exists();
     }
 
     public function getWtFile()
@@ -131,7 +131,7 @@ class PaymentRequest extends Model
 
     public function hasEWtFile()
     {
-        return $this->attachments()->whereRemarks('ewt_doc')->first() ? true : false;
+        return $this->attachments()->whereRemarks('ewt_doc')->exists();
     }
 
     public function getEwtFile()

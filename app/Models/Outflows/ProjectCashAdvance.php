@@ -91,7 +91,7 @@ class ProjectCashAdvance extends Model
 
     public function hasFormFile()
     {
-        return (bool) $this->attachments()->whereType('ff')->first();
+        return $this->attachments()->whereType('ff')->exists();
     }
 
     public function getCashAdvanceEntryAttribute()

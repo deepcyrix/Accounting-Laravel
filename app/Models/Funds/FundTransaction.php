@@ -97,7 +97,7 @@ class FundTransaction extends Model
 
     public function hasSourceDoc()
     {
-        return $this->attachments()->whereType('ff')->first() ? true : false;
+        return $this->attachments()->whereType('ff')->exists();
     }
 
     public function getPreviousBalanceAttribute()
