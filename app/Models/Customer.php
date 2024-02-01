@@ -69,11 +69,7 @@ class Customer extends Model
 
     public function getEntryAttribute()
     {
-        if ($this->company_name) {
-            return $this->company_name;
-        } else {
-            return $this->first_name . ' ' . $this->last_name;
-        }
+        return $this->company_name ?? ($this->first_name . ' ' . $this->last_name);
     }
 
     public function getAddressIdAttribute()
@@ -151,7 +147,7 @@ class Customer extends Model
         parent::boot();
         static::creating(function ($model) {
             $num = self::withTrashed()->whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
-            $model->code = date('ymd') . str_pad($num, 6, '0', STR_PAD_LEFT);
+            $model->code = 'CS'. date('ymd') . str_pad($num, 6, '0', STR_PAD_LEFT);
             $model->organization_id = auser() ? auser()->active_organization_id : 1;
         });
     }

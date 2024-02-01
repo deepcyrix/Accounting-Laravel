@@ -68,11 +68,7 @@ class Vendor extends Model
 
     public function getEntryAttribute()
     {
-        if ($this->company_name) {
-            return $this->company_name;
-        } else {
-            return $this->first_name . ' ' . $this->last_name;
-        }
+        return $this->company_name ?? ($this->first_name . ' ' . $this->last_name);
     }
 
     public function getAddressIdAttribute()
