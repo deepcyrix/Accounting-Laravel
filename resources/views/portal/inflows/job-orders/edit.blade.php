@@ -41,10 +41,10 @@
                       <table class="table">
                         <tbody>
                           <tr>
-                            <td class="col-3 trlabel no-bb ps-2">Customer:<x-req /></td>
+                            <td class="col-3 trlabel no-bb ps-2">Project:<x-req /></td>
                             <td class="col-9 p-1 no-bb">
                               <div class="position-relative">
-                                @include('_partials.forms.fields.customers-dropdown')
+                                  @include('_partials.forms.fields.projects-dropdown')
                                 <div class="position-absolute top-50 start-50 translate-middle d-none" id="select-loader">
                                   <div class="spinner-border" role="status"></div>
                                 </div>
@@ -52,10 +52,10 @@
                             </td>
                           </tr>
                           <tr>
-                            <td class="col-3 trlabel no-bb ps-2">Project:<x-req /></td>
+                            <td class="col-3 trlabel no-bb ps-2">Customer:<x-req /></td>
                             <td class="col-9 p-1 no-bb">
                               <div class="position-relative">
-                                  @include('_partials.forms.fields.projects-dropdown')
+                                @include('_partials.forms.fields.customers-dropdown')
                                 <div class="position-absolute top-50 start-50 translate-middle d-none" id="select-loader">
                                   <div class="spinner-border" role="status"></div>
                                 </div>
