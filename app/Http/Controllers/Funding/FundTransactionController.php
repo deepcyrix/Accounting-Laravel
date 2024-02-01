@@ -37,7 +37,7 @@ class FundTransactionController extends Controller
             ['link' => '/', 'name'=>'Home'],
             ['name' => $organization->name],
             ['link' => route(userside() . '.fund-accounts.index'), 'name' => 'Funds Accounts'],
-            ['name' => $fundAcct?->fund_filter],
+            ['name' => $fundAcct?->code],
         ];
 
         $fundAcctId = $fundAcct->id;
