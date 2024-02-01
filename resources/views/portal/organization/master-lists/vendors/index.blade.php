@@ -33,7 +33,7 @@
                 @can('create vendors')
                   <a class="store-vendor btn btn-primary store-record me-2" data-bs-toggle="modal" data-bs-target="#modal-vendor-create"
                   href="#">
-                    <i class="ti ti-tag icon"></i>
+                    <i class="ti ti-plus icon"></i>
                     New
                   </a>
                 @endcan
@@ -67,27 +67,37 @@
 <input type="hidden" id="hidden-city">
 
 <div class="modal modal-blur fade" id="entity-import" tabindex="-1" role="dialog" aria-hidden="true">
-  <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
+  <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
     <form id="batch-approve-form" action="{{ route('portal.master-lists.import') }}" method="POST" enctype="multipart/form-data">
     @csrf
       <div class="modal-content">
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         <div class="modal-status bg-primary"></div>
-        <div class="modal-body text-center py-4">
-          <!-- Download SVG icon from http://tabler-icons.io/i/alert-triangle -->
-          <svg xmlns="http://www.w3.org/2000/svg" class="icon mb-2 text-primary icon-lg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-            <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-            <path d="M14 3v4a1 1 0 0 0 1 1h4"></path>
-            <path d="M5 13v-8a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2h-5.5m-9.5 -2h7m-3 -3l3 3l-3 3"></path>
-         </svg>
-          <h3>Import a xlsx format file.</h3>
-          <div class="modal-body">
-            <div class="input-group custom-file-button">
-              <label class="input-group-text" for="inputGroupFile"><i class="ti ti-cloud-upload icon"></i></label>
-              <input type="file" class="form-control" name="importfile" id="inputGroupFile">
+        <div class="modal-body text-center py-3">
+          <h3 class="text-start mt-1">Import to Vendor </h4>  
+          <div class="modal-body py-0 mt-3">
+            <h4 class="text-start">Import Guidelines:</h4>
+            <div class="d-flex guide-1 text-start mt-3">
+              <span class="me-1">1.</span>
+              <span>Ensure that your import file adheres to the correct format. To assist you, you may download our sample import file for comparison or directly input your data into the provided template.</span>
             </div>
-            <small class="text-muted form-text">Please upload file less than 25 MB.</small>
-        </div>
+            <div class="alert alert-important bg-warning-lt mt-3">
+              <div class="d-flex">
+                <div class="me-1">
+                <i class="ti ti-alert-triangle icon text-yellow"></i>
+                </div>
+                <div class="text-start text-muted">
+                  Note: If the import file is in incorrect format, it may result in data corruption or processing errors, leading to inaccurate information in your account.
+                </div>
+              </div>
+            </div>
+            <a class="btn btn-primary w-50 my-3" href="{{ asset('doi/import-templates/Sample-Vendor-Template.xlsx') }}" download="Sample-Vendor-Template.xlsx">Download Template</a>
+            <div class="input-group custom-file-button py-3 px-4">
+              <label class="input-group-text" for="inputGroupFile"><i class="ti ti-cloud-upload icon"></i></label>
+              <input type="file" class="form-control rounded-end" name="importfile" id="inputGroupFile">
+              <small class="text-muted form-text text-center w-100">Please upload a file less than 30 MB. Supported File Formats: XLS, XLSX</small>
+            </div>
+          </div>
         </div>
         <div class="modal-footer">
           <div class="w-100">
