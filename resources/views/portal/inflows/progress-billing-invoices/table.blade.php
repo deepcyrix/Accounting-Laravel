@@ -23,9 +23,9 @@
           </td>
           <td class="text-primary">
             @if($item->deleted_at)
-            INV{{ $item->code }}
+            {{ $item->code }}
             @else
-            <a class="show-record" href="{{ route('portal.progress-billing-invoices.show',encrypt($item->code)) }}">INV{{ $item->code }}</a>
+            <a class="show-record" href="{{ route('portal.progress-billing-invoices.show',encrypt($item->code)) }}">{{ $item->code }}</a>
             @endif
           </td>
           <td class="text-start">

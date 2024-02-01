@@ -293,8 +293,13 @@ class Invoice extends Model
         parent::boot();
 
         static::creating(function ($model) {
+            $categoryMap = [
+                'sales' => 'SLI',
+                'service' => 'SVI',
+                'progress-billing' => 'PBI'
+            ];
             $num = self::withTrashed()->whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
-            $model->code = date('ymd') . str_pad($num, 6, '0', STR_PAD_LEFT);
+            $model->code = $categoryMap[$model->category] . date('ymd') . str_pad($num, 6, '0', STR_PAD_LEFT);
         });
 
         //observer for model after soft deleting will also delete the child related data
