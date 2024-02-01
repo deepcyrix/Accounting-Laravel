@@ -3,62 +3,126 @@
 namespace App\Widgets;
 
 use App\Models\Outflows\PaymentRequest;
-use Arrilot\Widgets\AbstractWidget;
+use Illuminate\Database\Eloquent\Model;
 
-class PaymentRequests extends AbstractWidget
+class PaymentRequests extends AbstractBaseWidget
 {
-    /**
-     * The configuration array.
-     *
-     * @var array
-     */
     protected $config = [];
 
-    /**
-     * Treat this method as a controller action.
-     * Return view() or other content to display.
-     */
+    protected Model $model;
+
     public function run()
     {
-        $total = PaymentRequest::organizationWide()->count();
-        $draftCount = PaymentRequest::whereHas('statusFlags', function ($query) {
-            $query->where('name', 'Draft');
-        })->count();
+        $this->model = new PaymentRequest();
+        $totalCount = PaymentRequest::organizationWide()->count();
+        $totalAmt = PaymentRequest::organizationWide()->get()->sum('total_amt');
 
-        $printingCount = PaymentRequest::organizationWide()
-            ->whereHas('statusFlags', function ($query) {
-                $query->where('name', 'For Printing');
-            })->count();
+        $draftCount = $this->queryStatusCount('Draft');
+        $draftAmt = $this->queryStatusCount('Draft');
 
-        $approveCount = PaymentRequest::organizationWide()
-            ->whereHas('statusFlags', function ($query) {
-                $query->where('name', 'Approved/Uploaded PDF');
-            })->count();
+        $printingCount = $this->queryStatusCount('For Printing');
+        $printingAmt = $this->queryStatusAmt('For Printing');
 
-        $closedCount = PaymentRequest::organizationWide()
-            ->whereHas('statusFlags', function ($query) {
-                $query->where('name', 'Closed');
-            })->count();
+        $approveCount = $this->queryStatusCount('Approved/Uploaded PDF');
+        $approveAmt = $this->queryStatusAmt('Approved/Uploaded PDF');
 
-        $reviewedCount = PaymentRequest::organizationWide()
-            ->whereHas('statusFlags', function ($query) {
-                $query->where('name', 'Document Reviewed');
-            })->count();
+        $closedCount = $this->queryStatusCount('Closed');
+        $closedAmt = $this->queryStatusAmt('Closed');
 
-        $withEwtCount = PaymentRequest::organizationWide()
-            ->whereHas('statusFlags', function ($query) {
-                $query->where('name', 'EWT File Uploaded');
-            })->count();
+        $reviewedCount = $this->queryStatusCount('Document Reviewed');
+        $reviewedAmt = $this->queryStatusAmt('Document Reviewed');
+
+        $withEwtCount = $this->queryStatusCount('EWT File Uploaded');
+        $withEwtAmt = $this->queryStatusAmt('EWT File Uploaded');
+
+
+        $this->setLayout([
+            [
+                'icon' => 'ti-file-description',
+                'iconbg' => 'bg-blue-lt',
+                'header' => 'Payment Requests',
+                'content' => monefy($totalAmt),
+                'subheader' => "{$totalCount} entries"
+            ],
+            [
+                'icon' => 'ti-edit',
+                'iconbg' => 'bg-muted-lt',
+                'header' => 'Draft',
+                'content' => monefy($draftAmt),
+                'subheader' => "{$draftCount} entries"
+            ],
+            [
+                'icon' => 'ti-file-alert',
+                'iconbg' => 'bg-yellow-lt',
+                'header' => 'For Approval',
+                'content' => monefy($printingAmt),
+                'subheader' => "{$printingCount} entries"
+            ],
+            [
+                'icon' => 'ti-file-like',
+                'iconbg' => 'bg-lime-lt',
+                'header' => 'Approved',
+                'content' => monefy($approveAmt),
+                'subheader' => "{$approveCount} entries"
+            ],
+            [
+                'icon' => 'ti-file-check',
+                'iconbg' => 'bg-teal-lt',
+                'header' => 'Closed',
+                'content' => monefy($closedAmt),
+                'subheader' => "{$closedCount} entries"
+            ],
+        ]);
+
+        $deepLayouts = [
+            [
+                'icon' => 'ti-file-check',
+                'iconbg' => 'bg-teal-lt',
+                'header' => 'Doc Reviewed',
+                'content' => monefy($reviewedAmt),
+                'subheader' => "{$reviewedCount} entries"
+            ],
+            [
+                'icon' => 'ti-file-check',
+                'iconbg' => 'bg-teal-lt',
+                'header' => 'With EWT File',
+                'content' => monefy($withEwtAmt),
+                'subheader' => "{$withEwtCount} entries"
+            ],
+        ];
 
         return view('widgets.payment_requests', [
             'config' => $this->config,
-            'total' => $total,
-            'draftCount' => $draftCount,
-            'printingCount' => $printingCount,
-            'approveCount' => $approveCount,
-            'closedCount' => $closedCount,
-            'reviewedCount' => $reviewedCount,
-            'withEwtCount' => $withEwtCount,
+            'layouts' => $this->getLayout(),
+            'deepLayouts' => $deepLayouts
         ]);
+    }
+
+    protected function queryStatusCount($statusName): int
+    {
+        return PaymentRequest::organizationWide()
+            ->whereHas('statusFlags', function ($q) use ($statusName) {
+                $q->where('name', $statusName)
+                    ->where('id', function ($q) {
+                        $q->selectRaw('MAX(id)')
+                            ->from('status_flags')
+                            ->whereColumn('flaggable_id', $this->model->getTable() . '.' . $this->model->getKeyName())
+                            ->where('status_flags.flaggable_type', $this->model->getMorphClass());
+                    });
+            })->count();
+    }
+
+    protected function queryStatusAmt($statusName): int
+    {
+        return PaymentRequest::organizationWide()
+            ->whereHas('statusFlags', function ($q) use ($statusName) {
+                $q->where('name', $statusName)
+                    ->where('id', function ($q) {
+                        $q->selectRaw('MAX(id)')
+                            ->from('status_flags')
+                            ->whereColumn('flaggable_id', $this->model->getTable() . '.' . $this->model->getKeyName())
+                            ->where('status_flags.flaggable_type', $this->model->getMorphClass());
+                    });
+            })->get()->sum('total_amt');
     }
 }

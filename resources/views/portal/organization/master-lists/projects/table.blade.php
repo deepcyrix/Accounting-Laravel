@@ -22,7 +22,7 @@
           </td>
           <td>
             <a href="{{ route('portal.projects.show', encrypt($record->code)) }}">
-              PRJ{{ $record->code }}
+              {{ $record->code }}
             </a>
           </td>
           <td>{{ $record->name }}</td>

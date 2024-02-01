@@ -20,9 +20,9 @@
           </td>
           <td class="text-primary">
             @if($jo->deleted_at)
-            JO{{ $jo->code }}
+            {{ $jo->code }}
             @else
-            <a class="show-record" href="{{ route('portal.job-orders.show', encrypt($jo->code)) }}">JO{{ $jo->code }}</a>
+            <a class="show-record" href="{{ route('portal.job-orders.show', encrypt($jo->code)) }}">{{ $jo->code }}</a>
             @endif
           </td>
           <td>

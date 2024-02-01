@@ -32,7 +32,10 @@
                 @include('_partials.displays.customer-info', ['customer' => $order->customer])
                 <div class="invoice-info px-4" style="margin-top:-6px;">
                   <span class="fw-bold form-title">SALES ORDER</span>
-                  <p id="form-control-no" class="subtitle mb-2"><strong>SO#{{ $order->code }}</strong></p>
+                  <div class="mb-2">
+                    <span class="me-1">ID:</span>
+                    <span id="form-control-no"><strong>{{ $order->code }}</strong></span>
+                  </div>
                   <div class="mb-2">
                     <span class="me-1">Date Issued:</span>
                     <span class="fw-semibold">{{ date('M d, Y', strtotime($order->date)) }}</span>
@@ -204,7 +207,9 @@
               'model' => $order
             ])
 
-            @include('_particles.print-doc')
+            @can('print sales-orders')
+              @include('_particles.print-doc')
+            @endcan
             @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Sales Order'])
           </div>
         </div>

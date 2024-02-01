@@ -313,6 +313,7 @@ class BankAccountController extends Controller
         $ba->save();
 
         $msg = 'Bank account ' . $ba->bank_filter . ' has been reactivated.';
+
         return redirect()->route(userside() . '.bank-accounts.index')
             ->withSuccess($msg);
     }
@@ -325,6 +326,7 @@ class BankAccountController extends Controller
         $ba->save();
 
         $msg = 'Bank account ' . $ba->bank_filter . ' has been set to inactive.';
+
         return redirect()->route(userside() . '.bank-accounts.index')
             ->withSuccess($msg);
     }
@@ -337,6 +339,7 @@ class BankAccountController extends Controller
         $ba->save();
 
         $msg = 'Bank account ' . $ba->bank_filter . ' has been set to closed.';
+
         return redirect()->route(userside() . '.bank-accounts.index')
             ->withSuccess($msg);
     }

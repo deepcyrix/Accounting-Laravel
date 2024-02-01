@@ -5,13 +5,13 @@ namespace App\Providers;
 use App\Policies\AgingReportPolicy;
 use App\Policies\ArcReportPolicy;
 use App\Policies\CashPositionPolicy;
-use App\Policies\OverpaymentPolicy;
-use App\Policies\RollingCashPolicy;
-use App\Policies\SalesOrderPolicy;
 use App\Policies\JobOrderPolicy;
-use App\Policies\SalesInvoicePolicy;
-use App\Policies\ServiceInvoicePolicy;
+use App\Policies\OverpaymentPolicy;
 use App\Policies\ProgressBillingInvoicePolicy;
+use App\Policies\RollingCashPolicy;
+use App\Policies\SalesInvoicePolicy;
+use App\Policies\SalesOrderPolicy;
+use App\Policies\ServiceInvoicePolicy;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
 use Illuminate\Support\Facades\Gate;
 
@@ -46,7 +46,7 @@ class AuthServiceProvider extends ServiceProvider
         // Automatically finding the Policies
         Gate::guessPolicyNamesUsing(function ($modelClass) {
             // dd($modelClass);
-            if($modelClass != 'App\Models\Inflows\Invoice') {
+            if ($modelClass != 'App\Models\Inflows\Invoice') {
                 return 'App\\Policies\\' . class_basename($modelClass) . 'Policy';
             }
         });

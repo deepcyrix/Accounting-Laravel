@@ -60,7 +60,7 @@
                 <div class="d-flex">
                   <label class="form-label ms-2 me-3">To:</label>
                   <div class="col">
-                    <strong>{{ strtoupper(optional($voucher->payee)->entry) }}</strong>
+                    <strong>{{ strtoupper($voucher->payee?->entry) }}</strong>
                   </div>
                 </div>
               </div>
@@ -184,7 +184,9 @@
           'model' => $voucher
         ])
 
-        @include('_particles.print-doc')
+        @can('print petty-cash-vouchers')
+          @include('_particles.print-doc')
+        @endcan
         @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Petty Cash Voucher'])
       </div>
     </div>

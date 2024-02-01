@@ -74,7 +74,7 @@ class CashAdvance extends Model
 
     public function hasFormFile()
     {
-        return $this->attachments()->whereType('ff')->first() ? true : false;
+        return $this->attachments()->whereType('ff')->exists();
     }
 
     public function getCashAdvanceEntryAttribute()
@@ -84,7 +84,7 @@ class CashAdvance extends Model
 
     public function getFfUuidAttribute()
     {
-        return $this->attachments()->whereType('ff')->first()->uuid;
+        return $this->attachments()->whereType('ff')->first()?->uuid;
     }
 
     public function scopeOrganizationWide($query)
@@ -148,7 +148,7 @@ class CashAdvance extends Model
 
         static::creating(function ($model) {
             $num = self::withTrashed()->whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
-            $model->code = date('ymd') . str_pad($num, 6, '0', STR_PAD_LEFT);
+            $model->code = 'CA' . date('ymd') . str_pad($num, 6, '0', STR_PAD_LEFT);
         });
 
         static::deleting(function ($model) {

@@ -37,7 +37,7 @@ class ExcelController extends Controller
                             'Region' => $record->region ?? null,
                             'Country' => $record->country ?? null,
                             'Zip' => $record->zip ?? null,
-                            'Default' => $record->is_active == 1 ? 'yes' : 'no',
+                            'Set As Default Address(yes or no)' => $record->is_active == 1 ? 'yes' : 'no',
                             // 'Address' => $record->activeAddress()->entry ?? null,
                             'Organization' => $customer->organization->name ?? null,
                         ];
@@ -61,7 +61,7 @@ class ExcelController extends Controller
                         'Region' => $customer->activeAddress()->region ?? null,
                         'Country' => $customer->activeAddress()->country ?? null,
                         'Zip' => $customer->activeAddress()->zip ?? null,
-                        'Default' => 'no',
+                        'Set As Default Address(yes or no)' => 'no',
                         'Organization' => $customer->organization->name ?? null,
                     ];
                     $list->push($record1);
@@ -99,7 +99,7 @@ class ExcelController extends Controller
                             'Region' => $record->region ?? null,
                             'Country' => $record->country ?? null,
                             'Zip' => $record->zip ?? null,
-                            'Default' => $record->is_active == 1 ? 'yes' : 'no',
+                            'Set As Default Address(yes or no)' => $record->is_active == 1 ? 'yes' : 'no',
                             'Organization' => $vendor->organization->name ?? null,
                         ];
                         $list->push($record1);
@@ -122,7 +122,7 @@ class ExcelController extends Controller
                         'Region' => $vendor->activeAddress()->region ?? null,
                         'Country' => $vendor->activeAddress()->country ?? null,
                         'Zip' => $vendor->activeAddress()->zip ?? null,
-                        'Default' => 'no',
+                        'Set As Default Address(yes or no)' => 'no',
                         'Organization' => $vendor->organization->name ?? null,
                     ];
                     $list->push($record1);

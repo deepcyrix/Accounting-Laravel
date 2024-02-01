@@ -18,6 +18,7 @@ class CheckTypeUser
     public function handle(Request $request, Closure $next, String $role)
     {
         $user = Auth::user();
+
         if ($user->type == $role) {
             return $next($request);
         }

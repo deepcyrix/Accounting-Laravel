@@ -90,14 +90,15 @@ class FundTransaction extends Model
     {
         $bx = FundBalance::accountWide($this->fund_account_id)
             ->where('date', $this->date)
-            ->whereStatus('confirmed')->count();
+            ->whereStatus('confirmed')
+            ->count();
 
-        return $bx > 0 ? true : false;
+        return $bx > 0;
     }
 
     public function hasSourceDoc()
     {
-        return $this->attachments()->whereType('ff')->first() ? true : false;
+        return $this->attachments()->whereType('ff')->exists();
     }
 
     public function getPreviousBalanceAttribute()
@@ -131,7 +132,7 @@ class FundTransaction extends Model
 
     public function getUuidAttribute()
     {
-        return optional($this->attachments()->whereType('ff')->first())->uuid;
+        return $this->attachments()->whereType('ff')->first()?->uuid;
     }
 
     public function organization()
@@ -192,8 +193,7 @@ class FundTransaction extends Model
 
             $model->organization_id = auser()->active_organization_id ?? 1;
             $num = self::whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
-            $model->code = $model->fundAccount->code . str_pad($num, 7, '0', STR_PAD_LEFT);
-            // $model->code = $model->bankAccount->fund->alias . date('ymd') . str_pad($num, 6, '0', STR_PAD_LEFT);
+            $model->code = 'FXN'. $model->fundAccount->code . str_pad($num, 7, '0', STR_PAD_LEFT);
         });
     }
 }

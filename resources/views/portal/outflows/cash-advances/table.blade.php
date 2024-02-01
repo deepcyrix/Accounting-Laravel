@@ -26,9 +26,9 @@
           </td>
           <td class="text-primary">
             @if($advanceEntry->deleted_at)
-            CA{{ $advanceEntry->code }}
+            {{ $advanceEntry->code }}
             @else
-            <a href="{{ route('portal.cash-advances.show', encrypt($advanceEntry->code)) }}">CA{{ $advanceEntry->code }}</a>
+            <a href="{{ route('portal.cash-advances.show', encrypt($advanceEntry->code)) }}">{{ $advanceEntry->code }}</a>
             @endif
           </td>
           <td>

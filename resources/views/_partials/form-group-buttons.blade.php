@@ -30,7 +30,7 @@
             {{ $submitText ??  'Mark as Sent to Client' }}
           </button>
         @endif
-        @if($removeReset ?? true)
+        {{-- @if($removeReset ?? true)
           <button
             id="{{ $resetId ?? 'reset-btn' }}"
             class="btn btn-outline-pink"
@@ -43,7 +43,7 @@
             <i class="ti ti-refresh icon"></i>
             <span>{{ $resetText ?? 'Reset Form' }}</span>
           </button>
-        @endif
+        @endif --}}
       </div>
     </div>
   </div>

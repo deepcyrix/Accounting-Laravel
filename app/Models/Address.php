@@ -11,7 +11,7 @@ class Address extends Model
     use HasFactory;
     use Searchable;
 
-    protected $connection = 'mysql2';
+    protected $connection = 'mysql';
     protected $searchableFields = ['*'];
     protected $fillable = [
         'addressable_type', 'addressable_id', 'type', 'line', 'line2', 'city', 'region', 'country', 'zip', 'is_active',

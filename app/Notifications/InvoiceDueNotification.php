@@ -9,7 +9,7 @@ class InvoiceDueNotification extends Notification
 {
     use Queueable;
 
-    /** @var \App\Models\Inflows\Invoice $entity */
+    /** @var \App\Models\Inflows\Invoice */
     protected $entity;
 
     protected $days;
@@ -28,10 +28,10 @@ class InvoiceDueNotification extends Notification
     public function toArray($notifiable)
     {
         $category = snakeToWords(singularize(method_exists($this->entity, 'getTableName') ? $this->entity->getTableName() : $this->entity->getTable()));
-        $title = sprintf("Reminder : %s due %s", $category, $this->getStringDay());
+        $title = sprintf('Reminder : %s due %s', $category, $this->getStringDay());
 
         $message = sprintf(
-            "%s#%s is due in %s. Please ensure timely payment and feel free to follow up with the client for payment confirmation.",
+            '%s#%s is due in %s. Please ensure timely payment and feel free to follow up with the client for payment confirmation.',
             $this->getCategoryCode(),
             $this->entity->code,
             $this->getStringDay(),
@@ -59,11 +59,11 @@ class InvoiceDueNotification extends Notification
     protected function getStringDay(): string
     {
         $days = $this->days;
-        if($days == 0) {
+        if ($days == 0) {
             return 'Today';
         }
 
-        if($days == 1) {
+        if ($days == 1) {
             return 'Tommorow';
         }
 
@@ -77,18 +77,18 @@ class InvoiceDueNotification extends Notification
 
     protected function getCategoryCode(): string
     {
-        if($this->entity->category === 'sales') {
-            return "SI";
+        if ($this->entity->category === 'sales') {
+            return 'SI';
         }
 
-        if($this->entity->category === 'service') {
-            return "SI";
+        if ($this->entity->category === 'service') {
+            return 'SI';
         }
 
-        if($this->entity->category === 'progress-billing') {
-            return "PB";
+        if ($this->entity->category === 'progress-billing') {
+            return 'PB';
         }
 
-        return "";
+        return '';
     }
 }

@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Controllers\Core\MediaController;
 use App\Http\Controllers\Deep\CompanyController;
 use App\Http\Controllers\Deep\ExcelController;
 use App\Http\Controllers\Deep\InvitationController;

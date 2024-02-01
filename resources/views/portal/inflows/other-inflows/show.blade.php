@@ -8,10 +8,9 @@
 
 @section('page-styles')
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/timeline.css') }}">
-<link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
-<link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css')}}">
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/outflows.css')}}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
-@include('_partials.solarform-style')
 @endsection
 
 @section('content')
@@ -42,7 +41,7 @@
             <div class="row mb-3">
               <div class="col-1"></div>
               <div class="col-10">
-                <div class="card-table table-responsive">
+                <div class="card-table">
                   <table class="table table-bordered table-vcenter" style="border-color:black;">
                     <tbody>
                       <tr>
@@ -54,7 +53,7 @@
                       <tr>
                         <td class="col-4 trlabel ps-2">Customer:</td>
                         <td class="col-8 p-1">
-                          {{ $ot->customer ? $ot->customer?->entry : '-' }}
+                          {{ $ot->customer?->entry ?? '-' }}
                         </td>
                       </tr>
                       <tr>
@@ -142,7 +141,7 @@
                         <tr>
                           <td>
                             <label class="form-label mb-4">Prepared By:</label>
-                            <strong>{{ $ot->creator->full_name }}</strong>
+                            <strong>{{ $ot->creator?->full_name }}</strong>
                           </td>
                         </tr>
                       </table>
@@ -152,9 +151,7 @@
                         <tr>
                           <td>
                             <label class="form-label mb-4">Status: </label>
-                            {{-- @if($advanceEntry->approved_date) --}}
-                            <strong>{{ $ot->status ?? '' }}</strong>
-                            {{-- @endif --}}
+                            <strong>{{ ucfirst($ot->status) }}</strong>
                           </td>
                         </tr>
                       </table>
@@ -164,7 +161,7 @@
                         <tr>
                           <td>
                             <label class="form-label mb-4">Received date: </label>
-                            <strong>{{ $ot->received_date ?? '' }}</strong>
+                            <strong>{{ $ot->received_date }}</strong>
                           </td>
                         </tr>
                       </table>
@@ -175,7 +172,9 @@
               <div class="col-1"></div>
             </div>
 
-            @include('_partials.signatories.show-page', ['entry' => $ot])
+            <div class="row d-flex justify-content-center text-center">
+              @include('_partials.signatories.show-page', ['entry' => $ot])
+            </div>
           </div>
         </div>
       </div>
@@ -211,7 +210,9 @@
           'model' => $ot
         ])
 
-        @include('_particles.print-doc')
+        @can('print other-inflows')
+          @include('_particles.print-doc')
+        @endcan
         @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Other Inflow'])
       </div>
     </div>
@@ -220,8 +221,8 @@
 
 
 @section('vendor-scripts')
-<script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-<script src="{{asset('doi/js/vendors/jquery.repeater.min.js')}}"></script>
+<script src="{{ asset('doi/js/scripts/functions/doc-loadprint.js') }}"></script>
+<script src="{{ asset('doi/js/scripts/functions/doc-dynamic-text.js') }}"></script>
 @endsection
 
 @section('page-scripts')

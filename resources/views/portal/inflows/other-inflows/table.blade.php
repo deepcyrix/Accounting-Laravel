@@ -4,7 +4,7 @@
       <thead>
         <tr>
           <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
-          <th class="dtheader">@sortablelink('code','OIID')<x-sorter/></th>
+          <th class="dtheader">@sortablelink('code','ID')<x-sorter/></th>
           <th class="dtheader">@sortablelink('project_id','Project')<x-sorter/></th>
           <th class="dtheader">@sortablelink('status')<x-sorter/></th>
           <th class="dtheader">@sortablelink('description','Description')<x-sorter/></th>
@@ -24,9 +24,9 @@
           </td>
           <td class="text-primary">
             @if($record->deleted_at)
-            OI{{ $record->code }}
+            {{ $record->code }}
             @else
-            <a href="{{ route('portal.other-inflows.show', encrypt($record->code)) }}">OI{{ $record->code }}</a>
+            <a href="{{ route('portal.other-inflows.show', encrypt($record->code)) }}">{{ $record->code }}</a>
             @endif
           </td>
           <td>{{ $record->project?->name }}</td>

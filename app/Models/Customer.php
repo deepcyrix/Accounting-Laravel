@@ -69,41 +69,37 @@ class Customer extends Model
 
     public function getEntryAttribute()
     {
-        if ($this->company_name) {
-            return $this->company_name;
-        } else {
-            return $this->first_name . ' ' . $this->last_name;
-        }
+        return $this->company_name ?? ($this->first_name . ' ' . $this->last_name);
     }
 
     public function getAddressIdAttribute()
     {
-        return optional($this->primaryAddress())->id;
+        return $this->primaryAddress()?->id;
     }
 
     public function getLineAttribute()
     {
-        return optional($this->primaryAddress())->line;
+        return $this->primaryAddress()?->line;
     }
 
     public function getCityAttribute()
     {
-        return optional($this->primaryAddress())->city;
+        return $this->primaryAddress()?->city;
     }
 
     public function getRegionAttribute()
     {
-        return optional($this->primaryAddress())->region;
+        return $this->primaryAddress()?->region;
     }
 
     public function getCountryAttribute()
     {
-        return optional($this->primaryAddress())->country;
+        return $this->primaryAddress()?->country;
     }
 
     public function getZipAttribute()
     {
-        return optional($this->primaryAddress())->zip;
+        return $this->primaryAddress()?->zip;
     }
 
     public function addresses()
@@ -151,7 +147,7 @@ class Customer extends Model
         parent::boot();
         static::creating(function ($model) {
             $num = self::withTrashed()->whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
-            $model->code = date('ymd') . str_pad($num, 6, '0', STR_PAD_LEFT);
+            $model->code = 'CS'. date('ymd') . str_pad($num, 6, '0', STR_PAD_LEFT);
             $model->organization_id = auser() ? auser()->active_organization_id : 1;
         });
     }
