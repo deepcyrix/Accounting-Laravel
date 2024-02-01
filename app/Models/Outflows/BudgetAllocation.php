@@ -128,7 +128,7 @@ class BudgetAllocation extends Model
 
         static::creating(function ($model) {
             $num = self::withTrashed()->whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
-            $model->code = 'BA'. date('ymd') . str_pad($num, 6, '0', STR_PAD_LEFT);
+            $model->code = 'BA' . date('ymd') . str_pad($num, 6, '0', STR_PAD_LEFT);
         });
 
         //observer for model after soft deleting will also delete the child related data

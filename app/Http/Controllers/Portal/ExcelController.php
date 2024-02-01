@@ -128,7 +128,7 @@ class ExcelController extends Controller
                         'VAT' => $record->vat ?? '-',
                         'Amount' => monefy($record->total),
                         'Breakdown' => '',
-                        'Breakdown Quantity' => ''
+                        'Breakdown Quantity' => '',
                     ];
                     $list->push($records);
                     foreach ($row->itemBreakdowns as $ib) {
@@ -142,7 +142,6 @@ class ExcelController extends Controller
                     }
                     //$list->push($records);
                 }
-                
             }
         });
         $date = ['Period', date('m/d/Y', strtotime($startdate)), date('m/d/Y', strtotime($enddate))];

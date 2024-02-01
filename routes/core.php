@@ -16,7 +16,6 @@ use App\Http\Controllers\Core\RoleController;
 use App\Http\Controllers\Core\SignatoryController;
 use App\Http\Controllers\Core\VendorController;
 use App\Http\Controllers\Core\VerbController;
-use App\Http\Controllers\HomeController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth', 'verified', 'caffeinated'])->group(function () {

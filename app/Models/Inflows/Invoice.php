@@ -12,9 +12,9 @@ use App\Models\Signatory;
 use App\Models\StatusFlag;
 use App\Models\TaxCode;
 use App\Models\User;
+use App\Policies\ProgressBillingInvoicePolicy;
 use App\Policies\SalesInvoicePolicy;
 use App\Policies\ServiceInvoicePolicy;
-use App\Policies\ProgressBillingInvoicePolicy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -297,7 +297,7 @@ class Invoice extends Model
             $categoryMap = [
                 'sales' => 'SLI',
                 'service' => 'SVI',
-                'progress-billing' => 'PBI'
+                'progress-billing' => 'PBI',
             ];
             $num = self::withTrashed()->whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
             $model->code = $categoryMap[$model->category] . date('ymd') . str_pad($num, 6, '0', STR_PAD_LEFT);

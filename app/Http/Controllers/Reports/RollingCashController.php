@@ -154,8 +154,8 @@ class RollingCashController extends Controller
             })
             ->orderBy('req_payment_date')
             ->get();
-        foreach($eloPaymentRequests as $pr){
-            if($pr->currentStatus()->name != 'Closed'){
+        foreach ($eloPaymentRequests as $pr) {
+            if ($pr->currentStatus()->name != 'Closed') {
                 $paymentRequests->push($pr);
             }
         }

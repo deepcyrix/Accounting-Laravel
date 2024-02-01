@@ -61,10 +61,11 @@ class BaseOrderController extends Controller
     {
         $policyMap = [
             'sales-orders' => SalesOrderPolicy::class,
-            'job-orders' => JobOrderPolicy::class
+            'job-orders' => JobOrderPolicy::class,
         ];
 
         $policyClass = $policyMap[$this->kbModulePlural] ?? $this->moduleClass;
+
         return $policyClass;
     }
 

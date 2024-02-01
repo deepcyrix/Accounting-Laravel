@@ -3,9 +3,9 @@
 namespace App\Providers;
 
 use App\Actions\Compressor\Compressor;
+use App\Services\SettingsService;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\ServiceProvider;
-use App\Services\SettingsService;
 
 class AppServiceProvider extends ServiceProvider
 {

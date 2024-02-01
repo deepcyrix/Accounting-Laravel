@@ -81,6 +81,7 @@ class SalesOrders extends AbstractWidget
                             ->where('status_flags.flaggable_type', $this->model->getMorphClass());
                     });
             })->get();
+
         return $salesOrders->sum('amount');
     }
 }

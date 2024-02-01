@@ -170,7 +170,7 @@ class ProjectCashAdvance extends Model
 
         static::creating(function ($model) {
             $num = self::withTrashed()->whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
-            $model->code = 'PCA'. date('ymd') . str_pad($num, 6, '0', STR_PAD_LEFT);
+            $model->code = 'PCA' . date('ymd') . str_pad($num, 6, '0', STR_PAD_LEFT);
         });
 
         static::deleting(function ($model) {
