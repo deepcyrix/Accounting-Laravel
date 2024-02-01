@@ -73,7 +73,7 @@
               <!--Start Error Handler -->
               <span class="text-muted">[{{ $count }}] rows <span class=fst-italic>skipped...</span></span>
               @foreach ($failures as $failure)
-                <span class="text-muted">Row {{ $failure->row() }} {{ $failure->attribute() }} column : <span class="fst-italic">{{ $failure->errors()[0] }}</span></span>
+                <span class="text-muted">Row {{ $failure->row() }} {{ \Str::title(str_replace('_',' ',$failure->attribute())) }} column : <span class="fst-italic">{{ $failure->errors()[0] }}</span></span>
               @endforeach
               <!--End Error Handler -->
             </div>
