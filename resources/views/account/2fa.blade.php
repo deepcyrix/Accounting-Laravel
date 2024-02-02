@@ -134,7 +134,7 @@
           {{-- If 2FA is disabled (DEFAULT): --}}
             <p>Two Factor Authentication is currently <strong>disabled</strong>.</p>
             <div class="btn-list justify-content-center">
-              <button type="submit" class="btn btn-primary px-4">
+              <button type="button" class="btn btn-primary px-4" data-bs-toggle="modal" data-bs-target="#confirm-modal">
                 Enable
               </button>
             </div>
@@ -161,4 +161,54 @@
     </div>
   </div>
 </div>
+
+
+<div class="modal modal-blur fade" id="confirm-modal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+      <div class="modal-content">
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <div class="modal-body">
+          <div class="row">
+            <div class="col-4">
+                <img src="{{ asset('doi/images/illustrations/confirm.png') }}" class="img-fluid h-100 object-cover" alt="Confirm Password">
+            </div>
+            <div class="col-8 p-4">
+                <h3 class="mb-3">{{ __('Confirm Password') }}</h3>
+                <span>{{ __('Please confirm your password before continuing.') }}</span>
+                <form method="POST" action="{{ route('password.confirm') }}">
+                  @csrf
+                  <input id="password" type="password" class="form-control @error('password') is-invalid @enderror" name="password" required autocomplete="current-password">
+                  <div class="d-flex mb-3">
+                    <div class="pt-1">
+                      <span class="text-field-placeholder">
+                          {{ __('Password') }}
+                      </span>
+                    </div>
+                    <div class="ms-auto pt-1">
+                      @if (Route::has('account.password-change'))
+                        <a class="btn btn-link text-field-placeholder m-0 p-0" href="{{ route('account.password-change') }}">
+                            {{ __('I Forgot Password?') }}
+                        </a>
+                      @endif
+                      @error('password')
+                        <span class="invalid-feedback" role="alert">
+                            <strong>{{ $message }}</strong>
+                        </span>
+                      @enderror  
+                    </div>
+                  </div>
+                  <span class="d-flex justify-content-center">
+                    <button type="submit" class="btn btn-primary px-5 mt-3">
+                        {{ __('Confirm Password') }}
+                    </button>  
+                  </span>
+                </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
 @endsection
+
