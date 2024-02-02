@@ -4,7 +4,7 @@
       <thead>
         <tr>
           <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
-          <th class="dtheader">@sortablelink('code', 'TLXID') <x-sorter /></th>
+          <th class="dtheader">@sortablelink('code', 'TVID') <x-sorter /></th>
           <th class="dtheader">@sortablelink('status', 'Status') <x-sorter /></th>
           <th class="dtheader">@sortablelink('payee_id', 'Payee') <x-sorter /></th>
           <th class="dtheader text-end">@sortablelink('total_amt', 'Total Amt (PHP)') <x-sorter /></th>
@@ -22,9 +22,9 @@
           </td>
           <td class="text-primary">
             @if($cv->deleted_at)
-            TV{{ $cv->code }}
+            {{ $cv->code }}
             @else
-            <a href="{{ route('portal.telex-vouchers.show', encrypt($cv->code)) }}">TV{{ $cv->code }}</a>
+            <a href="{{ route('portal.telex-vouchers.show', encrypt($cv->code)) }}">{{ $cv->code }}</a>
             @endif
           </td>
           <td>

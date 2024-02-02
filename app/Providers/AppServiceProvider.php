@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Actions\Compressor\Compressor;
+use App\Services\SettingsService;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\ServiceProvider;
 
@@ -27,10 +28,13 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton('valuestore', function () {
             return \Spatie\Valuestore\Valuestore::make(storage_path('app/settings.json'));
         });
-        $values = $this->app->valuestore->all();
-        $this->app->bind('settings', function () use($values) {
-            return $values;
+
+        $this->app->singleton(SettingsService::class, function ($app) {
+            return new SettingsService($app->make('valuestore'));
         });
+
+        // Optionally, bind 'settings' to resolve to SettingsService for convenience
+        $this->app->bind('settings', SettingsService::class);
     }
 
     /**

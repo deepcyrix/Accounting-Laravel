@@ -269,8 +269,8 @@
                         </div>
                         @if($pr->tax_code_id)
                         <div class="col">
-                          <div>ATC: <strong>{{ optional($pr->taxCode)->code }}</strong></div>
-                          <div>Tax Rate: <strong>{{ optional($pr->taxCode)->rate }}</strong></div>
+                          <div>ATC: <strong>{{ $pr->taxCode?->code }}</strong></div>
+                          <div>Tax Rate: <strong>{{ $pr->taxCode?->rate }}</strong></div>
                         </div>
                         @endif
                       </div>
@@ -624,7 +624,9 @@
           'model' => $pr
         ])
 
-        @include('_particles.print-doc')
+        @can('print payment-requests')
+          @include('_particles.print-doc')
+        @endcan
         @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Payment Request'])
       </div>
     </div>

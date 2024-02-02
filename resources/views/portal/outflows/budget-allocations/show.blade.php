@@ -151,7 +151,9 @@
           'model' => $allocation
         ])
 
-        @include('_particles.print-doc')
+        @can('print budget-allocations')
+          @include('_particles.print-doc')
+        @endcan
         @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Budget Allocation'])
       </div>
     </div>

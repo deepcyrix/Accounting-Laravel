@@ -269,8 +269,8 @@
                         </div>
                         @if($pr->tax_code_id)
                         <div class="col">
-                          <div>ATC: <strong>{{ optional($pr->taxCode)->code }}</strong></div>
-                          <div>Tax Rate: <strong>{{ optional($pr->taxCode)->rate }}</strong></div>
+                          <div>ATC: <strong>{{ $pr->taxCode?->code }}</strong></div>
+                          <div>Tax Rate: <strong>{{ $pr->taxCode?->rate }}</strong></div>
                         </div>
                         @endif
                       </div>
@@ -282,7 +282,7 @@
                   </tr>
                   <tr class="row">
                     <td class="col-3"><label class="form-label mb-0">Project/Client Name:</label></td>
-                    <td class="col">{{ optional($pr->project)->name }} /{{ $organization->name }}</td>
+                    <td class="col">{{ $pr->project?->name }} /{{ $organization->name }}</td>
                   </tr>
                 </tbody>
               </table>

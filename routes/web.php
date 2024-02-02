@@ -2,8 +2,8 @@
 
 use App\Http\Controllers\Account\DeviceController;
 use App\Http\Controllers\Account\ProfileController;
-use App\Http\Controllers\Deep\InvitationController;
 use App\Http\Controllers\CacheController;
+use App\Http\Controllers\Deep\InvitationController;
 use App\Http\Controllers\ForgotPasswordController;
 use App\Http\Controllers\LockScreenController;
 use App\Http\Controllers\NotificationController;

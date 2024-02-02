@@ -82,7 +82,7 @@ class ExcelController extends Controller
         $date = ['Period', date('m/d/Y', strtotime($startdate)), date('m/d/Y', strtotime($enddate))];
         $list->push($date);
 
-        return (new FastExcel($list))->download($organization->code . '-' . session('category') . '-orders-report.xlsx');
+        return (new FastExcel($list))->download($organization->name . '-' . session('category') . '-orders-report.xlsx');
     }
 
     //Variant 2 is exporting of invoices under one sheet
@@ -128,7 +128,7 @@ class ExcelController extends Controller
                         'VAT' => $record->vat ?? '-',
                         'Amount' => monefy($record->total),
                         'Breakdown' => '',
-                        'Breakdown Quantity' => ''
+                        'Breakdown Quantity' => '',
                     ];
                     $list->push($records);
                     foreach ($row->itemBreakdowns as $ib) {
@@ -142,13 +142,12 @@ class ExcelController extends Controller
                     }
                     //$list->push($records);
                 }
-                
             }
         });
         $date = ['Period', date('m/d/Y', strtotime($startdate)), date('m/d/Y', strtotime($enddate))];
         $list->push($date);
 
-        return (new FastExcel($list))->download($organization->code . '-' . session('category') . '-invoices-report.xlsx');
+        return (new FastExcel($list))->download($organization->name . '-' . session('category') . '-invoices-report.xlsx');
     }
 
     //related models are seperate by sheets
@@ -226,7 +225,7 @@ class ExcelController extends Controller
         ]);
 
         return (new FastExcel($sheets))
-                            ->download($organization->code . '-invoices-report.xlsx');
+                            ->download($organization->name . '-invoices-report.xlsx');
     }
 
     public function generateReceipts()
@@ -275,7 +274,7 @@ class ExcelController extends Controller
         $list->push($date);
 
         return (new FastExcel(generatorModel($receipts, $headers, $list)))
-        ->download($organization->code . '-receipts-report.xlsx');
+        ->download($organization->name . '-receipts-report.xlsx');
     }
 
     public function generateOthers()
@@ -315,7 +314,7 @@ class ExcelController extends Controller
         $date = ['Period', date('m/d/Y', strtotime($startdate)), date('m/d/Y', strtotime($enddate))];
         $list->push($date);
 
-        return (new FastExcel($list))->download($organization->code . '-other-inflows-report.xlsx');
+        return (new FastExcel($list))->download($organization->name . '-other-inflows-report.xlsx');
     }
 
     public function generateCashAdvances()
@@ -389,7 +388,7 @@ class ExcelController extends Controller
             'Budget Breakdown' => $list2,
         ]);
 
-        return (new FastExcel($sheets))->download($organization->code . '-calf-report.xlsx');
+        return (new FastExcel($sheets))->download($organization->name . '-calf-report.xlsx');
     }
 
     public function generateProjectCashAdvances()
@@ -469,7 +468,7 @@ class ExcelController extends Controller
             'Budget Breakdown' => $list2,
         ]);
 
-        return (new FastExcel($sheets))->download($organization->code . '-pcalf-report.xlsx');
+        return (new FastExcel($sheets))->download($organization->name . '-pcalf-report.xlsx');
     }
 
     public function generatePaymentRequests()
@@ -505,7 +504,7 @@ class ExcelController extends Controller
             }
         });
 
-        return (new FastExcel($list))->download($organization->code . '-prf-report.xlsx');
+        return (new FastExcel($list))->download($organization->name . '-prf-report.xlsx');
     }
 
     public function prAdvance($pr, $list)
@@ -697,7 +696,7 @@ class ExcelController extends Controller
         });
 
         return (new FastExcel(generatorModel($cashVouchers, $headers, $list)))
-        ->download($organization->code . '-cav-report.xlsx');
+        ->download($organization->name . '-cav-report.xlsx');
     }
 
     public function generateCheckVouchers()
@@ -749,7 +748,7 @@ class ExcelController extends Controller
             }
         });
 
-        return (new FastExcel($list))->download($organization->code . '-chv-report.xlsx');
+        return (new FastExcel($list))->download($organization->name . '-chv-report.xlsx');
     }
 
     public function generatePettyCashVouchers()
@@ -798,7 +797,7 @@ class ExcelController extends Controller
             }
         });
 
-        return (new FastExcel($list))->download($organization->code . '-pcv-report.xlsx');
+        return (new FastExcel($list))->download($organization->name . '-pcv-report.xlsx');
     }
 
     public function generateBudgetAllocation()
@@ -852,7 +851,7 @@ class ExcelController extends Controller
         $date = ['Period', date('m/d/Y', strtotime($startdate)), date('m/d/Y', strtotime($enddate))];
         $list->push($date);
 
-        return (new FastExcel($list))->download($organization->code . '-budget-report.xlsx');
+        return (new FastExcel($list))->download($organization->name . '-budget-report.xlsx');
     }
 
     public function generateLiquidation()
@@ -1051,6 +1050,6 @@ class ExcelController extends Controller
             }
         });
 
-        return (new FastExcel($list))->download($organization->code . '-bank-accounts-report.xlsx');
+        return (new FastExcel($list))->download($organization->name . '-bank-accounts-report.xlsx');
     }
 }

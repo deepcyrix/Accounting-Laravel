@@ -1,4 +1,4 @@
-<div id="ca-widgets" class="d-flex justify-content-center row mb-3">
+{{-- <div id="ca-widgets" class="d-flex justify-content-center row mb-3">
   <div class="col-sm-6 col-lg-2">
     <a href="#" class="card card-sm border-0 p-0">
       <div class="card-body p-2">
@@ -99,5 +99,16 @@
       </div>
     </a>
   </div>
+  @endif
+</div> --}}
+
+<div id="ca-widgets" class="d-flex justify-content-center row mb-3">
+  @foreach ($layouts as $layout)
+    @include('widgets.abstract_widget', ['item' => $layout])
+  @endforeach
+  @if(auser()->type == 'deepend')
+  @foreach ($deepLayouts as $layout)
+    @include('widgets.abstract_widget', ['item' => $layout])
+  @endforeach
   @endif
 </div>

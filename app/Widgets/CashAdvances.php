@@ -3,9 +3,8 @@
 namespace App\Widgets;
 
 use App\Models\Outflows\CashAdvance;
-use Arrilot\Widgets\AbstractWidget;
 
-class CashAdvances extends AbstractWidget
+class CashAdvances extends AbstractBaseWidget
 {
     /**
      * The configuration array.
@@ -20,27 +19,81 @@ class CashAdvances extends AbstractWidget
      */
     public function run()
     {
-        $total = CashAdvance::count();
-        $drafts = CashAdvance::whereStatus('draft')->count();
-        $submitted = CashAdvance::whereStatus('submitted')->count();
-        $uploaded = CashAdvance::whereStatus('uploaded')->count();
-        // $uploadedx = CashAdvance::attachments()->whereType('ff')->count();
-        $liquidated = CashAdvance::whereStatus('liquidated')->count();
-        $approved = CashAdvance::whereStatus('approved')->count();
+        $totalCount = CashAdvance::organizationWide()->count();
+        $totalAmt = CashAdvance::organizationWide()->get()->sum('budget_amt');
 
-        $uploadedx = CashAdvance::with('attachments')->get()
+        $draftCount = CashAdvance::organizationWide()->whereStatus('draft')->count();
+        $draftAmt = CashAdvance::organizationWide()->whereStatus('draft')->get()->sum('budget_amt');
+
+        $submittedCount = CashAdvance::organizationWide()->whereStatus('submitted')->count();
+        $submittedAmt = CashAdvance::organizationWide()->whereStatus('submitted')->get()->sum('budget_amt');
+
+        $uploadedCount = CashAdvance::organizationWide()->whereStatus('uploaded')->count();
+        $uploadedAmt = CashAdvance::organizationWide()->whereStatus('uploaded')->get()->sum('budget_amt');
+
+        $liquidatedCount = CashAdvance::organizationWide()->whereStatus('liquidated')->count();
+        $liquidatedAmt = CashAdvance::organizationWide()->whereStatus('liquidated')->get()->sum('budget_amt');
+
+        $approvedCount = CashAdvance::organizationWide()->whereStatus('approved')->count();
+        $approvedAmt = CashAdvance::organizationWide()->whereStatus('approved')->get()->sum('budget_amt');
+
+        $uploadedxCount = CashAdvance::organizationWide()->with('attachments')->get()
             ->loadMorphCount('mediable', [
                 CashAdvance::class => ['cash_advances'],
             ])->count();
+        $uploadedxAmt = CashAdvance::organizationWide()->with('attachments')->get()
+            ->loadMorphCount('mediable', [
+                CashAdvance::class => ['cash_advances'],
+            ])->sum('budget_amt');
+
+        $this->setLayout([
+            [
+                'icon' => 'ti-file-text',
+                'iconbg' => 'bg-blue-lt',
+                'header' => 'Cash Advance',
+                'content' => monefy($totalAmt),
+                'subheader' => "{$totalCount} entries"
+            ],
+            [
+                'icon' => 'ti-edit',
+                'iconbg' => 'bg-muted-lt',
+                'header' => 'Draft',
+                'content' => monefy($draftAmt),
+                'subheader' => "{$draftCount} entries"
+            ],
+            [
+                'icon' => 'ti-file-alert',
+                'iconbg' => 'bg-yellow-lt',
+                'header' => 'For Approval',
+                'content' => monefy($submittedAmt),
+                'subheader' => "{$submittedCount} entries"
+            ],
+            [
+                'icon' => 'ti-file-dots',
+                'iconbg' => 'bg-orange-lt',
+                'header' => 'Pending Liquidation',
+                'content' => monefy($liquidatedAmt),
+                'subheader' => "{$liquidatedCount} entries"
+            ],
+            [
+                'icon' => 'ti-file-like',
+                'iconbg' => 'bg-orange-lt',
+                'header' => 'Liquidated',
+                'content' => monefy($liquidatedAmt),
+                'subheader' => "{$liquidatedCount} entries"
+            ],
+            [
+                'icon' => 'ti-file-like',
+                'iconbg' => 'bg-orange-lt',
+                'header' => 'Closed',
+                'content' => monefy($approvedAmt),
+                'subheader' => "{$approvedCount} entries"
+            ],
+        ]);
 
         return view('widgets.cash_advances', [
             'config' => $this->config,
-            'total' => $total,
-            'drafts' => $drafts,
-            'submitted' => $submitted,
-            'uploaded' => intval($uploaded) + intval($uploadedx),
-            'liquidated' => $liquidated,
-            'approved' => $approved,
+            'layouts' => $this->getLayout(),
         ]);
     }
 }

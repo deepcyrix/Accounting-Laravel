@@ -3,10 +3,10 @@
 namespace App\Widgets;
 
 use App\Models\Inflows\SalesOrder;
-use Arrilot\Widgets\AbstractWidget;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
-class SalesOrders extends AbstractWidget
+class SalesOrders extends AbstractBaseWidget
 {
     protected $config = [];
 
@@ -38,20 +38,54 @@ class SalesOrders extends AbstractWidget
         $fulfilledCount = $this->queryStatusCount('Fulfilled');
         $fulfilledAmt = $this->queryStatusAmt('Fulfilled');
 
+        $this->setLayout([
+            [
+                'icon' => 'ti-file-description',
+                'iconbg' => 'bg-blue-lt',
+                'header' => 'Sales Orders',
+                'content' => monefy($totalAmt),
+                'subheader' => "{$totalCount} entries"
+            ],
+            [
+                'icon' => 'ti-file-description',
+                'iconbg' => 'bg-muted-lt',
+                'header' => 'Draft',
+                'content' => monefy($draftAmt),
+                'subheader' => "{$draftCount} entries"
+            ],
+            [
+                'icon' => 'ti-send',
+                'iconbg' => 'bg-cyan-lt',
+                'header' => 'Sent to Client',
+                'content' => monefy($sentAmt),
+                'subheader' => "{$sentCount} entries"
+            ],
+            [
+                'icon' => 'ti-user-check',
+                'iconbg' => 'bg-lime-lt',
+                'header' => 'Approved by Client',
+                'content' => monefy($approveAmt),
+                'subheader' => "{$approveCount} entries"
+            ],
+            [
+                'icon' => 'ti-files',
+                'iconbg' => 'bg-azure-lt',
+                'header' => 'With Invoice',
+                'content' => monefy($withInvoiceAmt),
+                'subheader' => "{$withInvoiceCount} entries"
+            ],
+            [
+                'icon' => 'ti-checkbox',
+                'iconbg' => 'bg-green-lt',
+                'header' => 'Fulfilled',
+                'content' => monefy($fulfilledAmt),
+                'subheader' => "{$fulfilledCount} entries"
+            ],
+        ]);
+
         return view('widgets.sales_orders', [
             'config' => $this->config,
-            'totalCount' => $totalCount,
-            'totalAmt' => $totalAmt,
-            'draftCount' => $draftCount,
-            'draftAmt' => $draftAmt,
-            'sentCount' => $sentCount,
-            'sentAmt' => $sentAmt,
-            'approveCount' => $approveCount,
-            'approveAmt' => $approveAmt,
-            'withInvoiceCount' => $withInvoiceCount,
-            'withInvoiceAmt' => $withInvoiceAmt,
-            'fulfilledCount' => $fulfilledCount,
-            'fulfilledAmt' => $fulfilledAmt,
+            'layouts' => $this->getLayout()
         ]);
     }
 
@@ -81,6 +115,7 @@ class SalesOrders extends AbstractWidget
                             ->where('status_flags.flaggable_type', $this->model->getMorphClass());
                     });
             })->get();
+
         return $salesOrders->sum('amount');
     }
 }

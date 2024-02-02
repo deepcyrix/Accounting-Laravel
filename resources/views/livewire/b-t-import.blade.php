@@ -53,9 +53,9 @@
           </div>
           <!-- input fileupload -->
           <div class="input-group custom-file-button  py-3 px-5">
-              <label class="input-group-text" for="inputGroupFile"><i class="ti ti-cloud-upload icon"></i></label>
-              <input type="file" wire:model="importFile" class="form-control @error('importFile') is-invalid @enderror rounded-end" accept=".xls, .xlsx">
-              <small class="text-muted form-text text-center w-100">Please upload a file less than 30 MB. Supported File Formats: XLS, XLSX</small>
+            <label class="input-group-text" for="inputGroupFile"><i class="ti ti-cloud-upload icon"></i></label>
+            <input type="file" wire:model="importFile" class="form-control @error('importFile') is-invalid @enderror rounded-end" accept=".xls, .xlsx">
+            <small class="text-muted form-text text-center w-100">Please upload a file less than 30 MB. Supported File Formats: XLS, XLSX</small>
           </div>
           <p>
             <small>
@@ -73,7 +73,7 @@
               <!--Start Error Handler -->
               <span class="text-muted">[{{ $count }}] rows <span class=fst-italic>skipped...</span></span>
               @foreach ($failures as $failure)
-                <span class="text-muted">Row {{ $failure->row() }} {{ $failure->attribute() }} column : <span class="fst-italic">{{ $failure->errors()[0] }}</span></span>
+                <span class="text-muted">Row {{ $failure->row() }} {{ \Str::title(str_replace('_',' ',$failure->attribute())) }} column : <span class="fst-italic">{{ $failure->errors()[0] }}</span></span>
               @endforeach
               <!--End Error Handler -->
             </div>

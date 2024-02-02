@@ -21,9 +21,9 @@ use App\Models\Project;
 use App\Models\StatusFlag;
 use App\Models\TaxCode;
 use App\Notifications\StatusChangedNotification;
+use App\Policies\ProgressBillingInvoicePolicy;
 use App\Policies\SalesInvoicePolicy;
 use App\Policies\ServiceInvoicePolicy;
-use App\Policies\ProgressBillingInvoicePolicy;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
@@ -73,6 +73,7 @@ class BaseInvoiceController extends Controller
         ];
 
         $policyClass = $policyMap[$this->kbModulePlural] ?? $this->moduleClass;
+
         return $policyClass;
     }
 
@@ -312,7 +313,7 @@ class BaseInvoiceController extends Controller
         }
 
         // $this->authorize('view',$invoice, $this->getCategoryPolicy());
-        $this->authorize('view',[$this->getCategoryPolicy(), $invoice]);
+        $this->authorize('view', [$this->getCategoryPolicy(), $invoice]);
 
         if ($invoice && $invoice->organization_id == auser()->active_organization_id) {
             $breadcrumbs = [
@@ -588,17 +589,17 @@ class BaseInvoiceController extends Controller
         $invoice->public_notes = $request->public_notes;
         $invoice->save();
 
-        if($invoice->discounts){
+        if ($invoice->discounts) {
             if ($request->invDiscount > 0 && $request->discountAmt > 0) {
                 Discount::updateOrCreate(
-                ['invoice_id' => $invoice->id ?? ''],
-                [
-                    'invoice_id' => $invoice->id,
-                    'amount' => $request->discountAmt,
-                    'type' => $request->discountType,
-                ]);
-            }
-            else{
+                    ['invoice_id' => $invoice->id ?? ''],
+                    [
+                        'invoice_id' => $invoice->id,
+                        'amount' => $request->discountAmt,
+                        'type' => $request->discountType,
+                    ]
+                );
+            } else {
                 $invoice->discounts()->delete();
             }
         }

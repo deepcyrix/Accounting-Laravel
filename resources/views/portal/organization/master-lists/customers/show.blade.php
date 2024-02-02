@@ -74,7 +74,7 @@
                   <thead>
                     <tr>
                       <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
-                      <th class="dtheader">Code</th>
+                      <th class="dtheader">ID</th>
                       <th class="dtheader">Status</th>
                       <th class="dtheader">Project</th>
                       <th class="dtheader">Customer</th>
@@ -92,7 +92,7 @@
                         <td colspan="14" style="background-color: rgb(217, 231, 243); left: 0px; position: sticky;">
                           <div class="d-flex fw-bolder">
                             @php
-                              $project = optional($invoice->first())->project;
+                              $project = $invoice->first()?->project;
                             @endphp
                             <div class="text-blue">
                               {{ $project?->name }}
@@ -130,8 +130,8 @@
                               <span class="mt-2 badge badge-outline text-info text-capitalize fw-normal fs-6 mb-2">Draft</span>
                           @endswitch
                         </td>
-                        <td>{{ optional($record->project)->name }}</td>
-                        <td>{{ optional($record->customer)->entry }}</td>
+                        <td>{{ $record->project?->name }}</td>
+                        <td>{{ $record->customer?->entry }}</td>
                         <td>{{ $record->ptd }}</td>
                         <td>{{ $record->total }}</td>
                         <td class="text-center">{{ $record->created_at?->diffForHumans() }}</td>

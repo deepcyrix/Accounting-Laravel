@@ -226,7 +226,7 @@ class ProjectController extends Controller
                     'name' => $basicName,
                     'uuid' => $uuid,
                     'attachment' => $path,
-                    'type' => $isForm? 'ff' : 'sf',
+                    'type' => $isForm ? 'ff' : 'sf',
                     'remarks' => $remarks,
                     'creator_id' => auser()->id,
                 ]);

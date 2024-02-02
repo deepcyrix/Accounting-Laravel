@@ -7,7 +7,7 @@ use App\Models\Platform;
 use Illuminate\Database\Seeder;
 use Str;
 
-class AccountTypeSeeder extends Seeder
+class NewOrganizationFlowSeeder extends Seeder
 {
     /**
      * Run the database seeds.
@@ -24,7 +24,7 @@ class AccountTypeSeeder extends Seeder
             $organization = Organization::create([
                 'name' => $name,
                 'type' => 'local',
-                'status' => 'active'
+                'status' => 'active',
             ]);
         }
 
@@ -33,11 +33,7 @@ class AccountTypeSeeder extends Seeder
         if ($organization->platforms()->where('alias', 'solarflow')->exists()) {
             // The organization has a platform with the alias 'solarflow'
         } else {
-
             // The organization does not have a platform with the alias 'solarflow'
         }
     }
 }
-
-
-

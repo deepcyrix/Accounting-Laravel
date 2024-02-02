@@ -5,7 +5,7 @@ namespace App\Widgets;
 use App\Models\Outflows\CheckVoucher as OutflowsCheckVoucher;
 use Arrilot\Widgets\AbstractWidget;
 
-class CheckVoucher extends AbstractWidget
+class CheckVoucher extends AbstractBaseWidget
 {
     /**
      * The configuration array.
@@ -20,23 +20,62 @@ class CheckVoucher extends AbstractWidget
      */
     public function run()
     {
-        $total = OutflowsCheckVoucher::organizationWide()->count();
+        $totalCount = OutflowsCheckVoucher::organizationWide()->count();
+        $totalAmt = OutflowsCheckVoucher::organizationWide()->get()->sum('total_amt');
 
-        $drafts = OutflowsCheckVoucher::organizationWide()->whereStatus('draft')->count();
+        $draftCount = OutflowsCheckVoucher::organizationWide()->whereStatus('draft')->count();
+        $draftAmt = OutflowsCheckVoucher::organizationWide()->whereStatus('draft')->get()->sum('total_amt');
 
-        $submitted = OutflowsCheckVoucher::organizationWide()->whereStatus('submitted')->count();
+        $submittedCount = OutflowsCheckVoucher::organizationWide()->whereStatus('submitted')->count();
+        $submittedAmt = OutflowsCheckVoucher::organizationWide()->whereStatus('submitted')->get()->sum('total_amt');
 
-        $uploaded = OutflowsCheckVoucher::organizationWide()->whereStatus('uploaded')->count();
+        $uploadedCount = OutflowsCheckVoucher::organizationWide()->whereStatus('uploaded')->count();
+        $uploadedAmt = OutflowsCheckVoucher::organizationWide()->whereStatus('uploaded')->get()->sum('total_amt');
 
-        $approved = OutflowsCheckVoucher::organizationWide()->whereStatus('approved')->count();
+        $approvedCount = OutflowsCheckVoucher::organizationWide()->whereStatus('approved')->count();
+        $approvedAmt = OutflowsCheckVoucher::organizationWide()->whereStatus('approved')->get()->sum('total_amt');
 
-        return view('widgets.cash_voucher', [
+        $this->setLayout([
+            [
+                'icon' => 'ti-file-text',
+                'iconbg' => 'bg-blue-lt',
+                'header' => 'Check Voucher',
+                'content' => monefy($totalAmt),
+                'subheader' => "{$totalCount} entries"
+            ],
+            [
+                'icon' => 'ti-edit',
+                'iconbg' => 'bg-muted-lt',
+                'header' => 'Draft',
+                'content' => monefy($draftAmt),
+                'subheader' => "{$draftCount} entries"
+            ],
+            [
+                'icon' => 'ti-file-alert',
+                'iconbg' => 'bg-yellow-lt',
+                'header' => 'For Approval',
+                'content' => monefy($submittedAmt),
+                'subheader' => "{$submittedCount} entries"
+            ],
+            [
+                'icon' => 'ti-file-like',
+                'iconbg' => 'bg-lime-lt',
+                'header' => 'Approved',
+                'content' => monefy($uploadedAmt),
+                'subheader' => "{$uploadedCount} entries"
+            ],
+            [
+                'icon' => 'ti-file-like',
+                'iconbg' => 'bg-orange-lt',
+                'header' => 'Closed',
+                'content' => monefy($approvedAmt),
+                'subheader' => "{$approvedCount} entries"
+            ],
+        ]);
+
+        return view('widgets.check_voucher', [
             'config' => $this->config,
-            'total' => $total,
-            'drafts' => $drafts,
-            'submitted' => $submitted,
-            'uploaded' => $uploaded,
-            'approved' => $approved,
+            'layouts' => $this->getLayout()
         ]);
     }
 }

@@ -14,8 +14,6 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Rap2hpoutre\FastExcel\FastExcel;
-use Storage;
 
 class FundTransactionController extends Controller
 {
@@ -39,7 +37,7 @@ class FundTransactionController extends Controller
             ['link' => '/', 'name'=>'Home'],
             ['name' => $organization->name],
             ['link' => route(userside() . '.fund-accounts.index'), 'name' => 'Funds Accounts'],
-            ['name' => $fundAcct?->fund_filter],
+            ['name' => $fundAcct?->code],
         ];
 
         $fundAcctId = $fundAcct->id;

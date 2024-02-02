@@ -6,7 +6,7 @@ use App\Models\Inflows\AcknowledgementReceipt as InflowsAcknowledgementReceipt;
 use Arrilot\Widgets\AbstractWidget;
 use Illuminate\Database\Eloquent\Model;
 
-class AcknowledgementReceipt extends AbstractWidget
+class AcknowledgementReceipt extends AbstractBaseWidget
 {
     /**
      * The configuration array.
@@ -25,25 +25,56 @@ class AcknowledgementReceipt extends AbstractWidget
     {
         $this->model = new InflowsAcknowledgementReceipt();
 
-        $total = InflowsAcknowledgementReceipt::organizationWide()->count();
+        $totalCount = InflowsAcknowledgementReceipt::organizationWide()->count();
+        $totalAmt = InflowsAcknowledgementReceipt::organizationWide()->get()->sum('amount');
 
         $draftCount = $this->queryStatusCount('Draft');
+        $draftAmt = $this->queryStatusAmt('Draft');
 
         $pendingCount = $this->queryStatusCount('Pending');
+        $pendingAmt = $this->queryStatusAmt('Pending');
 
         $receivedCount = $this->queryStatusCount('Received');
+        $receivedAmt = $this->queryStatusAmt('Received');
 
         $withFileCount = InflowsAcknowledgementReceipt::organizationWide()
             ->whereNotNull('uploaded_date')
             ->count();
 
+        $this->setLayout([
+            [
+                'icon' => 'ti-file-description',
+                'iconbg' => 'bg-blue-lt',
+                'header' => 'Acknowledgement Receipt',
+                'content' => monefy($totalAmt),
+                'subheader' => "{$totalCount} entries"
+            ],
+            [
+                'icon' => 'ti-file-description',
+                'iconbg' => 'bg-muted-lt',
+                'header' => 'Draft',
+                'content' => monefy($draftAmt),
+                'subheader' => "{$draftCount} entries"
+            ],
+            [
+                'icon' => 'ti-rotate-clockwise-2',
+                'iconbg' => 'bg-yellow-lt',
+                'header' => 'Pending Supporting Doc',
+                'content' => monefy($pendingAmt),
+                'subheader' => "{$pendingCount} entries"
+            ],
+            [
+                'icon' => 'ti-login',
+                'iconbg' => 'bg-yellow-lt',
+                'header' => 'Received',
+                'content' => monefy($receivedAmt),
+                'subheader' => "{$receivedCount} entries"
+            ],
+        ]);
+
         return view('widgets.acknowledgement_receipt', [
             'config' => $this->config,
-            'total' => $total,
-            'draftCount' => $draftCount,
-            'pendingCount' => $pendingCount,
-            'receivedCount' => $receivedCount,
-            'withFileCount' => $withFileCount,
+            'layouts' => $this->getLayout(),
         ]);
     }
 
@@ -59,5 +90,19 @@ class AcknowledgementReceipt extends AbstractWidget
                             ->where('status_flags.flaggable_type', $this->model->getMorphClass());
                     });
             })->count();
+    }
+
+    public function queryStatusAmt(string $statusName): int
+    {
+        return InflowsAcknowledgementReceipt::organizationWide()
+            ->whereHas('statusFlags', function ($q) use ($statusName) {
+                $q->where('name', $statusName)
+                    ->where('id', function ($q) {
+                        $q->selectRaw('MAX(id)')
+                            ->from('status_flags')
+                            ->whereColumn('flaggable_id', $this->model->getTable() . '.' . $this->model->getKeyName())
+                            ->where('status_flags.flaggable_type', $this->model->getMorphClass());
+                    });
+            })->get()->sum('amount');
     }
 }

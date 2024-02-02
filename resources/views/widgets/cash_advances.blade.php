@@ -92,8 +92,8 @@
     </a>
   </div>
 </div> --}}
-<div id="ca-widgets" class="d-flex justify-content-center row px-5 mb-2">
-  <div class="col-sm-6 col-lg-2 mb-2">
+<div id="ca-widgets" class="row">
+  {{-- <div class="col-sm-6 col-lg-2 mb-2">
     <a href="#" class="card card-sm border-0 p-0">
       <div class="card-body p-2">
         <div class="row align-items-center">
@@ -167,7 +167,7 @@
         </div>
       </div>
     </a>
-  </div> 
+  </div>
   <div class="col-sm-6 col-lg-2 mb-2">
     <a href="#" class="card card-sm border-0 p-0">
       <div class="card-body p-2">
@@ -182,7 +182,7 @@
         </div>
       </div>
     </a>
-  </div>
+  </div> --}}
   {{-- <div class="col-sm-6 col-lg-2 mb-2">
     <a href="#" class="card card-sm border-0 p-0">
       <div class="card-body p-2">
@@ -213,4 +213,7 @@
       </div>
     </a>
   </div> --}}
+  @foreach ($layouts as $layout)
+    @include('widgets.abstract_widget', ['item' => $layout])
+  @endforeach
 </div>

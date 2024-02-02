@@ -335,6 +335,7 @@
   <script src="{{ asset('doi/js/vendors/editor/ckeditor4-full/ckeditor.js') }}"></script>
   <script src="{{asset('doi/js/vendors/jquery.repeater.min.js')}}"></script>
   @include('_partials.modals.customer-project-js')
+  @include('_partials.modals.project-term-js',['edit_form' => true])
   @include('_partials.modals.term-amount-js')
 @endsection
 

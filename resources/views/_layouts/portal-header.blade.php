@@ -31,11 +31,20 @@
     <div class="page content-tblr">
       <div class="overlay"></div>
       <div  id="content" class="page-wrapper">
-
+        @include('_partials.alert-overlay')
         @include('_layouts.sections.menu.portal-menu')
         <div class="page-body">
+          <div class="alert-container" id="alert-con">
+            @include('_partials.error-alert')
+            @include('_partials.warning-alert')
+            @include('_partials.danger-alert')
+            @include('_partials.info-alert')
+          </div>
           @yield('content')
         </div>
+        {{-- <div class="page-body">
+          @yield('content')
+        </div> --}}
        @include('_layouts.sections.footer.footer-fluid')
       </div>
     </div>

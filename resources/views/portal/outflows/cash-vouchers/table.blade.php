@@ -22,9 +22,9 @@
           </td>
           <td class="text-primary">
             @if($cv->deleted_at)
-            CV{{ $cv->code }}
+            {{ $cv->code }}
             @else
-            <a href="{{ route('portal.cash-vouchers.show', encrypt($cv->code)) }}">CV{{ $cv->code }}</a>
+            <a href="{{ route('portal.cash-vouchers.show', encrypt($cv->code)) }}">{{ $cv->code }}</a>
             @endif
           </td>
           <td>
