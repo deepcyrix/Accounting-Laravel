@@ -24,7 +24,7 @@ class LiquidationStoreRequest extends FormRequest
     public function rules()
     {
         $rules = [
-            'ca_code' => 'required|numeric',
+            'ca_code' => 'required|string',
             'ca_actual_amt' => 'required|numeric',
             'lq_item_group' => 'required|array|min:1',
             'lq_item_group.*.lq_id' => 'nullable|numeric',

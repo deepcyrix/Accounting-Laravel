@@ -280,6 +280,9 @@ class PaymentRequest extends Model
         });
         //observer for model after restoring will also restore the child related data
         static::restoring(function ($model) {
+            foreach ($model->paymentRequestItems()->onlyTrashed()->get() as $entry) {
+                $entry->restore();
+            }
             //Only applicable in Has One instance
             $relationships = [
                 'checkVoucher',
