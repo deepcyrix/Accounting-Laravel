@@ -41,6 +41,12 @@
           @include('_layouts.sections.page-title.container-fluid-header')
         @endif
         <div class="page-body">
+          <div class="alert-container" id="alert-con">
+            @include('_partials.error-alert')
+            @include('_partials.warning-alert')
+            @include('_partials.danger-alert')
+            @include('_partials.info-alert')
+          </div>
           @yield('content')
         </div>
 
