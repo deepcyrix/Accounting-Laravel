@@ -246,7 +246,7 @@
                     <form action="{{ route('portal.collection-histories.store', $cipher) }}" method="POST">
                       @csrf
                       <div class="d-grid gap-2">
-                        <a data-bs-toggle="offcanvas" href="#history-add" role="button" aria-controls="offcanvasEnd"
+                        <a data-bs-toggle="modal" data-bs-target="#history-add"
                           href="#" class="btn btn-primary store-record"
                           data-ptd="{{ $ptd_new }}">
                             <i class="ti ti-file-plus icon"></i>
@@ -269,7 +269,7 @@
                   <form action="{{ route('portal.collection-histories.store', $cipher) }}" method="POST">
                     @csrf
                     <div class="d-grid gap-2">
-                      <a data-bs-toggle="offcanvas" href="#history-add" role="button" aria-controls="offcanvasEnd"
+                      <a data-bs-toggle="modal" data-bs-target="#history-add"
                         href="#" class="btn btn-primary store-record"
                         data-ptd="{{ $ptd_new }}">
                           <i class="ti ti-file-plus icon"></i>
