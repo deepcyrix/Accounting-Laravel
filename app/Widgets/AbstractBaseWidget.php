@@ -9,6 +9,8 @@ abstract class AbstractBaseWidget extends ArrilotAbstractWidget
 {
     private array $layouts = [];
 
+    private string $defaulCurrencySymbol = "₱";
+
     protected function setLayout(array $layouts) : void
     {
         $this->validateArrayStructure($layouts);
@@ -49,5 +51,10 @@ abstract class AbstractBaseWidget extends ArrilotAbstractWidget
             $keys = implode(', ', array_unique($missingKeys));
             throw new Exception("Invalid array format, missing keys: {$keys}");
         }
+    }
+
+    protected function getCurrencySymbol()
+    {
+        return auser()?->organization?->currency?->iso_code ?? $this->defaulCurrencySymbol;
     }
 }
