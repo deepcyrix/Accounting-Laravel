@@ -69,7 +69,7 @@ class ExcelController extends Controller
             }
         });
 
-        return (new FastExcel($list))->download($organization->code . '-customers-report.xlsx');
+        return (new FastExcel($list))->download($organization->name . '-customers-report.xlsx');
     }
 
     public function generateVendors()
@@ -130,6 +130,6 @@ class ExcelController extends Controller
             }
         });
 
-        return (new FastExcel($list))->download($organization->code . '-vendors-report.xlsx');
+        return (new FastExcel($list))->download($organization->name . '-vendors-report.xlsx');
     }
 }
