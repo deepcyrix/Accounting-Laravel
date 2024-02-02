@@ -97,6 +97,21 @@
 @endsection
 
 @section('page-scripts')
+<script>
+  $(document).ready(function(){
+    var isAlertClosed = localStorage.getItem('alertClosed');
+    if (isAlertClosed) {
+      $('#setup-onboarding').hide();
+    }
+    else{
+      $('#setup-onboarding').show();
+    }
+    $('#btn-close-alert').click(function(){
+      localStorage.setItem('alertClosed', 'true');
+      $('#setup-onboarding').hide();
+    });
+  })
+</script>
 @endsection
 
 
