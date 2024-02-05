@@ -351,7 +351,6 @@
     self.removeLine = function(line) { self.lines.remove(line) };
 
     self.submitForm = function() {
-      console.log('')
       $('#prf_status').val('active');
       if(self.grandTotal() > 0){
         document.getElementById('prf-form').dispatchEvent(new Event('submit'));
