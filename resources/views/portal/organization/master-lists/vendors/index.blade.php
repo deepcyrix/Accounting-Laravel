@@ -44,7 +44,7 @@
                   </a>
                 @endcan
                 @include('_partials.drop-actions', [
-                  // 'xlxs' => route('portal.master-lists.customers-xlsx')
+                  'xlxs' => route('portal.master-lists.vendors-xlsx')
                 ])
               </div>
             </div>
@@ -68,7 +68,7 @@
 
 <div class="modal modal-blur fade" id="entity-import" tabindex="-1" role="dialog" aria-hidden="true">
   <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
-    <form id="batch-approve-form" action="{{ route('portal.master-lists.import') }}" method="POST" enctype="multipart/form-data">
+    <form id="batch-approve-form" action="{{ route('portal.master-lists.import-vendor') }}" method="POST" enctype="multipart/form-data">
     @csrf
       <div class="modal-content">
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>

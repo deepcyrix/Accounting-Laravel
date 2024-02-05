@@ -323,11 +323,12 @@ class BankTransactionController extends Controller
     {
         $transactions = BankTransaction::organizationWide()
             ->accountWide($acct)->dateWide($date)
+            ->with('bankAccount','bankAccount.currency')
             ->select(['bank_account_id', 'code', 'balance', 'date', 'level'])->get();
 
         return response()->json([
             'transactions'=>$transactions,
-            'currency' => $transactions[0]->bankAccount?->currency_code,
+            'currency' => $transactions[0]->bankAccount?->currency->symbol,
         ]);
     }
 

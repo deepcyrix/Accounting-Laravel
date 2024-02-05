@@ -6,7 +6,7 @@ use App\Http\Requests\BulkActionsRequest;
 use App\Models\Vendor;
 use Illuminate\Http\Request;
 
-class VendorController extends MasterlistController
+class VendorController extends MasterListController
 {
     public function __construct()
     {

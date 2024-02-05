@@ -116,7 +116,10 @@ Route::group(['prefix'=>'portal', 'middleware'=> ['type:clientend',
             Route::get('/vendors', 'vendors')->name('vendors');
 
             Route::post('/import', 'import')->name('import');
+            Route::post('/import/vendors', 'importVendor')->name('import-vendor');
+
             Route::get('/reports/customers-xlsx', 'generateCustomers')->name('customers-xlsx');
+            Route::get('/reports/vendors-xlsx', 'generateVendors')->name('vendors-xlsx');
         });
     Route::controller(VendorController::class)->prefix('vendors')
         ->name('vendors.')->group(function () {

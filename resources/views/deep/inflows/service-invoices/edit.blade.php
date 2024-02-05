@@ -552,9 +552,11 @@ var ItemTotal = function() {
 
     if (dscntType === 'percent') {
         vamt = Math.min(100, Math.max(0, vamt));
-        return (vamt > 0 && vamt <= 100) ? (vamt / 100) * grandSubtotal.toFixed(2) : 0;
+        const discountedValue = (vamt > 0 && vamt <= 100) ? (vamt / 100) * grandSubtotal.toFixed(2) : 0;
+        return discountedValue.toFixed(2);
     } else { // dscntType === 'amount'
-        return (vamt < grandSubtotal) ? vamt.toFixed(2) : 0;
+        const discountedValue = (vamt <= grandSubtotal) ? vamt.toFixed(2) : 0;
+        return discountedValue.toFixed(2);
     }
   }).extend({ notify: 'always' });
 

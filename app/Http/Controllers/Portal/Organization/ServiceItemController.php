@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Portal\Organization;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\BulkActionsRequest;
 use App\Http\Requests\ServiceItemStoreRequest;
 use App\Http\Requests\ServiceItemUpdateRequest;
 use App\Models\Inflows\ServiceItem;

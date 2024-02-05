@@ -15,14 +15,12 @@
 
 /* Final Logo 2 */
 #login-2-bg {
-  width: 60%;
   height: 100vh;
   background: url('/doi/images/backgrounds/office-2.png') no-repeat 0 0 / cover;
 }
 
     #login-2-form {
       height: 100vh;
-      width: 40%;
     }
     .app-title {
       padding: 2rem 5rem 7em 5em;
@@ -80,4 +78,14 @@
   border: 2px solid #206bc4 !important;
   color: #206bc4;
   background-color: #1ea1f11A;
+}
+
+@media only screen and (min-width: 992px) {
+  /* For mobile phones: */
+  #login-2-bg{
+    width: 60%;
+  }
+  #login-2-form{
+    width: 40%;
+  }
 }

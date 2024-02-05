@@ -1,3 +1,9 @@
+<style>
+  .text-decoration-none .card:hover{
+    border-color:var(--tblr-primary);
+    background: rgba(32, 107, 196, 0.04);
+  }
+</style>
 @php
   $step1 = auser()->first_name && auser()->last_name && auser()->email;
   $step2 = auser()->organization?->profile?->email && auser()->organization?->profile?->tin;
@@ -123,6 +129,33 @@
     </label>
   @endif
   {{-- Accomplished State End --}}
-  <a class="btn-close" data-bs-dismiss="alert" aria-label="close"></a>
+  <a class="btn-close" type="button" data-bs-toggle="modal" data-bs-target="#modal-onboarding"></a>
 </div>
 {{-- @endif --}}
+<div class="modal modal-blur fade" id="modal-onboarding" tabindex="-1" role="dialog" aria-hidden="true">
+  <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
+    <div class="modal-content">
+      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      <div class="modal-status bg-warning"></div>
+      <div class="modal-body text-center py-4">
+        <!-- Download SVG icon from http://tabler-icons.io/i/alert-triangle -->
+        <i class="ti ti-alert-triangle icon text-warning fs-1"></i>
+        <h3>Are you sure?</h3>
+        <div class="text-muted">You have unfinished setup. Are you sure you want to skip this onboarding??</div>
+      </div>
+      <div class="modal-footer">
+        <div class="w-100">
+          <div class="row">
+            <div class="col"><a href="#" class="btn w-100" data-bs-dismiss="modal">
+                Cancel
+              </a></div>
+            <div class="col"><button href="#" class="btn btn-warning w-100" data-bs-dismiss="modal" aria-label="close" id="btn-close-alert">
+                Yes!
+              </button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
