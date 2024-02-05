@@ -18,16 +18,23 @@ function createSignatories($model, $request)
 {
     $model->signatories()->delete();
     if (is_array($request->signatories) && is_countable($request->signatories)) {
-        $count = count($request->signatories);
-        for ($i = 1; $i < $count; $i++) {
-            $signatory = new Signatory([
-                'organization_id' => auser()->active_organization_id,
-                'title' => $request->signatories[$i]['sign_title'],
-                'name' => $request->signatories[$i]['sign_name'],
-                'position' => $request->signatories[$i]['sign_position'],
-                'level' => $i,
-            ]);
-            $model->signatories()->save($signatory);
+        foreach ($request->signatories as $i => $signatoryData) {
+            $organizationId = auser()->active_organization_id;
+            // Check if any of the required fields are null
+            if (
+                $signatoryData['sign_title'] !== null &&
+                $signatoryData['sign_name'] !== null &&
+                $signatoryData['sign_position'] !== null
+            ) {
+                $signatory = new Signatory([
+                    'organization_id' => $organizationId,
+                    'title' => $signatoryData['sign_title'],
+                    'name' => $signatoryData['sign_name'],
+                    'position' => $signatoryData['sign_position'],
+                    'level' => $i + 1,
+                ]);
+                $model->signatories()->save($signatory);
+            }
         }
     }
 }
