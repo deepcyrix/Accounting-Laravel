@@ -237,7 +237,7 @@ class MasterListController extends Controller
                         $address->region = $line['Region'];
                         $address->country = $line['Country'];
                         $address->zip = !empty($line['Zip']) ? $line['Zip'] : null;
-                        $address->is_active = $line['Set As Default Address(yes or no))'] == 'yes' ? true : false;
+                        $address->is_active = $line['Set As Default Address(yes or no)'] == 'yes' ? true : false;
                         $address->save();
                     } else {
                         $address = Address::create(
@@ -328,7 +328,7 @@ class MasterListController extends Controller
                         $address->region = $line['Region'];
                         $address->country = $line['Country'];
                         $address->zip = !empty($line['Zip']) ? $line['Zip'] : null;
-                        $address->is_active = $line['Set As Default Address(yes or no))'] == 'yes' ? true : false;
+                        $address->is_active = $line['Set As Default Address(yes or no)'] == 'yes' ? true : false;
                         $address->save();
                     } else {
                         $address = Address::create(
