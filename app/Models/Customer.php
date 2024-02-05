@@ -69,7 +69,14 @@ class Customer extends Model
 
     public function getEntryAttribute()
     {
-        return $this->company_name ?? ($this->first_name . ' ' . $this->last_name);
+        $companyName = trim($this->company_name); // Trim to handle whitespace
+        if ($companyName !== '') {
+            return $companyName;
+        } else {
+            $fullName = trim("{$this->first_name} {$this->last_name}"); // Trim to handle whitespace
+
+            return $fullName !== '' ? $fullName : null;
+        }
     }
 
     public function getAddressIdAttribute()
