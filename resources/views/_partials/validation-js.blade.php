@@ -40,12 +40,12 @@
           
           if (closestParent && closestParent.style.display === 'none') {
               console.log("This is a hidden field");
-              if (element.required && !element.value || element.type === 'hidden') {
+              if (element.required && !element.value && element.type === 'hidden') {
                 missingFields.push(element.name);
               }
           }
           else{
-            if (element.required && !element.value || element.type === 'hidden') {
+            if (element.required && !element.value && element.type === 'hidden') {
               missingFields.push(element.name);
             }
           }
