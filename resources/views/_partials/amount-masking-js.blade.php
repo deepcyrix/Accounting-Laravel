@@ -24,6 +24,11 @@
 
               var hiddenInputId = $input.data('hidden-input');
               $('#' + hiddenInputId).val(inputValue).trigger('change');
+          } else {
+              // Handle the case when the input value is empty
+              $input.val('');
+              var hiddenInputId = $input.data('hidden-input');
+              $('#' + hiddenInputId).val('').trigger('change');
           }
       }
 

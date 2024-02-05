@@ -158,6 +158,8 @@ class ProjectController extends Controller
             'categories' => 'nullable|array|min:1',
             'customer_id' => 'required_if:source,contract|numeric|exists:customers,id',
             // 'amount' => 'required_if:source,contract|numeric|regex:/^\d+(\.\d{1,2})?$/',
+            'exvat' => 'nullable|numeric',
+            'vat' => 'nullable|numeric',
             'start_date' => 'nullable|date',
             'completion_date' => 'nullable|date',
             'contract_date' => 'nullable|date',
@@ -177,9 +179,9 @@ class ProjectController extends Controller
             $project->category = $request->categories ? implode(', ', $request->categories) : null;
         } else {
             $project->customer_id = $request->customer_id;
-            $project->exvat = $request->exvat;
-            $project->vat = $request->vat;
-            $project->amount = floatval($request->exvat) + floatval($request->vat);
+            $project->exvat = $request->exvat ?? 0;
+            $project->vat = $request->vat ?? 0;
+            $project->amount = floatval($request->exvat ?? 0) + floatval($request->vat ?? 0);
             $project->start_date = $request->start_date;
             $project->completion_date = $request->completion_date;
             $project->contract_date = $request->contract_date;
