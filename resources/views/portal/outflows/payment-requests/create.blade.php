@@ -460,7 +460,7 @@
       $('#expense-portion').prop('disabled', true);
       $('#expense-portion').find('input[required], textarea[required], select[required]').removeAttr('required');
       $('#purpose-input').prop('required', false);
-      // $('#requestor-input').prop('required', false);
+      $('#requestor-input').prop('required', false);
     } else if(document.getElementById('pcaid').checked) {
       clearform(1);
       $('#ca-widget').hide();
