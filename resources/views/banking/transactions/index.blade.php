@@ -974,8 +974,13 @@
           selectElement.innerHTML = '';
           transactions.forEach(transaction => {
             const option = document.createElement("option");
+            var formatter = new Intl.NumberFormat('en-US', {
+              style: 'decimal',
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            });
             option.value = transaction.code;
-            option.text = `${transaction.code}: ` + formatCurrency(transaction.balance, data.currency);
+            option.text = `${transaction.code}: ` + data.currency + `` + formatter.format(transaction.balance);
             selectElement.appendChild(option);
           });
 
@@ -1354,119 +1359,6 @@
     var myDropzone2 = new Dropzone("div#myDropzone2", myDropzoneOptions);
 
     Dropzone.autoDiscover = false;
-  </script>
-
-  <script>
-    $(document).on('click','#view-balance-history', function(e){
-      e.preventDefault();
-      bank_account_id = $('#rec_bank_account').val();
-      var htmlList ='';
-      $.ajax({
-        url: route('{{ userside() }}' + '.bank-transactions.fetchBalanceHistory'),
-        type: "POST",
-        data:{
-          bank_account_id: bank_account_id,
-        },
-        dataType:"json",
-        beforeSend: function ()
-        {
-          $('#loader').show();
-          $('#balance-history-list')[0].innerHTML = '';
-        },
-        success: function (response) {
-          if(response.grouped.length != 0){
-            for (var key in response.grouped) {
-              htmlList += `<div class="group group-start">
-                            <h4>`+ key +`</h4>
-                          </div>`
-              response.grouped[key].forEach(function(item) {
-                htmlList += `<div class="mb-1">
-                              <span>` + formatCurrency(item.balance, item.currency) + `</span>(` + item.status + ` balance)
-                            </div>`
-              });
-            }
-            $('#balance-history-list')[0].innerHTML = htmlList;
-          }
-          else{
-            $('#balance-history-list')[0].innerHTML =
-                  `<div class="empty">
-                    <div class="mb-4">
-                      <img src="{{ asset('assets/illustrations/undraw_quitting_time_dm8t.svg') }}" height="128" alt="">
-                    </div>
-                    <p class="empty-title">No history found</p>
-                    <p class="empty-subtitle text-muted">
-                      No bank balance history found on this account.
-                    </p>
-                  </div>`;
-          }
-        },
-        complete: function() {
-          $('#loader').hide();
-        },
-        error: function(data) {
-        }
-      });
-    });
-  </script>
-
-  <script>
-    $(document).on('click','#view-bs-files', function(e){
-      e.preventDefault();
-      bank_account_id = $('#rec_bank_account').val();
-      var htmlList ='';
-      $.ajax({
-        url: route('{{ userside() }}' + '.bank-transactions.fetchBankStatement'),
-        type: "POST",
-        data:{
-          xyear: $('#sel_year').val(),
-          bank_account_id: bank_account_id,
-        },
-        dataType:"json",
-        beforeSend: function ()
-        {
-          $('#loader2').show();
-          $('#bank-statement-list')[0].innerHTML = '';
-        },
-        success: function (response) {
-          if(response.grouped.length != 0){
-            for (var key in response.grouped) {
-              htmlList += `<div class="group group-start">
-                            <h4>`+ key +`</h4>
-                          </div>`
-              response.grouped[key].forEach(function(item) {
-                url = route('{{ userside() }}' + '.media-files.retrieve', item.uuid);
-                htmlList += `<div class="mb-2">
-                              <a href="`+ url +`" id="bs-file-item" target="_blank">
-                                <i class="ti ti-file-text me-2"></i>
-                                `+ item.filename +`
-                              </a>
-                            </div>`
-              });
-            }
-            $('#bank-statement-list')[0].innerHTML = htmlList;
-          }
-          else{
-            $('#bank-statement-list')[0].innerHTML =
-                  `<div class="empty">
-                    <div class="mb-4">
-                      <img src="{{ asset('assets/illustrations/undraw_quitting_time_dm8t.svg') }}" height="128" alt="">
-                    </div>
-                    <p class="empty-title">No attachments found</p>
-                    <p class="empty-subtitle text-muted">
-                      No bank statement files are uploaded yet for this bank.
-                    </p>
-                  </div>`;
-          }
-
-        },
-        complete: function ()
-        {
-          $('#loader2').hide();
-        },
-        error: function(data){
-        }
-      });
-    });
   </script>
 
   <script>
