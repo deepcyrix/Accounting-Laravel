@@ -27,6 +27,12 @@
             var hiddenInputId = $input.data('hidden-input');
             $('#' + hiddenInputId).val(inputValue);
         }
+        else {
+              // Handle the case when the input value is empty
+              $input.val('');  // or set it to whatever default value you prefer
+              var hiddenInputId = $input.data('hidden-input');
+              $('#' + hiddenInputId).val('').trigger('change');
+        }
     }
 
     function initializeRepeaterInputs($repeaterContainer) {
