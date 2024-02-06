@@ -293,26 +293,26 @@
                           <td>{{ $module->name }}</td>
                           <td>
                             <label class="form-check">
-                              <input class="form-check-input" type="checkbox" {{ permissionsCheck('create ' . pluralize($module->name))? 'checked':'' }} disabled>
+                              <input class="form-check-input" type="checkbox" {{ permissionsCheck('create ' . kebize($module->name))? 'checked':'' }} disabled>
                               <span class="form-check-label">Create</span>
                             </label>
                           </td>
                           <td>
                             <label class="form-check">
-                              <input class="form-check-input" type="checkbox" {{ permissionsCheck('list ' . pluralize($module->name))? 'checked':'' }} disabled>
+                              <input class="form-check-input" type="checkbox" {{ permissionsCheck('list ' . kebize($module->name))? 'checked':'' }} disabled>
                               <span class="form-check-label">Read</span>
                             </label>
                           </td>
                           <td>
                             <label class="form-check">
-                              <input class="form-check-input" type="checkbox" {{ permissionsCheck('update ' . pluralize($module->name))? 'checked':'' }} disabled>
+                              <input class="form-check-input" type="checkbox" {{ permissionsCheck('update ' . kebize($module->name))? 'checked':'' }} disabled>
                               <span class="form-check-label">Update</span>
                             </label>
                           </td>
                           @if($type != 'reports')
                           <td>
                             <label class="form-check">
-                              <input class="form-check-input" type="checkbox" {{ permissionsCheck('delete ' . pluralize($module->name))? 'checked':'' }} disabled>
+                              <input class="form-check-input" type="checkbox" {{ permissionsCheck('delete ' . kebize($module->name))? 'checked':'' }} disabled>
                               <span class="form-check-label">Delete</span>
                             </label>
                           </td>
