@@ -46,18 +46,6 @@
         margin-top: 0.5rem;
       }
     }
-.bg-register{
-  height: 100vh;
-  width: 100%;
-  background: url('/doi/images/backgrounds/office-2-full.jpg') no-repeat 0 0 / cover;
-  padding: 0px 10em;
-}
-
-.bg-register-form{
-  background-color: white;
-  height: 588px;
-  width:450px;
-}
 
 /*========== Forgot Password ==========*/
 #forgot-pass {
@@ -99,20 +87,5 @@
   }
   #login-2-form{
     width: 40%;
-  }
-}
-
-@media only screen and (max-width: 1101px) {
-  .app-title{
-    display: none;
-  }
-}
-
-@media only screen and (max-width: 630px) {
-  .bg-register-form{
-    width:500px;
-  }
-  .bg-register{
-    padding: 0px 1em;
   }
 }
