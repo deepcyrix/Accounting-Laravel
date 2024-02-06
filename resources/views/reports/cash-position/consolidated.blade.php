@@ -3,13 +3,13 @@
     <h3>Cash Position (Consolidated)</h3>
   </div>
 
-  @include('_partials.cashpo-filter')
+  {{-- @include('_partials.cashpo-filter') --}}
 
   <div class="d-flex d-inline">
     <div class="mb-3">
-      <button type="button" class="btn btn-outline-primary" id="filter-btn">
+      {{-- <button type="button" class="btn btn-outline-primary" id="filter-btn">
         <i class="ti ti-filter icon me-0"></i>
-      </button>
+      </button> --}}
       @can('export cashpositions')
       <a class="btn btn-outline-primary" href="{{-- route('portal.reports.calf-xlsx') --}}">
         <i class="ti ti-database-export me-1"></i> Export
