@@ -40,7 +40,7 @@
                 <span class="mt-2 badge badge-outline text-azure text-capitalize fw-normal fs-6 mb-2">With sales invoice</span>
                 @break
               @case('Fulfilled')
-                <span class="mt-2 badge badge-outline text-teal text-capitalize fw-normal fs-6 mb-2">Sales order fulfilled</span>
+                <span class="mt-2 badge badge-outline text-green text-capitalize fw-normal fs-6 mb-2">Sales order fulfilled</span>
                 @break
               @default
                 <span class="mt-2 badge badge-outline text-info text-capitalize fw-normal fs-6 mb-2">None</span>

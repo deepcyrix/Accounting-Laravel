@@ -45,7 +45,7 @@
                 <span class="mt-2 badge badge-outline text-azure text-capitalize fw-normal fs-6 mb-2">Tax certificate on-hand</span>
                 @break
               @default
-                <span class="mt-2 badge badge-outline text-info text-capitalize fw-normal fs-6 mb-2">Draft</span>
+                <span class="mt-2 badge badge-outline text-info text-capitalize fw-normal fs-6 mb-2">None</span>
             @endswitch
           </td>
           <td>

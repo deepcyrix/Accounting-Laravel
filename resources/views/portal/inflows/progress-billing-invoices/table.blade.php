@@ -43,10 +43,10 @@
                 <span class="mt-2 badge badge-outline text-green text-capitalize fw-normal fs-6 mb-2">{{ $item->tax_code_id? 'Tax Certificate Receivable': 'Fully collected'}}</span>
                 @break
               @case('Tax certificate on-hand')
-                <span class="mt-2 badge badge-outline text-warning text-capitalize fw-normal fs-6 mb-2">Tax certificate on-hand</span>
+                <span class="mt-2 badge badge-outline text-azure text-capitalize fw-normal fs-6 mb-2">Tax certificate on-hand</span>
                 @break
               @default
-                <span class="mt-2 badge badge-outline text-info text-capitalize fw-normal fs-6 mb-2">Draft</span>
+                <span class="mt-2 badge badge-outline text-info text-capitalize fw-normal fs-6 mb-2">None</span>
             @endswitch
           </td>
           <td>
