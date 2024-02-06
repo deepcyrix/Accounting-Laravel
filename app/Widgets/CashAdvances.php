@@ -52,42 +52,42 @@ class CashAdvances extends AbstractBaseWidget
                 'iconbg' => 'bg-blue-lt',
                 'header' => 'Cash Advance',
                 'content' => monefy($totalAmt),
-                'subheader' => "{$totalCount} entries"
+                'subheader' => "{$totalCount} entries",
             ],
             [
                 'icon' => 'ti-edit',
                 'iconbg' => 'bg-muted-lt',
                 'header' => 'Draft',
                 'content' => monefy($draftAmt),
-                'subheader' => "{$draftCount} entries"
+                'subheader' => "{$draftCount} entries",
             ],
             [
                 'icon' => 'ti-file-alert',
                 'iconbg' => 'bg-yellow-lt',
                 'header' => 'For Approval',
                 'content' => monefy($submittedAmt),
-                'subheader' => "{$submittedCount} entries"
+                'subheader' => "{$submittedCount} entries",
             ],
             [
                 'icon' => 'ti-file-dots',
                 'iconbg' => 'bg-orange-lt',
                 'header' => 'Pending Liquidation',
                 'content' => monefy($liquidatedAmt),
-                'subheader' => "{$liquidatedCount} entries"
+                'subheader' => "{$liquidatedCount} entries",
             ],
             [
                 'icon' => 'ti-file-like',
                 'iconbg' => 'bg-orange-lt',
                 'header' => 'Liquidated',
                 'content' => monefy($liquidatedAmt),
-                'subheader' => "{$liquidatedCount} entries"
+                'subheader' => "{$liquidatedCount} entries",
             ],
             [
                 'icon' => 'ti-file-like',
                 'iconbg' => 'bg-orange-lt',
                 'header' => 'Closed',
                 'content' => monefy($approvedAmt),
-                'subheader' => "{$approvedCount} entries"
+                'subheader' => "{$approvedCount} entries",
             ],
         ]);
 

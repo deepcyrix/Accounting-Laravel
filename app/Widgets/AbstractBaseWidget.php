@@ -9,7 +9,7 @@ abstract class AbstractBaseWidget extends ArrilotAbstractWidget
 {
     private array $layouts = [];
 
-    private string $defaulCurrencySymbol = "₱";
+    private string $defaulCurrencySymbol = '₱';
 
     protected function setLayout(array $layouts) : void
     {
@@ -29,8 +29,7 @@ abstract class AbstractBaseWidget extends ArrilotAbstractWidget
         string $header,
         string $content,
         string $subheader
-    ) : void
-    {
+    ) : void {
         $this->layouts[] = compact('icon', 'iconbg', 'header', 'content', 'subheader');
     }
 

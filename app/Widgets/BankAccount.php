@@ -38,34 +38,34 @@ class BankAccount extends AbstractBaseWidget
                 'iconbg' => 'bg-blue-lt',
                 'header' => 'Bank Account',
                 'content' => monefy($totalAmt, $currencySymbol),
-                'subheader' => "{$totalCount} entries"
+                'subheader' => "{$totalCount} entries",
             ],
             [
                 'icon' => 'ti-square-check',
                 'iconbg' => 'bg-lime-lt',
                 'header' => 'Active',
                 'content' => monefy($activeAmt, $currencySymbol),
-                'subheader' => "{$activeCount} entries"
+                'subheader' => "{$activeCount} entries",
             ],
             [
                 'icon' => 'ti-zzz',
                 'iconbg' => 'bg-muted-lt',
                 'header' => 'Inactive',
                 'content' => monefy($inactiveAmt, $currencySymbol),
-                'subheader' => "{$inactiveCount} entries"
+                'subheader' => "{$inactiveCount} entries",
             ],
             [
                 'icon' => 'ti-circle-off',
                 'iconbg' => 'bg-pink-lt',
                 'header' => 'Closed',
                 'content' => monefy($closedAmt, $currencySymbol),
-                'subheader' => "{$closedCount} entries"
+                'subheader' => "{$closedCount} entries",
             ],
         ]);
 
         return view('widgets.bank_account', [
             'config' => $this->config,
-            'layouts' => $this->getLayout()
+            'layouts' => $this->getLayout(),
         ]);
     }
 }

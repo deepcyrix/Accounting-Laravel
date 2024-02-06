@@ -24,6 +24,7 @@ class OtherInflowReceivedNotification extends Notification
         $user = auser();
         $user_side = $this->entity->creator->type == 'deepend' ? 'deep' : 'portal';
         $amount = $this->entity->total_expected_amt;
+
         return [
             'type' => 'payment-received',
             'title'=> 'Payment Received for ' . snakeToWords(singularize(method_exists($this->entity, 'getTableName') ? $this->entity->getTableName() : $this->entity->getTable())) . '.',

@@ -193,7 +193,7 @@ class FundTransaction extends Model
 
             $model->organization_id = auser()->active_organization_id ?? 1;
             $num = self::whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
-            $model->code = 'FXN'. $model->fundAccount->code . str_pad($num, 7, '0', STR_PAD_LEFT);
+            $model->code = 'FXN' . $model->fundAccount->code . str_pad($num, 7, '0', STR_PAD_LEFT);
         });
     }
 }

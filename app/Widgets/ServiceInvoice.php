@@ -44,35 +44,35 @@ class ServiceInvoice extends AbstractBaseWidget
                 'iconbg' => 'bg-blue-lt',
                 'header' => 'Sales Invoices',
                 'content' => monefy($totalAmt),
-                'subheader' => "{$totalCount} entries"
+                'subheader' => "{$totalCount} entries",
             ],
             [
                 'icon' => 'ti-file-description',
                 'iconbg' => 'bg-muted-lt',
                 'header' => 'Draft',
                 'content' => monefy($draftAmt),
-                'subheader' => "{$draftCount} entries"
+                'subheader' => "{$draftCount} entries",
             ],
             [
                 'icon' => 'ti-send',
                 'iconbg' => 'bg-cyan-lt',
                 'header' => 'Sent to Client',
                 'content' => monefy($sentAmt),
-                'subheader' => "{$sentCount} entries"
+                'subheader' => "{$sentCount} entries",
             ],
             [
                 'icon' => 'ti-progress-check',
                 'iconbg' => 'bg-yellow-lt',
                 'header' => 'Partially Collected',
                 'content' => monefy($partialAmt),
-                'subheader' => "{$partialCount} entries"
+                'subheader' => "{$partialCount} entries",
             ],
             [
                 'icon' => 'ti-circle-check',
                 'iconbg' => 'bg-green-lt',
                 'header' => 'Fully Collected',
                 'content' => monefy($fullyAmt),
-                'subheader' => "{$fullyCount} entries"
+                'subheader' => "{$fullyCount} entries",
             ],
 
         ]);
@@ -81,13 +81,13 @@ class ServiceInvoice extends AbstractBaseWidget
             'iconbg' => 'bg-azure-lt',
             'header' => 'Tax Cert On-Hand',
             'content' => monefy($taxOnHandAmt),
-            'subheader' => "{$taxOnHandCount} entries"
+            'subheader' => "{$taxOnHandCount} entries",
         ];
 
         return view('widgets.service_invoice', [
             'config' => $this->config,
             'layouts' => $this->getLayout(),
-            'taxLayout' => $taxLayout
+            'taxLayout' => $taxLayout,
         ]);
     }
 

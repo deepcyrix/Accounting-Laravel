@@ -69,13 +69,13 @@ class BankTransactionImport extends DefaultValueBinder implements ToModel, WithH
         return [
             'bank_account' => ['required', 'string', function ($attribute, $value, $fail) {
                 if ($value !== $this->bankAccount->bank_filter) {
-                    $fail("The Bank Account does not match the expected bank account.");
+                    $fail('The Bank Account does not match the expected bank account.');
                 }
             }],
             'transaction_date' => ['required', 'date', function ($attribute, $value, $fail) {
                 $date = DateTime::createFromFormat('Y-m-d', $value);
                 if (!$date || $date->format('Y-m-d') !== $value) {
-                    $fail("The Transaction Date must be in the format YYYY-MM-DD.");
+                    $fail('The Transaction Date must be in the format YYYY-MM-DD.');
 
                     return;
                 }
@@ -86,7 +86,7 @@ class BankTransactionImport extends DefaultValueBinder implements ToModel, WithH
                     ->first();
 
                 if ($confirmedEntry) {
-                    $fail("The Transaction Date, date has a confirmed balance.");
+                    $fail('The Transaction Date, date has a confirmed balance.');
                 }
             }],
             'description' => ['required', 'max:255', 'string'],

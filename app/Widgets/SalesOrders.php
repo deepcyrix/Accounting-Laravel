@@ -3,7 +3,6 @@
 namespace App\Widgets;
 
 use App\Models\Inflows\SalesOrder;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 class SalesOrders extends AbstractBaseWidget
@@ -44,48 +43,48 @@ class SalesOrders extends AbstractBaseWidget
                 'iconbg' => 'bg-blue-lt',
                 'header' => 'Sales Orders',
                 'content' => monefy($totalAmt),
-                'subheader' => "{$totalCount} entries"
+                'subheader' => "{$totalCount} entries",
             ],
             [
                 'icon' => 'ti-file-description',
                 'iconbg' => 'bg-muted-lt',
                 'header' => 'Draft',
                 'content' => monefy($draftAmt),
-                'subheader' => "{$draftCount} entries"
+                'subheader' => "{$draftCount} entries",
             ],
             [
                 'icon' => 'ti-send',
                 'iconbg' => 'bg-cyan-lt',
                 'header' => 'Sent to Client',
                 'content' => monefy($sentAmt),
-                'subheader' => "{$sentCount} entries"
+                'subheader' => "{$sentCount} entries",
             ],
             [
                 'icon' => 'ti-user-check',
                 'iconbg' => 'bg-lime-lt',
                 'header' => 'Approved by Client',
                 'content' => monefy($approveAmt),
-                'subheader' => "{$approveCount} entries"
+                'subheader' => "{$approveCount} entries",
             ],
             [
                 'icon' => 'ti-files',
                 'iconbg' => 'bg-azure-lt',
                 'header' => 'With Invoice',
                 'content' => monefy($withInvoiceAmt),
-                'subheader' => "{$withInvoiceCount} entries"
+                'subheader' => "{$withInvoiceCount} entries",
             ],
             [
                 'icon' => 'ti-checkbox',
                 'iconbg' => 'bg-green-lt',
                 'header' => 'Fulfilled',
                 'content' => monefy($fulfilledAmt),
-                'subheader' => "{$fulfilledCount} entries"
+                'subheader' => "{$fulfilledCount} entries",
             ],
         ]);
 
         return view('widgets.sales_orders', [
             'config' => $this->config,
-            'layouts' => $this->getLayout()
+            'layouts' => $this->getLayout(),
         ]);
     }
 

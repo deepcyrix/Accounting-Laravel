@@ -177,7 +177,7 @@ class MasterListController extends Controller
     public function import(Request $request)
     {
         $request->validate([
-            'importfile' => 'required|file|mimes:xlsx|max:30720',//30MB max size
+            'importfile' => 'required|file|mimes:xlsx|max:30720', //30MB max size
         ]);
 
         if ($request->hasFile('importfile')) {
@@ -268,7 +268,7 @@ class MasterListController extends Controller
     public function importVendor(Request $request)
     {
         $request->validate([
-            'importfile' => 'required|file|mimes:xlsx|max:30720',//30MB max size
+            'importfile' => 'required|file|mimes:xlsx|max:30720', //30MB max size
         ]);
 
         if ($request->hasFile('importfile')) {
@@ -418,6 +418,7 @@ class MasterListController extends Controller
 
         return (new FastExcel($list))->download($organization->name . '-customers-report.xlsx');
     }
+
     public function generateVendors()
     {
         $organization = auser()->organization;

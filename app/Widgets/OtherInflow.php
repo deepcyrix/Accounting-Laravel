@@ -3,7 +3,6 @@
 namespace App\Widgets;
 
 use App\Models\Inflows\OtherInflow as InflowsOtherInflow;
-use Arrilot\Widgets\AbstractWidget;
 
 class OtherInflow extends AbstractBaseWidget
 {
@@ -38,34 +37,34 @@ class OtherInflow extends AbstractBaseWidget
                 'iconbg' => 'bg-blue-lt',
                 'header' => 'Other Inflows',
                 'content' => monefy($totalAmt),
-                'subheader' => "{$totalCount} entries"
+                'subheader' => "{$totalCount} entries",
             ],
             [
                 'icon' => 'ti-edit',
                 'iconbg' => 'bg-muted-lt',
                 'header' => 'Draft',
                 'content' => monefy($draftAmt),
-                'subheader' => "{$draftCount} entries"
+                'subheader' => "{$draftCount} entries",
             ],
             [
                 'icon' => 'ti-rotate-clockwise-2',
                 'iconbg' => 'bg-yellow-lt',
                 'header' => 'Ongoing',
                 'content' => monefy($activeAmt),
-                'subheader' => "{$activeCount} entries"
+                'subheader' => "{$activeCount} entries",
             ],
             [
                 'icon' => 'ti-checkbox',
                 'iconbg' => 'bg-teal-lt',
                 'header' => 'Completed',
                 'content' => monefy($recievedAmt),
-                'subheader' => "{$recievedCount} entries"
+                'subheader' => "{$recievedCount} entries",
             ],
         ]);
 
         return view('widgets.other_inflow', [
             'config' => $this->config,
-            'layouts' => $this->getLayout()
+            'layouts' => $this->getLayout(),
         ]);
     }
 }

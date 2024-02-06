@@ -3,7 +3,6 @@
 namespace App\Widgets;
 
 use App\Models\Outflows\CheckVoucher as OutflowsCheckVoucher;
-use Arrilot\Widgets\AbstractWidget;
 
 class CheckVoucher extends AbstractBaseWidget
 {
@@ -41,41 +40,41 @@ class CheckVoucher extends AbstractBaseWidget
                 'iconbg' => 'bg-blue-lt',
                 'header' => 'Check Voucher',
                 'content' => monefy($totalAmt),
-                'subheader' => "{$totalCount} entries"
+                'subheader' => "{$totalCount} entries",
             ],
             [
                 'icon' => 'ti-edit',
                 'iconbg' => 'bg-muted-lt',
                 'header' => 'Draft',
                 'content' => monefy($draftAmt),
-                'subheader' => "{$draftCount} entries"
+                'subheader' => "{$draftCount} entries",
             ],
             [
                 'icon' => 'ti-file-alert',
                 'iconbg' => 'bg-yellow-lt',
                 'header' => 'For Approval',
                 'content' => monefy($submittedAmt),
-                'subheader' => "{$submittedCount} entries"
+                'subheader' => "{$submittedCount} entries",
             ],
             [
                 'icon' => 'ti-file-like',
                 'iconbg' => 'bg-lime-lt',
                 'header' => 'Approved',
                 'content' => monefy($uploadedAmt),
-                'subheader' => "{$uploadedCount} entries"
+                'subheader' => "{$uploadedCount} entries",
             ],
             [
                 'icon' => 'ti-file-like',
                 'iconbg' => 'bg-orange-lt',
                 'header' => 'Closed',
                 'content' => monefy($approvedAmt),
-                'subheader' => "{$approvedCount} entries"
+                'subheader' => "{$approvedCount} entries",
             ],
         ]);
 
         return view('widgets.check_voucher', [
             'config' => $this->config,
-            'layouts' => $this->getLayout()
+            'layouts' => $this->getLayout(),
         ]);
     }
 }

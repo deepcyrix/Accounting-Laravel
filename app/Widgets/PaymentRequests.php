@@ -35,42 +35,41 @@ class PaymentRequests extends AbstractBaseWidget
         $withEwtCount = $this->queryStatusCount('EWT File Uploaded');
         $withEwtAmt = $this->queryStatusAmt('EWT File Uploaded');
 
-
         $this->setLayout([
             [
                 'icon' => 'ti-file-description',
                 'iconbg' => 'bg-blue-lt',
                 'header' => 'Payment Requests',
                 'content' => monefy($totalAmt),
-                'subheader' => "{$totalCount} entries"
+                'subheader' => "{$totalCount} entries",
             ],
             [
                 'icon' => 'ti-edit',
                 'iconbg' => 'bg-muted-lt',
                 'header' => 'Draft',
                 'content' => monefy($draftAmt),
-                'subheader' => "{$draftCount} entries"
+                'subheader' => "{$draftCount} entries",
             ],
             [
                 'icon' => 'ti-file-alert',
                 'iconbg' => 'bg-yellow-lt',
                 'header' => 'For Approval',
                 'content' => monefy($printingAmt),
-                'subheader' => "{$printingCount} entries"
+                'subheader' => "{$printingCount} entries",
             ],
             [
                 'icon' => 'ti-file-like',
                 'iconbg' => 'bg-lime-lt',
                 'header' => 'Approved',
                 'content' => monefy($approveAmt),
-                'subheader' => "{$approveCount} entries"
+                'subheader' => "{$approveCount} entries",
             ],
             [
                 'icon' => 'ti-file-check',
                 'iconbg' => 'bg-teal-lt',
                 'header' => 'Closed',
                 'content' => monefy($closedAmt),
-                'subheader' => "{$closedCount} entries"
+                'subheader' => "{$closedCount} entries",
             ],
         ]);
 
@@ -80,21 +79,21 @@ class PaymentRequests extends AbstractBaseWidget
                 'iconbg' => 'bg-teal-lt',
                 'header' => 'Doc Reviewed',
                 'content' => monefy($reviewedAmt),
-                'subheader' => "{$reviewedCount} entries"
+                'subheader' => "{$reviewedCount} entries",
             ],
             [
                 'icon' => 'ti-file-check',
                 'iconbg' => 'bg-teal-lt',
                 'header' => 'With EWT File',
                 'content' => monefy($withEwtAmt),
-                'subheader' => "{$withEwtCount} entries"
+                'subheader' => "{$withEwtCount} entries",
             ],
         ];
 
         return view('widgets.payment_requests', [
             'config' => $this->config,
             'layouts' => $this->getLayout(),
-            'deepLayouts' => $deepLayouts
+            'deepLayouts' => $deepLayouts,
         ]);
     }
 

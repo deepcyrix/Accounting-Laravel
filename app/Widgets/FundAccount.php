@@ -3,7 +3,6 @@
 namespace App\Widgets;
 
 use App\Models\Funds\FundAccount as FundsFundAccount;
-use App\Models\Funds\FundTransaction;
 
 class FundAccount extends AbstractBaseWidget
 {
@@ -23,13 +22,13 @@ class FundAccount extends AbstractBaseWidget
         $currencySymbol = $this->getCurrencySymbol();
 
         $totalCount = FundsFundAccount::organizationWide()->count();
-        $totalAmt = FundsFundAccount::organizationWide()->get()->sum(fn($fund) => $fund->latest_entry?->balance);
+        $totalAmt = FundsFundAccount::organizationWide()->get()->sum(fn ($fund) => $fund->latest_entry?->balance);
 
         $pettyCount = FundsFundAccount::organizationWide()->whereCategory('petty-cash')->count();
-        $pettyAmt = FundsFundAccount::organizationWide()->whereCategory('petty-cash')->get()->sum(fn($fund) => $fund->latest_entry?->balance);
+        $pettyAmt = FundsFundAccount::organizationWide()->whereCategory('petty-cash')->get()->sum(fn ($fund) => $fund->latest_entry?->balance);
 
         $revolvingCount = FundsFundAccount::organizationWide()->whereCategory('revolving')->count();
-        $revolvingAmt = FundsFundAccount::organizationWide()->whereCategory('revolving')->get()->sum(fn($fund) => $fund->latest_entry?->balance);
+        $revolvingAmt = FundsFundAccount::organizationWide()->whereCategory('revolving')->get()->sum(fn ($fund) => $fund->latest_entry?->balance);
 
         $this->setLayout([
             [
@@ -37,27 +36,27 @@ class FundAccount extends AbstractBaseWidget
                 'iconbg' => 'bg-blue-lt',
                 'header' => 'Fund Account',
                 'content' => monefy($totalAmt, $currencySymbol),
-                'subheader' => "{$totalCount} entries"
+                'subheader' => "{$totalCount} entries",
             ],
             [
                 'icon' => 'ti-coins',
                 'iconbg' => 'bg-cyan-lt',
                 'header' => 'Petty Cash Fund',
                 'content' => monefy($pettyAmt, $currencySymbol),
-                'subheader' => "{$pettyCount} entries"
+                'subheader' => "{$pettyCount} entries",
             ],
             [
                 'icon' => 'ti-cash',
                 'iconbg' => 'bg-azure-lt',
                 'header' => 'Revolving Fund',
                 'content' => monefy($revolvingAmt, $currencySymbol),
-                'subheader' => "{$revolvingCount} entries"
+                'subheader' => "{$revolvingCount} entries",
             ],
         ]);
 
         return view('widgets.fund_account', [
             'config' => $this->config,
-            'layouts' => $this->getLayout()
+            'layouts' => $this->getLayout(),
         ]);
     }
 }

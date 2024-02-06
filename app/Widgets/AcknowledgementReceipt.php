@@ -3,7 +3,6 @@
 namespace App\Widgets;
 
 use App\Models\Inflows\AcknowledgementReceipt as InflowsAcknowledgementReceipt;
-use Arrilot\Widgets\AbstractWidget;
 use Illuminate\Database\Eloquent\Model;
 
 class AcknowledgementReceipt extends AbstractBaseWidget
@@ -47,28 +46,28 @@ class AcknowledgementReceipt extends AbstractBaseWidget
                 'iconbg' => 'bg-blue-lt',
                 'header' => 'Acknowledgement Receipt',
                 'content' => monefy($totalAmt),
-                'subheader' => "{$totalCount} entries"
+                'subheader' => "{$totalCount} entries",
             ],
             [
                 'icon' => 'ti-file-description',
                 'iconbg' => 'bg-muted-lt',
                 'header' => 'Draft',
                 'content' => monefy($draftAmt),
-                'subheader' => "{$draftCount} entries"
+                'subheader' => "{$draftCount} entries",
             ],
             [
                 'icon' => 'ti-rotate-clockwise-2',
                 'iconbg' => 'bg-yellow-lt',
                 'header' => 'Pending Supporting Doc',
                 'content' => monefy($pendingAmt),
-                'subheader' => "{$pendingCount} entries"
+                'subheader' => "{$pendingCount} entries",
             ],
             [
                 'icon' => 'ti-login',
                 'iconbg' => 'bg-yellow-lt',
                 'header' => 'Received',
                 'content' => monefy($receivedAmt),
-                'subheader' => "{$receivedCount} entries"
+                'subheader' => "{$receivedCount} entries",
             ],
         ]);
 
