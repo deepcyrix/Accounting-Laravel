@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Portal;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\PortalOrganizationUpdateRequest;
 use App\Models\Address;
+use App\Models\Currency;
 use App\Models\Organization;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
@@ -27,6 +28,8 @@ class OrganizationController extends Controller
 
         $hasAddress = $primaryAddress?->exists;
 
+        $currencies = Currency::all();
+
         $countries = world_get_countries();
         $regions = $hasAddress ? world_get_states_by_country($primaryAddress->country) : [];
         $cities = $hasAddress ? world_get_city_by_states_and_country($primaryAddress->country, $primaryAddress->region) : [];
@@ -35,6 +38,7 @@ class OrganizationController extends Controller
             'organization',
             'breadcrumbs',
             'profile',
+            'currencies',
             'primaryAddress',
             'hasAddress',
             'countries',
@@ -75,6 +79,16 @@ class OrganizationController extends Controller
         $profile = $organization->profile;
         DB::beginTransaction();
         try {
+            if($request->currency_id) {
+                $organization->currency_id = $request->currency_id;
+            }
+
+            if($request->secondary_currency_id) {
+                $organization->secondary_currency_id = $request->secondary_currency_id;
+            }
+
+            $organization->save();
+
             if (!$profile) {
                 $organization->profile()->create([
                     'tin' => $request->tin,

@@ -73,11 +73,38 @@
               @method('PUT')
               <input type="hidden" name="org_id" value="{{ encrypt($organization->id) }}">
 
+              <div class="row px-3">
+                <div class="col-6 form-group mb-2">
+                  <div class="form-label">Primary Currency: </div>
+                  <select class="form-select address-input" name="currency_id" id="currency_id" @cannot('update organizations') disabled @endcannot>
+                    <option selected disabled>Select Primary Currency</option>
+                    @foreach ($currencies as $currency)
+                    <option value="{{ $currency->id ?? old('currency_id') }}" @selected(auser()->organization->currency_id == $currency || auser()->organization->currency_id == old('currency_id'))>{{ $currency->iso_code }} {{ $currency->name }}</option>
+                    @endforeach
+                  </select>
+                  @include('_partials.validation', [
+                    'invalid' => 'Select Primary Currency'
+                  ])
+                </div>
+                <div class="col-6 form-group mb-2">
+                  <div class="form-label">Secondary Currency: </div>
+                  <select class="form-select address-input" name="secondary_currency_id" id="secondary_currency_id" @cannot('update organizations') disabled @endcannot>
+                    <option selected disabled>Select Secondary Currency</option>
+                    @foreach ($currencies as $currency)
+                    <option value="{{ $currency->id ?? old('secondary_currency_id') }}" @selected(auser()->organization->currency_id == $currency || auser()->organization->currency_id == old('secondary_currency_id'))>{{ $currency->iso_code }} {{ $currency->name }}</option>
+                    @endforeach
+                  </select>
+                  @include('_partials.validation', [
+                    'invalid' => 'Select Secondary Currency'
+                  ])
+                </div>
+              </div>
+
               <div class="col-12 col-md-6 px-3">
                 <div class="form-group mb-2">
                   <div class="form-label required">Billing Name: </div>
                   <input type="text" class="form-control" placeholder="Billing Name" name="organization_name"
-                    value="{{ $organization->name ?? '' }}" required
+                    value="{{ $organization->name ?? old('organization_name') }}" required
                     @cannot('update organizations') disabled @endcannot>
                     @include('_partials.validation', [
                       'invalid' => 'Enter Billing Name'
@@ -85,22 +112,22 @@
                 </div>
                 <div class="form-group mb-2">
                   <div class="form-label">TIN No.: </div>
-                  <input type="text" class="form-control" placeholder="TIN No." value="{{ $profile->tin ?? '' }}" name="tin" @cannot('update organizations') disabled @endcannot>
+                  <input type="text" class="form-control" placeholder="TIN No." value="{{ $profile->tin ?? old('tin') }}" name="tin" @cannot('update organizations') disabled @endcannot>
                 </div>
                 <div class="form-group mb-2">
                   <div class="form-label">Website: </div>
-                  <input type="text" class="form-control" placeholder="Website" value="{{ $profile->website ?? '' }}" name="website" @cannot('update organizations') disabled @endcannot>
+                  <input type="text" class="form-control" placeholder="Website" value="{{ $profile->website ?? old('website') }}" name="website" @cannot('update organizations') disabled @endcannot>
                 </div>
                 <div class="form-group mb-2">
                   <div class="form-label">Billing Email: </div>
                   <input type="text" class="form-control" placeholder="Billing Email"
-                    value="{{ $profile->email ?? '' }}" name="email"
+                    value="{{ $profile->email ?? old('email') }}" name="email"
                     @cannot('update organizations') disabled @endcannot>
                 </div>
                 <div class="form-group mb-2">
                   <div class="form-label">Company Contact No.:</div>
                   <input type="text" class="form-control" placeholder="Company Contact No."
-                    value="{{ $profile->telephone ?? '' }}" name="contact_number"
+                    value="{{ $profile->telephone ?? old('contact_number') }}" name="contact_number"
                     @cannot('update organizations') disabled @endcannot>
                 </div>
               </div>
@@ -108,14 +135,14 @@
               <div class="col-12 col-md-6 px-3">
                 <div class="form-group mb-2">
                   <div class="form-label">Line 1: </div>
-                  <input type="text" class="form-control address-input" placeholder="Line One" name="line_one" value="{{ $primaryAddress?->line }}" @cannot('update organizations') disabled @endcannot>
+                  <input type="text" class="form-control address-input" placeholder="Line One" name="line_one" value="{{ $primaryAddress?->line ?? old('line_one') }}" @cannot('update organizations') disabled @endcannot>
                   @include('_partials.validation', [
                     'invalid' => 'Enter line 1'
                   ])
                 </div>
                 <div class="form-group mb-2">
                   <div class="form-label">Line 2: </div>
-                  <input type="text" class="form-control" placeholder="Line Two" name="line_two" value="{{ $primaryAddress?->line2 }}" @cannot('update organizations') disabled @endcannot>
+                  <input type="text" class="form-control" placeholder="Line Two" name="line_two" value="{{ $primaryAddress?->line2 ?? old('line_two') }}" @cannot('update organizations') disabled @endcannot>
                 </div>
                 <div class="form-group mb-2">
                   <div class="form-label">Country: </div>
@@ -194,6 +221,16 @@
 
 @section('page-scripts')
 <script type="text/javascript">
+  $("#currency_id").select2({
+    dropdownAutoWidth: true,
+    width: '100%',
+    placeholder: "Select primary currency",
+  });
+  $("#secondary_currency_id").select2({
+    dropdownAutoWidth: true,
+    width: '100%',
+    placeholder: "Select secondary currency",
+  });
   $("#country").select2({
     dropdownAutoWidth: true,
     width: '100%',
@@ -209,8 +246,8 @@
     width: '100%',
     placeholder: "Select a city",
   });
-  
-  
+
+
 </script>
 @if (!$hasAddress)
 <script>
