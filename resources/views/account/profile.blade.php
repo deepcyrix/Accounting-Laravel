@@ -40,7 +40,7 @@
                 </div>
                 </div>
               </div>
-          <form class="needs-validation" novalidate method="POST" action="{{route('user-profile-information.update')}}" enctype="multipart/form-data">
+          <form class="needs-validation" id="update-form" novalidate method="POST" action="{{route('user-profile-information.update')}}" enctype="multipart/form-data">
             @csrf
             @method('PUT')
             <h3 class="card-title mt-4 text-primary">Profile Information</h3>
@@ -119,7 +119,10 @@
             </div>
             <div class="card-footer bg-transparent mt-auto">
               <div class="btn-list justify-content-end">
-                <button type="submit" class="btn btn-primary">
+                <button type="submit" class="btn btn-primary" id="btn-submit">
+                  Update
+                </button>
+                <button type="button" class="btn btn-primary" id="btn-modal" data-bs-toggle="modal" data-bs-target="#email-info">
                   Update
                 </button>
               </div>
@@ -130,6 +133,32 @@
       </div>
     </div>
   </div>
+<div class="modal modal-blur fade" id="email-info" tabindex="-1" role="dialog" aria-hidden="true">
+  <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
+    <div class="modal-content">
+      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      <div class="modal-status bg-primary"></div>
+      <div class="modal-body text-center py-4">
+        <!-- Download SVG icon from http://tabler-icons.io/i/alert-triangle -->
+        <h1 class="text-primary"><i class="ti ti-info-circle"></i></h1>
+        <h3>Are you sure?</h3>
+        <div class="text-muted">Updating your email will proceed to a process. Are you sure you want to continue?</div>
+      </div>
+      <div class="modal-footer">
+        <div class="w-100">
+          <div class="row">
+            <div class="col"><a href="#" class="btn w-100" data-bs-dismiss="modal">
+                Cancel
+              </a></div>
+            <div class="col"><button href="#" class="btn btn-primary w-100" data-bs-dismiss="modal" id="submit-wemail">
+                Proceed
+              </button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 @endsection
 
 @section('vendor-scripts')
@@ -208,5 +237,32 @@
     document.getElementById('phone-mask'), {
       mask: '+{63}(000)000-00-00'
     });
+</script>
+<script>
+    // Function to check if the email is updated
+    function checkEmailUpdate() {
+    var currentEmail = "{{auser()->email}}";
+    var inputEmail = $('input[name="email"]').val();
+
+    if (inputEmail !== currentEmail) {
+      $("#btn-modal").show();
+      $("#btn-submit").hide();
+    } else {
+      $("#btn-modal").hide();
+      $("#btn-submit").show();
+    }
+  }
+
+  // Attach the checkEmailUpdate function to the email input change event
+  $('input[name="email"]').on('input', function () {
+    checkEmailUpdate();
+  });
+
+  // Check the email status on page load
+  checkEmailUpdate();
+
+  document.getElementById('submit-wemail').addEventListener('click', function(){
+    document.getElementById('update-form').dispatchEvent(new Event('submit'));
+  })
 </script>
 @endsection
