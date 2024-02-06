@@ -13,9 +13,11 @@ use App\Models\Inflows\OtherInflow;
 use App\Models\Inflows\OtherInflowItem;
 use App\Models\MediaFile;
 use App\Models\Project;
+use App\Notifications\OtherInflowReceivedNotification;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 
 class OtherInflowController extends Controller
@@ -473,6 +475,7 @@ class OtherInflowController extends Controller
             'entity_upload_file' => 'required|file|max:5120|mimes:pdf',
         ]);
 
+        /** @var \App\Models\Inflows\OtherInflow $ot */
         $ot = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
         if ($ot) {
             $ot->received_date = date('Y-m-d');
@@ -497,6 +500,8 @@ class OtherInflowController extends Controller
             }
             $ot->saveQuietly();
             $ot->uploaded();
+
+            Notification::send($ot->creator, new OtherInflowReceivedNotification($ot));
         }
 
         return redirect()
