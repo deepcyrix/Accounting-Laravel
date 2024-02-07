@@ -20,6 +20,7 @@
   border-radius: 50%;
   box-sizing: content-box;
   border: 4px solid #4caf50;
+  transform: scale(0.875);
 }
 .check-icon-wrapper{
   display: flex;
