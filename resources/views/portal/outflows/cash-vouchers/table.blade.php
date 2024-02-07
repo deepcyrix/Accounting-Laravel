@@ -65,7 +65,7 @@
           </td>
           <td class="text-center">{{ $cv->created_at?->diffForHumans() }}</td>
           <td class="text-center">{{ $cv->creator->full_name }}</td>
-          <td class="text-end">
+          <td class="text-center">
             @if(!$cv->deleted_at)
               <span class="text-nowrap">
                 @if($cv->status == 'draft')

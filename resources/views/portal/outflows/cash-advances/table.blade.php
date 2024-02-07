@@ -91,7 +91,7 @@
           </td> --}}
           <td class="text-center">{{ $advanceEntry->created_at?->diffForHumans() }}</td>
           <td class="text-center">{{ $advanceEntry->creator_id == auser()->id? 'You': $advanceEntry->creator->full_name }}</td>
-          <td class="text-end">
+          <td class="text-center">
             @if(!$advanceEntry->deleted_at)
               <span class="text-nowrap">
                 @if($advanceEntry->status == 'draft')
