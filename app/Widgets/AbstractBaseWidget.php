@@ -56,4 +56,9 @@ abstract class AbstractBaseWidget extends ArrilotAbstractWidget
     {
         return auser()?->organization?->currency?->iso_code ?? $this->defaulCurrencySymbol;
     }
+
+    protected function formatNumber($value)
+    {
+        return sprintf("%s%s", $this->getCurrencySymbol(), numReport($value));
+    }
 }
