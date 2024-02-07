@@ -55,19 +55,42 @@
                     <div class="list-group-item list-group-item-action" id="all-tab{{ $notification->id }}">
                       <div class="row align-items-center">
                         <div class="col-auto">
-                          <span class="status-dot status-dot-animated {{$notification->read_at ? 'bg-primary' : 'bg-danger'}} d-block"></span>
+                          @if (empty($notification->read_at))
+                            @php
+                            $bgColor = 'bg-primary';
+                            if(isset($notification->data['type'])){
+                              switch ($notification->data['type']) {
+                              case 'due':
+                                $bgColor = 'bg-pink';
+                                break;
+                              case 'announcement':
+                                $bgColor = 'bg-blue';
+                                break;
+                              case 'success':
+                                $bgColor = 'bg-green';
+                                break;
+                              case 'reminder':
+                                $bgColor = 'bg-yellow';
+                                break;
+                              default:
+                                $bgColor = 'bg-primary';
+                                break;
+                              }
+                            }
+                          @endphp
+                          <span class="status-dot status-dot-animated {{$bgColor}} d-block"></span>
+                        @endif
                         </div>
-                        <div class="col-auto">
-                          {{-- <img class="avatar rounded-circle" src="{{ $notification->data['uuid'] ? route('account.users.retrieve', $notification->data['uuid']) : asset('doi/prime-icon.png') }}"> --}}
-                          @php
+                        {{-- <div class="col-auto"> --}}
+                          {{-- @php
                             $notif_user = App\Models\User::select('uuid','avatar')->where('uuid',$notification->data['uuid'])->first();
                           @endphp
                           @if($notif_user?->avatar)
                             <img class="avatar rounded-circle" src="{{ getSftpFile($notif_user->avatar) }}" alt="">
                           @else
                             <span class="avatar avatar-sm rounded-circle" style="height:40px;width:40px;">{{ auser()->initialName() }}</span>
-                          @endif
-                        </div>
+                          @endif --}}
+                        {{-- </div> --}}
                         <div class="col">
                           <a href="{{$notification->data['link']}}" class="text-body text-primary fw-bold d-block">{{$notification->data['title']}}</a>
                           <div class="d-block text-muted mt-n1">
@@ -108,21 +131,42 @@
                     <div class="list-group-item list-group-item-action" id="unread-tab{{ $notif->id }}">
                       <div class="row align-items-center">
                         <div class="col-auto">
-                          <span class="status-dot status-dot-animated bg-primary d-block"></span>
-                        </div>
-                        <div class="col-auto">
-                          {{-- <img class="avatar rounded-circle" src="{{ $notif->data['uuid'] ? route('account.users.retrieve', $notification->data['uuid']) : asset('doi/prime-icon.png') }}"> --}}
                           @php
+                            $bgColor = 'bg-primary';
+                            if(isset($notif->data['type'])){
+                              switch ($notif->data['type']) {
+                              case 'due':
+                                $bgColor = 'bg-pink';
+                                break;
+                              case 'announcement':
+                                $bgColor = 'bg-blue';
+                                break;
+                              case 'success':
+                                $bgColor = 'bg-green';
+                                break;
+                              case 'reminder':
+                                $bgColor = 'bg-yellow';
+                                break;
+                              default:
+                                $bgColor = 'bg-primary';
+                                break;
+                              }
+                            }
+                          @endphp
+                          <span class="status-dot status-dot-animated {{ $bgColor }} d-block"></span>
+                        </div>
+                        {{-- <div class="col-auto"> --}}
+                          {{-- @php
                             $notif_user = App\Models\User::select('uuid','avatar')->where('uuid',$notification->data['uuid'])->first();
                           @endphp
                           @if($notif_user?->avatar)
                             <img class="avatar rounded-circle" src="{{ getSftpFile($notif_user->avatar) }}" alt="">
                           @else
                             <span class="avatar avatar-sm rounded-circle" style="height:40px;width:40px;">{{ auser()->initialName() }}</span>
-                          @endif
-                        </div>
+                          @endif --}}
+                        {{-- </div> --}}
                         <div class="col">
-                          <a href="{{$notif->data['link']}}" class="text-body d-block">{{$notif->data['title']}}</a>
+                          <a href="{{$notif->data['link']}}" class="text-body text-primary fw-bold d-block">{{$notif->data['title']}}</a>
                           <div class="d-block text-muted mt-n1">
                             {{$notif->data['message']}}
                           </div>

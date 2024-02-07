@@ -56,7 +56,7 @@ class WelcomeNotification extends Notification
     public function toArray($notifiable)
     {
         return [
-            'type' => 'welcome',
+            'type' => 'announcement',
             'title'=> 'Welcome to ' . env('APP_NAME', 'Laravel') . '!',
             'message'=> 'Welcome ' . $this->user->first_name . ', Your account is activated',
             'link'=> '#',

@@ -61,7 +61,7 @@ class StatusChangedNotification extends Notification
         $user_side = $this->entity->creator->type == 'deepend' ? 'deep' : 'portal';
 
         return [
-            'type' => 'changed-status',
+            'type' => 'announcement',
             'title'=> 'Your ' . snakeToWords(singularize(method_exists($this->entity, 'getTableName') ? $this->entity->getTableName() : $this->entity->getTable())) . ' entry has changed status.',
             'message'=> 'The entry #' . $this->entity->code . ' status has been changed into ' . $this->entity->currentStatus()->name . ' by ' . $user->full_name,
             'link'=> route($user_side . '.' . underscoreToDash(method_exists($this->entity, 'getTableName') ? $this->entity->getTableName() : $this->entity->getTable()) . '.show', encrypt($this->entity->code)),

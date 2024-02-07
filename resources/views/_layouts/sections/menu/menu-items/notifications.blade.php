@@ -13,23 +13,46 @@
     <div class="list-group-item list-group-item-action notif-item" id="notification-tab{{ $notification->id }}">
       <div class="row align-items-center">
         <div class="col-auto">
-          <span class="status-dot status-dot-animated bg-primary d-block"></span>
+          @php
+            $bgColor = 'bg-primary';
+            if(isset($notification->data['type'])){
+              switch ($notification->data['type']) {
+              case 'due':
+                $bgColor = 'bg-pink';
+                break;
+              case 'announcement':
+                $bgColor = 'bg-blue';
+                break;
+              case 'success':
+                $bgColor = 'bg-green';
+                break;
+              case 'reminder':
+                $bgColor = 'bg-yellow';
+                break;
+              default:
+                $bgColor = 'bg-primary';
+                break;
+              }
+            }
+          @endphp
+          <span class="status-dot status-dot-animated {{ $bgColor }} d-block"></span>
         </div>
-        <div class="col-auto">
-          @if(isset($notification->data['uuid']))
+        {{-- <div class="col-auto"> --}}
+          {{-- @if(isset($notification->data['uuid']))
             @php
               $notif_user = App\Models\User::select('uuid','avatar')->where('uuid',$notification->data['uuid'])->first();
             @endphp
             @if($notif_user?->avatar)
               <img class="avatar rounded-circle" src="{{ getSftpFile($notif_user->avatar) }}" alt="">
-            @else
+            @else --}}
               {{-- <img class="avatar rounded-circle" src="{{ auser()->initialName() }}"> --}}
-              <span class="avatar avatar-sm rounded-circle" style="height:40px;width:40px;">{{ auser()->initialName() }}</span>
-            @endif
+              {{-- <img src="{{ asset('doi/assets/branding/maxima-icon.png') }}" height="{{ isset($height)? $height:40 }}" width="40" alt="{{ strtolower(env('APP_NAME')) }}-logo"> --}}
+              {{-- <span class="avatar avatar-sm rounded-circle" style="height:40px;width:40px;">{{ auser()->initialName() }}</span> --}}
+            {{-- @endif
           @else
           <span class="avatar avatar-sm rounded-circle" style="height:40px;width:40px;">{{ auser()->initialName() }}</span>
-          @endif
-        </div>
+          @endif --}}
+        {{-- </div> --}}
         <div class="col text-truncate">
           <a href="{{ $notification->data['link'] }}" class="text-primary fw-bold d-block">{{ $notification->data['title'] }}</a>
           <div class="d-block text-muted text-truncate mt-n1">
