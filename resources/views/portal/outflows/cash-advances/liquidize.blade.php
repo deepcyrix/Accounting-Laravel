@@ -71,6 +71,12 @@
     border-width: 4px !important;
     border-radius: 0px !important;
   }
+  #organization_logo{
+    max-width: 200px;
+    width: auto;
+    height: auto;
+    max-height: 75px
+  }
 </style>
 @endsection
 
@@ -91,7 +97,7 @@
               <div class="col-4">
               </div>
               <div class="col-5"></div>
-              <div class="col-3">
+              <div class="col-3 d-flex justify-content-end">
                 <img id="organization_logo" src="{{ getSftpFile($organization->logo) }}">
               </div>
             </div>
