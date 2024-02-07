@@ -37,9 +37,11 @@
                     <button id="show_password" class="btn" type="button" style="padding:9px;">
                       <span class="eye-icon-password ti ti-eye"></span>
                     </button>
+                    @error('password','updatePassword')
                     @include('_partials.validation', [
-                      'invalid' => 'enter your new password'
+                      'invalid' => $message
                     ])
+                    @enderror
                   </div>
                 </div>
                 <div class="col-12 mb-3">

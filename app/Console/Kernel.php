@@ -2,6 +2,7 @@
 
 namespace App\Console;
 
+use Carbon\Carbon;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
 
@@ -22,6 +23,17 @@ class Kernel extends ConsoleKernel
         // $schedule->command('maxima:due-dates 2')->dailyAt('00:00'); // Schedule in 2 days due
         // $schedule->command('maxima:due-dates 1')->dailyAt('00:00'); // Schedule in tommorow due
         // $schedule->command('maxima:due-dates 0')->dailyAt('00:00'); // Schedule in today due
+
+        // $schedule->command('maxima:friendly-reminder 0')->monthly()->at('00:00');
+        // $schedule->command('maxima:friendly-reminder 1')->when(function () {
+        //     return Carbon::now()->isSameDay(Carbon::now()->endOfMonth()->subDays(1));
+        // });
+        // $schedule->command('maxima:friendly-reminder 3')->when(function () {
+        //     return Carbon::now()->isSameDay(Carbon::now()->endOfMonth()->subDays(3));
+        // });
+        // $schedule->command('maxima:friendly-reminder 7')->when(function () {
+        //     return Carbon::now()->isSameDay(Carbon::now()->endOfMonth()->subDays(7));
+        // });
     }
 
     /**
@@ -32,6 +44,7 @@ class Kernel extends ConsoleKernel
     protected function commands()
     {
         $this->load(__DIR__ . '/Commands');
+        $this->load(__DIR__ . '/Commands/Notification');
         $this->load(__DIR__ . '/Commands/Banking');
         $this->load(__DIR__ . '/Commands/Checks');
         $this->load(__DIR__ . '/Commands/Media');
