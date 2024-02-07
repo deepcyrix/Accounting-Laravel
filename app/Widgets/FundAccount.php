@@ -19,8 +19,6 @@ class FundAccount extends AbstractBaseWidget
      */
     public function run()
     {
-        $currencySymbol = $this->getCurrencySymbol();
-
         $totalCount = FundsFundAccount::organizationWide()->count();
         $totalAmt = FundsFundAccount::organizationWide()->get()->sum(fn ($fund) => $fund->latest_entry?->balance);
 
@@ -34,22 +32,22 @@ class FundAccount extends AbstractBaseWidget
             [
                 'icon' => 'ti-file-text',
                 'iconbg' => 'bg-blue-lt',
-                'header' => 'Fund Account',
-                'content' => monefy($totalAmt, $currencySymbol),
+                'header' => 'Total Entries',
+                'content' => $this->formatNumber($totalAmt),
                 'subheader' => "{$totalCount} entries",
             ],
             [
                 'icon' => 'ti-coins',
                 'iconbg' => 'bg-cyan-lt',
                 'header' => 'Petty Cash Fund',
-                'content' => monefy($pettyAmt, $currencySymbol),
+                'content' => $this->formatNumber($pettyAmt),
                 'subheader' => "{$pettyCount} entries",
             ],
             [
                 'icon' => 'ti-cash',
                 'iconbg' => 'bg-azure-lt',
                 'header' => 'Revolving Fund',
-                'content' => monefy($revolvingAmt, $currencySymbol),
+                'content' => $this->formatNumber($revolvingAmt),
                 'subheader' => "{$revolvingCount} entries",
             ],
         ]);

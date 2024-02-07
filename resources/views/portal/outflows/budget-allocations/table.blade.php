@@ -37,16 +37,16 @@
           <td>
             @switch($record->status)
               @case('draft')
-                <span class="mt-2 badge badge-outline text-secondary text-capitalize fw-normal fs-6 mb-2">Draft</span>
+                <span class="badge badge-outline text-muted text-capitalize fw-normal fs-6">Draft</span>
                 @break
               @case('processed')
-                <span class="mt-2 badge badge-outline text-teal text-capitalize fw-normal fs-6 mb-2">Processed</span>
+                <span class="badge badge-outline text-teal text-capitalize fw-normal fs-6">Completed</span>
                 @break
               @case('active')
-                <span class="mt-2 badge badge-outline text-lime text-capitalize fw-normal fs-6 mb-2">Active</span>
+                <span class="badge badge-outline text-lime text-capitalize fw-normal fs-6">Ongoing</span>
                 @break
               @default
-                <span class="mt-2 badge badge-outline text-info text-capitalize fw-normal fs-6 mb-2">None</span>
+                <span class="badge badge-outline text-info text-capitalize fw-normal fs-6">None</span>
             @endswitch
           </td>
           <td>

@@ -33,16 +33,16 @@
           <td>
             @switch($record->status)
               @case('draft')
-                <span class="mt-2 badge badge-outline text-secondary text-capitalize fw-normal fs-6 mb-2">Draft</span>
+                <span class="badge badge-outline text-secondary text-capitalize fw-normal fs-6">Draft</span>
               @break
-              @case('received')
-                <span class="mt-2 badge badge-outline text-teal text-capitalize fw-normal fs-6 mb-2">Received</span>
-                @break
               @case('active')
-                <span class="mt-2 badge badge-outline text-yellow text-capitalize fw-normal fs-6 mb-2">Ongoing</span>
+                <span class="badge badge-outline text-yellow text-capitalize fw-normal fs-6">Ongoing</span>
+                @break
+              @case('received')
+                <span class="badge badge-outline text-teal text-capitalize fw-normal fs-6">Completed</span>
                 @break
               @default
-                <span class="mt-2 badge badge-outline text-info text-capitalize fw-normal fs-6 mb-2">None</span>
+                <span class="badge badge-outline text-info text-capitalize fw-normal fs-6">None</span>
             @endswitch
           </td>
           <td>{{ $record->description }}</td>
