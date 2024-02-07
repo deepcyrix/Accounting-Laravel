@@ -4,7 +4,12 @@
 
 
 - ## Inflows
-    - [Sales Orders](/{{route}}/{{version}}/sales-orders)
+    - [Sales Orders](/{{route}}/{{version}}/inflows/sales-orders)
+    - [Job Orders](/{{route}}/{{version}}/inflows/job-orders)
+    - [Sales Invoices](/{{route}}/{{version}}/inflows/sales-invoices)
+    - [Service Invoices](/{{route}}/{{version}}/inflows/service-invoices)
+    - [Progress Billing Invoices](/{{route}}/{{version}}/inflows/progress-billings)
+    - [Acknowledgement Receipts](/{{route}}/{{version}}/inflows/ack-receipts)
 
 - ## Import and Export Guide
     - [Import](/{{route}}/{{version}}/import)
