@@ -25,15 +25,15 @@
           <td>
             @if($bankAccount->status == 'active')
             <a href="{{ route(userside(). '.bank-transactions.index', encrypt($bankAccount->id)) }}">
-              <span class="badge bg-success-lt">{{ $bankAccount->bank_filter }}</span></a>
+              <span class="badge bg-lime-lt">{{ $bankAccount->bank_filter }}</span></a>
             @endif
             @if($bankAccount->status == 'inactive')
             <a href="{{ route(userside(). '.bank-transactions.index', encrypt($bankAccount->id)) }}">
-              <span class="badge bg-warning-lt">{{ $bankAccount->bank_filter }}</span></a>
+              <span class="badge bg-muted-lt">{{ $bankAccount->bank_filter }}</span></a>
             @endif
             @if($bankAccount->status == 'closed')
             <a href="{{ route(userside(). '.bank-transactions.index', encrypt($bankAccount->id)) }}">
-              <span class="badge bg-danger-lt">{{ $bankAccount->bank_filter }}</span></a>
+              <span class="badge bg-pink-lt">{{ $bankAccount->bank_filter }}</span></a>
             @endif
           </td>
           <td>{{ '*****' . substr(decrypt($bankAccount->account_number), -4) }}</td>

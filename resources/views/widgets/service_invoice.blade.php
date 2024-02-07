@@ -98,8 +98,5 @@
     @foreach ($layouts as $layout)
       @include('widgets.abstract_widget', ['item' => $layout])
     @endforeach
-    @if(auser()->type == 'deepend')
-      @include('widgets.abstract_widget', ['item' => $taxLayout])
-    @endif
   </div>
 </div>

@@ -18,7 +18,7 @@ class PaymentRequests extends AbstractBaseWidget
         $totalAmt = PaymentRequest::organizationWide()->get()->sum('total_amt');
 
         $draftCount = $this->queryStatusCount('Draft');
-        $draftAmt = $this->queryStatusCount('Draft');
+        $draftAmt = $this->queryStatusAmt('Draft');
 
         $printingCount = $this->queryStatusCount('For Printing');
         $printingAmt = $this->queryStatusAmt('For Printing');
@@ -39,36 +39,36 @@ class PaymentRequests extends AbstractBaseWidget
             [
                 'icon' => 'ti-file-description',
                 'iconbg' => 'bg-blue-lt',
-                'header' => 'Payment Requests',
-                'content' => monefy($totalAmt),
+                'header' => 'Total Entries',
+                'content' => $this->formatNumber($totalAmt),
                 'subheader' => "{$totalCount} entries",
             ],
             [
                 'icon' => 'ti-edit',
                 'iconbg' => 'bg-muted-lt',
                 'header' => 'Draft',
-                'content' => monefy($draftAmt),
+                'content' => $this->formatNumber($draftAmt),
                 'subheader' => "{$draftCount} entries",
             ],
             [
                 'icon' => 'ti-file-alert',
                 'iconbg' => 'bg-yellow-lt',
                 'header' => 'For Approval',
-                'content' => monefy($printingAmt),
+                'content' => $this->formatNumber($printingAmt),
                 'subheader' => "{$printingCount} entries",
             ],
             [
                 'icon' => 'ti-file-like',
                 'iconbg' => 'bg-lime-lt',
                 'header' => 'Approved',
-                'content' => monefy($approveAmt),
+                'content' => $this->formatNumber($approveAmt),
                 'subheader' => "{$approveCount} entries",
             ],
             [
                 'icon' => 'ti-file-check',
                 'iconbg' => 'bg-teal-lt',
                 'header' => 'Closed',
-                'content' => monefy($closedAmt),
+                'content' => $this->formatNumber($closedAmt),
                 'subheader' => "{$closedCount} entries",
             ],
         ]);
@@ -78,14 +78,14 @@ class PaymentRequests extends AbstractBaseWidget
                 'icon' => 'ti-file-check',
                 'iconbg' => 'bg-teal-lt',
                 'header' => 'Doc Reviewed',
-                'content' => monefy($reviewedAmt),
+                'content' => $this->formatNumber($reviewedAmt),
                 'subheader' => "{$reviewedCount} entries",
             ],
             [
                 'icon' => 'ti-file-check',
                 'iconbg' => 'bg-teal-lt',
                 'header' => 'With EWT File',
-                'content' => monefy($withEwtAmt),
+                'content' => $this->formatNumber($withEwtAmt),
                 'subheader' => "{$withEwtCount} entries",
             ],
         ];

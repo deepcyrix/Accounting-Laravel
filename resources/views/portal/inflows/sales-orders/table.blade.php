@@ -28,22 +28,22 @@
           <td>
             @switch($order->currentStatus()->name)
               @case('Draft')
-                <span class="mt-2 badge badge-outline text-secondary text-capitalize fw-normal fs-6 mb-2">Draft</span>
+                <span class="badge badge-outline text-muted text-capitalize fw-normal fs-6">Draft</span>
                 @break
               @case('Sent to client')
-                <span class="mt-2 badge badge-outline text-cyan text-capitalize fw-normal fs-6 mb-2">Sent to client</span>
+                <span class="badge badge-outline text-cyan text-capitalize fw-normal fs-6">Sent to client</span>
                 @break
               @case('Approved by client')
-                <span class="mt-2 badge badge-outline text-lime text-capitalize fw-normal fs-6 mb-2">Approved by client</span>
+                <span class="badge badge-outline text-lime text-capitalize fw-normal fs-6">Approved by client</span>
                 @break
               @case('With sales invoice')
-                <span class="mt-2 badge badge-outline text-azure text-capitalize fw-normal fs-6 mb-2">With sales invoice</span>
+                <span class="badge badge-outline text-azure text-capitalize fw-normal fs-6">With invoice</span>
                 @break
               @case('Fulfilled')
-                <span class="mt-2 badge badge-outline text-green text-capitalize fw-normal fs-6 mb-2">Sales order fulfilled</span>
+                <span class="badge badge-outline text-green text-capitalize fw-normal fs-6">Fulfilled</span>
                 @break
               @default
-                <span class="mt-2 badge badge-outline text-info text-capitalize fw-normal fs-6 mb-2">None</span>
+                <span class="badge badge-outline text-info text-capitalize fw-normal fs-6">None</span>
             @endswitch
           </td>
           <td>

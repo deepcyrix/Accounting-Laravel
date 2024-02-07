@@ -30,22 +30,22 @@
           <td class="text-start">
             @switch($item->currentStatus()->name)
               @case('Draft')
-                <span class="mt-2 badge badge-outline text-secondary text-capitalize fw-normal fs-6 mb-2">Draft</span>
+                <span class="badge badge-outline text-muted text-capitalize fw-normal fs-6">Draft</span>
                 @break
               @case('Sent to client')
-                <span class="mt-2 badge badge-outline text-cyan text-capitalize fw-normal fs-6 mb-2">Sent to client</span>
+                <span class="badge badge-outline text-cyan text-capitalize fw-normal fs-6">Sent to client</span>
                 @break
               @case('Partially collected')
-                <span class="mt-2 badge badge-outline text-yellow text-capitalize fw-normal fs-6 mb-2">Partially collected</span>
+                <span class="badge badge-outline text-yellow text-capitalize fw-normal fs-6">Partially collected</span>
                 @break
               @case('Fully collected')
-                <span class="mt-2 badge badge-outline text-green text-capitalize fw-normal fs-6 mb-2">{{ $item->tax_code_id? 'Tax Certificate Receivable': 'Fully collected'}}</span>
+                <span class="badge badge-outline text-green text-capitalize fw-normal fs-6">Fully collected</span>
                 @break
               @case('Tax certificate on-hand')
-                <span class="mt-2 badge badge-outline text-warning text-capitalize fw-normal fs-6 mb-2">Tax certificate on-hand</span>
+                <span class="badge badge-outline text-azure text-capitalize fw-normal fs-6">Tax cert on-hand</span>
                 @break
               @default
-                <span class="mt-2 badge badge-outline text-info text-capitalize fw-normal fs-6 mb-2">Draft</span>
+                <span class="badge badge-outline text-info text-capitalize fw-normal fs-6">Draft</span>
             @endswitch
           </td>
           <td>

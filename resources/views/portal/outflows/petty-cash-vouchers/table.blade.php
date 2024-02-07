@@ -30,19 +30,19 @@
           <td>
             @switch($pcv->status)
               @case('draft')
-                <span class="mt-2 badge badge-outline text-secondary text-capitalize fw-normal fs-6 mb-2">Draft</span>
+                <span class="badge badge-outline text-muted text-capitalize fw-normal fs-6">Draft</span>
                 @break
               @case('submitted')
-                <span class="mt-2 badge badge-outline text-yellow text-capitalize fw-normal fs-6 mb-2">Ready For Printing</span>
+                <span class="badge badge-outline text-yellow text-capitalize fw-normal fs-6">For Approval</span>
                 @break
               @case('uploaded')
-                <span class="mt-2 badge badge-outline text-lime text-capitalize fw-normal fs-6 mb-2">With Uploaded PDF</span>
+                <span class="badge badge-outline text-lime text-capitalize fw-normal fs-6">Approved</span>
                 @break
               @case('approved')
-                <span class="mt-2 badge badge-outline text-teal text-capitalize fw-normal fs-6 mb-2">Approved/Closed</span>
+                <span class="badge badge-outline text-teal text-capitalize fw-normal fs-6">Closed</span>
                 @break
               @default
-                <span class="mt-2 badge badge-outline text-info text-capitalize fw-normal fs-6 mb-2">None</span>
+                <span class="badge badge-outline text-info text-capitalize fw-normal fs-6">None</span>
             @endswitch
           </td>
           <td>

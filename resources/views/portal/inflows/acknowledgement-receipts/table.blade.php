@@ -32,16 +32,16 @@
           <td>
             @switch($item->currentStatus()->name)
             @case('Draft')
-              <span class="mt-2 badge badge-outline text-secondary text-capitalize fw-normal fs-6 mb-2">Draft</span>
+              <span class="badge badge-outline text-muted text-capitalize fw-normal fs-6">Draft</span>
               @break
             @case('Pending')
-              <span class="mt-2 badge badge-outline text-yellow text-capitalize fw-normal fs-6 mb-2">Pending</span>
+              <span class="badge badge-outline text-yellow text-capitalize fw-normal fs-6">Pending</span>
               @break
             @case('Received')
-              <span class="mt-2 badge badge-outline text-lime text-capitalize fw-normal fs-6 mb-2">Received</span>
+              <span class="badge badge-outline text-green text-capitalize fw-normal fs-6">Received</span>
               @break
             @default
-              <span class="mt-2 badge badge-outline text-info text-capitalize fw-normal fs-6 mb-2">None</span>
+              <span class="badge badge-outline text-info text-capitalize fw-normal fs-6">None</span>
           @endswitch
           </td>
           <td style="max-width: 300px;">

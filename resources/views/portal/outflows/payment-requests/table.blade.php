@@ -33,28 +33,28 @@
           <td>
             @switch($pr->currentStatus()->name)
               @case('Draft')
-                <span class="mt-2 badge badge-outline text-secondary text-capitalize fw-normal fs-6 mb-2">Draft</span>
+                <span class="badge badge-outline text-secondary text-capitalize fw-normal fs-6">Draft</span>
                 @break
               @case('For Printing')
-                <span class="mt-2 badge badge-outline text-yellow text-capitalize fw-normal fs-6 mb-2">For Printing</span>
+                <span class="badge badge-outline text-yellow text-capitalize fw-normal fs-6">For Approval</span>
                 @break
               @case('Approved/Uploaded PDF')
-                <span class="mt-2 badge badge-outline text-lime text-capitalize fw-normal fs-6 mb-2">Approved/Uploaded PDF</span>
+                <span class="badge badge-outline text-lime text-capitalize fw-normal fs-6">Approved</span>
                 @break
               @case('Closed')
-                <span class="mt-2 badge badge-outline text-teal text-capitalize fw-normal fs-6 mb-2">Approved</span>
+                <span class="badge badge-outline text-teal text-capitalize fw-normal fs-6">Closed</span>
                 @break
               @case('WT File Uploaded')
-                <span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">WT File Uploaded</span>
+                <span class="badge badge-outline text-success text-capitalize fw-normal fs-6">WT File Uploaded</span>
                 @break
               @case('Document Reviewed')
-                <span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Document Reviewed</span>
+                <span class="badge badge-outline text-success text-capitalize fw-normal fs-6">Doc Reviewed</span>
                 @break
               @case('EWT File Uploaded')
-                <span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">EWT File Uploaded</span>
+                <span class="badge badge-outline text-teal text-capitalize fw-normal fs-6">With EWT File</span>
                 @break
               @default
-                <span class="mt-2 badge badge-outline text-info text-capitalize fw-normal fs-6 mb-2">None</span>
+                <span class="badge badge-outline text-info text-capitalize fw-normal fs-6">None</span>
             @endswitch
           </td>
           <td>
@@ -63,40 +63,40 @@
           <td>
             @switch($pr->type)
               @case('ca')
-                <span class="mt-2 text-capitalize">Cash Advance</span>
+                <span class="text-capitalize">Cash Advance</span>
                 @break
               @case('pca')
-                <span class="mt-2 text-capitalize">Project Cash Advance</span>
+                <span class="text-capitalize">Project Cash Advance</span>
                 @break
               @case('re')
-                <span class="mt-2 text-capitalize">Reimbursement</span>
+                <span class="text-capitalize">Reimbursement</span>
                 @break
               @case('ip')
-                <span class="mt-2 text-capitalize">Invoice Payment</span>
+                <span class="text-capitalize">Invoice Payment</span>
                 @break
               @default
-                <span class="mt-2 text-capitalize">None</span>
+                <span class="text-capitalize">None</span>
             @endswitch
           </td>
           <td>
             @switch($pr->mop)
               @case('chv')
-                <span class="mt-2 text text-capitalize">Check Voucher</span>
+                <span class="text text-capitalize">Check Voucher</span>
                 @break
               @case('cav')
-                <span class="mt-2 text-capitalize">Cash Voucher</span>
+                <span class="text-capitalize">Cash Voucher</span>
                 @break
               @case('pcv')
-                <span class="mt-2 text-capitalize">Petty Cash Voucher</span>
+                <span class="text-capitalize">Petty Cash Voucher</span>
                 @break
               @case('txv')
-                <span class="mt-2 text-capitalize">Telex Voucher</span>
+                <span class="text-capitalize">Telex Voucher</span>
                 @break
               @case('wt')
-                <span class="mt-2 text-capitalize">Wire Transfer</span>
+                <span class="text-capitalize">Wire Transfer</span>
                 @break
               @default
-                <span class="mt-2 text-capitalize">None</span>
+                <span class="text-capitalize">None</span>
             @endswitch
           </td>
           <td>

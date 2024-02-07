@@ -28,13 +28,13 @@
           <td>
             @switch($record->category)
               @case('revolving')
-                <span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Revolving</span>
+                <span class="badge badge-outline text-cyan text-capitalize fw-normal fs-6">Revolving</span>
                 @break
               @case('petty-cash')
-                <span class="mt-2 badge badge-outline text-primary text-capitalize fw-normal fs-6 mb-2">Petty Cash</span>
+                <span class="badge badge-outline text-azure text-capitalize fw-normal fs-6">Petty Cash</span>
                 @break
               @default
-                <span class="mt-2 badge badge-outline text-info text-capitalize fw-normal fs-6 mb-2">None</span>
+                <span class="badge badge-outline text-info text-capitalize fw-normal fs-6">None</span>
             @endswitch
           </td>
           <td>{{ $record->purpose }}</td>

@@ -37,48 +37,48 @@ class ProgressBillingInvoice extends AbstractBaseWidget
             [
                 'icon' => 'ti-file-description',
                 'iconbg' => 'bg-blue-lt',
-                'header' => 'Sales Invoices',
-                'content' => monefy($totalAmt),
+                'header' => 'Total Entries',
+                'content' => $this->formatNumber($totalAmt),
                 'subheader' => "{$totalCount} entries",
             ],
             [
                 'icon' => 'ti-file-description',
                 'iconbg' => 'bg-muted-lt',
                 'header' => 'Draft',
-                'content' => monefy($draftAmt),
+                'content' => $this->formatNumber($draftAmt),
                 'subheader' => "{$draftCount} entries",
             ],
             [
                 'icon' => 'ti-send',
                 'iconbg' => 'bg-cyan-lt',
                 'header' => 'Sent to Client',
-                'content' => monefy($sentAmt),
+                'content' => $this->formatNumber($sentAmt),
                 'subheader' => "{$sentCount} entries",
             ],
             [
                 'icon' => 'ti-progress-check',
                 'iconbg' => 'bg-yellow-lt',
                 'header' => 'Partially Collected',
-                'content' => monefy($partialAmt),
+                'content' => $this->formatNumber($partialAmt),
                 'subheader' => "{$partialCount} entries",
             ],
             [
                 'icon' => 'ti-circle-check',
                 'iconbg' => 'bg-green-lt',
                 'header' => 'Fully Collected',
-                'content' => monefy($fullyAmt),
+                'content' => $this->formatNumber($fullyAmt),
                 'subheader' => "{$fullyCount} entries",
             ],
             [
                 'icon' => 'ti-checkbox',
                 'iconbg' => 'bg-azure-lt',
                 'header' => 'Tax Cert On-Hand',
-                'content' => monefy($taxOnHandAmt),
+                'content' => $this->formatNumber($taxOnHandAmt),
                 'subheader' => "{$taxOnHandCount} entries",
             ],
         ]);
 
-        return view('widgets.sales_invoices', [
+        return view('widgets.progress_billing_invoice', [
             'config' => $this->config,
             'layouts' => $this->getLayout(),
         ]);
