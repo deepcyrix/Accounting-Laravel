@@ -62,7 +62,7 @@
                           @php
                             $notif_user = App\Models\User::select('uuid','avatar')->where('uuid',$notification->data['uuid'])->first();
                           @endphp
-                          @if($notif_user->avatar)
+                          @if($notif_user?->avatar)
                             <img class="avatar rounded-circle" src="{{ getSftpFile($notif_user->avatar) }}" alt="">
                           @else
                             <span class="avatar avatar-sm rounded-circle" style="height:40px;width:40px;">{{ auser()->initialName() }}</span>
@@ -115,7 +115,7 @@
                           @php
                             $notif_user = App\Models\User::select('uuid','avatar')->where('uuid',$notification->data['uuid'])->first();
                           @endphp
-                          @if($notif_user->avatar)
+                          @if($notif_user?->avatar)
                             <img class="avatar rounded-circle" src="{{ getSftpFile($notif_user->avatar) }}" alt="">
                           @else
                             <span class="avatar avatar-sm rounded-circle" style="height:40px;width:40px;">{{ auser()->initialName() }}</span>
