@@ -17,9 +17,12 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
+use App\Actions\Fortify\PasswordValidationRules;
 
 class InvitationController extends Controller
 {
+    use PasswordValidationRules;
+
     public function index(Request $request)
     {
         $this->authorize('view-any', Invitation::class);
@@ -148,7 +151,7 @@ class InvitationController extends Controller
         $validated = $request->validate([
             'first_name' => 'required|string|min:2',
             'last_name' => 'required|string|min:2',
-            'password' => 'required|string|min:6',
+            'password' => $this->passwordNoConfirmRules(),
             'email' => 'required|exists:mysql2.invitations,email',
         ]);
         $invitation = Invitation::whereEmail($request->email)->first();
