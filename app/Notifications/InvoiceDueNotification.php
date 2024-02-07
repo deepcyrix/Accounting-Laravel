@@ -47,7 +47,7 @@ class InvoiceDueNotification extends Notification
         $link = route($this->getUserType() . '.' . $route . '.show', encrypt($this->entity->code));
 
         return [
-            'type' => 'due-date',
+            'type' => 'due',
             'title' => $title,
             'message' => $message,
             'link' => $link,

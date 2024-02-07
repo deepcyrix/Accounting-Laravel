@@ -29,7 +29,7 @@ class TransactionNotification extends Notification
     {
         $days = $this->getStringDay($this->days);
         return [
-            'type' => 'friendly-reminder',
+            'type' => 'reminder',
             'title'=> "Friendly Reminder: Month Ending {$days} - Review Transactions for Monthly Reports",
             'message'=> "Please review all transactions and ensure they are accurately recorded in preparation for the monthly reports. The month is ending in {$days}. Thank you",
             'link'=> '#',

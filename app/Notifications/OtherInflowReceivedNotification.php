@@ -26,7 +26,7 @@ class OtherInflowReceivedNotification extends Notification
         $amount = $this->entity->total_expected_amt;
 
         return [
-            'type' => 'payment-received',
+            'type' => 'success',
             'title'=> 'Payment Received for ' . snakeToWords(singularize(method_exists($this->entity, 'getTableName') ? $this->entity->getTableName() : $this->entity->getTable())) . '.',
             'message'=> 'Payment of ' . $amount . ' has been received for ' . $this->entity->code . ' by ' . $user->full_name,
             'link'=> route($user_side . '.' . underscoreToDash(method_exists($this->entity, 'getTableName') ? $this->entity->getTableName() : $this->entity->getTable()) . '.show', encrypt($this->entity->code)),
