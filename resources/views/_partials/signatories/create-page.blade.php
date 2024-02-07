@@ -1,7 +1,7 @@
 {{-- @if($isAdmin ?? false) --}}
-<div class="admin-section no-print">
+{{-- <div class="admin-section no-print">
   <span>Admin Section</span>
-</div>
+</div> --}}
 {{-- @endif --}}
 
 <div id="btn-edit" class="d-flex no-print">

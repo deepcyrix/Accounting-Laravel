@@ -12,9 +12,9 @@
     </div>
   </div>
 </div>
-<p class="text-muted form-text">
+ <small class="form-hint mt-1">
   Can't find the customer? <a href="#" class="store-customer" data-bs-toggle="modal" data-bs-target="#modal-create" data-cy="customer-dropdown-create">Click Here</a> to create.
-</p>
+</small>
 
 <div id="customer-details" class="fs-5 d-none">
   <div class="mb-1">

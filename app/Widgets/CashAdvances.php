@@ -77,14 +77,14 @@ class CashAdvances extends AbstractBaseWidget
             ],
             [
                 'icon' => 'ti-file-like',
-                'iconbg' => 'bg-orange-lt',
+                'iconbg' => 'bg-lime-lt',
                 'header' => 'Liquidated',
                 'content' => monefy($liquidatedAmt),
                 'subheader' => "{$liquidatedCount} entries",
             ],
             [
-                'icon' => 'ti-file-like',
-                'iconbg' => 'bg-orange-lt',
+                'icon' => 'ti-file-check',
+                'iconbg' => 'bg-teal-lt',
                 'header' => 'Closed',
                 'content' => monefy($approvedAmt),
                 'subheader' => "{$approvedCount} entries",

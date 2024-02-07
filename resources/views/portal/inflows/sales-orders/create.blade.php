@@ -21,8 +21,59 @@
     <div class="row">
       <div class="col-lg-9 mb-3">
         <div class="row">
-          <div class="card card-lg">
-            <form id="so-form" class="needs-validation" novalidate action="{{ route(userside(). '.sales-orders.store') }}" method="POST" enctype="multipart/form-data">
+          <div class="card mb-3">
+            <div class="d-flex card-header">
+              <div class="me-auto"><h3 class="m-0">Sales Order</h3></div>
+            </div>
+            <div class="card-body">
+              <form>
+                <div class="form-group mb-3 row">
+                  <label class="form-label col-2 col-form-label">Sales Order#</label>
+                  <div class="col-5 d-flex align-items-center">
+                    <span class="badge badge-outline text-muted text-capitalize fw-normal fs-6">Draft</span>
+                  </div>
+                </div>
+                <div class="form-group mb-3 row">
+                  <label class="form-label col-2 col-form-label">Project<x-req /></label>
+                  <div class="col-5">
+                    @include('_partials.forms.fields.projects-dropdown')
+                    <div class="position-absolute top-50 start-50 translate-middle d-none" id="select-loader">
+                      <div class="spinner-border" role="status"></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="form-group mb-3 row">
+                  <label class="form-label col-2 col-form-label">Customer<x-req /></label>
+                  <div class="col-5">
+                    @include('_partials.forms.fields.customers-dropdown')
+                    <div class="position-absolute top-50 start-50 translate-middle d-none" id="select-loader">
+                      <div class="spinner-border" role="status"></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="form-group mb-3 row">
+                  <label class="form-label col-2 col-form-label pt-0">Date<x-req /></label>
+                  <div class="col-5">
+                    <input type="date" class="form-control @error('date') is-invalid @enderror" name="date" required value="{{ date('Y-m-d') }}">
+                    @error('date')
+                      <span class="invalid-feedback">
+                        <strong>{{ $message }}</strong>
+                      </span>
+                    @enderror
+                  </div>
+                </div>
+                @livewire('order-component',['orderId' => null])
+              </form>
+            </div>
+          </div>
+          <div class="card mb-3">
+            <div class="card-body">
+              @include('_partials.signatories.create-page')
+            </div>
+          </div>
+
+          <!--div class="card card-lg">
+            <form id="so-form" class="needs-validation" novalidate action="{{-- route(userside(). '.sales-orders.store') }}" method="POST" enctype="multipart/form-data">
               @csrf
               <div class="card-body p-3">
                 @include('_partials.displays.org-info', ['organization' => $organization])
@@ -44,7 +95,7 @@
                             <td class="col-3 trlabel no-bb ps-2" style="border:none">Project:<x-req /></td>
                             <td class="col-9 p-1 no-bb" style="border:none">
                               <div class="position-relative">
-                                  @include('_partials.forms.fields.projects-dropdown')
+                                  {{-- @include('_partials.forms.fields.projects-dropdown') --}}
                                 <div class="position-absolute top-50 start-50 translate-middle d-none" id="select-loader">
                                   <div class="spinner-border" role="status"></div>
                                 </div>
@@ -55,14 +106,14 @@
                             <td class="col-3 trlabel no-bb ps-2" style="border:none">Customer:<x-req /></td>
                             <td class="col-9 p-1 no-bb" style="border:none">
                               <div class="position-relative">
-                                @include('_partials.forms.fields.customers-dropdown')
+                               {{--  @include('_partials.forms.fields.customers-dropdown') --}}
                                 <div class="position-absolute top-50 start-50 translate-middle d-none" id="select-loader">
                                   <div class="spinner-border" role="status"></div>
                                 </div>
                               </div>
                             </td>
                           </tr>
-                          <tr>
+                          {{-- <tr>
                             <td class="col-3 trlabel ps-2 no-bb" style="border:none">Date:<x-req /></td>
                             <td class="col-9 p-1 no-bb" style="border:none">
                               <input type="date" class="form-control @error('date') is-invalid @enderror" name="date" required value="{{ date('Y-m-d') }}">
@@ -72,7 +123,7 @@
                                 </span>
                               @enderror
                             </td>
-                          </tr>
+                          </tr> --}}
                           <input type="hidden" id="so-status" name="status" value="draft">
                         </tbody>
                       </table>
@@ -88,13 +139,13 @@
                 </div>
                 <div class="row">
                   <div class="col">
-                    @livewire('order-component',['orderId' => null])
+                    {{-- @livewire('order-component',['orderId' => null]) --}}
                   </div>
                 </div>
-                @include('_partials.signatories.create-page')
+               {{--  @include('_partials.signatories.create-page') --}}
               </div>
             </form>
-          </div>
+          </div-->
         </div>
 
       </div>

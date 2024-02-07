@@ -1,24 +1,27 @@
-
+{{-- 
 <div class="container">
   <div class="row">
     <div class="col"></div>
     <div class="col-10">
-      <div class="card" style="border:none;">
-        <div class="d-flex variants-option">
+      <div class="card" style="border:none;"> --}}
+        <div class="d-flex variants-option mt-5 mb-3">
           <a href="#" class="btn btn-sm-new-variation btn-outline-primary" wire:click.prevent="addrowDefault">
             <!-- Download SVG icon from http://tabler-icons.io/i/brand-facebook -->
-            <i class="ti ti-plus"></i> New Order Item
+            <i class="ti ti-plus me-1"></i> New Item
           </a>
         </div>
         <div class="con">
           <table class="table">
             <thead>
-              <th style="background: #fff; color: #206bc4;">Item</th>
-              <th style="background: #fff; color: #206bc4;">Description</th>
-              <th style="background: #fff; color: #206bc4;">Quantity</th>
-              <th style="background: #fff; color: #206bc4;">Unit Cost</th>
-              <th style="background: #fff; color: #206bc4;">Subtotal</th>
-              <th style="background: #fff; color: #206bc4;" width='10%'>Actions</th>
+              <tr><th colspan="6" rowspan="2">Item List</th><tr>
+              <tr>
+                <th style="background: #fff; color: #206bc4;">Item</th>
+                <th style="background: #fff; color: #206bc4;">Description</th>
+                <th style="background: #fff; color: #206bc4;">Quantity</th>
+                <th style="background: #fff; color: #206bc4;">Unit Cost</th>
+                <th style="background: #fff; color: #206bc4;">Subtotal</th>
+                <th style="background: #fff; color: #206bc4;" width='10%'>Actions</th>
+              </tr>
             </thead>
             <tbody wire:sortable="updateOrder" class="repeater">
               @foreach($itemArray as $itemIndex => $item)
@@ -157,9 +160,10 @@
           </table>
         </div>
         <input type="hidden" name="so_lines" value="{{ json_encode($itemArray) }}">
-      </div>
+      {{-- </div>
     </div>
     <div class="col"></div>
   </div>
 </div>
 
+ --}}
