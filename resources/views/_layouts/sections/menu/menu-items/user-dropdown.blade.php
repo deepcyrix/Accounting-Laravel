@@ -10,9 +10,15 @@
 </a>
 <div class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
     <div class="dropdown-item d-flex">
+      @if(auser()->avatar)
+        <span class="avatar avatar-sm rounded-circle me-2" style="background-image: url('{{ getSftpFile(auser()->avatar) }}')"
+        id="attachment-span-tag" style="height:40px;width:40px;">
+        </span>
+      @else
       <span class="avatar avatar-sm rounded-circle me-2"
         id="attachment-span-tag" style="height:40px;width:40px;">{{ auser()->initialName() }}
       </span>
+      @endif
       <div class="d-flex flex-column">
         {{ auser()->full_name }}
         <span class="text-muted">{{  auser()->bio }}</span>
