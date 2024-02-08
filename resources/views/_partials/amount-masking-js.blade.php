@@ -1,5 +1,5 @@
 <script>
-  // $(document).ready(function() {
+  $(document).ready(function() {
       function updateMaskedInput($input) {
           var inputValue = $input.val().replace(/[^\d.]/g, '');
           var formattedValue = formatNumber(inputValue);
@@ -43,5 +43,5 @@
       $('.maskedInput[readonly]').each(function() {
           updateDisplayedCost($(this));
       });
-  // });
+  });
 </script>
