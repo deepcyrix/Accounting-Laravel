@@ -93,6 +93,16 @@ class OtherInflow extends Model
         return date('Y-m-d', strtotime($this->received_date));
     }
 
+    public function getTotalAttribute()
+    {
+        return $this->total_expected_amt;
+    }
+
+    public function getAmountAttribute()
+    {
+        return $this->total_expected_amt;
+    }
+
     public function hasFormFile()
     {
         return $this->attachments()->whereType('ff')->exists();

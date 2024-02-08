@@ -47,7 +47,7 @@
             @endif
 
             {!! $record->activeAddress()->entry ?? '-' !!}
-            <a href="{{ route('core.addresses.book' , [ 'model'=> class_basename($record) ,'id'=> encrypt($record->code)]) }}">
+            <a href="{{ route('core.addresses.book' , [ 'model'=> class_basename($record) ,'id'=> encrypt($record->code), 'storeurl' => true]) }}">
               <i class="ti ti-address-book"></i>
             </a>
           </td>
