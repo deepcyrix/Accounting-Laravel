@@ -104,7 +104,7 @@
                       <th class="text-center" style="background: #fff; color: #206bc4;" width='10%'>Actions</th>
                     </tr>
                   </thead>
-                  <tbody id="body-lines" data-bind='foreach: lines'>
+                  <tbody id="body-lines" class="repeater" data-bind='foreach: lines'>
                     <td>
                       <input type="text" data-bind='value: item' class="form-control @error('item') is-invalid @enderror" value="{{ old('item') }}" placeholder="Enter item name.." required>
                       @include('_partials.validation', [
@@ -175,7 +175,7 @@
                         <span class="input-group-text" style="height: 36px; background-color: transparent;">
                           &#8369;
                         </span>
-                        <input type="text" data-bind='value: unit_cost, valueUpdate: "afterkeydown"' data-type='currency' class="form-control money-format unitcost input-right-radius" placeholder="Unit Cost" value="0.00" step="0.1" readonly>
+                        <input type="text" data-bind='value: unit_cost, valueUpdate: "afterkeydown"' data-type='currency' class="form-control maskedInput money-format unitcost input-right-radius" placeholder="Unit Cost" value="0.00" step="0.1" readonly>
                         @include('_partials.validation', [
                             'invalid' => 'Enter Amount',
                         ])
@@ -342,6 +342,7 @@
 @section('page-scripts')
 @include('_partials.jshelpers.strings')
 @include('_partials.validation-js')
+@include('_partials.amount-masking-repeater-js')
 @include('_partials.signatories.create-page-js', [
   'module' => 'progress-billing-invoices'
 ])
