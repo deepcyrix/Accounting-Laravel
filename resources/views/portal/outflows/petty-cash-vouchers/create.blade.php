@@ -55,7 +55,7 @@
                     </div>
                   </div>
                 </div>
-                <div class="row cvitem-repeater">
+                <div class="row cvitem-repeater repeater">
                   <table data-repeater-list="cv_item_group" class="table table-hover">
                     <div class="text-end mb-1">
                       <button class="btn btn-sm-new-variation btn-outline-primary" type="button" data-repeater-create><i class="ti ti-code-plus"></i>Add Item</button>
@@ -81,7 +81,8 @@
                             <span class="input-group-text" style="height: 36px; background-color: transparent;">
                               &#x20B1;
                             </span>
-                            <input type="number" name="particular_amt" class="form-control particular_amt @error('particular_amt') is-invalid @enderror text-end input-right-radius" placeholder="Amount" step="0.1" style="padding-right:1.5em;" required oninput="checkZero(this)">
+                            <input class="maskedInput form-control particular_amt @error('particular_amt') is-invalid @enderror text-end input-right-radius" data-hidden-input="pcva" placeholder="Amount" step="0.1" style="padding-right:1.5em;" required oninput="checkZero(this)">
+                            <input type="hidden" name="particular_amt" class="pcva" id="pcva" name="particular_amt" required/>
                             @include('_partials.validation', [
                               'invalid' => 'enter amount'
                             ])
@@ -200,6 +201,7 @@
 @endsection
 
 @section('page-scripts')
+@include('_partials.amount-masking-repeater-js')
 @include('_partials.jshelpers.strings')
 @include('_partials.validation-js')
 @include('_partials.signatories.create-page-js', [
@@ -234,7 +236,7 @@
         style: 'currency',
         currency: 'PHP',
       });
-      repeater.find(".particular_amt").each(function () {
+      repeater.find(".pcva").each(function () {
           if (!isNaN(this.value) && this.value.length != 0) {
             total += parseFloat(this.value);
           }

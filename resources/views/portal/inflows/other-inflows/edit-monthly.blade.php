@@ -121,7 +121,8 @@
                                       <span class="input-group-text" style="height: 36px; background-color: transparent;">
                                         &#8369;
                                       </span>
-                                      <input type="number" data-bind='value: expected_amt, valueUpdate: "afterkeydown"' class="form-control expected_amt @error('expected_amt') is-invalid @enderror input-right-radius" placeholder="Amount" value="0.00" step="0.1" required>
+                                      <input class="maskedInput form-control input-right-radius display_cost" data-bind="value: displayCost, event: { input: updateMaskedNumber }" required/>
+                                      <input type="hidden" data-bind='value: expected_amt, valueUpdate: "afterkeydown"' name="expected_amt">                                          
                                       @include('_partials.validation', [
                                         'invalid' => 'enter amount'
                                       ])
@@ -211,6 +212,7 @@
 @endsection
 
 @section('page-scripts')
+@include('_partials.amount-masking-repeater-js')
 @include('_partials.jshelpers.strings')
 @include('_partials.validation-js')
 @include('_partials.signatories.create-page-js', [
@@ -267,6 +269,32 @@
     self.id = ko.observable(allocItem? allocItem.id : '');
     self.inflow_item = ko.observable(allocItem ? allocItem.inflow_item : '');
     self.expected_amt = ko.observable(allocItem ? allocItem.expected_amt: 1);
+    self.maskedNumber = ko.observable(allocItem ? allocItem.expected_amt: 1);
+    self.updateMaskedNumber = function (data, event) {
+      var inputElement = event.target; // Get the current input element
+      var inputValue = inputElement.value.replace(/[^\d.]/g, '');
+      var formattedValue = self.formatNumber(inputValue);
+
+      self.maskedNumber(formattedValue);
+      self.expected_amt(inputValue);
+    };
+
+    self.formatNumber = function (value) {
+        var parts = value.toString().split('.');
+        parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+        return parts.join('.');
+    };
+
+    self.displayCost = ko.computed({
+        read: function () {
+            return self.formatNumber(self.maskedNumber());
+        },
+        write: function (value) {
+            var cleanedValue = value.replace(/[^\d.]/g, '');
+            self.maskedNumber(cleanedValue);
+            self.expected_amt(cleanedValue);
+        }
+    });
   };
 
   var ItemTotal = function() {
