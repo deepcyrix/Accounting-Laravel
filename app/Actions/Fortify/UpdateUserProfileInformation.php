@@ -4,11 +4,8 @@ namespace App\Actions\Fortify;
 
 use App\Jobs\SendEmailUpdate;
 use App\Jobs\SendEmailUpdateConfirmation;
-use Carbon\Carbon;
-use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\ValidationException;
 use Laravel\Fortify\Contracts\UpdatesUserProfileInformation;
 
 class UpdateUserProfileInformation implements UpdatesUserProfileInformation
@@ -46,7 +43,7 @@ class UpdateUserProfileInformation implements UpdatesUserProfileInformation
 
         $fieldsToUpdate = [
             'first_name', 'middle_name', 'last_name', 'suffix',
-            'birthday', 'phone', 'bio'
+            'birthday', 'phone', 'bio',
         ];
         foreach ($fieldsToUpdate as $field) {
             if (isset($input[$field])) {

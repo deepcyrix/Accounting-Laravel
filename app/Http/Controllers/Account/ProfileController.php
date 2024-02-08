@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers\Account;
 
-use App\Jobs\SendEmailVerify;
 use App\Http\Controllers\Controller;
+use App\Jobs\SendEmailVerify;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
-use Carbon\Carbon;
 use Illuminate\Validation\ValidationException;
 
 class ProfileController extends Controller
@@ -49,7 +49,7 @@ class ProfileController extends Controller
     public function newEmailUpdate($oldEmail, $newEmail)
     {
         $user = auser();
-        if($user->email != decrypt($oldEmail)) {
+        if ($user->email != decrypt($oldEmail)) {
             abort(404);
         }
 
@@ -67,7 +67,7 @@ class ProfileController extends Controller
     public function newEmailVerify($newEmail)
     {
         $user = auser();
-        if($user->email != decrypt($newEmail)) {
+        if ($user->email != decrypt($newEmail)) {
             abort(404);
         }
 
@@ -92,6 +92,7 @@ class ProfileController extends Controller
         // $user->email_updates_count++;
         $user->save();
         session()->forget('await_email');
+
         return redirect()->route('account.profile')
             ->withSuccess('Successfully verified the new account email!');
     }
