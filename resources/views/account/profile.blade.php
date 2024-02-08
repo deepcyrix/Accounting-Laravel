@@ -84,10 +84,9 @@
                 ])
               </div>
               <div class="col-md">
-                <div class="form-label required">Birthday: </div>
+                <div class="form-label">Birthday: </div>
                 <div class="input-icon">
-                  <input type="date" class="form-control @error('birthday') is-invalid @enderror" name="birthday"
-                    placeholder="2000-01-01" value="{{ date('Y-m-d', strtotime(auser()->birthday)) }}" required/>
+                  <input type="date" class="form-control @error('birthday') is-invalid @enderror" name="birthday" placeholder="2000-01-01" value="{{ auser()->birthday? date('Y-m-d', strtotime(auser()->birthday)):'' }}"/>
                 </div>
                 @include('_partials.validation', [
                   'invalid' => 'birthday required'
@@ -96,16 +95,19 @@
               <h3 class="card-title mt-4 text-primary">Contact Information</h3>
               <div class="row mb-2">
                 <div class="col-md">
-                  <label class="form-label required">Phone <small class="text-muted"></small></label>
+                  <label class="form-label">Phone <small class="text-muted"></small></label>
                   <input type="text" id="phone-mask" class="form-control" name="phone"
-                    placeholder="Phone Number" value="{{auser()->phone}}" required>
+                    placeholder="Phone Number" value="{{ auser()->phone }}">
                     @include('_partials.validation', [
                       'invalid' => 'phone number required'
                     ])
                 </div>
                 <div class="col-md mb-2">
                   <div class="form-label required">Email: </div>
-                  <input type="email" name="email" placeholder="Email Address" class="form-control" value="{{auser()->email}}" required>
+                  <input type="email" name="email" placeholder="Email Address" class="form-control" value="{{ auser()->email }}" required>
+                  @if(session()->has('await_email'))
+                  <small class="text-warning">Pending email change: {{ session('await_email') }}</small>
+                  @endif
                   @error('email')
                     <span class="invalid-feedback" role="alert">
                       <strong>{{ $message }}</strong>

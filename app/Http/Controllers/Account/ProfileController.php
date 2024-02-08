@@ -2,9 +2,12 @@
 
 namespace App\Http\Controllers\Account;
 
+use App\Jobs\SendEmailVerify;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Carbon\Carbon;
+use Illuminate\Validation\ValidationException;
 
 class ProfileController extends Controller
 {
@@ -41,6 +44,56 @@ class ProfileController extends Controller
     public function feedback()
     {
         return view('account.feedback');
+    }
+
+    public function newEmailUpdate($oldEmail, $newEmail)
+    {
+        $user = auser();
+        if($user->email != decrypt($oldEmail)) {
+            abort(404);
+        }
+
+        // $user->sendEmailVerificationNotification();
+        dispatch(new SendEmailVerify(decrypt($newEmail), $user->first_name));
+        $user->email = decrypt($newEmail);
+        $user->email_verified_at = null;
+        $user->last_email_update_at = Carbon::now();
+        $user->save();
+
+        return redirect()->route('account.profile')
+            ->withSuccess('Successfully updated the account email!');
+    }
+
+    public function newEmailVerify($newEmail)
+    {
+        $user = auser();
+        if($user->email != decrypt($newEmail)) {
+            abort(404);
+        }
+
+        $user->email_verified_at = Carbon::now();
+        // $cooldownPeriodInMinutes = 30;
+        // $lastUpdateTimestamp = $user->last_email_update_at;
+        // $cooldownTimestamp = Carbon::parse($lastUpdateTimestamp)->addMinutes($cooldownPeriodInMinutes);
+        // if ($cooldownTimestamp->isFuture()) {
+        //     throw ValidationException::withMessages([
+        //         'email' => 'You can update your email again after 30 minutes.',
+        //     ]);
+        // }
+
+        // $emailUpdateLimit = 10;
+        // $emailUpdatesCount = $user->email_updates_count;
+        // if ($emailUpdatesCount >= $emailUpdateLimit) {
+        //     throw ValidationException::withMessages([
+        //         'email' => 'You have reached the maximum limit for email updates.',
+        //     ]);
+        // }
+
+        // $user->email_updates_count++;
+        $user->save();
+        session()->forget('await_email');
+        return redirect()->route('account.profile')
+            ->withSuccess('Successfully verified the new account email!');
     }
 
     public function uploadAvatar(Request $request)
