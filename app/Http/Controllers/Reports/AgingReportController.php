@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Reports;
 
 use App\Http\Controllers\Controller;
+use App\Models\Inflows\AccountStatement;
 use App\Models\Customer;
 use App\Models\Inflows\Invoice;
 use App\Policies\AgingReportPolicy;
@@ -191,6 +192,7 @@ class AgingReportController extends Controller
 
         $startdate = Carbon::now()->subMonths(2);
         $enddate = Carbon::now()->addDays(5);
+        $statement = null;
 
         if ($request->has('datesx')) {
             $ranges = explode(' - ', $request->datesx);
@@ -209,6 +211,22 @@ class AgingReportController extends Controller
                     ->first();
                 $request->session()->put('customer', $person->id);
             }
+
+            //check if SOA identifier exists
+            $periodStart = date('Ymd', strtotime($startdate));
+            $periodEnd = date('Ymd', strtotime($enddate));
+            $identifier = $periodStart . '-' . $periodEnd;
+            $statement = AccountStatement::where('identifier', $identifier)->first();
+            if(!$statement){
+                AccountStatement::create([
+                    'organization_id' => auser()->active_organization_id,
+                    'period_start' => $startdate,
+                    'period_end' => $enddate,
+                    'date_issued' => $reportDate,
+                    'identifier' => $identifier,
+                    'customer_id' => $request->customer
+                ]);
+            }
         }
 
         return view('reports.aging-report.statement.index', compact(
@@ -217,7 +235,8 @@ class AgingReportController extends Controller
             'customers',
             'person',
             'startdate',
-            'enddate'
+            'enddate',
+            'statement'
         ));
     }
 }

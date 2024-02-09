@@ -87,42 +87,48 @@
             <section id="invoice-header">
               <div class="d-flex justify-content-between">
                 <div class="invoice-to px-4">
-                  <p class="fw-bold fs-3 mb-1 subtitle">Customer:</p>
-                  <p id="customer-name" class="fw-bold mb-1">{{ $person?->entry }}</p>
+                  {{-- <p class="fw-bold fs-3 mb-1 subtitle">Customer:</p> --}}
+                  <p id="customer-name" class="fw-bold fs-3 mb-1">{{ $person?->entry }}</p>
+                  @if($person->activeAddress())
                   <div class="mb-1">
                     <span class="me-1">Address:</span>
                     <span id="customer-address1"  class="fw-semibold">
-                      @if($person->activeAddress())
+                      {{-- @if($person->activeAddress()) --}}
                         {!! $person->activeAddress()->entry !!}
-                      @endif
+                      {{-- @endif --}}
                     </span>
                     {{-- <div id="customer-address2" class="fw-semibold" style="">Small Heath, B10 0HF, UK</div> --}}
                   </div>
+                  @endif
+                  @if($person->tin)
                   <div class="mb-1">
                      <span class="me-1">TIN:</span>
                      <span id="customer-tin">{{ $person->tin }}</span>
                   </div>
+                  @endif
+                  @if($person->email)
                   <div class="mb-1">
                      <span class="me-1">Email:</span>
                      <span id="customer-email">{{ $person->email }}</span>
                   </div>
+                  @endif
+                  @if($person->contact_num)
                   <div class="mb-1">
                      <span class="me-1">Contact:</span>
                      <span id="customer-contact">{{ $person->contact_num }}</span>
                   </div>
+                  @endif
                 </div>
-                <div class="invoice-info px-4" style="margin-top:-6px;">                  <p id="form-control-no" class="subtitle mb-2">SOA#221005000001</p>
+                <div class="invoice-info px-4" style="margin-top:-6px;">                  <p id="form-control-no" class="subtitle fw-bold mb-2">{{ $statement?->code }}</p>
                   <div class="mb-2">
                     <span class="me-1">Date Issued:</span>
                     <span class="fw-semibold">
-                      {{-- Aug 25, 2021 --}}
                       {{ \Carbon\Carbon::now()->format('M d, Y') }}
                     </span>
                   </div>
                   <div class="mb-2">
                     <span class="me-1">Billing Period:</span>
                     <span class="fw-semibold">
-                      {{-- Jul 01, 2021 - Aug 30, 2021 --}}
                       {{ $startdate->format('M d, Y') }} - {{ $enddate->format('M d, Y') }}
                     </span>
                   </div>

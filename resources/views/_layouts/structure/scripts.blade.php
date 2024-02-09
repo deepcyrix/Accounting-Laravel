@@ -333,7 +333,7 @@ Lock Screen Feature Backlog June 08, 2023
             <i class="ti ti-alert-triangle"></i>
           </div>
           <div>
-            ${msg}, Please check your submission.
+            ${msg}.
           </div>
         </div>
         <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
