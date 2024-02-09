@@ -28,6 +28,7 @@ class TransactionNotification extends Notification
     public function toArray($notifiable)
     {
         $days = $this->getStringDay($this->days);
+
         return [
             'type' => 'reminder',
             'title'=> "Friendly Reminder: Month Ending {$days} - Review Transactions for Monthly Reports",

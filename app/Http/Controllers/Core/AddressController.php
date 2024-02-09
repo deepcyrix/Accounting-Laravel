@@ -12,6 +12,8 @@ use App\Models\Organization;
 use App\Models\User;
 use App\Models\Vendor;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Router;
+use URL;
 
 class AddressController extends Controller
 {
@@ -172,9 +174,14 @@ class AddressController extends Controller
             abort(404);
         }
 
+        if(request()->get('storeurl')) {
+            session()->put('addressurl', url()->previous());
+        }
+
+        $previous_url = session()->get('addressurl', url()->previous());
+
         $modelClass = $modelClass::where('code', $decipher)->first();
 
-        $previous_url = url()->previous();
         $breadcrumbs = [
             ['link' => '/', 'name'=>'Home'],
             ['name' => 'Documents'],

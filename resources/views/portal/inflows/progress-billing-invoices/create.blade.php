@@ -101,7 +101,7 @@
                       <th class="text-center" style="background: #fff; color: #206bc4;" width='10%'>Actions</th>
                     </tr>
                   </thead>
-                  <tbody id="body-lines" data-bind="foreach: lines">
+                  <tbody id="body-lines" class="repeater" data-bind="foreach: lines">
                     <td>
                       <select name="item" class="serviceselect form-control mt-1" data-bind="value: item" required>
                         <option value="" selected disabled>Select Item</option>
@@ -172,7 +172,7 @@
                         <span class="input-group-text" style="height: 36px; background-color: transparent;">
                           &#8369;
                         </span>
-                        <input class="unitcost form-control input-right-radius" data-bind='value: unit_cost, valueUpdate: "input"' readonly/>
+                        <input class="unitcost maskedInput form-control input-right-radius" data-bind='value: unit_cost, valueUpdate: "input"' readonly/>
                         <input type="hidden" class="unitcost" id="unitCost" name="amount" />
                         @include('_partials.validation', [
                             'invalid' => 'Enter Amount',
@@ -353,6 +353,7 @@
 @include('_partials.forms.fields.basic-ckeditor', ['field_id' => 'public-notes-editor'])
 @include('_partials.jshelpers.currency-format-js')
 @include('_partials.amount-masking-js')
+@include('_partials.amount-masking-repeater-js')
 <script type="text/javascript">
   $(".atcselect").select2({
     dropdownAutoWidth: true,

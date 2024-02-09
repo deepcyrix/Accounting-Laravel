@@ -224,7 +224,8 @@
                                             <span class="input-group-text" style="height: 36px; background-color: transparent;">
                                               &#8369;
                                             </span>
-                                            <input type="number" name="expense_item_amt" value="{{ $item->amt }}" class="maskedInput form-control expense_item_amt @error('expense_item_amt') is-invalid @enderror input-right-radius" placeholder="Amount" step="0.1" oninput="checkZero(this)" required>
+                                            <input name="expense_item_amt" value="{{ $item->amt }}" class="maskedInput form-control expense_item_amt @error('expense_item_amt') is-invalid @enderror input-right-radius"  data-hidden-input="prfAmt" placeholder="Amount" step="0.1" oninput="checkZero(this)" required>
+                                            <input type="hidden"  class="prfAmt" id="prfAmt" name="expense_item_amt" required/>
                                             @include('_partials.validation', [
                                               'invalid' => 'enter expense item amount',
                                             ])
@@ -368,6 +369,7 @@
 @section('page-scripts')
 @include('_partials.jshelpers.strings')
 @include('_partials.prf-validation-js')
+@include('_partials.amount-masking-repeater-js')
 @include('_partials.signatories.edit-page-js', [
   'module' => 'payment-requests',
   'entry' => $pr->id,
@@ -566,7 +568,7 @@
         style: 'currency',
         currency: 'PHP',
       });
-      repeater.find(".expense_item_amt").each(function () {
+      repeater.find(".prfAmt").each(function () {
           if (!isNaN(this.value) && this.value.length != 0) {
             total += parseFloat(this.value);
           }

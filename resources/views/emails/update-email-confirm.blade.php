@@ -5,8 +5,8 @@
   <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta content="telephone=no" name="format-detection" />
-  <title></title>
-  <link rel="stylesheet" href="{{ asset('assets/icons/tabler-icons-2.45.0/webfont/tabler-icons.min.css') }}"> 
+  <title>Email Updated | {{ env('APP_NAME') }}</title>
+  <link rel="stylesheet" href="{{ asset('assets/icons/tabler-icons-2.45.0/webfont/tabler-icons.min.css') }}">
   <link rel="stylesheet" href="{{ asset ('assets/email-assets/grid-theme.css') }}" />
   <style type="text/css" data-premailer="ignore">
       @import url(https://fonts.googleapis.com/css?family=Open+Sans:300,400,500,600,700);
@@ -26,7 +26,7 @@
         font-weight: inherit !important;
         line-height: inherit !important;
     }
-   
+
     .box{
         border-radius: 23px;
         box-shadow: 4px 10px 24px -4px rgba(0, 0, 0, 0.25);
@@ -113,7 +113,7 @@
     }
     .flex{
         display:flex;
-        flex-direction: column;   
+        flex-direction: column;
     }
     .btn{
         width: 140px;
@@ -129,7 +129,7 @@
     .curve-img{
        background-size: contain;
       background-repeat: no-repeat;
-      background-position: center; 
+      background-position: center;
      /* width: 640px;
       height: 50px;*/
       display: block;
@@ -172,7 +172,7 @@
     td {
     border-style: none;
     }
-    
+
     .bg-body{
         background: white;
         color: #1C3664;
@@ -186,7 +186,7 @@
       height: 85px;
       background-image: url('{{ asset('assets/email-assets/wave.png') }}');
       background-size: cover;
-      background-position: center; 
+      background-position: center;
       background-repeat: no-repeat;
       display: block;
       overflow-x: visible;
@@ -198,24 +198,24 @@
       font-size: 11px;
       color: #9db2c7;
     }
-   
+
   </style>
     <!--[if mso]>
       <style type="text/css">
         body, table, td {
           font-family: Arial, Helvetica, sans-serif !important;
         }
-        
+
         img {
           -ms-interpolation-mode: bicubic;
         }
-        
+
         .box {
           border-color: #eee !important;
         }
       </style>
     <![endif]-->
-    
+
 </head>
 
 <body class="bg-body">
@@ -246,7 +246,7 @@
                                   </td>
                                 </tr>
                               </table>
-                              <h1 class="text-center m-0 mt-md wel-msg">Email Changed!</h1>
+                              <h1 class="text-center m-0 mt-md wel-msg">Email Change Request!</h1>
                             </td>
                           </tr>
                           <tr>
@@ -265,18 +265,18 @@
                               <table class="row" cellspacing="0" cellpadding="0">
                                 <tr>
                                   <td class="col msg-2" align="left">
-                                    <h3>Dear [User's Name],</h3>
-                                    <p>We wanted to bring to your attention that a recent change was made to the email address associated with your account.</p> 
-                                    <p>The email address on record was updated to [NewEmailAddress].</p>
+                                    <h3>Dear {{ $name ?? 'Maxima User' }},</h3>
+                                    <p>We wanted to bring to your attention that a recent change was made to the email address associated with your account.</p>
+                                    <p>The email address on record({{ $oldEmail }}) is requesting to be updated to {{ $newEmail }}.</p>
 
-                                    <p>If you recently made this change, please kindly click the confirm button. However, if you did not initiate this modification, please take immediate action to secure your account by clicking the not me button.</p>
-                                    
-                                    <div align="center" style="margin-top:20px; margin-bottom: 30px"><a href="#" class="notme-link-btn" style="margin-right: 1em;">Not Me</a><a href="#" class="email-link-btn">Confirm</a></div>
+                                    <p>If you recently made this change, please kindly click the confirm button. However, if you did not initiate this, please take immediate action to secure your account by clicking the not me button.</p>
+
+                                    <div align="center" style="margin-top:20px; margin-bottom: 30px"><a href="{{ route('login') }}" class="notme-link-btn" style="margin-right: 1em;">Not Me</a><a href="{{ route('newEmail.confirm', [encrypt($oldEmail), encrypt($newEmail)]) }}" class="email-link-btn">Confirm</a></div>
 
                                     <p>For security purposes, we recommend reviewing your account activity regularly and updating your password if necessary. Our team is here to assist you with any concerns or inquiries you may have.</p>
 
                                     <p>Best regards, <br />
-                                    <b>DeepOffice Team</b></p>
+                                    <b>{{ env('APP_NAME') }} Team</b></p>
                                   </td>
                                 </tr>
                               </table>
@@ -291,8 +291,8 @@
                                       <tr>
                                           <td valign="middle" align="right" style="">
                                               <span class="deep-logo" style="background-image: url({{ asset('/assets/email-assets/doi-logo.png') }}); margin-top: 20px" ></span>
-                                          </td> 
-                                          <td class="col-mobile-spacer" style="width:47px"></td>                                                                  
+                                          </td>
+                                          <td class="col-mobile-spacer" style="width:47px"></td>
                                           <td class="col-mobile-spacer" style="border-left: 1px solid black; width:47px; height: 78px"></td>
                                           <td class="col-mobile">
                                             <table class="contact-info">
@@ -312,8 +312,7 @@
                                       <tr>
                                           <td class="col" valign="middle" align="center">
                                               <div class="flex" style="justify-content: center;font-size: 12px;line-height: 1.5;color:#1c3464;"><i>
-                                                  You are receiving this email because you are subscribed to Maxima website or in our DeepOffice 
-                                                  services. If you think you received this by mistake, kindly disregard this message.</i>
+                                                  You are receiving this email because you are subscribed to Maxima website. If you think you received this by mistake, kindly disregard this message.</i>
                                               </div>
                                           </td>
                                       </tr>

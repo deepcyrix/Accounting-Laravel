@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Deep;
 
+use App\Actions\Fortify\PasswordValidationRules;
 use App\Http\Controllers\Controller;
 use App\Jobs\SendInvitationEmail;
 use App\Jobs\SendWelcomeEmail;
@@ -17,7 +18,6 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
-use App\Actions\Fortify\PasswordValidationRules;
 
 class InvitationController extends Controller
 {

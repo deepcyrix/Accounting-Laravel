@@ -80,7 +80,7 @@ class ServiceInvoice extends AbstractBaseWidget
                 'header' => 'Tax Cert On-Hand',
                 'content' => $this->formatNumber($taxOnHandAmt),
                 'subheader' => "{$taxOnHandCount} entries",
-            ]
+            ],
         ]);
 
         return view('widgets.service_invoice', [

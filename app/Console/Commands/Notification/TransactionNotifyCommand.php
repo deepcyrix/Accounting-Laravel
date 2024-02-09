@@ -3,7 +3,6 @@
 namespace App\Console\Commands\Notification;
 
 use App\Models\Organization;
-use App\Models\User;
 use App\Notifications\TransactionNotification;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Notification;
@@ -16,7 +15,7 @@ class TransactionNotifyCommand extends Command
 
     public function handle(): int
     {
-        if($this->validateDayArgument() === Command::FAILURE) {
+        if ($this->validateDayArgument() === Command::FAILURE) {
             return Command::FAILURE;
         }
 
@@ -24,12 +23,12 @@ class TransactionNotifyCommand extends Command
 
         $organizations = Organization::with('users')->get();
 
-        /** @param Organization $organization */
+        /* @param Organization $organization */
         $organizations->map(function ($organization) use ($days) {
             Notification::send($organization->users, new TransactionNotification($days, $organization->icon_logo, $organization->id));
         });
 
-        $userCount = $organizations->sum(fn($organization) => $organization->users->count());
+        $userCount = $organizations->sum(fn ($organization) => $organization->users->count());
 
         $this->info("Successfully sent {$userCount} notifications.");
 

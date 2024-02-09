@@ -29,6 +29,11 @@ Route::get('/reset-cache', [CacheController::class, 'resetCache'])
     ->name('cache.reset')
     ->middleware(['auth', 'verified']);
 
+Route::get('new-email-confirm/{old}/{new}', [ProfileController::class, 'newEmailUpdate'])
+    ->name('newEmail.confirm')->middleware(['auth']);
+Route::get('new-email-verify/{new}', [ProfileController::class, 'newEmailVerify'])
+    ->name('newEmail.verify')->middleware('auth');
+
 Route::get('/email-received', [ForgotPasswordController::class, 'received'])->name('password.email-received');
 Route::post('/forgot-password', [ForgotPasswordController::class, 'store'])->name('password.email');
 Route::get('/email-changed', [ForgotPasswordController::class, 'changed'])->name('password.changed');

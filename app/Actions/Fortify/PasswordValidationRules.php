@@ -16,9 +16,9 @@ trait PasswordValidationRules
     protected function passwordRules()
     {
         return [
-            'required', 
+            'required',
             'string',
-            new Password, 
+            new Password,
             'confirmed',
             'min:8',
             new SecurePassword,
@@ -28,7 +28,7 @@ trait PasswordValidationRules
     protected function passwordNoConfirmRules()
     {
         return [
-            'required', 
+            'required',
             'string',
             new Password,
             'min:8',
@@ -40,9 +40,9 @@ trait PasswordValidationRules
     {
         return [
             'required',
-            'string', 
-            new Password, 
-            new NotFromPasswordHistory($user), 
+            'string',
+            new Password,
+            new NotFromPasswordHistory($user),
             'confirmed',
             new SecurePassword,
         ];

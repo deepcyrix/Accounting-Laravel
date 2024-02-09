@@ -108,7 +108,8 @@
       $("#btn-edit-sign").show();
       $(".signatories-output").show();
 
-      flashAlert(`Please save ' ${kebabToWords(pluralToSingular(doctype))}, ' to update signatories..`, 'warning');
+      // flashAlert(`Please save ' ${kebabToWords(pluralToSingular(doctype))}, ' to update signatories..`, 'warning');
+      // flashAlert('Signatories added to form entry..', 'warning');
 
     });
 

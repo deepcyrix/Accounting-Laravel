@@ -3,11 +3,9 @@
 namespace App\Actions\Fortify;
 
 use App\Jobs\SendEmailUpdate;
-use Carbon\Carbon;
-use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Jobs\SendEmailUpdateConfirmation;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\ValidationException;
 use Laravel\Fortify\Contracts\UpdatesUserProfileInformation;
 
 class UpdateUserProfileInformation implements UpdatesUserProfileInformation
@@ -36,47 +34,24 @@ class UpdateUserProfileInformation implements UpdatesUserProfileInformation
             'birthday' => ['nullable'],
             'phone' => ['nullable'],
             'bio' => ['nullable', 'string', 'max:20'],
-            'avatar' => ['nullable', 'mimes:jpg,jpeg,png', 'max:800'],
         ])->validate();
 
-        if ($input['email'] !== $user->email &&
-            $user instanceof MustVerifyEmail) {
-            $this->updateVerifiedUser($user, $input);
-            // Implement additional security measures for email updates
-            $cooldownPeriodInMinutes = 30;
-            $lastUpdateTimestamp = $user->last_email_update_at;
-            $cooldownTimestamp = Carbon::parse($lastUpdateTimestamp)->addMinutes($cooldownPeriodInMinutes);
-            if ($cooldownTimestamp->isFuture()) {
-                throw ValidationException::withMessages([
-                    'email' => 'You can update your email again after 30 minutes.',
-                ]);
-            }
-
-            $emailUpdateLimit = 10;
-            $emailUpdatesCount = $user->email_updates_count;
-            if ($emailUpdatesCount >= $emailUpdateLimit) {
-                throw ValidationException::withMessages([
-                    'email' => 'You have reached the maximum limit for email updates.',
-                ]);
-            }
-
-            // $this->updateVerifiedUser($user, $input);
-            $user->email_updates_count++;
-            $user->save();
-        } else {
-            $user->forceFill([
-                'first_name' => $input['first_name'],
-                'middle_name' => $input['middle_name'],
-                'last_name' => $input['last_name'],
-                'suffix' => $input['suffix'],
-                'email' => $input['email'],
-                'birthday' => $input['birthday'],
-                'phone' => $input['phone'],
-                'bio' => $input['bio'],
-                'avatar' => $user->avatar,
-            ])->save();
-            session()->flash('success', 'Successfully updated the profile!');
+        if ($input['email'] !== $user->email) {
+            dispatch(new SendEmailUpdateConfirmation($user->email, $input['email'], $user->first_name));
+            session(['await_email' => $input['email']]);
         }
+
+        $fieldsToUpdate = [
+            'first_name', 'middle_name', 'last_name', 'suffix',
+            'birthday', 'phone', 'bio',
+        ];
+        foreach ($fieldsToUpdate as $field) {
+            if (isset($input[$field])) {
+                $user->$field = $input[$field];
+            }
+        }
+        $user->save();
+        session()->flash('success', 'Successfully updated the profile!');
     }
 
     /**

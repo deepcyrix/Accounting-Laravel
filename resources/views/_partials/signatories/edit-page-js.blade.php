@@ -110,7 +110,8 @@
       $("#btn-edit-sign").show();
       $(".signatories-output").show();
 
-      flashAlert(`Please save ' ${kebabToWords(pluralToSingular(doctype))}, ' to update signatories..`, 'warning');
+      // flashAlert(`Please save ' ${kebabToWords(pluralToSingular(doctype))}, ' to update signatories..`, 'warning');
+      // flashAlert('Signatories updated to form entry..', 'warning');
     });
 
     $('#modal-confirm').on('hidden.bs.modal', function () {
@@ -140,7 +141,7 @@
           modalConfirm.modal('hide');
           let alert = document.getElementById("alert-success")
           alert.classList.remove("d-none");
-          document.getElementById("success-msg").innerHTML = 'Signatory item removed successfully'
+          document.getElementById("success-msg").innerHTML = 'Signatory removed successfully'
           setTimeout(function() {
             alert.classList.add('fade-out');
           }, 1100);
