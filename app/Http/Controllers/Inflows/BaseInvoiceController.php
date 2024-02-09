@@ -193,14 +193,15 @@ class BaseInvoiceController extends Controller
         try {
             $invoice = new $this->moduleClass();
             $invoice->category = $this->getCategory();
-            if ($this->getCategory() == 'progress-billing') {
-                $isValidDownJson = Str::isJson($request->downpayments);
-                if (!$isValidDownJson) {
-                    return redirect()
-                        ->back()
-                        ->withWarning("$this->ucModuleSingle Percentage contain invalid format.");
-                }
-            }
+            // if ($this->getCategory() == 'progress-billing') {
+            //     $isValidDownJson = Str::isJson($request->downpayments);
+            //     if (!$isValidDownJson) {
+            //         dd('pass 1');
+            //         return redirect()
+            //             ->back()
+            //             ->withWarning("$this->ucModuleSingle Percentage contain invalid format.");
+            //     }
+            // }
             $invoice->remarks = $request->remarks;
             $this->storeInvoice($invoice, $request);
             createSignatories($invoice, $request);
@@ -224,7 +225,7 @@ class BaseInvoiceController extends Controller
     public function edit($cipher)
     {
         $organization = $this->getOrganization();
-        $invoice = $this->moduleClass::with('invoiceItems.itemBreakdowns')
+        $invoice = $this->moduleClass::with('invoiceItems.itemBreakdowns','invoiceItems.contractTerm')
             ->whereCode(decrypt($cipher))
             ->first();
         $this->authorize('update', [$this->getCategoryPolicy(), $invoice]);
@@ -682,14 +683,16 @@ class BaseInvoiceController extends Controller
                     }
 
                     $projectTerm = Project::findOrFail($request->project_id);
-                    $term = ContractTerm::find($invs->percentage);
                     $currentTerm = $projectTerm
                         ->terms()
-                        ->where('invoice_id', $invoice->id)
+                        ->where('invoice_item_id', $invs->id)
                         ->first();
+                    $currentTerm->invoice_item_id = null;
                     $currentTerm->invoice_id = null;
                     $currentTerm->save();
+                    $term = ContractTerm::find($invs->percentage);
                     $term->invoice_id = $invoice->id;
+                    $term->invoice_item_id = $invs->id;
                     $term->save();
                 }
                 $invi = InvoiceItem::updateOrCreate(
@@ -761,7 +764,7 @@ class BaseInvoiceController extends Controller
     {
         $item = InvoiceItem::find($id);
         $item->itemBreakdowns()->delete();
-        $item->delete();
+        $item->forceDelete();
 
         return response()->json('success');
     }

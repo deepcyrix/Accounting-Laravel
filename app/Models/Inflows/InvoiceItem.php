@@ -45,6 +45,11 @@ class InvoiceItem extends Model
         return $this->hasMany(ItemBreakdown::class);
     }
 
+    public function contractTerm()
+    {
+        return $this->hasOne(ContractTerm::class);
+    }
+
     public static function boot()
     {
         parent::boot();
@@ -59,6 +64,11 @@ class InvoiceItem extends Model
         static::forceDeleted(function ($model) {
             foreach ($model->itemBreakdowns()->withTrashed()->get() as $entry) {
                 $entry->forceDelete();
+            }
+            if($model->contractTerm){
+                $model->contractTerm->invoice_id = null;
+                $model->contractTerm->invoice_item_id = null;
+                $model->save();
             }
         });
 
