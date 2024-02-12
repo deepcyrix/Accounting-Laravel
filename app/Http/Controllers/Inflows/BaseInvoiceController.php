@@ -225,7 +225,7 @@ class BaseInvoiceController extends Controller
     public function edit($cipher)
     {
         $organization = $this->getOrganization();
-        $invoice = $this->moduleClass::with('invoiceItems.itemBreakdowns','invoiceItems.contractTerm')
+        $invoice = $this->moduleClass::with('invoiceItems.itemBreakdowns')
             ->whereCode(decrypt($cipher))
             ->first();
         $this->authorize('update', [$this->getCategoryPolicy(), $invoice]);
