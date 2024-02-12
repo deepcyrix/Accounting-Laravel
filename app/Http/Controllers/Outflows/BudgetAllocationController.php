@@ -211,7 +211,6 @@ class BudgetAllocationController extends Controller
                 case 'weekly':
                     $currentDate = $startDate->copy();
                     $selectedWeekday = $request->weekday;
-                    $x = $currentDate->addDay();
 
                     while ($currentDate->lte($endDate)) {
                         if ($currentDate->format('N') == $selectedWeekday) {
