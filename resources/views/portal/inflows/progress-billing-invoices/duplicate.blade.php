@@ -75,7 +75,7 @@
                     <dd class="col-sm-6 d-flex justify-content-md-end">
                       <div class="row">
                         <div class="col-12" id="project-dd">
-                          <select id="project-select" class="projectselect col-" name="project_id" required>
+                          <select id="project-select" class="projectselect col-" name="project_id" required readonly>
                             <option value="" disabled selected>--Select--</option>
                           </select>
                         </div>
@@ -111,21 +111,28 @@
                   </thead>
                   <tbody id="body-lines" data-bind='foreach: lines'>
                     <td>
-                      <input type="text" data-bind='value: item' class="form-control @error('item') is-invalid @enderror" value="{{ old('item') }}" placeholder="Enter item name.." required>
-                      @error('item')
-                        <span class="invalid-feedback" role="alert">
-                          <strong>{{ $message }}</strong>
-                        </span>
-                      @enderror
+                      <select name="item" class="serviceselect form-control mt-1" data-bind="value: item" required>
+                        <option value="" selected disabled>Select Item</option>
+                      </select>
+                      @include('_partials.validation', [
+                          'invalid' => 'Select item',
+                      ])
                       {{-- <input type="hidden" data-bind="value: vat_type" name="vat_type" id="vat_type" value="VATable"> --}}
                       <table>
                         <tbody>
                           <tr>
                             <td>
-                              <select name="vat_type" id="vat_type" class="form-control mt-1" data-bind="value: vat_type">
-                                {{-- <option value="" selected disabled>Select VAT Type</option> --}}
-                                <option value="VATable" selected>VAT Sales</option>
+                              <input type="hidden" name="itemText" class="itemText" data-bind="value: itemText">
+                              <select name="vat_type" id="vat_type" class="form-control mt-2 vat_type" data-bind="value: vat_type" required>
+                                <option value="" selected disabled>Select VAT Type</option>
+                                <option value="VATable">VAT Sales</option>
+                                <option value="VAT Zero_Rated">Zero Rated</option>
+                                <option value="VAT Exempt">VAT Exempt</option>
+                                <option value="Non VAT">Non VAT</option>
                               </select>
+                              @include('_partials.validation', [
+                                  'invalid' => 'Select VAT Type',
+                              ])
                             </td>
                           </tr>
                         </tbody>
@@ -347,6 +354,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/knockout-validation/2.0.4/knockout.validation.js"></script>
   <script src="{{ asset('doi/js/vendors/editor/ckeditor4-full/ckeditor.js') }}"></script>
   <script src="{{asset('doi/js/vendors/jquery.repeater.min.js')}}"></script>
+  @include('_partials.service-items')
   @include('_partials.modals.customer-project-js')
   @include('_partials.modals.project-term-js')
   {{-- @include('_partials.modals.term-amount-js') --}}
@@ -372,6 +380,12 @@
     dropdownAutoWidth: true,
     width: '100%',
     placeholder: "Select ATC"
+  });
+  $(document).ready(function () {
+    $('.serviceselect').select2({
+      dropdownAutoWidth: true,
+      width: '100%',
+    });
   });
 </script>
 
@@ -425,8 +439,34 @@
     var self = this;
 
     self.id = ko.observable(invItem ? invItem.id : '');
-    self.item = ko.observable(invItem ? invItem.item : '').extend({
-      required: {message:'Item Name is required '} ,
+    self.item = ko.observable();
+    self.itemText = ko.observable();
+
+    self.item.subscribe(function (serviceItemId) {
+      if (serviceItemId) {
+        $.ajax({
+          url: route('service.fetch', serviceItemId),
+          method: 'GET',
+          dataType: 'json',
+          success: function (data) {
+            self.itemText(data.itemText);
+            self.description(data.description);
+            self.vat_type(data.vat_type);
+            self.breakdowns.removeAll();
+            if (data.breakdowns && data.breakdowns.length > 0) {
+              data.breakdowns.forEach(function (breakdown) {
+                var newBreakdown = new ItemBreakdown();
+                newBreakdown.brk_desc(breakdown.description);
+                newBreakdown.brk_qty(breakdown.qty);
+                self.breakdowns.push(newBreakdown);
+              });
+            }
+          },
+          error: function (error) {
+            console.error(error);
+          }
+        });
+      }
     });
     self.description = ko.observable(invItem ? invItem.description : '').extend({
       required: {message:'Item Description is required '} ,
@@ -536,7 +576,7 @@
     self.invStatus = ko.observable();
     self.approver = ko.observable();
     self.atcPercent = ko.observable({{$invoice->tax_code_id}});
-    self.lines = ko.observableArray(mappedLine);
+    self.lines = ko.observableArray([new ItemLine(self)]);
     self.grandSubtotal = ko.pureComputed(function() {
           var total = 0;
           $.each(self.lines(), function() { total += parseFloat(this.subtotal()) });
