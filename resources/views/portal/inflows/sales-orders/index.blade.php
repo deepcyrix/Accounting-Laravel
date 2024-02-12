@@ -8,6 +8,11 @@
 
 @section('page-styles')
   @include('_partials.tables.styles.header-dark')
+  <style>
+    .alert-container .alert{
+      width: 448px;
+    }
+  </style>
 @endsection
 
 @section('header-actions')
@@ -35,6 +40,12 @@
 @endsection
 
 @section('content')
+<div class="alert-container" id="alert-con">
+  @include('_partials.error-alert')
+  @include('_partials.warning-alert')
+  @include('_partials.danger-alert')
+  @include('_partials.info-alert')
+</div>
 <div class="container-fluid">
   @widget('sales_orders')
   <div id="tag_container">
