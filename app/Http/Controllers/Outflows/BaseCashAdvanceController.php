@@ -271,9 +271,9 @@ class BaseCashAdvanceController extends Controller
 
             $steps = [
                 ['status' => 'draft', 'date' => humanify($advanceEntry->drafted_date), 'display' => 'Draft'],
-                ['status' => 'submitted', 'date' => humanify($advanceEntry->submitted_date), 'display' => 'For Printing'],
-                ['status' => 'uploaded', 'date' => humanify($advanceEntry->uploaded_date), 'display' => 'Approved/Uploaded PDF'],
-                ['status' => 'liquidated', 'date' => humanify($advanceEntry->liquidated_date), 'display' => 'With Liquidations'],
+                ['status' => 'submitted', 'date' => humanify($advanceEntry->submitted_date), 'display' => 'For Approval'],
+                ['status' => 'uploaded', 'date' => humanify($advanceEntry->uploaded_date), 'display' => 'Pending Liquidations'],
+                ['status' => 'liquidated', 'date' => humanify($advanceEntry->liquidated_date), 'display' => 'Liquidated'],
                 ['status' => 'approved', 'date' => humanify($advanceEntry->approved_date), 'display' => 'Closed'],
             ];
 

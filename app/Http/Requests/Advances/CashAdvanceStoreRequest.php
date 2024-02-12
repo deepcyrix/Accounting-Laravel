@@ -35,6 +35,7 @@ class CashAdvanceStoreRequest extends FormRequest
             'lq_item_group.*.lq_budget_amt' => 'nullable|required_if:liquidation_flag,==,1|regex:/^\d+(\.\d{1,2})?$/',
             'lq_item_group.*.lq_budget_item' => 'nullable|required_if:liquidation_flag,==,1|string',
             'lq_item_group.*.lq_purpose' => 'nullable|required_if:liquidation_flag,==,1|string',
+            'lq_item_group.*.lq_supplier' => 'nullable|required_if:liquidation_flag,==,1|string',
         ];
         $rules = array_merge($rules, getSignatoryRules());
 

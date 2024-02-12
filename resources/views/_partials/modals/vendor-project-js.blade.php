@@ -330,7 +330,7 @@
             }, 1100);
           },
           error: function(xhr, status, error) {
-            flashAlert(`${xhr.responseText}`);
+            console.error(xhr.responseText);
           }
         });
       }
@@ -394,8 +394,8 @@
           },
           error: function(xhr, status, error) {
             $('#project-create-modal').modal('hide');
+            console.error(xhr.responseText);
 
-            flashAlert(`${xhr.responseText}'`);
           }
         });
       }

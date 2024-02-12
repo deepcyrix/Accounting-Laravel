@@ -12,6 +12,10 @@
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
 @endsection
 
+@section('modals')
+  @include('_partials.modals.replacepd', ['entity' => 'Media File'])
+@endsection
+
 @section('content')
 <div class="container-fluid px-4">
   <div class="row">
@@ -218,19 +222,45 @@
                   <div class="col-10">
                   @foreach($advanceEntry->liquidations as $lq)
                     @if(!is_null($lq->attachments()->count() > 0))
-                      <h3>CA{{ $advanceEntry->code }}.{{ $advanceEntry->liquidations()->count() > 0? 'LQ'.$advanceEntry->code:'' }}.SD{{ $lq->code }}</h3>
-
+                      <h3>
+                        CA{{ $advanceEntry->code }}.{{ $advanceEntry->liquidations()->count() > 0? 'LQ'.$advanceEntry->code:'' }}.SD{{ $lq->code }}
+                        <small class="no-print">
+                          <a class="me-1 repd-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-replacepd" data-uuid="{{ $lq->attachments()->first()?->uuid }}"><i class="ti ti-refresh text-danger" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Reupload"></i>
+                          </a>
+                          <a class="me-1 repd-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-replacepd" data-uuid="{{ $lq->attachments()->first()?->uuid }}"><i class="ti ti-refresh text-danger" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Reupload"></i>
+                          </a>
+                        </small>
+                      </h3>
                       @foreach($lq->attachments as $atmt)
                         @php
                           $extension = pathinfo($atmt->name, PATHINFO_EXTENSION);
                           $isImage = in_array($extension, ['jpeg', 'jpg', 'png', 'gif']);
                           $isDocument = in_array($extension, ['pdf', 'doc', 'docx']);
                         @endphp
+                        <form action="{{ route('portal.media-files.replacepd', $atmt->uuid) }}" method="POST" enctype="multipart/form-data" id="replacementpd-form-{{ $atmt->uuid }}" style="display:none;">
+                          @csrf
+                          <input type="file" name="replacementFile" accept=".docx, .pdf, .png, .jpg" id="file-inputpd-{{ $atmt->uuid }}" style="display: none;" required>
+                          <input type="hidden" name="modelFolder" value="Outflows">
+                          <input type="hidden" name="modelClass" value="{{ class_basename($lq) }}">
+                          <input type="hidden" name="modelCode" value="{{ encrypt($lq->code) }}">
+                        </form>
                         @if ($isImage)
+                          <div class="item">
+                            <a href="{{ route('portal.media-files.retrieve', $atmt->uuid) }}" class="imageLink">
+                                <i class="ti ti-external-link icon me-1"></i>View {{ $atmt->name }}
+                            </a>
+                            <img class="image" src="{{ route('portal.media-files.retrieveImg', $atmt->uuid) }}" style="display: none;">
+                        </div>
+                        @elseif ($isDocument)
+                          <a href="{{ route('portal.media-files.retrieve', $atmt->uuid) }}">
+                            <i class="ti ti-external-link icon me-1"></i>View {{$atmt->name}}
+                          </a>
+                        @endif
+                        {{-- @if ($isImage)
                           <img src="{{ route('portal.media-files.retrieveImg', $atmt->uuid) }}">
                         @elseif ($isDocument)
                           <a href="{{ route('portal.media-files.retrieve', $atmt->uuid) }}"><i class="ti ti-external-link icon me-1"></i>View {{$atmt->name}}</a>
-                        @endif
+                        @endif --}}
                       @endforeach
                     @endif
                     @if(!$loop->last)
@@ -348,7 +378,7 @@
         ])
 
         @can('print cash-advances')
-          @include('_particles.print-doc')
+          @include('_particles.print-doc', ['tgi' => true])
         @endcan
         @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Cash Advance'])
       </div>
@@ -364,7 +394,25 @@
   @include('_partials.validation-js')
   <script src="{{ asset('doi/js/scripts/functions/doc-loadprint.js') }}"></script>
   <script src="{{ asset('doi/js/scripts/functions/doc-dynamic-text.js') }}"></script>
-  @include('_partials.validation-js')
+
+  <script>
+    $(document).ready(function() {
+      $('#entity-replacepd').on('show.bs.modal', function(e) {
+        var link = $(e.relatedTarget),
+          uuid = link.data('uuid'),
+          modal = $(this);
+
+          $('#replacepd-btn').on('click', function () {
+            $('#file-inputpd-' + uuid).click();
+          });
+
+          $('#file-inputpd-' + uuid).on('change', function () {
+              $('#replacementpd-form-' + uuid).submit();
+          });
+      });
+    });
+  </script>
+
   <script>
     $('#form-submit-btn').click(function() {
       document.getElementById('entityUploadForm').dispatchEvent(new Event('submit'));

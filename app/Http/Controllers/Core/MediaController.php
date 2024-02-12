@@ -122,6 +122,55 @@ class MediaController extends Controller
         }
     }
 
+    public function replacepd(Request $request, $uuid)
+    {
+        $request->validate([
+            'replacementFile' => 'required|file|max:10240|mimes:pdf,docx,png,jpg',
+        ]);
+        $this->reuploadpd($uuid);
+        $module = singularize(ucwords(kebabToWords(request()->modelClass)));
+
+        return redirect()->back()
+            ->withSuccess("$module form file has been reuploaded.");
+    }
+
+    protected function reuploadpd($uuid)
+    {
+        $organization = auser()->organization;
+        $decipher = decrypt(request()->modelCode);
+        $modelClass = 'App\\Models\\' . request()->modelFolder . '\\' . ucfirst(request()->modelClass);
+        $modelName = ucwords(kebabToWords(request()->modelClass));
+
+        if (!class_exists($modelClass)) {
+            abort(404);
+        }
+
+        $modelEntry = $modelClass::where('code', $decipher)->first();
+        $media = MediaFile::where('uuid', $uuid)->first();
+
+        if ($media) {
+            deleteSftpFile($media->attachment);
+            $media->delete();
+            if (request()->hasFile('replacementFile')) {
+                $file = request()->file('replacementFile');
+                $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
+                $filename = $organization->code . "/$modelName/$decipher/sf/" . $basicName;
+                $path = $filename;
+                storeSftpFile($path, $file);
+
+                $media = new MediaFile([
+                    'name' => $basicName,
+                    'uuid' => $uuid,
+                    'attachment' => $path,
+                    'type' => 'sf',
+                    'creator_id' => auser()->id,
+                ]);
+                $modelEntry->attachments()->save($media);
+            }
+            tracelog($modelEntry, 'reuploaded with supporting file');
+        }
+    }
+
     public function replace(Request $request, $uuid)
     {
         $request->validate([
