@@ -323,7 +323,7 @@ class Invoice extends Model
                 tracelog($order, "dislinked to related invoice #$model->code");
             }
         });
-        static::forceDeleted(function ($model) {
+        static::forceDeleting(function ($model) {
             $model->attachments()->delete();
 
             foreach ($model->invoiceItems()->withTrashed()->get() as $entry) {
