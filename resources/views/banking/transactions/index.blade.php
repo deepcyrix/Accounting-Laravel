@@ -401,15 +401,15 @@
                 <div class="mb-3" id="withdrawal-div" style="display: none;">
                   <label class="form-label required">Withdrawal</label>
                   <input type="text" id="withdrawal-field" step="0.01" data-bind='value: withdrawal' class="maskedInput form-control" placeholder="Withdrawal" data-hidden-input="amount_withdrawal" required>
+                  <input type="hidden" id="amount_withdrawal" name="withdrawal" />
                   @include('_partials.validation', [
                     'invalid' => 'enter amount to withdraw'
                   ])
-                  <input type="text" id="amount_withdrawal" name="withdrawal" />
                 </div>
                 <div class="mb-3" id="deposit-div" style="display: none;">
                   <label class="form-label required">Deposit</label>
                   <input type="text" id="deposit-field" step="0.01" data-bind='value: deposit' class="maskedInput form-control" placeholder="Deposit" data-hidden-input="amount_deposit" required>
-                  <input type="text" id="amount_deposit" name="deposit" />
+                  <input type="hidden" id="amount_deposit" name="deposit" />
                   @include('_partials.validation', [
                     'invalid' => 'enter amount to deposit'
                   ])
@@ -417,7 +417,7 @@
                 <div class="mb-3">
                   <label class="form-label required">Balance</label>
                   <input type="text" step="0.01" id="balance-field" class="maskedInput form-control" placeholder="Balance" data-hidden-input="amount_balance" required>
-                  <input type="text" id="amount_balance" name="balance" data-bind='value: balance' />
+                  <input type="hidden" id="amount_balance" name="balance" data-bind='value: balance' />
                   @include('_partials.validation', [
                     'invalid' => 'enter balance'
                   ])
@@ -445,7 +445,7 @@
                 <div class="mb-5">
                   <label class="form-label required">Conversion Rate</label>
                   <input type="text" step="0.01" id="conversion-rate-field" class="maskedInput form-control" placeholder="Conversion Rate" data-hidden-input="conversion_rate" required>
-                  <input type="text" id="conversion_rate" name="conversion_rate" />
+                  <input type="hidden" id="conversion_rate" name="conversion_rate" />
                   @include('_partials.validation', [
                     'invalid' => 'enter conversion rate'
                   ])
