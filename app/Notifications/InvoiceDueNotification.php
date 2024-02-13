@@ -14,10 +14,13 @@ class InvoiceDueNotification extends Notification
 
     protected $days;
 
-    public function __construct($entity, $days)
+    protected $message;
+
+    public function __construct($entity, $days,$message)
     {
         $this->entity = $entity;
         $this->days = $days;
+        $this->message = $message;
     }
 
     public function via($notifiable)
@@ -31,7 +34,7 @@ class InvoiceDueNotification extends Notification
         $title = sprintf('Reminder : %s due %s', $category, $this->getStringDay());
 
         $message = sprintf(
-            '%s is due in %s. Please ensure timely payment and feel free to follow up with the client for payment confirmation.',
+            "%s is due in %s. {$this->message}",
             $this->entity->code,
             $this->getStringDay(),
         );

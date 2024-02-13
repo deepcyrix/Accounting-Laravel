@@ -61,17 +61,17 @@ class NotifyInDueDateCommand extends Command
 
         $models = [
             //Model => date column, [status column or statusFlags => array of name of the status]
-            Invoice::class => ['due_date', ['collection_status' => ['partial', 'unpaid']]],
-            OtherInflow::class => ['expected_date', ['status' => ['active']]],
-            PaymentRequest::class => ['req_payment_date',['statusFlags' => ['For Printing','Approved/Uploaded PDF','WT File Uploaded']]],
-            BudgetAllocation::class => ['approx_date',['status' => ['uploaded', 'submitted', 'processed', 'active']]]
+            Invoice::class => ['due_date', ['collection_status' => ['partial', 'unpaid']],'Please ensure timely payment and feel free to follow up with the client for payment confirmation.'],
+            OtherInflow::class => ['expected_date', ['status' => ['active']],'Please review and follow up as needed. Thank you.'],
+            PaymentRequest::class => ['req_payment_date',['statusFlags' => ['For Printing','Approved/Uploaded PDF','WT File Uploaded']],'Please review and process the payment promptly. Thank you.'],
+            BudgetAllocation::class => ['approx_date',['status' => ['uploaded', 'submitted', 'processed', 'active']],'Please review and ensure timely preparations. Thank you.']
             // Add more models here as needed
             // also add the models in const for exclution
         ];
 
         foreach ($models as $model => $conditions) {
             $data = $this->queryData($model, $targetDate, $conditions[0], $conditions[1],$exclude);
-            $this->sendNotifications($data, $days);
+            $this->sendNotifications($data, $days,$conditions[2]);
         }
     }
 
@@ -187,7 +187,7 @@ class NotifyInDueDateCommand extends Command
         return $query->get();
     }
 
-    private function sendNotifications(?Collection $data, int $days): void
+    private function sendNotifications(?Collection $data, int $days, string $message = null): void
     {
         if ($data == null || $data->isEmpty()) {
             $this->info("Sent 0 notification for the model with a due date in {$days} days");
@@ -196,9 +196,11 @@ class NotifyInDueDateCommand extends Command
 
         $modelClass = $data->first()->getMorphClass();
         $this->info("Sent {$data->count()} {$modelClass} notification with a due date in {$days} days");
-
-        $data->map(function ($item) use ($days) {
-            Notification::send($item->creator, new InvoiceDueNotification($item, $days));
+        if($message == null){
+            $message = 'Please review and attend to any necessary follow-ups. Much appreciated.';
+        }
+        $data->map(function ($item) use ($days,$message) {
+            Notification::send($item->creator, new InvoiceDueNotification($item, $days,$message));
         });
     }
 }
