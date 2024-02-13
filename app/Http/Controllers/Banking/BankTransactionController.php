@@ -10,6 +10,7 @@ use App\Models\Banking\BankAccount;
 use App\Models\Banking\BankBalance;
 use App\Models\Banking\BankStatement;
 use App\Models\Banking\BankTransaction;
+use App\Models\ConversionRate;
 use App\Models\MediaFile;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -80,13 +81,15 @@ class BankTransactionController extends Controller
             ->withQueryString();
         $transactions->setCollection($transactions->groupBy('viewDate'));
 
+        $conversionRate = ConversionRate::query()->where('date', '=', date('Y-m-d'))->first()?->amount;
+
         if ($request->ajax()) {
             return view('banking.transactions.table', ['transactions' => $transactions]);
         }
 
         return view(
             'banking.transactions.index',
-            compact('breadcrumbs', 'organization', 'bankAccounts', 'bankAcct', 'acctDate', 'acctBalance', 'year', 'transactions')
+            compact('breadcrumbs', 'organization', 'bankAccounts', 'bankAcct', 'acctDate', 'acctBalance', 'year', 'transactions', 'conversionRate')
         );
     }
 
@@ -209,6 +212,11 @@ class BankTransactionController extends Controller
             }
         }
 
+        ConversionRate::query()->updateOrCreate(
+            ['date' => $bt->formattedDate],
+            ['amount' => $request->conversion_rate]
+        );
+
         return redirect()->back()
             ->withSuccess('Successfully Created Bank Transaction and updated bank balance for ' . date('F j, Y', strtotime($request->date)));
     }
@@ -267,6 +275,11 @@ class BankTransactionController extends Controller
             ->dateWide($request->date)->latest()->first();
         $bb->balance = $request->balance;
         $bb->save();
+
+        ConversionRate::query()->updateOrCreate(
+            ['date' => $bt->formattedDate],
+            ['amount' => $request->conversion_rate]
+        );
 
         return redirect()
             // ->route(userside() . '.bank-transactions.index')

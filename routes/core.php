@@ -62,6 +62,8 @@ Route::middleware(['auth', 'verified', 'caffeinated'])->group(function () {
         ->name('previousBalance.fetch');
     Route::get('/funding/get-previous-balance/{id}/{date}/{code?}', [InterfaceController::class, 'getFundingPreviousBalance'])
         ->name('funding.previousBalance.fetch');
+    Route::get('/get-conversion-rate/{date}', [InterfaceController::class, 'getConvertionRate'])
+        ->name('conversion.fetch');
 });
 
 //ADMIN GROUP
