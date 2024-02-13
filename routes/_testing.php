@@ -8,6 +8,9 @@
 
 use App\Contracts\Compressable;
 use App\Facades\Compressor;
+use App\Mail\EmailUpdate;
+use App\Mail\Enabled2FA;
+use App\Mail\PasswordUpdate;
 use App\Models\Permission;
 use App\Policies\BankAccountPolicy;
 use App\Policies\BankTransactionPolicy;
@@ -115,3 +118,7 @@ Route::get('compression', function () {
 //         return true;
 //     }
 // }
+
+Route::get('/mail', function () {
+    return new Enabled2FA();
+});

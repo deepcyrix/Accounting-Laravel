@@ -8,6 +8,7 @@ use App\Actions\Fortify\UpdateUserPassword;
 use App\Actions\Fortify\UpdateUserProfileInformation;
 use App\Http\Responses\CustomAfterEmailResponse;
 use App\Http\Responses\CustomPasswordResetResponse;
+use App\Http\Responses\CustomTwoFactorEnabledResponse;
 use App\Models\User;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -17,6 +18,7 @@ use Illuminate\Support\ServiceProvider;
 use Laravel\Fortify\Contracts\LoginResponse;
 use Laravel\Fortify\Contracts\PasswordResetResponse as PasswordResetResponseContract;
 use Laravel\Fortify\Contracts\SuccessfulPasswordResetLinkRequestResponse as SuccessfulPasswordResetLinkRequestResponseContract;
+use Laravel\Fortify\Contracts\TwoFactorEnabledResponse;
 use Laravel\Fortify\Fortify;
 
 class FortifyServiceProvider extends ServiceProvider
@@ -67,6 +69,7 @@ class FortifyServiceProvider extends ServiceProvider
 
         $this->app->singleton(SuccessfulPasswordResetLinkRequestResponseContract::class, CustomAfterEmailResponse::class);
         $this->app->singleton(PasswordResetResponseContract::class, CustomPasswordResetResponse::class);
+        $this->app->singleton(TwoFactorEnabledResponse::class, CustomTwoFactorEnabledResponse::class);
 
         Fortify::resetPasswordView(function ($request) {
             return view('auth.passwords.reset.3-enter-newpass', ['request' => $request]);
