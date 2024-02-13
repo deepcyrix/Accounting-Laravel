@@ -4,10 +4,12 @@ namespace App\Http\Controllers\Account;
 
 use App\Http\Controllers\Controller;
 use App\Jobs\SendEmailVerify;
+use App\Notifications\ChangeEmailNotification;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Notification;
 
 class ProfileController extends Controller
 {
@@ -73,17 +75,21 @@ class ProfileController extends Controller
 
     public function newEmailUpdate($oldEmail, $newEmail)
     {
+        $decryptedOldEmail = decrypt($oldEmail);
+        $decryptedNewEmail = decrypt($newEmail);
         $user = auser();
-        if ($user->email != decrypt($oldEmail)) {
+        if ($user->email != $decryptedOldEmail) {
             abort(404);
         }
 
         // $user->sendEmailVerificationNotification();
-        dispatch(new SendEmailVerify(decrypt($newEmail), $user->first_name));
-        $user->email = decrypt($newEmail);
+        dispatch(new SendEmailVerify($decryptedNewEmail, $user->first_name));
+        $user->email = $decryptedNewEmail;
         $user->email_verified_at = null;
         $user->last_email_update_at = Carbon::now();
         $user->save();
+
+        Notification::send($user, new ChangeEmailNotification($decryptedOldEmail, $decryptedNewEmail));
 
         return redirect()->route('account.profile')
             ->withSuccess('Successfully updated the account email!');
