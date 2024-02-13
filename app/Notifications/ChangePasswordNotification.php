@@ -2,6 +2,7 @@
 
 namespace App\Notifications;
 
+use App\Mail\PasswordUpdate;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -16,7 +17,7 @@ class ChangePasswordNotification extends Notification
      *
      * @return void
      */
-    public function __construct()
+    public function __construct(public $timestamp)
     {
         //
     }
@@ -29,7 +30,7 @@ class ChangePasswordNotification extends Notification
      */
     public function via($notifiable)
     {
-        return ['mail'];
+        return ['mail', 'database'];
     }
 
     /**
@@ -40,10 +41,7 @@ class ChangePasswordNotification extends Notification
      */
     public function toMail($notifiable)
     {
-        return (new MailMessage)
-                    ->line('The introduction to the notification.')
-                    ->action('Notification Action', url('/'))
-                    ->line('Thank you for using our application!');
+        return (new PasswordUpdate($this->timestamp))->to($notifiable->email);
     }
 
     /**
@@ -55,7 +53,12 @@ class ChangePasswordNotification extends Notification
     public function toArray($notifiable)
     {
         return [
-            //
+            'type' => 'success',
+            'title'=> 'Password Changed',
+            'message'=> "Password associated with your account has been successfully changed.",
+            'link'=> route('account.devices.index'),
+            'organization' => auser()->active_organization_id,
+            'uuid' => auser()->uuid,
         ];
     }
 }
