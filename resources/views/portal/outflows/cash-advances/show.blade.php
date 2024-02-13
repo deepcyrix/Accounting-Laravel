@@ -14,6 +14,7 @@
 
 @section('modals')
   @include('_partials.modals.replacepd', ['entity' => 'Media File'])
+  @include('_partials.modals.rename')
 @endsection
 
 @section('content')
@@ -227,7 +228,7 @@
                         <small class="no-print">
                           <a class="me-1 repd-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-replacepd" data-uuid="{{ $lq->attachments()->first()?->uuid }}"><i class="ti ti-refresh text-danger" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Reupload"></i>
                           </a>
-                          <a class="me-1 repd-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-replacepd" data-uuid="{{ $lq->attachments()->first()?->uuid }}"><i class="ti ti-refresh text-danger" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Reupload"></i>
+                          <a class="me-1 rename-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#atmt-rename" data-url="{{ route('portal.media-files.rename', $lq->attachments()->first()?->uuid) }}"><i class="ti ti-edit text-danger" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Rename Filename"></i>
                           </a>
                         </small>
                       </h3>
@@ -256,11 +257,6 @@
                             <i class="ti ti-external-link icon me-1"></i>View {{$atmt->name}}
                           </a>
                         @endif
-                        {{-- @if ($isImage)
-                          <img src="{{ route('portal.media-files.retrieveImg', $atmt->uuid) }}">
-                        @elseif ($isDocument)
-                          <a href="{{ route('portal.media-files.retrieve', $atmt->uuid) }}"><i class="ti ti-external-link icon me-1"></i>View {{$atmt->name}}</a>
-                        @endif --}}
                       @endforeach
                     @endif
                     @if(!$loop->last)
@@ -412,6 +408,24 @@
       });
     });
   </script>
+
+<script>
+  $(document).ready(function() {
+    $('#atmt-rename').on('show.bs.modal', function(e) {
+      var link = $(e.relatedTarget),
+        uuid = link.data('uuid'),
+        modal = $(this);
+
+        $('#replacepd-btn').on('click', function () {
+          $('#file-inputpd-' + uuid).click();
+        });
+
+        $('#file-inputpd-' + uuid).on('change', function () {
+            $('#replacementpd-form-' + uuid).submit();
+        });
+    });
+  });
+</script>
 
   <script>
     $('#form-submit-btn').click(function() {

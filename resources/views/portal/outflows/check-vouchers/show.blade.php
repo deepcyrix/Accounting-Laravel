@@ -295,10 +295,23 @@
         @endif
 
         @if($voucher->payment_request_id)
-        @include('_particles.related-prf', [
-          'side' => 'portal',
-          'pr' => $voucher->paymentRequest
-        ])
+          @if($voucher->paymentRequest?->type == 'ca')
+            @include('_particles.related-ca', [
+              'side' => 'portal',
+              'ca' => $voucher->paymentRequest?->cashAdvance
+            ])
+          @endif
+
+          @if($voucher->paymentRequest?->type == 'pca')
+            @include('_particles.related-pca', [
+              'side' => 'portal',
+              'ca' => $voucher->paymentRequest?->projectCashAdvance
+            ])
+          @endif
+          @include('_particles.related-prf', [
+            'side' => 'portal',
+            'pr' => $voucher->paymentRequest
+          ])
         @else
           @if($voucher->status == 'uploaded' || $voucher->status == 'approved')
             @include('_partials.forms.prf-create', [
