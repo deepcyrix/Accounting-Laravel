@@ -18,7 +18,7 @@
       <a class="ms-1 store-record btn btn-primary" href="javascript:void(0);"
         data-bs-toggle="offcanvas" data-bs-target="#entity-add"
         role="button" aria-controls="offcanvasEnd">
-          <i class="ti ti-plus icon"></i> Add Document Signatory
+          <i class="ti ti-plus icon"></i> New Signatory
       </a>
     </div>
   </div>
@@ -40,8 +40,8 @@
       <div class="col d-flex flex-column">
         <div class="card-body">
           <div class="mb-4">
-            <h2 class="mt-1">Document Setting</h2>
-            <p>All information here will be shown in your Organization's Document</p>
+            <h2 class="mt-1">Signatories Setting</h2>
+            <p>All information here will be shown in your Organization's Document footer</p>
           </div>
           <div class="px-3">
             @forelse($defaultSignatories->groupBy('document_type') as $documentType => $signatoryGroup)
@@ -106,7 +106,8 @@
           ])
       </div>
       <div class="mb-3">
-        <label class="form-label required">Title</label>
+        <label class="form-label required">Signatory Role Title</label>
+        <small class="form-hint">example: Prepared By, Reviewied By, Approved By, etc.</small>
         <input type="text" class="form-control" name="title" placeholder="Enter title" id="validationTitle" required>
         @include('_partials.validation', [
           'invalid' => 'enter title'
@@ -127,9 +128,10 @@
         ])
       </div>
       <div class="mb-3">
-        <label class="form-label">Level(Optional)</label>
+        <label class="form-label">Level (Optional)</label>
+        <small class="form-hint">The hierarchy level determines the order in which the signatories will appear in the document (1 - means they will show first, 2 means second and so on and so forth). If no number is entered, it will automatically increment from the latest entry level. <br>
+        (Sample entry: 1, 2, 3)</small>
         <input type="number" step="1" min="0" class="form-control" name="level" placeholder="Enter level" id="validationLevel">
-        <small>If no level, will auto increment based on highest level.</small>
         @include('_partials.validation', [
           'invalid' => 'enter level'
         ])
