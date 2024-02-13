@@ -2,6 +2,7 @@
 
 namespace App\Notifications;
 
+use App\Mail\EmailUpdate;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -16,9 +17,11 @@ class ChangeEmailNotification extends Notification
      *
      * @return void
      */
-    public function __construct()
+    public function __construct(
+        public $oldEmail,
+        public $newEmail,
+    )
     {
-        //
     }
 
     /**
@@ -29,7 +32,7 @@ class ChangeEmailNotification extends Notification
      */
     public function via($notifiable)
     {
-        return ['mail'];
+        return ['mail', 'database'];
     }
 
     /**
@@ -40,10 +43,8 @@ class ChangeEmailNotification extends Notification
      */
     public function toMail($notifiable)
     {
-        return (new MailMessage)
-                    ->line('The introduction to the notification.')
-                    ->action('Notification Action', url('/'))
-                    ->line('Thank you for using our application!');
+        return (new EmailUpdate($this->oldEmail, $this->newEmail))
+            ->to($notifiable->email);
     }
 
     /**
@@ -55,7 +56,12 @@ class ChangeEmailNotification extends Notification
     public function toArray($notifiable)
     {
         return [
-            //
+            'type' => 'success',
+            'title'=> 'Email Changed',
+            'message'=> "Email address associated with your account has been successfully changed. ",
+            'link'=> route('account.profile'),
+            'organization' => auser()->active_organization_id,
+            'uuid' => auser()->uuid,
         ];
     }
 }
