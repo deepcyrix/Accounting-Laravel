@@ -304,7 +304,6 @@
                     <a href="#" class="dropdown-item store-record" data-bs-toggle="modal" data-bs-target="#addBankTrans" onclick="toggleDeposit()">
                       <i class="ti ti-chart-arrows-vertical me-2"></i> Deposit
                     </a>
-                  
                     <a href="#" class="dropdown-item store-record" data-bs-toggle="modal" data-bs-target="#addBankTrans" onclick="toggleWithdrawal()">
                       <i class="ti ti-chart-arrows me-2"></i> Withdrawal
                     </a>
@@ -402,10 +401,10 @@
                 <div class="mb-3" id="withdrawal-div" style="display: none;">
                   <label class="form-label required">Withdrawal</label>
                   <input type="text" id="withdrawal-field" step="0.01" data-bind='value: withdrawal' class="maskedInput form-control" placeholder="Withdrawal" data-hidden-input="amount_withdrawal" required>
+                  <input type="hidden" id="amount_withdrawal" name="withdrawal" />
                   @include('_partials.validation', [
                     'invalid' => 'enter amount to withdraw'
                   ])
-                  <input type="hidden" id="amount_withdrawal" name="withdrawal" />
                 </div>
                 <div class="mb-3" id="deposit-div" style="display: none;">
                   <label class="form-label required">Deposit</label>
@@ -439,9 +438,17 @@
                   <label class="form-label">VAT Input</label>
                   <input type="number" step="0.01" class="form-control" name="vat_input" placeholder="VAT Input">
                 </div>
-                <div class="mb-5">
+                <div class="mb-3">
                   <label class="form-label">VAT Output</label>
                   <input type="number" step="0.01" class="form-control" name="vat_output" placeholder="VAT Output">
+                </div>
+                <div class="mb-5">
+                  <label class="form-label required">Conversion Rate</label>
+                  <input type="text" step="0.01" id="conversion-rate-field" class="maskedInput form-control" placeholder="Conversion Rate" data-hidden-input="conversion_rate" required>
+                  <input type="hidden" id="conversion_rate" name="conversion_rate" />
+                  @include('_partials.validation', [
+                    'invalid' => 'enter conversion rate'
+                  ])
                 </div>
               </div>
               <div class="modal-footer">
@@ -1021,6 +1028,7 @@
       $('#balance-field').val(null);
       $('#amount_deposit').val('');
       $('#amount_balance').val('');
+      $('#conversion-rate-field').val('{{ $conversionRate }}').trigger('input');
     });
   </script>
 
@@ -1102,21 +1110,22 @@
         $('input[name="vat_input"]').val(data.vat_input);
         $('input[name="vat_output"]').val(data.vat_output);
         $('input[name="reference"]').val(data.reference);
+        $.get(route('conversion.fetch', data.formattedDate), function (data) {
+            $('#conversion-rate-field').val(data.rate).trigger('input');
+        });
         if(data.withdrawal){
           toggleWithdrawal();
           $('#withdrawal-field').val(data.withdrawal).trigger('input');
-          updateMaskedInput($('#withdrawal-field'));
           $('#addBankTransLabel').text('Edit Withdrawal Transaction');
           $('#deposit-field').val('');
         }
         if(data.deposit){
           toggleDeposit();
           $('#deposit-field').val(data.deposit).trigger('input');
-          updateMaskedInput($('#deposit-field'));
           $('#addBankTransLabel').text('Edit Deposit Transaction');
           $('#withdrawal-field').val('');
         }
-      });
+      })
     });
   </script>
   <script type="text/javascript">
@@ -1182,6 +1191,22 @@
               console.error(error);
             }
           });
+
+          $.ajax({
+            url: route('conversion.fetch', {date: dateData}),
+            method: 'GET',
+            dataType: 'json',
+            success: function (data) {
+              if(data.rate) {
+                $('#conversion-rate-field').val(data.rate).trigger('input');
+              } else {
+                $('#conversion-rate-field').val('').trigger('input');
+              }
+            },
+            error: function (error) {
+              console.error(error);
+            }
+          })
         }
       });
 
@@ -1192,7 +1217,6 @@
         self.withdrawal(null);
         self.deposit(null);
         $('#balance-field').val(null).trigger('input');
-        updateMaskedInput($('#balance-field'));
       });
 
       $(document).on('click', '.edit-record', function () {
@@ -1200,12 +1224,10 @@
           //Withdraw
           self.withdrawal(data.withdrawal);
           $('#withdrawal-field').val(data.withdrawal).trigger('input');
-          updateMaskedInput($('#withdrawal-field'));
 
           //deposit
           self.deposit(data.deposit);
           $('#deposit-field').val(data.deposit).trigger('input');
-          updateMaskedInput($('#deposit-field'));
 
           self.previousBalance(data.previousBalance)
         });
@@ -1233,13 +1255,11 @@
             </div>
           `;
           $('#alert-con').append(errorToast);
-          $('#balance-field').val(null);
-          updateMaskedInput($('#balance-field'));
+          $('#balance-field').val(null).trigger('input');
           return null;
         }
         //Display balance value
-        $('#balance-field').val(balance);
-        updateMaskedInput($('#balance-field'));
+        $('#balance-field').val(balance).trigger('input');
         return balance;
       }, this);
     };
