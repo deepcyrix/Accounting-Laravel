@@ -429,9 +429,7 @@
           <div class="card-body row m-1">
             <div class="col-12">
               <div class="d-grid gap-2">
-                <button id="lq-submit" class="btn btn-primary"><i class="ti ti-send icon"></i> <span data-bs-toggle="tooltip" title="Submit form and notify approvers.." data-bs-placement="top">Submit Liquidation </span></button>
-                <hr class="m-0">
-                <button id="lq-reset" class="btn btn-outline-secondary"><i class="ti ti-refresh icon"></i> <span>Reset Form</span></button>
+                <button id="lq-submit" class="btn btn-primary"><i class="ti ti-send icon"></i> Submit Liquidation</button>
               </div>
             </div>
           </div>

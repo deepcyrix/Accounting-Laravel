@@ -157,7 +157,7 @@
             </div>
 
             <hr>
-            <form id="lq-form" action="{{ route('portal.liquidations.store') }}" method="POST" enctype="multipart/form-data">
+            <form id="lq-form" class="needs-validation" action="{{ route('portal.liquidations.store') }}" method="POST" enctype="multipart/form-data">
               @csrf
               <input type="hidden" name="ca_code" value="{{ $advanceEntry->code }}">
               <div class="row mb-3" id="liquidation-table">
@@ -188,8 +188,8 @@
                                   <div class="row mb-1">
                                     <div class="col-3">
                                       <div class="form-floating mb-3">
-                                        <input type="text" class="form-control lq_budget_item @error('lq_budget_item') is-invalid @enderror" name="lq_budget_item"autocomplete="off">
-                                        <label for="lq_budget_item">Budget Item <x-req /></label>
+                                        <input type="text" class="form-control lq_budget_item @error('lq_budget_item') is-invalid @enderror" name="lq_budget_item" autocomplete="off" required>
+                                        <label for="lq_budget_item" class="form-label required">Budget Item</label>
                                         @error('lq_budget_item')
                                             <span class="invalid-feedback" role="alert">
                                               <strong>{{ $message }}</strong>
@@ -199,8 +199,8 @@
                                     </div>
                                     <div class="col-6">
                                       <div class="form-floating mb-3">
-                                        <input type="text" class="form-control lq_purpose @error('lq_purpose') is-invalid @enderror" name="lq_purpose" autocomplete="off">
-                                        <label for="lq_purpose">Purpose <x-req /></label>
+                                        <input type="text" class="form-control lq_purpose @error('lq_purpose') is-invalid @enderror" name="lq_purpose" autocomplete="off" required>
+                                        <label for="lq_purpose" class="form-label required">Purpose</label>
                                         @error('lq_purpose')
                                             <span class="invalid-feedback" role="alert">
                                               <strong>{{ $message }}</strong>
@@ -210,8 +210,8 @@
                                     </div>
                                     <div class="col-3">
                                       <div class="form-floating mb-3">
-                                        <input type="date" class="form-control lq_date @error('lq_date') is-invalid @enderror" name="lq_date" value="{{ date('Y-m-d') }}" autocomplete="off">
-                                        <label for="lq_date">Date <x-req /></label>
+                                        <input type="date" class="form-control lq_date @error('lq_date') is-invalid @enderror" name="lq_date" value="{{ date('Y-m-d') }}" autocomplete="off" required>
+                                        <label for="lq_date" class="form-label required">Date</label>
                                         @error('lq_date')
                                             <span class="invalid-feedback" role="alert">
                                               <strong>{{ $message }}</strong>
@@ -226,8 +226,8 @@
                                         <span class="input-icon-addon mt-3" style="width:10px;">
                                             &#8369;
                                           </span>
-                                        <input type="number" class="form-control lq_budget_amt @error('lq_budget_amt') is-invalid @enderror" name="lq_budget_amt" value="0.00" {{ $advanceEntry->liquidations->count() > 0 ? 'readonly' : '' }}>
-                                        <label for="lq_budget_amt">Budget Amount <x-req /></label>
+                                        <input type="number" class="form-control lq_budget_amt @error('lq_budget_amt') is-invalid @enderror" name="lq_budget_amt" value="0.00" {{ $advanceEntry->liquidations->count() > 0 ? 'readonly' : '' }} required>
+                                        <label for="lq_budget_amt" class="form-label required">Budget Amount</label>
                                         @error('lq_budget_amt')
                                             <span class="invalid-feedback" role="alert">
                                               <strong>{{ $message }}</strong>
@@ -240,8 +240,8 @@
                                         <span class="input-icon-addon mt-3" style="width:10px;">
                                             &#8369;
                                           </span>
-                                        <input type="number" class="form-control lq_actual_amt @error('lq_actual_amt') is-invalid @enderror" value="0.00" name="lq_actual_amt" autocomplete="off">
-                                        <label for="lq_actual_amt">Actual Amount <x-req /></label>
+                                        <input type="number" class="form-control lq_actual_amt @error('lq_actual_amt') is-invalid @enderror" value="0.00" name="lq_actual_amt" autocomplete="off" required>
+                                        <label for="lq_actual_amt" class="form-label required">Actual Amount</label>
                                         @error('lq_actual_amt')
                                             <span class="invalid-feedback" role="alert">
                                               <strong>{{ $message }}</strong>
@@ -251,8 +251,8 @@
                                     </div>
                                     <div class="col-3">
                                       <div class="form-floating mb-3">
-                                        <input type="text" class="form-control lq_supplier @error('lq_supplier') is-invalid @enderror" name="lq_supplier" autocomplete="off">
-                                        <label for="lq_supplier">Supplier <x-req /></label>
+                                        <input type="text" class="form-control lq_supplier @error('lq_supplier') is-invalid @enderror" name="lq_supplier" autocomplete="off" required>
+                                        <label for="lq_supplier" class="form-label required">Supplier</label>
                                         @error('lq_supplier')
                                             <span class="invalid-feedback" role="alert">
                                               <strong>{{ $message }}</strong>
@@ -262,8 +262,8 @@
                                     </div>
                                     <div class="col-3">
                                       <div class="form-floating mb-3">
-                                        <input type="text" class="form-control lq_ref @error('lq_ref') is-invalid @enderror" name="lq_ref" autocomplete="off">
-                                        <label for="lq_ref">Reference No. <x-req /></label>
+                                        <input type="text" class="form-control lq_ref @error('lq_ref') is-invalid @enderror" name="lq_ref" autocomplete="off" value="{{ old('lq_ref') }}" required>
+                                        <label for="lq_ref" class="form-label required">Reference No.</label>
                                         @error('lq_ref')
                                             <span class="invalid-feedback" role="alert">
                                               <strong>{{ $message }}</strong>
@@ -273,8 +273,8 @@
                                     </div>
                                     <div class="col-12">
                                       <div class="form-floating mb-3">
-                                        <input type="file" class="form-control lq_attachment @error('lq_attachment') is-invalid @enderror" name="lq_attachment" autocomplete="off">
-                                        <label for="lq_attachment">Attachment <x-req /></label>
+                                        <input type="file" class="form-control lq_attachment @error('lq_attachment') is-invalid @enderror" name="lq_attachment" autocomplete="off" required>
+                                        <label for="lq_attachment" class="form-label required">Attachment</label>
                                         @error('lq_attachment')
                                             <span class="invalid-feedback" role="alert">
                                               <strong>{{ $message }}</strong>
@@ -299,7 +299,7 @@
                                     <div class="col-3">
                                       <div class="form-floating mb-3">
                                         <input type="text" class="form-control lq_budget_item @error('lq_budget_item') is-invalid @enderror" name="lq_budget_item" value="{{ $lq->budget_item }}" autocomplete="off" readonly>
-                                        <label for="lq_budget_item">Budget Item <x-req /></label>
+                                        <label for="lq_budget_item" class="form-label required">Budget Item</label>
                                         @error('lq_budget_item')
                                             <span class="invalid-feedback" role="alert">
                                               <strong>{{ $message }}</strong>
@@ -310,7 +310,7 @@
                                     <div class="col-6">
                                       <div class="form-floating mb-3">
                                         <input type="text" class="form-control lq_purpose @error('lq_purpose') is-invalid @enderror" name="lq_purpose" value="{{ $lq->purpose }}" autocomplete="off" readonly>
-                                        <label for="lq_purpose">Purpose <x-req /></label>
+                                        <label for="lq_purpose" class="form-label required">Purpose</label>
                                         @error('lq_purpose')
                                             <span class="invalid-feedback" role="alert">
                                               <strong>{{ $message }}</strong>
@@ -320,8 +320,8 @@
                                     </div>
                                     <div class="col-3">
                                       <div class="form-floating mb-3">
-                                        <input type="date" class="form-control lq_date @error('lq_date') is-invalid @enderror" name="lq_date" value="{{ $lq->date? date('Y-m-d', strtotime($lq->date)): date('Y-m-d') }}" autocomplete="off">
-                                        <label for="lq_date">Date <x-req /></label>
+                                        <input type="date" class="form-control lq_date @error('lq_date') is-invalid @enderror" name="lq_date" value="{{ $lq->date? date('Y-m-d', strtotime($lq->date)): date('Y-m-d') }}" autocomplete="off" required>
+                                        <label for="lq_date" class="form-label required">Date</label>
                                         @error('lq_date')
                                             <span class="invalid-feedback" role="alert">
                                               <strong>{{ $message }}</strong>
@@ -337,7 +337,7 @@
                                             &#8369;
                                           </span>
                                         <input type="number" class="form-control lq_budget_amt @error('lq_budget_amt') is-invalid @enderror" name="lq_budget_amt" value="{{ $lq->budget_amt }}" autocomplete="off" readonly>
-                                        <label for="lq_budget_amt">Budget Amount <x-req /></label>
+                                        <label for="lq_budget_amt" class="form-label required">Budget Amount</label>
                                         @error('lq_budget_amt')
                                             <span class="invalid-feedback" role="alert">
                                               <strong>{{ $message }}</strong>
@@ -351,7 +351,7 @@
                                             &#8369;
                                           </span>
                                         <input type="number" class="form-control lq_actual_amt @error('lq_actual_amt') is-invalid @enderror" value="{{ $lq->actual_amt ?? '0.00' }}" name="lq_actual_amt" autocomplete="off">
-                                        <label for="lq_actual_amt">Actual Amount <x-req /></label>
+                                        <label for="lq_actual_amt" class="form-label required">Actual Amount</label>
                                         @error('lq_actual_amt')
                                             <span class="invalid-feedback" role="alert">
                                               <strong>{{ $message }}</strong>
@@ -361,8 +361,8 @@
                                     </div>
                                     <div class="col-3">
                                       <div class="form-floating mb-3">
-                                        <input type="text" class="form-control lq_supplier @error('lq_supplier') is-invalid @enderror" name="lq_supplier" value="{{ $lq->supplier }}" autocomplete="off">
-                                        <label for="lq_supplier">Supplier <x-req /></label>
+                                        <input type="text" class="form-control lq_supplier @error('lq_supplier') is-invalid @enderror" name="lq_supplier" value="{{ old('lq_supplier', $lq->supplier) }}" autocomplete="off">
+                                        <label for="lq_supplier" class="form-label required">Supplier</label>
                                         @error('lq_supplier')
                                             <span class="invalid-feedback" role="alert">
                                               <strong>{{ $message }}</strong>
@@ -373,7 +373,7 @@
                                     <div class="col-3">
                                       <div class="form-floating mb-3">
                                         <input type="text" class="form-control lq_ref @error('lq_ref') is-invalid @enderror" name="lq_ref" value="{{ $lq->ref_no ?? '' }}" autocomplete="off">
-                                        <label for="lq_ref">Reference No. <x-req /></label>
+                                        <label for="lq_ref" class="form-label required">Reference No.</label>
                                         @error('lq_ref')
                                             <span class="invalid-feedback" role="alert">
                                               <strong>{{ $message }}</strong>
@@ -390,7 +390,7 @@
                                       @endif
                                       <div class="form-floating mb-3">
                                         <input type="file" class="form-control lq_attachment @error('lq_attachment') is-invalid @enderror" name="lq_attachment" autocomplete="off">
-                                        <label for="lq_attachment">Attachment <x-req /></label>
+                                        <label for="lq_attachment" class="form-label required">Attachment</label>
                                         @error('lq_attachment')
                                             <span class="invalid-feedback" role="alert">
                                               <strong>{{ $message }}</strong>
@@ -417,7 +417,7 @@
                                     <div class="col-3">
                                       <div class="form-floating mb-3">
                                         <input type="text" class="form-control lq_budget_item @error('lq_budget_item') is-invalid @enderror" name="lq_budget_item"autocomplete="off">
-                                        <label for="lq_budget_item">Budget Item <x-req /></label>
+                                        <label for="lq_budget_item" class="form-label required">Budget Item</label>
                                         @error('lq_budget_item')
                                             <span class="invalid-feedback" role="alert">
                                               <strong>{{ $message }}</strong>
@@ -428,7 +428,7 @@
                                     <div class="col-6">
                                       <div class="form-floating mb-3">
                                         <input type="text" class="form-control lq_purpose @error('lq_purpose') is-invalid @enderror" name="lq_purpose" autocomplete="off">
-                                        <label for="lq_purpose">Purpose <x-req /></label>
+                                        <label for="lq_purpose" class="form-label required">Purpose</label>
                                         @error('lq_purpose')
                                             <span class="invalid-feedback" role="alert">
                                               <strong>{{ $message }}</strong>
@@ -439,7 +439,7 @@
                                     <div class="col-3">
                                       <div class="form-floating mb-3">
                                         <input type="date" class="form-control lq_date @error('lq_date') is-invalid @enderror" name="lq_date" value="{{ date('Y-m-d') }}" autocomplete="off">
-                                        <label for="lq_date">Date <x-req /></label>
+                                        <label for="lq_date" class="form-label required">Date</label>
                                         @error('lq_date')
                                             <span class="invalid-feedback" role="alert">
                                               <strong>{{ $message }}</strong>
@@ -455,7 +455,7 @@
                                             &#8369;
                                           </span>
                                         <input type="number" class="form-control lq_budget_amt @error('lq_budget_amt') is-invalid @enderror" name="lq_budget_amt" value="0.00">
-                                        <label for="lq_budget_amt">Budget Amount <x-req /></label>
+                                        <label for="lq_budget_amt" class="form-label required">Budget Amount</label>
                                         @error('lq_budget_amt')
                                             <span class="invalid-feedback" role="alert">
                                               <strong>{{ $message }}</strong>
@@ -469,7 +469,7 @@
                                             &#8369;
                                           </span>
                                         <input type="number" class="form-control lq_actual_amt @error('lq_actual_amt') is-invalid @enderror" value="0.00" name="lq_actual_amt" autocomplete="off">
-                                        <label for="lq_actual_amt">Actual Amount <x-req /></label>
+                                        <label for="lq_actual_amt" class="form-label required">Actual Amount</label>
                                         @error('lq_actual_amt')
                                             <span class="invalid-feedback" role="alert">
                                               <strong>{{ $message }}</strong>
@@ -480,7 +480,7 @@
                                     <div class="col-3">
                                       <div class="form-floating mb-3">
                                         <input type="text" class="form-control lq_supplier @error('lq_supplier') is-invalid @enderror" name="lq_supplier" autocomplete="off">
-                                        <label for="lq_supplier">Supplier <x-req /></label>
+                                        <label for="lq_supplier" class="form-label required">Supplier</label>
                                         @error('lq_supplier')
                                             <span class="invalid-feedback" role="alert">
                                               <strong>{{ $message }}</strong>
@@ -491,7 +491,7 @@
                                     <div class="col-3">
                                       <div class="form-floating mb-3">
                                         <input type="text" class="form-control lq_ref @error('lq_ref') is-invalid @enderror" name="lq_ref" autocomplete="off">
-                                        <label for="lq_ref">Reference No. <x-req /></label>
+                                        <label for="lq_ref" class="form-label required">Reference No.</label>
                                         @error('lq_ref')
                                             <span class="invalid-feedback" role="alert">
                                               <strong>{{ $message }}</strong>
@@ -502,7 +502,7 @@
                                     <div class="col-12">
                                       <div class="form-floating mb-3">
                                         <input type="file" class="form-control lq_attachment @error('lq_attachment') is-invalid @enderror" name="lq_attachment" autocomplete="off">
-                                        <label for="lq_attachment">Attachment <x-req /></label>
+                                        <label for="lq_attachment" class="form-label required">Attachment</label>
                                         @error('lq_attachment')
                                             <span class="invalid-feedback" role="alert">
                                               <strong>{{ $message }}</strong>
@@ -555,19 +555,13 @@
             </div>
           </div>
         </div>
-        <h3>Document Activity</h3>
-        <div class="card">
-          <div class="card-body">
-            @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Cash Advance'])
-          </div>
-        </div>
       </div>
     </div>
   </div>
 @endsection
 
 @section('modals')
-  @include('_partials.modals.repeater-delete') 
+  @include('_partials.modals.repeater-delete')
 @endsection
 
 @section('vendor-scripts')
@@ -578,6 +572,14 @@
 @section('page-scripts')
 @include('_partials.validation-js')
 <script type="text/javascript">
+  // $(document).ready(function() {
+  //   $('form').submit(function(event) {
+  //       event.preventDefault();
+  //       $('[data-repeater-list="lq_item_group"]').find('[data-repeater-item]').first().find('input').removeAttr('required');
+  //       this.submit();
+  //   });
+  // });
+
   if ($(".lqitem-repeater").length) {
     $(".lqitem-repeater").repeater({
       isFirstItemUndeletable: false,
@@ -636,7 +638,7 @@
       document.getElementById("success-msg").innerHTML = response.message;
       setTimeout(function() {
         alert.classList.add('fade-out');
-      }, 1100);          
+      }, 1100);
       $("#lq-form")[0].reset();
     });
 

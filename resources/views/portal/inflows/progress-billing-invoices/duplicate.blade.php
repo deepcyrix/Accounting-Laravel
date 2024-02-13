@@ -78,7 +78,7 @@
                     <dd class="col-sm-6 d-flex justify-content-md-end">
                       <div class="row">
                         <div class="col-12" id="project-dd">
-                          <select id="project-select" class="projectselect col-" name="project_id" required>
+                          <select id="project-select" class="projectselect col-" name="project_id" required readonly>
                             <option value="" disabled selected>--Select--</option>
                           </select>
                         </div>
@@ -114,21 +114,28 @@
                   </thead>
                   <tbody id="body-lines" data-bind='foreach: lines'>
                     <td>
-                      <input type="text" data-bind='value: item' class="form-control @error('item') is-invalid @enderror" value="{{ old('item') }}" placeholder="Enter item name.." required>
-                      @error('item')
-                        <span class="invalid-feedback" role="alert">
-                          <strong>{{ $message }}</strong>
-                        </span>
-                      @enderror
+                      <select name="item" class="serviceselect form-control mt-1" data-bind="value: item" required>
+                        <option value="" selected disabled>Select Item</option>
+                      </select>
+                      @include('_partials.validation', [
+                          'invalid' => 'Select item',
+                      ])
                       {{-- <input type="hidden" data-bind="value: vat_type" name="vat_type" id="vat_type" value="VATable"> --}}
                       <table>
                         <tbody>
                           <tr>
                             <td>
-                              <select name="vat_type" id="vat_type" class="form-control mt-1" data-bind="value: vat_type">
-                                {{-- <option value="" selected disabled>Select VAT Type</option> --}}
-                                <option value="VATable" selected>VAT Sales</option>
+                              <input type="hidden" name="itemText" class="itemText" data-bind="value: itemText">
+                              <select name="vat_type" id="vat_type" class="form-control mt-2 vat_type" data-bind="value: vat_type" required>
+                                <option value="" selected disabled>Select VAT Type</option>
+                                <option value="VATable">VAT Sales</option>
+                                <option value="VAT Zero_Rated">Zero Rated</option>
+                                <option value="VAT Exempt">VAT Exempt</option>
+                                <option value="Non VAT">Non VAT</option>
                               </select>
+                              @include('_partials.validation', [
+                                  'invalid' => 'Select VAT Type',
+                              ])
                             </td>
                           </tr>
                         </tbody>
@@ -215,7 +222,6 @@
                     <div class="d-flex justify-content-between mb-2">
                       <input type="hidden" name="invStatus" data-bind='value: invStatus'>
                       <input type="hidden" name="invLines" data-bind='value: invItems' required>
-                      <input type="hidden" name="downpayments" data-bind='value: invDowns'>
                       <input type="hidden" name="subtotal" id="subtotal" data-bind='value: grandSubtotal()' required>
                       <span class="w-px-100">Subtotal Amount</span>
                       <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(grandSubtotal())'></span>
@@ -266,7 +272,6 @@
                       <span class="w-px-100"><strong>Total Amount Due for Non withholding Tax Agent</strong></span>
                       <span style="border-bottom-style: double;" class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(grandTotal())'></span>
                     </div>
-                    <input type="hidden" data-bind="value: percentTotal()">
                     <div class="d-flex justify-content-start mb-2">
                       <div class="d-inline">Select ATC</div>
                       <select name="tax_code_id" class="atcselect form-control"
@@ -358,9 +363,10 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/knockout-validation/2.0.4/knockout.validation.js"></script>
   <script src="{{ asset('doi/js/vendors/editor/ckeditor4-full/ckeditor.js') }}"></script>
   <script src="{{asset('doi/js/vendors/jquery.repeater.min.js')}}"></script>
+  @include('_partials.service-items')
   @include('_partials.modals.customer-project-js')
   @include('_partials.modals.project-term-js')
-  @include('_partials.modals.term-amount-js')
+  {{-- @include('_partials.modals.term-amount-js') --}}
 @endsection
 
 @section('page-scripts')
@@ -383,6 +389,12 @@
     dropdownAutoWidth: true,
     width: '100%',
     placeholder: "Select ATC"
+  });
+  $(document).ready(function () {
+    $('.serviceselect').select2({
+      dropdownAutoWidth: true,
+      width: '100%',
+    });
   });
 </script>
 
@@ -432,68 +444,70 @@
     self.errors = ko.validation.group(self);
   }
 
-  var DownLine = function(rootViewModel,item){
-    var self = this;
-    self.flashAlertZero = function () { flashAlert('Invalid, amount should be greater than zero.') };
-    self.flashAlert = function (msg, type = 'error') { flashAlert(msg, type) };
-    self.id = ko.observable(item ? item.id : '');
-    self.dwn_desc = ko.observable(item ? item.description : '').extend({
-      required: {message:'Progress Percentage Description is required '},
-    });
-    self.dwn_percent = ko.observable( item ? item.amt_percentage : parseFloat(1));
-    self.restrictToRange = function (data, event) {
-          var value = parseFloat(self.dwn_percent());
-          if(rootViewModel.percentTotal() > 100){
-            self.flashAlert('Total percent should not be greater than 100%', 'warning');
-            self.dwn_percent(1);
-          }
-          // Check if the value is less than 1, set it to 1
-          if (value < 1) {
-              self.dwn_percent(1);
-          }
-          // Check if the value is greater than 100, set it to 100
-          else if (value > 100) {
-              self.dwn_percent(1);
-          }
-      };
-      self.dwn_amt = ko.pureComputed(function (){
-        var projectAmt = rootViewModel.projectAmt(); // This should fetch the updated value
-        var rtn = rootViewModel.amtDueTotal();
-        num = self.dwn_percent();
-        if(num){
-          less = projectAmt * num /100;
-        }
-        else{
-          less = 0;
-        }
-        return less.toFixed(2);
-      });
-      self.errors = ko.validation.group(self);
-  }
-
   var ItemLine = function(rootViewModel,invItem) {
     var self = this;
 
     self.id = ko.observable(invItem ? invItem.id : '');
-    self.item = ko.observable(invItem ? invItem.item : '').extend({
-      required: {message:'Item Name is required '} ,
+    self.item = ko.observable();
+    self.itemText = ko.observable();
+
+    self.item.subscribe(function (serviceItemId) {
+      if (serviceItemId) {
+        $.ajax({
+          url: route('service.fetch', serviceItemId),
+          method: 'GET',
+          dataType: 'json',
+          success: function (data) {
+            self.itemText(data.itemText);
+            self.description(data.description);
+            self.vat_type(data.vat_type);
+            self.breakdowns.removeAll();
+            if (data.breakdowns && data.breakdowns.length > 0) {
+              data.breakdowns.forEach(function (breakdown) {
+                var newBreakdown = new ItemBreakdown();
+                newBreakdown.brk_desc(breakdown.description);
+                newBreakdown.brk_qty(breakdown.qty);
+                self.breakdowns.push(newBreakdown);
+              });
+            }
+          },
+          error: function (error) {
+            console.error(error);
+          }
+        });
+      }
     });
     self.description = ko.observable(invItem ? invItem.description : '').extend({
       required: {message:'Item Description is required '} ,
     });
     self.quantity = ko.observable(invItem ? invItem.qty : 1);
     self.percentage = ko.observable(invItem ? invItem.qty : 1);
-    // self.unit_cost = ko.pureComputed(function (){
-    //   var projectAmt = rootViewModel.projectAmt(); // This should fetch the updated value
-    //   num = self.quantity();
-    //   if(projectAmt != 0){
-    //     less = projectAmt * num /100;
-    //   }
-    //   else{
-    //     less = 0;
-    //   }
-    //   return less.toFixed(2);
-    // });
+    self.percentage.subscribe(function(id){
+      if(id){
+        // selectValueDuplicated($('.termSelect'),id);
+        var selectedValues = $('.termSelect option:selected').map(function() {
+            return $(this).val();
+        }).get();
+        function hasDuplicates(array) {
+          let filteredArray = array.filter(value => value !== ''); // Exclude empty strings
+          return (new Set(filteredArray)).size !== filteredArray.length;
+        }
+        if (hasDuplicates(selectedValues)) {
+          flashAlert('This item is already selected in another row.', 'warning');
+          self.percentage(null); // Clear the selected item
+          $.each(rootViewModel.lines(), function() { this.unit_cost(0)});
+          $.each(rootViewModel.lines(), function() { this.percentage(null)});
+        } else {
+          $.ajax({
+            type: 'GET',
+            url: route('term.amount', id),
+          }).then(function (response) {
+              self.unit_cost(response.amount);
+            
+          });
+        }
+      }
+    });
     self.unit_cost = ko.observable(0);
     self.subtotal = ko.pureComputed(function() {
       return self.unit_cost();
@@ -516,12 +530,8 @@
         }
       });
       return vat
-    }).extend({
-      notGreater: {
-        params: self.quantity,
-        message: 'Quantity Breakdown must not be greater than quantity '
-      }
-    }).extend({validatable: true});
+    })
+    .extend({validatable: true});
 
     self.errors = ko.validation.group(self);
 
@@ -568,22 +578,17 @@
     self.flashAlertZero = function () { flashAlert('Invalid, amount should be greater than zero.') };
     self.projectAmt = ko.observable(0);
     var inv_items = @json($invoice->invoiceItems);
-    var inv_downs = @json($invoice->downpayments);
     var mappedLine = $.map(inv_items, function(item) { return new ItemLine(self,item) });
-    var mappedDown = $.map(inv_downs, function(item) { return new DownLine(self,item) });
     var taxcodes = @json($taxcodes);
     self.taxcodesx = ko.observableArray(taxcodes);
     self.invItems = ko.observable();
     self.invStatus = ko.observable();
-    self.invDowns = ko.observable();
     self.approver = ko.observable();
     self.atcPercent = ko.observable({{$invoice->tax_code_id}});
-    self.downlines = ko.observableArray(mappedDown);
-    self.downlinesNew = ko.observableArray();
-    self.lines = ko.observableArray(mappedLine);
+    self.lines = ko.observableArray([new ItemLine(self)]);
     self.grandSubtotal = ko.pureComputed(function() {
           var total = 0;
-          $.each(self.lines(), function() { total += this.subtotal() });
+          $.each(self.lines(), function() { total += parseFloat(this.subtotal()) });
           var dataToSave = $.map(self.lines(), function(line) {
             var brkdowns = $.map(line.breakdowns(), function(brkline) {
               return { id:brkline.id() ,brk_desc: brkline.brk_desc(), brk_qty: brkline.brk_qty() }
@@ -691,9 +696,6 @@
 
     self.amtDueTotal = ko.pureComputed(function() {
       var total = 0;
-      // $.each(self.downlines(), function() {
-      //   total += parseFloat(this.dwn_amt());
-      // });
       if(total > 0){
         var rtn = parseFloat(self.grandTotal()) - parseFloat(total);
         return rtn.toFixed(2);
@@ -704,22 +706,6 @@
 
     self.remainingTotal = ko.pureComputed(function() {
       var total = 0;
-      $.each(self.downlines(), function() {
-        total += parseFloat(this.dwn_amt());
-      });
-      if(total > 0){
-        var rtn = parseFloat(total);
-        return rtn.toFixed(2);
-      } else {
-        return 0;
-      }
-    });
-
-    self.amtDownNewTotal = ko.pureComputed(function() {
-      var total = 0;
-      $.each(self.downlinesNew(), function() {
-        total += parseFloat(this.dwn_amt());
-      });
       if(total > 0){
         var rtn = parseFloat(total);
         return rtn.toFixed(2);
@@ -730,12 +716,6 @@
 
     self.amtDownTotal = ko.pureComputed(function() {
       var total = 0;
-      $.each(self.downlinesNew(), function() {
-        total += parseFloat(this.dwn_amt());
-      });
-      $.each(self.downlines(), function() {
-        total += parseFloat(this.dwn_amt());
-      });
       if(total > 0){
         total =  self.projectAmt() - total;
         var rtn = parseFloat(total);
@@ -746,27 +726,12 @@
     });
 
     self.percentTotal = ko.pureComputed(function() {
-      var total = 0; //var chs = 0;
-      $.each(self.downlines(), function() {
-        total += parseFloat(this.dwn_percent());
-      });
-      $.each(self.downlinesNew(), function() {
-        total += parseFloat(this.dwn_percent());
+      var total = 0;
+      $.each(self.lines(), function() {
+        total += parseFloat(this.quantity());
       });
       return total;
     });
-
-    self.addDownline = function() {
-      if(self.percentTotal() >= 100){
-        self.flashAlertZero('Total percent should not be greater than 100%', 'warning')
-      } else {
-        self.downlinesNew.push(new DownLine(self))
-      }
-    };
-
-    self.removeDownline = function(downline) {
-      $.each(self.downlinesNew(), function() { self.downlinesNew.remove(downline) })
-    };
 
     self.addBreakline = function(line) {
       line.breakdowns.push(new ItemBreakdown())
@@ -776,7 +741,23 @@
       $.each(self.lines(), function() { this.breakdowns.remove(breakline) })
     };
 
-    self.addLine = function() { self.lines.push(new ItemLine(self)) };
+    self.addLine = function() {
+      if(self.percentTotal() >= 100){
+        self.flashAlert('Total percent should not be greater than 100%', 'warning');
+      } else {
+        self.lines.push(new ItemLine(self))
+        setTimeout(function () {
+          $('.serviceselect').select2({
+            dropdownAutoWidth: true,
+            width: '100%',
+          });
+        }, 100);
+        var proj_id = $('#project-select').val();
+        termPopulate(proj_id);
+        getServiceItems(proj_id);
+        $.each(self.lines(), function() { this.unit_cost(0)});
+      }
+    };
     self.removeLine = function(line) { self.lines.remove(line) };
 
     //Getting all the validation errors
@@ -792,15 +773,7 @@
         });
         return brkdowns
       })
-      var down = $.map(self.downlines(), function(line){
-      var length = line.errors().length;
-        var messages = line.errors();
-        return {
-          length: length,
-          messages: messages
-        }
-      });
-      return dataToSave,down;
+      return dataToSave;
     })
 
     self.draftForm = function() {
@@ -810,15 +783,6 @@
       var uniqueMessages = [...new Set(errorMessages.flat())];
       if(self.grandTotal() > 0){
         if (self.errors().every(function(value) { return value['length'] === 0 })) {
-          var downs = $.map(self.downlines().concat(self.downlinesNew()), function(down) {
-            return {
-              id: down.id(),
-              dwn_desc: down.dwn_desc(),
-              dwn_percent: down.dwn_percent(),
-              dwn_amt: down.dwn_amt(),
-            }
-          });
-          self.invDowns(JSON.stringify(downs));
           self.invStatus('draft');
           $('input[name="customer_id"]').val({{ $invoice->customer_id }});
           $('input[name="project_id"]').val({{ $invoice->project_id }});
@@ -838,15 +802,6 @@
       var uniqueMessages = [...new Set(errorMessages.flat())];
       if(self.grandTotal() > 0){
         if (self.errors().every(function(value) { return value['length'] === 0 })) {
-          var downs = $.map(self.downlines().concat(self.downlinesNew()), function(down) {
-            return {
-              id: down.id(),
-              dwn_desc: down.dwn_desc(),
-              dwn_percent: down.dwn_percent(),
-              dwn_amt: down.dwn_amt(),
-            }
-          });
-          self.invDowns(JSON.stringify(downs));
           self.invStatus('sent');
           $("#invoice-form")[0].submit();
         }

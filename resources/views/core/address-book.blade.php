@@ -20,7 +20,6 @@
           <i class="ti ti-map icon"></i>
         Add Address
       </a>
-      {{-- @include('_partials.drop-actions') --}}
     </div>
   </div>
 @endsection
@@ -87,76 +86,6 @@
       {!! $modelClass->addresses()->paginate()->render() !!}
     </div>
   </div>
-  {{-- <div class="card">
-    <div class="table-responsive">
-      <table class="table card-table table-vcenter text-nowrap datatable">
-        <thead>
-          <tr>
-            <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
-            <th class="dtheader">Line 1</th>
-            <th class="dtheader">Line 2</th>
-            <th class="dtheader">City</th>
-            <th class="dtheader">Region</th>
-            <th class="dtheader">Country</th>
-            <th class="dtheader">Zip/Postal Code</th>
-            <th class="dtheader text-center">Created At</th>
-            <th class="dtheader text-center">Actions</th>
-          </tr>
-        </thead>
-        <tbody id="entitybody">
-          @forelse ($modelClass->addresses as $address)
-          <tr>
-            <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $address->id }}">
-            </td>
-            <td>{{ $address->line }}</td>
-            <td>{{ $address->line2 }}</td>
-            <td>{{ $address->city }}</td>
-            <td>{{ $address->region }}</td>
-            <td>{{ $address->country }}</td>
-            <td>{{ $address->zip }}</td>
-            <td class="text-center">{{ $address->created_at?->diffForHumans() }}</td>
-            <td class="text-center">
-              <span class="text-nowrap">
-                <a class="me-1 update-record" data-id="{{ $address->id }}" data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
-                </a>
-                <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('core.addresses.destroy', $address->id) }}"><i class="ti ti-trash"></i>
-                </a>
-              </span>
-              <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
-                <i class="ti ti-dots-vertical"></i>
-              </a>
-              <ul class="dropdown-menu dropdown-menu-end">
-                <li><a class="dropdown-item" href="javascript:void(0);"><i class="ti ti-file-symlink me-1"></i>View PRF</a></li>
-                <li><a class="dropdown-item" href="javascript:void(0);"><i class="ti ti-file-report me-1"></i>View Liquidation</a></li>
-                <li>
-                  <hr class="dropdown-divider">
-                </li>
-                <li><a class="dropdown-item" href="javascript:void(0);">Separated link</a></li>
-              </ul>
-            </td>
-          </tr>
-          @empty
-          <tr>
-            <td colspan="9" class="text-center">
-              <div class="empty">
-                <div class="mb-3">
-                  <i class="ti ti-mood-sad icon" style="font-size: 3rem"></i>
-                </div>
-                <p class="empty-title">No results found</p>
-                <p class="empty-subtitle text-muted">
-                  Try adjusting your search or filter to find what you're looking for.
-                </p>
-              </div>
-            </td>
-          </tr>
-          @endforelse
-        </tbody>
-      </table>
-      </div>
-      <div class="px-3">
-        {!! $modelClass->addresses()->paginate()->render() !!}
-      </div>
-  </div>   --}}
 </div>
 @endsection
 
@@ -171,24 +100,10 @@
       @csrf
       @method('PATCH')
       <div class="row">
-        {{-- <div class="mb-3">
-          <label class="form-label required">Module</label>
-          <select class="module-select" name="module" id="mod-type" required>
-            <option></option>
-            <option value="User">User</option>
-            <option value="Organization">Organization</option>
-            <option value="Customer">Customer</option>
-            <option value="Vendor">Vendor</option>
-          </select>
-          <div class="valid-feedback">
-            Looks good!
-          </div>
-          <div class="invalid-feedback">
-            Please select module type
-          </div>
-        </div> --}}
         <div class="mb-3">
           {{-- <label class="form-label">Module</label> --}}
+          <input type="hidden" id="hidden-region">
+          <input type="hidden" id="hidden-city">
           <input type="hidden" name="selentries[]" value="{{ $modelClass->id }}">
           <input type="hidden" name="module" id="module" class="form-control" value="{{ class_basename($modelClass) }}" readonly>
         </div>
@@ -228,18 +143,20 @@
           </div>
         </div>
         <div class="mb-3">
-          <label class="form-label required">City</label>
-          <input type="text" class="form-control" name="city" placeholder="Enter city name" id="validationCity" required>
+          <label class="form-label required">Country</label>
+          <select class="form-select address-input" name="country" id="country" required>
+          </select>
           <div class="valid-feedback">
             Looks good!
           </div>
           <div class="invalid-feedback">
-            Please enter city name
+            Please enter country name
           </div>
         </div>
         <div class="mb-3">
           <label class="form-label required">Region</label>
-          <input type="text" class="form-control" name="region" placeholder="Enter region name" id="validationRegion" required>
+          <select class="form-select address-input" name="region" id="region" required>
+          </select>
           <div class="valid-feedback">
             Looks good!
           </div>
@@ -248,13 +165,14 @@
           </div>
         </div>
         <div class="mb-3">
-          <label class="form-label required">Country</label>
-          <input type="text" class="form-control" name="country" placeholder="Enter country name" id="validationCountry" required>
+          <label class="form-label required">City</label>
+          <select class="form-select address-input" name="city" id="city" required>
+          </select>
           <div class="valid-feedback">
             Looks good!
           </div>
           <div class="invalid-feedback">
-            Please enter country name
+            Please enter city name
           </div>
         </div>
         <div class="mb-3">
@@ -343,12 +261,106 @@
       offcanvas.find('#address-type').val(data.type).trigger('change');
       offcanvas.find('#line').val(data.line);
       offcanvas.find('#line2').val(data.line2);
-      offcanvas.find('input[name="city"]').val(data.city);
-      offcanvas.find('input[name="region"]').val(data.region);
-      offcanvas.find('input[name="country"]').val(data.country);
+      setTimeout(function() {
+        offcanvas.find('#country').val(data.country).trigger('change');
+      }, 500);
+      $('#hidden-region').val(data.region);
+      $('#hidden-city').val(data.city);
       offcanvas.find('input[name="zip"]').val(data.zip);
       offcanvas.find('#form-submit-btn').text('UPDATE');
     });
+  });
+</script>
+<script>
+  $(document).ready(function() {
+    $("#country").select2({
+      dropdownAutoWidth: true,
+      width: '100%',
+      placeholder: "Select a country",
+      // dropdownParent: $('#modal-create')
+      dropdownParent: $('#country').parent()
+    });
+    $("#region").select2({
+      dropdownAutoWidth: true,
+      width: '100%',
+      placeholder: "Select a region",
+      // dropdownParent: $('#modal-create')
+      dropdownParent: $('#region').parent()
+    });
+    $("#city").select2({
+      dropdownAutoWidth: true,
+      width: '100%',
+      placeholder: "Select a city",
+      // dropdownParent: $('#modal-create')
+      dropdownParent: $('#city').parent()
+
+    });
+    var country = $('#country');
+    $.get(route('api.world.countries'), function (data) {
+      country
+        .find('option')
+        .remove()
+        .end()
+        .append('<option></option>')
+      data.forEach(element => {
+        country.append(
+          $('<option></option>').val(element).html(element)
+        )
+      });
+    })
+  });
+
+  // Function to populate options for Select2
+  function populateSelect2($select2,params, data) {
+      $select2.empty(); // Clear existing options
+      $select2.append('<option></option>'); // Add an empty option
+      data.forEach(function (element) {
+          $select2.append($('<option></option>').val(element.name).html(element.name));
+      });
+      $select2.trigger('change'); // Trigger change event to update Select2
+      if(params){
+        $select2.val(params).trigger('change');
+      }
+  }
+
+  // Function to make an Ajax request and populate Select2
+  function populateSelect2Options(route, params, $select2) {
+      $.get(route, params, function (data) {
+        populateSelect2($select2,params, data);
+      });
+  }
+
+  // Country change event
+  $('#country').change(function () {
+      var country = this.value;
+      var $region = $('#region');
+      var $city = $('#city');
+      var params = $('#hidden-region').val();
+
+      if (country) {
+        // Make an Ajax request to get regions for the selected country
+        populateSelect2Options(route('api.world.states', country), params, $region);
+      } else {
+        // If no country is selected, clear and trigger change for dependent dropdowns
+        $region.empty().trigger('change');
+        $city.empty().trigger('change');
+      }
+  });
+
+  // Region change event
+  $('#region').change(function () {
+      var region = this.value;
+      var country = $('#country').val();
+      var $city = $('#city');
+      var params = $('#hidden-city').val();
+
+      if (country && region) {
+        // Make an Ajax request to get cities for the selected country and region
+        populateSelect2Options(route('api.world.cities', { country: country, state: region }), params, $city);
+      } else {
+          // If no country or region is selected, clear and trigger change for dependent dropdown
+          $city.empty().trigger('change');
+      }
   });
 </script>
 @endsection

@@ -240,8 +240,11 @@
                 <div class="col-4 mb-2">
                   <input type="text" class="regexInput form-control" name="qty" placeholder="enter quantity.." id="term_field" required>
                 </div>
-                <div class="col-1 mb-2">
-                  <button class="btn btn-icon btn-ghost-danger pr-item-delete" data-bs-toggle="modal" data-bs-target="#modal-repeater-delete" type="button" data-repeater-delete>
+                <div class="col-1 mb-2 pr-item-delete">
+                  {{-- <button class="btn btn-icon btn-ghost-danger pr-item-delete" data-bs-toggle="modal" data-bs-target="#modal-repeater-delete" type="button" data-repeater-delete>
+                    <i class="ti ti-trash icon"></i>
+                  </button> --}}
+                  <button class="btn btn-icon btn-ghost-danger pr-item-delete" type="button" data-repeater-delete>
                     <i class="ti ti-trash icon"></i>
                   </button>
                 </div>
@@ -280,9 +283,10 @@
         $(this).slideDown();
       },
       hide: function(deleteElement) {
-        document.getElementById('repeater-delete').addEventListener('click', function(){
-          deleteElement();
-        })
+        $(this).slideUp(deleteElement);
+        // document.getElementById('repeater-delete').addEventListener('click', function(){
+        //   deleteElement();
+        // })
       }
     });
   }
@@ -367,6 +371,7 @@
     $('#form-title').text('Add Service Item');
 
     var repeaterList = modal.find('[data-repeater-list="service_breakdown_group"]');
+    repeaterList.find('[data-repeater-item]').remove();
     var existingItems = repeaterList.find('[data-repeater-item]').length;
 
     // If no existing items, add an empty item

@@ -666,16 +666,10 @@ var ItemTotal = function() {
   self.removeBreakline = function(breakline) {
     // $.each(self.lines(), function() {
       if(breakline.id()){
-        $.ajax({
-          url: route('portal.service-invoices.removeBreak',breakline.id()),
-          type: 'DELETE',
-          success: function(result){
-            $.each(self.lines(), function() {
-              var line = this;
-              line.breakdowns.remove(breakline);
-            })
-          }
-        });
+        $.each(self.lines(), function() {
+          var line = this;
+          line.breakdowns.remove(breakline);
+        })
       }
       else{
         $.each(self.lines(), function() {
@@ -698,13 +692,7 @@ var ItemTotal = function() {
   self.removeLine = function(line) {
     if(line.id()){
         document.getElementById('repeater-delete').addEventListener('click', function(){
-          $.ajax({
-            url: route('portal.service-invoices.removeItem',line.id()),
-            type: 'DELETE',
-            success: function(result){
-              self.lines.remove(line)
-            }
-          });
+          self.lines.remove(line)
         })
     }
     else{

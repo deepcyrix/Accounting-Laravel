@@ -89,6 +89,8 @@ Route::group(['prefix'=>'portal', 'middleware'=> ['type:clientend',
     Route::get('/media-files/{uuid}/attachment', [MediaController::class, 'retrieve'])->name('media-files.retrieve');
     Route::get('/media-files/{uuid}/attachment-img', [MediaController::class, 'retrieveImg'])->name('media-files.retrieveImg');
 
+    Route::patch('/media-files-rename/{uuid}', [MediaController::class, 'rename'])->name('media-files.rename');
+    Route::post('/media-files-replace-pd/{uuid}', [MediaController::class, 'replacepd'])->name('media-files.replacepd');
     Route::post('/media-files-replace/{uuid}', [MediaController::class, 'replace'])->name('media-files.replace');
     Route::post('/media-files-replacewt/{uuid}', [MediaController::class, 'replacewt'])->name('media-files.replacewt');
     Route::resource('media-files', MediaController::class)->only(['destroy']);

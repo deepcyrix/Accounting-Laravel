@@ -2,10 +2,72 @@
 
 namespace App\Http\Controllers\Inflows;
 
+use App\Models\Customer;
+use App\Models\Inflows\Invoice;
+use App\Models\Inflows\SalesOrder;
+use App\Models\Project;
+use App\Models\TaxCode;
+use App\Policies\ProgressBillingInvoicePolicy;
+
 class ProgressInvoiceController extends BaseInvoiceController
 {
     public function __construct()
     {
         $this->setModuleName('progress-billing-invoices');
+    }
+
+    protected $moduleClass = Invoice::class;
+    protected $kbModulePlural;
+    protected $ucModulePlural;
+    protected $ucModuleSingle;
+    protected $lcModuleSingle;
+    protected $projectPercents = 0;
+
+    protected function setModuleName($kbModulePlural)
+    {
+        $this->kbModulePlural = $kbModulePlural;
+        $this->ucModulePlural = ucwords(kebabToWords($this->kbModulePlural));
+        $this->ucModuleSingle = singularize($this->ucModulePlural);
+        $this->lcModuleSingle = strtolower($this->ucModuleSingle);
+    }
+
+    private function getReturnPath($redirect, $isView = false)
+    {
+        $userside = userside();
+        $moduleGroup = $isView ? "inflows.$this->kbModulePlural" : $this->kbModulePlural;
+
+        return "$userside.$moduleGroup.$redirect";
+    }
+
+    private function getOrganization()
+    {
+        return auser()->organization;
+    }
+
+    public function edit($cipher)
+    {
+        $organization = $this->getOrganization();
+        $invoice = $this->moduleClass::with('invoiceItems.itemBreakdowns','invoiceItems.contractTerm')
+            ->whereCode(decrypt($cipher))
+            ->first();
+        $this->authorize('update', [ProgressBillingInvoicePolicy::class, $invoice]);
+
+        $breadcrumbs = [
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Documents'],
+            ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
+            ['name' => "Update $this->ucModuleSingle for $organization->name"],
+        ];
+
+        $customers = Customer::organizationWide()->get();
+        $projects = Project::organizationWide()->get();
+        $orders = SalesOrder::organizationWide()->get();
+        $taxcodes = TaxCode::all();
+        $taxcodes->prepend(['id' => 0, 'atc_entry' => 'Select..']);
+
+        return view(
+            $this->getReturnPath('edit', 1),
+            compact('breadcrumbs', 'organization', 'orders', 'taxcodes', 'customers', 'projects', 'invoice')
+        );
     }
 }
