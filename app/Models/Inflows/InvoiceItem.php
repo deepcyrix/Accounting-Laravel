@@ -61,14 +61,15 @@ class InvoiceItem extends Model
             }
         });
 
-        static::forceDeleted(function ($model) {
+        static::forceDeleting(function ($model) {
             foreach ($model->itemBreakdowns()->withTrashed()->get() as $entry) {
                 $entry->forceDelete();
             }
             if($model->contractTerm){
-                $model->contractTerm->invoice_id = null;
-                $model->contractTerm->invoice_item_id = null;
-                $model->save();
+                $contractTerm = $model->contractTerm;
+                $contractTerm->invoice_id = null;
+                $contractTerm->invoice_item_id = null;
+                $contractTerm->save();
             }
         });
 

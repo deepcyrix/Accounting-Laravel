@@ -653,6 +653,12 @@ class BaseInvoiceController extends Controller
                 $invi->subtotal = $invs->subtotal;
                 $invi->vat_type = $invs->vat_type;
                 $invi->save();
+                if ($this->kbModulePlural == 'progress-billing-invoices') {
+                    if ($term) {
+                        $term->invoice_item_id = $invi->id;
+                        $term->save();
+                    }
+                }
                 $countBrk = count($invs->breakdowns);
                 if ($countBrk > 0) {
                     foreach ($invs->breakdowns as $brk) {
@@ -674,6 +680,7 @@ class BaseInvoiceController extends Controller
         $invItems = json_decode($request->invLines);
         $count = count($invItems);
         if ($count > 0) {
+            $existingIds = [];
             foreach ($invItems as $invs) {
                 if ($this->kbModulePlural == 'progress-billing-invoices') {
                     $this->projectPercents += $invs->quantity;
@@ -687,13 +694,11 @@ class BaseInvoiceController extends Controller
                         ->terms()
                         ->where('invoice_item_id', $invs->id)
                         ->first();
-                    $currentTerm->invoice_item_id = null;
-                    $currentTerm->invoice_id = null;
-                    $currentTerm->save();
-                    $term = ContractTerm::find($invs->percentage);
-                    $term->invoice_id = $invoice->id;
-                    $term->invoice_item_id = $invs->id;
-                    $term->save();
+                    if($currentTerm){
+                        $currentTerm->invoice_item_id = null;
+                        $currentTerm->invoice_id = null;
+                        $currentTerm->save();
+                    }
                 }
                 $invi = InvoiceItem::updateOrCreate(
                     ['id' => $invs->id ?? ''],
@@ -707,6 +712,14 @@ class BaseInvoiceController extends Controller
                         'vat_type' => $invs->vat_type,
                     ]
                 );
+                $existingIds[] = $invi->id;
+                $existingIdsBreak = [];
+                if($this->kbModulePlural == 'progress-billing-invoices') {
+                    $term = ContractTerm::find($invs->percentage);
+                    $term->invoice_id = $invoice->id;
+                    $term->invoice_item_id = $invi->id;
+                    $term->save();
+                }
                 foreach ($invs->breakdowns as $brk) {
                     $bri = ItemBreakdown::updateOrCreate(
                         ['id' => $brk->id ?? ''],
@@ -716,6 +729,24 @@ class BaseInvoiceController extends Controller
                             'qty' => $brk->brk_qty,
                         ]
                     );
+                    $existingIdsBreak[] = $bri->id;
+                }
+                ItemBreakdown::where('invoice_item_id', $invi->id)
+                    ->whereNotIn('id', $existingIdsBreak)
+                    ->forceDelete();
+            }
+            $items = InvoiceItem::where('invoice_id', $invoice->id)
+                    ->whereNotIn('id', $existingIds)
+                    ->get();
+            //Forcedelete event is not being captured in model static observer
+            foreach($items as $item){
+                if($this->kbModulePlural == 'progress-billing-invoices') {
+                    if($item->contractTerm){
+                        $item->contractTerm->invoice_item_id = null;
+                        $item->contractTerm->invoice_id = null;
+                        $item->contractTerm->save();
+                        $item->forceDelete();
+                    }
                 }
             }
         }
