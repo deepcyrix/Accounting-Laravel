@@ -41,12 +41,6 @@
 
 @section('content')
   <div class="container-fluid">
-    <div class="alert-container d-flex justify-content-end" id="alert-con">
-      @include('_partials.error-alert')
-      @include('_partials.warning-alert')
-      @include('_partials.danger-alert')
-      @include('_partials.info-alert')
-    </div>
     <div class="row">
       <div class="dashboard-heading pb-3">
         <div class="d-flex justify-content-between">
@@ -61,6 +55,12 @@
             <span class="country float-end">Philippines</span>
           </div>
         </div>
+      </div>
+      <div class="alert-container d-flex justify-content-end" id="alert-con">
+        @include('_partials.error-alert')
+        @include('_partials.warning-alert')
+        @include('_partials.danger-alert')
+        @include('_partials.info-alert')
       </div>
       <div class="row">
         <div class="col-lg-3">
