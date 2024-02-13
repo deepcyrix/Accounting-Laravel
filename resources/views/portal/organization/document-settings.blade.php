@@ -5,6 +5,11 @@
 @section('page-styles')
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/outflows.css')}}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
+<style>
+  .alert-container .alert{
+    width: 448px;
+  }
+</style>
 @endsection
 
 @section('header-actions')
@@ -21,6 +26,12 @@
 
 @section('content')
 <div class="container-fluid">
+  <div class="alert-container p-0" id="alert-con" >
+    @include('_partials.error-alert')
+    @include('_partials.warning-alert')
+    @include('_partials.danger-alert')
+    @include('_partials.info-alert')
+  </div>
   <div class="card">
     <div class="row g-0">
       <div class="col-3 d-md-block border-end">

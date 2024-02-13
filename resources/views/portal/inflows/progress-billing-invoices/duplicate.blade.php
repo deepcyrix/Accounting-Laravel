@@ -22,6 +22,9 @@
   input[type=number] {
     -moz-appearance: textfield;
   }
+  .alert-container .alert{
+    width: 100%;
+  }
 </style>
 @endsection
 
@@ -321,6 +324,12 @@
       </div>
     </div>
     <div class="col-3">
+      <div class="alert-container d-flex justify-content-end p-0" id="alert-con">
+        @include('_partials.error-alert')
+        @include('_partials.warning-alert')
+        @include('_partials.danger-alert')
+        @include('_partials.info-alert')
+      </div>
       @include('_partials.form-group-buttons', ['hasKnockout' => true])
     </div>
   </div>

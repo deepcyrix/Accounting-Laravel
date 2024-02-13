@@ -13,17 +13,32 @@ class ProfileController extends Controller
 {
     public function profile()
     {
-        return view('account.profile');
+        $breadcrumbs = [
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Account Settings'],
+            ['name' => 'My Account']
+        ];
+        return view('account.profile', compact('breadcrumbs'));
     }
 
     public function passwordChange()
     {
-        return view('account.password-change');
+        $breadcrumbs = [
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Account Settings'],
+            ['name' => 'Change Password']
+        ];
+        return view('account.password-change', compact('breadcrumbs'));
     }
 
     public function twoFactorAuth()
     {
-        return view('account.2fa');
+        $breadcrumbs = [
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Account Settings'],
+            ['name' => 'Two-Factor Authentication']
+        ];
+        return view('account.2fa', compact('breadcrumbs'));
     }
 
     public function smtp()
@@ -33,7 +48,12 @@ class ProfileController extends Controller
 
     public function activityLogs()
     {
-        return view('account.activities');
+        $breadcrumbs = [
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Account Settings'],
+            ['name' => 'Account Activities']
+        ];
+        return view('account.activities', compact('breadcrumbs'));
     }
 
     public function recovery()
@@ -43,7 +63,12 @@ class ProfileController extends Controller
 
     public function feedback()
     {
-        return view('account.feedback');
+        $breadcrumbs = [
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Account Settings'],
+            ['name' => 'Feedback']
+        ];
+        return view('account.feedback', compact('breadcrumbs'));
     }
 
     public function newEmailUpdate($oldEmail, $newEmail)

@@ -19,8 +19,13 @@ class DeviceController extends Controller
     public function index()
     {
         $devices = Device::where('user_id', auth()->id())->latest()->get();
+        $breadcrumbs = [
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Account Settings'],
+            ['name' => 'Security Setting']
+        ];
 
-        return view('account.core.security-setting')
+        return view('account.core.security-setting', compact('breadcrumbs'))
             ->with('devices', $devices)
             ->with('current_session_id', Session::getId());
     }

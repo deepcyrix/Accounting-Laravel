@@ -22,6 +22,9 @@
   }
   #doc-id {
     font-size: 1.2em;
+ }
+.alert-container .alert{
+    width: 100%;
   }
 </style>
 @endsection
@@ -169,12 +172,18 @@
       </div>
 
       <div class="col-lg-3">
+        <div class="alert-container d-flex justify-content-end p-0" id="alert-con">
+          @include('_partials.error-alert')
+          @include('_partials.warning-alert')
+          @include('_partials.danger-alert')
+          @include('_partials.info-alert')
+        </div>
 
-      @include('_partials.form-group-buttons', [
-        'hasKnockout' => true,
-        'submitText' => 'Save',
-        'submitIcon' => 'send'
-      ])
+        @include('_partials.form-group-buttons', [
+          'hasKnockout' => true,
+          'submitText' => 'Save',
+          'submitIcon' => 'send'
+        ])
       </div>
     </div>
   </div>
