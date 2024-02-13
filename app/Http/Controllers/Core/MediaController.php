@@ -122,6 +122,19 @@ class MediaController extends Controller
         }
     }
 
+    public function rename(Request $request, $uuid)
+    {
+        $request->validate([
+            'rename' => 'required|string',
+        ]);
+        $media = MediaFile::where('uuid', $uuid)->first();
+        $media->name = $request->rename;
+        $media->save();
+
+        return redirect()->back()
+            ->withSuccess("Media File has been renamed.");
+    }
+
     public function replacepd(Request $request, $uuid)
     {
         $request->validate([

@@ -228,13 +228,13 @@
                         <small class="no-print">
                           <a class="me-1 repd-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-replacepd" data-uuid="{{ $lq->attachments()->first()?->uuid }}"><i class="ti ti-refresh text-danger" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Reupload"></i>
                           </a>
-                          <a class="me-1 rename-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#atmt-rename" data-url="{{ route('portal.media-files.rename', $lq->attachments()->first()?->uuid) }}"><i class="ti ti-edit text-danger" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Rename Filename"></i>
+                          <a class="me-1 rename-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#atmt-rename" data-url="{{ route('portal.media-files.rename', $lq->attachments()->first()?->uuid) }}" data-filename="{{ $lq->attachments()->first()?->name }}"><i class="ti ti-edit text-danger" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Rename Filename"></i>
                           </a>
                         </small>
                       </h3>
                       @foreach($lq->attachments as $atmt)
                         @php
-                          $extension = pathinfo($atmt->name, PATHINFO_EXTENSION);
+                          $extension = pathinfo($atmt->attachment, PATHINFO_EXTENSION);
                           $isImage = in_array($extension, ['jpeg', 'jpg', 'png', 'gif']);
                           $isDocument = in_array($extension, ['pdf', 'doc', 'docx']);
                         @endphp
@@ -248,9 +248,9 @@
                         @if ($isImage)
                           <div class="item">
                             <a href="{{ route('portal.media-files.retrieve', $atmt->uuid) }}" class="imageLink">
-                                <i class="ti ti-external-link icon me-1"></i>View {{ $atmt->name }}
+                              <i class="ti ti-external-link icon me-1"></i>View {{ $atmt->name }}
                             </a>
-                            <img class="image" src="{{ route('portal.media-files.retrieveImg', $atmt->uuid) }}" style="display: none;">
+                            <img class="image" src="{{ route('portal.media-files.retrieveImg', $atmt->uuid) }}" style="display: none;" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="{{ $atmt->name }}">
                         </div>
                         @elseif ($isDocument)
                           <a href="{{ route('portal.media-files.retrieve', $atmt->uuid) }}">
@@ -413,16 +413,11 @@
   $(document).ready(function() {
     $('#atmt-rename').on('show.bs.modal', function(e) {
       var link = $(e.relatedTarget),
-        uuid = link.data('uuid'),
+        url = link.data('url'),
         modal = $(this);
 
-        $('#replacepd-btn').on('click', function () {
-          $('#file-inputpd-' + uuid).click();
-        });
-
-        $('#file-inputpd-' + uuid).on('change', function () {
-            $('#replacementpd-form-' + uuid).submit();
-        });
+        $('#rename-file-field').val(link.data('filename'));
+        $('#atmt-rename-form').attr('action', url);
     });
   });
 </script>

@@ -9,8 +9,9 @@
         <h3>Are you sure?</h3>
         <form id="atmt-rename-form" class="needs-validation" novalidat method="POST" enctype="multipart/form-data">
           @csrf
+          @method('PATCH')
           <label class="form-label required">New Filename:</label>
-          <input type="text" name="rename" id="rename-file-field">
+          <input type="text" name="rename" class="form-control" id="rename-file-field">
         </form>
       </div>
       <div class="modal-footer">
