@@ -60,7 +60,7 @@ class BaseRefundController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate((new $this->moduleRequestClass())->rules());
+        // $request->validate((new $this->moduleRequestClass())->rules());
         $moduleType = $request->type;
         $advanceEntry = $this->getAdvanceModuleEntry($moduleType, $request->caid);
         $entry = $this->getModuleEntry($moduleType);

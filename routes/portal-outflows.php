@@ -60,8 +60,8 @@ Route::group(['prefix'=>'portal/outflows', 'middleware'=> ['type:clientend',
     Route::get('/liquidations/{uuid}/attachment', [LiquidationController::class, 'retrieve'])->name('liquidations.retrieve');
     Route::resource('liquidations', LiquidationController::class)->only(['index', 'store', 'retrieve']);
 
-    Route::resource('outflows/cash-returns', CashReturnController::class)->only(['store']);
-    Route::resource('outflows/reimbursements', ReimbursementController::class)->only(['store']);
+    Route::resource('cash-returns', CashReturnController::class)->only(['store']);
+    Route::resource('reimbursements', ReimbursementController::class)->only(['store']);
 
     Route::group(['prefix'=>'project-cash-advances', 'as'=>'project-cash-advances.'], function () {
         Route::post('batch-delete', [ProjectCashAdvanceController::class, 'batchDelete'])->name('batchDelete');
