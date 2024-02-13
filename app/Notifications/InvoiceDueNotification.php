@@ -31,8 +31,7 @@ class InvoiceDueNotification extends Notification
         $title = sprintf('Reminder : %s due %s', $category, $this->getStringDay());
 
         $message = sprintf(
-            '%s#%s is due in %s. Please ensure timely payment and feel free to follow up with the client for payment confirmation.',
-            $this->getCategoryCode(),
+            '%s is due in %s. Please ensure timely payment and feel free to follow up with the client for payment confirmation.',
             $this->entity->code,
             $this->getStringDay(),
         );
@@ -73,22 +72,5 @@ class InvoiceDueNotification extends Notification
     protected function getUserType(): string
     {
         return $this->entity->creator->type == 'deepend' ? 'deep' : 'portal';
-    }
-
-    protected function getCategoryCode(): string
-    {
-        if ($this->entity->category === 'sales') {
-            return 'SI';
-        }
-
-        if ($this->entity->category === 'service') {
-            return 'SI';
-        }
-
-        if ($this->entity->category === 'progress-billing') {
-            return 'PB';
-        }
-
-        return '';
     }
 }
