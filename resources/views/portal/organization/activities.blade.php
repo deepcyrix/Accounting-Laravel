@@ -4,11 +4,28 @@
 
 @section('page-styles')
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/timeline.css') }}">
+<style>
+  .alert-container .alert{
+    width: 448px;
+    margin-bottom: 0px;
+  }
+</style>
 @livewireStyles
 @endsection
 
+@section('header-actions')
+<div class="col-auto ms-auto">
+  <div class="alert-container p-0" id="alert-con" >
+    @include('_partials.error-alert')
+    @include('_partials.warning-alert')
+    @include('_partials.danger-alert')
+    @include('_partials.info-alert')
+  </div>
+</div>
+@endsection
+
 @section('content')
-  <div class="container-xl">
+  <div class="container-fluid">
     <div class="card">
       <div class="row g-0">
         <div class="col-3 d-md-block border-end">

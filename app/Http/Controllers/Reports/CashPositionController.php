@@ -23,10 +23,17 @@ class CashPositionController extends Controller
             ->with('info', 'Please create Bank Account first..');
         }
 
+        $organization = auser()->organization;
         $bankAccounts = BankAccount::organizationWide()->get();
         $banks = Bank::all();
 
-        return view('reports.cash-position.index', compact('banks', 'bankAccounts'));
+        $breadcrumbs = [
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Reports'],
+            ['name' => "Cash Position Report for ". $organization->name],
+        ];
+
+        return view('reports.cash-position.index', compact('banks', 'bankAccounts', 'breadcrumbs'));
     }
 
     public function daily(Request $request)

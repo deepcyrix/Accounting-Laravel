@@ -13,11 +13,6 @@
     width: 448px;
   }
 </style>
-<style>
-  .alert-container .alert{
-    width: 448px;
-  }
-</style>
 @endsection
 
 @section('header-actions')

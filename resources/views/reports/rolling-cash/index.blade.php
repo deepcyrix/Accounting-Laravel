@@ -12,10 +12,16 @@
 	<link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
 	<link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/rcff-reports.css') }}">
   @include('reports.aging-report.ar-layout')
+  <style>
+	.alert-container .alert{
+	  width: 448px;
+	}
+  </style>
 @endsection
 
 @section('header-actions')
   <div class="col-auto ms-auto">
+
   	<form>
   		<div id="rcff-report" class="btn-list">
 	      <div class="input-group mb-2">
@@ -525,6 +531,12 @@
 	</div>
 </div>
   <div id="rcff-report-table" class="container-fluid d-flex flex-column">
+	<div class="alert-container d-flex justify-content-end p-0" id="alert-con">
+		@include('_partials.error-alert')
+		@include('_partials.warning-alert')
+		@include('_partials.danger-alert')
+		@include('_partials.info-alert')
+	</div>
     <h3 class="fw-normal">1. Cash Position Report</h3>
     <!-- CASH POSITION -->
     <div class="card mb-3 bg-white">
