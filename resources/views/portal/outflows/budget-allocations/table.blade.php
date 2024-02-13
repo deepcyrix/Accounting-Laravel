@@ -76,7 +76,9 @@
             {{ accting_format($record->total_amt) }}
           </td>
           <td class="text-center">{{ $record->created_at?->diffForHumans() }}</td>
-          <td class="text-center">{{ $record->creator->full_name }}</td>
+          <td class="text-center">
+            {{ $record->creator_id == auser()->id? 'You': $record->creator?->full_name }}
+          </td>
           <td class="text-center">
             @if(!$record->deleted_at)
             <!-- Start of Index Actions -->

@@ -188,12 +188,12 @@
                               <textarea class="form-control" data-bs-toggle="autosize" id="spec_ins" name="instructions" placeholder="Write special instructions here..…" style="overflow: hidden; overflow-wrap: break-word; resize: none; height: 56px;"></textarea>
                             </td>
                           </tr>
-                          <tr>
+                          {{-- <tr>
                             <td class="col-4 trlabel ps-2">Project/Client Name:</td>
                             <td class="col-8 p-1">
                               @include('_partials.forms.fields.projects-dropdown')
                             </td>
-                          </tr>
+                          </tr> --}}
                           <input type="hidden" name="status" value="draft" id="prf_status">
                         </tbody>
                       </table>
@@ -209,7 +209,7 @@
       </div>
 
       <div class="col-lg-3">
-        
+
         @include('_partials.form-group-buttons', [
           'submitText' => 'Save for Printing',
           'submitIcon' => 'printer'

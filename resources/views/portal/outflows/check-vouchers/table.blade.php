@@ -55,7 +55,7 @@
             {{ ucwords($chv->receiver) }}
           </td>
           <td>
-            @if($chv->payment_request_id && $chv->paymentRequest)
+            @if($chv->payment_request_id)
             <strong>
               <a href="{{ route('portal.payment-requests.show', encrypt($chv->paymentRequest->code)) }}">{{ $chv->paymentRequest->code }}</a>
             </strong>
@@ -64,7 +64,9 @@
             @endif
           </td>
           <td class="text-center">{{ $chv->created_at?->diffForHumans() }}</td>
-          <td class="text-center">{{ $chv->creator->full_name }}</td>
+          <td class="text-center">
+            {{ $chv->creator_id == auser()->id? 'You': $chv->creator?->full_name }}
+          </td>
           <td class="text-center">
             @if(!$chv->deleted_at)
             <span class="text-nowrap">

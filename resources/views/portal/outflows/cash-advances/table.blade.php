@@ -57,7 +57,6 @@
           </td>
           <td style="max-width: 300px;">
             {{ substr($advanceEntry->purpose, 0, 20).'...' }}
-            {{-- {{$advanceEntry->purpose}} --}}
           </td>
           <td class="text-end">
             {{ accting_format($advanceEntry->budget_amt) }}
@@ -75,7 +74,7 @@
             @endif
           </td>
           <td>
-            @if($advanceEntry->paymentRequest)
+            @if($advanceEntry->payment_request_id)
             <strong>
               <a href="{{ route('portal.payment-requests.show', encrypt($advanceEntry->paymentRequest->code)) }}">{{ $advanceEntry->paymentRequest->code }}</a>
             </strong>
@@ -86,11 +85,8 @@
           <td>
             {{ date('M d, Y', strtotime($advanceEntry->request_date)) }}
           </td>
-          {{-- <td>
-            {{ $advanceEntry->paymentRequest? $advanceEntry->paymentRequest->project->name:'-' }}
-          </td> --}}
           <td class="text-center">{{ $advanceEntry->created_at?->diffForHumans() }}</td>
-          <td class="text-center">{{ $advanceEntry->creator_id == auser()->id? 'You': $advanceEntry->creator->full_name }}</td>
+          <td class="text-center">{{ $advanceEntry->creator_id == auser()->id? 'You': $advanceEntry->creator?->full_name }}</td>
           <td class="text-center">
             @if(!$advanceEntry->deleted_at)
               <span class="text-nowrap">

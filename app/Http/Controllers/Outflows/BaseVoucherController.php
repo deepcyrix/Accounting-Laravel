@@ -405,8 +405,8 @@ class BaseVoucherController extends Controller
             $model = $voucher;
             $steps = [
                 ['status' => 'draft', 'date' => humanify($model->drafted_date), 'display' => 'Draft'],
-                ['status' => 'submitted', 'date' => humanify($model->submitted_date), 'display' => 'For Printing'],
-                ['status' => 'uploaded', 'date' => humanify($model->uploaded_date), 'display' => 'Approved/Uploaded PDF'],
+                ['status' => 'submitted', 'date' => humanify($model->submitted_date), 'display' => 'For Approval'],
+                ['status' => 'uploaded', 'date' => humanify($model->uploaded_date), 'display' => 'Approved'],
                 ['status' => 'approved', 'date' => humanify($model->approved_date), 'display' => 'Closed'],
             ];
 

@@ -55,7 +55,7 @@
             {{ ucwords($pcv->payee?->entry) }}
           </td>
           <td>
-            @if($pcv->paymentRequest)
+            @if($pcv->payment_request_id)
             <strong>
               <a href="{{ route('portal.payment-requests.show', encrypt($pcv->paymentRequest->code)) }}">{{ $pcv->paymentRequest->code }}</a>
             </strong>
@@ -64,7 +64,9 @@
             @endif
           </td>
           <td class="text-center">{{ $pcv->created_at?->diffForHumans() }}</td>
-          <td class="text-center">{{ $pcv->creator_id == auser()->id? 'You': $pcv->creator->full_name }}</td>
+          <td class="text-center">
+            {{ $pcv->creator_id == auser()->id? 'You': $pcv->creator?->full_name }}
+          </td>
           <td class="text-end">
             @if(!$pcv->deleted_at)
               <span class="text-nowrap">
