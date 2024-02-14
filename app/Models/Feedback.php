@@ -2,13 +2,16 @@
 
 namespace App\Models;
 
+use App\Models\Scopes\Searchable;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 
 class Feedback extends Model
 {
     use HasFactory;
+    use Searchable;
 
     protected $connection = 'mysql2';
     protected $table = 'feedbacks';
@@ -32,6 +35,12 @@ class Feedback extends Model
         return Attribute::make(
             get: fn ($value) => $this->getRatingNameByValue($value)
         );
+
+    }
+
+    public function getRatingNameAttribute()
+    {
+        return Str::title($this->getRatingNameByValue($this->rating));
     }
 
     protected function getRatingNameByValue($value)

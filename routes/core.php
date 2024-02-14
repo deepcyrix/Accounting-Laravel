@@ -5,6 +5,7 @@ use App\Http\Controllers\Core\CategoryController;
 use App\Http\Controllers\Core\ConversionRateController;
 use App\Http\Controllers\Core\CustomerController;
 use App\Http\Controllers\Core\ExcelController;
+use App\Http\Controllers\Core\FeedbackController;
 use App\Http\Controllers\Core\InterfaceController;
 use App\Http\Controllers\Core\MediaController;
 use App\Http\Controllers\Core\ModuleController;
@@ -112,6 +113,8 @@ Route::group(['prefix'=>'core', 'middleware'=> ['type:deepend', 'auth', 'verifie
 
     Route::resource('/signatories', SignatoryController::class)->except(['create', 'show']);
     Route::post('/signatories/batch-delete', [SignatoryController::class, 'batchDelete'])->name('signatories.batchDelete');
+
+    Route::get('/feedbacks', [FeedbackController::class, 'index'])->name('feedbacks.index');
 });
 
 Route::group(['prefix'=>'core', 'middleware'=> ['auth', 'verified', 'caffeinated'], 'as'=>'core.'], function () {
