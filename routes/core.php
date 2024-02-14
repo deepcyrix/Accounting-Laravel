@@ -64,6 +64,8 @@ Route::middleware(['auth', 'verified', 'caffeinated'])->group(function () {
         ->name('funding.previousBalance.fetch');
     Route::get('/get-conversion-rate/{date}', [InterfaceController::class, 'getConvertionRate'])
         ->name('conversion.fetch');
+    Route::get('/get-feedback/{id}', [InterfaceController::class, 'getFeedback'])
+        ->name('feedback.fetch');
 });
 
 //ADMIN GROUP

@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Account;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\FeedbackRequest;
 use App\Jobs\SendEmailVerify;
+use App\Models\Feedback;
 use App\Notifications\ChangeEmailNotification;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -70,7 +72,36 @@ class ProfileController extends Controller
             ['name' => 'Account Settings'],
             ['name' => 'Feedback']
         ];
-        return view('account.feedback', compact('breadcrumbs'));
+
+        $platforms = auser()->organization?->platforms()->get();
+
+        return view('account.feedback', compact('breadcrumbs', 'platforms'));
+    }
+
+    public function feedbackStore(FeedbackRequest $request)
+    {
+        $data = $request->only(['rating', 'reason']);
+        $data['platform_id'] = $request->input('platform');
+        $data['organization_id'] = auser()->active_organization_id;
+        $data['user_id'] = auser()->id;
+
+        Feedback::query()->create($data);
+
+        return redirect()->route('account.feedback')->withSuccess('Feedback added successfully');
+    }
+
+    public function feedbackUpdate(FeedbackRequest $request, Feedback $feedback)
+    {
+        $this->authorize('update', $feedback);
+
+        $data = $request->only(['rating', 'reason']);
+        $data['platform_id'] = $request->input('platform');
+        $data['organization_id'] = auser()->active_organization_id;
+        $data['user_id'] = auser()->id;
+
+        $feedback->update($data);
+
+        return redirect()->route('account.feedback')->withSuccess('Feedback updated successfully');
     }
 
     public function newEmailUpdate($oldEmail, $newEmail)

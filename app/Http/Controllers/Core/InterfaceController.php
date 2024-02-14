@@ -8,6 +8,7 @@ use App\Models\Banking\BankTransaction;
 use App\Models\ConversionRate;
 use App\Models\Customer;
 use App\Models\DefaultSignatory;
+use App\Models\Feedback;
 use App\Models\Funds\FundBalance;
 use App\Models\Funds\FundTransaction;
 use App\Models\Inflows\AcknowledgementReceipt;
@@ -356,5 +357,21 @@ class InterfaceController extends Controller
         $rate = ConversionRate::query()->where('date', '=', Carbon::parse($date)->format('Y-m-d'))->first();
 
         return response()->json(['rate' => $rate?->amount ?? '']);
+    }
+
+    public function getFeedback($id)
+    {
+
+        $feedback = Feedback::query()
+            ->where('platform_id', $id)
+            ->where('user_id', auser()->id)
+            ->where('organization_id', auser()->active_organization_id)
+            ->first();
+
+        abort_if(!$feedback, 404);
+
+        $this->authorize('view', $feedback);
+
+        return response()->json($feedback);
     }
 }

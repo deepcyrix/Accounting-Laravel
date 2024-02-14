@@ -240,4 +240,9 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return $this->morphMany(DatabaseNotification::class, 'notifiable')->latest();
     }
+
+    public function feedbacks()
+    {
+        return $this->hasMany(Feedback::class);
+    }
 }
