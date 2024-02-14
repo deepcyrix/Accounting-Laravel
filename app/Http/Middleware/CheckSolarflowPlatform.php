@@ -34,6 +34,7 @@ class CheckSolarflowPlatform
                                 $user->save();
                                 session()->flash('info', 'Organization has been set automatically to ' . $organization->name);
                                 setPermissionsTeamId($organization->id);
+                                Auth::user()->refresh();
                             }
 
                             $allowed = true;

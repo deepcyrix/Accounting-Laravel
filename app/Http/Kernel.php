@@ -75,6 +75,7 @@ class Kernel extends HttpKernel
 
         \App\Http\Middleware\SetActiveOrganization::class,
         \App\Http\Middleware\SetActiveOrganizationPermission::class,
+        \App\Http\Middleware\CheckSolarflowPlatform::class,
         \Illuminate\Auth\Middleware\Authorize::class,
 
         \Spatie\Permission\Middlewares\RoleMiddleware::class,
