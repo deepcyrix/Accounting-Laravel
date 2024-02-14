@@ -150,6 +150,13 @@
       "icon": "rubber-stamp"
     },
     {
+      "type": "",
+      "url": "core/feedbacks",
+      "name": "Feedbacks",
+      "slug": "core.feedbacks.index",
+      "icon": "message-2-heart"
+    },
+    {
       "type": "navheader",
       "navheader": "System",
       "permission": "view system-area"
