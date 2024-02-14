@@ -83,8 +83,8 @@ class OrganizationController extends Controller
                 $organization->currency_id = $request->currency_id;
             }
 
-            if ($request->secondary_currency_id) {
-                $organization->secondary_currency_id = $request->secondary_currency_id;
+            if ($request->other_currency_id) {
+                $organization->other_currency_id = $request->other_currency_id;
             }
 
             $organization->save();
@@ -131,10 +131,10 @@ class OrganizationController extends Controller
             DB::rollBack();
             Log::error($exception->getMessage());
 
-            return redirect()->route('portal.organization.index')->with('error', 'Something went wrong please try again');
+            return redirect()->route('portal.organization.index')->with('danger', $exception->getMessage().'Something went wrong please try again');
         }
 
-        return redirect()->route('portal.organization.index')->with('success', 'Organization updated successfully');
+        return redirect()->route('portal.organization.index')->withSuccess('Organization updated successfully');
     }
 
     public function retrieve($uuid)
