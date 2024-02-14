@@ -24,7 +24,7 @@ class CashReturnStoreRequest extends FormRequest
     public function rules()
     {
         $rules = [
-            'caid' => 'required|numeric',
+            'cacode' => 'required|alpha_num',
             'type' => 'required|string|in:ca,pca',
             'cash_returned' => 'required|regex:/^\d+(\.\d{1,2})?$/',
             'receiver' => 'required|string',
@@ -37,7 +37,7 @@ class CashReturnStoreRequest extends FormRequest
     public function messages()
     {
         $messages = [
-            'caid.required' => 'Cash Advance entry is required',
+            'cacode.required' => 'Cash Advance entry is required',
             'cash_returned.regex' => 'Cash return invalid format. (use XX.XX format)',
         ];
 

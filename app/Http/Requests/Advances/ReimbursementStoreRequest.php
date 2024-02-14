@@ -24,7 +24,7 @@ class ReimbursementStoreRequest extends FormRequest
     public function rules()
     {
         $rules = [
-            'caid' => 'required|numeric',
+            'cacode' => 'required|alpha_num',
             'type' => 'string|in:ca,pca',
             'cash_reimbursed' => 'required|regex:/^\d+(\.\d{1,2})?$/',
             'reimburser' => 'required|string',

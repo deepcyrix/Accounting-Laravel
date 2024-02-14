@@ -15,6 +15,7 @@ class OverpaymentController extends Controller
     public function store(Request $request, $id)
     {
         $request->validate([
+            'orjs_id' => 'required|numeric|exists,invoices,id',
             'amount' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/',
             'status' => 'required|string|in:unapplied,refund,unclaimed',
             'remarks' => 'nullable|string|min:3',
