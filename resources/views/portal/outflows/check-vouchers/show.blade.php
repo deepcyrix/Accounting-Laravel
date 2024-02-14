@@ -10,6 +10,11 @@
 <link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
+<style>
+  .alert-container .alert{
+    width: 100%;
+  }
+</style>
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css')}}">
 <style>
   table td {
@@ -279,6 +284,12 @@
       </div>
 
       <div class="col-lg-3">
+        <div class="alert-container d-flex justify-content-end p-0 m-0" id="alert-con">
+          @include('_partials.error-alert')
+          @include('_partials.warning-alert')
+          @include('_partials.danger-alert')
+          @include('_partials.info-alert')
+        </div>
         @if($voucher->status == 'draft')
           @include('_particles.outflows-cta.pr-draft',[
             'entry' => $voucher,
