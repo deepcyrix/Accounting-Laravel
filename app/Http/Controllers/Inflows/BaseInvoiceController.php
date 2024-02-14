@@ -165,6 +165,7 @@ class BaseInvoiceController extends Controller
 
     public function store(InvoiceStoreRequest $request)
     {
+        // dd($request->public_notes);
         $this->authorize('create', $this->getCategoryPolicy());
 
         if ($this->kbModulePlural == 'progress-billing-invoices') {

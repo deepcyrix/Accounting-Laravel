@@ -9,10 +9,17 @@
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/badge.css') }}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
-<link rel="stylesheet" href="{{ asset ('doi/css/styles/forms/ckeditor4.css') }}">
+{{-- <link rel="stylesheet" href="{{ asset ('doi/css/styles/forms/ckeditor4.css') }}"> --}}
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css') }}">
 <link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
 @include('_partials.solarform-style')
+{{-- froala --}}
+<link href="https://cdn.jsdelivr.net/npm/froala-editor/css/froala_editor.pkgd.min.css" rel="stylesheet" type="text/css" />
+<style>
+  #fr-logo{
+    display: none;
+  }
+</style>
 <style type="text/css">
   /* Chrome, Safari, Edge, Opera */
   input::-webkit-outer-spin-button,
@@ -331,7 +338,9 @@
 @section('vendor-scripts')
   <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/knockout-validation/2.0.4/knockout.validation.js"></script>
-  <script src="{{ asset('doi/js/vendors/editor/ckeditor4-full/ckeditor.js') }}"></script>
+  {{-- <script src="{{ asset('doi/js/vendors/editor/ckeditor4-full/ckeditor.js') }}"></script> --}}
+{{-- froala --}}
+  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/froala-editor/js/froala_editor.pkgd.min.js"></script>  
   <script src="{{ asset('doi/js/vendors/jquery.repeater.min.js') }}"></script>
   @include('_partials.modals.customer-project-js')
 @endsection
@@ -342,7 +351,9 @@
 @include('_partials.signatories.create-page-js', [
   'module' => 'sales-invoices'
 ])
-@include('_partials.forms.fields.basic-ckeditor', ['field_id' => 'public-notes-editor'])
+{{-- @include('_partials.forms.fields.basic-ckeditor', ['field_id' => 'public-notes-editor']) --}}
+{{-- froala --}}
+<script src="{{asset('doi/js/scripts/forms/editor/froala.js')}}"></script>
 @include('_partials.jshelpers.currency-format-js')
 <script type="text/javascript">
   $(".atcselect").select2({
