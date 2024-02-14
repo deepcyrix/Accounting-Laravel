@@ -32,7 +32,7 @@ class CheckSolarflowPlatform
                             if ($user->active_organization_id != $organization->id) {
                                 $user->active_organization_id = $organization->id;
                                 $user->save();
-                                session()->flash('info', 'Organization has been set automatically to ' . $organization->name);
+                                session()->flash('info', "The selected organization does not have access to the platform, so it has been switched automatically to {$organization->name}.");
                                 setPermissionsTeamId($organization->id);
                                 Auth::user()->refresh();
                             }
