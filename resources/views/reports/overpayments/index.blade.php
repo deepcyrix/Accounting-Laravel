@@ -26,33 +26,58 @@
 
 @section('modals')
 <!-- Update Customer Overpayments: Status && Remarks -->
-  <div class="modal modal-right fade" id="modal-edit-co" tabindex="-1" role="dialog" aria-hidden="true">
+  <div class="modal modal-right fade" id="modal-edit-overpayments" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title">Edit Overpayment Status</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <div class="modal-body">
-          <div class="mb-3">
-            <label class="form-label">Status</label>
-              <select class="form-select">
-                <option value="1">Unapplied</option>
-                <option value="2">Refund</option>
-                <option value="3">Unclaimed</option>
-              </select>
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Edit Overpayment Status</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
           </div>
-          <div class="mb-3">
-            <label class="form-label">Remarks</label>
-            <textarea class="form-control" name="arc-remarks" rows="3" placeholder="Remarks"></textarea>
+          <form id="overpayments-form" method="POST">
+            @csrf
+            <input type="hidden" name="amount" id="credit-amount" required>
+          <div class="modal-body">
+            <div class="mb-3">
+              <label class="form-label">Status</label>
+                <select class="form-select" id="op-status" name="status" required>
+                  <option value="unapplied">Unapplied</option>
+                  <option value="refund">Refund</option>
+                  <option value="unclaimed">Unclaimed</option>
+                </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Remarks</label>
+              <textarea class="form-control" id="op-remarks" name="remarks" rows="3" placeholder="Remarks">
+              </textarea>
+            </div>
           </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            <button type="submit" class="btn btn-primary">Save changes</button>
+          </div>
+        </form>
         </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-          <button type="button" class="btn btn-primary">Save changes</button>
-        </div>
-      </div>
     </div>
   </div>
 @endsection
 
+@section('page-scripts')
+<script type="text/javascript">
+  $('#modal-edit-overpayments').on('show.bs.modal', function(e) {
+    var link = $(e.relatedTarget),
+      url = link.data('url'),
+      credit = link.data('credit'),
+      status = link.data('status'),
+      remarks = link.data('remarks'),
+      modal = $(this);
+    $('#overpayments-form').attr('action', url);
+    $('#credit-amount').val(credit);
+    if(status != ''){
+      $('#op-status').val(status);
+    }
+    if(remarks != ''){
+      $('#op-remarks').val(remarks);
+    }
+  });
+</script>
+@endsection

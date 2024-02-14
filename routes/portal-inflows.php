@@ -6,6 +6,7 @@ use App\Http\Controllers\Inflows\BaseOrderController;
 use App\Http\Controllers\Inflows\CollectionHistoryController;
 use App\Http\Controllers\Inflows\JobOrderController;
 use App\Http\Controllers\Inflows\OtherInflowController;
+use App\Http\Controllers\Inflows\OverpaymentController;
 use App\Http\Controllers\Inflows\ProgressInvoiceController;
 use App\Http\Controllers\Inflows\SalesInvoiceController;
 use App\Http\Controllers\Inflows\SalesOrderController;
@@ -18,6 +19,9 @@ Route::group(['prefix'=>'portal/inflows', 'middleware'=> ['web', 'type:clientend
         ->name('orders.')->group(function () {
             Route::delete('remove-item/{item}', 'removeItem')->name('removeItem');
         });
+
+    Route::post('overpayments/store/{id?}', [OverpaymentController::class, 'store'])
+        ->name('overpayments.store');
 
     Route::controller(SalesOrderController::class)->prefix('sales-orders')
         ->name('sales-orders.')->group(function () {
