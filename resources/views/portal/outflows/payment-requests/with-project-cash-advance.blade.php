@@ -12,6 +12,11 @@
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css') }}">
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/outflows.css')}}">
 @include('_partials.solarform-style')
+<style>
+  .alert-container .alert{
+    width: 100%;
+  }
+</style>
 @endsection
 
 @section('content')
@@ -188,12 +193,12 @@
                               <textarea class="form-control" data-bs-toggle="autosize" id="spec_ins" name="instructions" placeholder="Write special instructions here..…" style="overflow: hidden; overflow-wrap: break-word; resize: none; height: 56px;"></textarea>
                             </td>
                           </tr>
-                          <tr>
+                          {{-- <tr>
                             <td class="col-4 trlabel ps-2">Project/Client Name:</td>
                             <td class="col-8 p-1">
                               @include('_partials.forms.fields.projects-dropdown')
                             </td>
-                          </tr>
+                          </tr> --}}
                           <input type="hidden" name="status" value="draft" id="prf_status">
                         </tbody>
                       </table>
@@ -209,7 +214,12 @@
       </div>
 
       <div class="col-lg-3">
-
+        <div class="alert-container d-flex justify-content-end p-0" id="alert-con">
+          @include('_partials.error-alert')
+          @include('_partials.warning-alert')
+          @include('_partials.danger-alert')
+          @include('_partials.info-alert')
+        </div>
         @include('_partials.form-group-buttons', [
           'submitText' => 'Save for Printing',
           'submitIcon' => 'printer'

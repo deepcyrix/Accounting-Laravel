@@ -13,6 +13,11 @@
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css') }}">
 <link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
 @include('_partials.solarform-style')
+<style>
+  .alert-container .alert{
+    width: 100%;
+  }
+</style>
 @endsection
 
 @section('content')
@@ -196,7 +201,23 @@
       </div>
 
       <div class="col-lg-3">
-
+        <div class="alert-container d-flex justify-content-end p-0" id="alert-con">
+          @include('_partials.error-alert')
+          @include('_partials.warning-alert')
+          @include('_partials.danger-alert')
+          @include('_partials.info-alert')
+          <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert">
+            <div class="d-flex">
+              <div class="me-1">
+                  <i class="ti ti-alert-circle icon"></i>
+              </div>
+              <div id="error-msg" class="error-msg">
+                ${msg}
+              </div>
+            </div>
+            <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
+          </div>
+        </div>
         @include('_partials.form-group-buttons', ['hasKnockout' => true])
       </div>
     </div>

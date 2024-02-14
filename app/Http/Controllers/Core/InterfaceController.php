@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Core;
 use App\Http\Controllers\Controller;
 use App\Models\Banking\BankBalance;
 use App\Models\Banking\BankTransaction;
+use App\Models\ConversionRate;
 use App\Models\Customer;
 use App\Models\DefaultSignatory;
 use App\Models\Funds\FundBalance;
@@ -25,6 +26,7 @@ use App\Models\Outflows\ProjectCashAdvance;
 use App\Models\Outflows\TelexVoucher;
 use App\Models\Project;
 use App\Models\Vendor;
+use Carbon\Carbon;
 
 class InterfaceController extends Controller
 {
@@ -347,5 +349,12 @@ class InterfaceController extends Controller
             'transaction' => $transaction,
             'type' => $type,
         ]);
+    }
+
+    public function getConvertionRate($date)
+    {
+        $rate = ConversionRate::query()->where('date', '=', Carbon::parse($date)->format('Y-m-d'))->first();
+
+        return response()->json(['rate' => $rate?->amount ?? '']);
     }
 }

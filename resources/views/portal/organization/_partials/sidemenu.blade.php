@@ -13,9 +13,9 @@
     @can('list organizations')
       @include('_partials.sidemenu-item', [
         'route' => 'portal.organization.document-settings.index',
-        'label' => 'Document Settings',
-        'description' => 'Setup document-related settings',
-        'icon' => 'file'
+        'label' => 'Signatories Settings',
+        'description' => 'Setup signatories for documents',
+        'icon' => 'signature'
       ])
     @endcan
 

@@ -49,9 +49,9 @@
             <div class="card-body row m-1">
           <form class="mt-1" action="{{ route($side .'.cash-returns.store') }}" method="POST">
             @csrf
-            <input type="hidden" name="caid" value="{{ $advanceEntry->code }}">
+            <input type="hidden" name="cacode" value="{{ $advanceEntry->code }}">
             <input type="hidden" name="type" value="{{ isset($type) ? $type : 'ca' }}" readonly>
-            <label class="form-label">Cash Returned <x-req /></label>
+            <label class="form-label required">Cash Returned</label>
             <div class="input-icon mb-1">
               <span class="input-icon-addon" style="width:10px">
                 &#x20B1;
@@ -64,7 +64,7 @@
               @enderror
             </div>
 
-            <label class="form-label">Received By <x-req /></label>
+            <label class="form-label required">Received By</label>
             <input type="text" aria-label="Received By" name="receiver" class="form-control @error('receiver') is-invalid @enderror" placeholder="Receiver name.." required>
             @error('receiver')
               <span class="invalid-feedback" role="alert">

@@ -57,7 +57,6 @@
           </td>
           <td style="max-width: 300px;">
             {{ substr($advanceEntry->purpose, 0, 20).'...' }}
-            {{-- {{$advanceEntry->purpose}} --}}
           </td>
           <td class="text-end">
             {{ accting_format($advanceEntry->budget_amt) }}
@@ -75,7 +74,7 @@
             @endif
           </td>
           <td>
-            @if($advanceEntry->paymentRequest)
+            @if($advanceEntry->payment_request_id)
             <strong>
               <a href="{{ route('deep.payment-requests.show', encrypt($advanceEntry->paymentRequest->code)) }}">{{ $advanceEntry->paymentRequest->code }}</a>
             </strong>

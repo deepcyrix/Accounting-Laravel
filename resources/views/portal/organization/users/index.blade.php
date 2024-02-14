@@ -32,9 +32,22 @@
     .form-check-input:disabled {
       opacity: 1;
     }
+    .alert-container .alert{
+      width: 448px;
+      margin-bottom: 0px;
+    }
   </style>
 @endsection
-
+@section('header-actions')
+<div class="col-auto ms-auto">
+  <div class="alert-container p-0" id="alert-con" >
+    @include('_partials.error-alert')
+    @include('_partials.warning-alert')
+    @include('_partials.danger-alert')
+    @include('_partials.info-alert')
+  </div>
+</div>
+@endsection
 @section('content')
   <div class="container-fluid">
     <div class="card">

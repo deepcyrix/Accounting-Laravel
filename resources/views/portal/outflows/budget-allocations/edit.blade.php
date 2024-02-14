@@ -14,6 +14,11 @@
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css') }}">
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/outflows.css')}}">
 @include('_partials.solarform-style')
+<style>
+  .alert-container .alert{
+    width: 100%;
+  }
+</style>
 @endsection
 
 @section('content')
@@ -205,6 +210,12 @@
       </div>
 
       <div class="col-lg-3">
+<div class="alert-container d-flex justify-content-end p-0" id="alert-con">
+  @include('_partials.error-alert')
+  @include('_partials.warning-alert')
+  @include('_partials.danger-alert')
+  @include('_partials.info-alert')
+</div>
         @include('_partials.form-group-buttons', [
           'hasKnockout' => true,
           'submitText' => 'Save for Printing',

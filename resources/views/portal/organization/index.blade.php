@@ -4,9 +4,23 @@
 
 @section('page-styles')
 <meta name="csrf-token" content="{{ csrf_token() }}">
+<style>
+  .alert-container .alert{
+    width: 448px;
+    margin-bottom: 0px;
+  }
+</style>
 @endsection
 
 @section('header-actions')
+<div class="col-auto ms-auto">
+  <div class="alert-container p-0" id="alert-con" >
+    @include('_partials.error-alert')
+    @include('_partials.warning-alert')
+    @include('_partials.danger-alert')
+    @include('_partials.info-alert')
+  </div>
+</div>
 @endsection
 
 @section('content')
@@ -79,7 +93,11 @@
                   <select class="form-select address-input" name="currency_id" id="currency_id" @cannot('update organizations') disabled @endcannot>
                     <option selected disabled>Select Primary Currency</option>
                     @foreach ($currencies as $currency)
-                    <option value="{{ $currency->id ?? old('currency_id') }}" @selected(auser()->organization->currency_id == $currency || auser()->organization->currency_id == old('currency_id'))>{{ $currency->iso_code }} {{ $currency->name }}</option>
+                      <option value="{{ $currency->id ?? old('currency_id') }}" 
+                        @selected(auser()->organization->currency_id == $currency->id || auser()->organization->currency_id == old('currency_id'))
+                        >
+                        {{ $currency->iso_code }} {{ $currency->name }}
+                      </option>
                     @endforeach
                   </select>
                   @include('_partials.validation', [
@@ -88,10 +106,14 @@
                 </div>
                 <div class="col-6 form-group mb-2">
                   <div class="form-label">Secondary Currency: </div>
-                  <select class="form-select address-input" name="secondary_currency_id" id="secondary_currency_id" @cannot('update organizations') disabled @endcannot>
+                  <select class="form-select address-input" name="other_currency_id" id="secondary_currency_id" @cannot('update organizations') disabled @endcannot>
                     <option selected disabled>Select Secondary Currency</option>
                     @foreach ($currencies as $currency)
-                    <option value="{{ $currency->id ?? old('secondary_currency_id') }}" @selected(auser()->organization->currency_id == $currency || auser()->organization->currency_id == old('secondary_currency_id'))>{{ $currency->iso_code }} {{ $currency->name }}</option>
+                      <option value="{{ $currency->id ?? old('other_currency_id') }}" 
+                        @selected(auser()->organization->other_currency_id == $currency->id || auser()->organization->other_currency_id == old('other_currency_id'))
+                        >
+                        {{ $currency->iso_code }} {{ $currency->name }}
+                      </option>
                     @endforeach
                   </select>
                   @include('_partials.validation', [

@@ -62,7 +62,7 @@ class BaseRefundController extends Controller
     {
         $request->validate((new $this->moduleRequestClass())->rules());
         $moduleType = $request->type;
-        $advanceEntry = $this->getAdvanceModuleEntry($moduleType, $request->caid);
+        $advanceEntry = $this->getAdvanceModuleEntry($moduleType, $request->cacode);
         $entry = $this->getModuleEntry($moduleType);
         $field = $this->getCashAdvanceField($moduleType);
 

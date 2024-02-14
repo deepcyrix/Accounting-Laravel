@@ -20,12 +20,32 @@
           <td>{{ date('M j, Y', strtotime($invoice->histories()->first()?->created_at)) }}</td>
           <td class="text-end">{{ numReport($invoice->histories->sum('credit')) }}</td>
           <td class="text-center">
-            <a class="badge badge-outline text-muted text-capitalize fw-normal fs-6 mb-2">Unapplied</a>
+            @if($invoice->overpayment)
+              @switch($invoice->overpayment->status)
+                @case('unapplied')
+                  <a class="badge badge-outline text-muted text-capitalize fw-normal fs-6 mb-2">
+                    Unapplied
+                  </a>
+                  @break
+                @case('refund')
+                  <a class="badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">
+                    Refund
+                  </a>
+                  @break
+                @case('unclaimed')
+                  <a class="badge badge-outline text-warning text-capitalize fw-normal fs-6 mb-2">
+                    Unclaimed
+                  </a>
+                  @break
+                @default
+                  @break
+              @endswitch
+            @endif
           </td>
-          <td></td>
+          <td>{{ $invoice->overpayment?->remarks }}</td>
           <td class="text-center pe-3">
             <span class="text-nowrap">
-              <a class="me-1 update-co" data-bs-toggle="modal" data-bs-target="#modal-edit-co" role="button"><i class="ti ti-edit"></i>
+              <a class="me-1 update-co" data-bs-toggle="modal"  data-bs-target="#modal-edit-overpayments" role="button" data-url="{{ route('portal.overpayments.store', $invoice->id) }}" data-credit="{{ $invoice->histories->sum('credit') }}" data-status="{{ $invoice->overpayment?->status }}" data-remarks="{{ $invoice->overpayment?->remarks }}"><i class="ti ti-edit"></i>
               </a>
             </span>
           </td>

@@ -45,10 +45,10 @@ crossorigin="anonymous"></script>
 	</script>
 @endif
 
-<!-- @if (count($errors) > 0)
+ {{-- @if (count($errors) > 0)
 	@foreach($errors->all() as $error)
 		<script type="text/javascript">
-			// toastr.error('{{ $error }}', 'Something\'s wrong!', { "progressBar": true });
+			toastr.error('{{ $error }}', 'Something\'s wrong!', { "progressBar": true });
 
       let alerts = document.querySelectorAll(".alert");
       alerts.forEach(function(alert) {
@@ -57,7 +57,7 @@ crossorigin="anonymous"></script>
       });
 		</script>
   @endforeach
-@endif -->
+@endif --}}
 {{-- <script>
 @if (count($errors) > 0)
     @foreach($errors->all() as $error)
@@ -285,13 +285,14 @@ Lock Screen Feature Backlog June 08, 2023
   }
 
   function flashAlert(msg, type = 'error') {
+    var Alertwidth = "100%"
     if(! ['warning', 'info', 'danger', 'error'].includes(type)) {
       throw new Error(`Type ${type} does not include on approved toast. WARNING, INFO, DANGER, ERROR`);
     }
 
     if(type == 'error') {
       var error = `
-      <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
+      <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert">
         <div class="d-flex">
           <div class="me-1">
             <i class="ti ti-alert-circle icon"></i>
@@ -308,7 +309,7 @@ Lock Screen Feature Backlog June 08, 2023
 
     if(type == 'danger') {
       var danger = `
-      <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
+      <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert">
         <div class="d-flex">
           <div class="me-1">
               <i class="ti ti-alert-circle icon"></i>

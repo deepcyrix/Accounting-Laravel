@@ -31,7 +31,6 @@
       <div id="outflows-doc" class="doc-preview card border-0 mb-3">
         <div id="form-printable" class="card-body">
           @include('_partials.displays.org-info', ['organization' => $organization])
-
           <section id="doc-title">
             <h1 class="text-center">CASH ADVANCE FORM</h1>
             <div id="doc-id" class="text-center mb-3">
@@ -95,7 +94,7 @@
                     <th class="p-2">ID</th>
                     <th class="p-2">Budget Item</th>
                     <th class="p-2 text-center">Budget Amount</th>
-                    <th class="p-2 ">Purpose</th>
+                    <th class="p-2">Purpose</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -224,7 +223,7 @@
                   @foreach($advanceEntry->liquidations as $lq)
                     @if(!is_null($lq->attachments()->count() > 0))
                       <h3>
-                        CA{{ $advanceEntry->code }}.{{ $advanceEntry->liquidations()->count() > 0? 'LQ'.$advanceEntry->code:'' }}.SD{{ $lq->code }}
+                        {{ $advanceEntry->code }}.{{ $advanceEntry->liquidations()->count() > 0? 'LQ'.$advanceEntry->code:'' }}.SD{{ $lq->code }}
                         <small class="no-print">
                           <a class="me-1 repd-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-replacepd" data-uuid="{{ $lq->attachments()->first()?->uuid }}"><i class="ti ti-refresh text-danger" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Reupload"></i>
                           </a>
@@ -284,10 +283,8 @@
             <div class="card-body row m-1">
               <label class="form-label">For CALF Closing Requirements</label>
               @include('_partials.displays.span-check', ['log' => 'Payment Request exists'])
-              @if($advanceEntry->reimbursement || $advanceEntry->cashReturn)
+                  @if($advanceEntry->reimbursement || $advanceEntry->cashReturn || $advanceEntry->variance_value == 0)
                 @include('_partials.displays.span-check', ['log' => 'Cash Return/Reimbursement exists'])
-              @elseif($advanceEntry->budget_amt == $advanceEntry->actual_amt)
-
               @else
                 @include('_partials.displays.span-x', ['log' => 'Cash Return/Reimbursement does not exist'])
               @endif
@@ -296,11 +293,7 @@
         @endif
 
         @if($advanceEntry->status == 'liquidated' && $advanceEntry->paymentRequest && $advanceEntry->paymentRequest->status == 'Closed' && $advanceEntry->liquidations->whereNotNull('actual_amt')->count() > 0)
-          @if($advanceEntry->reimbursement || $advanceEntry->cashReturn)
-            @include('_partials.forms.approve-entry', [
-              'url' => route('portal.cash-advances.approve', $cipher)
-            ])
-          @elseif($advanceEntry->budget_amt == $advanceEntry->actual_amt)
+              @if($advanceEntry->reimbursement || $advanceEntry->cashReturn || $advanceEntry->variance_value == 0)
             @include('_partials.forms.approve-entry', [
               'url' => route('portal.cash-advances.approve', $cipher)
             ])

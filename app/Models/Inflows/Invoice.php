@@ -209,6 +209,11 @@ class Invoice extends Model
         return $this->belongsToMany(CollectionHistory::class)->withPivot('amount');
     }
 
+    public function overpayment()
+    {
+        return $this->hasOne(Overpayment::class);
+    }
+
     public function discounts()
     {
         return $this->hasMany(Discount::class);

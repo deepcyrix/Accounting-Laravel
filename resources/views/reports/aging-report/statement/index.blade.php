@@ -12,6 +12,11 @@
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/tabs.css') }}">
 <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/date-range-picker.css') }}" />
+<style>
+  .alert-container .alert{
+    width: 448px;
+  }
+</style>
 @endsection
 
 @section('header-actions')
@@ -43,6 +48,12 @@
 
 @section('content')
 <div class="container-fluid">
+<div class="alert-container d-flex justify-content-end p-0" id="alert-con">
+  @include('_partials.error-alert')
+  @include('_partials.warning-alert')
+  @include('_partials.danger-alert')
+  @include('_partials.info-alert')
+</div>
   <div class="aging-report-tabs">
     <ul class="nav nav-tabs-primary tabs-line mb-3">
       <li class="nav-item ">

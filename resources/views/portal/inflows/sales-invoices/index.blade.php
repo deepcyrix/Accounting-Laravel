@@ -12,6 +12,9 @@
     .icon-sm {
       font-size: 14px;
     }
+    .alert-container .alert{
+      width: 448px;
+    }
   </style>
 @endsection
 
@@ -43,6 +46,12 @@
 
 @section('content')
 <div class="container-fluid">
+  <div class="alert-container d-flex justify-content-end p-0" id="alert-con">
+    @include('_partials.error-alert')
+    @include('_partials.warning-alert')
+    @include('_partials.danger-alert')
+    @include('_partials.info-alert')
+  </div>
   @widget('sales_invoices')
   <div id="tag_container">
     @include('portal.inflows.sales-invoices.table')

@@ -64,7 +64,9 @@
             @endif
           </td>
           <td class="text-center">{{ $cv->created_at?->diffForHumans() }}</td>
-          <td class="text-center">{{ $cv->creator->full_name }}</td>
+          <td class="text-center">
+            {{ $cv->creator_id == auser()->id? 'You': $cv->creator?->full_name }}
+          </td>
           <td class="text-center">
             @if(!$cv->deleted_at)
               <span class="text-nowrap">

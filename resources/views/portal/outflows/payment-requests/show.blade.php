@@ -283,9 +283,13 @@
                   <tr class="row">
                     <td class="col-3"><label class="form-label mb-0">Project/Client Name:</label></td>
                     <td class="col">
-                      @if($pr->project_id)
-                        {{ $pr->project?->name }} /{{ $organization->name }}</td>
+                      @if($pr->type == 'pca')
+                        {{ $pr->projectCashAdvance?->project?->name }}
                       @endif
+                      @if($pr->project_id)
+                        {{ $pr->project?->name }}
+                      @endif
+                    </td>
                   </tr>
                 </tbody>
               </table>
@@ -293,7 +297,6 @@
           </section>
 
           @if($pr->paymentRequestItems()->count() > 0)
-            {{-- <hr class="mt-3"> --}}
             <div class="row mt-3 pagebreak">
               <div class="col-3">
               </div>
@@ -490,7 +493,18 @@
             'url' => route('portal.payment-requests.approve', $cipher)
           ])
         @endif
-
+        @if($pr->type == 'ca')
+          @include('_particles.related-ca', [
+            'side' => 'portal',
+            'ca' => $pr->cashAdvance
+          ])
+        @endif
+        @if($pr->type == 'pca')
+          @include('_particles.related-pca', [
+            'side' => 'portal',
+            'pca' => $pr->projectCashAdvance
+          ])
+        @endif
         @switch($pr->mop)
           @case('cav')
             @if($pr->cashVoucher)

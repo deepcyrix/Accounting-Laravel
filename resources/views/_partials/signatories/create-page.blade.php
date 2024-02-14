@@ -50,7 +50,8 @@
         <div class="signatory-entry col-4 row p-1 m-0" data-repeater-item id="repeater-blueprint" style="display: none;">
           <div class="col p-0 mt-4 signatory-input">
             <div class="form-group d-block">
-              <input type="text" class="form-control sign-title text-center" name="signatories[0][sign_title]" placeholder="Role Title" data-cy="signatories-title">
+              <input type="text" class="form-control sign-title text-center" name="signatories[0][sign_title]" placeholder="Signatory Role Title" data-cy="signatories-title">
+               <small class="form-hint">example: Prepared By, Approved By, etc.</small>
             </div>
             <div class="form-group d-block">
               <input type="text" class="form-control sign-name text-center fw-bold mt-4" name="signatories[0][sign_name]" placeholder="Name" data-cy="signatories-name">

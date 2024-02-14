@@ -93,14 +93,7 @@
         <!-- /statuses -->
         <div class="card card-lg">
           <div class="card-body p-3" id="form-printable">
-            <div class="row">
-              <div class="col-4">
-              </div>
-              <div class="col-5"></div>
-              <div class="col-3 d-flex justify-content-end">
-                <img id="organization_logo" src="{{ getSftpFile($organization->logo) }}">
-              </div>
-            </div>
+            @include('_partials.displays.org-info', ['organization' => $organization])
             <div class="row">
               <div class="col-3">
               </div>
@@ -134,7 +127,7 @@
                       <tr>
                         <td class="col-4 trlabel ps-2">Request Date:</td>
                         <td class="col-8 p-1">
-                          {{ date('M m, Y', strtotime($advanceEntry->request_date)) }}
+                          {{ date('M d, Y', strtotime($advanceEntry->request_date)) }}
                         </td>
                       </tr>
                       <tr>
@@ -226,7 +219,7 @@
                                         <span class="input-icon-addon mt-3" style="width:10px;">
                                             &#8369;
                                           </span>
-                                        <input type="number" class="form-control lq_budget_amt @error('lq_budget_amt') is-invalid @enderror" name="lq_budget_amt" value="0.00" {{ $advanceEntry->liquidations->count() > 0 ? 'readonly' : '' }} required>
+                                        <input type="number" class="form-control lq_budget_amt @error('lq_budget_amt') is-invalid @enderror" name="lq_budget_amt" value="0.00" required>
                                         <label for="lq_budget_amt" class="form-label required">Budget Amount</label>
                                         @error('lq_budget_amt')
                                             <span class="invalid-feedback" role="alert">
@@ -292,7 +285,6 @@
                               </div>
                               @forelse($advanceEntry->liquidations as $lq)
                               <div class="row" data-repeater-item>
-                                {{-- {{ App\Models\Liquidation::find($lq->id) }} --}}
                                 <input type="hidden" name="lq_id" value="{{ $lq->id }}">
                                 <div class="col-md-11 col-11">
                                   <div class="row mb-1">
@@ -523,9 +515,9 @@
                             <div class="mt-1 mb-2">
                               <input type="hidden" name="ca_actual_amt" id="ca_actual_amt" value="{{ $advanceEntry->actual_amt ?? 0 }}">
                               <input type="hidden" name="ca_budget_amt" id="ca_budget_amt" value="{{ $advanceEntry->budget_amt ?? 0 }}">
-                              <input type="hidden" name="checker_budget" id="checker_budget" value="{{ $advanceEntry->budget_amt ?? 0 }}">
+                              {{-- <input type="hidden" name="checker_budget" id="checker_budget" value="{{ $advanceEntry->budget_amt ?? 0 }}"> --}}
                               <strong>Total Budget Amount:</strong>
-                              <strong id="ca_budget_breakdown"><span class="text-success me-1">&nbsp;{{ monefy($advanceEntry->liquidations->count() > 0 ? $advanceEntry->budget_amt : 0) }}</span><i class="ti ti-checks text-success"></i></strong>
+                              <strong id="ca_budget_breakdown"><span class="text-success me-1">&nbsp;{{ monefy($advanceEntry->liquidations()->count() > 0 ? $advanceEntry->budget_amt : 0) }}</span><i class="ti ti-checks text-success"></i></strong>
                               <strong>Total Actual Amount:</strong>
                               <strong id="ca_amt_breakdown"><span class="text-success me-1">&nbsp;{{ monefy($advanceEntry->actual_amt) }}</span><i class="ti ti-checks text-success"></i></strong>
                               <small id="ca_amt_msg"></small>
@@ -548,9 +540,8 @@
           <div class="card-body row m-1">
             <div class="col-12">
               <div class="d-grid gap-2">
-                <button id="lq-submit" class="btn btn-primary"><i class="ti ti-send icon"></i> <span data-bs-toggle="tooltip" title="Submit form and notify approvers.." data-bs-placement="top">Submit Liquidation </span></button>
-                <hr class="m-0">
-                <button id="lq-reset" class="btn btn-outline-secondary"><i class="ti ti-refresh icon"></i> <span>Reset Form</span></button>
+                <button id="lq-submit" class="btn btn-primary">
+                  <i class="ti ti-send icon"></i> Submit Liquidation</button>
               </div>
             </div>
           </div>
@@ -572,14 +563,6 @@
 @section('page-scripts')
 @include('_partials.validation-js')
 <script type="text/javascript">
-  // $(document).ready(function() {
-  //   $('form').submit(function(event) {
-  //       event.preventDefault();
-  //       $('[data-repeater-list="lq_item_group"]').find('[data-repeater-item]').first().find('input').removeAttr('required');
-  //       this.submit();
-  //   });
-  // });
-
   if ($(".lqitem-repeater").length) {
     $(".lqitem-repeater").repeater({
       isFirstItemUndeletable: false,
@@ -589,7 +572,7 @@
       },
       hide: function(deleteElement) {
         document.getElementById('repeater-delete').addEventListener('click', function(){
-          sdeleteElement();
+          deleteElement();
           $(".lq_actual_amt").trigger("change");
         })
       }
@@ -646,20 +629,13 @@
       var totalActual = parseFloat($('#ca_actual_amt').val());
       var totalBudget = {{ $advanceEntry->budget_amt }};
       var total = $('#ca_budget_amt').val();
-      //For the first item of the repeater
-      $('.template-row').find('input, select, textarea').prop('disabled', true);
-      if(totalActual > 0){
-        if (total > totalBudget) {
-          flashAlert('Total budget amount exceeds the budget amount');
-        }
-        else if(total < totalBudget){
-          flashAlert('Total budget amount less than the budget amount');
-        }
-        else{
-          $("#lq-form")[0].submit();
-        }
-      } else {
+      //remove repeater template row
+      $('.lqitem-repeater [data-repeater-item]:first :input').prop('disabled', true);
+
+      if(totalActual < 0){
         flashAlert('Budget amount must be greater than zero.');
+      } else {
+        $("#lq-form")[0].submit();
       }
     });
   </script>

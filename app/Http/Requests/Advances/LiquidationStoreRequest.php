@@ -25,14 +25,15 @@ class LiquidationStoreRequest extends FormRequest
     {
         $rules = [
             'ca_code' => 'required|string',
-            'ca_actual_amt' => 'required|numeric',
-            'ca_budget_amt' => ['required', 'numeric', function ($attribute, $value, $fail) {
-                if ($value > request()->checker_budget) {
-                    $fail('The total budget amount exceeded the budget amount.');
-                } elseif ($value < request()->checker_budget) {
-                    $fail('The total budget amount less than the budget amount.');
-                }
-            }],
+            'ca_actual_amt' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/',
+            // 'ca_budget_amt' => ['required', 'numeric', function ($attribute, $value, $fail) {
+            //     if ($value > request()->checker_budget) {
+            //         $fail('The total budget amount exceeded the budget amount.');
+            //     } elseif ($value < request()->checker_budget) {
+            //         $fail('The total budget amount less than the budget amount.');
+            //     }
+            // }],
+            'ca_budget_amt' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/',
             'lq_item_group' => 'required|array|min:1',
             'lq_item_group.*.lq_id' => 'nullable|numeric',
             'lq_item_group.*.lq_budget_item' => 'required|string',
@@ -40,7 +41,7 @@ class LiquidationStoreRequest extends FormRequest
             'lq_item_group.*.lq_date' => 'required|date',
             'lq_item_group.*.lq_budget_amt' => 'required|regex:/^\d+(\.\d{1,2})?$/',
             'lq_item_group.*.lq_actual_amt' => 'nullable|regex:/^\d+(\.\d{1,2})?$/',
-            'lq_item_group.*.lq_attachment' => 'required|file|mimes:jpg,jpeg,png,pdf',
+            'lq_item_group.*.lq_attachment' => 'required|file|mimes:docx,doc,txt,jpg,jpeg,png,pdf',
             'lq_item_group.*.lq_purpose' => 'required|string',
         ];
 

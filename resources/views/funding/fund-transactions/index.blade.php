@@ -150,6 +150,12 @@
 
 @section('content')
 <div class="container-fluid">
+<div class="alert-container d-flex justify-content-end p-0" id="alert-con">
+  @include('_partials.error-alert')
+  @include('_partials.warning-alert')
+  @include('_partials.danger-alert')
+  @include('_partials.info-alert')
+</div>
   <div class="row">
 
   <!-- ========================================================================
@@ -898,14 +904,12 @@
         if(data.withdrawal){
           toggleWithdrawal();
           $('#withdrawal-field').val(data.withdrawal).trigger('input');
-          updateMaskedInput($('#withdrawal-field'));
           $('#addFundTransLabel').text('Edit Expenses Transaction');
           $('#deposit-field').val('');
         }
         if(data.deposit){
           toggleDeposit();
           $('#deposit-field').val(data.deposit).trigger('input');
-          updateMaskedInput($('#deposit-field'));
           $('#addFundTransLabel').text('Edit Replenishment Transaction');
           $('#withdrawal-field').val('');
         }
@@ -986,7 +990,6 @@
         self.withdrawal(null);
         self.deposit(null);
         $('#balance-field').val(null).trigger('input');
-        updateMaskedInput($('#balance-field'));
       });
 
       $(document).on('click', '.edit-record', function () {
@@ -994,12 +997,10 @@
           //Withdraw
           self.withdrawal(data.withdrawal);
           $('#withdrawal-field').val(data.withdrawal).trigger('input');
-          updateMaskedInput($('#withdrawal-field'));
 
           //deposit
           self.deposit(data.deposit);
           $('#deposit-field').val(data.deposit).trigger('input');
-          updateMaskedInput($('#deposit-field'));
 
           self.previousBalance(data.previousBalance)
         });
@@ -1028,12 +1029,10 @@
           `;
           $('#alert-con').append(errorToast);
           $('#balance-field').val(null);
-          updateMaskedInput($('#balance-field'));
           return null;
         }
         //Display balance value
         $('#balance-field').val(balance);
-        updateMaskedInput($('#balance-field'));
         return balance;
       }, this);
     };

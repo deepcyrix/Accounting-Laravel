@@ -13,6 +13,11 @@
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css') }}">
 <link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
 @include('_partials.solarform-style')
+<style>
+  .alert-container .alert{
+    width: 100%;
+  }
+</style>
 @livewireStyles()
 @endsection
 
@@ -99,9 +104,13 @@
           </div>
         </div>
       </div>
-
       <div class="col-lg-3">
-
+        <div class="alert-container p-0 m-0" id="alert-con">
+          @include('_partials.error-alert')
+          @include('_partials.warning-alert')
+          @include('_partials.danger-alert')
+          @include('_partials.info-alert')
+        </div>
         @include('_partials.form-group-buttons', ['hasKnockout' => false])
       </div>
     </div>

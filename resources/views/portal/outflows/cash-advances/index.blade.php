@@ -8,6 +8,11 @@
 
 @section('page-styles')
   @include('_partials.tables.styles.header-dark')
+<style>
+    .alert-container .alert{
+        width: 448px;
+      }
+  </style>
   <style>
     .table {
         overflow: auto;
@@ -46,6 +51,12 @@
 
 @section('content')
 <div class="container-fluid">
+  <div class="alert-container d-flex justify-content-end p-0" id="alert-con">
+    @include('_partials.error-alert')
+    @include('_partials.warning-alert')
+    @include('_partials.danger-alert')
+    @include('_partials.info-alert')
+  </div>
   @widget('cash_advances')
   <div id="tag_container">
     @include('portal.outflows.cash-advances.table')

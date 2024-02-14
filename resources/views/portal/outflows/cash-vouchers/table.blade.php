@@ -55,7 +55,7 @@
             {{ ucwords($cv->receiver) }}
           </td>
           <td>
-            @if($cv->payment_request_id && $cv->paymentRequest)
+            @if($cv->payment_request_id)
             <strong>
               <a href="{{ route('portal.payment-requests.show', encrypt($cv->paymentRequest->code)) }}">{{ $cv->paymentRequest->code }}</a>
             </strong>
@@ -64,13 +64,18 @@
             @endif
           </td>
           <td class="text-center">{{ $cv->created_at?->diffForHumans() }}</td>
-          <td class="text-center">{{ $cv->creator->full_name }}</td>
+          <td class="text-center">
+            {{ $cv->creator_id == auser()->id? 'You': $cv->creator?->full_name }}
+          </td>
           <td class="text-center">
             @if(!$cv->deleted_at)
               <span class="text-nowrap">
                 @if($cv->status == 'draft')
                   @can('update cash-vouchers')
-                  <a href="{{ route('portal.cash-vouchers.edit', ['cash_voucher'=>encrypt($cv->code), 'prid'=> $cv->paymentRequest ? encrypt($cv->paymentRequest->code) : null]) }}" class="me-1">
+                  <a href="{{ route('portal.cash-vouchers.edit', [
+                      'cash_voucher'=>encrypt($cv->code),
+                      'prid'=> $cv->payment_request_id ? encrypt($cv->paymentRequest->code) : null
+                    ]) }}" class="me-1">
                     <i class="ti ti-edit"></i>
                   </a>
                   @endcan
