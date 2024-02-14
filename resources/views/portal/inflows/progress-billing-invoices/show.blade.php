@@ -9,6 +9,11 @@
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/timeline.css') }}">
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css')}}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
+<style>
+  .alert-container .alert{
+    width: 100%;
+  }
+</style>
 @endsection
 
 @section('content')
@@ -227,6 +232,12 @@
     </div>
 
     <div class="col-md-12 col-lg-3">
+<div class="alert-container d-flex justify-content-end p-0 m-0" id="alert-con">
+    @include('_partials.error-alert')
+    @include('_partials.warning-alert')
+    @include('_partials.danger-alert')
+    @include('_partials.info-alert')
+  </div>
       <div class="row">
         <div class="col-md-6 col-lg-12">
           @php

@@ -8,16 +8,29 @@
 <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/date-range-picker.css') }}" />
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/modals.css') }}">
+<style>
+  .alert-container .alert{
+    width: 448px;
+    margin-bottom: 0px;
+  }
+</style>
 @include('reports.aging-report.ar-layout')
 @endsection
 
 @section('header-actions')
+<div class="col-auto ms-auto">
+  <div class="alert-container d-flex justify-content-end p-0 m-0" id="alert-con">
+    @include('_partials.error-alert')
+    @include('_partials.warning-alert')
+    @include('_partials.danger-alert')
+    @include('_partials.info-alert')
+  </div>
+</div>
 @endsection
 
 @section('content')
 <div class="container-fluid">
   <h3 class="fw-normal mb-2">Customer Overpayments</h3>
-
   <div id="tag_container">
     @include('reports.overpayments.table')
   </div>
