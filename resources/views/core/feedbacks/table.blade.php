@@ -1,14 +1,16 @@
 <div class="card">
   <div class="table-responsive">
-    <table class="table card-table table-vcenter text-nowrap datatable">
+    <table class="table card-table table-vcenter datatable">
       <thead>
         <tr>
           <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
           <th class="dtheader">User</th>
+          <th class="dtheader">Roles</th>
+          <th class="dtheader">Position</th>
           <th class="dtheader">Organization</th>
-          <th class="dtheader">Platform</th>
           <th class="dtheader">Rating</th>
           <th class="dtheader">Reason</th>
+          <th class="dtheader">Created At</th>
         </tr>
       </thead>
       <tbody id="entitybody">
@@ -21,7 +23,14 @@
             {{ $feedback->user->full_name }}
           </td>
           <td>
-            {{ $feedback->organization->name }}
+            @foreach($feedback->user->getRoleNames() as $role)
+              <span class="badge bg-primary text-capitalize fw-normal fs-6 mb-2">
+                {{ $role }}
+              </span>
+            @endforeach
+          </td>
+          <td>
+            {{ $feedback->user->bio }}
           </td>
           <td>
             {{ $feedback->platform->name }}
@@ -32,19 +41,14 @@
           <td>
             {{ $feedback->reason }}
           </td>
+          <td>
+            {{ $feedback->created_at->diffForHumans() }}
+          </td>
         </tr>
         @empty
         <tr>
-          <td colspan="9" class="text-center">
-            <div class="empty">
-              <div class="mb-3">
-                <i class="ti ti-mood-sad icon" style="font-size: 3rem"></i>
-              </div>
-              <p class="empty-title">No results found</p>
-              <p class="empty-subtitle text-muted">
-                Try adjusting your search or filter to find what you're looking for.
-              </p>
-            </div>
+          <td colspan="7" class="text-center">
+            @include('_partials.empty-state')
           </td>
         </tr>
         @endforelse

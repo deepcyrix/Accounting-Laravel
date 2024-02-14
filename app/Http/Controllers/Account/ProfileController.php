@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\FeedbackRequest;
 use App\Jobs\SendEmailVerify;
 use App\Models\Feedback;
+use App\Models\Platform;
 use App\Notifications\ChangeEmailNotification;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -73,9 +74,13 @@ class ProfileController extends Controller
             ['name' => 'Feedback']
         ];
 
-        $platforms = auser()->organization?->platforms()->get();
+        $platform = Platform::whereAlias(config('app.platform_alias'))->first();
+        $feedbacks = Feedback::query()
+            ->wherePlatformId($platform->id)
+            ->whereUserId(auser()->id)
+            ->get();
 
-        return view('account.feedback', compact('breadcrumbs', 'platforms'));
+        return view('account.feedback', compact('breadcrumbs', 'platform', 'feedbacks'));
     }
 
     public function feedbackStore(FeedbackRequest $request)

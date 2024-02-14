@@ -28,82 +28,125 @@
         <div class="col-3 d-md-block border-end">
           @include('account.partials.settings-sidemenu')
         </div>
-        <form id="feedback-form" class="col d-flex flex-column" method="POST" action="{{ route('account.feedback.store') }}">
-          @method('POST')
-          @csrf
+        <div class="col">
+          <form id="feedback-form" class="d-flex flex-column" method="POST" action="{{ route('account.feedback.store') }}">
+            @method('POST')
+            @csrf
+            <div class="card-body">
+              <h2 class="mt-1" data-cy="title">Give Feedback</h2>
+              <div class="d-none" id="feedback-exists">
+                <h3 class="text-green font-weight-bold bg">Feedback is on update mode </h3>
+                <p class="btn btn-primary" id="feedback-create" data-cy="entity-update-btn">Create New Feedback</p>
+              </div>
+              <div class="my-3">
+                <label class="form-label">Current Platform</label>
+                <input type="hidden" name="platform" value="{{ $platform->id }}">
+                <input type="text" value="{{ $platform->name }}" readonly class="form-control">
+              </div>
+              <label class="form-label required">What do you feel when using our platform?</label>
+              <div class="form-selectgroup">
+                <label class="form-selectgroup-item">
+                  <input type="radio" name="rating" value="{{ App\Models\Feedback::CRAZY }}" data-cy="rating" class="form-selectgroup-input" checked>
+                  <span class="form-selectgroup-label">
+                    <i class="ti ti-mood-crazy-happy" style="font-size: 2.5rem"></i>
+                    <div>Crazy</div>
+                  </span>
+                </label>
+                <label class="form-selectgroup-item">
+                  <input type="radio" name="rating" value="{{ App\Models\Feedback::HAPPY }}" data-cy="rating" class="form-selectgroup-input">
+                  <span class="form-selectgroup-label">
+                    <i class="ti ti-mood-happy" style="font-size: 2.5rem"></i>
+                    <div>Happy</div>
+                  </span>
+                </label>
+                <label class="form-selectgroup-item">
+                  <input type="radio" name="rating" value="{{ App\Models\Feedback::EMPTY }}" data-cy="rating" class="form-selectgroup-input">
+                  <span class="form-selectgroup-label">
+                    <i class="ti ti-mood-empty" style="font-size: 2.5rem"></i>
+                    <div>Empty</div>
+                  </span>
+                </label>
+                <label class="form-selectgroup-item">
+                  <input type="radio" name="rating" value="{{ App\Models\Feedback::SAD }}" data-cy="rating" class="form-selectgroup-input">
+                  <span class="form-selectgroup-label">
+                    <i class="ti ti-mood-sad" style="font-size: 2.5rem"></i>
+                    <div>Sad</div>
+                  </span>
+                </label>
+                <label class="form-selectgroup-item">
+                  <input type="radio" name="rating" value="{{ App\Models\Feedback::ANGRY }}" data-cy="rating" class="form-selectgroup-input">
+                  <span class="form-selectgroup-label">
+                    <i class="ti ti-mood-angry" style="font-size: 2.5rem"></i>
+                    <div>Angry</div>
+                  </span>
+                </label>
+              </div>
+              <div class="my-3">
+                <label class="form-label required">What are the main reason for your rating?</label>
+                <textarea class="form-control" name="reason" data-bs-toggle="autosize" placeholder="Type something…" data-cy="reason"></textarea>
+              </div>
+              <div class="valid-feedback">
+                Looks good!
+              </div>
+              <div class="invalid-feedback" data-cy="reason-error">
+                Please enter reason
+              </div>
+              <div class="btn-list justify-content-end">
+                <button type="submit" class="btn btn-primary" data-cy="submit">
+                  Submit
+                </button>
+              </div>
+            </div>
+          </form>
+          @if($feedbacks)
           <div class="card-body">
-            <h2 class="mt-1" data-cy="title">Give Feedback</h2>
-            <div class="d-none" id="feedback-exists">
-              <h3 class="text-green font-weight-bold bg">You already submitted a feedback </h3>
-              <p class="btn btn-primary" id="edit-btn" data-cy="entity-update-btn">Edit feedback</p>
-            </div>
-            <div class="my-3">
-              <label class="form-label required">Select the platform that you want to rate.</label>
-              <select name="platform" class="form-select" id="platform-select" data-cy="platform">
-                <option value="0" disabled selected>-- SELECT PLATFORM --</option>
-                @foreach ($platforms as $platform)
-                  <option value="{{ $platform->id }}" class="" >{{ $platform->name }}</option>
-                @endforeach
-              </select>
-            </div>
-            <label class="form-label">What do you feel when using our platform.</label>
-            <div class="form-selectgroup">
-              <label class="form-selectgroup-item">
-                <input type="radio" name="rating" value="{{ App\Models\Feedback::CRAZY }}" data-cy="rating" class="form-selectgroup-input" checked>
-                <span class="form-selectgroup-label">
-                  <i class="ti ti-mood-crazy-happy" style="font-size: 2.5rem"></i>
-                  <div>Crazy</div>
-                </span>
-              </label>
-              <label class="form-selectgroup-item">
-                <input type="radio" name="rating" value="{{ App\Models\Feedback::HAPPY }}" data-cy="rating" class="form-selectgroup-input">
-                <span class="form-selectgroup-label">
-                  <i class="ti ti-mood-happy" style="font-size: 2.5rem"></i>
-                  <div>Happy</div>
-                </span>
-              </label>
-              <label class="form-selectgroup-item">
-                <input type="radio" name="rating" value="{{ App\Models\Feedback::EMPTY }}" data-cy="rating" class="form-selectgroup-input">
-                <span class="form-selectgroup-label">
-                  <i class="ti ti-mood-empty" style="font-size: 2.5rem"></i>
-                  <div>Empty</div>
-                </span>
-              </label>
-              <label class="form-selectgroup-item">
-                <input type="radio" name="rating" value="{{ App\Models\Feedback::SAD }}" data-cy="rating" class="form-selectgroup-input">
-                <span class="form-selectgroup-label">
-                  <i class="ti ti-mood-sad" style="font-size: 2.5rem"></i>
-                  <div>Sad</div>
-                </span>
-              </label>
-              <label class="form-selectgroup-item">
-                <input type="radio" name="rating" value="{{ App\Models\Feedback::ANGRY }}" data-cy="rating" class="form-selectgroup-input">
-                <span class="form-selectgroup-label">
-                  <i class="ti ti-mood-angry" style="font-size: 2.5rem"></i>
-                  <div>Angry</div>
-                </span>
-              </label>
-            </div>
-
-            <div class="my-3">
-              <label class="form-label required">What are the main reason for your rating?</label>
-              <textarea class="form-control" name="reason" data-bs-toggle="autosize" placeholder="Type something…" data-cy="reason"></textarea>
-            </div>
-            <div class="valid-feedback">
-              Looks good!
-            </div>
-            <div class="invalid-feedback" data-cy="reason-error">
-              Please enter reason
+            <h2>Previous Feedbacks</h2>
+            <div class="table-responsive">
+              <table class="table table-vcenter">
+                <thead>
+                  <th scope="col">Emotion</th>
+                  <th scope="col">Reason</th>
+                  <th scope="col">Created At</th>
+                  <th scope="col">Actions</th>
+                </thead>
+                <tbody>
+                  @foreach ($feedbacks as $feedback)
+                  <tr>
+                    <td>
+                      @switch($feedback->rating)
+                        @case(App\Models\Feedback::HAPPY)
+                          <i class="ti ti-mood-happy text-muted " style="font-size: 2rem"></i>
+                          @break
+                        @case(App\Models\Feedback::SAD)
+                          <i class="ti ti-mood-sad text-muted " style="font-size: 2rem"></i>
+                          @break
+                        @case(App\Models\Feedback::EMPTY)
+                          <i class="ti ti-mood-empty text-muted " style="font-size: 2rem"></i>
+                          @break
+                        @case(App\Models\Feedback::CRAZY)
+                          <i class="ti ti-mood-crazy-happy text-muted " style="font-size: 2rem"></i>
+                          @break
+                        @case(App\Models\Feedback::ANGRY)
+                          <i class="ti ti-mood-angry text-muted " style="font-size: 2rem"></i>
+                          @break
+                        @default
+                      @endswitch
+                    </td>
+                    <td>{{ $feedback->reason }}</td>
+                    <td>{{ $feedback->created_at->diffForHumans() }}</td>
+                    <td>
+                      <a href="#" data-rating="{{ $feedback->rating }}" class="feedback-edit" data-reason="{{ $feedback->reason }}" data-id="{{ $feedback->id }}">
+                        <i class="ti ti-edit"></i>
+                      </a>
+                    </td>
+                  </tr>
+                  @endforeach
+                </tbody>
+              </table>
             </div>
           </div>
-          <div class="card-footer bg-transparent mt-auto">
-            <div class="btn-list justify-content-end">
-              <button type="submit" class="btn btn-primary" data-cy="submit">
-                Submit
-              </button>
-            </div>
-          </div>
-        </form>
+          @endif
+        </div>
       </div>
     </div>
   </div>
@@ -112,53 +155,51 @@
 @section('page-scripts')
 @include('_partials.validation-js')
 <script>
-  $('#platform-select').on('change', function() {
-    $.get(route('feedback.fetch', this.value))
-      .done(function (data) {
-        $('#feedback-exists').attr('class', 'd-flex justify-content-between align-items-center')
-        $('#edit-btn').attr('class', 'btn btn-primary')
-        $('#feedback-form').attr('action', route('account.feedback.update', data.id));
-        $('input[name=_method]').val('PUT');
+  $('.feedback-edit').on('click', function() {
+    var id = $(this).data('id');
+    var reason = $(this).data('reason');
+    var rating = $(this).data('rating');
+    $('#feedback-exists').attr('class', 'd-flex justify-content-between align-items-center')
 
-        $("[name='reason']")
-          .attr('disabled', true)
-          .val(data.reason)
-        $(`[name='rating'][value=${data.rating}]`)
-          .prop('checked', true)
-        $('[name="rating"]').attr('disabled', true)
+    $('#feedback-form').attr('action', route('account.feedback.update', id));
+    $('input[name=_method]').val('PUT');
 
-        $("button[type='submit']")
-          .attr('disabled', true)
-          .text('Update')
-      })
-      .fail(function () {
-        $('#feedback-exists').attr('class', 'd-none')
-        $('#edit-btn').attr('class', 'btn btn-primary')
-        $('#feedback-form').attr('action', route('account.feedback.store'));
-        $('input[name=_method]').val('POST');
+    $("[name='reason']")
+      .val(reason)
+    $(`[name='rating'][value=${rating}]`)
+      .prop('checked', true)
 
-        $("[name='reason']")
-          .attr('disabled', false)
-          .val("")
-        $(`[name='rating'][value=1]`).prop('checked', true)
-        $('[name="rating"]').attr('disabled', false)
+    $("button[type='submit']")
+      .text('Update')
 
-        $("button[type='submit']")
-          .attr('disabled', false)
-          .text('Submit')
-      })
+    let alert = document.getElementById("alert-success")
+    alert.classList.remove("d-none");
+    document.getElementById("success-msg").innerHTML = "Feedback is now on update mode."
+    setTimeout(function() {
+      alert.classList.add('fade-out');
+    }, 1100);
   })
 
-  $('#edit-btn').click(function () {
-    $('#edit-btn').attr('class', 'd-none')
+  $('#feedback-create').on('click', function() {
+    $('#feedback-exists').attr('class', 'd-none')
+    $('#feedback-form').attr('action', route('account.feedback.store'));
+    $('input[name=_method]').val('POST');
+
     $("[name='reason']")
-      .attr('disabled', false)
-      .focus()
-    $('[name="rating"]')
-      .attr('disabled', false)
+      .val("")
+    $(`[name='rating'][value=1]`).prop('checked', true)
 
     $("button[type='submit']")
       .attr('disabled', false)
+      .text('Submit')
+
+    let alert = document.getElementById("alert-success")
+    alert.classList.remove("d-none");
+    alert.classList.remove("fade-out");
+    document.getElementById("success-msg").innerHTML = "Feedback is now on create mode."
+    setTimeout(function() {
+      alert.classList.add('fade-out');
+    }, 1100);
   })
 </script>
 @endsection
