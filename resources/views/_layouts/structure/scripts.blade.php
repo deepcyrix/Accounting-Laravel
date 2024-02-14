@@ -45,10 +45,10 @@ crossorigin="anonymous"></script>
 	</script>
 @endif
 
-<!-- @if (count($errors) > 0)
+ {{-- @if (count($errors) > 0)
 	@foreach($errors->all() as $error)
 		<script type="text/javascript">
-			// toastr.error('{{ $error }}', 'Something\'s wrong!', { "progressBar": true });
+			toastr.error('{{ $error }}', 'Something\'s wrong!', { "progressBar": true });
 
       let alerts = document.querySelectorAll(".alert");
       alerts.forEach(function(alert) {
@@ -57,7 +57,7 @@ crossorigin="anonymous"></script>
       });
 		</script>
   @endforeach
-@endif -->
+@endif --}}
 {{-- <script>
 @if (count($errors) > 0)
     @foreach($errors->all() as $error)
