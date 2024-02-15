@@ -176,6 +176,12 @@
         margin-top:1.3em;
     }
 
+    .attribution a {
+      float: right;
+      padding: 5px 15px 0 0;
+      font-size: 11px;
+      color: #9db2c7;
+    }
     .content {
           padding: 40px 48px;
     }
@@ -369,12 +375,12 @@
                                             <table class="row" cellspacing="0" cellpadding="0">
                                             <tr>
                                                 <td class="col msg-2" align="left">
-                                                <h3>Dear [User's Name],</h3>
+                                                <h3>Dear {{ $details->first_name }},</h3>
                                                 <p>You have been invited to Maxima!</p>
             
                                                 <p>Kindly click the button link below to start setting up your account.</p>
                                                 
-                                                <p align="center" style="margin-top:20px; margin-bottom: 30px"><a href="#" class="email-link-btn">Setup your account</a></p>
+                                                <p align="center" style="margin-top:20px; margin-bottom: 30px"><a href="{{ route('invitations.accept', $details->token) }}" class="email-link-btn">Setup your account</a></p>
             
                                                 <p>Best regards, <br />
                                                 <b>DeepOffice Team</b></p>
@@ -416,6 +422,15 @@
                                                 </tr>
                                             </table>
                                         </td>
+                                    </tr>
+                                    <tr>
+                                        <table>
+                                            <tr>
+                                                <td>
+                                                    <p class="attribution" style="margin: 0px;"><a href="https://storyset.com/people" target="_blank">Storyset Illustrations</a></p>
+                                                </td>
+                                            </tr>
+                                        </table>
                                     </tr>
                                 </table>
                             </td>
