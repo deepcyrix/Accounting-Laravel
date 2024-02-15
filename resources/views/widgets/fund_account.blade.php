@@ -98,3 +98,17 @@
     @include('widgets.abstract_widget', ['item' => $layout])
   @endforeach
 </div>
+
+@section('page-scripts')
+<script>
+  $(document).ready(function(){
+    var numberWidgets = $('#ba-widgets [id^="card-widget"]').length;
+    console.log(numberWidgets);
+    if(numberWidgets <= 4){
+      $('#ba-widgets').css({
+      "margin-right": "15em", 
+      "margin-left": "15em"})
+    }
+  })
+</script>
+@endsection
