@@ -68,3 +68,17 @@
     @endforeach
   </div>
 </div>
+
+@section('page-scripts')
+<script>
+  $(document).ready(function(){
+    var numberWidgets = $('#si-widgets [id^="card-widget"]').length;
+    console.log(numberWidgets);
+    if(numberWidgets == 4){
+      $('#si-widgets').css({
+      "margin-right": "15em", 
+      "margin-left": "15em"})
+    }
+  })
+</script>
+@endsection
