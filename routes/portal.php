@@ -51,7 +51,7 @@ Route::group(['prefix'=>'portal', 'middleware'=> ['type:clientend',
             Route::post('batch-delete', 'batchDelete')->name('batchDelete');
             Route::post('resend/{id}', 'resend')->name('resend');
             Route::post('process', 'process')->name('process');
-            Route::post('batch-delete', 'batchDelete')->name('batchDelete');
+            Route::post('batch-resend', 'bulkResend')->name('batchResend');
         });
         Route::resource('invitations', InvitationController::class)
             ->only(['index', 'destroy']);

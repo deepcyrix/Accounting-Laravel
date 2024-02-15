@@ -19,7 +19,7 @@
           <a class="dropdown-item" data-bs-target="#batch-delete" data-bs-toggle="modal">
             <i class="ti ti-trash me-2"></i> Delete Selected
           </a>
-          <a class="dropdown-item" data-bs-target="#batch-approve" data-bs-toggle="modal">
+          <a class="dropdown-item" data-bs-target="#entity-resend" data-bs-toggle="modal">
             <i class="ti ti-send me-2"></i> Resend Selected
           </a>
         </div>
@@ -30,6 +30,12 @@
 
 @section('content')
 <div class="container-fluid">
+  <div class="alert-container d-flex justify-content-end p-0" id="alert-con">
+    @include('_partials.error-alert')
+    @include('_partials.warning-alert')
+    @include('_partials.danger-alert')
+    @include('_partials.info-alert')
+  </div>
   <div class="card">
     <div class="row g-0">
       <div class="col-3 d-md-block border-end">
@@ -76,8 +82,9 @@
               </a>
             </div>
             <div class="col">
-              <form id="entity-resend-form" method="POST">
+              <form action="{{ route('portal.organization.invitations.batchResend') }}" id="entity-resend-form" method="POST">
                 @csrf
+                <input type="hidden" name="bulkids" id="bulkids" required>
                 <button type="submit" class="btn btn-info w-100">
                   Resend
                 </button>
@@ -138,6 +145,17 @@
       url = link.data('url'),
       modal = $(this);
     $('#entity-resend-form').attr('action', url);
+  });
+</script>
+<script type="text/javascript">
+  $('#entity-resend').on('show.bs.modal', function(e) {
+    var link = $(e.relatedTarget),
+      modal = $(this);
+      var searchIDs = $("#entitybody input:checkbox:checked").map(function(){
+        return $(this).val();
+      }).get();
+      modal.find('.idLength').html(searchIDs.length);
+      modal.find('#bulkids').val(searchIDs);
   });
 </script>
 @endsection
