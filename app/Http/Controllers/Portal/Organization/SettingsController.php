@@ -4,6 +4,9 @@ namespace App\Http\Controllers\Portal\Organization;
 
 use App\Http\Controllers\Controller;
 use App\Models\DefaultSignatory;
+use App\Models\Signatory;
+use DB;
+use Exception;
 use Illuminate\Http\Request;
 
 class SettingsController extends Controller
@@ -31,26 +34,24 @@ class SettingsController extends Controller
             'name' => 'required|string',
             'position' => 'required|string',
             'level' => 'nullable|numeric',
+            'force' => 'nullable|boolean'
         ]);
-
-        $existsLevel = DefaultSignatory::organizationWide()->where('document_type', $request->document_type)->where('level', $request->level)->first();
-        if ($existsLevel) {
-            return redirect()->route('portal.organization.document-settings.index')
-            ->withDanger('Entry with level ' . $request->level . ' already exists!');
-        }
 
         $lastLevel = DefaultSignatory::organizationWide()->where('document_type', $request->document_type)->max('level');
-        DefaultSignatory::create([
-            'organization_id' => auser()->active_organization_id,
-            'document_type' => $request->document_type,
-            'title' => $request->title,
-            'name' => $request->name,
-            'position' => $request->position,
-            'level' => $lastLevel ? $lastLevel + 1 : 1,
-        ]);
+        DB::beginTransaction();
+        try {
+            $this->createSignatory($request, $lastLevel);
 
-        return redirect()->route('portal.organization.document-settings.index')
-            ->withSuccess('Document settings saved successfully!');
+            DB::commit();
+
+            return redirect()->route('portal.organization.document-settings.index')
+                ->withSuccess('Document settings saved successfully!');
+        } catch(Exception $e) {
+            DB::rollBack();
+
+            return redirect()->route('portal.organization.document-settings.index')
+                ->withDanger('Something went wrong. Please try again. ' . $e->getMessage());
+        }
     }
 
     public function edit($id)
@@ -62,7 +63,7 @@ class SettingsController extends Controller
 
     public function update(Request $request, $id)
     {
-        $request->validate([
+        $data = $request->validate([
             'document_type' => 'required|string',
             'title' => 'required|string',
             'name' => 'required|string',
@@ -70,31 +71,145 @@ class SettingsController extends Controller
             'level' => 'nullable|numeric',
         ]);
 
-        $existsLevel = DefaultSignatory::organizationWide()->where('document_type', $request->document_type)->where('level', $request->level)->first();
-        if ($existsLevel) {
+
+        DB::beginTransaction();
+        try {
+            $signatory = DefaultSignatory::query()->findOrFail(decrypt($id));
+            $lastLevel = DefaultSignatory::organizationWide()->where('document_type', $request->document_type)->max('level');
+
+            // Switch when only two signatories left
+            if($signatory->level != $request->level && $request->document_type == $signatory->document_type) {
+                $signatoryTwo = DefaultSignatory::organizationWide()
+                    ->where('document_type', $request->document_type)
+                    ->whereLevel($request->level ?? $lastLevel)
+                    ->first();
+
+                $signatory->update([
+                    'organization_id' => auser()->active_organization_id,
+                    'document_type' => $request->document_type,
+                    'title' => $request->title,
+                    'name' => $request->name,
+                    'position' => $request->position,
+                ]);
+
+                $this->switchSignatoryLevel($signatory, $signatoryTwo);
+
+                DB::commit();
+                return redirect()->route('portal.organization.document-settings.index')
+                    ->withSuccess('Document settings updated successfully!');
+            }
+
+            if(($signatory->document_type != $request->document_type) || $request->level == null) {
+                $signatory->delete();
+                $this->createSignatory($request, $lastLevel);
+
+                DB::commit();
+                return redirect()->route('portal.organization.document-settings.index')
+                    ->withSuccess('Document settings updated successfully!');
+            }
+
+            DB::commit();
+
             return redirect()->route('portal.organization.document-settings.index')
-            ->withWarning('Entry with level ' . $request->level . ' already exists!');
+                ->withSuccess('Document settings updated successfully!');
+        } catch(Exception $e) {
+            DB::rollBack();
+
+            return redirect()->route('portal.organization.document-settings.index')
+                ->withDanger('Something went wrong. Please try again. ' . $e->getMessage());
         }
-
-        $lastLevel = DefaultSignatory::organizationWide()->where('document_type', $request->document_type)->max('level');
-        $entry = DefaultSignatory::find(decrypt($id));
-        $entry->document_type = $request->document_type;
-        $entry->title = $request->title;
-        $entry->name = $request->name;
-        $entry->position = $request->position;
-        $entry->level = $lastLevel ? $lastLevel + 1 : 1;
-        $entry->save();
-
-        return redirect()->route('portal.organization.document-settings.index')
-            ->withSuccess('Document settings updated successfully!');
     }
 
     public function destroy($id)
     {
-        $entry = DefaultSignatory::findOrFail(decrypt($id));
-        $entry->delete();
+        $entry = DefaultSignatory::query()->findOrFail(decrypt($id));
+        DB::beginTransaction();
+        try {
+            $documentType = $entry->document_type;
+            $entry->delete();
 
-        return redirect()->route('portal.organization.document-settings.index')
-                ->with('success', 'Signatory entry deleted!');
+            $defaultSignatories = DefaultSignatory::organizationWide()
+                ->where('document_type', $documentType)
+                ->orderBy('level')
+                ->get();
+
+            $defaultSignatories->map(function ($signatory, $index) {
+                $signatory->level = $index + 1;
+                $signatory->save();
+            });
+
+            DB::commit();
+
+            return redirect()->route('portal.organization.document-settings.index')
+                ->withSuccess('Document settings saved successfully!');
+        } catch(Exception $e) {
+            DB::rollBack();
+
+            return redirect()->route('portal.organization.document-settings.index')
+                ->withDanger('Something went wrong. Please try again. ' . $e->getMessage());
+        }
+    }
+
+    protected function createSignatory(Request $request, $lastLevel)
+    {
+        // If the level is on the far end of signatory level
+        if(($request->level && $request->level >= $lastLevel) || $request->level == null) {
+            $level = $request->level == $lastLevel ?
+                $lastLevel + 1 : $lastLevel;
+            DefaultSignatory::create([
+                'organization_id' => auser()->active_organization_id,
+                'document_type' => $request->document_type,
+                'title' => $request->title,
+                'name' => $request->name,
+                'position' => $request->position,
+                'level' => $level,
+            ]);
+
+            $defaultSignatories = DefaultSignatory::organizationWide()
+                ->where('document_type', $request->document_type)
+                ->orderBy('level')
+                ->get();
+
+            $defaultSignatories->map(function ($signatory, $index) {
+                $signatory->level = $index + 1;
+                $signatory->save();
+            });
+
+            return;
+        }
+
+        $defaultSignatories = DefaultSignatory::organizationWide()
+            ->where('document_type', $request->document_type)
+            ->orderBy('level')
+            ->get();
+
+        // Push all levels by one if the signatory level is greater than or equal the request level
+        $defaultSignatories->map(function ($signatory, $index) use ($request) {
+            if(($signatory->level >= $request->level) && $request->level == 1) {
+                $signatory->level = $index + 2;
+                $signatory->save();
+            } else if($signatory->level >= $request->level) {
+                $signatory->level = $index + 1;
+                $signatory->save();
+            }
+        });
+
+        DefaultSignatory::create([
+            'organization_id' => auser()->active_organization_id,
+            'document_type' => $request->document_type,
+            'title' => $request->title,
+            'name' => $request->name,
+            'position' => $request->position,
+            'level' => $request->level,
+        ]);
+    }
+
+    protected function switchSignatoryLevel(DefaultSignatory $signatoryOne, DefaultSignatory $signatoryTwo)
+    {
+        $levelOne = $signatoryOne->level;
+        $levelTwo = $signatoryTwo->level;
+
+        $signatoryOne->update(['level' => $levelTwo]);
+        $signatoryTwo->update(['level' => $levelOne]);
     }
 }
