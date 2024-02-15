@@ -6,6 +6,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta content="telephone=no" name="format-detection" />
   <title></title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" />
+  {{-- <link rel="stylesheet" href="{{ asset('/assets/icons/tabler-icons-2.20.0/webfont/tabler-icons.min.css') }}">  --}}
   <style type="text/css" data-premailer="ignore">
       @import url(https://fonts.googleapis.com/css?family=Open+Sans:300,400,500,600,700);
   </style>
@@ -325,6 +327,14 @@
       height: 50px;
       display: block;
     }
+    .deep-logo{
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+      /*width: 173px;*/
+      height: 40px;
+      display: block;
+    }
     
   </style>
 </head>
@@ -394,7 +404,7 @@
                                             <table class="row" cellspacing="0" cellpadding="0" style="margin-top: 2em;">
                                                 <tr>
                                                     <td valign="middle" align="right" style="">
-                                                        <img class="maxima-logo" style="margin-top: 20px" src="{{ asset('doi/assets/branding/maxima.png') }}" alt="" srcset="">
+                                                        <img class="deep-logo" style="margin-top: 20px" src="{{ asset('/assets/email-assets/doi-logo.png') }} "alt="" srcset="">
                                                     </td> 
                                                     <td class="col-mobile-spacer" style="width:47px"></td>                                                                  
                                                     <td class="col-mobile-spacer" style="border-left: 1px solid black; width:47px; height: 78px"></td>
