@@ -95,7 +95,7 @@ class OrganizationUserController extends Controller
             'email' => 'required|email|max:255|unique:mysql2.users,email,' . $user->id,
             'roles' => 'required|array|min:1',
             'bio' => 'nullable|string',
-            'phone' => 'nullable|unique:mysql2.users,phone|max:255|string',
+            'phone' => 'nullable|max:255|string|unique:mysql2.users,phone,'. $user->id,
         ]);
 
         if ($user->email != $request->email) {

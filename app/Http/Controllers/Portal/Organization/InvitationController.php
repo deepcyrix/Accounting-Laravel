@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Portal\Organization;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\BulkActionsRequest;
 use App\Jobs\SendInvitationEmail;
 use App\Mail\InvitationCreated;
 use App\Models\Invitation;
@@ -59,20 +60,43 @@ class InvitationController extends Controller
                 ->withSuccess('Resent all invitations!');
     }
 
-    public function bulkResend(Request $request)
+    public function bulkResend(BulkActionsRequest $request)
     {
-        if ($request->bulkids) {
-            $bulkids = explode(',', $request->bulkids);
-            $invitations = Invitation::wherein('id', $bulkids)->get();
-            foreach ($invitations as $invitation) {
-                Mail::to($invitation->email)->send(new InvitationCreated($invitation));
-            }
-
-            return redirect()->back()
-                ->withSuccess('Selected entries have been resent!');
-        } else {
-            return redirect()->back()
-                ->withDanger('No selected entries.');
+        $bulkids = explode(',', $request->bulkids);
+        $invitations = Invitation::wherein('id', $bulkids)->get();
+        foreach ($invitations as $invitation) {
+            Mail::to($invitation->email)->send(new InvitationCreated($invitation));
         }
+
+        return redirect()
+            ->route('portal.organization.invitations.index')
+            ->withSuccess('Selected entries have been resent!');
+        
+    }
+
+    public function batchDelete(BulkActionsRequest $request)
+    {
+        $bulkids = explode(',', $request->bulkids);
+        $invitations = Invitation::find($bulkids);
+
+        foreach ($invitations as $invitation) {
+            $invitation->delete();
+        }
+
+        return redirect()
+            ->route('portal.organization.invitations.index')
+            ->with('success', 'Selected entries have been deleted!');
+    }
+
+    public function destroy($id)
+    {
+        $entity = Invitation::findOrFail($id);
+        // $this->authorize('delete', $entity, Invitation::class);
+        $entity->delete();
+
+        return redirect()
+            // ->route($this->getReturnPath('index'))
+            ->route('portal.organization.invitations.index')
+            ->withSuccess("Successfully deleted Invitation");
     }
 }
