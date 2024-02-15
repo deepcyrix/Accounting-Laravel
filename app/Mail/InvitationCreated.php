@@ -29,6 +29,6 @@ class InvitationCreated extends Mailable
      */
     public function build()
     {
-        return $this->view('emails.invitation', ['details' => $this->details])->subject('Maxima Account Invitation');
+        return $this->view('emails.tabler-email', ['details' => $this->details])->subject('Maxima Account Invitation');
     }
 }
