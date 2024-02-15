@@ -128,9 +128,15 @@
         ])
       </div>
       <div class="mb-3">
-        <label class="form-label">Level (Optional)</label>
-        <small class="form-hint">The hierarchy level determines the order in which the signatories will appear in the document (1 - means they will show first, 2 means second and so on and so forth). If no number is entered, it will automatically increment from the latest entry level. <br>
-        (Sample entry: 1, 2, 3)</small>
+        <label class="form-label">Level (Optional)
+          <span class="form-help" data-bs-toggle="popover" data-bs-placement="top"
+          data-bs-content="<p>The hierarchy level determines the order in which the signatories will appear in the document (1 - means they will show first, 2 means second and so on and so forth). If no number is entered, it will automatically increment from the latest entry level. <br>
+            (Sample entry: 1, 2, 3)</p>
+          "
+          data-bs-html="true">?</span>
+        
+        </label>
+        {{-- <small class="form-hint"></small> --}}
         <input type="number" step="1" min="0" class="form-control" name="level" placeholder="Enter level" id="validationLevel">
         @include('_partials.validation', [
           'invalid' => 'enter level'
