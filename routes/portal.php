@@ -3,6 +3,7 @@
 use App\Http\Controllers\Core\MediaController;
 use App\Http\Controllers\Portal\ExcelController;
 use App\Http\Controllers\Portal\HomeController;
+use App\Http\Controllers\Portal\Organization\BankSettingsController;
 use App\Http\Controllers\Portal\Organization\ContractFileController;
 use App\Http\Controllers\Portal\Organization\ContractTermController;
 use App\Http\Controllers\Portal\Organization\CustomerController;
@@ -29,9 +30,13 @@ Route::group(['prefix'=>'portal', 'middleware'=> ['type:clientend',
 
     Route::group(['prefix'=>'organization', 'as' => 'organization.'], function () {
         Route::get('/', [OrganizationController::class, 'index'])->name('index');
-        Route::put('/{organization}', [OrganizationController::class, 'update'])->name('update');
-        Route::get('/activity-log', [OrganizationLogController::class, 'index'])->name('logs');
-        Route::resource('/document-settings', SettingsController::class);
+        Route::put('{organization}', [OrganizationController::class, 'update'])->name('update');
+        Route::get('activity-log', [OrganizationLogController::class, 'index'])->name('logs');
+        Route::resource('document-settings', SettingsController::class);
+
+        Route::patch('bank-settings/update', [BankSettingsController::class, 'update'])->name('bank-settings.update');
+        Route::resource('bank-settings', BankSettingsController::class)->only(['index']);
+
 
         Route::resource('/data-management', DataController::class)
             ->only(['index', 'store', 'update', 'destroy']);

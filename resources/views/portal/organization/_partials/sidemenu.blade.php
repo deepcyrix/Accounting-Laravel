@@ -10,7 +10,15 @@
         'icon' => 'file-invoice'
       ])
     @endcan
-    @can('list organizations')
+    @can('view organizations')
+      @include('_partials.sidemenu-item', [
+        'route' => 'portal.organization.bank-settings.index',
+        'label' => 'Bank Settings',
+        'description' => 'Bank Currency Settings',
+        'icon' => 'building-bank'
+      ])
+    @endcan
+    @can('view organizations')
       @include('_partials.sidemenu-item', [
         'route' => 'portal.organization.document-settings.index',
         'label' => 'Signatories Settings',

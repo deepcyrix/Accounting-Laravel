@@ -79,16 +79,6 @@ class OrganizationController extends Controller
         $profile = $organization->profile;
         DB::beginTransaction();
         try {
-            if ($request->currency_id) {
-                $organization->currency_id = $request->currency_id;
-            }
-
-            if ($request->other_currency_id) {
-                $organization->other_currency_id = $request->other_currency_id;
-            }
-
-            $organization->save();
-
             if (!$profile) {
                 $organization->profile()->create([
                     'tin' => $request->tin,
