@@ -649,10 +649,10 @@
                         <tr>
                           <td></td>
                           <td class="text-end">
-                            <div class="truncate"> 
-                              {{$term['term']->term}} : {{$term['term']->percentage}}%  
+                            <div class="truncate">
+                              {{$term['term']->term}} : {{$term['term']->percentage}}%
                             </div>
-                            <span class="text-primary truncate-toggle">read more</span> 
+                            <span class="text-primary truncate-toggle">read more</span>
                           </td>
                           <td class="text-end">{{ $term['term']->amount }}</td>
                           <td><a href="{{ route(userside().'.progress-billing-invoices.show',encrypt($term['invoice']?->code)) }}" target="_blank">{{ $term['invoice']?->code }}</a></td>
@@ -750,10 +750,10 @@
                       <tr>
                         <td></td>
                         <td class="text-end">
-                            <div class="truncate"> 
-                              {{$term['term']->term}} : {{$term['term']->percentage}}%  
+                            <div class="truncate">
+                              {{$term['term']->term}} : {{$term['term']->percentage}}%
                             </div>
-                            <span class="text-primary truncate-toggle">read more</span> 
+                            <span class="text-primary truncate-toggle">read more</span>
                         </td>
                         <td class="text-muted text-end">{{ $term['term']->amount }} </td>
                         <td><a href="{{ route(userside().'.progress-billing-invoices.show',encrypt($term['invoice']?->code)) }}" target="_blank">{{ $term['invoice']?->code }}</a></td>
@@ -810,7 +810,7 @@
 @endsection
 
 @section('modals')
-@include('_partials.modals.repeater-delete') 
+@include('_partials.modals.repeater-delete')
 @include('_partials.modals.delete', ['entity' => 'Contract Term'])
   <div class="modal modal-blur fade" id="modal-edit-project" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" role="document">
@@ -1406,10 +1406,10 @@
       var emptyItem = `
         <div class="row mb-1" data-repeater-item>
           <div class="col-7 mb-2">
-            <textarea type="text" class="form-control" name="breakdown_description" rows="1" placeholder="Write description.." required></textarea>
+            <textarea type="text" class="form-control" name="service_breakdown_group[0][breakdown_description]" rows="1" placeholder="Write description.." required></textarea>
           </div>
           <div class="col-4 mb-2">
-            <input type="text" class="form-control" name="qty" placeholder="enter quantity.." required>
+            <input type="text" class="form-control" name="service_breakdown_group[0][qty]" placeholder="enter quantity.." required>
           </div>
           <div class="col-1 mb-2">
             <button class="btn btn-icon btn-ghost-danger pr-item-delete" type="button" data-repeater-delete>
@@ -1452,14 +1452,14 @@
       var repeaterList = modal.find('[data-repeater-list="service_breakdown_group"]');
       repeaterList.empty(); // Clear existing repeater items
 
-      repeaterItems.forEach(function (item) {
+      repeaterItems.forEach(function (item, index) {
         var newItem = `
           <div class="row mb-1" data-repeater-item>
             <div class="col-7 mb-2">
-              <textarea type="text" class="form-control" name="breakdown_description" rows="1" placeholder="Write description.." required>${item.description}</textarea>
+              <textarea type="text" class="form-control" name="service_breakdown_group[${index}][breakdown_description]" rows="1" placeholder="Write description.." required>${item.description}</textarea>
             </div>
             <div class="col-4 mb-2">
-              <input type="text" class="form-control" name="qty" placeholder="enter quantity.." value="${item.qty}" required>
+              <input type="text" class="form-control" name="service_breakdown_group[${index}][qty]" placeholder="enter quantity.." value="${item.qty}" required>
             </div>
             <div class="col-1 mb-2">
               <button class="btn btn-icon btn-ghost-danger pr-item-delete" type="button" data-repeater-delete>
@@ -1485,6 +1485,6 @@
     $truncate.toggleClass('truncated');
     $truncate.hasClass('truncated') ? $(this).text("show less") : $(this).text("read more");
 	});
-  
+
 </script>
 @endsection
