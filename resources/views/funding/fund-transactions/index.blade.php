@@ -956,7 +956,7 @@
   <script>
     var ViewModel = function() {
       var self = this;
-      this.date = ko.observable('{{ date('Y-m-d') }}');
+      this.date = ko.observable();
       this.previousBalance = ko.observable();
       this.date.subscribe(function (dateData) {
         var fund_account_id = $('#account_id').val();
@@ -987,8 +987,10 @@
       this.deposit = ko.observable();
 
       $(document).on('click', '.store-record', function () {
+        self.date('{{ date('Y-m-d') }}');
         self.withdrawal(null);
         self.deposit(null);
+        $('#date').trigger('change');
         $('#balance-field').val(null).trigger('input');
       });
 
@@ -1028,11 +1030,11 @@
           </div>
           `;
           $('#alert-con').append(errorToast);
-          $('#balance-field').val(null);
+          $('#balance-field').val(null).trigger('input');
           return null;
         }
         //Display balance value
-        $('#balance-field').val(balance);
+        $('#balance-field').val(balance).trigger('input');
         return balance;
       }, this);
     };
