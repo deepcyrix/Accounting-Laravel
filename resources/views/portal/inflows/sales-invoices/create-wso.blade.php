@@ -13,8 +13,7 @@
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css') }}">
 <link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
 @include('_partials.solarform-style')
-{{-- froala --}}
-<link href="https://cdn.jsdelivr.net/npm/froala-editor/css/froala_editor.pkgd.min.css" rel="stylesheet" type="text/css" />
+
 <style>
   #fr-logo{
     display: none;
@@ -34,6 +33,10 @@
   .alert-container .alert{
     width: 100%;
   }
+  .ck-editor__main .ck-editor__editable{
+  height: 200px;
+}
+
 </style>
 @endsection
 
@@ -339,8 +342,8 @@
   <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/knockout-validation/2.0.4/knockout.validation.js"></script>
   {{-- <script src="{{ asset('doi/js/vendors/editor/ckeditor4-full/ckeditor.js') }}"></script> --}}
-{{-- froala --}}
-  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/froala-editor/js/froala_editor.pkgd.min.js"></script>  
+{{-- ckedito5 --}}
+<script src="https://cdn.ckeditor.com/ckeditor5/41.1.0/classic/ckeditor.js"></script>
   <script src="{{ asset('doi/js/vendors/jquery.repeater.min.js') }}"></script>
   @include('_partials.modals.customer-project-js')
 @endsection
@@ -352,8 +355,18 @@
   'module' => 'sales-invoices'
 ])
 {{-- @include('_partials.forms.fields.basic-ckeditor', ['field_id' => 'public-notes-editor']) --}}
-{{-- froala --}}
-<script src="{{asset('doi/js/scripts/forms/editor/froala.js')}}"></script>
+{{-- ckeditor5 --}}
+<script>
+  ClassicEditor
+      .create( document.querySelector( '#public-notes-editor' ),{
+        toolbar: {
+          removeItems: [ 'imageUpload','uploadImage' ]
+        }
+        } )
+      .catch( error => {
+          console.error( error );
+      } );
+</script>
 @include('_partials.jshelpers.currency-format-js')
 <script type="text/javascript">
   $(".atcselect").select2({
