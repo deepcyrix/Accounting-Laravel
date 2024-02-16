@@ -30,7 +30,6 @@
         @if($usingStatusFlags == true)
           {{-- If the model is not using status flags model --}}
           @foreach($steps as $step)
-          @dump($model->currentStatus()->name == $step['status'])
             @if($loop->first)
               <a href="#" class="step-item {{ $model->currentStatus()->name == $step['status']? 'active':'' }}" data-bs-toggle="tooltip" title="{{$step['date'] }}">
                 {{ $step['display'] }}
