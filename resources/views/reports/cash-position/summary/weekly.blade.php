@@ -18,29 +18,27 @@
   </thead>
   <tbody>
     @foreach ($bankAccounts as $ba)
-      @if ($ba->is_active)
-        <tr>
-          <th data-column="bank-account">
-            <a href="{{ route(userside().'.bank-transactions.index', encrypt($ba->id)) }}">{{ $ba->bank_filter }}</a>
-            @if($ba->latestEntry?->status != 'confirmed')
-              <span class="text-yellow">*</span>
-            @endif
-          </th>
+      <tr>
+        <th data-column="bank-account">
+          <a href="{{ route(userside().'.bank-transactions.index', encrypt($ba->id)) }}">{{ $ba->bank_filter }}</a>
+          @if($ba->latestEntry?->status != 'confirmed')
+            <span class="text-yellow">*</span>
+          @endif
+        </th>
 
-          @foreach ($dateRange as $week)
-            @php
-              $formattedWeekEnd = $week->copy()->endOfWeek()->format('Y-m-d');
-              $status = $weekBalances[$formattedWeekEnd][$ba->id]['status'];
-            @endphp
-            <td data-column="bank-ending">
-              <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
-                {{ numReport($weekBalances[$formattedWeekEnd][$ba->id]['balance']) }}
-              </span>
-            </td>
-          @endforeach
+        @foreach ($dateRange as $week)
+          @php
+            $formattedWeekEnd = $week->copy()->endOfWeek()->format('Y-m-d');
+            $status = $weekBalances[$formattedWeekEnd][$ba->id]['status'];
+          @endphp
+          <td data-column="bank-ending">
+            <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
+              {{ numReport($weekBalances[$formattedWeekEnd][$ba->id]['balance']) }}
+            </span>
+          </td>
+        @endforeach
 
-        </tr>
-      @endif
+      </tr>
     @endforeach
   </tbody>
   <tfoot>

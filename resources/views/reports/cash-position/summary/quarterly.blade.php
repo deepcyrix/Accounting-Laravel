@@ -21,29 +21,27 @@
   </thead>
   <tbody>
     @foreach ($bankAccounts as $ba)
-      @if ($ba->is_active)
-        <tr>
-          <th data-column="bank-account">
-            <a href="{{ route(userside().'.bank-transactions.index', encrypt($ba->id)) }}">{{ $ba->bank_filter }}</a>
-            @if($ba->latestEntry?->status != 'confirmed')
-              <span class="text-yellow">*</span>
-            @endif
-          </th>
+      <tr>
+        <th data-column="bank-account">
+          <a href="{{ route(userside().'.bank-transactions.index', encrypt($ba->id)) }}">{{ $ba->bank_filter }}</a>
+          @if($ba->latestEntry?->status != 'confirmed')
+            <span class="text-yellow">*</span>
+          @endif
+        </th>
 
-          @foreach ($dateRange as $quarter)
-            @php
-              $formattedQuarterEnd = $quarter->copy()->endOfQuarter()->format('Y-m-d');
-              $status = $quarterBalances[$formattedQuarterEnd][$ba->id]['status'];
-            @endphp
-            <td data-column="bank-ending">
-              <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
-                {{ numReport($quarterBalances[$formattedQuarterEnd][$ba->id]['balance']) }}
-              </span>
-            </td>
-          @endforeach
+        @foreach ($dateRange as $quarter)
+          @php
+            $formattedQuarterEnd = $quarter->copy()->endOfQuarter()->format('Y-m-d');
+            $status = $quarterBalances[$formattedQuarterEnd][$ba->id]['status'];
+          @endphp
+          <td data-column="bank-ending">
+            <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
+              {{ numReport($quarterBalances[$formattedQuarterEnd][$ba->id]['balance']) }}
+            </span>
+          </td>
+        @endforeach
 
-        </tr>
-      @endif
+      </tr>
     @endforeach
   </tbody>
   <tfoot>

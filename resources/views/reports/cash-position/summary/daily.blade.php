@@ -14,7 +14,6 @@
   </thead>
   <tbody>
     @foreach ($bankAccounts as $ba)
-      @if ($ba->is_active)
         <tr>
           <th data-column="bank-account">
             <a href="{{ route(userside().'.bank-transactions.index', encrypt($ba->id)) }}">{{ $ba->bank_filter }}</a>
@@ -34,9 +33,7 @@
               </span>
             </td>
           @endforeach
-
         </tr>
-      @endif
     @endforeach
   </tbody>
   <tfoot>
