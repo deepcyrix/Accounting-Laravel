@@ -76,12 +76,15 @@ class OrgRoleManagementController extends Controller
         $user = User::with('roles')->find($id);
         $roles = [];
         foreach ($user->organizations as $org) {
+            $orgId = $org->id;
             setPermissionsTeamId($org->id);
-            $roles = $user->organizations->pluck('id')->flatMap(function ($orgId) use ($user) {
-                setPermissionsTeamId($orgId);
+             // Get roles for this organization and attach organization ID to each role
+            $orgRoles = $user->roles()->pluck('id')->map(function($roleId) use ($orgId) {
+                return [$roleId, $orgId];
+            })->all();
 
-                return $user->roles()->pluck('id');
-            });
+            // Merge roles for this organization with existing roles
+            $roles = array_merge($roles, $orgRoles);
         }
         //$roles = $user->roles()->pluck('id');
         $organizations = $user->organizations->pluck('id');
@@ -90,10 +93,12 @@ class OrgRoleManagementController extends Controller
             $organizations->push(0);
         }
         if (empty($roles)) {
-            $roles = $user->roles->pluck('id');
-            $organizations = [0];
+            // $roles = $user->roles->pluck('id');
+            foreach ($user->roles as $role) {
+                $roles[$role->active_organization_id][] = [$role->id, $role->active_organization_id];
+            }
+            // $organizations = [0];
         }
-
         return response()->json([
             'user' => $user,
             'roles' => $roles,
@@ -106,18 +111,25 @@ class OrgRoleManagementController extends Controller
         $user = User::find($id);
         $this->authorize('update', $user);
 
-        $exrole = $user->getRoleNames();
-        if ($exrole == $request->roles) {
-        } else {
-            $user->roles()->detach();
-            foreach ($request->roles as $role) {
-                $role = Role::find($role);
-                setPermissionsTeamId($role->active_organization_id);
-                if (empty($role->active_organization_id)) {
-                    setPermissionsTeamId(1);
+        foreach ($request->organizations as $organization) {
+            $exroles = $user->getRoleNames(); // Assuming getRoleNames() returns an array of role names
+            setPermissionsTeamId($organization ?? 1);
+            
+            // Check if there are roles selected
+            if (!empty($request->roles)) {
+                // Check if roles need to be reassigned
+                if ($exroles->toArray() !== $request->roles) {
+                    $user->roles()->detach();
+                    foreach ($request->roles as $roleArray) {
+                        $rolex = explode(',', $roleArray);
+                        $role = Role::find($rolex[0]);
+                        dd($rolex,$roleArray);
+                        if ($role && $role->active_organization_id == $rolex[1]) {
+                            $user->assignRole($role->name);
+                            setPermissionsTeamId($user->active_organization_id);
+                        }
+                    }
                 }
-                $user->assignRole($role->name);
-                setPermissionsTeamId($user->active_organization_id);
             }
         }
         $user->organizations()->detach();
