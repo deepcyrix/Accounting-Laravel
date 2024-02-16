@@ -90,7 +90,7 @@
         errorMessage += ' <br>Vendor Address is missing.';
       }
 
-      flashAlert(`${errorMessage}, 'Notice!'`, 'warning');
+      // flashAlert(`${errorMessage}, 'Notice!'`, 'warning');
     }
   }
 
