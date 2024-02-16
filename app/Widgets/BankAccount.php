@@ -36,30 +36,30 @@ class BankAccount extends AbstractBaseWidget
             [
                 'icon' => 'ti-file-text',
                 'iconbg' => 'bg-blue-lt',
-                'header' => 'Total Entries',
+                'header' => 'Total Accounts',
                 'content' => $this->formatNumber($totalAmt, $currencySymbol),
-                'subheader' => "{$totalCount} entries",
+                'subheader' => "$totalCount account" . ($totalCount > 1 ? 's' : ''),
             ],
             [
                 'icon' => 'ti-square-check',
                 'iconbg' => 'bg-lime-lt',
                 'header' => 'Active',
                 'content' => $this->formatNumber($activeAmt, $currencySymbol),
-                'subheader' => "{$activeCount} entries",
+                'subheader' => "$activeCount account" . ($activeCount > 1 ? 's' : ''),
             ],
             [
                 'icon' => 'ti-zzz',
                 'iconbg' => 'bg-muted-lt',
                 'header' => 'Inactive',
                 'content' => $this->formatNumber($inactiveAmt, $currencySymbol),
-                'subheader' => "{$inactiveCount} entries",
+                'subheader' => "$inactiveCount account" . ($inactiveCount > 1 ? 's' : ''),
             ],
             [
                 'icon' => 'ti-circle-off',
                 'iconbg' => 'bg-danger-lt',
                 'header' => 'Closed',
                 'content' => $this->formatNumber($closedAmt, $currencySymbol),
-                'subheader' => "{$closedCount} entries",
+                'subheader' => "$closedCount account" . ($closedCount > 1 ? 's' : ''),
             ],
         ]);
 
