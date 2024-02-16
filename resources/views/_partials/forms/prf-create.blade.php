@@ -2,7 +2,7 @@
   <div class="card border-0 mb-3">
     <div class="card-body row m-1">
       <label class="form-label">Create Payment Request</label>
-      <form id="create-prf-form" target="_blank" action="{{ route($side .'.payment-requests.create') }}" method="GET">
+      <form id="create-prf-form" action="{{ route($side .'.payment-requests.create') }}" method="GET">
         @csrf
         <input type="hidden" name="caid" value="{{ $cipher }}" readonly>
         <input type="hidden" name="model_type" value="{{ isset($model_type) ? $model_type : '' }}" readonly>

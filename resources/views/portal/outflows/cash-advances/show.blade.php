@@ -289,7 +289,7 @@
           @include('_particles.outflows-cta.ca-draft', ['side' => 'portal'])
         @endif
 
-        @if($advanceEntry->status == 'liquidated')
+        @if($advanceEntry->liquidations()->whereNotNull('actual_amt')->count() > 0)
           <div class="card border-0 mb-3">
             <div class="card-body row m-1">
               <label class="form-label">For CALF Closing Requirements</label>
@@ -353,7 +353,7 @@
           ])
         @endif
 
-        @if($advanceEntry->status == 'liquidated')
+        @if($advanceEntry->liquidations()->whereNotNull('actual_amt')->count() > 0)
           @include('_partials.forms.cash-end', ['ca' => $advanceEntry, 'type' => 'ca', 'side' => 'portal'])
         @endif
 

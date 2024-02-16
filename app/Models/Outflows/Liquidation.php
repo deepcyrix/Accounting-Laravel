@@ -57,8 +57,18 @@ class Liquidation extends Model
         parent::boot();
 
         static::creating(function ($model) {
-            $num = self::withTrashed()->where('cash_advance_id', $model->cash_advance_id)->whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
-            $model->code = 'LQ' . $model->cash_advance_id . str_pad($num, 3, '0', STR_PAD_LEFT);
+            $baseCode = 'LQ' . $model->cash_advance_id;
+            $num = self::withTrashed()->where('cash_advance_id', $model->cash_advance_id)
+                ->whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
+            $code = $baseCode . str_pad($num, 3, '0', STR_PAD_LEFT);
+
+            // Check if the generated code already exists
+            while (self::where('code', $code)->exists()) {
+                $num++;
+                $code = $baseCode . str_pad($num, 3, '0', STR_PAD_LEFT);
+            }
+
+            $model->code = $code;
         });
     }
 }

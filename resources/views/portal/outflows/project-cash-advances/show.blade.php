@@ -293,7 +293,7 @@
             @include('_particles.outflows-cta.pca-draft', ['side' => 'portal'])
           @endif
 
-          @if($advanceEntry->status == 'liquidated')
+        @if($advanceEntry->liquidations()->whereNotNull('actual_amt')->count() > 0)
             <div class="card border-0 mb-3">
               <div class="card-body row m-1">
                 <label class="form-label">For CALF Closing Requirements</label>
@@ -310,36 +310,7 @@
           @if($advanceEntry->status == 'liquidated' && $advanceEntry->paymentRequest && $advanceEntry->paymentRequest->status == 'Closed' && $advanceEntry->liquidations->whereNotNull('actual_amt')->count() > 0)
             @if($advanceEntry->reimbursement || $advanceEntry->cashReturn || $advanceEntry->variance_value == 0)
               @include('_partials.forms.approve-entry', [
-                'url' => route('portal.project-cash-advances.approve', $cipher)
-              ])
-            @endif
-          @else
-            @if($advanceEntry->status == 'uploaded')
-              <div class="card border-0 mb-3">
-                <div class="card-body row m-1">
-                  <label class="form-label">For Liquidation Requirements</label>
-                  @if($advanceEntry->paymentRequest)
-                    @include('_partials.displays.span-check', ['log' => 'Payment Request exists'])
-                    @if($advanceEntry->paymentRequest->status != 'Closed')
-                      @include('_partials.displays.span-x', ['log' => 'Payment Request is not yet closed'])
-                      @include('_particles.outflows-cta.ca-switcher', ['ca' => $advanceEntry])
-                    @else
-                      @include('_partials.displays.span-check', ['log' => 'Payment Request is closed'])
-                      @include('_particles.outflows-cta.ca-switcher', ['ca' => $advanceEntry])
-                    @endif
-                  @else
-                    @include('_partials.displays.span-x', ['log' => 'Payment Request does not exist'])
-                  @endif
-                </div>
-              </div>
-            @endif
-          @endif
-
-<<<<<<< Updated upstream
-            @if($advanceEntry->status == 'liquidated' && $advanceEntry->paymentRequest && $advanceEntry->paymentRequest->status == 'Closed' && $advanceEntry->liquidations->whereNotNull('actual_amt')->count() > 0)
-              @if($advanceEntry->reimbursement || $advanceEntry->cashReturn || $advanceEntry->variance_value == 0)
-                @include('_partials.forms.approve-entry', [
-                  'url' => route('portal.project-cash-advances.approve', $cipher)
+              'url' => route('portal.project-cash-advances.approve', $cipher)
                 ])
               @endif
             @else
@@ -386,7 +357,7 @@
               ])
             @endif
 
-            @if($advanceEntry->status == 'liquidated')
+            @if($advanceEntry->liquidations()->whereNotNull('actual_amt')->count() > 0)
               @include('_partials.forms.cash-end', ['ca' => $advanceEntry, 'type' => 'pca' , 'side' => 'portal'])
             @endif
 
@@ -408,66 +379,12 @@
             @include('_partials.multiple-uploads', [
               'folder' => 'Outflows',
               'model' => $advanceEntry
-=======
-          @if($advanceEntry->payment_request_id)
-            @include('_particles.related-prf', [
-              'side' => 'portal',
-              'pr' => $advanceEntry->paymentRequest
->>>>>>> Stashed changes
             ])
-          @else
-            @if($advanceEntry->status == 'uploaded')
-              @include('_partials.forms.prf-create', [
-                'entry' => $advanceEntry,
-                'side' => 'portal',
-                'model_type' => encrypt("ProjectCashAdvance")
-              ])
-            @endif
-          @endif
 
-<<<<<<< Updated upstream
-            @can('print project-cash-advances')
+        @can('print project-cash-advances')
               @include('_particles.print-doc', ['tgi' => true])
             @endcan
-            @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Project Cash Advance'])
-          </div>
-=======
-          @if($advanceEntry->status == 'submitted')
-            @include('_partials.forms.file-upload', [
-              'url' => route('portal.project-cash-advances.upload', $cipher),
-              'entity' => 'Project Cash Advance'
-            ])
-          @endif
-
-          @if($advanceEntry->status == 'liquidated')
-            @include('_partials.forms.cash-end', ['ca' => $advanceEntry, 'type' => 'pca' , 'side' => 'portal'])
-          @endif
-
-          @if($advanceEntry->status == 'uploaded')
-            @if($advanceEntry->creator_id == auser()->id)
-              @if($advanceEntry->paymentRequest && $advanceEntry->paymentRequest->status == 'Closed')
-              <div class="card border-0 mb-3">
-                <div class="card-body row m-1">
-                  <div class="d-grid gap-2">
-                    <a id="attach-liquidation-link" href="{{ route('portal.project-cash-advances.liquidize', $cipher) }}" class="btn btn-outline-primary mb-1"><i class="ti ti-layout-grid-add icon"></i> <span>{{ $advanceEntry->status == 'liquidated'? 'Edit':'Attach' }} Liquidation</span>
-                    </a>
-                  </div>
-                </div>
-              </div>
-            @endif
-          @endif
-          @endif
-
-          @include('_partials.multiple-uploads', [
-            'folder' => 'Outflows',
-            'model' => $advanceEntry
-          ])
-
-          @can('print project-cash-advances')
-            @include('_particles.print-doc')
-          @endcan
-          @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Project Cash Advance'])
->>>>>>> Stashed changes
+        @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Project Cash Advance'])
         </div>
       </div>
   </div>
