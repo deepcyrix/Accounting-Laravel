@@ -14,6 +14,7 @@
           <th class="dtheader">@sortablelink('purpose')<x-sorter/></th>
           <th class="dtheader">@sortablelink('received_date','Received Date')<x-sorter/></th>
           <th class="dtheader text-center">@sortablelink('created_at', 'Created At')<x-sorter /></th>
+          <th class="dtheader text-center">Created By</th>
           <th class="dtheader text-center">Actions</th>
         </tr>
       </thead>
@@ -66,6 +67,7 @@
             {{ date('M d, Y', strtotime($item->received_date)) }}
           </td>
           <td class="text-center">{{ $item->created_at?->diffForHumans() }}</td>
+          <td class="text-center">{{ $item->creator_id == auser()->id ? 'You' : $item->creator?->full_name }}</td>
           <td class="text-center">
             @if(!$item->deleted_at)
             <!-- Start of Index Actions -->

@@ -14,6 +14,7 @@
           <th class="dtheader text-end">@sortablelink('expected_amt', 'Expected Amount(PHP)')<x-sorter/></th>
           <th class="dtheader text-end">@sortablelink('received_date','Received Date')<x-sorter/></th>
           <th class="dtheader text-center">@sortablelink('created_at', 'Created At')<x-sorter /></th>
+          <th class="dtheader text-center">Created By</th>
           <th class="dtheader text-center">Actions</th>
         </tr>
       </thead>
@@ -63,6 +64,7 @@
             {{ $record->received_date? date('M d, Y', strtotime($record->received_date)) : '-'  }}
           </td>
           <td class="text-center">{{ $record->created_at?->diffForHumans() }}</td>
+          <td class="text-center">{{ $record->creator_id == auser()->id ? 'You' : $record->creator?->full_name }}</td>
           <td class="text-center">
             @if(!$record->deleted_at)
             <!-- Start of Index Actions -->
