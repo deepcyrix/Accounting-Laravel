@@ -69,7 +69,7 @@ class BaseLiquidationController extends Controller
             $advanceEntry->variance = 'over';
         }
         $advanceEntry->variance_value = floatval($advanceEntry->budget_amt) - floatval($request->ca_actual_amt);
-        $advanceEntry->status = 'liquidated';
+        // $advanceEntry->status = 'liquidated';
         $advanceEntry->save();
 
         $advanceField = $this->getCashAdvanceField();

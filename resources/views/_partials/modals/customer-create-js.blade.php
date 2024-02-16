@@ -61,7 +61,7 @@
         errorMessage += ' <br>Customer Address is missing.';
       }
 
-      flashAlert(`${errorMessage}, 'Notice!'`);
+      // flashAlert(`${errorMessage}, 'Notice!'`);
     }
   }
 

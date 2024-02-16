@@ -38,7 +38,7 @@
     function initializeRepeaterInputs($repeaterContainer) {
         $repeaterContainer.find('.maskedInput').each(function(index) {
             var uniqueId = 'input_' + index + '_' + Date.now(); // Generating a unique ID
-            var $input = $(this);   
+            var $input = $(this);
 
             $input.attr('id', uniqueId);
 
@@ -75,7 +75,6 @@
     // Apply formatting to automated readonly inputs
     $('.repeater .maskedInput[readonly]').each(function() {
         $('.maskedInput').on('change', function(){
-            console.log($(this).val())
             updateDisplayedCost($(this))
         })
     });
