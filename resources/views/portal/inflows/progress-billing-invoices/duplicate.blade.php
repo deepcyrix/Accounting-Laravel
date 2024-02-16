@@ -392,7 +392,7 @@
   ClassicEditor
       .create( document.querySelector( '#public-notes-editor' ),{
         toolbar: {
-          removeItems: [ 'imageUpload','uploadImage' ]
+          removeItems: [ 'imageUpload','uploadImage','mediaEmbed','insertTable','heading' ]
         }
         } )
       .catch( error => {
