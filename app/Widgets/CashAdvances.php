@@ -72,8 +72,8 @@ class CashAdvances extends AbstractBaseWidget
                 'icon' => 'ti-file-dots',
                 'iconbg' => 'bg-orange-lt',
                 'header' => 'Pending Liquidation',
-                'content' => $this->formatNumber($liquidatedAmt),
-                'subheader' => "{$liquidatedCount} entries",
+                'content' => $this->formatNumber($uploadedAmt),
+                'subheader' => "{$uploadedCount} entries",
             ],
             [
                 'icon' => 'ti-file-like',
