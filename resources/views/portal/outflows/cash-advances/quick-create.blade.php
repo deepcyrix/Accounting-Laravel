@@ -107,7 +107,6 @@
           @include('_partials.danger-alert')
           @include('_partials.info-alert')
         </div>
-
         @include('_partials.form-group-buttons', [
           'submitText' => 'Save for Printing',
           'submitIcon' => 'printer'
