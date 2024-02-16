@@ -5,6 +5,7 @@ namespace App\Models\Funds;
 use App\Models\MediaFile;
 use App\Models\Organization;
 use App\Models\Scopes\Searchable;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Kyslik\ColumnSortable\Sortable;
@@ -30,6 +31,7 @@ class FundTransaction extends Model
         'fund_account_id',
         'source_doc',
         'transaction_status_id',
+        'creator_id',
     ];
 
     protected $searchableFields = ['*'];
@@ -148,6 +150,11 @@ class FundTransaction extends Model
     public function attachments()
     {
         return $this->morphMany(MediaFile::class, 'mediable');
+    }
+
+    public function creator()
+    {
+        return $this->belongsTo(User::class, 'creator_id');
     }
 
     public function scopeTodate($query, $date)

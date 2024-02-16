@@ -10,6 +10,7 @@
           <th class="dtheader text-end">@sortablelink('amount', 'Amount(PHP)')<x-sorter/></th>
           <th class="dtheader text-center">@sortablelink('date')<x-sorter/></th>
           <th class="dtheader text-center">@sortablelink('created_at', 'Created At')<x-sorter/></th>
+          <th class="dtheader text-center">Created By</th>
           <th class="dtheader text-center">Actions</th>
         </tr>
       </thead>
@@ -56,6 +57,7 @@
             {{  date('M d, Y', strtotime($jo->date))  }}
           </td>
           <td class="text-center">{{ $jo->created_at?->diffForHumans() }}</td>
+          <td class="text-center">{{ $jo->creator_id == auser()->id ? 'You' : $jo->creator?->full_name }}</td>
           <td class="text-center">
             @if(!$jo->deleted_at)
             <!-- Start of Index Actions -->

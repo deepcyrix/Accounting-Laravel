@@ -19,6 +19,7 @@
         <th style="background: #fff; color: #206bc4;" class="text-end">VAT Input</th>
         <th style="background: #fff; color: #206bc4;" class="text-end">VAT Output</th>
         <th style="background: #fff; color: #206bc4;">Created At</th>
+        <th style="background: #fff; color: #206bc4;">Created By</th>
         <th style="background: #fff; color: #206bc4;">Action</th>
       </tr>
     </thead>
@@ -83,6 +84,7 @@
           <td class="text-end">{{ format2Dec($item->vat_input) }}</td>
           <td class="text-end">{{ format2Dec($item->vat_output) }}</td>
           <td>{{ $item->created_at?->diffForHumans() }}</td>
+          <td>{{ $item->creator_id == auser()->id ? 'You' : $item->creator?->full_name }}</td>
           <td>
             @can('update bank-transactions')
             <span class="text-nowrap">

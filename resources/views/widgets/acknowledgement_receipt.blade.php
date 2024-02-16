@@ -84,7 +84,7 @@
   </div>
 </div>
 
-@section('page-scripts')
+@push('scripts')
 <script>
   $(document).ready(function(){
     var numberWidgets = $('#si-widgets [id^="card-widget"]').length;
@@ -95,4 +95,4 @@
     }
   })
 </script>
-@endsection
+@endpush

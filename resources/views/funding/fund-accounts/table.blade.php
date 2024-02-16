@@ -12,6 +12,7 @@
           <th class="dtheader text-center ">@sortablelink('currency_id', 'Currency')<x-sorter/></th>
           <th class="dtheader text-end">Balance</th>
           <th class="dtheader text-center">@sortablelink('created_at', 'Created At')<x-sorter /></th>
+          <th class="dtheader text-center">Created By</th>
           <th class="dtheader text-center">Actions</th>
         </tr>
       </thead>
@@ -41,6 +42,7 @@
           <td style="max-width: 300px;" class="text-center">{{ $record->currency->name }}</td>
           <td class="text-end"><a href="{{ route(userside(). '.fund-transactions.index', encrypt($record->id)) }}">{{ decimy($record->latest_entry?->balance) }}</a></td>
           <td class="text-center">{{ $record->created_at?->diffForHumans() }}</td>
+          <td class="text-center">{{ $record->creator_id == auser()->id ? 'You' : $record->creator?->full_name }}</td>
           <td class="text-center">
             @if(!$record->deleted_at)
             <!-- Start of Index Actions -->

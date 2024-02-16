@@ -13,6 +13,7 @@
           <th class="dtheader text-center">@sortablelink('due_date','Invoice Date')<x-sorter /></th>
           <th class="dtheader text-center">@sortablelink('due_date','Due Date')<x-sorter/></th>
           <th class="dtheader text-center">@sortablelink('created_at', 'Created At')<x-sorter/></th>
+          <th class="dtheader text-center">Created By</th>
           <th class="dtheader text-center">Actions</th>
         </tr>
       </thead>
@@ -68,6 +69,7 @@
             {{ date('M d, Y', strtotime($item->due_date)) }}
           </td>
           <td class="text-center">{{ $item->created_at?->diffForHumans() }}</td>
+          <td class="text-center">{{ $item->creator_id == auser()->id ? 'You' : $item->creator?->full_name }}</td>
           <td class="text-center">
             @if(!$item->deleted_at)
             <!-- Start of Index Actions -->
