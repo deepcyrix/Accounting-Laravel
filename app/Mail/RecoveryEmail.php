@@ -28,6 +28,6 @@ class RecoveryEmail extends Mailable
      */
     public function build()
     {
-        return $this->view('emails.recover')->with('details', $this->details);
+        return $this->view('emails.simple-recover')->with('details', $this->details);
     }
 }

@@ -74,7 +74,7 @@ class CustomResetPasswordNotification extends Notification
      */
     protected function buildMailMessage($url)
     {
-        return (new MailMessage)->view('emails.reset-password', ['url' => $url])
+        return (new MailMessage)->view('emails.simple-reset-password', ['url' => $url])
             ->subject(Lang::get('Reset Password'));
     }
 
