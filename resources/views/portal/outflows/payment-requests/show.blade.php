@@ -26,7 +26,8 @@
       <!-- statuses -->
       <div class="row">
         <div class="col-12 text-center px-2">
-          @include('_partials.steps', ['statuses' => $statuses, 'model' => $pr])
+          {{-- @include('_partials.steps', ['statuses' => $statuses, 'model' => $pr]) --}}
+          @include('_partials.displays.activity-steps', ['steps' => $steps, 'model' => $pr, 'usingStatusFlags' => true])
         </div>
       </div>
       <!-- /statuses -->
