@@ -375,12 +375,15 @@
   ClassicEditor
       .create( document.querySelector( '#public-notes-editor' ),{
         toolbar: {
-          removeItems: [ 'imageUpload','uploadImage' ]
+          removeItems: [ 'imageUpload','uploadImage','mediaEmbed','insertTable','heading' ]
         }
         } )
-      .catch( error => {
-          console.error( error );
-      } );
+        // .then( editor => {
+        // console.log( Array.from( editor.ui.componentFactory.names() ) );
+        // } )
+        .catch( error => {
+            console.error( error );
+        } );
 </script>
 @include('_partials.jshelpers.currency-format-js')
 @include('_partials.amount-masking-js')
