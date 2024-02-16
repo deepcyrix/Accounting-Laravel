@@ -212,10 +212,12 @@ class BankTransactionController extends Controller
             }
         }
 
-        ConversionRate::query()->updateOrCreate(
-            ['date' => $bt->formattedDate],
-            ['amount' => $request->conversion_rate]
-        );
+        if($request->conversion_rate) {
+            ConversionRate::query()->updateOrCreate(
+                ['date' => $bt->formattedDate],
+                ['amount' => $request->conversion_rate]
+            );
+        }
 
         return redirect()->back()
             ->withSuccess('Successfully Created Bank Transaction and updated bank balance for ' . date('F j, Y', strtotime($request->date)));

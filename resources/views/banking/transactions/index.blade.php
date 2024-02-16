@@ -450,7 +450,7 @@
                 </div>
                 <div class="mb-5">
                   <label class="form-label required">Conversion Rate</label>
-                  <input type="text" step="0.01" id="conversion-rate-field" class="maskedInput form-control" placeholder="Conversion Rate" data-hidden-input="conversion_rate" required>
+                  <input type="text" step="0.01" id="conversion-rate-field" class="maskedInput form-control" placeholder="Conversion Rate" data-hidden-input="conversion_rate">
                   <input type="hidden" id="conversion_rate" name="conversion_rate" />
                   @include('_partials.validation', [
                     'invalid' => 'enter conversion rate'
