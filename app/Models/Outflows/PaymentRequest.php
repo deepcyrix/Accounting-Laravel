@@ -189,6 +189,11 @@ class PaymentRequest extends Model
         return $this->statusFlags()->latest('id')->first();
     }
 
+    public function getStatus($name)
+    {
+        return $this->statusFlags()->where('name', $name)->first();
+    }
+
     public function taxCode()
     {
         return $this->belongsTo(TaxCode::class);

@@ -324,6 +324,18 @@ class PaymentRequestController extends Controller
                     ->typeWide($this->kbModulePlural)->get()->sortBy('level');
             }
             $statuses = listStatuses('prf', $pr);
+            $steps = [
+                ['status' => 'Draft', 'date' => humanify($pr->getStatus('Draft')), 'display' => 'Draft'],
+                ['status' => 'For Printing', 'date' => humanify($pr->getStatus('For Printing')), 'display' => 'For Approval'],
+                ['status' => 'Approved/Uploaded PDF', 'date' => humanify($pr->getStatus('Approved/Uploaded PDF')), 'display' => 'Approved'],
+                ['status' => 'Closed', 'date' => humanify($pr->getStatus('Closed')), 'display' => 'Closed'],
+            ];
+
+            if(auser()->type == 'deepend') {
+                $steps[] = ['status' => 'Document Reviewed', 'date' => humanify($pr->getStatus('Document Reviewed')), 'display' => 'Doc reviewed'];
+                $steps[] = ['status' => 'EWT File Uploaded', 'date' => humanify($pr->getStatus('EWT File Uploaded')), 'display' => 'With EWT File'];
+            }
+
             $activities = Activity::where('subject_type', $this->moduleClass)
                 ->where('subject_id', $pr->id)->get();
 
@@ -344,7 +356,8 @@ class PaymentRequestController extends Controller
                 'cashVouchers',
                 'checkVouchers',
                 'pettyCashVouchers',
-                'telexVouchers'
+                'telexVouchers',
+                'steps'
             ));
         } else {
             return redirect()
