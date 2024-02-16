@@ -87,7 +87,7 @@
                             </td>
                           </tr>
                           <tr>
-                            <td class="col-3 trlabel ps-2">Type of Request:<br><i>(Check the box)</i></td>
+                            <td class="col-3 trlabel ps-2">Type of Request:<br><i>(Select One)</i></td>
                             <td class="col-9 trstrong p-1" id="rtype_conf">
                               <table>
                                 <tbody>
