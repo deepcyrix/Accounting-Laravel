@@ -1013,8 +1013,6 @@
         var withdrawalValue = parseFloat((this.withdrawal() || '0').replace(/,/g, ''));
         var depositValue = parseFloat((this.deposit() || '0').replace(/,/g, ''));
 
-        console.log(withdrawalValue,depositValue,self.previousBalance());
-
         // Perform the arithmetic operation
         var balance = (self.previousBalance() - withdrawalValue + depositValue).toFixed(2);
         if(balance < 0){
@@ -1032,11 +1030,11 @@
           </div>
           `;
           $('#alert-con').append(errorToast);
-          $('#balance-field').val(null);
+          $('#balance-field').val(null).trigger('input');
           return null;
         }
         //Display balance value
-        $('#balance-field').val(balance);
+        $('#balance-field').val(balance).trigger('input');
         return balance;
       }, this);
     };
