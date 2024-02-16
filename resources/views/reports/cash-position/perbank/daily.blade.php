@@ -1,5 +1,4 @@
 
-
 @foreach($bankAccounts as $ba)
 <div class="card pb-0 mb-3 bank-card" id="bank-acc" data-bank-account-id="{{ $ba->id }}">
   <div class="mb-0 pt-3 px-3 fs-4 fw-bold"><a href="{{ route(userside().'.bank-transactions.index', encrypt($ba->id)) }}">{{ $ba->bank_filter }}</a></div>
@@ -80,7 +79,9 @@
         </div>
       </div>
     </div>
+    <div class="cash-pos-legend text-end my-2">
+      <span class="text-yellow">*Pending Bank Update</span>
+    </div>
   </div>
 </div>
-
 @endforeach

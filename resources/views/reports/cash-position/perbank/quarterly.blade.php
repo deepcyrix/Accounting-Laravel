@@ -87,6 +87,9 @@
         </div>
       </div>
     </div>
+    <div class="cash-pos-legend text-end my-2">
+      <span class="text-yellow">*Pending Bank Update</span>
+    </div>
   </div>
 </div>
 @endforeach
