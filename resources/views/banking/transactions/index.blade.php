@@ -448,14 +448,16 @@
                   <label class="form-label">VAT Output</label>
                   <input type="number" step="0.01" class="form-control" name="vat_output" placeholder="VAT Output">
                 </div>
+                @if($acct->isForeign())
                 <div class="mb-5">
-                  <label class="form-label required">Conversion Rate</label>
+                  <label class="form-label">Conversion Rate</label>
                   <input type="text" step="0.01" id="conversion-rate-field" class="maskedInput form-control" placeholder="Conversion Rate" data-hidden-input="conversion_rate">
                   <input type="hidden" id="conversion_rate" name="conversion_rate" />
                   @include('_partials.validation', [
                     'invalid' => 'enter conversion rate'
                   ])
                 </div>
+                @endif
               </div>
               <div class="modal-footer">
                 <button type="submit" class="btn btn-primary me-2">

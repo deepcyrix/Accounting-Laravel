@@ -57,6 +57,11 @@ class BankAccount extends Model
         return $this->bank?->alias . ' *****' . substr(decrypt($this->account_number), -4) . ' ' . $this->accountType?->name;
     }
 
+    public function isForeign()
+    {
+        return $this->currency_id !== 111; //PH Peso
+    }
+
     public function hasBeginningEntry()
     {
         return $this->balances()
