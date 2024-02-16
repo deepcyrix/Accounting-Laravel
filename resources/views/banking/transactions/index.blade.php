@@ -1173,7 +1173,7 @@
   <script>
     var ViewModel = function() {
       var self = this;
-      this.date = ko.observable('{{date('Y-m-d')}}');
+      this.date = ko.observable();
       this.previousBalance = ko.observable();
       this.date.subscribe(function (dateData) {
         var bank_account_id = $('#account_id').val();
@@ -1220,6 +1220,7 @@
       this.deposit = ko.observable();
 
       $(document).on('click', '.store-record', function () {
+        self.date('{{ date('Y-m-d') }}');
         self.withdrawal(null);
         self.deposit(null);
         $('#balance-field').val(null).trigger('input');

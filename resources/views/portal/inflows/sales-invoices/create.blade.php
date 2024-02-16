@@ -460,7 +460,11 @@ var ItemLine = function() {
   };
 
   self.subtotal = ko.pureComputed(function() {
-    return self.quantity() * self.unit_cost();
+    val = self.quantity() * self.unit_cost();
+    if(isNaN(val)){
+      val = 0;
+    }
+    return val;
   });
   self.breakdowns = ko.observableArray();
   // Subscribe to changes in the quantity value and update the breakdowns
@@ -542,6 +546,9 @@ var ItemTotal = function() {
           }
         });
         self.invItems(JSON.stringify(dataToSave));
+        if(isNaN(total)){
+          total = 0;
+        }
         return total;
     });
   self.discountAmt = ko.observable(0);
@@ -623,6 +630,9 @@ var ItemTotal = function() {
   self.grandTotal = ko.pureComputed(function() {
     dscnt = self.invDiscount();
     rtn = parseFloat(self.grandSubtotal()) - parseFloat(dscnt);
+    if(isNaN(rtn)){
+      rtn = 0;
+    }
     return rtn.toFixed(2);
   });
 
