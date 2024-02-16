@@ -314,7 +314,7 @@
 @section('modals')
   @include('_partials.modals.repeater-delete', [
     'msg' => 'This could be undone. But adding atleast 1 breakdown entry is required.'
-  ]) 
+  ])
   @include('_partials.modals.confirm', [
     'modalId' => 'modal-remove-repeater-item',
     'modalTitle' => 'You are about to remove this signatory',
@@ -341,7 +341,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/knockout-validation/2.0.4/knockout.validation.js"></script>
   {{-- <script src="{{ asset('doi/js/vendors/editor/ckeditor4-full/ckeditor.js') }}"></script> --}}
 {{-- ckedito5 --}}
-<script src="https://cdn.ckeditor.com/ckeditor5/41.1.0/classic/ckeditor.js"></script> 
+<script src="https://cdn.ckeditor.com/ckeditor5/41.1.0/classic/ckeditor.js"></script>
   <script src="{{ asset('doi/js/vendors/jquery.repeater.min.js') }}"></script>
   @include('_partials.service-items')
   @include('_partials.modals.customer-project-js')
@@ -707,12 +707,13 @@ var ItemTotal = function() {
         width: '100%',
       });
     }, 100);
-    var proj_id = $('#project-select').val();
-    getServiceItems(proj_id);
+    // var proj_id = $('#project-select').val();
+    // getServiceItems(proj_id);
+    getServiceItems();
   };
-  self.removeLine = function(line) { 
+  self.removeLine = function(line) {
     document.getElementById('repeater-delete').addEventListener('click', function(){
-      self.lines.remove(line) 
+      self.lines.remove(line)
     })
   };
    //Getting all the validation errors

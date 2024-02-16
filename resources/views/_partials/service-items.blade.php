@@ -1,7 +1,7 @@
 <script type="text/javascript">
   function getServiceItems(projectId, itemId) {
     $.ajax({
-      url: route('projects.serviceItems', projectId),
+      url: route('serviceItems.fetch'),
       method: 'GET',
       dataType: 'json',
       success: function (data) {
