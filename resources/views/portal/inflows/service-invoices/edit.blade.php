@@ -457,7 +457,11 @@ var ItemLine = function(invItem) {
   };
 
   self.subtotal = ko.pureComputed(function() {
-    return self.quantity() * self.unit_cost();
+    val = self.quantity() * self.unit_cost();
+    if(isNaN(val)){
+      val = 0;
+    }
+    return val;
   });
   if(invItem){
     var mappedBreak = $.map(invItem.item_breakdowns, function(item){ return new ItemBreakdown(item)});
@@ -553,6 +557,9 @@ var ItemTotal = function() {
           }
         });
         self.invItems(JSON.stringify(dataToSave));
+        if(isNaN(total)){
+          total = 0;
+        }
         return total;
     });
   self.discountAmt = ko.observable({{ $invoice->firstDiscount?->amount ?? 0}});
@@ -636,6 +643,9 @@ var ItemTotal = function() {
   self.grandTotal = ko.pureComputed(function() {
     dscnt = self.invDiscount();
     rtn = parseFloat(self.grandSubtotal()) - parseFloat(dscnt);
+    if(isNaN(rtn)){
+      rtn = 0;
+    }
     return rtn.toFixed(2);
   });
 

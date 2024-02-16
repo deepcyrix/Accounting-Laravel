@@ -956,7 +956,7 @@
   <script>
     var ViewModel = function() {
       var self = this;
-      this.date = ko.observable('{{ date('Y-m-d') }}');
+      this.date = ko.observable();
       this.previousBalance = ko.observable();
       this.date.subscribe(function (dateData) {
         var fund_account_id = $('#account_id').val();
@@ -987,8 +987,10 @@
       this.deposit = ko.observable();
 
       $(document).on('click', '.store-record', function () {
+        self.date('{{ date('Y-m-d') }}');
         self.withdrawal(null);
         self.deposit(null);
+        $('#date').trigger('change');
         $('#balance-field').val(null).trigger('input');
       });
 
@@ -1010,6 +1012,8 @@
         // Parse input values to numbers or default to 0 if they are non-numeric or empty
         var withdrawalValue = parseFloat((this.withdrawal() || '0').replace(/,/g, ''));
         var depositValue = parseFloat((this.deposit() || '0').replace(/,/g, ''));
+
+        console.log(withdrawalValue,depositValue,self.previousBalance());
 
         // Perform the arithmetic operation
         var balance = (self.previousBalance() - withdrawalValue + depositValue).toFixed(2);

@@ -183,6 +183,23 @@ class FundTransaction extends Model
 
         static::deleting(function ($model) {
             $model->attachments()->delete();
+
+            $runningEntry = FundBalance::accountWide($model->fundAccount?->id)
+                ->dateWide($model->date) //get runing entry by date
+                ->whereStatus('running')->latest()->first();
+
+            $replaceBalance = self::where('date', $model->date)
+                ->where('fund_account_id', $model->fund_account_id)
+                ->where('id', '!=', $model->id)
+                ->latest()
+                ->first();
+
+            $runningEntry->balance = $replaceBalance->balance ?? 0;
+            $runningEntry->save();
+
+            if ($runningEntry->balance == 0) {
+                $runningEntry->delete();
+            }
         });
 
         static::creating(function ($model) {
