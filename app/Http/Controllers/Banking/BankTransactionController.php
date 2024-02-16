@@ -278,10 +278,12 @@ class BankTransactionController extends Controller
         $bb->balance = $request->balance;
         $bb->save();
 
-        ConversionRate::query()->updateOrCreate(
-            ['date' => $bt->formattedDate],
-            ['amount' => $request->conversion_rate]
-        );
+        if($request->conversion_rate) {
+            ConversionRate::query()->updateOrCreate(
+                ['date' => $bt->formattedDate],
+                ['amount' => $request->conversion_rate]
+            );
+        }
 
         return redirect()
             // ->route(userside() . '.bank-transactions.index')
