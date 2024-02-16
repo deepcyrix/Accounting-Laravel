@@ -42,7 +42,7 @@
                             <td class="col-4 trlabel ps-2">Related CALF Entry:</td>
                             <td class="col-8 p-1">
                               <input type="hidden" name="cash_advance_id" value="{{ $model->id }}">
-                              <a href="{{ route('deep.cash-advances.show', encrypt($model->code)) }}" target="_blank"><i class="ti ti-external-link me-1"></i>{{ $model->code }}</a>
+                              <a href="{{ route('deep.cash-advances.show', encrypt($model->code)) }}"><i class="ti ti-external-link me-1"></i>{{ $model->code }}</a>
                             </td>
                           </tr>
                           <tr>
@@ -209,7 +209,7 @@
       </div>
 
       <div class="col-lg-3">
-        
+
         @include('_partials.form-group-buttons', [
           'submitText' => 'Save for Printing',
           'submitIcon' => 'printer'

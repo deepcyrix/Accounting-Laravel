@@ -36,7 +36,6 @@
               <div class="card-title">
                 <a href="" target="_blank">
                   {{ ucfirst($address->type) ?? '-' }}
-                  {{-- ({{ $address->is_active == true ? 'default '.$address->type : '-' }}) --}}
                   {{ $address->is_active == true ? '(default address)' : '' }}
                 </a>
               </div>

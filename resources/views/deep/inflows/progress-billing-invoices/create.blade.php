@@ -191,9 +191,6 @@
               <div class="row">
                 <div class="col-12">
                   <button type="button" class="btn btn-primary me-1" data-bind='click: addLine'>Add Item</button>
-                  {{-- <a id="service_anchor" class="d-none" href="{{ route('deep.master-lists.service-items') }}" target="_blank">
-                    <i class="ti ti-external-link"></i> Manage Service Items
-                  </a> --}}
                 </div>
               </div>
               <hr class="my-2 mx-n4" />

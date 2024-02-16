@@ -87,6 +87,8 @@ class BaseRefundController extends Controller
             }
 
             $entry->save();
+            $advanceEntry->status = 'liquidated';
+            $advanceEntry->save();
             tracelog($entry, 'added');
         }
         tracelog($advanceEntry, 'updated with cash return');

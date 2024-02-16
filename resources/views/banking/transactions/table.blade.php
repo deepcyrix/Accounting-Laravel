@@ -41,7 +41,7 @@
             @endif
             @if ($items->first()->confirmedBeb())
             <div class="mx-3">
-              <a href="#" data-beb_date="{{ $items->first()->formattedDate }}" id="unconfirmed-beb" target="_blank" class="text-green" data-bs-toggle="modal" data-bs-target="#modal-unconfirm-beb">
+              <a href="#" data-beb_date="{{ $items->first()->formattedDate }}" id="unconfirmed-beb" class="text-green" data-bs-toggle="modal" data-bs-target="#modal-unconfirm-beb">
               <i class="ti ti-circle-check"></i> Confirmed BEB
             </a>
             </div>

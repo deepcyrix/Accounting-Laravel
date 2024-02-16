@@ -172,7 +172,7 @@
                       </div>
                     </td>
                     <td>
-                      <select id="termSelect" class="form-control termSelect" 
+                      <select id="termSelect" class="form-control termSelect"
                       data-bind='value: percentage, valueUpdate: "afterkeydown", attr: { "data-item_id": id }'
                       >
                         <!-- dynamic elements -->
@@ -204,9 +204,6 @@
               <div class="row">
                 <div class="col-12">
                   <button type="button" class="btn btn-primary me-1" data-bind='click: addLine'>Add Item</button>
-                  {{-- <a id="service_anchor" class="d-none" href="{{ route('portal.master-lists.service-items') }}" target="_blank">
-                    <i class="ti ti-external-link"></i> Manage Service Items
-                  </a> --}}
                 </div>
               </div>
               <hr class="my-2 mx-n4" />
@@ -354,7 +351,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/knockout-validation/2.0.4/knockout.validation.js"></script>
   {{-- <script src="{{ asset('doi/js/vendors/editor/ckeditor4-full/ckeditor.js') }}"></script> --}}
 {{-- froala --}}
-  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/froala-editor/js/froala_editor.pkgd.min.js"></script>  
+  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/froala-editor/js/froala_editor.pkgd.min.js"></script>
   <script src="{{asset('doi/js/vendors/jquery.repeater.min.js')}}"></script>
   @include('_partials.modals.customer-project-js')
   @include('_partials.modals.project-term-js',['edit_form' => true])
