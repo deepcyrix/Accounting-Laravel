@@ -13,7 +13,6 @@ class CashAdvanceStoreRequest extends FormRequest
      */
     public function authorize()
     {
-        dd($this->all());
         return true;
     }
 
