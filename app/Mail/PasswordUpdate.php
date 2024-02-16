@@ -42,7 +42,7 @@ class PasswordUpdate extends Mailable
     public function content()
     {
         return new Content(
-            view: 'emails.update-password',
+            view: 'emails.simple-update-password',
             with: [
                 'timestamp' => $this->timestamp,
             ]
