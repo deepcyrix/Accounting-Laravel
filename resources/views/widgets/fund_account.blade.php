@@ -99,16 +99,15 @@
   @endforeach
 </div>
 
-@section('page-scripts')
+@push('scripts')
 <script>
   $(document).ready(function(){
     var numberWidgets = $('#ba-widgets [id^="card-widget"]').length;
-    console.log(numberWidgets);
     if(numberWidgets <= 4){
       $('#ba-widgets').css({
-      "margin-right": "15em", 
+      "margin-right": "15em",
       "margin-left": "15em"})
     }
   })
 </script>
-@endsection
+@endpush
