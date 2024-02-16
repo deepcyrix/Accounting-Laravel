@@ -46,7 +46,7 @@ class EmailVerify extends Mailable
     public function content()
     {
         return new Content(
-            view: 'emails.update-email-verify',
+            view: 'emails.simple-update-email-verify',
             with: [
                 'newEmail' => $this->newEmail,
                 'name' => $this->name,

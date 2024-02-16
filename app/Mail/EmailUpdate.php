@@ -46,7 +46,7 @@ class EmailUpdate extends Mailable
     public function content()
     {
         return new Content(
-            view: 'emails.update-email',
+            view: 'emails.simple-update-email',
             with: [
                 'details' => $this->details,
                 'newEmail' => $this->newEmail,

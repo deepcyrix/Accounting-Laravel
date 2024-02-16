@@ -48,7 +48,7 @@ class EmailUpdateConfirmation extends Mailable
     public function content()
     {
         return new Content(
-            view: 'emails.update-email-confirm',
+            view: 'emails.simple-update-email-confirm',
             with: [
                 'oldEmail' => $this->oldEmail,
                 'newEmail' => $this->newEmail,

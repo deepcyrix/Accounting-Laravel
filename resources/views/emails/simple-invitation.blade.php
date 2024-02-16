@@ -388,7 +388,7 @@
                                             <table class="row" cellspacing="0" cellpadding="0" style="margin-top: 2em;">
                                                 <tr>
                                                     <td valign="middle" align="right" style="">
-                                                        <img style="margin-top: 20px; height:40px !important;" src="{{ asset('/assets/email-assets/doi-logo.png') }} "alt="" srcset="">
+                                                        <img style="margin-top: 20px;" height="40" src="{{ asset('/assets/email-assets/doi-logo.png') }} "alt="" srcset="">
                                                     </td> 
                                                     <td class="col-mobile-spacer" style="width:47px"></td>                                                                  
                                                     <td class="col-mobile-spacer" style="border-left: 1px solid black; width:47px; height: 78px"></td>
