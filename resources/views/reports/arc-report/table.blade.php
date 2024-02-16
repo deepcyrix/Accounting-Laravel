@@ -33,12 +33,12 @@
         <tr>
           <td class="text-primary">
             <a class="show-record" href="{{ route('portal.projects.show', encrypt($project?->code)) }}">
-              PRJ{{ $project?->code }}
+              {{ $project?->code }}
             </a>
           </td>
           <td class="text-start">{{ strtoupper($project?->name) }}</td>
           <td class="text-start">{{ strtoupper($project?->customer?->entry) }}</td>
-          <td class="text-start">CTR{{ $project?->customer?->code }}</td>
+          <td class="text-start">{{ $project?->customer?->code }}</td>
           <td>{{ strtoupper($project?->tax_type ?? 'No info') }}</td>
           <td>
             {{ $project?->contract_date? date('M d, Y', strtotime($project?->contract_date)):'-' }}

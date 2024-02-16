@@ -25,9 +25,9 @@
           </td>
           <td class="text-primary">
             @if($pr->deleted_at)
-            PR{{ $pr->code }}
+            {{ $pr->code }}
             @else
-            <a href="{{ route('portal.payment-requests.show', encrypt($pr->code)) }}">PR{{ $pr->code }}</a>
+            <a href="{{ route('portal.payment-requests.show', encrypt($pr->code)) }}">{{ $pr->code }}</a>
             @endif
           </td>
           <td>
