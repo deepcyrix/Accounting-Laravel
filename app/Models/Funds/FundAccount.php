@@ -5,6 +5,7 @@ namespace App\Models\Funds;
 use App\Models\Currency;
 use App\Models\Organization;
 use App\Models\Scopes\Searchable;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Kyslik\ColumnSortable\Sortable;
@@ -22,6 +23,7 @@ class FundAccount extends Model
         'category',
         'purpose',
         'label',
+        'creator_id'
     ];
 
     protected $searchableFields = [
@@ -82,6 +84,11 @@ class FundAccount extends Model
     public function transactions()
     {
         return $this->hasMany(FundTransaction::class);
+    }
+
+    public function creator()
+    {
+        return $this->belongsTo(User::class, 'creator_id');
     }
 
     public function scopeDateBalance($query, $date)

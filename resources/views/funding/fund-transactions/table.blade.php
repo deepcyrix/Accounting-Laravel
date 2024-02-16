@@ -19,6 +19,7 @@
         <th style="background: #fff; color: #206bc4;">@sortablelink('vat_output', 'VAT Output') <x-sorter /></th>
         {{-- <th style="background: #fff; color: #206bc4;">Tags</th> --}}
         <th style="background: #fff; color: #206bc4;">@sortablelink('created_at', 'Created At') <x-sorter /></th>
+        <th style="background: #fff; color: #206bc4;">Created By</th>
         <th style="background: #fff; color: #206bc4;">Actions</th>
       </tr>
     </thead>
@@ -88,6 +89,7 @@
             <td>{{ $item->vat_input }}</td>
             <td>{{ $item->vat_output }}</td>
             <td>{{ $item->created_at?->diffForHumans() }}</td>
+            <td>{{ $item->creator_id == auser()->id ? 'You' : $item->creator?->full_name }}</td>
             <td>
               @can('update fund-transactions')
                 <span class="text-nowrap"><a class="me-1 edit-record" data-bs-toggle="modal" data-bs-target="#addFundTrans"
