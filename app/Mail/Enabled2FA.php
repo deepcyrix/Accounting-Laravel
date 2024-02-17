@@ -42,7 +42,7 @@ class Enabled2FA extends Mailable
     public function content()
     {
         return new Content(
-            view: 'emails.enable-2fa',
+            view: 'emails.simple-enable-2fa',
         );
     }
 

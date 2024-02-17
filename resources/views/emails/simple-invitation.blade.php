@@ -6,7 +6,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta content="telephone=no" name="format-detection" />
   <title></title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" />
   {{-- <link rel="stylesheet" href="{{ asset('/assets/icons/tabler-icons-2.20.0/webfont/tabler-icons.min.css') }}">  --}}
   <style type="text/css" data-premailer="ignore">
       @import url(https://fonts.googleapis.com/css?family=Open+Sans:300,400,500,600,700);
@@ -319,22 +318,7 @@
     .contact-info td {
       vertical-align: top;
     }
-    .maxima-logo{
-      background-size: contain;
-      background-repeat: no-repeat;
-      background-position: center;
-      width: 161px;
-      height: 50px;
-      display: block;
-    }
-    .deep-logo{
-      background-size: contain;
-      background-repeat: no-repeat;
-      background-position: center;
-      /*width: 173px;*/
-      height: 40px;
-      display: block;
-    }
+    
     
   </style>
 </head>
@@ -362,7 +346,7 @@
                                             <table class="" cellspacing="0" cellpadding="0">
                                                 <tr>
                                                     <td valign="middle" align="center">
-                                                        <img class="maxima-logo" src="{{ asset('doi/assets/branding/maxima.png') }}" alt="">
+                                                        <img style=" width: 161px; height: 50px;" src="{{ asset('doi/assets/branding/maxima.png') }}" alt="">
                                                     </td>
                                                 </tr>
                                                 </table>
@@ -404,18 +388,18 @@
                                             <table class="row" cellspacing="0" cellpadding="0" style="margin-top: 2em;">
                                                 <tr>
                                                     <td valign="middle" align="right" style="">
-                                                        <img class="deep-logo" style="margin-top: 20px" src="{{ asset('/assets/email-assets/doi-logo.png') }} "alt="" srcset="">
+                                                        <img style="margin-top: 20px;" height="40" src="{{ asset('/assets/email-assets/doi-logo.png') }} "alt="" srcset="">
                                                     </td> 
                                                     <td class="col-mobile-spacer" style="width:47px"></td>                                                                  
                                                     <td class="col-mobile-spacer" style="border-left: 1px solid black; width:47px; height: 78px"></td>
                                                     <td class="col-mobile">
                                                         <table class="contact-info">
                                                         <tr>
-                                                            <td><i class="ti ti-phone"></i></td>
+                                                            <td><img style="width:11px;height:11px;" src="{{ asset('/assets/email-assets/phone.png')}}" alt=""></td>
                                                             <td>+632 683 7565</td>
                                                         </tr>
                                                         <tr>
-                                                            <td><i class="ti ti-map-pin"></i></td>
+                                                            <td><img style="width:11px;height:11px;" src="{{ asset('/assets/email-assets/map-pin.png')}}" alt=""></td>
                                                             <td>7/F Unit B, 8 Rockwell, Hidalgo Drive,<br/>Rockwell Center, Makati City 1210</td>
                                                         </tr>
                                                         </table>
