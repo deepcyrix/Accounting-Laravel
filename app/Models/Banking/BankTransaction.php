@@ -248,11 +248,17 @@ class BankTransaction extends Model
             } else {
                 $model->level = 1;
             }
-
             $model->organization_id = auser()->active_organization_id ?? 1;
+
+            $baseCode = $model->bankAccount?->bank?->alias . substr(decrypt($model->bankAccount?->account_number), -4) . $model->bankAccount?->currency_code;
             $num = self::where('bank_account_id', $model->bank_account_id)->max('id') + 1;
-            // $num = self::where('bank_account_id', $model->bank_account_id)->whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
-            $model->code = $model->bankAccount?->bank?->alias . substr(decrypt($model->bankAccount?->account_number), -4) . $model->bankAccount?->currency_code . str_pad($num, 7, '0', STR_PAD_LEFT);
+            $code = $baseCode . str_pad($num, 7, '0', STR_PAD_LEFT);
+
+            while (self::where('code', $code)->exists()) {
+                $num++;
+                $code = $baseCode . str_pad($num, 7, '0', STR_PAD_LEFT);
+            }
+            $model->code = $code;
         });
     }
 }

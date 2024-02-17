@@ -111,8 +111,15 @@ class FundAccount extends Model
         });
 
         static::creating(function ($model) {
+            $baseCode = 'FA' . date('ymd');
             $num = self::whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
-            $model->code = 'FA' . date('ymd') . str_pad($num, 6, '0', STR_PAD_LEFT);
+            $code = $baseCode . str_pad($num, 6, '0', STR_PAD_LEFT);
+
+            while (self::where('code', $code)->exists()) {
+                $num++;
+                $code = $baseCode . str_pad($num, 6, '0', STR_PAD_LEFT);
+            }
+            $model->code = $code;
         });
     }
 }

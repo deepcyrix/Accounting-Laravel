@@ -214,10 +214,17 @@ class FundTransaction extends Model
             } else {
                 $model->level = 1;
             }
-
             $model->organization_id = auser()->active_organization_id ?? 1;
+
+            $baseCode = 'FXN' . $model->fundAccount->code;
             $num = self::whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
-            $model->code = 'FXN' . $model->fundAccount->code . str_pad($num, 7, '0', STR_PAD_LEFT);
+            $code = $baseCode . str_pad($num, 7, '0', STR_PAD_LEFT);
+
+            while (self::where('code', $code)->exists()) {
+                $num++;
+                $code = $baseCode . str_pad($num, 7, '0', STR_PAD_LEFT);
+            }
+            $model->code = $code;
         });
     }
 }

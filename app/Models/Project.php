@@ -184,10 +184,18 @@ class Project extends Model
     public static function boot()
     {
         parent::boot();
+
         static::creating(function ($model) {
-            $num = self::withTrashed()->whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
-            $model->code = 'PRJ' . date('ymd') . str_pad($num, 6, '0', STR_PAD_LEFT);
             $model->organization_id = auser() ? auser()->active_organization_id : 1;
+            $baseCode = 'PRJ' . date('ymd');
+            $num = self::withTrashed()->whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
+            $code = $baseCode . str_pad($num, 6, '0', STR_PAD_LEFT);
+
+            while (self::where('code', $code)->exists()) {
+                $num++;
+                $code = $baseCode . str_pad($num, 6, '0', STR_PAD_LEFT);
+            }
+            $model->code = $code;
         });
     }
 }

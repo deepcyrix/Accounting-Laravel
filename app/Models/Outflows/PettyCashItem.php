@@ -51,8 +51,15 @@ class PettyCashItem extends Model
         });
 
         static::creating(function ($model) {
+            $baseCode = 'PCI' . $model->petty_cash_voucher_id;
             $num = self::where('petty_cash_voucher_id', $model->petty_cash_voucher_id)->whereDate('created_at', '=', date('Y-m-d'))->count() + 1;
-            $model->code = $model->petty_cash_voucher_id . str_pad($num, 3, '0', STR_PAD_LEFT);
+            $code = $baseCode . str_pad($num, 3, '0', STR_PAD_LEFT);
+
+            while (self::where('code', $code)->exists()) {
+                $num++;
+                $code = $baseCode . str_pad($num, 3, '0', STR_PAD_LEFT);
+            }
+            $model->code = $code;
         });
     }
 }

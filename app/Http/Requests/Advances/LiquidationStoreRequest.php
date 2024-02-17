@@ -24,7 +24,7 @@ class LiquidationStoreRequest extends FormRequest
     public function rules()
     {
         $rules = [
-            'ca_code' => 'required|string',
+            'ca_code' => 'required|alpha_num',
             'ca_actual_amt' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/',
             // 'ca_budget_amt' => ['required', 'numeric', function ($attribute, $value, $fail) {
             //     if ($value > request()->checker_budget) {

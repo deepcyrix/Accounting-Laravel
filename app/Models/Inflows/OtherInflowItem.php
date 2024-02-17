@@ -44,8 +44,16 @@ class OtherInflowItem extends Model
         parent::boot();
 
         static::creating(function ($model) {
-            $num = self::withTrashed()->whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
-            $model->code = date('ymd') . str_pad($num, 6, '0', STR_PAD_LEFT);
+            $baseCode = 'OI' . $model->other_inflow_id . date('ymd');
+            $num = self::withTrashed()->where('other_inflow_id', $model->other_inflow_id)
+                ->whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
+            $code = $baseCode . str_pad($num, 3, '0', STR_PAD_LEFT);
+
+            while (self::where('code', $code)->exists()) {
+                $num++;
+                $code = $baseCode . str_pad($num, 3, '0', STR_PAD_LEFT);
+            }
+            $model->code = $code;
         });
     }
 }

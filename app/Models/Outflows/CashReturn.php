@@ -35,8 +35,15 @@ class CashReturn extends Model
         parent::boot();
 
         static::creating(function ($model) {
-            $num = self::whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
-            $model->code = 'CR' . date('ymd') . str_pad($num, 6, '0', STR_PAD_LEFT);
+            $baseCode = 'CR' . date('ymd');
+            $num = self::withTrashed()->whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
+            $code = $baseCode . str_pad($num, 6, '0', STR_PAD_LEFT);
+
+            while (self::where('code', $code)->exists()) {
+                $num++;
+                $code = $baseCode . str_pad($num, 6, '0', STR_PAD_LEFT);
+            }
+            $model->code = $code;
         });
     }
 }
