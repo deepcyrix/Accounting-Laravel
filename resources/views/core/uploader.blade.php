@@ -190,6 +190,12 @@
       });
       this.on("complete", function (file, response) {
         $('#'+file.upload.uuid).html('');
+        let alert = document.getElementById("alert-success")
+        alert.classList.remove("d-none");
+        document.getElementById("success-msg").innerHTML = 'Successfully Upload'
+        setTimeout(function() {
+          alert.classList.add('fade-out');
+        }, 1100);
       });
       this.on("error", function(file, errorMessage) {
             // Remove the file from the Dropzone instance
