@@ -10,8 +10,11 @@ use App\Models\Funds\Custodian;
 use App\Models\Funds\FundAccount;
 use App\Models\Funds\FundBalance;
 use App\Models\Funds\FundTransaction;
+use App\Models\User;
+use App\Notifications\ModuleCreateNotification;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Notification;
 
 class FundAccountController extends Controller
 {
@@ -74,6 +77,15 @@ class FundAccountController extends Controller
                 'status' => 'beginning',
                 'remarks' => 'beginning balance',
             ]);
+
+
+        $users= User::query()->whereHas('organizations', function ($q) {
+            $q->where('organizations.id', '=', auser()->active_organization_id);
+        })->with(['roles', 'permissions'])->get();
+        $users->reject(function ($user) {
+            return $user->hasPermissionTo('list fund-accounts');
+        });
+        Notification::send($users, new ModuleCreateNotification($fa));
 
         return redirect()->route(userside() . '.fund-transactions.index')
             ->withSuccess('Successfully Created Fund Account');

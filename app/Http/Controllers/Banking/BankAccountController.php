@@ -12,8 +12,11 @@ use App\Models\Banking\BankBalance;
 use App\Models\Banking\BankStatement;
 use App\Models\Banking\BankTransaction;
 use App\Models\Currency;
+use App\Models\User;
+use App\Notifications\ModuleCreateNotification;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Notification;
 
 class BankAccountController extends Controller
 {
@@ -79,6 +82,14 @@ class BankAccountController extends Controller
                 'status' => 'beginning',
                 'remarks' => 'beginning balance',
             ]);
+
+        $users= User::query()->whereHas('organizations', function ($q) {
+            $q->where('organizations.id', '=', auser()->active_organization_id);
+        })->with(['roles', 'permissions'])->get();
+        $users->reject(function ($user) {
+            return $user->hasPermissionTo('list bank-accounts');
+        });
+        Notification::send($users, new ModuleCreateNotification($ba));
 
         return redirect()->route(userside() . '.bank-transactions.index')
             ->withSuccess('Successfully Created Bank Account');
