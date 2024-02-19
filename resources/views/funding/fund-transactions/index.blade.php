@@ -1017,7 +1017,7 @@
         var balance = (self.previousBalance() - withdrawalValue + depositValue).toFixed(2);
         if(balance < 0){
           var errorToast = `
-          <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
+          <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" >
               <div class="d-flex">
               <div class="me-1">
                 <i class="ti ti-alert-circle icon"></i>
@@ -1060,7 +1060,7 @@
           {
             $('#uploadFile').modal('hide');
             var errorToast = `
-            <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
+            <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" >
                 <div class="d-flex">
                 <div class="me-1">
                   <i class="ti ti-alert-circle icon"></i>
@@ -1083,7 +1083,7 @@
         this.on('maxfilesexceeded',file=>{
           $('#uploadFile').modal('hide');
           var errorToast = `
-          <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
+          <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" >
               <div class="d-flex">
               <div class="me-1">
                 <i class="ti ti-alert-circle icon"></i>

@@ -62,7 +62,7 @@ crossorigin="anonymous"></script>
 @if (count($errors) > 0)
     @foreach($errors->all() as $error)
       var errorToast = `
-           <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
+           <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" >
                 <div class="d-flex">
                 <div class="me-1">
                     <i class="ti ti-alert-circle icon"></i>
@@ -94,7 +94,7 @@ crossorigin="anonymous"></script>
 {{-- <script>
 @if ($message = session('danger'))
     var errorToast = `
-      <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
+      <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" >
             <div class="d-flex">
             <div class="me-1">
                 <i class="ti ti-alert-circle icon"></i>
@@ -285,7 +285,6 @@ Lock Screen Feature Backlog June 08, 2023
   }
 
   function flashAlert(msg, type = 'error') {
-    var Alertwidth = "100%"
     if(! ['warning', 'info', 'danger', 'error'].includes(type)) {
       throw new Error(`Type ${type} does not include on approved toast. WARNING, INFO, DANGER, ERROR`);
     }

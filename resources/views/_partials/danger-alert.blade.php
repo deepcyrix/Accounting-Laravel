@@ -1,5 +1,5 @@
 @if ($message = session('danger'))
-  <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
+  <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" >
     <div class="d-flex">
       <div class="me-1">
         <i class="ti ti-alert-circle icon"></i>

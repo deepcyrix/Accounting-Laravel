@@ -97,7 +97,7 @@
         if(file.size > (1024 * 1024 * 10)) // not more than 10mb and will remove the files
         {
           var errorToast = `
-          <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
+          <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" >
               <div class="d-flex">
               <div class="me-1">
                 <i class="ti ti-alert-circle icon"></i>
@@ -145,7 +145,7 @@
         if (emptyFields.length > 0) {
             // Display an error message or perform any desired action
             var errorToast = `
-            <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
+            <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" >
                 <div class="d-flex">
                 <div class="me-1">
                   <i class="ti ti-alert-circle icon"></i>
@@ -164,7 +164,7 @@
       });
       this.on('maxfilesexceeded',file=>{
         var errorToast = `
-        <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" style="width:448px">
+        <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" >
             <div class="d-flex">
             <div class="me-1">
               <i class="ti ti-alert-circle icon"></i>
