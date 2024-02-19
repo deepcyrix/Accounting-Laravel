@@ -89,6 +89,24 @@ return [
             ]) : [],
         ],
 
+        'mysql_testing' => [
+            'driver' => 'mysql',
+            'host' => env('DB_TEST_HOST', '127.0.0.1'),
+            'port' => env('DB_TEST_PORT', '3306'),
+            'database' => env('DB_TEST_DATABASE', 'test_maxima'),
+            'username' => env('DB_TEST_USERNAME', 'root'),
+            'password' => env('DB_TEST_PASSWORD', ''),
+        ],
+
+        'mysql2_testing' => [
+            'driver' => 'mysql',
+            'host' => env('DB_TEST_HOST_2', '127.0.0.1'),
+            'port' => env('DB_TEST_PORT_2', '3306'),
+            'database' => env('DB_TEST_DATABASE_2', 'test_primecc'),
+            'username' => env('DB_TEST_USERNAME_2', 'root'),
+            'password' => env('DB_TEST_PASSWORD_2', ''),
+        ],
+
         'pgsql' => [
             'driver' => 'pgsql',
             'url' => env('DATABASE_URL'),

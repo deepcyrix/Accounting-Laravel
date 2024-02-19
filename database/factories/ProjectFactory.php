@@ -22,11 +22,23 @@ class ProjectFactory extends Factory
     public function definition()
     {
         return [
-            'code' => $this->faker->unique->numerify(date('ymd') . '#####'),
             'name' => $this->faker->name,
-            'start' => $this->faker->date,
-            'due' => $this->faker->date,
+            'lead' => $this->faker->name,
+            'location' => $this->faker->address,
+            'category' => $this->faker->word,
+            'description' => $this->faker->sentence,
             'remarks' => $this->faker->sentence,
+            'status' => 'not-started',
+            'amount' => $this->faker->randomFloat(2, 0, 100000),
+            'exvat' => $this->faker->randomFloat(2, 0, 100000),
+            'vat' => $this->faker->randomFloat(2, 0, 100000),
+            'contract_date' => $this->faker->date(),
+            'amended_date' => $this->faker->date(),
+            'start_date' => $this->faker->date(),
+            'completion_date' => $this->faker->date(),
+            'tax_type' => $this->faker->word,
+            'sig_client' => $this->faker->name,
+            'sig_contractors' => $this->faker->name,
             'organization_id' => 1,
         ];
     }
