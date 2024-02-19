@@ -39,25 +39,30 @@ class BaseOrderController extends Controller
         $this->ucModuleSingle = singularize($this->ucModulePlural);
     }
 
-    private function getReturnPath($redirect, $isView = false)
+    protected function getKbModulePlural()
+    {
+        return $this->kbModulePlural;
+    }
+
+    protected function getReturnPath($redirect, $isView = false)
     {
         $userside = userside();
-        $moduleGroup = $isView ? "inflows.$this->kbModulePlural" : $this->kbModulePlural;
+        $moduleGroup = $isView ? "inflows.$this->getKbModulePlural()" : $this->getKbModulePlural();
 
         return "$userside.$moduleGroup.$redirect";
     }
 
-    private function getOrganization()
+    protected function getOrganization()
     {
         return auser()->organization;
     }
 
-    private function getCategory()
+    protected function getCategory()
     {
         return moduleCategory($this->kbModulePlural);
     }
 
-    private function getCategoryPolicy()
+    protected function getCategoryPolicy()
     {
         $policyMap = [
             'sales-orders' => SalesOrderPolicy::class,

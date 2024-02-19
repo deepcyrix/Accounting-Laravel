@@ -21,16 +21,23 @@ class CustomerFactory extends Factory
      */
     public function definition()
     {
-        return [
-            'organization_id' => 1,
-            'code' => $this->faker->unique->text(255),
-            // 'company_name' => $this->faker->company,
-            'first_name' => $this->faker->firstName,
-            'middle_name' => $this->faker->optional($weight = 0.5, $default = null)->lastName,
-            'last_name' => $this->faker->lastName,
-            'tin' => $this->faker->optional($weight = 0.5, $default = null)->numerify('#########'),
-            'is_active' => $this->faker->boolean(80),
-            'contact_num' => $this->faker->phoneNumber,
-        ];
+        $isCorporate = $this->faker->boolean(50);
+        if ($isCorporate) {
+            return [
+                'organization_id' => 1,
+                'company_name' => $this->faker->company,
+                'is_active' => $this->faker->boolean(80),
+                'contact_num' => $this->faker->phoneNumber,
+            ];
+        } else {
+            return [
+                'organization_id' => 1,
+                'first_name' => $this->faker->firstName,
+                'middle_name' => $this->faker->optional($weight = 0.5)->lastName,
+                'last_name' => $this->faker->lastName,
+                'is_active' => $this->faker->boolean(80),
+                'contact_num' => $this->faker->phoneNumber,
+            ];
+        }
     }
 }
