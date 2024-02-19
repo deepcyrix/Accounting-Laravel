@@ -39,15 +39,10 @@ class BaseOrderController extends Controller
         $this->ucModuleSingle = singularize($this->ucModulePlural);
     }
 
-    protected function getKbModulePlural()
-    {
-        return $this->kbModulePlural;
-    }
-
     protected function getReturnPath($redirect, $isView = false)
     {
         $userside = userside();
-        $moduleGroup = $isView ? "inflows.$this->getKbModulePlural()" : $this->getKbModulePlural();
+        $moduleGroup = $isView ? "inflows.$this->kbModulePlural" : $this->kbModulePlural;
 
         return "$userside.$moduleGroup.$redirect";
     }
