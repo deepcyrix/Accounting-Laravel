@@ -56,7 +56,7 @@ class ChangeEmailNotification extends Notification
     public function toArray($notifiable)
     {
         return [
-            'type' => 'success',
+            'type' => 'reminder',
             'title'=> 'Email Changed',
             'message'=> "Email address associated with your account has been successfully changed. ",
             'link'=> route('account.profile'),

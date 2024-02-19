@@ -53,7 +53,7 @@ class ChangePasswordNotification extends Notification
     public function toArray($notifiable)
     {
         return [
-            'type' => 'success',
+            'type' => 'reminder',
             'title'=> 'Password Changed',
             'message'=> "Password associated with your account has been successfully changed.",
             'link'=> route('account.devices.index'),
