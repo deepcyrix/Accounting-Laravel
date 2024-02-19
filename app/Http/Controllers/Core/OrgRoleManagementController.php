@@ -111,29 +111,23 @@ class OrgRoleManagementController extends Controller
         $user = User::find($id);
         $this->authorize('update', $user);
 
-        foreach ($request->organizations as $organization) {
-            $exroles = $user->getRoleNames(); // Assuming getRoleNames() returns an array of role names
-            setPermissionsTeamId($organization ?? 1);
-            
-            // Check if there are roles selected
-            if (!empty($request->roles)) {
-                // Check if roles need to be reassigned
-                if ($exroles->toArray() !== $request->roles) {
-                    $user->roles()->detach();
-                    foreach ($request->roles as $roleArray) {
-                        $rolex = explode(',', $roleArray);
-                        $role = Role::find($rolex[0]);
-                        dd($rolex,$roleArray);
-                        if ($role && $role->active_organization_id == $rolex[1]) {
-                            $user->assignRole($role->name);
-                            setPermissionsTeamId($user->active_organization_id);
-                        }
-                    }
-                }
-            }
-        }
+        $exroles = $user->getRoleNames(); // Assuming getRoleNames() returns an array of role names
+
         $user->organizations()->detach();
         $user->organizations()->attach($request->organizations);
+        foreach($request->organizations as $organization){
+            setPermissionsTeamId($organization ?? 1);
+            $user->roles()->detach();
+        }
+        foreach ($request->roles as $roleArray) {
+            $rolex = explode(',', $roleArray);
+            $role = Role::find($rolex[0]);
+            if ($role && $role->active_organization_id == $rolex[1]) {
+                setPermissionsTeamId($rolex[1] ?? 1);
+                $user->assignRole($role->name);
+                setPermissionsTeamId($user->active_organization_id);
+            }
+        }
 
         session()->flash('success', 'Selected user has been updated!');
 
