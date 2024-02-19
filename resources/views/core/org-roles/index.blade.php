@@ -120,7 +120,7 @@
 
     $.get(route('core.organization-roles.edit', user_id), function (data) {
       offcanvas.find('.orgselect').val(data.organizations).trigger('change');
-      offcanvas.find('#role-select').val(data.roles).trigger('change');
+      offcanvas.find('#role-select').val(data.roles.map(role => role[0] + ',' + role[1])).trigger('change');
       offcanvas.find('#form-submit-btn').text('UPDATE');
     });
   });
@@ -160,7 +160,7 @@ var organizationRoles = {!! json_encode($organizationRoles) !!};
           // Iterate over the roles and create option elements
           roles.forEach(function(role) {
               var option = document.createElement('option');
-              option.value = role.id;
+              option.value = [role.id,orgId];
               option.text = role.name + ' (' + role.organization + ')';
               roleSelect.appendChild(option);
           });
