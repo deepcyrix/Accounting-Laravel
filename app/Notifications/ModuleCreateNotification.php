@@ -47,6 +47,7 @@ class ModuleCreateNotification extends Notification
 
         if($this->entity::class == BankAccount::class) {
             return [
+                'type' => 'announcement',
                 'title' => 'New Bank Account Added',
                 'message' => 'A new bank account has been added to the system.',
                 'link' => route(userside().'.bank-accounts.index'),
@@ -57,6 +58,7 @@ class ModuleCreateNotification extends Notification
 
         if($this->entity::class == FundAccount::class) {
             return [
+                'type' => 'announcement',
                 'title' => 'New Fund Account Added',
                 'message' => "A new {$this->entity->category} fund account has been added to the system.",
                 'link' => route(userside().'.fund-accounts.index'),
