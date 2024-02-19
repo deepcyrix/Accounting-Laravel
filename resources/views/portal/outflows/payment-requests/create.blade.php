@@ -586,6 +586,7 @@
         var total_amt = parseFloat($('#total_amt_breakdown_inp').val());
         if(total_amt > 0){
           $('#prf_status').val('submitted');
+          // $('.pritem-repeater [data-repeater-item]:first :input').prop('disabled', true);
           document.getElementById('prf-form').dispatchEvent(new Event('submit'));
         } else {
           flashAlert('Total expense amount must be greater than zero.');

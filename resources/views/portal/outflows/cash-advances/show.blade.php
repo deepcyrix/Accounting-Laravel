@@ -240,7 +240,7 @@
                         @php
                           $extension = pathinfo($atmt->attachment, PATHINFO_EXTENSION);
                           $isImage = in_array($extension, ['jpeg', 'jpg', 'png', 'gif']);
-                          $isDocument = in_array($extension, ['pdf', 'doc', 'docx']);
+                          $isDocument = in_array($extension, ['pdf', 'doc', 'docx', 'txt']);
                         @endphp
                         <form action="{{ route('portal.media-files.replacepd', $atmt->uuid) }}" method="POST" enctype="multipart/form-data" id="replacementpd-form-{{ $atmt->uuid }}" style="display:none;">
                           @csrf
@@ -413,18 +413,18 @@
     });
   </script>
 
-<script>
-  $(document).ready(function() {
-    $('#atmt-rename').on('show.bs.modal', function(e) {
-      var link = $(e.relatedTarget),
-        url = link.data('url'),
-        modal = $(this);
+  <script>
+    $(document).ready(function() {
+      $('#atmt-rename').on('show.bs.modal', function(e) {
+        var link = $(e.relatedTarget),
+          url = link.data('url'),
+          modal = $(this);
 
-        $('#rename-file-field').val(link.data('filename'));
-        $('#atmt-rename-form').attr('action', url);
+          $('#rename-file-field').val(link.data('filename'));
+          $('#atmt-rename-form').attr('action', url);
+      });
     });
-  });
-</script>
+  </script>
 
   <script>
     $('#form-submit-btn').click(function() {

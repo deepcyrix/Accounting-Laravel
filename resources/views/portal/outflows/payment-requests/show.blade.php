@@ -19,6 +19,11 @@
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/outflows.css')}}">
 @endsection
 
+@section('modals')
+  @include('_partials.modals.replacepd', ['entity' => 'Media File'])
+  @include('_partials.modals.rename')
+@endsection
+
 @section('content')
 <div class="container-fluid px-4">
   <div class="row">
@@ -317,17 +322,37 @@
               <div class="col-10">
               @foreach($pr->paymentRequestItems as $pri)
                 @if(!is_null($pri->attachments))
+                  <h3>PRF No. {{ $pr->code }}.{{ $pri->code }}
+                    <small class="no-print">
+                      <a class="me-1 repd-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-replacepd" data-uuid="{{ $pri->attachments()->first()?->uuid }}"><i class="ti ti-refresh text-danger" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Reupload"></i>
+                      </a>
+                      <a class="me-1 rename-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#atmt-rename" data-url="{{ route('portal.media-files.rename', $pri->attachments()->first()?->uuid) }}" data-filename="{{ $pri->attachments()->first()?->name }}"><i class="ti ti-edit text-danger" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Rename Filename"></i>
+                      </a>
+                    </small>
+                  </h3>
                   @php
-                    $extension = pathinfo($pri->attachments()->first()->name, PATHINFO_EXTENSION);
+                    $extension = pathinfo($pri->attachments()->first()->attachment, PATHINFO_EXTENSION);
                     $isImage = in_array($extension, ['jpeg', 'jpg', 'png', 'gif']);
-                    $isDocument = in_array($extension, ['pdf', 'doc', 'docx']);
+                    $isDocument = in_array($extension, ['pdf', 'doc', 'docx', 'txt']);
                   @endphp
-                  <h3>PRF No. {{ $pr->code }}.SD{{ $pri->code }}</h3>
+                  <form action="{{ route('portal.media-files.replacepd', $pri->attachments()->first()->uuid) }}" method="POST" enctype="multipart/form-data" id="replacementpd-form-{{ $pri->attachments()->first()->uuid }}" style="display:none;">
+                    @csrf
+                    <input type="file" name="replacementFile" accept=".docx, .pdf, .png, .jpg" id="file-inputpd-{{ $pri->attachments()->first()->uuid }}" style="display: none;" required>
+                    <input type="hidden" name="modelFolder" value="Outflows">
+                    <input type="hidden" name="modelClass" value="{{ class_basename($pri) }}">
+                    <input type="hidden" name="modelCode" value="{{ encrypt($pri->code) }}">
+                  </form>
                   @if ($isImage)
-                    <img src="{{ route('portal.media-files.retrieveImg', $pri->attachments()->first()->uuid) }}">
-                  @else
-                    <a href="{{ route('portal.media-files.retrieve', $pri->attachments()->first()->uuid) }}"
-                      target="_blank"><i class="ti ti-external-link icon me-1"></i>View {{$pri->attachments()->first()->name}}</a>
+                    <div class="item">
+                      <a href="{{ route('portal.media-files.retrieve', $pri->attachments()->first()->uuid) }}" class="imageLink">
+                        <i class="ti ti-external-link icon me-1"></i>View {{ $pri->attachments()->first()->name }}
+                      </a>
+                      <img class="image" src="{{ route('portal.media-files.retrieveImg', $pri->attachments()->first()->uuid) }}" style="display: none;" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="{{ $pri->attachments()->first()->name }}">
+                  </div>
+                  @elseif ($isDocument)
+                    <a href="{{ route('portal.media-files.retrieve', $pri->attachments()->first()->uuid) }}">
+                      <i class="ti ti-external-link icon me-1"></i>View {{ $pri->attachments()->first()->name }}
+                    </a>
                   @endif
                   @if(!$loop->last)
                   <hr class="mb-3 mt-1">
@@ -357,7 +382,6 @@
               <div class="col-1"></div>
             </div>
           @endif
-
           @if($pr->type == 'ca' && $pr->cashAdvance)
             <div class="row mb-3">
               <div class="col-1"></div>
@@ -414,8 +438,8 @@
               </div>
               <div class="col-1"></div>
             </div>
-            @include('_partials.signatories.show-page', ['entry' => $pr])
           @endif
+          @include('_partials.signatories.show-page', ['entry' => $pr])
         </div>
       </div>
     </div>
@@ -651,7 +675,7 @@
         ])
 
         @can('print payment-requests')
-          @include('_particles.print-doc')
+        @include('_particles.print-doc', ['tgi' => true])
         @endcan
         @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Payment Request'])
       </div>
@@ -675,4 +699,34 @@
 @include('_partials.validation-js')
   <script src="{{ asset('doi/js/scripts/functions/doc-loadprint.js') }}"></script>
   <script src="{{ asset('doi/js/scripts/functions/doc-dynamic-text.js') }}"></script>
+  <script>
+    $(document).ready(function() {
+      $('#entity-replacepd').on('show.bs.modal', function(e) {
+        var link = $(e.relatedTarget),
+          uuid = link.data('uuid'),
+          modal = $(this);
+
+          $('#replacepd-btn').on('click', function () {
+            $('#file-inputpd-' + uuid).click();
+          });
+
+          $('#file-inputpd-' + uuid).on('change', function () {
+              $('#replacementpd-form-' + uuid).submit();
+          });
+      });
+    });
+  </script>
+
+  <script>
+    $(document).ready(function() {
+      $('#atmt-rename').on('show.bs.modal', function(e) {
+        var link = $(e.relatedTarget),
+          url = link.data('url'),
+          modal = $(this);
+
+          $('#rename-file-field').val(link.data('filename'));
+          $('#atmt-rename-form').attr('action', url);
+      });
+    });
+  </script>
 @endsection

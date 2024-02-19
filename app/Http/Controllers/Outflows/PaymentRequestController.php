@@ -245,10 +245,10 @@ class PaymentRequestController extends Controller
                         $pri->name = $request->pr_item_group[$i]['expense_item'];
                         $pri->amt = $request->pr_item_group[$i]['expense_item_amt'];
                         $pri->purpose = $request->pr_item_group[$i]['expense_item_purpose'];
-                        $strFile = 'pr_item_group.' . $i . '.expense_item_file';
+                        $pri->save();
 
                         $uuid = Str::uuid();
-                        $pri->save();
+                        $strFile = 'pr_item_group.' . $i . '.expense_item_file';
                         if (request()->hasFile($strFile)) {
                             $file = request()->file($strFile);
                             $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
@@ -298,7 +298,7 @@ class PaymentRequestController extends Controller
             DB::rollback();
 
             return redirect()
-                ->route($this->getReturnPath('index'))
+                ->back()
                 ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
         }
     }
