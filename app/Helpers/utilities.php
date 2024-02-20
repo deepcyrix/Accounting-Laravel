@@ -5,6 +5,7 @@ use App\Models\Banking\BankStatement;
 use App\Models\Customer;
 use App\Models\Permission;
 use App\Models\Signatory;
+use App\Models\User;
 use App\Models\Vendor;
 
 /**
@@ -286,4 +287,17 @@ function listModuleStatuses($model)
     }
 
     return $statuses;
+}
+
+function filterUsersByPermission(Array $permissions)
+{
+    return User::query()
+        ->whereHas('organizations', function ($q) {
+            $q->where('organizations.id', '=', auser()->active_organization_id);
+        })
+        ->with(['roles', 'permissions'])
+        ->get()
+        ->filter(function ($user) use ($permissions) {
+            return $user->hasAnyPermission([$permissions]);
+        });
 }
