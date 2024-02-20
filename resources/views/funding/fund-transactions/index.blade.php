@@ -322,7 +322,6 @@
           <div>
             <input type="hidden" name="txntype" id="txntype">
             <div class="mb-3">
-              <label class="form-label">Fund Code</label>
               <h4 class="fund_filter">{{ $fundAcct->fund_filter }}</h4>
             </div>
             <div class="mb-3">
