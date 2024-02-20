@@ -52,7 +52,7 @@
             <input type="hidden" name="cacode" value="{{ $advanceEntry->code }}">
             <input type="hidden" name="type" value="{{ isset($type) ? $type : 'ca' }}" readonly>
             <label class="form-label required">Cash Returned</label>
-            <div class="input-icon mb-1">
+            <div class="input-icon mb-2">
               <span class="input-icon-addon" style="width:10px">
                 &#x20B1;
               </span>
@@ -65,7 +65,7 @@
             </div>
 
             <label class="form-label required">Received By</label>
-            <input type="text" aria-label="Received By" name="receiver" class="form-control @error('receiver') is-invalid @enderror" placeholder="Receiver name.." required>
+            <input type="text" aria-label="Received By" name="receiver" class="form-control mb-2 @error('receiver') is-invalid @enderror" placeholder="Receiver name.." required>
             @error('receiver')
               <span class="invalid-feedback" role="alert">
                 <strong>{{ $message }}</strong>

@@ -25,7 +25,6 @@
       <div class="col-12">
         <div class="row d-flex justify-content-center mb-3">
           <div class="col-sm-12 col-md-10 col-lg-8">
-
             <div class="card mb-3">
               <div class="card-header">
                 <h3 class="card-title">Notifications</h3>
@@ -47,7 +46,6 @@
                   </li>
                 </ul>
               </div>
-
               <div class="tab-content">
                 <div class="tab-pane fade show active" id="all-notif-avatar1" role="tabpanel" aria-labelledby="all-notif-tab">
                   <div class="list-group list-group-flush list-group-hoverable">
@@ -201,6 +199,7 @@
             </div>
           </div>
         </div>
+      </div>
     </div>
   </div>
 

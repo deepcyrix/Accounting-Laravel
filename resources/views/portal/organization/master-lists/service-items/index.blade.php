@@ -1,6 +1,6 @@
 @extends('_layouts.portal')
 
-@section('title','Service Items')
+@section('title','Service Item')
 
 @section('page-styles')
 <link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
@@ -130,22 +130,30 @@
             </div>
           </div>
           <div class="mb-3">
-            <label class="form-label required">Kind</label>
-            <select class="form-select" id="service-kind" name="kind" required>
-              <option value="" disabled selected>Select</option>
-              <option value="exvat">Ex VAT</option>
-              <option value="incvat">Inc VAT</option>
-            </select>
+            <div class="d-flex py-1 align-items-center">
+              <div class="flex-fill">
+                <label class="form-label required">Kind</label>
+                <select class="form-select" id="service-kind" name="kind" required>
+                  <option value="" disabled selected>Select</option>
+                  <option value="exvat">Ex VAT</option>
+                  <option value="incvat">Inc VAT</option>
+                </select>
+              </div>
+            </div>
           </div>
           <div class="mb-3">
-            <label class="form-label required">VAT Type</label>
-            <select class="form-select" id="service-vat-type" name="vat_type" required>
-              <option value="" disabled selected>Select</option>
-              <option value="VATable">VAT Sales</option>
-              <option value="VAT Exempt">VAT Exempt</option>
-              <option value="VAT Zero_Rated">VAT Zero Rated</option>
-              <option value="Non-VAT">Non VAT</option>
-            </select>
+            <div class="d-flex py-1 align-items-center">
+              <div class="flex-fill">
+                <label class="form-label required">VAT Type</label>
+                <select class="form-select" id="service-vat-type" name="vat_type" required>
+                  <option value="" disabled selected>Select</option>
+                  <option value="VATable">VAT Sales</option>
+                  <option value="VAT Exempt">VAT Exempt</option>
+                  <option value="VAT Zero_Rated">VAT Zero Rated</option>
+                  <option value="Non-VAT">Non VAT</option>
+                </select>
+              </div>
+            </div>
           </div>
         </div>
         <div class="modal-footer">
@@ -213,22 +221,30 @@
             </div>
           </div>
           <div class="mb-3">
-            <label class="form-label required">Kind</label>
-            <select class="form-select" id="service-kind" name="kind" required>
-              <option value="" disabled selected>Select</option>
-              <option value="exvat">Ex VAT</option>
-              <option value="incvat">Inc VAT</option>
-            </select>
+            <div class="d-flex py-1 align-items-center">
+              <div class="flex-fill">
+                <label class="form-label required">Kind</label>
+                <select class="form-select" id="service-kind" name="kind" required>
+                  <option value="" disabled selected>Select</option>
+                  <option value="exvat">Ex VAT</option>
+                  <option value="incvat">Inc VAT</option>
+                </select>
+              </div>
+            </div>
           </div>
           <div class="mb-3">
-            <label class="form-label required">VAT Type</label>
-            <select class="form-select" id="service-vat-type" name="vat_type" required>
-              <option value="" disabled selected>Select</option>
-              <option value="VATable">VAT Sales</option>
-              <option value="VAT Exempt">VAT Exempt</option>
-              <option value="VAT Zero_Rated">VAT Zero Rated</option>
-              <option value="Non-VAT">Non VAT</option>
-            </select>
+            <div class="d-flex py-1 align-items-center">
+              <div class="flex-fill">
+                <label class="form-label required">VAT Type</label>
+                <select class="form-select" id="service-vat-type" name="vat_type" required>
+                  <option value="" disabled selected>Select</option>
+                  <option value="VATable">VAT Sales</option>
+                  <option value="VAT Exempt">VAT Exempt</option>
+                  <option value="VAT Zero_Rated">VAT Zero Rated</option>
+                  <option value="Non-VAT">Non VAT</option>
+                </select>
+              </div>
+            </div>
           </div>
           <div class="serviceitem-repeater">
             <button class="btn btn-sm-new-variation btn-outline-primary mb-1" type="button" data-repeater-create><i class="ti ti-plus"></i>Add Item</button>

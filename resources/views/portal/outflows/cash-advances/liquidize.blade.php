@@ -77,6 +77,9 @@
     height: auto;
     max-height: 75px
   }
+  .alert-container .alert{
+    width: 100%;
+  }
 </style>
 @endsection
 
@@ -536,6 +539,12 @@
       </div>
 
       <div class="col-lg-3">
+        <div class="alert-container d-flex justify-content-end p-0 m-0" id="alert-con">
+          @include('_partials.error-alert')
+          @include('_partials.warning-alert')
+          @include('_partials.danger-alert')
+          @include('_partials.info-alert')
+        </div>
         <div class="card border-0 mb-3">
           <div class="card-body row m-1">
             <div class="col-12">

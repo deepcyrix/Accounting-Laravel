@@ -203,7 +203,6 @@
   // Modal related
   $(document).on('change', '#vendor-type', function() {
     const vendorType = $(this).val();
-
     // Set 'required' property and toggle visibility based on vendorType
     $('#first_name, #last_name').prop('required', vendorType === 'ind');
     $('.ind-div').toggle(vendorType === 'ind');
@@ -211,9 +210,15 @@
     $('#company_name').prop('required', vendorType === 'corp');
     $('#corp-div').toggle(vendorType === 'corp');
 
-    // Adjust the class of #tin-div based on vendorType
-    $('#tin-div').toggleClass('col-lg-6', vendorType !== 'corp');
-    $('#tin-div').toggleClass('col-lg-12', vendorType === 'corp');
+    $('#info-corp').toggle(vendorType== 'corp');
+    $('#info-ind').toggle(vendorType== 'ind');
+
+    // Adjust the class of #tin-div based on customerType
+    $('#tin-ind').toggleClass('col-lg-6', vendorType == 'ind');
+    $('#tin-corp').toggleClass('col-lg-12', vendorType === 'corp');
+
+    $('#tin-ind').toggle(vendorType === 'ind')
+    $('#tin-corp').toggle(vendorType === 'corp')
   });
 
   function validateInputx(event) {

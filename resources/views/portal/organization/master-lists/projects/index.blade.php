@@ -123,14 +123,17 @@
               @include('_partials.validation', [
                   'invalid' => 'enter name'
                 ])
+            </div>
             <div class="col-12 mb-3">
               <label class="form-label">Remarks <span class="text-small">(Optional)</span></label>
-					    <textarea id="remarks" class="form-control" name="remarks" rows="4" placeholder="Enter Remarks"></textarea>
+					    <textarea id="remarks" class="form-control mb-3" name="remarks" rows="4" placeholder="Enter Remarks"></textarea>
+              <button type="submit" id="project-submit-btn" class="btn btn-primary w-100">
+                Create Project
+              </button>
             </div>
+            
           </div>
-          <button type="submit" id="project-submit-btn" class="btn btn-primary ms-auto">
-            Create Project
-          </button>
+          
         </div>
       </form>
     </div>
