@@ -4,6 +4,7 @@ namespace App\Models\Banking;
 
 use App\Models\MediaFile;
 use App\Models\Organization;
+use App\Models\User;
 use App\Models\Scopes\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
