@@ -5,6 +5,7 @@ namespace App\Models\Banking;
 use App\Models\Bank;
 use App\Models\Currency;
 use App\Models\Organization;
+use App\Models\User;
 use App\Models\Scopes\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -105,6 +106,11 @@ class BankAccount extends Model
     public function accountType()
     {
         return $this->belongsTo(AccountType::class);
+    }
+
+    public function creator()
+    {
+        return $this->belongsTo(User::class, 'creator_id');
     }
 
     public function bank()

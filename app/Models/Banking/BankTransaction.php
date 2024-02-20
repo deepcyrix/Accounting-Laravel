@@ -211,6 +211,11 @@ class BankTransaction extends Model
         return (bool) $this->deposit;
     }
 
+    public function creator()
+    {
+        return $this->belongsTo(User::class, 'creator_id');
+    }
+
     public static function boot()
     {
         parent::boot();
