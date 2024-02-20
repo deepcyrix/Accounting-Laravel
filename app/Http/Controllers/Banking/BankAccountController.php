@@ -83,12 +83,10 @@ class BankAccountController extends Controller
                 'remarks' => 'beginning balance',
             ]);
 
-        $users= User::query()->whereHas('organizations', function ($q) {
-            $q->where('organizations.id', '=', auser()->active_organization_id);
-        })->with(['roles', 'permissions'])->get();
-        $users->reject(function ($user) {
-            return $user->hasPermissionTo('list bank-accounts');
-        });
+        /**
+         * Pass an Array value of permissions
+         */
+        $users = filterUsersByPermission(['list bank-accounts']);
         Notification::send($users, new ModuleCreateNotification($ba));
 
         return redirect()->route(userside() . '.bank-transactions.index')

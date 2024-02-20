@@ -79,12 +79,10 @@ class FundAccountController extends Controller
             ]);
 
 
-        $users= User::query()->whereHas('organizations', function ($q) {
-            $q->where('organizations.id', '=', auser()->active_organization_id);
-        })->with(['roles', 'permissions'])->get();
-        $users->reject(function ($user) {
-            return $user->hasPermissionTo('list fund-accounts');
-        });
+        /**
+         * Pass an Array value of permissions
+         */
+        $users = filterUsersByPermission(['list fund-accounts']);
         Notification::send($users, new ModuleCreateNotification($fa));
 
         return redirect()->route(userside() . '.fund-transactions.index')
