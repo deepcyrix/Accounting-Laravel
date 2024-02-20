@@ -20,6 +20,7 @@ class Custodian extends Model
         'position',
         'email',
         'contact_num',
+        'creator_id'
     ];
 
     protected $searchableFields = ['*'];
@@ -31,6 +32,7 @@ class Custodian extends Model
         'contact_num',
         'code',
         'created_at',
+        'creator_id'
     ];
 
     public function organization()
@@ -46,6 +48,11 @@ class Custodian extends Model
     public function scopeOrganizationWide($query)
     {
         return $query->where('organization_id', auser()->active_organization_id);
+    }
+
+    public function creator()
+    {
+        return $this->belongsTo(User::class, 'creator_id');
     }
 
     public static function boot()

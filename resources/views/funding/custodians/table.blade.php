@@ -10,6 +10,7 @@
           <th class="dtheader">@sortablelink('email')<x-sorter /></th>
           <th class="dtheader">@sortablelink('contact_num', 'Contact Number')<x-sorter /></th>
           <th class="dtheader text-center">@sortablelink('created_at', 'Created At') <x-sorter/></th>
+          <th class="dtheader text-center">Created By</th>
           <th class="dtheader text-center">Actions</th>
         </tr>
       </thead>
@@ -24,6 +25,7 @@
           <td>{{ $custodian->email }}</td>
           <td>{{ $custodian->contact_num }}</td>
           <td class="text-center">{{ $custodian->created_at?->diffForHumans() }}</td>
+          <td class="text-center">{{ $custodian->creator_id == auser()->id ? 'You' : $custodian->creator?->full_name }}</td>
           <td class="text-center">
             <span class="text-nowrap">
               @can('update custodians')
