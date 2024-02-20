@@ -15,6 +15,17 @@
       <tbody id="entitybody">
         @forelse ($customers as $item)
           @php
+            $currentDate = dateParse(request()->reportDate);
+            $dueDate = Carbon\Carbon::parse($item->due_date);
+            $amount = $item->total - $item->ptd;
+            // $daysDifference = $dueDate->diffInDays($currentDate);
+            $daysDifference = isPastDue($item->due_date, request()->reportDate ?? date('Y-m-d')) ? daysPastDue($item->due_date, request()->reportDate ?? date('Y-m-d')) : 0;
+            $before30 = $daysDifference >= 1 && $daysDifference <= 30;
+            $overdue30 = $daysDifference > 30 && $daysDifference <= 60;
+            $overdue60 = $daysDifference > 60 && $daysDifference <= 90;
+            $overdue90 = $daysDifference > 90;
+          @endphp
+          @php
             $current = calculateTotalForPeriod($item->invoices, 'current', request()->reportDate);
             $days30 = calculateTotalForPeriod($item->invoices, '30', request()->reportDate);
             $days60 = calculateTotalForPeriod($item->invoices, '60', request()->reportDate);
@@ -25,11 +36,11 @@
 
           <tr>
             <td>{{ $item->entry }}</td>
-            <td class="text-end"><div class="mb-3">{{ $current > 0 ? numReport($current) : '' }}</div></td>
-            <td class="text-end"><div class="mb-3">{{ $days30 > 0 ? numReport($days30) : '' }}</div></td>
-            <td class="text-end"><div class="mb-3">{{ $days60 > 0 ? numReport($days60) : '' }}</div></td>
-            <td class="text-end"><div class="mb-3">{{ $days90 > 0 ? numReport($days90) : '' }}</div></td>
-            <td class="text-end"><div class="mb-3">{{ $over90 > 0 ? numReport($over90) : '' }}</div></td>
+            <td class="text-end"><div class="mb-3">{{ $currentDate->lessThanOrEqualTo($dueDate) ?  numReport($current) : '' }}</div></td>
+            <td class="text-end"><div class="mb-3">{{ $before30 ? numReport($days30) : '' }}</div></td>
+            <td class="text-end"><div class="mb-3">{{ $overdue30 ? numReport($days60) : '' }}</div></td>
+            <td class="text-end"><div class="mb-3">{{ $overdue60 ? numReport($days90) : '' }}</div></td>
+            <td class="text-end"><div class="mb-3">{{ $overdue90 ? numReport($over90) : '' }}</div></td>
             <td id="grand-total" class="text-end">
               <div class="ar-total-amt">{{ monefy($grandTotal) }}</div>
               <div class="text-primary fs-6">{{ $grandTotal > 0 ? numReport(($grandTotal / $grandTotal) * 100, 2) : 0 }}%</div>
