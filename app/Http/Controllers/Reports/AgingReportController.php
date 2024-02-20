@@ -56,20 +56,41 @@ class AgingReportController extends Controller
 
         $current = $invoiceRep
             ->where('due_date', '>=', $reportDate)
-            ->sum('total');
+            ->map(function ($item) {
+                $amount = $item->total - $item->ptd;
+                return $amount;
+            })
+            ->sum();
         $less_thirty = $invoiceRep
             ->where('due_date', '>', $thirtyDaysAgo)
             ->where('due_date', '<=', $reportDate)
-            ->sum('total');
+            ->map(function ($item) {
+                $amount = $item->total - $item->ptd;
+                return $amount;
+            })
+            ->sum();
         $thirty_sixty = $invoiceRep
             ->where('due_date', '<', $thirtyDaysAgo)
             ->where('due_date', '>=', $sixtyDaysAgo)
-            ->sum('total');
+            ->map(function ($item) {
+                $amount = $item->total - $item->ptd;
+                return $amount;
+            })
+            ->sum();
         $sixty_ninety = $invoiceRep
             ->where('due_date', '<', $sixtyDaysAgo)
             ->where('due_date', '>=', $ninetyDaysAgo)
-            ->sum('total');
-        $more_ninety = $invoiceRep->where('due_date', '<', $ninetyDaysAgo)->sum('total');
+            ->map(function ($item) {
+                $amount = $item->total - $item->ptd;
+                return $amount;
+            })
+            ->sum();
+        $more_ninety = $invoiceRep->where('due_date', '<', $ninetyDaysAgo)
+            ->map(function ($item) {
+                $amount = $item->total - $item->ptd;
+                return $amount;
+            })
+            ->sum();
 
         if ($request->ajax()) {
             return view('reports.aging-report.detailed.table', compact('invoices'));
