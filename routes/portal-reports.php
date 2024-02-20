@@ -4,6 +4,7 @@ use App\Http\Controllers\Reports\AgingReportController;
 use App\Http\Controllers\Reports\ArcReportController;
 use App\Http\Controllers\Reports\CashPositionController;
 use App\Http\Controllers\Reports\ConsolidatedCashController;
+use App\Http\Controllers\Reports\DynamicReportController;
 use App\Http\Controllers\Reports\OverpaymentController;
 use App\Http\Controllers\Reports\PerBankCashController;
 use App\Http\Controllers\Reports\RollingCashController;
@@ -60,4 +61,9 @@ Route::group(['prefix'=>'portal/reports', 'middleware'=> ['type:clientend',
         });
     Route::resource('/aging-reports', AgingReportController::class)->only(['index']);
     Route::get('/overpayments', [OverpaymentController::class, 'index'])->name('overpayments.index');
+
+    Route::get('/dynamic-reports', [DynamicReportController::class, 'index'])
+        ->name('dynamic-reports.index');
+    Route::post('/fetch-columns', [DynamicReportController::class, 'fetch'])
+        ->name('dynamic-reports.fetch');
 });
