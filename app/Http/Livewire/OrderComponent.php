@@ -105,18 +105,23 @@ class OrderComponent extends Component
             }
             // $this->itemArray = $items; // Assuming a relationship 'items' in the Order model
             $this->calculateTotals();
-        } else {
-            $newArray = [
-                'item' => '',
-                'description' => '',
-                'quantity' => null,
-                'unit_cost' => null,
-                'unit_cost_display' => null,
-                'subtotal' => null,
-                'breakdowns' => [],
-            ];
-            array_push($this->itemArray, $newArray);
+            return;
         }
+        if($soLines = old('so_lines')) {
+            $this->itemArray = json_decode($soLines, true);
+            return;
+        }
+
+        $newArray = [
+            'item' => '',
+            'description' => '',
+            'quantity' => null,
+            'unit_cost' => null,
+            'unit_cost_display' => null,
+            'subtotal' => null,
+            'breakdowns' => [],
+        ];
+        array_push($this->itemArray, $newArray);
     }
 
     public function render()

@@ -44,6 +44,7 @@ class InvoiceStoreRequest extends FormRequest
             'invDiscount' => 'nullable|numeric|regex:/^\d+(\.\d{1,2})?$/',
             'discountAmt' => 'nullable|numeric|regex:/^\d+(\.\d{1,2})?$/',
             'discountType' => 'nullable|string|in:percent,amount',
+            'test' => 'required',
         ];
         $rules = array_merge($rules, getSignatoryRules());
 
