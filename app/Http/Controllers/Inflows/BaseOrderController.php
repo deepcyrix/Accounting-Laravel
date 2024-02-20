@@ -39,7 +39,7 @@ class BaseOrderController extends Controller
         $this->ucModuleSingle = singularize($this->ucModulePlural);
     }
 
-    private function getReturnPath($redirect, $isView = false)
+    protected function getReturnPath($redirect, $isView = false)
     {
         $userside = userside();
         $moduleGroup = $isView ? "inflows.$this->kbModulePlural" : $this->kbModulePlural;
@@ -47,17 +47,17 @@ class BaseOrderController extends Controller
         return "$userside.$moduleGroup.$redirect";
     }
 
-    private function getOrganization()
+    protected function getOrganization()
     {
         return auser()->organization;
     }
 
-    private function getCategory()
+    protected function getCategory()
     {
         return moduleCategory($this->kbModulePlural);
     }
 
-    private function getCategoryPolicy()
+    protected function getCategoryPolicy()
     {
         $policyMap = [
             'sales-orders' => SalesOrderPolicy::class,

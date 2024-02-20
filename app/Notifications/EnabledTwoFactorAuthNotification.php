@@ -53,7 +53,7 @@ class EnabledTwoFactorAuthNotification extends Notification
     public function toArray($notifiable)
     {
         return [
-            'type' => 'success',
+            'type' => 'reminder',
             'title'=> 'Enabled Two-Factor Authentication',
             'message'=> "Please remember to securely store your 2FA code. It's essential for accessing your account safely and should be kept confidential. Consider using a password manager or secure document.",
             'link'=> route('account.devices.index'),

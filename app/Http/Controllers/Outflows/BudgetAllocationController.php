@@ -11,6 +11,7 @@ use App\Models\DefaultSignatory;
 use App\Models\MediaFile;
 use App\Models\Outflows\AllocationItem;
 use App\Models\Outflows\BudgetAllocation;
+use App\Notifications\BudgetAllocationProcessedNotification;
 use App\Notifications\StatusChangedNotification;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -386,6 +387,7 @@ class BudgetAllocationController extends Controller
                 DB::commit();
                 tracelog($ba, 'uploaded');
                 Notification::send($ba->creator, new StatusChangedNotification($ba));
+                Notification::send($ba->creator, new BudgetAllocationProcessedNotification($ba));
             }
 
             return redirect()

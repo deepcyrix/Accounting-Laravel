@@ -17,6 +17,7 @@ class PaymentRequestItem extends Model
 
     protected $fillable = [
         'payment_request_id',
+        'code',
         'uuid',
         'name',
         'amt',
@@ -71,7 +72,7 @@ class PaymentRequestItem extends Model
 
         static::creating(function ($model) {
             $baseCode = 'CR' . $model->payment_request_id;
-            $num = self::where('payment_request_id', $model->payment_request_id)->whereDate('created_at', '=', date('Y-m-d'))->count() + 1;
+            $num = self::withTrashed()->where('payment_request_id', $model->payment_request_id)->whereDate('created_at', '=', date('Y-m-d'))->count() + 1;
             $code = $baseCode . str_pad($num, 3, '0', STR_PAD_LEFT);
 
             while (self::where('code', $code)->exists()) {
