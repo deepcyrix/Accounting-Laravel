@@ -62,7 +62,7 @@ class AgingReportController extends Controller
             })
             ->sum();
         $less_thirty = $invoiceRep
-            ->where('due_date', '<', $oneDayAgo->toDateString())
+            ->where('due_date', '<=', $oneDayAgo->toDateString())
             ->where('due_date', '>=', $thirtyDaysAgo->toDateString())
             ->map(function ($item) {
                 $amount = $item->total - $item->ptd;
@@ -146,6 +146,9 @@ class AgingReportController extends Controller
             // ->where('due_date', '<=', $reportDate)
             ->whereIn('collection_status', ['unpaid', 'partial'])
             ->get();
+        $gross_amount = $invoiceRep->sum('total');
+        $unpaid_amount = $gross_amount - $invoiceRep->sum('ptd');
+        $unpaid_amount = max($unpaid_amount, 1);
         // Clone the $reportDate to ensure it is not modified for each calculation
         $oneDayAgo = $reportDate->copy()->subDays(1);
         $thirtyDaysAgo = $reportDate->copy()->subDays(30);
@@ -153,23 +156,46 @@ class AgingReportController extends Controller
         $ninetyDaysAgo = $reportDate->copy()->subDays(90);
 
         $current = $invoiceRep
-            ->where('due_date', '>=', $reportDate->toDateString())
-            ->sum('total');
+            ->where('due_date', '>=', $reportDate->copy()->toDateString())
+            ->map(function ($item) {
+                return $item->total - $item->ptd;
+            })
+            ->sum();
         $less_thirty = $invoiceRep
-            ->where('due_date', '<', $oneDayAgo->toDateString())
-            ->where('due_date', '<=', $thirtyDaysAgo->toDateString())
-            ->sum('total');
+            ->where('due_date', '<=', $oneDayAgo->toDateString())
+            ->where('due_date', '>=', $thirtyDaysAgo->toDateString())
+            ->map(function ($item) {
+                $amount = $item->total - $item->ptd;
+                return $amount;
+            })
+            ->sum();
         $thirty_sixty = $invoiceRep
             ->where('due_date', '<', $thirtyDaysAgo->toDateString())
             ->where('due_date', '>=', $sixtyDaysAgo->toDateString())
-            ->sum('total');
+            ->map(function ($item) {
+                $amount = $item->total - $item->ptd;
+                return $amount;
+            })
+            ->sum();
         $sixty_ninety = $invoiceRep
             ->where('due_date', '<', $sixtyDaysAgo->toDateString())
             ->where('due_date', '>=', $ninetyDaysAgo->toDateString())
-            ->sum('total');
-        $more_ninety = $invoiceRep->where('due_date', '<', $ninetyDaysAgo->toDateString())->sum('total');
+            ->map(function ($item) {
+                $amount = $item->total - $item->ptd;
+                return $amount;
+            })
+            ->sum();
+        $more_ninety = $invoiceRep->where('due_date', '<', $ninetyDaysAgo->toDateString())
+            ->map(function ($item) {
+                $amount = $item->total - $item->ptd;
+                return $amount;
+            })
+            ->sum();
 
-        $grand_total = $invoiceRep->sum('total');
+        $grand_total = $invoiceRep
+            ->map(function ($item) {
+                return $item->total - $item->ptd;
+            })->sum();
         $grand_total = max($grand_total, 1);
 
         if ($request->ajax()) {
@@ -180,6 +206,8 @@ class AgingReportController extends Controller
             'organization',
             'breadcrumbs',
             'customers',
+            'gross_amount',
+            'unpaid_amount',
             'current',
             'less_thirty',
             'thirty_sixty',
