@@ -1,0 +1,160 @@
+# Service Invoice
+
+- [Overview](#sec-1)
+- [Creation](#sec-2)
+- [Approval](#sec-3)
+- [Collection History](#sec-4)
+- [Completion](#sec-5)
+
+<a name="sec-1"></a>
+## Overview
+---
+
+A service invoice is a critical document for service-based businesses. It provides a detailed account of the services rendered, including the time spent and the rates charged. In Maxima, the service invoice module is designed to help you efficiently create, manage, and track your service invoices.
+
+<a name="sec-2"></a>
+## Creating a Service Invoice
+---
+
+TTo issue a new service invoice:
+
+-   Navigate to the Service Invoice section and click on the "+ New" button.
+
+-   You'll be taken to the 'New Service Invoice' page.
+
+#### Invoice Details:
+
+-   **Invoice To:** Choose the customer from the dropdown list. If the customer is not present, add them by selecting "Click Here to create."
+
+-   **Invoice Number:** Auto-generated for reference.
+
+-   **Invoice Date:** The date the invoice is issued.
+
+-   **Due Date:** The expected date of payment.
+
+-   **Project:** Optionally associate the invoice with a project.
+
+#### Itemization:
+
+-   Add the items or services provided by clicking on Add Item.
+
+-   Enter the **Item Name**, **Description**, **Quantity**, and **Amount**.
+
+-   **VAT Type**: If applicable, select the VAT type from the dropdown.
+
+-   Subtotal and total VAT will be calculated automatically based on the entries.
+
+#### Additional Details:
+
+-   **Public Notes:** Any information pertinent to the client.
+
+-   **Private Notes:** Internal notes for your records.
+
+-   **Attachments:** Upload any related documents.
+
+#### Admin Section:
+
+-   **Signatories Settings:** Add details for personnel involved in the invoice preparation and approval.
+
+-   Customize any admin-specific settings.
+
+#### Saving and Sending:
+
+-   Save your work as a draft or mark it as sent to the client.
+
+<a name="sec-3"></a>
+## Approval Process for Service Invoices
+---
+
+Once you have created a service invoice, it must be approved and acknowledged to ensure its validity and to prepare it for sending to the client or for accounting purposes. Here's a step-by-step guide to the approval process:
+
+#### Step 1: Printing the Service Invoice
+
+1.  Navigate to the specific service invoice you wish to approve.
+
+2.  Review the details for accuracy.
+
+3.  Use the print function or your browser to print out the invoice.
+
+#### Step 2: Obtaining Signatures
+
+1.  Present the printed invoice to the designated signatories within your company.
+
+2.  Each signatory should sign in the assigned area to indicate their approval.
+
+    -   Ensure that all fields required by your company's invoicing policy are filled out, such as the 'Prepared By' and 'Approved By' sections.
+
+#### Step 3: Scanning the Signed Invoice
+
+1.  After obtaining all necessary signatures, scan the signed invoice or take a clear picture of it.
+
+2.  Save the scanned document or picture in PDF format, ensuring that all signatures are visible and legible.
+
+#### Step 4: Uploading the Approved Invoice
+
+1.  Return to the service invoice page.
+
+2.  Locate the 'Service Invoice File' section on the right-hand side of the screen.
+
+3.  Click on 'Choose File' to select the scanned PDF document from your computer.
+
+4.  Once selected, click 'UPLOAD' to attach the approved invoice to the system.
+
+    -   The file size should not exceed the limit specified by Maxima, typically 5MB.
+
+    -   The supported file format for upload is PDF.
+
+#### Step 5: Finalizing the Approval Process
+
+1.  After uploading, ensure that the document has been attached successfully by viewing the attachment in the 'Service Invoice File' section.
+
+2.  The status of the invoice can now be updated to reflect that it has been approved and is ready for client review or internal processing.
+
+<a name="sec-4"></a>
+## Recording a Collection History
+---
+
+To record a collection on an approved or acknowledged service invoice in the system, follow these steps:
+
+1.  **Verify Invoice Status:** Before proceeding, ensure that the service invoice has been marked as 'Sent to Client' and it has been approved with the signed PDF document uploaded in the system.
+
+2.  **Access Collection History:** Locate and click on the 'Add Collection History' button. This button is visible only when the aforementioned conditions are met.
+
+3.  **Input Collection Details:**
+
+    -   **Date:** Select or input the date when the payment was received.
+
+    -   **Amount:** Enter the amount collected. This should match or be part of the total invoice amount.
+
+    -   **Collection Type:** Choose the method of payment received, such as cash, bank transfer, check, or others.
+
+    -   **Reference ID:** Provide a reference number or identifier for the collection. This could be a check number, transaction ID, or receipt number.
+
+    -   **Remarks:** Add any pertinent notes regarding the collection, such as details of partial payment or specific conditions related to the payment.
+
+4.  **Amount to Apply:** This field displays the portion of the payment that corresponds to the actual invoiced amount. It's a read-only field, automatically calculated by the system, ensuring that the payment applies up to the total invoiced amount. For instance, if an invoice totals $500 and the payment received is $550, the 'Amount to Apply' will show $500, indicating the invoice can be marked as fully paid.
+
+5.  **Amount to Credit:** This field is also read-only and shows any excess payment that goes beyond the invoiced amount. This amount is typically held as a credit for the customer, to be applied against future invoices. In our example, with a payment of $550 against a $500 invoice, the 'Amount to Credit' would automatically display $50, indicating the leftover amount to be credited.
+
+6.  **Save the Collection History:** After double-checking all the details, click 'Save' to record the collection history. This will update the invoice's collection status and balance.
+
+7.  **Review Updated Invoice:** The invoice will now reflect the collected amount in the 'Collection History' section, and the remaining balance, if any, will be adjusted accordingly.
+
+
+<a name="sec-5"></a>
+## Completion
+---
+
+Tax Certificate Receivable
+
+Tax Certificate On-Hand
+
+### Notes
+
+-   Once a service invoice is set to "Fully Paid" or "Tax Certificate On-Hand" (for Invoices with Withholding Taxes) the process is considered complete, and the invoice is officially closed.
+
+-   Throughout the process, ensure that all data entered is accurate to avoid any discrepancies in the service invoicing and collection history.
+
+-   If there are supporting documents needed to be associated with the entry, there's a button for multiple uploads. Clicking it will lead to multiple files uploader.
+
+-   A document activity portion is also available to track document progress and status changes.

@@ -1,4 +1,4 @@
-# Sales Order Module Documentation
+# Sales Order
 
 - [Overview](#overview)
 - [Process](#process)
