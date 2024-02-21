@@ -376,7 +376,7 @@
             </div>
             <div class="mb-3">
               <label class="form-label">Source Document</label>
-                <input type="file" class="form-control" name="source_doc[]" multiple max="5">
+                <input type="file" class="form-control" name="source_doc[]" multiple max="5" accept="image/png, image/jpeg, .pdf">
             </div>
             <div class="mb-3">
               <label class="form-label">VAT Input</label>
