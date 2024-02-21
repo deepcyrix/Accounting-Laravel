@@ -74,14 +74,14 @@
                           <tr>
                             <td class="col-3 trlabel ps-2 no-bb">Budget Breakdown:<x-req /><br><i class="trnorm">(as estimated)</i></td>
                             <td class="col-9 lqitem-repeater m-0 pb-0 pt-1 no-bb">
-                              <div data-repeater-list="lq_item_group">
+                              <div data-repeater-list="lq_item_group" class="repeater">
                                 <div class="row">
                                   <div class="col-12 mb-1">
                                     <button class="btn btn-sm-new-variation btn-outline-primary" type="button" data-repeater-create><i class="ti ti-code-plus"></i>Add Budget Item</button>
                                   </div>
                                 </div>
                                 @foreach($advanceEntry->liquidations as $lq)
-                                <div class="row mb-1" data-repeater-item>
+                                <div class="row mb-1 repeater" data-repeater-item>
                                   <div class="col-md-11 col-11">
                                     <div class="row">
                                       <div class="col-4">
@@ -98,7 +98,8 @@
                                           <span class="input-icon-addon mt-3" style="width:10px;">
                                             &#8369;
                                             </span>
-                                          <input type="number" class="form-control lq_budget_amt @error('lq_budget_amt') is-invalid @enderror" name="lq_budget_amt" autocomplete="off" value="{{ $lq->budget_amt }}" required>
+                                          <input type="text" class="maskedInput form-control lq_budget_amtx" data-hidden-input="lq_budget_amt1" autocomplete="off" value="{{ $lq->budget_amt }}" required/>
+                                          <input type="hidden" id="lq_budget_amt1" name="lq_budget_amt" class="lq_budget_amt" />
                                           <label for="lq_budget_amt">Budget Amount <x-req /></label>
                                           @include('_partials.validation', [
                                             'invalid' => 'enter budget amount'
@@ -210,6 +211,7 @@
 @endsection
 
 @section('page-scripts')
+@include('_partials.amount-masking-repeater-js')
 @include('_partials.jshelpers.strings')
 @include('_partials.validation-js')
 @include('_partials.signatories.edit-page-js', [
@@ -241,7 +243,7 @@
   var totalinp = $('#budget_amt');
   var repeater = $(".lqitem-repeater");
   //Iterate through each repeater Textbox and add change event handler
-  repeater.on("change", ".lq_budget_amt", function () {
+  repeater.on("change", ".lq_budget_amtx", function () {
     var total = 0;
     var formatter = new Intl.NumberFormat('en-US', {
       style: 'currency',
