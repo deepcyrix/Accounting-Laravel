@@ -2,6 +2,8 @@
 
 namespace App\Models\Inflows;
 
+use App\Models\MediaFile;
+use App\Models\Organization;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
