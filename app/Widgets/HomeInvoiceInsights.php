@@ -38,26 +38,44 @@ class HomeInvoiceInsights extends AbstractWidget
             ->get();
 
         $reportDate = Carbon::parse($today);
+        $oneDayAgo = $reportDate->copy()->subDays(1);
         $thirtyDaysAgo = $reportDate->copy()->subDays(30);
         $sixtyDaysAgo = $reportDate->copy()->subDays(60);
         $ninetyDaysAgo = $reportDate->copy()->subDays(90);
 
         $current = $invoices
-            ->where('due_date', '>=', $today)
-            ->sum('total');
+            ->where('due_date', '>=', $reportDate->copy()->toDateString())
+            ->map(function ($item) {
+                return $item->total - $item->ptd;
+            })
+            ->sum();
         $less_thirty = $invoices
-            ->where('due_date', '<', $thirtyDaysAgo)
-            ->where('due_date', '>=', $today)
-            ->sum('total');
+            ->where('due_date', '<=', $oneDayAgo->toDateString())
+            ->where('due_date', '>=', $thirtyDaysAgo->toDateString())
+            ->map(function ($item) {
+                return $item->total - $item->ptd;
+            })
+            ->sum();
         $thirty_sixty = $invoices
-            ->where('due_date', '<', $thirtyDaysAgo)
-            ->where('due_date', '>=', $sixtyDaysAgo)
-            ->sum('total');
+            ->where('due_date', '<', $thirtyDaysAgo->toDateString())
+            ->where('due_date', '>=', $sixtyDaysAgo->toDateString())
+            ->map(function ($item) {
+                return $item->total - $item->ptd;
+            })
+            ->sum();
         $sixty_ninety = $invoices
-            ->where('due_date', '<', $sixtyDaysAgo)
-            ->where('due_date', '>=', $ninetyDaysAgo)
-            ->sum('total');
-        $more_ninety = $invoices->where('due_date', '<', $ninetyDaysAgo)->sum('total');
+            ->where('due_date', '<', $sixtyDaysAgo->toDateString())
+            ->where('due_date', '>=', $ninetyDaysAgo->toDateString())
+            ->map(function ($item) {
+                return $item->total - $item->ptd;
+            })
+            ->sum();
+        $more_ninety = $invoices
+            ->where('due_date', '<', $ninetyDaysAgo->toDateString())
+            ->map(function ($item) {
+                return $item->total - $item->ptd;
+            })
+            ->sum();
         $unpaid_amount = max($unpaid_amount, 1);
 
         return view('widgets.home_invoice_insights', [
