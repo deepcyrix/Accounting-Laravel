@@ -44,7 +44,7 @@ class HomeInvoiceInsights extends AbstractWidget
         $ninetyDaysAgo = $reportDate->copy()->subDays(90);
 
         $current = $invoices
-            ->where('due_date', '>=', $today)
+            ->where('due_date', '>=', $reportDate->copy()->toDateString())
             ->map(function ($item) {
                 return $item->total - $item->ptd;
             })
