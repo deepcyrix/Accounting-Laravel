@@ -43,6 +43,12 @@
 
 @section('content')
 <div class="container-fluid">
+  <div class="alert-container d-flex justify-content-end p-0" id="alert-con">
+    @include('_partials.error-alert')
+    @include('_partials.warning-alert')
+    @include('_partials.danger-alert')
+    @include('_partials.info-alert')
+  </div>
   <h3 class="fw-normal mb-2">Detailed ARC Report</h3>
   <div id="tag_container">
     @include('reports.arc-report.table')
@@ -59,20 +65,23 @@
           <h5 class="modal-title">Edit ARC</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
-        <div class="modal-body">
-          <div class="mb-3">
-            <label class="form-label">Expected Date of Collection</label>
-            <input type="text" class="form-control" name="arc-expDate" placeholder="Expected Date of Collection">
+        <form id="arc-form" method="POST">
+          @csrf
+          <div class="modal-body">
+            <div class="mb-3">
+              <label class="form-label">Expected Date of Collection</label>
+              <input type="date" class="form-control" name="expected_date" placeholder="Expected Date of Collection" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Remarks</label>
+              <textarea class="form-control" name="remarks" rows="3" placeholder="Remarks"></textarea>
+            </div>
           </div>
-          <div class="mb-3">
-            <label class="form-label">Remarks</label>
-            <textarea class="form-control" name="arc-remarks" rows="3" placeholder="Remarks"></textarea>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            <button type="submit" class="btn btn-primary">Save changes</button>
           </div>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-          <button type="button" class="btn btn-primary">Save changes</button>
-        </div>
+        </form>
       </div>
     </div>
   </div>
@@ -112,5 +121,21 @@ $(document).ready(function() {
     $(this).width(maxWidth);
   });
 });
+</script>
+<script type="text/javascript">
+  $('#modal-edit-arc').on('show.bs.modal', function(e) {
+    var link = $(e.relatedTarget),
+      url = link.data('url'),
+      expected_date = link.data('expected_date'),
+      remarks = link.data('remarks'),
+      modal = $(this);
+    $('#arc-form').attr('action', url);
+    if(expected_date != ''){
+      $('input[name="expected_date"]').val(expected_date);
+    }
+    if(remarks != ''){
+      $('textarea[name="remarks"]').val(remarks);
+    }
+  });
 </script>
 @endsection

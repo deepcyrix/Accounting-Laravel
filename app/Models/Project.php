@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Inflows\Arc;
 use App\Models\Inflows\ContractTerm;
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\OtherInflow;
@@ -149,6 +150,11 @@ class Project extends Model
     public function otherInflows()
     {
         return $this->hasMany(OtherInflow::class);
+    }
+
+    public function arc()
+    {
+        return $this->hasOne(Arc::class);
     }
 
     public function hasFormFile()

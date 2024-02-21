@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Inflows\AcknowledgementReceiptController;
+use App\Http\Controllers\Inflows\ArcController;
 use App\Http\Controllers\Inflows\BaseInvoiceController;
 use App\Http\Controllers\Inflows\BaseOrderController;
 use App\Http\Controllers\Inflows\CollectionHistoryController;
@@ -22,6 +23,8 @@ Route::group(['prefix'=>'portal/inflows', 'middleware'=> ['web', 'type:clientend
 
     Route::post('overpayments/store/{id?}', [OverpaymentController::class, 'store'])
         ->name('overpayments.store');
+    Route::post('arcs/store/{id?}', [ArcController::class, 'store'])
+        ->name('arcs.store');
 
     Route::controller(SalesOrderController::class)->prefix('sales-orders')
         ->name('sales-orders.')->group(function () {
