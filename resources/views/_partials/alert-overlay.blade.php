@@ -119,6 +119,9 @@
   animation: fadeOut 1s ease-in forwards;
 }
 
+.loading-walk-wrapper.fade-out {
+  animation: fadeOut 1s ease-in forwards;
+}
 @keyframes rotate-circle {
   0% {
     transform: rotate(-45deg);
@@ -182,6 +185,88 @@
     top: 38px;
   }
 }
+.loading-walk-wrapper{
+  display: flex;
+  position: absolute;
+  top: 20%;
+  left: 42%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  border-radius:20px;
+  width:250px;
+  height:200px;
+  background: rgb(255,255,255);
+  margin: 0 auto;
+  z-index: 5000;
+  box-shadow: rgba(0, 0, 0, 0.1) 0px 4px 12px;
+}
+
+.lds-ellipsis {
+  display: inline-block;
+  position: relative;
+  width: 80px;
+  height: 80px;
+}
+.lds-ellipsis div {
+  position: absolute;
+  top: 33px;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #2787C8;
+  animation-timing-function: cubic-bezier(0, 1, 1, 0);
+}
+.lds-ellipsis div:nth-child(1) {
+  left: 8px;
+  animation: lds-ellipsis1 0.6s infinite;
+}
+.lds-ellipsis div:nth-child(2) {
+  left: 8px;
+  animation: lds-ellipsis2 0.6s infinite;
+}
+.lds-ellipsis div:nth-child(3) {
+  left: 32px;
+  animation: lds-ellipsis2 0.6s infinite;
+}
+.lds-ellipsis div:nth-child(4) {
+  left: 56px;
+  animation: lds-ellipsis3 0.6s infinite;
+}
+.loading-walk-wrapper span{
+  position: absolute;
+  top: 64px; 
+  text-align: center;
+  font-size: 15px;
+  font-weight: 500;
+  color: #2787C8;
+}
+@keyframes lds-ellipsis1 {
+  0% {
+    transform: scale(0);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes lds-ellipsis3 {
+  0% {
+    transform: scale(1);
+  }
+  100% {
+    transform: scale(0);
+  }
+}
+@keyframes lds-ellipsis2 {
+  0% {
+    transform: translate(0, 0);
+  }
+  100% {
+    transform: translate(24px, 0);
+  }
+}
+
 </style>
 <div class="success-checkmark d-none" id="alert-success">
   <div class="check-icon-wrapper">
@@ -194,5 +279,12 @@
     <span class="text-green mt-3 success-msg" id="success-msg"></span>
   </div>
 </div>
+
+
+<div class="loading-walk-wrapper d-none" id="walking-loader">
+  <span>Uploading</span>
+  <div class="lds-ellipsis"><div></div><div></div><div></div><div></div></div>
+</div>
+
 
 
