@@ -23,7 +23,7 @@ class FundAccount extends Model
         'category',
         'purpose',
         'label',
-        'creator_id'
+        'creator_id',
     ];
 
     protected $searchableFields = [

@@ -29,6 +29,7 @@ class ContractTerm extends Model
     {
         return $this->belongsTo(Invoice::class);
     }
+
     public function invoiceItem()
     {
         return $this->belongsTo(InvoiceItem::class);

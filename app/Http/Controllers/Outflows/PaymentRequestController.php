@@ -331,7 +331,7 @@ class PaymentRequestController extends Controller
                 ['status' => 'Closed', 'date' => humanify($pr->getStatus('Closed')?->created_at), 'display' => 'Closed'],
             ];
 
-            if(auser()->type == 'deepend') {
+            if (auser()->type == 'deepend') {
                 $steps[] = ['status' => 'Document Reviewed', 'date' => humanify($pr->getStatus('Document Reviewed')?->created_at), 'display' => 'Doc reviewed'];
                 $steps[] = ['status' => 'EWT File Uploaded', 'date' => humanify($pr->getStatus('EWT File Uploaded')?->created_at), 'display' => 'With EWT File'];
             }

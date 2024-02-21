@@ -47,7 +47,7 @@ class ProgressInvoiceController extends BaseInvoiceController
     public function edit($cipher)
     {
         $organization = $this->getOrganization();
-        $invoice = $this->moduleClass::with('invoiceItems.itemBreakdowns','invoiceItems.contractTerm')
+        $invoice = $this->moduleClass::with('invoiceItems.itemBreakdowns', 'invoiceItems.contractTerm')
             ->whereCode(decrypt($cipher))
             ->first();
         $this->authorize('update', [ProgressBillingInvoicePolicy::class, $invoice]);

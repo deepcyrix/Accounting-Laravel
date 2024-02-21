@@ -4,10 +4,7 @@ namespace App\Http\Controllers\Inflows;
 
 use App\Http\Controllers\Controller;
 use App\Models\Inflows\Arc;
-use App\Models\Project;
-use Carbon\Carbon;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 
 class ArcController extends Controller
 {
@@ -19,7 +16,7 @@ class ArcController extends Controller
         ]);
 
         $arc = Arc::where('project_id', $id)->first();
-        if($arc) {
+        if ($arc) {
             $arc->expected_date = $request->expected_date;
             $arc->remarks = $request->remarks;
             $arc->save();

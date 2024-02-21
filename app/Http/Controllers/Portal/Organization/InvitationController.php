@@ -71,7 +71,6 @@ class InvitationController extends Controller
         return redirect()
             ->route('portal.organization.invitations.index')
             ->withSuccess('Selected entries have been resent!');
-        
     }
 
     public function batchDelete(BulkActionsRequest $request)
@@ -97,6 +96,6 @@ class InvitationController extends Controller
         return redirect()
             // ->route($this->getReturnPath('index'))
             ->route('portal.organization.invitations.index')
-            ->withSuccess("Successfully deleted Invitation");
+            ->withSuccess('Successfully deleted Invitation');
     }
 }

@@ -132,7 +132,7 @@ class MediaController extends Controller
         $media->save();
 
         return redirect()->back()
-            ->withSuccess("Media File has been renamed.");
+            ->withSuccess('Media File has been renamed.');
     }
 
     public function replacepd(Request $request, $uuid)

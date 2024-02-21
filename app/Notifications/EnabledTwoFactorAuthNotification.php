@@ -4,8 +4,6 @@ namespace App\Notifications;
 
 use App\Mail\Enabled2FA;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
 class EnabledTwoFactorAuthNotification extends Notification

@@ -212,7 +212,7 @@ class BankTransactionController extends Controller
             }
         }
 
-        if($request->conversion_rate) {
+        if ($request->conversion_rate) {
             ConversionRate::query()->updateOrCreate(
                 ['date' => $bt->formattedDate],
                 ['amount' => $request->conversion_rate]
@@ -278,7 +278,7 @@ class BankTransactionController extends Controller
         $bb->balance = $request->balance;
         $bb->save();
 
-        if($request->conversion_rate) {
+        if ($request->conversion_rate) {
             ConversionRate::query()->updateOrCreate(
                 ['date' => $bt->formattedDate],
                 ['amount' => $request->conversion_rate]

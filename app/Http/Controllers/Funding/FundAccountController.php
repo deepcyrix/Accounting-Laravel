@@ -10,7 +10,6 @@ use App\Models\Funds\Custodian;
 use App\Models\Funds\FundAccount;
 use App\Models\Funds\FundBalance;
 use App\Models\Funds\FundTransaction;
-use App\Models\User;
 use App\Notifications\ModuleCreateNotification;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -78,9 +77,8 @@ class FundAccountController extends Controller
                 'remarks' => 'beginning balance',
             ]);
 
-
         /**
-         * Pass an Array value of permissions
+         * Pass an Array value of permissions.
          */
         $users = filterUsersByPermission(['list fund-accounts']);
         Notification::send($users, new ModuleCreateNotification($fa));

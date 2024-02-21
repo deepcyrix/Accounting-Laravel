@@ -121,7 +121,7 @@ class OrganizationController extends Controller
             DB::rollBack();
             Log::error($exception->getMessage());
 
-            return redirect()->route('portal.organization.index')->with('danger', $exception->getMessage().'Something went wrong please try again');
+            return redirect()->route('portal.organization.index')->with('danger', $exception->getMessage() . 'Something went wrong please try again');
         }
 
         return redirect()->route('portal.organization.index')->withSuccess('Organization updated successfully');

@@ -19,7 +19,7 @@ class Overpayment extends Model
         'invoice_id',
         'amount',
         'status',
-        'remarks'
+        'remarks',
     ];
 
     public function organization()

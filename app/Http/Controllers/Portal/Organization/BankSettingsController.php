@@ -18,6 +18,7 @@ class BankSettingsController extends Controller
         ];
 
         $currencies = Currency::all();
+
         return view('portal.organization.bank-settings', compact('breadcrumbs', 'currencies'));
     }
 

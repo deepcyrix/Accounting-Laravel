@@ -695,7 +695,7 @@ class BaseInvoiceController extends Controller
                         ->terms()
                         ->where('invoice_item_id', $invs->id)
                         ->first();
-                    if($currentTerm){
+                    if ($currentTerm) {
                         $currentTerm->invoice_item_id = null;
                         $currentTerm->invoice_id = null;
                         $currentTerm->save();
@@ -715,7 +715,7 @@ class BaseInvoiceController extends Controller
                 );
                 $existingIds[] = $invi->id;
                 $existingIdsBreak = [];
-                if($this->kbModulePlural == 'progress-billing-invoices') {
+                if ($this->kbModulePlural == 'progress-billing-invoices') {
                     $term = ContractTerm::find($invs->percentage);
                     $term->invoice_id = $invoice->id;
                     $term->invoice_item_id = $invi->id;
@@ -740,9 +740,9 @@ class BaseInvoiceController extends Controller
                     ->whereNotIn('id', $existingIds)
                     ->get();
             //Forcedelete event is not being captured in model static observer
-            foreach($items as $item){
-                if($this->kbModulePlural == 'progress-billing-invoices') {
-                    if($item->contractTerm){
+            foreach ($items as $item) {
+                if ($this->kbModulePlural == 'progress-billing-invoices') {
+                    if ($item->contractTerm) {
                         $item->contractTerm->invoice_item_id = null;
                         $item->contractTerm->invoice_id = null;
                         $item->contractTerm->save();

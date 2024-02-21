@@ -30,7 +30,7 @@ class CashPositionController extends Controller
         $breadcrumbs = [
             ['link' => '/', 'name' => 'Home'],
             ['name' => 'Reports'],
-            ['name' => "Cash Position Report for ". $organization->name],
+            ['name' => 'Cash Position Report for ' . $organization->name],
         ];
 
         return view('reports.cash-position.index', compact('banks', 'bankAccounts', 'breadcrumbs'));

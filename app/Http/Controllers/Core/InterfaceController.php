@@ -361,7 +361,6 @@ class InterfaceController extends Controller
 
     public function getFeedback($id)
     {
-
         $feedback = Feedback::query()
             ->where('platform_id', $id)
             ->where('user_id', auser()->id)

@@ -37,7 +37,6 @@ Route::group(['prefix'=>'portal', 'middleware'=> ['type:clientend',
         Route::patch('bank-settings/update', [BankSettingsController::class, 'update'])->name('bank-settings.update');
         Route::resource('bank-settings', BankSettingsController::class)->only(['index']);
 
-
         Route::resource('/data-management', DataController::class)
             ->only(['index', 'store', 'update', 'destroy']);
 

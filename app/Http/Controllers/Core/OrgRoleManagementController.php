@@ -78,8 +78,8 @@ class OrgRoleManagementController extends Controller
         foreach ($user->organizations as $org) {
             $orgId = $org->id;
             setPermissionsTeamId($org->id);
-             // Get roles for this organization and attach organization ID to each role
-            $orgRoles = $user->roles()->pluck('id')->map(function($roleId) use ($orgId) {
+            // Get roles for this organization and attach organization ID to each role
+            $orgRoles = $user->roles()->pluck('id')->map(function ($roleId) use ($orgId) {
                 return [$roleId, $orgId];
             })->all();
 
@@ -99,6 +99,7 @@ class OrgRoleManagementController extends Controller
             }
             // $organizations = [0];
         }
+
         return response()->json([
             'user' => $user,
             'roles' => $roles,
@@ -115,7 +116,7 @@ class OrgRoleManagementController extends Controller
 
         $user->organizations()->detach();
         $user->organizations()->attach($request->organizations);
-        foreach($request->organizations as $organization){
+        foreach ($request->organizations as $organization) {
             setPermissionsTeamId($organization ?? 1);
             $user->roles()->detach();
         }

@@ -18,7 +18,7 @@ class CustomTwoFactorEnabledResponse implements TwoFactorLoginResponseContract
      */
     public function toResponse($request)
     {
-        if($user = $request->user()) {
+        if ($user = $request->user()) {
             Notification::send($user, new EnabledTwoFactorAuthNotification());
         }
 

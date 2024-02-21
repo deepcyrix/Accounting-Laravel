@@ -4,8 +4,6 @@ namespace App\Notifications;
 
 use App\Mail\PasswordUpdate;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
 class ChangePasswordNotification extends Notification
@@ -55,7 +53,7 @@ class ChangePasswordNotification extends Notification
         return [
             'type' => 'reminder',
             'title'=> 'Password Changed',
-            'message'=> "Password associated with your account has been successfully changed.",
+            'message'=> 'Password associated with your account has been successfully changed.',
             'link'=> route('account.devices.index'),
             'organization' => auser()->active_organization_id,
             'uuid' => auser()->uuid,

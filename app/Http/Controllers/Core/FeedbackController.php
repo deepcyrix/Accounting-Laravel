@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Core;
 use App\Http\Controllers\Controller;
 use App\Models\Feedback;
 use App\Models\Platform;
-use Illuminate\Http\Request;
 
 class FeedbackController extends Controller
 {

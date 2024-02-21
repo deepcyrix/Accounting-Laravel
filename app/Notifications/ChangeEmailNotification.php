@@ -4,8 +4,6 @@ namespace App\Notifications;
 
 use App\Mail\EmailUpdate;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
 class ChangeEmailNotification extends Notification
@@ -20,8 +18,7 @@ class ChangeEmailNotification extends Notification
     public function __construct(
         public $oldEmail,
         public $newEmail,
-    )
-    {
+    ) {
     }
 
     /**
@@ -58,7 +55,7 @@ class ChangeEmailNotification extends Notification
         return [
             'type' => 'reminder',
             'title'=> 'Email Changed',
-            'message'=> "Email address associated with your account has been successfully changed. ",
+            'message'=> 'Email address associated with your account has been successfully changed. ',
             'link'=> route('account.profile'),
             'organization' => auser()->active_organization_id,
             'uuid' => auser()->uuid,

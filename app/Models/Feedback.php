@@ -35,7 +35,6 @@ class Feedback extends Model
         return Attribute::make(
             get: fn ($value) => $this->getRatingNameByValue($value)
         );
-
     }
 
     public function getRatingNameAttribute()

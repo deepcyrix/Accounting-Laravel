@@ -34,7 +34,7 @@ class SettingsController extends Controller
             'name' => 'required|string',
             'position' => 'required|string',
             'level' => 'nullable|numeric',
-            'force' => 'nullable|boolean'
+            'force' => 'nullable|boolean',
         ]);
 
         $lastLevel = DefaultSignatory::organizationWide()->where('document_type', $request->document_type)->max('level');
@@ -71,14 +71,13 @@ class SettingsController extends Controller
             'level' => 'nullable|numeric',
         ]);
 
-
         DB::beginTransaction();
         try {
             $signatory = DefaultSignatory::query()->findOrFail(decrypt($id));
             $lastLevel = DefaultSignatory::organizationWide()->where('document_type', $request->document_type)->max('level');
 
             // Switch when only two signatories left
-            if($signatory->level != $request->level && $request->document_type == $signatory->document_type) {
+            if ($signatory->level != $request->level && $request->document_type == $signatory->document_type) {
                 $signatoryTwo = DefaultSignatory::organizationWide()
                     ->where('document_type', $request->document_type)
                     ->whereLevel($request->level ?? $lastLevel)
@@ -95,15 +94,17 @@ class SettingsController extends Controller
                 $this->switchSignatoryLevel($signatory, $signatoryTwo);
 
                 DB::commit();
+
                 return redirect()->route('portal.organization.document-settings.index')
                     ->withSuccess('Document settings updated successfully!');
             }
 
-            if(($signatory->document_type != $request->document_type) || $request->level == null) {
+            if (($signatory->document_type != $request->document_type) || $request->level == null) {
                 $signatory->delete();
                 $this->createSignatory($request, $lastLevel);
 
                 DB::commit();
+
                 return redirect()->route('portal.organization.document-settings.index')
                     ->withSuccess('Document settings updated successfully!');
             }
@@ -153,7 +154,7 @@ class SettingsController extends Controller
     protected function createSignatory(Request $request, $lastLevel)
     {
         // If the level is on the far end of signatory level
-        if(($request->level && $request->level >= $lastLevel) || $request->level == null) {
+        if (($request->level && $request->level >= $lastLevel) || $request->level == null) {
             $level = $request->level == $lastLevel ?
                 $lastLevel + 1 : $lastLevel;
             DefaultSignatory::create([
@@ -185,10 +186,10 @@ class SettingsController extends Controller
 
         // Push all levels by one if the signatory level is greater than or equal the request level
         $defaultSignatories->map(function ($signatory, $index) use ($request) {
-            if(($signatory->level >= $request->level) && $request->level == 1) {
+            if (($signatory->level >= $request->level) && $request->level == 1) {
                 $signatory->level = $index + 2;
                 $signatory->save();
-            } else if($signatory->level >= $request->level) {
+            } elseif ($signatory->level >= $request->level) {
                 $signatory->level = $index + 1;
                 $signatory->save();
             }

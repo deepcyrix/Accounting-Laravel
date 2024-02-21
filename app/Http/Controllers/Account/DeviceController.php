@@ -22,7 +22,7 @@ class DeviceController extends Controller
         $breadcrumbs = [
             ['link' => '/', 'name' => 'Home'],
             ['name' => 'Account Settings'],
-            ['name' => 'Security Setting']
+            ['name' => 'Security Setting'],
         ];
 
         return view('account.core.security-setting', compact('breadcrumbs'))

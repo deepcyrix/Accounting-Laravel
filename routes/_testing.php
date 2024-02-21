@@ -8,9 +8,7 @@
 
 use App\Contracts\Compressable;
 use App\Facades\Compressor;
-use App\Mail\EmailUpdate;
 use App\Mail\Enabled2FA;
-use App\Mail\PasswordUpdate;
 use App\Models\Permission;
 use App\Policies\BankAccountPolicy;
 use App\Policies\BankTransactionPolicy;

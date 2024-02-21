@@ -16,7 +16,7 @@ class InvoiceDueNotification extends Notification
 
     protected $message;
 
-    public function __construct($entity, $days,$message)
+    public function __construct($entity, $days, $message)
     {
         $this->entity = $entity;
         $this->days = $days;

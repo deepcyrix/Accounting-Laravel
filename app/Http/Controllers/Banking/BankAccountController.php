@@ -12,7 +12,6 @@ use App\Models\Banking\BankBalance;
 use App\Models\Banking\BankStatement;
 use App\Models\Banking\BankTransaction;
 use App\Models\Currency;
-use App\Models\User;
 use App\Notifications\ModuleCreateNotification;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -84,7 +83,7 @@ class BankAccountController extends Controller
             ]);
 
         /**
-         * Pass an Array value of permissions
+         * Pass an Array value of permissions.
          */
         $users = filterUsersByPermission(['list bank-accounts']);
         Notification::send($users, new ModuleCreateNotification($ba));

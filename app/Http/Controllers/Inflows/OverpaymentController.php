@@ -4,11 +4,7 @@ namespace App\Http\Controllers\Inflows;
 
 use App\Http\Controllers\Controller;
 use App\Models\Inflows\Overpayment;
-use Carbon\Carbon;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Notification;
-use Illuminate\Support\Str;
 
 class OverpaymentController extends Controller
 {
@@ -21,7 +17,7 @@ class OverpaymentController extends Controller
         ]);
 
         $overpayment = Overpayment::where('invoice_id', $id)->first();
-        if($overpayment) {
+        if ($overpayment) {
             $overpayment->status = $request->status;
             $overpayment->remarks = $request->remarks;
             $overpayment->save();

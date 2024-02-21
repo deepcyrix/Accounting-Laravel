@@ -20,7 +20,7 @@ class Arc extends Model
         'project_id',
         'amount',
         'expected_date',
-        'remarks'
+        'remarks',
     ];
 
     public function organization()

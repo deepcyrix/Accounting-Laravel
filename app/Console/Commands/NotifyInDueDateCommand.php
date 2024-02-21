@@ -61,17 +61,17 @@ class NotifyInDueDateCommand extends Command
 
         $models = [
             //Model => date column, [status column or statusFlags => array of name of the status]
-            Invoice::class => ['due_date', ['collection_status' => ['partial', 'unpaid']],'Please ensure timely payment and feel free to follow up with the client for payment confirmation.'],
-            OtherInflow::class => ['expected_date', ['status' => ['active']],'Please review and follow up as needed. Thank you.'],
-            PaymentRequest::class => ['req_payment_date',['statusFlags' => ['For Printing','Approved/Uploaded PDF','WT File Uploaded']],'Please review and process the payment promptly. Thank you.'],
-            BudgetAllocation::class => ['approx_date',['status' => ['uploaded', 'submitted', 'processed', 'active']],'Please review and ensure timely preparations. Thank you.']
+            Invoice::class => ['due_date', ['collection_status' => ['partial', 'unpaid']], 'Please ensure timely payment and feel free to follow up with the client for payment confirmation.'],
+            OtherInflow::class => ['expected_date', ['status' => ['active']], 'Please review and follow up as needed. Thank you.'],
+            PaymentRequest::class => ['req_payment_date', ['statusFlags' => ['For Printing', 'Approved/Uploaded PDF', 'WT File Uploaded']], 'Please review and process the payment promptly. Thank you.'],
+            BudgetAllocation::class => ['approx_date', ['status' => ['uploaded', 'submitted', 'processed', 'active']], 'Please review and ensure timely preparations. Thank you.'],
             // Add more models here as needed
             // also add the models in const for exclution
         ];
 
         foreach ($models as $model => $conditions) {
-            $data = $this->queryData($model, $targetDate, $conditions[0], $conditions[1],$exclude);
-            $this->sendNotifications($data, $days,$conditions[2]);
+            $data = $this->queryData($model, $targetDate, $conditions[0], $conditions[1], $exclude);
+            $this->sendNotifications($data, $days, $conditions[2]);
         }
     }
 
@@ -105,7 +105,7 @@ class NotifyInDueDateCommand extends Command
         $exclude = $this->option($key);
 
         // Add or remove this according to the category if invoice table
-        $acceptedStatus = [self::INVOICE, self::OTHERINFLOW,self::PAYMENTREQUEST,self::BUDGETALLOCATION];
+        $acceptedStatus = [self::INVOICE, self::OTHERINFLOW, self::PAYMENTREQUEST, self::BUDGETALLOCATION];
 
         if (is_array($exclude)) {
             foreach ($exclude as $status) {
@@ -174,12 +174,11 @@ class NotifyInDueDateCommand extends Command
             ->whereDate($dateField, '=', $targetDate);
 
         foreach ($conditions as $key => $values) {
-            if($key == 'statusFlags'){
-                $query->whereHas('statusFlags', function ($query) use($values){
+            if ($key == 'statusFlags') {
+                $query->whereHas('statusFlags', function ($query) use ($values) {
                     $query->whereIn('name', $values);
                 });
-            }
-            else{
+            } else {
                 $query->whereIn($key, $values);
             }
         }
@@ -191,16 +190,17 @@ class NotifyInDueDateCommand extends Command
     {
         if ($data == null || $data->isEmpty()) {
             $this->info("Sent 0 notification for the model with a due date in {$days} days");
+
             return;
         }
 
         $modelClass = $data->first()->getMorphClass();
         $this->info("Sent {$data->count()} {$modelClass} notification with a due date in {$days} days");
-        if($message == null){
+        if ($message == null) {
             $message = 'Please review and attend to any necessary follow-ups. Much appreciated.';
         }
-        $data->map(function ($item) use ($days,$message) {
-            Notification::send($item->creator, new InvoiceDueNotification($item, $days,$message));
+        $data->map(function ($item) use ($days, $message) {
+            Notification::send($item->creator, new InvoiceDueNotification($item, $days, $message));
         });
     }
 }

@@ -21,8 +21,9 @@ class ProfileController extends Controller
         $breadcrumbs = [
             ['link' => '/', 'name' => 'Home'],
             ['name' => 'Account Settings'],
-            ['name' => 'My Account']
+            ['name' => 'My Account'],
         ];
+
         return view('account.profile', compact('breadcrumbs'));
     }
 
@@ -31,8 +32,9 @@ class ProfileController extends Controller
         $breadcrumbs = [
             ['link' => '/', 'name' => 'Home'],
             ['name' => 'Account Settings'],
-            ['name' => 'Change Password']
+            ['name' => 'Change Password'],
         ];
+
         return view('account.password-change', compact('breadcrumbs'));
     }
 
@@ -41,8 +43,9 @@ class ProfileController extends Controller
         $breadcrumbs = [
             ['link' => '/', 'name' => 'Home'],
             ['name' => 'Account Settings'],
-            ['name' => 'Two-Factor Authentication']
+            ['name' => 'Two-Factor Authentication'],
         ];
+
         return view('account.2fa', compact('breadcrumbs'));
     }
 
@@ -56,8 +59,9 @@ class ProfileController extends Controller
         $breadcrumbs = [
             ['link' => '/', 'name' => 'Home'],
             ['name' => 'Account Settings'],
-            ['name' => 'Account Activities']
+            ['name' => 'Account Activities'],
         ];
+
         return view('account.activities', compact('breadcrumbs'));
     }
 
@@ -71,7 +75,7 @@ class ProfileController extends Controller
         $breadcrumbs = [
             ['link' => '/', 'name' => 'Home'],
             ['name' => 'Account Settings'],
-            ['name' => 'Feedback']
+            ['name' => 'Feedback'],
         ];
 
         $platform = Platform::whereAlias(config('app.platform_alias'))->first();

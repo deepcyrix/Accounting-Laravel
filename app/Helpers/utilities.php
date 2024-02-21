@@ -289,7 +289,7 @@ function listModuleStatuses($model)
     return $statuses;
 }
 
-function filterUsersByPermission(Array $permissions)
+function filterUsersByPermission(array $permissions)
 {
     return User::query()
         ->whereHas('organizations', function ($q) {

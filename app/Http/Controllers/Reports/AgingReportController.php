@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Reports;
 
 use App\Http\Controllers\Controller;
-use App\Models\Inflows\AccountStatement;
 use App\Models\Customer;
+use App\Models\Inflows\AccountStatement;
 use App\Models\Inflows\Invoice;
 use App\Policies\AgingReportPolicy;
 use Carbon\Carbon;
@@ -66,6 +66,7 @@ class AgingReportController extends Controller
             ->where('due_date', '>=', $thirtyDaysAgo->toDateString())
             ->map(function ($item) {
                 $amount = $item->total - $item->ptd;
+
                 return $amount;
             })
             ->sum();
@@ -74,6 +75,7 @@ class AgingReportController extends Controller
             ->where('due_date', '>=', $sixtyDaysAgo->toDateString())
             ->map(function ($item) {
                 $amount = $item->total - $item->ptd;
+
                 return $amount;
             })
             ->sum();
@@ -82,12 +84,14 @@ class AgingReportController extends Controller
             ->where('due_date', '>=', $ninetyDaysAgo->toDateString())
             ->map(function ($item) {
                 $amount = $item->total - $item->ptd;
+
                 return $amount;
             })
             ->sum();
         $more_ninety = $invoiceRep->where('due_date', '<', $ninetyDaysAgo->toDateString())
             ->map(function ($item) {
                 $amount = $item->total - $item->ptd;
+
                 return $amount;
             })
             ->sum();
@@ -166,6 +170,7 @@ class AgingReportController extends Controller
             ->where('due_date', '>=', $thirtyDaysAgo->toDateString())
             ->map(function ($item) {
                 $amount = $item->total - $item->ptd;
+
                 return $amount;
             })
             ->sum();
@@ -174,6 +179,7 @@ class AgingReportController extends Controller
             ->where('due_date', '>=', $sixtyDaysAgo->toDateString())
             ->map(function ($item) {
                 $amount = $item->total - $item->ptd;
+
                 return $amount;
             })
             ->sum();
@@ -182,12 +188,14 @@ class AgingReportController extends Controller
             ->where('due_date', '>=', $ninetyDaysAgo->toDateString())
             ->map(function ($item) {
                 $amount = $item->total - $item->ptd;
+
                 return $amount;
             })
             ->sum();
         $more_ninety = $invoiceRep->where('due_date', '<', $ninetyDaysAgo->toDateString())
             ->map(function ($item) {
                 $amount = $item->total - $item->ptd;
+
                 return $amount;
             })
             ->sum();
@@ -269,14 +277,14 @@ class AgingReportController extends Controller
             $periodEnd = date('Ymd', strtotime($enddate));
             $identifier = $periodStart . '-' . $periodEnd;
             $statement = AccountStatement::where('identifier', $identifier)->first();
-            if(!$statement){
+            if (!$statement) {
                 AccountStatement::create([
                     'organization_id' => auser()->active_organization_id,
                     'period_start' => $startdate,
                     'period_end' => $enddate,
                     'date_issued' => $reportDate,
                     'identifier' => $identifier,
-                    'customer_id' => $request->customer
+                    'customer_id' => $request->customer,
                 ]);
             }
         }

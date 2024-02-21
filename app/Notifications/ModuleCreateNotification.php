@@ -5,8 +5,6 @@ namespace App\Notifications;
 use App\Models\Banking\BankAccount;
 use App\Models\Funds\FundAccount;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
 class ModuleCreateNotification extends Notification
@@ -45,25 +43,25 @@ class ModuleCreateNotification extends Notification
     {
         $user = auser();
 
-        if($this->entity::class == BankAccount::class) {
+        if ($this->entity::class == BankAccount::class) {
             return [
                 'type' => 'announcement',
                 'title' => 'New Bank Account Added',
                 'message' => 'A new bank account has been added to the system.',
-                'link' => route(userside().'.bank-accounts.index'),
+                'link' => route(userside() . '.bank-accounts.index'),
                 'organization' => $user->active_organization_id,
-                'uuid' => $user->uuid
+                'uuid' => $user->uuid,
             ];
         }
 
-        if($this->entity::class == FundAccount::class) {
+        if ($this->entity::class == FundAccount::class) {
             return [
                 'type' => 'announcement',
                 'title' => 'New Fund Account Added',
                 'message' => "A new {$this->entity->category} fund account has been added to the system.",
-                'link' => route(userside().'.fund-accounts.index'),
+                'link' => route(userside() . '.fund-accounts.index'),
                 'organization' => $user->active_organization_id,
-                'uuid' => $user->uuid
+                'uuid' => $user->uuid,
             ];
         }
     }
