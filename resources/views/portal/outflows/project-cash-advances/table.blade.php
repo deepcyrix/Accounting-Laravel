@@ -76,7 +76,7 @@
           <td>
             @if($advanceEntry->payment_request_id)
             <strong>
-              <a href="{{ route('deep.payment-requests.show', encrypt($advanceEntry->paymentRequest->code)) }}">{{ $advanceEntry->paymentRequest->code }}</a>
+              <a href="{{ route('portal.payment-requests.show', encrypt($advanceEntry->paymentRequest->code)) }}">{{ $advanceEntry->paymentRequest->code }}</a>
             </strong>
             @else
             -
