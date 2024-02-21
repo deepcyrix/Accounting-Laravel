@@ -33,6 +33,11 @@ class MediaFile extends Model
         return class_basename($this->mediable_type);
     }
 
+    public function creator()
+    {
+        return $this->belongsTo(User::class, 'creator_id');
+    }
+
     public static function boot()
     {
         parent::boot();

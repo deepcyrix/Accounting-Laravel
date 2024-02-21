@@ -4,6 +4,7 @@ namespace App\Models\Banking;
 
 use App\Models\MediaFile;
 use App\Models\Organization;
+use App\Models\User;
 use App\Models\Scopes\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -209,6 +210,11 @@ class BankTransaction extends Model
     public function isDeposit()
     {
         return (bool) $this->deposit;
+    }
+
+    public function creator()
+    {
+        return $this->belongsTo(User::class, 'creator_id');
     }
 
     public static function boot()

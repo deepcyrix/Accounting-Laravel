@@ -187,12 +187,19 @@
         let remarks = document.getElementById('remarks'+file.upload.uuid).value;
         formData.append('name', name);
         formData.append('remarks', remarks);
+        let loader = document.getElementById("walking-loader")
+        loader.classList.remove("d-none");
+        // setTimeout(function() {
+        //   loader.classList.add('fade-out');
+        // }, 1100);
       });
       this.on("complete", function (file, response) {
         $('#'+file.upload.uuid).html('');
         let alert = document.getElementById("alert-success")
+        let loader = document.getElementById("walking-loader")
+        loader.classList.add('d-none');
         alert.classList.remove("d-none");
-        document.getElementById("success-msg").innerHTML = 'Successfully Upload'
+        document.getElementById("success-msg").innerHTML = 'Successfully Uploaded'
         setTimeout(function() {
           alert.classList.add('fade-out');
         }, 1100);

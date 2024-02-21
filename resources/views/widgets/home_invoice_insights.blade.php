@@ -80,31 +80,31 @@
             <td>
               <div class="amount">{{ monefy($current) }}</div>
               <div class="entries text-muted fs-5">
-                {{ $unpaidAmount > 0 ? number_format(($current / $unpaidAmount) * 100) : 0 }}%
+                {{ $unpaidAmount > 0 ? number_format(($current / $unpaidAmount) * 100,2) : 0 }}%
               </div>
             </td>
             <td>
               <div class="amount">{{ monefy($less_thirty) }}</div>
               <div class="entries text-muted fs-5">
-                {{ $unpaidAmount > 0 ? number_format(($less_thirty / $unpaidAmount) * 100) : 0 }}%
+                {{ $unpaidAmount > 0 ? number_format(($less_thirty / $unpaidAmount) * 100,2) : 0 }}%
               </div>
             </td>
             <td>
               <div class="amount">{{ monefy($thirty_sixty) }}</div>
               <div class="entries text-muted fs-5">
-                {{ $unpaidAmount > 0 ? number_format(($thirty_sixty / $unpaidAmount) * 100) : 0 }}%
+                {{ $unpaidAmount > 0 ? number_format(($thirty_sixty / $unpaidAmount) * 100,2) : 0 }}%
               </div>
             </td>
             <td>
               <div class="amount">{{ monefy($sixty_ninety) }}</div>
               <div class="entries text-muted fs-5">
-                {{ $unpaidAmount > 0 ? number_format(($sixty_ninety / $unpaidAmount) * 100) : 0 }}%
+                {{ $unpaidAmount > 0 ? number_format(($sixty_ninety / $unpaidAmount) * 100,2) : 0 }}%
               </div>
             </td>
             <td>
               <div class="amount">{{ monefy($more_ninety) }}</div>
               <div class="entries text-muted fs-5">
-                {{ $unpaidAmount > 0 ? number_format(($more_ninety / $unpaidAmount) * 100) : 0 }}%
+                {{ $unpaidAmount > 0 ? number_format(($more_ninety / $unpaidAmount) * 100,2) : 0 }}%
               </div>
             </td>
           </tr>
