@@ -104,7 +104,7 @@
                         <td class="py-2 ps-2">
                           <div class="input-group custom-file-button">
                             <label class="input-group-text upload-btn" for="inputGroupFile4"><i class="ti ti-upload"></i></label>
-                            <input type="file" class="form-control" id="inputGroupFile4" name="attachment" >
+                            <input type="file" class="form-control" id="inputGroupFile4" name="attachment" accept="image/png, image/jpeg, .pdf">
                             @include('_partials.validation', [
                               'invalid' => 'upload supporting file'
                             ])

@@ -438,7 +438,7 @@
                 </div>
                 <div class="mb-3">
                   <label class="form-label">Source Document</label>
-                    <input type="file" class="form-control" name="source_doc[]" multiple max="5">
+                    <input type="file" class="form-control" name="source_doc[]" multiple max="5" accept="image/png, image/jpeg, .pdf">
                 </div>
                 <div class="mb-3">
                   <label class="form-label">VAT Input</label>
@@ -1286,6 +1286,7 @@
       maxFilesize: 5, // MB
       paramName: "entity_upload_file", // this will be the parameter name of the dropzone
       headers: { 'X-CSRF-TOKEN': "{{ csrf_token() }}" }, // generate another csrf_token as this is another url
+      acceptedFiles: 'application/pdf,image/png,image/jpeg',
       init: function(){
         var dzClosure = this;
         //every upload of file will create a form

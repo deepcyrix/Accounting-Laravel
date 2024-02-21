@@ -2,7 +2,7 @@
   <div class="card-body row m-1">
     <div class="col-12">
       <div class="fs-3">Related PCA No.:</div>
-      <div class="fs-3"><a id="related-prf-link" href="{{ route($side. '.cash-advances.show', encrypt($pca->code)) }}"><i class="ti ti-external-link me-1"></i>{{ $pca->code }}</a><br>
+      <div class="fs-3"><a id="related-prf-link" href="{{ route($side. '.project-cash-advances.show', encrypt($pca->code)) }}"><i class="ti ti-external-link me-1"></i>{{ $pca->code }}</a><br>
         < {{ $pca->requestor }} >: {{ $pca->purpose }}
       </div>
     </div>

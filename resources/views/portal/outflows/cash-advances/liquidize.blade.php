@@ -170,7 +170,7 @@
                     <table class="table table-bordered table-vcenter" style="border-color:black;">
                       <tbody>
                         <tr>
-                          <td class="col-12 lqitem-repeater m-0 pb-0 pt-1">
+                          <td class="col-12 lqitem-repeater repeater m-0 pb-0 pt-1">
                             <div data-repeater-list="lq_item_group">
                               <div class="row mt-1 mb-1">
                                 <div class="col-4 trlabel ps-2 pt-1">Liquidation Breakdown:</div>
@@ -178,7 +178,7 @@
                                   <button class="btn btn-sm-new-variation btn-outline-primary" type="button" data-repeater-create><i class="ti ti-code-plus me-1"></i>Add Liquidation Item</button>
                                 </div>
                               </div>
-                              <div class="row mb-1 template-row" data-repeater-item style="display:none;">
+                              <div class="row mb-1 template-row repeater" data-repeater-item style="display:none;">
                                 <hr class="mb-1 mt-1">
                                 <div class="col-md-11 col-11">
                                   <div class="row mb-1">
@@ -222,7 +222,8 @@
                                         <span class="input-icon-addon mt-3" style="width:10px;">
                                             &#8369;
                                           </span>
-                                        <input type="number" class="form-control lq_budget_amt @error('lq_budget_amt') is-invalid @enderror" name="lq_budget_amt" value="0.00" required>
+                                        <input type="text" class="maskedInput form-control lq_budget_amtx @error('lq_budget_amt') is-invalid @enderror" data-hidden-input="lq_budget_amt" value="0.00" required>
+                                        <input type="hidden" id="lq_budget_amt" name="lq_budget_amt" class="lq_budget_amt" />
                                         <label for="lq_budget_amt" class="form-label required">Budget Amount</label>
                                         @error('lq_budget_amt')
                                             <span class="invalid-feedback" role="alert">
@@ -236,7 +237,8 @@
                                         <span class="input-icon-addon mt-3" style="width:10px;">
                                             &#8369;
                                           </span>
-                                        <input type="number" class="form-control lq_actual_amt @error('lq_actual_amt') is-invalid @enderror" value="0.00" name="lq_actual_amt" autocomplete="off" required>
+                                        <input type="text" class="maskedInput form-control lq_actual_amtx @error('lq_actual_amt') is-invalid @enderror" value="0.00" data-hidden-input="lq_actual_amt" autocomplete="off" required>
+                                        <input type="hidden" id="lq_actual_amt" name="lq_actual_amt" class="lq_actual_amt" />
                                         <label for="lq_actual_amt" class="form-label required">Actual Amount</label>
                                         @error('lq_actual_amt')
                                             <span class="invalid-feedback" role="alert">
@@ -269,7 +271,7 @@
                                     </div>
                                     <div class="col-12">
                                       <div class="form-floating mb-3">
-                                        <input type="file" class="form-control lq_attachment @error('lq_attachment') is-invalid @enderror" name="lq_attachment" autocomplete="off" required>
+                                        <input type="file" class="form-control lq_attachment @error('lq_attachment') is-invalid @enderror" name="lq_attachment" autocomplete="off" accept="image/png, image/jpeg, pdf" required>
                                         <label for="lq_attachment" class="form-label required">Attachment</label>
                                         @error('lq_attachment')
                                             <span class="invalid-feedback" role="alert">
@@ -287,7 +289,7 @@
                                 </div>
                               </div>
                               @forelse($advanceEntry->liquidations as $lq)
-                              <div class="row" data-repeater-item>
+                              <div class="row repeater" data-repeater-item>
                                 <input type="hidden" name="lq_id" value="{{ $lq->id }}">
                                 <div class="col-md-11 col-11">
                                   <div class="row mb-1">
@@ -331,7 +333,8 @@
                                         <span class="input-icon-addon mt-3" style="width:10px;">
                                             &#8369;
                                           </span>
-                                        <input type="number" class="form-control lq_budget_amt @error('lq_budget_amt') is-invalid @enderror" name="lq_budget_amt" value="{{ $lq->budget_amt }}" autocomplete="off" readonly>
+                                        <input type="text" class="maskedInput form-control lq_budget_amtx @error('lq_budget_amt') is-invalid @enderror" data-hidden-input="lq_budget_amt" value="{{ $lq->budget_amt }}" autocomplete="off" readonly>
+                                        <input type="hidden" id="lq_budget_amt" name="lq_budget_amt" class="lq_budget_amt" />
                                         <label for="lq_budget_amt" class="form-label required">Budget Amount</label>
                                         @error('lq_budget_amt')
                                             <span class="invalid-feedback" role="alert">
@@ -345,7 +348,8 @@
                                         <span class="input-icon-addon mt-3" style="width:10px;">
                                             &#8369;
                                           </span>
-                                        <input type="number" class="form-control lq_actual_amt @error('lq_actual_amt') is-invalid @enderror" value="{{ $lq->actual_amt ?? '0.00' }}" name="lq_actual_amt" autocomplete="off">
+                                        <input type="text" class="maskedInput form-control lq_actual_amtx @error('lq_actual_amt') is-invalid @enderror" data-hidden-input="lq_actual_amt" value="{{ $lq->actual_amt ?? '0.00' }}" autocomplete="off">
+                                        <input type="hidden" id="lq_actual_amt" name="lq_actual_amt" class="lq_actual_amt" />
                                         <label for="lq_actual_amt" class="form-label required">Actual Amount</label>
                                         @error('lq_actual_amt')
                                             <span class="invalid-feedback" role="alert">
@@ -384,7 +388,7 @@
                                         <small class="text-muted">Existing File: {{ $arrFile[5] }}. <b>Upload below to replace file.</b></small>
                                       @endif
                                       <div class="form-floating mb-3">
-                                        <input type="file" class="form-control lq_attachment @error('lq_attachment') is-invalid @enderror" name="lq_attachment" autocomplete="off">
+                                        <input type="file" class="form-control lq_attachment @error('lq_attachment') is-invalid @enderror" name="lq_attachment" autocomplete="off" accept="image/png, image/jpeg, .pdf">
                                         <label for="lq_attachment" class="form-label required">Attachment</label>
                                         @error('lq_attachment')
                                             <span class="invalid-feedback" role="alert">
@@ -405,7 +409,7 @@
                                 @endif
                               </div>
                               @empty
-                              <div class="row mb-1" data-repeater-item>
+                              <div class="row mb-1 repeater" data-repeater-item>
                                 <hr class="mb-1 mt-1">
                                 <div class="col-md-11 col-11">
                                   <div class="row mb-1">
@@ -496,7 +500,7 @@
                                     </div>
                                     <div class="col-12">
                                       <div class="form-floating mb-3">
-                                        <input type="file" class="form-control lq_attachment @error('lq_attachment') is-invalid @enderror" name="lq_attachment" autocomplete="off">
+                                        <input type="file" class="form-control lq_attachment @error('lq_attachment') is-invalid @enderror" name="lq_attachment" autocomplete="off" accept="image/png, image/jpeg, .pdf">
                                         <label for="lq_attachment" class="form-label required">Attachment</label>
                                         @error('lq_attachment')
                                             <span class="invalid-feedback" role="alert">
@@ -571,6 +575,7 @@
 
 @section('page-scripts')
 @include('_partials.validation-js')
+@include('_partials.amount-masking-repeater-js')
 <script type="text/javascript">
   if ($(".lqitem-repeater").length) {
     $(".lqitem-repeater").repeater({
@@ -592,7 +597,7 @@
   var totalActualAmt = $('#ca_actual_amt');
   var totalText = $('#ca_amt_breakdown');
   var repeater = $(".lqitem-repeater");
-  repeater.on("change", ".lq_actual_amt", function () {
+  repeater.on("change", ".lq_actual_amtx", function () {
     var total = 0;
     var formatter = new Intl.NumberFormat('en-US', {
       style: 'currency',
@@ -607,7 +612,7 @@
     totalText.html('<span class="text-success me-1">' + formatter.format(total) + '</span><i class="ti ti-checks text-success"></i>');
     compareMsg();
   });
-  repeater.on("change", ".lq_budget_amt", function () {
+  repeater.on("change", ".lq_budget_amtx", function () {
     var budgetTotal = 0;
     var formatter = new Intl.NumberFormat('en-US', {
       style: 'currency',
