@@ -205,7 +205,7 @@
     $('#info-ind').toggle(payeeType== 'ind');
 
     // Adjust the class of #tin-div based on customerType
-    $('#tin-ind').toggleClass('col-lg-6', payeeType == 'ind');
+ 
     $('#tin-corp').toggleClass('col-lg-12', payeeType === 'corp');
 
     $('#tin-ind').toggle(payeeType === 'ind')

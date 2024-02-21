@@ -3,7 +3,6 @@
   border: 1px solid #ccc !important;
   position: relative !important;
   padding-top: 1em !important;
-  display: block !important;
 }
 
 legend {
