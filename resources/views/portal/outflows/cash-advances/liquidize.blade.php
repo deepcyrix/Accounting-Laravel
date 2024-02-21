@@ -543,7 +543,7 @@
       </div>
 
       <div class="col-lg-3">
-        <div class="alert-container p-0" id="alert-con">
+        <div class="alert-container d-flex justify-content-end p-0 m-0" id="alert-con">
           @include('_partials.error-alert')
           @include('_partials.warning-alert')
           @include('_partials.danger-alert')

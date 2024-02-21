@@ -201,9 +201,15 @@
     $('#company_name').prop('required', payeeType === 'corp');
     $('#corp-div').toggle(payeeType === 'corp');
 
-    // Adjust the class of #tin-div based on payeeType
-    $('#tin-div').toggleClass('col-lg-6', payeeType !== 'corp');
-    $('#tin-div').toggleClass('col-lg-12', payeeType === 'corp');
+    $('#info-corp').toggle(payeeType== 'corp');
+    $('#info-ind').toggle(payeeType== 'ind');
+
+    // Adjust the class of #tin-div based on customerType
+ 
+    $('#tin-corp').toggleClass('col-lg-12', payeeType === 'corp');
+
+    $('#tin-ind').toggle(payeeType === 'ind')
+    $('#tin-corp').toggle(payeeType === 'corp')
   });
 
   function validateInputx(event) {

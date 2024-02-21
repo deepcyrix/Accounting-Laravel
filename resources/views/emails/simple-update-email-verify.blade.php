@@ -154,7 +154,7 @@
         color: #1C3664;
     }
     .email-img{
-      height: 280px;
+      height: 250px;
       display: block;
     }
 

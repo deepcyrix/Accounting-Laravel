@@ -153,9 +153,16 @@
     $('#company_name').prop('required', vendorType === 'corp');
     $('#corp-div').toggle(vendorType === 'corp');
 
-    // Adjust the class of #tin-div based on vendorType
-    $('#tin-div').toggleClass('col-lg-6', vendorType !== 'corp');
-    $('#tin-div').toggleClass('col-lg-12', vendorType === 'corp');
+    $('#info-corp').toggle(vendorType== 'corp');
+    $('#info-ind').toggle(vendorType== 'ind');
+
+    // Adjust the class of #tin-div based on customerType
+    $('#tin-ind').toggleClass('col-lg-6', vendorType !== 'ind');
+    $('#tin-corp').toggleClass('col-lg-12', vendorType === 'corp');
+
+    $('#tin-ind').toggle(vendorType== 'ind')
+    $('#tin-corp').toggle(vendorType== 'corp')
+
   });
 
   $(document).on('click', '.store-vendor', function() {

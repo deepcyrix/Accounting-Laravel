@@ -149,7 +149,9 @@
 <script>
   // Modal related
   $(document).on('change', '#customer-type', function() {
+   
     const customerType = $(this).val();
+    console.log(customerType)
     // Set 'required' property and toggle visibility based on customerType
     $('#first_name, #last_name').prop('required', customerType === 'ind');
     $('.ind-div').toggle(customerType === 'ind');
@@ -157,9 +159,15 @@
     $('#company_name').prop('required', customerType === 'corp');
     $('#corp-div').toggle(customerType === 'corp');
 
+    $('#info-corp').toggle(customerType== 'corp');
+    $('#info-ind').toggle(customerType== 'ind');
+
     // Adjust the class of #tin-div based on customerType
-    $('#tin-div').toggleClass('col-lg-6', customerType !== 'corp');
-    $('#tin-div').toggleClass('col-lg-12', customerType === 'corp');
+    $('#tin-ind').toggleClass('col-lg-6', customerType !== 'ind');
+    $('#tin-corp').toggleClass('col-lg-12', customerType === 'corp');
+
+    $('#tin-ind').toggle(customerType== 'ind')
+    $('#tin-corp').toggle(customerType== 'corp')
   });
 
   $(document).on('click', '.store-customer', function () {

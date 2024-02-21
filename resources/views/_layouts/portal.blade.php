@@ -50,6 +50,13 @@
       .toast{
         background:
       }
+      select{
+        height: 36px;
+      }
+      .select2-container--classic .select2-selection--single,
+      .select2-container--default .select2-selection--single{
+        min-height: 36px;
+      }
     </style>
 
   </head>
