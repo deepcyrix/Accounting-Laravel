@@ -59,7 +59,7 @@ return [
     | Flag to force https on endpoint
     |
     */
-    'force-https' => env('FORCE_HTTPS_ARTISAN_GUI', false),
+    'force-https' => env('FORCE_HTTPS_ARTISAN_GUI', true),
 
     /*
     |--------------------------------------------------------------------------
