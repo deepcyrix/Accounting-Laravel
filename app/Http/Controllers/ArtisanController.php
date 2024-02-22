@@ -9,42 +9,58 @@ class ArtisanController extends Controller
 {
     public function index()
     {
-        // Get all available Artisan commands
-        $commands = $this->getArtisanCommands();
-
-        // Return view with form to input command
-        return view('artisan.index', compact('commands'));
+        $commands = $this->getFilteredArtisanCommands();
+        return view('system.artisans', compact('commands'));
     }
 
     public function execute(Request $request)
     {
-        // Validate the request
         $request->validate([
             'command' => 'required|string',
+            'parameter' => 'nullable|string',
         ]);
 
-        // Execute the Artisan command
-        $output = Artisan::call($request->input('command'));
+        $command = $request->input('command');
+        $parameter = $request->input('parameter');
 
-        // Get the output of the command
+        $parameters = [];
+        if ($parameter !== null) {
+            $parameters['parameter'] = $parameter;
+        }
+
+        Artisan::call($command, $parameters);
         $output = Artisan::output();
-
-        // Get all available Artisan commands
-        $commands = $this->getArtisanCommands();
-
-        // Return response with output
-        return view('artisan.index', compact('output', 'commands'));
+        return $output;
     }
 
     protected function getArtisanCommands()
     {
-        // Get all available Artisan commands
         $artisan = app('Illuminate\Contracts\Console\Kernel');
         $commands = $artisan->all();
 
-        // Extract the command names
         $commandNames = array_keys($commands);
 
+        return $commandNames;
+    }
+
+    protected function getFilteredArtisanCommands()
+    {
+        $artisan = app('Illuminate\Contracts\Console\Kernel');
+        $commands = $artisan->all();
+
+        $excludedCommands = [
+            'serve', 'list', 'test',
+            'help', 'completion',
+            '_complete', 'db',
+            'migrate', 'migrate:install', 'migrate:refresh', 'migrate:reset',
+            'migrate:rollback', 'migrate:status'
+        ];
+
+        $filteredCommands = array_filter($commands, function ($command, $name) use ($excludedCommands) {
+            return !in_array($name, $excludedCommands);
+        }, ARRAY_FILTER_USE_BOTH);
+
+        $commandNames = array_keys($filteredCommands);
         return $commandNames;
     }
 }

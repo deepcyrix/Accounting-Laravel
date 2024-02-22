@@ -32,8 +32,8 @@
     <div class="page content-tblr">
       @include('_layouts.sections.menu.deep-vertical')
       <div class="overlay"></div>
+      @include('_partials.alert-overlay')
       <div id="content" class="page-wrapper">
-        @include('_partials.alert-overlay')
         @include('_layouts.sections.menu.deep-horizontal')
         @if(!empty($breadcrumbs))
           @include('_layouts.sections.breadcrumb.arrow')
