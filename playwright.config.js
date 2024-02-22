@@ -30,7 +30,8 @@ module.exports = defineConfig({
 
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
     trace: 'on-first-retry',
-    storageState: './loginAuth.json'
+    storageState: './loginAuth.json',
+    headless: true
   },
 
   /* Configure projects for major browsers */
