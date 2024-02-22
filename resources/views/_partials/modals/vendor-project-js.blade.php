@@ -191,9 +191,11 @@
   // End Selection Changes
 
   // Modal related
+  $('.store-vendor').click(function(){
+    $('#vendor-type').trigger('change');
+  })
   $(document).on('change', '#vendor-type', function() {
     const payeeType = $(this).val();
-
     // Set 'required' property and toggle visibility based on payeeType
     $('#first_name, #last_name').prop('required', payeeType === 'ind');
     $('.ind-div').toggle(payeeType === 'ind');
@@ -204,12 +206,21 @@
     $('#info-corp').toggle(payeeType== 'corp');
     $('#info-ind').toggle(payeeType== 'ind');
 
-    // Adjust the class of #tin-div based on customerType
- 
-    $('#tin-corp').toggleClass('col-lg-12', payeeType === 'corp');
+    // // Adjust the class of #tin-div based on customerType
+    // $('#tin-ind').toggleClass('col-lg-6', payeeType !== 'ind');
+    // $('#tin-corp').toggleClass('col-lg-12', payeeType === 'corp');
 
     $('#tin-ind').toggle(payeeType === 'ind')
     $('#tin-corp').toggle(payeeType === 'corp')
+  });
+
+  var regexPattern = /^\d+$/;
+
+  $('.regexInput').on('input', function() {
+      var inputValue = $(this).val();
+      if (!regexPattern.test(inputValue)) {
+        $(this).val('');
+      } 
   });
 
   function validateInputx(event) {
@@ -326,20 +337,24 @@
               getProjects(payee_id);
               setProjectFromModel();
             }
-
-            form[0].reset();
-            let alert = document.getElementById("alert-success")
-            alert.classList.remove("d-none");
+            let alert = document.getElementById("alert-success");
+            alert.classList.remove("d-none", "fade-out"); // Remove both classes
             document.getElementById("success-msg").innerHTML = response.message;
             setTimeout(function() {
-              alert.classList.add('fade-out');
+                alert.classList.add('fade-out');
             }, 1100);
+          },
+          complete: function(){
+            document.getElementById('create-vendor-form').reset();
+            form.removeClass('was-validated');
           },
           error: function(xhr, status, error) {
             console.error(xhr.responseText);
           }
         });
       }
+      // Trigger Bootstrap form validation
+      form.addClass('was-validated');
     });
   });
 

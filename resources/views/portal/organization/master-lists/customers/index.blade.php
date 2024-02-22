@@ -151,7 +151,6 @@
   $(document).on('change', '#customer-type', function() {
    
     const customerType = $(this).val();
-    console.log(customerType)
     // Set 'required' property and toggle visibility based on customerType
     $('#first_name, #last_name').prop('required', customerType === 'ind');
     $('.ind-div').toggle(customerType === 'ind');

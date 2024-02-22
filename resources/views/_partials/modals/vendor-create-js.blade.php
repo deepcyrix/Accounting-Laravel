@@ -201,6 +201,9 @@
   // End Selection Changes
 
   // Modal related
+  $('.store-vendor').click(function(){
+    $('#vendor-type').trigger('change');
+  })
   $(document).on('change', '#vendor-type', function() {
     const vendorType = $(this).val();
     // Set 'required' property and toggle visibility based on vendorType
@@ -214,8 +217,8 @@
     $('#info-ind').toggle(vendorType== 'ind');
 
     // Adjust the class of #tin-div based on customerType
-    $('#tin-ind').toggleClass('col-lg-6', vendorType == 'ind');
-    $('#tin-corp').toggleClass('col-lg-12', vendorType === 'corp');
+    // $('#tin-ind').toggleClass('col-lg-6', vendorType == 'ind');
+    // $('#tin-corp').toggleClass('col-lg-12', vendorType === 'corp');
 
     $('#tin-ind').toggle(vendorType === 'ind')
     $('#tin-corp').toggle(vendorType === 'corp')
@@ -312,7 +315,6 @@
     $('#create-vendor-form').submit(function(event) {
       event.preventDefault();
       var form = $('#create-vendor-form');
-
       if (form[0].checkValidity() === false) {
         event.preventDefault();
       }
@@ -325,30 +327,30 @@
           processData: false,
           contentType: false,
           success: function(response) {
-            $('#modal-create').modal('hide');
+            $('#modal-vendor-create').modal('hide');
             const vendor_id = response.vendor_edit_id;
             select2Element.empty();
             loadInitialData();
             if(vendor_id){
               setDefaultVendor(vendor_id);
             }
-
-            form[0].reset();
             let alert = document.getElementById("alert-success")
-            alert.classList.remove("d-none");
+            alert.classList.remove("d-none", "fade-out"); // Remove both classes
             document.getElementById("success-msg").innerHTML = response.message;
             setTimeout(function() {
               alert.classList.add('fade-out');
             }, 1100);
           },
           complete: function() {
-            // submitBtn.prop('disabled', false);
+            document.getElementById('create-vendor-form').reset();
+            form.removeClass('was-validated');
           },
           error: function(xhr, status, error) {
             flashAlert(`${xhr.responseText}`);
           }
         });
       }
+      form.addClass('was-validated');
     });
   });
   // End Modal related
