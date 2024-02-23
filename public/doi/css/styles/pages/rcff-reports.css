@@ -236,6 +236,9 @@ section.scheds-print:last-of-type {
   }*/
 }
  	
+.ar-totals-footer tr td:last-child{
+	padding-right: 1.25rem !important; 
+}
 .theme-dark #form-printable{
 	color: #3662a3;
 }

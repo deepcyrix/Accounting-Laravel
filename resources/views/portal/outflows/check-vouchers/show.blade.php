@@ -65,14 +65,14 @@
                 </div>
               </div>
               <div class="col-4">
-                <h2 class="text-center text-uppercase">Check Voucher</h2>
+                <h2 class="text-uppercase">Check Voucher</h2>
                 <div class="form-group row">
                   <label class="form-label col-2">No.:</label>
                   <div class="col">
                     <strong>{{ $voucher->code }}</strong>
                   </div>
                 </div>
-                <div class="form-group row">
+                <div class="form-group mb-3 row">
                   <label class="form-label col col-2">Date: </label>
                   <div class="col">
                     <strong>{{ date('M d, Y', strtotime($voucher->date)) }}</strong>

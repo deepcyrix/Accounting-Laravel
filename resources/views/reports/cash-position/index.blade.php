@@ -70,6 +70,7 @@
     color: #2487c8;
     font-weight: normal;
     background: white;
+    box-shadow: rgba(17, 17, 26, 0.1) 1px 0px 5px;
   }
   th.vheader-label {
     vertical-align: bottom;
@@ -121,6 +122,8 @@
   .annual-view td:not(:last-child) {
     border-right: 1px solid #ccd6e6;
   }
+
+  
   .alert-container .alert{
     width: 448px;
     margin-bottom: 0px;
