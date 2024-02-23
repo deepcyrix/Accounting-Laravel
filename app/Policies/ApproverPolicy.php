@@ -2,7 +2,7 @@
 
 namespace App\Policies;
 
-use App\Models;
+use App\Models\Approver;
 use App\Models\User;
 use Illuminate\Auth\Access\HandlesAuthorization;
 
