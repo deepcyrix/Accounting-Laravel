@@ -20,20 +20,21 @@ class Kernel extends ConsoleKernel
         // $schedule->command('bank-balances:create')
         //      ->dailyAt('05:00');
 
-        // $schedule->command('maxima:due-dates 2')->dailyAt('00:00'); // Schedule in 2 days due
-        // $schedule->command('maxima:due-dates 1')->dailyAt('00:00'); // Schedule in tommorow due
-        // $schedule->command('maxima:due-dates 0')->dailyAt('00:00'); // Schedule in today due
+        $schedule->command('maxima:due-dates 7')->dailyAt('00:00'); // Schedule in 7 days due
+        $schedule->command('maxima:due-dates 3')->dailyAt('00:00'); // Schedule in 2 days due
+        $schedule->command('maxima:due-dates 1')->dailyAt('00:00'); // Schedule in tommorow due
+        $schedule->command('maxima:due-dates 0')->dailyAt('00:00'); // Schedule in today due
 
-        // $schedule->command('maxima:friendly-reminder 0')->monthly()->at('00:00');
-        // $schedule->command('maxima:friendly-reminder 1')->when(function () {
-        //     return Carbon::now()->isSameDay(Carbon::now()->endOfMonth()->subDays(1));
-        // });
-        // $schedule->command('maxima:friendly-reminder 3')->when(function () {
-        //     return Carbon::now()->isSameDay(Carbon::now()->endOfMonth()->subDays(3));
-        // });
-        // $schedule->command('maxima:friendly-reminder 7')->when(function () {
-        //     return Carbon::now()->isSameDay(Carbon::now()->endOfMonth()->subDays(7));
-        // });
+        $schedule->command('maxima:friendly-reminder 0')->monthly()->at('00:00');
+        $schedule->command('maxima:friendly-reminder 1')->when(function () {
+            return Carbon::now()->isSameDay(Carbon::now()->endOfMonth()->subDays(1));
+        });
+        $schedule->command('maxima:friendly-reminder 3')->when(function () {
+            return Carbon::now()->isSameDay(Carbon::now()->endOfMonth()->subDays(3));
+        });
+        $schedule->command('maxima:friendly-reminder 7')->when(function () {
+            return Carbon::now()->isSameDay(Carbon::now()->endOfMonth()->subDays(7));
+        });
     }
 
     /**
