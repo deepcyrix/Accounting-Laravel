@@ -26,49 +26,19 @@ class RollingCashController extends Controller
             ['name' => 'Rolling Cash Flow Forecast Report for ' . $organization->name],
         ];
 
-        $reportDate = request()->reportDate ? date('Y-m-d', strtotime(request()->reportDate)) : date('Y-m-d');
+        $reportDate = $request->reportDate ?
+            date('Y-m-d', strtotime($request->reportDate)) : date('Y-m-d');
 
-        $title = 'Daily Rolling Cash Flow Forecast';
-        switch($request->rcf_type) {
-            case 'weekly':
-                $rangeBefore = weeksBefore(5, $reportDate);
-                $rangeFromNow = weeksFromNow(5, $reportDate);
-                $title = 'Weekly Rolling Cash Flow Forecast';
-                break;
-            case 'monthly':
-                $rangeBefore = monthsBefore(5, $reportDate);
-                $rangeFromNow = monthsFromNow(5, $reportDate);
-                $title = 'Monthly Rolling Cash Flow Forecast';
-                break;
-            case 'quarterly':
-                $rangeBefore = quartersBefore(4, $reportDate);
-                $rangeFromNow = quartersFromNow(5, $reportDate);
-                $title = 'Quarterly Rolling Cash Flow Forecast';
-                break;
-            case 'yearly':
-                $rangeBefore = yearsBefore(4, $reportDate);
-                $rangeFromNow = yearsFromNow(5, $reportDate);
-                $title = 'Yearly Rolling Cash Flow Forecast';
-                break;
-            default:
-                $rangeBefore = daysBefore(5, $reportDate);
-                $rangeFromNow = daysFromNow(5, $reportDate);
-                $title = 'Daily Rolling Cash Flow Forecast';
-                break;
-        }
-        if (request()->reportDate) {
-            $latestDate = $reportDate;
-        } else {
-            $latestDate = BankBalance::organizationWide()
-            // ->where('status', '=', 'confirmed')
-            ->max('date');
-        }
-        if ($latestDate === null) {
-            $latestDate = date('Y-m-d');
-        }
+        $titleRange = $this->getTitleRange($reportDate, $request->rcf_type);
+        $rangeBefore = $titleRange['rangeBefore'];
+        $rangeFromNow = $titleRange['rangeFromNow'];
+        $title = $titleRange['title'];
+
+        $pivotDate = $reportDate;
+        $latestBankDate = BankBalance::organizationWide()->max('date');
+        $latestDate = $latestBankDate > $pivotDate ? $latestBankDate : $pivotDate;
 
         $bankAccounts = BankAccount::organizationWide()->get();
-
         $bankBalances = BankBalance::organizationWide()
             ->where(function ($query) use ($rangeBefore, $latestDate) {
                 $query->whereIn('date', $rangeBefore)
@@ -265,5 +235,42 @@ class RollingCashController extends Controller
 
         // return view('reports.rolling-cash', compact('breadcrumbs', 'rangeBefore', 'rangeFromNow', 'title', 'organization', 'bankBalances', 'invoices', 'invoiceTotals', 'otherInflows', 'otherInflowTotals', 'paymentRequests', 'paymentRequestTotals', 'budgetAllocations', 'budgetAllocationTotals', 'rollingCash1', 'rollingCash2', 'rollingCash3', 'rollingCash4', 'rollingCash5', 'bankAccounts'));
         return view('reports.rolling-cash.index', compact('breadcrumbs', 'rangeBefore', 'rangeFromNow', 'title', 'organization', 'bankBalances', 'invoices', 'invoiceTotals', 'otherInflows', 'otherInflowTotals', 'paymentRequests', 'paymentRequestTotals', 'budgetAllocations', 'budgetAllocationTotals', 'rollingCash1', 'rollingCash2', 'rollingCash3', 'rollingCash4', 'rollingCash5', 'bankAccounts'));
+    }
+
+    public function getTitleRange($date, $type)
+    {
+        switch($type) {
+            case 'weekly':
+                $rangeBefore = weeksBefore(5, $date);
+                $rangeFromNow = weeksFromNow(5, $date);
+                $title = 'Weekly Rolling Cash Flow Forecast';
+                break;
+            case 'monthly':
+                $rangeBefore = monthsBefore(5, $date);
+                $rangeFromNow = monthsFromNow(5, $date);
+                $title = 'Monthly Rolling Cash Flow Forecast';
+                break;
+            case 'quarterly':
+                $rangeBefore = quartersBefore(4, $date);
+                $rangeFromNow = quartersFromNow(5, $date);
+                $title = 'Quarterly Rolling Cash Flow Forecast';
+                break;
+            case 'yearly':
+                $rangeBefore = yearsBefore(4, $date);
+                $rangeFromNow = yearsFromNow(5, $date);
+                $title = 'Yearly Rolling Cash Flow Forecast';
+                break;
+            default:
+                $rangeBefore = daysBefore(5, $date);
+                $rangeFromNow = daysFromNow(5, $date);
+                $title = 'Daily Rolling Cash Flow Forecast';
+                break;
+        }
+
+        return $titleRange = [
+            'rangeBefore' => $rangeBefore,
+            'rangeFromNow' => $rangeFromNow,
+            'title' => $title
+        ];
     }
 }

@@ -133,7 +133,6 @@
 								<thead>
 									<tr>
 									<th></th>
-									{{-- @foreach($bankBalances->pluck('date')->unique() as $date) --}}
 									@php sort($rangeBefore) @endphp
 									@foreach($rangeBefore as $date)
 									<th>{{ aesDate($date, request()->rcf_type) }}</th>
@@ -150,20 +149,11 @@
 					@endif
 									<tr>
 										<th>{{ $ba->bank_filter }}</th>
-										{{-- @foreach($bankBalances->pluck('date')->unique() as $date) --}}
 										@foreach($rangeBefore as $date)
-											{{-- <td class="text-end">
-												{{ decimy($bankBalances->where('bank_account_id', $ba->id)->where('date','>=', $date)->first()? $bankBalances->where('bank_account_id', $ba->id)->where('date','<', $date)->first()->balance : 0) }}
-											</td> --}}
 											<td class="text-end">
-
-											{{-- other currency start
-											!!! Note: this will only show on USD Bank Accounts. Arigathanks!!! --}}
-												{{-- <div class="text-muted fs-5">$1,723.32</div> --}}
-											{{-- other currency end --}}
-												{{ decimy($ba->balances()->where('date','<=', $date)->where('status','confirmed')->latest('date')->first()? $ba->balances()->where('date','<=', $date)->where('status','confirmed')->latest('date')->first()->balance : 0) }}
+											 {{-- other currency start --}}
+												{{ decimy($ba->balances()->where('date','<=', $date)->latest('date')->first()? $ba->balances()->where('date','<=', $date)->latest('date')->first()->balance : 0) }}
 											</td>
-											{{-- <td class="text-end"{{ decimy($lastEntryBalance ? $lastEntryBalance->balance : 0) }}></td> --}}
 										@endforeach
 									</tr>
 								@endforeach
@@ -172,20 +162,17 @@
 								<tbody class="summary">
 									<tr class="grand-total-print">
 									<th>Total</th>
-									{{-- @foreach($bankBalances->pluck('date')->unique() as $date) --}}
 										@foreach($rangeBefore as $date)
 											@php
 												$balanceSum = 0;
 												foreach ($bankAccounts as $account){
-													$balanceSum += $account->balances()->where('date','<=', $date)->where('status','confirmed')->latest('date')->first()?->balance;
+													$balanceSum += $account->balances()->where('date','<=', $date)->latest('date')->first()?->balance;
 												}
 											@endphp
-											{{-- <td class="text-end">{{ decimy($ba->balances()->where('date','<=', $date)->sum('balance')) }}</td> --}}
 											<td class="text-end">
 												{{ decimy($balanceSum) }}</td>
 											</td>
 										@endforeach
-									{{-- @endforeach --}}
 									</tr>
 								</tbody>
 								</table>
@@ -560,10 +547,13 @@
                 @continue
               @endif
               <tr>
-                <th class="text-primary fw-normal">{{ $ba->bank_filter }}</th>
+                <th class="text-primary fw-normal">
+                  <a target="_blank" href="{{ route(userside(). '.bank-transactions.index', encrypt($ba->id)) }}">{{ $ba->bank_filter }}
+                  </a>
+                </th>
                 @foreach($rangeBefore as $date)
                   <td class="text-end">
-                  {{ decimy($ba->balances()->where('date','<=', $date)->where('status','confirmed')->latest('date')->first()? $ba->balances()->where('date','<=', $date)->where('status','confirmed')->latest('date')->first()->balance : 0) }}
+                  {{ decimy($ba->balances()->where('date','<=', $date)->latest('date')->first()? $ba->balances()->where('date','<=', $date)->latest('date')->first()->balance : 0) }}
                   </td>
                 @endforeach
               </tr>
@@ -578,7 +568,7 @@
                   @php
                     $balanceSum = 0;
                     foreach ($bankAccounts as $account){
-                      $balanceSum += $account->balances()->where('date','<=', $date)->where('status','confirmed')->latest('date')->first()?->balance;
+                      $balanceSum += $account->balances()->where('date','<=', $date)->latest('date')->first()?->balance;
                     }
                   @endphp
                   <td class="text-end ar-total">
