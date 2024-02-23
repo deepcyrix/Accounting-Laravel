@@ -60,11 +60,8 @@
             </div>
             <div class="form-group d-block my-2">
               {{-- <input type="text" class="form-control sign-name text-center fw-bold mt-4" name="signatories[0][sign_name]" placeholder="Name" data-cy="signatories-name"> --}}
-              <select  name="signatories[0][sign_name]" class="form-select selectApprover sign-name" id="" data-cy="signatories-name" required>
+              <select  name="signatories[0][sign_name]" class="form-select selectApprover sign-name" id="" data-cy="signatories-name">
               </select>
-              @include('_partials.validation', [
-                'invalid' => 'select signatory'
-              ])
             </div>
             <div class="form-group d-block">
               <input type="text" class="form-control sign-position text-center" name="signatories[0][sign_position]" placeholder="Position" data-cy="signatories-position" readonly>
