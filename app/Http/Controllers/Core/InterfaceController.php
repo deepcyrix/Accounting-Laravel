@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Core;
 
 use App\Http\Controllers\Controller;
+use App\Models\Approver;
 use App\Models\Banking\BankBalance;
 use App\Models\Banking\BankTransaction;
 use App\Models\ConversionRate;
@@ -247,6 +248,14 @@ class InterfaceController extends Controller
                 ->typeWide($type)->get()->sortBy('level');
 
         return response()->json($signatories);
+    }
+
+    public function getApprovers()
+    {
+        $approvers = Approver::organizationWide()
+                ->get();
+
+        return response()->json($approvers);
     }
 
     public function getEntrySignatories($type, $entry)

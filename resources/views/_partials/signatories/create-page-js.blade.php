@@ -121,6 +121,33 @@
 </script>
 
 <script>
+  function fetchOptions() {
+    // Make an AJAX request to fetch options
+    $.ajax({
+        url: route('approvers.fetch'),
+        method: 'GET',
+        success: function(response) {
+            // Populate Select2 with fetched options
+            $('.approverselect').empty(); // Clear existing options
+            $('.approverselect').append('<option value="" disabled selected>Select Something</option>'); // Add default option
+            $.each(response, function(key, value) {
+                $('.approverselect').append('<option value="' + value.name + '">' + value.name + '</option>'); // Add fetched options
+            });
+            
+            // Initialize Select2
+            $('.approverselect').select2({
+                dropdownAutoWidth: true,
+                width: '100%',
+            });
+        },
+        error: function(xhr, status, error) {
+            console.error(error);
+        }
+    });
+}
+</script>
+
+<script>
   $(document).ready(function() {
     $('.signatory-repeater').repeater({
       createButton: $('#add-item'),
