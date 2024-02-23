@@ -431,6 +431,7 @@
       modal.find('#service-unit').val(data.service_item.unit);
       modal.find('#service-duration').val(data.service_item.duration);
       modal.find('#service-amount').val(data.service_item.amount);
+      modal.find('#service-amountx').val(data.service_item.amount);
       modal.find('#service-kind').val(data.service_item.kind);
       modal.find('#service-vat-type').val(data.service_item.vat_type);
       modal.find('#form-submit-btn').text('UPDATE');
@@ -462,22 +463,7 @@
       var existingItems = repeaterList.find('[data-repeater-item]').length;
       // If no existing items, add an empty item
       if (existingItems === 0) {
-        var emptyItem = `
-          <div class="row mb-1" data-repeater-item>
-            <div class="col-7 mb-2">
-              <textarea type="text" class="form-control" name="breakdown_description" rows="1" placeholder="Write description.." required></textarea>
-            </div>
-            <div class="col-4 mb-2">
-              <input type="text" class="form-control" name="qty" placeholder="enter quantity.." required>
-            </div>
-            <div class="col-1 mb-2">
-              <button class="btn btn-icon btn-ghost-danger pr-item-delete" type="button" data-repeater-delete>
-                <i class="ti ti-trash icon"></i>
-              </button>
-            </div>
-          </div>
-        `;
-        repeaterList.append(emptyItem);
+        repeaterList.empty()
       }
     });
   });
