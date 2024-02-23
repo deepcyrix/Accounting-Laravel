@@ -21,7 +21,6 @@
 
 @section('header-actions')
   <div class="col-auto ms-auto">
-
   	<form>
   		<div id="rcff-report" class="btn-list">
 	      <div class="input-group mb-2">
@@ -54,6 +53,9 @@
 	      <button type="submit" id="generate-btn" class="btn btn-outline-info mb-2">
 	      	<i class="ti ti-report icon"></i> Generate
 	    	</button>
+        <button onclick="exportToExcel()" class="btn btn-outline-info" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Export table to excel">
+          <i class="ti ti-file-analytics icon"></i> Export
+        </button>
         <button type="button" id="doc-printer-view-btn" class="btn btn-primary"><i class="ti ti-printer icon"></i><span>Print View</span></button>
     		<button id="doc-printer-btn" class="btn btn-primary d-none"><i class="ti ti-printer icon"></i><span>Print</span></button>
   		</div>
@@ -918,6 +920,7 @@
 @section('vendor-scripts')
 	<script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
 	<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.3/xlsx.full.min.js"></script>
 @endsection
 
 @section('page-scripts')
@@ -938,4 +941,40 @@ $("#doc-printer-view-btn").click(function(){
   $("#rcff-report-table").addClass("d-none")
 })
 </script>
+{{-- <script>
+  function exportToExcel() {
+    const tables = document.querySelectorAll('table');
+    const wb = XLSX.utils.book_new();
+
+    tables.forEach((table, index) => {
+      const ws = XLSX.utils.table_to_sheet(table);
+      XLSX.utils.book_append_sheet(wb, ws, 'Table ' + (index + 1));
+    });
+
+    XLSX.writeFile(wb, 'quick_export_rolling_cash.xlsx');
+  }
+</script> --}}
+<script>
+  function isParentHidden(element) {
+    if (!element.parentElement) return false;
+    if (element.parentElement.classList.contains('d-none')) return true;
+    return isParentHidden(element.parentElement);
+  }
+
+  function exportToExcel() {
+    const tables = document.querySelectorAll('table');
+    const wb = XLSX.utils.book_new();
+    let sheetIndex = 1;
+
+    tables.forEach((table) => {
+      if (!isParentHidden(table)) {
+        const ws = XLSX.utils.table_to_sheet(table);
+        XLSX.utils.book_append_sheet(wb, ws, 'Table ' + sheetIndex);
+        sheetIndex++;
+      }
+    });
+
+    XLSX.writeFile(wb, 'quick_export_rolling_cash.xlsx');
+  }
+  </script>
 @endsection
