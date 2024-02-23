@@ -26,8 +26,8 @@
           <td class="text-center">{{ $approver->created_at?->diffForHumans() }}</td>
           <td class="text-center">
             <span class="text-nowrap">
-              @can('udpate approvers')
-                <a class="me-1 update-service" id="approver-edit" data-id="{{ $approver->id }}" data-bs-toggle="modal" data-bs-target="#modal-edit-service"><i class="ti ti-edit"></i>
+              @can('update approvers')
+                <a class="me-1 update-approver" id="approver-edit" data-id="{{ encrypt($approver->id) }}" data-bs-toggle="modal" data-bs-target="#modal-edit-approver"><i class="ti ti-edit"></i>
                 </a>
               @endcan
               @can('delete approvers')

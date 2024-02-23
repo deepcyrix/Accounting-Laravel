@@ -161,7 +161,7 @@
     $.get(route('portal.approvers.edit', apv_id), function (data) {
       modal.find('#approver-name').val(data.name);
       modal.find('#approver-pos').val(data.position);
-      modal.find('#approver-rem').html(data.remarks);
+      modal.find("textarea[name='remarks']").val(data.remarks);
       modal.find('#form-submit-btn').text('UPDATE');
     });
   });

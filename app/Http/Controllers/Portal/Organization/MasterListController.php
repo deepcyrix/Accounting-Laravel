@@ -29,6 +29,14 @@ class MasterListController extends Controller
         $this->ucModuleSingle = singularize($this->ucModulePlural);
     }
 
+    private function getReturnPath($redirect, $isView = false)
+    {
+        $userside = userside();
+        $moduleGroup = $isView ? "master-lists" : $this->kbModulePlural;
+
+        return "$userside.$moduleGroup.$redirect";
+    }
+
     public function approvers(Request $request)
     {
         $this->authorize('view-any', Approver::class);
@@ -201,8 +209,7 @@ class MasterListController extends Controller
         $entity->delete();
 
         return redirect()
-            // ->route($this->getReturnPath('index'))
-            ->route('portal.master-lists.vendors')
+            ->route($this->getReturnPath($this->kbModulePlural,1))
             ->withSuccess("Successfully deleted $this->ucModuleSingle");
     }
 
