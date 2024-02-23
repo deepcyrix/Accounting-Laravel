@@ -28,9 +28,11 @@
                 <div class="col p-0 mt-4 signatory-input">
                   <div class="form-group d-block">
                     <input type="text" class="form-control sign-title text-center" name="signatories[${signatory.level}][sign_title]" value="${signatory.title}" placeholder="Role Title">
+                    <small class="form-hint">example: Prepared By, Approved By, etc.</small>
                   </div>
-                  <div class="form-group d-block">
-                    <input type="text" class="form-control sign-name text-center fw-bold mt-4" name="signatories[${signatory.level}][sign_name]" value="${signatory.name}" placeholder="Name">
+                  <div class="form-group d-block my-2">
+                    <select  name="signatories[${signatory.level}][sign_name]" class="form-select selectApprover sign-name" id="" data-cy="signatories-name" required>
+                    </select>
                   </div>
                   <div class="form-group d-block">
                     <input type="text" class="form-control sign-position text-center" name="signatories[${signatory.level}][sign_position]" value="${signatory.position}" placeholder="Position">
@@ -44,6 +46,8 @@
               </div>
             `;
             $('#repeater-div').append(signatoryItem);
+            var selectApprover = $('#repeater-div').find('.sign-name');
+            fetchOptions(selectApprover,signatory.name);
           });
         },
         error: function (error) {
@@ -121,29 +125,33 @@
 </script>
 
 <script>
-  function fetchOptions() {
-    // Make an AJAX request to fetch options
-    $.ajax({
-        url: route('approvers.fetch'),
-        method: 'GET',
-        success: function(response) {
-            // Populate Select2 with fetched options
-            $('.approverselect').empty(); // Clear existing options
-            $('.approverselect').append('<option value="" disabled selected>Select Something</option>'); // Add default option
-            $.each(response, function(key, value) {
-                $('.approverselect').append('<option value="' + value.name + '">' + value.name + '</option>'); // Add fetched options
-            });
-            
-            // Initialize Select2
-            $('.approverselect').select2({
-                dropdownAutoWidth: true,
-                width: '100%',
-            });
-        },
-        error: function(xhr, status, error) {
-            console.error(error);
+function fetchOptions(selectElement,selected = null) {
+  // Make an AJAX request to fetch options
+  $.ajax({
+    url: route('approvers.fetch'),
+    method: 'GET',
+    success: function(response) {
+      // Populate Select2 with fetched options
+      selectElement.empty(); // Clear existing options
+      selectElement.append('<option value="" disabled selected>Select Approver</option>'); // Add default option
+      $.each(response, function(key, value) {
+        var option = $('<option></option>').attr('value', value.name).attr('data-position', value.position).text(value.name);
+        if (selected !== null && selected === value.name) {
+            option.attr('selected', 'selected');
         }
-    });
+        selectElement.append(option); // Add fetched options
+      });
+      
+      // Initialize Select2
+      selectElement.select2({
+          dropdownAutoWidth: true,
+          width: '100%'
+      });
+    },
+    error: function(xhr, status, error) {
+      console.error(error);
+    }
+  });
 }
 </script>
 
@@ -152,14 +160,13 @@
     $('.signatory-repeater').repeater({
       createButton: $('#add-item'),
       show: function() {
+        var repeaterItem = $(this);
         $(this).slideDown();
-        setTimeout(function () {
-          $('.selectApprover').select2({
-            dropdownAutoWidth: true,
-            width: '100%',
-            placeholder: 'Select Approver'
-          });
-        }, 100);
+        fetchOptions(repeaterItem.find('.selectApprover'));
+        repeaterItem.find('.selectApprover').on('change', function() {
+          var position = $(this).find(':selected').data('position');
+          repeaterItem.find('.sign-position').val(position);
+        });
       },
       hide: function(deleteElement) {
         var modalConfirm = $('#modal-remove-repeater-item');
@@ -172,7 +179,9 @@
           setTimeout(function() {
             alert.classList.add('fade-out');
           }, 1100);
-          $(deleteElement).slideUp();
+          $(this).slideUp(function(){
+            deleteElement();
+          });
         });
       }
     });

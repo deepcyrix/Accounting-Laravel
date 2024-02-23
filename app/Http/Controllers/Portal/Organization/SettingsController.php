@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Portal\Organization;
 
 use App\Http\Controllers\Controller;
+use App\Models\Approver;
 use App\Models\DefaultSignatory;
 use App\Models\Signatory;
 use DB;
@@ -22,8 +23,9 @@ class SettingsController extends Controller
 
         $modules = getDocModules();
         $defaultSignatories = DefaultSignatory::organizationWide()->get()->sortBy('level');
+        $approvers = Approver::organizationWide()->get();
 
-        return view('portal.organization.document-settings', compact('breadcrumbs', 'defaultSignatories', 'organization', 'modules'));
+        return view('portal.organization.document-settings', compact('breadcrumbs', 'defaultSignatories', 'organization', 'modules','approvers'));
     }
 
     public function store(Request $request)
