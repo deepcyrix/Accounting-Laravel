@@ -1,3 +1,8 @@
+<style>
+.sign-position[type="text"] {
+  background-color : white; 
+}
+</style>
 {{-- @if($isAdmin ?? false) --}}
 <div class="admin-section no-print">
   <span>Admin Section</span>
@@ -53,8 +58,13 @@
               <input type="text" class="form-control sign-title text-center" name="signatories[0][sign_title]" placeholder="Signatory Role Title" data-cy="signatories-title">
                <small class="form-hint">example: Prepared By, Approved By, etc.</small>
             </div>
-            <div class="form-group d-block">
-              <input type="text" class="form-control sign-name text-center fw-bold mt-4" name="signatories[0][sign_name]" placeholder="Name" data-cy="signatories-name">
+            <div class="form-group d-block my-2">
+              {{-- <input type="text" class="form-control sign-name text-center fw-bold mt-4" name="signatories[0][sign_name]" placeholder="Name" data-cy="signatories-name"> --}}
+              <select  name="signatories[0][sign_name]" class="form-select selectApprover" id="" data-cy="signatories-name" required>
+              </select>
+              @include('_partials.validation', [
+                'invalid' => 'select signatory'
+              ])
             </div>
             <div class="form-group d-block">
               <input type="text" class="form-control sign-position text-center" name="signatories[0][sign_position]" placeholder="Position" data-cy="signatories-position">

@@ -115,14 +115,16 @@
       </div>
       <div class="mb-3">
         <label class="form-label required">Name</label>
-        <input type="text" class="form-control" name="name" placeholder="Enter name" id="validationName" required>
+        {{-- <input type="text" class="form-control" name="name" placeholder="Enter name" id="validationName" required> --}}
+        
+        <select name="name" id="validationName" class="form-select" required></select>
         @include('_partials.validation', [
-          'invalid' => 'enter name'
+          'invalid' => 'select signatory'
         ])
       </div>
       <div class="mb-3">
         <label class="form-label required">Position</label>
-        <input type="text" class="form-control" name="position" placeholder="Enter position" id="validationPosition" required>
+        <input type="text" class="form-control" name="position" placeholder="Position" id="validationPosition" required readonly>
         @include('_partials.validation', [
           'invalid' => 'enter position'
         ])
@@ -208,5 +210,14 @@
       offcanvas.find('#form-submit-btn').text('Save changes');
     });
   });
+</script>
+<script>
+   $("#validationName").select2({
+      dropdownAutoWidth: true,
+      width: '100%',
+      placeholder: "Select Approver",
+      // dropdownParent: $('#modal-create')
+      dropdownParent: $('#validationName').parent()
+    });
 </script>
 @endsection

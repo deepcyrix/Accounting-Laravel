@@ -107,10 +107,6 @@
       $("#signatories-input-settings").hide();
       $("#btn-edit-sign").show();
       $(".signatories-output").show();
-
-      // flashAlert(`Please save ' ${kebabToWords(pluralToSingular(doctype))}, ' to update signatories..`, 'warning');
-      // flashAlert('Signatories added to form entry..', 'warning');
-
     });
 
     $('#modal-confirm').on('hidden.bs.modal', function () {
@@ -124,18 +120,23 @@
   });
 </script>
 
-
 <script>
   $(document).ready(function() {
     $('.signatory-repeater').repeater({
       createButton: $('#add-item'),
       show: function() {
         $(this).slideDown();
+        setTimeout(function () {
+          $('.selectApprover').select2({
+            dropdownAutoWidth: true,
+            width: '100%',
+            placeholder: 'Select Approver'
+          });
+        }, 100);
       },
       hide: function(deleteElement) {
         var modalConfirm = $('#modal-remove-repeater-item');
         modalConfirm.modal('show');
-
         $('#remove-signatory').on('click', function() {
           modalConfirm.modal('hide');
           let alert = document.getElementById("alert-success")
