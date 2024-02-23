@@ -174,7 +174,7 @@
           <div class="d-flex flex-column">
             <input type="hidden" name="amount_paid" class="form-control" id="amount-inp" readonly>
             <div class="data-field data-field-amount me-2">
-              <span id="amount-inp-dis"></span>
+              <span id="amount-inp-dis" class="maskedInput"></span>
             </div>
             <input type="hidden" name="credit" id="credit-inp" class="form-control" readonly>
             <div class="data-field data-field-credit">
@@ -202,9 +202,19 @@
     // Replace commas with an empty string and parse as a float
     return parseFloat(value.replace(/,/g, ''));
   }
+  function formatNumber(value) {
+    var parts = value.toString().split('.');
+    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return parts.join('.');
+  }
+    
   $(document).ready(function() {
+    
     $('#amount-entered').on('input', function() {
       var enteredValue = convertToFloat($(this).val());
+      var maskedNumberValue = $(this).val();
+
+      
       var balanceLeft = parseFloat($('#balance').val());
       var ptd = parseFloat($('#ptd').val());
       var overall = enteredValue + ptd;
@@ -212,20 +222,28 @@
       var amount = enteredValue;
       var credit = 0; // Initialize credit to zero
 
-        // Check if enteredValue exceeds balanceLeft
-        if (overall > balanceLeft) {
-            amount = balanceLeft - ptd;
-            credit = overall - balanceLeft; // Calculate credit if the entered value exceeds the balance
-        }
+      // Check if enteredValue exceeds balanceLeft
+      if (overall > balanceLeft) {
+          amount = balanceLeft - ptd;
+          credit = overall - balanceLeft; // Calculate credit if the entered value exceeds the balance
+      }
+      if (maskedNumberValue !== '') {
+      var inputValue = maskedNumberValue.replace(/[^\d.]/g, '');
+      var formattedValue = formatNumber(inputValue);
+      var formattedCredit = formatNumber(credit.toFixed(2))
+
+      $("#amount-inp-dis").text(formattedValue)
+      $('#credit-inp-dis').text(formattedCredit)
+     }
 
       if(isNaN(amount)){
         amount = 0.00;
       }
 
       $('#amount-inp').val(amount);
-      $("#amount-inp-dis").text(amount)
+      
       $('#credit-inp').val(credit.toFixed(2));
-      $('#credit-inp-dis').text(credit.toFixed(2))
+      
     });
   });
 </script>
