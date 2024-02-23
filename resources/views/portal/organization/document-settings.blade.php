@@ -117,7 +117,15 @@
         <label class="form-label required">Name</label>
         {{-- <input type="text" class="form-control" name="name" placeholder="Enter name" id="validationName" required> --}}
         
-        <select name="name" id="validationName" class="form-select" required></select>
+        <select name="name" id="validationName" class="form-select" required>
+          <option value="" disabled selected>Select Approver</option>
+          @foreach ($approvers as $approver)
+            <option value="{{ $approver->name }}"
+              data-position="{{ $approver->position }}">
+              {{ $approver->name }}
+            </option>
+          @endforeach
+        </select>
         @include('_partials.validation', [
           'invalid' => 'select signatory'
         ])
@@ -181,6 +189,8 @@
     offcanvas.find('#form-submit-btn').text('SAVE');
 
     $('#offcanvas-form')[0].reset();
+    offcanvas.find('#mod-select').val(null).trigger('change');
+    offcanvas.find('#validationName').val(null).trigger('change');
     $(':input','#offcanvas-form')
       .not(':button, :submit, :reset, :hidden')
       .val('')
@@ -203,7 +213,7 @@
       offcanvas.find('#mod-select').val(data.signatory.document_type).trigger('change');
 
       offcanvas.find('#validationTitle').val(data.signatory.title);
-      offcanvas.find('#validationName').val(data.signatory.name);
+      offcanvas.find('#validationName').val(data.signatory.name).trigger('change');
       offcanvas.find('#validationPosition').val(data.signatory.position);
       offcanvas.find('#validationLevel').val(data.signatory.level);
 
@@ -219,5 +229,10 @@
       // dropdownParent: $('#modal-create')
       dropdownParent: $('#validationName').parent()
     });
+    $('#validationName').on('change',function(){
+      var offcanvas = $('#offcanvas-form');
+      var position = $(this).find(':selected').data('position');
+      offcanvas.find('#validationPosition').val(position);
+    })
 </script>
 @endsection

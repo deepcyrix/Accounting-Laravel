@@ -36,6 +36,9 @@ Route::middleware(['auth', 'verified', 'caffeinated'])->group(function () {
     Route::get('/get-signatories/{type}', [InterfaceController::class, 'getSignatories'])
         ->name('signatories.fetch');
 
+    Route::get('/get-approvers', [InterfaceController::class, 'getApprovers'])
+        ->name('approvers.fetch');
+    
     Route::get('/get-module-signatories/{type}/{entry}', [InterfaceController::class, 'getEntrySignatories'])->name('modules.signatories');
 
     Route::get('/save-signatories/{type}', [InterfaceController::class, 'saveSignatories'])
