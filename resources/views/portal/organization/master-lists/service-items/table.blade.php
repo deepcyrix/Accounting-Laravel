@@ -40,7 +40,7 @@
           <td class="text-center">{{ $item->created_at?->diffForHumans() }}</td>
           <td class="text-center">
             <span class="text-nowrap">
-              @can('udpate service-items')
+              @can('update service-items')
                 <a class="me-1 update-service" id="item-edit" data-id="{{ $item->id }}" data-bs-toggle="modal" data-bs-target="#modal-edit-service"><i class="ti ti-edit"></i>
                 </a>
               @endcan
