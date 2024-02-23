@@ -138,7 +138,7 @@ legend {
                       ])
                     </div>
                   </div>
-                  <div class="col-7" id="tin-corp" style="display: none;">
+                  <div class="col-12" id="tin-corp" style="display: none;">
                     <div class="px-2">
                       <label class="form-label">TIN</label>
                       <input type="text" class="regexInput form-control" name="tin" placeholder="Enter TIN" id="tin" maxlength="12" minlength="9">

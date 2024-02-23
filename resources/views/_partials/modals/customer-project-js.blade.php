@@ -214,7 +214,6 @@
   // Modal related
   $(document).on('change', '#customer-type', function() {
     const customerType = $(this).val();
-    console.log(customerType)
     // Set 'required' property and toggle visibility based on customerType
     $('#first_name, #last_name').prop('required', customerType === 'ind');
     $('.ind-div').toggle(customerType === 'ind');
@@ -234,6 +233,15 @@
 
     // $('#type').toggleClass('col-5',customerType== 'ind')
     // $('#type').toggleClass('col-12',customerType== 'corp')
+  });
+
+  var regexPattern = /^\d+$/;
+
+  $('.regexInput').on('input', function() {
+      var inputValue = $(this).val();
+      if (!regexPattern.test(inputValue)) {
+        $(this).val('');
+      } 
   });
 
   function validateInputx(event) {
@@ -389,21 +397,22 @@
               getProjects(customer_id);
               setProjectFromModel();
             }
-
-            form[0].reset();
-            let alert = document.getElementById("alert-success")
-            alert.classList.remove("d-none");
+            let alert = document.getElementById("alert-success");
+            alert.classList.remove("d-none", "fade-out"); // Remove both classes
             document.getElementById("success-msg").innerHTML = response.message;
             setTimeout(function() {
-              alert.classList.add('fade-out');
+                alert.classList.add('fade-out');
             }, 1100);
+          },
+          complete: function(){
+            document.getElementById('create-customer-form').reset();
+            form.removeClass('was-validated');
           },
           error: function(xhr, status, error) {
             $('#modal-create').modal('hide');
             flashAlert(`${xhr.responseJSON.message}, 'Error!'`)
           }
         });
-
       }
       // Trigger Bootstrap form validation
       form.addClass('was-validated');
