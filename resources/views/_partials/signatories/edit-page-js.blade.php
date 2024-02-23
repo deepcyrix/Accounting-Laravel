@@ -31,11 +31,13 @@
                   <div class="form-group d-block">
                     <input type="text" class="form-control sign-title text-center" name="signatories[${signatory.level}][sign_title]" value="${signatory.title}" placeholder="Role Title">
                   </div>
-                  <div class="form-group d-block">
-                    <input type="text" class="form-control sign-name text-center fw-bold mt-4" name="signatories[${signatory.level}][sign_name]" value="${signatory.name}" placeholder="Name">
+                  <div class="form-group d-block my-2">
+                    <select  name="signatories[${signatory.level}][sign_name]" class="form-select selectApprover" data-cy="signatories-name" required>
+                      <option selected="selected">${signatory.name}</option>
+                    </select>
                   </div>
                   <div class="form-group d-block">
-                    <input type="text" class="form-control sign-position text-center" name="signatories[${signatory.level}][sign_position]" value="${signatory.position}" placeholder="Position">
+                    <input type="text" class="form-control sign-position text-center" name="signatories[${signatory.level}][sign_position]" value="${signatory.position}" placeholder="Position" readonly>
                   </div>
                 </div>
                 <div class="col-auto p-0">
@@ -46,6 +48,10 @@
               </div>
             `;
             $('#repeater-div').append(signatoryItem);
+              $('.selectApprover').select2({
+                dropdownAutoWidth: true,
+                width: '100%',
+              });
           });
         },
         error: function (error) {
@@ -132,6 +138,13 @@
       createButton: $('#add-item'),
       show: function() {
         $(this).slideDown();
+        setTimeout(function () {
+          $('.selectApprover').select2({
+            dropdownAutoWidth: true,
+            width: '100%',
+            placeholder: 'Select Approver'
+          });
+        }, 100);
       },
       hide: function(deleteElement) {
         var modalConfirm = $('#modal-remove-repeater-item');
