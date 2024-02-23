@@ -270,6 +270,9 @@ class AgingReportController extends Controller
                     ])
                     ->first();
                 $request->session()->put('customer', $person->id);
+            } else {
+                return redirect()->back()
+                    ->withDanger('No customer selected..');
             }
 
             //check if SOA identifier exists

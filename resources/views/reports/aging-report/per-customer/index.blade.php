@@ -42,6 +42,11 @@
       </button>
     </div>
   </form>
+  <div class="ps-2">
+    <button onclick="exportToExcel()" class="btn btn-outline-info" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Export table to excel">
+      <i class="ti ti-file-analytics icon"></i> Export
+    </button>
+  </div>
 </div>
 @endsection
 
@@ -86,6 +91,7 @@
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
 <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.3/xlsx.full.min.js"></script>
 @endsection
 
 @section('page-scripts')
@@ -120,5 +126,18 @@
   });
 });
 
+</script>
+<script>
+  function exportToExcel() {
+    const tables = document.querySelectorAll('table');
+    const wb = XLSX.utils.book_new();
+
+    tables.forEach((table, index) => {
+      const ws = XLSX.utils.table_to_sheet(table);
+      XLSX.utils.book_append_sheet(wb, ws, 'Table ' + (index + 1));
+    });
+
+    XLSX.writeFile(wb, 'quick_export_per_customer_aging.xlsx');
+  }
 </script>
 @endsection

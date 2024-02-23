@@ -25,6 +25,11 @@
     @include('_partials.danger-alert')
     @include('_partials.info-alert')
   </div>
+  <div class="btn-list">
+    <button onclick="exportToExcel()" class="btn btn-outline-info" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Export table to excel">
+      <i class="ti ti-file-analytics icon"></i> Export
+    </button>
+  </div>
 </div>
 @endsection
 
@@ -75,6 +80,7 @@
 @endsection
 
 @section('page-scripts')
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.3/xlsx.full.min.js"></script>
 <script type="text/javascript">
   $('#modal-edit-overpayments').on('show.bs.modal', function(e) {
     var link = $(e.relatedTarget),
@@ -92,5 +98,18 @@
       $('#op-remarks').val(remarks);
     }
   });
+</script>
+<script>
+  function exportToExcel() {
+    const tables = document.querySelectorAll('table');
+    const wb = XLSX.utils.book_new();
+
+    tables.forEach((table, index) => {
+      const ws = XLSX.utils.table_to_sheet(table);
+      XLSX.utils.book_append_sheet(wb, ws, 'Table ' + (index + 1));
+    });
+
+    XLSX.writeFile(wb, 'quick_export_overpayments.xlsx');
+  }
 </script>
 @endsection
