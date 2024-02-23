@@ -3,6 +3,7 @@
 use App\Http\Controllers\Core\MediaController;
 use App\Http\Controllers\Portal\ExcelController;
 use App\Http\Controllers\Portal\HomeController;
+use App\Http\Controllers\Portal\Organization\ApproverController;
 use App\Http\Controllers\Portal\Organization\BankSettingsController;
 use App\Http\Controllers\Portal\Organization\ContractFileController;
 use App\Http\Controllers\Portal\Organization\ContractTermController;
@@ -115,6 +116,7 @@ Route::group(['prefix'=>'portal', 'middleware'=> ['type:clientend',
 
     Route::controller(MasterListController::class)->prefix('master-lists')
         ->name('master-lists.')->group(function () {
+            Route::get('/approvers', 'approvers')->name('approvers');
             Route::get('/customers', 'customers')->name('customers');
             Route::get('/projects', 'projects')->name('projects');
             Route::get('/service-items', 'serviceItems')->name('service-items');
@@ -125,6 +127,12 @@ Route::group(['prefix'=>'portal', 'middleware'=> ['type:clientend',
 
             Route::get('/reports/customers-xlsx', 'generateCustomers')->name('customers-xlsx');
             Route::get('/reports/vendors-xlsx', 'generateVendors')->name('vendors-xlsx');
+        });
+    Route::resource('approvers', ApproverController::class)
+        ->only(['store', 'edit', 'update', 'destroy']);
+    Route::controller(ApproverController::class)->prefix('approvers')
+        ->name('approvers.')->group(function () {
+            Route::post('/batch-delete', 'batchDelete')->name('batchDelete');
         });
     Route::controller(VendorController::class)->prefix('vendors')
         ->name('vendors.')->group(function () {

@@ -123,7 +123,7 @@ class AckReceiptPolicy
      * @param  \App\Models\AcknowledgementReceipt  $acknowledgementReceipt
      * @return \Illuminate\Auth\Access\Response|bool
      */
-    public function forceDelete(User $user, SalesOrder $salesOrder)
+    public function forceDelete(User $user, AcknowledgementReceipt $acknowledgementReceipt)
     {
         return $user->hasPermissionTo('permanent-delete acknowledgment-receipts');
     }

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Portal\Organization;
 
 use App\Http\Controllers\Controller;
 use App\Models\Address;
+use App\Models\Approver;
 use App\Models\Customer;
 use App\Models\Inflows\ServiceItem;
 use App\Models\Organization;
@@ -26,6 +27,37 @@ class MasterListController extends Controller
         $this->moduleClass = $classPrefix . kebabToPascal($this->kbModulePlural);
         $this->ucModulePlural = ucwords(kebabToWords($this->kbModulePlural));
         $this->ucModuleSingle = singularize($this->ucModulePlural);
+    }
+
+    public function approvers(Request $request)
+    {
+        $this->authorize('view-any', Approver::class);
+        $organization = auser()->organization;
+        $breadcrumbs = [
+            ['link' => '/', 'name'=>'Home'],
+            ['name' => 'Master List'],
+            ['name' => $organization->name],
+        ];
+
+        $search = $request->get('search', '');
+        $approvers = Approver::organizationWide()
+            ->sortable()
+            ->search($search)
+            ->paginate(10);
+
+        setPermissionsTeamId($organization->id);
+        if ($request->ajax()) {
+            return view('portal.organization.master-lists.approvers.table', compact('approvers'));
+        }
+
+        return view(
+            'portal.organization.master-lists.approvers.index',
+            compact(
+                'breadcrumbs',
+                'organization',
+                'approvers'
+            )
+        );
     }
 
     public function customers(Request $request)

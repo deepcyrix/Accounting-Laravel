@@ -35,5 +35,14 @@
         'icon' => 'building-store'
       ])
     @endcan
+
+    @can('list approvers')
+      @include('_partials.sidemenu-item', [
+        'route' => 'portal.master-lists.approvers',
+        'label' => 'Approvers',
+        'description' => 'List of all the document approvers',
+        'icon' => 'signature'
+      ])
+    @endcan
   </div>
 </div>
