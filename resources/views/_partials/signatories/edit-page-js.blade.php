@@ -33,7 +33,7 @@
                     <small class="form-hint">example: Prepared By, Approved By, etc.</small>
                   </div>
                   <div class="form-group d-block my-2">
-                    <select  name="signatories[${signatory.level}][sign_name]" class="form-select selectApprover sign-name" id="" data-cy="signatories-name" required>
+                    <select  name="signatories[${signatory.level}][sign_name]" class="form-select selectApprover sign-name" id="" data-cy="signatories-name">
                     </select>
                   </div>
                   <div class="form-group d-block">
