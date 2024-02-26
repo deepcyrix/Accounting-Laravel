@@ -1,5 +1,5 @@
 <script type="text/javascript">
-  function getServiceItems(projectId, itemId) {
+  function getServiceItems(projectId, itemId, onSuccess = null) {
     $.ajax({
       url: route('serviceItems.fetch'),
       method: 'GET',
@@ -21,6 +21,10 @@
             });
           }
         });
+
+        if(onSuccess) {
+          onSuccess()
+        }
       },
       error: function (error) {
           console.error(error);

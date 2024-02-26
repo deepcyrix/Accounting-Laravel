@@ -434,6 +434,7 @@ var ItemLine = function(line) {
 
   var nLine = {
     item : line ? line.item : '',
+    itemId : line ? line.itemId : '',
     description: line ? line.description : '',
     quantity: line ? line.quantity : 1,
     unit_cost: line ? line.unit_cost : 1.0,
@@ -448,18 +449,22 @@ var ItemLine = function(line) {
     var lineBrk = undefined;
   }
 
-  self.item = ko.observable(nLine.item).extend({
-    required: {message:'Item Name is required '} ,
+  self.item = ko.observable(nLine.itemId).extend({
+    required: { message:' Item Name is required '} ,
   });
+  self.item.triggerSub = true;
+
   self.itemText = ko.observable(nLine.item);
+  self.itemId = ko.observable(nLine.itemId);
 
   self.item.subscribe(function (serviceItemId) {
-    if (serviceItemId) {
+    if (serviceItemId && self.item.triggerSub == true) {
       $.ajax({
         url: route('service.fetch', serviceItemId),
         method: 'GET',
         dataType: 'json',
         success: function (data) {
+          self.itemId(data.itemId);
           self.itemText(data.itemText);
           self.description(data.description);
           self.vat_type(data.vat_type);
@@ -553,11 +558,18 @@ var ItemLine = function(line) {
       }
       return rtn;
     });
+  if(nLine.itemId) {
+    getServiceItems(1, 1, () => {
+      self.item.triggerSub = false;
+      self.item(nLine.itemId);
+      self.breakdowns(lineBrk);
+      self.item.triggerSub = true;
+    })
+  }
 };
 var taxcodes = @json($taxcodes);
 
 var ItemTotal = function(items) {
-  console.log(items)
   if(items instanceof Array) {
     var itemLine = items.map((item) => {return new ItemLine(item) })
   } else {
@@ -579,6 +591,7 @@ var ItemTotal = function(items) {
             return { brk_desc: brkline.brk_desc(), brk_qty: brkline.brk_qty() }
           });
           return {
+            itemId: line.itemId(),
             item: line.itemText(),
             description: line.description(),
             quantity: line.quantity(),
