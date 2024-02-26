@@ -11,12 +11,12 @@
 	<link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/tabs.css') }}">
 	<link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
 	<link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/rcff-reports.css') }}">
-  @include('reports.aging-report.ar-layout')
-  <style>
+	@include('reports.aging-report.ar-layout')
+	<style>
 	.alert-container .alert{
-	  width: 448px;
+		width: 448px;
 	}
-  </style>
+	</style>
 @endsection
 
 @section('header-actions')
@@ -42,7 +42,7 @@
 					      {{ $option['label'] }}
 					    </option>
 						@endforeach
-          </select>
+        </select>
 	      </div>
 	      <div class="input-icon">
           <span class="input-icon-addon">
@@ -574,7 +574,7 @@
                     }
                   @endphp
                   <td class="text-end ar-total">
-                    {{ decimy($balanceSum) }}</td>
+                    {{ decimy($balanceSum) }}
                   </td>
                 @endforeach
               </tr>
