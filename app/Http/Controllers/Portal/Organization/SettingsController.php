@@ -25,7 +25,7 @@ class SettingsController extends Controller
         $defaultSignatories = DefaultSignatory::organizationWide()->get()->sortBy('level');
         $approvers = Approver::organizationWide()->get();
 
-        return view('portal.organization.document-settings', compact('breadcrumbs', 'defaultSignatories', 'organization', 'modules','approvers'));
+        return view('portal.organization.document-settings', compact('breadcrumbs', 'defaultSignatories', 'organization', 'modules', 'approvers'));
     }
 
     public function store(Request $request)

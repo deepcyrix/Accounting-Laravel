@@ -270,7 +270,7 @@ class RollingCashController extends Controller
         return $titleRange = [
             'rangeBefore' => $rangeBefore,
             'rangeFromNow' => $rangeFromNow,
-            'title' => $title
+            'title' => $title,
         ];
     }
 }

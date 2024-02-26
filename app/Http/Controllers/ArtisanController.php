@@ -10,6 +10,7 @@ class ArtisanController extends Controller
     public function index()
     {
         $commands = $this->getFilteredArtisanCommands();
+
         return view('system.artisans', compact('commands'));
     }
 
@@ -30,6 +31,7 @@ class ArtisanController extends Controller
 
         Artisan::call($command, $parameters);
         $output = Artisan::output();
+
         return $output;
     }
 
@@ -53,7 +55,7 @@ class ArtisanController extends Controller
             'help', 'completion',
             '_complete', 'db',
             'migrate', 'migrate:install', 'migrate:refresh', 'migrate:reset',
-            'migrate:rollback', 'migrate:status'
+            'migrate:rollback', 'migrate:status',
         ];
 
         $filteredCommands = array_filter($commands, function ($command, $name) use ($excludedCommands) {
@@ -61,6 +63,7 @@ class ArtisanController extends Controller
         }, ARRAY_FILTER_USE_BOTH);
 
         $commandNames = array_keys($filteredCommands);
+
         return $commandNames;
     }
 }

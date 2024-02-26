@@ -32,7 +32,7 @@ class MasterListController extends Controller
     private function getReturnPath($redirect, $isView = false)
     {
         $userside = userside();
-        $moduleGroup = $isView ? "master-lists" : $this->kbModulePlural;
+        $moduleGroup = $isView ? 'master-lists' : $this->kbModulePlural;
 
         return "$userside.$moduleGroup.$redirect";
     }
@@ -209,7 +209,7 @@ class MasterListController extends Controller
         $entity->delete();
 
         return redirect()
-            ->route($this->getReturnPath($this->kbModulePlural,1))
+            ->route($this->getReturnPath($this->kbModulePlural, 1))
             ->withSuccess("Successfully deleted $this->ucModuleSingle");
     }
 

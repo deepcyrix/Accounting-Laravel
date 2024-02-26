@@ -4,8 +4,8 @@ namespace App\Http\Controllers\Portal\Organization;
 
 use App\Http\Requests\BulkActionsRequest;
 use App\Models\Approver;
-use Illuminate\Http\Request;
 use DB;
+use Illuminate\Http\Request;
 
 class ApproverController extends MasterListController
 {
@@ -19,7 +19,7 @@ class ApproverController extends MasterListController
         $this->validate($request, [
             'name' => 'required|string',
             'position' => 'required|string',
-            'remarks' => 'nullable|string|max:255'
+            'remarks' => 'nullable|string|max:255',
         ]);
         DB::beginTransaction();
         try {
@@ -31,11 +31,13 @@ class ApproverController extends MasterListController
             $approver->save();
 
             DB::commit();
+
             return redirect()
                 ->route('portal.master-lists.approvers')
                 ->withSuccess('Approver saved successfully!');
         } catch (\Throwable $e) {
             DB::rollBack();
+
             return redirect()
                 ->route('portal.master-lists.approvers')
                 ->withDanger('Approver not saved..');
@@ -72,17 +74,17 @@ class ApproverController extends MasterListController
         return response()->json($approver);
     }
 
-    public function update(Request $request,$id)
+    public function update(Request $request, $id)
     {
         $this->validate($request, [
             'name' => 'required|string',
             'position' => 'required|string',
-            'remarks' => 'nullable|string|max:255'
+            'remarks' => 'nullable|string|max:255',
         ]);
         DB::beginTransaction();
         try {
             $approver = Approver::findOrFail(decrypt($id));
-            $this->authorize('update',$approver);
+            $this->authorize('update', $approver);
             $approver->organization_id = auser()->active_organization_id;
             $approver->name = $request->name;
             $approver->position = $request->position;
@@ -90,11 +92,13 @@ class ApproverController extends MasterListController
             $approver->save();
 
             DB::commit();
+
             return redirect()
                 ->route('portal.master-lists.approvers')
                 ->withSuccess('Approver saved successfully!');
         } catch (\Throwable $e) {
             DB::rollBack();
+
             return redirect()
                 ->route('portal.master-lists.approvers')
                 ->withDanger('Approver not saved..');

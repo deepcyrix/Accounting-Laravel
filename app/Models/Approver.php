@@ -19,7 +19,7 @@ class Approver extends Model
         'code',
         'name',
         'position',
-        'remarks'
+        'remarks',
     ];
 
     public function organization()

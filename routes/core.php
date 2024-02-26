@@ -38,7 +38,7 @@ Route::middleware(['auth', 'verified', 'caffeinated'])->group(function () {
 
     Route::get('/get-approvers', [InterfaceController::class, 'getApprovers'])
         ->name('approvers.fetch');
-    
+
     Route::get('/get-module-signatories/{type}/{entry}', [InterfaceController::class, 'getEntrySignatories'])->name('modules.signatories');
 
     Route::get('/save-signatories/{type}', [InterfaceController::class, 'saveSignatories'])
@@ -75,7 +75,6 @@ Route::middleware(['auth', 'verified', 'caffeinated'])->group(function () {
 
 //ADMIN GROUP
 Route::group(['prefix'=>'core', 'middleware'=> ['type:deepend', 'auth', 'verified', 'caffeinated'], 'as'=>'core.'], function () {
-
     Route::get('artisan-commands', [ArtisanController::class, 'index'])
         ->name('artisan-commands.index');
 
