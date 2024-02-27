@@ -59,7 +59,14 @@
                       <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.organization.document-settings.destroy', encrypt($signatory->id)) }}"><i class="ti ti-trash"></i>
                       </a>
                     </div>
-                    <div id="prep-by" class="fw-bold mt-4">{{ $signatory->name }}</div>
+                    <div>
+                      <div id="prep-by" class="fw-bold mt-4">{{ $signatory->name }}</div>
+                      <small class="text-danger existential">
+                        @if (!$approvers->contains('name', $signatory->name))
+                          Approver does not exist.
+                        @endif
+                      </small>
+                    </div>
                     <div id="position">{{ $signatory->position }}</div>
                   </div>
                   @endforeach

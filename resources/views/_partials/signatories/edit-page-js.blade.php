@@ -19,7 +19,10 @@
             var outputSignatory = `
             <div class="signatory-entry col-4">
               <div class="sign-title">${signatory.title}</div>
-              <div class="fw-bold mt-4">${signatory.name}</div>
+              <div class="fw-bold mt-4">
+                <div class="signatory-name">${signatory.name}</div>
+                <small class="text-danger existential"></small>
+              </div>
               <div id="position">${signatory.position}</div>
             </div>
             `;
@@ -50,6 +53,11 @@
             $('#repeater-div').append(signatoryItem);
             var selectApprover = $('#repeater-div').find('.sign-name');
             fetchOptions(selectApprover,signatory.name);
+             // Trigger change event for selectApprover to update position
+             selectApprover.on('change', function() {
+              var position = $(this).find(':selected').data('position');
+              $(this).closest('.signatory-entry').find('.sign-position').val(position);
+            });
           });
         },
         error: function (error) {
@@ -71,7 +79,7 @@
           var outputSignatory = `
             <div class="signatory-entry col-4">
               <div class="sign-title">${title}</div>
-              <div class="fw-bold mt-4">${name}</div>
+              <div class="fw-bold mt-4 ${name ? '' :'text-danger'}">${name ?? 'No selected approver'}</div>
               <div id="position">${position}</div>
             </div>
           `;
@@ -146,6 +154,9 @@
           }
           selectElement.append(option); // Add fetched options
         });
+        if (selected !== null && position !== null){
+          $('.existential').html("Approver does not exist!");
+        }
         
         // Initialize Select2
         selectElement.select2({
@@ -185,7 +196,7 @@
           setTimeout(function() {
             alert.classList.add('fade-out');
           }, 1100);
-          $(deleteElement).slideUp();
+          deleteElement();
         });
       }
     });
