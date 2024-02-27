@@ -608,8 +608,9 @@ var ItemTotal = function() {
         const discountedValue = (vamt > 0 && vamt <= 100) ? (vamt / 100) * grandSub : 0;
         return discountedValue.toFixed(2);
     } else { // dscntType === 'amount'
-        const discountedValue = (vamt < grandSub) ? vamt : 0;
-        return discountedValue.toFixed(2);
+      let discountedValue = (vamt <= grandSubtotal) ? vamt.toFixed(2) : 0 ;
+      discountedValue = parseFloat(discountedValue);
+      return discountedValue.toFixed(2);
     }
   }).extend({ notify: 'always' });
 
