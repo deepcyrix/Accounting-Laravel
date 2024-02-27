@@ -2,7 +2,7 @@ rules:
   # Rule for PHP files
   - name: PHP Files
     if:
-      - contains(path, '*.php')
+      - contains(app, '*.php')
     then:
       - laravel
       - php
@@ -10,35 +10,34 @@ rules:
   # Rule for Blade templates
   - name: Blade Templates
     if:
-      - contains(path, '*.blade.php')
+      - contains(resources/views, '*.blade.php')
     then:
       - laravel
       - blade
 
+  - name: Files with 'table' in the name
+    if:
+      - contains(resources/views, 'table')
+    then:
+      - module-table
+
   # Rule for JavaScript files
   - name: JavaScript Files
     if:
-      - contains(path, '*.js')
+      - contains(public/js, '*.js')
     then:
       - javascript
 
   # Rule for CSS files
   - name: CSS Files
     if:
-      - contains(path, '*.css')
+      - contains(public/css, '*.css')
     then:
       - css
 
   # Rule for documentation files
   - name: Documentation Files
     if:
-      - contains(path, '*.md')
+      - contains(resources/docs, '*.md')
     then:
       - documentation
-
-  # Rule for configuration files
-  - name: Configuration Files
-    if:
-      - contains(path, '*.env')
-    then:
-      - configuration
