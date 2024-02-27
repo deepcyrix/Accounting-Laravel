@@ -137,7 +137,7 @@
 
     modal.attr('action', url);
     modal.find('input[name=_method]').val('POST');
-    console.log(modal.find('input[name=_method]').val());
+    // console.log(modal.find('input[name=_method]').val());
 
     //Clears out the whole inputs in the form
     $(':input', '#approver-form')
