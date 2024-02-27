@@ -65,8 +65,8 @@
           ])
         </div>
         <div class="mb-3">
-          <label class="form-label required">Position</label>
-          <input type="text" class="form-control" maxlength="15" name="position" placeholder="Enter position.." id="custodian_position" required>
+          <label class="form-label">Position</label>
+          <input type="text" class="form-control" maxlength="15" name="position" placeholder="Enter position.." id="custodian_position">
           @include('_partials.validation', [
             'invalid' => 'enter custodian position'
           ])
@@ -168,7 +168,7 @@
   });
   IMask(document.querySelector('#custodian_contactt'), {
       mask: '(000) 000-00-00',
-  
+
   });
   $('.mobile').hide();
   $('.telephone').hide();
