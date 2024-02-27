@@ -197,7 +197,6 @@
 
     offcanvas.attr('action', url);
     offcanvas.find('input[name=_method]').val('POST');
-    console.log('sada ');
     offcanvas.find('#bank_id').val('').trigger('change');
     offcanvas.find('#account_number').val('');
     offcanvas.find('#routing_number').val('');

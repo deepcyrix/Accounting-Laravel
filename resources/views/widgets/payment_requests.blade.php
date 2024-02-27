@@ -102,7 +102,7 @@
   @endif
 </div> --}}
 
-<div id="ca-widgets" class="d-flex justify-content-center row mb-3">
+<div id="ca-widgets" class="d-flex justify-content-center row">
   @foreach ($layouts as $layout)
     @include('widgets.abstract_widget', ['item' => $layout])
   @endforeach

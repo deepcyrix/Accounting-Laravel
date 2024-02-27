@@ -582,7 +582,6 @@ var ItemTotal = function() {
         return discountedValue.toFixed(2);
     } else { // dscntType === 'amount'
         let discountedValue = (vamt <= grandSubtotal) ? vamt.toFixed(2) : 0 ;
-        console.log(discountedValue);
         discountedValue = parseFloat(discountedValue);
         return discountedValue.toFixed(2);
     }
