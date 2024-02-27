@@ -1,44 +1,44 @@
 rules:
   # Rule for PHP files
   - name: PHP Files
-    conditions:
-      - glob: '*.php'
-    labels:
+    if:
+      - contains(path, '*.php')
+    then:
       - laravel
       - php
 
   # Rule for Blade templates
   - name: Blade Templates
-    conditions:
-      - glob: '*.blade.php'
-    labels:
+    if:
+      - contains(path, '*.blade.php')
+    then:
       - laravel
       - blade
 
   # Rule for JavaScript files
   - name: JavaScript Files
-    conditions:
-      - glob: '*.js'
-    labels:
+    if:
+      - contains(path, '*.js')
+    then:
       - javascript
 
   # Rule for CSS files
   - name: CSS Files
-    conditions:
-      - glob: '*.css'
-    labels:
+    if:
+      - contains(path, '*.css')
+    then:
       - css
 
   # Rule for documentation files
   - name: Documentation Files
-    conditions:
-      - glob: '*.md'
-    labels:
+    if:
+      - contains(path, '*.md')
+    then:
       - documentation
 
   # Rule for configuration files
   - name: Configuration Files
-    conditions:
-      - glob: '*.env'
-    labels:
+    if:
+      - contains(path, '*.env')
+    then:
       - configuration
