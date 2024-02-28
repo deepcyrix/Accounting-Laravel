@@ -231,6 +231,10 @@
                       </div>
                       <span class="align-items-center fw-semibold ms-auto text-red text-end">- <span data-bind='text: formatCurrency(invDiscount())'>0.00</span></span>
                     </div>
+                    <div class="d-flex justify-content-between mb-2">
+                      <span class="w-px-100">Discounted Subtotal Amount</span>
+                      <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(discGrandSubtotal())'></span>
+                    </div>
                     <hr class="mb-3 mt-3" />
                     <div class="d-flex justify-content-between mb-2">
                       <input type="hidden" name="vatable" data-bind='value: vaTable()'>
@@ -443,7 +447,7 @@ var DownLine = function(){
   self.dwn_amt = ko.observable(parseFloat(0));
 }
 
-var ItemLine = function() {
+var ItemLine = function(rootViewModel) {
   var self = this;
   self.item = ko.observable().extend({
     required: {message:'Item Name is required '} ,
@@ -495,12 +499,31 @@ var ItemLine = function() {
   }).extend({validatable: true});
 
   self.errors = ko.validation.group(self);
+  function discountedValue(rtn){
+    const dscntType = rootViewModel.discountType();
+    let vamt = parseFloat(rootViewModel.discountAmt()) || 0;
+    let discountedValue = 0;
+
+    if (dscntType === 'percent') {
+      vamt = Math.min(100, Math.max(0, vamt));
+      discountedValue = (vamt > 0 && vamt <= 100) ? (vamt / 100) * rtn.toFixed(2) : 0;
+      
+    } else { // dscntType === 'amount'
+      let discountedValue = (vamt <= rtn) ? vamt.toFixed(2) : 0 ;
+      discountedValue = parseFloat(discountedValue);
+    }
+    return rtn -= discountedValue;
+  }
 
   self.vat_type = ko.observable();
-  self.vatableTotal = ko.computed(function() {
+  self.vatableTotal = ko.computed(function(){
       var rtn = 0;
       if(self.vat_type() == 'VATable'){
-        rtn = self.unit_cost() * self.quantity() * (100/112);
+        rtn = self.unit_cost() * self.quantity();
+      }
+      rtn = discountedValue(rtn);
+      if(self.vat_type() == 'VATable'){
+        rtn = rtn * (100/112);
       }
       return rtn;
   });
@@ -509,6 +532,7 @@ var ItemLine = function() {
     if(self.vat_type() == 'VAT Exempt'){
       rtn = self.unit_cost() * self.quantity();
     }
+    rtn = discountedValue(rtn);
     return rtn;
   });
 
@@ -517,12 +541,17 @@ var ItemLine = function() {
     if(self.vat_type() == 'VAT Zero_Rated'){
       rtn = self.unit_cost() * self.quantity();
     }
+    rtn = discountedValue(rtn);
     return rtn;
   });
   self.vatTotal = ko.computed(function() {
       var rtn = 0;
       if(self.vat_type() == 'VATable'){
-        rtn = self.unit_cost() * self.quantity() * (12/112);
+        rtn = self.unit_cost() * self.quantity();
+      }
+      rtn = discountedValue(rtn);
+      if(self.vat_type() == 'VATable'){
+        rtn = rtn * (12/112);
       }
       return rtn;
     });
@@ -537,7 +566,9 @@ var ItemTotal = function() {
   self.invStatus = ko.observable();
   self.atcPercent = ko.observable();
   self.downlines = ko.observableArray([new DownLine()]);
-  self.lines = ko.observableArray([new ItemLine()]);
+  self.discountAmt = ko.observable(0);
+  self.discountType = ko.observable('percent');
+  self.lines = ko.observableArray([new ItemLine(self)]);
   self.grandSubtotal = ko.pureComputed(function() {
         var total = 0;
         $.each(self.lines(), function() { total += this.subtotal() });
@@ -561,8 +592,7 @@ var ItemTotal = function() {
         }
         return total;
     });
-  self.discountAmt = ko.observable(0);
-  self.discountType = ko.observable('percent');
+    
 
   self.updateDiscountAmt = function (data, event) {
     var inputElement = event.target; // Get the current input element
@@ -587,9 +617,16 @@ var ItemTotal = function() {
     }
   }).extend({ notify: 'always' });
 
+  self.discGrandSubtotal = ko.pureComputed(function(){
+    var rtn = parseFloat(self.grandSubtotal());
+    rtn -= parseFloat(self.invDiscount());
+    return rtn.toFixed(2);
+  });
+
   self.vaTable = ko.pureComputed(function() {
       var vat = 0;
       $.each(self.lines(), function() { vat += this.vatableTotal()});
+      vat = parseFloat(vat);
       return vat.toFixed(2);
   });
   self.zeroRated = ko.pureComputed(function() {
@@ -688,7 +725,7 @@ var ItemTotal = function() {
     $.each(self.lines(), function() { this.breakdowns.remove(breakline) })
   };
 
-  self.addLine = function() { self.lines.push(new ItemLine()) };
+  self.addLine = function() { self.lines.push(new ItemLine(self)) };
   self.removeLine = function(line) {
     document.getElementById('repeater-delete').addEventListener('click', function(){
       self.lines.remove(line)
