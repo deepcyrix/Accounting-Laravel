@@ -183,10 +183,6 @@
           }
           selectElement.append(option); // Add fetched options
         });
-        if (selected !== null && position !== null){
-          $('.existential').html("Approver does not exist!");
-        }
-        
         // Initialize Select2
         selectElement.select2({
             dropdownAutoWidth: true,
