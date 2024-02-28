@@ -246,8 +246,13 @@ class InterfaceController extends Controller
     {
         $signatories = DefaultSignatory::organizationWide()
                 ->typeWide($type)->get()->sortBy('level');
+        $approvers = Approver::organizationWide()
+            ->get();
 
-        return response()->json($signatories);
+        return response()->json([
+            'signatories' => $signatories,
+            'approvers' => $approvers
+        ]);
     }
 
     public function getApprovers()
@@ -291,8 +296,13 @@ class InterfaceController extends Controller
             $signatories = DefaultSignatory::organizationWide()
                 ->typeWide($type)->get()->sortBy('level');
         }
+        $approvers = Approver::organizationWide()
+            ->get();
 
-        return response()->json($signatories);
+        return response()->json([
+            'signatories' => $signatories,
+            'approvers' => $approvers
+        ]);
     }
 
     public function getPreviousBalance($bank_account_id, $date, $code = null)

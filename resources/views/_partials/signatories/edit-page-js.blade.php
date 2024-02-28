@@ -13,15 +13,28 @@
         dataType: 'json',
         success: function (data) {
 
-          data.length < 2 ? $('#repeater-div').removeClass('justify-content-center') : $('#repeater-div').addClass('justify-content-center');
+          data.signatories.length < 2 ? $('#repeater-div').removeClass('justify-content-center') : $('#repeater-div').addClass('justify-content-center');
 
-          $.each(data, function (index, signatory) {
+          $.each(data.signatories, function (index, signatory) {
             var outputSignatory = `
             <div class="signatory-entry col-4">
               <div class="sign-title">${signatory.title}</div>
               <div class="fw-bold mt-4">
                 <div class="signatory-name">${signatory.name}</div>
-                <small class="text-danger existential"></small>
+                <small class="text-danger existential">
+                  `;
+                  var approverExists = false;
+                  $.each(data.approvers, function(index, approver) {
+                    if (signatory.name !== null && signatory.name === approver.name) {
+                      approverExists = true;
+                      return false; // Break out of the loop since the approver is found
+                    }
+                  })
+                  if (!approverExists) {
+                    outputSignatory += `Approver no longer exists!`;
+                  }
+                  outputSignatory +=`
+                </small>
               </div>
               <div id="position">${signatory.position}</div>
             </div>
@@ -37,6 +50,18 @@
                   </div>
                   <div class="form-group d-block my-2">
                     <select  name="signatories[${signatory.level}][sign_name]" class="form-select selectApprover sign-name" id="" data-cy="signatories-name">
+                      `;
+                    signatoryItem += `<option value="" disabled selected>Select Approver</option>`;
+
+                    $.each(data.approvers, function(index, approver) {
+                      signatoryItem += `
+                      <option value="${approver.name}" data-position="${approver.position}"
+                      ${signatory.name === approver.name ? 'selected' : ''} >
+                        ${approver.name}
+                      </option>`;
+                    });
+
+                    signatoryItem += `
                     </select>
                   </div>
                   <div class="form-group d-block">
@@ -52,7 +77,11 @@
             `;
             $('#repeater-div').append(signatoryItem);
             var selectApprover = $('#repeater-div').find('.sign-name');
-            fetchOptions(selectApprover,signatory.name);
+            selectApprover.select2({
+              dropdownAutoWidth: true,
+              width: '100%'
+            });
+            // fetchOptions(selectApprover,signatory.name);
              // Trigger change event for selectApprover to update position
              selectApprover.on('change', function() {
               var position = $(this).find(':selected').data('position');
@@ -154,10 +183,6 @@
           }
           selectElement.append(option); // Add fetched options
         });
-        if (selected !== null && position !== null){
-          $('.existential').html("Approver does not exist!");
-        }
-        
         // Initialize Select2
         selectElement.select2({
             dropdownAutoWidth: true,
