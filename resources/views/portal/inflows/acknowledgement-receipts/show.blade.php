@@ -39,8 +39,8 @@
 <div class="container-fluid px-4">
   <div class="row">
     <div class="col-md-12 col-lg-9">
-      <div id="ack-report-preview" class="card border-0 mb-3">
-        <div class="card-body" id="form-printable">
+      <div id="ack-report-preview" class="card border-0 mb-3" id="form-printable">
+        <div class="card-body" >
           @include('_partials.displays.org-info', ['organization' => $organization])
           <section id="doc-header" class="text-center pb-3">
             <h1 class="doc-title">ACKNOWLEDGEMENT RECEIPT</h1>
