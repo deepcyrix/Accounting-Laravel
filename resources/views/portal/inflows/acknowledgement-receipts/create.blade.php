@@ -58,7 +58,7 @@
               the total amount of <span><input type="number" step="0.1" min="0" name="amount" data-bind='value: amount' placeholder="amount" class="form-control d-inline" style="width: 33%" required>@include('_partials.validation', ['invalid' => 'enter amount'])</span> ( <span><select class="form-control mb-2 d-inline" name="bank_id" style="width: 38%" required>
                 <option selected value="" disabled>Select Bank...</option>
                 @foreach($banks as $bank)
-                  <option value="{{ $bank->id }}">{{ $bank->name }}</option>
+                  <option value="{{ $bank->id }}" @selected(old('bank_id') == $bank->id)>{{ $bank->name }}</option>
                 @endforeach
               </select>@include('_partials.validation', ['invalid' => 'select your bank'])</span> <span><input type="text" name="branch" placeholder="bank branch" class="form-control  d-inline" style="width: 32%" required>@include('_partials.validation', ['invalid' => 'enter bank branch'])</span> <span># <input type="text" name="reference" placeholder="reference number" class="form-control  d-inline" style="width: 25%" required>@include('_partials.validation', ['invalid' => 'enter reference#'])</span>) received on <span><input type="date" name="received_date" value="{{ date('Y-m-d') }}" class="form-control  d-inline" style="width: 15%" required>@include('_partials.validation', ['invalid' => 'enter the date received on'])</span>representing the payment of: </p>
               <p align="left" style="margin-top: 0; margin-bottom: 0">&nbsp;</p>
@@ -142,10 +142,10 @@
   'module' => 'acknowledgement-receipts'
 ])
 <script type="text/javascript">
-var AckModel = function() {
+var AckModel = function(amount) {
     var self = this;
     self.flashAlert = function (msg, type = 'error') { flashAlert(msg, type) }
-    self.amount = ko.observable();
+    self.amount = ko.observable(amount ?? undefined);
     self.draftForm = function () {
       $('#status').val('Draft')
       if(self.amount() > 0){
@@ -167,7 +167,10 @@ var AckModel = function() {
       document.getElementById('ar-form').reset();
     }
 };
-
-ko.applyBindings(new AckModel());
+@if (old('amount'))
+  ko.applyBindings(new AckModel({{ old('amount') }}));
+@else
+  ko.applyBindings(new AckModel());
+@endif
 </script>
 @endsection

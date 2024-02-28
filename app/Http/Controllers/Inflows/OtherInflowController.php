@@ -206,6 +206,7 @@ class OtherInflowController extends Controller
 
                 if (!$expectedDate->between($startDate, $endDate)) {
                     return redirect()->back()
+                        ->withInput()
                         ->withDanger('Expected date should be within the range date.');
                 }
             }
