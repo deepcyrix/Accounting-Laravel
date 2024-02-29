@@ -15,13 +15,22 @@ The Sales Order module is designed to streamline the process of creating, managi
 <a name="workflow"></a>
 ## Workflow of Sales Order
 ---
-![Sales Order Workflow](https://private-user-images.githubusercontent.com/51163271/308013517-0f71d746-24dc-4ce1-8f55-ec147bd460dd.png?jwt=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbSIsImtleSI6ImtleTUiLCJleHAiOjE3MDkwNTIwOTUsIm5iZiI6MTcwOTA1MTc5NSwicGF0aCI6Ii81MTE2MzI3MS8zMDgwMTM1MTctMGY3MWQ3NDYtMjRkYy00Y2UxLThmNTUtZWMxNDdiZDQ2MGRkLnBuZz9YLUFtei1BbGdvcml0aG09QVdTNC1ITUFDLVNIQTI1NiZYLUFtei1DcmVkZW50aWFsPUFLSUFWQ09EWUxTQTUzUFFLNFpBJTJGMjAyNDAyMjclMkZ1cy1lYXN0LTElMkZzMyUyRmF3czRfcmVxdWVzdCZYLUFtei1EYXRlPTIwMjQwMjI3VDE2MzYzNVomWC1BbXotRXhwaXJlcz0zMDAmWC1BbXotU2lnbmF0dXJlPTRmNmUyZDkzNjAyNzcyZjBmNDU4YzgyMmZlZDA3Mjk2MDU4OWMxNzQ4MDE3OWZkOTRhOTEwMmUzNDI3Y2VkN2ImWC1BbXotU2lnbmVkSGVhZGVycz1ob3N0JmFjdG9yX2lkPTAma2V5X2lkPTAmcmVwb19pZD0wIn0.xzaAYwyVIE16vcl_0Sillyts1UEruKbJ1tKJJF54p2A)
+![Sales Order Workflow](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709194763/Maxima/Workflows/SalesOrder_mhzcw6.png)
 
-### 1\. Creating a Sales Order: Form Fill-Up
+### 1\. Creating a Sales Order: Form Fill-Up;
 
 -   **Select Project (Optional)**: Choose the relevant project from the dropdown menu. If the project is not listed, you can create a new one by clicking "Click Here to create."
     > {info} A customer associated to a project is auto-selected when the project is selected.
+
+    - **Modal Create Project** :
+    Since projects in sales orders are associated with customers exclusively, Select Type must be customer.
+    ![Modal Create Project](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709196941/Maxima/Inflows/Sales%20Order/Screenshot_2024-02-29_at_4.55.11_PM_crfsz9.png)
+
 -   **Select Customer (Required)**: Choose the customer from the dropdown menu. If the customer is not listed, you can add a new one by clicking "Click Here to create."
+
+    - **Modal Create Customer**:
+    ![Create Customer Modal](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709197543/Maxima/Inflows/Sales%20Order/Screenshot_2024-02-29_at_5.05.09_PM_cglnm0.png)
+
 -   **Select Date (Required)**: Pick the date of the sales order creation.
 -   **Fill Order Items**:
 
@@ -31,17 +40,20 @@ The Sales Order module is designed to streamline the process of creating, managi
     -   Input the **Unit Cost** of the item.
 
 -   **Add New Order Items**: If more items need to be added, click on "+New Order Item" and repeat the process.
+    ![Add Item](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709202057/Maxima/Inflows/Sales%20Order/Screenshot_2024-02-29_at_6.19.44_PM_owp97f.png)
 
 &nbsp;
 #### Options during Entry Creation:
 
 -   **Save as Draft**: If the order is incomplete or requires further editing later, click on the "Save as Draft" button.
 -   **Mark as Sent to Client**: If the order is complete and ready to be sent to the client, use the "Mark as Sent to Client" button.
+![Option Submit](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709202157/Maxima/Inflows/Sales%20Order/Screenshot_2024-02-29_at_6.22.00_PM_yqtlyb.png)
 
 &nbsp;
 #### Optional:
 
 -   **Append Signatories**: For internal approval, you may add signatories by navigating to the "Admin Section" and clicking on "Edit Signatories".
+![Signatories](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709202371/Maxima/Inflows/Sales%20Order/Screenshot_2024-02-29_at_6.25.27_PM_vqewa1.png)
 
 ### 2\. Post-Creation Actions
 
@@ -51,9 +63,11 @@ The Sales Order module is designed to streamline the process of creating, managi
 
 ### 3\. After Client Approval
 
--   **Create Sales Invoice**: With the client's approval, you can create a sales invoice by clicking the "Create Sales Invoice" button, which will lead to the sales invoice creation page.
+-   **New Sales Invoice**: With the client's approval, you can create a sales invoice by clicking the "New Sales Invoice" button, which will lead to the sales invoice creation page.
+![create sales invoice](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709203635/Maxima/Inflows/Sales%20Order/Screenshot_2024-02-29_at_6.46.07_PM_pcluda.png)
 
 -   **Finalize Order**: After creating the sales invoice, a "Mark as Fulfilled" button will appear. Clicking this indicates that the sales order process has been fulfilled, process-wise and is deemed complete.
+![mark fulfilled](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709204272/Maxima/Inflows/Sales%20Order/Screenshot_2024-02-29_at_6.57.05_PM_wxhge5.png)
 
 ### 4\. Completion
 
