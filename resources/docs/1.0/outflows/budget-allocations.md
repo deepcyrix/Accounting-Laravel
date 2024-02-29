@@ -43,7 +43,8 @@ This specific workflow for Budget Allocations ensures streamlined handling of al
 **Filling Out the Budget Allocation Form:**
 -  Project/Client Name: Select the project or client for which the budget is being allocated. If the project is not listed, you can add a new one by clicking the **"Click Here"**.
 ![Project Click Here](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709217146/Maxima/Outflows/Budget%20Allocation/Screenshot_2024-02-29_at_10.31.04_PM_qfsikc.png)
-> {info} A modal will appear, and select the type **For Vendor** option
+> {info} A modal will appear, and select the type **For Vendor** option.
+
 ![Project Select Type](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709217915/Maxima/Outflows/Budget%20Allocation/Screenshot_2024-02-29_at_10.32.50_PM_dkbdjs.png)
 -  Payee Name: Choose the vendor or service provider who will receive the payment, or add a new one if necessary.
 >{info} Selecting a vendor: choose an existing vendor from the dropdown menu, which displays a list of vendors along with available or related projects.
