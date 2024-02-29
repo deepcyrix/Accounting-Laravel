@@ -251,7 +251,7 @@ class InterfaceController extends Controller
 
         return response()->json([
             'signatories' => $signatories,
-            'approvers' => $approvers
+            'approvers' => $approvers,
         ]);
     }
 
@@ -301,7 +301,7 @@ class InterfaceController extends Controller
 
         return response()->json([
             'signatories' => $signatories,
-            'approvers' => $approvers
+            'approvers' => $approvers,
         ]);
     }
 
