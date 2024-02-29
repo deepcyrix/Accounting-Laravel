@@ -1,6 +1,10 @@
 # Other Inflow
 
 - [Overview](#sec-1)
+- [Workflow](#sec-2)
+- [Creation](#sec-3)
+- [Completion](#sec-4)
+- [Notes](#notes)
 
 <a name="sec-1"></a>
 ## Overview
@@ -8,7 +12,14 @@
 
 The Other Inflows module within Maxima is designed to record and manage all incoming funds that do not fall under the standard invoicing system. This can include various types of transactions such as one-time payments, installments, and recurring revenues from sources other than sales or services.
 
+
 <a name="sec-2"></a>
+## Workflow of Other Inflow
+---
+
+![Other Inflow Workflow](https://private-user-images.githubusercontent.com/51163271/308013538-22ab73c4-a5ca-4872-8c55-8def5b4bb3a7.png?jwt=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbSIsImtleSI6ImtleTUiLCJleHAiOjE3MDkwNTE3MDcsIm5iZiI6MTcwOTA1MTQwNywicGF0aCI6Ii81MTE2MzI3MS8zMDgwMTM1MzgtMjJhYjczYzQtYTVjYS00ODcyLThjNTUtOGRlZjViNGJiM2E3LnBuZz9YLUFtei1BbGdvcml0aG09QVdTNC1ITUFDLVNIQTI1NiZYLUFtei1DcmVkZW50aWFsPUFLSUFWQ09EWUxTQTUzUFFLNFpBJTJGMjAyNDAyMjclMkZ1cy1lYXN0LTElMkZzMyUyRmF3czRfcmVxdWVzdCZYLUFtei1EYXRlPTIwMjQwMjI3VDE2MzAwN1omWC1BbXotRXhwaXJlcz0zMDAmWC1BbXotU2lnbmF0dXJlPWZmZDkzYzMwNjUxNTYxOWNmMzA5NGM5NmUxZDAzYzk0Yjg1ZThjNTUxNzhkZWZjYmFkNjRiM2MyMmQ1NmQzZTYmWC1BbXotU2lnbmVkSGVhZGVycz1ob3N0JmFjdG9yX2lkPTAma2V5X2lkPTAmcmVwb19pZD0wIn0.Ezl2hStOh3h_4WwhRF2gMAS2f40A884nn-QPKN8D_DE)
+
+<a name="sec-3"></a>
 ### **Creating an Other Inflow Entry:**
 
 -   **Access the Module:**

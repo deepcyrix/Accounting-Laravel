@@ -74,7 +74,7 @@
           <div class="mb-2">
               <label class="form-check">
               <input type="checkbox" class="form-check-input" required/>
-              <span class="form-check-label">Agree the <a href="./terms-of-service.html" tabindex="-1">terms and policy</a>.</span>
+              <span class="form-check-label">I agree to the <a href="./terms-of-service.html" tabindex="-1">terms and policy</a>.</span>
               </label>
           </div>
           <div class="form-footer">
