@@ -147,6 +147,9 @@ You've now successfully configured your organization settings in Maxima accordin
 -   **Send Token Link (Last Resort):**
 
     -   If the email is not working, you can copy the token link by clicking on the copy invitation link button next to the user's email address.
+
+![Copy Invitation Link](https://private-user-images.githubusercontent.com/51163271/308823092-a8ced0c8-a155-422a-8043-1c578141f056.png?jwt=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbSIsImtleSI6ImtleTUiLCJleHAiOjE3MDkxODk2NTcsIm5iZiI6MTcwOTE4OTM1NywicGF0aCI6Ii81MTE2MzI3MS8zMDg4MjMwOTItYThjZWQwYzgtYTE1NS00MjJhLTgwNDMtMWM1NzgxNDFmMDU2LnBuZz9YLUFtei1BbGdvcml0aG09QVdTNC1ITUFDLVNIQTI1NiZYLUFtei1DcmVkZW50aWFsPUFLSUFWQ09EWUxTQTUzUFFLNFpBJTJGMjAyNDAyMjklMkZ1cy1lYXN0LTElMkZzMyUyRmF3czRfcmVxdWVzdCZYLUFtei1EYXRlPTIwMjQwMjI5VDA2NDkxN1omWC1BbXotRXhwaXJlcz0zMDAmWC1BbXotU2lnbmF0dXJlPTA5NmYyZjNlOGMwZGUyM2ExOTdlMmNhMWM1NGY1Y2ZhMzljYTA3NGM3OTdhOThkZjc3NDBkYjVhOTdmM2Y1NTEmWC1BbXotU2lnbmVkSGVhZGVycz1ob3N0JmFjdG9yX2lkPTAma2V5X2lkPTAmcmVwb19pZD0wIn0.NKEZFERf9K5jM0pibV8-8gN5iRdnO9NlBl5XH54aVkM)
+
     -   Manually send the copied token link to the user as a last resort. They will be automitically redirected to the registration page.
 
 You've successfully invited users to your Organization.
@@ -170,6 +173,9 @@ To populate your Organization's Customers List, follow these steps:
 
     -   Click on the "New" button.
     -   The Create Customer modal will appear. Fill in the details in the below. Fields marked with an asterisk (\*) are required.
+
+![Customer modal](https://private-user-images.githubusercontent.com/51163271/308823290-835a247f-272a-4430-8d77-d783797960ca.png?jwt=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbSIsImtleSI6ImtleTUiLCJleHAiOjE3MDkxODk2NTcsIm5iZiI6MTcwOTE4OTM1NywicGF0aCI6Ii81MTE2MzI3MS8zMDg4MjMyOTAtODM1YTI0N2YtMjcyYS00NDMwLThkNzctZDc4Mzc5Nzk2MGNhLnBuZz9YLUFtei1BbGdvcml0aG09QVdTNC1ITUFDLVNIQTI1NiZYLUFtei1DcmVkZW50aWFsPUFLSUFWQ09EWUxTQTUzUFFLNFpBJTJGMjAyNDAyMjklMkZ1cy1lYXN0LTElMkZzMyUyRmF3czRfcmVxdWVzdCZYLUFtei1EYXRlPTIwMjQwMjI5VDA2NDkxN1omWC1BbXotRXhwaXJlcz0zMDAmWC1BbXotU2lnbmF0dXJlPTJlYjE0NThhY2RkMGE5YTdmMjQwMTAxMGZjOGFmYWQ5MzgwZmE2M2I2ZTg3ODczYTQ1Mjg5MGM3ZDg4NDVkYjAmWC1BbXotU2lnbmVkSGVhZGVycz1ob3N0JmFjdG9yX2lkPTAma2V5X2lkPTAmcmVwb19pZD0wIn0.cGPukwnP1G5MTrlwSdErPtq-tmS4PPr5Yz8Cs5QEzp8)
+
     -   Click the "Create Customer" button to save.
 
 2.  **Import Customer List:**

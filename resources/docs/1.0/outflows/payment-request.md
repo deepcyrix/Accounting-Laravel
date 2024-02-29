@@ -143,5 +143,3 @@ After the Payment Request is approved, the next step is to process the mode of p
 ---
 1.  After the associated voucher is closed, return to the Payment Request and close it to complete the payment process.
 2.  This closure formally concludes the transaction in Maxima, and the financial records will reflect the completed payment.
-
-* * * * *

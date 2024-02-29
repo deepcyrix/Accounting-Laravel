@@ -2,12 +2,8 @@
 
 - [Overview](#sec-1)
 - [Workflow](#sec-2)
-- [Create Budget Allocation](#sec-3)
-- [Approval of Budget Allocation](#sec-4)
-- [Create Payment Request](#sec-5)
-- [Approval of Payment Request](#sec-6)
-- [Close Budget Allocation](#sec-8)
-- [Completion: Close Payment Request](#sec-10)
+- [Create](#sec-3)
+- [Completion](#sec-4)
 
 <a name="sec-1"></a>
 ## Overview
@@ -27,106 +23,46 @@ Budget Allocation  in Maxima is designed to plan and record expected future or r
 This specific workflow for Budget Allocations ensures streamlined handling of all telecommunication-related expenses, enhancing the clarity and control over such specialized expenditures.
 
 <a name="sec-3"></a>
-##Create Budget Allocation
+## Create Budget Allocation
+---
+### **Access the Module:**
 
-1. **Starting a New Budget Allocation:**
    - Navigate to the ‘Budget Allocations’ section under ‘Outflows’ menu.
-   - Click on ‘+ New’ to begin a new entry.
+    -   You will see a summary of all entries categorized by their status (Draft, Ongoing, Completed).
 
-2. **Filling Out Voucher Details:**
-   - **Paid to**: Choose the vendor or person receiving the payment. If they're not listed, use the provided link to add a new vendor.
-   - **Address**: Fill in the address of the payee.
-   - **Particulars**: Describe the nature of the transaction.
+### **Add a New Entry:**
 
-3. **Adding Transaction Items:**
-   - Click on ‘Add Item’ to input details of the payment:
-       - Enter the nature of the expense under ‘Particulars’.
-       - Specify the amount paid out.
+-   Click on the "+ New" button to record a Budget Allocation.
+-    Select the applicable frequency from the dropdown (Onetime, Daily, Weekly, Monthly, Quarterly, and Yearly) on when you expect to pay the budget allocation.
+-   You will be directed to the "New Budget Allocation" form where you can input details of the transaction.
 
-4. **Saving the Voucher:**
-   - **Save as Draft**: If the voucher isn't ready for final submission, click ‘Save as Draft’. This allows for modifications later.
-   - **Save for Printing**: Once all details are finalized, click ‘Save for Printing’ to create a record for physical filing and to move the process forward.
+&nbsp;
+**Filling Out the Budget Allocation Form:**
+-  Project/Client Name: Select the project or client for which the budget is being allocated. If the project is not listed, you can add a new one by clicking the provided link.
+-  Payee Name: Choose the vendor or service provider who will receive the payment, or add a new one if necessary.
+-  Requested By: Enter the name of the individual requesting the budget allocation.
+-  Approximate Date: Set an estimated date for when the funds will be utilized.
+-  Purpose: Describe the reason for the budget allocation to ensure clarity and proper tracking.
+-  Expense Description and Breakdown: List the expected expenses related to the budget allocation. Use the "+ Add Expense Item" button to detail each item and its anticipated cost.
 
+&nbsp;
+**Save the Entry:**
+-   Once all details are filled in, you can save the entry as a draft, or if complete, save it to reflect in the budget allocation records.
+
+Once you've created an entry in the Budget Allocations module, the system will automatically set its status to "Ongoing." This status indicates that the budget allocation is expected but has not yet been paid.
 
 <a name="sec-4"></a>
-## Approval of Budget Allocation
----
-After creating a Budget Allocation, the next step is to obtain the necessary approvals to proceed with the payment. Here's how you can manage the approval process in Maxima:
-
-&nbsp;     
-#### Step 1: Printing the Budget Allocation
-
--   Navigate to the specific Budget Allocation you wish to approve.
--   Review the details for accuracy.
--   Use the print function or your browser to print out the invoice.
-
-&nbsp; 
-#### Step 2: Obtaining Signatures
-
--   Present the printed invoice to the designated signatories within your company.
--   Each signatory should sign in the assigned area to indicate their approval.
-    -   Ensure that all fields required by your company's invoicing policy are filled out, such as the 'Prepared By' and 'Approved By' sections.
-
-&nbsp; 
-#### Step 3: Scanning the Signed Budget Allocation
-
--   After obtaining all necessary signatures, scan the signed invoice or take a clear picture of it.
--   Save the scanned document or picture in PDF format, ensuring that all signatures are visible and legible.
-
-&nbsp; 
-#### Step 4: Uploading the Approved Budget Allocation
-
--   Locate the ' Budget Allocation File' section on the right-hand side of the screen.
--   Click on 'Choose File' to select the scanned PDF document from your computer.
--   Once selected, click 'UPLOAD' to attach the approved invoice to the system.
-    -   The file size should not exceed the limit specified, typically 5MB.
-    -   The supported file format for upload is PDF.
-
-&nbsp; 
-#### Step 5: Finalizing the Approval Process
-
--   After uploading, ensure that the document has been attached successfully by viewing the attachment in the 'Budget Allocation File' section.
--   The status of the invoice can now be updated to reflect that it has been approved and is ready for client review or internal processing.
-
-<a name="sec-5"></a>
-## Creating a Payment Request from a Budget Allocation:
-
-1. **Linking a Payment Request:**
-   - Click on the ‘New Payment Request’ button at the right side panel.
-   - This will auto-fill the payment request form with relevant details from the Budget Allocation.
- 
-2. **Completing the Payment Request Form:**
-   - Verify that the ‘Related CV Entry’ field reflects the correct Budget Allocation number.
-   - Fill in any additional required fields that weren't auto-populated.
-
-3. **Finalizing the Payment Request:**
-   - Review the form for accuracy.
-   - Save the form using the ‘Save as Draft’ or ‘Save for Printing’ options, as appropriate.
-
-> {info} Throughout the process, users can refer to the guidance panel on the right side for step-by-step instructions, or to verify the required documentation is complete. This ensures an efficient and accurate processing of financial transactions in Maxima.
-
-
-<a name="sec-6"></a>
-## Approval of Payment Request
+## Completion
 ---
 
-Follow the standard procedure for obtaining approval and finalizing the payment request, as previously detailed in the Approval of Budget Allocation section above.
+### **Uploading Proof of Payment:**
 
+1.  In the detailed view, find the section labeled "Budget Allocation File".
+2.  Click on "Choose File" or "Upload" to select the proof of payment document from your computer. This could be a bank transfer confirmation, a receipt, or any other document that validates the payment.
 
-<a name="sec-8"></a>
+### **Status Change to "Completed":**
 
-## Close Budget Allocation
----
-Closing the Budget Allocation:
+After the proof of payment is uploaded and attached to the budget allocation record, review the uploaded document to ensure it's correct and clearly visible.
 
--   After the Payment Request associated with the Budget Allocation receives approval, return to the associated Budget Allocation by clicking the link from the Related Budget Allocation section.
--   Verify that all transactions and approvals are correctly documented and complete.
--   Click on 'Close Status' to officially close the Budget Allocation. This indicates that the financial transaction related to this voucher has been settled.
-
-<a name="sec-10"></a>
-
-## Completion: Close Payment Request
----
-
-1.  After the Budget Allocation is closed, return to the Payment Request and close it to complete the payment process.
-2.  This closure formally concludes the transaction in Maxima, and the financial records will 
+-   With the proof of payment successfully uploaded, the status of the budget allocation will be automatically updated to "Completed."
+-   This change in status signifies that the payment has been processed and the transaction is finalized.

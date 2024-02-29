@@ -15,7 +15,7 @@ The Sales Order module is designed to streamline the process of creating, managi
 <a name="workflow"></a>
 ## Workflow of Sales Order
 ---
-![Sales Order Workflow](https://private-user-images.githubusercontent.com/51163271/308013517-0f71d746-24dc-4ce1-8f55-ec147bd460dd.png?jwt=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbSIsImtleSI6ImtleTUiLCJleHAiOjE3MDkwNTIwOTUsIm5iZiI6MTcwOTA1MTc5NSwicGF0aCI6Ii81MTE2MzI3MS8zMDgwMTM1MTctMGY3MWQ3NDYtMjRkYy00Y2UxLThmNTUtZWMxNDdiZDQ2MGRkLnBuZz9YLUFtei1BbGdvcml0aG09QVdTNC1ITUFDLVNIQTI1NiZYLUFtei1DcmVkZW50aWFsPUFLSUFWQ09EWUxTQTUzUFFLNFpBJTJGMjAyNDAyMjclMkZ1cy1lYXN0LTElMkZzMyUyRmF3czRfcmVxdWVzdCZYLUFtei1EYXRlPTIwMjQwMjI3VDE2MzYzNVomWC1BbXotRXhwaXJlcz0zMDAmWC1BbXotU2lnbmF0dXJlPTRmNmUyZDkzNjAyNzcyZjBmNDU4YzgyMmZlZDA3Mjk2MDU4OWMxNzQ4MDE3OWZkOTRhOTEwMmUzNDI3Y2VkN2ImWC1BbXotU2lnbmVkSGVhZGVycz1ob3N0JmFjdG9yX2lkPTAma2V5X2lkPTAmcmVwb19pZD0wIn0.xzaAYwyVIE16vcl_0Sillyts1UEruKbJ1tKJJF54p2A)
+![Sales Order Workflow](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709194763/Maxima/Workflows/SalesOrder_mhzcw6.png)
 
 ### 1\. Creating a Sales Order: Form Fill-Up
 

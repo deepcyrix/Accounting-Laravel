@@ -18,7 +18,7 @@ A service invoice is a critical document for service-based businesses. It provid
 ## Workflow of Service Invoice
 ------------
 
-![Service Invoice Workflow](https://private-user-images.githubusercontent.com/51163271/308013523-3aaef186-8823-4301-a81b-ba701ea4580b.png?jwt=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbSIsImtleSI6ImtleTUiLCJleHAiOjE3MDkwNTIwOTUsIm5iZiI6MTcwOTA1MTc5NSwicGF0aCI6Ii81MTE2MzI3MS8zMDgwMTM1MjMtM2FhZWYxODYtODgyMy00MzAxLWE4MWItYmE3MDFlYTQ1ODBiLnBuZz9YLUFtei1BbGdvcml0aG09QVdTNC1ITUFDLVNIQTI1NiZYLUFtei1DcmVkZW50aWFsPUFLSUFWQ09EWUxTQTUzUFFLNFpBJTJGMjAyNDAyMjclMkZ1cy1lYXN0LTElMkZzMyUyRmF3czRfcmVxdWVzdCZYLUFtei1EYXRlPTIwMjQwMjI3VDE2MzYzNVomWC1BbXotRXhwaXJlcz0zMDAmWC1BbXotU2lnbmF0dXJlPTgyMGY3ZTBmZTg2ODBjZTliMTEyNDM4ZmIxM2FmZDQwNzAyZjEzYjJkZDc4NDA3Zjk4NTczNGM1OTZmYWFjZjEmWC1BbXotU2lnbmVkSGVhZGVycz1ob3N0JmFjdG9yX2lkPTAma2V5X2lkPTAmcmVwb19pZD0wIn0.1VVBDCPoFyJL_xl30BYOeJg-4YoXjon83VtTyIWbRPE)
+![Service Invoice Workflow](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709194764/Maxima/Workflows/ServiceInvoice_bjxkw1.png)
 
 <a name="sec-2"></a>
 ## Creating a Service Invoice
