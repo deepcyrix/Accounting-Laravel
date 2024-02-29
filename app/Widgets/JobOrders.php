@@ -16,7 +16,7 @@ class JobOrders extends AbstractBaseWidget
         $this->model = new SalesOrder();
 
         $totalCount = SalesOrder::organizationWide()->whereCategory('service')->count();
-        $totalAmt = SalesOrder::organizationWide()->whereCategory('service')->get()->sum('amt');
+        $totalAmt = SalesOrder::organizationWide()->whereCategory('service')->get()->sum('amount');
 
         $draftCount = $this->queryStatus('Draft')->count();
         $draftAmt = $this->queryStatus('Draft')->get()->sum('amount');
@@ -27,8 +27,8 @@ class JobOrders extends AbstractBaseWidget
         $approveCount = $this->queryStatus('Approved by client')->count();
         $approveAmt = $this->queryStatus('Approved by client')->get()->sum('amount');
 
-        $withInvoiceCount = $this->queryStatus('With sales invoice')->count();
-        $withInvoiceAmt = $this->queryStatus('With sales invoice')->get()->sum('amount');
+        $withInvoiceCount = $this->queryStatus('With service invoice')->count();
+        $withInvoiceAmt = $this->queryStatus('With service invoice')->get()->sum('amount');
 
         $fulfilledCount = $this->queryStatus('Served')->count();
         $fulfilledAmt = $this->queryStatus('Served')->get()->sum('amount');
