@@ -102,12 +102,12 @@
                     {{-- <button wire:click.prevent="removeItem({{ $itemIndex }})" class="btn btn-icon btn-ghost-danger" type="button">
                       <i class="ti ti-trash icon"></i>
                     </button> --}}
-                    <button data-bs-toggle="modal" data-bs-target="#modal-repeater-delete" class="btn btn-icon btn-ghost-danger" type="button">
+                    <button data-bs-toggle="modal" data-bs-target="#modal-repeater-delete{{ $itemIndex }}" class="btn btn-icon btn-ghost-danger" type="button">
                       <i class="ti ti-trash icon"></i>
                     </button>
                   </td>
                 </tr>
-                <div class="modal modal-blur fade" id="modal-repeater-delete" tabindex="-1" role="dialog" aria-hidden="true">
+                <div class="modal modal-blur fade" id="modal-repeater-delete{{ $itemIndex }}" tabindex="-1" role="dialog" aria-hidden="true">
                   <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
                       <div class="modal-content">
                       <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>

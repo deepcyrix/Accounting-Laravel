@@ -16,8 +16,7 @@
   <div class="col-auto ms-auto">
     <div class="btn-list">
       <a class="ms-1 store-record btn btn-primary" href="javascript:void(0);"
-        data-bs-toggle="offcanvas" data-bs-target="#entity-add"
-        role="button" aria-controls="offcanvasEnd">
+         data-bs-toggle="modal" data-bs-target="#entity-add">
           <i class="ti ti-plus icon"></i> New Signatory
       </a>
     </div>
@@ -88,84 +87,85 @@
 
 @section('modals')
 @include('_partials.modals.delete', ['entity' => 'Signatory Settings'])
-@endsection
-
-@section('offcanvas')
-<div class="offcanvas offcanvas-end" tabindex="-1" id="entity-add" aria-labelledby="offcanvasEndLabel">
-  <div class="offcanvas-header">
-      <h2 class="offcanvas-title" id="offcanvasEndLabel"><i class="ti ti-battery-automotive me-1"></i><span id="form-title">Add Signatory For </span><span id="doc_model">model</span></h2>
-      <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+<div class="modal modal-right fade" id="entity-add" tabindex="-1" role="dialog" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title" id="offcanvasEndLabel"><i class="ti ti-battery-automotive me-1"></i><span id="form-title">Add Signatory For </span><span id="doc_model">model</span></h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form action="#" class="needs-validation" novalidate id="offcanvas-form" method="POST" enctype="multipart/form-data">
+        <div class="modal-body">
+          @csrf
+          @method('PATCH')
+          <div class="mb-3">
+            <label class="form-label">Apply to:</label>
+            <select id="mod-select" class="form-select modselect" name="document_type" required>
+              <option value="">None</option>
+              @foreach($modules as $module)
+                <option value="{{ $module }}">{{ kebabToWords($module) }}</option>
+              @endforeach
+            </select>
+            @include('_partials.validation', [
+                'invalid' => 'select module'
+              ])
+          </div>
+          <div class="mb-3">
+            <label class="form-label required">Signatory Role Title</label>
+            <small class="form-hint">example: Prepared By, Reviewied By, Approved By, etc.</small>
+            <input type="text" class="form-control" name="title" placeholder="Enter title" id="validationTitle" required>
+            @include('_partials.validation', [
+              'invalid' => 'enter title'
+            ])
+          </div>
+          <div class="mb-3">
+            <label class="form-label required">Name</label>
+            {{-- <input type="text" class="form-control" name="name" placeholder="Enter name" id="validationName" required> --}}
+            
+            <select name="name" id="validationName" class="form-select" required>
+              <option value="" disabled selected>Select Approver</option>
+              @foreach ($approvers as $approver)
+                <option value="{{ $approver->name }}"
+                  data-position="{{ $approver->position }}">
+                  {{ $approver->name }}
+                </option>
+              @endforeach
+            </select>
+            @include('_partials.validation', [
+              'invalid' => 'select signatory'
+            ])
+          </div>
+          <div class="mb-3">
+            <label class="form-label required">Position</label>
+            <input type="text" class="form-control" name="position" placeholder="Position" id="validationPosition" required readonly>
+            @include('_partials.validation', [
+              'invalid' => 'enter position'
+            ])
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Level (Optional)
+              <span class="form-help" data-bs-toggle="popover" data-bs-placement="top"
+              data-bs-content="<p>The hierarchy level determines the order in which the signatories will appear in the document (1 - means they will show first, 2 means second and so on and so forth). If no number is entered, it will automatically increment from the latest entry level. <br>
+                (Sample entry: 1, 2, 3)</p>
+              "
+              data-bs-html="true">?</span>
+            
+            </label>
+            {{-- <small class="form-hint"></small> --}}
+            <input type="number" step="1" min="0" class="form-control" name="level" placeholder="Enter level" id="validationLevel">
+            @include('_partials.validation', [
+              'invalid' => 'enter level'
+            ])
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button id="form-submit-btn" class="btn btn-primary float-end" type="submit">
+            SAVE
+          </button>
+        </div>
+      </form>
+    </div>
   </div>
-  <form action="#" class="needs-validation" novalidate id="offcanvas-form" method="POST" enctype="multipart/form-data">
-    <div class="offcanvas-body">
-      @csrf
-      @method('PATCH')
-      <div class="mb-3">
-        <label class="form-label">Apply to:</label>
-        <select id="mod-select" class="form-select modselect" name="document_type" required>
-          <option value="">None</option>
-          @foreach($modules as $module)
-            <option value="{{ $module }}">{{ kebabToWords($module) }}</option>
-          @endforeach
-        </select>
-        @include('_partials.validation', [
-            'invalid' => 'select module'
-          ])
-      </div>
-      <div class="mb-3">
-        <label class="form-label required">Signatory Role Title</label>
-        <small class="form-hint">example: Prepared By, Reviewied By, Approved By, etc.</small>
-        <input type="text" class="form-control" name="title" placeholder="Enter title" id="validationTitle" required>
-        @include('_partials.validation', [
-          'invalid' => 'enter title'
-        ])
-      </div>
-      <div class="mb-3">
-        <label class="form-label required">Name</label>
-        {{-- <input type="text" class="form-control" name="name" placeholder="Enter name" id="validationName" required> --}}
-        
-        <select name="name" id="validationName" class="form-select" required>
-          <option value="" disabled selected>Select Approver</option>
-          @foreach ($approvers as $approver)
-            <option value="{{ $approver->name }}"
-              data-position="{{ $approver->position }}">
-              {{ $approver->name }}
-            </option>
-          @endforeach
-        </select>
-        @include('_partials.validation', [
-          'invalid' => 'select signatory'
-        ])
-      </div>
-      <div class="mb-3">
-        <label class="form-label required">Position</label>
-        <input type="text" class="form-control" name="position" placeholder="Position" id="validationPosition" required readonly>
-        @include('_partials.validation', [
-          'invalid' => 'enter position'
-        ])
-      </div>
-      <div class="mb-3">
-        <label class="form-label">Level (Optional)
-          <span class="form-help" data-bs-toggle="popover" data-bs-placement="top"
-          data-bs-content="<p>The hierarchy level determines the order in which the signatories will appear in the document (1 - means they will show first, 2 means second and so on and so forth). If no number is entered, it will automatically increment from the latest entry level. <br>
-            (Sample entry: 1, 2, 3)</p>
-          "
-          data-bs-html="true">?</span>
-        
-        </label>
-        {{-- <small class="form-hint"></small> --}}
-        <input type="number" step="1" min="0" class="form-control" name="level" placeholder="Enter level" id="validationLevel">
-        @include('_partials.validation', [
-          'invalid' => 'enter level'
-        ])
-      </div>
-    </div>
-    <div class="offcanvas-footer">
-      <button id="form-submit-btn" class="btn btn-primary float-end" type="submit">
-        SAVE
-      </button>
-    </div>
-  </form>
 </div>
 @endsection
 

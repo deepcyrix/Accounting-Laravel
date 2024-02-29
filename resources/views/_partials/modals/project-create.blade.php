@@ -19,7 +19,7 @@
           <div class="row">
             <div class="col-12 mb-3">
               <label for="type" class="form-label ">Select Type</label>
-              <select name="type" class="form-select" id="type" required>
+              <select name="type" class="form-select" id="fortype" required>
                 <option value="" selected disabled>Select ..</option>
                 <option value="vendor">For Vendor</option>
                 <option value="customer">For Customer</option>
@@ -137,7 +137,7 @@
           dropdownParent: $('#project-create-modal')
         });
       }
-      $('#type').change(function() {
+      $('#fortype').change(function() {
         var selectedOption = $(this).val();
         $('.pcustomerselect').val('').trigger('change');
 

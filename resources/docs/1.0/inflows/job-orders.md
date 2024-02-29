@@ -1,7 +1,7 @@
 # Job Order
 
 - [Overview](#overview)
-- [Process](#process)
+- [Workflow](#workflow)
 - [Notes](#notes)
 
 <a name="overview"></a>
@@ -10,10 +10,11 @@
 
 The Job Order module is designed to streamline the process of creating, managing, and finalizing sales orders. This document will guide you through the steps required to use the Job Order module efficiently.
 
-<a name="process"></a>
-## Process Flow
+<a name="workflow"></a>
+## Workflow of Job Order
 ------------
-![image](https://media.discordapp.net/attachments/1199052345431035974/1204827321262145566/sales-orders.png?ex=65d625e1&is=65c3b0e1&hm=7ed7d26fd58032196080822879e4be6a09601f013ae1e55e8208a95590b6f8ab&=&format=webp&quality=lossless&width=1894&height=1068)
+
+![Job Order Workflow](https://private-user-images.githubusercontent.com/51163271/308013465-45029689-bd35-4a57-a5d6-a34176493e53.png?jwt=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbSIsImtleSI6ImtleTUiLCJleHAiOjE3MDkwNTE2ODMsIm5iZiI6MTcwOTA1MTM4MywicGF0aCI6Ii81MTE2MzI3MS8zMDgwMTM0NjUtNDUwMjk2ODktYmQzNS00YTU3LWE1ZDYtYTM0MTc2NDkzZTUzLnBuZz9YLUFtei1BbGdvcml0aG09QVdTNC1ITUFDLVNIQTI1NiZYLUFtei1DcmVkZW50aWFsPUFLSUFWQ09EWUxTQTUzUFFLNFpBJTJGMjAyNDAyMjclMkZ1cy1lYXN0LTElMkZzMyUyRmF3czRfcmVxdWVzdCZYLUFtei1EYXRlPTIwMjQwMjI3VDE2Mjk0M1omWC1BbXotRXhwaXJlcz0zMDAmWC1BbXotU2lnbmF0dXJlPTllYWMyYjUyNWFhNTMxYWExMWQxMThmZjZhMjAwOWQ5MWFiMzhiY2Q5ZGVhNjY0Mjk5MjI1NmVhZjg3OWM0NDYmWC1BbXotU2lnbmVkSGVhZGVycz1ob3N0JmFjdG9yX2lkPTAma2V5X2lkPTAmcmVwb19pZD0wIn0.mi9tajuLI-FO6uZi3Hc7XSykLr-uIkBUgEBDFWd9oG0)
 
 ### 1\. Creating a Job Order: Form Fill-Up
 

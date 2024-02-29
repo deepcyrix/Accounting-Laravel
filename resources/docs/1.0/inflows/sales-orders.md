@@ -1,6 +1,7 @@
 # Sales Order
 
 - [Overview](#overview)
+- [Workflow](#workflow)
 - [Process](#process)
 - [Notes](#notes)
 
@@ -10,38 +11,34 @@
 
 The Sales Order module is designed to streamline the process of creating, managing, and finalizing sales orders. This document will guide you through the steps required to use the Sales Order module efficiently.
 
-<a name="process"></a>
-## Process Flow
-------------
-![image](https://media.discordapp.net/attachments/1199052345431035974/1204827321262145566/sales-orders.png?ex=65d625e1&is=65c3b0e1&hm=7ed7d26fd58032196080822879e4be6a09601f013ae1e55e8208a95590b6f8ab&=&format=webp&quality=lossless&width=1894&height=1068)
+
+<a name="workflow"></a>
+## Workflow of Sales Order
+---
+![Sales Order Workflow](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709194763/Maxima/Workflows/SalesOrder_mhzcw6.png)
 
 ### 1\. Creating a Sales Order: Form Fill-Up
 
--   **Select Project**: Choose the relevant project from the dropdown menu. If the project is not listed, you can create a new one by clicking "Click Here to create."
+-   **Select Project (Optional)**: Choose the relevant project from the dropdown menu. If the project is not listed, you can create a new one by clicking "Click Here to create."
     > {info} A customer associated to a project is auto-selected when the project is selected.
-
--   **Select Customer**: Choose the customer from the dropdown menu. If the customer is not listed, you can add a new one by clicking "Click Here to create."
-
--   **Select Date**: Pick the date of the sales order creation.
-
+-   **Select Customer (Required)**: Choose the customer from the dropdown menu. If the customer is not listed, you can add a new one by clicking "Click Here to create."
+-   **Select Date (Required)**: Pick the date of the sales order creation.
 -   **Fill Order Items**:
 
     -   Enter the **Item** name or identifier.
-
     -   Provide a **Description** for the item.
-
     -   Specify the **Quantity** being ordered.
-
     -   Input the **Unit Cost** of the item.
 
 -   **Add New Order Items**: If more items need to be added, click on "+New Order Item" and repeat the process.
 
+&nbsp;
 #### Options during Entry Creation:
 
 -   **Save as Draft**: If the order is incomplete or requires further editing later, click on the "Save as Draft" button.
-
 -   **Mark as Sent to Client**: If the order is complete and ready to be sent to the client, use the "Mark as Sent to Client" button.
 
+&nbsp;
 #### Optional:
 
 -   **Append Signatories**: For internal approval, you may add signatories by navigating to the "Admin Section" and clicking on "Edit Signatories".
