@@ -92,7 +92,9 @@ To set up your organization in Maxima, follow these steps:
 
 ![Billing Invoice Settings](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709196220/Maxima/Onboarding/Screenshot_2024-02-29_at_4.37.49_PM_jsduiy.png)
 
-3.  **Configure Signatories Settings:**
+3.  **Setup Currencies in Bank Settings**
+
+4.  **Configure Signatories Settings:**
 
     > {info} Note: The Signatories Settings feature allows you to designate individuals who will serve as signatories for specific documents within your organization. A signatory is responsible for approving or endorsing a document before it is finalized. For example, you can specify who prepares a document by assigning the role title (e.g., "Prepared By"), along with the name and position of the individual responsible. Once set, this information will be displayed in the footer of your documents when printed. After printing, signatories can then affix their signature on paper, ensuring the document's authenticity and approval.
 
@@ -248,3 +250,15 @@ To populate your Organization's Vendors List, follow these steps:
     -   The Import modal will show. The import file should follow the correct format. You can download a sample xls template file by clicking the "Download" button.
     -   Click on the "Choose File" field to select the import file you want to import.
     -   Finally, click the "Upload" button to import the file.
+
+### Approver's List
+
+To add a New Approver:
+
+1.  Click the '+ New' button at the top of the page to add a new approver.
+2.  In the 'Add Approver' pop-up form, enter the following details:
+
+    -   Name: Input the full name of the new approver.
+    -   Position: Specify the official title or position of the approver within the organization.
+    -   Remarks: Add any relevant notes or remarks regarding the approver (optional).
+3.  Once all information is entered, click 'Save changes' to add the new approver to the masterlist.

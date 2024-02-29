@@ -2,9 +2,9 @@
 
 - [Overview](#sec-1)
 - [Accessing the Report](#sec-2)
-- [Actionable Steps](#sec-3)
-- [Reporting Features](#sec-4)
-- [Notes](#sec-5)
+- [Report Views](#compo)
+- [Utilizing the Report](#usage)
+- [Notes](#notes)
 
 
 <a name="sec-1"></a>
@@ -13,13 +13,15 @@
 
 Maxima's Rolling Cash Flow Forecast report offers a dynamic method to predict future financial positions. This rolling forecast is updated regularly to reflect actual cash flow, expected receivables, and anticipated disbursements, providing an ongoing view of your financial status.
 
-Accessing the Report
+<a name="sec-2"></a>
+## Accessing the Report
 --------------------
 
 1.  Go to the 'Reports' section in the Maxima interface.
 2.  Choose 'Rolling Cash Flow Forecast Report' from the selection.
 
-Components of the Report
+<a name="compo"></a>
+## Components of the Report
 ------------------------
 
 ### 1\. Cash Position Report
@@ -53,26 +55,26 @@ Accounts for any VAT that may affect the available working capital.
 
 Reflects the net cash available for operational needs after accounting for all expected inflows and outflows.
 
-Schedules
----------
+### 3\. Schedules
 
-### Schedule 1: Expected Invoice Collections
+#### Schedule 1: Expected Invoice Collections
 
 Tracks when customer payments are due to come in, improving accuracy in cash flow forecasting.
 
-### Schedule 2: Expected Other Inflows
+#### Schedule 2: Expected Other Inflows
 
 Outlines any additional expected cash inflows, further refining the cash flow forecast.
 
-### Schedule 3: Anticipated Disbursements
+#### Schedule 3: Anticipated Disbursements
 
 Details upcoming payments, helping you plan for significant outflows to avoid cash shortages.
 
-### Schedule 4: Anticipated Budget Allocations
+#### Schedule 4: Anticipated Budget Allocations
 
 Projects future allocations against the budget, ensuring that planned spending aligns with financial targets.
 
-Utilizing the Report
+<a name="usage"></a>
+## Utilizing the Report
 --------------------
 
 -   **Cash Management:** Use the report for daily cash management and longer-term liquidity planning.
@@ -80,12 +82,12 @@ Utilizing the Report
 -   **Risk Mitigation:** Identify potential shortfalls in advance and take corrective action.
 -   **Strategic Planning:** Support strategic planning with insights into future cash availability.
 
-Customization
--------------
+### Customization
 
 Select different periods (daily, weekly, etc.) to view the forecast according to your needs. Use the 'Generate' function to refresh the forecast with the latest data.
 
-Notes
+<a name="notes"></a>
+## Notes
 -----
 
 -   Regularly update the forecast to reflect changes in the cash flow pattern.
