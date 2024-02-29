@@ -17,7 +17,7 @@ A sales invoice is a financial document that records the sale of goods provided 
 <a name="workflow"></a>
 ## Workflow of Sales Invoice
 ---
-![Sales Invoice Workflow](https://private-user-images.githubusercontent.com/51163271/308013501-bd0ecfdf-2000-45cc-99fd-0daa347d8e65.png?jwt=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbSIsImtleSI6ImtleTUiLCJleHAiOjE3MDkwOTQ0NTYsIm5iZiI6MTcwOTA5NDE1NiwicGF0aCI6Ii81MTE2MzI3MS8zMDgwMTM1MDEtYmQwZWNmZGYtMjAwMC00NWNjLTk5ZmQtMGRhYTM0N2Q4ZTY1LnBuZz9YLUFtei1BbGdvcml0aG09QVdTNC1ITUFDLVNIQTI1NiZYLUFtei1DcmVkZW50aWFsPUFLSUFWQ09EWUxTQTUzUFFLNFpBJTJGMjAyNDAyMjglMkZ1cy1lYXN0LTElMkZzMyUyRmF3czRfcmVxdWVzdCZYLUFtei1EYXRlPTIwMjQwMjI4VDA0MjIzNlomWC1BbXotRXhwaXJlcz0zMDAmWC1BbXotU2lnbmF0dXJlPTZjYTFkNTBmMzI4YjI5ZDlhYmM1MmJlNWE5Y2E5NGFlMmIxNTQ0ZGE0ZjIwMDdkYWQzMWRhNTQyNmFjZjU2OTAmWC1BbXotU2lnbmVkSGVhZGVycz1ob3N0JmFjdG9yX2lkPTAma2V5X2lkPTAmcmVwb19pZD0wIn0.X3s5jCJHDAMoJAq8-eIC3KhCnQ9KsYIOj8MLLT8JobU)
+![Sales Invoice Workflow](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709194763/Maxima/Workflows/SalesInvoice_pkryfz.png)
 
 <a name="sec-2"></a>
 ## Creating a Sales Invoice
@@ -26,12 +26,18 @@ A sales invoice is a financial document that records the sale of goods provided 
 To create a new sales invoice:
 
 1.  Click on the + New button to begin creating an invoice.
+![sales invoice index](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709210103/Maxima/Inflows/Sales%20Invoice/FireShot_Capture_002_-_Sales_Invoices_-_Maxima_-_maxima.deepofficehub.com_sfjh9t.png)
 2.  You will be directed to the 'New Sales Invoice' page.
+![Create Sales Invoice Page](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709210241/Maxima/Inflows/Sales%20Invoice/FireShot_Capture_003_-_New_Sales_Invoice_-_Maxima_-_maxima.deepofficehub.com_wgnaqe.png)
 
 &nbsp;
 #### Invoice Details:
 
 -   **Invoice To**: Select the customer from the dropdown menu. If the customer is not listed, you can add a new one by clicking "Click Here to create."
+
+    - **Modal Create Customer**:
+    ![create customer](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709197543/Maxima/Inflows/Sales%20Order/Screenshot_2024-02-29_at_5.05.09_PM_cglnm0.png)
+ 
 -   **Invoice Number**: Automatically generated.
 -   **Invoice Date**: Select the date when the invoice is issued.
 -   **Due Date**: Select the date by which the payment is expected.
@@ -45,17 +51,24 @@ To create a new sales invoice:
 -   **VAT Type**: If applicable, select the VAT type from the dropdown.
 -   Subtotal and total VAT will be calculated automatically based on the entries.
 
+![sales invoice item](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709211136/Maxima/Inflows/Sales%20Invoice/Screenshot_2024-02-29_at_8.51.39_PM_ks3tgu.png)
+
 &nbsp;
 #### Additional Invoice Details:
 
 -   **Public Notes**: Any relevant information that the client should be aware of.
+![Public notes](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709211431/Maxima/Inflows/Sales%20Invoice/Screenshot_2024-02-29_at_8.56.54_PM_cw4x92.png)
 -   **Private Notes**: Internal notes that are not visible to the client.
+![Private Notes](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709211559/Maxima/Inflows/Sales%20Invoice/Screenshot_2024-02-29_at_8.58.54_PM_cbf1ls.png)
 -   **Attachments**: Option to upload any related documents.
+![Attachments](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709211689/Maxima/Inflows/Sales%20Invoice/Screenshot_2024-02-29_at_9.01.07_PM_bwnpdz.png)
 
 &nbsp;
 #### Admin Section:
 
 -   **Signatories Settings**: Add the details of the personnel responsible for preparing and approving the invoice.
+![Edit Signatory](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709212135/Maxima/Inflows/Sales%20Invoice/Screenshot_2024-02-29_at_9.07.14_PM_lfu7fo.png)
+![Signatory Setting](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709211982/Maxima/Inflows/Sales%20Invoice/Screenshot_2024-02-29_at_9.06.04_PM_ef6rse.png)
 -   Adjust any admin-only settings like invoice customization or approval workflows.
 
 &nbsp;
@@ -64,13 +77,16 @@ To create a new sales invoice:
 -   Once the invoice is completed, you can choose to:
     -   **Save as Draft**: To save the invoice to be finalized later.
     -   **Mark Sent to Client**: To indicate that the invoice has been sent to the client for payment.
+    ![save button](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709202157/Maxima/Inflows/Sales%20Order/Screenshot_2024-02-29_at_6.22.00_PM_yqtlyb.png)
 
 &nbsp;
 ### Viewing a Sales Invoice
 
 -   To view an invoice, go back to the Sales Invoice dashboard.
 -   Find the invoice you wish to view and click on it.
+![Click for View](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709212507/Maxima/Inflows/Sales%20Invoice/Screenshot_2024-02-29_at_9.13.44_PM_pygjns.png)
 -   Here you can review all details, mark as sent, or edit as necessary.
+![show page](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709212589/Maxima/Inflows/Sales%20Invoice/FireShot_Capture_004_-_View_Sales_Invoice_-_Maxima_-_maxima.deepofficehub.com_grk7sc.png)
 
 <a name="sec-3"></a>
 ## Approval/Acknowledgment Process for Sales Invoices
@@ -83,6 +99,7 @@ Once you have created a sales invoice, it must be approved and acknowledged to e
 1.  Navigate to the specific sales invoice you wish to approve.
 2.  Review the details for accuracy.
 3.  Use the print function or your browser to print out the invoice.
+![print button](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709213032/Maxima/Inflows/Sales%20Invoice/Screenshot_2024-02-29_at_9.23.05_PM_yf8uxu.png)
 
 #### Step 2: Obtaining Signatures
 
@@ -90,6 +107,7 @@ Once you have created a sales invoice, it must be approved and acknowledged to e
 2.  Each signatory should sign in the assigned area to indicate their approval.
 
     -   Ensure that all fields required by your company's invoicing policy are filled out, such as the 'Prepared By' and 'Approved By' sections.
+    ![Signatory fields](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709214096/Maxima/Inflows/Sales%20Invoice/Screenshot_2024-02-29_at_9.41.12_PM_h825yt.png)
 
 #### Step 3: Scanning the Signed Invoice
 
@@ -100,11 +118,16 @@ Once you have created a sales invoice, it must be approved and acknowledged to e
 
 1.  Return to the sales invoice page within Maxima.
 2.  Locate the 'Sales Invoice File' section on the right-hand side of the screen.
+![file attach](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709214255/Maxima/Inflows/Sales%20Invoice/Screenshot_2024-02-29_at_9.43.33_PM_diu9m5.png)
 3.  Click on 'Choose File' to select the scanned PDF document from your computer.
+
+![choose file](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709214347/Maxima/Inflows/Sales%20Invoice/Screenshot_2024-02-29_at_9.45.07_PM_b842i0.png)
 4.  Once selected, click 'UPLOAD' to attach the approved invoice to the system.
 
     -   The file size should not exceed the limit specified by Maxima, typically 5MB.
     -   The supported file format for upload is PDF.
+
+    ![upload button](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709214449/Maxima/Inflows/Sales%20Invoice/Screenshot_2024-02-29_at_9.46.44_PM_zwpqkd.png)
 
 #### Step 5: Finalizing the Approval Process
 
@@ -120,8 +143,10 @@ To record a collection on an approved and acknowledged sales invoice in the syst
 1.  **Verify Invoice Status:** Before proceeding, ensure that the sales invoice has been marked as 'Sent to Client' and it has been approved with the signed PDF document uploaded in the system.
 
 2.  **Access Collection History:** Locate and click on the 'Add Collection History' button. This button is visible only when the aforementioned conditions are met.
+![collection button](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709215025/Maxima/Inflows/Sales%20Invoice/Screenshot_2024-02-29_at_9.54.29_PM_xl7ves.png)
 
 3.  **Input Collection Details:**
+![modal collection history](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709215176/Maxima/Inflows/Sales%20Invoice/Screenshot_2024-02-29_at_9.58.55_PM_dzbbw7.png)
 
     -   **Date:** Select or input the date when the payment was received.
     -   **Amount:** Enter the amount collected. This should match or be part of the total invoice amount.
@@ -132,6 +157,7 @@ To record a collection on an approved and acknowledged sales invoice in the syst
 4.  **Amount to Apply:** This field displays the portion of the payment that corresponds to the actual invoiced amount. It's a read-only field, automatically calculated by the system, ensuring that the payment applies up to the total invoiced amount. For instance, if an invoice totals $500 and the payment received is $550, the 'Amount to Apply' will show $500, indicating the invoice can be marked as fully paid.
 
 5.  **Amount to Credit:** This field is also read-only and shows any excess payment that goes beyond the invoiced amount. This amount is typically held as a credit for the customer, to be applied against future invoices. In our example, with a payment of $550 against a $500 invoice, the 'Amount to Credit' would automatically display $50, indicating the leftover amount to be credited.
+
 
 6.  **Save the Collection History:** After double-checking all the details, click 'Save' to record the collection history. This will update the invoice's collection status and balance.
 
@@ -171,6 +197,7 @@ This process is critical as it affects your tax liabilities and ensures complian
     1.  Once you receive Form 2307 from the client, scan or prepare a PDF version of the document.
     2.  Go to the corresponding invoice record and look for the option to upload tax documents.
     3.  Upload the PDF file of Form 2307, ensuring it is clear and legible.
+    ![tax upload](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709216067/Maxima/Inflows/Sales%20Invoice/Screenshot_2024-02-29_at_10.13.41_PM_j47q8r.png)
 
 -   Status Update:
     1.  After uploading, the invoice status should be updated to "Tax Cert On-Hand." This indicates that you now have the necessary tax certificate in your possession.
