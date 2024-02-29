@@ -92,7 +92,9 @@ To set up your organization in Maxima, follow these steps:
 
 ![Billing Invoice Settings](https://private-user-images.githubusercontent.com/51163271/308802652-bd837415-9f48-4598-9070-c9f4eb05e8ec.png?jwt=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbSIsImtleSI6ImtleTUiLCJleHAiOjE3MDkxODUwODgsIm5iZiI6MTcwOTE4NDc4OCwicGF0aCI6Ii81MTE2MzI3MS8zMDg4MDI2NTItYmQ4Mzc0MTUtOWY0OC00NTk4LTkwNzAtYzlmNGViMDVlOGVjLnBuZz9YLUFtei1BbGdvcml0aG09QVdTNC1ITUFDLVNIQTI1NiZYLUFtei1DcmVkZW50aWFsPUFLSUFWQ09EWUxTQTUzUFFLNFpBJTJGMjAyNDAyMjklMkZ1cy1lYXN0LTElMkZzMyUyRmF3czRfcmVxdWVzdCZYLUFtei1EYXRlPTIwMjQwMjI5VDA1MzMwOFomWC1BbXotRXhwaXJlcz0zMDAmWC1BbXotU2lnbmF0dXJlPTY3YmJmYzU4ZmNjMWYyZDgyMTlhNjQ5ZmZmNzQ1NWYwMmM3NzQ0NzI5YjkxNTQyZTgxZGVjNmZiZjM0NzYwZjUmWC1BbXotU2lnbmVkSGVhZGVycz1ob3N0JmFjdG9yX2lkPTAma2V5X2lkPTAmcmVwb19pZD0wIn0.8knRacwnhLCDXPOfshKYjTshVM7OvB-NXU3vF0Pm6Ds)
 
-3.  **Configure Signatories Settings:**
+3.  **Setup Currencies in Bank Settings**
+
+4.  **Configure Signatories Settings:**
 
     > {info} Note: The Signatories Settings feature allows you to designate individuals who will serve as signatories for specific documents within your organization. A signatory is responsible for approving or endorsing a document before it is finalized. For example, you can specify who prepares a document by assigning the role title (e.g., "Prepared By"), along with the name and position of the individual responsible. Once set, this information will be displayed in the footer of your documents when printed. After printing, signatories can then affix their signature on paper, ensuring the document's authenticity and approval.
 
@@ -248,3 +250,15 @@ To populate your Organization's Vendors List, follow these steps:
     -   The Import modal will show. The import file should follow the correct format. You can download a sample xls template file by clicking the "Download" button.
     -   Click on the "Choose File" field to select the import file you want to import.
     -   Finally, click the "Upload" button to import the file.
+
+### Approver's List
+
+To add a New Approver:
+
+1.  Click the '+ New' button at the top of the page to add a new approver.
+2.  In the 'Add Approver' pop-up form, enter the following details:
+
+    -   Name: Input the full name of the new approver.
+    -   Position: Specify the official title or position of the approver within the organization.
+    -   Remarks: Add any relevant notes or remarks regarding the approver (optional).
+3.  Once all information is entered, click 'Save changes' to add the new approver to the masterlist.
