@@ -23,13 +23,13 @@
         <td>
           <div class="me-auto d-flex align-items-center">
             <div class="d-inline-block position-relative me-2">
-              @if(auser()->avatar)
+              @if($user->avatar)
                 <img class="avatar avatar-sm rounded-circle"
-                src="{{ getSftpFile(auser()->avatar) }}"
+                src="{{ getSftpFile($user->avatar) }}"
                 height="40" width="40"/>
               @else
                 <span class="avatar avatar-sm rounded-circle"
-                id="attachment-span-tag" style="height:40px;width:40px;">{{ auser()->initialName() }}</span>
+                id="attachment-span-tag" style="height:40px;width:40px;">{{ $user->initialName() }}</span>
               @endif
             </span>
             </div>
