@@ -59,7 +59,7 @@
             <td class="text-end"><div class="mb-3">{{ $over90 > 0 ? numReport($over90) : '' }}</div></td>
             <td id="grand-total" class="text-end">
               <div class="ar-total-amt">{{ monefy($grandTotal) }}</div>
-              <div class="text-primary fs-6">{{ $grandTotal > 0 ? numReport(($grandTotal / $grandTotal) * 100, 2) : 0 }}%</div>
+              <div class="text-primary fs-6">{{ $grandTotal > 0 ? numReport(($grandTotal / $grand_total) * 100, 2) : 0 }}%</div>
             </td>
           </tr>
         @empty
