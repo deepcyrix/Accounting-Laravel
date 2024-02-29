@@ -31,13 +31,13 @@ To access your Maxima account, follow these simple steps:
     -   Check the "I agree to the terms and policy" to acknowledge our terms and policies.
     -   Click the "Login" button to complete the registration process.
 
-![Registration Page](https://private-user-images.githubusercontent.com/51163271/308793280-7ed48e09-b666-4cd1-b893-9dad21dcc319.png?jwt=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbSIsImtleSI6ImtleTUiLCJleHAiOjE3MDkxODI4OTEsIm5iZiI6MTcwOTE4MjU5MSwicGF0aCI6Ii81MTE2MzI3MS8zMDg3OTMyODAtN2VkNDhlMDktYjY2Ni00Y2QxLWI4OTMtOWRhZDIxZGNjMzE5LnBuZz9YLUFtei1BbGdvcml0aG09QVdTNC1ITUFDLVNIQTI1NiZYLUFtei1DcmVkZW50aWFsPUFLSUFWQ09EWUxTQTUzUFFLNFpBJTJGMjAyNDAyMjklMkZ1cy1lYXN0LTElMkZzMyUyRmF3czRfcmVxdWVzdCZYLUFtei1EYXRlPTIwMjQwMjI5VDA0NTYzMVomWC1BbXotRXhwaXJlcz0zMDAmWC1BbXotU2lnbmF0dXJlPWUzYzQ4N2RiNDVkNmQxYWJkYTQzOTJjNDA2NGIzMDVmMmRhYmI2NmJiZjEwYWZmNDhiNTg0MWM1M2NhYmQwMjAmWC1BbXotU2lnbmVkSGVhZGVycz1ob3N0JmFjdG9yX2lkPTAma2V5X2lkPTAmcmVwb19pZD0wIn0.6O5aubmIBEqK-p_GYvHkcU44b2VkgyK_OmEVEqRlL80)
+![Registration Page](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709195814/Maxima/Onboarding/Screenshot_2024-02-29_at_4.36.26_PM_cj9nos.png)
 
 4.   **Logged In:**
 
     -   Once you've completed the registration, you will be automatically logged in to your Maxima account.
 
-![Logged In](https://private-user-images.githubusercontent.com/51163271/308799631-99160836-b327-4351-89c6-490a07cee886.png?jwt=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbSIsImtleSI6ImtleTUiLCJleHAiOjE3MDkxODI4OTEsIm5iZiI6MTcwOTE4MjU5MSwicGF0aCI6Ii81MTE2MzI3MS8zMDg3OTk2MzEtOTkxNjA4MzYtYjMyNy00MzUxLTg5YzYtNDkwYTA3Y2VlODg2LnBuZz9YLUFtei1BbGdvcml0aG09QVdTNC1ITUFDLVNIQTI1NiZYLUFtei1DcmVkZW50aWFsPUFLSUFWQ09EWUxTQTUzUFFLNFpBJTJGMjAyNDAyMjklMkZ1cy1lYXN0LTElMkZzMyUyRmF3czRfcmVxdWVzdCZYLUFtei1EYXRlPTIwMjQwMjI5VDA0NTYzMVomWC1BbXotRXhwaXJlcz0zMDAmWC1BbXotU2lnbmF0dXJlPWU1NmY0ZDdhYzM4YTYwZjUzZWNmOTU2MGNiZTgwYWQxY2ZjMWE0NzA4MzNhMDhlNDA3YWFkY2E4N2ZjMGU3ZDMmWC1BbXotU2lnbmVkSGVhZGVycz1ob3N0JmFjdG9yX2lkPTAma2V5X2lkPTAmcmVwb19pZD0wIn0.QdsnSIe3OFc_rjdshlX2xFrJpTZOjjXCenOXrxjXduo)
+![Logged In](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709196218/Maxima/Onboarding/Screenshot_2024-02-29_at_4.37.02_PM_wngz6f.png)
 
 That's it! You're now ready to start using Maxima to manage your cash flow and achieve your financial goals.
 
@@ -53,7 +53,7 @@ To set up your Maxima account, follow these steps:
     -   Click on the user dropdown menu button located in the top right of the navigation bar.
     -   From the dropdown menu, select "My Account." This will redirect you to your account settings page.
 
-![Account dropdown](https://private-user-images.githubusercontent.com/51163271/308801034-630dd167-0d05-45d5-a3b7-915ae5e31bc0.png?jwt=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbSIsImtleSI6ImtleTUiLCJleHAiOjE3MDkxODMzNzAsIm5iZiI6MTcwOTE4MzA3MCwicGF0aCI6Ii81MTE2MzI3MS8zMDg4MDEwMzQtNjMwZGQxNjctMGQwNS00NWQ1LWEzYjctOTE1YWU1ZTMxYmMwLnBuZz9YLUFtei1BbGdvcml0aG09QVdTNC1ITUFDLVNIQTI1NiZYLUFtei1DcmVkZW50aWFsPUFLSUFWQ09EWUxTQTUzUFFLNFpBJTJGMjAyNDAyMjklMkZ1cy1lYXN0LTElMkZzMyUyRmF3czRfcmVxdWVzdCZYLUFtei1EYXRlPTIwMjQwMjI5VDA1MDQzMFomWC1BbXotRXhwaXJlcz0zMDAmWC1BbXotU2lnbmF0dXJlPTUyZGQyNTIyYmI4NTI0ZmM5NzdhYzU5ZTcyNmY2MmIzNTVjOTZmYjhjZTJjODE0N2M2NDBlYjE3ODRhMzA5NmImWC1BbXotU2lnbmVkSGVhZGVycz1ob3N0JmFjdG9yX2lkPTAma2V5X2lkPTAmcmVwb19pZD0wIn0.-aAuJXq4c7mP7YcS_0sixuhEVVq1T6o1Spa9flpyC0s)
+![Account dropdown](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709196219/Maxima/Onboarding/Screenshot_2024-02-29_at_4.37.10_PM_gj8alj.png)
 
 2.  **Update Personal Information:**
 
@@ -61,7 +61,7 @@ To set up your Maxima account, follow these steps:
         -   Set your user profile image.
         -   Update your name, position, birthday, and contact information.
 
-![Account Profile](https://private-user-images.githubusercontent.com/51163271/308801468-48e21cae-6ae9-4c13-a327-22818ea9a55f.png?jwt=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbSIsImtleSI6ImtleTUiLCJleHAiOjE3MDkxODUwODgsIm5iZiI6MTcwOTE4NDc4OCwicGF0aCI6Ii81MTE2MzI3MS8zMDg4MDE0NjgtNDhlMjFjYWUtNmFlOS00YzEzLWEzMjctMjI4MThlYTlhNTVmLnBuZz9YLUFtei1BbGdvcml0aG09QVdTNC1ITUFDLVNIQTI1NiZYLUFtei1DcmVkZW50aWFsPUFLSUFWQ09EWUxTQTUzUFFLNFpBJTJGMjAyNDAyMjklMkZ1cy1lYXN0LTElMkZzMyUyRmF3czRfcmVxdWVzdCZYLUFtei1EYXRlPTIwMjQwMjI5VDA1MzMwOFomWC1BbXotRXhwaXJlcz0zMDAmWC1BbXotU2lnbmF0dXJlPTE2MTE1YzFiODI0MWFjNTRlNmExNWU4MDRiYTM5ZjlkYjkyMzBlMDVhMGJiYTAxZTA2ZjU5MTM0ZDhjMGZjYzMmWC1BbXotU2lnbmVkSGVhZGVycz1ob3N0JmFjdG9yX2lkPTAma2V5X2lkPTAmcmVwb19pZD0wIn0.Il8KmCWHlVny4N6S8LVv_zDEkKZA4bvxkq3MZVSkolg)
+![Account Profile](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709196219/Maxima/Onboarding/Screenshot_2024-02-29_at_4.37.27_PM_ow1mnw.png)
 
 3.  **Adjust Security Settings:**
 
@@ -70,7 +70,7 @@ To set up your Maxima account, follow these steps:
         -   Change your password to enhance account security. (Add link to this to be redirected to the guide)
         -   Enable two-factor authentication (2FA) for an extra layer of protection. (Add link to this to be redirected to the guide)
 
-![Security Settings](https://private-user-images.githubusercontent.com/51163271/308802102-8294664e-56da-45ae-a82b-eba1b15a2c86.png?jwt=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbSIsImtleSI6ImtleTUiLCJleHAiOjE3MDkxODUwODgsIm5iZiI6MTcwOTE4NDc4OCwicGF0aCI6Ii81MTE2MzI3MS8zMDg4MDIxMDItODI5NDY2NGUtNTZkYS00NWFlLWE4MmItZWJhMWIxNWEyYzg2LnBuZz9YLUFtei1BbGdvcml0aG09QVdTNC1ITUFDLVNIQTI1NiZYLUFtei1DcmVkZW50aWFsPUFLSUFWQ09EWUxTQTUzUFFLNFpBJTJGMjAyNDAyMjklMkZ1cy1lYXN0LTElMkZzMyUyRmF3czRfcmVxdWVzdCZYLUFtei1EYXRlPTIwMjQwMjI5VDA1MzMwOFomWC1BbXotRXhwaXJlcz0zMDAmWC1BbXotU2lnbmF0dXJlPTA5ZmEwZDlmZjU0NTg5MWYyYzI5NzFhNWJjMTg1ZmQ5NjExZjU1YmVhZTVhMWJhOTY3MjJkNTE0YTgzNGEwZmEmWC1BbXotU2lnbmVkSGVhZGVycz1ob3N0JmFjdG9yX2lkPTAma2V5X2lkPTAmcmVwb19pZD0wIn0.MyrAO8QtJmjv3ifcO61V04PFDP6zarNmHI4RrZr7rA0)
+![Security Settings](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709196219/Maxima/Onboarding/Screenshot_2024-02-29_at_4.37.38_PM_ff3x1h.png)
 
 You've now successfully set up your Maxima account and customized your account settings according to your preferences and security needs.
 
@@ -83,14 +83,14 @@ To set up your organization in Maxima, follow these steps:
     -   Click on the organization dropdown button located in the navigation bar.
     -   From the dropdown menu, select "Manage Organization." This will redirect you to the organization settings page.
 
-![Organization dropdown](https://private-user-images.githubusercontent.com/51163271/308803693-37f2d095-c882-4184-a0d8-99def7f481c5.png?jwt=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbSIsImtleSI6ImtleTUiLCJleHAiOjE3MDkxODUwODgsIm5iZiI6MTcwOTE4NDc4OCwicGF0aCI6Ii81MTE2MzI3MS8zMDg4MDM2OTMtMzdmMmQwOTUtYzg4Mi00MTg0LWEwZDgtOTlkZWY3ZjQ4MWM1LnBuZz9YLUFtei1BbGdvcml0aG09QVdTNC1ITUFDLVNIQTI1NiZYLUFtei1DcmVkZW50aWFsPUFLSUFWQ09EWUxTQTUzUFFLNFpBJTJGMjAyNDAyMjklMkZ1cy1lYXN0LTElMkZzMyUyRmF3czRfcmVxdWVzdCZYLUFtei1EYXRlPTIwMjQwMjI5VDA1MzMwOFomWC1BbXotRXhwaXJlcz0zMDAmWC1BbXotU2lnbmF0dXJlPWE3YTA3NTI4NjI5OGY4ZTE5N2E3NzUxZjdjZTA2NGFmMGJhMmNiMzcyNjJkNDBhODBmM2EyZGI5YWZkZDY3OGQmWC1BbXotU2lnbmVkSGVhZGVycz1ob3N0JmFjdG9yX2lkPTAma2V5X2lkPTAmcmVwb19pZD0wIn0.muNjoC5MA5B_2ZISzbgtrx5GPFjdb0eAp7k9084hUes)
+![Organization dropdown](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709196219/Maxima/Onboarding/Screenshot_2024-02-29_at_4.38.58_PM_i8qlwa.png)
 
 2.  **Configure Billing Invoice Settings:**
     -   On the organization settings page, you will find the "Billing Invoice Settings" section.
     -   Fill in your organization's invoicing information in the provided fields. This information will be shown on your organization's invoices as a heading.
     -   Once you've filled in the necessary details, click the "Save" button to apply the changes.
 
-![Billing Invoice Settings](https://private-user-images.githubusercontent.com/51163271/308802652-bd837415-9f48-4598-9070-c9f4eb05e8ec.png?jwt=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbSIsImtleSI6ImtleTUiLCJleHAiOjE3MDkxODUwODgsIm5iZiI6MTcwOTE4NDc4OCwicGF0aCI6Ii81MTE2MzI3MS8zMDg4MDI2NTItYmQ4Mzc0MTUtOWY0OC00NTk4LTkwNzAtYzlmNGViMDVlOGVjLnBuZz9YLUFtei1BbGdvcml0aG09QVdTNC1ITUFDLVNIQTI1NiZYLUFtei1DcmVkZW50aWFsPUFLSUFWQ09EWUxTQTUzUFFLNFpBJTJGMjAyNDAyMjklMkZ1cy1lYXN0LTElMkZzMyUyRmF3czRfcmVxdWVzdCZYLUFtei1EYXRlPTIwMjQwMjI5VDA1MzMwOFomWC1BbXotRXhwaXJlcz0zMDAmWC1BbXotU2lnbmF0dXJlPTY3YmJmYzU4ZmNjMWYyZDgyMTlhNjQ5ZmZmNzQ1NWYwMmM3NzQ0NzI5YjkxNTQyZTgxZGVjNmZiZjM0NzYwZjUmWC1BbXotU2lnbmVkSGVhZGVycz1ob3N0JmFjdG9yX2lkPTAma2V5X2lkPTAmcmVwb19pZD0wIn0.8knRacwnhLCDXPOfshKYjTshVM7OvB-NXU3vF0Pm6Ds)
+![Billing Invoice Settings](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709196220/Maxima/Onboarding/Screenshot_2024-02-29_at_4.37.49_PM_jsduiy.png)
 
 3.  **Configure Signatories Settings:**
 
@@ -117,14 +117,14 @@ You've now successfully configured your organization settings in Maxima accordin
 -   **Access User Management:**
     -   On the organization settings page, you will find the "Users" section.
 
-![Users](https://private-user-images.githubusercontent.com/51163271/308804264-c74a672b-1db4-42ef-ab44-cc4eff718c41.png?jwt=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbSIsImtleSI6ImtleTUiLCJleHAiOjE3MDkxODU4NzgsIm5iZiI6MTcwOTE4NTU3OCwicGF0aCI6Ii81MTE2MzI3MS8zMDg4MDQyNjQtYzc0YTY3MmItMWRiNC00MmVmLWFiNDQtY2M0ZWZmNzE4YzQxLnBuZz9YLUFtei1BbGdvcml0aG09QVdTNC1ITUFDLVNIQTI1NiZYLUFtei1DcmVkZW50aWFsPUFLSUFWQ09EWUxTQTUzUFFLNFpBJTJGMjAyNDAyMjklMkZ1cy1lYXN0LTElMkZzMyUyRmF3czRfcmVxdWVzdCZYLUFtei1EYXRlPTIwMjQwMjI5VDA1NDYxOFomWC1BbXotRXhwaXJlcz0zMDAmWC1BbXotU2lnbmF0dXJlPWNkZDk4MTYyMWE5ZDYxOGM1MTc5YWU1OTAxNjM4ZjhjYTkzOTJjOTc0YjU0NzY1NTQxYTM5YmQ3Mjg2NzM0OTgmWC1BbXotU2lnbmVkSGVhZGVycz1ob3N0JmFjdG9yX2lkPTAma2V5X2lkPTAmcmVwb19pZD0wIn0.WQ7_56RJObHbzy9LOr15vMEK6jXt4vITQUVhDIiS52U)
+![Users](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709196220/Maxima/Onboarding/Screenshot_2024-02-29_at_4.39.18_PM_qkmqcv.png)
 
 -   **Invite Users:**
 
     -   Click on the "Invite Users" button.
     -   A modal will appear with fields to fill in about the user you want to invite. Fields marked with an asterisk (\*) are required.
 
-![Invite User Modal](https://private-user-images.githubusercontent.com/51163271/308807534-ed08eac2-2eac-44d5-8b88-8e42af10499d.png?jwt=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbSIsImtleSI6ImtleTUiLCJleHAiOjE3MDkxODU4NzgsIm5iZiI6MTcwOTE4NTU3OCwicGF0aCI6Ii81MTE2MzI3MS8zMDg4MDc1MzQtZWQwOGVhYzItMmVhYy00NGQ1LThiODgtOGU0MmFmMTA0OTlkLnBuZz9YLUFtei1BbGdvcml0aG09QVdTNC1ITUFDLVNIQTI1NiZYLUFtei1DcmVkZW50aWFsPUFLSUFWQ09EWUxTQTUzUFFLNFpBJTJGMjAyNDAyMjklMkZ1cy1lYXN0LTElMkZzMyUyRmF3czRfcmVxdWVzdCZYLUFtei1EYXRlPTIwMjQwMjI5VDA1NDYxOFomWC1BbXotRXhwaXJlcz0zMDAmWC1BbXotU2lnbmF0dXJlPTY3OWU4MmMzYzc2MmI4ZDQ0ZDkwYjBkYmNmYTE0ZGFlNTcwZTc2OGFkMmYzMTllMzAyOTM2NzY5ZDEzMTE2MmQmWC1BbXotU2lnbmVkSGVhZGVycz1ob3N0JmFjdG9yX2lkPTAma2V5X2lkPTAmcmVwb19pZD0wIn0.904nULpr07EwjW5uCH6MCf3DnDVAl96XMczeUIASxgM)
+![Invite User Modal](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709196220/Maxima/Onboarding/Screenshot_2024-02-29_at_4.39.28_PM_m9n8cc.png)
 
 -   **Send Invitation Email:**
 
@@ -136,13 +136,13 @@ You've now successfully configured your organization settings in Maxima accordin
     -   To view the list of users you've invited, click on the "Invited Users" button.
     -   Users listed here have been invited but have not yet completed the registration process.
 
-![Invited Users](https://private-user-images.githubusercontent.com/51163271/308807786-afb743c5-bbcf-403b-866e-7ad4f6a68779.png?jwt=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbSIsImtleSI6ImtleTUiLCJleHAiOjE3MDkxODU4NzgsIm5iZiI6MTcwOTE4NTU3OCwicGF0aCI6Ii81MTE2MzI3MS8zMDg4MDc3ODYtYWZiNzQzYzUtYmJjZi00MDNiLTg2NmUtN2FkNGY2YTY4Nzc5LnBuZz9YLUFtei1BbGdvcml0aG09QVdTNC1ITUFDLVNIQTI1NiZYLUFtei1DcmVkZW50aWFsPUFLSUFWQ09EWUxTQTUzUFFLNFpBJTJGMjAyNDAyMjklMkZ1cy1lYXN0LTElMkZzMyUyRmF3czRfcmVxdWVzdCZYLUFtei1EYXRlPTIwMjQwMjI5VDA1NDYxOFomWC1BbXotRXhwaXJlcz0zMDAmWC1BbXotU2lnbmF0dXJlPWZiYmI1YzY4NzE1MTc5MGQ5NjUwZWY2NzI5M2Y4N2NhMmQ1MjBhNWI3OTYwY2JhMWRlZmYzOTUxN2Y3Zjc5MDAmWC1BbXotU2lnbmVkSGVhZGVycz1ob3N0JmFjdG9yX2lkPTAma2V5X2lkPTAmcmVwb19pZD0wIn0.auf3i1fnubdInO4GgH_QAZOM9E6m4oTAfzxUufBev1Y)
+![Invited Users](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709196221/Maxima/Onboarding/Screenshot_2024-02-29_at_4.39.38_PM_qglf38.png)
 
 -   **Resend Invitation Email:**
 
     -   If the invitation link failed or the user did not receive the email, you can resend the invitation by clicking the send icon button in the Actions column.
 
-![Resend Invitation](https://private-user-images.githubusercontent.com/51163271/308808565-c17e4af0-54c4-470a-bff1-1e3b91cbe83c.png?jwt=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbSIsImtleSI6ImtleTUiLCJleHAiOjE3MDkxODU4NzgsIm5iZiI6MTcwOTE4NTU3OCwicGF0aCI6Ii81MTE2MzI3MS8zMDg4MDg1NjUtYzE3ZTRhZjAtNTRjNC00NzBhLWJmZjEtMWUzYjkxY2JlODNjLnBuZz9YLUFtei1BbGdvcml0aG09QVdTNC1ITUFDLVNIQTI1NiZYLUFtei1DcmVkZW50aWFsPUFLSUFWQ09EWUxTQTUzUFFLNFpBJTJGMjAyNDAyMjklMkZ1cy1lYXN0LTElMkZzMyUyRmF3czRfcmVxdWVzdCZYLUFtei1EYXRlPTIwMjQwMjI5VDA1NDYxOFomWC1BbXotRXhwaXJlcz0zMDAmWC1BbXotU2lnbmF0dXJlPTg5MTRlNjUzNGMzMmM3NjE1ZmY4MTkxNzk3ZjNhYjkwMDJkYjI5OTcyMGM2OTgzNWZiODk2NWYxMTA1Y2YzYWQmWC1BbXotU2lnbmVkSGVhZGVycz1ob3N0JmFjdG9yX2lkPTAma2V5X2lkPTAmcmVwb19pZD0wIn0.-TWLCbKtP7w8mvMITPtdgVGUdq2ityqxq6fdLB174YQ)
+![Resend Invitation](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709196222/Maxima/Onboarding/Screenshot_2024-02-29_at_4.39.46_PM_w3yve6.png)
 
 -   **Send Token Link (Last Resort):**
 
