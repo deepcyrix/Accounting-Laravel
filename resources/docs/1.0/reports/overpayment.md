@@ -1,10 +1,7 @@
 # Overpayments Report
 
 - [Overview](#sec-1)
-- [Accessing the Report](#sec-2)
-- [Actionable Steps](#sec-3)
-- [Reporting Features](#sec-4)
-- [Notes](#sec-5)
+- [Accessing the Report](#access)
 
 
 <a name="sec-1"></a>
@@ -13,14 +10,15 @@
 
 The Overpayments Report in Maxima provides an account of all payments received that exceed the invoice amounts. This report is crucial for managing customer accounts, ensuring refunds or adjustments are made accurately, and maintaining customer satisfaction.
 
-Accessing the Report
+
+<a name="access"></a>
+## Accessing the Report
 --------------------
 
 1.  Navigate to the 'Reports' section from the main menu.
 2.  Choose 'Overpayments' to access the full report of overpayments by customers.
 
-Understanding the Report
-------------------------
+&nbsp;
 
 The report presents a list of overpayments with the following details:
 

@@ -27,7 +27,7 @@ A Check Voucher is an integral part of financial documentation, acting as a form
 -   **Close Payment Request**: To complete the cycle, close the Payment Request linked to the Check Voucher. This final action confirms the completion of the payment process and ensures that the financial records are consistent and up-to-date.
 
 
-![Check Voucher Workflow](https://private-user-images.githubusercontent.com/51163271/308013535-84c099c9-2989-415c-98a0-45d51340c779.png?jwt=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbSIsImtleSI6ImtleTUiLCJleHAiOjE3MDkwNTc2MzksIm5iZiI6MTcwOTA1NzMzOSwicGF0aCI6Ii81MTE2MzI3MS8zMDgwMTM1MzUtODRjMDk5YzktMjk4OS00MTVjLTk4YTAtNDVkNTEzNDBjNzc5LnBuZz9YLUFtei1BbGdvcml0aG09QVdTNC1ITUFDLVNIQTI1NiZYLUFtei1DcmVkZW50aWFsPUFLSUFWQ09EWUxTQTUzUFFLNFpBJTJGMjAyNDAyMjclMkZ1cy1lYXN0LTElMkZzMyUyRmF3czRfcmVxdWVzdCZYLUFtei1EYXRlPTIwMjQwMjI3VDE4MDg1OVomWC1BbXotRXhwaXJlcz0zMDAmWC1BbXotU2lnbmF0dXJlPTFhNjUwOTAxYThkMzM5NzMxYThhNmUwNGI5ZTViMzZlMTFkNjQ0ODQ2NWU4OTE1MGM1NTJjZjMxNDU4NjhlN2UmWC1BbXotU2lnbmVkSGVhZGVycz1ob3N0JmFjdG9yX2lkPTAma2V5X2lkPTAmcmVwb19pZD0wIn0.TSyAJTNF6svvZd0Jc9Cm841_OKJndSxyU4iGzhMJWeA)
+![Check Voucher Workflow](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709194760/Maxima/Workflows/CheckVoucher_qwl3zv.png)
 
 This workflow provides a high-level overview of managing Check Vouchers within Maxima.
 

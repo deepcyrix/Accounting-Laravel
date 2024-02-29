@@ -14,14 +14,21 @@ The Job Order module is designed to streamline the process of creating, managing
 ## Workflow of Job Order
 ------------
 
-![Job Order Workflow](https://private-user-images.githubusercontent.com/51163271/308013465-45029689-bd35-4a57-a5d6-a34176493e53.png?jwt=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbSIsImtleSI6ImtleTUiLCJleHAiOjE3MDkwNTE2ODMsIm5iZiI6MTcwOTA1MTM4MywicGF0aCI6Ii81MTE2MzI3MS8zMDgwMTM0NjUtNDUwMjk2ODktYmQzNS00YTU3LWE1ZDYtYTM0MTc2NDkzZTUzLnBuZz9YLUFtei1BbGdvcml0aG09QVdTNC1ITUFDLVNIQTI1NiZYLUFtei1DcmVkZW50aWFsPUFLSUFWQ09EWUxTQTUzUFFLNFpBJTJGMjAyNDAyMjclMkZ1cy1lYXN0LTElMkZzMyUyRmF3czRfcmVxdWVzdCZYLUFtei1EYXRlPTIwMjQwMjI3VDE2Mjk0M1omWC1BbXotRXhwaXJlcz0zMDAmWC1BbXotU2lnbmF0dXJlPTllYWMyYjUyNWFhNTMxYWExMWQxMThmZjZhMjAwOWQ5MWFiMzhiY2Q5ZGVhNjY0Mjk5MjI1NmVhZjg3OWM0NDYmWC1BbXotU2lnbmVkSGVhZGVycz1ob3N0JmFjdG9yX2lkPTAma2V5X2lkPTAmcmVwb19pZD0wIn0.mi9tajuLI-FO6uZi3Hc7XSykLr-uIkBUgEBDFWd9oG0)
+![Job Order Workflow](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709194762/Maxima/Workflows/PettyCashVoucher_hqjtar.png)
 
 ### 1\. Creating a Job Order: Form Fill-Up
 
 -   **Select Project**: Choose the relevant project from the dropdown menu. If the project is not listed, you can create a new one by clicking "Click Here to create."
     > {info} A customer associated to a project is auto-selected when the project is selected.
 
+    - **Modal Create Project** :
+    Since projects in job orders are associated with customers exclusively, Select Type must be customer.
+    ![Modal Create Project](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709196941/Maxima/Inflows/Sales%20Order/Screenshot_2024-02-29_at_4.55.11_PM_crfsz9.png)
+
 -   **Select Customer**: Choose the customer from the dropdown menu. If the customer is not listed, you can add a new one by clicking "Click Here to create."
+
+ - **Modal Create Customer**:
+    ![Create Customer Modal](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709197543/Maxima/Inflows/Sales%20Order/Screenshot_2024-02-29_at_5.05.09_PM_cglnm0.png)
 
 -   **Select Date**: Pick the date of the sales order creation.
 
@@ -36,16 +43,19 @@ The Job Order module is designed to streamline the process of creating, managing
     -   Input the **Unit Cost** of the item.
 
 -   **Add New Order Items**: If more items need to be added, click on "+New Order Item" and repeat the process.
+    ![Add Item](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709202057/Maxima/Inflows/Sales%20Order/Screenshot_2024-02-29_at_6.19.44_PM_owp97f.png)
 
 #### Options during Entry Creation:
 
 -   **Save as Draft**: If the order is incomplete or requires further editing later, click on the "Save as Draft" button.
 
 -   **Mark as Sent to Client**: If the order is complete and ready to be sent to the client, use the "Mark as Sent to Client" button.
+![Option Submit](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709202157/Maxima/Inflows/Sales%20Order/Screenshot_2024-02-29_at_6.22.00_PM_yqtlyb.png)
 
 #### Optional:
 
 -   **Append Signatories**: For internal approval, you may add signatories by navigating to the "Admin Section" and clicking on "Edit Signatories".
+![Signatories](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709202371/Maxima/Inflows/Sales%20Order/Screenshot_2024-02-29_at_6.25.27_PM_vqewa1.png)
 
 ### 2\. Post-Creation Actions
 
@@ -55,9 +65,12 @@ The Job Order module is designed to streamline the process of creating, managing
 
 ### 3\. After Client Approval
 
--   **Create Sales Invoice**: With the client's approval, you can create a sales invoice by clicking the "Create Sales Invoice" button, which will lead to the sales invoice creation page.
+-   **New Service Invoice**: With the client's approval, you can create a service invoice by clicking the "New Service Invoice" button, which will lead to the service invoice creation page.
+![create service invoice](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709209008/Maxima/Inflows/Job%20Order/Screenshot_2024-02-29_at_8.15.51_PM_jkks4h.png)
 
--   **Finalize Order**: After creating the sales invoice, a "Mark as Fulfilled" button will appear. Clicking this indicates that the sales order process has been served, process-wise and is deemed complete.
+
+-   **Finalize Order**: After creating the service invoice, a "Mark as Served" button will appear. Clicking this indicates that the job order process has been served, process-wise and is deemed complete.
+![Job Order Served](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709209312/Maxima/Inflows/Job%20Order/Screenshot_2024-02-29_at_8.21.03_PM_g0l15v.png)
 
 ### 4\. Completion
 

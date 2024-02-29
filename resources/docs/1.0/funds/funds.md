@@ -3,8 +3,9 @@
 - [Overview](#sec-1)
 - [Workflow](#sec-2)
 - [Custodians](#sec-3)
-- [Fund Accounts](#sec-4)
-- [Fund Transactions](#sec-5)
+- [Fund Accounts](#funds)
+- [Fund Transactions](#fund-transactions)
+- [Custodians](#notes)
 
 <a name="sec-1"></a>
 ## Overview
@@ -25,58 +26,45 @@ The Funds Module in Maxima is designed to manage and track company funds, specif
 ---
 Navigate to the 'Funds' menu tab and select 'Custodians' from the dropdown menu. This will lead you to the Custodians page.
 
-**Custodian Setup:**
+### **Custodian Setup:**
 
 -   Click the 'New' button to add a custodian responsible for managing the funds.
-
 -   Enter the custodian's name, position, email, and contact number in the 'Add Custodian' pop-up window.
-
 -   Click 'Save' to add the custodian to the system.
 
-### Fund Accounts
-
+<a name="funds"></a>
+## Fund Accounts
+---
 Navigate to the 'Funds' menu tab and select 'Fund Accounts' from the dropdown menu.
 
 **Fund Account Creation:**
 
 -   In the Fund Accounts dashboard, click the 'New' button to create a new fund account.
-
 -   Select the custodian from the dropdown list.
-
 -   Choose the appropriate category for the fund (e.g., Petty Cash or Revolving).
-
 -   Provide a label, purpose, and currency for the fund.
-
 -   Set the initial balance and balance date.
-
 -   Click 'Save' to establish the new fund account.
 
-### Fund Transactions
 
+<a name="fund-transactions"></a>
+## Fund Transactions
+---
 Navigate to the 'Funds' menu tab and select 'Fund Transactions' from the dropdown menu.
 
 -   Select a fund account to view its details and transactions.
-
 -   Click on '+ Create Entry' to add a new transaction.
-
 -   Choose between 'Replenishment' or 'Expenses' to correspond with the nature of the transaction you are entering.
 
 ### Filling Out Transaction Details
 
 -   **Transaction Date:** Select the date when the transaction was incurred.
-
 -   **Description:** Enter a brief description of the transaction.
-
 -   **Replenishment/Expenses:** Enter the amount that is being added/spent.
-
 -   **Balance:** Enter the updated balance after accounting for the expense.
-
 -   **Remarks:** Enter any additional notes pertinent to the expense.
-
 -   **Reference ID:** Enter the unique identifier for the transaction, such as a receipt or invoice number.
-
 -   **Source Document:** Attach the source document that justifies the expense, such as receipts or invoices.
-
 -   **VAT Input/Output:** If VAT is applicable, indicate the amounts here.
 
 ### Monitoring Fund Status
@@ -87,13 +75,11 @@ Review the updated fund transactions list to monitor the current balance and tra
 
 Once a transaction is saved, it will appear in the fund account's transaction list. The status should reflect the nature of the transaction, whether it is an expense or replenishment, and show the updated balance after each entry.
 
-* * * * *
 
-Notes
+<a name="notes"></a>
+## Notes
 -----
 
 -   It's important to maintain accurate records of all transactions and ensure that source documents are attached for verification.
-
 -   Regularly review the fund accounts to reconcile the recorded transactions with actual fund balances.
-
 -   Utilize the fund account data for financial reporting and ensure compliance with internal financial control policies.

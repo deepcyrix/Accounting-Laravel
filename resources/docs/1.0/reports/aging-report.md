@@ -2,6 +2,7 @@
 
 - [Overview](#sec-1)
 - [Accessing the Report](#sec-2)
+- [Report Views](#views)
 - [Actionable Steps](#sec-3)
 - [Reporting Features](#sec-4)
 - [Notes](#sec-5)
@@ -21,7 +22,8 @@ The Aging Report is a critical financial tool used to review the outstanding bal
 1.  From the main dashboard, navigate to the 'Reports' tab.
 2.  Select 'Aging Report' from the available options.
 
-Reading the Report
+<a name="views"></a>
+## Report Views
 ------------------
 
 ### Detailed Aging Report
@@ -71,20 +73,16 @@ This detailed view can be used to communicate directly with customers about thei
 -   **Follow-up:** Use the report to follow up with customers on outstanding invoices, especially those in the 31-60 days category and beyond.
 -	**Prioritize Collections**: Based on the data, prioritize collection efforts, focusing first on the oldest and largest debts to optimize cash flow.
 
-Generating Customer Statements
-------------------------------
+### Generating Customer Statements
 
 -   **Search Functionality**: Utilize the search bar to filter the report by a specific customer for individual account analysis.
 -   **Generate Statements**: Use the 'Generate' button to create a detailed statement for each customer, which can be sent as a reminder of outstanding balances.
 
-Utilizing Report Data
----------------------
-
+### Utilizing Report Data
 -   **Trend Analysis**: Analyze the report to identify patterns in payment behaviors which may indicate the need for revised payment terms or credit policies.
 -   **Risk Assessment**: Assess the financial risk to your business based on the age and amount of outstanding receivables.
 
-Communication and Documentation
--------------------------------
+### Communication and Documentation
 
 -   **Customer Communication**: Use the detailed aging report as a basis for communicating with customers about specific overdue invoices.
 -   **Documentation**: Keep a record of communications and any payment arrangements made as a result of the aging report for future reference.

@@ -27,7 +27,7 @@ A Cash Advance facilitates immediate financial needs by providing employees or d
 -   **Liquidate Cash Advance**: Upon the completion of the expenses for which the advance was granted, itemize the actual expenses incurred. If there are any unused funds, process the return to the company or adjust the amount for reimbursement.
 -   **Close Cash Advance**: After the liquidation process is complete and all adjustments have been made, close the Cash Advance request to finalize the transaction.
 
-![Cash Advance Workflow](https://private-user-images.githubusercontent.com/51163271/308013528-9f437d9a-a63d-41ea-9865-8b20f738623d.png?jwt=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbSIsImtleSI6ImtleTUiLCJleHAiOjE3MDkwMzE5MjksIm5iZiI6MTcwOTAzMTYyOSwicGF0aCI6Ii81MTE2MzI3MS8zMDgwMTM1MjgtOWY0MzdkOWEtYTYzZC00MWVhLTk4NjUtOGIyMGY3Mzg2MjNkLnBuZz9YLUFtei1BbGdvcml0aG09QVdTNC1ITUFDLVNIQTI1NiZYLUFtei1DcmVkZW50aWFsPUFLSUFWQ09EWUxTQTUzUFFLNFpBJTJGMjAyNDAyMjclMkZ1cy1lYXN0LTElMkZzMyUyRmF3czRfcmVxdWVzdCZYLUFtei1EYXRlPTIwMjQwMjI3VDExMDAyOVomWC1BbXotRXhwaXJlcz0zMDAmWC1BbXotU2lnbmF0dXJlPTQyNGQ5MDg5OTQwNDMyYmIxNzZmZGEzZTdjZDM4MjM3MGJhMGI1ZjAwOGIxOWU3ZWNlY2Y4Y2FhYWY1YjRiZjgmWC1BbXotU2lnbmVkSGVhZGVycz1ob3N0JmFjdG9yX2lkPTAma2V5X2lkPTAmcmVwb19pZD0wIn0.BK7ZCvLEeiBaNiQEkqGcca4eihLgczh8sHV35pud-Ls)
+![Cash Advance Workflow](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709194760/Maxima/Workflows/CashAdvance_i5nhsm.png)
 
 This workflow provides a high-level overview of managing Cash Advances within Maxima.
 

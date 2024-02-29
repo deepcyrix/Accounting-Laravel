@@ -1,10 +1,10 @@
 # ARC Report
 
 - [Overview](#sec-1)
-- [Accessing the Report](#sec-2)
-- [Actionable Steps](#sec-3)
-- [Reporting Features](#sec-4)
-- [Notes](#sec-5)
+- [Accessing the Report](#access)
+- [Actionable Steps](#action)
+- [Reporting Features](#feat)
+- [Notes](#notes)
 
 
 <a name="sec-1"></a>
@@ -13,14 +13,15 @@
 
 The ARC Report (Accounts Receivable per Contract Report) within Maxima provides a comprehensive overview of accounts receivable organized by individual contracts. This facilitates efficient management of receivables by tracking invoice amounts, collections, and outstanding balances associated with specific projects or client agreements.
 
-Accessing the Report
---------------------
+<a name="access"></a>
+## Accessing the Report
+---
 
 1.  To access the ARC Report, navigate to the 'Reports' tab on the main dashboard.
 2.  Select the 'ARC Report' from the dropdown options to open the detailed ARC report view.
 
-Reading the Report
-------------------
+&nbsp;
+&nbsp;
 
 The report is broken down into several columns for detailed financial tracking:
 
@@ -47,26 +48,28 @@ The report is broken down into several columns for detailed financial tracking:
 -   **Remarks**: Any notes or comments regarding the receivable.
 -   **Actions**: Quick links to take actions such as editing or viewing more details.
 
-Actionable Steps
+<a name="action"></a>
+## Actionable Steps
 ----------------
 
 -   **Regular Review**: It's essential to review the ARC report regularly to monitor the status of accounts receivable and to follow up on outstanding invoices.
 -   **Update Records**: Keep the receivables data updated with any new collections or adjustments to maintain accurate financial reports.
 -   **Client Follow-Up**: Use the report to identify which clients have outstanding balances and require reminders or follow-up for payment.
 
-Utilization of Data
--------------------
+### Utilization of Data
 
 -   **Cash Flow Management**: Leverage the detailed data to manage cash flow effectively by anticipating incoming funds based on the expected date of collection.
 -   **Contract Performance Analysis**: Analyze the percentage of completion to assess the progress of contracts and the efficiency of billing.
 
-Reporting Features
+<a name="feat"></a>
+## Reporting Features
 ------------------
 
 -   **Customization**: Adjust the view and sort the data according to various parameters like contract date, amount due, or customer name.
 -   **Print and Export Options**: Use the printing and exporting features to share the ARC report with stakeholders or for offline analysis.
 
-Notes
+<a name="notes"></a>
+## Notes
 -----
 
 -   Ensure the accuracy of the tax amounts and receivables to avoid discrepancies.

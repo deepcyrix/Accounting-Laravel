@@ -26,7 +26,7 @@ A Cash Voucher serves as a documented authorization for cash disbursements relat
 -   **Close Cash Voucher**: Once the Payment Request is processed and the cash has been disbursed, mark the Cash Voucher as closed. This indicates that the transaction has been completed and the voucher is no longer active.
 -   **Close Payment Request**: Finally, close the Payment Request associated with the Cash Voucher. This step finalizes the entire transaction, ensuring that all financial records are up to date and accurately reflect the cash disbursement.
 
-![Cash Voucher Workflow](https://private-user-images.githubusercontent.com/51163271/308013531-844c3a11-4628-4a2b-b3cf-2690d42d695d.png?jwt=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbSIsImtleSI6ImtleTUiLCJleHAiOjE3MDkwNTYxODIsIm5iZiI6MTcwOTA1NTg4MiwicGF0aCI6Ii81MTE2MzI3MS8zMDgwMTM1MzEtODQ0YzNhMTEtNDYyOC00YTJiLWIzY2YtMjY5MGQ0MmQ2OTVkLnBuZz9YLUFtei1BbGdvcml0aG09QVdTNC1ITUFDLVNIQTI1NiZYLUFtei1DcmVkZW50aWFsPUFLSUFWQ09EWUxTQTUzUFFLNFpBJTJGMjAyNDAyMjclMkZ1cy1lYXN0LTElMkZzMyUyRmF3czRfcmVxdWVzdCZYLUFtei1EYXRlPTIwMjQwMjI3VDE3NDQ0MlomWC1BbXotRXhwaXJlcz0zMDAmWC1BbXotU2lnbmF0dXJlPTVkODI5NzdkM2RiNGE0ZTAyNjMzYmVhZDcwOTg5M2FlNTFjNzFhMGIyYmFjNzkwMjdmOTc1ZGMzZTJjOWNmNTkmWC1BbXotU2lnbmVkSGVhZGVycz1ob3N0JmFjdG9yX2lkPTAma2V5X2lkPTAmcmVwb19pZD0wIn0.9gltX4TMhPOlqGagIZGSIo0NRtyToF2R9yy2lZUbWp0)
+![Cash Voucher Workflow](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709194760/Maxima/Workflows/CashVoucher_wdp7dh.png)
 
 This workflow provides a high-level overview of managing Cash Vouchers within Maxima.
 
