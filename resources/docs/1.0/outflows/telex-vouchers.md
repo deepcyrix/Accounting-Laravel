@@ -24,7 +24,7 @@ Telex Vouchers in Maxima cater specifically to telecommunications expenses, prov
 -   **Close Telex Voucher**: Once the payment has been processed, close the Telex Voucher to reflect that the telecommunication expense has been fully accounted for.
 -   **Close Payment Request**: Finalize the transaction by closing the Payment Request, thereby updating the financial ledger to include the completed payment.
 
-![Telex Voucher Workflow](https://private-user-images.githubusercontent.com/51163271/308013584-e4a072d7-0fc6-4ef9-813e-f36ef8be68fd.png?jwt=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbSIsImtleSI6ImtleTUiLCJleHAiOjE3MDkwNTgzMDksIm5iZiI6MTcwOTA1ODAwOSwicGF0aCI6Ii81MTE2MzI3MS8zMDgwMTM1ODQtZTRhMDcyZDctMGZjNi00ZWY5LTgxM2UtZjM2ZWY4YmU2OGZkLnBuZz9YLUFtei1BbGdvcml0aG09QVdTNC1ITUFDLVNIQTI1NiZYLUFtei1DcmVkZW50aWFsPUFLSUFWQ09EWUxTQTUzUFFLNFpBJTJGMjAyNDAyMjclMkZ1cy1lYXN0LTElMkZzMyUyRmF3czRfcmVxdWVzdCZYLUFtei1EYXRlPTIwMjQwMjI3VDE4MjAwOVomWC1BbXotRXhwaXJlcz0zMDAmWC1BbXotU2lnbmF0dXJlPWQ2YmYyMTc2MGU5YTNkYWIzYmZiOGVjYTY5M2Q3ODIwNDM5ODNmNTVjOGEyNWMzMTViMWI1YjczZWFlOGU2NjgmWC1BbXotU2lnbmVkSGVhZGVycz1ob3N0JmFjdG9yX2lkPTAma2V5X2lkPTAmcmVwb19pZD0wIn0.BCL8vOms8KWE2NjZKmar8yPs6BXzqnAonWJgnm5Mouc)
+![Telex Voucher Workflow](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709194797/Maxima/Workflows/TelexVoucher_xc8hs3.png)
 
 This specific workflow for Telex Vouchers ensures streamlined handling of all telecommunication-related expenses, enhancing the clarity and control over such specialized expenditures.
 
@@ -33,10 +33,12 @@ This specific workflow for Telex Vouchers ensures streamlined handling of all te
 
 1. **Starting a New Telex Voucher:**
    - Navigate to the ‘Telex Vouchers’ section under ‘Outflows’ menu.
+   ![Telex Voucher Navigate](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709219270/Maxima/Outflows/Telex%20Voucher/Screenshot_2024-02-29_at_11.06.58_PM_eeinyk.png)
    - Click on ‘+ New’ to begin a new entry.
 
 2. **Filling Out Voucher Details:**
    - **Paid to**: Choose the vendor or person receiving the payment. If they're not listed, use the provided link to add a new vendor.
+   ![Payee Click Here](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709219384/Maxima/Outflows/Telex%20Voucher/Screenshot_2024-02-29_at_11.09.06_PM_z37ujt.png)
    - **Address**: Fill in the address of the payee.
    - **Particulars**: Describe the nature of the transaction.
 
@@ -44,6 +46,8 @@ This specific workflow for Telex Vouchers ensures streamlined handling of all te
    - Click on ‘Add Item’ to input details of the payment:
        - Enter the nature of the expense under ‘Particulars’.
        - Specify the amount paid out.
+
+    ![Telex Voucher Form Fill](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709219629/Maxima/Outflows/Telex%20Voucher/FireShot_Capture_003_-_New_Telex_Voucher_-_Maxima_-_maxima.deepofficehub.com_yf1rwu.png)
 
 4. **Saving the Voucher:**
    - **Save as Draft**: If the voucher isn't ready for final submission, click ‘Save as Draft’. This allows for modifications later.
@@ -62,12 +66,16 @@ After creating a Telex Voucher, the next step is to obtain the necessary approva
 -   Review the details for accuracy.
 -   Use the print function or your browser to print out the invoice.
 
+<!-- ![Telex Voucher Print](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709219665/Maxima/Outflows/Telex%20Voucher/FireShot_Capture_005_-_Telex_Voucher_Details_-_Maxima_-_maxima.deepofficehub.com_uagorl.png) -->
+
 &nbsp; 
 #### Step 2: Obtaining Signatures
 
 -   Present the printed invoice to the designated signatories within your company.
 -   Each signatory should sign in the assigned area to indicate their approval.
     -   Ensure that all fields required by your company's invoicing policy are filled out, such as the 'Prepared By' and 'Approved By' sections.
+
+![Telex Voucher Show](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709219955/Maxima/Outflows/Telex%20Voucher/FireShot_Capture_006_-_Telex_Voucher_Details_-_Maxima_-_maxima.deepofficehub.com_wksvyh.png)
 
 &nbsp; 
 #### Step 3: Scanning the Signed Telex Voucher
@@ -96,10 +104,14 @@ After creating a Telex Voucher, the next step is to obtain the necessary approva
 1. **Linking a Payment Request:**
    - Click on the ‘New Payment Request’ button at the right side panel.
    - This will auto-fill the payment request form with relevant details from the Telex Voucher.
+
+   ![Telex Voucher Approved Status](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709220778/Maxima/Outflows/Telex%20Voucher/Screenshot_2024-02-29_at_11.30.45_PM_oqwfn8.png)
  
 2. **Completing the Payment Request Form:**
-   - Verify that the ‘Related CV Entry’ field reflects the correct Telex Voucher number.
+   - Verify that the ‘Related TV Entry’ field reflects the correct Telex Voucher number.
    - Fill in any additional required fields that weren't auto-populated.
+
+   ![PRF Telex Voucher](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709220775/Maxima/Outflows/Telex%20Voucher/FireShot_Capture_007_-_New_Payment_Request_From_Telex_Voucher_-_Maxima_-_maxima.deepofficehub.com_tv2si5.png)
 
 3. **Finalizing the Payment Request:**
    - Review the form for accuracy.
@@ -124,6 +136,8 @@ Closing the Telex Voucher:
 -   After the Payment Request associated with the Telex Voucher receives approval, return to the associated Telex Voucher by clicking the link from the Related Telex Voucher section.
 -   Verify that all transactions and approvals are correctly documented and complete.
 -   Click on 'Close Status' to officially close the Telex Voucher. This indicates that the financial transaction related to this voucher has been settled.
+
+![Telex Voucher Close](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709221149/Maxima/Outflows/Telex%20Voucher/Screenshot_2024-02-29_at_11.38.08_PM_rzkyle.png)
 
 <a name="sec-10"></a>
 
