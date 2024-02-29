@@ -24,7 +24,7 @@ The Petty Cash Voucher system in Maxima is designed for the efficient handling o
 -   **Close Petty Cash Voucher**: Mark the voucher as closed once the cash has been disbursed, indicating the expense has been settled.
 -   **Close Payment Request**: Complete the process by closing the Payment Request, ensuring all financial records are updated accordingly.
 
-![Petty Cash Voucher Workflow](https://private-user-images.githubusercontent.com/51163271/308013545-36a9bc68-17c7-4440-8bd7-5645ef634a53.png?jwt=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbSIsImtleSI6ImtleTUiLCJleHAiOjE3MDkwNTc4MDIsIm5iZiI6MTcwOTA1NzUwMiwicGF0aCI6Ii81MTE2MzI3MS8zMDgwMTM1NDUtMzZhOWJjNjgtMTdjNy00NDQwLThiZDctNTY0NWVmNjM0YTUzLnBuZz9YLUFtei1BbGdvcml0aG09QVdTNC1ITUFDLVNIQTI1NiZYLUFtei1DcmVkZW50aWFsPUFLSUFWQ09EWUxTQTUzUFFLNFpBJTJGMjAyNDAyMjclMkZ1cy1lYXN0LTElMkZzMyUyRmF3czRfcmVxdWVzdCZYLUFtei1EYXRlPTIwMjQwMjI3VDE4MTE0MlomWC1BbXotRXhwaXJlcz0zMDAmWC1BbXotU2lnbmF0dXJlPTQ0ZDI4ZmM0MDRmMGU0ZDRlMzBlMmU3NTY1NzI3ODFjN2RmN2ZmY2VjYTkzYjYxN2FhOWY3MWY4YTg4NjQ1OGMmWC1BbXotU2lnbmVkSGVhZGVycz1ob3N0JmFjdG9yX2lkPTAma2V5X2lkPTAmcmVwb19pZD0wIn0.vq1vigV87qOF0Rsn2HX-awW87wCqMUh1RypNGywXp18)
+![Petty Cash Voucher Workflow](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709194762/Maxima/Workflows/PettyCashVoucher_hqjtar.png)
 
 This workflow ensures that petty cash expenses are managed efficiently, from request to reimbursement, maintaining financial integrity.
 
@@ -33,6 +33,7 @@ This workflow ensures that petty cash expenses are managed efficiently, from req
 
 1. **Starting a New Petty Cash Voucher:**
    - Navigate to the ‘Petty Cash Vouchers’ section under ‘Outflows’ menu.
+   ![Petty Cash Voucher Navigation](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709222879/Maxima/Outflows/Petty%20Cash%20Voucher/Screenshot_2024-02-29_at_11.45.55_PM_lsm9ek.png)
    - Click on ‘+ New’ to begin a new entry.
 
 2. **Filling Out Voucher Details:**
@@ -44,6 +45,8 @@ This workflow ensures that petty cash expenses are managed efficiently, from req
    - Click on ‘Add Item’ to input details of the payment:
        - Enter the nature of the expense under ‘Particulars’.
        - Specify the amount paid out.
+
+    ![Petty Cash Voucher Form Filled](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709223899/Maxima/Outflows/Petty%20Cash%20Voucher/Screenshot_2024-03-01_at_12.10.20_AM_jptonm.png)
 
 4. **Saving the Voucher:**
    - **Save as Draft**: If the voucher isn't ready for final submission, click ‘Save as Draft’. This allows for modifications later.
@@ -61,6 +64,8 @@ After creating a Petty Cash Voucher, the next step is to obtain the necessary ap
 -   Navigate to the specific Petty Cash Voucher you wish to approve.
 -   Review the details for accuracy.
 -   Use the print function or your browser to print out the invoice.
+
+![Petty Cash Voucher Print](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709223903/Maxima/Outflows/Petty%20Cash%20Voucher/Screenshot_2024-03-01_at_12.14.36_AM_svazeq.png)
 
 &nbsp; 
 #### Step 2: Obtaining Signatures
@@ -96,10 +101,14 @@ After creating a Petty Cash Voucher, the next step is to obtain the necessary ap
 1. **Linking a Payment Request:**
    - Click on the ‘New Payment Request’ button at the right side panel.
    - This will auto-fill the payment request form with relevant details from the Petty Cash Voucher.
+
+   ![PRF Petty Cash Voucher Created](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709223903/Maxima/Outflows/Petty%20Cash%20Voucher/Screenshot_2024-03-01_at_12.20.27_AM_gnygsp.png)
  
 2. **Completing the Payment Request Form:**
-   - Verify that the ‘Related CV Entry’ field reflects the correct Petty Cash Voucher number.
+   - Verify that the ‘Related PCV Entry’ field reflects the correct Petty Cash Voucher number.
    - Fill in any additional required fields that weren't auto-populated.
+
+   ![PRF Create Form](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709223920/Maxima/Outflows/Petty%20Cash%20Voucher/FireShot_Capture_010_-_New_Payment_Request_From_Petty_Cash_Voucher_-_Maxima__-_maxima.deepofficehub.com_ewpadm.png)
 
 3. **Finalizing the Payment Request:**
    - Review the form for accuracy.
@@ -124,6 +133,8 @@ Closing the Petty Cash Voucher:
 -   After the Payment Request associated with the Petty Cash Voucher receives approval, return to the associated Petty Cash Voucher by clicking the link from the Related Petty Cash Voucher section.
 -   Verify that all transactions and approvals are correctly documented and complete.
 -   Click on 'Close Status' to officially close the Petty Cash Voucher. This indicates that the financial transaction related to this voucher has been settled.
+
+![Petty Cash Voucher Close](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709223904/Maxima/Outflows/Petty%20Cash%20Voucher/Screenshot_2024-03-01_at_12.24.04_AM_r4ks65.png)
 
 <a name="sec-10"></a>
 
