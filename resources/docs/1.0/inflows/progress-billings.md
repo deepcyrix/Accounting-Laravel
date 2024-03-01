@@ -27,8 +27,12 @@ Progress Billing Invoices in Maxima facilitate billing for ongoing projects by i
 #### Selecting or Adding a Project:
 
 1.  **Start a New Invoice:** Navigate to the Progress Billing Invoice section and start a new invoice.
+![add button](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709261955/Maxima/Inflows/Progress%20billing%20invoice/Screenshot_2024-03-01_at_10.56.54_AM_cmjvi8.png)
 
 2.  **Invoice To:** Choose the client from the dropdown. If the client is not listed, add them by selecting "Click Here to create."
+
+- **Modal Create Customer**:
+    ![create customer](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709197543/Maxima/Inflows/Sales%20Order/Screenshot_2024-02-29_at_5.05.09_PM_cglnm0.png)
 
 3.  **Project Selection:**
 
@@ -43,8 +47,9 @@ Progress Billing Invoices in Maxima facilitate billing for ongoing projects by i
 2.  **Contract Terms:**
 
     -   Click "Add Term" to define the payment milestones. If the terms are not yet created, click "Click here to create. Add Term" which will redirect you to the Project Management page.
+    ![add term](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709262449/Maxima/Inflows/Progress%20billing%20invoice/Screenshot_2024-03-01_at_11.06.02_AM_vrhu4w.png)
 
-    -   For a complete guide on setting up contract terms and managing projects, [refer to the full Project Management guide].
+    -   For a complete guide on setting up contract terms and managing projects, [refer to the full Project Management guide](/docs/1.0/masterlists/projects).
 
 #### Itemizing the Invoice:
 
@@ -54,25 +59,35 @@ Progress Billing Invoices in Maxima facilitate billing for ongoing projects by i
 
 -   **VAT Type**: If applicable, select the VAT type from the dropdown.
 
+![progress billing item](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709263848/Maxima/Inflows/Progress%20billing%20invoice/Screenshot_2024-03-01_at_11.22.38_AM_alxcqv.png)
+
 -   Subtotal and total VAT will be calculated automatically based on the entries.
+
 
 #### Additional Details:
 
 -   **Public Notes:** Any information pertinent to the client.
+![Public notes](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709211431/Maxima/Inflows/Sales%20Invoice/Screenshot_2024-02-29_at_8.56.54_PM_cw4x92.png)
 
 -   **Private Notes:** Internal notes for your records.
+![Private Notes](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709211559/Maxima/Inflows/Sales%20Invoice/Screenshot_2024-02-29_at_8.58.54_PM_cbf1ls.png)
 
 -   **Attachments:** Upload any related documents.
+![Attachments](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709264737/Maxima/Inflows/Progress%20billing%20invoice/Screenshot_2024-03-01_at_11.45.06_AM_d13auc.png)
+![Attachments](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709264768/Maxima/Inflows/Progress%20billing%20invoice/Screenshot_2024-03-01_at_11.45.54_AM_flj1pm.png)
 
 #### Admin Section:
 
 -   **Signatories Settings:** Add details for personnel involved in the invoice preparation and approval.
+![Edit Signatory](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709212135/Maxima/Inflows/Sales%20Invoice/Screenshot_2024-02-29_at_9.07.14_PM_lfu7fo.png)
+![Signatory Setting](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709211982/Maxima/Inflows/Sales%20Invoice/Screenshot_2024-02-29_at_9.06.04_PM_ef6rse.png)
 
 -   Customize any admin-specific settings.
 
 #### Saving and Sending:
 
 -   Save your work as a draft or mark it as sent to the client.
+![save button](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709202157/Maxima/Inflows/Sales%20Order/Screenshot_2024-02-29_at_6.22.00_PM_yqtlyb.png)
 
 <a name="sec-3"></a>
 ## Approval Process for Progress Billing Invoices
@@ -83,10 +98,13 @@ Once you have created a progress billing invoice, it must be approved and acknow
 #### Step 1: Printing the Progress Billing  Invoice
 
 1.  Navigate to the specific progress billing invoice you wish to approve.
+![progress billing index](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709265239/Maxima/Inflows/Progress%20billing%20invoice/Screenshot_2024-03-01_at_11.53.08_AM_brmk43.png)
 
 2.  Review the details for accuracy.
+![show page](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709265526/Maxima/Inflows/Progress%20billing%20invoice/FireShot_Capture_008_-_View_Progress_Billing_Invoice_-_Maxima_-_maxima.deepofficehub.com_1_u3avit.png)
 
 3.  Use the print function or your browser to print out the invoice.
+![print button](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709265884/Maxima/Inflows/Progress%20billing%20invoice/Screenshot_2024-03-01_at_12.04.05_PM_za6nqa.png)
 
 #### Step 2: Obtaining Signatures
 
@@ -95,6 +113,7 @@ Once you have created a progress billing invoice, it must be approved and acknow
 2.  Each signatory should sign in the assigned area to indicate their approval.
 
     -   Ensure that all fields required by your company's invoicing policy are filled out, such as the 'Prepared By' and 'Approved By' sections.
+    ![Signatory fields](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709214096/Maxima/Inflows/Sales%20Invoice/Screenshot_2024-02-29_at_9.41.12_PM_h825yt.png)
 
 #### Step 3: Scanning the Signed Invoice
 
@@ -107,14 +126,17 @@ Once you have created a progress billing invoice, it must be approved and acknow
 1.  Return to the progress billing invoice page.
 
 2.  Locate the 'Progress Billing Invoice File' section on the right-hand side of the screen.
+![file upload section](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709266196/Maxima/Inflows/Progress%20billing%20invoice/Screenshot_2024-03-01_at_12.08.14_PM_ofv1ro.png)
 
 3.  Click on 'Choose File' to select the scanned PDF document from your computer.
+![choose](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709266853/Maxima/Inflows/Progress%20billing%20invoice/Screenshot_2024-03-01_at_12.19.55_PM_wli0nu.png)
 
 4.  Once selected, click 'UPLOAD' to attach the approved invoice to the system.
 
     -   The file size should not exceed the limit specified by Maxima, typically 5MB.
 
     -   The supported file format for upload is PDF.
+    ![upload button](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709267129/Maxima/Inflows/Progress%20billing%20invoice/Screenshot_2024-03-01_at_12.24.39_PM_iebayo.png)
 
 #### Step 5: Finalizing the Approval Process
 
@@ -131,8 +153,10 @@ To record a collection on an approved or acknowledged progress billing invoice i
 1.  **Verify Invoice Status:** Before proceeding, ensure that the progress billing invoice has been marked as 'Sent to Client' and it has been approved with the signed PDF document uploaded in the system.
 
 2.  **Access Collection History:** Locate and click on the 'Add Collection History' button. This button is visible only when the aforementioned conditions are met.
+![add collection butoon](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709270365/Maxima/Inflows/Progress%20billing%20invoice/Screenshot_2024-03-01_at_1.18.40_PM_fd6tma.png)
 
 3.  **Input Collection Details:**
+    ![add collection model frorm](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709270618/Maxima/Inflows/Progress%20billing%20invoice/Screenshot_2024-03-01_at_1.22.38_PM_ad9h2s.png)
 
     -   **Date:** Select or input the date when the payment was received.
 
@@ -187,6 +211,7 @@ This process is critical as it affects your tax liabilities and ensures complian
     1.  Once you receive Form 2307 from the client, scan or prepare a PDF version of the document.
     2.  Go to the corresponding invoice record and look for the option to upload tax documents.
     3.  Upload the PDF file of Form 2307, ensuring it is clear and legible.
+    ![tax upload](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709271867/Maxima/Inflows/Progress%20billing%20invoice/Screenshot_2024-03-01_at_1.41.04_PM_juziii.png)
 
 -   Status Update:
     1.  After uploading, the invoice status should be updated to "Tax Cert On-Hand." This indicates that you now have the necessary tax certificate in your possession.
