@@ -31,11 +31,11 @@
 <a name="policies"></a>
 ## Log Policies
 
-- **Retention Period**: Define the duration for which activity logs are retained before they are automatically deleted. Consider factors such as regulatory requirements, operational needs, and data privacy considerations.
-- **Deletion Processes**: Establish procedures for the deletion of activity logs, including automatic deletion after the retention period expires, user-initiated deletion requests, and manual deletion by administrators.
-- **Security Measures**: Implement security measures to safeguard activity logs, including encryption, access controls, audit trails, and secure deletion mechanisms.
-- **Compliance**: Ensure that log policies comply with relevant data protection regulations, such as GDPR, CCPA, and industry-specific requirements.
-- **User Awareness**: Educate users about activity logs, their purpose, and their rights regarding data privacy and deletion requests. Provide transparency and clear communication regarding log policies and practices.
+- **Retention Period**: Activity logs are retained for 90 days to comply with regulations and operational needs.
+- **Deletion Processes**: Logs are automatically deleted after the retention period. Users can request deletion through their account settings. Admins manually delete logs for legal or compliance reasons.
+- **Security Measures**: Logs are encrypted in transit and at rest. Limited access to authorized personnel. Comprehensive logs of data handling activities. Data is irreversibly removed from the system.
+- **Compliance**: Policies align with GDPR, CCPA, and industry standards.
+- **User Awareness**: Users are informed through privacy policies and user guides.
 
 <a name="benefits"></a>
 ## Benefits
