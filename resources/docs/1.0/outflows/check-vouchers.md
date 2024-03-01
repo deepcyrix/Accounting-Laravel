@@ -36,6 +36,7 @@ This workflow provides a high-level overview of managing Check Vouchers within M
 
 1. **Starting a New Check Voucher:**
    - Navigate to the ‘Check Vouchers’ section under ‘Outflows’ menu.
+   ![Check Voucher Navigation](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709261613/Maxima/Outflows/Check%20Voucher/Screenshot_2024-03-01_at_10.52.14_AM_zx2r7c.png)
    - Click on ‘+ New’ to begin a new entry.
 
 2. **Filling Out Voucher Details:**
@@ -45,8 +46,10 @@ This workflow provides a high-level overview of managing Check Vouchers within M
 
 3. **Adding Transaction Items:**
    - Click on ‘Add Item’ to input details of the payment:
+   ![Check Voucher Item](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709262417/Maxima/Outflows/Check%20Voucher/Screenshot_2024-03-01_at_10.56.20_AM_uaafzd.png)
        - Enter the nature of the expense under ‘Particulars’.
        - Specify the amount paid out.
+    ![Check Voucher Form Filled](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709262416/Maxima/Outflows/Check%20Voucher/Screenshot_2024-03-01_at_11.02.06_AM_o9ohgp.png)
 
 4. **Saving the Voucher:**
    - **Save as Draft**: If the voucher isn't ready for final submission, click ‘Save as Draft’. This allows for modifications later.
@@ -64,6 +67,7 @@ After creating a Check Voucher, the next step is to obtain the necessary approva
 -   Navigate to the specific Check Voucher you wish to approve.
 -   Review the details for accuracy.
 -   Use the print function or your browser to print out the invoice.
+![Check Voucher Print](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709262415/Maxima/Outflows/Check%20Voucher/Screenshot_2024-03-01_at_11.02.44_AM_id0i3f.png)
 
 &nbsp; 
 #### Step 2: Obtaining Signatures
@@ -87,6 +91,8 @@ After creating a Check Voucher, the next step is to obtain the necessary approva
     -   The file size should not exceed the limit specified, typically 5MB.
     -   The supported file format for upload is PDF.
 
+![Check Voucher Upload](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709262425/Maxima/Outflows/Check%20Voucher/Screenshot_2024-03-01_at_11.05.10_AM_tkm9ch.png)
+
 &nbsp; 
 #### Step 5: Finalizing the Approval Process
 
@@ -99,6 +105,7 @@ After creating a Check Voucher, the next step is to obtain the necessary approva
 1. **Linking a Payment Request:**
    - Click on the ‘New Payment Request’ button at the right side panel.
    - This will auto-fill the payment request form with relevant details from the Check Voucher.
+   ![Check Voucher PRF](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709262422/Maxima/Outflows/Check%20Voucher/Screenshot_2024-03-01_at_11.05.25_AM_wojqea.png)
  
 2. **Completing the Payment Request Form:**
    - Verify that the ‘Related CV Entry’ field reflects the correct Check Voucher number.
@@ -127,6 +134,8 @@ Closing the Check Voucher:
 -   After the Payment Request associated with the Check Voucher receives approval, return to the associated Check Voucher by clicking the link from the Related Check Voucher section.
 -   Verify that all transactions and approvals are correctly documented and complete.
 -   Click on 'Close Status' to officially close the Check Voucher. This indicates that the financial transaction related to this voucher has been settled.
+
+![Check Voucher Closed](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709262420/Maxima/Outflows/Check%20Voucher/Screenshot_2024-03-01_at_11.06.17_AM_wfyd7c.png)
 
 <a name="sec-10"></a>
 
