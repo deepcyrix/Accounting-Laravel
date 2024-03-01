@@ -21,6 +21,7 @@ The Acknowledgement Receipt module is used to document the receipt of payments o
 1.  **Starting a New Entry**:
 
     -   To begin, click the '+ New' button. This will open the creation page for a new Acknowledgement Receipt.
+     ![add ack receipt](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709274157/Maxima/Inflows/Acknowledgement%20Receipt/Screenshot_2024-03-01_at_2.19.18_PM_zowya6.png)
 
 2.  **Filling in Receipt Details**:
 
@@ -38,6 +39,8 @@ The Acknowledgement Receipt module is used to document the receipt of payments o
 
     -   **Date Received**: Specify the date on which the receipt was issued or the transaction took place.
 
+    ![ack form](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709274741/Maxima/Inflows/Acknowledgement%20Receipt/FireShot_Capture_010_-_New_Acknowledgement_Receipt_-_Maxima_-_maxima.deepofficehub.com_xqxjyd.png)
+
 3.  **Receiver Information**:
 
     -   Include the name and position of the individual acknowledging the receipt.
@@ -45,28 +48,35 @@ The Acknowledgement Receipt module is used to document the receipt of payments o
 4.  **Signature Process**:
 
     -   After filling in the necessary details, print the receipt for signatures.
+    ![print butoon](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709275550/Maxima/Inflows/Acknowledgement%20Receipt/Screenshot_2024-03-01_at_2.44.11_PM_bwesg2.png)
 
     -   Collect signatures from the authorized personnel, typically under 'Prepared By', 'Reviewed By', and 'Approved By' sections.
+    ![signatory](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709214096/Maxima/Inflows/Sales%20Invoice/Screenshot_2024-02-29_at_9.41.12_PM_h825yt.png)
 
 5.  **Uploading Signed Receipt**:
 
     -   Scan the signed document or take a high-quality photo and save it as a PDF.
 
     -   Back in the Acknowledgement Receipt module, click on 'Choose File' and select your scanned document to upload.
+    ![choose file](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709276445/Maxima/Inflows/Acknowledgement%20Receipt/Screenshot_2024-03-01_at_2.59.49_PM_q4fgpu.png)
 
     -   Note that uploaded files should be in PDF format and not exceed the size limit, usually 5MB.
 
 6.  **Finalizing the Receipt**:
 
     -   You can save the receipt as a draft if further review is needed, or save as pending for additional required actions.
+    ![submit button](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709276631/Maxima/Inflows/Acknowledgement%20Receipt/Screenshot_2024-03-01_at_3.03.02_PM_csxzqw.png)
 
     -   Once all parts of the receipt are completed and uploaded, you can finalize the entry by saving it as 'Received'.
 
 #### Additional Features
 
 -   **Multiple Upload**: If there are other supporting documents, use the 'Multiple Upload' feature to attach them.
+![multiple upload](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709276992/Maxima/Inflows/Acknowledgement%20Receipt/Screenshot_2024-03-01_at_3.07.57_PM_i2ho0e.png)
+![multiple upload page](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709277023/Maxima/Inflows/Acknowledgement%20Receipt/Screenshot_2024-03-01_at_3.08.50_PM_bbcca4.png)
 
 -   **Document Activity**: Track the creation and modification history of the receipt through the Document Activity log.
+![document](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709277081/Maxima/Inflows/Acknowledgement%20Receipt/Screenshot_2024-03-01_at_3.09.19_PM_wnqr69.png)
 
 -   **Search and Filter**: Easily search for specific receipts or filter them based on status, date, or other criteria using the search bar and filter options.
 
