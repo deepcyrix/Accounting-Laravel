@@ -9,7 +9,7 @@
 ## Workflow of Banking
 ---
 
-![Banking Workflow](https://private-user-images.githubusercontent.com/51163271/308013453-d68f5ec6-bfec-49bb-8fd9-bec2ab1aa72a.png?jwt=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbSIsImtleSI6ImtleTUiLCJleHAiOjE3MDkxMTIwMTYsIm5iZiI6MTcwOTExMTcxNiwicGF0aCI6Ii81MTE2MzI3MS8zMDgwMTM0NTMtZDY4ZjVlYzYtYmZlYy00OWJiLThmZDktYmVjMmFiMWFhNzJhLnBuZz9YLUFtei1BbGdvcml0aG09QVdTNC1ITUFDLVNIQTI1NiZYLUFtei1DcmVkZW50aWFsPUFLSUFWQ09EWUxTQTUzUFFLNFpBJTJGMjAyNDAyMjglMkZ1cy1lYXN0LTElMkZzMyUyRmF3czRfcmVxdWVzdCZYLUFtei1EYXRlPTIwMjQwMjI4VDA5MTUxNlomWC1BbXotRXhwaXJlcz0zMDAmWC1BbXotU2lnbmF0dXJlPTMwNGUxNjYzZjliZDQ0MzgyNGY5MjU2ZTI2YWNjNjdhNzkxZTk0YWE5YjkzZDIxZjQ4Nzk5YjI4OTMyZmY2OGImWC1BbXotU2lnbmVkSGVhZGVycz1ob3N0JmFjdG9yX2lkPTAma2V5X2lkPTAmcmVwb19pZD0wIn0.Hhphf8pXEx6-NTatFxZ88TeVp0dMyP3noDyCthkyY7I)
+![Banking Workflow](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709209090/Maxima/Workflows/Banking_duszcd.png)
 
 <a name="bank-acc"></a>
 ## Bank Accounts
@@ -20,6 +20,7 @@ Manage your bank accounts with ease. This section gives you a clear view of all 
 &nbsp;
 #### How to Access:
 From the 'Banking' tab, choose 'Bank Accounts' to see your full list of accounts.
+![banking tab](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709279998/Maxima/Banking/Screenshot_2024-03-01_at_3.58.27_PM_wq08xc.png)
 
 <a name="bank-account-overview"></a>
 ## Overview
@@ -30,6 +31,7 @@ The widgets summarizes your account details:
 -   **Active**: Sum of all active accounts.
 -   **Inactive**: Sum of all inactive accounts.
 -   **Closed:** Sum of all closed accounts.
+![widgets](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709280119/Maxima/Banking/Screenshot_2024-03-01_at_4.01.40_PM_ldenrk.png)
 
 ### Account List
 
@@ -44,13 +46,19 @@ Each bank account is listed with:
 -   **Created At**: When you added the account.
 -   **Actions**: Options to edit or manage the account.
 
+![table](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709280222/Maxima/Banking/Screenshot_2024-03-01_at_4.02.54_PM_ix0voq.png)
+
 <a name="add"></a>
 ## Add an Account
 ---
 To add an account:
 
 1.  Click '+ New'.
+
+![add new button](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709280330/Maxima/Banking/Screenshot_2024-03-01_at_4.04.32_PM_t2to29.png)
+
 2.  Fill in the details in the 'Add Bank Account' panel:
+![add account form](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709280447/Maxima/Banking/Screenshot_2024-03-01_at_4.06.45_PM_bfqtqo.png)
 
     -   **Bank**: Choose from the list of banks.
     -   **Account Number**: Full number of the account.
@@ -68,4 +76,5 @@ To add an account:
 Once you have successfully added a Bank Account, you will be redirected to the Bank Transactions page of the newly created account.
 
 This is where you can begin adding your bank account transactions.
+![bank account page](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709284817/Maxima/Banking/Screenshot_2024-03-01_at_5.19.41_PM_m7qcw6.png)
 
