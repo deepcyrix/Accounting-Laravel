@@ -35,6 +35,7 @@ This workflow provides a high-level overview of managing Cash Vouchers within Ma
 
 1. **Starting a New Cash Voucher:**
    - Navigate to the ‘Cash Vouchers’ section under ‘Outflows’ menu.
+   ![Cash Voucher Navigation](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709263714/Maxima/Outflows/Cash%20Voucher/Screenshot_2024-03-01_at_11.27.20_AM_dwnpdp.png)
    - Click on ‘+ New’ to begin a new entry.
 
 2. **Filling Out Voucher Details:**
@@ -44,9 +45,11 @@ This workflow provides a high-level overview of managing Cash Vouchers within Ma
 
 3. **Adding Transaction Items:**
    - Click on ‘Add Item’ to input details of the payment:
+   ![Cash Voucher Item](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709264143/Maxima/Outflows/Cash%20Voucher/Screenshot_2024-03-01_at_11.29.55_AM_wesg6d.png)
        - Enter the nature of the expense under ‘Particulars’.
        - Specify the amount paid out.
 
+    ![Cash Voucher Form Filled](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709264163/Maxima/Outflows/Cash%20Voucher/FireShot_Capture_013_-_New_Cash_Voucher_-_Maxima_-_maxima.deepofficehub.com_fex2fr.png)
 4. **Saving the Voucher:**
    - **Save as Draft**: If the voucher isn't ready for final submission, click ‘Save as Draft’. This allows for modifications later.
    - **Save for Printing**: Once all details are finalized, click ‘Save for Printing’ to create a record for physical filing and to move the process forward.
@@ -63,6 +66,8 @@ After creating a Cash Voucher, the next step is to obtain the necessary approval
 -   Navigate to the specific Cash Voucher you wish to approve.
 -   Review the details for accuracy.
 -   Use the print function or your browser to print out the invoice.
+
+![Cash Voucher Print](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709264262/Maxima/Outflows/Cash%20Voucher/Screenshot_2024-03-01_at_11.36.26_AM_m0hqnn.png)
 
 &nbsp; 
 #### Step 2: Obtaining Signatures
@@ -85,6 +90,7 @@ After creating a Cash Voucher, the next step is to obtain the necessary approval
 -   Once selected, click 'UPLOAD' to attach the approved invoice to the system.
     -   The file size should not exceed the limit specified, typically 5MB.
     -   The supported file format for upload is PDF.
+    ![Cash Voucher Upload](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709264318/Maxima/Outflows/Cash%20Voucher/Screenshot_2024-03-01_at_11.38.17_AM_lo8ecu.png)
 
 &nbsp; 
 #### Step 5: Finalizing the Approval Process
@@ -98,6 +104,7 @@ After creating a Cash Voucher, the next step is to obtain the necessary approval
 1. **Linking a Payment Request:**
    - Click on the ‘New Payment Request’ button at the right side panel.
    - This will auto-fill the payment request form with relevant details from the cash voucher.
+   ![Cash Voucher PRF](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709264341/Maxima/Outflows/Cash%20Voucher/Screenshot_2024-03-01_at_11.38.48_AM_v8kofx.png)
  
 2. **Completing the Payment Request Form:**
    - Verify that the ‘Related CV Entry’ field reflects the correct cash voucher number.
@@ -126,6 +133,8 @@ Closing the Cash Voucher:
 -   After the Payment Request associated with the Cash Voucher receives approval, return to the associated Cash Voucher by clicking the link from the Related Cash Voucher section.
 -   Verify that all transactions and approvals are correctly documented and complete.
 -   Click on 'Close Status' to officially close the Cash Voucher. This indicates that the financial transaction related to this voucher has been settled.
+
+![Cash Voucher Closed](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709264333/Maxima/Outflows/Cash%20Voucher/Screenshot_2024-03-01_at_11.06.17_AM_t7mn1i.png)
 
 <a name="sec-10"></a>
 
