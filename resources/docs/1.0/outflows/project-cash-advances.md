@@ -35,13 +35,33 @@ This structured workflow streamlines the management of Project Project Cash Adva
 
 #### Step 1: Initiate the Cash Advanc
 From the 'Outflows' menu, select 'Project Cash Advance' and click on the 'New' button to start a new form.
+![Project Cash Advance Navigation](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709280250/Maxima/Outflows/Project%20Cash%20Advance/Screenshot_2024-03-01_at_3.27.00_PM_evwljw.png)
+
 -   Choose ‘Quick Create’ for a straightforward Project Cash Advance without a budget breakdown. 
 -   Opt for 'With Budget Breakdowns' if you need to allocate funds to specific budget items.
+
+**Quick Create Form**
+
+![Project Cash Advance Quick Button](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709280256/Maxima/Outflows/Project%20Cash%20Advance/Screenshot_2024-03-01_at_4.00.00_PM_z8ey1n.png)
+
+![Project Cash Advance Quick Form](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709280270/Maxima/Outflows/Project%20Cash%20Advance/FireShot_Capture_014_-_New_Project_Cash_Advance_-_Maxima_-_maxima.deepofficehub.com_atbofu.png)
+&nbsp;
+
+**With Budget Breakdowns Form**
+
+![Project Cash Advance Breakdown Button](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709280259/Maxima/Outflows/Project%20Cash%20Advance/Screenshot_2024-03-01_at_4.00.49_PM_sojw6i.png)
+
+![Project Cash Advance Breakdown Form](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709280273/Maxima/Outflows/Project%20Cash%20Advance/FireShot_Capture_015_-_New_Project_Cash_Advance_-_Maxima_-_maxima.deepofficehub.com_nsit4z.png)
 
 &nbsp; 
 #### Step 2: Completing the Form
 -   Complete the form by providing the required details such as the requestor's name, date, purpose, and the budget amount.
+
+![Project Cash Advance Filled Form](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709280966/Maxima/Outflows/Project%20Cash%20Advance/Screenshot_2024-03-01_at_4.15.50_PM_lghcuq.png)
+
 -   If you're using the 'With Budget Breakdown' option, click on 'Add Budget Item' to specify the expenses and their corresponding amounts and purposes.
+
+![Project Cash Advance Breakdown](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709281077/Maxima/Outflows/Project%20Cash%20Advance/Screenshot_2024-03-01_at_4.17.27_PM_dfuwgf.png)
 
 &nbsp; 
 #### Optional Step: Edit Signatories (If Necessary)
@@ -77,6 +97,8 @@ After creating a Project Cash Advance, the next step is to obtain the necessary 
 -   Review the details for accuracy.
 -   Use the print function or your browser to print out the invoice.
 
+![Project Cash Advance Print](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709281302/Maxima/Outflows/Project%20Cash%20Advance/Screenshot_2024-03-01_at_4.20.16_PM_pydlqh.png)
+
 &nbsp; 
 #### Step 2: Obtaining Signatures
 
@@ -99,6 +121,8 @@ After creating a Project Cash Advance, the next step is to obtain the necessary 
     -   The file size should not exceed the limit specified by Maxima, typically 5MB.
     -   The supported file format for upload is PDF.
 
+![Project Cash Advance Upload](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709281440/Maxima/Outflows/Project%20Cash%20Advance/Screenshot_2024-03-01_at_4.23.43_PM_yfevbv.png)
+
 &nbsp; 
 #### Step 5: Finalizing the Approval Process
 
@@ -111,7 +135,13 @@ After creating a Project Cash Advance, the next step is to obtain the necessary 
 #### Step 1: Initiate the Payment Request
 **Option 1:** You may use the 'Create Payment Request' button in the right-side panel for a seamless transition from the Project Cash Advance to creating its corresponding Payment Request.
 
+![Project Cash Advance PRF](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709282912/Maxima/Outflows/Project%20Cash%20Advance/Screenshot_2024-03-01_at_11.38.48_AM_vebml1.png)
+
 **Option 2:** You may create the payment request from the Payment Request Page: From the 'Outflows' menu, select 'Payment Requests' and click on the 'New' button to start a new form. Select the Project Cash Advance ID from the Related Project Cash Advance select box. 
+
+![Project Cash Advance PRF GIF](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709282844/Maxima/Outflows/Project%20Cash%20Advance/Screen_Recording_2024-03-01_at_4.38.13_PM_1_zyo1lm.gif)
+
+>{info} The status of the Project Cash Advance must be **Pending Liquidation** for the Project Cash Advance to appear in the selection.
 
 &nbsp; 
 #### Step 2: Completing the Form
@@ -141,6 +171,8 @@ In the 'Admin Section' at the bottom:
 -   **Save as Draft**: If the request is not ready for submission, select 'Save as Draft' to enable future edits.
 -   **Save for Printing**: Once all details are finalized and you're ready to proceed, choose 'Save for Printing'. This action will generate a printable version and move the request forward in the process.
 
+![Project Cash Advance PRF](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709283915/Maxima/Outflows/Project%20Cash%20Advance/FireShot_Capture_016_-_New_Payment_Request_From_Project_Cash_Advance_-_Maxima__-_maxima.deepofficehub.com_dg9pqy.png)
+
 &nbsp; 
 #### Step 4: Finalization and Submission
 
@@ -158,6 +190,8 @@ After creating a Payment Request, the next step is to obtain the necessary appro
 -   Navigate to the specific payment request you wish to approve.
 -   Review the details for accuracy.
 -   Use the print function or your browser to print out the invoice.
+
+![PRF Print](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709284468/Maxima/Outflows/Project%20Cash%20Advance/Screenshot_2024-03-01_at_4.20.16_PM_mh8i8o.png)
 
 &nbsp; 
 #### Step 2: Obtaining Signatures
@@ -181,6 +215,8 @@ After creating a Payment Request, the next step is to obtain the necessary appro
     -   The file size should not exceed the limit specified by Maxima, typically 5MB.
     -   The supported file format for upload is PDF.
 
+    ![PRF Upload](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709284191/Maxima/Outflows/Project%20Cash%20Advance/Screenshot_2024-03-01_at_5.09.30_PM_yczexm.png)
+
 &nbsp; 
 #### Step 5: Finalizing the Approval Process
 
@@ -191,7 +227,12 @@ After creating a Payment Request, the next step is to obtain the necessary appro
 <a name="sec-7"></a>
 ## Process the Mode of Payment
 ---
-After the Payment Request is approved, the next step is to process the mode of payment through the creation of the appropriate voucher document. Here's how you can navigate this process:
+After the Payment Request is approved, the next step is to process the mode of payment through the creation of the appropriate voucher document. 
+
+Currently the **Payment Request** won't proceed until the Voucher is **Closed** Status
+![PRF Status Voucher](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709284589/Maxima/Outflows/Project%20Cash%20Advance/Screenshot_2024-03-01_at_5.11.00_PM_gq14lb.png)
+
+Here's how you can navigate this process:
 
 1.  **Create a Voucher**:
 
@@ -234,6 +275,8 @@ After the Payment Request is approved, the next step is to process the mode of p
 
     -   Click on 'Attach Liquidation' to begin breaking down the expenses.
 
+    ![Project Cash Advance Liquidation Button](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709285570/Maxima/Outflows/Project%20Cash%20Advance/Screenshot_2024-03-01_at_5.32.02_PM_nh3xoi.png)
+
     > {info} Note: The Attach Liquidation button will only show if the Project Cash Advance has all the requirements to start the Liquidation process. Look to the right-side panel under 'For Liquidation Requirements' to ensure all prerequisites are met. 
 
     -   Use the 'Add Liquidation Item' button to list each expense incurred against the Project Cash Advance.
@@ -262,3 +305,5 @@ After the Payment Request is approved, the next step is to process the mode of p
 -   The system will update the Project Cash Advance status to reflect the liquidation.
 -   Verify all entries and attachments are correct and complete.
 -   Once verified, the Project Cash Advance can be marked as 'Liquidated', and if all funds have been accounted for, the process can be marked 'Closed'
+
+![Project Cash Advance Closed](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709285761/Maxima/Outflows/Project%20Cash%20Advance/Screenshot_2024-03-01_at_5.25.00_PM_i684qi.png)
