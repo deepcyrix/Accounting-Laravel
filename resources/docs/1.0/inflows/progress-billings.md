@@ -18,7 +18,7 @@ Progress Billing Invoices in Maxima facilitate billing for ongoing projects by i
 ## Workflow of Progress Billing
 ------------
 
-![Progress Billing Workflow](https://private-user-images.githubusercontent.com/51163271/308013475-087fcbc8-af11-4fef-9f76-8493127e5bd3.png?jwt=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbSIsImtleSI6ImtleTUiLCJleHAiOjE3MDkwNTE5MjIsIm5iZiI6MTcwOTA1MTYyMiwicGF0aCI6Ii81MTE2MzI3MS8zMDgwMTM0NzUtMDg3ZmNiYzgtYWYxMS00ZmVmLTlmNzYtODQ5MzEyN2U1YmQzLnBuZz9YLUFtei1BbGdvcml0aG09QVdTNC1ITUFDLVNIQTI1NiZYLUFtei1DcmVkZW50aWFsPUFLSUFWQ09EWUxTQTUzUFFLNFpBJTJGMjAyNDAyMjclMkZ1cy1lYXN0LTElMkZzMyUyRmF3czRfcmVxdWVzdCZYLUFtei1EYXRlPTIwMjQwMjI3VDE2MzM0MlomWC1BbXotRXhwaXJlcz0zMDAmWC1BbXotU2lnbmF0dXJlPWNkM2M5NGU3MzYxODRmMjI3NGEyODVlNzBlOTliMjYzNWUzNmI1NjRlNTFlOTFhMDJkYWU3YzY4YTc2OWRmNzkmWC1BbXotU2lnbmVkSGVhZGVycz1ob3N0JmFjdG9yX2lkPTAma2V5X2lkPTAmcmVwb19pZD0wIn0.eRw7sXH26YnZLmmROx04JZzuR7tRnGCL9qYpvg0fqb4)
+![Progress Billing Workflow](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709194763/Maxima/Workflows/ProgressBilling_mc7pzb.png)
 
 <a name="sec-2"></a>
 ## Creating a Progress Billing Invoice
