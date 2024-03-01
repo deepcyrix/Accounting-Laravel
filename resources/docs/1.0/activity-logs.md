@@ -65,6 +65,10 @@ Activity logs in Maxima are essential for tracking both individual and organizat
 
   - Organization activity logs are vital for admins to audit user actions and ensure compliance with protocols.
 
+### Accessing Document-Level Logs
+
+### Activity Log Deletion Policy
+
 ## Best Practices
 ---
 - **Regular Monitoring:**

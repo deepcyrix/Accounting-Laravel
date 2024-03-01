@@ -71,11 +71,13 @@
 - ## Notifications
     - [View](/{{route}}/{{version}}/notifications)
 
-
-- ## [Activity Logs](/{{route}}/{{version}}/activity-logs)
-
+- ## Activity Logs
+    - [Overview](/{{route}}/{{version}}/activity-logs/overview)
+    - [Personal](/{{route}}/{{version}}/activity-logs/personal)
+    - [Organization-Wide](/{{route}}/{{version}}/activity-logs/organizational)
+    - [Document-Level](/{{route}}/{{version}}/activity-logs/document)
+    - [Policies](/{{route}}/{{version}}/activity-logs/policies)
 
 - ## [Give Feedback](/{{route}}/{{version}}/give-feedback)
-
 
 - ## [Browser Support](/{{route}}/{{version}}/browser-support)
