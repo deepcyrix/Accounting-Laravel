@@ -17,7 +17,7 @@ The Funds Module in Maxima is designed to manage and track company funds, specif
 ## Workflow of Funds
 ----
 
-![Funds Workflow](https://private-user-images.githubusercontent.com/51163271/308013462-0360a4b2-a650-4b43-bef3-9588c7210311.png?jwt=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbSIsImtleSI6ImtleTUiLCJleHAiOjE3MDkxMTIwNTMsIm5iZiI6MTcwOTExMTc1MywicGF0aCI6Ii81MTE2MzI3MS8zMDgwMTM0NjItMDM2MGE0YjItYTY1MC00YjQzLWJlZjMtOTU4OGM3MjEwMzExLnBuZz9YLUFtei1BbGdvcml0aG09QVdTNC1ITUFDLVNIQTI1NiZYLUFtei1DcmVkZW50aWFsPUFLSUFWQ09EWUxTQTUzUFFLNFpBJTJGMjAyNDAyMjglMkZ1cy1lYXN0LTElMkZzMyUyRmF3czRfcmVxdWVzdCZYLUFtei1EYXRlPTIwMjQwMjI4VDA5MTU1M1omWC1BbXotRXhwaXJlcz0zMDAmWC1BbXotU2lnbmF0dXJlPWFkMGZkZTg3ODRlZmVjNWNlYjMwNzQxZjAwMTM4MWJkMGRmZjYyMjBhN2M5YWU1YWUwOThjODFkMmRhMzI0NjAmWC1BbXotU2lnbmVkSGVhZGVycz1ob3N0JmFjdG9yX2lkPTAma2V5X2lkPTAmcmVwb19pZD0wIn0.CN-RVzInok467Cpr1IKnq4ZcX7RSUYqCRLv7F4UZecU)
+![Funds Workflow](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709194760/Maxima/Workflows/Fund_gpsc36.png)
 
 
 
@@ -25,26 +25,36 @@ The Funds Module in Maxima is designed to manage and track company funds, specif
 ## Custodians
 ---
 Navigate to the 'Funds' menu tab and select 'Custodians' from the dropdown menu. This will lead you to the Custodians page.
+![fund tab](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709289764/Maxima/Funding/Screenshot_2024-03-01_at_6.41.00_PM_ldd8xy.png)
 
 ### **Custodian Setup:**
 
 -   Click the 'New' button to add a custodian responsible for managing the funds.
+![add custodian](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709289953/Maxima/Funding/Screenshot_2024-03-01_at_6.45.17_PM_swrvtq.png)
+
 -   Enter the custodian's name, position, email, and contact number in the 'Add Custodian' pop-up window.
 -   Click 'Save' to add the custodian to the system.
+![form custodian](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709290052/Maxima/Funding/Screenshot_2024-03-01_at_6.46.49_PM_xmhzzo.png)
 
 <a name="funds"></a>
 ## Fund Accounts
 ---
 Navigate to the 'Funds' menu tab and select 'Fund Accounts' from the dropdown menu.
+![fund account tab](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709290296/Maxima/Funding/Screenshot_2024-03-01_at_6.50.50_PM_nfndti.png)
 
 **Fund Account Creation:**
 
 -   In the Fund Accounts dashboard, click the 'New' button to create a new fund account.
+![add fund](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709290603/Maxima/Funding/Screenshot_2024-03-01_at_6.55.59_PM_rx9m5a.png)
 -   Select the custodian from the dropdown list.
 -   Choose the appropriate category for the fund (e.g., Petty Cash or Revolving).
 -   Provide a label, purpose, and currency for the fund.
 -   Set the initial balance and balance date.
 -   Click 'Save' to establish the new fund account.
+
+![add form](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709290807/Maxima/Funding/Screenshot_2024-03-01_at_6.58.09_PM_q83ohc.png)
+
+
 
 
 <a name="fund-transactions"></a>
@@ -53,8 +63,11 @@ Navigate to the 'Funds' menu tab and select 'Fund Accounts' from the dropdown me
 Navigate to the 'Funds' menu tab and select 'Fund Transactions' from the dropdown menu.
 
 -   Select a fund account to view its details and transactions.
+![select fund account](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709291221/Maxima/Funding/Screenshot_2024-03-01_at_7.06.25_PM_cylwlz.png)
+
 -   Click on '+ Create Entry' to add a new transaction.
 -   Choose between 'Replenishment' or 'Expenses' to correspond with the nature of the transaction you are entering.
+![create](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709291344/Maxima/Funding/Screenshot_2024-03-01_at_7.08.19_PM_xvyrl5.png)
 
 ### Filling Out Transaction Details
 
@@ -66,6 +79,12 @@ Navigate to the 'Funds' menu tab and select 'Fund Transactions' from the dropdow
 -   **Reference ID:** Enter the unique identifier for the transaction, such as a receipt or invoice number.
 -   **Source Document:** Attach the source document that justifies the expense, such as receipts or invoices.
 -   **VAT Input/Output:** If VAT is applicable, indicate the amounts here.
+
+    -  **Replenishment Transaction Demo**
+    ![replenishment](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709291961/Maxima/Funding/Screen_Recording_2024-03-01_at_7.12.29_PM_u1phkm.gif)
+
+    -  **Expense Transaction Demo**
+    ![expenses](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709292324/Maxima/Funding/Screen_Recording_2024-03-01_at_7.21.48_PM_oi7vtt.gif)
 
 ### Monitoring Fund Status
 
