@@ -7,7 +7,7 @@
     termPopulate(id);
   });
 
-  function termPopulate(id){
+  function termPopulate(id, onSuccess = null){
     if(id){
       $('.termSelect').trigger('change');
       $.ajax({
@@ -38,7 +38,7 @@
               if (prefix === 'PB') {
                   prefix = 'PB' + (index + 1);
               }
-              
+
               if(edit_form){
                 var disabled = true;
                 if(term.invoice_id == {{ isset($invoice) ? $invoice->id : 'null' }} || term.invoice_id == null){
@@ -65,7 +65,7 @@
                   'data-id': term.id
                 }));
               }
-              
+
             });
             });
             let alert = document.getElementById("alert-success")
@@ -74,6 +74,10 @@
             setTimeout(function() {
               alert.classList.add('fade-out');
             }, 1100);
+
+            if(onSuccess) {
+              onSuccess();
+            }
           }
         }
       })
