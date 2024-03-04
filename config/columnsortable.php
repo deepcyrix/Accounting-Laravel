@@ -5,18 +5,18 @@ return [
     /*
     spec columns
     */
-    'columns'                       => [
+    'columns' => [
         'alpha'   => [
             'rows'  => ['description', 'email', 'name', 'slug'],
-            'class' => 'fa fa-sort-alpha',
+            'class' => 'ti ti-arrows-sort',
         ],
         'amount'  => [
             'rows'  => ['amount', 'price', 'balance'],
-            'class' => 'fa fa-sort-amount',
+            'class' => 'ti ti-arrows-sort',
         ],
         'numeric' => [
             'rows'  => ['created_at', 'updated_at', 'level', 'id', 'phone_number'],
-            'class' => 'fa fa-sort-numeric',
+            'class' => 'ti ti-arrows-sort',
         ],
     ],
 
