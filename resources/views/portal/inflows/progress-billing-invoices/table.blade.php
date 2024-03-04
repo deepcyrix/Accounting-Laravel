@@ -10,7 +10,7 @@
           <th class="dtheader">Percentage</th>
           <th class="dtheader">@sortablelink('customer_id','Customer')</th>
           <th class="dtheader text-end">@sortablelink('total','Amount(PHP)')</th>
-          <th class="dtheader text-center">@sortablelink('due_date','Invoice Date')<x-sorter /></th>
+          <th class="dtheader text-center">@sortablelink('due_date','Invoice Date')</th>
           <th class="dtheader text-center">@sortablelink('due_date','Due Date')</th>
           <th class="dtheader text-center">@sortablelink('created_at', 'Created At')</th>
           <th class="dtheader text-center">Created By</th>

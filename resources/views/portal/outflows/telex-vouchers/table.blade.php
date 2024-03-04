@@ -4,13 +4,13 @@
       <thead>
         <tr>
           <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
-          <th class="dtheader">@sortablelink('code', 'TVID') <x-sorter /></th>
-          <th class="dtheader">@sortablelink('status', 'Status') <x-sorter /></th>
-          <th class="dtheader">@sortablelink('payee_id', 'Payee') <x-sorter /></th>
-          <th class="dtheader text-end">@sortablelink('total_amt', 'Total Amt (PHP)') <x-sorter /></th>
-          <th class="dtheader">@sortablelink('receiver', 'Receiver') <x-sorter /></th>
+          <th class="dtheader">@sortablelink('code', 'TVID')</th>
+          <th class="dtheader">@sortablelink('status', 'Status')</th>
+          <th class="dtheader">@sortablelink('payee_id', 'Payee')</th>
+          <th class="dtheader text-end">@sortablelink('total_amt', 'Total Amt (PHP)')</th>
+          <th class="dtheader">@sortablelink('receiver', 'Receiver')</th>
           <th class="dtheader">PRFID</th>
-          <th class="dtheader text-center">@sortablelink('created_at', 'Created At') <x-sorter /></th>
+          <th class="dtheader text-center">@sortablelink('created_at', 'Created At')</th>
           <th class="dtheader text-center">Created By</th>
           <th class="dtheader text-center">Actions</th>
         </tr>

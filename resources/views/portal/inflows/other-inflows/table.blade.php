@@ -13,7 +13,7 @@
           <th class="dtheader text-center">Applicable Period</th>
           <th class="dtheader text-end">@sortablelink('expected_amt', 'Expected Amount(PHP)')</th>
           <th class="dtheader text-end">@sortablelink('received_date','Received Date')</th>
-          <th class="dtheader text-center">@sortablelink('created_at', 'Created At')<x-sorter /></th>
+          <th class="dtheader text-center">@sortablelink('created_at', 'Created At')</th>
           <th class="dtheader text-center">Created By</th>
           <th class="dtheader text-center">Actions</th>
         </tr>

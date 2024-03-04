@@ -11,7 +11,7 @@
           <th class="dtheader">@sortablelink('purpose','Purpose')</th>
           <th class="dtheader text-center ">@sortablelink('currency_id', 'Currency')</th>
           <th class="dtheader text-end">Balance</th>
-          <th class="dtheader text-center">@sortablelink('created_at', 'Created At')<x-sorter /></th>
+          <th class="dtheader text-center">@sortablelink('created_at', 'Created At')</th>
           <th class="dtheader text-center">Created By</th>
           <th class="dtheader text-center">Actions</th>
         </tr>

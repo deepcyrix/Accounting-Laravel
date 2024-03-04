@@ -4,17 +4,17 @@
       <thead>
         <tr>
           <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all serviceItems"></th>
-          <th class="dtheader">@sortablelink('code')<x-sorter /></th>
-          <th class="dtheader">@sortablelink('name')<x-sorter /></th>
+          <th class="dtheader">@sortablelink('code')</th>
+          <th class="dtheader">@sortablelink('name')</th>
           {{-- <th class="dtheader">Category</th> --}}
-          <th class="dtheader text-end">@sortablelink('amount')<x-sorter /></th>
-          <th class="dtheader">@sortablelink('unit')<x-sorter /></th>
-          <th class="dtheader text-end">@sortablelink('duration')<x-sorter /></th>
-          <th class="dtheader">@sortablelink('kind')<x-sorter /></th>
-          <th class="dtheader">@sortablelink('vat_type', 'VAT Type')<x-sorter /></th>
+          <th class="dtheader text-end">@sortablelink('amount')</th>
+          <th class="dtheader">@sortablelink('unit')</th>
+          <th class="dtheader text-end">@sortablelink('duration')</th>
+          <th class="dtheader">@sortablelink('kind')</th>
+          <th class="dtheader">@sortablelink('vat_type', 'VAT Type')</th>
           {{-- <th class="dtheader">Availability</th> --}}
-          <th class="dtheader">@sortablelink('description')<x-sorter /></th>
-          <th class="dtheader text-center">@sortablelink('created_at', 'Created At')<x-sorter /></th>
+          <th class="dtheader">@sortablelink('description')</th>
+          <th class="dtheader text-center">@sortablelink('created_at', 'Created At')</th>
           <th class="dtheader text-center">Actions</th>
         </tr>
       </thead>
