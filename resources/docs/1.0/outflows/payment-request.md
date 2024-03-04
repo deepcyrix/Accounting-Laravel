@@ -34,17 +34,27 @@ This workflow provides a high-level overview of managing payment disbursements w
 #### Step 1: Initiate the Payment Request
 From the 'Outflows' menu, select 'Payment Requests' and click on the 'New' button to start a new form.
 
+![Payment Request Navigation](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709528599/Maxima/Outflows/Payment%20Request/Screenshot_2024-03-04_at_1.02.24_PM_mv5m2i.png)
+
 &nbsp; 
 #### Step 2: Completing the Form
 
 -   **Requested By**: Input the name of the person making the request.
 -   **Request Date**: Pick the date on which the request is being filed.
 -   **Type of Request**: Choose the appropriate category for the payment request, such as invoice payment or cash advance.
+
+>{info} Choosing **Cash Advance** or **Project Cash Advance** type of request will appear a Select box. the selection
+of these types will only appear if the status is **Pending Liquidation**.
+
+![Payment Request GIF](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709529556/Maxima/Outflows/Payment%20Request/Screen_Recording_2024-03-04_at_11.18.56_AM_fsuyjh.gif)
+
 -   **Mode of Payment**: Select the preferred payment method, including options like check, cash, or bank transfer.
 -   **Purpose of Request**: Clearly state the purpose for the payment to provide clarity.
 -   **Payment Required Date**: Indicate the deadline for the payment to be completed.
 -   **Payee Name**: Enter the name of the entity or person to receive the payment.
 -   **Expense Description and Breakdown**: Detail the expenses and attach supporting documents if needed.
+
+![Payment Request Filled Form](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709529681/Maxima/Outflows/Payment%20Request/FireShot_Capture_021_-_New_Payment_Request_-_Maxima_-_maxima.deepofficehub.com_c7bwci.png)
 
 &nbsp; 
 #### Optional Step: Edit Signatories (If Necessary)
@@ -80,6 +90,8 @@ After creating a Payment Request, the next step is to obtain the necessary appro
 -   Review the details for accuracy.
 -   Use the print function or your browser to print out the invoice.
 
+![Payment Request Print](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709529715/Maxima/Outflows/Payment%20Request/Screenshot_2024-03-01_at_4.20.16_PM_mgp9r4.png)
+
 &nbsp; 
 #### Step 2: Obtaining Signatures
 
@@ -102,6 +114,8 @@ After creating a Payment Request, the next step is to obtain the necessary appro
     -   The file size should not exceed the limit specified by Maxima, typically 5MB.
     -   The supported file format for upload is PDF.
 
+    ![Payment Request Upload](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709529730/Maxima/Outflows/Payment%20Request/Screenshot_2024-03-01_at_5.09.30_PM_e2oa71.png)
+
 &nbsp; 
 #### Step 5: Finalizing the Approval Process
 
@@ -112,7 +126,12 @@ After creating a Payment Request, the next step is to obtain the necessary appro
 <a name="sec-5"></a>
 ## Processing the Mode of Payment
 ---
-After the Payment Request is approved, the next step is to process the mode of payment through the creation of the appropriate voucher document. Here's how you can navigate this process:
+After the Payment Request is approved, the next step is to process the mode of payment through the creation of the appropriate voucher document. 
+
+Currently the **Payment Request** won't proceed until the Voucher is **Closed** Status
+![PRF Status Voucher](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709529891/Maxima/Outflows/Payment%20Request/Screenshot_2024-03-04_at_1.24.11_PM_ghmapg.png)
+
+Here's how you can navigate this process:
 
 1.  **Create a Voucher**:
 
@@ -143,3 +162,5 @@ After the Payment Request is approved, the next step is to process the mode of p
 ---
 1.  After the associated voucher is closed, return to the Payment Request and close it to complete the payment process.
 2.  This closure formally concludes the transaction in Maxima, and the financial records will reflect the completed payment.
+
+![Payment Request Closed](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709529915/Maxima/Outflows/Payment%20Request/Screenshot_2024-03-01_at_5.25.00_PM_wvojhk.png)
