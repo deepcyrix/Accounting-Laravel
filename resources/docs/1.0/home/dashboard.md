@@ -1,4 +1,4 @@
-#Home (Dashboard)
+# Home (Dashboard)
 ----------------
 
 Upon logging in, you will be directed to the Home Dashboard, where you can get a quick overview of your financial status. The dashboard includes the following widgets:
