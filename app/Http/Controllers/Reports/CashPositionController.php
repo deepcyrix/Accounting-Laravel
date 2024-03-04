@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Reports;
 use App\Http\Controllers\Controller;
 use App\Models\Bank;
 use App\Models\Banking\BankAccount;
+use App\Models\Banking\BankBalance;
 use App\Policies\CashPositionPolicy;
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
@@ -415,5 +416,50 @@ class CashPositionController extends Controller
         return response()->json([
           'html' => view('reports.cash-position.consolidated.usd-bank')->with(compact('allBankBalancesUSD'))->render(),
         ]);
+    }
+
+    public function sync()
+    {
+        $accounts = BankAccount::organizationWide()->get();
+        foreach($accounts as $account) {
+            $startTransaction = $account->beginning_entry;
+            $latestDate = Carbon::parse($startTransaction->date);
+            $currentDate = Carbon::now();
+
+            while ($latestDate->lessThanOrEqualTo($currentDate)) {
+                $latestDateFormatted = $latestDate->format('Y-m-d');
+                $latestTransaction = $account->transactions()->where('date', '<=', $latestDateFormatted)
+                    ->latest('date')
+                    ->orderBy('level', 'desc')
+                    ->first();
+                if (!$latestTransaction) {
+                    $latestTransaction = $account->balances()->where('date', '<=', $latestDateFormatted)
+                    ->latest('date')->first();
+                }
+                $latestDatebalanceEntry = BankBalance::accountWide($account->id)
+                    ->dateWide($latestDateFormatted)->get();
+                $countEntries = $latestDatebalanceEntry->where('status', 'running')->count();
+                if ($countEntries >= 1) {
+                    foreach ($latestDatebalanceEntry->where('status', 'running') as $entry) {
+                        $entry->delete();
+                        $countEntries -= 1;
+                    }
+                }
+                if ($countEntries == 0) {
+                    $bb = BankBalance::create([
+                        'organization_id' => $account->organization_id,
+                        'bank_account_id' => $account->id,
+                        'date' => $latestDateFormatted,
+                        'balance' => $latestTransaction->balance,
+                        'status' => 'running',
+                    ]);
+                }
+                $latestDate->addDays(1);
+            }
+        }
+
+        return redirect()
+            ->route(userside() . '.cash-positions.index')
+            ->withSuccess('Bank balances history synced to date..');
     }
 }

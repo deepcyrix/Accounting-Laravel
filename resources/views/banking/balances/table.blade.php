@@ -6,9 +6,9 @@
           <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
           <th class="dtheader">@sortablelink('code', 'Code')</th>
           <th class="dtheader">@sortablelink('date', 'Date')</th>
-          <th class="dtheader text-end">Balance</th>
+          <th class="dtheader text-end">@sortablelink('balance')</th>
           <th class="dtheader text-center">@sortablelink('status','Status')</th>
-          <th class="dtheader text-center">Created At</th>
+          <th class="dtheader text-center">@sortablelink('created_at', 'Created At')</th>
           <th class="dtheader text-center">Actions</th>
         </tr>
       </thead>
@@ -21,7 +21,7 @@
           <td>{{ date('M j, Y', strtotime($balance->date)) }}</td>
           <td class="text-end">{{ $balance->balance }}</td>
           <td class="text-center">{{ $balance->status }}</td>
-          <td class="text-center">{{ $balance->created_at?->diffForHumans() }}</td>
+          <td class="text-center">{{ date('M j, Y H:m A', strtotime($balance->created_at)) }}</td>
           <td class="text-center">
             <span class="text-nowrap">
               @can('update bank-accounts')

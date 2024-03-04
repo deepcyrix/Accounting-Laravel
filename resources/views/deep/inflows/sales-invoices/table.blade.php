@@ -4,14 +4,14 @@
       <thead>
         <tr>
           <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
-          <th class="dtheader">@sortablelink('code','INVID')<x-sorter/></th>
+          <th class="dtheader">@sortablelink('code','INVID')</th>
           <th class="dtheader">Status</th>
-          <th class="dtheader">@sortablelink('customer_id','Customer')<x-sorter/></th>
-          <th class="dtheader text-end">@sortablelink('total','Amount(PHP)')<x-sorter/></th>
+          <th class="dtheader">@sortablelink('customer_id','Customer')</th>
+          <th class="dtheader text-end">@sortablelink('total','Amount(PHP)')</th>
           <th class="dtheader text-center">Collection Status</th>
-          <th class="dtheader text-center">@sortablelink('inv_date','Invoice Date')<x-sorter/></th>
-          <th class="dtheader text-center">@sortablelink('due_date','Due Date')<x-sorter/></th>
-          <th class="dtheader text-center">@sortablelink('created_at', 'Created At')<x-sorter/></th>
+          <th class="dtheader text-center">@sortablelink('inv_date','Invoice Date')</th>
+          <th class="dtheader text-center">@sortablelink('due_date','Due Date')</th>
+          <th class="dtheader text-center">@sortablelink('created_at', 'Created At')</th>
           <th class="dtheader text-center">Actions</th>
         </tr>
       </thead>
