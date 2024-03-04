@@ -3,11 +3,11 @@
     <table class="table card-table table-vcenter text-nowrap datatable">
       <thead>
         <tr>
-          <th class="dtheader">@sortablelink('code','INVID')<x-sorter/></th>
-          <th class="dtheader text-start">@sortablelink('inv_date', 'Invoice Date')<x-sorter/></th>
-          <th class="dtheader">@sortablelink('customer_id','Customer')<x-sorter/></th>
-          <th class="dtheader text-end">Gross Amount<x-sorter/></th>
-          <th class="dtheader text-end">@sortablelink('due_date', 'Due Date')<x-sorter/></th>
+          <th class="dtheader">@sortablelink('code','INVID')</th>
+          <th class="dtheader text-start">@sortablelink('inv_date', 'Invoice Date')</th>
+          <th class="dtheader">@sortablelink('customer_id','Customer')</th>
+          <th class="dtheader text-end">Gross Amount</th>
+          <th class="dtheader text-end">@sortablelink('due_date', 'Due Date')</th>
           <th class="dtheader text-end">Outstanding Amount</th>
           <th class="dtheader text-center">Days Outstanding</th>
           <th class="dtheader ar-item text-end">Current</th>

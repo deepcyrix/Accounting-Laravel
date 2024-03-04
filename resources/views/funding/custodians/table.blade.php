@@ -9,7 +9,7 @@
           <th class="dtheader">@sortablelink('position')<x-sorter /></th>
           <th class="dtheader">@sortablelink('email')<x-sorter /></th>
           <th class="dtheader">@sortablelink('contact_num', 'Contact Number')<x-sorter /></th>
-          <th class="dtheader text-center">@sortablelink('created_at', 'Created At') <x-sorter/></th>
+          <th class="dtheader text-center">@sortablelink('created_at', 'Created At') </th>
           <th class="dtheader text-center">Created By</th>
           <th class="dtheader text-center">Actions</th>
         </tr>

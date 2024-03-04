@@ -4,12 +4,12 @@
     <table class="table card-table table-vcenter text-nowrap">
       <thead>
         <tr>
-          <th class="dtheader">@sortablelink('code','ProjectID')<x-sorter/></th>
-          <th class="dtheader">@sortablelink('name','Name')<x-sorter/></th>
-          <th class="dtheader">@sortablelink('customer_id','Customer')<x-sorter/></th>
-          <th class="dtheader">Contract ID<x-sorter/></th>
-          <th class="dtheader">Contract Tax Type<x-sorter/></th>
-          <th class="dtheader">Contract Date<x-sorter/></th>
+          <th class="dtheader">@sortablelink('code','ProjectID')</th>
+          <th class="dtheader">@sortablelink('name','Name')</th>
+          <th class="dtheader">@sortablelink('customer_id','Customer')</th>
+          <th class="dtheader">Contract ID</th>
+          <th class="dtheader">Contract Tax Type</th>
+          <th class="dtheader">Contract Date</th>
           <th class="dtheader text-end">Unit Price ex.VAT</th>
           <th class="dtheader text-end">Unit Price VAT</th>
           <th class="dtheader text-end">Contract Price</th>
@@ -74,8 +74,8 @@
             <span class="text-nowrap">
               <a class="me-1 update-record" data-bs-toggle="modal" data-bs-target="#modal-edit-arc" role="button"
               data-url="{{ route('portal.arcs.store', $project->id) }}"
-              data-expected_date="{{ $project->arc?->expected_date }}" 
-              data-remarks="{{ $project->arc?->remarks }}" 
+              data-expected_date="{{ $project->arc?->expected_date }}"
+              data-remarks="{{ $project->arc?->remarks }}"
               >
                 <i class="ti ti-edit"></i>
               </a>

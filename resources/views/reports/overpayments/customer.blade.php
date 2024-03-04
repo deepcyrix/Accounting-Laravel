@@ -22,9 +22,9 @@
       <table class="table  table-vcenter text-nowrap">
         <thead>
           <tr>
-            <th class="dtheader ps-3">@sortablelink('code','Invoice ID')<x-sorter/></th>
-            <th class="dtheader">@sortablelink('customer_id','Customer')<x-sorter/></th>
-            <th class="dtheader">Date Collected<x-sorter/></th>
+            <th class="dtheader ps-3">@sortablelink('code','Invoice ID')</th>
+            <th class="dtheader">@sortablelink('customer_id','Customer')</th>
+            <th class="dtheader">Date Collected</th>
             <th class="dtheader text-end">Amount</th>
             <th class="dtheader text-center">Status</th>
             <th class="dtheader">Remarks</th>

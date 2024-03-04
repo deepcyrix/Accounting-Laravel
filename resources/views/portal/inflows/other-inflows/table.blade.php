@@ -4,15 +4,15 @@
       <thead>
         <tr>
           <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
-          <th class="dtheader">@sortablelink('code','ID')<x-sorter/></th>
-          <th class="dtheader">@sortablelink('project_id','Project')<x-sorter/></th>
-          <th class="dtheader">@sortablelink('status')<x-sorter/></th>
-          <th class="dtheader">@sortablelink('description','Description')<x-sorter/></th>
-          <th class="dtheader">@sortablelink('expected_date','Expected Date')<x-sorter/></th>
-          <th class="dtheader">@sortablelink('frequency')<x-sorter/></th>
+          <th class="dtheader">@sortablelink('code','ID')</th>
+          <th class="dtheader">@sortablelink('project_id','Project')</th>
+          <th class="dtheader">@sortablelink('status')</th>
+          <th class="dtheader">@sortablelink('description','Description')</th>
+          <th class="dtheader">@sortablelink('expected_date','Expected Date')</th>
+          <th class="dtheader">@sortablelink('frequency')</th>
           <th class="dtheader text-center">Applicable Period</th>
-          <th class="dtheader text-end">@sortablelink('expected_amt', 'Expected Amount(PHP)')<x-sorter/></th>
-          <th class="dtheader text-end">@sortablelink('received_date','Received Date')<x-sorter/></th>
+          <th class="dtheader text-end">@sortablelink('expected_amt', 'Expected Amount(PHP)')</th>
+          <th class="dtheader text-end">@sortablelink('received_date','Received Date')</th>
           <th class="dtheader text-center">@sortablelink('created_at', 'Created At')<x-sorter /></th>
           <th class="dtheader text-center">Created By</th>
           <th class="dtheader text-center">Actions</th>

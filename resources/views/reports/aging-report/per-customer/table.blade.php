@@ -3,7 +3,7 @@
     <table id="ar-per-cust" class="table card-table table-vcenter text-nowrap datatable">
     <thead>
         <tr>
-          <th class="dtheader">@sortablelink('customer_id','Customer')<x-sorter/></th>
+          <th class="dtheader">@sortablelink('customer_id','Customer')</th>
           <th class="dtheader text-end">Current</th>
           <th class="dtheader text-end">1-30 Days</th>
           <th class="dtheader text-end">31-60 Days</th>

@@ -10,8 +10,8 @@
           <th class="dtheader">@sortablelink('account_number','Account Number')</th>
           <th class="dtheader">@sortablelink('routing_number','Routing Number')</th>
           <th class="dtheader">@sortablelink('currency_id', 'Currency')</th>
-          <th class="dtheader text-end">Balance</th>
-          <th class="dtheader text-center">Created At</th>
+          <th class="dtheader text-end">@sortablelink('balance')</th>
+          <th class="dtheader text-center">@sortablelink('created_at', 'Created At')</th>
           <th class="dtheader text-center">Created By</th>
           <th class="dtheader text-center">Actions</th>
         </tr>
@@ -37,11 +37,14 @@
               <span class="badge bg-pink-lt">{{ $bankAccount->bank_filter }}</span></a>
             @endif
           </td>
+          {{-- <td></td> --}}
           <td>{{ '*****' . substr(decrypt($bankAccount->account_number), -4) }}</td>
           <td>{{ $bankAccount->routing_number }}</td>
           <td>{{ $bankAccount->currency?->country_symbol }}</td>
           <td class="text-end"><a href="{{ route(userside(). '.bank-transactions.index', encrypt($bankAccount->id)) }}">{{ decimy($bankAccount->latest_entry?->balance) }}</a></td>
-          <td class="text-center">{{ $bankAccount->created_at?->diffForHumans() }}</td>
+          <td class="text-center">
+            {{ date('M j, Y H:m A', strtotime($bankAccount->created_at)) }}
+          </td>
           <td class="text-center">{{ $bankAccount->creator_id == auser()->id ? 'You' : $bankAccount->creator?->full_name }}</td>
           <td class="text-center">
             <span class="text-nowrap">

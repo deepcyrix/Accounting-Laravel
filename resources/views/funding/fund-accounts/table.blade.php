@@ -5,11 +5,11 @@
         <tr>
           <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
           <th class="dtheader">@sortablelink('label')</th>
-          <th class="dtheader">@sortablelink('code','FUID')<x-sorter/></th>
-          <th class="dtheader">@sortablelink('custodian_id','Custodian') <x-sorter/></th>
-          <th class="dtheader">@sortablelink('category')<x-sorter/></th>
-          <th class="dtheader">@sortablelink('purpose','Purpose')<x-sorter/></th>
-          <th class="dtheader text-center ">@sortablelink('currency_id', 'Currency')<x-sorter/></th>
+          <th class="dtheader">@sortablelink('code','FUID')</th>
+          <th class="dtheader">@sortablelink('custodian_id','Custodian') </th>
+          <th class="dtheader">@sortablelink('category')</th>
+          <th class="dtheader">@sortablelink('purpose','Purpose')</th>
+          <th class="dtheader text-center ">@sortablelink('currency_id', 'Currency')</th>
           <th class="dtheader text-end">Balance</th>
           <th class="dtheader text-center">@sortablelink('created_at', 'Created At')<x-sorter /></th>
           <th class="dtheader text-center">Created By</th>
@@ -63,13 +63,6 @@
               @can('view fund-transactions')
               <li><a class="dropdown-item" href="{{ route(userside(). '.fund-transactions.index', encrypt($record->id)) }}"><i class="ti ti-file-report me-1"></i>View Transactions</a></li>
               @endcan
-              @can('view fund-transactions')
-              <li><a class="dropdown-item" href="{{ route(userside(). '.fund-balances.index', encrypt($record->id)) }}"><i class="ti ti-file-report me-1"></i>Balance History</a></li>
-              @endcan
-              <li>
-                <hr class="dropdown-divider">
-              </li>
-              <li><a class="dropdown-item" href="javascript:void(0);">Separated link</a></li>
             </ul>
             <!-- End of Index Actions -->
             @else
