@@ -83,7 +83,7 @@
           @endif
           <td class="text-end">{{ format2Dec($item->vat_input) }}</td>
           <td class="text-end">{{ format2Dec($item->vat_output) }}</td>
-          <td>{{ $item->created_at?->diffForHumans() }}</td>
+          <td>{{ date('M j, Y H:m A', strtotime($item->created_at)) }}</td>
           <td>{{ $item->creator_id == auser()->id ? 'You' : $item->creator?->full_name }}</td>
           <td>
             @can('update bank-transactions')
