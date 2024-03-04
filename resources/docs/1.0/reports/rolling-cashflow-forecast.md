@@ -3,6 +3,7 @@
 - [Overview](#sec-1)
 - [Accessing the Report](#sec-2)
 - [Report Views](#compo)
+- [Exporting](#export)
 - [Utilizing the Report](#usage)
 - [Notes](#notes)
 
@@ -72,6 +73,11 @@ Details upcoming payments, helping you plan for significant outflows to avoid ca
 #### Schedule 4: Anticipated Budget Allocations
 
 Projects future allocations against the budget, ensuring that planned spending aligns with financial targets.
+
+<a name="export"></a>
+## Exporting the Report
+--------------------
+Export the report by clicking '**Export**' button. Every visible table will be saved. If there are multiple tables, they will be added as a separate excel sheet.
 
 <a name="usage"></a>
 ## Utilizing the Report
