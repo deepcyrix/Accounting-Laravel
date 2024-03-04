@@ -36,13 +36,33 @@ This workflow provides a high-level overview of managing Cash Advances within Ma
 
 #### Step 1: Initiate the Cash Advanc
 From the 'Outflows' menu, select 'Cash Advance' and click on the 'New' button to start a new form.
+![Cash Advance Navigation](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709520076/Maxima/Outflows/Cash%20Advance/Screenshot_2024-03-04_at_10.18.53_AM_qrucl4.png)
 -   Choose ‘Quick Create’ for a straightforward cash advance without a budget breakdown. 
 -   Opt for 'With Budget Breakdowns' if you need to allocate funds to specific budget items.
+
+**Quick Create Form**
+
+![Cash Advance Quick Button](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709520139/Maxima/Outflows/Cash%20Advance/Screenshot_2024-03-01_at_4.00.00_PM_pwpgcl.png)
+
+![Cash Advance Quick Form](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709520221/Maxima/Outflows/Cash%20Advance/FireShot_Capture_018_-_New_Cash_Advance_-_Maxima_-_maxima.deepofficehub.com_nsmorg.png)
+&nbsp;
+
+**With Budget Breakdowns Form**
+
+![Cash Advance Breakdown Button](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709520138/Maxima/Outflows/Cash%20Advance/Screenshot_2024-03-01_at_4.00.49_PM_q0dfwr.png)
+
+![Cash Advance Breakdown Form](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709520212/Maxima/Outflows/Cash%20Advance/FireShot_Capture_019_-_New_Cash_Advance_-_Maxima_-_maxima.deepofficehub.com_cvy1aj.png)
+
 
 &nbsp; 
 #### Step 2: Completing the Form
 -   Complete the form by providing the required details such as the requestor's name, date, purpose, and the budget amount.
+
+![Cash Advance Form Filled](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709524795/Maxima/Outflows/Cash%20Advance/Screenshot_2024-03-04_at_10.56.44_AM_exafhi.png)
+
 -   If you're using the 'With Budget Breakdown' option, click on 'Add Budget Item' to specify the expenses and their corresponding amounts and purposes.
+
+![Cash Advance Item Button](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709520761/Maxima/Outflows/Cash%20Advance/Screenshot_2024-03-01_at_4.17.27_PM_bb8lan.png)
 
 &nbsp; 
 #### Optional Step: Edit Signatories (If Necessary)
@@ -78,6 +98,8 @@ After creating a Cash Advance, the next step is to obtain the necessary approval
 -   Review the details for accuracy.
 -   Use the print function or your browser to print out the invoice.
 
+![Cash Advance Print](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709520793/Maxima/Outflows/Cash%20Advance/Screenshot_2024-03-01_at_4.20.16_PM_iyrywp.png)
+
 &nbsp; 
 #### Step 2: Obtaining Signatures
 
@@ -100,6 +122,8 @@ After creating a Cash Advance, the next step is to obtain the necessary approval
     -   The file size should not exceed the limit specified by Maxima, typically 5MB.
     -   The supported file format for upload is PDF.
 
+    ![Cash Advance Upload](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709521124/Maxima/Outflows/Cash%20Advance/Screenshot_2024-03-04_at_10.58.27_AM_eromwx.png)
+
 &nbsp; 
 #### Step 5: Finalizing the Approval Process
 
@@ -112,7 +136,13 @@ After creating a Cash Advance, the next step is to obtain the necessary approval
 #### Step 1: Initiate the Payment Request
 **Option 1:** You may use the 'Create Payment Request' button in the right-side panel for a seamless transition from the Cash Advance to creating its corresponding Payment Request.
 
+![Cash Advance Create PRF](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709521221/Maxima/Outflows/Cash%20Advance/Screenshot_2024-03-01_at_11.05.25_AM_oimatz.png)
+
 **Option 2:** You may create the payment request from the Payment Request Page: From the 'Outflows' menu, select 'Payment Requests' and click on the 'New' button to start a new form. Select the Cash Advance ID from the Related Cash Advance select box. 
+
+![Cash Advance PRF GIF](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709525030/Maxima/Outflows/Cash%20Advance/Screen_Recording_2024-03-04_at_11.18.56_AM_w7dcm9.gif)
+
+>{info} The status of the Cash Advance must be **Pending Liquidation** for the Cash Advance to appear in the selection.
 
 &nbsp; 
 #### Step 2: Completing the Form
@@ -142,6 +172,8 @@ In the 'Admin Section' at the bottom:
 -   **Save as Draft**: If the request is not ready for submission, select 'Save as Draft' to enable future edits.
 -   **Save for Printing**: Once all details are finalized and you're ready to proceed, choose 'Save for Printing'. This action will generate a printable version and move the request forward in the process.
 
+![Cash Advance PRF](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709524745/Maxima/Outflows/Cash%20Advance/FireShot_Capture_020_-_New_Payment_Request_From_Cash_Advance_-_Maxima_-_maxima.deepofficehub.com_hmxhnk.png)
+
 &nbsp; 
 #### Step 4: Finalization and Submission
 
@@ -159,6 +191,8 @@ After creating a Payment Request, the next step is to obtain the necessary appro
 -   Navigate to the specific payment request you wish to approve.
 -   Review the details for accuracy.
 -   Use the print function or your browser to print out the invoice.
+
+![Cash Advance Print](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709520793/Maxima/Outflows/Cash%20Advance/Screenshot_2024-03-01_at_4.20.16_PM_iyrywp.png)
 
 &nbsp; 
 #### Step 2: Obtaining Signatures
@@ -182,6 +216,8 @@ After creating a Payment Request, the next step is to obtain the necessary appro
     -   The file size should not exceed the limit specified by Maxima, typically 5MB.
     -   The supported file format for upload is PDF.
 
+    ![Cash Advance Upload PRF](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709524450/Maxima/Outflows/Cash%20Advance/Screenshot_2024-03-01_at_5.09.30_PM_houqww.png)
+
 &nbsp; 
 #### Step 5: Finalizing the Approval Process
 
@@ -192,7 +228,12 @@ After creating a Payment Request, the next step is to obtain the necessary appro
 <a name="sec-7"></a>
 ## Process the Mode of Payment
 ---
-After the Payment Request is approved, the next step is to process the mode of payment through the creation of the appropriate voucher document. Here's how you can navigate this process:
+After the Payment Request is approved, the next step is to process the mode of payment through the creation of the appropriate voucher document. 
+
+Currently the **Payment Request** won't proceed until the Voucher is **Closed** Status
+![PRF Status Voucher](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709524428/Maxima/Outflows/Cash%20Advance/Screenshot_2024-03-04_at_11.53.31_AM_yoqqvl.png)
+
+Here's how you can navigate this process:
 
 1.  **Create a Voucher**:
 
@@ -235,6 +276,8 @@ After the Payment Request is approved, the next step is to process the mode of p
 
     -   Click on 'Attach Liquidation' to begin breaking down the expenses.
 
+    ![Cash Advance Liquidation Button](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709524564/Maxima/Outflows/Cash%20Advance/Screenshot_2024-03-04_at_11.55.48_AM_rysl3d.png)
+
     > {info} Note: The Attach Liquidation button will only show if the Cash Advance has all the requirements to start the Liquidation process. Look to the right-side panel under 'For Liquidation Requirements' to ensure all prerequisites are met. 
 
     -   Use the 'Add Liquidation Item' button to list each expense incurred against the cash advance.
@@ -263,3 +306,5 @@ After the Payment Request is approved, the next step is to process the mode of p
 -   The system will update the cash advance status to reflect the liquidation.
 -   Verify all entries and attachments are correct and complete.
 -   Once verified, the cash advance can be marked as 'Liquidated', and if all funds have been accounted for, the process can be marked 'Closed'
+
+![Cash Advance Closed](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709525296/Maxima/Outflows/Cash%20Advance/Screenshot_2024-03-01_at_5.25.00_PM_cfoe5a.png)
