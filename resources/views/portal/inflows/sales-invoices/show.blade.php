@@ -123,6 +123,10 @@
                       <td>Discount{{ $invoice->firstDiscount->type == 'percent'? '('. numReport($invoice->firstDiscount->amount) .'%):':':' }}</td>
                       <td class="text-red">-{{ monefy($invoice->discount) }}</td>
                     </tr>
+                    <tr>
+                      <td><span class="w-px-100">Discounted Subtotal Amount:</span></td>
+                      <td>{{ monefy( $invoice->subtotal - $invoice->discount) }}</td>
+                    </tr>
                     @endif
                     <tr>
                       <td>VAT Sales:</td>
