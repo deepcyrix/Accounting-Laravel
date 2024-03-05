@@ -96,7 +96,7 @@
                                       <div class="col-4">
                                         <div class="form-floating input-icon mb-1">
                                           <span class="input-icon-addon mt-3" style="width:10px;">
-                                            &#8369;
+                                            {{ getCurrencySymbol() }}
                                             </span>
                                           <input type="text" class="maskedInput form-control lq_budget_amtx" data-hidden-input="lq_budget_amt1" autocomplete="off" value="{{ $lq->budget_amt }}" required/>
                                           <input type="hidden" id="lq_budget_amt1" name="lq_budget_amt" class="lq_budget_amt" />
@@ -139,7 +139,7 @@
                             <td class="col-9 p-1 no-bb">
                               <div class="input-icon">
                                 <span class="input-icon-addon" style="width:10px">
-                                  &#8369;
+                                  {{ getCurrencySymbol() }}
                                 </span>
                                 <input type="number" name="budget_amt" id="budget_amt" class="form-control @error('unit_budget_amtcost') is-invalid @enderror" oninput="checkZero(this)"  placeholder="Budget Amount"
                                 value="{{ $advanceEntry->budget_amt }}" step="0.1">
@@ -185,7 +185,7 @@
 @endsection
 
 @section('modals')
-@include('_partials.modals.repeater-delete') 
+@include('_partials.modals.repeater-delete')
   @include('_partials.modals.confirm', [
     'modalId' => 'modal-remove-repeater-item',
     'modalTitle' => 'You are about to remove this signatory',

@@ -81,6 +81,11 @@ function monefy($value, $symbol = '₱')
     return $symbol . format2Dec($value);
 }
 
+function getCurrencySymbol()
+{
+    return auser()->organization->currency?->symbol ?? '&#8369;';
+}
+
 /**
  * @param string $num
  * @return string

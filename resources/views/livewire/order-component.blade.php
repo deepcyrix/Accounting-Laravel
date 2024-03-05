@@ -78,7 +78,8 @@
                   <td>
                     <div class="input-group">
                       <span class="input-group-text" style="height: 36px; background-color: transparent;">
-                      &#8369;
+                      {{-- &#8369; --}}
+                      {{ getCurrencySymbol() }}
                       </span>
                       <input class="maskedInput form-control input-right-radius"
                       data-hidden-input="unit_cost" placeholder="0.00" required

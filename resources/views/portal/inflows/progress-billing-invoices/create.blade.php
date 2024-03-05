@@ -167,7 +167,7 @@
                     <td>
                       <div class="input-group">
                         <span class="input-group-text" style="height: 36px; background-color: transparent;">
-                          &#8369;
+                          {{ getCurrencySymbol() }}
                         </span>
                         <input class="maskedInput form-control input-right-radius" data-bind='value: $root.projectAmt()' data-hidden-input="projectAmt" value="0.00" readonly />
                         <input type="hidden" id="projectAmt" name="amount"/>
@@ -182,7 +182,7 @@
                     <td>
                       <div class="input-group">
                         <span class="input-group-text" style="height: 36px; background-color: transparent;">
-                          &#8369;
+                          {{ getCurrencySymbol() }}
                         </span>
                         <input class="unitcost maskedInput form-control input-right-radius" data-bind='value: unit_cost, valueUpdate: "input"' readonly/>
                         <input type="hidden" class="unitcost" id="unitCost" name="amount" />
@@ -497,7 +497,7 @@ var ItemLine = function(rootViewModel) {
           url: route('term.amount', id),
         }).then(function (response) {
             self.unit_cost(response.amount);
-          
+
         });
       }
     }

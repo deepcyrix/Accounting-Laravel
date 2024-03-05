@@ -95,7 +95,7 @@
                                       <div class="col-4">
                                         <div class="form-floating input-icon mb-1">
                                           <span class="input-icon-addon mt-3" style="width:10px;">
-                                            &#8369;
+                                            {{ getCurrencySymbol() }}
                                           </span>
                                           <input type="text" class="maskedInput form-control lq_budget_amtx" data-hidden-input="lq_budget_amt1" autocomplete="off" required oninput="checkZero(this)"/>
                                           <input type="hidden" id="lq_budget_amt1" name="lq_budget_amt" class="lq_budget_amt" />
@@ -166,7 +166,7 @@
 @section('modals')
   @include('_partials.modals.repeater-delete', [
     'msg' => 'This could be undone. But adding atleast 1 breakdown entry is required.'
-  ]) 
+  ])
   @include('_partials.modals.confirm', [
     'modalId' => 'modal-remove-repeater-item',
     'modalTitle' => 'You are about to remove this signatory',

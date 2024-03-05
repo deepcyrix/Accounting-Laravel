@@ -217,7 +217,7 @@
                                         </div>
                                         <div class="input-group">
                                           <span class="input-group-text" style="height: 36px; background-color: transparent;">
-                                            &#8369;
+                                            {{ getCurrencySymbol() }}
                                           </span>
                                           <input class="maskedInput form-control expense_item_amt @error('expense_item_amt') is-invalid @enderror input-right-radius" data-hidden-input="prfAmt" placeholder="Amount" step="0.01" value="0.00" required />
                                           <input type="hidden" id="prfAmt" name="expense_item_amt" required />
