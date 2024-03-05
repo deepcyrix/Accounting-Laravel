@@ -36,6 +36,11 @@ class Organization extends Model
         return $this->belongsToMany(Platform::class);
     }
 
+    public function getPrimarySymbol()
+    {
+        return $this->currency?->symbol;
+    }
+
     public function getPrimaryCurrency()
     {
         return $this->currency?->iso_code;
