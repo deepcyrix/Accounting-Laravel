@@ -15,7 +15,7 @@
 @section('header-actions')
   <div class="col-auto ms-auto">
     <div class="btn-list">
-      <a class="ms-1 store-record-approver btn btn-primary" href="javascript:void(0);"
+      <a class="ms-1 store-record-approver btn btn-outline-primary" href="javascript:void(0);"
          data-bs-toggle="modal" data-bs-target="#entity-add-approver">
           <i class="ti ti-plus icon"></i> Add Approver
       </a>
