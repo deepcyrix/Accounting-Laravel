@@ -421,7 +421,7 @@ class CashPositionController extends Controller
     public function sync()
     {
         $accounts = BankAccount::organizationWide()->get();
-        foreach($accounts as $account) {
+        foreach ($accounts as $account) {
             $startTransaction = $account->beginning_entry;
             $latestDate = Carbon::parse($startTransaction->date);
             $currentDate = Carbon::now();
