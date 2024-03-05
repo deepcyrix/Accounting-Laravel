@@ -40,6 +40,8 @@ The Detailed Aging Report offers an in-depth look at each invoice:
 -   **Current / 1-30 Days / 31-60 Days / 61-90 Days / Over 90 Days**: Segmentation of overdue amounts based on how long they have been overdue.
 -   **Total**: The complete amount due from all invoices.
 
+![detail reports](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709615113/Maxima/Reports/AR%20Aging/FireShot_Capture_016_-_Alpha_Corporation_Aging_Report_-_Maxima_-_maxima.deepofficehub.com_myccbx.png)
+
 This detailed section provides a granular view of receivables, allowing businesses to pinpoint exactly which invoices require immediate attention.
 
 ### Per Customer Aging Report
@@ -49,6 +51,8 @@ This detailed section provides a granular view of receivables, allowing business
 -   **31-60 Days:** Indicates invoices that are more significantly overdue, requiring attention.
 -   **61-90 Days:** Highlights more serious overdue payments that may need escalation.
 -   **Over 90 Days:** Represents severely overdue accounts which might be at risk of non-payment.
+
+![per customer report](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709615217/Maxima/Reports/AR%20Aging/FireShot_Capture_017_-_Alpha_Corporation_Aging_Report_-_Maxima_-_maxima.deepofficehub.com_u6bbp0.png)
 
 ### Statement of Account Aging Report
 
@@ -61,6 +65,8 @@ For a specific customer, it provides a detailed statement of account, including:
 -   **Payment Received**
 -   **Outstanding Amount**
 -   **Days Overdue**
+
+![statement of account](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709615405/Maxima/Reports/AR%20Aging/FireShot_Capture_018_-_Alpha_Corporation_Aging_Report_-_Maxima_-_maxima.deepofficehub.com_myt7ri.png)
 
 This detailed view can be used to communicate directly with customers about their specific outstanding invoices.
 
@@ -76,7 +82,9 @@ This detailed view can be used to communicate directly with customers about thei
 ### Generating Customer Statements
 
 -   **Search Functionality**: Utilize the search bar to filter the report by a specific customer for individual account analysis.
+![search filter](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709615586/Maxima/Reports/AR%20Aging/Screenshot_2024-03-05_at_1.12.05_PM_hhpgve.png)
 -   **Generate Statements**: Use the 'Generate' button to create a detailed statement for each customer, which can be sent as a reminder of outstanding balances.
+![generate button](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709615709/Maxima/Reports/AR%20Aging/Screenshot_2024-03-05_at_1.14.29_PM_eqotqv.png)
 
 ### Utilizing Report Data
 -   **Trend Analysis**: Analyze the report to identify patterns in payment behaviors which may indicate the need for revised payment terms or credit policies.
@@ -93,7 +101,9 @@ This detailed view can be used to communicate directly with customers about thei
 ------------------
 
 -   **Print Options**: Utilize the 'Print Document' feature to create a physical copy of the report for meetings or financial reviews.
+![print button](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709616353/Maxima/Reports/AR%20Aging/Screenshot_2024-03-05_at_1.25.18_PM_nqmk0c.png)
 -   **Date Range**: Adjust the date range to review historical data or project future aging based on current invoices.
+![date range](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709616442/Maxima/Reports/AR%20Aging/Screenshot_2024-03-05_at_1.26.37_PM_s76lyx.png)
 
 <a name="sec-5"></a>
 ## Notes
