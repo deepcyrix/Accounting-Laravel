@@ -47,8 +47,8 @@
                     @foreach ($currencies as $currency)
                       @php
                         $selectedPrimary = auser()->organization?->currency_id == $currency->id
-                          || $currency->id == old('currency_id')
-                          || $currency->id == 111 //PHP
+                          ?? $currency->id == old('currency_id')
+                          ?? $currency->id == 111 //PHP
                       @endphp
                       <option value="{{ $currency->id }}" {{ $selectedPrimary? 'selected':'' }}>
                         {{ $currency->iso_code }} {{ $currency->name }}
@@ -66,8 +66,8 @@
                     @foreach ($currencies as $currency)
                       @php
                         $selectedSecondary = auser()->organization?->other_currency_id == $currency->id
-                          || $currency->id == old('other_currency_id')
-                          || $currency->id == 111 //PHP
+                          ?? $currency->id == old('other_currency_id')
+                          ?? $currency->id == 111 //PHP
                       @endphp
                       <option value="{{ $currency->id }}" {{ $selectedSecondary? 'selected':'' }}>
                         {{ $currency->iso_code }} {{ $currency->name }}
