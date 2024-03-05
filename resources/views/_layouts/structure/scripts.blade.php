@@ -285,8 +285,19 @@ Lock Screen Feature Backlog June 08, 2023
   }
 
   function flashAlert(msg, type = 'error') {
-    if(! ['warning', 'info', 'danger', 'error'].includes(type)) {
-      throw new Error(`Type ${type} does not include on approved toast. WARNING, INFO, DANGER, ERROR`);
+    if(! ['success', 'warning', 'info', 'danger', 'error'].includes(type)) {
+      throw new Error(`Type ${type} does not include on approved toast. WARNING, INFO, DANGER, ERROR, SUCCESS`);
+    }
+
+    if(type == 'success') {
+      let alert = document.getElementById("alert-success")
+        alert.classList.remove("d-none", "fade-out"); // Remove both classes
+        document.getElementById("success-msg").innerHTML = msg;
+        setTimeout(function() {
+          alert.classList.add('fade-out');
+        }, 1100);
+
+      return;
     }
 
     if(type == 'error') {
