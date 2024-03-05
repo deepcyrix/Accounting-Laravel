@@ -19,6 +19,7 @@ The ARC Report (Accounts Receivable per Contract Report) within Maxima provides 
 
 1.  To access the ARC Report, navigate to the 'Reports' tab on the main dashboard.
 2.  Select the 'ARC Report' from the dropdown options to open the detailed ARC report view.
+![navigate arc report](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709628828/Maxima/Reports/ARC/Screenshot_2024-03-05_at_4.52.30_PM_kvxrlu.png)
 
 &nbsp;
 &nbsp;
@@ -47,6 +48,8 @@ The report is broken down into several columns for detailed financial tracking:
 -   **Percentage of Completion**: An estimate of how much of the contract has been fulfilled.
 -   **Remarks**: Any notes or comments regarding the receivable.
 -   **Actions**: Quick links to take actions such as editing or viewing more details.
+
+![arc table](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709628913/Maxima/Reports/ARC/Screenshot_2024-03-05_at_4.54.54_PM_hfkeb0.png)
 
 <a name="action"></a>
 ## Actionable Steps
