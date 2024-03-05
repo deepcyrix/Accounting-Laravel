@@ -15,6 +15,10 @@
 @section('header-actions')
   <div class="col-auto ms-auto">
     <div class="btn-list">
+      <a class="ms-1 store-record-approver btn btn-primary" href="javascript:void(0);"
+         data-bs-toggle="modal" data-bs-target="#entity-add-approver">
+          <i class="ti ti-plus icon"></i> Add Approver
+      </a>
       <a class="ms-1 store-record btn btn-primary" href="javascript:void(0);"
          data-bs-toggle="modal" data-bs-target="#entity-add">
           <i class="ti ti-plus icon"></i> New Signatory
@@ -121,7 +125,7 @@
           <div class="mb-3">
             <label class="form-label required">Name</label>
             {{-- <input type="text" class="form-control" name="name" placeholder="Enter name" id="validationName" required> --}}
-            
+
             <select name="name" id="validationName" class="form-select" required>
               <option value="" disabled selected>Select Approver</option>
               @foreach ($approvers as $approver)
@@ -149,7 +153,7 @@
                 (Sample entry: 1, 2, 3)</p>
               "
               data-bs-html="true">?</span>
-            
+
             </label>
             {{-- <small class="form-hint"></small> --}}
             <input type="number" step="1" min="0" class="form-control" name="level" placeholder="Enter level" id="validationLevel">
@@ -162,6 +166,46 @@
           <button id="form-submit-btn" class="btn btn-primary float-end" type="submit">
             SAVE
           </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+<div class="modal modal-right large fade" id="entity-add-approver" tabindex="-1" role="dialog" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="form-title">Add Approver</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form action="{{ route('portal.approvers.store') }}" data-ajax="true" class="needs-validation" novalidate id="approver-form" method="POST" enctype="multipart/form-data">
+        @csrf
+        @method('POST')
+        <div class="modal-body">
+          <div class="mb-3">
+            <div class="d-flex py-1 align-items-center">
+              <div class="flex-fill">
+                <div class="form-label required">Name</div>
+                <input type="text" id="approver-name" name="name" placeholder="enter name.." class="form-control" required/>
+              </div>
+            </div>
+          </div>
+          <div class="mb-3">
+            <div class="d-flex py-1 align-items-center">
+              <div class="flex-fill">
+                <div class="form-label required">Position</div>
+                <input type="text" id="approver-pos" name="position" placeholder="write position.." class="form-control" required/>
+              </div>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Remarks</label>
+            <textarea class="form-control" name="remarks" rows="3" placeholder="Remarks"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+          <button type="submit" id="form-submit-btn" class="btn btn-primary">Save changes</button>
         </div>
       </form>
     </div>
@@ -229,17 +273,57 @@
   });
 </script>
 <script>
-   $("#validationName").select2({
-      dropdownAutoWidth: true,
-      width: '100%',
-      placeholder: "Select Approver",
-      // dropdownParent: $('#modal-create')
-      dropdownParent: $('#validationName').parent()
-    });
-    $('#validationName').on('change',function(){
-      var offcanvas = $('#offcanvas-form');
-      var position = $(this).find(':selected').data('position');
-      offcanvas.find('#validationPosition').val(position);
+  $("#validationName").select2({
+     dropdownAutoWidth: true,
+     width: '100%',
+     placeholder: "Select Approver",
+     // dropdownParent: $('#modal-create')
+     dropdownParent: $('#validationName').parent()
+   });
+   $('#validationName').on('change',function(){
+     var offcanvas = $('#offcanvas-form');
+     var position = $(this).find(':selected').data('position');
+     offcanvas.find('#validationPosition').val(position);
+   })
+   function appendOption(val) {
+     $('#validationName').append(val).trigger('change');
+   }
+</script>
+
+<script>
+  $(document).on('click', '.store-record-approver', function () {
+    $('#approver-form')[0].reset();
+  })
+
+  $(document).on('submit', '#approver-form', function (event) {
+    var e = $('#approver-form')[0]
+    event.preventDefault();
+    if (e.checkValidity() === false) {
+      return;
+    }
+
+    var form = new FormData(e);
+    console.log(form.get('name'));
+    $.ajax({
+      url: $('#approver-form').attr('action'),
+      type: 'POST',
+      data: form,
+      processData: false,
+      contentType: false,
+      success: (response) => {
+        $('#entity-add-approver').modal('hide');
+
+        appendOption(`<option value="${form.get('name')}" data-position="${form.get('position')}">${form.get('name')}</option>"`)
+
+        let alert = document.getElementById("alert-success")
+        alert.classList.remove("d-none", "fade-out"); // Remove both classes
+        document.getElementById("success-msg").innerHTML = response.message;
+        setTimeout(function() {
+          alert.classList.add('fade-out');
+        }, 1100);
+      }
     })
+  });
+
 </script>
 @endsection
