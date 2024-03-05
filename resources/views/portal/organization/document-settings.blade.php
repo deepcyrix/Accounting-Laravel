@@ -15,10 +15,12 @@
 @section('header-actions')
   <div class="col-auto ms-auto">
     <div class="btn-list">
+      @can('create approvers')
       <a class="ms-1 store-record-approver btn btn-outline-primary" href="javascript:void(0);"
          data-bs-toggle="modal" data-bs-target="#entity-add-approver">
           <i class="ti ti-plus icon"></i> Add Approver
       </a>
+      @endcan
       <a class="ms-1 store-record btn btn-primary" href="javascript:void(0);"
          data-bs-toggle="modal" data-bs-target="#entity-add">
           <i class="ti ti-plus icon"></i> New Signatory
@@ -171,7 +173,9 @@
     </div>
   </div>
 </div>
-<div class="modal modal-right large fade" id="entity-add-approver" tabindex="-1" role="dialog" aria-hidden="true">
+
+@can('create approvers')
+<div class="modal modal-right fade" id="entity-add-approver" tabindex="-1" role="dialog" aria-hidden="true">
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
@@ -211,6 +215,7 @@
     </div>
   </div>
 </div>
+@endcan
 @endsection
 
 @section('vendor-scripts')
