@@ -19,7 +19,7 @@
           <td>{{ $category->name }}</td>
           <td>{{ $category->slug }}</td>
           <td>{{ $category->parent?->name ?? '-' }}</td>
-          <td class="text-center">{{ $category->created_at?->diffForHumans() }}</td>
+          <td class="text-center">{{ date('M j, Y H:m A', strtotime($category->created_at)) }}</td>
           <td class="text-center">
             <span class="text-nowrap">
               <a class="me-1 update-record" data-id="{{ $category->id }}" data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>

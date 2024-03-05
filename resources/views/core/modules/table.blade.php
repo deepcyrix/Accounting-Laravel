@@ -17,7 +17,7 @@
           </td>
           <td>{{ $module->name }}</td>
           <td>{{ ucfirst($module->type) }}</td>
-          <td class="text-center">{{ $module->created_at?->diffForHumans() }}</td>
+          <td class="text-center">{{ date('M j, Y H:m A', strtotime($module->created_at)) }}</td>
           <td class="text-center">
             <span class="text-nowrap">
               <a class="me-1 update-record" data-id="{{ $module->id }}" data-bs-toggle="offcanvas" href="#add-module" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>

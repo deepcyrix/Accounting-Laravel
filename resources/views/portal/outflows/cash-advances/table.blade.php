@@ -85,7 +85,7 @@
           <td>
             {{ date('M d, Y', strtotime($advanceEntry->request_date)) }}
           </td>
-          <td class="text-center">{{ $advanceEntry->created_at?->diffForHumans() }}</td>
+          <td class="text-center">{{ date('M j, Y H:m A', strtotime($advanceEntry->created_at)) }}</td>
           <td class="text-center">{{ $advanceEntry->creator_id == auser()->id? 'You': $advanceEntry->creator?->full_name }}</td>
           <td class="text-center">
             @if(!$advanceEntry->deleted_at)
