@@ -41,7 +41,7 @@
               @method('PATCH')
               <div class="row px-3">
                 <div class="col-6 form-group mb-2">
-                  <div class="form-label">Primary Currency: </div>
+                  <div class="form-label required">Primary Currency</div>
                   <select class="form-select" name="currency_id" id="currency_id" @cannot('update organizations') disabled @endcannot>
                     <option selected disabled>Select Primary Currency</option>
                     @foreach ($currencies as $currency)
@@ -60,7 +60,7 @@
                   ])
                 </div>
                 <div class="col-6 form-group mb-2">
-                  <div class="form-label">Secondary Currency: </div>
+                  <div class="form-label">Secondary Currency</div>
                   <select class="form-select" name="other_currency_id" id="secondary_currency_id" @cannot('update organizations') disabled @endcannot>
                     <option selected disabled>Select Secondary Currency</option>
                     @foreach ($currencies as $currency)
@@ -76,6 +76,44 @@
                   </select>
                   @include('_partials.validation', [
                     'invalid' => 'Select Secondary Currency'
+                  ])
+                </div>
+                <div class="col-6 form-group mb-2">
+                  <div class="form-label">Third Currency</div>
+                  <select class="form-select" name="third_currency_id" id="third_currency_id" @cannot('update organizations') disabled @endcannot>
+                    <option selected disabled>Select Third Currency</option>
+                    @foreach ($currencies as $currency)
+                      @php
+                        $selectedPrimary = auser()->organization?->third_currency_id == $currency->id
+                          ?? $currency->id == old('third_currency_id')
+                          ?? $currency->id == 111 //PHP
+                      @endphp
+                      <option value="{{ $currency->id }}" {{ $selectedPrimary? 'selected':'' }}>
+                        {{ $currency->iso_code }} {{ $currency->name }}
+                      </option>
+                    @endforeach
+                  </select>
+                  @include('_partials.validation', [
+                    'invalid' => 'Select Third Currency'
+                  ])
+                </div>
+                <div class="col-6 form-group mb-2">
+                  <div class="form-label">Fourth Currency</div>
+                  <select class="form-select" name="fourth_currency_id" id="fourth_currency_id" @cannot('update organizations') disabled @endcannot>
+                    <option selected disabled>Select Fourth Currency</option>
+                    @foreach ($currencies as $currency)
+                      @php
+                        $selectedPrimary = auser()->organization?->fourth_currency_id == $currency->id
+                          ?? $currency->id == old('fourth_currency_id')
+                          ?? $currency->id == 111 //PHP
+                      @endphp
+                      <option value="{{ $currency->id }}" {{ $selectedPrimary? 'selected':'' }}>
+                        {{ $currency->iso_code }} {{ $currency->name }}
+                      </option>
+                    @endforeach
+                  </select>
+                  @include('_partials.validation', [
+                    'invalid' => 'Select Fourth Currency'
                   ])
                 </div>
               </div>
@@ -113,6 +151,16 @@
     dropdownAutoWidth: true,
     width: '100%',
     placeholder: "Select secondary currency",
+  });
+  $("#third_currency_id").select2({
+    dropdownAutoWidth: true,
+    width: '100%',
+    placeholder: "Select third currency",
+  });
+  $("#fourth_currency_id").select2({
+    dropdownAutoWidth: true,
+    width: '100%',
+    placeholder: "Select fourth currency",
   });
 </script>
 @endsection
