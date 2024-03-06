@@ -1,85 +1,27 @@
-rules:
-  # Rule for PHP files
-  - name: PHP Files
-    if:
-      - contains(app, '*.php')
-    then:
-      - laravel
-      - php
-
-  # Rule for Blade templates
-  - name: Blade Templates
-    if:
-      - contains(resources/views, '*.blade.php')
-    then:
-      - laravel
-      - blade
-
-  - name: Files with 'table' in the name
-    if:
-      - contains(resources/views, 'table')
-    then:
-      - module-table
-
-  # Rule for JavaScript files
-  - name: JavaScript Files
-    if:
-      - contains(public/js, '*.js')
-    then:
-      - javascript
-
-  # Rule for CSS files
-  - name: CSS Files
-    if:
-      - contains(public/css, '*.css')
-    then:
-      - css
-
-  # Rule for documentation files
-  - name: Documentation Files
-    if:
-      - contains(resources/docs, '*.md')
-    then:
-      - documentation
-
-# Rule for PHP files
-laravel:
-  - name: PHP Files
-    if:
-      - contains(app, '*.php')
-      - contains(resources/views, '*.blade.php')
-    then:
-      - laravel
-      - php
 php:
-  - name: PHP Files
-    if:
-      - contains(app, '*.php')
-    then:
-      - laravel
-      - php
-module-table:
-  - name: Files with 'table' in the name
-    if:
-      - contains(resources/views, 'table')
-    then:
-      - module-table
-javascript:
-  - name: JavaScript Files
-    if:
-      - contains(public/js, '*.js')
-    then:
-      - javascript
-css:
-  - name: CSS Files
-    if:
-      - contains(public/css, '*.css')
-    then:
-      - css
-documentation:
-  - name: Documentation Files
-    if:
-      - contains(resources/docs, '*.md')
-    then:
-      - documentation
+- changed-files:
+  - any-glob-to-any-file: '*/.php'
 
+javascript:
+- changed-files:
+  - any-glob-to-any-file: '*/.js'
+
+module-table:
+- changed-files:
+  - any-glob-to-any-file: '**/table.blade.php'
+
+laravel:
+- changed-files:
+  - any-glob-to-any-file: '*/.php'
+
+blade:
+- changed-files:
+  - any-glob-to-any-file: '*/.blade.php'
+
+css:
+- changed-files:
+  - any-glob-to-any-file: '*/.css'
+
+documentation:
+- changed-files:
+  - any-glob-to-any-file: '*/.md'
