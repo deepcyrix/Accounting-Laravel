@@ -10,10 +10,6 @@ module-table:
   - changed-files:
       - any-glob-to-any-file: '**/table.blade.php'
 
-laravel:
-  - changed-files:
-      - any-glob-to-any-file: '**/*.php'
-
 blade:
   - changed-files:
       - any-glob-to-any-file: '**/*.blade.php'
@@ -21,6 +17,10 @@ blade:
 css:
   - changed-files:
       - any-glob-to-any-file: '**/*.css'
+
+database:
+  - changed-files:
+      - any-glob-to-any-file: '**/database/*.php'
 
 documentation:
   - changed-files:
