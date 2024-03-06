@@ -85,7 +85,7 @@
           <td>
             {{ $advanceEntry->project?->name ?? '-' }}
           </td>
-          <td class="text-center">{{ date('M j, Y H:m A', strtotime($advanceEntry->created_at)) }}</td>
+          <td class="text-center">{{ date('M j, Y h:m A', strtotime($advanceEntry->created_at)) }}</td>
           <td class="text-center">{{ $advanceEntry->creator_id == auser()->id? 'You': $advanceEntry->creator->full_name }}</td>
           <td class="text-end">
             @if(!$advanceEntry->deleted_at)

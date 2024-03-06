@@ -88,7 +88,7 @@
             @endif
             <td>{{ $item->vat_input }}</td>
             <td>{{ $item->vat_output }}</td>
-            <td>{{ date('M j, Y H:m A', strtotime($item->created_at)) }}</td>
+            <td>{{ date('M j, Y h:m A', strtotime($item->created_at)) }}</td>
             <td>{{ $item->creator_id == auser()->id ? 'You' : $item->creator?->full_name }}</td>
             <td>
               @can('update fund-transactions')

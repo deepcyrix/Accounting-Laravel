@@ -51,7 +51,7 @@
               <i class="ti ti-address-book"></i>
             </a>
           </td>
-          <td class="text-center">{{ date('M j, Y H:m A', strtotime($record->created_at)) }}</td>
+          <td class="text-center">{{ date('M j, Y h:m A', strtotime($record->created_at)) }}</td>
           <td class="text-center">
             <span class="text-nowrap">
               @can('update vendors')

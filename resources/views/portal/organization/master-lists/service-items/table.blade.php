@@ -37,7 +37,7 @@
           <td>{{ $item->vat_type }}</td>
           {{-- <td>{{ $item->availability }}</td> --}}
           <td>{{ $item->description }}</td>
-          <td class="text-center">{{ date('M j, Y H:m A', strtotime($item->created_at)) }}</td>
+          <td class="text-center">{{ date('M j, Y h:m A', strtotime($item->created_at)) }}</td>
           <td class="text-center">
             <span class="text-nowrap">
               @can('update service-items')

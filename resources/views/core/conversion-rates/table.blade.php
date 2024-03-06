@@ -19,7 +19,7 @@
           <td>{{ date('M j, Y', strtotime($rate->date)) }}</td>
           <td class="text-end">{{ decimy($rate->amount) }}</td>
           <td>{{ $rate->remarks }}</td>
-          <td class="text-center">{{ date('M j, Y H:m A', strtotime($rate->created_at)) }}</td>
+          <td class="text-center">{{ date('M j, Y h:m A', strtotime($rate->created_at)) }}</td>
           <td class="text-center">
             <span class="text-nowrap">
               <a class="me-1 update-record" data-id="{{ $rate->id }}" data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>

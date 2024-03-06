@@ -55,7 +55,7 @@
           <td class="text-center">
             {{  date('M d, Y', strtotime($jo->date))  }}
           </td>
-          <td class="text-center">{{ date('M j, Y H:m A', strtotime($jo->created_at)) }}</td>
+          <td class="text-center">{{ date('M j, Y h:m A', strtotime($jo->created_at)) }}</td>
           <td class="text-center">
             @if(!$jo->deleted_at)
             <!-- Start of Index Actions -->

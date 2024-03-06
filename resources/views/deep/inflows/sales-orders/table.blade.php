@@ -51,7 +51,7 @@
           <td class="text-center">
             {{  date('M d, Y', strtotime($order->date))  }}
           </td>
-          <td class="text-center">{{ date('M j, Y H:m A', strtotime($order->created_at)) }}</td>
+          <td class="text-center">{{ date('M j, Y h:m A', strtotime($order->created_at)) }}</td>
           <td class="text-center">
             @if(!$order->deleted_at)
             <!-- Start of Index Actions -->

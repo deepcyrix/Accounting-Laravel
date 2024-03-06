@@ -66,7 +66,7 @@
           <td>
             {{ date('M d, Y', strtotime($item->received_date)) }}
           </td>
-          <td class="text-center">{{ date('M j, Y H:m A', strtotime($item->created_at)) }}</td>
+          <td class="text-center">{{ date('M j, Y h:m A', strtotime($item->created_at)) }}</td>
           <td class="text-center">{{ $item->creator_id == auser()->id ? 'You' : $item->creator?->full_name }}</td>
           <td class="text-center">
             @if(!$item->deleted_at)

@@ -31,7 +31,7 @@
           <td>{{ $signatory->title }}</td>
           <td>{{ $signatory->position }}</td>
           <td>{{ $signatory->level }}</td>
-          <td class="text-center">{{ date('M j, Y H:m A', strtotime($signatory->created_at)) }}</td>
+          <td class="text-center">{{ date('M j, Y h:m A', strtotime($signatory->created_at)) }}</td>
           <td class="text-center">
             <span class="text-nowrap">
               <a class="me-1 update-record" data-id="{{ $signatory->id }}" data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>

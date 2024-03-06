@@ -63,7 +63,7 @@
             -
             @endif
           </td>
-          <td class="text-center">{{ date('M j, Y H:m A', strtotime($chv->created_at)) }}</td>
+          <td class="text-center">{{ date('M j, Y h:m A', strtotime($chv->created_at)) }}</td>
           <td class="text-center">
             {{ $chv->creator_id == auser()->id? 'You': $chv->creator?->full_name }}
           </td>
