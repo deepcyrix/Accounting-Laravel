@@ -36,7 +36,8 @@ class InvoiceItem extends Model
         return $this->belongsTo(Invoice::class);
     }
 
-    public function moneyable() {
+    public function moneyable()
+    {
         return $this->morphOne(Money::class, 'moneyable');
     }
 

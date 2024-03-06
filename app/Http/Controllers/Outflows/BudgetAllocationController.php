@@ -253,6 +253,7 @@ class BudgetAllocationController extends Controller
                     break;
             }
             DB::commit();
+
             return redirect()
                 ->route($this->getReturnPath('index'))
                 ->withSuccess("$this->ucModuleSingle entries created!");

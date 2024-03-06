@@ -38,7 +38,8 @@ class ProjectLiquidation extends Model
         // 'date' => 'date',
     ];
 
-    public function moneyable() {
+    public function moneyable()
+    {
         return $this->morphOne(Money::class, 'moneyable');
     }
 

@@ -22,7 +22,8 @@ class AllocationItem extends Model
         'approx_amt',
     ];
 
-    public function moneyable() {
+    public function moneyable()
+    {
         return $this->morphOne(Money::class, 'moneyable');
     }
 

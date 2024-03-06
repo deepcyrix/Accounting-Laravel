@@ -104,7 +104,8 @@ class OtherInflow extends Model
         return $this->total_expected_amt;
     }
 
-    public function moneyable() {
+    public function moneyable()
+    {
         return $this->morphOne(Money::class, 'moneyable');
     }
 
