@@ -4,6 +4,7 @@ namespace App\Models\Inflows;
 
 use App\Models\Customer;
 use App\Models\MediaFile;
+use App\Models\Money;
 use App\Models\Organization;
 use App\Models\Project;
 use App\Models\Scopes\Searchable;
@@ -64,6 +65,10 @@ class SalesOrder extends Model
         'date' => 'date',
         'uploaded_date' => 'datetime',
     ];
+
+    public function moneyable() {
+        return $this->morphOne(Money::class, 'moneyable');
+    }
 
     public function hasFormFile()
     {

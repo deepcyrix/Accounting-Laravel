@@ -137,6 +137,7 @@ class BaseOrderController extends Controller
             $order = new SalesOrder();
             $order->category = $this->getCategory();
             $this->storeOrder($order, $request);
+            createMoneyable($order);
             DB::commit();
 
             return redirect()

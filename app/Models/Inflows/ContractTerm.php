@@ -2,6 +2,7 @@
 
 namespace App\Models\Inflows;
 
+use App\Models\Money;
 use App\Models\Project;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -19,6 +20,10 @@ class ContractTerm extends Model
         'term',
         'target_date',
     ];
+
+    public function moneyable() {
+        return $this->morphOne(Money::class, 'moneyable');
+    }
 
     public function project()
     {

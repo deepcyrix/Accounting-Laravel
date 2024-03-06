@@ -2,6 +2,7 @@
 
 namespace App\Models\Inflows;
 
+use App\Models\Money;
 use App\Models\Scopes\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -26,6 +27,10 @@ class SalesOrderItem extends Model
     protected $searchableFields = ['*'];
 
     protected $table = 'sales_order_items';
+
+    public function moneyable() {
+        return $this->morphOne(Money::class, 'moneyable');
+    }
 
     public function salesOrder()
     {
