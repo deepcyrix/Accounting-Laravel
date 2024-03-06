@@ -7,7 +7,7 @@
         <div class="row align-items-center">
           <div class="col text-center">
             <div class="subheader">{{ ucfirst($status['status']) }}</div>
-            <div class="fw-bold fs-2"><i class="ti ti-cash me-1"></i>{{ monefy($status['total_ewt_amount']) }}</div> 
+            <div class="fw-bold fs-2"><i class="ti ti-cash me-1"></i>{{ monefy($status['total_ewt_amount'], getCurrencySymbol()) }}</div>
           </div>
         </div>
       </div>

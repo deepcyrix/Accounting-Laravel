@@ -440,7 +440,7 @@
         case "{{ $ca->id }}":
           $('#requestor_readonly_span').text("{{ $ca->requestor }}");
           $('#purpose_readonly_span').text("{{ $ca->purpose }}");
-          $('#budget-total-amt-double').text("{{ monefy($ca->budget_amt) }}");
+          $('#budget-total-amt-double').text("{{ monefy($ca->budget_amt, getDocSymbol($ca)) }}");
 
           var mapLiquidations = {!! $ca->liquidations->toJson() !!};
           var msx = '';
@@ -463,7 +463,7 @@
           $('#project_readonly_span').html("{{ $pca->project?->name }}/<strong>{{ $organization->name }}</strong>");
           $('#requestor_readonly_span').text("{{ $pca->requestor }}");
           $('#purpose_readonly_span').text("{{ $pca->purpose }}");
-          $('#budget-total-amt-double').text("{{ monefy($pca->budget_amt) }}");
+          $('#budget-total-amt-double').text("{{ monefy($pca->budget_amt, getDocSymbol($pca)) }}");
 
           var mapLiquidations = {!! $pca->liquidations->toJson() !!};
           var msx = '';
