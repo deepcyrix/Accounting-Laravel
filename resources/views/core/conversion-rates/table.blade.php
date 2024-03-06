@@ -5,10 +5,10 @@
         <tr>
           <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
           <th class="dtheader">Date</th>
-          <th class="dtheader text-end">Amount</th>
+          <th class="dtheader">Conversion Amount</th>
           <th class="dtheader">Remarks</th>
-          <th class="dtheader text-center">Created At</th>
-          <th class="dtheader text-center">Actions</th>
+          <th class="dtheader">Created At</th>
+          <th class="dtheader text-end">Actions</th>
         </tr>
       </thead>
       <tbody id="entitybody">
@@ -17,10 +17,12 @@
           <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $rate->id }}">
           </td>
           <td>{{ date('M j, Y', strtotime($rate->date)) }}</td>
-          <td class="text-end">{{ decimy($rate->amount) }}</td>
+          <td>
+            1 {{ $rate->targetCurrency->iso_code }} = {{ $rate->baseCurrency->iso_code }} {{ accting_format($rate->amount) }}
+          </td>
           <td>{{ $rate->remarks }}</td>
-          <td class="text-center">{{ date('M j, Y h:m A', strtotime($rate->created_at)) }}</td>
-          <td class="text-center">
+          <td>{{ $rate->created_at? date('M j, Y h:m A', strtotime($rate->created_at)):'-' }}</td>
+          <td class="text-end">
             <span class="text-nowrap">
               <a class="me-1 update-record" data-id="{{ $rate->id }}" data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
               </a>

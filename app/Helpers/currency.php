@@ -83,7 +83,7 @@ function monefy($value, $symbol = '₱')
 
 function getCurrencySymbol()
 {
-    return auser()->organization->currency?->symbol ?? '&#8369;';
+    return auser()->organization->currency?->symbol ?? '₱';
 }
 
 /**
