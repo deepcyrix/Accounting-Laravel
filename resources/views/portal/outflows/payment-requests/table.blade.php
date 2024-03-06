@@ -16,7 +16,7 @@
           <th class="dtheader">Project</th>
           <th class="dtheader">@sortablelink('created_at', 'Created At')</th>
           <th class="dtheader text-center">@sortablelink('creator_id', 'Created By')</th>
-          <th class="dtheader text-center">Actions</th>
+          <th class="dtheader text-end">Actions</th>
         </tr>
       </thead>
       <tbody id="entitybody">
@@ -119,7 +119,7 @@
           <td class="text-center">
             {{ $pr->creator_id == auser()->id? 'You': $pr->creator?->full_name }}
           </td>
-          <td class="text-center">
+          <td class="text-end">
             @if(!$pr->deleted_at)
               <span class="text-nowrap">
                 @if($pr->status == 'Draft')

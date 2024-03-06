@@ -13,7 +13,7 @@
           <th class="dtheader">PRFID</th>
           <th class="dtheader">@sortablelink('created_at', 'Created At')</th>
           <th class="dtheader text-center">Created By</th>
-          <th class="dtheader text-center">Actions</th>
+          <th class="dtheader text-end">Actions</th>
         </tr>
       </thead>
       <tbody id="entitybody">
@@ -71,7 +71,7 @@
           <td class="text-center">
             {{ $chv->creator_id == auser()->id? 'You': $chv->creator?->full_name }}
           </td>
-          <td class="text-center">
+          <td class="text-end">
             @if(!$chv->deleted_at)
             <span class="text-nowrap">
                 @if($chv->status == 'draft')

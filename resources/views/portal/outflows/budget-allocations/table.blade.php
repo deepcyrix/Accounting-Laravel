@@ -17,7 +17,7 @@
           <th class="dtheader">@sortablelink('total_amt','Total Breakdown')</th>
           <th class="dtheader">Created At</th>
           <th class="dtheader text-center">Created By</th>
-          <th class="dtheader text-center">Actions</th>
+          <th class="dtheader text-end">Actions</th>
         </tr>
       </thead>
       <tbody id="entitybody">
@@ -83,7 +83,7 @@
           <td class="text-center">
             {{ $record->creator_id == auser()->id? 'You': $record->creator?->full_name }}
           </td>
-          <td class="text-center">
+          <td class="text-end">
             @if(!$record->deleted_at)
             <!-- Start of Index Actions -->
             <span class="text-nowrap">

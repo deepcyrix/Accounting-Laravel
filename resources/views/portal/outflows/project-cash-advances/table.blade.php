@@ -17,7 +17,7 @@
           <th class="dtheader">Project</th>
           <th class="dtheader text-center">@sortablelink('created_at', 'Created At')</th>
           <th class="dtheader text-center">@sortablelink('creator_id', 'Created By')</th>
-          <th class="dtheader text-center">Actions</th>
+          <th class="dtheader text-end">Actions</th>
         </tr>
       </thead>
       <tbody id="entitybody">
@@ -94,7 +94,7 @@
           </td>
           <td class="text-center">{{ date('M j, Y h:m A', strtotime($advanceEntry->created_at)) }}</td>
           <td class="text-center">{{ $advanceEntry->creator_id == auser()->id? 'You': $advanceEntry->creator->full_name }}</td>
-          <td class="text-center">
+          <td class="text-end">
             @if(!$advanceEntry->deleted_at)
               <span class="text-nowrap">
                 @if($advanceEntry->status == 'draft')
