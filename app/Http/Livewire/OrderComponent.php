@@ -7,6 +7,7 @@ use Livewire\Component;
 
 class OrderComponent extends Component
 {
+    protected $listeners = ['removeItem'=> 'removeItem'];
     public array $itemArray = [];
     public array $breakArray = [];
 
