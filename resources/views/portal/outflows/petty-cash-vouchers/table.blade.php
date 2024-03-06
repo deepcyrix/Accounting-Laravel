@@ -67,7 +67,7 @@
             -
             @endif
           </td>
-          <td class="text-center">{{ date('M j, Y h:m A', strtotime($pcv->created_at)) }}</td>
+          <td>{{ date('M j, Y h:m A', strtotime($pcv->created_at)) }}</td>
           <td class="text-center">
             {{ $pcv->creator_id == auser()->id? 'You': $pcv->creator?->full_name }}
           </td>
