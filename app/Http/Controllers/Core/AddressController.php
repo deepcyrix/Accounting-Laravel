@@ -15,6 +15,7 @@ use Illuminate\Http\Request;
 
 class AddressController extends Controller
 {
+    //will redirect to index.php
     public function index(Request $request)
     {
         $this->authorize('view-any', Address::class);
