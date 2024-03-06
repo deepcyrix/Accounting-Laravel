@@ -170,7 +170,8 @@
                         <span class="input-group-text" style="height: 36px; background-color: transparent;">
                           {{ getCurrencySymbol() }}
                         </span>
-                        <input type="number" data-bind='value: $root.projectAmt()' class="form-control money-format input-right-radius" pattern="^\$\d{1,3}(,\d{3})*(\.\d+)?$" data-type='currency' placeholder="Project Amount" value="0.00" step="0.1" readonly>
+                        <input class="maskedInput form-control input-right-radius" data-bind='value: $root.projectAmtDisc(), valueUpdate: "input"' data-hidden-input="projectAmt" value="0.00" readonly />
+                        <input type="hidden" id="projectAmt" name="amount" data-bind='value: $root.projectAmt(), valueUpdate: "input"'/>
                       </div>
                     </td>
                     <td>
@@ -189,7 +190,9 @@
                         <span class="input-group-text" style="height: 36px; background-color: transparent;">
                           {{ getCurrencySymbol() }}
                         </span>
-                        <input type="text" data-bind='value: unit_cost, valueUpdate: "afterkeydown"' data-type='currency' class="form-control maskedInput money-format unitcost input-right-radius" placeholder="Unit Cost" value="0.00" step="0.1" readonly>
+                        {{-- <input type="text" data-bind='value: unit_cost, valueUpdate: "afterkeydown"' data-type='currency' class="form-control maskedInput money-format unitcost input-right-radius" placeholder="Unit Cost" value="0.00" step="0.1" readonly> --}}
+                        <input class="unitcost maskedInput form-control input-right-radius" data-bind='value: unit_cost_dis, valueUpdate: "input"' readonly/>
+                        <input type="hidden" class="unitcost" id="unitCost" name="amount" data-bind='value: unit_cost, valueUpdate: "input"'/>
                         @include('_partials.validation', [
                             'invalid' => 'Enter Amount',
                         ])
@@ -296,7 +299,8 @@
                       <span style="border-bottom-style: double;" class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency($root.lessEwt())'></span>
                     </div>
                     <div class="d-flex justify-content-between mb-3">
-                      <input type="hidden" name="project_amt" id="project_amt" data-bind='value: projectAmt' required>
+                      <input type="hidden" name="project_amt" class="project_amt" id="project_amt" data-bind='value: projectAmt' required>
+                      <input type="hidden" name="project_amt" class="project_amt" id="project_amt" data-bind='value: projectAmtDisc' required>
                       <input type="hidden" name="total_lewt" data-bind='value: amtDueTotal()' required>
                       <span class="w-px-100"><strong>Total Amount Due For Withholding Tax Agent</strong></span>
                       <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(amtDueTotal())'></span>
@@ -367,6 +371,7 @@
 @section('page-scripts')
 @include('_partials.jshelpers.strings')
 @include('_partials.validation-js')
+@include('_partials.amount-masking-js')
 @include('_partials.amount-masking-repeater-js')
 @include('_partials.signatories.create-page-js', [
   'module' => 'progress-billing-invoices'
@@ -451,6 +456,7 @@
     });
     self.quantity = ko.observable(invItem ? invItem.contract_term.percentage : 1);
     self.unit_cost = ko.observable(0);
+    self.unit_cost_dis = ko.observable(0);
     self.percentage = ko.observable();
     self.percentage.subscribe(function(id){
       if(id){
@@ -466,14 +472,22 @@
           flashAlert('This item is already selected in another row.', 'warning');
           self.percentage(null); // Clear the selected item
           $.each(rootViewModel.lines(), function() { this.unit_cost(0)});
+          $.each(rootViewModel.lines(), function() { this.unit_cost_dis(0)});
           $.each(rootViewModel.lines(), function() { this.percentage(null)});
         } else {
           $.ajax({
             type: 'GET',
             url: route('term.amount', id),
-          }).then(function (response) {
+          // }).then(function (response) {
+          //   self.quantity(response.percentage);
+          //   self.unit_cost(response.amount);
+          // });
+        }).then(function (response) {
             self.quantity(response.percentage);
             self.unit_cost(response.amount);
+            var parts = response.amount.toString().split('.');
+            parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+            self.unit_cost_dis(parts.join('.'));
           });
         }
       }
@@ -590,6 +604,11 @@
   var ItemTotal = function() {
     var self = this;
     self.projectAmt = ko.observable(0);
+    self.projectAmtDisc = ko.pureComputed(function(){
+      var parts = self.projectAmt().toString().split('.');
+      parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+      return parts.join('.');
+    });
     self.flashAlert = function (msg, type = 'error') { flashAlert(msg, type) };
     self.flashAlertZero = function () { flashAlert('Invalid, amount should be greater than zero.') };
     var inv_items = @json($invoice->invoiceItems);
@@ -821,6 +840,7 @@
       var proj_id = $('#project-select').val();
       termPopulate(proj_id);
       $.each(self.lines(), function() { this.unit_cost(0)});
+      $.each(self.lines(), function() { this.unit_cost_dis(0)});
       $.each(self.lines(), function() { this.percentage(null)});
     }
   };

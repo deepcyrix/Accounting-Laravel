@@ -169,8 +169,8 @@
                         <span class="input-group-text" style="height: 36px; background-color: transparent;">
                           {{ getCurrencySymbol() }}
                         </span>
-                        <input class="maskedInput form-control input-right-radius" data-bind='value: $root.projectAmt()' data-hidden-input="projectAmt" value="0.00" readonly />
-                        <input type="hidden" id="projectAmt" name="amount"/>
+                        <input class="maskedInput form-control input-right-radius" data-bind='value: $root.projectAmtDisc(), valueUpdate: "input"' data-hidden-input="projectAmt" value="0.00" readonly />
+                        <input type="hidden" id="projectAmt" name="amount" data-bind='value: $root.projectAmt(), valueUpdate: "input"'/>
                       </div>
                     </td>
                     <td>
@@ -295,7 +295,8 @@
                       <span style="border-bottom-style: double;" class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency($root.lessEwt())'></span>
                     </div>
                     <div class="d-flex justify-content-between mb-3">
-                      <input type="hidden" name="project_amt" id="project_amt" data-bind='value: projectAmt' required>
+                      <input type="hidden" name="project_amt" class="project_amt" id="project_amt" data-bind='value: projectAmt' required>
+                      <input type="hidden" name="project_amt" class="project_amt" id="project_amt" data-bind='value: projectAmtDisc' required>
                       <input type="hidden" name="total_lewt" data-bind='value: amtDueTotal()' required>
                       <span class="w-px-100"><strong>Total Amount Due For Withholding Tax Agent</strong></span>
                       <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(amtDueTotal())'></span>
@@ -495,6 +496,7 @@ var ItemLine = function(rootViewModel) {
         flashAlert('This item is already selected in another row.', 'warning');
         self.percentage(null); // Clear the selected item
         $.each(rootViewModel.lines(), function() { this.unit_cost(0)});
+        $.each(rootViewModel.lines(), function() { this.unit_cost_dis(0)});
         $.each(rootViewModel.lines(), function() { this.percentage(null)});
       } else {
         $.ajax({
@@ -615,6 +617,11 @@ var ItemTotal = function() {
   self.flashAlert = function (msg, type = 'error') { flashAlert(msg, type) };
   self.flashAlertZero = function () { flashAlert('Invalid, amount should be greater than zero.') };
   self.projectAmt = ko.observable(0.00);
+  self.projectAmtDisc = ko.pureComputed(function(){
+    var parts = self.projectAmt().toString().split('.');
+    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return parts.join('.');
+  });
   self.invItems = ko.observable();
   self.invStatus = ko.observable();
   self.atcPercent = ko.observable();
