@@ -187,7 +187,7 @@
             <input type="text" name="credit" id="credit-inp" class="form-control" readonly>
           </p> -->
           <button id="form-submit-btn" class="btn btn-primary float-end" type="submit">
-            SAVE
+            Save
           </button>
         </div>
         </form>

@@ -71,7 +71,7 @@
     </div>
     <div class="offcanvas-footer">
       <button id="form-submit-btn" class="btn btn-primary float-end" type="submit">
-        SAVE
+        Save
       </button>
     </div>
   </form>

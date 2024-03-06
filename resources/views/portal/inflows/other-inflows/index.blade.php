@@ -189,7 +189,7 @@
 
         offcanvas.find('input[name="range_date"]').val(formattedStartDate + ' - ' + formattedEndDate);
       }
-      offcanvas.find('#form-submit-btn').text('UPDATE');
+      offcanvas.find('#form-submit-btn').text('Update');
     });
   });
 </script>

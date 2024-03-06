@@ -375,7 +375,7 @@
       modal.find('#service-amount').val(data.amount);
       modal.find('#service-kind').val(data.kind);
       modal.find('#service-vat-type').val(data.vat_type);
-      modal.find('#form-submit-btn').text('UPDATE');
+      modal.find('#form-submit-btn').text('Update');
     });
   });
 </script>
@@ -434,7 +434,7 @@
       modal.find('#service-amountx').val(data.service_item.amount);
       modal.find('#service-kind').val(data.service_item.kind);
       modal.find('#service-vat-type').val(data.service_item.vat_type);
-      modal.find('#form-submit-btn').text('UPDATE');
+      modal.find('#form-submit-btn').text('Update');
 
       var repeaterItems = data.service_breakdown;
 

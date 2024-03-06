@@ -98,7 +98,7 @@
     </div>
     <div class="offcanvas-footer">
       <button id="form-submit-btn" class="btn btn-primary float-end" type="submit">
-        SAVE
+        Save
       </button>
     </div>
   </form>
@@ -157,7 +157,7 @@
       offcanvas.find('#custodian_email').val(data.email);
       offcanvas.find('#custodian_contactm').val(data.contact_num);
       offcanvas.find('#custodian_contactt').val(data.contact_num);
-      offcanvas.find('#form-submit-btn').text('UPDATE');
+      offcanvas.find('#form-submit-btn').text('Update');
     });
   });
 </script>

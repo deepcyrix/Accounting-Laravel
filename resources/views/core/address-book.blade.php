@@ -188,7 +188,7 @@
     </div>
     <div class="offcanvas-footer">
       <button id="form-submit-btn" class="btn btn-primary float-end" type="submit">
-        SAVE
+        Save
       </button>
     </div>
   </form>
@@ -266,7 +266,7 @@
       $('#hidden-region').val(data.region);
       $('#hidden-city').val(data.city);
       offcanvas.find('input[name="zip"]').val(data.zip);
-      offcanvas.find('#form-submit-btn').text('UPDATE');
+      offcanvas.find('#form-submit-btn').text('Update');
     });
   });
 </script>

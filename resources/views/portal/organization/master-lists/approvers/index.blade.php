@@ -162,7 +162,7 @@
       modal.find('#approver-name').val(data.name);
       modal.find('#approver-pos').val(data.position);
       modal.find("textarea[name='remarks']").val(data.remarks);
-      modal.find('#form-submit-btn').text('UPDATE');
+      modal.find('#form-submit-btn').text('Update');
     });
   });
 </script>
