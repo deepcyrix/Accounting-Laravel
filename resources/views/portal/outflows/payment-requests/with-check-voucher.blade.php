@@ -252,7 +252,8 @@
                                             <span class="input-group-text" style="height: 36px; background-color: transparent;">
                                                 &#8369;
                                             </span>
-                                            <input type="number" name="expense_item_amt" class="form-control input-right-radius expense_item_amt @error('expense_item_amt') is-invalid @enderror" placeholder="Amount" value="0.00" step="0.01" required>
+                                            <input class="maskedInput form-control expense_item_amt @error('expense_item_amt') is-invalid @enderror input-right-radius" data-hidden-input="prfAmt" placeholder="Amount" step="0.01" required oninput="checkZero(this)" />
+                                            <input type="hidden"  class="prfAmt" id="prfAmt" name="expense_item_amt" required/>
                                             @error('expense_item_amt')
                                               <span class="invalid-feedback" role="alert">
                                                 <strong>{{ $message }}</strong>
@@ -374,6 +375,9 @@
 @endsection
 
 @section('modals')
+@include('_partials.modals.repeater-delete', [
+  'msg' => 'This could be undone. But adding atleast 1 breakdown entry is required.'
+])
 @include('_partials.modals.confirm', [
     'modalId' => 'modal-remove-repeater-item',
     'modalTitle' => 'You are about to remove this signatory',
@@ -409,6 +413,7 @@
   'module' => 'payment-requests'
 ])
 @include('_partials.jshelpers.currency-format-js')
+@include('_partials.amount-masking-repeater-js')
 
 <script type="text/javascript">
   function clearform($flag){
@@ -566,7 +571,7 @@
         style: 'currency',
         currency: 'PHP',
       });
-      repeater.find(".expense_item_amt").each(function () {
+      repeater.find(".prfAmt").each(function () {
           if (!isNaN(this.value) && this.value.length != 0) {
             total += parseFloat(this.value);
           }
