@@ -14,7 +14,7 @@
           <th class="dtheader">@sortablelink('reference')</th>
           <th class="dtheader">@sortablelink('purpose')</th>
           <th class="dtheader">@sortablelink('received_date','Received Date')</th>
-          <th class="dtheader text-center">@sortablelink('created_at', 'Created At')</th>
+          <th class="dtheader">@sortablelink('created_at', 'Created At')</th>
           <th class="dtheader">Created By</th>
           <th class="dtheader text-end">Actions</th>
         </tr>
