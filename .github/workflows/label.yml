@@ -19,6 +19,8 @@ jobs:
     steps:
     - uses: actions/checkout@v4 # Uploads repository content to the runner
       with:
+        sparse-checkout: |
+          .github
         repository: "syvtec/maxima"
     - uses: actions/labeler@v4
       with:
