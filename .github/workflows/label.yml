@@ -13,18 +13,17 @@ on:
 
 jobs:
   label:
-
+    
     runs-on: ubuntu-latest
     permissions:
       contents: read
       pull-requests: write
 
     steps:
-    - uses: actions/checkout@v4 # Uploads repository content to the runner
+    - uses: actions/checkout@v4
       with:
-        repository: "${{ github.repository }}"
+        repository: "${{ github.REPOSITORY }}" 
     - uses: actions/labeler@v5
       with:
         configuration-path: .github/labeler.yml
         repo-token: "${{ secrets.GITHUB_TOKEN }}"
-        
