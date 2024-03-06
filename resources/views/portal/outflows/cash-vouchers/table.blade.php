@@ -7,10 +7,11 @@
           <th class="dtheader">@sortablelink('code', 'DVCASH ID')</th>
           <th class="dtheader">@sortablelink('status', 'Status')</th>
           <th class="dtheader">Payee</th>
-          <th class="dtheader text-end">@sortablelink('total_amt', 'Total Amt (PHP)')</th>
+          <th class="dtheader text-end">@sortablelink('currency')</th>
+          <th class="dtheader text-end">@sortablelink('total_amt', 'Total Amt')</th>
           <th class="dtheader">@sortablelink('receiver', 'Receiver')</th>
           <th class="dtheader">PRFID</th>
-          <th class="dtheader text-center">@sortablelink('created_at', 'Created At')</th>
+          <th class="dtheader">@sortablelink('created_at', 'Created At')</th>
           <th class="dtheader text-center">Created By</th>
           <th class="dtheader text-center">Actions</th>
         </tr>
@@ -47,6 +48,9 @@
           </td>
           <td>
             {{ ucwords($cv->payee?->entry) }}
+          </td>
+          <td style="max-width: 50px;" class="text-end">
+            {{ $item->moneyable?->iso_code ?? 'PHP' }}
           </td>
           <td class="text-end">
             {{ accting_format($cv->total_amt) }}
@@ -121,7 +125,7 @@
         </tr>
         @empty
         <tr>
-          <td colspan="10" class="text-center">
+          <td colspan="11" class="text-center">
             @include('_partials.empty-with-add')
           </td>
         </tr>

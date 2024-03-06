@@ -6,11 +6,12 @@
           <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
           <th class="dtheader">@sortablelink('code', 'PCVID')</th>
           <th class="dtheader">@sortablelink('status')</th>
-          <th class="dtheader">@sortablelink('total_amt', 'Total Amt (PHP)')</th>
+          <th class="dtheader text-end">@sortablelink('currency')</th>
+          <th class="dtheader text-end">@sortablelink('total_amt', 'Total Amt')</th>
           <th class="dtheader">@sortablelink('payor', 'Payor')</th>
           <th class="dtheader">@sortablelink('payee', 'Payee')</th>
           <th class="dtheader">PRID</th>
-          <th class="dtheader text-center">@sortablelink('created_at', 'Created At')</th>
+          <th class="dtheader">@sortablelink('created_at', 'Created At')</th>
           <th class="dtheader text-center">Created By</th>
           <th class="dtheader text-end">Actions</th>
         </tr>
@@ -45,7 +46,10 @@
                 <span class="badge badge-outline text-info text-capitalize fw-normal fs-6">None</span>
             @endswitch
           </td>
-          <td>
+          <td style="max-width: 50px;" class="text-end">
+            {{ $item->moneyable?->iso_code ?? 'PHP' }}
+          </td>
+          <td class="text-end">
             {{ accting_format($pcv->total_amt) }}
           </td>
           <td>
@@ -118,7 +122,7 @@
         </tr>
         @empty
         <tr>
-          <td colspan="10" class="text-center">
+          <td colspan="11" class="text-center">
             @include('_partials.empty-with-add')
           </td>
         </tr>

@@ -11,9 +11,10 @@
           <th class="dtheader">@sortablelink('mop', 'MOP')</th>
           <th class="dtheader">@sortablelink('purpose', 'Purpose')</th>
           <th class="dtheader">@sortablelink('req_payment_date', 'Needed Date')</th>
-          <th class="dtheader">@sortablelink('total_amt', 'Total Breakdown')</th>
+          <th class="dtheader text-end">@sortablelink('currency')</th>
+          <th class="dtheader text-end">@sortablelink('total_amt', 'Total Breakdown')</th>
           <th class="dtheader">Project</th>
-          <th class="dtheader text-center">@sortablelink('created_at', 'Created At')</th>
+          <th class="dtheader">@sortablelink('created_at', 'Created At')</th>
           <th class="dtheader text-center">@sortablelink('creator_id', 'Created By')</th>
           <th class="dtheader text-center">Actions</th>
         </tr>
@@ -104,6 +105,9 @@
           </td>
           <td>
             {{ date('M d, Y', strtotime($pr->req_payment_date)) }}
+          </td>
+          <td style="max-width: 50px;" class="text-end">
+            {{ $item->moneyable?->iso_code ?? 'PHP' }}
           </td>
           <td class="text-end">
             {{ accting_format($pr->total_amt) }}

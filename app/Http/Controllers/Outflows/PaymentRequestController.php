@@ -275,6 +275,7 @@ class PaymentRequestController extends Controller
                     'remarks' => "$this->ucModuleSingle form saved as draft",
                 ]);
                 $pr->statusFlags()->save($status);
+                createMoneyable($pr);
                 DB::commit();
                 tracelog($pr, 'drafted');
 
@@ -287,6 +288,7 @@ class PaymentRequestController extends Controller
                     'remarks' => "$this->ucModuleSingle form saved for printing",
                 ]);
                 $pr->statusFlags()->save($status);
+                createMoneyable($pr);
                 DB::commit();
                 tracelog($pr, 'saved for printing');
 

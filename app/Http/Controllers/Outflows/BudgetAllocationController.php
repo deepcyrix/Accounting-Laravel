@@ -150,7 +150,7 @@ class BudgetAllocationController extends Controller
         $ba->save();
         tracelog($ba, 'created');
         createSignatories($ba, $request);
-
+        createMoneyable($ba);
         $items = json_decode($request->so_lines);
         $count = count($items);
         if ($count > 0) {
@@ -253,7 +253,6 @@ class BudgetAllocationController extends Controller
                     break;
             }
             DB::commit();
-
             return redirect()
                 ->route($this->getReturnPath('index'))
                 ->withSuccess("$this->ucModuleSingle entries created!");

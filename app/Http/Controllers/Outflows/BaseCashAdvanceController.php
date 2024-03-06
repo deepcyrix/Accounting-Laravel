@@ -179,6 +179,7 @@ class BaseCashAdvanceController extends Controller
                 $advanceEntry->save();
                 tracelog($advanceEntry, 'saved for printing without breakdown');
             }
+            createMoneyable($advanceEntry);
             DB::commit();
             $status_msg = [
                 'draft' => "$this->ucModuleSingle entry saved as draft!",
@@ -239,6 +240,7 @@ class BaseCashAdvanceController extends Controller
                 $advanceEntry->save();
                 tracelog($advanceEntry, 'saved for printing');
             }
+            createMoneyable($advanceEntry);
             DB::commit();
             $status_msg = [
                 'draft' => "$this->ucModuleSingle entry saved as draft!",
