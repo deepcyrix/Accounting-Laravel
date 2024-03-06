@@ -1,10 +1,10 @@
 php:
 - changed-files:
-  - any-glob-to-any-file: '*/.php'
+  - any-glob-to-any-file: '*/*.php'
 
 javascript:
 - changed-files:
-  - any-glob-to-any-file: '*/.js'
+  - any-glob-to-any-file: '*/*.js'
 
 module-table:
 - changed-files:
@@ -12,16 +12,16 @@ module-table:
 
 laravel:
 - changed-files:
-  - any-glob-to-any-file: '*/.php'
+  - any-glob-to-any-file: '*/*.php'
 
 blade:
 - changed-files:
-  - any-glob-to-any-file: '*/.blade.php'
+  - any-glob-to-any-file: '*/*.blade.php'
 
 css:
 - changed-files:
-  - any-glob-to-any-file: '*/.css'
+  - any-glob-to-any-file: '*/*.css'
 
 documentation:
 - changed-files:
-  - any-glob-to-any-file: '*/.md'
+  - any-glob-to-any-file: '*/*.md'
