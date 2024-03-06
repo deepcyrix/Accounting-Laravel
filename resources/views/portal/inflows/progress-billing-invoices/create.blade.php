@@ -184,8 +184,8 @@
                         <span class="input-group-text" style="height: 36px; background-color: transparent;">
                           {{ getCurrencySymbol() }}
                         </span>
-                        <input class="unitcost maskedInput form-control input-right-radius" data-bind='value: unit_cost, valueUpdate: "input"' readonly/>
-                        <input type="hidden" class="unitcost" id="unitCost" name="amount" />
+                        <input class="unitcost maskedInput form-control input-right-radius" data-bind='value: unit_cost_dis, valueUpdate: "input"' readonly/>
+                        <input type="hidden" class="unitcost" id="unitCost" name="amount" data-bind='value: unit_cost, valueUpdate: "input"'/>
                         @include('_partials.validation', [
                             'invalid' => 'Enter Amount',
                         ])
@@ -479,6 +479,7 @@ var ItemLine = function(rootViewModel) {
   self.quantity = ko.observable(1);
   self.percentage = ko.observable();
   self.unit_cost = ko.observable(0);
+  self.unit_cost_dis = ko.observable(0);
   self.percentage = ko.observable();
   self.percentage.subscribe(function(id){
     if(id){
@@ -501,7 +502,9 @@ var ItemLine = function(rootViewModel) {
           url: route('term.amount', id),
         }).then(function (response) {
             self.unit_cost(response.amount);
-
+            var parts = response.amount.toString().split('.');
+            parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+            self.unit_cost_dis(parts.join('.'));
         });
       }
     }
@@ -822,6 +825,7 @@ var ItemTotal = function() {
       termPopulate(proj_id);
       getServiceItems(proj_id);
       $.each(self.lines(), function() { this.unit_cost(0)});
+      $.each(self.lines(), function() { this.unit_cost_dis(0)});
     }
   };
   self.removeLine = function(line) {
