@@ -88,7 +88,7 @@ class InterfaceController extends Controller
             $options = Project::organizationWide()
                 ->customerWide($customerId)->get();
         } else {
-            $options = Project::organizationWide()->get();
+            $options = Project::organizationWide()->where('vendor_id',null)->get();
         }
 
         $formattedOptions = [];
@@ -108,7 +108,7 @@ class InterfaceController extends Controller
             $options = Project::organizationWide()
                 ->vendorWide($vendorId)->get();
         } else {
-            $options = Project::organizationWide()->get();
+            $options = Project::organizationWide()->where('customer_id',null)->get();
         }
 
         $formattedOptions = [];

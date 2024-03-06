@@ -885,6 +885,7 @@
         termPopulate(proj_id);
         getServiceItems(proj_id);
         $.each(self.lines(), function() { this.unit_cost(0)});
+        $.each(self.lines(), function() { this.percentage(null)});
       }
     };
     self.removeLine = function(line) { self.lines.remove(line) };
