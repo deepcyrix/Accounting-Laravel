@@ -83,7 +83,7 @@ function monefy($value, $symbol = '₱')
 
 function getCurrencySymbol()
 {
-    return auser()->organization->currency?->symbol ?? '&#8369;';
+    return auser()->organization->currency?->symbol ?? '₱';
 }
 
 /**
@@ -144,7 +144,14 @@ if (!function_exists('rateCheck')) {
 
             $formattedDate = $date->format('Y-m-d');
             $defaultRate = 50;
-            $rate = \App\Models\ConversionRate::where('date', $formattedDate)->first()?->amount ?? $defaultRate;
+
+            $baseCurrency = auser()->organization->currency_id;
+            $targetCurrency = auser()->organization->other_currency_id;
+
+            $rate = \App\Models\ConversionRate::where('base_currency_id', $baseCurrency)
+                ->where('target_currency_id', $targetCurrency)
+                ->where('date', $formattedDate)
+                ->first()?->amount ?? $defaultRate;
 
             return floatval($balance) * floatval($rate);
         } else {

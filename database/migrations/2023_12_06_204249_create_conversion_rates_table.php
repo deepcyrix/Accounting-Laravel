@@ -15,6 +15,7 @@ return new class extends Migration {
         Schema::create('conversion_rates', function (Blueprint $table) {
             $table->id();
             $table->date('date');
+            //base currency amount equivalent to 1 target curency (ie. if $ is target, PHP 50 equivalent for $1)
             $table->decimal('amount', 15, 2)->default(0);
             $table->text('remarks')->nullable();
             $table->timestamps();
