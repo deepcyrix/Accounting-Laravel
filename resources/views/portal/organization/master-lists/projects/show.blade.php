@@ -1314,7 +1314,7 @@
 
     modal.attr('action', url);
     modal.find('input[name=_method]').val('POST');
-    modal.find('#form-submit-btn').text('SAVE');
+    modal.find('#form-submit-btn').text('Save');
     var currentContract = modal.find('#current_contract');
     if (!currentContract.hasClass('d-none')) {
         currentContract.addClass('d-none');
@@ -1360,7 +1360,7 @@
 
     modal.attr('action', url);
     modal.find('input[name=_method]').val('POST');
-    modal.find('#contract_term_submit').text('SAVE');
+    modal.find('#contract_term_submit').text('Save');
 
     $('#contract-term-form')[0].reset();
     $(':input','#contract-term-form')
@@ -1445,7 +1445,7 @@
       modal.find('#service-amountx').val(data.service_item.amount);
       modal.find('#service-kind').val(data.service_item.kind);
       modal.find('#service-vat-type').val(data.service_item.vat_type);
-      modal.find('#form-submit-btn').text('UPDATE');
+      modal.find('#form-submit-btn').text('Update');
 
       var repeaterItems = data.service_breakdown;
 

@@ -176,7 +176,7 @@
     $.get(route('{{ userside() }}' + '.bank-balances.show', mod_id), function (data) {
       offcanvas.find('#bb_balance').val(formatNumber(data.balance))
       offcanvas.find('#amount_fieldx').val(data.balance)
-      offcanvas.find('#form-submit-btn').val('UPDATE');
+      offcanvas.find('#form-submit-btn').val('Update');
     });
   });
 </script>

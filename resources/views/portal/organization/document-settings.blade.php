@@ -242,7 +242,7 @@
 
     offcanvas.attr('action', url);
     offcanvas.find('input[name=_method]').val('POST');
-    offcanvas.find('#form-submit-btn').text('SAVE');
+    offcanvas.find('#form-submit-btn').text('Save');
 
     $('#offcanvas-form')[0].reset();
     offcanvas.find('#mod-select').val(null).trigger('change');
