@@ -7,12 +7,13 @@
           <th class="dtheader">@sortablelink('code', 'TVID')</th>
           <th class="dtheader">@sortablelink('status', 'Status')</th>
           <th class="dtheader">@sortablelink('payee_id', 'Payee')</th>
-          <th class="dtheader text-end">@sortablelink('total_amt', 'Total Amt (PHP)')</th>
+          <th class="dtheader text-end">@sortablelink('currency')</th>
+          <th class="dtheader text-end">@sortablelink('total_amt', 'Total Amt')</th>
           <th class="dtheader">@sortablelink('receiver', 'Receiver')</th>
           <th class="dtheader">PRFID</th>
-          <th class="dtheader text-center">@sortablelink('created_at', 'Created At')</th>
+          <th class="dtheader">@sortablelink('created_at', 'Created At')</th>
           <th class="dtheader text-center">Created By</th>
-          <th class="dtheader text-center">Actions</th>
+          <th class="dtheader text-end">Actions</th>
         </tr>
       </thead>
       <tbody id="entitybody">
@@ -48,6 +49,9 @@
           <td>
             {{ ucwords($cv->payee?->entry) }}
           </td>
+          <td style="max-width: 50px;" class="text-end">
+            {{ $item->moneyable?->iso_code ?? 'PHP' }}
+          </td>
           <td class="text-end">
             {{ accting_format($cv->total_amt) }}
           </td>
@@ -63,11 +67,11 @@
             -
             @endif
           </td>
-          <td class="text-center">{{ date('M j, Y h:m A', strtotime($cv->created_at)) }}</td>
+          <td>{{ date('M j, Y h:m A', strtotime($cv->created_at)) }}</td>
           <td class="text-center">
             {{ $cv->creator_id == auser()->id? 'You': $cv->creator?->full_name }}
           </td>
-          <td class="text-center">
+          <td class="text-end">
             @if(!$cv->deleted_at)
               <span class="text-nowrap">
                 @if($cv->status == 'draft')
@@ -118,7 +122,7 @@
         </tr>
         @empty
         <tr>
-          <td colspan="10" class="text-center">
+          <td colspan="11" class="text-center">
             @include('_partials.empty-with-add')
           </td>
         </tr>

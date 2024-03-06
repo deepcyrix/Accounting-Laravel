@@ -2,6 +2,7 @@
 
 namespace App\Models\Outflows;
 
+use App\Models\Money;
 use App\Models\Organization;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -20,6 +21,10 @@ class AllocationItem extends Model
         'allocation_item',
         'approx_amt',
     ];
+
+    public function moneyable() {
+        return $this->morphOne(Money::class, 'moneyable');
+    }
 
     public function scopeOrganizationWide($query)
     {

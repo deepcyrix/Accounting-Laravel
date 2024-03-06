@@ -200,6 +200,7 @@ class BaseVoucherController extends Controller
                 $voucher->save();
                 tracelog($voucher, 'submitted');
             }
+            createMoneyable($voucher);
             DB::commit();
             $status_msg = [
                 'draft' => "$this->ucModuleSingle entry saved as draft!",

@@ -13,10 +13,11 @@
           <th class="dtheader">@sortablelink('approx_date','Approximate Date')</th>
           <th class="dtheader text-center">Applicable Period</th>
           <th class="dtheader">@sortablelink('request_date','Request Date')</th>
-          <th class="dtheader">@sortablelink('total_amt','Total Breakdown (PHP)')</th>
-          <th class="dtheader text-center">Created At</th>
+          <th class="dtheader text-end">@sortablelink('currency')</th>
+          <th class="dtheader">@sortablelink('total_amt','Total Breakdown')</th>
+          <th class="dtheader">Created At</th>
           <th class="dtheader text-center">Created By</th>
-          <th class="dtheader text-center">Actions</th>
+          <th class="dtheader text-end">Actions</th>
         </tr>
       </thead>
       <tbody id="entitybody">
@@ -72,6 +73,9 @@
           <td>
             {{ date('M d, Y', strtotime($record->request_date)) }}
           </td>
+          <td style="max-width: 50px;" class="text-end">
+            {{ $item->moneyable?->iso_code ?? 'PHP' }}
+          </td>
           <td class="text-end">
             {{ accting_format($record->total_amt) }}
           </td>
@@ -79,7 +83,7 @@
           <td class="text-center">
             {{ $record->creator_id == auser()->id? 'You': $record->creator?->full_name }}
           </td>
-          <td class="text-center">
+          <td class="text-end">
             @if(!$record->deleted_at)
             <!-- Start of Index Actions -->
             <span class="text-nowrap">

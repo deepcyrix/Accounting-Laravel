@@ -84,7 +84,7 @@
                         <td class="py-2 ps-2">
                           <div class="input-group">
                             <span class="input-group-text" style="height: 36px; background-color: transparent;">
-                              &#x20B1;
+                              {{ getCurrencySymbol() }}
                             </span>
                             <input class="maskedInput form-control particular_amt @error('particular_amt') is-invalid @enderror text-end input-right-radius" data-hidden-input="pcva" placeholder="Amount" step="0.1" style="padding-right:1.5em;" required oninput="checkZero(this)">
                             <input type="hidden" name="particular_amt" class="pcva" id="pcva" name="particular_amt" required/>

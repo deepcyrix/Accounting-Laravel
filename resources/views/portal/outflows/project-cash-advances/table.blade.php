@@ -8,15 +8,16 @@
           <th class="dtheader">@sortablelink('status')</th>
           <th class="dtheader">@sortablelink('requestor', 'Requested By')</th>
           <th class="dtheader">@sortablelink('purpose', 'Purpose')</th>
-          <th class="dtheader">@sortablelink('budget_amt', 'Budget Amount (PHP)')</th>
-          <th class="dtheader">@sortablelink('actual_amt', 'Actual Amount (PHP)')</th>
+          <th class="dtheader text-end">@sortablelink('currency')</th>
+          <th class="dtheader text-end">@sortablelink('budget_amt', 'Budget Amount')</th>
+          <th class="dtheader text-end">@sortablelink('actual_amt', 'Actual Amount')</th>
           <th class="dtheader">@sortablelink('variance_value', '(over)/under budget')</th>
           <th class="dtheader">@sortablelink('payment_request_id', 'PRFID')</th>
           <th class="dtheader">@sortablelink('request_date', 'Request Date')</th>
           <th class="dtheader">Project</th>
           <th class="dtheader text-center">@sortablelink('created_at', 'Created At')</th>
           <th class="dtheader text-center">@sortablelink('creator_id', 'Created By')</th>
-          <th class="dtheader text-center">Actions</th>
+          <th class="dtheader text-end">Actions</th>
         </tr>
       </thead>
       <tbody id="entitybody">
@@ -58,6 +59,9 @@
           <td style="max-width: 300px;">
             {{ substr($advanceEntry->purpose, 0, 20).'...' }}
           </td>
+          <td style="max-width: 50px;" class="text-end">
+            {{ $item->moneyable?->iso_code ?? 'PHP' }}
+          </td>
           <td class="text-end">
             {{ accting_format($advanceEntry->budget_amt) }}
           </td>
@@ -90,7 +94,7 @@
           </td>
           <td class="text-center">{{ date('M j, Y h:m A', strtotime($advanceEntry->created_at)) }}</td>
           <td class="text-center">{{ $advanceEntry->creator_id == auser()->id? 'You': $advanceEntry->creator->full_name }}</td>
-          <td class="text-center">
+          <td class="text-end">
             @if(!$advanceEntry->deleted_at)
               <span class="text-nowrap">
                 @if($advanceEntry->status == 'draft')
@@ -141,7 +145,7 @@
         </tr>
         @empty
         <tr>
-          <td colspan="14" class="text-center">
+          <td colspan="15" class="text-center">
             @include('_partials.empty-with-add')
           </td>
         </tr>

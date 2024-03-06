@@ -2,6 +2,7 @@
 
 namespace App\Models\Outflows;
 
+use App\Models\Money;
 use App\Models\Scopes\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -24,6 +25,10 @@ class Reimbursement extends Model
     protected $casts = [
         'reimbursed_date' => 'datetime',
     ];
+
+    public function moneyable() {
+        return $this->morphOne(Money::class, 'moneyable');
+    }
 
     public function cashAdvance()
     {
