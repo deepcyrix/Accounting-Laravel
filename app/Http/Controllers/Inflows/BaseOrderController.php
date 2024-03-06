@@ -83,6 +83,7 @@ class BaseOrderController extends Controller
         $search = $request->get('search', '');
         $status = $request->get('status', '');
         $orders = $this->moduleClass::organizationWide()
+            ->with('moneyable')
             ->whereCategory($this->getCategory())
             ->search($search)
             ->sortable()

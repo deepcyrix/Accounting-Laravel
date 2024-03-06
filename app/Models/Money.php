@@ -31,6 +31,11 @@ class Money extends Model
         return $this->currency()->symbol ?? '₱';
     }
 
+    public function getIsoCodeAttribute()
+    {
+        return $this->currency()->iso_code ?? 'PHP';
+    }
+
     public function currency()
     {
         return $this->belongsTo(Currency::class);

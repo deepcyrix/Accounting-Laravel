@@ -7,7 +7,8 @@
           <th class="dtheader">@sortablelink('code','JOID')</th>
           <th class="dtheader">Status</th>
           <th class="dtheader">@sortablelink('customer_id','Customer')</th>
-          <th class="dtheader text-end">@sortablelink('amount', 'Amount(PHP)')</th>
+          <th class="dtheader text-end">@sortablelink('Currency')</th>
+          <th class="dtheader text-end">@sortablelink('amount', 'Amount')</th>
           <th class="dtheader text-center">@sortablelink('date')</th>
           <th class="dtheader text-center">@sortablelink('created_at', 'Created At')</th>
           <th class="dtheader text-center">Actions</th>
@@ -44,6 +45,9 @@
           </td>
           <td>
             {{ ucwords($jo->customer?->entry ?? '-') }}
+          </td>
+          <td>
+            {{ $jo->moneyable()->currency()->iso_code }}
           </td>
           <td style="max-width: 300px;" class="text-end">
             {{ accting_format($jo->amount) }}
