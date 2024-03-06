@@ -395,7 +395,13 @@
 					<tr>
 						<td>{{ $othInflow->project?->name }}</td>
 						<td>{{ $othInflow->customer?->entry }}</td>
-						<td>{{ $othInflow->notes }}</td>
+						<td>
+							<ul style="list-style-type: circle;">
+								@foreach($othInflow->items as $ai)
+									<li>{{ $ai->inflow_item }}</li>
+								@endforeach
+							</ul>
+						</td>
 						<td>{{ $othInflow->description }}</td>
 						<td>
 						<span class="date">{{ date('M d, Y', strtotime($othInflow->expected_date)) }}</span>
@@ -485,7 +491,7 @@
 						<td>{{ $ba->payee?->entry }}</td>
 						{{-- <td>{{ $ba->notes }}</td> --}}
 						<td>
-						<ul>
+						<ul style="list-style-type: circle;">
 						@foreach($ba->allocationItems as $ai)
 							<li>{{ $ai->allocation_item }}</li>
 						@endforeach
@@ -791,7 +797,13 @@
             <tr>
               <td>{{ $othInflow->project?->name }}</td>
               <td>{{ $othInflow->customer?->entry }}</td>
-              <td>{{ $othInflow->notes }}</td>
+              <td>
+				<ul style="list-style-type: circle;">
+					@foreach($othInflow->items as $ai)
+						<li>{{ $ai->inflow_item }}</li>
+					@endforeach
+				</ul>
+			  </td>
               <td>{{ $othInflow->description }}</td>
               <td>
                 <span class="date">{{ date('M d, Y', strtotime($othInflow->expected_date)) }}</span>
@@ -884,7 +896,7 @@
             <td>{{ $ba->project?->name }}</td>
             <td>{{ $ba->payee?->entry }}</td>
             <td>
-              <ul>
+              <ul style="list-style-type: circle;">
               @foreach($ba->allocationItems as $ai)
                 <li>{{ $ai->allocation_item }}</li>
               @endforeach
