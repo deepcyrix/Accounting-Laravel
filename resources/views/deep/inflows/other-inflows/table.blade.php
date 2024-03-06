@@ -55,7 +55,7 @@
           <td class="text-center">
             {{ $record->received_date? date('M d, Y', strtotime($record->received_date)) : '-'  }}
           </td>
-          <td class="text-center">{{ date('M j, Y H:m A', strtotime($record->created_at)) }}</td>
+          <td class="text-center">{{ date('M j, Y h:m A', strtotime($record->created_at)) }}</td>
           <td class="text-center">
             @if(!$record->deleted_at)
             <!-- Start of Index Actions -->

@@ -83,6 +83,7 @@ class BaseOrderController extends Controller
         $search = $request->get('search', '');
         $status = $request->get('status', '');
         $orders = $this->moduleClass::organizationWide()
+            ->with('moneyable')
             ->whereCategory($this->getCategory())
             ->search($search)
             ->sortable()
@@ -137,6 +138,7 @@ class BaseOrderController extends Controller
             $order = new SalesOrder();
             $order->category = $this->getCategory();
             $this->storeOrder($order, $request);
+            createMoneyable($order);
             DB::commit();
 
             return redirect()

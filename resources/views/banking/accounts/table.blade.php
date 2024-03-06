@@ -43,7 +43,7 @@
           <td>{{ $bankAccount->currency?->country_symbol }}</td>
           <td class="text-end"><a href="{{ route(userside(). '.bank-transactions.index', encrypt($bankAccount->id)) }}">{{ decimy($bankAccount->latest_entry?->balance) }}</a></td>
           <td class="text-center">
-            {{ date('M j, Y H:m A', strtotime($bankAccount->created_at)) }}
+            {{ date('M j, Y h:m A', strtotime($bankAccount->created_at)) }}
           </td>
           <td class="text-center">{{ $bankAccount->creator_id == auser()->id ? 'You' : $bankAccount->creator?->full_name }}</td>
           <td class="text-center">

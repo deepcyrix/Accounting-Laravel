@@ -24,7 +24,7 @@
           <td>{{ $custodian->position }}</td>
           <td>{{ $custodian->email }}</td>
           <td>{{ $custodian->contact_num }}</td>
-          <td class="text-center">{{ date('M j, Y H:m A', strtotime($custodian->created_at)) }}
+          <td class="text-center">{{ date('M j, Y h:m A', strtotime($custodian->created_at)) }}
           <td class="text-center">{{ $custodian->creator_id == auser()->id ? 'You' : $custodian->creator?->full_name }}</td>
           <td class="text-center">
             <span class="text-nowrap">

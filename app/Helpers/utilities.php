@@ -8,6 +8,13 @@ use App\Models\Signatory;
 use App\Models\User;
 use App\Models\Vendor;
 
+function createMoneyable($model)
+{
+    $model->moneyable()->create([
+        'currency_id' => auser()->organization->currency_id,
+    ]);
+}
+
 /**
  * Create signatory records based on the request data and associate them with the given model.
  *

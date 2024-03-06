@@ -4,6 +4,7 @@ namespace App\Models\Inflows;
 
 use App\Models\Customer;
 use App\Models\MediaFile;
+use App\Models\Money;
 use App\Models\Organization;
 use App\Models\Project;
 use App\Models\Scopes\Searchable;
@@ -101,6 +102,10 @@ class OtherInflow extends Model
     public function getAmountAttribute()
     {
         return $this->total_expected_amt;
+    }
+
+    public function moneyable() {
+        return $this->morphOne(Money::class, 'moneyable');
     }
 
     public function hasFormFile()

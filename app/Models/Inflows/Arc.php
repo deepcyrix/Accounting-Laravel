@@ -3,6 +3,7 @@
 namespace App\Models\Inflows;
 
 use App\Models\MediaFile;
+use App\Models\Money;
 use App\Models\Organization;
 use App\Models\Project;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -22,6 +23,10 @@ class Arc extends Model
         'expected_date',
         'remarks',
     ];
+
+    public function moneyable() {
+        return $this->morphOne(Money::class, 'moneyable');
+    }
 
     public function organization()
     {

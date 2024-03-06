@@ -7,13 +7,14 @@
           <th class="dtheader">@sortablelink('code','INVID')</th>
           <th class="dtheader">Status</th>
           <th class="dtheader">@sortablelink('customer_id','Customer')</th>
-          <th class="dtheader text-end">@sortablelink('total','Amount(PHP)')</th>
+          <th class="dtheader text-end">@sortablelink('currency')</th>
+          <th class="dtheader text-end">@sortablelink('total','Amount')</th>
           <th class="dtheader text-center">Collection Status</th>
           <th class="dtheader text-center">@sortablelink('inv_date','Invoice Date')</th>
           <th class="dtheader text-center">@sortablelink('due_date','Due Date')</th>
-          <th class="dtheader text-center">@sortablelink('created_at', 'Created At')</th>
-          <th class="dtheader text-center">Created By</th>
-          <th class="dtheader text-center">Actions</th>
+          <th class="dtheader">@sortablelink('created_at', 'Created At')</th>
+          <th class="dtheader">Created By</th>
+          <th class="dtheader text-end">Actions</th>
         </tr>
       </thead>
       <tbody id="entitybody">
@@ -50,7 +51,10 @@
             @endswitch
           </td>
           <td>
-            {{ $item->customer ? ucwords($item->customer?->entry) : '-' }}
+            {{ ucwords($item->customer?->entry) ?? '-' }}
+          </td>
+          <td style="max-width: 50px;" class="text-end">
+            {{ $item->moneyable?->iso_code ?? 'PHP' }}
           </td>
           <td style="max-width: 300px;" class="text-end">
             {{ accting_format($item->total) }}
@@ -64,9 +68,9 @@
           <td class="text-center">
             {{ date('M d, Y', strtotime($item->due_date)) }}
           </td>
-          <td class="text-center">{{ date('M j, Y H:m A', strtotime($item->created_at)) }}</td>
-          <td class="text-center">{{ $item->creator_id == auser()->id ? 'You' : $item->creator?->full_name }}</td>
-          <td class="text-center">
+          <td>{{ date('M j, Y h:m A', strtotime($item->created_at)) }}</td>
+          <td>{{ $item->creator_id == auser()->id ? 'You' : $item->creator?->full_name }}</td>
+          <td class="text-end">
             @if(!$item->deleted_at)
             <!-- Start of Index Actions -->
             <span class="text-nowrap">

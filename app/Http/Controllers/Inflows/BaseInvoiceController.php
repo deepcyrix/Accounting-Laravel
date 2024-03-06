@@ -209,6 +209,7 @@ class BaseInvoiceController extends Controller
             $this->setFlags($invoice, $request, 'created');
             $this->storeItemsAndBreakdowns($invoice, $request);
             $this->storeDownpayments($invoice, $request);
+            createMoneyable($invoice);
             DB::commit();
 
             return redirect()

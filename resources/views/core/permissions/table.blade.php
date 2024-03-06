@@ -17,7 +17,7 @@
             </td>
             <td>{{ $permission->id }}</td>
             <td>{{ $permission->name }}</td>
-            <td>{{ date('M j, Y H:m A', strtotime($permission->created_at)) }}</td>
+            <td>{{ date('M j, Y h:m A', strtotime($permission->created_at)) }}</td>
             <td>
               <span class="text-nowrap">
                 <a class="me-1 update-record" data-id="{{ $permission->id }}" data-bs-toggle="offcanvas" href="#add-record" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>

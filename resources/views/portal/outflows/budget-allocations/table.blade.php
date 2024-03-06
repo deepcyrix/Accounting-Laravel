@@ -75,7 +75,7 @@
           <td class="text-end">
             {{ accting_format($record->total_amt) }}
           </td>
-          <td class="text-center">{{ date('M j, Y H:m A', strtotime($record->created_at)) }}</td>
+          <td class="text-center">{{ date('M j, Y h:m A', strtotime($record->created_at)) }}</td>
           <td class="text-center">
             {{ $record->creator_id == auser()->id? 'You': $record->creator?->full_name }}
           </td>

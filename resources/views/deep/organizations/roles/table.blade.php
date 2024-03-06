@@ -21,7 +21,7 @@
             <a href="{{ route('deep.users.show', encrypt($role->id)) }}">{{ $role->name }}</a>
           </td>
           <td class="text-center">{{ $role->users_count }}</td>
-          <td>{{ date('M j, Y H:m A', strtotime($role->created_at)) }}</td>
+          <td>{{ date('M j, Y h:m A', strtotime($role->created_at)) }}</td>
           <td class="text-center">
             <span class="text-nowrap">
               <a class="me-1 update-record" data-id="{{ $role->id }}" data-bs-toggle="offcanvas" href="#add-user" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>

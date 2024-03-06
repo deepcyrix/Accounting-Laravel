@@ -111,7 +111,7 @@
           <td>
             {{ $pr->project?->name }}
           </td>
-          <td class="text-center">{{ date('M j, Y H:m A', strtotime($pr->created_at)) }}</td>
+          <td class="text-center">{{ date('M j, Y h:m A', strtotime($pr->created_at)) }}</td>
           <td class="text-center">
             {{ $pr->creator_id == auser()->id? 'You': $pr->creator?->full_name }}
           </td>

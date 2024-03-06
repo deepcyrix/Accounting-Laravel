@@ -42,7 +42,7 @@
             {{ $feedback->reason }}
           </td>
           <td>
-            {{ date('M j, Y H:m A', strtotime($feedback->created_at)) }}
+            {{ date('M j, Y h:m A', strtotime($feedback->created_at)) }}
           </td>
         </tr>
         @empty

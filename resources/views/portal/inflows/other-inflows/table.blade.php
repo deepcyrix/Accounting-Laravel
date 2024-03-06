@@ -10,12 +10,13 @@
           <th class="dtheader">@sortablelink('description','Description')</th>
           <th class="dtheader">@sortablelink('expected_date','Expected Date')</th>
           <th class="dtheader">@sortablelink('frequency')</th>
-          <th class="dtheader text-center">Applicable Period</th>
-          <th class="dtheader text-end">@sortablelink('expected_amt', 'Expected Amount(PHP)')</th>
-          <th class="dtheader text-end">@sortablelink('received_date','Received Date')</th>
-          <th class="dtheader text-center">@sortablelink('created_at', 'Created At')</th>
-          <th class="dtheader text-center">Created By</th>
-          <th class="dtheader text-center">Actions</th>
+          <th class="dtheader">Applicable Period</th>
+          <th class="dtheader text-end">@sortablelink('currency')</th>
+          <th class="dtheader text-end">@sortablelink('expected_amt', 'Expected Amount')</th>
+          <th class="dtheader">@sortablelink('received_date','Received Date')</th>
+          <th class="dtheader">@sortablelink('created_at', 'Created At')</th>
+          <th class="dtheader">Created By</th>
+          <th class="dtheader text-end">Actions</th>
         </tr>
       </thead>
       <tbody id="entitybody">
@@ -47,11 +48,11 @@
             @endswitch
           </td>
           <td>{{ $record->description }}</td>
-          <td class="text-center">
+          <td>
             {{ date('M d, Y', strtotime($record->expected_date)) }}
           </td>
           <td>{{ ucfirst($record->frequency) }}</td>
-          <td class="text-center">
+          <td>
             @if($record->start_date)
             {{  date('M d, Y', strtotime($record->start_date)) }} -
             {{  date('M d, Y', strtotime($record->end_date)) }}
@@ -59,13 +60,16 @@
             -
             @endif
           </td>
+          <td style="max-width: 50px;" class="text-end">
+            {{ $record->moneyable?->iso_code ?? 'PHP' }}
+          </td>
           <td style="max-width: 300px;" class="text-end">{{ accting_format($record->total_expected_amt) }}</td>
-          <td class="text-center">
+          <td>
             {{ $record->received_date? date('M d, Y', strtotime($record->received_date)) : '-'  }}
           </td>
-          <td class="text-center">{{ date('M j, Y H:m A', strtotime($record->created_at)) }}</td>
-          <td class="text-center">{{ $record->creator_id == auser()->id ? 'You' : $record->creator?->full_name }}</td>
-          <td class="text-center">
+          <td>{{ date('M j, Y h:m A', strtotime($record->created_at)) }}</td>
+          <td>{{ $record->creator_id == auser()->id ? 'You' : $record->creator?->full_name }}</td>
+          <td class="text-end">
             @if(!$record->deleted_at)
             <!-- Start of Index Actions -->
             <span class="text-nowrap">
