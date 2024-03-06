@@ -12,7 +12,7 @@
           <th class="dtheader">@sortablelink('receiver', 'Receiver')</th>
           <th class="dtheader">PRFID</th>
           <th class="dtheader">@sortablelink('created_at', 'Created At')</th>
-          <th class="dtheader text-center">Created By</th>
+          <th class="dtheader">Created By</th>
           <th class="dtheader text-end">Actions</th>
         </tr>
       </thead>
@@ -68,7 +68,7 @@
             @endif
           </td>
           <td>{{ date('M j, Y h:m A', strtotime($cv->created_at)) }}</td>
-          <td class="text-center">
+          <td>
             {{ $cv->creator_id == auser()->id? 'You': $cv->creator?->full_name }}
           </td>
           <td class="text-end">

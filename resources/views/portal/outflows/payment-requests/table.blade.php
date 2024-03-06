@@ -15,7 +15,7 @@
           <th class="dtheader text-end">@sortablelink('total_amt', 'Total Breakdown')</th>
           <th class="dtheader">Project</th>
           <th class="dtheader">@sortablelink('created_at', 'Created At')</th>
-          <th class="dtheader text-center">@sortablelink('creator_id', 'Created By')</th>
+          <th class="dtheader">@sortablelink('creator_id', 'Created By')</th>
           <th class="dtheader text-end">Actions</th>
         </tr>
       </thead>

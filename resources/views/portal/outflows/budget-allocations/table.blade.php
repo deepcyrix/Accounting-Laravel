@@ -16,7 +16,7 @@
           <th class="dtheader text-end">@sortablelink('currency')</th>
           <th class="dtheader">@sortablelink('total_amt','Total Breakdown')</th>
           <th class="dtheader">Created At</th>
-          <th class="dtheader text-center">Created By</th>
+          <th class="dtheader">Created By</th>
           <th class="dtheader text-end">Actions</th>
         </tr>
       </thead>
@@ -79,8 +79,8 @@
           <td class="text-end">
             {{ accting_format($record->total_amt) }}
           </td>
-          <td class="text-center">{{ date('M j, Y h:m A', strtotime($record->created_at)) }}</td>
-          <td class="text-center">
+          <td>{{ date('M j, Y h:m A', strtotime($record->created_at)) }}</td>
+          <td>
             {{ $record->creator_id == auser()->id? 'You': $record->creator?->full_name }}
           </td>
           <td class="text-end">

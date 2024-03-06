@@ -15,8 +15,8 @@
           <th class="dtheader">@sortablelink('payment_request_id', 'PRFID')</th>
           <th class="dtheader">@sortablelink('request_date', 'Request Date')</th>
           <th class="dtheader">Project</th>
-          <th class="dtheader text-center">@sortablelink('created_at', 'Created At')</th>
-          <th class="dtheader text-center">@sortablelink('creator_id', 'Created By')</th>
+          <th class="dtheader">@sortablelink('created_at', 'Created At')</th>
+          <th class="dtheader">@sortablelink('creator_id', 'Created By')</th>
           <th class="dtheader text-end">Actions</th>
         </tr>
       </thead>
@@ -92,8 +92,8 @@
           <td>
             {{ $advanceEntry->project?->name ?? '-' }}
           </td>
-          <td class="text-center">{{ date('M j, Y h:m A', strtotime($advanceEntry->created_at)) }}</td>
-          <td class="text-center">{{ $advanceEntry->creator_id == auser()->id? 'You': $advanceEntry->creator->full_name }}</td>
+          <td>{{ date('M j, Y h:m A', strtotime($advanceEntry->created_at)) }}</td>
+          <td>{{ $advanceEntry->creator_id == auser()->id? 'You': $advanceEntry->creator->full_name }}</td>
           <td class="text-end">
             @if(!$advanceEntry->deleted_at)
               <span class="text-nowrap">
