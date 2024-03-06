@@ -65,20 +65,20 @@
                         </tr>
                     <tr class="row">
                       <td class="col-3"><label class="form-label mb-0">Budget Amount:</label></td>
-                      <td class="col">{{ monefy($advanceEntry->budget_amt) }}</td>
+                      <td class="col">{{ monefy($advanceEntry->budget_amt, getDocSymbol($advanceEntry)) }}</td>
                         </tr>
                         @if($advanceEntry->actual_amt > 0)
                     <tr class="row">
                       <td class="col-3"><label class="form-label mb-0">Actual Amount:</label></td>
-                      <td class="col">{{ monefy($advanceEntry->actual_amt) }}</td>
+                      <td class="col">{{ monefy($advanceEntry->actual_amt, getDocSymbol($advanceEntry)) }}</td>
                           </tr>
                     <tr class="row">
                       <td class="col-3"><label class="form-label mb-0">(Over)/Under:</label></td>
                       <td class="col">
                               @if($advanceEntry->variance_value < 0)
-                                <span class="text-danger"><i class="ti ti-arrow-narrow-up me-1"></i>({{ monefy(abs($advanceEntry->variance_value)) }}) For Reimbursement</span>
+                                <span class="text-danger"><i class="ti ti-arrow-narrow-up me-1"></i>({{ monefy(abs($advanceEntry->variance_value), getDocSymbol($advanceEntry)) }}) For Reimbursement</span>
                               @elseif($advanceEntry->variance_value > 0)
-                                <span class="text-success"><i class="ti ti-arrow-narrow-down me-1"></i>({{ monefy(abs($advanceEntry->variance_value)) }}) For Return</span>
+                                <span class="text-success"><i class="ti ti-arrow-narrow-down me-1"></i>({{ monefy(abs($advanceEntry->variance_value), getDocSymbol($advanceEntry)) }}) For Return</span>
                               @else
                                 -
                               @endif
@@ -111,7 +111,7 @@
                       <tr>
                         <td class="p-2">SD{{ $lq->code }}</td>
                         <td class="p-2">{{ $lq->budget_item }}</td>
-                        <td class="p-2 text-center">{{ monefy($lq->budget_amt) }}</td>
+                        <td class="p-2 text-center">{{ monefy($lq->budget_amt, getDocSymbol($lq)) }}</td>
                         <td class="p-2">{{ $lq->purpose }}</td>
                       </tr>
                       @empty
@@ -159,13 +159,13 @@
                           <strong>Purpose:</strong> {{ $lq->purpose }}<br>
                           <strong>Supplier:</strong> {{ $lq->supplier }}<br>
                           <strong>Date:</strong> {{ date('d-m-Y', strtotime($lq->date)) }}<br>
-                          <strong>Budget Amount:</strong> {{ monefy($lq->budget_amt) }}<br>
-                          <strong>Actual Amount:</strong> {{ monefy($lq->actual_amt) }}<br>
+                          <strong>Budget Amount:</strong> {{ monefy($lq->budget_amt, getDocSymbol($lq)) }}<br>
+                          <strong>Actual Amount:</strong> {{ monefy($lq->actual_amt, getDocSymbol($lq)) }}<br>
                           <strong>(Over)/Under Budget:</strong>
                           @if($lq->variance_value < 0)
-                            <span class="text-danger"><i class="ti ti-arrow-narrow-up me-1"></i>({{ monefy(abs($lq->variance_value)) }})</span>
+                            <span class="text-danger"><i class="ti ti-arrow-narrow-up me-1"></i>({{ monefy(abs($lq->variance_value), getDocSymbol($lq)) }})</span>
                           @elseif($lq->variance_value > 0)
-                            <span class="text-success"><i class="ti ti-arrow-narrow-down me-1"></i>({{ monefy(abs($lq->variance_value)) }})</span>
+                            <span class="text-success"><i class="ti ti-arrow-narrow-down me-1"></i>({{ monefy(abs($lq->variance_value), getDocSymbol($lq)) }})</span>
                           @else
                             -
                           @endif
@@ -195,22 +195,22 @@
                       <dl class="row mt-2">
                         @if($advanceEntry->variance_value < 0)
                           <dt class="col-sm-4 trline">Cash Reimbursed</dt>
-                          <dd class="col-sm-8">{{ monefy($advanceEntry->reimbursement->cash_reimbursed) }}</dd>
+                          <dd class="col-sm-8">{{ monefy($advanceEntry->reimbursement?->cash_reimbursed, getDocSymbol($advanceEntry->reimbursement)) }}</dd>
                           <dt class="col-sm-4 trline">Reimbursed By</dt>
-                          <dd class="col-sm-8">{{ $advanceEntry->reimbursement->reimbursed_by }}</dd>
+                          <dd class="col-sm-8">{{ $advanceEntry->reimbursement?->reimbursed_by }}</dd>
                           <dt class="col-sm-4 trline">Reimbursed Date</dt>
-                          <dd class="col-sm-8">{{ date('M d, Y', strtotime($advanceEntry->reimbursement->reimbursed_date)) }}</dd>
+                          <dd class="col-sm-8">{{ date('M d, Y', strtotime($advanceEntry->reimbursement?->reimbursed_date)) }}</dd>
                           <dt class="col-sm-4 trline">Variance</dt>
-                          <dd class="col-sm-8">{{ monefy(abs($advanceEntry->reimbursement->variance_value)) }}</dd>
+                          <dd class="col-sm-8">{{ monefy(abs($advanceEntry->reimbursement?->variance_value), getDocSymbol($advanceEntry->reimbursement)) }}</dd>
                         @else
                           <dt class="col-sm-4 trline">Cash Returned</dt>
-                          <dd class="col-sm-8">{{ monefy($advanceEntry->cashReturn->cash_returned) }}</dd>
+                          <dd class="col-sm-8">{{ monefy($advanceEntry->cashReturn?->cash_returned, getDocSymbol($advanceEntry->cashReturn)) }}</dd>
                           <dt class="col-sm-4 trline">Received By</dt>
                           <dd class="col-sm-8">{{ $advanceEntry->cashReturn->received_by }}</dd>
                           <dt class="col-sm-4 trline">Cash Returned Date</dt>
                           <dd class="col-sm-8">{{ date('M d, Y', strtotime($advanceEntry->cashReturn->returned_date)) }}</dd>
                           <dt class="col-sm-4 trline">Variance</dt>
-                          <dd class="col-sm-8">{{ monefy(abs($advanceEntry->cashReturn->variance_value)) }}</dd>
+                          <dd class="col-sm-8">{{ monefy(abs($advanceEntry->cashReturn?->variance_value), getDocSymbol($advanceEntry->cashReturn)) }}</dd>
                         @endif
                       </dl>
                     </div>

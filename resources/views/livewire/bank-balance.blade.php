@@ -12,7 +12,7 @@
                 </h4>
                 @foreach ($balances as $balance)
                 <div class="ms-2">
-                  <span>{{ monefy($balance->balance, $balance->bankAccount->currency->symbol) }}</span>({{ $balance->status }} balance)
+                  <span>{{ monefy($balance->balance, $balance->bankAccount?->currency?->symbol) }}</span>({{ $balance->status }} balance)
                 </div>
                 @endforeach
             </div>

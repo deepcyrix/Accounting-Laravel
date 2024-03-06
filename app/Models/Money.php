@@ -28,12 +28,12 @@ class Money extends Model
 
     public function getSymbolAttribute()
     {
-        return $this->currency()->symbol ?? '₱';
+        return $this->currency?->symbol ?? '₱';
     }
 
     public function getIsoCodeAttribute()
     {
-        return $this->currency()->iso_code ?? 'PHP';
+        return $this->currency?->iso_code ?? 'PHP';
     }
 
     public function currency()

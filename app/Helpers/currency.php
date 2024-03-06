@@ -86,6 +86,11 @@ function getCurrencySymbol()
     return auser()->organization->currency?->symbol ?? '₱';
 }
 
+function getDocSymbol($model)
+{
+    return $model->moneyable?->symbol ?? '₱';
+}
+
 /**
  * @param string $num
  * @return string
