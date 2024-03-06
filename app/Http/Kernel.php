@@ -44,6 +44,7 @@ class Kernel extends HttpKernel
             \App\Http\Middleware\ActivityByUser::class,
             \App\Http\Middleware\SetActiveOrganization::class,
             \App\Http\Middleware\SetActiveOrganizationPermission::class,
+            \App\Http\Middleware\StatusMiddleware::class,
             \App\Http\Middleware\CheckSolarflowPlatform::class,
         ],
 
@@ -75,6 +76,7 @@ class Kernel extends HttpKernel
 
         \App\Http\Middleware\SetActiveOrganization::class,
         \App\Http\Middleware\SetActiveOrganizationPermission::class,
+        \App\Http\Middleware\StatusMiddleware::class,
         \App\Http\Middleware\CheckSolarflowPlatform::class,
         \Illuminate\Auth\Middleware\Authorize::class,
 

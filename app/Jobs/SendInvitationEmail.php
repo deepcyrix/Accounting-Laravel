@@ -35,7 +35,7 @@ class SendInvitationEmail implements ShouldQueue
      */
     public function handle()
     {
-        //Mail::to($this->sendmail)->send(new InvitationCreated($this->details));
-        Mail::to($this->sendmail)->later(now()->addSeconds(5), new InvitationCreated($this->details));
+        Mail::to($this->sendmail)->send(new InvitationCreated($this->details));
+        // Mail::to($this->sendmail)->later(now()->addSeconds(5), new InvitationCreated($this->details));
     }
 }

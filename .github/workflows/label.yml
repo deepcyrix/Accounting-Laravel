@@ -6,7 +6,10 @@
 # https://github.com/actions/labeler
 
 name: Labeler
-on: [pull_request_target]
+on: 
+  pull_request:
+    branches: 
+    - main
 
 jobs:
   label:
@@ -19,10 +22,9 @@ jobs:
     steps:
     - uses: actions/checkout@v4 # Uploads repository content to the runner
       with:
-        sparse-checkout: |
-          .github
-        repository: "syvtec/maxima"
-    - uses: actions/labeler@v4
+        repository: "${{ github.repository }}"
+    - uses: actions/labeler@v5
       with:
+        configuration-path: .github/labeler.yml
         repo-token: "${{ secrets.GITHUB_TOKEN }}"
-        configuration-path: '.github/labeler.yml'
+        
