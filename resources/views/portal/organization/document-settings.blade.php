@@ -58,7 +58,7 @@
                     <div class="sign-title prim">{{ $signatory->title }}:
                       <a class="ms-1 update-record" href="javascript:void(0);"
                       data-id="{{ encrypt($signatory->id) }}"
-                      data-bs-toggle="offcanvas" data-bs-target="#entity-add">
+                      data-bs-toggle="modal" data-bs-target="#entity-add">
                         <i class="ti ti-edit"></i>
                       </a>
                       <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.organization.document-settings.destroy', encrypt($signatory->id)) }}"><i class="ti ti-trash"></i>
@@ -308,7 +308,6 @@
     }
 
     var form = new FormData(e);
-    console.log(form.get('name'));
     $.ajax({
       url: $('#approver-form').attr('action'),
       type: 'POST',
