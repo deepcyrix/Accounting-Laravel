@@ -219,8 +219,8 @@
                                           <span class="input-group-text" style="height: 36px; background-color: transparent;">
                                             {{ getCurrencySymbol() }}
                                           </span>
-                                          <input class="maskedInput form-control expense_item_amt @error('expense_item_amt') is-invalid @enderror input-right-radius" data-hidden-input="prfAmt" placeholder="Amount" step="0.01" required oninput="checkZero(this)" />
-                                          <input type="hidden"  class="prfAmt" id="prfAmt" name="expense_item_amt" required/>
+                                          <input class="maskedInput form-control expense_item_amt @error('expense_item_amt') is-invalid @enderror input-right-radius" data-hidden-input="expenseItemAmt" placeholder="Amount" step="0.01" required oninput="checkZero(this)" />
+                                          <input type="hidden"  class="expenseItemAmt" id="expenseItemAmt" name="expense_item_amt" required/>
                                           @include('_partials.validation', [
                                             'invalid' => 'enter expense item amount',
                                           ])
@@ -542,7 +542,7 @@
     repeater.on("change", ".expense_item_amt", function () {
       var total = 0;
 
-      repeater.find(".prfAmt").each(function () {
+      repeater.find(".expenseItemAmt").each(function () {
           if (!isNaN(this.value) && this.value.length != 0) {
             total += parseFloat(this.value);
           }
