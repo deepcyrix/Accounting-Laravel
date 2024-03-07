@@ -246,6 +246,7 @@ class PaymentRequestController extends Controller
                         $pri->amt = $request->pr_item_group[$i]['expense_item_amt'];
                         $pri->purpose = $request->pr_item_group[$i]['expense_item_purpose'];
                         $pri->save();
+                        createMoneyable($pri);
 
                         $uuid = Str::uuid();
                         $strFile = 'pr_item_group.' . $i . '.expense_item_file';
@@ -269,13 +270,13 @@ class PaymentRequestController extends Controller
                     break;
             }
 
+            createMoneyable($pr);
             if ($request->status == 'draft') {
                 $status = new StatusFlag([
                     'name' => 'Draft',
                     'remarks' => "$this->ucModuleSingle form saved as draft",
                 ]);
                 $pr->statusFlags()->save($status);
-                createMoneyable($pr);
                 DB::commit();
                 tracelog($pr, 'drafted');
 
@@ -288,7 +289,6 @@ class PaymentRequestController extends Controller
                     'remarks' => "$this->ucModuleSingle form saved for printing",
                 ]);
                 $pr->statusFlags()->save($status);
-                createMoneyable($pr);
                 DB::commit();
                 tracelog($pr, 'saved for printing');
 
