@@ -12,7 +12,7 @@
           <th class="dtheader">@sortablelink('purpose', 'Purpose')</th>
           <th class="dtheader">@sortablelink('req_payment_date', 'Needed Date')</th>
           <th class="dtheader text-end">@sortablelink('currency')</th>
-          <th class="dtheader text-end">@sortablelink('total_amt', 'Total Breakdown')</th>
+          <th class="dtheader text-end">@sortablelink('total_amt', 'Total Amount')</th>
           <th class="dtheader">Project</th>
           <th class="dtheader">@sortablelink('created_at', 'Created At')</th>
           <th class="dtheader">@sortablelink('creator_id', 'Created By')</th>
@@ -107,7 +107,7 @@
             {{ date('M d, Y', strtotime($pr->req_payment_date)) }}
           </td>
           <td style="max-width: 50px;" class="text-end">
-            {{ $item->moneyable?->iso_code ?? 'PHP' }}
+            {{ $pr->moneyable?->iso_code ?? 'PHP' }}
           </td>
           <td class="text-end">
             {{ accting_format($pr->total_amt) }}
@@ -115,8 +115,8 @@
           <td>
             {{ $pr->project?->name }}
           </td>
-          <td class="text-center">{{ date('M j, Y h:m A', strtotime($pr->created_at)) }}</td>
-          <td class="text-center">
+          <td>{{ date('M j, Y h:m A', strtotime($pr->created_at)) }}</td>
+          <td>
             {{ $pr->creator_id == auser()->id? 'You': $pr->creator?->full_name }}
           </td>
           <td class="text-end">

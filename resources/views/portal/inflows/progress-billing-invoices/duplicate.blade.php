@@ -180,7 +180,7 @@
                     <td>
                       <div class="input-icon">
                         <span class="input-icon-addon" style="width:10px">
-                          &#8369;
+                          {{ getCurrencySymbol() }}
                         </span>
                         <input class="maskedInput form-control input-right-radius" data-bind='value: $root.projectAmtDisc(), valueUpdate: "input"' data-hidden-input="projectAmt" value="0.00" readonly />
                         <input type="hidden" id="projectAmt" name="amount" data-bind='value: $root.projectAmt(), valueUpdate: "input"'/>
@@ -195,7 +195,7 @@
                     <td>
                       <div class="input-icon">
                         <span class="input-icon-addon" style="width:10px">
-                          &#8369;
+                          {{ getCurrencySymbol() }}
                         </span>
                         <input class="unitcost maskedInput form-control input-right-radius" data-bind='value: unit_cost_dis, valueUpdate: "input"' readonly/>
                         <input type="hidden" class="unitcost" id="unitCost" name="amount" data-bind='value: unit_cost, valueUpdate: "input"'/>
@@ -582,7 +582,7 @@
         vamt = Math.min(100, Math.max(0, vamt));
         rtn = parseFloat(rtn);
         discountedValue = (vamt > 0 && vamt <= 100) ? (vamt / 100) * rtn.toFixed(2) : 0;
-        
+
       } else { // dscntType === 'amount'
           // if(self.vat_type() == 'VATable'){
           //   // if(vamt <= rootViewModel.grandSubtotal()){
@@ -774,7 +774,7 @@
       if(self.discountType() === 'amount'){
         discount = parseFloat(self.invDiscount());
         var totallyTotal = parseFloat(self.vaTableNot()) + parseFloat(self.zeroRatedNot());
-        if(parseFloat(self.vaTableNot()) < discount && 
+        if(parseFloat(self.vaTableNot()) < discount &&
           parseFloat(self.zeroRatedNot()) < discount &&
           totallyTotal < discount){
             vamt = parseFloat(self.invDiscount()) - (parseFloat(self.vaTableNot()) + parseFloat(self.zeroRatedNot()));

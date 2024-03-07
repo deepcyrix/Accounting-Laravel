@@ -315,7 +315,7 @@ class PaymentRequestController extends Controller
             $breadcrumbs = [
                 ['link' => '/', 'name' => 'Home'],
                 ['name' => 'Documents'],
-                ['link' => route($this->getReturnPath('index')), 'name' => "$this->ucModuleSingle Forms"],
+                ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
                 ['name' => "$this->ucModuleSingle Form details"],
             ];
 

@@ -42,7 +42,7 @@
                               <div class="col-4">
                                 <div class="form-floating input-icon mb-3">
                                   <span class="input-icon-addon mt-3" style="width:10px;">
-                                      &#8369;
+                                      {{ getCurrencySymbol() }}
                                     </span>
                                   <input type="number" class="form-control expense_amt" name="expense_amt" value="{{ $lq->budget_amt }}" autocomplete="off" readonly>
                                   <label for="expense_amt">Expense Amount <x-req /></label>

@@ -173,7 +173,7 @@
                     <td>
                       <div class="input-group">
                         <span class="input-group-text" style="height: 36px; background-color: transparent;">
-                          &#8369;
+                          {{ getCurrencySymbol() }}
                         </span>
                         <input class="maskedInput form-control display_cost input-right-radius" data-bind="textInput: displayCost, event: { input: updateMaskedNumber }" data-cy="amount"/>
                         <input type="hidden" data-bind='value: unit_cost, valueUpdate: "afterkeydown"' name="unit_cost">
@@ -512,7 +512,7 @@ var ItemLine = function(rootViewModel,orderItem) {
     if (dscntType === 'percent') {
       vamt = Math.min(100, Math.max(0, vamt));
       discountedValue = (vamt > 0 && vamt <= 100) ? (vamt / 100) * rtn.toFixed(2) : 0;
-      
+
     } else { // dscntType === 'amount'
         // if(self.vat_type() == 'VATable'){
         //   // if(vamt <= rootViewModel.grandSubtotal()){
@@ -620,7 +620,7 @@ var ItemTotal = function() {
         }
         return total;
     });
-  
+
   self.updateDiscountAmt = function (data, event) {
     var inputElement = event.target; // Get the current input element
     var inputValue = inputElement.value.replace(/[^\d.]/g, '');
@@ -698,7 +698,7 @@ var ItemTotal = function() {
     if(self.discountType() === 'amount'){
       discount = parseFloat(self.invDiscount());
       var totallyTotal = parseFloat(self.vaTableNot()) + parseFloat(self.zeroRatedNot());
-      if(parseFloat(self.vaTableNot()) < discount && 
+      if(parseFloat(self.vaTableNot()) < discount &&
         parseFloat(self.zeroRatedNot()) < discount &&
         totallyTotal < discount){
           vamt = parseFloat(self.invDiscount()) - (parseFloat(self.vaTableNot()) + parseFloat(self.zeroRatedNot()));

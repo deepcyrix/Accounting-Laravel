@@ -220,7 +220,7 @@
                                     <div class="col-3">
                                       <div class="form-floating input-icon mb-3">
                                         <span class="input-icon-addon mt-3" style="width:10px;">
-                                            &#8369;
+                                            {{ getCurrencySymbol() }}
                                           </span>
                                         <input type="text" class="maskedInput form-control lq_budget_amtx @error('lq_budget_amt') is-invalid @enderror" data-hidden-input="lq_budget_amt" value="0.00" required>
                                         <input type="hidden" id="lq_budget_amt" name="lq_budget_amt" class="lq_budget_amt" />
@@ -235,7 +235,7 @@
                                     <div class="col-3">
                                       <div class="form-floating input-icon mb-3">
                                         <span class="input-icon-addon mt-3" style="width:10px;">
-                                            &#8369;
+                                            {{ getCurrencySymbol() }}
                                           </span>
                                         <input type="text" class="maskedInput form-control lq_actual_amtx @error('lq_actual_amt') is-invalid @enderror" value="0.00" data-hidden-input="lq_actual_amt" autocomplete="off" required>
                                         <input type="hidden" id="lq_actual_amt" name="lq_actual_amt" class="lq_actual_amt" />
@@ -331,7 +331,7 @@
                                     <div class="col-3">
                                       <div class="form-floating input-icon mb-3">
                                         <span class="input-icon-addon mt-3" style="width:10px;">
-                                            &#8369;
+                                            {{ getCurrencySymbol() }}
                                           </span>
                                         <input type="text" class="maskedInput form-control lq_budget_amtx @error('lq_budget_amt') is-invalid @enderror" data-hidden-input="lq_budget_amt" value="{{ $lq->budget_amt }}" autocomplete="off" readonly>
                                         <input type="hidden" id="lq_budget_amt" name="lq_budget_amt" class="lq_budget_amt" />
@@ -346,7 +346,7 @@
                                     <div class="col-3">
                                       <div class="form-floating input-icon mb-3">
                                         <span class="input-icon-addon mt-3" style="width:10px;">
-                                            &#8369;
+                                            {{ getCurrencySymbol() }}
                                           </span>
                                         <input type="text" class="maskedInput form-control lq_actual_amtx @error('lq_actual_amt') is-invalid @enderror" data-hidden-input="lq_actual_amt" value="{{ $lq->actual_amt ?? '0.00' }}" autocomplete="off">
                                         <input type="hidden" id="lq_actual_amt" name="lq_actual_amt" class="lq_actual_amt" />
@@ -451,7 +451,7 @@
                                     <div class="col-3">
                                       <div class="form-floating input-icon mb-3">
                                         <span class="input-icon-addon mt-3" style="width:10px;">
-                                            &#8369;
+                                            {{ getCurrencySymbol() }}
                                           </span>
                                         <input type="number" class="form-control lq_budget_amt @error('lq_budget_amt') is-invalid @enderror" name="lq_budget_amt" value="0.00">
                                         <label for="lq_budget_amt" class="form-label required">Budget Amount</label>
@@ -465,7 +465,7 @@
                                     <div class="col-3">
                                       <div class="form-floating input-icon mb-3">
                                         <span class="input-icon-addon mt-3" style="width:10px;">
-                                            &#8369;
+                                            {{ getCurrencySymbol() }}
                                           </span>
                                         <input type="number" class="form-control lq_actual_amt @error('lq_actual_amt') is-invalid @enderror" value="0.00" name="lq_actual_amt" autocomplete="off">
                                         <label for="lq_actual_amt" class="form-label required">Actual Amount</label>

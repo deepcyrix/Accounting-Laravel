@@ -78,7 +78,6 @@
                   <td>
                     <div class="input-group">
                       <span class="input-group-text" style="height: 36px; background-color: transparent;">
-                      {{-- &#8369; --}}
                       {{ getCurrencySymbol() }}
                       </span>
                       <input class="maskedInput form-control input-right-radius"
@@ -109,7 +108,7 @@
                     </button>
                   </td>
                 </tr>
-                
+
               @endforeach
               <div class="modal modal-blur fade" id="modal-repeater-delete" tabindex="-1" role="dialog" aria-hidden="true">
                 <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
@@ -134,7 +133,7 @@
                             <div class="col"><a href="#" class="btn w-100" data-bs-dismiss="modal">
                                 No, cancel!
                             </a></div>
-                            <div class="col"><a 
+                            <div class="col"><a
                               href="#" id="repeater-delete" class="btn btn-danger w-100 repeater-delete" data-bs-dismiss="modal">
                                 Yes!
                             </a></div>
@@ -184,6 +183,6 @@
       Livewire.emit('removeItem', itemIndex);
     });
   });
-  
+
 </script>
 @endpush

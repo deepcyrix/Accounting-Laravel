@@ -169,6 +169,7 @@ class BaseCashAdvanceController extends Controller
             }
             $advanceEntry->save();
             createSignatories($advanceEntry, $request);
+            createMoneyable($advanceEntry);
 
             if ($advanceEntry->status == 'draft') {
                 $advanceEntry->drafted_date = date('Y-m-d H:i:s');
@@ -179,7 +180,6 @@ class BaseCashAdvanceController extends Controller
                 $advanceEntry->save();
                 tracelog($advanceEntry, 'saved for printing without breakdown');
             }
-            createMoneyable($advanceEntry);
             DB::commit();
             $status_msg = [
                 'draft' => "$this->ucModuleSingle entry saved as draft!",
@@ -218,6 +218,7 @@ class BaseCashAdvanceController extends Controller
             }
             $advanceEntry->save();
             createSignatories($advanceEntry, $request);
+            createMoneyable($advanceEntry);
 
             $cashAdvanceField = $this->getCashAdvanceField();
             $count = count($request->lq_item_group);
@@ -229,6 +230,7 @@ class BaseCashAdvanceController extends Controller
                 $lq->budget_amt = $request->lq_item_group[$i]['lq_budget_amt'];
                 $lq->purpose = $request->lq_item_group[$i]['lq_purpose'];
                 $lq->save();
+                createMoneyable($lq);
             }
 
             if ($advanceEntry->status == 'draft') {
@@ -240,7 +242,6 @@ class BaseCashAdvanceController extends Controller
                 $advanceEntry->save();
                 tracelog($advanceEntry, 'saved for printing');
             }
-            createMoneyable($advanceEntry);
             DB::commit();
             $status_msg = [
                 'draft' => "$this->ucModuleSingle entry saved as draft!",

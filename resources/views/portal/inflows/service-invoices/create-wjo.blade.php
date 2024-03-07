@@ -177,7 +177,7 @@
                     <td>
                       <div class="input-group">
                         <span class="input-group-text" style="height: 36px; background-color: transparent;">
-                          &#8369;
+                          {{ getCurrencySymbol() }}
                         </span>
                         <input class="form-control display_cost input-right-radius" data-bind="textInput: displayCost, event: { input: updateMaskedNumber }" />
                         <input type="hidden" data-bind='value: unit_cost, valueUpdate: "afterkeydown"' name="unit_cost">
@@ -323,7 +323,7 @@
 @section('modals')
   @include('_partials.modals.repeater-delete', [
     'msg' => 'This could be undone. But adding atleast 1 breakdown entry is required.'
-  ]) 
+  ])
   @include('_partials.modals.confirm', [
     'modalId' => 'modal-remove-repeater-item',
     'modalTitle' => 'You are about to remove this signatory',
@@ -496,7 +496,7 @@ var ItemLine = function(rootViewModel,orderItem) {
     if (dscntType === 'percent') {
       vamt = Math.min(100, Math.max(0, vamt));
       discountedValue = (vamt > 0 && vamt <= 100) ? (vamt / 100) * rtn.toFixed(2) : 0;
-      
+
     } else { // dscntType === 'amount'
         // if(self.vat_type() == 'VATable'){
         //   // if(vamt <= rootViewModel.grandSubtotal()){
@@ -680,7 +680,7 @@ var ItemTotal = function() {
     if(self.discountType() === 'amount'){
       discount = parseFloat(self.invDiscount());
       var totallyTotal = parseFloat(self.vaTableNot()) + parseFloat(self.zeroRatedNot());
-      if(parseFloat(self.vaTableNot()) < discount && 
+      if(parseFloat(self.vaTableNot()) < discount &&
         parseFloat(self.zeroRatedNot()) < discount &&
         totallyTotal < discount){
           vamt = parseFloat(self.invDiscount()) - (parseFloat(self.vaTableNot()) + parseFloat(self.zeroRatedNot()));
@@ -793,9 +793,9 @@ var ItemTotal = function() {
   self.addLine = function() {
     self.lines.push(new ItemLine(self));
   };
-  self.removeLine = function(line) { 
+  self.removeLine = function(line) {
     document.getElementById('repeater-delete').addEventListener('click', function(){
-      self.lines.remove(line) 
+      self.lines.remove(line)
     })
   };
   //Getting all the validation errors
