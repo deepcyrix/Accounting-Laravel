@@ -32,8 +32,8 @@
       <div class="col d-flex flex-column">
         <div class="card-body">
           <div class="mb-4">
-            <h2 class="mt-1">Bank Settings</h2>
-            <p>All information here will be shown in your Organization's Bank settings</p>
+            <h2 class="mt-1">Currency Settings</h2>
+            <p>All information here will be shown in your Organization's Currency settings</p>
           </div>
           <div class="px-3">
             <form class="row g-3 mb-3 needs-validation" novalidate action="{{ route('portal.organization.bank-settings.update') }}" method="POST">
