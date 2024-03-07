@@ -233,16 +233,19 @@
     }
   }
   const tinInput = document.getElementById('tin');
-  tinInput.addEventListener('input', () => {
-    const tinValue = tinInput.value;
-    const tinLength = tinValue.length;
-    if (tinLength > 0 && tinLength < 9) {
-      tinInput.setCustomValidity('Please enter a valid TIN with at least 9 digits.');
-    } else {
-      tinInput.setCustomValidity('');
-    }
-    tinInput.reportValidity();
-  });
+  if(tinInput){
+    tinInput.addEventListener('input', () => {
+      const tinValue = tinInput.value;
+      const tinLength = tinValue.length;
+      if (tinLength > 0 && tinLength < 9) {
+        tinInput.setCustomValidity('Please enter a valid TIN with at least 9 digits.');
+      } else {
+        tinInput.setCustomValidity('');
+      }
+        tinInput.reportValidity();
+    });
+  }
+  
 
   $('#form-submit-btn').click(function() {
     var hasCompanyName = Boolean($('#company_name').val());
