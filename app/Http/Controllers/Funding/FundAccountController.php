@@ -37,7 +37,10 @@ class FundAccountController extends Controller
             ->paginate(10)
             ->withQueryString();
 
-        $currencies = Currency::select('id', 'name')->get();
+        $baseCurrency = $organization->currency_id ?? 111; //or PHP
+        $targetCurrency = $organization->other_currency_id ?? 147; //or USD
+        $currencies = Currency::select('id', 'name', 'iso_code', 'symbol')
+            ->wherein('id', [$targetCurrency, $baseCurrency])->get();
         $custodians = Custodian::organizationWide()->select('id', 'name')->get();
 
         if ($request->ajax()) {
