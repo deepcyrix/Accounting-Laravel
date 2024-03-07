@@ -78,7 +78,7 @@
                     'invalid' => 'Select Secondary Currency'
                   ])
                 </div>
-                <div class="col-6 form-group mb-2">
+                {{-- <div class="col-6 form-group mb-2">
                   <div class="form-label">Third Currency</div>
                   <select class="form-select" name="third_currency_id" id="third_currency_id" @cannot('update organizations') disabled @endcannot>
                     <option selected disabled>Select Third Currency</option>
@@ -115,7 +115,7 @@
                   @include('_partials.validation', [
                     'invalid' => 'Select Fourth Currency'
                   ])
-                </div>
+                </div> --}}
               </div>
               <div class="col-12 col-md-12 px-3">
                 @can('update organizations')
