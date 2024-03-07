@@ -25,7 +25,7 @@ class ModuleUpdateRequest extends FormRequest
     {
         return [
             'name' => ['required', 'max:255', 'string'],
-            'type' => ['nullable', 'in:inflows,outflows', 'string'],
+            'type' => ['nullable', 'string'],
         ];
     }
 }
