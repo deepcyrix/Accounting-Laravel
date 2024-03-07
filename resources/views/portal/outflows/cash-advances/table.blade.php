@@ -99,11 +99,31 @@
                     <i class="ti ti-edit"></i>
                   </a>
                   @endcan
+                  @cannot('update cash-advances')
+                  <a style="cursor:not-allowed;" class="me-1 text-muted">
+                    <i class="ti ti-edit"></i>
+                  </a>
+                  @endcannot
+                @else
+                  @can('update cash-advances')
+                  <a style="cursor:not-allowed;" class="me-1 text-muted">
+                    <i class="ti ti-edit"></i>
+                  </a>
+                  @endcan
+                  @cannot('update cash-advances')
+                  <a style="cursor:not-allowed;" class="me-1 text-muted">
+                    <i class="ti ti-edit"></i>
+                  </a>
+                  @endcannot
                 @endif
                 @can('delete cash-advances')
                 <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.cash-advances.destroy', $advanceEntry->id) }}"><i class="ti ti-trash"></i>
                 </a>
                 @endcan
+                @cannot('delete cash-advances')
+                <a style="cursor:not-allowed;" class="text-muted"><i class="ti ti-trash"></i>
+                </a>
+                @endcannot
               </span>
               @can('view cash-advances')
               <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
@@ -117,6 +137,11 @@
                 </li>
               </ul>
               @endcan
+              @cannot('view cash-advances')
+              <a style="cursor:not-allowed;" class="px-0 py-2 text-muted">
+                <i class="ti ti-dots-vertical"></i>
+              </a>
+              @endcannot
             @else
               <span class="text-nowrap">
                 @can('restore cash-advances')
@@ -127,6 +152,11 @@
                   <i class="ti ti-repeat"></i>
                 </a>
                 @endcan
+                @cannot('restore cash-advances')
+                <a style="cursor:not-allowed;" class="me-1 restore-record text-muted">
+                  <i class="ti ti-repeat"></i>
+                </a>
+                @endcannot
                 @can('permanent-delete cash-advances')
                 <a class="me-1 delete-record" href="javascript:void(0);"
                   data-url="{{ route('portal.cash-advances.forceDelete', $advanceEntry->id) }}"
@@ -135,6 +165,11 @@
                   <i class="ti ti-trash"></i>
                 </a>
                 @endcan
+                @cannot('permanent-delete cash-advances')
+                <a style="cursor:not-allowed;" class="me-1 delete-record text-muted">
+                  <i class="ti ti-trash"></i>
+                </a>
+                @endcannot
               </span>
             @endif
           </td>

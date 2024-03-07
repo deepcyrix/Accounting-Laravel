@@ -80,42 +80,67 @@
                     <i class="ti ti-edit"></i>
                   </a>
                   @endcan
+                  @cannot('update telex-vouchers')
+                  <a style="cursor:not-allowed;" class="me-1 text-muted">
+                    <i class="ti ti-edit"></i>
+                  </a>
+                  @endcannot
+                @else
+                  @can('delete telex-vouchers')
+                  <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.telex-vouchers.destroy', $cv->id) }}"><i class="ti ti-trash"></i>
+                  </a>
+                  @endcan
+                  @cannot('delete telex-vouchers')
+                  <a style="cursor:not-allowed;" class="text-muted"><i class="ti ti-trash"></i>
+                  </a>
+                  @endcannot
                 @endif
-                @can('delete telex-vouchers')
-                <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.telex-vouchers.destroy', $cv->id) }}"><i class="ti ti-trash"></i>
-                </a>
-                @endcan
               </span>
               @can('view telex-vouchers')
-              <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
-                <i class="ti ti-dots-vertical"></i>
-              </a>
-              <ul class="dropdown-menu dropdown-menu-end">
-                <li>
-                  <a class="dropdown-item" href=" {{ route('portal.telex-vouchers.show', encrypt($cv->code)) }}">
-                    <i class="ti ti-eye me-1"></i>View Details
-                  </a>
-                </li>
-              </ul>
+                <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
+                  <i class="ti ti-dots-vertical"></i>
+                </a>
+                <ul class="dropdown-menu dropdown-menu-end">
+                  <li>
+                    <a class="dropdown-item" href=" {{ route('portal.telex-vouchers.show', encrypt($cv->code)) }}">
+                      <i class="ti ti-eye me-1"></i>View Details
+                    </a>
+                  </li>
+                </ul>
               @endcan
+              @cannot('view telex-vouchers')
+                <a style="cursor:not-allowed;" class="px-0 py-2 text-muted" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
+                  <i class="ti ti-dots-vertical"></i>
+                </a>
+              @endcannot
             @else
               <span class="text-nowrap">
                 @can('restore telex-vouchers')
-                <a class="me-1 restore-record" href="javascript:void(0);"
-                  data-url="{{ route('portal.telex-vouchers.restore', $cv->id) }}"
-                  data-bs-toggle="modal" data-bs-target="#entity-restore"
-                  data-bs-toggle="tooltip" data-bs-placement="top" title="Restore Record">
-                  <i class="ti ti-repeat"></i>
-                </a>
+                  <a class="me-1 restore-record" href="javascript:void(0);"
+                    data-url="{{ route('portal.telex-vouchers.restore', $cv->id) }}"
+                    data-bs-toggle="modal" data-bs-target="#entity-restore"
+                    data-bs-toggle="tooltip" data-bs-placement="top" title="Restore Record">
+                    <i class="ti ti-repeat"></i>
+                  </a>
                 @endcan
+                @cannot('restore telex-vouchers')
+                  <a style="cursor:not-allowed;" class="me-1 restore-record text-muted">
+                    <i class="ti ti-repeat"></i>
+                  </a>
+                @endcannot
                 @can('permanent-delete telex-vouchers')
-                <a class="me-1 delete-record" href="javascript:void(0);"
-                  data-url="{{ route('portal.telex-vouchers.forceDelete', $cv->id) }}"
-                  data-bs-toggle="modal" data-bs-target="#entity-delete"
-                  data-bs-toggle="tooltip" data-bs-placement="top" title="Permanent Delete">
-                  <i class="ti ti-trash"></i>
-                </a>
+                  <a class="me-1 delete-record" href="javascript:void(0);"
+                    data-url="{{ route('portal.telex-vouchers.forceDelete', $cv->id) }}"
+                    data-bs-toggle="modal" data-bs-target="#entity-delete"
+                    data-bs-toggle="tooltip" data-bs-placement="top" title="Permanent Delete">
+                    <i class="ti ti-trash"></i>
+                  </a>
                 @endcan
+                @cannot('permanent-delete telex-vouchers')
+                  <a style="cursor:not-allowed;" class="me-1 delete-record text-muted">
+                    <i class="ti ti-trash"></i>
+                  </a>
+                @endcannot
               </span>
             @endif
           </td>

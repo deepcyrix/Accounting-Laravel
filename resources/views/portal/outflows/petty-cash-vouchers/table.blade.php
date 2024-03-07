@@ -80,11 +80,31 @@
                     <i class="ti ti-edit"></i>
                   </a>
                   @endcan
+                  @cannot('update petty-cash-vouchers')
+                  <a style="cursor:not-allowed;"  class="me-1 text-muted">
+                    <i class="ti ti-edit"></i>
+                  </a>
+                  @endcannot
+                @else
+                  @can('update petty-cash-vouchers')
+                    <a style="cursor:not-allowed;"  class="me-1 text-muted">
+                      <i class="ti ti-edit"></i>
+                    </a>
+                  @endcan
+                  @cannot('update petty-cash-vouchers')
+                    <a style="cursor:not-allowed;"  class="me-1 text-muted">
+                      <i class="ti ti-edit"></i>
+                    </a>
+                  @endcannot
                 @endif
                 @can('delete petty-cash-vouchers')
                 <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.petty-cash-vouchers.destroy', $pcv->id) }}"><i class="ti ti-trash"></i>
                 </a>
                 @endcan
+                @cannot('delete petty-cash-vouchers')
+                  <a style="cursor:not-allowed;" class="text-muted"><i class="ti ti-trash"></i>
+                  </a>
+                @endcannot
               </span>
               @can('view petty-cash-vouchers')
               <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
@@ -98,6 +118,11 @@
                 </li>
               </ul>
               @endcan
+              @cannot('view petty-cash-vouchers')
+              <a style="cursor:not-allowed;" class="px-0 py-2 text-muted">
+                <i class="ti ti-dots-vertical"></i>
+              </a>
+              @endcannot
             @else
               <span class="text-nowrap">
                 @can('restore petty-cash-vouchers')
@@ -108,6 +133,11 @@
                   <i class="ti ti-repeat"></i>
                 </a>
                 @endcan
+                @cannot('restore petty-cash-vouchers')
+                <a style="cursor:not-allowed;" class="me-1 restore-record text-muted">
+                  <i class="ti ti-repeat"></i>
+                </a>
+                @endcannot
                 @can('permanent-delete petty-cash-vouchers')
                 <a class="me-1 delete-record" href="javascript:void(0);"
                   data-url="{{ route('portal.petty-cash-vouchers.forceDelete', $pcv->id) }}"
@@ -116,6 +146,11 @@
                   <i class="ti ti-trash"></i>
                 </a>
                 @endcan
+                @cannot('permanent-delete petty-cash-vouchers')
+                <a style="cursor:not-allowed;" class="me-1 delete-record text-muted">
+                  <i class="ti ti-trash"></i>
+                </a>
+                @endcannot
               </span>
             @endif
           </td>

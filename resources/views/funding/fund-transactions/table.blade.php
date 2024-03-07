@@ -91,16 +91,25 @@
             <td>{{ date('M j, Y h:m A', strtotime($item->created_at)) }}</td>
             <td>{{ $item->creator_id == auser()->id ? 'You' : $item->creator?->full_name }}</td>
             <td class="text-end">
-              @can('update fund-transactions')
+                @can('update fund-transactions')
                 <span class="text-nowrap"><a class="me-1 edit-record" data-bs-toggle="modal" data-bs-target="#addFundTrans"
                 data-id="{{ encrypt($item->code) }}"><i class="ti ti-edit"></i></a>
                 </span>
                 @endcan
+                @cannot('update fund-transactions')
+                <span style="cursor:not-allowed;" class="text-nowrap text-muted"><a><i class="ti ti-edit"></i></a>
+                </span>
+                @endcannot
                 @can('delete fund-transactions')
                 <a class="delete-record me-1" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route(userside().'.fund-transactions.destroy', $item->id) }}">
                   <i class="ti ti-trash"></i>
                 </a>
                 @endcan
+                @cannot('delete fund-transactions')
+                <a style="cursor:not-allowed;" class="delete-record me-1 text-muted">
+                  <i class="ti ti-trash"></i>
+                </a>
+                @endcannot
             </td>
           </tr>
         @endforeach

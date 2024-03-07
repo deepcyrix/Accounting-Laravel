@@ -50,10 +50,18 @@
                 <a class="me-1 update-record update-customerx" data-id="{{ $record->id }}" data-bs-toggle="modal" data-bs-target="#modal-create"><i class="ti ti-edit"></i>
                 </a>
               @endcan
+              @cannot('update customers')
+                <a style="cursor:not-allowed;" class="me-1 update-record update-customerx text-muted"><i class="ti ti-edit"></i>
+                </a>
+              @endcannot
               @can('delete customers')
                 <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.customers.destroy', $record->id) }}"><i class="ti ti-trash"></i>
                 </a>
               @endcan
+              @cannot('delete customers')
+                <a style="cursor:not-allowed;" class="text-muted"><i class="ti ti-trash"></i>
+                </a>
+              @endcannot
             </span>
           </td>
         </tr>

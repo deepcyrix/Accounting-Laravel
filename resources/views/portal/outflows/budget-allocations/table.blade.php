@@ -88,15 +88,32 @@
             <!-- Start of Index Actions -->
             <span class="text-nowrap">
               @if($record->status == 'draft')
-              @can('update budget-allocations')
-              <a class="me-1 update-record" href="{{ route('portal.budget-allocations.edit', ['id' => encrypt($record->code), 'type' => $record->frequency]) }}"><i class="ti ti-edit"></i>
-              </a>
-              @endcan
+                @can('update budget-allocations')
+                <a class="me-1 update-record" href="{{ route('portal.budget-allocations.edit', ['id' => encrypt($record->code), 'type' => $record->frequency]) }}"><i class="ti ti-edit"></i>
+                </a>
+                @endcan
+                @cannot('update budget-allocations')
+                <a style="cursor:not-allowed;" class="me-1 update-record text-muted"><i class="ti ti-edit"></i>
+                </a>
+                @endcannot
+              @else
+                @can('update budget-allocations')
+                <a style="cursor:not-allowed;" class="me-1 update-record text-muted"><i class="ti ti-edit"></i>
+                </a>
+                @endcan
+                @cannot('update budget-allocations')
+                <a style="cursor:not-allowed;" class="me-1 update-record text-muted"><i class="ti ti-edit"></i>
+                </a>
+                @endcannot
               @endif
               @can('delete budget-allocations')
               <a class="delete-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.budget-allocations.destroy', $record->id) }}"><i class="ti ti-trash"></i>
               </a>
               @endcan
+              @cannot('delete budget-allocations')
+              <a style="cursor:not-allowed;" class="delete-record text-muted" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.budget-allocations.destroy', $record->id) }}"><i class="ti ti-trash"></i>
+              </a>
+              @endcannot
             </span>
             @can('view budget-allocations')
             <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
@@ -110,6 +127,11 @@
               </li>
             </ul>
             @endcan
+            @cannot('view budget-allocations')
+            <a style="cursor:not-allowed;" class="px-0 py-2 text-muted">
+              <i class="ti ti-dots-vertical"></i>
+            </a>
+            @endcannot
             <!-- End of Index Actions -->
             @else
             <!--Start of Archive Actions -->
@@ -122,6 +144,11 @@
                 <i class="ti ti-trash icon"></i>
               </a>
               @endcan
+              @cannot('restore budget-allocations')
+              <a style="cursor:not-allowed;" class="me-1 delete-record text-muted">
+                <i class="ti ti-trash icon"></i>
+              </a>
+              @endcannot
               @can('permanent-delete budget-allocations')
               <a class="me-1 restore-record" href="javascript:void(0);"
                 data-url="{{ route('portal.budget-allocations.restore', $record->id) }}"
@@ -130,6 +157,11 @@
                 <i class="ti ti-repeat icon"></i>
               </a>
               @endcan
+              @cannot('permanent-delete budget-allocations')
+              <a style="cursor:not-allowed;" class="me-1 restore-record text-muted">
+                <i class="ti ti-repeat icon"></i>
+              </a>
+              @endcannot
             </span>
             <!--End of Archive Actions -->
             @endif

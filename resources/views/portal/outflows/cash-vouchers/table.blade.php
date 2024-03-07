@@ -83,11 +83,31 @@
                     <i class="ti ti-edit"></i>
                   </a>
                   @endcan
+                  @cannot('update cash-vouchers')
+                  <a style="cursor:not-allowed;" class="me-1 text-muted">
+                    <i class="ti ti-edit"></i>
+                  </a>
+                  @endcannot
+                @else
+                  @can('update cash-vouchers')
+                    <a style="cursor:not-allowed;" class="me-1 text-muted">
+                      <i class="ti ti-edit"></i>
+                    </a>
+                  @endcan
+                  @cannot('update cash-vouchers')
+                    <a style="cursor:not-allowed;" class="me-1 text-muted">
+                      <i class="ti ti-edit"></i>
+                    </a>
+                  @endcannot
                 @endif
                 @can('delete cash-vouchers')
                 <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.cash-vouchers.destroy', $cv->id) }}"><i class="ti ti-trash"></i>
                 </a>
                 @endcan
+                @cannot('delete cash-vouchers')
+                <a style="cursor:not-allowed;" class="text-muted"><i class="ti ti-trash"></i>
+                </a>
+                @endcannot
               </span>
               @can('view cash-vouchers')
               <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
@@ -101,24 +121,39 @@
                 </li>
               </ul>
               @endcan
+              @cannot('view cash-vouchers')
+                <a style="cursor:not-allowed;" class="px-0 py-2 text-muted">
+                  <i class="ti ti-dots-vertical"></i>
+                </a>
+              @endcannot
             @else
               <span class="text-nowrap">
                 @can('restore cash-vouchers')
-                <a class="me-1 restore-record" href="javascript:void(0);"
-                  data-url="{{ route('portal.cash-vouchers.restore', $cv->id) }}"
-                  data-bs-toggle="modal" data-bs-target="#entity-restore"
-                  data-bs-toggle="tooltip" data-bs-placement="top" title="Restore Record">
-                  <i class="ti ti-repeat"></i>
-                </a>
+                  <a class="me-1 restore-record" href="javascript:void(0);"
+                    data-url="{{ route('portal.cash-vouchers.restore', $cv->id) }}"
+                    data-bs-toggle="modal" data-bs-target="#entity-restore"
+                    data-bs-toggle="tooltip" data-bs-placement="top" title="Restore Record">
+                    <i class="ti ti-repeat"></i>
+                  </a>
                 @endcan
+                @cannot('restore cash-vouchers')
+                  <a style="cursor:not-allowed;" class="me-1 restore-record text-muted">
+                    <i class="ti ti-repeat"></i>
+                  </a>
+                @endcannot
                 @can('permanent-delete cash-vouchers')
-                <a class="me-1 delete-record" href="javascript:void(0);"
-                  data-url="{{ route('portal.cash-vouchers.forceDelete', $cv->id) }}"
-                  data-bs-toggle="modal" data-bs-target="#entity-delete"
-                  data-bs-toggle="tooltip" data-bs-placement="top" title="Permanent Delete">
-                  <i class="ti ti-trash"></i>
-                </a>
+                  <a class="me-1 delete-record" href="javascript:void(0);"
+                    data-url="{{ route('portal.cash-vouchers.forceDelete', $cv->id) }}"
+                    data-bs-toggle="modal" data-bs-target="#entity-delete"
+                    data-bs-toggle="tooltip" data-bs-placement="top" title="Permanent Delete">
+                    <i class="ti ti-trash"></i>
+                  </a>
                 @endcan
+                @cannot('permanent-delete cash-vouchers')
+                  <a style="cursor:not-allowed;" class="me-1 delete-record text-muted">
+                    <i class="ti ti-trash"></i>
+                  </a>
+                @endcannot
               </span>
             @endif
           </td>

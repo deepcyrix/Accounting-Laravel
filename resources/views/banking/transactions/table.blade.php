@@ -92,9 +92,19 @@
               </a>
             </span>
             @endcan
+            @cannot('update bank-transactions')
+            <span class="text-nowrap">
+              <a style="cursor:not-allowed;" class="me-1 edit-record text-muted">
+                <i class="ti ti-edit"></i>
+              </a>
+            </span>
+            @endcannot
             @can('delete bank-transactions')
             <a class="delete-record me-1" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route(userside(). '.bank-transactions.destroy', $item->id)}}"><i class="ti ti-trash"></i></a></span>
             @endcan
+            @cannot('delete bank-transactions')
+            <a style="cursor:not-allowed;" class="delete-record me-1 text-muted"><i class="ti ti-trash"></i></a></span>
+            @endcannot
           </td>
         </tr>
         @endforeach
