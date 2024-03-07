@@ -53,6 +53,8 @@ class ContractTermController extends Controller
             'term' => $request->term,
         ]);
 
+        createMoneyable($term);
+
         return redirect()
             ->route('portal.projects.show', $request->project_cipher)
             ->withSuccess('Contract term saved successfully!');

@@ -7,15 +7,16 @@
           <th class="dtheader">@sortablelink('code')</th>
           <th class="dtheader">@sortablelink('name')</th>
           {{-- <th class="dtheader">Category</th> --}}
+          <th class="dtheader">Currency ({{ getCurrencySymbol() }})</th>
           <th class="dtheader text-end">@sortablelink('amount')</th>
           <th class="dtheader">@sortablelink('unit')</th>
-          <th class="dtheader text-end">@sortablelink('duration')</th>
+          <th class="dtheader">@sortablelink('duration')</th>
           <th class="dtheader">@sortablelink('kind')</th>
           <th class="dtheader">@sortablelink('vat_type', 'VAT Type')</th>
           {{-- <th class="dtheader">Availability</th> --}}
           <th class="dtheader">@sortablelink('description')</th>
-          <th class="dtheader text-center">@sortablelink('created_at', 'Created At')</th>
-          <th class="dtheader text-center">Actions</th>
+          <th class="dtheader">@sortablelink('created_at', 'Created At')</th>
+          <th class="dtheader">Actions</th>
         </tr>
       </thead>
       <tbody id="entitybody">
@@ -30,6 +31,7 @@
           </td>
           <td>{{ $item->name }}</td>
           {{-- <td>{{ $item->category }}</td> --}}
+          <td class="text-end">{{ $item->moneyable?->iso_code }}</td>
           <td class="text-end">{{ monefy($item->amount, getDocSymbol($item)) }}</td>
           <td>{{ $item->unit }}</td>
           <td class="text-end">{{ $item->duration }}</td>
