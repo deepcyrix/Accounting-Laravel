@@ -21,10 +21,10 @@
           }
         @endphp
         <tr>
-          <td><a href="{{ route(userside().".$route.show",encrypt($inv?->code)) }}">{{ $inv?->code }}</a></td>
-          <td class="text-center">{{ $inv?->category }}</td>
-          <td class="text-center">{{ date('M d, Y', strtotime($inv?->inv_date)) }}</td>
-          <td class="text-center">{{ date('M d, Y', strtotime($inv?->due_date)) }}</td>
+          <td><a href="{{ route(userside().".$route.show",encrypt($inv->code)) }}">{{ $inv->code }}</a></td>
+          <td class="text-center">{{ ucfirst($inv->category) }}</td>
+          <td class="text-center">{{ date('M d, Y', strtotime($inv->inv_date)) }}</td>
+          <td class="text-center">{{ date('M d, Y', strtotime($inv->due_date)) }}</td>
           <td>
             @switch($inv->currentStatus()?->name)
               @case('Sent to client')
@@ -47,14 +47,14 @@
             @if ($inv->currentStatus()?->name == 'Draft')
               <span class="badge badge-link bg-pink-lt text-capitalize fw-normal fs-6">Unbilled</span>
             @else
-              {{ $inv?->ptd }}
+              {{ $inv->ptd }}
             @endif
           </td>
           <td class="text-end">
             @if ($inv->currentStatus()?->name == 'Draft')
               <span class="badge badge-link bg-pink-lt text-capitalize fw-normal fs-6">Unbilled</span>
             @else
-              {{ $inv?->balance }}
+              {{ $inv->balance }}
             @endif
           </td>
           <td class="text-center">
@@ -63,7 +63,7 @@
             @elseif($inv->currentStatus()?->name == 'Draft')
               <span class="badge badge-link bg-pink-lt text-capitalize fw-normal fs-6">Unbilled</span>
             @else
-              {{ daysPastDue($inv?->due_date, date('Y-m-d')) ?? 0 }}
+              {{ daysPastDue($inv->due_date, date('Y-m-d')) ?? 0 }}
             @endif
           </td>
         </tr>
