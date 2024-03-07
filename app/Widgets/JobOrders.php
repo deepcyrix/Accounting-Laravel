@@ -21,8 +21,8 @@ class JobOrders extends AbstractBaseWidget
         $draftCount = $this->queryStatus('Draft')->count();
         $draftAmt = $this->queryStatus('Draft')->get()->sum('amount');
 
-        $sentCount = $this->queryStatus('Sent to Client')->count();
-        $sentAmt = $this->queryStatus('Sent to Client')->get()->sum('amount');
+        $sentCount = $this->queryStatus('Sent to client')->count();
+        $sentAmt = $this->queryStatus('Sent to client')->get()->sum('amount');
 
         $approveCount = $this->queryStatus('Approved by client')->count();
         $approveAmt = $this->queryStatus('Approved by client')->get()->sum('amount');
@@ -40,6 +40,7 @@ class JobOrders extends AbstractBaseWidget
                 'header' => 'Total Entries',
                 'content' => $this->formatNumber($totalAmt),
                 'subheader' => "{$totalCount} entries",
+                'url' => appendQueryParams(['status' => null])
             ],
             [
                 'icon' => 'ti-file-description',
@@ -47,6 +48,7 @@ class JobOrders extends AbstractBaseWidget
                 'header' => 'Draft',
                 'content' => $this->formatNumber($draftAmt),
                 'subheader' => "{$draftCount} entries",
+                'url' => appendQueryParams(['status' => 'Draft'])
             ],
             [
                 'icon' => 'ti-send',
@@ -54,6 +56,7 @@ class JobOrders extends AbstractBaseWidget
                 'header' => 'Sent to Client',
                 'content' => $this->formatNumber($sentAmt),
                 'subheader' => "{$sentCount} entries",
+                'url' => appendQueryParams(['status' => 'Sent to client'])
             ],
             [
                 'icon' => 'ti-user-check',
@@ -61,6 +64,7 @@ class JobOrders extends AbstractBaseWidget
                 'header' => 'Approved by Client',
                 'content' => $this->formatNumber($approveAmt),
                 'subheader' => "{$approveCount} entries",
+                'url' => appendQueryParams(['status' => 'Approved by client'])
             ],
             [
                 'icon' => 'ti-files',
@@ -68,6 +72,7 @@ class JobOrders extends AbstractBaseWidget
                 'header' => 'With Invoice',
                 'content' => $this->formatNumber($withInvoiceAmt),
                 'subheader' => "{$withInvoiceCount} entries",
+                'url' => appendQueryParams(['status' => 'With service invoice'])
             ],
             [
                 'icon' => 'ti-checkbox',
@@ -75,6 +80,7 @@ class JobOrders extends AbstractBaseWidget
                 'header' => 'Served',
                 'content' => $this->formatNumber($fulfilledAmt),
                 'subheader' => "{$fulfilledCount} entries",
+                'url' => appendQueryParams(['status' => 'Served'])
             ],
         ]);
 
