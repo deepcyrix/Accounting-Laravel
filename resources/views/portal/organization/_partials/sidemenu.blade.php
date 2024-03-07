@@ -15,7 +15,7 @@
         'route' => 'portal.organization.bank-settings.index',
         'label' => 'Currency Settings',
         'description' => 'Currency Settings',
-        'icon' => 'currency-peso'
+        'icon' => 'coin'
       ])
     @endcan
     @can('view organizations')
