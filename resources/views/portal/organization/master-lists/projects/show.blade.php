@@ -561,7 +561,7 @@
                           </ul>
                         </td>
                         <td style="max-width: 50px;" class="text-end">
-                          {{ $term->moneyable?->iso_code ?? 'PHP' }}
+                          {{ $serviceItem->moneyable?->iso_code ?? 'PHP' }}
                         </td>
                         <td style="max-width: 300px;" class="text-end">
                           <div class="text-end">
