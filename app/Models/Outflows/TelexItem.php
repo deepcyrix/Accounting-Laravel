@@ -23,7 +23,8 @@ class TelexItem extends Model
         'organization_id',
     ];
 
-    public function moneyable() {
+    public function moneyable()
+    {
         return $this->morphOne(Money::class, 'moneyable');
     }
 

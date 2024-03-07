@@ -8,7 +8,7 @@
           </div>
           <div class="text-center">
             <span class="h2 mb-0 me-2">
-              {{ monefy($balances) }} <span class="text-muted fs-4">PHP</span>
+              {{ monefy($balances, getCurrencySymbol()) }} <span class="text-muted fs-4">{{ auser()->organization->currency?->iso_code ?? 'PHP' }}</span>
             </span>
           </div>
         </div>

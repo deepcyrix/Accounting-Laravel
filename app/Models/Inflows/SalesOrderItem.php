@@ -28,7 +28,8 @@ class SalesOrderItem extends Model
 
     protected $table = 'sales_order_items';
 
-    public function moneyable() {
+    public function moneyable()
+    {
         return $this->morphOne(Money::class, 'moneyable');
     }
 

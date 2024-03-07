@@ -54,16 +54,16 @@
                       <tr class="row">
                         <td class="col-3"><label class="form-label mb-0">Related CALF Entry:</label></td>
                         <td class="col-9">
-                          <input type="hidden" name="cash_advance_id" value="{{ $pr->cashAdvance->id }}">
-                          <a id="cash-advance-link" href="{{ route('portal.cash-advances.show', encrypt($pr->cashAdvance->code)) }}"><i class="ti ti-external-link me-1"></i>{{ $pr->cashAdvance->code }}</a>
+                          <input type="hidden" name="cash_advance_id" value="{{ $pr->cashAdvance?->id }}">
+                          <a id="cash-advance-link" href="{{ route('portal.cash-advances.show', encrypt($pr->cashAdvance?->code)) }}"><i class="ti ti-external-link me-1"></i>{{ $pr->cashAdvance?->code }}</a>
                         </td>
                       </tr>
                     @elseif($pr->type == 'pca' && $pr->projectCashAdvance)
                       <tr class="row">
                         <td class="col-3"><label class="form-label mb-0">Related PCALF Entry:</label></td>
                         <td class="col">
-                          <input type="hidden" name="project_cash_advance_id" value="{{ $pr->projectCashAdvance->id }}">
-                          <a id="cash-advance-link" href="{{ route('portal.project-cash-advances.show', encrypt($pr->projectCashAdvance->code)) }}"><i class="ti ti-external-link me-1"></i>{{ $pr->projectCashAdvance->code }}</a>
+                          <input type="hidden" name="project_cash_advance_id" value="{{ $pr->projectCashAdvance?->id }}">
+                          <a id="cash-advance-link" href="{{ route('portal.project-cash-advances.show', encrypt($pr->projectCashAdvance?->code)) }}"><i class="ti ti-external-link me-1"></i>{{ $pr->projectCashAdvance?->code }}</a>
                         </td>
                       </tr>
                     @endif
@@ -168,7 +168,7 @@
                                   <td>SD{{ $lq->code }}</td>
                                   <td>{{ $lq->budget_item }}</td>
                                   <td>{{ $lq->purpose }}</td>
-                                  <td class="text-end">{{ monefy($lq->budget_amt) }}</td>
+                                  <td class="text-end">{{ monefy($lq->budget_amt, getDocSymbol($lq)) }}</td>
                                 </tr>
                                 @empty
                                 <tr><td colspan="4" class="text-center">No expense breakdown</td></tr>
@@ -177,7 +177,7 @@
                             </table>
                             <div class="total-amt-req col-auto ms-auto pe-0 py-1">
                               <span class="pe-4">Total Amount Requested:</span>
-                              <span id="prf-total-amt">{{ monefy($pr->cashAdvance->budget_amt) }}</span>
+                              <span id="prf-total-amt">{{ monefy($pr->cashAdvance?->budget_amt, getDocSymbol($pr->cashAdvance)) }}</span>
                             </div>
                           </div>
                         </td>
@@ -202,7 +202,7 @@
                                   <td>SD{{ $lq->code }}</td>
                                   <td>{{ $lq->budget_item }}</td>
                                   <td>{{ $lq->purpose }}</td>
-                                  <td class="text-end">{{ monefy($lq->budget_amt) }}</td>
+                                  <td class="text-end">{{ monefy($lq->budget_amt, getDocSymbol($lq)) }}</td>
                                 </tr>
                                 @empty
                                 <tr><td colspan="4" class="text-center">No expense breakdown</td></tr>
@@ -211,7 +211,7 @@
                             </table>
                             <div class="total-amt-req col-auto ms-auto pe-0 py-1">
                               <span class="pe-4">Total Amount Requested:</span>
-                              <span id="prf-total-amt">{{ monefy($pr->projectCashAdvance->budget_amt) }}</span>
+                              <span id="prf-total-amt">{{ monefy($pr->projectCashAdvance?->budget_amt, getDocSymbol($pr->projectCashAdvance)) }}</span>
                             </div>
                           </div>
                         </td>
@@ -237,7 +237,7 @@
                                   <td>SD{{ $pri->code }}</td>
                                   <td>{{ $pri->name }}</td>
                                   <td>{{ $pri->purpose }}</td>
-                                  <td class="text-end">{{ monefy($pri->amt) }}</td>
+                                  <td class="text-end">{{ monefy($pri->amt, getDocSymbol($pri)) }}</td>
                                 </tr>
                                 @empty
                                 <tr><td colspan="4" class="text-center">No expense breakdown</td></tr>
@@ -246,7 +246,7 @@
                             </table>
                             <div class="total-amt-req col-auto ms-auto pe-0 py-1">
                               <span class="pe-4">Total Amount Requested:</span>
-                              <span id="prf-total-amt">{{ monefy($pr->total_amt) }}</span>
+                              <span id="prf-total-amt">{{ monefy($pr->total_amt, getDocSymbol($pr)) }}</span>
                             </div>
                           </div>
                         </td>
@@ -398,30 +398,30 @@
                         <td class="col-3 trline ps-2">Liquidated Amount:</td>
                         <td class="col-3 p-1">
                           <div class="input-icon">
-                            {{ monefy($pr->cashAdvance->actual_amt) }}
+                            {{ monefy($pr->cashAdvance?->actual_amt, getDocSymbol($pr->cashAdvance)) }}
                           </div>
                         </td>
                         <td class="col-3 trline">
-                          Liquidation Date: <br>{{ date('M d, Y', strtotime($pr->cashAdvance->validated_date)) }}
+                          Liquidation Date: <br>{{ date('M d, Y', strtotime($pr->cashAdvance?->validated_date)) }}
                         </td>
                       </tr>
                       <tr>
                         <td class="col-3 trline ps-2">Validated by:</td>
                         <td class="col-3 p-1">
-                          {{ $pr->cashAdvance->validated_by }}
+                          {{ $pr->cashAdvance?->validated_by }}
                         </td>
                         <td class="col-3 trline m-0 pb-0 pt-1">
                           Variance (Short)/Over:<br>
-                          {{ $pr->cashAdvance->variance_value < 0 ? '('. monefy(abs($pr->cashAdvance->variance_value)).')': monefy($pr->cashAdvance->variance_value) }}
+                          {{ $pr->cashAdvance?->variance_value < 0 ? '('. monefy(abs($pr->cashAdvance?->variance_value), getDocSymbol($pr->cashAdvance)).')': monefy($pr->cashAdvance?->variance_value, getDocSymbol($pr->cashAdvance)) }}
                         </td>
                       </tr>
                       @if($pr->cashAdvance->variance_value < 0)
                         <tr>
                           <td class="col-3 trline ps-2">Cash reimbursed:</td>
                           <td class="col-3 p-1">
-                            {{ monefy(abs($pr->cashAdvance->variance_value)) }}
+                            {{ monefy(abs($pr->cashAdvance?->variance_value), getDocSymbol($pr->cashAdvance)) }}
                           </td>
-                          <td class="col-3 trline m-0 pb-0 pt-1">Reimbursed by:<br>{{ $pr->cashAdvance->validated_by }}</td>
+                          <td class="col-3 trline m-0 pb-0 pt-1">Reimbursed by:<br>{{ $pr->cashAdvance?->validated_by }}</td>
                         </tr>
                         @else
                         <tr>
@@ -467,7 +467,7 @@
                   @case('cav')
                     @if($pr->cashVoucher)
                       @include('_partials.displays.span-check', ['log' => 'Related Cash Voucher exists'])
-                      @if($pr->cashVoucher->status != 'uploaded')
+                      @if($pr->cashVoucher?->status != 'uploaded')
                         @include('_partials.displays.span-check', ['log' => 'Related Cash Voucher is closed'])
                       @else
                         @include('_partials.displays.span-x', ['log' => 'Related Cash Voucher is not closed'])
@@ -491,7 +491,7 @@
                   @case('pcv')
                     @if($pr->pettyCashVoucher)
                       @include('_partials.displays.span-check', ['log' => 'Related Petty Cash Voucher exists'])
-                      @if($pr->pettyCashVoucher->status != 'approved')
+                      @if($pr->pettyCashVoucher?->status != 'approved')
                         @include('_partials.displays.span-x', ['log' => 'Related Petty Cash Voucher is not closed'])
                       @else
                         @include('_partials.displays.span-check', ['log' => 'Related Petty Cash Voucher is closed'])
@@ -580,7 +580,7 @@
             @if($pr->pettyCashVoucher)
               @include('_particles.related-voucher', [
                 'entity' => 'Petty Cash Voucher',
-                'url' => route('portal.petty-cash-vouchers.show', encrypt($pr->pettyCashVoucher->code)),
+                'url' => route('portal.petty-cash-vouchers.show', encrypt($pr->pettyCashVoucher?->code)),
                 'voucher' => $pr->pettyCashVoucher
               ])
             @else
@@ -597,7 +597,7 @@
             @if($pr->telexVoucher)
               @include('_particles.related-voucher', [
                 'entity' => 'Telex Voucher',
-                'url' => route('portal.telex-vouchers.show', encrypt($pr->telexVoucher->code)),
+                'url' => route('portal.telex-vouchers.show', encrypt($pr->telexVoucher?->code)),
                 'voucher' => $pr->telexVoucher
               ])
             @else
@@ -631,11 +631,11 @@
           ])
         @endif
 
-        @if($pr->currentStatus()->name == 'Document Reviewed' && $pr->tax_code_id && $pr->paymentBreakdown->ewt_status == 'pending')
+        @if($pr->currentStatus()->name == 'Document Reviewed' && $pr->tax_code_id && $pr->paymentBreakdown?->ewt_status == 'pending')
           <div class="card border-0 mb-3">
             <div class="card-body row m-1">
-              <span><strong>Tax Code:</strong> {{ $pr->taxCode->atc_entry }}</span>
-              <span><strong>EWT Amount:</strong> {{ monefy($pr->paymentBreakdown->ewt_amt) }}</span>
+              <span><strong>Tax Code:</strong> {{ $pr->taxCode?->atc_entry }}</span>
+              <span><strong>EWT Amount:</strong> {{ monefy($pr->paymentBreakdown?->ewt_amt, getDocSymbol($pr->paymentBreakdown)) }}</span>
               <form action="{{ route('portal.payment-requests.release', $cipher) }}" method="POST" enctype="multipart/form-data" id="entityUploadForm">
                 @csrf
                 <div class="d-flex py-1 align-items-center">
@@ -657,7 +657,7 @@
               <label class="form-label">For Doc Review Requirements</label>
               @if($pr->paymentBreakdown)
                 @include('_partials.displays.span-check', ['log' => 'PRF VAT Breakdown exists'])
-                @if($pr->paymentBreakdown->ewt_status == 'pending')
+                @if($pr->paymentBreakdown?->ewt_status == 'pending')
                   @include('_partials.displays.span-check', ['log' => 'PRF Tax Certificate is on-hand'])
                 @else
                   @include('_partials.displays.span-x', ['log' => 'PRF Tax Certificate is pending..'])

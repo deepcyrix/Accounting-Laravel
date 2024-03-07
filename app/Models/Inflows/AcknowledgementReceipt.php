@@ -79,7 +79,8 @@ class AcknowledgementReceipt extends Model
 
     protected $observables = ['uploaded'];
 
-    public function moneyable() {
+    public function moneyable()
+    {
         return $this->morphOne(Money::class, 'moneyable');
     }
 

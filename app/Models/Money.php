@@ -13,7 +13,7 @@ class Money extends Model
     protected $fillable = [
         'moneyable_type',
         'moneyable_id',
-        'currency_id'
+        'currency_id',
     ];
 
     public function moneyable()
@@ -28,12 +28,12 @@ class Money extends Model
 
     public function getSymbolAttribute()
     {
-        return $this->currency()->symbol ?? '₱';
+        return $this->currency?->symbol ?? '₱';
     }
 
     public function getIsoCodeAttribute()
     {
-        return $this->currency()->iso_code ?? 'PHP';
+        return $this->currency?->iso_code ?? 'PHP';
     }
 
     public function currency()

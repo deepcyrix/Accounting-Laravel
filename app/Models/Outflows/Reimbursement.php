@@ -26,7 +26,8 @@ class Reimbursement extends Model
         'reimbursed_date' => 'datetime',
     ];
 
-    public function moneyable() {
+    public function moneyable()
+    {
         return $this->morphOne(Money::class, 'moneyable');
     }
 

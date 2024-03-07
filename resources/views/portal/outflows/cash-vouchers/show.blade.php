@@ -95,14 +95,14 @@
                 @foreach($voucher->cashItems as $cashItem)
                 <tr>
                   <td class="p-2">{{ $cashItem->name }}</td>
-                  <td class="p-2"><span style="float:right;">{{ monefy($cashItem->amt) }}</span></td>
+                  <td class="p-2"><span style="float:right;">{{ monefy($cashItem->amt, getDocSymbol($cashItem)) }}</span></td>
                 </tr>
                 @endforeach
               </tbody>
               <tfoot>
                 <tr>
                   <td class="text-end fw-bold p-2">TOTAL:</th>
-                  <td class="p-2"><span style="float:right;"><strong>{{ monefy($voucher->total_amt) }}</strong></span></td>
+                  <td class="p-2"><span style="float:right;"><strong>{{ monefy($voucher->total_amt, getDocSymbol($voucher)) }}</strong></span></td>
                 </tr>
               </tfoot>
             </table>
@@ -120,7 +120,7 @@
                     <strong>{{ strtoupper($organization->name) }}</strong>
                     the amount of
                     <strong>{{ strtoupper(wordify($voucher->total_amt)) }} ONLY</strong>
-                    (<strong>{{ monefy($voucher->total_amt) }}</strong>)
+                    (<strong>{{ monefy($voucher->total_amt, getDocSymbol($voucher)) }}</strong>)
                     in full payment of amount describe above.
                     <br>
                     By: <strong>{{ $voucher->receiver }}</strong>

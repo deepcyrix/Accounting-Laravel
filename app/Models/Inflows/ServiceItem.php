@@ -50,7 +50,8 @@ class ServiceItem extends Model
         'modified_by',
     ];
 
-    public function moneyable() {
+    public function moneyable()
+    {
         return $this->morphOne(Money::class, 'moneyable');
     }
 

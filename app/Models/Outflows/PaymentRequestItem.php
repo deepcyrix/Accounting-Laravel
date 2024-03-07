@@ -43,7 +43,8 @@ class PaymentRequestItem extends Model
         return $types[$this->vat_type];
     }
 
-    public function moneyable() {
+    public function moneyable()
+    {
         return $this->morphOne(Money::class, 'moneyable');
     }
 

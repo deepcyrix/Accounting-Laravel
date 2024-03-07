@@ -22,9 +22,9 @@ class StatusMiddleware
                 // return redirect()->back();
                 abort(428);
             }
+
             return $next($request);
-        }
-        else{
+        } else {
             return $next($request);
         }
     }

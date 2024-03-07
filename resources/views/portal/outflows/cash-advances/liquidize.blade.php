@@ -142,7 +142,7 @@
                       <tr>
                         <td class="col-4 trlabel ps-2">Budget Amount:</td>
                         <td class="col-8 p-1">
-                          {{ monefy($advanceEntry->budget_amt) }}
+                          {{ monefy($advanceEntry->budget_amt, getDocSymbol($advanceEntry)) }}
                         </td>
                       </tr>
                     </tbody>
@@ -524,9 +524,9 @@
                               <input type="hidden" name="ca_budget_amt" id="ca_budget_amt" value="{{ $advanceEntry->budget_amt ?? 0 }}">
                               {{-- <input type="hidden" name="checker_budget" id="checker_budget" value="{{ $advanceEntry->budget_amt ?? 0 }}"> --}}
                               <strong>Total Budget Amount:</strong>
-                              <strong id="ca_budget_breakdown"><span class="text-success me-1">&nbsp;{{ monefy($advanceEntry->liquidations()->count() > 0 ? $advanceEntry->budget_amt : 0) }}</span><i class="ti ti-checks text-success"></i></strong>
+                              <strong id="ca_budget_breakdown"><span class="text-success me-1">&nbsp;{{ monefy($advanceEntry->liquidations()->count() > 0 ? $advanceEntry->budget_amt : 0, getDocSymbol($advanceEntry)) }}</span><i class="ti ti-checks text-success"></i></strong>
                               <strong>Total Actual Amount:</strong>
-                              <strong id="ca_amt_breakdown"><span class="text-success me-1">&nbsp;{{ monefy($advanceEntry->actual_amt) }}</span><i class="ti ti-checks text-success"></i></strong>
+                              <strong id="ca_amt_breakdown"><span class="text-success me-1">&nbsp;{{ monefy($advanceEntry->actual_amt, getDocSymbol($advanceEntry)) }}</span><i class="ti ti-checks text-success"></i></strong>
                               <small id="ca_amt_msg"></small>
                             </div>
                           </td>

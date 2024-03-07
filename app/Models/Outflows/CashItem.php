@@ -27,7 +27,8 @@ class CashItem extends Model
 
     protected $table = 'cash_items';
 
-    public function moneyable() {
+    public function moneyable()
+    {
         return $this->morphOne(Money::class, 'moneyable');
     }
 

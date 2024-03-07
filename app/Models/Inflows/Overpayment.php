@@ -23,7 +23,8 @@ class Overpayment extends Model
         'remarks',
     ];
 
-    public function moneyable() {
+    public function moneyable()
+    {
         return $this->morphOne(Money::class, 'moneyable');
     }
 

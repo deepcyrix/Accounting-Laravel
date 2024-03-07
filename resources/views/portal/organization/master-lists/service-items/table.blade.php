@@ -30,7 +30,7 @@
           </td>
           <td>{{ $item->name }}</td>
           {{-- <td>{{ $item->category }}</td> --}}
-          <td class="text-end">{{ monefy($item->amount) }}</td>
+          <td class="text-end">{{ monefy($item->amount, getDocSymbol($item)) }}</td>
           <td>{{ $item->unit }}</td>
           <td class="text-end">{{ $item->duration }}</td>
           <td>{{ $item->kind == 'exvat'? 'Ex VAT': 'Inc VAT' }}</td>

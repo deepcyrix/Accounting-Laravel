@@ -1,3 +1,7 @@
+@php
+  $pbd = $pr->paymentBreakdown;
+  $symbol = getDocSymbol($pbd);
+@endphp
 <div class="row">
   <div class="col-9">
     <div class="card card-lg">
@@ -18,7 +22,7 @@
                   <tr>
                     <td class="col-12 lqitem-repeater m-0 pb-0 pt-2">
                       <div data-repeater-list="exp_item_group">
-                        @foreach($pr->cashAdvance->liquidations as $lq)
+                        @foreach($pr->cashAdvance?->liquidations as $lq)
                         <div class="row repeater-field" data-repeater-item>
                           <input type="hidden" name="pri_id" value="{{ $lq->id }}">
                           <div class="col-md-12 col-12">
@@ -58,7 +62,7 @@
                               </div>
                               <div class="col-4">
                                 <div class="form-floating mb-3">
-                                  <span><strong>Input Tax:</strong> {{ monefy($lq->input_tax) }}</span>
+                                  <span><strong>Input Tax:</strong> {{ monefy($lq->input_tax, getDocSymbol($lq)) }}</span>
                                 </div>
                               </div>
                             </div>
@@ -87,84 +91,84 @@
           <strong class="mb-1">Purchases on Current Transactions</strong>
           <div class="d-flex justify-content-between mb-2">
             <span class="w-px-100">Capital Goods Not Exceeding 1M</span>
-            <span class="fw-semibold ms-5 text-end">{{ monefy($pr->paymentBreakdown->cgne) }}</span>
+            <span class="fw-semibold ms-5 text-end">{{ monefy($pbd->cgne, $symbol) }}</span>
           </div>
           <div class="d-flex justify-content-between mb-2">
             <span class="w-px-100">Capital Goods Exceeding 1M</span>
-            <span class="fw-semibold ms-5 text-end">{{ monefy($pr->paymentBreakdown->cge) }}</span>
+            <span class="fw-semibold ms-5 text-end">{{ monefy($pbd->cge, $symbol) }}</span>
           </div>
           <div class="d-flex justify-content-between mb-2">
             <span class="w-px-100">Domestic Purchases of Goods</span>
-            <span class="fw-semibold ms-5 text-end">{{ monefy($pr->paymentBreakdown->dpg) }}</span>
+            <span class="fw-semibold ms-5 text-end">{{ monefy($pbd->dpg, $symbol) }}</span>
           </div>
           <div class="d-flex justify-content-between mb-2">
             <span class="w-px-100">Importation of Goods</span>
-            <span class="fw-semibold ms-5 text-end">{{ monefy($pr->paymentBreakdown->ig) }}</span>
+            <span class="fw-semibold ms-5 text-end">{{ monefy($pbd->ig, $symbol) }}</span>
           </div>
           <div class="d-flex justify-content-between mb-2">
             <span class="w-px-100">Domestic Purchase of Services</span>
-            <span class="fw-semibold ms-5 text-end">{{ monefy($pr->paymentBreakdown->dps) }}</span>
+            <span class="fw-semibold ms-5 text-end">{{ monefy($pbd->dps, $symbol) }}</span>
           </div>
           <div class="d-flex justify-content-between mb-2">
             <span class="w-px-100">Services Rendered by Non-Residents</span>
-            <span class="fw-semibold ms-5 text-end">{{ monefy($pr->paymentBreakdown->srn) }}</span>
+            <span class="fw-semibold ms-5 text-end">{{ monefy($pbd->srn, $symbol) }}</span>
           </div>
           <div class="d-flex justify-content-between mb-2">
             <span class="w-px-100">Others</span>
-            <span class="fw-semibold ms-5 text-end">{{ monefy($pr->paymentBreakdown->oth) }}</span>
+            <span class="fw-semibold ms-5 text-end">{{ monefy($pbd->oth, $symbol) }}</span>
           </div>
           <hr class="mb-3 mt-3" />
           <div class="d-flex justify-content-between mb-3">
             <span class="w-px-100"><strong>Total Purchases</strong></span>
-            <span style="border-bottom-style: double;" class="fw-semibold ms-5 text-end">{{ monefy($pr->paymentBreakdown->total_purchases) }}</span>
+            <span style="border-bottom-style: double;" class="fw-semibold ms-5 text-end">{{ monefy($pbd->total_purchases, $symbol) }}</span>
           </div>
           <strong class="mb-1">Input Tax on Current Transactions</strong>
           <div class="d-flex justify-content-between mb-2">
             <span class="w-px-100">Capital Goods Not Exceeding 1M</span>
-            <span class="fw-semibold ms-5 text-end">{{ monefy($pr->paymentBreakdown->cgne_it) }}</span>
+            <span class="fw-semibold ms-5 text-end">{{ monefy($pbd->cgne_it, $symbol) }}</span>
           </div>
           <div class="d-flex justify-content-between mb-2">
             <span class="w-px-100">Capital Goods Exceeding 1M</span>
-            <span class="fw-semibold ms-5 text-end">{{ monefy($pr->paymentBreakdown->cge_it) }}</span>
+            <span class="fw-semibold ms-5 text-end">{{ monefy($pbd->cge_it, $symbol) }}</span>
           </div>
           <div class="d-flex justify-content-between mb-2">
             <span class="w-px-100">Domestic Purchases of Goods</span>
-            <span class="fw-semibold ms-5 text-end">{{ monefy($pr->paymentBreakdown->dpg_it) }}</span>
+            <span class="fw-semibold ms-5 text-end">{{ monefy($pbd->dpg_it, $symbol) }}</span>
           </div>
           <div class="d-flex justify-content-between mb-2">
             <span class="w-px-100">Importation of Goods</span>
-            <span class="fw-semibold ms-5 text-end">{{ monefy($pr->paymentBreakdown->ig_it) }}</span>
+            <span class="fw-semibold ms-5 text-end">{{ monefy($pbd->ig_it, $symbol) }}</span>
           </div>
           <div class="d-flex justify-content-between mb-2">
             <span class="w-px-100">Domestic Purchase of Services</span>
-            <span class="fw-semibold ms-5 text-end">{{ monefy($pr->paymentBreakdown->dps_it) }}</span>
+            <span class="fw-semibold ms-5 text-end">{{ monefy($pbd->dps_it, $symbol) }}</span>
           </div>
           <div class="d-flex justify-content-between mb-2">
             <span class="w-px-100">Services Rendered by Non-Residents</span>
-            <span class="fw-semibold ms-5 text-end">{{ monefy($pr->paymentBreakdown->srn_it) }}</span>
+            <span class="fw-semibold ms-5 text-end">{{ monefy($pbd->srn_it, $symbol) }}</span>
           </div>
           <div class="d-flex justify-content-between mb-2">
             <span class="w-px-100">Others</span>
-            <span class="fw-semibold ms-5 text-end">{{ monefy($pr->paymentBreakdown->oth_it) }}</span>
+            <span class="fw-semibold ms-5 text-end">{{ monefy($pbd->oth_it, $symbol) }}</span>
           </div>
           <hr class="mb-3 mt-3" />
           <div class="d-flex justify-content-between mb-3">
             <span class="w-px-100"><strong>Total Input Tax</strong></span>
-            <span style="border-bottom-style: double;" class="fw-semibold ms-5 text-end">{{ monefy($pr->paymentBreakdown->total_taxes) }}</span>
+            <span style="border-bottom-style: double;" class="fw-semibold ms-5 text-end">{{ monefy($pbd->total_taxes, $symbol) }}</span>
           </div>
           <div class="d-flex justify-content-between mb-3">
             <span class="w-px-100"><strong>Grand Total Purchases</strong></span>
-            <span style="border-bottom-style: double;" class="fw-semibold ms-5 text-end">{{ monefy($pr->paymentBreakdown->grand_total) }}</span>
+            <span style="border-bottom-style: double;" class="fw-semibold ms-5 text-end">{{ monefy($pbd->grand_total, $symbol) }}</span>
           </div>
           @if($pr->tax_code_id)
           <div class="d-flex justify-content-end mb-2">
-            <div class="d-inline">Less: Withholding Tax, if applicable (ATC Code: <strong>{{ $pr->taxCode->atc_entry }}</strong>)</div>
-            <span style="border-bottom-style: double;" class="fw-semibold ms-5 text-end">{{ monefy($pr->paymentBreakdown->ewt_amt) }}</span>
+            <div class="d-inline">Less: Withholding Tax, if applicable (ATC Code: <strong>{{ $pr->taxCode?->atc_entry }}</strong>)</div>
+            <span style="border-bottom-style: double;" class="fw-semibold ms-5 text-end">{{ monefy($pbd->ewt_amt, $symbol) }}</span>
           </div>
           <hr class="mb-3 mt-3" />
           <div class="d-flex justify-content-between">
             <span class="w-px-100"><strong>Total Amount Purchase After Withholding Tax</strong></span>
-            <span style="border-bottom-style: double;" class="fw-semibold ms-5 text-end">{{ monefy($pr->paymentBreakdown->total_lewt_amt) }}</span>
+            <span style="border-bottom-style: double;" class="fw-semibold ms-5 text-end">{{ monefy($pbd->total_lewt_amt, $symbol) }}</span>
           </div>
           @endif
         </div>
