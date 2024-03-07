@@ -565,7 +565,7 @@
                         </td>
                         <td style="max-width: 300px;" class="text-end">
                           <div class="text-end">
-                            {{ accting_format($term->amount, getDocSymbol($term)) }}
+                            {{ accting_format($term->amount) }}
                           </div>
                           <ul>
                             @foreach($serviceItem->breakdowns as $breakdown)

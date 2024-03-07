@@ -127,7 +127,7 @@
                     </tr>
                     <tr>
                       <td><span class="w-px-100">Discounted Subtotal Amount:</span></td>
-                      <td>{{ monefy($invoice->subtotal - $invoice->discount, , getDocSymbol($invoice)) }}</td>
+                      <td>{{ monefy($invoice->subtotal - $invoice->discount, getDocSymbol($invoice)) }}</td>
                     </tr>
                     @endif
                     <tr>
