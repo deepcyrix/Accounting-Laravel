@@ -237,7 +237,7 @@
                                   <td>SD{{ $pri->code }}</td>
                                   <td>{{ $pri->name }}</td>
                                   <td>{{ $pri->purpose }}</td>
-                                  <td class="text-end">{{ monefy($pri->amt, getDocSymbol($pri)) }}</td>
+                                  <td class="text-end">{{ monefy($pri->amt, getDocSymbol($pri)) }}xx</td>
                                 </tr>
                                 @empty
                                 <tr><td colspan="4" class="text-center">No expense breakdown</td></tr>

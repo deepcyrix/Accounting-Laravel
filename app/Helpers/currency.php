@@ -86,6 +86,12 @@ function getCurrencySymbol()
     return auser()->organization->currency?->symbol ?? '₱';
 }
 
+function getCurrencyCode()
+{
+    return auser()->organization->currency?->iso_code ?? 'PHP';
+}
+
+
 function getDocSymbol($model)
 {
     return $model->moneyable?->symbol ?? '₱';
