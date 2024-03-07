@@ -278,8 +278,8 @@
                                     <input type="radio" class="cb-custom me-1" id="birform_yes" name="with_form" value="1" checked><label for="yes" class="me-1">Yes</label>
                                     <input type="radio" class="cb-custom me-1" id="birform_no" name="with_form" value="0"><label for="no" class="me-4">No</label>
                                     @else
-                                    <input type="radio" class="cb-custom me-1" id="birform_yes" name="with_form" value="1"><label for="yes" class="me-1">Yes</label>
-                                    <input type="radio" class="cb-custom me-1" id="birform_no" name="with_form" value="0" checked><label for="no" class="me-4">No</label>
+                                    <input type="radio" class="cb-custom me-1" id="birform_yes" name="with_form" value="0"><label for="yes" class="me-1">Yes</label>
+                                    <input type="radio" class="cb-custom me-1" id="birform_no" name="with_form" value="1" checked><label for="no" class="me-4">No</label>
                                   @endif
                                 </div>
                                 <div class="col-8 p-0">

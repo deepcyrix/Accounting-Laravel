@@ -311,8 +311,8 @@
                             <td class="col-2 trstrong p-1" id="atc_conf">
                               <div class="row">
                                 <div class="col-4 mx-0 m-1">
-                                  <input type="radio" class="cb-custom me-1" id="birform_yes" name="with_form" value="1" required><label for="yes" class="me-1">Yes</label>
-                                  <input type="radio" class="cb-custom me-1" id="birform_no" name="with_form" value="0" checked required><label for="no" class="me-4">No</label>
+                                  <input type="radio" class="cb-custom me-1" id="birform_yes" name="with_form" value="0" required><label for="yes" class="me-1">Yes</label>
+                                  <input type="radio" class="cb-custom me-1" id="birform_no" name="with_form" value="1" checked required><label for="no" class="me-4">No</label>
                                 </div>
                                 <div class="col-8 p-0">
                                   <div class="form-group row">
@@ -492,7 +492,7 @@
       $('#taxcode-selector').trigger('change');
     }
   });
-  $("#atc_conf input:radio:first").prop("checked", true).trigger("click");
+  $("#atc_conf input:radio:last").prop("checked", true).trigger("click");
 
 </script>
 <script type="text/javascript">
