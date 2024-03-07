@@ -29,7 +29,8 @@ class CollectionHistory extends Model
         return $this->belongsToMany(Invoice::class)->withPivot('amount');
     }
 
-    public function moneyable() {
+    public function moneyable()
+    {
         return $this->morphOne(Money::class, 'moneyable');
     }
 

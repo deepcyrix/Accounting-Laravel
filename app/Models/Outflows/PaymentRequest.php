@@ -3,6 +3,7 @@
 namespace App\Models\Outflows;
 
 use App\Models\MediaFile;
+use App\Models\Money;
 use App\Models\Organization;
 use App\Models\Project;
 use App\Models\Scopes\Searchable;
@@ -76,6 +77,11 @@ class PaymentRequest extends Model
     protected $casts = [
         'request_date' => 'datetime',
     ];
+
+    public function moneyable()
+    {
+        return $this->morphOne(Money::class, 'moneyable');
+    }
 
     public function hasFormFile()
     {

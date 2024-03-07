@@ -148,7 +148,7 @@
                       <tr>
                         <td class="col-4 trlabel ps-2">Budget Amount:</td>
                         <td class="col-8 p-1">
-                          {{ monefy($advanceEntry->budget_amt) }}
+                          {{ monefy($advanceEntry->budget_amt, getDocSymbol($advanceEntry)) }}
                         </td>
                       </tr>
                     </tbody>
@@ -227,7 +227,7 @@
                                     <div class="col-3">
                                       <div class="form-floating input-icon mb-3">
                                         <span class="input-icon-addon mt-3" style="width:10px;">
-                                            &#8369;
+                                            {{ getCurrencySymbol() }}
                                           </span>
                                         <input type="text" class="maskedInput form-control lq_budget_amtx @error('lq_budget_amt') is-invalid @enderror" data-hidden-input="lq_budget_amt" value="0.00" required>
                                         <input type="hidden" id="lq_budget_amt" name="lq_budget_amt" class="lq_budget_amt" />
@@ -242,7 +242,7 @@
                                     <div class="col-3">
                                       <div class="form-floating input-icon mb-3">
                                         <span class="input-icon-addon mt-3" style="width:10px;">
-                                            &#8369;
+                                            {{ getCurrencySymbol() }}
                                           </span>
                                         <input type="text" class="maskedInput form-control lq_actual_amtx @error('lq_actual_amt') is-invalid @enderror" value="0.00" data-hidden-input="lq_actual_amt" autocomplete="off" required>
                                         <input type="hidden" id="lq_actual_amt" name="lq_actual_amt" class="lq_actual_amt" />
@@ -338,7 +338,7 @@
                                     <div class="col-3">
                                       <div class="form-floating input-icon mb-3">
                                         <span class="input-icon-addon mt-3" style="width:10px;">
-                                            &#8369;
+                                            {{ getCurrencySymbol() }}
                                           </span>
                                         <input type="text" class="maskedInput form-control lq_budget_amtx @error('lq_budget_amt') is-invalid @enderror" data-hidden-input="lq_budget_amt" value="{{ $lq->budget_amt }}" autocomplete="off" readonly>
                                         <input type="hidden" id="lq_budget_amt" name="lq_budget_amt" class="lq_budget_amt" />
@@ -353,7 +353,7 @@
                                     <div class="col-3">
                                       <div class="form-floating input-icon mb-3">
                                         <span class="input-icon-addon mt-3" style="width:10px;">
-                                            &#8369;
+                                            {{ getCurrencySymbol() }}
                                           </span>
                                         <input type="text" class="maskedInput form-control lq_actual_amtx @error('lq_actual_amt') is-invalid @enderror" value="{{ $lq->actual_amt ?? '0.00' }}" data-hidden-input="lq_actual_amt" autocomplete="off">
                                         <input type="hidden" id="lq_actual_amt" name="lq_actual_amt" class="lq_actual_amt" />
@@ -458,7 +458,7 @@
                                     <div class="col-3">
                                       <div class="form-floating input-icon mb-3">
                                         <span class="input-icon-addon mt-3" style="width:10px;">
-                                            &#8369;
+                                            {{ getCurrencySymbol() }}
                                           </span>
                                         <input type="number" class="form-control lq_budget_amt @error('lq_budget_amt') is-invalid @enderror" name="lq_budget_amt" value="0.00">
                                         <label for="lq_budget_amt" class="form-label required">Budget Amount</label>
@@ -472,7 +472,7 @@
                                     <div class="col-3">
                                       <div class="form-floating input-icon mb-3">
                                         <span class="input-icon-addon mt-3" style="width:10px;">
-                                            &#8369;
+                                            {{ getCurrencySymbol() }}
                                           </span>
                                         <input type="number" class="form-control lq_actual_amt @error('lq_actual_amt') is-invalid @enderror" value="0.00" name="lq_actual_amt" autocomplete="off">
                                         <label for="lq_actual_amt" class="form-label required">Actual Amount</label>
@@ -531,9 +531,9 @@
                               <input type="hidden" name="ca_budget_amt" id="ca_budget_amt" value="{{ $advanceEntry->budget_amt ?? 0 }}">
                               {{-- <input type="hidden" name="checker_budget" id="checker_budget" value="{{ $advanceEntry->budget_amt ?? 0 }}"> --}}
                               <strong>Total Budget Amount:</strong>
-                              <strong id="ca_budget_breakdown"><span class="text-success me-1">&nbsp;{{ monefy($advanceEntry->liquidations()->count() > 0 ? $advanceEntry->budget_amt : 0) }}</span><i class="ti ti-checks text-success"></i></strong>
+                              <strong id="ca_budget_breakdown"><span class="text-success me-1">&nbsp;{{ monefy($advanceEntry->liquidations()->count() > 0 ? $advanceEntry->budget_amt : 0, getDocSymbol($advanceEntry)) }}</span><i class="ti ti-checks text-success"></i></strong>
                               <strong>Total Actual Amount:</strong>
-                              <strong id="ca_amt_breakdown"><span class="text-success me-1">&nbsp;{{ monefy($advanceEntry->actual_amt) }}</span><i class="ti ti-checks text-success"></i></strong>
+                              <strong id="ca_amt_breakdown"><span class="text-success me-1">&nbsp;{{ monefy($advanceEntry->actual_amt, getDocSymbol($advanceEntry)) }}</span><i class="ti ti-checks text-success"></i></strong>
                               <small id="ca_amt_msg"></small>
                             </div>
                           </td>

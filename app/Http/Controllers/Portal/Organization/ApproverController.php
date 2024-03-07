@@ -32,7 +32,7 @@ class ApproverController extends MasterListController
 
             DB::commit();
 
-            if($request->ajax()) {
+            if ($request->ajax()) {
                 return response()->json(['message' => 'Added approver successfully', 201]);
             }
 

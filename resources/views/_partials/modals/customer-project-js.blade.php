@@ -207,6 +207,8 @@
         $("#service_anchor").attr("href", route('portal.projects.show', response.cipher));
         $('#project_amt').val(response.project.amount);
         $('#project_amt').change();
+        $('.project_amt').val(response.project.amount);
+        $('.project_amt').change();
         $("#term-add").attr("href", "/portal/projects/" + response.cipher);
         $("#term-add").attr("target", "_blank");
       } else {

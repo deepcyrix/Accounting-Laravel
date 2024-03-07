@@ -304,15 +304,14 @@
                       <div class="d-flex px-3">
                         <span class=" mb-1">Total Contract Price <span class=
                           "text-muted fs-6"><i>(ex. VAT) </i></span>: </span>
-                        <span class="fs-3 ms-auto text-end">{{ monefy($project->exvat ?? '0') }}</span>
+                        <span class="fs-3 ms-auto text-end">{{ monefy($project->exvat ?? '0', getDocSymbol($project)) }}</span>
 
                         {{-- ====== If empty: Default to 0% =======--}}
                       </div>
                       <div class="d-flex px-3">
                         <span class="mb-1">Total Billed:</span>
                         <span class="fs-3 ms-auto text-end">
-                          {{-- {{ monefy($project->invoices?->sum('total')) }} --}}
-                          {{ monefy($invoicesx->sum('total')) }}
+                          {{ monefy($invoicesx->sum('total'), getDocSymbol($invoicesx)) }}
                         </span>
 
                         {{-- ======
@@ -322,8 +321,7 @@
                       <div class="d-flex px-3">
                         <span class="mb-1">Total Paid:</span>
                         <span class="fs-3 ms-auto text-end">
-                          {{-- {{ monefy($project->invoices?->sum('ptd')) }} --}}
-                          {{ monefy($invoicesx->sum('ptd')) }}
+                          {{ monefy($invoicesx->sum('ptd'), getDocSymbol($invoicesx)) }}
                         </span>
 
                         {{-- ======
@@ -351,32 +349,24 @@
                             <tr>
                               <td class="py-1">Billed</td>
                               <td class="text-end py-1">
-                                {{-- {{ $project->invoices?->sum('subtotal_sales') }} --}}
                                 {{ $invoicesx->sum('subtotal_sales') }}
                               </td>
                               <td class="text-end py-1">
-                                {{-- {{ $project->invoices?->sum('vat') }} --}}
                                 {{ $invoicesx->sum('vat') }}
                               </td>
                               <td class="text-end py-1">
-                                {{-- {{ $project->invoices?->sum('total') }} --}}
                                 {{ $invoicesx->sum('total') }}
                               </td>
                             </tr>
                             <tr>
                               <td class="py-1">Paid</td>
                               <td class="text-end py-1">
-                                {{-- {{ $project->invoices?->sum('ex_vat_value') }} --}}
                                 {{ round($totalPaidEx,2) }}
-                                {{-- {{ $invoicesx->sum('ex_vat_value') }} --}}
                               </td>
                               <td class="text-end py-1">
-                                {{-- {{ $project->invoices?->sum('vat_value') }} --}}
                                 {{ round($totalPaidVat,2) }}
-                                {{-- {{ $invoicesx->sum('vat_value') }} --}}
                               </td>
                               <td class="text-end py-1">
-                                {{-- {{ $project->invoices?->sum('ptd') }} --}}
                                 {{ $invoicesx->sum('ptd') }}
                               </td>
                             </tr>
@@ -386,16 +376,6 @@
                     </div>
                   </div>
                   <div class="col-auto ps-0">
-                    {{-- <div class="ms-auto text-end pb-0 mb-0 pt-1 pe-1">
-                      <div class="dropdown">
-                        <a href="#" class="btn btn-ghost-primary px-1 mb-0" data-bs-toggle="dropdown" aria-expanded="false">
-                          <i class="ti ti-dots-vertical fs-2"></i>
-                        </a>
-                        <div class="dropdown-menu dropdown-menu-end">
-                          <a href="#" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modal-edit-contract"><i class="ti ti-pencil icon me-2"></i>Edit</a>
-                        </div>
-                      </div>
-                    </div> --}}
                   </div>
                 </div>
               </div>
@@ -506,7 +486,7 @@
                         <td>{{ $term->term }}</td>
                         <td class="text-end">{{ $term->percentage }}%</td>
                         <td class="text-end">{{ $term->moneyable?->iso_code ?? 'PHP' }}</td>
-                        <td class="text-end">{{ monefy($term->amount) }}</td>
+                        <td class="text-end">{{ monefy($term->amount, getDocSymbol($term)) }}</td>
                         <td class="text-center">{{ date('M Y', strtotime($term->target_date)) }}</td>
                         <td class="text-center">
                           <span class="text-nowrap">
@@ -536,7 +516,7 @@
                         $colorSum = $totalPercent == 0? 'muted' : ($totalPercent > 0 && $totalPercent < 100? 'yellow' : 'green');
                       @endphp
                       <th class="text-{{ $colorSum }} text-end">{{ decimy($project->terms()->sum('percentage')) }}%</th>
-                      <th class="text-{{ $colorSum }} text-end">{{ monefy($project->terms()->sum('amount')) }}</th>
+                      <th class="text-{{ $colorSum }} text-end">{{ monefy($project->terms()->sum('amount'), getDocSymbol($project)) }}</th>
                       <th colspan="2"></th>
                     </tr>
                   </tfoot>
@@ -579,7 +559,7 @@
                         <td> {{ $serviceItem->moneyable?->iso_code ?? 'PHP' }} </td>
 
                         <td>
-                          <div class="text-end">{{ monefy($serviceItem->amount) }}</div>
+                          <div class="text-end">{{ monefy($serviceItem->amount, getDocSymbol($serviceItem)) }}</div>
                           <ul>
                             @foreach($serviceItem->breakdowns as $breakdown)
                             <li>{{ $breakdown->qty }}</li>
@@ -1104,7 +1084,7 @@
           <div class="modal-body">
             <input type="hidden" name="project_cipher" value="{{ $cipher }}">
             <div class="mb-3">
-            <b>Project Amount: </b> {{ monefy($project->amount) }}
+            <b>Project Amount: </b> {{ monefy($project->amount, getDocSymbol($project)) }}
             </div>
             <div class="mb-3">
               <label class="form-label required">Term</label>

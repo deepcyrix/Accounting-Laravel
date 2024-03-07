@@ -174,7 +174,7 @@
                                       </div>
                                       <div class="input-group col">
                                         <span class="input-group-text" style="height: 36px; background-color: transparent;">
-                                          &#8369;
+                                          {{ getCurrencySymbol() }}
                                         </span>
                                         <input type="text" oninput="checkZero(this)" data-bind='value: displayAmount, valueUpdate: "afterkeydown"' data-hidden-input="budget_amt" class="maskedInput form-control budget_amt @error('budget_amt') is-invalid @enderror input-right-radius" placeholder="Amount" step="0.01" required>
                                         <input type="hidden" data-bind='value: budget_amt, valueUpdate: "afterkeydown"' id="budget_amt" name="budget_amt" class="budget_amt" />

@@ -246,6 +246,7 @@ class PaymentRequestController extends Controller
                         $pri->amt = $request->pr_item_group[$i]['expense_item_amt'];
                         $pri->purpose = $request->pr_item_group[$i]['expense_item_purpose'];
                         $pri->save();
+                        createMoneyable($pri);
 
                         $uuid = Str::uuid();
                         $strFile = 'pr_item_group.' . $i . '.expense_item_file';
@@ -269,6 +270,7 @@ class PaymentRequestController extends Controller
                     break;
             }
 
+            createMoneyable($pr);
             if ($request->status == 'draft') {
                 $status = new StatusFlag([
                     'name' => 'Draft',
@@ -313,7 +315,7 @@ class PaymentRequestController extends Controller
             $breadcrumbs = [
                 ['link' => '/', 'name' => 'Home'],
                 ['name' => 'Documents'],
-                ['link' => route($this->getReturnPath('index')), 'name' => "$this->ucModuleSingle Forms"],
+                ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
                 ['name' => "$this->ucModuleSingle Form details"],
             ];
 

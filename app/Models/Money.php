@@ -13,7 +13,7 @@ class Money extends Model
     protected $fillable = [
         'moneyable_type',
         'moneyable_id',
-        'currency_id'
+        'currency_id',
     ];
 
     public function moneyable()

@@ -187,7 +187,7 @@
                     <tr id="total-1">
                       <td class="text-end py-2" colspan="3">TOTAL</td>
                       <td class="text-end py-2">
-                        {{-- &#8369; 2,400,000 --}}
+                        {{-- {{ getCurrencySymbol() }} 2,400,000 --}}
                         {{ numReport($person->invoices->sum('total')) }}
                       </td>
                       <td class="text-end py-2">

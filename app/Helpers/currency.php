@@ -78,12 +78,25 @@ function decimy($val)
  */
 function monefy($value, $symbol = '₱')
 {
-    return $symbol . format2Dec($value);
+    //$thouSep = auser()->organization->currency?->thousands_separator ?? ',';
+    //$deciMark = auser()->organization->currency?->decimal_mark ?? '.';
+    return $symbol . number_format((float) $value, 2, '.', ',');
 }
 
 function getCurrencySymbol()
 {
     return auser()->organization->currency?->symbol ?? '₱';
+}
+
+function getCurrencyCode()
+{
+    return auser()->organization->currency?->iso_code ?? 'PHP';
+}
+
+
+function getDocSymbol($model)
+{
+    return $model->moneyable?->symbol ?? '₱';
 }
 
 /**

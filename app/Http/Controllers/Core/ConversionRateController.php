@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers\Core;
 
-use App\Models\Currency;
 use App\Http\Controllers\Controller;
 use App\Models\ConversionRate;
+use App\Models\Currency;
 use Illuminate\Http\Request;
 
 class ConversionRateController extends Controller

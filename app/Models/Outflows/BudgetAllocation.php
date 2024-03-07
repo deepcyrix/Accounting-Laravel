@@ -3,6 +3,7 @@
 namespace App\Models\Outflows;
 
 use App\Models\MediaFile;
+use App\Models\Money;
 use App\Models\Organization;
 use App\Models\Project;
 use App\Models\Scopes\Searchable;
@@ -71,6 +72,11 @@ class BudgetAllocation extends Model
         'status',
         'notes',
     ];
+
+    public function moneyable()
+    {
+        return $this->morphOne(Money::class, 'moneyable');
+    }
 
     public function hasFormFile()
     {

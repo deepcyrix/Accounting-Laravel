@@ -3,6 +3,7 @@
 namespace App\Models\Outflows;
 
 use App\Models\MediaFile;
+use App\Models\Money;
 use App\Models\Organization;
 use App\Models\Scopes\Searchable;
 use App\Models\Signatory;
@@ -56,6 +57,11 @@ class TelexVoucher extends Model
         'uploaded_date' => 'datetime',
         'approved_date' => 'datetime',
     ];
+
+    public function moneyable()
+    {
+        return $this->morphOne(Money::class, 'moneyable');
+    }
 
     public function hasFormFile()
     {

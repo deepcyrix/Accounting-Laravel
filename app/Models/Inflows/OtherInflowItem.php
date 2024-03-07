@@ -25,7 +25,8 @@ class OtherInflowItem extends Model
         'notes',
     ];
 
-    public function moneyable() {
+    public function moneyable()
+    {
         return $this->morphOne(Money::class, 'moneyable');
     }
 
