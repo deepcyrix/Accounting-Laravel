@@ -1,4 +1,6 @@
-
+@php
+  $symbol = getCurrencySymbol();
+@endphp
 <div class="card mb-3">
   <div class="table-responsive">
     <table class="table card-table table-vcenter text-nowrap">
@@ -100,49 +102,49 @@
         <tr>
           <td colspan="6" class="subheader fs-5 text-end"><span class="pe-4">T o t a l </span></td>
           <td class="ar-total">
-            <div class="ar-total-amt">{{ numReport($projects->sum('exvat')) }}</div>
+            <div class="ar-total-amt">{{ monefy($projects->sum('exvat'), $symbol) }}</div>
           </td>
-          <td class="ar-total"><div class="ar-total-amt">{{ numReport($projects->sum('vat')) }}</div></td>
+          <td class="ar-total"><div class="ar-total-amt">{{ monefy($projects->sum('vat'), $symbol) }}</div></td>
           <td class="ar-total">
-            <div class="ar-total-amt">{{ numReport($projects->sum('amount')) }}</div>
+            <div class="ar-total-amt">{{ monefy($projects->sum('amount'), $symbol) }}</div>
           </td>
           <td class="ar-total">
             <div class="ar-total-amt">
-              {{ numReport($projects->flatMap(function ($project) { return $project?->invoices->pluck('subtotal_sales'); })->sum()) }}
+              {{ monefy($projects->flatMap(function ($project) { return $project?->invoices->pluck('subtotal_sales'); })->sum(), $symbol) }}
             </div>
           </td>
           <td class="ar-total">
             <div class="ar-total-amt">
-              {{ numReport($projects->flatMap(function ($project) { return $project?->invoices->pluck('vat'); })->sum()) }}
+              {{ monefy($projects->flatMap(function ($project) { return $project?->invoices->pluck('vat'); })->sum(), $symbol) }}
             </div>
           </td>
           <td class="ar-total">
             <div class="ar-total-amt">
-              {{ numReport($totalSum) }}
+              {{ monefy($totalSum, $symbol) }}
             </div>
           </td>
           <td class="ar-total">
-            <div class="ar-total-amt">{{ numReport(array_sum($projectCollection)) }}</div>
+            <div class="ar-total-amt">{{ monefy(array_sum($projectCollection), $symbol) }}</div>
           </td>
           <td class="ar-total">
-            <div class="ar-total-amt">{{ numReport(array_sum($projectCwt)) }}</div>
+            <div class="ar-total-amt">{{ monefy(array_sum($projectCwt), $symbol) }}</div>
           </td>
           <td class="ar-total">
-            <div class="ar-total-amt">{{ numReport(array_sum($projectCollected)) }}</div>
-          </td>
-          <td class="ar-total">
-            <div class="ar-total-amt">
-              {{ numReport(array_sum($projectTcr)) }}
-            </div>
+            <div class="ar-total-amt">{{ monefy(array_sum($projectCollected), $symbol) }}</div>
           </td>
           <td class="ar-total">
             <div class="ar-total-amt">
-              {{ numReport($totalBilled) }}
+              {{ monefy(array_sum($projectTcr), $symbol) }}
             </div>
           </td>
           <td class="ar-total">
             <div class="ar-total-amt">
-              {{ numReport($totalUnbilled) }}
+              {{ monefy($totalBilled, $symbol) }}
+            </div>
+          </td>
+          <td class="ar-total">
+            <div class="ar-total-amt">
+              {{ monefy($totalUnbilled, $symbol) }}
             </div>
           </td>
           <td></td>

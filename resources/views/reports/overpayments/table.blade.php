@@ -64,7 +64,7 @@
           <td colspan="3" class="subheader fs-5 text-end"><span class="pe-4">T o t a l </span></td>
           <td class="ar-total">
             <div class="ar-total-amt">
-              {{ numReport($invoices->flatMap(function ($invoice) { return $invoice->histories->pluck('credit'); })->sum()) }}
+              {{ monefy($invoices->flatMap(function ($invoice) { return $invoice->histories->pluck('credit'); })->sum(), getCurrencySymbol()) }}
             </div>
           </td>
           <td></td>
