@@ -7,8 +7,8 @@
           <th class="dtheader">@sortablelink('code')</th>
           <th class="dtheader">@sortablelink('name')</th>
           <th class="dtheader">@sortablelink('position')</th>
-          <th class="dtheader text-center">@sortablelink('created_at', 'Created At')</th>
-          <th class="dtheader text-center">Actions</th>
+          <th class="dtheader">@sortablelink('created_at', 'Created At')</th>
+          <th class="dtheader text-end">Actions</th>
         </tr>
       </thead>
       <tbody id="entitybody">
@@ -23,8 +23,8 @@
           </td>
           <td>{{ $approver->name }}</td>
           <td>{{ $approver->position }}</td>
-          <td class="text-center">{{ $approver->created_at?->diffForHumans() }}</td>
-          <td class="text-center">
+          <td>{{ date('M j, Y h:m A', strtotime($approver->created_at)) }}</td>
+          <td class="text-end">
             <span class="text-nowrap">
               @can('update approvers')
                 <a class="me-1 update-approver" id="approver-edit" data-id="{{ encrypt($approver->id) }}" data-bs-toggle="modal" data-bs-target="#modal-edit-approver"><i class="ti ti-edit"></i>
@@ -39,7 +39,7 @@
         </tr>
         @empty
         <tr>
-          <td colspan="14" class="text-center">
+          <td colspan="6" class="text-center">
             @include('_partials.empty-with-add')
           </td>
         </tr>

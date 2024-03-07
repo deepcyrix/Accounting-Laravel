@@ -7,7 +7,7 @@
           <th class="dtheader">@sortablelink('code')</th>
           <th class="dtheader">@sortablelink('name')</th>
           {{-- <th class="dtheader">Category</th> --}}
-          <th class="dtheader">Currency ({{ getCurrencySymbol() }})</th>
+          <th class="dtheader text-end">@sortablelink('currency')</th>
           <th class="dtheader text-end">@sortablelink('amount')</th>
           <th class="dtheader">@sortablelink('unit')</th>
           <th class="dtheader">@sortablelink('duration')</th>
@@ -16,7 +16,7 @@
           {{-- <th class="dtheader">Availability</th> --}}
           <th class="dtheader">@sortablelink('description')</th>
           <th class="dtheader">@sortablelink('created_at', 'Created At')</th>
-          <th class="dtheader">Actions</th>
+          <th class="dtheader text-end">Actions</th>
         </tr>
       </thead>
       <tbody id="entitybody">
@@ -30,17 +30,17 @@
             </a>
           </td>
           <td>{{ $item->name }}</td>
-          {{-- <td>{{ $item->category }}</td> --}}
-          <td class="text-end">{{ $item->moneyable?->iso_code }}</td>
-          <td class="text-end">{{ monefy($item->amount, getDocSymbol($item)) }}</td>
+          <td style="max-width: 50px;" class="text-end">
+            {{ $item->moneyable?->iso_code ?? 'PHP' }}
+          </td>
+          <td class="text-end">{{ accting_format($item->amount, getDocSymbol($item)) }}</td>
           <td>{{ $item->unit }}</td>
           <td class="text-end">{{ $item->duration }}</td>
           <td>{{ $item->kind == 'exvat'? 'Ex VAT': 'Inc VAT' }}</td>
           <td>{{ $item->vat_type }}</td>
-          {{-- <td>{{ $item->availability }}</td> --}}
           <td>{{ $item->description }}</td>
-          <td class="text-center">{{ date('M j, Y h:m A', strtotime($item->created_at)) }}</td>
-          <td class="text-center">
+          <td>{{ date('M j, Y h:m A', strtotime($item->created_at)) }}</td>
+          <td class="text-end">
             <span class="text-nowrap">
               @can('update service-items')
                 <a class="me-1 update-service" id="item-edit" data-id="{{ $item->id }}" data-bs-toggle="modal" data-bs-target="#modal-edit-service"><i class="ti ti-edit"></i>

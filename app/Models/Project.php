@@ -57,14 +57,6 @@ class Project extends Model
     ];
 
     protected $searchableFields = ['*'];
-
-    // protected $casts = [
-    //     'start_date' => 'date',
-    //     'completion_date' => 'date',
-    //     'contract_date' => 'date',
-    //     'ammended_date' => 'date',
-    // ];
-
     protected $appends = ['formattedStart', 'formattedDue', 'vaultId', 'vaultCode'];
 
     public function getVaultIdAttribute()
