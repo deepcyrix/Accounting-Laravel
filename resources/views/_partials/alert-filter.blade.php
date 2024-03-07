@@ -31,6 +31,10 @@
 
     </div>
   </div>
-  <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
+  <a href="{{ request()->url() }}" >
+    <button class="btn-close btn-close-gray" data-bs-alert="dismiss" aria-label="close"></button>
+  </a>
+  {{-- <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a> --}}
+
 </div>
 @endif

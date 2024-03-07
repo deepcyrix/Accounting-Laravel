@@ -7,6 +7,7 @@ use App\Models\Permission;
 use App\Models\Signatory;
 use App\Models\User;
 use App\Models\Vendor;
+use Illuminate\Database\Eloquent\Model;
 
 function createMoneyable($model)
 {
@@ -179,7 +180,7 @@ function inputTaxType($string)
 
 /**
  * @param string $model
- * @param string|mixed $entry
+ * @param string|mixed|Model $entry
  * @return string[]
  */
 function listStatuses($model, $entry)
@@ -228,7 +229,13 @@ function listStatuses($model, $entry)
                 'With File',
             ];
             break;
-
+        case 'other-inflows':
+            $statuses = [
+                'draft' => 'Draft',
+                'active' => 'Active',
+                'received' => 'Completed'
+            ];
+            break;
         default:
             $statuses = [
                 'Draft',
