@@ -11,9 +11,9 @@
           <th class="dtheader">@sortablelink('routing_number','Routing Number')</th>
           <th class="dtheader">@sortablelink('currency_id', 'Currency')</th>
           <th class="dtheader text-end">@sortablelink('balance')</th>
-          <th class="dtheader text-center">@sortablelink('created_at', 'Created At')</th>
-          <th class="dtheader text-center">Created By</th>
-          <th class="dtheader text-center">Actions</th>
+          <th class="dtheader">@sortablelink('created_at', 'Created At')</th>
+          <th class="dtheader">Created By</th>
+          <th class="dtheader text-end">Actions</th>
         </tr>
       </thead>
       <tbody id="entitybody">
@@ -37,16 +37,15 @@
               <span class="badge bg-pink-lt">{{ $bankAccount->bank_filter }}</span></a>
             @endif
           </td>
-          {{-- <td></td> --}}
           <td>{{ '*****' . substr(decrypt($bankAccount->account_number), -4) }}</td>
           <td>{{ $bankAccount->routing_number }}</td>
           <td>{{ $bankAccount->currency?->country_symbol }}</td>
           <td class="text-end"><a href="{{ route(userside(). '.bank-transactions.index', encrypt($bankAccount->id)) }}">{{ decimy($bankAccount->latest_entry?->balance) }}</a></td>
-          <td class="text-center">
+          <td>
             {{ date('M j, Y h:m A', strtotime($bankAccount->created_at)) }}
           </td>
-          <td class="text-center">{{ $bankAccount->creator_id == auser()->id ? 'You' : $bankAccount->creator?->full_name }}</td>
-          <td class="text-center">
+          <td>{{ $bankAccount->creator_id == auser()->id ? 'You' : $bankAccount->creator?->full_name }}</td>
+          <td class="text-end">
             <span class="text-nowrap">
               @can('update bank-accounts')
               <a class="me-1 update-record" data-id="{{ $bankAccount->id }}" data-bs-toggle="modal" data-bs-target="#entity-add"><i class="ti ti-edit"></i>

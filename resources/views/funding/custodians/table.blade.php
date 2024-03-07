@@ -9,9 +9,9 @@
           <th class="dtheader">@sortablelink('position')</th>
           <th class="dtheader">@sortablelink('email')</th>
           <th class="dtheader">@sortablelink('contact_num', 'Contact Number')</th>
-          <th class="dtheader text-center">@sortablelink('created_at', 'Created At') </th>
-          <th class="dtheader text-center">Created By</th>
-          <th class="dtheader text-center">Actions</th>
+          <th class="dtheader">@sortablelink('created_at', 'Created At') </th>
+          <th class="dtheader">Created By</th>
+          <th class="dtheader text-end">Actions</th>
         </tr>
       </thead>
       <tbody id="entitybody">
@@ -24,9 +24,9 @@
           <td>{{ $custodian->position }}</td>
           <td>{{ $custodian->email }}</td>
           <td>{{ $custodian->contact_num }}</td>
-          <td class="text-center">{{ date('M j, Y h:m A', strtotime($custodian->created_at)) }}
-          <td class="text-center">{{ $custodian->creator_id == auser()->id ? 'You' : $custodian->creator?->full_name }}</td>
-          <td class="text-center">
+          <td>{{ date('M j, Y h:m A', strtotime($custodian->created_at)) }}
+          <td>{{ $custodian->creator_id == auser()->id ? 'You' : $custodian->creator?->full_name }}</td>
+          <td class="text-end">
             <span class="text-nowrap">
               @can('update custodians')
               <a class="me-1 update-record" data-id="{{ $custodian->id }}" data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>

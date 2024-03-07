@@ -20,7 +20,7 @@
         {{-- <th style="background: #fff; color: #206bc4;">Tags</th> --}}
         <th style="background: #fff; color: #206bc4;">@sortablelink('created_at', 'Created At')</th>
         <th style="background: #fff; color: #206bc4;">Created By</th>
-        <th style="background: #fff; color: #206bc4;">Actions</th>
+        <th style="background: #fff; color: #206bc4;" class="text-end">Actions</th>
       </tr>
     </thead>
     <tbody id="entitybody">
@@ -90,7 +90,7 @@
             <td>{{ $item->vat_output }}</td>
             <td>{{ date('M j, Y h:m A', strtotime($item->created_at)) }}</td>
             <td>{{ $item->creator_id == auser()->id ? 'You' : $item->creator?->full_name }}</td>
-            <td>
+            <td class="text-end">
               @can('update fund-transactions')
                 <span class="text-nowrap"><a class="me-1 edit-record" data-bs-toggle="modal" data-bs-target="#addFundTrans"
                 data-id="{{ encrypt($item->code) }}"><i class="ti ti-edit"></i></a>
@@ -101,21 +101,6 @@
                   <i class="ti ti-trash"></i>
                 </a>
                 @endcan
-                <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
-                  <i class="ti ti-dots-vertical"></i>
-                </a>
-                <ul class="dropdown-menu dropdown-menu-end">
-                  <li><a class="dropdown-item" href=""><i class="ti ti-eye me-1"></i>View Details</a></li>
-                  <li class="mt-0 mb-0">
-                    <hr class="dropdown-divider">
-                  </li>
-                  <li><a class="dropdown-item" href="javascript:void(0);"><i class="ti ti-file-symlink me-1"></i>View PRF</a></li>
-                  <li><a class="dropdown-item" href="javascript:void(0);"><i class="ti ti-file-report me-1"></i>View Liquidation</a></li>
-                  <li>
-                    <hr class="dropdown-divider">
-                  </li>
-                  <li><a class="dropdown-item" href="javascript:void(0);">Separated link</a></li>
-                </ul>
             </td>
           </tr>
         @endforeach

@@ -20,7 +20,7 @@
         <th style="background: #fff; color: #206bc4;" class="text-end">VAT Output</th>
         <th style="background: #fff; color: #206bc4;">Created At</th>
         <th style="background: #fff; color: #206bc4;">Created By</th>
-        <th style="background: #fff; color: #206bc4;">Action</th>
+        <th style="background: #fff; color: #206bc4;" class="text-end">Action</th>
       </tr>
     </thead>
     <tbody id="entitybody">
@@ -66,7 +66,6 @@
           <td class="text-end">{{ format2Dec($item->withdrawal) }}</td>
           <td class="text-end">{{ format2Dec($item->deposit) }}</td>
           <td class="text-end">{{ format2Dec($item->balance) }}</td>
-          {{-- <td class="text-end">{{ format2Dec($item->previousBalance) }}</td> --}}
           @php
             $cbalance = $item->previousBalance - $item->withdrawal + $item->deposit;
             $variance = $item->balance - $cbalance;
@@ -85,7 +84,7 @@
           <td class="text-end">{{ format2Dec($item->vat_output) }}</td>
           <td>{{ date('M j, Y h:m A', strtotime($item->created_at)) }}</td>
           <td>{{ $item->creator_id == auser()->id ? 'You' : $item->creator?->full_name }}</td>
-          <td>
+          <td class="text-end">
             @can('update bank-transactions')
             <span class="text-nowrap">
               <a class="me-1 edit-record" data-bs-toggle="modal" data-bs-target="#addBankTrans" data-id="{{ $item->vaultInCode }}">
