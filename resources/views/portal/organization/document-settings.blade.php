@@ -18,7 +18,7 @@
       @can('create approvers')
       <a class="ms-1 store-record-approver btn btn-outline-primary" href="javascript:void(0);"
          data-bs-toggle="modal" data-bs-target="#entity-add-approver">
-          <i class="ti ti-plus icon"></i> Add Approver
+          <i class="ti ti-plus icon"></i> New Approver
       </a>
       @endcan
       <a class="ms-1 store-record btn btn-primary" href="javascript:void(0);"

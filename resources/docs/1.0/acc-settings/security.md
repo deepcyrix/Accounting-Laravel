@@ -11,7 +11,7 @@
 -   Click on the user dropdown menu button located in the top right of the navigation bar.
 -   From the dropdown menu, select "My Account." This will redirect you to your account settings page.
 
-![Account dropdown](https://private-user-images.githubusercontent.com/51163271/308801034-630dd167-0d05-45d5-a3b7-915ae5e31bc0.png?jwt=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbSIsImtleSI6ImtleTUiLCJleHAiOjE3MDkxODMzNzAsIm5iZiI6MTcwOTE4MzA3MCwicGF0aCI6Ii81MTE2MzI3MS8zMDg4MDEwMzQtNjMwZGQxNjctMGQwNS00NWQ1LWEzYjctOTE1YWU1ZTMxYmMwLnBuZz9YLUFtei1BbGdvcml0aG09QVdTNC1ITUFDLVNIQTI1NiZYLUFtei1DcmVkZW50aWFsPUFLSUFWQ09EWUxTQTUzUFFLNFpBJTJGMjAyNDAyMjklMkZ1cy1lYXN0LTElMkZzMyUyRmF3czRfcmVxdWVzdCZYLUFtei1EYXRlPTIwMjQwMjI5VDA1MDQzMFomWC1BbXotRXhwaXJlcz0zMDAmWC1BbXotU2lnbmF0dXJlPTUyZGQyNTIyYmI4NTI0ZmM5NzdhYzU5ZTcyNmY2MmIzNTVjOTZmYjhjZTJjODE0N2M2NDBlYjE3ODRhMzA5NmImWC1BbXotU2lnbmVkSGVhZGVycz1ob3N0JmFjdG9yX2lkPTAma2V5X2lkPTAmcmVwb19pZD0wIn0.-aAuJXq4c7mP7YcS_0sixuhEVVq1T6o1Spa9flpyC0s)
+![Account dropdown](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709196219/Maxima/Onboarding/Screenshot_2024-02-29_at_4.37.10_PM_gj8alj.png)
 
 -   Navigate to the "Security" menu within your account settings.
 -   In this page, you can:

@@ -1,25 +1,26 @@
-# Personal Activity Logs
+# Organizational Activity Logs
 ---
+
 -   [Access](#access)
+-   [Review](#review)
 
-Activity logs in Maxima are essential for tracking both individual and organization-wide actions. They provide a detailed record of activities, helping you monitor and audit interactions within the system.
-
-## Organizational Activity Logs
----
+Activity logs in Maxima are essential for tracking organization-wide actions. They provide a detailed record of activities, helping you monitor and audit interactions within the system.
 
 <a name="access"></a>
-### Accessing Organization-Wide Logs
+## Accessing Organization-Wide Logs
+---
 
-1\. **Navigate to 'Manage Organization':**
+1. **Navigate to 'Manage Organization':**
 
    - From the main dashboard, go to the 'Manage Organization' section to access settings related to the entire organization.
 
-2\. **Select Activity Log:**
+2. **Select Activity Log:**
 
    - Within the 'Manage Organization' settings, click on 'Activity Log' to view the organization-wide logs.
 
-### Reviewing Organizational Logs
-
+<a name="review"></a>
+## Reviewing Organizational Logs
+---
 - **Overview:**
 
   - Here, you will see activities conducted by all users within the organization.

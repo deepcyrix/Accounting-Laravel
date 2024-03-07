@@ -1,11 +1,17 @@
-## Document-Level Activity Logs Overview
+# Document-Level Activity Logs Overview
 
-### Purpose
+- [Purpose](#purpose)
+- [Scope](#scope)
+- [Access Control](#access-control)
 
+<a name="purpose"></a>
+## Purpose
+---
 Document-level activity logs capture changes and interactions related to specific documents or files within the Maxima app.
 
-### Scope
-
+<a name="scope"></a>
+## Scope
+---
 Each document maintains its own activity log, recording details such as:
 
 - Edits
@@ -13,8 +19,9 @@ Each document maintains its own activity log, recording details such as:
 - Sharing permissions
 - Access history
 
-### Access Control
-
+<a name="access-control"></a>
+## Access Control
+---
 Document-level activity logs may be accessible to users with appropriate permissions, such as:
 
 - Document owners

@@ -19,9 +19,9 @@ To access your Maxima account, follow these simple steps:
 
     -   After we register you in our system, you will receive an invitation email at the email address you have provided. Please check your inbox, including your spam or junk folder, for this email.
 
-2.  **Click the Link:**
+2.  **Click the 'Setup your account' button:**
 
-    -   Open the invitation email and click on the provided link. This will redirect you to the Maxima registration page.
+    -   Open the invitation email and click on the **Setup your account** button. This will redirect you to the Maxima registration page.
 
 ![Invitation Image](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709545237/Maxima/Onboarding/InvitationEmail_z5vxyb.png)
 
@@ -39,7 +39,7 @@ To access your Maxima account, follow these simple steps:
 
     -   Once you've completed the registration, you will be automatically logged in to your Maxima account.
 
-![Logged In](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709196218/Maxima/Onboarding/Screenshot_2024-02-29_at_4.37.02_PM_wngz6f.png)
+![Logged In](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709781494/Maxima/Onboarding/308799631-99160836-b327-4351-89c6-490a07cee886_mrxo7y.png)
 
 That's it! You're now ready to start using Maxima to manage your cash flow and achieve your financial goals.
 
@@ -53,7 +53,7 @@ To set up your Maxima account, follow these steps:
 1.  **Access Account Settings:**
 
     -   Click on the user dropdown menu button located in the top right of the navigation bar.
-    -   From the dropdown menu, select "My Account." This will redirect you to your account settings page.
+    -   From the dropdown menu, select **My Account**. This will redirect you to your account settings page.
 
 ![Account dropdown](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709196219/Maxima/Onboarding/Screenshot_2024-02-29_at_4.37.10_PM_gj8alj.png)
 
@@ -69,8 +69,8 @@ To set up your Maxima account, follow these steps:
 
     -   Navigate to the "Security" menu within your account settings.
     -   In this page, you can:
-        -   Change your password to enhance account security. (Add link to this to be redirected to the guide)
-        -   Enable two-factor authentication (2FA) for an extra layer of protection. (Add link to this to be redirected to the guide)
+        -   Change your password to enhance account security. [(Go to Change Password Guide)](/{{route}}/{{version}}/acc-settings/security#change-pass)
+        -   Enable two-factor authentication (2FA) for an extra layer of protection. [(Go to 2FA Guide)](/{{route}}/{{version}}/acc-settings/security#2fa    )
 
 ![Security Settings](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709196219/Maxima/Onboarding/Screenshot_2024-02-29_at_4.37.38_PM_ff3x1h.png)
 
@@ -88,9 +88,9 @@ To set up your organization in Maxima, follow these steps:
 ![Organization dropdown](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709196219/Maxima/Onboarding/Screenshot_2024-02-29_at_4.38.58_PM_i8qlwa.png)
 
 ### 2.  **Configure Billing Invoice Settings:**
--   On the organization settings page, you will find the "Billing Invoice Settings" section.
+-   On the organization settings page, you will find the "Invoice Settings" section.
 -   Fill in your organization's invoicing information in the provided fields. This information will be shown on your organization's invoices as a heading.
--   Once you've filled in the necessary details, click the "Save" button to apply the changes.
+-   Once you've filled in the necessary details, click the "Update" button to apply the changes.
 
 ![Billing Invoice Settings](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709196220/Maxima/Onboarding/Screenshot_2024-02-29_at_4.37.49_PM_jsduiy.png)
 
@@ -101,7 +101,6 @@ To set up your organization in Maxima, follow these steps:
 > {info} Note: The Signatories Settings feature allows you to designate individuals who will serve as signatories for specific documents within your organization. A signatory is responsible for approving or endorsing a document before it is finalized. For example, you can specify who prepares a document by assigning the role title (e.g., "Prepared By"), along with the name and position of the individual responsible. Once set, this information will be displayed in the footer of your documents when printed. After printing, signatories can then affix their signature on paper, ensuring the document's authenticity and approval.
 
 -   On the organization settings page, click on the "Signatories Settings" menu.
-
 -   Before setting-up the Signatories, you must first add an Approver.
 
 **To add a New Approver:**
@@ -109,9 +108,9 @@ To set up your organization in Maxima, follow these steps:
 1.  Click the '+ New Approver' button at the top of the page to add a new approver.
 2.  In the 'Add Approver' pop-up form, enter the following details:
 
-    -   Name: Input the full name of the new approver.
-    -   Position: Specify the official title or position of the approver within the organization.
-    -   Remarks: Add any relevant notes or remarks regarding the approver (optional).
+    -   **Name:** Input the full name of the new approver.
+    -   **Position**: Specify the official title or position of the approver within the organization.
+    -   **Remarks**: Add any relevant notes or remarks regarding the approver (optional).
 3.  Once all information is entered, click 'Save changes' to add the new approver to the masterlist.
 
 &nbsp;
@@ -142,7 +141,7 @@ You've now successfully configured your organization settings in Maxima accordin
 
 -   **Invite your Organization's Users:**
 
-    -   Click on the "Invite Users" button.
+    -   Click on the "Invite User" button.
     -   A modal will appear with fields to fill in about the user you want to invite. Fields marked with an asterisk (\*) are required.
 
 ![Invite User Modal](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709196220/Maxima/Onboarding/Screenshot_2024-02-29_at_4.39.28_PM_m9n8cc.png)
@@ -161,7 +160,7 @@ You've now successfully configured your organization settings in Maxima accordin
 
 -   **Resend Invitation Email:**
 
-    -   If the invitation link failed or the user did not receive the email, you can resend the invitation by clicking the send icon button in the Actions column.
+    -   If the invitation link failed or the user did not receive the email, you can resend the invitation by clicking the resend icon button in the Actions column.
 
 ![Resend Invitation](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709196222/Maxima/Onboarding/Screenshot_2024-02-29_at_4.39.46_PM_w3yve6.png)
 
@@ -169,9 +168,9 @@ You've now successfully configured your organization settings in Maxima accordin
 
     -   If the email is not working, you can copy the token link by clicking on the copy invitation link button next to the user's email address.
 
-![Copy Invitation Link](https://private-user-images.githubusercontent.com/51163271/308823092-a8ced0c8-a155-422a-8043-1c578141f056.png?jwt=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbSIsImtleSI6ImtleTUiLCJleHAiOjE3MDkxODk2NTcsIm5iZiI6MTcwOTE4OTM1NywicGF0aCI6Ii81MTE2MzI3MS8zMDg4MjMwOTItYThjZWQwYzgtYTE1NS00MjJhLTgwNDMtMWM1NzgxNDFmMDU2LnBuZz9YLUFtei1BbGdvcml0aG09QVdTNC1ITUFDLVNIQTI1NiZYLUFtei1DcmVkZW50aWFsPUFLSUFWQ09EWUxTQTUzUFFLNFpBJTJGMjAyNDAyMjklMkZ1cy1lYXN0LTElMkZzMyUyRmF3czRfcmVxdWVzdCZYLUFtei1EYXRlPTIwMjQwMjI5VDA2NDkxN1omWC1BbXotRXhwaXJlcz0zMDAmWC1BbXotU2lnbmF0dXJlPTA5NmYyZjNlOGMwZGUyM2ExOTdlMmNhMWM1NGY1Y2ZhMzljYTA3NGM3OTdhOThkZjc3NDBkYjVhOTdmM2Y1NTEmWC1BbXotU2lnbmVkSGVhZGVycz1ob3N0JmFjdG9yX2lkPTAma2V5X2lkPTAmcmVwb19pZD0wIn0.NKEZFERf9K5jM0pibV8-8gN5iRdnO9NlBl5XH54aVkM)
+![Copy Invitation Link](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709196222/Maxima/Onboarding/Screenshot_2024-02-29_at_4.39.54_PM_gbrtnb.png)
 
--   Manually send the copied token link to the user as a last resort. They will be automitically redirected to the registration page.
+-   Manually send the copied token link to the user as a last resort. They will be automatically redirected to the registration page.
 
 You've successfully invited users to your Organization.
 
@@ -194,13 +193,14 @@ You've successfully invited users to your Organization.
 
 ### Customers List
 
--   In the '**Manage Masterlist**' page, click on the Customers menu on the left side of the page.
+-   In the '**Manage Masterlist**' page, click on the **Customers** menu on the left side of the page.
 
 ![Customer List](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709553506/Maxima/Onboarding/Screenshot_2024-03-04_at_7.57.28_PM_fn6hic.png)
 
+&nbsp;
+
 To populate your Organization's Customers List, follow these steps:
 
-&nbsp;
 #### **Add a New Customer:**
 
 1.   Click on the "+ New" button.
@@ -234,14 +234,19 @@ To populate your Organization's Customers List, follow these steps:
 
 To manage projects in Maxima, follow these steps:
 
--   In the '**Manage Masterlist**' page, click on the Projects menu on the left side of the page.
+-   In the '**Manage Masterlist**' page, click on the **Projects** menu on the left side of the page.
 
 ![Projects Page](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709553504/Maxima/Onboarding/Screenshot_2024-03-04_at_7.57.35_PM_xuyvlg.png)
 
 1.  **Create a New Project:**
 
     -   Click on the "+ New" button.
-    -   A "Create Project" modal will appear on the right side. Fill in the details and click "Create Project."
+    -   Fill up the following fields for a Project:
+        -   **Select Type (Customer/Vendor)**: Choose the appropriate option. If this project is associated with a vendor for supply purposes, select "For Vendor". If it is related to a client project, choose "For Customer".
+        -   **For Vendor / For Customer**: Click on the dropdown menu and pick the vendor or customer the project is for. This links the project directly to the involved party.
+        - **Project Name**: Type in the name of the project. This should be a clear and concise title that reflects the purpose of the project, like "Steel Supply Replenishment".
+        -   **Remarks** (Optional): This field is optional. Here you can add any additional notes or important details about the project. For instance, you could mention the urgency, specific delivery timelines, or key project objectives.
+    -   Click "Create Project" to save the entry.
 
     ![Project Modal](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709550928/Maxima/Onboarding/Screenshot_2024-03-04_at_7.10.22_PM_iqvniz.png)
 
@@ -288,8 +293,20 @@ To manage projects in Maxima, follow these steps:
 
 5.  **Add Terms:**
 
-    -   In the Contract Payment Terms section, click the "+ Add Term" button.
-    -   The New Contract Term modal will appear. Fill in the information and then click "Save Changes."
+-   In the Contract Payment Terms section, click the "+ Add Term" button.
+-   The New Contract Term modal will appear. Fill in the information and then click "Save Changes."
+
+    -   **Customer:** Click here to select the customer associated with this contract from the dropdown list provided.
+    -   **Tax Type:** Choose the relevant tax type for this contract. Options include:(NON-VAT,VAT-Sales,VAT-Zero Rated,VAT-Exempt). Pick the one that aligns with the tax regulations applicable to the contract.
+    -   **Total Contract Price VAT-exclusive:** Enter the total price of the contract before VAT is applied.
+    -   **VAT Amount:** If the contract is VAT-inclusive, specify the amount of VAT here.
+    -   **Start Date:** Click to pick the date when the contract begins.
+    -   **Expected Completion Date:** Choose the date by which the contract should be completed.
+    -   **Contract Date:** This is the official date the contract was signed.
+    -   **Amended Date:** If there have been any official changes or amendments to the contract, select the date those were finalized.
+    -   S**ignatories:**
+        -   Client Signatories Input Field: Enter the names of the client signatories here.
+        -   Contractors Signatories Input Field: Enter the names of the contractor signatories here.
 
     ![Contract Payment Terms Modal](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709552999/Maxima/Onboarding/Screenshot_2024-03-04_at_7.47.36_PM_tmwutq.png)
 
@@ -300,10 +317,6 @@ To manage projects in Maxima, follow these steps:
 
     ![Contract Item Service Modal](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709553000/Maxima/Onboarding/Screenshot_2024-03-04_at_7.47.42_PM_c7epp2.png)
 
-<!-- 7.  **Create a Progress Billing Invoice for the Project:**
-
-    -   Click the "Create Invoice" button.
-    -   You will be redirected to the Progress Billing module. Kindly go to the Progress Billing Guide to proceed. -->
 
 ### Service Items List
 

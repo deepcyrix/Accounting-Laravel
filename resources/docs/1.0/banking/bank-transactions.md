@@ -86,6 +86,7 @@ At the end of each business day, it's crucial to confirm the bank ending balance
     -   Verify the information and click 'Yes, I confirm all entries' to finalize the day's reconciliation.
     ![prompt](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709289399/Maxima/Banking/Screenshot_2024-03-01_at_6.36.17_PM_yr8riy.png)
 
-#### Completion:
 
+### Completion:
+---
 After confirming the bank ending balance, the system will update to reflect that the day's bank transactions are reconciled. This process should be repeated daily to maintain accurate and up-to-date financial records.

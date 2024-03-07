@@ -32,7 +32,7 @@
 
 
 - ## Funds
-    - [Funds (Revolving/Petty Cash)](/{{route}}/{{version}}/funds/funds)
+    - [Funds](/{{route}}/{{version}}/funds/funds)
 
 
 - ## Reports
@@ -49,8 +49,8 @@
 
 
 - ## Manage Organization
-    - [Billing Invoice Settings](/{{route}}/{{version}}/manage-org/billing-invoice)
-    - [Bank Settings](/{{route}}/{{version}}/manage-org/bank-settings)
+    - [Invoice Settings](/{{route}}/{{version}}/manage-org/billing-invoice)
+    - [Currency Settings](/{{route}}/{{version}}/manage-org/currency-settings)
     - [Signatories Settings](/{{route}}/{{version}}/manage-org/signatories-settings)
     - [Users](/{{route}}/{{version}}/manage-org/users)
 
