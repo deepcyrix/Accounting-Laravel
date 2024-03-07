@@ -32,7 +32,7 @@ function getLocaleFromCurrency(currency) {
 
 function formatCurrency(value, iso_code = 'PHP') {
     var curr ='{{ getCurrencyCode() }}';
-    if(iso_code != curr) {
+    if(curr != '' && iso_code != curr) {
       iso_code = curr;
     }
     var formatter = new Intl.NumberFormat(getLocaleFromCurrency(iso_code), {
