@@ -87,11 +87,28 @@
                   role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
                 </a>
                 @endcan
+                @cannot('update progress-billing-invoices')
+                <a style="cursor:not-allowed;" class="me-1 update-record text-muted"><i class="ti ti-edit"></i>
+                </a>
+                @endcannot
+              @else
+                @can('update progress-billing-invoices')
+                  <a style="cursor:not-allowed;" class="me-1 update-record text-muted"><i class="ti ti-edit"></i>
+                  </a>
+                @endcan
+                @cannot('update progress-billing-invoices')
+                  <a style="cursor:not-allowed;" class="me-1 update-record text-muted"><i class="ti ti-edit"></i>
+                  </a>
+                @endcannot
               @endif
               @can('delete progress-billing-invoices')
               <a class="me-1 delete-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.progress-billing-invoices.destroy', $item->id) }}"><i class="ti ti-trash"></i>
               </a>
               @endcan
+              @cannot('delete progress-billing-invoices')
+              <a style="cursor:not-allowed;" class="me-1 delete-record text-muted"><i class="ti ti-trash"></i>
+              </a>
+              @endcannot
             </span>
             @can('view progress-billing-invoices')
             <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
@@ -105,6 +122,11 @@
               </li>
             </ul>
             @endcan
+            @cannot('view progress-billing-invoices')
+            <a style="cursor:not-allowed;" class="px-0 py-2 text-muted">
+              <i class="ti ti-dots-vertical"></i>
+            </a>
+            @endcannot
             <!-- End of Index Actions -->
             @else
               <!--Start of Archive Actions -->
@@ -114,17 +136,27 @@
                   data-url="{{ route('portal.progress-billing-invoices.forceDelete', $item->id) }}"
                   data-bs-toggle="modal" data-bs-target="#entity-delete"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Permanent Delete">
-                  <i class="ti ti-trash icon"></i>
-                  @endcan
+                  <i class="ti ti-trash"></i>
                 </a>
+                @endcan
+                @cannot('permanent-delete progress-billing-invoices')
+                <a style="cursor:not-allowed;" class="me-1 delete-record text-muted">
+                  <i class="ti ti-trash"></i>
+                </a>
+                @endcannot
                 @can('restore progress-billing-invoices')
                 <a class="me-1 restore-record" href="javascript:void(0);"
                   data-url="{{ route('portal.progress-billing-invoices.restore', $item->id) }}"
                   data-bs-toggle="modal" data-bs-target="#entity-restore"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Restore Record">
-                  <i class="ti ti-repeat icon"></i>
+                  <i class="ti ti-repeat"></i>
                 </a>
                 @endcan
+                @cannot('restore progress-billing-invoices')
+                <a style="cursor:not-allowed;" class="me-1 restore-record text-muted">
+                  <i class="ti ti-repeat"></i>
+                </a>
+                @endcannot
               </span>
               <!--End of Archive Actions -->
             @endif

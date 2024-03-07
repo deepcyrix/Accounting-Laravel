@@ -32,10 +32,18 @@
               <a class="me-1 update-record" data-id="{{ $custodian->id }}" data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
               </a>
               @endcan
+              @cannot('update custodians')
+              <a style="cursor:not-allowed;" class="me-1 update-record text-muted"><i class="ti ti-edit"></i>
+              </a>
+              @endcannot
               @can('delete custodians')
               <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route(userside().'.custodians.destroy', $custodian->id) }}"><i class="ti ti-trash"></i>
               </a>
               @endcan
+              @cannot('delete custodians')
+              <a style="cursor:not-allowed;"  class="text-muted"><i class="ti ti-trash"></i>
+              </a>
+              @endcannot
             </span>
           </td>
         </tr>

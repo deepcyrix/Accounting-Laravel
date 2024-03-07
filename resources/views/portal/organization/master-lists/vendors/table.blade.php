@@ -50,10 +50,18 @@
                 <a class="me-1 update-record update-vendorx" data-id="{{ $record->id }}" data-bs-toggle="modal" data-bs-target="#modal-vendor-create"><i class="ti ti-edit"></i>
                 </a>
               @endcan
+              @cannot('update vendors')
+                <a style="cursor:not-allowed;" class="me-1 update-record update-vendorx text-muted"><i class="ti ti-edit"></i>
+                </a>
+              @endcannot
               @can('delete vendors')
                 <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.vendors.destroy-vendor', $record->id) }}"><i class="ti ti-trash"></i>
                 </a>
               @endcan
+              @cannot('delete vendors')
+                <a style="cursor:not-allowed;" class="text-muted"><i class="ti ti-trash"></i>
+                </a>
+              @endcannot
             </span>
           </td>
         </tr>

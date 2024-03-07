@@ -71,11 +71,28 @@
                 <a class="me-1 update-record" data-id="{{ $order->id }}" href="{{route('portal.sales-orders.edit',encrypt($order->code))}}" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
                 </a>
                 @endcan
+                @cannot('update sales-orders')
+                <a style="cursor:not-allowed" class="me-1 update-record text-muted" disabled><i class="ti ti-edit"></i>
+                </a>
+                @endcannot
+              @else
+                @can('update sales-orders')
+                <a style="cursor:not-allowed" class="me-1 update-record text-muted" disabled><i class="ti ti-edit"></i>
+                </a>
+                @endcan
+                @cannot('update sales-orders')
+                <a style="cursor:not-allowed" class="me-1 update-record text-muted" disabled><i class="ti ti-edit"></i>
+                </a>
+                @endcannot
               @endif
               @can('delete sales-orders')
               <a class="me-1 delete-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.sales-orders.destroy', $order->id) }}"><i class="ti ti-trash"></i>
               </a>
               @endcan
+              @cannot('delete sales-orders')
+                <a style="cursor:not-allowed" class="me-1 delete-record text-muted" ><i class="ti ti-trash"></i>
+                </a>
+              @endcannot
             </span>
             @can('view sales-orders')
             <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
@@ -89,6 +106,11 @@
               </li>
             </ul>
             @endcan
+            @cannot('view sales-orders')
+            <a style="cursor:not-allowed" class="px-0 py-2 text-muted">
+              <i class="ti ti-dots-vertical"></i>
+            </a>
+            @endcannot
             <!-- End of Index Actions -->
             @else
               <!--Start of Archive Actions -->
@@ -98,15 +120,18 @@
                   data-url="{{ route('portal.sales-orders.forceDelete', $order->id) }}"
                   data-bs-toggle="modal" data-bs-target="#entity-delete"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Permanent Delete">
-                  <i class="ti ti-trash icon"></i>
+                  <i class="ti ti-trash"></i>
                 </a>
                 @endcan
+                @cannot('permanent-delete sales-orders')
+                <a class="me-1 delete-record text-muted"<i class="ti ti-trash"></i></a>
+                @endcannot
                 @can('restore sales-orders')
                 <a class="me-1 restore-record" href="javascript:void(0);"
                   data-url="{{ route('portal.sales-orders.restore', $order->id) }}"
                   data-bs-toggle="modal" data-bs-target="#entity-restore"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Restore Record">
-                  <i class="ti ti-repeat icon"></i>
+                  <i class="ti ti-repeat"></i>
                 </a>
                 @endcan
               </span>

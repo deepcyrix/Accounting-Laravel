@@ -71,11 +71,28 @@
                 <a class="me-1 update-record" data-id="{{ $jo->id }}" href="{{route('portal.job-orders.edit',encrypt($jo->code))}}" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
                 </a>
                 @endcan
+                @cannot('update job-orders')
+                <a style="cursor:not-allowed" class="me-1 update-record text-muted" disabled><i class="ti ti-edit"></i>
+                </a>
+                @endcannot
+              @else
+                @can('update job-orders')
+                <a style="cursor:not-allowed" class="me-1 update-record text-muted" disabled><i class="ti ti-edit"></i>
+                </a>
+                @endcan
+                @cannot('update job-orders')
+                <a style="cursor:not-allowed" class="me-1 update-record text-muted" disabled><i class="ti ti-edit"></i>
+                </a>
+                @endcannot
               @endif
               @can('delete job-orders')
               <a class="me-1 delete-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.job-orders.destroy', $jo->id) }}"><i class="ti ti-trash"></i>
               </a>
               @endcan
+              @cannot('delete job-orders')
+              <a style="cursor:not-allowed" class="me-1 delete-record text-muted"><i class="ti ti-trash"></i>
+              </a>
+              @endcannot
             </span>
             @can('view job-orders')
             <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
@@ -89,6 +106,11 @@
               </li>
             </ul>
             @endcan
+            @cannot('view job-orders')
+            <a style="cursor:not-allowed;" class="px-0 py-2 text-muted">
+              <i class="ti ti-dots-vertical"></i>
+            </a>
+            @endcannot
             <!-- End of Index Actions -->
             @else
               <!--Start of Archive Actions -->
@@ -98,17 +120,27 @@
                   data-url="{{ route('portal.job-orders.forceDelete', $jo->id) }}"
                   data-bs-toggle="modal" data-bs-target="#entity-delete"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Permanent Delete">
-                  <i class="ti ti-trash icon"></i>
+                  <i class="ti ti-trash"></i>
                 </a>
                 @endcan
+                @cannot('permanent-delete job-orders')
+                <a style="cursor:not-allowed;" class="me-1 delete-record text-muted">
+                  <i class="ti ti-trash"></i>
+                </a>
+                @endcannot
                 @can('restore job-orders')
                 <a class="me-1 restore-record" href="javascript:void(0);"
                   data-url="{{ route('portal.job-orders.restore', $jo->id) }}"
                   data-bs-toggle="modal" data-bs-target="#entity-restore"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Restore Record">
-                  <i class="ti ti-repeat icon"></i>
+                  <i class="ti ti-repeat"></i>
                 </a>
                 @endcan
+                @cannot('restore job-orders')
+                <a style="cursor:not-allowed;" class="me-1 restore-record text-muted">
+                  <i class="ti ti-repeat"></i>
+                </a>
+                @endcannot
               </span>
               <!--End of Archive Actions -->
             @endif

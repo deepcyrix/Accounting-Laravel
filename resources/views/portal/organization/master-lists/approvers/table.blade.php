@@ -30,10 +30,18 @@
                 <a class="me-1 update-approver" id="approver-edit" data-id="{{ encrypt($approver->id) }}" data-bs-toggle="modal" data-bs-target="#modal-edit-approver"><i class="ti ti-edit"></i>
                 </a>
               @endcan
+              @cannot('update approvers')
+                <a style="cursor:not-allowed;" class="me-1 update-approver text-muted" id="approver-edit"><i class="ti ti-edit"></i>
+                </a>
+              @endcannot
               @can('delete approvers')
                 <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.approvers.destroy', $approver->id) }}"><i class="ti ti-trash"></i>
                 </a>
               @endcan
+              @cannot('delete approvers')
+                <a style="cursor:not-allowed;" class="text-muted"><i class="ti ti-trash"></i>
+                </a>
+              @endcannot
             </span>
           </td>
         </tr>

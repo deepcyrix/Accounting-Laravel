@@ -75,16 +75,36 @@
             @if(!$chv->deleted_at)
             <span class="text-nowrap">
                 @if($chv->status == 'draft')
-                @can('update check-vouchers')
-                  <a href="{{ route('portal.check-vouchers.edit', ['check_voucher'=>encrypt($chv->code),'prid'=> $chv->paymentRequest ? encrypt($chv->paymentRequest->code) : null]) }}" class="me-1">
-                    <i class="ti ti-edit"></i>
-                  </a>
-                @endcan
+                  @can('update check-vouchers')
+                    <a href="{{ route('portal.check-vouchers.edit', ['check_voucher'=>encrypt($chv->code),'prid'=> $chv->paymentRequest ? encrypt($chv->paymentRequest->code) : null]) }}" class="me-1">
+                      <i class="ti ti-edit"></i>
+                    </a>
+                  @endcan
+                  @cannot('update check-vouchers')
+                    <a style="cursor:not-allowed;" class="me-1 text-muted">
+                      <i class="ti ti-edit"></i>
+                    </a>
+                  @endcannot
+                @else
+                  @can('update check-vouchers')
+                    <a style="cursor:not-allowed;" class="me-1 text-muted">
+                      <i class="ti ti-edit"></i>
+                    </a>
+                  @endcan
+                  @cannot('update check-vouchers')
+                    <a style="cursor:not-allowed;" class="me-1 text-muted">
+                      <i class="ti ti-edit"></i>
+                    </a>
+                  @endcannot
                 @endif
                 @can('delete check-vouchers')
-                <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.check-vouchers.destroy', $chv->id) }}"><i class="ti ti-trash"></i>
-                </a>
+                  <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.check-vouchers.destroy', $chv->id) }}"><i class="ti ti-trash"></i>
+                  </a>
                 @endcan
+                @cannot('delete check-vouchers')
+                  <a style="cursor:not-allowed;" class="text-muted"><i class="ti ti-trash"></i>
+                  </a>
+                @endcannot
             </span>
             @can('view check-vouchers')
             <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
@@ -98,6 +118,11 @@
               </li>
             </ul>
             @endcan
+            @cannot('view check-vouchers')
+              <a style="cursor:not-allowed;" class="px-0 py-2 text-muted">
+                <i class="ti ti-dots-vertical"></i>
+              </a>
+            @endcannot
             @else
               <span class="text-nowrap">
                 @can('restore check-vouchers')
@@ -108,6 +133,11 @@
                   <i class="ti ti-repeat"></i>
                 </a>
                 @endcan
+                @cannot('restore check-vouchers')
+                <a style="cursor:not-allowed;" class="me-1 restore-record text-muted">
+                  <i class="ti ti-repeat"></i>
+                </a>
+                @endcannot
                 @can('permanent-delete check-vouchers')
                 <a class="me-1 delete-record" href="javascript:void(0);"
                   data-url="{{ route('portal.check-vouchers.forceDelete', $chv->id) }}"
@@ -116,6 +146,11 @@
                   <i class="ti ti-trash"></i>
                 </a>
                 @endcan
+                @cannot('permanent-delete check-vouchers')
+                <a style="cursor:not-allowed;" class="me-1 delete-record text-muted">
+                  <i class="ti ti-trash"></i>
+                </a>
+                @endcannot
               </span>
             @endif
           </td>

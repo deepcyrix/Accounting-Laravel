@@ -51,10 +51,18 @@
               <a class="me-1 update-record" data-id="{{ $bankAccount->id }}" data-bs-toggle="modal" data-bs-target="#entity-add"><i class="ti ti-edit"></i>
               </a>
               @endcan
+              @cannot('update bank-accounts')
+              <a style="cursor:not-allowed;" class="me-1 update-record text-muted"><i class="ti ti-edit"></i>
+              </a>
+              @endcannot
               @can('delete bank-accounts')
               <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route(userside().'.bank-accounts.destroy', $bankAccount->id) }}"><i class="ti ti-trash"></i>
               </a>
               @endcan
+              @cannot('delete bank-accounts')
+              <a style="cursor:not-allowed;" class="text-muted"><i class="ti ti-trash"></i>
+              </a>
+              @endcannot
             </span>
             <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
               <i class="ti ti-dots-vertical"></i>
@@ -63,9 +71,15 @@
               @can('view bank-transactions')
               <li><a class="dropdown-item" href="{{ route(userside(). '.bank-transactions.index', encrypt($bankAccount->id)) }}"><i class="ti ti-file-report me-1"></i>View Transactions</a></li>
               @endcan
+              @cannot('view bank-transactions')
+              <li><a style="cursor:not-allowed;" class="dropdown-item text-muted"><i class="ti ti-file-report me-1"></i>View Transactions</a></li>
+              @endcannot
               @can('view bank-transactions')
               <li><a class="dropdown-item" href="{{ route(userside(). '.bank-balances.index', encrypt($bankAccount->id)) }}"><i class="ti ti-file-report me-1"></i>Balance History</a></li>
               @endcan
+              @cannot('view bank-transactions')
+              <li><a style="cursor:not-allowed;" class="dropdown-item text-muted" href="{{ route(userside(). '.bank-balances.index', encrypt($bankAccount->id)) }}"><i class="ti ti-file-report me-1"></i>Balance History</a></li>
+              @endcannot
               <li>
                 <hr class="dropdown-divider">
               </li>
@@ -77,15 +91,15 @@
                   <a href="javascript:void(0);" class="dropdown-item" style="color: {{ $bankAccount->status == 'active'? 'red':'green' }} !important;" onclick="$('#toggle-redirect-{{ $bankAccount->id }}').submit()"><i class="ti ti-file-symlink me-1"></i>{{ $bankAccount->status == 'active'? 'Deactivate': 'Reactivate' }} Account</a>
                 </form>
               </li>
-              @if($bankAccount->status != 'closed')
-              <li>
-                <form action="{{ route(userside(). '.bank-accounts.close', encrypt($bankAccount->id)) }}" id="toggle-redirectx-{{ $bankAccount->id }}" method="post">
-                  @csrf
-                  @method('PATCH')
-                  <a href="javascript:void(0);" class="dropdown-item" style="color: red !important;" onclick="$('#toggle-redirectx-{{ $bankAccount->id }}').submit()"><i class="ti ti-file-symlink me-1"></i>Close Account</a>
-                </form>
-              </li>
-              @endif
+                @if($bankAccount->status != 'closed')
+                <li>
+                  <form action="{{ route(userside(). '.bank-accounts.close', encrypt($bankAccount->id)) }}" id="toggle-redirectx-{{ $bankAccount->id }}" method="post">
+                    @csrf
+                    @method('PATCH')
+                    <a href="javascript:void(0);" class="dropdown-item" style="color: red !important;" onclick="$('#toggle-redirectx-{{ $bankAccount->id }}').submit()"><i class="ti ti-file-symlink me-1"></i>Close Account</a>
+                  </form>
+                </li>
+                @endif
               @endcan
             </ul>
           </td>
