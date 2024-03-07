@@ -311,7 +311,7 @@
                       <div class="d-flex px-3">
                         <span class="mb-1">Total Billed:</span>
                         <span class="fs-3 ms-auto text-end">
-                          {{ monefy($invoicesx->sum('total'), getDocSymbol($invoicesx)) }}
+                          {{ monefy($invoicesx->sum('total'), getDocSymbol($project)) }}
                         </span>
 
                         {{-- ======
@@ -321,7 +321,7 @@
                       <div class="d-flex px-3">
                         <span class="mb-1">Total Paid:</span>
                         <span class="fs-3 ms-auto text-end">
-                          {{ monefy($invoicesx->sum('ptd'), getDocSymbol($invoicesx)) }}
+                          {{ monefy($invoicesx->sum('ptd'), getDocSymbol($project)) }}
                         </span>
 
                         {{-- ======
