@@ -57,6 +57,7 @@ class ProjectController extends Controller
         $project->save();
         $project->organization_id = $request->organization_id;
         $project->save();
+        createMoneyable($project);
 
         return redirect()->route('core.projects.index')->with('success', 'Successfully Created Project');
     }

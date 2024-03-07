@@ -492,6 +492,7 @@
                       <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
                       <th class="dtheader">Term</th>
                       <th class="dtheader text-end">Percentage</th>
+                      <th class="dtheader">Currency ({{ getCurrencySymbol() }})</th>
                       <th class="dtheader text-end">Amount</th>
                       <th class="dtheader text-center">Target Billing Date</th>
                       {{-- <th class="dtheader">Contract File</th> --}}
@@ -504,6 +505,7 @@
                         <td></td>
                         <td>{{ $term->term }}</td>
                         <td class="text-end">{{ $term->percentage }}%</td>
+                        <td class="text-end">{{ $term->moneyable?->iso_code ?? 'PHP' }}</td>
                         <td class="text-end">{{ monefy($term->amount) }}</td>
                         <td class="text-center">{{ date('M Y', strtotime($term->target_date)) }}</td>
                         <td class="text-center">
@@ -556,6 +558,7 @@
                         <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
                         <th class="dtheader">Item</th>
                         <th class="dtheader">Description</th>
+                        <th class="dtheader">Currency ({{ getCurrencySymbol() }})</th>
                         <th class="dtheader text-end">Amt/Quantity</th>
                         <th class="dtheader text-center">Actions</th>
                       </tr>
@@ -573,6 +576,8 @@
                             @endforeach
                           </ul>
                         </td>
+                        <td> {{ $serviceItem->moneyable?->iso_code ?? 'PHP' }} </td>
+
                         <td>
                           <div class="text-end">{{ monefy($serviceItem->amount) }}</div>
                           <ul>

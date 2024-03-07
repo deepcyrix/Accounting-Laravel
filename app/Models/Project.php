@@ -172,6 +172,11 @@ class Project extends Model
         return $this->morphMany(MediaFile::class, 'mediable');
     }
 
+    public function moneyable()
+    {
+        return $this->morphOne(Money::class, 'moneyable');
+    }
+
     public function scopeOrganizationWide($query)
     {
         return $query->where('organization_id', auser()->active_organization_id);
