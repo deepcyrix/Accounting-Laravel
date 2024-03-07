@@ -38,7 +38,7 @@ class FundAccountController extends Controller
             ->withQueryString();
 
         $currencies = Currency::select('id', 'name')->get();
-        $custodians = Custodian::select('id', 'name')->get();
+        $custodians = Custodian::organizationWide()->select('id', 'name')->get();
 
         if ($request->ajax()) {
             return view('funding.fund-accounts.table', compact('fundAccounts'));
