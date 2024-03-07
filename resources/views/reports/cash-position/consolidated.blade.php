@@ -39,7 +39,7 @@
   </div>
 
   <div class="card pb-0 mb-3">
-    <div class="mb-0 pt-3 px-3 fs-4 fw-bold">PHP Bank Accounts</div>
+    <div class="mb-0 pt-3 px-3 fs-4 fw-bold">{{ auser()->organization->getPrimaryCurrency() }} Bank Accounts</div>
     <div class="card-body m-0">
       <div id="main-table-phpbank-report" class="table-scroll">
         <div class="text-center none" id="loader-phpbank">
@@ -52,7 +52,7 @@
   </div>
 
   <div class="card pb-0 mb-3">
-    <div class="mb-0 pt-3 px-3 fs-4 fw-bold">USD Bank Accounts</div>
+    <div class="mb-0 pt-3 px-3 fs-4 fw-bold">{{ auser()->organization->getSecondaryCurrency() }} Bank Accounts</div>
     <div class="card-body m-0">
       <div id="main-table-usdbank-report" class="table-scroll">
         <div class="text-center none" id="loader-usdbank">
