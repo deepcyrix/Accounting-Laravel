@@ -1,6 +1,6 @@
 <div class="container-fluid">
     <!-- Page title -->
-    <div class="page-header d-print-none" style="padding-top: 46px">
+    <div class="page-header d-print-none" style="padding-top: 60px">
       <div class="row align-items-center">
         <div class="{{-- col-sm --}} col-auto">
           <h2 class="page-title mb-0" data-cy="page-title">
