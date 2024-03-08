@@ -17,14 +17,13 @@
 @endphp
 
 @if($filteredQuery?->isNotEmpty() ?? false)
-<div class="alert alert-important bg-info-lt alert-dismissible" role="alert" id="alert">
-  <div class="d-flex">
+<div class="col-4 alert alert-important bg-info-lt alert-dismissible" role="alert" id="alert">
+  <div class="">
     <div class="me-1">
       <i class="ti ti-alert-circle icon"></i>
-      Active Filter:
-      <br>
+      <b>Active Filter:</b>
       @foreach ($filteredQuery as $requestData)
-       {{ $requestData['display'] }} : {{ $requestData['data'] }} <br>
+       {{ $requestData['display'] }} - {{ ucwords($requestData['data']) }} <br>
       @endforeach
     </div>
     <div id="error-msg">
