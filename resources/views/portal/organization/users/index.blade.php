@@ -63,14 +63,26 @@
                 @include('_partials.forms.search')
               </div>
               <div class="col-auto ms-auto">
-                <a href="{{ route('portal.organization.invitations.index') }}" class="btn btn-outline-primary">
-                  Invited Users
-                </a>
-                <a data-bs-toggle="modal" href="#editUser" role="button"
-                  href="#" class="btn btn-primary store-record">
-                    <i class="ti ti-user-plus icon"></i>
-                  Invite User
-                </a>
+                <div class="btn-list">
+                  <a href="{{ route('portal.organization.invitations.index') }}" class="btn btn-outline-primary">
+                    Invited Users
+                  </a>
+                  <div class="dropdown">
+                    <button id="create-dropdown" class="btn btn-primary dropdown-toggle" data-bs-boundary="viewport" data-bs-toggle="dropdown">
+                      <i class="ti ti-user-plus icon"></i>Invite User
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-end">
+                      <a data-bs-toggle="modal" href="#editUser" role="button"
+                        href="#" class="dropdown-item store-record">
+                        <i class="ti ti-users-plus me-2"></i>New User
+                      </a>
+                      <a class="dropdown-item" id="avail-record" href="#availableUser" role="button"
+                        data-bs-toggle="modal">
+                        <i class="ti ti-user-up me-2"></i>Add to Organization
+                      </a>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
             <div id="tag_container">
@@ -84,6 +96,65 @@
 @endsection
 
 @section('modals')
+  <!-- INVITE EXISTING USER -->
+  <div class="modal fade scroll-out" id="availableUser" tabindex="-1" role="dialog" aria-labelledby="editUserLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable short modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="editUserLabel">Add a user to the Organization</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+      <form class="needs-validation" id="existing-form" novalidate action="" method="POST" enctype="multipart/form-data">
+        @csrf
+        @method('PATCH')
+      <div class="modal-body">
+        <div class="scroll-track-visible">
+          <div class="row">
+            <div class="col-md-12 mb-3">
+              <label id="firstNameLabel" class="form-label required">Available Users</label>
+              <select id="user-select" class="userselect" name="user_id" required>
+                <option value="" selected disabled>Select User..</option>
+                @foreach($availableUsers as $user)
+                  <option value="{{ encrypt($user->id) }}"> 
+                    {{ $user->full_name }} ({{ $user->email }})
+                  </option>
+                @endforeach
+              </select>
+              <div class="valid-feedback">
+                Looks good!
+              </div>
+              <div class="invalid-feedback">
+                Please select user
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-12 mb-3">
+              <label class="form-label required">Role</label>
+              <select class="roleselect-avail" name="roles[]" multiple required>
+                @foreach($roles as $role)
+                  <option value="{{ $role->id }}"> {{ $role->name }}</option>
+                @endforeach
+              </select>
+              <div class="valid-feedback">
+                Looks good!
+              </div>
+              <div class="invalid-feedback">
+                Please select roles
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+          <button type="submit" class="btn btn-primary" id="form-submit-btn">Save changes</button>
+        </div>
+      </form>
+      </div>
+    </div>
+  </div>
+  <!-- INVITE NEW USER -->
   <div class="modal fade scroll-out" id="editUser" tabindex="-1" role="dialog" aria-labelledby="editUserLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-scrollable short modal-dialog-centered">
       <div class="modal-content">
@@ -408,6 +479,22 @@
   });
 </script>
 <script type="text/javascript">
+  $(".userselect").select2({
+    dropdownAutoWidth: true,
+    width: '100%',
+    placeholder: "Select User..",
+    dropdownParent: $('#availableUser')
+  });
+</script>
+<script type="text/javascript">
+  $(".roleselect-avail").select2({
+    dropdownAutoWidth: true,
+    width: '100%',
+    placeholder: "Select Roles..",
+    dropdownParent: $('#availableUser')
+  });
+</script>
+<script type="text/javascript">
   $(".roleselect").select2({
     dropdownAutoWidth: true,
     width: '100%',
@@ -483,6 +570,24 @@
       offcanvas.find('#role-select').val(data.roles).trigger('change');
       offcanvas.find('#form-submit-btn').text('Save changes');
     });
+  });
+</script>
+<script>
+  $(document).on('click', '#avail-record', function () {
+    var url = route('portal.organization.users.add');
+    var offcanvas = $('#existing-form');
+
+    offcanvas.attr('action', url);
+    offcanvas.find('input[name=_method]').val('POST');
+
+    $('#existing-form')[0].reset();
+    $(':input','#existing-form')
+      .not(':button, :submit, :reset, :hidden')
+      .val('')
+      .prop('checked', false)
+      .prop('selected', false);
+    $('#existing-form').find('.userselect').val(null).trigger('change');
+    $('#existing-form').find('.roleselect-avail').val(null).trigger('change');
   });
 </script>
 @endsection

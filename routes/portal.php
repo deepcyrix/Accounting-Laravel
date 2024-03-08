@@ -55,13 +55,24 @@ Route::group(['prefix'=>'portal', 'middleware'=> ['type:clientend',
         });
         Route::resource('invitations', InvitationController::class)
             ->only(['index', 'destroy']);
+        
+        Route::controller(OrganizationUserController::class)->prefix('users')
+        ->name('users.')->group(function () {
+            Route::post('/invitation','process')->name('process');
+            Route::get('{user}/edit', 'edit')->name('edit');
+            Route::patch('{user}','update')->name('update');
+            Route::post('{user}/activate', 'activate')->name('activate');
+            Route::post('{user}/deactivate','deactivate')->name('deactivate');
+
+            Route::post('add','add')->name('add');
+        });
 
         Route::get('/users', [OrganizationUserController::class, 'index'])->name('users');
-        Route::post('/users/invitation', [OrganizationUserController::class, 'process'])->name('users.process');
-        Route::get('/users/{user}/edit', [OrganizationUserController::class, 'edit'])->name('users.edit');
-        Route::patch('/users/{user}', [OrganizationUserController::class, 'update'])->name('users.update');
-        Route::post('/users/{user}/activate', [OrganizationUserController::class, 'activate'])->name('users.activate');
-        Route::post('/users/{user}/deactivate', [OrganizationUserController::class, 'deactivate'])->name('users.deactivate');
+        // Route::post('/users/invitation', [OrganizationUserController::class, 'process'])->name('users.process');
+        // Route::get('/users/{user}/edit', [OrganizationUserController::class, 'edit'])->name('users.edit');
+        // Route::patch('/users/{user}', [OrganizationUserController::class, 'update'])->name('users.update');
+        // Route::post('/users/{user}/activate', [OrganizationUserController::class, 'activate'])->name('users.activate');
+        // Route::post('/users/{user}/deactivate', [OrganizationUserController::class, 'deactivate'])->name('users.deactivate');
     });
 
     Route::post('/company/refresh-permissions-cache', [OrganizationController::class, 'refresh'])->name('company.refresh');

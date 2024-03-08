@@ -34,13 +34,18 @@ class OrganizationUserController extends Controller
             ->orderBy('last_seen', 'desc')
             ->paginate(10);
 
+        $availableUsers = User::whereNotIn('id', $userIds)
+            ->where('type','!=','deepend')
+            ->inRandomOrder()
+            ->get();
+
         setPermissionsTeamId($organization->id);
         $roles = Role::where('active_organization_id', $organization->id)->get();
         if ($request->ajax()) {
             return view('portal.organization.users.table', compact('users'));
         }
 
-        return view('portal.organization.users.index', compact('breadcrumbs', 'organization', 'users', 'search', 'roles', 'modules', 'verbs'));
+        return view('portal.organization.users.index', compact('breadcrumbs', 'organization', 'users', 'search', 'roles', 'modules', 'verbs', 'availableUsers'));
     }
 
     public function process(Request $request)
@@ -147,5 +152,29 @@ class OrganizationUserController extends Controller
         session()->flash('success', 'User has been updated!');
 
         return redirect()->route('portal.organization.users');
+    }
+
+    public function add(Request $request)
+    {
+        $decrypt = decrypt($request->user_id);
+        $validated = $request->validate([
+            'user_id' => [
+                'required',
+                // Rule::exists('mysql2.users', 'id')->where(function ($query) use ($decrypt) {
+                //     return $query->where('id', $decrypt);
+                // })
+            ],
+            'roles' => 'required|array|min:1',
+        ]);        
+        $this->authorize('create', User::class);
+        
+        $user = User::find($decrypt);
+        if(!$user){
+            return redirect()->route('portal.organization.users')->with('danger','User not found');
+        }
+
+        do {
+            $token = Str::random(16);
+        } while (Invitation::where('token', $token)->first());
     }
 }
