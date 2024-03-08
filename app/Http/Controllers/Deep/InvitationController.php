@@ -152,7 +152,7 @@ class InvitationController extends Controller
             'first_name' => 'required|string|min:2',
             'last_name' => 'required|string|min:2',
             'password' => $this->passwordNoConfirmRules(),
-            'email' => 'required|exists:mysql2.invitations,email',
+            'email' => 'required|exists:mysql2.invitations,email|unique:mysql2.users',
         ]);
         $invitation = Invitation::whereEmail($request->email)->first();
         if ($invitation) {

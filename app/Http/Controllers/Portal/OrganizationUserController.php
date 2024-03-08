@@ -47,6 +47,14 @@ class OrganizationUserController extends Controller
     {
         $organization = auser()->organization;
         $this->authorize('create', User::class);
+        $validated = $request->validate([
+            'first_name' => 'required|string|max:40',
+            'last_name' => 'required|string|max:50',
+            'email' => 'required|email|max:255|unique:mysql2.users|unique:mysql2.invitations',
+            'roles' => 'required|array|min:1',
+            'organizations' => 'required|array|min:1',
+            'position' => 'nullable|string',
+        ]);
 
         do {
             $token = Str::random(16);
