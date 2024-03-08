@@ -77,6 +77,40 @@
     width: 448px;
     margin-bottom: 0px;
   }
+
+  .table-scroll {
+    position: relative;
+    width:100%;
+    z-index: 1;
+    overflow: auto;
+    max-height: 88vh;
+  }
+  .table-scroll table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    white-space: nowrap;
+  }
+
+  .table-scroll th:nth-child(1),
+  .table-scroll td:nth-child(1) {
+    position: -webkit-sticky;
+    position: sticky;
+    left: 0;
+    z-index: 10;
+    border-right: 0px solid #ccd6e6;
+    color: #2487c8;
+    font-weight: normal;
+    background: white;
+    box-shadow: rgba(17, 17, 26, 0.1) 1px 0px 5px;
+    padding-right: 2em;
+  }
+  .td-term{
+    max-width: 200px;
+    word-wrap: break-word; 
+    overflow-wrap: break-word;
+    white-space: normal;
+  }
 </style>
 @endsection
 
@@ -466,66 +500,66 @@
                     <i class="ti ti-plus fs-3 me-1"></i> Add Term
                   </button>
                 </div>
-                <table class="table card-table table-vcenter">
-                  <thead>
-                    <tr>
-                      <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
-                      <th class="dtheader">Term</th>
-                      <th class="dtheader text-end">Percentage</th>
-                      <th class="dtheader">Currency</th>
-                      <th class="dtheader text-end">Amount</th>
-                      <th class="dtheader text-center">Target Billing Date</th>
-                      {{-- <th class="dtheader">Contract File</th> --}}
-                      <th class="dtheader text-center">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody class="entitybody">
-                    @forelse ($project->terms as $term)
+                <div class="table-scroll">
+                  <table class="table card-table table-responsive table-vcenter">
+                    <thead>
                       <tr>
-                        <td></td>
-                        <td>{{ $term->term }}</td>
-                        <td class="text-end">{{ $term->percentage }}%</td>
-                        <td style="max-width: 50px;" class="text-end">
-                          {{ $term->moneyable?->iso_code ?? 'PHP' }}
-                        </td>
-                        <td style="max-width: 300px;" class="text-end">
-                          {{ accting_format($term->amount) }}
-                        </td>
-                        <td class="text-center">{{ date('M Y', strtotime($term->target_date)) }}</td>
-                        <td class="text-center">
-                          <span class="text-nowrap">
-                            <a class="me-1 update-term" data-id="{{ $term->id }}"  href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#modal-edit-terms" role="button">
-                              <i class="ti ti-edit"></i>
-                            </a>
-                            <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.contract-terms.destroy', $term->id) }}"><i class="ti ti-trash text-danger"></i>
-                            </a>
-                          </span>
-                        </td>
+                        <th class="dtheader">Term</th>
+                        <th class="dtheader text-end">Percentage</th>
+                        <th class="dtheader">Currency</th>
+                        <th class="dtheader text-end">Amount</th>
+                        <th class="dtheader text-center">Target Billing Date</th>
+                        {{-- <th class="dtheader">Contract File</th> --}}
+                        <th class="dtheader text-center">Actions</th>
                       </tr>
-                    @empty
+                    </thead>
+                    <tbody class="entitybody">
+                      @forelse ($project->terms as $term)
+                        <tr>
+                          <td class="td-term">{{ $term->term }}</td>
+                          <td class="text-end">{{ $term->percentage }}%</td>
+                          <td style="max-width: 50px;" class="text-end">
+                            {{ $term->moneyable?->iso_code ?? 'PHP' }}
+                          </td>
+                          <td style="max-width: 300px;" class="text-end">
+                            {{ accting_format($term->amount) }}
+                          </td>
+                          <td class="text-center">{{ date('M Y', strtotime($term->target_date)) }}</td>
+                          <td class="text-center">
+                            <span class="text-nowrap">
+                              <a class="me-1 update-term" data-id="{{ $term->id }}"  href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#modal-edit-terms" role="button">
+                                <i class="ti ti-edit"></i>
+                              </a>
+                              <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.contract-terms.destroy', $term->id) }}"><i class="ti ti-trash text-danger"></i>
+                              </a>
+                            </span>
+                          </td>
+                        </tr>
+                      @empty
+                        <tr>
+                          <td colspan="6">
+                            @include('portal.organization.master-lists.projects.empty-table')
+                          </td>
+                        </tr>
+                      @endforelse
+                    </tbody>
+                    @if($project->terms->count() > 0)
+                    <tfoot>
                       <tr>
-                        <td colspan="6">
-                          @include('portal.organization.master-lists.projects.empty-table')
-                        </td>
+                        <th></th>
+                        <th></th>
+                        @php
+                          $totalPercent = $project->terms()->sum('percentage');
+                          $colorSum = $totalPercent == 0? 'muted' : ($totalPercent > 0 && $totalPercent < 100? 'yellow' : 'green');
+                        @endphp
+                        <th class="text-{{ $colorSum }} text-end">{{ decimy($project->terms()->sum('percentage')) }}%</th>
+                        <th class="text-{{ $colorSum }} text-end">{{ monefy($project->terms()->sum('amount'), getDocSymbol($project)) }}</th>
+                        <th colspan="2"></th>
                       </tr>
-                    @endforelse
-                  </tbody>
-                  @if($project->terms->count() > 0)
-                  <tfoot>
-                    <tr>
-                      <th></th>
-                      <th></th>
-                      @php
-                        $totalPercent = $project->terms()->sum('percentage');
-                        $colorSum = $totalPercent == 0? 'muted' : ($totalPercent > 0 && $totalPercent < 100? 'yellow' : 'green');
-                      @endphp
-                      <th class="text-{{ $colorSum }} text-end">{{ decimy($project->terms()->sum('percentage')) }}%</th>
-                      <th class="text-{{ $colorSum }} text-end">{{ monefy($project->terms()->sum('amount'), getDocSymbol($project)) }}</th>
-                      <th colspan="2"></th>
-                    </tr>
-                  </tfoot>
-                  @endif
-                </table>
+                    </tfoot>
+                    @endif
+                  </table>
+                </div>
               </div>
             </div>
             <div class="col-lg-6 mb-3">
@@ -539,7 +573,6 @@
                 <table class="table card-table">
                   <thead>
                       <tr>
-                        <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
                         <th class="dtheader">Item</th>
                         <th class="dtheader">Description</th>
                         <th class="dtheader">Currency</th>
@@ -550,7 +583,6 @@
                     <tbody id="entitybody">
                       @forelse($project->serviceItems as $serviceItem)
                       <tr>
-                        <td></td>
                         <td>{{ $serviceItem->name }}</td>
                         <td>
                           <div class="fw-bold">{{ $serviceItem->description }}</div>

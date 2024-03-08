@@ -1,9 +1,39 @@
 @php
   $symbol = getCurrencySymbol();
 @endphp
+<style>
+  .table-scroll {
+    position: relative;
+    width:100%;
+    z-index: 1;
+    overflow: auto;
+    max-height: 88vh;
+  }
+  .table-scroll table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    white-space: nowrap;
+  }
+  thead th:nth-child(1),
+  thead td:nth-child(1),
+  tbody th:nth-child(1),
+  tbody td:nth-child(1) {
+    position: -webkit-sticky;
+    position: sticky;
+    left: 0;
+    z-index: 10;
+    border-right: 0px solid #ccd6e6;
+    color: #2487c8 !important;
+    font-weight: normal;
+    background-color: white !important;
+    box-shadow: rgba(17, 17, 26, 0.1) 1px 0px 5px;
+    padding-right: 2em;
+  }
+</style>
 <div class="card mb-3">
-  <div class="table-responsive">
-    <table class="table card-table table-vcenter text-nowrap">
+  <div class="table-scroll">
+    <table class="table card-table table-responsive table-vcenter text-nowrap">
       <thead>
         <tr>
           <th class="dtheader">@sortablelink('code','ProjectID')</th>
