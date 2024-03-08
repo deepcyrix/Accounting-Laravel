@@ -1,21 +1,70 @@
 # Service Items List
 
--   [Add a Service Items](#add)
--   [Import Vendor](#import)
--   [Managing Vendor Addresses](#addresses)
--   [Edit an Vendor](#edit)
--   [Delete an Vendor](#delete)
+-   [Overview](#overview)
+-   [Add a Service Item](#add)
+-   [Edit Service Item](#edit)
+-   [Delete a Service Item](#delete)
 -   [Bulk Actions](#bulk)
 
-<a name="over"></a>
+<a name="overview"></a>
 ## Overview
 ---
 
+The Service Item masterlist in your finance application serves as a centralized catalog of all the unique services your organization offers or utilizes. It includes critical details such as service description, pricing, unit, and VAT status.
 
-<a name="over"></a>
+
+<a name="add"></a>
 ## Add a Service Items
 ---
-To add a Service Item:
 
 -   Click the "+ New" button.
--   The Add Service Item modal will appear. Fill in the information and then click "Save Changes."
+-   The Add Service Item modal will appear. Fill in the following fields:
+
+	- **Name:** The official name of the service item as it should appear in documents and lists.
+	- **Description:** A brief explanation of the service item to provide additional context for users.
+	- **Unit:** The measurement used to quantify the service, such as hours, days, or sessions.
+	- **Duration:** The length of time one unit of the service item covers.
+	- **Amount:** The cost per unit of the service item before taxes.
+	- **Kind:** The category or type of service, which can be predefined within your system.
+	- **VAT Type:** The tax classification of the service item, which may affect how the item is taxed on invoices and receipts. Options like VAT, Non-VAT, or VAT-Exempt are commonly used depending on the tax system in place.
+
+-	Click "Save Changes" once done.
+
+
+<a name="edit"></a>
+## Edit Service Items
+---
+To edit a Service Item in the masterlist, follow these steps:
+
+1. Navigate to the 'Service Items' table in your application.
+2. Locate the item you wish to edit. You may need to scroll horizontally to find the 'Actions' column.
+3. Click on the pencil icon (Edit) corresponding to the item you want to modify.
+4. An 'Edit Service Item' modal window will appear, allowing you to update the service item's details.
+5. After making the necessary changes, click the 'Update' button to save your changes.
+
+
+<a name="delete"></a>
+## Delete Service Items
+---
+To delete a Service Item in the masterlist:
+
+1. Locate the Service Item you wish to remove within the 'Service Items' table.
+2. Click on the trash icon (Delete) in the 'Actions' column for the item.
+3. A confirmation modal will appear, asking if you are sure about the deletion.
+4. Confirm the action by clicking on the 'Delete' button within the modal.
+
+>{warning} This will permanently remove the Service Item from the masterlist, along with any associated data. Always ensure you have selected the correct item before confirming deletion.
+
+
+<a name="bulk"></a>
+## Bulk Actions for Service Items
+---
+To perform bulk actions:
+
+1. Check the boxes next to the Service items  you want to manage.
+2. Click on "Bulk Actions" to see available options.
+3. You can then:
+
+-   **Delete Selected:** Remove multiple Projects at once.
+-   **Export as xlsx:** Download the list of selected Projects as an Excel spreadsheet.
+	

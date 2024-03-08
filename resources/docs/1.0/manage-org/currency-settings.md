@@ -1,4 +1,4 @@
-# Bank Settings
+# Currency Settings
 
 -   [Access Security Settings](#access)
 -   [Change Password](#change-pass)
@@ -6,5 +6,5 @@
 -   [Logged-in Devices](#logs)
 
 <a name="access"></a>
-## Access Security Settings
+## Access Currency Settings
 ---

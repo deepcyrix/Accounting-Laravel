@@ -1,4 +1,4 @@
-# Funds
+# Funds (Revolving/Petty Cash)
 
 - [Overview](#sec-1)
 - [Workflow](#sec-2)
@@ -18,7 +18,6 @@ The Funds Module in Maxima is designed to manage and track company funds, specif
 ----
 
 ![Funds Workflow](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709194760/Maxima/Workflows/Fund_gpsc36.png)
-
 
 
 <a name="sec-3"></a>
@@ -53,7 +52,6 @@ Navigate to the 'Funds' menu tab and select 'Fund Accounts' from the dropdown me
 -   Click 'Save' to establish the new fund account.
 
 ![add form](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709290807/Maxima/Funding/Screenshot_2024-03-01_at_6.58.09_PM_q83ohc.png)
-
 
 
 

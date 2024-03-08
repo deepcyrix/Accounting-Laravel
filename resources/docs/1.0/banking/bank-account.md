@@ -1,4 +1,4 @@
-# Bank Accounts
+# Banking
 
 - [Workflow](#workflow)
 - [Bank Accounts](#bank-acc)
@@ -75,6 +75,6 @@ To add an account:
 
 Once you have successfully added a Bank Account, you will be redirected to the Bank Transactions page of the newly created account.
 
-This is where you can begin adding your bank account transactions.
+This is where you can begin adding your bank account transactions. [(Go to Bank Transactions Guide)](/{{route}}/{{version}}/banking/bank-transactions)
 ![bank account page](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709284817/Maxima/Banking/Screenshot_2024-03-01_at_5.19.41_PM_m7qcw6.png)
 

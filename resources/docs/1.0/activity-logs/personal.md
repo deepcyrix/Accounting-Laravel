@@ -1,25 +1,27 @@
 # Personal Activity Logs
 ---
 
--   [User's Account Logs](#user)
--   [Organization's Account Logs](#org)
+-   [Access](#access)
+-   [Review](#review)
 
-Activity logs in Maxima are essential for tracking both individual and organization-wide actions. They provide a detailed record of activities, helping you monitor and audit interactions within the system.
+Activity logs in Maxima are essential for tracking individual actions. They provide a detailed record of activities, helping you monitor and audit interactions within the system.
 
-<a name="user"></a>
-## User's Account Activity Logs
+<a name="access"></a>
+
+## Accessing Your Personal Activity Logs
 ---
-### Accessing Your Personal Activity Logs
 
-1\. **Navigate to Account Settings:**
+1. **Navigate to Account Settings:**
 
    - Click on your profile or the settings icon to access the account settings.
 
-2\. **Open Activity Logs:**
+2. **Open Activity Logs:**
 
    - Select 'Activity Logs' from the sidebar menu. This is under the 'Account Settings' section.
 
-### Reviewing Your Logs
+<a name="review"></a>
+## Reviewing Your Logs
+---
 
 - **Chronological View:**
 

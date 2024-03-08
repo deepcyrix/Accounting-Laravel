@@ -99,32 +99,32 @@ Ensure to notify the user of any significant changes, especially if it involves 
 
 Here's how you can disable a user:
 
-1\. **Find the User:**
+1. **Find the User:**
 
-   - Use the search function or scroll through the list to find the user account you intend to disable.
-   - Confirm the user's details to ensure you are selecting the correct account.
+    -   Use the search function or scroll through the list to find the user account you intend to disable.
+    -   Confirm the user's details to ensure you are selecting the correct account.
 
-2\. **Initiate Disable Action:**
+2. **Initiate Disable Action:**
 
-   - Click on the three vertical dots (action button) next to the user's 'Account Status'.
-   - From the dropdown menu, select 'Disable User'.
+    -   Click on the three vertical dots (action button) next to the user's 'Account Status'.
+    -   From the dropdown menu, select 'Disable User'.
 
-3\. **Confirm the Action:**
+3. **Confirm the Action:**
 
-   - A confirmation modal will appear, warning you that the user will no longer be able to access the organization's account upon being disabled.
-   - Review the message to ensure you understand the implications of this action.
+    -   A confirmation modal will appear, warning you that the user will no longer be able to access the organization's account upon being disabled.
+    -   Review the message to ensure you understand the implications of this action.
 
-4\. **Finalize the Disabling Process:**
+4. **Finalize the Disabling Process:**
 
-   - Click 'Yes, disable this user' if you want to proceed with disabling the user.
-   - If you are unsure or have selected the wrong user, click 'Cancel' to exit the process without making changes.
+    -   Click 'Yes, disable this user' if you want to proceed with disabling the user.
+    -   If you are unsure or have selected the wrong user, click 'Cancel' to exit the process without making changes.
 
-## After Disabling a User
+### After Disabling a User
 
 Once a user is disabled:
 
-- The user's status will immediately change to 'Disabled', and they will be unable to log in or access any organization data or functions within Maxima.
-- It's recommended to communicate with the user about the status change to avoid confusion or access issues.
+-   The user's status will immediately change to 'Disabled', and they will be unable to log in or access any organization data or functions within Maxima.
+-   It's recommended to communicate with the user about the status change to avoid confusion or access issues.
 
 &nbsp;
 
