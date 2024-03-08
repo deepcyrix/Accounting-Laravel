@@ -112,12 +112,14 @@
                     <label class="form-label">PESOS:</label>
                     <label class="form-label">Bank:</label>
                     <label class="form-label">Check No.:</label>
+                    <label class="form-label">Check Date:</label>
                     <label class="form-label me-3">Received Payment By:</label>
                   </div>
                   <div class="d-flex flex-column">
                     <strong class="text-start mb-2">{{ strtoupper(wordify($voucher->total_amt)) }}</strong>
                     <strong class="text-start mb-2">{{ $voucher->bank->name }}</strong>
                     <strong class="text-start mb-2">{{ $voucher->check_num }}</strong>
+                    <strong class="text-start mb-2">{{ date('M d, Y', strtotime($voucher->check_date)) }}</strong>
                     <strong class="text-start mb-2">{{ strtoupper($voucher->receiver) }}</strong>
                   </div>
                 </div>
