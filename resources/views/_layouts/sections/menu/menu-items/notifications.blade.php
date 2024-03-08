@@ -7,7 +7,7 @@
       </a>
     </div>
   </div>
-  <div class="list-group list-group-flush list-group-hoverable card-body-scrollable" id="notif-list" style="max-height: 300px; width: 450px !important;">
+  <div class="list-group list-group-flush list-group-hoverable card-body-scrollable" id="notif-list" style="max-height: 300px; width: 530.6px !important;">
 
     @forelse($notifications as $notification)
     <div class="list-group-item list-group-item-action notif-item" id="notification-tab{{ $notification->id }}">
