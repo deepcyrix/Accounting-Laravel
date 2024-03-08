@@ -846,6 +846,11 @@ function vaultout($crypted_token)
     return $token;
 }
 
+function appendQueryParams(array $query)
+{
+    return request()->fullUrlWithQuery($query);
+}
+
 function quote()
 {
     return Collection::make([

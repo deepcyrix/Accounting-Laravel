@@ -47,6 +47,7 @@ class AcknowledgementReceipt extends AbstractBaseWidget
                 'header' => 'Total Entries',
                 'content' => $this->formatNumber($totalAmt),
                 'subheader' => "{$totalCount} entries",
+                'url' => appendQueryParams(['status' => null])
             ],
             [
                 'icon' => 'ti-file-description',
@@ -54,6 +55,7 @@ class AcknowledgementReceipt extends AbstractBaseWidget
                 'header' => 'Draft',
                 'content' => $this->formatNumber($draftAmt),
                 'subheader' => "{$draftCount} entries",
+                'url' => appendQueryParams(['status' => 'Draft'])
             ],
             [
                 'icon' => 'ti-rotate-clockwise-2',
@@ -61,6 +63,7 @@ class AcknowledgementReceipt extends AbstractBaseWidget
                 'header' => 'Pending Supporting Doc',
                 'content' => $this->formatNumber($pendingAmt),
                 'subheader' => "{$pendingCount} entries",
+                'url' => appendQueryParams(['status' => 'Pending'])
             ],
             [
                 'icon' => 'ti-login',
@@ -68,6 +71,7 @@ class AcknowledgementReceipt extends AbstractBaseWidget
                 'header' => 'Received',
                 'content' => $this->formatNumber($receivedAmt),
                 'subheader' => "{$receivedCount} entries",
+                'url' => appendQueryParams(['status' => 'Received'])
             ],
         ]);
 

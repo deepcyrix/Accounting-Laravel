@@ -60,11 +60,15 @@ class OtherInflowController extends Controller
             ['name' => 'Documents'],
             ['name' => "$this->ucModulePlural for $organization->name"],
         ];
+        $listedStatus = listStatuses($this->kbModulePlural, null);
+
         $search = $request->get('search', '');
+        $status = $request->get('status', '');
         $customers = Customer::organizationWide()->get();
         $otherinflows = $this->moduleClass::organizationWide()
             ->search($search)
             ->sortable()
+            ->statusSort($status, $listedStatus)
             ->latest()
             ->paginate(10)
             ->withQueryString();
@@ -95,7 +99,7 @@ class OtherInflowController extends Controller
 
         return view(
             $this->getReturnPath('index', 1),
-            compact('breadcrumbs', 'otherinflows', 'projects', 'customers')
+            compact('breadcrumbs', 'otherinflows', 'projects', 'customers', 'listedStatus')
         );
     }
 

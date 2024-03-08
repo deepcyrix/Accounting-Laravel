@@ -40,6 +40,7 @@ class ProgressBillingInvoice extends AbstractBaseWidget
                 'header' => 'Total Entries',
                 'content' => $this->formatNumber($totalAmt),
                 'subheader' => "{$totalCount} entries",
+                'url' => appendQueryParams(['status' => null])
             ],
             [
                 'icon' => 'ti-file-description',
@@ -47,6 +48,7 @@ class ProgressBillingInvoice extends AbstractBaseWidget
                 'header' => 'Draft',
                 'content' => $this->formatNumber($draftAmt),
                 'subheader' => "{$draftCount} entries",
+                'url' => appendQueryParams(['status' => 'Draft'])
             ],
             [
                 'icon' => 'ti-send',
@@ -54,6 +56,7 @@ class ProgressBillingInvoice extends AbstractBaseWidget
                 'header' => 'Sent to Client',
                 'content' => $this->formatNumber($sentAmt),
                 'subheader' => "{$sentCount} entries",
+                'url' => appendQueryParams(['status' => 'Send to Client'])
             ],
             [
                 'icon' => 'ti-progress-check',
@@ -61,6 +64,7 @@ class ProgressBillingInvoice extends AbstractBaseWidget
                 'header' => 'Partially Collected',
                 'content' => $this->formatNumber($partialAmt),
                 'subheader' => "{$partialCount} entries",
+                'url' => appendQueryParams(['status' => 'Partially Collected'])
             ],
             [
                 'icon' => 'ti-circle-check',
@@ -68,6 +72,7 @@ class ProgressBillingInvoice extends AbstractBaseWidget
                 'header' => 'Fully Collected',
                 'content' => $this->formatNumber($fullyAmt),
                 'subheader' => "{$fullyCount} entries",
+                'url' => appendQueryParams(['status' => 'Fully Collected'])
             ],
             [
                 'icon' => 'ti-checkbox',
@@ -75,6 +80,7 @@ class ProgressBillingInvoice extends AbstractBaseWidget
                 'header' => 'Tax Cert On-Hand',
                 'content' => $this->formatNumber($taxOnHandAmt),
                 'subheader' => "{$taxOnHandCount} entries",
+                'url' => appendQueryParams(['status' => 'Tax Certificate on-hand'])
             ],
         ]);
 

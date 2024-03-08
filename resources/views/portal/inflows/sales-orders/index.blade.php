@@ -48,6 +48,10 @@
 </div>
 <div class="container-fluid">
   @widget('sales_orders')
+  @include('_partials.alert-filter', ['allowedQueryParams' => [
+    ['display' => 'Status',      'paramName' => 'status'],
+    ['display' => 'Date Range',  'paramName' => 'daterange']
+  ]])
   <div id="tag_container">
     @include('portal.inflows.sales-orders.table')
   </div>

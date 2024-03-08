@@ -25,8 +25,8 @@ class SalesOrders extends AbstractBaseWidget
         $draftCount = $this->queryStatusCount('Draft');
         $draftAmt = $this->queryStatusAmt('Draft');
 
-        $sentCount = $this->queryStatusCount('Sent to Client');
-        $sentAmt = $this->queryStatusAmt('Sent to Client');
+        $sentCount = $this->queryStatusCount('Sent to client');
+        $sentAmt = $this->queryStatusAmt('Sent to client');
 
         $approveCount = $this->queryStatusCount('Approved by client');
         $approveAmt = $this->queryStatusAmt('Approved by client');
@@ -44,6 +44,7 @@ class SalesOrders extends AbstractBaseWidget
                 'header' => 'Total Entries',
                 'content' => $this->formatNumber($totalAmt),
                 'subheader' => "{$totalCount} entries",
+                'url' => appendQueryParams(['status' => null])
             ],
             [
                 'icon' => 'ti-file-description',
@@ -51,6 +52,7 @@ class SalesOrders extends AbstractBaseWidget
                 'header' => 'Draft',
                 'content' => $this->formatNumber($draftAmt),
                 'subheader' => "{$draftCount} entries",
+                'url' => appendQueryParams(['status' => 'Draft'])
             ],
             [
                 'icon' => 'ti-send',
@@ -58,6 +60,7 @@ class SalesOrders extends AbstractBaseWidget
                 'header' => 'Sent to Client',
                 'content' => $this->formatNumber($sentAmt),
                 'subheader' => "{$sentCount} entries",
+                'url' => appendQueryParams(['status' => 'Sent to client'])
             ],
             [
                 'icon' => 'ti-user-check',
@@ -65,6 +68,7 @@ class SalesOrders extends AbstractBaseWidget
                 'header' => 'Approved by Client',
                 'content' => $this->formatNumber($approveAmt),
                 'subheader' => "{$approveCount} entries",
+                'url' => appendQueryParams(['status' => 'Approved by client'])
             ],
             [
                 'icon' => 'ti-files',
@@ -72,6 +76,7 @@ class SalesOrders extends AbstractBaseWidget
                 'header' => 'With Invoice',
                 'content' => $this->formatNumber($withInvoiceAmt),
                 'subheader' => "{$withInvoiceCount} entries",
+                'url' => appendQueryParams(['status' => 'With sales invoice'])
             ],
             [
                 'icon' => 'ti-checkbox',
@@ -79,6 +84,7 @@ class SalesOrders extends AbstractBaseWidget
                 'header' => 'Fulfilled',
                 'content' => $this->formatNumber($fulfilledAmt),
                 'subheader' => "{$fulfilledCount} entries",
+                'url' => appendQueryParams(['status' => 'Fulfilled'])
             ],
         ]);
 
