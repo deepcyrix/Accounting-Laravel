@@ -1,11 +1,36 @@
-<div class="table-responsive ">
+<style>
+  .table-scroll {
+    position: relative;
+    width:100%;
+    z-index: 1;
+    overflow: auto;
+    max-height: 88vh;
+  }
+  .table-scroll table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    white-space: nowrap;
+  }
+  th:nth-child(1),
+  td:nth-child(1) {
+    position: -webkit-sticky;
+    position: sticky;
+    left: 0;
+    z-index: 10;
+    border-right: 0px solid #ccd6e6;
+    color: #2487c8;
+    font-weight: normal;
+    background: white;
+    box-shadow: rgba(17, 17, 26, 0.1) 1px 0px 5px;
+    padding-right: 2em;
+  }
+</style>
+<div class="table-scroll ">
   <table id="dt-fund-trans" class="table table-responsive card-table table-vcenter text-nowrap datatable zero-configuration hover" style="width:100%">
     <thead>
       <tr>
-        <th id="checksort-rem" class="w-1" style="background: #fff; color: #206bc4;">
-          <input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all record">
-        </th>
-        <th style="background: #fff; color: #206bc4;">@sortablelink('code', 'Fund Code')</th>
+        <th style="background: #fff; color: #206bc4;"><input class="form-check-input my-0 align-middle checkAll" style="margin-right: 15px" type="checkbox" aria-label="Select all record">@sortablelink('code', 'Fund Code')</th>
         <th style="background: #fff; color: #206bc4;">@sortablelink('date', 'Trans Date')</th>
         <th style="background: #fff; color: #206bc4;">@sortablelink('desc', 'Description')</th>
         <th style="background: #fff; color: #206bc4;">@sortablelink('withdrawal', 'Expenses')</th>
@@ -60,9 +85,7 @@
         @foreach ($items as $item)
           <tr>
             <td>
-              <input type="checkbox" class="dt-checkboxes form-check-input" value="{{ $item->id }}">
-            </td>
-            <td>
+              <input type="checkbox" class="dt-checkboxes form-check-input my-0" style="margin-right: 12px" value="{{ $item->id }}">
               <a href="#">{{ $item->code }}</a>
             </td>
             <td>{{ date('Y-m-d', strtotime($item->date)) }}</td>
