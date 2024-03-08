@@ -2,6 +2,14 @@ php:
   - changed-files:
     - any-glob-to-any-file: '**/*.php'
 
+workflow:
+  - changed-files:
+    - any-glob-to-any-file: '**/*.yml'
+
+app:
+  - changed-files:
+    - any-glob-to-any-file: '**/app/*.php'
+
 javascript:
   - changed-files:
       - any-glob-to-any-file: '**/*.js'
