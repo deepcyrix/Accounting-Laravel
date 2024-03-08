@@ -14,6 +14,7 @@ use App\Notifications\StatusChangedNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 class BaseVoucherController extends Controller
@@ -131,7 +132,7 @@ class BaseVoucherController extends Controller
                 $voucher->payor = $request->payor;
             }
 
-            if ($request->address) {
+            if(Schema::hasColumn($voucher->getTable(), 'receiver')){
                 $voucher->receiver = $request->receiver;
             }
 
@@ -278,8 +279,7 @@ class BaseVoucherController extends Controller
             if ($request->payor) {
                 $voucher->payor = $request->payor;
             }
-
-            if ($request->address) {
+            if(Schema::hasColumn($voucher->getTable(), 'receiver')){
                 $voucher->receiver = $request->receiver;
             }
 

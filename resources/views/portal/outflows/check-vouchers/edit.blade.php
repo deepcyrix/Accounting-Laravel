@@ -160,14 +160,14 @@
                       <div class="col-lg-9 col-sm-12 mb-1">
                         <input type="text" name="check_num" class="form-control" value="{{ $voucher->check_num }}" required>
                         @include('_partials.validation', [
-                          'invalid' => 'enter date'
+                          'invalid' => 'enter check #'
                         ])
                       </div>
                       <label class="form-label col-3">Date</label>
                       <div class="col-lg-9 col-sm-12">
-                        <input type="date" name="check_date" class="form-control mb-3" value="{{ $voucher->check_date ?? date('Y-m-d') }}" required>
+                        <input type="date" name="check_date" class="form-control mb-3" value="{{ \Carbon\Carbon::parse($voucher->check_date)->format('Y-m-d') ?? date('Y-m-d') }}" required>
                         @include('_partials.validation', [
-                          'invalid' => 'enter check #'
+                          'invalid' => 'enter date'
                         ])
                       </div>
                     </div>
