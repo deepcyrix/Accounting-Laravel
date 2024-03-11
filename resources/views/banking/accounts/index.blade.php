@@ -40,6 +40,9 @@
   @include('_partials.info-alert')
 </div>
   @widget('bank_account')
+  @include('_partials.alert-filter', ['allowedQueryParams' => [
+    ['display' => 'Status',      'paramName' => 'status'],
+  ]])
   <div id="tag_container">
     @include('banking.accounts.table')
   </div>

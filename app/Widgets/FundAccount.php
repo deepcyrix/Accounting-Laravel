@@ -35,6 +35,7 @@ class FundAccount extends AbstractBaseWidget
                 'header' => 'Total Entries',
                 'content' => $this->formatNumber($totalAmt),
                 'subheader' => "{$totalCount} entries",
+                'url' => appendQueryParams(['status' => null]),
             ],
             [
                 'icon' => 'ti-coins',
@@ -42,6 +43,7 @@ class FundAccount extends AbstractBaseWidget
                 'header' => 'Petty Cash Fund',
                 'content' => $this->formatNumber($pettyAmt),
                 'subheader' => "{$pettyCount} entries",
+                'url' => appendQueryParams(['status' => 'petty-cash']),
             ],
             [
                 'icon' => 'ti-cash',
@@ -49,6 +51,7 @@ class FundAccount extends AbstractBaseWidget
                 'header' => 'Revolving Fund',
                 'content' => $this->formatNumber($revolvingAmt),
                 'subheader' => "{$revolvingCount} entries",
+                'url' => appendQueryParams(['status' => 'revolving']),
             ],
         ]);
 
