@@ -29,7 +29,7 @@ class OtherInflowReceivedNotification extends Notification
             'type' => 'success',
             // 'title'=> 'Payment Received for ' . snakeToWords(singularize(method_exists($this->entity, 'getTableName') ? $this->entity->getTableName() : $this->entity->getTable())) . '.',
             'title' => "Payment Received for {$this->entity->code}",
-            'message'=> 'Payment of ' . $amount . ' has been received for ' . $this->entity->code . ' by ' . $user->full_name,
+            'message'=> 'Payment of ' . monefy($amount, getDocSymbol($this->entity)) . ' has been received for ' . $this->entity->code . ' by ' . $user->full_name,
             'link'=> route($user_side . '.' . underscoreToDash(method_exists($this->entity, 'getTableName') ? $this->entity->getTableName() : $this->entity->getTable()) . '.show', encrypt($this->entity->code)),
             'organization' => $user->active_organization_id,
             'uuid' => $user->uuid,
