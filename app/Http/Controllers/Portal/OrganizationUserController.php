@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Portal;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\User\InvitationProcessRequest;
 use App\Jobs\SendInvitationEmail;
 use App\Models\Invitation;
 use App\Models\Module;
@@ -48,18 +49,9 @@ class OrganizationUserController extends Controller
         return view('portal.organization.users.index', compact('breadcrumbs', 'organization', 'users', 'search', 'roles', 'modules', 'verbs', 'availableUsers'));
     }
 
-    public function process(Request $request)
+    public function process(InvitationProcessRequest $request)
     {
         $organization = auser()->organization;
-        $this->authorize('create', User::class);
-        $validated = $request->validate([
-            'first_name' => 'required|string|max:40',
-            'last_name' => 'required|string|max:50',
-            'email' => 'required|email|max:255|unique:mysql2.users|unique:mysql2.invitations',
-            'roles' => 'required|array|min:1',
-            'organizations' => 'required|array|min:1',
-            'position' => 'nullable|string',
-        ]);
 
         do {
             $token = Str::random(16);
