@@ -1,5 +1,7 @@
 @php
   $allowedQueryParams = $allowedQueryParams ?? [];
+  $includesListedStatus = $includesListedStatus ?? false;
+  $allowListedStatus = false;
   // [
   //   [
   //     'display' => 'Status',
@@ -14,6 +16,10 @@
 
     return ['display' => $data['display'], 'data' => $paramData];
   })->reject(fn($data) => $data === false);
+
+  if($includesListedStatus == true && Arr::isAssoc($listedStatus ?? [])) {
+    $allowListedStatus = true;
+  }
 @endphp
 
 @if($filteredQuery?->isNotEmpty() ?? false)
@@ -23,7 +29,11 @@
       <i class="ti ti-alert-circle icon"></i>
       <b>Active Filter:</b>
       @foreach ($filteredQuery as $requestData)
-       {{ $requestData['display'] }} - {{ ucwords($requestData['data']) }} <br>
+        @if($allowListedStatus)
+          {{ $requestData['display'] }} - {{ $listedStatus[$requestData['data']] ?? ucwords($requestData['data']) }} <br>
+        @else
+          {{ $requestData['display'] }} - {{ ucwords($requestData['data']) }} <br>
+        @endif
       @endforeach
     </div>
     <div id="error-msg">
