@@ -1,7 +1,6 @@
 php:
   - changed-files:
     - any-glob-to-any-file: '**/*.php'
-    - any-glob-to-any-file: '!resources/views/*'
 
 workflow:
   - changed-files:
