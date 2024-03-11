@@ -1,5 +1,5 @@
 
-![Logo](https://media.discordapp.net/attachments/1206883353740189736/1206883873678696478/maxima.png?ex=65dda132&is=65cb2c32&hm=e8bbf5519e615eae6087d66a1c7e46f75a28e55df38420f07cf2cfdc58118247&=&format=webp&quality=lossless&width=1940&height=556)
+![Logo](https://res.cloudinary.com/dtrlg0rzc/image/upload/c_pad,b_auto:predominant,fl_preserve_transparency/v1710147508/Maxima/Branding/Final_Logo-1_aeugyt.jpg?_s=public-apps)
 
 
 # Maxima
