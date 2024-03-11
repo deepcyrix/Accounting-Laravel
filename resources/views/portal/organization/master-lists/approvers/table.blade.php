@@ -31,7 +31,7 @@
                 </a>
               @endcan
               @cannot('update approvers')
-                <a style="cursor:not-allowed;" class="me-1 update-approver text-muted" id="approver-edit"><i class="ti ti-edit"></i>
+                <a style="cursor:not-allowed;" class="me-1 update-approver disabled-tbl-action" id="approver-edit"><i class="ti ti-edit"></i>
                 </a>
               @endcannot
               @can('delete approvers')
@@ -39,7 +39,7 @@
                 </a>
               @endcan
               @cannot('delete approvers')
-                <a style="cursor:not-allowed;" class="text-muted"><i class="ti ti-trash"></i>
+                <a style="cursor:not-allowed;" class="disabled-tbl-action"><i class="ti ti-trash"></i>
                 </a>
               @endcannot
             </span>
