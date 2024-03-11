@@ -35,7 +35,7 @@
             @else
             <label id="upload-bs" class="ms-auto">
               <input id="input-upload-bs" type="file" style="display:none">
-              <a data-id="{{ $items->first()->bank_account_id }}" data-group="{{ $items->first()->formattedDate }}" data-bs-toggle="modal" href="#uploadFile" role="button" class="disabled-tbl-action" id="uploadBank">
+              <a data-id="{{ $items->first()->bank_account_id }}" data-group="{{ $items->first()->formattedDate }}" data-bs-toggle="modal" href="#uploadFile" role="button" class="text-muted" id="uploadBank">
                 <i class="ti ti-upload"></i>  Upload Bank Statement
               </a>
             </label>
