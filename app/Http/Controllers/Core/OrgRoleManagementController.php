@@ -113,20 +113,30 @@ class OrgRoleManagementController extends Controller
         $this->authorize('update', $user);
 
         $exroles = $user->getRoleNames(); // Assuming getRoleNames() returns an array of role names
-
-        $user->organizations()->detach();
-        $user->organizations()->attach($request->organizations);
-        foreach ($request->organizations as $organization) {
-            setPermissionsTeamId($organization ?? 1);
+        setPermissionsTeamId(1);
+        $user->roles()->detach();
+        foreach ($user->organizations as $org) {
+            setPermissionsTeamId($org);
             $user->roles()->detach();
         }
+        $user->organizations()->detach();
+        $user->organizations()->attach($request->organizations);
         foreach ($request->roles as $roleArray) {
             $rolex = explode(',', $roleArray);
             $role = Role::find($rolex[0]);
             if ($role && $role->active_organization_id == $rolex[1]) {
                 setPermissionsTeamId($rolex[1] ?? 1);
                 $user->assignRole($role->name);
-                setPermissionsTeamId($user->active_organization_id);
+                setPermissionsTeamId($user->active_organization_id ?? $rolex[1]);
+                $user->type = 'clientend';
+                $user->active_organization_id = getPermissionsTeamId();
+                $user->save();
+            }
+            else if($role && $rolex[1] == 0){
+                setPermissionsTeamId(1);
+                $user->assignRole($role->name);
+                $user->type = 'deepend';
+                $user->save();
             }
         }
 
