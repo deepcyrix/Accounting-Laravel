@@ -29,6 +29,7 @@ class BudgetAllocationWidget extends AbstractBaseWidget
                 'header' => 'Total Entries',
                 'content' => $this->formatNumber($totalAmt),
                 'subheader' => "{$totalCount} entries",
+                'url' => appendQueryParams(['status' => null]),
             ],
             [
                 'icon' => 'ti-edit',
@@ -36,6 +37,7 @@ class BudgetAllocationWidget extends AbstractBaseWidget
                 'header' => 'Draft',
                 'content' => $this->formatNumber($draftAmt),
                 'subheader' => "{$draftCount} entries",
+                'url' => appendQueryParams(['status' => 'draft']),
             ],
             [
                 'icon' => 'ti-rotate-clockwise-2',
@@ -43,6 +45,7 @@ class BudgetAllocationWidget extends AbstractBaseWidget
                 'header' => 'Ongoing',
                 'content' => $this->formatNumber($activeAmt),
                 'subheader' => "{$activeCount} entries",
+                'url' => appendQueryParams(['status' => 'active']),
             ],
             [
                 'icon' => 'ti-checkbox',
@@ -50,6 +53,7 @@ class BudgetAllocationWidget extends AbstractBaseWidget
                 'header' => 'Completed',
                 'content' => $this->formatNumber($recievedAmt),
                 'subheader' => "{$recievedCount} entries",
+                'url' => appendQueryParams(['status' => 'processed']),
             ],
         ]);
 

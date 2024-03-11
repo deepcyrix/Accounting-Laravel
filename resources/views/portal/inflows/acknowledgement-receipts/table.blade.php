@@ -109,16 +109,16 @@ td:nth-child(1) {
                 </a>
                 @endcan
                 @cannot('update acknowledgment-receipts')
-                <a style="cursor:not-allowed" class="me-1 update-record text-muted"><i class="ti ti-edit"></i>
+                <a style="cursor:not-allowed" class="me-1 update-record disabled-tbl-action"><i class="ti ti-edit"></i>
                 </a>
                 @endcannot
               @else
                 @can('update acknowledgment-receipts')
-                <a style="cursor:not-allowed" class="me-1 update-record text-muted"><i class="ti ti-edit"></i>
+                <a style="cursor:not-allowed" class="me-1 update-record disabled-tbl-action"><i class="ti ti-edit"></i>
                 </a>
                 @endcan
                 @cannot('update acknowledgment-receipts')
-                  <a style="cursor:not-allowed" class="me-1 update-record text-muted"><i class="ti ti-edit"></i>
+                  <a style="cursor:not-allowed" class="me-1 update-record disabled-tbl-action"><i class="ti ti-edit"></i>
                   </a>
                 @endcannot
               @endif
@@ -127,7 +127,7 @@ td:nth-child(1) {
               </a>
               @endcan
               @cannot('delete acknowledgment-receipts')
-              <a style="cursor:not-allowed" class="me-1 delete-recordn text-muted"><i class="ti ti-trash"></i>
+              <a style="cursor:not-allowed" class="me-1 delete-recordn disabled-tbl-action"><i class="ti ti-trash"></i>
               </a>
               @endcannot
             </span>
@@ -144,7 +144,7 @@ td:nth-child(1) {
             </ul>
             @endcan
             @cannot('view acknowledgment-receipts')
-            <a style="cursor:not-allowed;" class="px-0 py-2 text-muted">
+            <a style="cursor:not-allowed;" class="px-0 py-2 disabled-tbl-action">
               <i class="ti ti-dots-vertical"></i>
             </a>
             @endcannot
@@ -161,7 +161,7 @@ td:nth-child(1) {
                 </a>
                 @endcan
                 @cannot('permanent-delete acknowledgment-receipts')
-                <a style="cursor:not-allowed;" class="me-1 delete-record text-muted" >
+                <a style="cursor:not-allowed;" class="me-1 delete-record disabled-tbl-action" >
                   <i class="ti ti-trash"></i>
                 </a>
                 @endcannot
@@ -174,7 +174,7 @@ td:nth-child(1) {
                 </a>
                 @endcan
                 @cannot('restore acknowledgment-receipts')
-                <a style="cursor:not-allowed;" class="me-1 restore-record text-muted">
+                <a style="cursor:not-allowed;" class="me-1 restore-record disabled-tbl-action">
                   <i class="ti ti-repeat"></i>
                 </a>
                 @endcannot

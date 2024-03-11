@@ -32,6 +32,7 @@ class PettyCashVoucher extends AbstractBaseWidget
                 'header' => 'Total Entries',
                 'content' => $this->formatNumber($totalAmt),
                 'subheader' => "{$totalCount} entries",
+                'url' => appendQueryParams(['status' => null])
             ],
             [
                 'icon' => 'ti-edit',
@@ -39,6 +40,7 @@ class PettyCashVoucher extends AbstractBaseWidget
                 'header' => 'Draft',
                 'content' => $this->formatNumber($draftAmt),
                 'subheader' => "{$draftCount} entries",
+                'url' => appendQueryParams(['status' => 'draft'])
             ],
             [
                 'icon' => 'ti-file-alert',
@@ -46,6 +48,7 @@ class PettyCashVoucher extends AbstractBaseWidget
                 'header' => 'For Approval',
                 'content' => $this->formatNumber($submittedAmt),
                 'subheader' => "{$submittedCount} entries",
+                'url' => appendQueryParams(['status' => 'submitted'])
             ],
             [
                 'icon' => 'ti-file-like',
@@ -53,6 +56,7 @@ class PettyCashVoucher extends AbstractBaseWidget
                 'header' => 'Approved',
                 'content' => $this->formatNumber($uploadedAmt),
                 'subheader' => "{$uploadedCount} entries",
+                'url' => appendQueryParams(['status' => 'uploaded'])
             ],
             [
                 'icon' => 'ti-file-check',
@@ -60,6 +64,7 @@ class PettyCashVoucher extends AbstractBaseWidget
                 'header' => 'Closed',
                 'content' => $this->formatNumber($approvedAmt),
                 'subheader' => "{$approvedCount} entries",
+                'url' => appendQueryParams(['status' => 'approved'])
             ],
         ]);
 

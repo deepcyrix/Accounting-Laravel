@@ -126,18 +126,18 @@
                   </a>
                   @endcan
                   @cannot('update cash-advances')
-                  <a style="cursor:not-allowed;" class="me-1 text-muted">
+                  <a style="cursor:not-allowed;" class="me-1 disabled-tbl-action">
                     <i class="ti ti-edit"></i>
                   </a>
                   @endcannot
                 @else
                   @can('update cash-advances')
-                  <a style="cursor:not-allowed;" class="me-1 text-muted">
+                  <a style="cursor:not-allowed;" class="me-1 disabled-tbl-action">
                     <i class="ti ti-edit"></i>
                   </a>
                   @endcan
                   @cannot('update cash-advances')
-                  <a style="cursor:not-allowed;" class="me-1 text-muted">
+                  <a style="cursor:not-allowed;" class="me-1 disabled-tbl-action">
                     <i class="ti ti-edit"></i>
                   </a>
                   @endcannot
@@ -147,7 +147,7 @@
                 </a>
                 @endcan
                 @cannot('delete cash-advances')
-                <a style="cursor:not-allowed;" class="text-muted"><i class="ti ti-trash"></i>
+                <a style="cursor:not-allowed;" class="disabled-tbl-action"><i class="ti ti-trash"></i>
                 </a>
                 @endcannot
               </span>
@@ -164,7 +164,7 @@
               </ul>
               @endcan
               @cannot('view cash-advances')
-              <a style="cursor:not-allowed;" class="px-0 py-2 text-muted">
+              <a style="cursor:not-allowed;" class="px-0 py-2 disabled-tbl-action">
                 <i class="ti ti-dots-vertical"></i>
               </a>
               @endcannot
@@ -179,7 +179,7 @@
                 </a>
                 @endcan
                 @cannot('restore cash-advances')
-                <a style="cursor:not-allowed;" class="me-1 restore-record text-muted">
+                <a style="cursor:not-allowed;" class="me-1 restore-record disabled-tbl-action">
                   <i class="ti ti-repeat"></i>
                 </a>
                 @endcannot
@@ -192,7 +192,7 @@
                 </a>
                 @endcan
                 @cannot('permanent-delete cash-advances')
-                <a style="cursor:not-allowed;" class="me-1 delete-record text-muted">
+                <a style="cursor:not-allowed;" class="me-1 delete-record disabled-tbl-action">
                   <i class="ti ti-trash"></i>
                 </a>
                 @endcannot

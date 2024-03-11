@@ -35,7 +35,7 @@
             @else
             <label id="upload-bs" class="ms-auto">
               <input id="input-upload-bs" type="file" style="display:none">
-              <a data-id="{{ $items->first()->bank_account_id }}" data-group="{{ $items->first()->formattedDate }}" data-bs-toggle="modal" href="#uploadFile" role="button" class="text-muted" id="uploadBank">
+              <a data-id="{{ $items->first()->bank_account_id }}" data-group="{{ $items->first()->formattedDate }}" data-bs-toggle="modal" href="#uploadFile" role="button" class="disabled-tbl-action" id="uploadBank">
                 <i class="ti ti-upload"></i>  Upload Bank Statement
               </a>
             </label>
@@ -94,7 +94,7 @@
             @endcan
             @cannot('update bank-transactions')
             <span class="text-nowrap">
-              <a style="cursor:not-allowed;" class="me-1 edit-record text-muted">
+              <a style="cursor:not-allowed;" class="me-1 edit-record disabled-tbl-action">
                 <i class="ti ti-edit"></i>
               </a>
             </span>
@@ -103,7 +103,7 @@
             <a class="delete-record me-1" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route(userside(). '.bank-transactions.destroy', $item->id)}}"><i class="ti ti-trash"></i></a></span>
             @endcan
             @cannot('delete bank-transactions')
-            <a style="cursor:not-allowed;" class="delete-record me-1 text-muted"><i class="ti ti-trash"></i></a></span>
+            <a style="cursor:not-allowed;" class="delete-record me-1 disabled-tbl-action"><i class="ti ti-trash"></i></a></span>
             @endcannot
           </td>
         </tr>

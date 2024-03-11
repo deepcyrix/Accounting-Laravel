@@ -211,7 +211,7 @@ function listStatuses($model, $entry)
                 'Approved/Uploaded PDF',
                 'Closed',
             ];
-            if ($entry->mop == 'wt') {
+            if ($entry?->mop == 'wt') {
                 array_splice($statuses, 3, 0, 'WT File Uploaded');
             }
             if (auser()->type == 'deepend') {
@@ -234,6 +234,30 @@ function listStatuses($model, $entry)
                 'draft' => 'Draft',
                 'active' => 'Active',
                 'received' => 'Completed'
+            ];
+            break;
+        case 'cash-advances':
+            $statuses = [
+                'draft' => 'Draft',
+                'submitted' => 'For Approval',
+                'uploaded' => 'Pending Liquidation',
+                'liquidated' => 'Liquidated',
+                'approved' => 'Closed'
+            ];
+            break;
+        case 'cash-vouchers':
+            $statuses = [
+                'draft' => 'Draft',
+                'submitted' => 'For Approval',
+                'uploaded' => 'Approved',
+                'approved' => 'Closed',
+            ];
+            break;
+        case 'budget-allocations':
+            $statuses = [
+                'draft' => 'Draft',
+                'active' => 'Ongoing',
+                'processed' => 'Completed',
             ];
             break;
         default:

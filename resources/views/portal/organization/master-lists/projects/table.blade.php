@@ -43,7 +43,7 @@
                 </a>
               @endcan
               @cannot('update projects')
-                <a style="cursor:not-allowed;" class="me-1 project-edit text-muted"><i class="ti ti-edit"></i>
+                <a style="cursor:not-allowed;" class="me-1 project-edit disabled-tbl-action"><i class="ti ti-edit"></i>
                 </a>
               @endcannot
               @can('delete projects')
@@ -51,7 +51,7 @@
                 </a>
               @endcan
               @cannot('delete projects')
-                <a style="cursor:not-allowed;" class="text-muted"><i class="ti ti-trash"></i>
+                <a style="cursor:not-allowed;" class="disabled-tbl-action"><i class="ti ti-trash"></i>
                 </a>
               @endcannot
             </span>

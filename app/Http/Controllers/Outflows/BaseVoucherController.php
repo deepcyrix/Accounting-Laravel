@@ -65,10 +65,14 @@ class BaseVoucherController extends Controller
             ['name' => "$this->ucModulePlural for $organization->name"],
         ];
 
+        $listedStatus = listStatuses('cash-vouchers', null);
+
         $search = $request->get('search', '');
+        $status = $request->get('status', '');
         $vouchers = $this->moduleClass::organizationWide()
             ->sortable()
             ->search($search)
+            ->statusSort($status, $listedStatus)
             ->latest();
 
         $vouchers = setSessionDateRangePaginate($request, 'vouchers', $vouchers, 'date');
@@ -79,7 +83,7 @@ class BaseVoucherController extends Controller
 
         return view(
             $this->getReturnPath('index', 1),
-            compact('breadcrumbs', 'vouchers', 'search')
+            compact('breadcrumbs', 'vouchers', 'search', 'listedStatus')
         );
     }
 

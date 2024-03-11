@@ -49,6 +49,10 @@
   @include('_partials.info-alert')
 </div>
   @widget('budget_allocation_widget')
+  @include('_partials.alert-filter', ['allowedQueryParams' => [
+    ['display' => 'Status',      'paramName' => 'status'],
+    ['display' => 'Date Range',  'paramName' => 'daterange']
+  ], 'includesListedStatus' => true])
   <div id="tag_container">
     @include('portal.outflows.budget-allocations.table')
   </div>
@@ -67,24 +71,7 @@
       <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
   </div>
   <div class="offcanvas-body">
-      <form action="{{ route('portal.budget-allocations.index') }}" method="GET">
-      @csrf
-        <div class="form-floating mb-3">
-          <input type="text" name="daterange" class="form-control daterange" id="floating-input" autocomplete="off">
-          <label for="floating-input">Date</label>
-        </div>
-        <div class="mt-3">
-          <button class="btn" type="reset" data-bs-dismiss="offcanvas">
-              Dismiss
-          </button>
-          <button class="btn" type="reset">
-              Reset
-          </button>
-          <button class="btn btn-primary" type="submit" data-bs-dismiss="offcanvas">
-              Generate
-          </button>
-        </div>
-      </form>
+    @include('components.side-filter', ['listedStatus' => $listedStatus])
   </div>
 </div>
 @endsection

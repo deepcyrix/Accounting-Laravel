@@ -79,7 +79,7 @@
               </a>
               @endcan
               @cannot('update bank-accounts')
-              <a style="cursor:not-allowed;" class="me-1 update-record text-muted"><i class="ti ti-edit"></i>
+              <a style="cursor:not-allowed;" class="me-1 update-record disabled-tbl-action"><i class="ti ti-edit"></i>
               </a>
               @endcannot
               @can('delete bank-accounts')
@@ -87,7 +87,7 @@
               </a>
               @endcan
               @cannot('delete bank-accounts')
-              <a style="cursor:not-allowed;" class="text-muted"><i class="ti ti-trash"></i>
+              <a style="cursor:not-allowed;" class="disabled-tbl-action"><i class="ti ti-trash"></i>
               </a>
               @endcannot
             </span>
@@ -99,13 +99,13 @@
               <li><a class="dropdown-item" href="{{ route(userside(). '.bank-transactions.index', encrypt($bankAccount->id)) }}"><i class="ti ti-file-report me-1"></i>View Transactions</a></li>
               @endcan
               @cannot('view bank-transactions')
-              <li><a style="cursor:not-allowed;" class="dropdown-item text-muted"><i class="ti ti-file-report me-1"></i>View Transactions</a></li>
+              <li><a style="cursor:not-allowed;" class="dropdown-item disabled-tbl-action"><i class="ti ti-file-report me-1"></i>View Transactions</a></li>
               @endcannot
               @can('view bank-transactions')
               <li><a class="dropdown-item" href="{{ route(userside(). '.bank-balances.index', encrypt($bankAccount->id)) }}"><i class="ti ti-file-report me-1"></i>Balance History</a></li>
               @endcan
               @cannot('view bank-transactions')
-              <li><a style="cursor:not-allowed;" class="dropdown-item text-muted" href="{{ route(userside(). '.bank-balances.index', encrypt($bankAccount->id)) }}"><i class="ti ti-file-report me-1"></i>Balance History</a></li>
+              <li><a style="cursor:not-allowed;" class="dropdown-item disabled-tbl-action" href="{{ route(userside(). '.bank-balances.index', encrypt($bankAccount->id)) }}"><i class="ti ti-file-report me-1"></i>Balance History</a></li>
               @endcannot
               <li>
                 <hr class="dropdown-divider">

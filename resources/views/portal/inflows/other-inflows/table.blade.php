@@ -105,16 +105,16 @@ th:nth-child(1),
                 </a>
                 @endcan
                 @cannot('update other-inflows')
-                <a style="cursor:not-allowed;" class="me-1 update-recordx text-muted"><i class="ti ti-edit"></i>
+                <a style="cursor:not-allowed;" class="me-1 update-recordx disabled-tbl-action"><i class="ti ti-edit"></i>
                 </a>
                 @endcannot
               @else
                 @can('update other-inflows')
-                  <a style="cursor:not-allowed;" class="me-1 update-recordx text-muted"><i class="ti ti-edit"></i>
+                  <a style="cursor:not-allowed;" class="me-1 update-recordx disabled-tbl-action"><i class="ti ti-edit"></i>
                   </a>
                 @endcan
                 @cannot('update other-inflows')
-                  <a style="cursor:not-allowed;" class="me-1 update-recordx text-muted"><i class="ti ti-edit"></i>
+                  <a style="cursor:not-allowed;" class="me-1 update-recordx disabled-tbl-action"><i class="ti ti-edit"></i>
                   </a>
                 @endcannot
               @endif
@@ -123,7 +123,7 @@ th:nth-child(1),
               </a>
               @endcan
               @cannot('delete other-inflows')
-              <a style="cursor:not-allowed;" class="me-1 delete-record text-muted"><i class="ti ti-trash"></i>
+              <a style="cursor:not-allowed;" class="me-1 delete-record disabled-tbl-action"><i class="ti ti-trash"></i>
               </a>
               @endcannot
             </span>
@@ -136,7 +136,7 @@ th:nth-child(1),
             </ul>
             @endcan
             @cannot('view other-inflows')
-            <a style="cursor:not-allowed;" class="px-0 py-2 text-muted">
+            <a style="cursor:not-allowed;" class="px-0 py-2 disabled-tbl-action">
               <i class="ti ti-dots-vertical"></i>
             </a>
             @endcannot
@@ -153,7 +153,7 @@ th:nth-child(1),
                 </a>
                 @endcan
                 @cannot('permanent-delete other-inflows')
-                <a style="cursor:not-allowed;" class="me-1 delete-record text-muted">
+                <a style="cursor:not-allowed;" class="me-1 delete-record disabled-tbl-action">
                   <i class="ti ti-trash"></i>
                 </a>
                 @endcannot
@@ -166,7 +166,7 @@ th:nth-child(1),
                 </a>
                 @endcan
                 @cannot('restore other-inflows')
-                <a style="cursor:not-allowed;" class="me-1 restore-record text-muted">
+                <a style="cursor:not-allowed;" class="me-1 restore-record disabled-tbl-action">
                   <i class="ti ti-repeat"></i>
                 </a>
                 @endcannot

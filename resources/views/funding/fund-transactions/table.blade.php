@@ -33,9 +33,9 @@
         <th style="background: #fff; color: #206bc4;"><input class="form-check-input my-0 align-middle checkAll" style="margin-right: 15px" type="checkbox" aria-label="Select all record">@sortablelink('code', 'Fund Code')</th>
         <th style="background: #fff; color: #206bc4;">@sortablelink('date', 'Trans Date')</th>
         <th style="background: #fff; color: #206bc4;">@sortablelink('desc', 'Description')</th>
-        <th style="background: #fff; color: #206bc4;">@sortablelink('withdrawal', 'Expenses')</th>
-        <th style="background: #fff; color: #206bc4;">@sortablelink('deposit', 'Replenishment')</th>
-        <th style="background: #fff; color: #206bc4;">@sortablelink('balance')</th>
+        <th style="background: #fff; color: #206bc4;" class="text-end">@sortablelink('withdrawal', 'Expenses')</th>
+        <th style="background: #fff; color: #206bc4;" class="text-end">@sortablelink('deposit', 'Replenishment')</th>
+        <th style="background: #fff; color: #206bc4;" class="text-end">@sortablelink('balance')</th>
         <th style="background: #fff; color: #206bc4;" class="text-end">Variance</th>
         <th style="background: #fff; color: #206bc4;">@sortablelink('remarks')</th>
         <th style="background: #fff; color: #206bc4;">@sortablelink('reference', 'Reference ID')</th>
@@ -61,7 +61,7 @@
             @else
             <label id="upload-bs" class="ms-auto">
               <input id="input-upload-bs" type="file" style="display:none" />
-              <a data-id="{{ $items->first()->fund_account_id }}" data-group="{{ $date }}" data-bs-toggle="modal" href="#uploadFile" role="button" class="text-muted" id="uploadfund">
+              <a data-id="{{ $items->first()->fund_account_id }}" data-group="{{ $date }}" data-bs-toggle="modal" href="#uploadFile" role="button" class="disabled-tbl-action" id="uploadfund">
                 <i class="ti ti-upload"></i>  Upload Fund Statement
               </a>
             </label>
@@ -90,9 +90,9 @@
             </td>
             <td>{{ date('Y-m-d', strtotime($item->date)) }}</td>
             <td>{{ $item->desc }}</td>
-            <td>{{ $item->withdrawal }}</td>
-            <td>{{ $item->deposit }}</td>
-            <td >{{ $item->balance }}</td>
+            <td class="text-end">{{ format2Dec($item->withdrawal) }}</td>
+            <td class="text-end">{{ format2Dec($item->deposit) }}</td>
+            <td class="text-end">{{ format2Dec($item->balance) }}</td>
             @php
               $cbalance = $item->previousBalance - $item->withdrawal + $item->deposit;
               $variance = $item->balance - $cbalance;
@@ -120,7 +120,7 @@
                 </span>
                 @endcan
                 @cannot('update fund-transactions')
-                <span style="cursor:not-allowed;" class="text-nowrap text-muted"><a><i class="ti ti-edit"></i></a>
+                <span style="cursor:not-allowed;" class="text-nowrap disabled-tbl-action"><a><i class="ti ti-edit"></i></a>
                 </span>
                 @endcannot
                 @can('delete fund-transactions')
@@ -129,7 +129,7 @@
                 </a>
                 @endcan
                 @cannot('delete fund-transactions')
-                <a style="cursor:not-allowed;" class="delete-record me-1 text-muted">
+                <a style="cursor:not-allowed;" class="delete-record me-1 disabled-tbl-action">
                   <i class="ti ti-trash"></i>
                 </a>
                 @endcannot
