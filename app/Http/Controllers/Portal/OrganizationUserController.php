@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Portal;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\User\InvitationProcessRequest;
+use App\Jobs\SendAddUserJob;
 use App\Jobs\SendInvitationEmail;
 use App\Models\Invitation;
 use App\Models\Module;
@@ -148,25 +149,35 @@ class OrganizationUserController extends Controller
 
     public function add(Request $request)
     {
-        $decrypt = decrypt($request->user_id);
         $validated = $request->validate([
             'user_id' => [
                 'required',
-                // Rule::exists('mysql2.users', 'id')->where(function ($query) use ($decrypt) {
-                //     return $query->where('id', $decrypt);
-                // })
+                function ($attribute, $value, $fail){
+                    $user = User::find(decrypt($value));
+                    if (!$user) {
+                        $fail('User not found');
+                    }
+                },
             ],
             'roles' => 'required|array|min:1',
         ]);        
         $this->authorize('create', User::class);
-        
-        $user = User::find($decrypt);
-        if(!$user){
-            return redirect()->route('portal.organization.users')->with('danger','User not found');
+        $user = User::with('organizations')->findOrFail(decrypt($request->user_id));
+        $organization = auser()->organization;
+        $roles = collect([]);
+        foreach($request->roles as $role){
+            $find = Role::select('id','name','active_organization_id')->findOrFail($role);
+            $roles->push($find);
         }
 
-        do {
-            $token = Str::random(16);
-        } while (Invitation::where('token', $token)->first());
+        dispatch(new SendAddUserJob($user->email, $user, $organization, $roles));
+
+        session()->flash('success', 'User has been invited!');
+        return redirect()->route('portal.organization.users');
+    }
+
+    public function accept(Request $request, $organization)
+    {
+
     }
 }

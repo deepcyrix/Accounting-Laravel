@@ -65,14 +65,10 @@ Route::group(['prefix'=>'portal', 'middleware'=> ['type:clientend',
             Route::post('{user}/deactivate','deactivate')->name('deactivate');
 
             Route::post('add','add')->name('add');
+            Route::post('accept/{organization}','accept')->name('accept');
         });
 
         Route::get('/users', [OrganizationUserController::class, 'index'])->name('users');
-        // Route::post('/users/invitation', [OrganizationUserController::class, 'process'])->name('users.process');
-        // Route::get('/users/{user}/edit', [OrganizationUserController::class, 'edit'])->name('users.edit');
-        // Route::patch('/users/{user}', [OrganizationUserController::class, 'update'])->name('users.update');
-        // Route::post('/users/{user}/activate', [OrganizationUserController::class, 'activate'])->name('users.activate');
-        // Route::post('/users/{user}/deactivate', [OrganizationUserController::class, 'deactivate'])->name('users.deactivate');
     });
 
     Route::post('/company/refresh-permissions-cache', [OrganizationController::class, 'refresh'])->name('company.refresh');

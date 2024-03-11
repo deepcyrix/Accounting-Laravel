@@ -8,19 +8,25 @@ use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
+use romanzipp\QueueMonitor\Traits\IsMonitored;
 
 class AddUserToOrganization extends Mailable
 {
-    use Queueable, SerializesModels;
+    use Queueable, SerializesModels, IsMonitored;
+    public $details;
+    public $organization;
+    public $roles;
 
     /**
      * Create a new message instance.
      *
      * @return void
      */
-    public function __construct()
+    public function __construct($details, $organization, $roles)
     {
-        //
+        $this->details = $details;
+        $this->organization = $organization;
+        $this->roles = $roles;
     }
 
     /**
@@ -31,7 +37,7 @@ class AddUserToOrganization extends Mailable
     public function envelope()
     {
         return new Envelope(
-            subject: 'Add User To Organization',
+            subject: "You've been Invited to Join {$this->organization->name}",
         );
     }
 
@@ -43,7 +49,12 @@ class AddUserToOrganization extends Mailable
     public function content()
     {
         return new Content(
-            view: 'view.name',
+            view: 'emails.add-invitation',
+            with: [
+                'detatils' => $this->details,
+                'organization' => $this->organization,
+                'roles' => $this->roles
+            ]
         );
     }
 
