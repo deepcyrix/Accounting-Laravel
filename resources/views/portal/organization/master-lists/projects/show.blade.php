@@ -171,26 +171,26 @@
                       <tr data-bs-toggle="tooltip" data-bs-placement="top" title="Project Lead">
                         <td><i class="ti ti-user-cog icon text-muted me-3"></i></td>
                         <td>
-                          {!! $project->lead?? '<span class="text-muted"><i>Project Lead</i></span>' !!}
+                          {!! $project->lead?? '<span class="disabled-tbl-action"><i>Project Lead</i></span>' !!}
                         </td>
                       </tr>
                       <tr data-bs-toggle="tooltip" data-bs-placement="top" title="Project Location">
                         <td><i class="ti ti-map-pin icon text-muted me-3"></i></td>
                         <td>
-                          {!! $project->location?? '<span class="text-muted"><i>Project Location</i></span>' !!}
+                          {!! $project->location?? '<span class="disabled-tbl-action"><i>Project Location</i></span>' !!}
                         </td>
                       </tr>
                       <tr data-bs-toggle="tooltip" data-bs-placement="top" title="Project Category">
                         <td><i class="ti ti-tag icon text-muted me-3"></i></td>
                         <td>
-                          {!! ucwords($project->category)?? '<span class="text-muted"><i>Project Category</i></span>' !!}
+                          {!! ucwords($project->category)?? '<span class="disabled-tbl-action"><i>Project Category</i></span>' !!}
                         </td>
                       </tr>
                     </tbody>
                   </table>
                 </div>
                 <div class="d-flex mb-3 ps-3">
-                  <p class="text-muted">
+                  <p class="disabled-tbl-action">
                     <i>
                     {!! $project->description?? 'Project Description...' !!}
                     </i>
@@ -211,7 +211,7 @@
                             @if($project->customer)
                               <span class="fs-3">{{ $project->customer?->entry }}</span>
                             @else
-                              <p class="text-muted"><i>Customer Name</i></p>
+                              <p class="disabled-tbl-action"><i>Customer Name</i></p>
                             @endif
                           </td>
                         </tr>
@@ -232,13 +232,13 @@
                               <div class="col-auto me-1">
                                 <div class="fs-5 mb-1">Start Date</div>
                                 <div>
-                                  {!! $project->start_date ?? '<div class="text-center"><span class="text-muted"><i>-</i></span></div>' !!}
+                                  {!! $project->start_date ?? '<div class="text-center"><span class="disabled-tbl-action"><i>-</i></span></div>' !!}
                                 </div>
                               </div>
                               <div class="col-auto me-3">
                                 <div class="fs-5 mb-1">Expected Completion Date</div>
                                 <div>
-                                  {!! $project->completion_date ?? '<div class="text-center"><span class="text-muted"><i>-</i></span></div>' !!}
+                                  {!! $project->completion_date ?? '<div class="text-center"><span class="disabled-tbl-action"><i>-</i></span></div>' !!}
                                 </div>
                               </div>
                             </div>
@@ -255,13 +255,13 @@
                               <tr class="valign-top">
                                 <td><span class="label-secondary me-2">Client:</span></td>
                                 <td>
-                                  <i>{!! $project->sig_client?? '<span class="text-muted">Contract Signatory</span>' !!}</i>
+                                  <i>{!! $project->sig_client?? '<span class="disabled-tbl-action">Contract Signatory</span>' !!}</i>
                                 </td>
                               </tr>
                               <tr class="valign-top">
                                 <td><span class="label-secondary me-2">Contractor:</span></td>
                                 <td>
-                                  <i>{!! $project->sig_contractors ?? '<span class="text-muted">Contract Signatory</span>' !!}</i>
+                                  <i>{!! $project->sig_contractors ?? '<span class="disabled-tbl-action">Contract Signatory</span>' !!}</i>
                                 </td>
                               </tr>
                             </table>
@@ -272,7 +272,7 @@
                     <div class="mb-2">
                       <div class="mb-1" data-bs-toggle="tooltip" data-bs-placement="top" title="Contract Tax Type">
                         <span class="badge badge-outline text-muted text-capitalize fs-6 me-3">Tax</span>
-                        {!! $project->tax_type ?? '<span class="text-muted"><i>Tax Type</i></span>' !!}
+                        {!! $project->tax_type ?? '<span class="disabled-tbl-action"><i>Tax Type</i></span>' !!}
                       </div>
                     </div>
                   </div>

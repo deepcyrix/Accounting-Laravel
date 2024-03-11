@@ -81,17 +81,27 @@
                   </a>
                   @endcan
                   @cannot('update telex-vouchers')
-                  <a style="cursor:not-allowed;" class="me-1 text-muted">
+                  <a style="cursor:not-allowed;" class="me-1 disabled-tbl-action">
                     <i class="ti ti-edit"></i>
                   </a>
                   @endcannot
                 @else
+                  @can('update telex-vouchers')
+                  <a style="cursor:not-allowed;" class="me-1 disabled-tbl-action">
+                    <i class="ti ti-edit"></i>
+                  </a>
+                  @endcan
+                  @cannot('update telex-vouchers')
+                  <a style="cursor:not-allowed;" class="me-1 disabled-tbl-action">
+                    <i class="ti ti-edit"></i>
+                  </a>
+                  @endcannot
                   @can('delete telex-vouchers')
                   <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.telex-vouchers.destroy', $cv->id) }}"><i class="ti ti-trash"></i>
                   </a>
                   @endcan
                   @cannot('delete telex-vouchers')
-                  <a style="cursor:not-allowed;" class="text-muted"><i class="ti ti-trash"></i>
+                  <a style="cursor:not-allowed;" class="disabled-tbl-action"><i class="ti ti-trash"></i>
                   </a>
                   @endcannot
                 @endif
@@ -109,7 +119,7 @@
                 </ul>
               @endcan
               @cannot('view telex-vouchers')
-                <a style="cursor:not-allowed;" class="px-0 py-2 text-muted" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
+                <a style="cursor:not-allowed;" class="px-0 py-2 disabled-tbl-action" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
                   <i class="ti ti-dots-vertical"></i>
                 </a>
               @endcannot
@@ -124,7 +134,7 @@
                   </a>
                 @endcan
                 @cannot('restore telex-vouchers')
-                  <a style="cursor:not-allowed;" class="me-1 restore-record text-muted">
+                  <a style="cursor:not-allowed;" class="me-1 restore-record disabled-tbl-action">
                     <i class="ti ti-repeat"></i>
                   </a>
                 @endcannot
@@ -137,7 +147,7 @@
                   </a>
                 @endcan
                 @cannot('permanent-delete telex-vouchers')
-                  <a style="cursor:not-allowed;" class="me-1 delete-record text-muted">
+                  <a style="cursor:not-allowed;" class="me-1 delete-record disabled-tbl-action">
                     <i class="ti ti-trash"></i>
                   </a>
                 @endcannot

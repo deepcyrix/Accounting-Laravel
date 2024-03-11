@@ -57,6 +57,16 @@
       .select2-container--default .select2-selection--single{
         min-height: 36px;
       }
+      .disabled-tbl-action{
+        text-decoration: none !important;
+        /* color: #9ea3aa; */
+        color: #b4b7ba;
+      }
+      .disabled-tbl-action:hover{
+        text-decoration: none !important;
+        /* color: #9ea3aa; */
+        color: #b4b7ba;
+      }
     </style>
 
   </head>

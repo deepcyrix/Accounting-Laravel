@@ -33,7 +33,7 @@
               </a>
               @endcan
               @cannot('update custodians')
-              <a style="cursor:not-allowed;" class="me-1 update-record text-muted"><i class="ti ti-edit"></i>
+              <a style="cursor:not-allowed;" class="me-1 update-record disabled-tbl-action"><i class="ti ti-edit"></i>
               </a>
               @endcannot
               @can('delete custodians')
@@ -41,7 +41,7 @@
               </a>
               @endcan
               @cannot('delete custodians')
-              <a style="cursor:not-allowed;"  class="text-muted"><i class="ti ti-trash"></i>
+              <a style="cursor:not-allowed;"  class="disabled-tbl-action"><i class="ti ti-trash"></i>
               </a>
               @endcannot
             </span>

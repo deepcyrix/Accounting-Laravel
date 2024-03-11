@@ -79,7 +79,7 @@
               </a>
               @endcan
               @cannot('update fund-accounts')
-              <a style="cursor:not-allowed;" class="me-1 update-record text-muted"><i class="ti ti-edit"></i>
+              <a style="cursor:not-allowed;" class="me-1 update-record disabled-tbl-action"><i class="ti ti-edit"></i>
               </a>
               @endcannot
               @can('delete fund-accounts')
@@ -87,7 +87,7 @@
               </a>
               @endcan
               @cannot('delete fund-accounts')
-              <a style="cursor:not-allowed;" class="text-muted"><i class="ti ti-trash"></i>
+              <a style="cursor:not-allowed;" class="disabled-tbl-action"><i class="ti ti-trash"></i>
               </a>
               @endcannot
             </span>
@@ -99,7 +99,7 @@
               <li><a class="dropdown-item" href="{{ route(userside(). '.fund-transactions.index', encrypt($record->id)) }}"><i class="ti ti-file-report me-1"></i>View Transactions</a></li>
               @endcan
               @cannot('view fund-transactions')
-              <li><a style="cursor:not-allowed;" class="dropdown-item text-muted"><i class="ti ti-file-report me-1"></i>View Transactions</a></li>
+              <li><a style="cursor:not-allowed;" class="dropdown-item disabled-tbl-action"><i class="ti ti-file-report me-1"></i>View Transactions</a></li>
               @endcannot
             </ul>
             <!-- End of Index Actions -->

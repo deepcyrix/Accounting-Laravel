@@ -85,18 +85,18 @@
                 </a>
                 @endcan
                 @cannot('update sales-invoices')
-                <a style="cursor:not-allowed" class="me-1 update-record text-muted">
+                <a style="cursor:not-allowed" class="me-1 update-record disabled-tbl-action">
                   <i class="ti ti-edit"></i>
                 </a>
                 @endcannot
               @else
                 @can('update sales-invoices')
-                <a style="cursor:not-allowed" class="me-1 update-record text-muted">
+                <a style="cursor:not-allowed" class="me-1 update-record disabled-tbl-action">
                   <i class="ti ti-edit"></i>
                 </a>
                 @endcan
                 @cannot('update sales-invoices')
-                <a style="cursor:not-allowed" class="me-1 update-record text-muted">
+                <a style="cursor:not-allowed" class="me-1 update-record disabled-tbl-action">
                   <i class="ti ti-edit"></i>
                 </a>
                 @endcannot
@@ -106,7 +106,7 @@
               </a>
               @endcan
               @cannot('delete sales-invoices')
-              <a style="cursor:not-allowed" class="me-1 delete-record text-muted">
+              <a style="cursor:not-allowed" class="me-1 delete-record disabled-tbl-action">
                 <i class="ti ti-trash"></i>
               </a>
               @endcannot
@@ -124,7 +124,7 @@
             </ul>
             @endcan
             @cannot('view sales-invoices')
-            <a style="cursor:not-allowed" class="px-0 py-2 text-muted">
+            <a style="cursor:not-allowed" class="px-0 py-2 disabled-tbl-action">
               <i class="ti ti-dots-vertical"></i>
             </a>
             @endcannot
@@ -142,7 +142,7 @@
                 </a>
                 @endcan
                 @cannot('permanent-delete sales-invoices')
-                <a style="cursor:not-allowed" class="me-1 delete-record text-muted">
+                <a style="cursor:not-allowed" class="me-1 delete-record disabled-tbl-action">
                   <i class="ti ti-trash"></i>
                 </a>
                 @endcannot
@@ -156,7 +156,7 @@
                 </a>
                 @endcan
                 @cannot('restore sales-invoices')
-                <a style="cursor:not-allowed" class="me-1 restore-record text-muted">
+                <a style="cursor:not-allowed" class="me-1 restore-record disabled-tbl-action">
                   <i class="ti ti-repeat"></i>
                 </a>
                 @endcannot
