@@ -63,9 +63,13 @@ class PaymentRequestController extends Controller
             ['name' => "$this->ucModulePlural for $organization->name"],
         ];
 
+        $listedStatus = listStatuses('prf', null);
+
         $search = $request->get('search', '');
+        $status = $request->get('status', '');
         $paymentRequests = $this->moduleClass::organizationWide()
             ->sortable()
+            ->statusSort($status, $listedStatus)
             ->search($search)
             ->latest();
 
@@ -77,7 +81,7 @@ class PaymentRequestController extends Controller
 
         return view(
             $this->getReturnPath('index', 1),
-            compact('breadcrumbs', 'paymentRequests', 'search')
+            compact('breadcrumbs', 'paymentRequests', 'search', 'listedStatus')
         );
     }
 

@@ -55,9 +55,13 @@ class BudgetAllocationController extends Controller
             ['name' => "$this->ucModulePlural for $organization->name"],
         ];
 
+        $listedStatus = listStatuses('budget-allocations', null);
+
         $search = $request->get('search', '');
+        $status = $request->get('status', '');
         $allocations = $this->moduleClass::organizationWide()
             ->sortable()
+            ->statusSort($status, $listedStatus)
             ->search($search)
             ->latest();
 
@@ -69,7 +73,7 @@ class BudgetAllocationController extends Controller
 
         return view(
             $this->getReturnPath('index', 1),
-            compact('breadcrumbs', 'allocations', 'search')
+            compact('breadcrumbs', 'allocations', 'search', 'listedStatus')
         );
     }
 
