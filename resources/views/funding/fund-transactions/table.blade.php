@@ -33,9 +33,9 @@
         <th style="background: #fff; color: #206bc4;"><input class="form-check-input my-0 align-middle checkAll" style="margin-right: 15px" type="checkbox" aria-label="Select all record">@sortablelink('code', 'Fund Code')</th>
         <th style="background: #fff; color: #206bc4;">@sortablelink('date', 'Trans Date')</th>
         <th style="background: #fff; color: #206bc4;">@sortablelink('desc', 'Description')</th>
-        <th style="background: #fff; color: #206bc4;">@sortablelink('withdrawal', 'Expenses')</th>
-        <th style="background: #fff; color: #206bc4;">@sortablelink('deposit', 'Replenishment')</th>
-        <th style="background: #fff; color: #206bc4;">@sortablelink('balance')</th>
+        <th style="background: #fff; color: #206bc4;" class="text-end">@sortablelink('withdrawal', 'Expenses')</th>
+        <th style="background: #fff; color: #206bc4;" class="text-end">@sortablelink('deposit', 'Replenishment')</th>
+        <th style="background: #fff; color: #206bc4;" class="text-end">@sortablelink('balance')</th>
         <th style="background: #fff; color: #206bc4;" class="text-end">Variance</th>
         <th style="background: #fff; color: #206bc4;">@sortablelink('remarks')</th>
         <th style="background: #fff; color: #206bc4;">@sortablelink('reference', 'Reference ID')</th>
@@ -90,9 +90,9 @@
             </td>
             <td>{{ date('Y-m-d', strtotime($item->date)) }}</td>
             <td>{{ $item->desc }}</td>
-            <td>{{ $item->withdrawal }}</td>
-            <td>{{ $item->deposit }}</td>
-            <td >{{ $item->balance }}</td>
+            <td class="text-end">{{ format2Dec($item->withdrawal) }}</td>
+            <td class="text-end">{{ format2Dec($item->deposit) }}</td>
+            <td class="text-end">{{ format2Dec($item->balance) }}</td>
             @php
               $cbalance = $item->previousBalance - $item->withdrawal + $item->deposit;
               $variance = $item->balance - $cbalance;
