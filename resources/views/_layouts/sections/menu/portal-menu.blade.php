@@ -14,7 +14,7 @@
         <i class="ti ti-lock icon"></i>
       </a> --}}
       <a class="nav-link nav-link-expand px-0" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Maximize Screen">
-        <i class="ti ti-maximize icon"></i>
+        <i class="ti ti-maximize icon" style="cursor:pointer"></i>
       </a>
       {{-- <a href="?theme=dark" class="nav-link px-0 hide-theme-dark" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Enable Dark Mode">
         <i class="ti ti-moon icon"></i>
