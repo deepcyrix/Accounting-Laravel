@@ -5,6 +5,7 @@ namespace App\Models\Funds;
 use App\Models\Currency;
 use App\Models\Organization;
 use App\Models\Scopes\Searchable;
+use App\Models\Scopes\StatusSortable;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -15,6 +16,7 @@ class FundAccount extends Model
     use HasFactory;
     use Searchable;
     use Sortable;
+    use StatusSortable;
 
     protected $fillable = [
         'organization_id',
@@ -99,6 +101,11 @@ class FundAccount extends Model
     public function scopeOrganizationWide($query)
     {
         return $query->where('organization_id', auser()->active_organization_id);
+    }
+
+    public function setStatusColumn()
+    {
+        return 'category';
     }
 
     public static function boot()

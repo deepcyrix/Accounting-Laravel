@@ -45,7 +45,9 @@ trait StatusSortable
                 throw new \Exception('The \'setStatusColumn\' method must return string, type of '. gettype($column) .' was returned.');
             }
 
-            return $query->where($column, $status);
+            if (in_array($column, $this->getFillable()) && array_key_exists($status, $listedStatus)) {
+                return $query->where($column, $status);
+            }
         }
 
         return $query;

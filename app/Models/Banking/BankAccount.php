@@ -6,6 +6,7 @@ use App\Models\Bank;
 use App\Models\Currency;
 use App\Models\Organization;
 use App\Models\Scopes\Searchable;
+use App\Models\Scopes\StatusSortable;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -18,6 +19,7 @@ class BankAccount extends Model
     use Searchable;
     use Sortable;
     use SoftDeletes;
+    use StatusSortable;
 
     protected $fillable = [
         'organization_id',
@@ -30,6 +32,7 @@ class BankAccount extends Model
         'label',
         'routing_number',
         'is_active',
+        'status'
     ];
 
     protected $searchableFields = ['*'];

@@ -29,10 +29,14 @@ class FundAccountController extends Controller
             ['name'=> 'Fund Accounts'],
         ];
 
+        $listedStatus = listStatuses('fund-accounts', null);
+
         $search = $request->get('search', '');
+        $status = $request->get('status', '');
         $fundAccounts = FundAccount::organizationWide()
             ->search($search)
             ->sortable()
+            ->statusSort($status, $listedStatus)
             ->latest()
             ->paginate(10)
             ->withQueryString();
@@ -49,7 +53,7 @@ class FundAccountController extends Controller
 
         return view(
             'funding.fund-accounts.index',
-            compact('breadcrumbs', 'fundAccounts', 'currencies', 'custodians')
+            compact('breadcrumbs', 'fundAccounts', 'currencies', 'custodians', 'listedStatus')
         );
     }
 

@@ -260,6 +260,19 @@ function listStatuses($model, $entry)
                 'processed' => 'Completed',
             ];
             break;
+        case 'bank-accounts':
+            $statuses = [
+                'active' => 'Active',
+                'inactive' => 'Inactive',
+                'closed' => 'Closed',
+            ];
+            break;
+        case 'fund-accounts':
+            $statuses = [
+                'petty-cash' => 'Petty Cash Fund',
+                'revolving' => 'Revolving Fund',
+            ];
+            break;
         default:
             $statuses = [
                 'Draft',

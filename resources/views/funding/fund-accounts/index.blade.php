@@ -45,6 +45,9 @@
   @include('_partials.info-alert')
 </div>
   @widget('fund_account')
+  @include('_partials.alert-filter', ['allowedQueryParams' => [
+    ['display' => 'Category', 'paramName' => 'status'],
+  ], 'includesListedStatus' => true])
   <div id="tag_container">
     @include('funding.fund-accounts.table')
   </div>
