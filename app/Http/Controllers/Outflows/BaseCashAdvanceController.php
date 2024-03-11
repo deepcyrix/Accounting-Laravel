@@ -81,10 +81,14 @@ class BaseCashAdvanceController extends Controller
             ['name' => "$this->ucModulePlural for $organization->name"],
         ];
 
+        $listedStatus = listStatuses('cash-advances', null);
+
         $search = $request->get('search', '');
+        $status = $request->get('status', '');
         $advances = $this->moduleClass::organizationWide()
             ->sortable()
             ->search($search)
+            ->statusSort($status, $listedStatus)
             ->latest();
 
         $advances = setSessionDateRangePaginate($request, 'advances', $advances, 'request_date');
@@ -95,7 +99,7 @@ class BaseCashAdvanceController extends Controller
 
         return view(
             $this->getReturnPath('index', 1),
-            compact('breadcrumbs', 'advances', 'search')
+            compact('breadcrumbs', 'advances', 'search', 'listedStatus')
         );
     }
 

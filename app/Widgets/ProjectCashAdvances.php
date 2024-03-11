@@ -53,6 +53,7 @@ class ProjectCashAdvances extends AbstractBaseWidget
                 'header' => 'Total Entries',
                 'content' => $this->formatNumber($totalAmt),
                 'subheader' => "{$totalCount} entries",
+                'url' => appendQueryParams(['status' => null])
             ],
             [
                 'icon' => 'ti-edit',
@@ -60,6 +61,7 @@ class ProjectCashAdvances extends AbstractBaseWidget
                 'header' => 'Draft',
                 'content' => $this->formatNumber($draftAmt),
                 'subheader' => "{$draftCount} entries",
+                'url' => appendQueryParams(['status' => 'draft'])
             ],
             [
                 'icon' => 'ti-file-alert',
@@ -67,6 +69,7 @@ class ProjectCashAdvances extends AbstractBaseWidget
                 'header' => 'For Approval',
                 'content' => $this->formatNumber($submittedAmt),
                 'subheader' => "{$submittedCount} entries",
+                'url' => appendQueryParams(['status' => 'submitted'])
             ],
             [
                 'icon' => 'ti-file-dots',
@@ -74,6 +77,7 @@ class ProjectCashAdvances extends AbstractBaseWidget
                 'header' => 'Pending Liquidation',
                 'content' => $this->formatNumber($uploadedAmt),
                 'subheader' => "{$uploadedCount} entries",
+                'url' => appendQueryParams(['status' => 'uploaded'])
             ],
             [
                 'icon' => 'ti-file-like',
@@ -81,13 +85,15 @@ class ProjectCashAdvances extends AbstractBaseWidget
                 'header' => 'Liquidated',
                 'content' => $this->formatNumber($liquidatedAmt),
                 'subheader' => "{$liquidatedCount} entries",
+                'url' => appendQueryParams(['status' => 'liquidated'])
             ],
             [
                 'icon' => 'ti-file-check',
                 'iconbg' => 'bg-teal-lt',
                 'header' => 'Closed',
-                'content' => ($approvedAmt),
+                'content' => $this->formatNumber($approvedAmt),
                 'subheader' => "{$approvedCount} entries",
+                'url' => appendQueryParams(['status' => 'approved'])
             ],
         ]);
 
