@@ -92,5 +92,5 @@
 @include('_partials.calendar-js')
 @include('_partials.amount-masking-repeater-js')
 @include('_partials.amount-masking-js')
-
+@include('_partials.copy-row-js')
 @endsection

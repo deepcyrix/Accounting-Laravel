@@ -116,6 +116,9 @@
                   <i class="ti ti-eye me-1"></i>View Details
                 </a>
               </li>
+              <li>
+                @include('_partials.copy-row')
+              </li>
             </ul>
             @endcan
             @cannot('view check-vouchers')

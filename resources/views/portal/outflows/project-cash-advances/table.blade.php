@@ -157,14 +157,17 @@
                 @endcannot
               </span>
               @can('view project-cash-advances')
-              <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
+              <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover" href="javascript:void(0);">
                 <i class="ti ti-dots-vertical"></i>
               </a>
               <ul class="dropdown-menu dropdown-menu-end">
                 <li>
-                  <a class="dropdown-item" href=" {{ route('portal.project-cash-advances.show', encrypt($advanceEntry->code)) }}">
+                  <a class="dropdown-item" href="{{ route('portal.project-cash-advances.show', encrypt($advanceEntry->code)) }}">
                     <i class="ti ti-eye me-1"></i>View Details
                   </a>
+                </li>
+                <li>
+                  @include('_partials.copy-row')
                 </li>
               </ul>
               @endcan
