@@ -1,4 +1,4 @@
-<div class="col mb-3" id="card-widget">
+<div class="col-12 col-md-4 col-lg mb-3" id="card-widget">
   <a href="{{ $item['url'] ?? $url ?? '#' }}" class="card-link card card-sm border-0 p-0">
     <div class="card-body p-2">
       <div class="row align-items-center">
