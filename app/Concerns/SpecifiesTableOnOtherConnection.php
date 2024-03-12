@@ -25,7 +25,7 @@ trait SpecifiesTableOnOtherConnection
 
     public function getTable()
     {
-        $connection = $this->connection ?? $this->getConnection()->getDatabaseName();
+        $connection = $this->connection ?? $this->getConnection()?->getName() ?? env('DB_CONNECTION');
 
         if(! in_array($connection, $this->allowedConnections())) {
             throw new \OutOfBoundsException("The connection \"{$connection}\" is not allowed. Allowed connection ". implode(', ', $this->allowedConnections()));
