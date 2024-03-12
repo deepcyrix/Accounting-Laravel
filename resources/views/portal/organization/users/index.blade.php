@@ -76,10 +76,10 @@
                         href="#" class="dropdown-item store-record">
                         <i class="ti ti-users-plus me-2"></i>New User
                       </a>
-                      <a class="dropdown-item" id="avail-record" href="#availableUser" role="button"
+                      {{-- <a class="dropdown-item" id="avail-record" href="#availableUser" role="button"
                         data-bs-toggle="modal">
                         <i class="ti ti-user-up me-2"></i>Add to Organization
-                      </a>
+                      </a> --}}
                     </div>
                   </div>
                 </div>
@@ -97,7 +97,7 @@
 
 @section('modals')
   <!-- INVITE EXISTING USER -->
-  <div class="modal fade scroll-out" id="availableUser" tabindex="-1" role="dialog" aria-labelledby="editUserLabel" aria-hidden="true">
+  {{-- <div class="modal fade scroll-out" id="availableUser" tabindex="-1" role="dialog" aria-labelledby="editUserLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-scrollable short modal-dialog-centered">
       <div class="modal-content">
         <div class="modal-header">
@@ -153,7 +153,7 @@
       </form>
       </div>
     </div>
-  </div>
+  </div> --}}
   <!-- INVITE NEW USER -->
   <div class="modal fade scroll-out" id="editUser" tabindex="-1" role="dialog" aria-labelledby="editUserLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-scrollable short modal-dialog-centered">

@@ -350,7 +350,7 @@
                                                     </td>
                                                 </tr>
                                                 </table>
-                                                <h1 class="text-center m-0 mt-md wel-msg">Welcome to {{ $organization->name }}!</h1>
+                                                <h1 class="text-center m-0 mt-md wel-msg">Welcome to Maxima!</h1>
                                         </td>
                                     </tr>
                                     <tr>
@@ -377,7 +377,12 @@
                                                   @endforeach
                                                 </ul>
                                                 
-                                                <p align="center" style="margin-top:20px; margin-bottom: 30px"><a href="{{ route('portal.organization.users.accept',$organization->name) }}" class="email-link-btn">Accept Invitation</a></p>
+                                                <p align="center" style="margin-top:20px; margin-bottom: 30px">
+                                                  <a href="{{ route('portal.organization.users.accept',['organization' => encrypt($organization->code), 'roles' => encrypt($roles), 'details' => $details->id]) }}" 
+                                                    class="email-link-btn">
+                                                    Accept Invitation
+                                                  </a>
+                                                </p>
             
                                                 <p>Best regards, <br />
                                                 <b>DeepOffice Team</b></p>
