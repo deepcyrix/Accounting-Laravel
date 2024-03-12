@@ -88,16 +88,16 @@
                         <div class="sub-item">{{ $sb->qty }}</div>
                         @endforeach
                       </td>
-                      <td class="text-center">{{ monefy($soi->unit_cost) }}</td>
-                      <td class="text-end">{{ monefy($soi->amount) }}</td>
+                      <td class="text-center">{{ monefy($soi->unit_cost, getDocSymbol($soi)) }}</td>
+                      <td class="text-end">{{ monefy($soi->amount, getDocSymbol($soi)) }}</td>
                     </tr>
                     @else
                       <tr>
                         <td class="fw-bold">{{ $soi->item }}</td>
                         <td>{{ $soi->description ?? '-' }}</td>
                         <td class="text-center">{{ $soi->qty }} {{ $soi->unit_type }}</td>
-                        <td class="text-center">{{ monefy($soi->unit_cost) }}</td>
-                        <td class="text-end">{{ monefy($soi->amount) }}</td>
+                        <td class="text-center">{{ monefy($soi->unit_cost, getDocSymbol($soi)) }}</td>
+                        <td class="text-end">{{ monefy($soi->amount, getDocSymbol($soi)) }}</td>
                       </tr>
                     @endif
                       @endforeach
@@ -119,7 +119,7 @@
                   <tbody>
                     <tr id="total-1">
                       <td>Total Amount:</td>
-                      <td>{{ monefy($order->amount) }}</span></td>
+                      <td>{{ monefy($order->amount, getDocSymbol($order)) }}</span></td>
                     </tr>
                   </tbody>
                 </table>
@@ -198,7 +198,7 @@
                 <div class="col-12">
                   <div class="fs-3">Related Sales Invoice No.:</div>
                   <div class="fs-3"><a id="related-inv-link" href="{{ route(userside(). '.service-invoices.show', encrypt($order->invoice->code)) }}"><i class="ti ti-external-link me-1"></i>{{ $order->invoice->code }}</a><br>
-                    < {{ $order->invoice?->customer?->entry ?? '-' }} >: {{ monefy($order->invoice->balance) }}
+                    < {{ $order->invoice?->customer?->entry ?? '-' }} >: {{ monefy($order->invoice?->balance, getDocSymbol($order->invoice)) }}
                   </div>
                 </div>
               </div>

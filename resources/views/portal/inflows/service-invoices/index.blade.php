@@ -48,6 +48,10 @@
     @include('_partials.info-alert')
   </div>
   @widget('service_invoice')
+  @include('_partials.alert-filter', ['allowedQueryParams' => [
+    ['display' => 'Status',      'paramName' => 'status'],
+    ['display' => 'Date Range',  'paramName' => 'daterange']
+  ]])
   <div id="tag_container">
     @include('portal.inflows.service-invoices.table')
   </div>

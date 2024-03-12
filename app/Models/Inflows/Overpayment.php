@@ -3,6 +3,7 @@
 namespace App\Models\Inflows;
 
 use App\Models\MediaFile;
+use App\Models\Money;
 use App\Models\Organization;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -21,6 +22,11 @@ class Overpayment extends Model
         'status',
         'remarks',
     ];
+
+    public function moneyable()
+    {
+        return $this->morphOne(Money::class, 'moneyable');
+    }
 
     public function organization()
     {

@@ -16,18 +16,68 @@
 
 
 - ## Outflows
-    - [Purchase Requests](/{{route}}/{{version}}/outflows/purchase-request)
+    - [Payment Requests](/{{route}}/{{version}}/outflows/payment-request)
     - [Cash Advances](/{{route}}/{{version}}/outflows/cash-advances)
     - [Project Cash Advances](/{{route}}/{{version}}/outflows/project-cash-advances)
     - [Cash Vouchers](/{{route}}/{{version}}/outflows/cash-vouchers)
-    - [Check Vouchers](/{{route}}/{{version}}/outflows/cash-vouchers)
+    - [Check Vouchers](/{{route}}/{{version}}/outflows/check-vouchers)
     - [Petty Cash Vouchers](/{{route}}/{{version}}/outflows/petty-cash-vouchers)
     - [Telex Vouchers](/{{route}}/{{version}}/outflows/telex-vouchers)
     - [Budget Allocations](/{{route}}/{{version}}/outflows/budget-allocations)
 
+
+- ## Banking
+    - [Bank Accounts](/{{route}}/{{version}}/banking/bank-account)
+    - [Bank Transactions](/{{route}}/{{version}}/banking/bank-transactions)
+
+
+- ## Funds
+    - [Funds](/{{route}}/{{version}}/funds/funds)
+
+
+- ## Reports
+    - [Cash Position](/{{route}}/{{version}}/reports/cash-position)
+    - [Rolling Cashflow Forecast](/{{route}}/{{version}}/reports/rolling-cashflow-forecast)
+    - [Aging Report](/{{route}}/{{version}}/reports/aging-report)
+    - [ARC Report](/{{route}}/{{version}}/reports/arc-report)
+    - [Overpayment](/{{route}}/{{version}}/reports/overpayment)
+
+
+- ## Account Settings
+    - [Account Profile](/{{route}}/{{version}}/acc-settings/account-profile)
+    - [Security](/{{route}}/{{version}}/acc-settings/security)
+
+
+- ## Manage Organization
+    - [Invoice Settings](/{{route}}/{{version}}/manage-org/billing-invoice)
+    - [Currency Settings](/{{route}}/{{version}}/manage-org/currency-settings)
+    - [Signatories Settings](/{{route}}/{{version}}/manage-org/signatories-settings)
+    - [Users](/{{route}}/{{version}}/manage-org/users)
+
+
+- ## Manage Masterlists
+    - [Customers](/{{route}}/{{version}}/masterlists/customers)
+    - [Projects](/{{route}}/{{version}}/masterlists/projects)
+    - [Service Items](/{{route}}/{{version}}/masterlists/service-items)
+    - [Vendors](/{{route}}/{{version}}/masterlists/vendors)
+    - [Approvers](/{{route}}/{{version}}/masterlists/approvers)
+
+
 - ## Import and Export Guide
     - [Import](/{{route}}/{{version}}/import)
+    - [Export](/{{route}}/{{version}}/import)
 
-- ## Data Settings
-    - [Customers](/{{route}}/{{version}}/customers)
-    - [Vendors](/{{route}}/{{version}}/vendors)
+
+- ## Notifications
+    - [View](/{{route}}/{{version}}/notifications)
+
+- ## Activity Logs
+    - [Overview](/{{route}}/{{version}}/activity-logs/overview)
+    - [Personal](/{{route}}/{{version}}/activity-logs/personal)
+    - [Organization-Wide](/{{route}}/{{version}}/activity-logs/organizational)
+    - [Document-Level](/{{route}}/{{version}}/activity-logs/document)
+    - [Policies](/{{route}}/{{version}}/activity-logs/policies)
+
+- ## [Give Feedback](/{{route}}/{{version}}/give-feedback)
+
+- ## [Browser Support](/{{route}}/{{version}}/browser-support)

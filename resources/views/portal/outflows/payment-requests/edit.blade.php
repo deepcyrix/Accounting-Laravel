@@ -228,10 +228,10 @@
                                           </div>
                                           <div class="input-group">
                                             <span class="input-group-text" style="height: 36px; background-color: transparent;">
-                                              &#8369;
+                                              {{ getCurrencySymbol() }}
                                             </span>
-                                            <input name="expense_item_amt" value="{{ $item->amt }}" class="maskedInput form-control expense_item_amt @error('expense_item_amt') is-invalid @enderror input-right-radius"  data-hidden-input="prfAmt" placeholder="Amount" step="0.1" oninput="checkZero(this)" required>
-                                            <input type="hidden"  class="prfAmt" id="prfAmt" name="expense_item_amt" required/>
+                                            <input name="expense_item_amt" value="{{ $item->amt }}" class="maskedInput form-control expense_item_amt @error('expense_item_amt') is-invalid @enderror input-right-radius"  data-hidden-input="expenseItemAmt" placeholder="Amount" step="0.1" oninput="checkZero(this)" required>
+                                            <input type="hidden"  class="expenseItemAmt" id="expenseItemAmt" name="expense_item_amt" required/>
                                             @include('_partials.validation', [
                                               'invalid' => 'enter expense item amount',
                                             ])
@@ -278,8 +278,8 @@
                                     <input type="radio" class="cb-custom me-1" id="birform_yes" name="with_form" value="1" checked><label for="yes" class="me-1">Yes</label>
                                     <input type="radio" class="cb-custom me-1" id="birform_no" name="with_form" value="0"><label for="no" class="me-4">No</label>
                                     @else
-                                    <input type="radio" class="cb-custom me-1" id="birform_yes" name="with_form" value="1"><label for="yes" class="me-1">Yes</label>
-                                    <input type="radio" class="cb-custom me-1" id="birform_no" name="with_form" value="0" checked><label for="no" class="me-4">No</label>
+                                    <input type="radio" class="cb-custom me-1" id="birform_yes" name="with_form" value="0"><label for="yes" class="me-1">Yes</label>
+                                    <input type="radio" class="cb-custom me-1" id="birform_no" name="with_form" value="1" checked><label for="no" class="me-4">No</label>
                                   @endif
                                 </div>
                                 <div class="col-8 p-0">
@@ -579,7 +579,7 @@
         style: 'currency',
         currency: 'PHP',
       });
-      repeater.find(".prfAmt").each(function () {
+      repeater.find(".expenseItemAmt").each(function () {
           if (!isNaN(this.value) && this.value.length != 0) {
             total += parseFloat(this.value);
           }

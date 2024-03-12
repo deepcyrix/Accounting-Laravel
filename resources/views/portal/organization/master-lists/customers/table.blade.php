@@ -4,19 +4,15 @@
       <thead>
         <tr>
           <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
-          <th class="dtheader">@sortablelink('code', 'ID') <x-sorter /></th>
+          <th class="dtheader">@sortablelink('code', 'ID')</th>
           <th class="dtheader">Type</th>
           <th class="dtheader">Entry</th>
-          {{-- <th class="dtheader">Company</th>
-          <th class="dtheader">First Name</th>
-          <th class="dtheader">Middle Name</th>
-          <th class="dtheader">Last Name</th> --}}
-          <th class="dtheader">@sortablelink('email') <x-sorter /></th>
-          <th class="dtheader">@sortablelink('tin') <x-sorter /></th>
-          <th class="dtheader">@sortablelink('contact_num', 'Contact Num') <x-sorter /></th>
+          <th class="dtheader">@sortablelink('email')</th>
+          <th class="dtheader">@sortablelink('tin')</th>
+          <th class="dtheader">@sortablelink('contact_num', 'Contact Num')</th>
           <th class="dtheader">Address</th>
-          <th class="dtheader text-center">@sortablelink('created_at', 'Created At') <x-sorter /></th>
-          <th class="dtheader text-center">Actions</th>
+          <th class="dtheader">@sortablelink('created_at', 'Created At')</th>
+          <th class="dtheader text-end">Actions</th>
         </tr>
       </thead>
       <tbody id="entitybody">
@@ -31,10 +27,6 @@
           </td>
           <td>{{ $record->company_name? 'Corporate': 'Individual' }}</td>
           <td>{{ $record->entry }}</td>
-          {{-- <td>{{ $record->company_name }}</td>
-          <td>{{ $record->first_name }}</td>
-          <td>{{ $record->middle_name }}</td>
-          <td>{{ $record->last_name }}</td> --}}
           <td>{{ $record->email }}</td>
           <td>{{ $record->tin }}</td>
           <td>{{ $record->contact_num }}</td>
@@ -51,17 +43,25 @@
               <i class="ti ti-address-book"></i>
             </a>
           </td>
-          <td class="text-center">{{ $record->created_at?->diffForHumans() }}</td>
-          <td class="text-center">
+          <td>{{ date('M j, Y h:m A', strtotime($record->created_at)) }}</td>
+          <td class="text-end">
             <span class="text-nowrap">
               @can('update customers')
                 <a class="me-1 update-record update-customerx" data-id="{{ $record->id }}" data-bs-toggle="modal" data-bs-target="#modal-create"><i class="ti ti-edit"></i>
                 </a>
               @endcan
+              @cannot('update customers')
+                <a style="cursor:not-allowed;" class="me-1 update-record update-customerx disabled-tbl-action"><i class="ti ti-edit"></i>
+                </a>
+              @endcannot
               @can('delete customers')
                 <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.customers.destroy', $record->id) }}"><i class="ti ti-trash"></i>
                 </a>
               @endcan
+              @cannot('delete customers')
+                <a style="cursor:not-allowed;" class="disabled-tbl-action"><i class="ti ti-trash"></i>
+                </a>
+              @endcannot
             </span>
           </td>
         </tr>

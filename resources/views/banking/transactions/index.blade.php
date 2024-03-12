@@ -131,15 +131,15 @@
                 <div class="form-floating">
                   <select class="form-select select2" name="year" id="sel_year" aria-label="Select Year">
                     <option>--</option>
-                    <option value="2026" {{ $year == 2026? 'selected':'' }}>2026</option>
-                    <option value="2025" {{ $year == 2025? 'selected':'' }}>2025</option>
-                    <option value="2024" {{ $year == 2024? 'selected':'' }}>2024</option>
-                    <option value="2023" {{ $year == 2023? 'selected':'' }}>2023</option>
-                    <option value="2022" {{ $year == 2022? 'selected':'' }}>2022</option>
-                    <option value="2021" {{ $year == 2021? 'selected':'' }}>2021</option>
-                    <option value="2020" {{ $year == 2020? 'selected':'' }}>2020</option>
-                    <option value="2019" {{ $year == 2019? 'selected':'' }}>2019</option>
-                    <option value="2018" {{ $year == 2018? 'selected':'' }}>2018</option>
+                    <option value="2026" @selected($year == 2026)>2026</option>
+                    <option value="2025" @selected($year == 2025)>2025</option>
+                    <option value="2024" @selected($year == 2024)>2024</option>
+                    <option value="2023" @selected($year == 2023)>2023</option>
+                    <option value="2022" @selected($year == 2022)>2022</option>
+                    <option value="2021" @selected($year == 2021)>2021</option>
+                    <option value="2020" @selected($year == 2020)>2020</option>
+                    <option value="2019" @selected($year == 2019)>2019</option>
+                    <option value="2018" @selected($year == 2018)>2018</option>
                   </select>
                   <label for="sel_year">Year</label>
                 </div>
@@ -255,14 +255,10 @@
                 <div class="dropdown me-1">
                   <a name="perPage" href="#" class="btn dropdown-toggle" data-bs-toggle="dropdown">Per page {{ request('perPage', '20') }}</a>
                   <div class="dropdown-menu">
-                    @php
-                      $addString = str_contains(url()->full(), '?') ? '&perPage=' : '?perPage='
-                    @endphp
-                    {{-- @dd(url()->full() . $addString, $addString); --}}
-                    <a class="dropdown-item" href="{{ url()->full() . $addString }}10" @selected(request('perPage', 20) == 10)>10</a>
-                    <a class="dropdown-item" href="{{ url()->full() . $addString }}20" @selected(request('perPage', 20) == 20)>20</a>
-                    <a class="dropdown-item" href="{{ url()->full() . $addString }}50" @selected(request('perPage', 20) == 50)>50</a>
-                    <a class="dropdown-item" href="{{ url()->full() . $addString }}100" @selected(request('perPage', 20) == 100)>100</a>
+                    <a class="dropdown-item" href="{{ appendQueryParams(['perPage' => '10']) }}" @selected(request('perPage', 20) == 10)>10</a>
+                    <a class="dropdown-item" href="{{ appendQueryParams(['perPage' => '20']) }}" @selected(request('perPage', 20) == 20)>20</a>
+                    <a class="dropdown-item" href="{{ appendQueryParams(['perPage' => '50']) }}" @selected(request('perPage', 20) == 50)>50</a>
+                    <a class="dropdown-item" href="{{ appendQueryParams(['perPage' => '100']) }}" @selected(request('perPage', 20) == 100)>100</a>
                   </div>
                 </div>
                 <button type="button" class="btn btn-outline-primary mx-1" id="filter-btn">

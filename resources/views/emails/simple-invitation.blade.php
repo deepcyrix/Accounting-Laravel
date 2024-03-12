@@ -370,9 +370,11 @@
                                             <tr>
                                                 <td class="col msg-2" align="left">
                                                 <h3>Dear {{ $details->first_name }},</h3>
-                                                <p>You have been invited to Maxima!</p>
-            
-                                                <p>Kindly click the button link below to start setting up your account.</p>
+                                                <p>We're thrilled to introduce you to {{ env('APP_NAME') }} - your new cash flow management tool. Build your financial surplus while gaining valuable insights to your cash flow.</p>
+
+                                                <p>As a valued client, we invite you to be among the first to experience {{ env('APP_NAME') }} in action.</p>
+
+                                                <p>Gain access and start exploring its features by clicking the link below.</p>
                                                 
                                                 <p align="center" style="margin-top:20px; margin-bottom: 30px"><a href="{{ route('invitations.accept', $details->token) }}" class="email-link-btn">Setup your account</a></p>
             

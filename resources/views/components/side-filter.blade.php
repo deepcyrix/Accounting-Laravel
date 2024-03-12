@@ -6,7 +6,7 @@
 <form action="{{ $route }}" method="GET">
   @csrf
     <div class="form-floating mb-3">
-      <input type="text" name="daterange" class="form-control daterange" id="floating-input" autocomplete="off">
+      <input type="text" name="daterange" class="form-control floating-daterange" id="floating-input" autocomplete="off">
       <label for="floating-input">Date</label>
     </div>
     @if($listedStatus ?? null)
@@ -40,3 +40,34 @@
       </button>
     </div>
 </form>
+
+@push('scripts')
+<script type="text/javascript">
+  $(function() {
+    @if(emptyFlag(request()->daterange))
+      momentStart = moment().subtract(3, 'months').endOf('month');
+      momentEnd = moment().endOf('month');
+    @else
+      momentStart = moment('{{ session()->get('startdate') }}').format('MM/DD/YYYY hh:mm:ss');
+      momentEnd = moment('{{ session()->get('enddate') }}').format('MM/DD/YYYY hh:mm:ss');
+    @endif
+    $('.floating-daterange').daterangepicker({
+      ranges: {
+        'Today': [moment(), moment()],
+        'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
+        'Last 7 Days': [moment().subtract(6, 'days'), moment()],
+        'Last 30 Days': [moment().subtract(29, 'days'), moment()],
+        'This Month': [moment().startOf('month'), moment().endOf('month')],
+        'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')]
+      },
+      alwaysShowCalendars: true,
+      startDate: moment(momentStart, "MM/DD/YYYY hh:mm:ss"),
+      endDate: moment(momentEnd, "MM/DD/YYYY hh:mm:ss")
+    },
+    function(start, end, label) {
+      // add functions here to retrieve start and end dates
+    });
+  });
+</script>
+
+@endpush

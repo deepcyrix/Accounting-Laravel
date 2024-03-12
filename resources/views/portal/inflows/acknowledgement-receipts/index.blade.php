@@ -49,6 +49,10 @@
     @include('_partials.info-alert')
   </div>
   @widget('acknowledgement_receipt')
+  @include('_partials.alert-filter', ['allowedQueryParams' => [
+    ['display' => 'Status',      'paramName' => 'status'],
+    ['display' => 'Date Range',  'paramName' => 'daterange']
+  ]])
   <div id="tag_container">
     @include('portal.inflows.acknowledgement-receipts.table')
   </div>

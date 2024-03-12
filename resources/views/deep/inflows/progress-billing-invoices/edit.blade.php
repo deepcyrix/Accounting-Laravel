@@ -159,7 +159,7 @@
                     <td>
                       <div class="input-group">
                         <span class="input-group-text" style="height: 36px; background-color: transparent;">
-                          &#8369;
+                          {{ getCurrencySymbol() }}
                         </span>
                         <input type="number" data-bind='value: $root.projectAmt()' class="form-control money-format input-right-radius" pattern="^\$\d{1,3}(,\d{3})*(\.\d+)?$" data-type='currency' placeholder="Project Amount" value="0.00" step="0.1" readonly>
                       </div>
@@ -169,7 +169,7 @@
                       {{-- <div class="input-group">
                         <div class="input-group">
                           <span class="input-group-text" style="height: 36px; background-color: transparent;">
-                            &#8369;
+                            {{ getCurrencySymbol() }}
                           </span>
                           <input type="number" data-bind='value: $root.projectAmt()' class="form-control @error('unit_cost') is-invalid @enderror" placeholder="Unit Cost" value="0.00" step="0.1" readonly>
                           <span class="m-1">x</span>
@@ -209,7 +209,7 @@
                     <td>
                       <div class="input-group">
                         <span class="input-group-text" style="height: 36px; background-color: transparent;">
-                          &#8369;
+                          {{ getCurrencySymbol() }}
                         </span>
                         <input type="text" data-bind='value: unit_cost, valueUpdate: "afterkeydown"' data-type='currency' class="form-control money-format unitcost input-right-radius" placeholder="Unit Cost" value="0.00" step="0.1" readonly>
                         @include('_partials.validation', [

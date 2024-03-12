@@ -1,26 +1,51 @@
-<div class="table-responsive ">
+<style>
+  .table-scroll {
+    position: relative;
+    width:100%;
+    z-index: 1;
+    overflow: auto;
+    max-height: 88vh;
+  }
+  .table-scroll table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    white-space: nowrap;
+  }
+  th:nth-child(1),
+  td:nth-child(1) {
+    position: -webkit-sticky;
+    position: sticky;
+    left: 0;
+    z-index: 10;
+    border-right: 0px solid #ccd6e6;
+    color: #2487c8;
+    font-weight: normal;
+    background: white;
+    box-shadow: rgba(17, 17, 26, 0.1) 1px 0px 5px;
+    padding-right: 2em;
+  }
+</style>
+<div class="table-scroll ">
   <table id="dt-fund-trans" class="table table-responsive card-table table-vcenter text-nowrap datatable zero-configuration hover" style="width:100%">
     <thead>
       <tr>
-        <th id="checksort-rem" class="w-1" style="background: #fff; color: #206bc4;">
-          <input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all record">
-        </th>
-        <th style="background: #fff; color: #206bc4;">@sortablelink('code', 'Fund Code') <x-sorter /></th>
-        <th style="background: #fff; color: #206bc4;">@sortablelink('date', 'Trans Date') <x-sorter /></th>
-        <th style="background: #fff; color: #206bc4;">@sortablelink('desc', 'Description') <x-sorter /></th>
-        <th style="background: #fff; color: #206bc4;">@sortablelink('withdrawal', 'Expenses')<x-sorter /></th>
-        <th style="background: #fff; color: #206bc4;">@sortablelink('deposit', 'Replenishment') <x-sorter /></th>
-        <th style="background: #fff; color: #206bc4;">@sortablelink('balance') <x-sorter /></th>
+        <th style="background: #fff; color: #206bc4;"><input class="form-check-input my-0 align-middle checkAll" style="margin-right: 15px" type="checkbox" aria-label="Select all record">@sortablelink('code', 'Fund Code')</th>
+        <th style="background: #fff; color: #206bc4;">@sortablelink('date', 'Trans Date')</th>
+        <th style="background: #fff; color: #206bc4;">@sortablelink('desc', 'Description')</th>
+        <th style="background: #fff; color: #206bc4;" class="text-end">@sortablelink('withdrawal', 'Expenses')</th>
+        <th style="background: #fff; color: #206bc4;" class="text-end">@sortablelink('deposit', 'Replenishment')</th>
+        <th style="background: #fff; color: #206bc4;" class="text-end">@sortablelink('balance')</th>
         <th style="background: #fff; color: #206bc4;" class="text-end">Variance</th>
-        <th style="background: #fff; color: #206bc4;">@sortablelink('remarks') <x-sorter /></th>
-        <th style="background: #fff; color: #206bc4;">@sortablelink('reference', 'Reference ID') <x-sorter /></th>
+        <th style="background: #fff; color: #206bc4;">@sortablelink('remarks')</th>
+        <th style="background: #fff; color: #206bc4;">@sortablelink('reference', 'Reference ID')</th>
         <th style="background: #fff; color: #206bc4;">Source <br/ >Docs</th>
-        <th style="background: #fff; color: #206bc4;">@sortablelink('vat_input', 'VAT Input') <x-sorter /></th>
-        <th style="background: #fff; color: #206bc4;">@sortablelink('vat_output', 'VAT Output') <x-sorter /></th>
+        <th style="background: #fff; color: #206bc4;">@sortablelink('vat_input', 'VAT Input')</th>
+        <th style="background: #fff; color: #206bc4;">@sortablelink('vat_output', 'VAT Output')</th>
         {{-- <th style="background: #fff; color: #206bc4;">Tags</th> --}}
-        <th style="background: #fff; color: #206bc4;">@sortablelink('created_at', 'Created At') <x-sorter /></th>
+        <th style="background: #fff; color: #206bc4;">@sortablelink('created_at', 'Created At')</th>
         <th style="background: #fff; color: #206bc4;">Created By</th>
-        <th style="background: #fff; color: #206bc4;">Actions</th>
+        <th style="background: #fff; color: #206bc4;" class="text-end">Actions</th>
       </tr>
     </thead>
     <tbody id="entitybody">
@@ -36,7 +61,7 @@
             @else
             <label id="upload-bs" class="ms-auto">
               <input id="input-upload-bs" type="file" style="display:none" />
-              <a data-id="{{ $items->first()->fund_account_id }}" data-group="{{ $date }}" data-bs-toggle="modal" href="#uploadFile" role="button" class="text-muted" id="uploadfund">
+              <a data-id="{{ $items->first()->fund_account_id }}" data-group="{{ $date }}" data-bs-toggle="modal" href="#uploadFile" role="button" class="disabled-tbl-action" id="uploadfund">
                 <i class="ti ti-upload"></i>  Upload Fund Statement
               </a>
             </label>
@@ -60,16 +85,14 @@
         @foreach ($items as $item)
           <tr>
             <td>
-              <input type="checkbox" class="dt-checkboxes form-check-input" value="{{ $item->id }}">
-            </td>
-            <td>
+              <input type="checkbox" class="dt-checkboxes form-check-input my-0" style="margin-right: 12px" value="{{ $item->id }}">
               <a href="#">{{ $item->code }}</a>
             </td>
             <td>{{ date('Y-m-d', strtotime($item->date)) }}</td>
             <td>{{ $item->desc }}</td>
-            <td>{{ $item->withdrawal }}</td>
-            <td>{{ $item->deposit }}</td>
-            <td >{{ $item->balance }}</td>
+            <td class="text-end">{{ format2Dec($item->withdrawal) }}</td>
+            <td class="text-end">{{ format2Dec($item->deposit) }}</td>
+            <td class="text-end">{{ format2Dec($item->balance) }}</td>
             @php
               $cbalance = $item->previousBalance - $item->withdrawal + $item->deposit;
               $variance = $item->balance - $cbalance;
@@ -88,41 +111,35 @@
             @endif
             <td>{{ $item->vat_input }}</td>
             <td>{{ $item->vat_output }}</td>
-            <td>{{ $item->created_at?->diffForHumans() }}</td>
+            <td>{{ date('M j, Y h:m A', strtotime($item->created_at)) }}</td>
             <td>{{ $item->creator_id == auser()->id ? 'You' : $item->creator?->full_name }}</td>
-            <td>
-              @can('update fund-transactions')
+            <td class="text-end">
+                @can('update fund-transactions')
                 <span class="text-nowrap"><a class="me-1 edit-record" data-bs-toggle="modal" data-bs-target="#addFundTrans"
                 data-id="{{ encrypt($item->code) }}"><i class="ti ti-edit"></i></a>
                 </span>
                 @endcan
+                @cannot('update fund-transactions')
+                <span style="cursor:not-allowed;" class="text-nowrap disabled-tbl-action"><a><i class="ti ti-edit"></i></a>
+                </span>
+                @endcannot
                 @can('delete fund-transactions')
                 <a class="delete-record me-1" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route(userside().'.fund-transactions.destroy', $item->id) }}">
                   <i class="ti ti-trash"></i>
                 </a>
                 @endcan
-                <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
-                  <i class="ti ti-dots-vertical"></i>
+                @cannot('delete fund-transactions')
+                <a style="cursor:not-allowed;" class="delete-record me-1 disabled-tbl-action">
+                  <i class="ti ti-trash"></i>
                 </a>
-                <ul class="dropdown-menu dropdown-menu-end">
-                  <li><a class="dropdown-item" href=""><i class="ti ti-eye me-1"></i>View Details</a></li>
-                  <li class="mt-0 mb-0">
-                    <hr class="dropdown-divider">
-                  </li>
-                  <li><a class="dropdown-item" href="javascript:void(0);"><i class="ti ti-file-symlink me-1"></i>View PRF</a></li>
-                  <li><a class="dropdown-item" href="javascript:void(0);"><i class="ti ti-file-report me-1"></i>View Liquidation</a></li>
-                  <li>
-                    <hr class="dropdown-divider">
-                  </li>
-                  <li><a class="dropdown-item" href="javascript:void(0);">Separated link</a></li>
-                </ul>
+                @endcannot
             </td>
           </tr>
         @endforeach
       </tr>
       @empty
       <tr>
-        <td colspan="13" class="text-center">
+        <td colspan="16" class="text-center">
           @include('_partials.empty-with-add')
         </td>
       </tr>

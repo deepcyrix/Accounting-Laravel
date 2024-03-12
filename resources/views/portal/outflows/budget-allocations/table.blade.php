@@ -1,30 +1,57 @@
+<style>
+  .table-scroll {
+    position: relative;
+    width:100%;
+    z-index: 1;
+    overflow: auto;
+    max-height: 88vh;
+  }
+  .table-scroll table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    white-space: nowrap;
+  }
+  th:nth-child(1),
+  td:nth-child(1) {
+    position: -webkit-sticky;
+    position: sticky;
+    left: 0;
+    z-index: 10;
+    border-right: 0px solid #ccd6e6;
+    color: #2487c8;
+    font-weight: normal;
+    background: white;
+    box-shadow: rgba(17, 17, 26, 0.1) 1px 0px 5px;
+    padding-right: 2em;
+  }
+</style>
 <div class="card">
-  <div class="table-responsive">
-    <table class="table card-table table-vcenter text-nowrap datatable">
+  <div class="table-scroll">
+    <table class="table card-table table-responsive table-vcenter text-nowrap datatable">
       <thead>
         <tr>
-          <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
-          <th class="dtheader">@sortablelink('code','BAID')<x-sorter/></th>
+          <th class="dtheader"><input class="form-check-input align-middle checkAll my-0" style="margin-right: 15px" type="checkbox" aria-label="Select all records">@sortablelink('code','BAID')</th>
           <th class="dtheader">@sortablelink('project_id','Project')</th>
-          <th class="dtheader">@sortablelink('status','Status')<x-sorter/></th>
-          <th class="dtheader">@sortablelink('requestor','Requested By')<x-sorter/></th>
-          <th class="dtheader">@sortablelink('purpose','Purpose')<x-sorter/></th>
-          <th class="dtheader">@sortablelink('frequency')<x-sorter/></th>
-          <th class="dtheader">@sortablelink('approx_date','Approximate Date')<x-sorter/></th>
+          <th class="dtheader">@sortablelink('status','Status')</th>
+          <th class="dtheader">@sortablelink('requestor','Requested By')</th>
+          <th class="dtheader">@sortablelink('purpose','Purpose')</th>
+          <th class="dtheader">@sortablelink('frequency')</th>
+          <th class="dtheader">@sortablelink('approx_date','Approximate Date')</th>
           <th class="dtheader text-center">Applicable Period</th>
-          <th class="dtheader">@sortablelink('request_date','Request Date')<x-sorter/></th>
-          <th class="dtheader">@sortablelink('total_amt','Total Breakdown (PHP)')<x-sorter/></th>
-          <th class="dtheader text-center">Created At</th>
-          <th class="dtheader text-center">Created By</th>
-          <th class="dtheader text-center">Actions</th>
+          <th class="dtheader">@sortablelink('request_date','Request Date')</th>
+          <th class="dtheader text-end">@sortablelink('currency')</th>
+          <th class="dtheader">@sortablelink('total_amt','Total Breakdown')</th>
+          <th class="dtheader">Created At</th>
+          <th class="dtheader">Created By</th>
+          <th class="dtheader text-end">Actions</th>
         </tr>
       </thead>
       <tbody id="entitybody">
         @forelse ($allocations as $record)
         <tr>
-          <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $record->id }}">
-          </td>
           <td class="text-primary">
+            <input class="form-check-input align-middle my-0" style="margin-right: 12px" type="checkbox" aria-label="Select row" value="{{ $record->id }}">
             @if($record->deleted_at)
             {{ $record->code }}
             @else
@@ -72,27 +99,47 @@
           <td>
             {{ date('M d, Y', strtotime($record->request_date)) }}
           </td>
+          <td style="max-width: 50px;" class="text-end">
+            {{ $item->moneyable?->iso_code ?? 'PHP' }}
+          </td>
           <td class="text-end">
             {{ accting_format($record->total_amt) }}
           </td>
-          <td class="text-center">{{ $record->created_at?->diffForHumans() }}</td>
-          <td class="text-center">
+          <td>{{ date('M j, Y h:m A', strtotime($record->created_at)) }}</td>
+          <td>
             {{ $record->creator_id == auser()->id? 'You': $record->creator?->full_name }}
           </td>
-          <td class="text-center">
+          <td class="text-end">
             @if(!$record->deleted_at)
             <!-- Start of Index Actions -->
             <span class="text-nowrap">
               @if($record->status == 'draft')
-              @can('update budget-allocations')
-              <a class="me-1 update-record" href="{{ route('portal.budget-allocations.edit', ['id' => encrypt($record->code), 'type' => $record->frequency]) }}"><i class="ti ti-edit"></i>
-              </a>
-              @endcan
+                @can('update budget-allocations')
+                <a class="me-1 update-record" href="{{ route('portal.budget-allocations.edit', ['id' => encrypt($record->code), 'type' => $record->frequency]) }}"><i class="ti ti-edit"></i>
+                </a>
+                @endcan
+                @cannot('update budget-allocations')
+                <a style="cursor:not-allowed;" class="me-1 update-record disabled-tbl-action"><i class="ti ti-edit"></i>
+                </a>
+                @endcannot
+              @else
+                @can('update budget-allocations')
+                <a style="cursor:not-allowed;" class="me-1 update-record disabled-tbl-action"><i class="ti ti-edit"></i>
+                </a>
+                @endcan
+                @cannot('update budget-allocations')
+                <a style="cursor:not-allowed;" class="me-1 update-record disabled-tbl-action"><i class="ti ti-edit"></i>
+                </a>
+                @endcannot
               @endif
               @can('delete budget-allocations')
               <a class="delete-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.budget-allocations.destroy', $record->id) }}"><i class="ti ti-trash"></i>
               </a>
               @endcan
+              @cannot('delete budget-allocations')
+              <a style="cursor:not-allowed;" class="delete-record disabled-tbl-action" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.budget-allocations.destroy', $record->id) }}"><i class="ti ti-trash"></i>
+              </a>
+              @endcannot
             </span>
             @can('view budget-allocations')
             <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
@@ -106,6 +153,11 @@
               </li>
             </ul>
             @endcan
+            @cannot('view budget-allocations')
+            <a style="cursor:not-allowed;" class="px-0 py-2 disabled-tbl-action">
+              <i class="ti ti-dots-vertical"></i>
+            </a>
+            @endcannot
             <!-- End of Index Actions -->
             @else
             <!--Start of Archive Actions -->
@@ -118,6 +170,11 @@
                 <i class="ti ti-trash icon"></i>
               </a>
               @endcan
+              @cannot('restore budget-allocations')
+              <a style="cursor:not-allowed;" class="me-1 delete-record disabled-tbl-action">
+                <i class="ti ti-trash icon"></i>
+              </a>
+              @endcannot
               @can('permanent-delete budget-allocations')
               <a class="me-1 restore-record" href="javascript:void(0);"
                 data-url="{{ route('portal.budget-allocations.restore', $record->id) }}"
@@ -126,6 +183,11 @@
                 <i class="ti ti-repeat icon"></i>
               </a>
               @endcan
+              @cannot('permanent-delete budget-allocations')
+              <a style="cursor:not-allowed;" class="me-1 restore-record disabled-tbl-action">
+                <i class="ti ti-repeat icon"></i>
+              </a>
+              @endcannot
             </span>
             <!--End of Archive Actions -->
             @endif

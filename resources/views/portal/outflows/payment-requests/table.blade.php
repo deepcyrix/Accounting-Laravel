@@ -1,29 +1,56 @@
+<style>
+  .table-scroll {
+    position: relative;
+    width:100%;
+    z-index: 1;
+    overflow: auto;
+    max-height: 88vh;
+  }
+  .table-scroll table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    white-space: nowrap;
+  }
+  th:nth-child(1),
+  td:nth-child(1) {
+    position: -webkit-sticky;
+    position: sticky;
+    left: 0;
+    z-index: 10;
+    border-right: 0px solid #ccd6e6;
+    color: #2487c8;
+    font-weight: normal;
+    background: white;
+    box-shadow: rgba(17, 17, 26, 0.1) 1px 0px 5px;
+    padding-right: 2em;
+  }
+</style>
 <div class="card">
-  <div class="table-responsive">
-    <table class="table card-table table-vcenter text-nowrap datatable">
+  <div class="table-scroll">
+    <table class="table card-table table-responsive table-vcenter text-nowrap datatable">
       <thead>
         <tr>
-          <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
-          <th class="dtheader">@sortablelink('code', 'PRID')<x-sorter /></th>
+          <th class="dtheader"><input class="form-check-input align-middle checkAll my-0" style="margin-right: 15px" type="checkbox" aria-label="Select all records">@sortablelink('code', 'PRID')</th>
           <th class="dtheader">Status</th>
-          <th class="dtheader">@sortablelink('requestor', 'Requested By') <x-sorter /></th>
-          <th class="dtheader">@sortablelink('type', 'Type') <x-sorter /></th>
-          <th class="dtheader">@sortablelink('mop', 'MOP') <x-sorter /></th>
-          <th class="dtheader">@sortablelink('purpose', 'Purpose') <x-sorter /></th>
-          <th class="dtheader">@sortablelink('req_payment_date', 'Needed Date') <x-sorter /></th>
-          <th class="dtheader">@sortablelink('total_amt', 'Total Breakdown')<x-sorter /></th>
+          <th class="dtheader">@sortablelink('requestor', 'Requested By')</th>
+          <th class="dtheader">@sortablelink('type', 'Type')</th>
+          <th class="dtheader">@sortablelink('mop', 'MOP')</th>
+          <th class="dtheader">@sortablelink('purpose', 'Purpose')</th>
+          <th class="dtheader">@sortablelink('req_payment_date', 'Needed Date')</th>
+          <th class="dtheader text-end">@sortablelink('currency')</th>
+          <th class="dtheader text-end">@sortablelink('total_amt', 'Total Amount')</th>
           <th class="dtheader">Project</th>
-          <th class="dtheader text-center">@sortablelink('created_at', 'Created At')<x-sorter /></th>
-          <th class="dtheader text-center">@sortablelink('creator_id', 'Created By')<x-sorter /></th>
-          <th class="dtheader text-center">Actions</th>
+          <th class="dtheader">@sortablelink('created_at', 'Created At')</th>
+          <th class="dtheader">@sortablelink('creator_id', 'Created By')</th>
+          <th class="dtheader text-end">Actions</th>
         </tr>
       </thead>
       <tbody id="entitybody">
         @forelse ($paymentRequests as $pr)
         <tr>
-          <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $pr->id }}">
-          </td>
           <td class="text-primary">
+            <input class="form-check-input align-middle my-0" style="margin-right: 12px" type="checkbox" aria-label="Select row" value="{{ $pr->id }}">
             @if($pr->deleted_at)
             {{ $pr->code }}
             @else
@@ -105,17 +132,20 @@
           <td>
             {{ date('M d, Y', strtotime($pr->req_payment_date)) }}
           </td>
+          <td style="max-width: 50px;" class="text-end">
+            {{ $pr->moneyable?->iso_code ?? 'PHP' }}
+          </td>
           <td class="text-end">
             {{ accting_format($pr->total_amt) }}
           </td>
           <td>
             {{ $pr->project?->name }}
           </td>
-          <td class="text-center">{{ $pr->created_at?->diffForHumans() }}</td>
-          <td class="text-center">
+          <td>{{ date('M j, Y h:m A', strtotime($pr->created_at)) }}</td>
+          <td>
             {{ $pr->creator_id == auser()->id? 'You': $pr->creator?->full_name }}
           </td>
-          <td class="text-center">
+          <td class="text-end">
             @if(!$pr->deleted_at)
               <span class="text-nowrap">
                 @if($pr->status == 'Draft')
@@ -123,11 +153,28 @@
                   <a class="me-1 update-record" href="{{ route('portal.payment-requests.edit', encrypt($pr->code)) }}" ><i class="ti ti-edit"></i>
                   </a>
                   @endcan
+                  @cannot('update payment-requests')
+                  <a style="cursor:not-allowed;" class="me-1 update-record disabled-tbl-action"><i class="ti ti-edit"></i>
+                  </a>
+                  @endcannot
+                @else
+                  @can('update payment-requests')
+                    <a style="cursor:not-allowed;" class="me-1 update-record disabled-tbl-action"><i class="ti ti-edit"></i>
+                    </a>
+                  @endcan
+                  @cannot('update payment-requests')
+                    <a style="cursor:not-allowed;" class="me-1 update-record disabled-tbl-action"><i class="ti ti-edit"></i>
+                    </a>
+                  @endcannot
                 @endif
                 @can('delete payment-requests')
                 <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.payment-requests.destroy', $pr->id) }}"><i class="ti ti-trash"></i>
                 </a>
                 @endcan
+                @cannot('delete payment-requests')
+                <a style="cursor:not-allowed;" class="disabled-tbl-action"><i class="ti ti-trash"></i>
+                </a>
+                @endcannot
               </span>
               @can('list payment-requests')
               <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
@@ -141,6 +188,11 @@
                 </li>
               </ul>
               @endcan
+              @cannot('list payment-requests')
+              <a style="cursor:not-allowed;" class="px-0 py-2 disabled-tbl-action">
+                <i class="ti ti-dots-vertical"></i>
+              </a>
+              @endcannot
               @else
               <span class="text-nowrap">
                 @can('restore payment-requests')
@@ -151,6 +203,11 @@
                   <i class="ti ti-repeat"></i>
                 </a>
                 @endcan
+                @cannot('restore payment-requests')
+                <a style="cursor:not-allowed;"  class="me-1 restore-record">
+                  <i class="ti ti-repeat"></i>
+                </a>
+                @endcannot
                 @can('permanent-delete payment-requests')
                 <a class="me-1 delete-record" href="javascript:void(0);"
                   data-url="{{ route('portal.payment-requests.forceDelete', $pr->id) }}"
@@ -159,6 +216,11 @@
                   <i class="ti ti-trash"></i>
                 </a>
                 @endcan
+                @cannot('permanent-delete payment-requests')
+                <a style="cursor:not-allowed;" class="me-1 delete-record disabled-tbl-action">
+                  <i class="ti ti-trash"></i>
+                </a>
+                @endcannot
               </span>
             @endif
           </td>

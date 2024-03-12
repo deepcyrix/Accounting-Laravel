@@ -39,7 +39,7 @@
 <div class="container-fluid px-4">
   <div class="row">
     <div class="col-md-12 col-lg-9">
-      <div id="ack-report-preview" class="card border-0 mb-3">
+      <div id="ack-report-preview" class="card border-0 mb-3" >
         <div class="card-body" id="form-printable">
           @include('_partials.displays.org-info', ['organization' => $organization])
           <section id="doc-header" class="text-center pb-3">
@@ -48,7 +48,7 @@
           </section>
           <div id="ack-rep-body">
             <section id="ar-content" class="mt-3">
-              <p>Received from <strong>{{ $receipt->received_from }}</strong> the total amount of <strong>{{ wordify($receipt->amount) }} ({{ monefy($receipt->amount) }})</strong> Philippine Currency ({{ $receipt->bank->alias ?? '' }} {{ $receipt->branch ?? '' }} #{{ $receipt->reference }}) received on {{ date('M d, Y', strtotime($receipt->received_date)) }} <strong><u>{{ $receipt->terms ? 'representing the payment of '. $receipt->terms : '' }}</u></strong> <u>{{ $receipt->purpose ? ' for '.$receipt->purpose . '.': '' }}</u></p>
+              <p>Received from <strong>{{ $receipt->received_from }}</strong> the total amount of <strong>{{ wordify($receipt->amount) }} ({{ monefy($receipt->amount, getDocSymbol($receipt)) }})</strong> Philippine Currency ({{ $receipt->bank->alias ?? '' }} {{ $receipt->branch ?? '' }} #{{ $receipt->reference }}) received on {{ date('M d, Y', strtotime($receipt->received_date)) }} <strong><u>{{ $receipt->terms ? 'representing the payment of '. $receipt->terms : '' }}</u></strong> <u>{{ $receipt->purpose ? ' for '.$receipt->purpose . '.': '' }}</u></p>
             </section>
 
             <section id="ar-receiver" class="pt-3">
@@ -65,14 +65,14 @@
               Date Received: <span id="ack-date-received" class="fw-bold">{{ date('M d, Y', strtotime($receipt->received_date)) }}</span>
             </section>
           </div>
-
           <section id="ack-footer">
             <p class="pt-2"> Note: This Acknowledgement Receipt can be used as proof of payment. This document is not valid for claim of Input Taxes.</p>
           </section>
+          <div class="row d-flex justify-content-center text-center px-1">
+            @include('_partials.signatories.show-page', ['entry' => $receipt])
+          </div>
         </div>
-        <div class="row d-flex justify-content-center text-center px-3">
-          @include('_partials.signatories.show-page', ['entry' => $receipt])
-        </div>
+
       </div>
     </div>
     <div class="col-md-12 col-lg-3">

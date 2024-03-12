@@ -42,7 +42,7 @@
             {{ $feedback->reason }}
           </td>
           <td>
-            {{ $feedback->created_at->diffForHumans() }}
+            {{ date('M j, Y h:m A', strtotime($feedback->created_at)) }}
           </td>
         </tr>
         @empty

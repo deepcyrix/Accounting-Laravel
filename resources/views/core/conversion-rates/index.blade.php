@@ -42,6 +42,44 @@
       @csrf
       @method('PATCH')
       <div class="row">
+        <div class="form-group mb-3">
+          <div class="form-label required">Base Currency</div>
+          <select class="form-select" name="base_currency_id" id="base_currency_id" required>
+            <option selected disabled>Select Base Currency</option>
+            @foreach ($currencies as $currency)
+              @php
+                $selectedBase = auser()->organization?->currency_id == $currency->id
+                  ?? $currency->id == old('currency_id')
+                  ?? $currency->id == 111 //PHP
+              @endphp
+              <option value="{{ $currency->id }}" {{ $selectedBase? 'selected':'' }}>
+                {{ $currency->iso_code }} {{ $currency->name }}
+              </option>
+            @endforeach
+          </select>
+          @include('_partials.validation', [
+            'invalid' => 'Select Base Currency'
+          ])
+        </div>
+        <div class="form-group mb-3">
+          <div class="form-label">Target Currency</div>
+          <select class="form-select" name="target_currency_id" required id="target_currency_id">
+            <option selected disabled>Select Target Currency</option>
+            @foreach ($currencies as $currency)
+              @php
+                $selectedTarget = auser()->organization?->other_currency_id == $currency->id
+                  ?? $currency->id == old('other_currency_id')
+                  ?? $currency->id == 147 //USD
+              @endphp
+              <option value="{{ $currency->id }}" {{ $selectedTarget? 'selected':'' }}>
+                {{ $currency->iso_code }} {{ $currency->name }}
+              </option>
+            @endforeach
+          </select>
+          @include('_partials.validation', [
+            'invalid' => 'Select Target Currency'
+          ])
+        </div>
         <div class="mb-3">
           <label class="form-label required">Conversion Date</label>
           <input type="date" id="conversion_date" class="form-control" name="date" value="{{ date('Y-m-d') }}">
@@ -71,7 +109,7 @@
     </div>
     <div class="offcanvas-footer">
       <button id="form-submit-btn" class="btn btn-primary float-end" type="submit">
-        SAVE
+        Save
       </button>
     </div>
   </form>
@@ -94,6 +132,18 @@
 @include('_partials.modals.batch-delete-js')
 @include('_partials.modals.delete-js')
 @include('_partials.amount-masking-js')
+<script type="text/javascript">
+  $("#base_currency_id").select2({
+    dropdownAutoWidth: true,
+    width: '100%',
+    placeholder: "Select base currency",
+  });
+  $("#target_currency_id").select2({
+    dropdownAutoWidth: true,
+    width: '100%',
+    placeholder: "Select target currency",
+  });
+</script>
 <script>
   $(document).on('click', '.store-record', function () {
     var url = route('core.conversion-rates.store');

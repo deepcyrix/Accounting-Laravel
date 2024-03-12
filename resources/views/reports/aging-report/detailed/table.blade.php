@@ -3,11 +3,11 @@
     <table class="table card-table table-vcenter text-nowrap datatable">
       <thead>
         <tr>
-          <th class="dtheader">@sortablelink('code','INVID')<x-sorter/></th>
-          <th class="dtheader text-start">@sortablelink('inv_date', 'Invoice Date')<x-sorter/></th>
-          <th class="dtheader">@sortablelink('customer_id','Customer')<x-sorter/></th>
-          <th class="dtheader text-end">Gross Amount<x-sorter/></th>
-          <th class="dtheader text-end">@sortablelink('due_date', 'Due Date')<x-sorter/></th>
+          <th class="dtheader">@sortablelink('code','INVID')</th>
+          <th class="dtheader text-start">@sortablelink('inv_date', 'Invoice Date')</th>
+          <th class="dtheader">@sortablelink('customer_id','Customer')</th>
+          <th class="dtheader text-end">Gross Amount</th>
+          <th class="dtheader text-end">@sortablelink('due_date', 'Due Date')</th>
           <th class="dtheader text-end">Outstanding Amount</th>
           <th class="dtheader text-center">Days Outstanding</th>
           <th class="dtheader ar-item text-end">Current</th>
@@ -47,7 +47,7 @@
           <td class="text-end">{{ $overdue60 ? numReport($amount) : '' }}</td>
           <td class="text-end">{{ $overdue90 ? numReport($amount) : '' }}</td>
           <td id="grand-total" class="text-end">
-            <div class="ar-total-amt">{{ monefy($amount) }}</div>
+            <div class="ar-total-amt">{{ monefy($amount, getCurrencySymbol()) }}</div>
             <div class="text-primary fs-6">{{ $amount > 0 ? number_format(($amount / $unpaid_amount) * 100, 2) : 0 }}%</div>
           </td>
         </tr>
@@ -65,14 +65,14 @@
               <span class="pe-4">Total</span>
           </td>
           <td class="ar-total">
-            <div class="ar-total-amt mb-3">{{ monefy($gross_amount) }}</div>
+            <div class="ar-total-amt mb-3">{{ monefy($gross_amount, getCurrencySymbol()) }}</div>
           </td>
           <td></td>
           @php
             $percentage = $unpaid_amount > 0 ? number_format(($unpaid_amount / $unpaid_amount) * 100, 2) : 0;
           @endphp
           <td class="ar-total">
-            <div class="ar-total-amt">{{ monefy($unpaid_amount) }}</div>
+            <div class="ar-total-amt">{{ monefy($unpaid_amount, getCurrencySymbol()) }}</div>
             <div class="text-primary fs-6">
               {{ $percentage }}%
             </div>
@@ -80,7 +80,7 @@
           <td></td>
           @foreach([$current, $less_thirty, $thirty_sixty, $sixty_ninety, $more_ninety] as $amount)
             <td class="ar-total">
-              <div class="ar-total-amt">{{ monefy($amount) }}</div>
+              <div class="ar-total-amt">{{ monefy($amount, getCurrencySymbol()) }}</div>
               <div class="text-primary fs-6">
                 {{ $unpaid_amount > 0 ? number_format(($amount / $unpaid_amount) * 100, 2) : 0; }}%
               </div>
@@ -88,7 +88,7 @@
           @endforeach
           <td id="grand-total" class="ar-total">
             <div class="ar-total-amt last">
-              {{ monefy($unpaid_amount) }}
+              {{ monefy($unpaid_amount, getCurrencySymbol()) }}
             </div>
             <div class="text-primary last fs-6">
               {{ $percentage }}%

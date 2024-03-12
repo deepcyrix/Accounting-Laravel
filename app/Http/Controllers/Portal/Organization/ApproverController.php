@@ -32,6 +32,10 @@ class ApproverController extends MasterListController
 
             DB::commit();
 
+            if ($request->ajax()) {
+                return response()->json(['message' => 'Added approver successfully', 201]);
+            }
+
             return redirect()
                 ->route('portal.master-lists.approvers')
                 ->withSuccess('Approver saved successfully!');

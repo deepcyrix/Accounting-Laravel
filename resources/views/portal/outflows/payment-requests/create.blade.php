@@ -217,10 +217,10 @@
                                         </div>
                                         <div class="input-group">
                                           <span class="input-group-text" style="height: 36px; background-color: transparent;">
-                                            &#8369;
+                                            {{ getCurrencySymbol() }}
                                           </span>
-                                          <input class="maskedInput form-control expense_item_amt @error('expense_item_amt') is-invalid @enderror input-right-radius" data-hidden-input="prfAmt" placeholder="Amount" step="0.01" required oninput="checkZero(this)" />
-                                          <input type="hidden"  class="prfAmt" id="prfAmt" name="expense_item_amt" required/>
+                                          <input class="maskedInput form-control expense_item_amt @error('expense_item_amt') is-invalid @enderror input-right-radius" data-hidden-input="expenseItemAmt" placeholder="Amount" step="0.01" required oninput="checkZero(this)" />
+                                          <input type="hidden"  class="expenseItemAmt" id="expenseItemAmt" name="expense_item_amt" required/>
                                           @include('_partials.validation', [
                                             'invalid' => 'enter expense item amount',
                                           ])
@@ -262,8 +262,8 @@
                             <td class="col-2 trstrong p-1" id="atc_conf">
                               <div class="row">
                                 <div class="col-4 mx-0 m-1">
-                                  <input type="radio" class="cb-custom me-1" id="birform_yes" name="with_form" value="1" required><label for="yes" class="me-1">Yes</label>
-                                  <input type="radio" class="cb-custom me-1" id="birform_no" name="with_form" value="0" checked required><label for="no" class="me-4">No</label>
+                                  <input type="radio" class="cb-custom me-1" id="birform_yes" name="with_form" value="0" required><label for="yes" class="me-1">Yes</label>
+                                  <input type="radio" class="cb-custom me-1" id="birform_no" name="with_form" value="1" checked required><label for="no" class="me-4">No</label>
                                 </div>
                                 <div class="col-8 p-0">
                                   <div class="form-group row">
@@ -393,7 +393,7 @@
         case "{{ $ca->id }}":
           $('#requestor_readonly_span').text("{{ $ca->requestor }}");
           $('#purpose_readonly_span').text("{{ $ca->purpose }}");
-          $('#budget-total-amt-double').text("{{ monefy($ca->budget_amt) }}");
+          $('#budget-total-amt-double').text("{{ monefy($ca->budget_amt, getDocSymbol($ca)) }}");
 
           var mapLiquidations = {!! $ca->liquidations->toJson() !!};
           var msx = '';
@@ -416,7 +416,7 @@
           $('#project_readonly_span').html("{{ $pca->project?->name }}/<strong>{{ $organization->name }}</strong>");
           $('#requestor_readonly_span').text("{{ $pca->requestor }}");
           $('#purpose_readonly_span').text("{{ $pca->purpose }}");
-          $('#budget-total-amt-double').text("{{ monefy($pca->budget_amt) }}");
+          $('#budget-total-amt-double').text("{{ monefy($pca->budget_amt, getDocSymbol($pca)) }}");
 
           var mapLiquidations = {!! $pca->liquidations->toJson() !!};
           var msx = '';
@@ -445,7 +445,7 @@
       $('#taxcode-selector').trigger('change');
     }
   });
-  $("#atc_conf input:radio:first").prop("checked", true).trigger("click");
+  $("#atc_conf input:radio:last").prop("checked", true).trigger("click");
 
 </script>
 <script type="text/javascript">
@@ -542,7 +542,7 @@
     repeater.on("change", ".expense_item_amt", function () {
       var total = 0;
 
-      repeater.find(".prfAmt").each(function () {
+      repeater.find(".expenseItemAmt").each(function () {
           if (!isNaN(this.value) && this.value.length != 0) {
             total += parseFloat(this.value);
           }

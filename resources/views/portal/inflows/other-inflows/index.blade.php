@@ -46,6 +46,10 @@
     @include('_partials.info-alert')
   </div>
   @widget('other_inflow')
+  @include('_partials.alert-filter', ['allowedQueryParams' => [
+    ['display' => 'Status',      'paramName' => 'status'],
+    ['display' => 'Date Range',  'paramName' => 'daterange']
+  ]])
   <div id="tag_container">
     @include('portal.inflows.other-inflows.table')
   </div>
@@ -64,24 +68,7 @@
       <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
   </div>
   <div class="offcanvas-body">
-      <form action="{{ route('portal.other-inflows.index') }}" method="GET">
-        @csrf
-        <div class="form-floating mb-3">
-          <input type="text" name="daterange" class="form-control daterange" id="floating-input" autocomplete="off">
-          <label for="floating-input">Date</label>
-        </div>
-        <div class="mt-3">
-          <button class="btn" type="reset" data-bs-dismiss="offcanvas">
-              Dismiss
-          </button>
-          <button class="btn" type="reset">
-              Reset
-          </button>
-          <button class="btn btn-primary" type="submit" data-bs-dismiss="offcanvas">
-              Generate
-          </button>
-        </div>
-      </form>
+    @include('components.side-filter', ['route' => route(userside(). '.other-inflows.index'), 'listedStatus' => $listedStatus])
   </div>
 </div>
 @endsection
@@ -189,7 +176,7 @@
 
         offcanvas.find('input[name="range_date"]').val(formattedStartDate + ' - ' + formattedEndDate);
       }
-      offcanvas.find('#form-submit-btn').text('UPDATE');
+      offcanvas.find('#form-submit-btn').text('Update');
     });
   });
 </script>

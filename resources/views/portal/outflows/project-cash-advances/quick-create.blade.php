@@ -82,7 +82,7 @@
                             <td class="col-9 p-1 no-bb">
                               <div class="input-group">
                                 <span class="input-group-text" style="height: 36px; background-color: transparent;">
-                                  &#8369;
+                                  {{ getCurrencySymbol() }}
                                 </span>
                                 <input class="maskedInput form-control input-right-radius" id="budget-amount" data-hidden-input="budget_amt" min="0"  placeholder="Amount" required oninput="checkZero(this)" />
                                 <input type="hidden" id="budget_amt" name="budget_amt" />
@@ -147,7 +147,7 @@
   <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="//cdnjs.cloudflare.com/ajax/libs/numeral.js/2.0.6/numeral.min.js"></script>
   <script src="{{asset('doi/js/vendors/jquery.repeater.min.js')}}"></script>
-  @include('_partials.modals.project-create-js')
+  @include('_partials.modals.vendor-project-js')
 @endsection
 
 @section('page-scripts')

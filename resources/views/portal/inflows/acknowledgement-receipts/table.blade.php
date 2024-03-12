@@ -1,29 +1,57 @@
+<style>
+.table-scroll {
+    position: relative;
+    width:100%;
+    z-index: 1;
+    overflow: auto;
+    max-height: 88vh;
+  }
+  .table-scroll table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    white-space: nowrap;
+  }
+th:nth-child(1),
+td:nth-child(1) {
+  position: -webkit-sticky;
+  position: sticky;
+  left: 0;
+  z-index: 10;
+  border-right: 0px solid #ccd6e6;
+  color: #2487c8;
+  font-weight: normal;
+  background-color: white;
+  box-shadow: rgba(17, 17, 26, 0.1) 1px 0px 5px;
+  padding-right: 2em;
+}
+
+</style>
 <div class="card">
-  <div class="table-responsive">
-    <table class="table card-table table-vcenter text-nowrap datatable">
+  <div class="table-scroll">
+    <table class="table card-table table-vcenter table-responsive text-nowrap datatable">
       <thead>
         <tr>
-          <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
-          <th class="dtheader">@sortablelink('code','ARID')<x-sorter /></th>
+          <th class="dtheader"><input class="form-check-input align-middle checkAll my-0" style="margin-right: 15px;" type="checkbox" aria-label="Select all records">@sortablelink('code','ARID')</th>
           <th class="dtheader">Status</th>
-          <th class="dtheader">@sortablelink('received_from','Received From')<x-sorter/></th>
-          <th class="dtheader">@sortablelink('bank_id','Bank')<x-sorter/></th>
-          <th class="dtheader">@sortablelink('receiver')<x-sorter/></th>
-          <th class="dtheader">@sortablelink('amount')<x-sorter/></th>
-          <th class="dtheader">@sortablelink('reference')<x-sorter/></th>
-          <th class="dtheader">@sortablelink('purpose')<x-sorter/></th>
-          <th class="dtheader">@sortablelink('received_date','Received Date')<x-sorter/></th>
-          <th class="dtheader text-center">@sortablelink('created_at', 'Created At')<x-sorter /></th>
-          <th class="dtheader text-center">Created By</th>
-          <th class="dtheader text-center">Actions</th>
+          <th class="dtheader">@sortablelink('received_from','Received From')</th>
+          <th class="dtheader">@sortablelink('bank_id','Bank')</th>
+          <th class="dtheader">@sortablelink('receiver')</th>
+          <th class="dtheader text-end">@sortablelink('currency')</th>
+          <th class="dtheader text-end">@sortablelink('amount')</th>
+          <th class="dtheader">@sortablelink('reference')</th>
+          <th class="dtheader">@sortablelink('purpose')</th>
+          <th class="dtheader">@sortablelink('received_date','Received Date')</th>
+          <th class="dtheader">@sortablelink('created_at', 'Created At')</th>
+          <th class="dtheader">Created By</th>
+          <th class="dtheader text-end">Actions</th>
         </tr>
       </thead>
       <tbody id="entitybody">
         @forelse ($receipts as $item)
         <tr>
-          <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $item->id }}">
-          </td>
           <td class="text-primary">
+            <input class="form-check-input m-0 align-middle my-0" style="margin-right: 12px !important;" type="checkbox" aria-label="Select row" value="{{ $item->id }}">
             @if($item->deleted_at)
             {{ $item->code }}
             @else
@@ -54,10 +82,13 @@
           <td style="max-width: 300px;">
             {{ substr($item->receiver, 0, 20).'...' }}
           </td>
-          <td class="text-end">
-            {{ monefy($item->amount) }}
+          <td style="max-width: 50px;" class="text-end">
+            {{ $item->moneyable?->iso_code ?? 'PHP' }}
           </td>
           <td class="text-end">
+            {{ accting_format($item->amount) }}
+          </td>
+          <td>
             {{ $item->reference }}
           </td>
           <td style="max-width: 300px;">
@@ -66,9 +97,9 @@
           <td>
             {{ date('M d, Y', strtotime($item->received_date)) }}
           </td>
-          <td class="text-center">{{ $item->created_at?->diffForHumans() }}</td>
-          <td class="text-center">{{ $item->creator_id == auser()->id ? 'You' : $item->creator?->full_name }}</td>
-          <td class="text-center">
+          <td>{{ date('M j, Y h:m A', strtotime($item->created_at)) }}</td>
+          <td>{{ $item->creator_id == auser()->id ? 'You' : $item->creator?->full_name }}</td>
+          <td class="text-end">
             @if(!$item->deleted_at)
             <!-- Start of Index Actions -->
             <span class="text-nowrap">
@@ -77,11 +108,28 @@
                 <a class="me-1 update-record" data-id="{{ $item->id }}" href="{{route('portal.acknowledgement-receipts.edit',encrypt($item->code))}}" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
                 </a>
                 @endcan
+                @cannot('update acknowledgment-receipts')
+                <a style="cursor:not-allowed" class="me-1 update-record disabled-tbl-action"><i class="ti ti-edit"></i>
+                </a>
+                @endcannot
+              @else
+                @can('update acknowledgment-receipts')
+                <a style="cursor:not-allowed" class="me-1 update-record disabled-tbl-action"><i class="ti ti-edit"></i>
+                </a>
+                @endcan
+                @cannot('update acknowledgment-receipts')
+                  <a style="cursor:not-allowed" class="me-1 update-record disabled-tbl-action"><i class="ti ti-edit"></i>
+                  </a>
+                @endcannot
               @endif
               @can('delete acknowledgment-receipts')
               <a class="me-1 delete-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.acknowledgement-receipts.destroy', $item->id) }}"><i class="ti ti-trash"></i>
               </a>
               @endcan
+              @cannot('delete acknowledgment-receipts')
+              <a style="cursor:not-allowed" class="me-1 delete-recordn disabled-tbl-action"><i class="ti ti-trash"></i>
+              </a>
+              @endcannot
             </span>
             @can('view acknowledgment-receipts')
             <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
@@ -95,6 +143,11 @@
               </li>
             </ul>
             @endcan
+            @cannot('view acknowledgment-receipts')
+            <a style="cursor:not-allowed;" class="px-0 py-2 disabled-tbl-action">
+              <i class="ti ti-dots-vertical"></i>
+            </a>
+            @endcannot
             <!-- End of Index Actions -->
             @else
               <!--Start of Archive Actions -->
@@ -104,17 +157,27 @@
                   data-url="{{ route('portal.acknowledgement-receipts.forceDelete', $item->id) }}"
                   data-bs-toggle="modal" data-bs-target="#entity-delete"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Permanent Delete">
-                  <i class="ti ti-trash icon"></i>
+                  <i class="ti ti-trash"></i>
                 </a>
                 @endcan
+                @cannot('permanent-delete acknowledgment-receipts')
+                <a style="cursor:not-allowed;" class="me-1 delete-record disabled-tbl-action" >
+                  <i class="ti ti-trash"></i>
+                </a>
+                @endcannot
                 @can('restore acknowledgment-receipts')
                 <a class="me-1 restore-record" href="javascript:void(0);"
                   data-url="{{ route('portal.acknowledgement-receipts.restore', $item->id) }}"
                   data-bs-toggle="modal" data-bs-target="#entity-restore"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Restore Record">
-                  <i class="ti ti-repeat icon"></i>
+                  <i class="ti ti-repeat"></i>
                 </a>
                 @endcan
+                @cannot('restore acknowledgment-receipts')
+                <a style="cursor:not-allowed;" class="me-1 restore-record disabled-tbl-action">
+                  <i class="ti ti-repeat"></i>
+                </a>
+                @endcannot
               </span>
               <!--End of Archive Actions -->
             @endif
@@ -122,7 +185,7 @@
         </tr>
         @empty
         <tr>
-          <td colspan="13" class="text-center">
+          <td colspan="14" class="text-center">
             @include('_partials.empty-with-add')
           </td>
         </tr>

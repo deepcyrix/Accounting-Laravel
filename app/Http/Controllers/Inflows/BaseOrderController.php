@@ -83,6 +83,7 @@ class BaseOrderController extends Controller
         $search = $request->get('search', '');
         $status = $request->get('status', '');
         $orders = $this->moduleClass::organizationWide()
+            ->with('moneyable')
             ->whereCategory($this->getCategory())
             ->search($search)
             ->sortable()
@@ -557,6 +558,7 @@ class BaseOrderController extends Controller
         $order->project_id = $request->project_id;
         $order->save();
         createSignatories($order, $request);
+        createMoneyable($order);
 
         if ($request->status == 'draft') {
             $status = new StatusFlag([
@@ -586,6 +588,7 @@ class BaseOrderController extends Controller
                 $soi->unit_cost = $si->unit_cost;
                 $soi->amount = $si->subtotal;
                 $soi->save();
+                createMoneyable($soi);
                 $countBrk = count($si->breakdowns);
                 if ($countBrk > 0) {
                     foreach ($si->breakdowns as $brk) {

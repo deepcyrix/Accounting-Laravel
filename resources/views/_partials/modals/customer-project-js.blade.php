@@ -201,7 +201,12 @@
       var customer_id = response.project.customer_id;
       var drop_customer_id = $('#customer-select').val();
       if(customer_id != null || drop_customer_id != customer_id) {
-        setDefaultCustomer(customer_id);
+        if(customer_id != null){
+          setDefaultCustomer(customer_id);
+        }
+        else{
+          $('#customer-select').val(null).trigger('change');
+        }
       }
       if ($('.serviceselect').length > 0) {
         getServiceItems(response.project.id);
@@ -212,6 +217,8 @@
         $("#service_anchor").attr("href", route('portal.projects.show', response.cipher));
         $('#project_amt').val(response.project.amount);
         $('#project_amt').change();
+        $('.project_amt').val(response.project.amount);
+        $('.project_amt').change();
         $("#term-add").attr("href", "/portal/projects/" + response.cipher);
         $("#term-add").attr("target", "_blank");
       } else {

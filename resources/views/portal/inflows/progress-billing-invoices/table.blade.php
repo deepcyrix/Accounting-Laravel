@@ -4,17 +4,18 @@
       <thead>
         <tr>
           <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
-          <th class="dtheader">@sortablelink('code','INVID')<x-sorter/></th>
+          <th class="dtheader">@sortablelink('code','INVID')</th>
           <th class="dtheader text-start">Status</th>
-          <th class="dtheader">@sortablelink('project_id','Project')<x-sorter/></th>
-          <th class="dtheader">Percentage</th>
-          <th class="dtheader">@sortablelink('customer_id','Customer')<x-sorter/></th>
-          <th class="dtheader text-end">@sortablelink('total','Amount(PHP)')<x-sorter/></th>
-          <th class="dtheader text-center">@sortablelink('due_date','Invoice Date')<x-sorter /></th>
-          <th class="dtheader text-center">@sortablelink('due_date','Due Date')<x-sorter/></th>
-          <th class="dtheader text-center">@sortablelink('created_at', 'Created At')<x-sorter/></th>
-          <th class="dtheader text-center">Created By</th>
-          <th class="dtheader text-center">Actions</th>
+          <th class="dtheader">@sortablelink('project_id','Project')</th>
+          <th class="dtheader text-center">Percentage</th>
+          <th class="dtheader">@sortablelink('customer_id','Customer')</th>
+          <th class="dtheader text-end">@sortablelink('currency')</th>
+          <th class="dtheader text-end">@sortablelink('total','Amount')</th>
+          <th class="dtheader text-center">@sortablelink('due_date','Invoice Date')</th>
+          <th class="dtheader text-center">@sortablelink('due_date','Due Date')</th>
+          <th class="dtheader">@sortablelink('created_at', 'Created At')</th>
+          <th class="dtheader">Created By</th>
+          <th class="dtheader text-end">Actions</th>
         </tr>
       </thead>
       <tbody id="entitybody">
@@ -51,13 +52,16 @@
             @endswitch
           </td>
           <td>
-            {{  $item?->project ? ucwords($item?->project->name) : '-' }}
+            {{ ucwords($item?->project->name) ?? '-' }}
           </td>
-          <td>
+          <td class="text-center">
             {{  $item->invoiceItems()->sum('qty') }}%
           </td>
           <td>
-            {{  $item?->customer ? ucwords($item?->customer?->entry) : '-' }}
+            {{  ucwords($item?->customer?->entry) ?? '-' }}
+          </td>
+          <td style="max-width: 50px;" class="text-end">
+            {{ $item->moneyable?->iso_code ?? 'PHP' }}
           </td>
           <td style="max-width: 300px;" class="text-end">
             {{ accting_format($item->total) }}
@@ -68,9 +72,9 @@
           <td class="text-center">
             {{ date('M d, Y', strtotime($item->due_date)) }}
           </td>
-          <td class="text-center">{{ $item->created_at?->diffForHumans() }}</td>
-          <td class="text-center">{{ $item->creator_id == auser()->id ? 'You' : $item->creator?->full_name }}</td>
-          <td class="text-center">
+          <td>{{ date('M j, Y h:m A', strtotime($item->created_at)) }}</td>
+          <td>{{ $item->creator_id == auser()->id ? 'You' : $item->creator?->full_name }}</td>
+          <td class="text-end">
             @if(!$item->deleted_at)
             <!-- Start of Index Actions -->
             <span class="text-nowrap">
@@ -83,11 +87,28 @@
                   role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
                 </a>
                 @endcan
+                @cannot('update progress-billing-invoices')
+                <a style="cursor:not-allowed;" class="me-1 update-record disabled-tbl-action"><i class="ti ti-edit"></i>
+                </a>
+                @endcannot
+              @else
+                @can('update progress-billing-invoices')
+                  <a style="cursor:not-allowed;" class="me-1 update-record disabled-tbl-action"><i class="ti ti-edit"></i>
+                  </a>
+                @endcan
+                @cannot('update progress-billing-invoices')
+                  <a style="cursor:not-allowed;" class="me-1 update-record disabled-tbl-action"><i class="ti ti-edit"></i>
+                  </a>
+                @endcannot
               @endif
               @can('delete progress-billing-invoices')
               <a class="me-1 delete-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.progress-billing-invoices.destroy', $item->id) }}"><i class="ti ti-trash"></i>
               </a>
               @endcan
+              @cannot('delete progress-billing-invoices')
+              <a style="cursor:not-allowed;" class="me-1 delete-record disabled-tbl-action"><i class="ti ti-trash"></i>
+              </a>
+              @endcannot
             </span>
             @can('view progress-billing-invoices')
             <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
@@ -101,6 +122,11 @@
               </li>
             </ul>
             @endcan
+            @cannot('view progress-billing-invoices')
+            <a style="cursor:not-allowed;" class="px-0 py-2 disabled-tbl-action">
+              <i class="ti ti-dots-vertical"></i>
+            </a>
+            @endcannot
             <!-- End of Index Actions -->
             @else
               <!--Start of Archive Actions -->
@@ -110,17 +136,27 @@
                   data-url="{{ route('portal.progress-billing-invoices.forceDelete', $item->id) }}"
                   data-bs-toggle="modal" data-bs-target="#entity-delete"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Permanent Delete">
-                  <i class="ti ti-trash icon"></i>
-                  @endcan
+                  <i class="ti ti-trash"></i>
                 </a>
+                @endcan
+                @cannot('permanent-delete progress-billing-invoices')
+                <a style="cursor:not-allowed;" class="me-1 delete-record disabled-tbl-action">
+                  <i class="ti ti-trash"></i>
+                </a>
+                @endcannot
                 @can('restore progress-billing-invoices')
                 <a class="me-1 restore-record" href="javascript:void(0);"
                   data-url="{{ route('portal.progress-billing-invoices.restore', $item->id) }}"
                   data-bs-toggle="modal" data-bs-target="#entity-restore"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Restore Record">
-                  <i class="ti ti-repeat icon"></i>
+                  <i class="ti ti-repeat"></i>
                 </a>
                 @endcan
+                @cannot('restore progress-billing-invoices')
+                <a style="cursor:not-allowed;" class="me-1 restore-record disabled-tbl-action">
+                  <i class="ti ti-repeat"></i>
+                </a>
+                @endcannot
               </span>
               <!--End of Archive Actions -->
             @endif

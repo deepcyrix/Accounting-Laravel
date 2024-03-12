@@ -7,6 +7,14 @@ use App\Models\Permission;
 use App\Models\Signatory;
 use App\Models\User;
 use App\Models\Vendor;
+use Illuminate\Database\Eloquent\Model;
+
+function createMoneyable($model)
+{
+    $model->moneyable()->create([
+        'currency_id' => auser()->organization->currency_id,
+    ]);
+}
 
 /**
  * Create signatory records based on the request data and associate them with the given model.
@@ -172,7 +180,7 @@ function inputTaxType($string)
 
 /**
  * @param string $model
- * @param string|mixed $entry
+ * @param string|mixed|Model $entry
  * @return string[]
  */
 function listStatuses($model, $entry)
@@ -203,7 +211,7 @@ function listStatuses($model, $entry)
                 'Approved/Uploaded PDF',
                 'Closed',
             ];
-            if ($entry->mop == 'wt') {
+            if ($entry?->mop == 'wt') {
                 array_splice($statuses, 3, 0, 'WT File Uploaded');
             }
             if (auser()->type == 'deepend') {
@@ -221,7 +229,50 @@ function listStatuses($model, $entry)
                 'With File',
             ];
             break;
-
+        case 'other-inflows':
+            $statuses = [
+                'draft' => 'Draft',
+                'active' => 'Active',
+                'received' => 'Completed'
+            ];
+            break;
+        case 'cash-advances':
+            $statuses = [
+                'draft' => 'Draft',
+                'submitted' => 'For Approval',
+                'uploaded' => 'Pending Liquidation',
+                'liquidated' => 'Liquidated',
+                'approved' => 'Closed'
+            ];
+            break;
+        case 'cash-vouchers':
+            $statuses = [
+                'draft' => 'Draft',
+                'submitted' => 'For Approval',
+                'uploaded' => 'Approved',
+                'approved' => 'Closed',
+            ];
+            break;
+        case 'budget-allocations':
+            $statuses = [
+                'draft' => 'Draft',
+                'active' => 'Ongoing',
+                'processed' => 'Completed',
+            ];
+            break;
+        case 'bank-accounts':
+            $statuses = [
+                'active' => 'Active',
+                'inactive' => 'Inactive',
+                'closed' => 'Closed',
+            ];
+            break;
+        case 'fund-accounts':
+            $statuses = [
+                'petty-cash' => 'Petty Cash Fund',
+                'revolving' => 'Revolving Fund',
+            ];
+            break;
         default:
             $statuses = [
                 'Draft',

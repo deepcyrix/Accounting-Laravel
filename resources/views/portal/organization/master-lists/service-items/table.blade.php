@@ -1,53 +1,89 @@
+<style>
+  .table-scroll {
+    position: relative;
+    width:100%;
+    z-index: 1;
+    overflow: auto;
+    max-height: 88vh;
+  }
+  .table-scroll table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    white-space: nowrap;
+  }
+  th:nth-child(1),
+  td:nth-child(1) {
+    position: -webkit-sticky;
+    position: sticky;
+    left: 0;
+    z-index: 10;
+    border-right: 0px solid #ccd6e6;
+    color: #2487c8;
+    font-weight: normal;
+    background: white;
+    box-shadow: rgba(17, 17, 26, 0.1) 1px 0px 5px;
+    padding-right: 2em;
+  }
+</style>
 <div class="card">
-  <div class="table-responsive">
-    <table class="table card-table table-vcenter text-nowrap datatable">
+  <div class="table-scroll">
+    <table class="table card-table table-responsive table-vcenter text-nowrap datatable">
       <thead>
         <tr>
-          <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all serviceItems"></th>
-          <th class="dtheader">@sortablelink('code')<x-sorter /></th>
-          <th class="dtheader">@sortablelink('name')<x-sorter /></th>
+          <th class="dtheader"><input class="form-check-input align-middle checkAll my-0" style="margin-right: 15px" type="checkbox" aria-label="Select all serviceItems">@sortablelink('code')</th>
+          <th class="dtheader">@sortablelink('name')</th>
           {{-- <th class="dtheader">Category</th> --}}
-          <th class="dtheader text-end">@sortablelink('amount')<x-sorter /></th>
-          <th class="dtheader">@sortablelink('unit')<x-sorter /></th>
-          <th class="dtheader text-end">@sortablelink('duration')<x-sorter /></th>
-          <th class="dtheader">@sortablelink('kind')<x-sorter /></th>
-          <th class="dtheader">@sortablelink('vat_type', 'VAT Type')<x-sorter /></th>
+          <th class="dtheader text-end">@sortablelink('currency')</th>
+          <th class="dtheader text-end">@sortablelink('amount')</th>
+          <th class="dtheader">@sortablelink('unit')</th>
+          <th class="dtheader">@sortablelink('duration')</th>
+          <th class="dtheader">@sortablelink('kind')</th>
+          <th class="dtheader">@sortablelink('vat_type', 'VAT Type')</th>
           {{-- <th class="dtheader">Availability</th> --}}
-          <th class="dtheader">@sortablelink('description')<x-sorter /></th>
-          <th class="dtheader text-center">@sortablelink('created_at', 'Created At')<x-sorter /></th>
-          <th class="dtheader text-center">Actions</th>
+          <th class="dtheader">@sortablelink('description')</th>
+          <th class="dtheader">@sortablelink('created_at', 'Created At')</th>
+          <th class="dtheader text-end">Actions</th>
         </tr>
       </thead>
       <tbody id="entitybody">
         @forelse ($serviceItems as $item)
         <tr>
-          <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $item->id }}">
-          </td>
           <td>
+            <input class="form-check-input align-middle my-0" style="margin-right: 12px" type="checkbox" aria-label="Select row" value="{{ $item->id }}">
             <a href="#">
               {{ $item->code }}
             </a>
           </td>
           <td>{{ $item->name }}</td>
-          {{-- <td>{{ $item->category }}</td> --}}
-          <td class="text-end">{{ monefy($item->amount) }}</td>
+          <td style="max-width: 50px;" class="text-end">
+            {{ $item->moneyable?->iso_code ?? 'PHP' }}
+          </td>
+          <td class="text-end">{{ accting_format($item->amount, getDocSymbol($item)) }}</td>
           <td>{{ $item->unit }}</td>
           <td class="text-end">{{ $item->duration }}</td>
           <td>{{ $item->kind == 'exvat'? 'Ex VAT': 'Inc VAT' }}</td>
           <td>{{ $item->vat_type }}</td>
-          {{-- <td>{{ $item->availability }}</td> --}}
           <td>{{ $item->description }}</td>
-          <td class="text-center">{{ $item->created_at?->diffForHumans() }}</td>
-          <td class="text-center">
+          <td>{{ date('M j, Y h:m A', strtotime($item->created_at)) }}</td>
+          <td class="text-end">
             <span class="text-nowrap">
               @can('update service-items')
                 <a class="me-1 update-service" id="item-edit" data-id="{{ $item->id }}" data-bs-toggle="modal" data-bs-target="#modal-edit-service"><i class="ti ti-edit"></i>
                 </a>
               @endcan
+              @cannot('update service-items')
+                <a style="cursor:not-allowed;"  class="me-1 update-service text-muted" id="item-edit"><i class="ti ti-edit"></i>
+                </a>
+              @endcannot
               @can('delete service-items')
                 <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.service-items.destroy', $item->id) }}"><i class="ti ti-trash"></i>
                 </a>
               @endcan
+              @cannot('delete service-items')
+                <a style="cursor:not-allowed;" class="text-muted"><i class="ti ti-trash"></i>
+                </a>
+              @endcannot
             </span>
           </td>
         </tr>

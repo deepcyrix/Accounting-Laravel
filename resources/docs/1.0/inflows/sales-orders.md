@@ -1,6 +1,7 @@
 # Sales Order
 
 - [Overview](#overview)
+- [Workflow](#workflow)
 - [Process](#process)
 - [Notes](#notes)
 
@@ -10,41 +11,49 @@
 
 The Sales Order module is designed to streamline the process of creating, managing, and finalizing sales orders. This document will guide you through the steps required to use the Sales Order module efficiently.
 
-<a name="process"></a>
-## Process Flow
-------------
-![image](https://media.discordapp.net/attachments/1199052345431035974/1204827321262145566/sales-orders.png?ex=65d625e1&is=65c3b0e1&hm=7ed7d26fd58032196080822879e4be6a09601f013ae1e55e8208a95590b6f8ab&=&format=webp&quality=lossless&width=1894&height=1068)
 
-### 1\. Creating a Sales Order: Form Fill-Up
+<a name="workflow"></a>
+## Workflow of Sales Order
+---
+![Sales Order Workflow](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709194763/Maxima/Workflows/SalesOrder_mhzcw6.png)
 
--   **Select Project**: Choose the relevant project from the dropdown menu. If the project is not listed, you can create a new one by clicking "Click Here to create."
+### 1\. Creating a Sales Order: Form Fill-Up;
+
+-   **Select Project (Optional)**: Choose the relevant project from the dropdown menu. If the project is not listed, you can create a new one by clicking "Click Here to create."
     > {info} A customer associated to a project is auto-selected when the project is selected.
 
--   **Select Customer**: Choose the customer from the dropdown menu. If the customer is not listed, you can add a new one by clicking "Click Here to create."
+    - **Modal Create Project** :
+    Since projects in sales orders are associated with customers exclusively, Select Type must be customer.
+    ![Modal Create Project](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709196941/Maxima/Inflows/Sales%20Order/Screenshot_2024-02-29_at_4.55.11_PM_crfsz9.png)
 
--   **Select Date**: Pick the date of the sales order creation.
+-   **Select Customer (Required)**: Choose the customer from the dropdown menu. If the customer is not listed, you can add a new one by clicking "Click Here to create."
 
+    - **Modal Create Customer**:
+    ![Create Customer Modal](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709197543/Maxima/Inflows/Sales%20Order/Screenshot_2024-02-29_at_5.05.09_PM_cglnm0.png)
+
+-   **Select Date (Required)**: Pick the date of the sales order creation.
 -   **Fill Order Items**:
 
     -   Enter the **Item** name or identifier.
-
     -   Provide a **Description** for the item.
-
     -   Specify the **Quantity** being ordered.
-
     -   Input the **Unit Cost** of the item.
 
 -   **Add New Order Items**: If more items need to be added, click on "+New Order Item" and repeat the process.
+    ![Add Item](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709202057/Maxima/Inflows/Sales%20Order/Screenshot_2024-02-29_at_6.19.44_PM_owp97f.png)
 
+&nbsp;
 #### Options during Entry Creation:
 
 -   **Save as Draft**: If the order is incomplete or requires further editing later, click on the "Save as Draft" button.
-
 -   **Mark as Sent to Client**: If the order is complete and ready to be sent to the client, use the "Mark as Sent to Client" button.
+![Option Submit](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709202157/Maxima/Inflows/Sales%20Order/Screenshot_2024-02-29_at_6.22.00_PM_yqtlyb.png)
 
+&nbsp;
 #### Optional:
 
 -   **Append Signatories**: For internal approval, you may add signatories by navigating to the "Admin Section" and clicking on "Edit Signatories".
+![Signatories](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709202371/Maxima/Inflows/Sales%20Order/Screenshot_2024-02-29_at_6.25.27_PM_vqewa1.png)
 
 ### 2\. Post-Creation Actions
 
@@ -54,9 +63,11 @@ The Sales Order module is designed to streamline the process of creating, managi
 
 ### 3\. After Client Approval
 
--   **Create Sales Invoice**: With the client's approval, you can create a sales invoice by clicking the "Create Sales Invoice" button, which will lead to the sales invoice creation page.
+-   **New Sales Invoice**: With the client's approval, you can create a sales invoice by clicking the "New Sales Invoice" button, which will lead to the sales invoice creation page.
+![create sales invoice](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709203635/Maxima/Inflows/Sales%20Order/Screenshot_2024-02-29_at_6.46.07_PM_pcluda.png)
 
 -   **Finalize Order**: After creating the sales invoice, a "Mark as Fulfilled" button will appear. Clicking this indicates that the sales order process has been fulfilled, process-wise and is deemed complete.
+![mark fulfilled](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1709204272/Maxima/Inflows/Sales%20Order/Screenshot_2024-02-29_at_6.57.05_PM_wxhge5.png)
 
 ### 4\. Completion
 

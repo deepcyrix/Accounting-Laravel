@@ -29,16 +29,23 @@ class FundAccountController extends Controller
             ['name'=> 'Fund Accounts'],
         ];
 
+        $listedStatus = listStatuses('fund-accounts', null);
+
         $search = $request->get('search', '');
+        $status = $request->get('status', '');
         $fundAccounts = FundAccount::organizationWide()
             ->search($search)
             ->sortable()
+            ->statusSort($status, $listedStatus)
             ->latest()
             ->paginate(10)
             ->withQueryString();
 
-        $currencies = Currency::select('id', 'name')->get();
-        $custodians = Custodian::select('id', 'name')->get();
+        $baseCurrency = $organization->currency_id ?? 111; //or PHP
+        $targetCurrency = $organization->other_currency_id ?? 147; //or USD
+        $currencies = Currency::select('id', 'name', 'iso_code', 'symbol')
+            ->wherein('id', [$targetCurrency, $baseCurrency])->get();
+        $custodians = Custodian::organizationWide()->select('id', 'name')->get();
 
         if ($request->ajax()) {
             return view('funding.fund-accounts.table', compact('fundAccounts'));
@@ -46,7 +53,7 @@ class FundAccountController extends Controller
 
         return view(
             'funding.fund-accounts.index',
-            compact('breadcrumbs', 'fundAccounts', 'currencies', 'custodians')
+            compact('breadcrumbs', 'fundAccounts', 'currencies', 'custodians', 'listedStatus')
         );
     }
 

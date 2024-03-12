@@ -375,7 +375,7 @@
       modal.find('#service-amount').val(data.amount);
       modal.find('#service-kind').val(data.kind);
       modal.find('#service-vat-type').val(data.vat_type);
-      modal.find('#form-submit-btn').text('UPDATE');
+      modal.find('#form-submit-btn').text('Update');
     });
   });
 </script>
@@ -434,21 +434,21 @@
       modal.find('#service-amountx').val(data.service_item.amount);
       modal.find('#service-kind').val(data.service_item.kind);
       modal.find('#service-vat-type').val(data.service_item.vat_type);
-      modal.find('#form-submit-btn').text('UPDATE');
+      modal.find('#form-submit-btn').text('Update');
 
       var repeaterItems = data.service_breakdown;
 
       var repeaterList = modal.find('[data-repeater-list="service_breakdown_group"]');
       repeaterList.empty(); // Clear existing repeater items
 
-      repeaterItems.forEach(function (item) {
+      repeaterItems.forEach(function (item, index) {
         var newItem = `
           <div class="row mb-1" data-repeater-item>
             <div class="col-7 mb-2">
-              <textarea type="text" class="form-control" name="breakdown_description" rows="1" placeholder="Write description.." required>${item.description}</textarea>
+              <textarea type="text" class="form-control" name="service_breakdown_group[${index}][breakdown_description]" rows="1" placeholder="Write description.." required>${item.description}</textarea>
             </div>
             <div class="col-4 mb-2">
-              <input type="text" class="form-control" name="qty" placeholder="enter quantity.." value="${item.qty}" required>
+              <input type="text" class="form-control" name="service_breakdown_group[${index}][qty]" placeholder="enter quantity.." value="${item.qty}" required>
             </div>
             <div class="col-1 mb-2">
               <button class="btn btn-icon btn-ghost-danger pr-item-delete" type="button" data-repeater-delete>

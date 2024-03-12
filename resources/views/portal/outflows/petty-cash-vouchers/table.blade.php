@@ -4,14 +4,15 @@
       <thead>
         <tr>
           <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
-          <th class="dtheader">@sortablelink('code', 'PCVID')<x-sorter/></th>
-          <th class="dtheader">@sortablelink('status')<x-sorter/></th>
-          <th class="dtheader">@sortablelink('total_amt', 'Total Amt (PHP)')<x-sorter/></th>
-          <th class="dtheader">@sortablelink('payor', 'Payor')<x-sorter/></th>
-          <th class="dtheader">@sortablelink('payee', 'Payee')<x-sorter/></th>
+          <th class="dtheader">@sortablelink('code', 'PCVID')</th>
+          <th class="dtheader">@sortablelink('status')</th>
+          <th class="dtheader text-end">@sortablelink('currency')</th>
+          <th class="dtheader text-end">@sortablelink('total_amt', 'Total Amt')</th>
+          <th class="dtheader">@sortablelink('payor', 'Payor')</th>
+          <th class="dtheader">@sortablelink('payee', 'Payee')</th>
           <th class="dtheader">PRID</th>
-          <th class="dtheader text-center">@sortablelink('created_at', 'Created At')<x-sorter/></th>
-          <th class="dtheader text-center">Created By</th>
+          <th class="dtheader">@sortablelink('created_at', 'Created At')</th>
+          <th class="dtheader">Created By</th>
           <th class="dtheader text-end">Actions</th>
         </tr>
       </thead>
@@ -45,7 +46,10 @@
                 <span class="badge badge-outline text-info text-capitalize fw-normal fs-6">None</span>
             @endswitch
           </td>
-          <td>
+          <td style="max-width: 50px;" class="text-end">
+            {{ $item->moneyable?->iso_code ?? 'PHP' }}
+          </td>
+          <td class="text-end">
             {{ accting_format($pcv->total_amt) }}
           </td>
           <td>
@@ -63,8 +67,8 @@
             -
             @endif
           </td>
-          <td class="text-center">{{ $pcv->created_at?->diffForHumans() }}</td>
-          <td class="text-center">
+          <td>{{ date('M j, Y h:m A', strtotime($pcv->created_at)) }}</td>
+          <td>
             {{ $pcv->creator_id == auser()->id? 'You': $pcv->creator?->full_name }}
           </td>
           <td class="text-end">
@@ -76,11 +80,31 @@
                     <i class="ti ti-edit"></i>
                   </a>
                   @endcan
+                  @cannot('update petty-cash-vouchers')
+                  <a style="cursor:not-allowed;"  class="me-1 disabled-tbl-action">
+                    <i class="ti ti-edit"></i>
+                  </a>
+                  @endcannot
+                @else
+                  @can('update petty-cash-vouchers')
+                    <a style="cursor:not-allowed;"  class="me-1 disabled-tbl-action">
+                      <i class="ti ti-edit"></i>
+                    </a>
+                  @endcan
+                  @cannot('update petty-cash-vouchers')
+                    <a style="cursor:not-allowed;"  class="me-1 disabled-tbl-action">
+                      <i class="ti ti-edit"></i>
+                    </a>
+                  @endcannot
                 @endif
                 @can('delete petty-cash-vouchers')
                 <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.petty-cash-vouchers.destroy', $pcv->id) }}"><i class="ti ti-trash"></i>
                 </a>
                 @endcan
+                @cannot('delete petty-cash-vouchers')
+                  <a style="cursor:not-allowed;" class="disabled-tbl-action"><i class="ti ti-trash"></i>
+                  </a>
+                @endcannot
               </span>
               @can('view petty-cash-vouchers')
               <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
@@ -94,6 +118,11 @@
                 </li>
               </ul>
               @endcan
+              @cannot('view petty-cash-vouchers')
+              <a style="cursor:not-allowed;" class="px-0 py-2 disabled-tbl-action">
+                <i class="ti ti-dots-vertical"></i>
+              </a>
+              @endcannot
             @else
               <span class="text-nowrap">
                 @can('restore petty-cash-vouchers')
@@ -104,6 +133,11 @@
                   <i class="ti ti-repeat"></i>
                 </a>
                 @endcan
+                @cannot('restore petty-cash-vouchers')
+                <a style="cursor:not-allowed;" class="me-1 restore-record disabled-tbl-action">
+                  <i class="ti ti-repeat"></i>
+                </a>
+                @endcannot
                 @can('permanent-delete petty-cash-vouchers')
                 <a class="me-1 delete-record" href="javascript:void(0);"
                   data-url="{{ route('portal.petty-cash-vouchers.forceDelete', $pcv->id) }}"
@@ -112,13 +146,18 @@
                   <i class="ti ti-trash"></i>
                 </a>
                 @endcan
+                @cannot('permanent-delete petty-cash-vouchers')
+                <a style="cursor:not-allowed;" class="me-1 delete-record disabled-tbl-action">
+                  <i class="ti ti-trash"></i>
+                </a>
+                @endcannot
               </span>
             @endif
           </td>
         </tr>
         @empty
         <tr>
-          <td colspan="10" class="text-center">
+          <td colspan="11" class="text-center">
             @include('_partials.empty-with-add')
           </td>
         </tr>

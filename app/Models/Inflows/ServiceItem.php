@@ -2,6 +2,7 @@
 
 namespace App\Models\Inflows;
 
+use App\Models\Money;
 use App\Models\Project;
 use App\Models\Scopes\Searchable;
 use App\Models\User;
@@ -48,6 +49,11 @@ class ServiceItem extends Model
         'created_by',
         'modified_by',
     ];
+
+    public function moneyable()
+    {
+        return $this->morphOne(Money::class, 'moneyable');
+    }
 
     public function creator()
     {

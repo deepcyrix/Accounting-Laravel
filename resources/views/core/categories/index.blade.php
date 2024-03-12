@@ -71,7 +71,7 @@
     </div>
     <div class="offcanvas-footer">
       <button id="form-submit-btn" class="btn btn-primary float-end" type="submit">
-        SAVE
+        Save
       </button>
     </div>
   </form>
@@ -135,7 +135,7 @@
     $.get(route('core.categories.edit', mod_id), function (data) {
       offcanvas.find('input[name="name"]').val(data.name);
       offcanvas.find('#parent-select').val(data.parent_id).trigger('change');
-      offcanvas.find('#form-submit-btn').text('UPDATE');
+      offcanvas.find('#form-submit-btn').text('Update');
     });
   });
 </script>

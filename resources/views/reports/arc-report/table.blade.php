@@ -1,15 +1,47 @@
-
+@php
+  $symbol = getCurrencySymbol();
+@endphp
+<style>
+  .table-scroll {
+    position: relative;
+    width:100%;
+    z-index: 1;
+    overflow: auto;
+    max-height: 88vh;
+  }
+  .table-scroll table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    white-space: nowrap;
+  }
+  thead th:nth-child(1),
+  thead td:nth-child(1),
+  tbody th:nth-child(1),
+  tbody td:nth-child(1) {
+    position: -webkit-sticky;
+    position: sticky;
+    left: 0;
+    z-index: 10;
+    border-right: 0px solid #ccd6e6;
+    color: #2487c8 !important;
+    font-weight: normal;
+    background-color: white !important;
+    box-shadow: rgba(17, 17, 26, 0.1) 1px 0px 5px;
+    padding-right: 2em;
+  }
+</style>
 <div class="card mb-3">
-  <div class="table-responsive">
-    <table class="table card-table table-vcenter text-nowrap">
+  <div class="table-scroll">
+    <table class="table card-table table-responsive table-vcenter text-nowrap">
       <thead>
         <tr>
-          <th class="dtheader">@sortablelink('code','ProjectID')<x-sorter/></th>
-          <th class="dtheader">@sortablelink('name','Name')<x-sorter/></th>
-          <th class="dtheader">@sortablelink('customer_id','Customer')<x-sorter/></th>
-          <th class="dtheader">Contract ID<x-sorter/></th>
-          <th class="dtheader">Contract Tax Type<x-sorter/></th>
-          <th class="dtheader">Contract Date<x-sorter/></th>
+          <th class="dtheader">@sortablelink('code','ProjectID')</th>
+          <th class="dtheader">@sortablelink('name','Name')</th>
+          <th class="dtheader">@sortablelink('customer_id','Customer')</th>
+          <th class="dtheader">Contract ID</th>
+          <th class="dtheader">Contract Tax Type</th>
+          <th class="dtheader">Contract Date</th>
           <th class="dtheader text-end">Unit Price ex.VAT</th>
           <th class="dtheader text-end">Unit Price VAT</th>
           <th class="dtheader text-end">Contract Price</th>
@@ -74,8 +106,8 @@
             <span class="text-nowrap">
               <a class="me-1 update-record" data-bs-toggle="modal" data-bs-target="#modal-edit-arc" role="button"
               data-url="{{ route('portal.arcs.store', $project->id) }}"
-              data-expected_date="{{ $project->arc?->expected_date }}" 
-              data-remarks="{{ $project->arc?->remarks }}" 
+              data-expected_date="{{ $project->arc?->expected_date }}"
+              data-remarks="{{ $project->arc?->remarks }}"
               >
                 <i class="ti ti-edit"></i>
               </a>
@@ -100,49 +132,49 @@
         <tr>
           <td colspan="6" class="subheader fs-5 text-end"><span class="pe-4">T o t a l </span></td>
           <td class="ar-total">
-            <div class="ar-total-amt">{{ numReport($projects->sum('exvat')) }}</div>
+            <div class="ar-total-amt">{{ monefy($projects->sum('exvat'), $symbol) }}</div>
           </td>
-          <td class="ar-total"><div class="ar-total-amt">{{ numReport($projects->sum('vat')) }}</div></td>
+          <td class="ar-total"><div class="ar-total-amt">{{ monefy($projects->sum('vat'), $symbol) }}</div></td>
           <td class="ar-total">
-            <div class="ar-total-amt">{{ numReport($projects->sum('amount')) }}</div>
+            <div class="ar-total-amt">{{ monefy($projects->sum('amount'), $symbol) }}</div>
           </td>
           <td class="ar-total">
             <div class="ar-total-amt">
-              {{ numReport($projects->flatMap(function ($project) { return $project?->invoices->pluck('subtotal_sales'); })->sum()) }}
+              {{ monefy($projects->flatMap(function ($project) { return $project?->invoices->pluck('subtotal_sales'); })->sum(), $symbol) }}
             </div>
           </td>
           <td class="ar-total">
             <div class="ar-total-amt">
-              {{ numReport($projects->flatMap(function ($project) { return $project?->invoices->pluck('vat'); })->sum()) }}
+              {{ monefy($projects->flatMap(function ($project) { return $project?->invoices->pluck('vat'); })->sum(), $symbol) }}
             </div>
           </td>
           <td class="ar-total">
             <div class="ar-total-amt">
-              {{ numReport($totalSum) }}
+              {{ monefy($totalSum, $symbol) }}
             </div>
           </td>
           <td class="ar-total">
-            <div class="ar-total-amt">{{ numReport(array_sum($projectCollection)) }}</div>
+            <div class="ar-total-amt">{{ monefy(array_sum($projectCollection), $symbol) }}</div>
           </td>
           <td class="ar-total">
-            <div class="ar-total-amt">{{ numReport(array_sum($projectCwt)) }}</div>
+            <div class="ar-total-amt">{{ monefy(array_sum($projectCwt), $symbol) }}</div>
           </td>
           <td class="ar-total">
-            <div class="ar-total-amt">{{ numReport(array_sum($projectCollected)) }}</div>
-          </td>
-          <td class="ar-total">
-            <div class="ar-total-amt">
-              {{ numReport(array_sum($projectTcr)) }}
-            </div>
+            <div class="ar-total-amt">{{ monefy(array_sum($projectCollected), $symbol) }}</div>
           </td>
           <td class="ar-total">
             <div class="ar-total-amt">
-              {{ numReport($totalBilled) }}
+              {{ monefy(array_sum($projectTcr), $symbol) }}
             </div>
           </td>
           <td class="ar-total">
             <div class="ar-total-amt">
-              {{ numReport($totalUnbilled) }}
+              {{ monefy($totalBilled, $symbol) }}
+            </div>
+          </td>
+          <td class="ar-total">
+            <div class="ar-total-amt">
+              {{ monefy($totalUnbilled, $symbol) }}
             </div>
           </td>
           <td></td>

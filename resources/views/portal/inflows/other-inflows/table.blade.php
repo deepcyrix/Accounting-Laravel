@@ -1,29 +1,56 @@
+<style>
+  .table-scroll {
+    position: relative;
+    width:100%;
+    z-index: 1;
+    overflow: auto;
+    max-height: 88vh;
+  }
+  .table-scroll table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    white-space: nowrap;
+  }
+th:nth-child(1),
+ td:nth-child(1) {
+   position: -webkit-sticky;
+   position: sticky;
+   left: 0;
+   z-index: 10;
+   border-right: 0px solid #ccd6e6;
+   color: #2487c8;
+   font-weight: normal;
+   background: white;
+   box-shadow: rgba(17, 17, 26, 0.1) 1px 0px 5px;
+   padding-right: 2em;
+}
+ </style>
 <div class="card">
-  <div class="table-responsive">
-    <table class="table card-table table-vcenter text-nowrap datatable">
+  <div class="table-scroll">
+    <table class="table card-table table-responsive table-vcenter text-nowrap datatable">
       <thead>
         <tr>
-          <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
-          <th class="dtheader">@sortablelink('code','ID')<x-sorter/></th>
-          <th class="dtheader">@sortablelink('project_id','Project')<x-sorter/></th>
-          <th class="dtheader">@sortablelink('status')<x-sorter/></th>
-          <th class="dtheader">@sortablelink('description','Description')<x-sorter/></th>
-          <th class="dtheader">@sortablelink('expected_date','Expected Date')<x-sorter/></th>
-          <th class="dtheader">@sortablelink('frequency')<x-sorter/></th>
-          <th class="dtheader text-center">Applicable Period</th>
-          <th class="dtheader text-end">@sortablelink('expected_amt', 'Expected Amount(PHP)')<x-sorter/></th>
-          <th class="dtheader text-end">@sortablelink('received_date','Received Date')<x-sorter/></th>
-          <th class="dtheader text-center">@sortablelink('created_at', 'Created At')<x-sorter /></th>
-          <th class="dtheader text-center">Created By</th>
-          <th class="dtheader text-center">Actions</th>
+          <th class="dtheader"><input class="form-check-input align-middle checkAll my-0" style="margin-right: 15px" type="checkbox" aria-label="Select all records">@sortablelink('code','ID')</th>
+          <th class="dtheader">@sortablelink('project_id','Project')</th>
+          <th class="dtheader">@sortablelink('status')</th>
+          <th class="dtheader">@sortablelink('description','Description')</th>
+          <th class="dtheader">@sortablelink('expected_date','Expected Date')</th>
+          <th class="dtheader">@sortablelink('frequency')</th>
+          <th class="dtheader">Applicable Period</th>
+          <th class="dtheader text-end">@sortablelink('currency')</th>
+          <th class="dtheader text-end">@sortablelink('expected_amt', 'Expected Amount')</th>
+          <th class="dtheader">@sortablelink('received_date','Received Date')</th>
+          <th class="dtheader">@sortablelink('created_at', 'Created At')</th>
+          <th class="dtheader">Created By</th>
+          <th class="dtheader text-end">Actions</th>
         </tr>
       </thead>
       <tbody id="entitybody">
         @forelse ($otherinflows as $record)
         <tr>
-          <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $record->id }}">
-          </td>
           <td class="text-primary">
+            <input class="form-check-input my-0 align-middle" style="margin-right: 12px" type="checkbox" aria-label="Select row" value="{{ $record->id }}">
             @if($record->deleted_at)
             {{ $record->code }}
             @else
@@ -47,11 +74,11 @@
             @endswitch
           </td>
           <td>{{ $record->description }}</td>
-          <td class="text-center">
+          <td>
             {{ date('M d, Y', strtotime($record->expected_date)) }}
           </td>
           <td>{{ ucfirst($record->frequency) }}</td>
-          <td class="text-center">
+          <td>
             @if($record->start_date)
             {{  date('M d, Y', strtotime($record->start_date)) }} -
             {{  date('M d, Y', strtotime($record->end_date)) }}
@@ -59,26 +86,46 @@
             -
             @endif
           </td>
+          <td style="max-width: 50px;" class="text-end">
+            {{ $record->moneyable?->iso_code ?? 'PHP' }}
+          </td>
           <td style="max-width: 300px;" class="text-end">{{ accting_format($record->total_expected_amt) }}</td>
-          <td class="text-center">
+          <td>
             {{ $record->received_date? date('M d, Y', strtotime($record->received_date)) : '-'  }}
           </td>
-          <td class="text-center">{{ $record->created_at?->diffForHumans() }}</td>
-          <td class="text-center">{{ $record->creator_id == auser()->id ? 'You' : $record->creator?->full_name }}</td>
-          <td class="text-center">
+          <td>{{ date('M j, Y h:m A', strtotime($record->created_at)) }}</td>
+          <td>{{ $record->creator_id == auser()->id ? 'You' : $record->creator?->full_name }}</td>
+          <td class="text-end">
             @if(!$record->deleted_at)
             <!-- Start of Index Actions -->
             <span class="text-nowrap">
-              @can('update other-inflows')
-                @if($record->status == 'draft')
+              @if($record->status == 'draft')
+                @can('update other-inflows')
                 <a class="me-1 update-recordx" href="{{ route('portal.other-inflows.edit', ['cipher' => encrypt($record->code), 'type' => $record->frequency]) }}"><i class="ti ti-edit"></i>
                 </a>
-                @endif
-              @endcan
+                @endcan
+                @cannot('update other-inflows')
+                <a style="cursor:not-allowed;" class="me-1 update-recordx disabled-tbl-action"><i class="ti ti-edit"></i>
+                </a>
+                @endcannot
+              @else
+                @can('update other-inflows')
+                  <a style="cursor:not-allowed;" class="me-1 update-recordx disabled-tbl-action"><i class="ti ti-edit"></i>
+                  </a>
+                @endcan
+                @cannot('update other-inflows')
+                  <a style="cursor:not-allowed;" class="me-1 update-recordx disabled-tbl-action"><i class="ti ti-edit"></i>
+                  </a>
+                @endcannot
+              @endif
               @can('delete other-inflows')
               <a class="me-1 delete-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.other-inflows.destroy', $record->id) }}"><i class="ti ti-trash"></i>
               </a>
               @endcan
+              @cannot('delete other-inflows')
+              <a style="cursor:not-allowed;" class="me-1 delete-record disabled-tbl-action"><i class="ti ti-trash"></i>
+              </a>
+              @endcannot
             </span>
             @can('view other-inflows')
             <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
@@ -88,6 +135,11 @@
               <li><a class="dropdown-item" href="{{ route('portal.other-inflows.show', encrypt($record->code)) }}"><i class="ti ti-file-symlink me-1"></i>View Details</a></li>
             </ul>
             @endcan
+            @cannot('view other-inflows')
+            <a style="cursor:not-allowed;" class="px-0 py-2 disabled-tbl-action">
+              <i class="ti ti-dots-vertical"></i>
+            </a>
+            @endcannot
             <!-- End of Index Actions -->
             @else
               <!--Start of Archive Actions -->
@@ -97,17 +149,27 @@
                   data-url="{{ route('portal.other-inflows.forceDelete', $record->id) }}"
                   data-bs-toggle="modal" data-bs-target="#entity-delete"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Permanent Delete">
-                  <i class="ti ti-trash icon"></i>
+                  <i class="ti ti-trash"></i>
                 </a>
                 @endcan
+                @cannot('permanent-delete other-inflows')
+                <a style="cursor:not-allowed;" class="me-1 delete-record disabled-tbl-action">
+                  <i class="ti ti-trash"></i>
+                </a>
+                @endcannot
                 @can('restore other-inflows')
                 <a class="me-1 restore-record" href="javascript:void(0);"
                   data-url="{{ route('portal.other-inflows.restore', $record->id) }}"
                   data-bs-toggle="modal" data-bs-target="#entity-restore"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Restore Record">
-                  <i class="ti ti-repeat icon"></i>
+                  <i class="ti ti-repeat"></i>
                 </a>
                 @endcan
+                @cannot('restore other-inflows')
+                <a style="cursor:not-allowed;" class="me-1 restore-record disabled-tbl-action">
+                  <i class="ti ti-repeat"></i>
+                </a>
+                @endcannot
               </span>
               <!--End of Archive Actions -->
             @endif

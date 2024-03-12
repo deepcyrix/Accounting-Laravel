@@ -4,6 +4,7 @@ namespace App\Models\Inflows;
 
 use App\Models\Customer;
 use App\Models\MediaFile;
+use App\Models\Money;
 use App\Models\Organization;
 use App\Models\Project;
 use App\Models\Scopes\Searchable;
@@ -140,6 +141,11 @@ class Invoice extends Model
         $result = $amount * (12 / 112);
 
         return round($result, 2);
+    }
+
+    public function moneyable()
+    {
+        return $this->morphOne(Money::class, 'moneyable');
     }
 
     public function hasFormFile()

@@ -14,6 +14,7 @@ use App\Notifications\StatusChangedNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 class BaseVoucherController extends Controller
@@ -64,10 +65,14 @@ class BaseVoucherController extends Controller
             ['name' => "$this->ucModulePlural for $organization->name"],
         ];
 
+        $listedStatus = listStatuses('cash-vouchers', null);
+
         $search = $request->get('search', '');
+        $status = $request->get('status', '');
         $vouchers = $this->moduleClass::organizationWide()
             ->sortable()
             ->search($search)
+            ->statusSort($status, $listedStatus)
             ->latest();
 
         $vouchers = setSessionDateRangePaginate($request, 'vouchers', $vouchers, 'date');
@@ -78,7 +83,7 @@ class BaseVoucherController extends Controller
 
         return view(
             $this->getReturnPath('index', 1),
-            compact('breadcrumbs', 'vouchers', 'search')
+            compact('breadcrumbs', 'vouchers', 'search', 'listedStatus')
         );
     }
 
@@ -131,7 +136,7 @@ class BaseVoucherController extends Controller
                 $voucher->payor = $request->payor;
             }
 
-            if ($request->address) {
+            if(Schema::hasColumn($voucher->getTable(), 'receiver')){
                 $voucher->receiver = $request->receiver;
             }
 
@@ -200,6 +205,7 @@ class BaseVoucherController extends Controller
                 $voucher->save();
                 tracelog($voucher, 'submitted');
             }
+            createMoneyable($voucher);
             DB::commit();
             $status_msg = [
                 'draft' => "$this->ucModuleSingle entry saved as draft!",
@@ -277,8 +283,7 @@ class BaseVoucherController extends Controller
             if ($request->payor) {
                 $voucher->payor = $request->payor;
             }
-
-            if ($request->address) {
+            if(Schema::hasColumn($voucher->getTable(), 'receiver')){
                 $voucher->receiver = $request->receiver;
             }
 

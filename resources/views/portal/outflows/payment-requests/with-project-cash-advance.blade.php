@@ -175,14 +175,14 @@
                               <div class="row">
                                 <div class="col-5">{{ $lq->budget_item }}</div>
                                 <div class="col-5">{{ $lq->purpose }}</div>
-                                <div class="col-2 text-end">{{ monefy($lq->budget_amt) }}</div>
+                                <div class="col-2 text-end">{{ monefy($lq->budget_amt, getDocSymbol($lq)) }}</div>
                               </div>
                               @endforeach
                               <hr class="m-0 mt-0">
                               <div class="row">
                                 <div class="col-9 fw-bold text-end">Total Amount Requested:</div>
                                 <div class="col-3 text-end" style="border-bottom-style: double;">
-                                  {{ monefy($model->budget_amt) }}
+                                  {{ monefy($model->budget_amt, getDocSymbol($model)) }}
                                 </div>
                               </div>
                             </td>

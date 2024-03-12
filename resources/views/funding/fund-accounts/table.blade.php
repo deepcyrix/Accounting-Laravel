@@ -1,27 +1,54 @@
+<style>
+  .table-scroll {
+    position: relative;
+    width:100%;
+    z-index: 1;
+    overflow: auto;
+    max-height: 88vh;
+  }
+  .table-scroll table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    white-space: nowrap;
+  }
+  th:nth-child(1),
+  td:nth-child(1) {
+    position: -webkit-sticky;
+    position: sticky;
+    left: 0;
+    z-index: 10;
+    border-right: 0px solid #ccd6e6;
+    color: #2487c8;
+    font-weight: normal;
+    background: white;
+    box-shadow: rgba(17, 17, 26, 0.1) 1px 0px 5px;
+    padding-right: 2em;
+  }
+</style>
 <div class="card">
-  <div class="table-responsive">
-    <table class="table card-table table-vcenter text-nowrap datatable">
+  <div class="table-scroll">
+    <table class="table card-table table-responsive table-vcenter text-nowrap datatable">
       <thead>
         <tr>
-          <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
-          <th class="dtheader">@sortablelink('label')</th>
-          <th class="dtheader">@sortablelink('code','FUID')<x-sorter/></th>
-          <th class="dtheader">@sortablelink('custodian_id','Custodian') <x-sorter/></th>
-          <th class="dtheader">@sortablelink('category')<x-sorter/></th>
-          <th class="dtheader">@sortablelink('purpose','Purpose')<x-sorter/></th>
-          <th class="dtheader text-center ">@sortablelink('currency_id', 'Currency')<x-sorter/></th>
+          <th class="dtheader"><input class="form-check-input align-middle checkAll my-0" style="margin-right: 15px" type="checkbox" aria-label="Select all records">@sortablelink('label')</th>
+          <th class="dtheader">@sortablelink('code','FUID')</th>
+          <th class="dtheader">@sortablelink('custodian_id','Custodian') </th>
+          <th class="dtheader">@sortablelink('category')</th>
+          <th class="dtheader">@sortablelink('purpose','Purpose')</th>
+          <th class="dtheader text-center">@sortablelink('currency_id', 'Currency')</th>
           <th class="dtheader text-end">Balance</th>
-          <th class="dtheader text-center">@sortablelink('created_at', 'Created At')<x-sorter /></th>
-          <th class="dtheader text-center">Created By</th>
-          <th class="dtheader text-center">Actions</th>
+          <th class="dtheader">@sortablelink('created_at', 'Created At')</th>
+          <th class="dtheader">Created By</th>
+          <th class="dtheader text-end">Actions</th>
         </tr>
       </thead>
       <tbody id="entitybody">
         @forelse ($fundAccounts as $record)
         <tr>
-          <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $record->id }}">
-          </td>
-          <td><a href="{{ route(userside(). '.fund-transactions.index', encrypt($record->id)) }}">{{ $record->label }}</a></td>
+          <td>
+            <input class="form-check-input align-middle my-0" style="margin-right: 12px" type="checkbox" aria-label="Select row" value="{{ $record->id }}">
+            <a href="{{ route(userside(). '.fund-transactions.index', encrypt($record->id)) }}">{{ $record->label }}</a></td>
           <td class="text-primary">
             <a href="javascript:void(0);">{{ $record->code }}</a>
           </td>
@@ -41,9 +68,9 @@
           <td>{{ $record->purpose }}</td>
           <td style="max-width: 300px;" class="text-center">{{ $record->currency->name }}</td>
           <td class="text-end"><a href="{{ route(userside(). '.fund-transactions.index', encrypt($record->id)) }}">{{ decimy($record->latest_entry?->balance) }}</a></td>
-          <td class="text-center">{{ $record->created_at?->diffForHumans() }}</td>
-          <td class="text-center">{{ $record->creator_id == auser()->id ? 'You' : $record->creator?->full_name }}</td>
-          <td class="text-center">
+          <td>{{ date('M j, Y h:m A', strtotime($record->created_at)) }}</td>
+          <td>{{ $record->creator_id == auser()->id ? 'You' : $record->creator?->full_name }}</td>
+          <td class="text-end">
             @if(!$record->deleted_at)
             <!-- Start of Index Actions -->
             <span class="text-nowrap">
@@ -51,10 +78,18 @@
               <a class="me-1 update-record" data-id="{{ $record->id }}" data-code="{{ encrypt($record->code) }}" data-bs-toggle="modal" data-bs-target="#entity-add"><i class="ti ti-edit"></i>
               </a>
               @endcan
+              @cannot('update fund-accounts')
+              <a style="cursor:not-allowed;" class="me-1 update-record disabled-tbl-action"><i class="ti ti-edit"></i>
+              </a>
+              @endcannot
               @can('delete fund-accounts')
               <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route(userside().'.fund-accounts.destroy', $record->id) }}"><i class="ti ti-trash"></i>
               </a>
               @endcan
+              @cannot('delete fund-accounts')
+              <a style="cursor:not-allowed;" class="disabled-tbl-action"><i class="ti ti-trash"></i>
+              </a>
+              @endcannot
             </span>
             <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
               <i class="ti ti-dots-vertical"></i>
@@ -63,13 +98,9 @@
               @can('view fund-transactions')
               <li><a class="dropdown-item" href="{{ route(userside(). '.fund-transactions.index', encrypt($record->id)) }}"><i class="ti ti-file-report me-1"></i>View Transactions</a></li>
               @endcan
-              @can('view fund-transactions')
-              <li><a class="dropdown-item" href="{{ route(userside(). '.fund-balances.index', encrypt($record->id)) }}"><i class="ti ti-file-report me-1"></i>Balance History</a></li>
-              @endcan
-              <li>
-                <hr class="dropdown-divider">
-              </li>
-              <li><a class="dropdown-item" href="javascript:void(0);">Separated link</a></li>
+              @cannot('view fund-transactions')
+              <li><a style="cursor:not-allowed;" class="dropdown-item disabled-tbl-action"><i class="ti ti-file-report me-1"></i>View Transactions</a></li>
+              @endcannot
             </ul>
             <!-- End of Index Actions -->
             @else

@@ -33,7 +33,7 @@
       <div  id="content" class="page-wrapper">
         @include('_partials.alert-overlay')
         @include('_layouts.sections.menu.portal-menu')
-        <div class="page-body">
+        <div class="page-body" style="padding-top:55px">
           {{-- <div class="alert-container" id="alert-con">
             @include('_partials.error-alert')
             @include('_partials.warning-alert')

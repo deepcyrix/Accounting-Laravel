@@ -4,6 +4,7 @@ namespace App\Models\Inflows;
 
 use App\Models\Customer;
 use App\Models\MediaFile;
+use App\Models\Money;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -28,10 +29,10 @@ class CollectionHistory extends Model
         return $this->belongsToMany(Invoice::class)->withPivot('amount');
     }
 
-    // public function invoice()
-    // {
-    //     return $this->belongsTo(Invoice::class);
-    // }
+    public function moneyable()
+    {
+        return $this->morphOne(Money::class, 'moneyable');
+    }
 
     public function customer()
     {

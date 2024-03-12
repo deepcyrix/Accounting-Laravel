@@ -131,6 +131,7 @@ class BaseLiquidationController extends Controller
         }
         tracelog($advanceEntry, 'attached with liquidations');
         Notification::send($advanceEntry->creator, new StatusChangedNotification($advanceEntry));
+        createMoneyable($advanceEntry);
 
         return redirect()
             ->route($this->getReturnPath('show'), encrypt($request->ca_code))

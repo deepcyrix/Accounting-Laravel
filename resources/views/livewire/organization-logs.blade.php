@@ -1,7 +1,11 @@
 <div>
   <ul class="list list-timeline mb-4">
   @foreach($activities as $log)
-    @if($log->subject)
+    @php
+      $subject = $log->subject;
+      $causer = $log->causer;
+    @endphp
+    @if($subject)
       @switch($log->group)
         @case('inflows')
           <li>
@@ -13,7 +17,7 @@
 
               @if(Route::has(userside(). '.' . underscoreToDash($log->log_name). '.show'))
                 @php
-                  if($log->subject->category == 'service'){
+                  if($subject->category == 'service'){
                     $name = 'job_orders';
                   }
                   else{
@@ -22,13 +26,13 @@
                 @endphp
                 <p class="list-timeline-title"> {{ snakeToWords(singularize($name)) }} {{ $log->description }}</p>
                 <p class="text-muted">
-                  <a target="_blank" href="{{ route(userside(). '.' . underscoreToDash($name). '.show', encrypt($log->subject->code)) }}">
-                        {{ getDocPrefix($log->subject) }}{{ $log->subject->code }}
-                  </a> amounting to <strong>{{ monefy($log->subject->amount) }}</strong> has been {{ $log->description }} by <strong>{{ $log->causer->full_name }}</strong>.
+                  <a target="_blank" href="{{ route(userside(). '.' . underscoreToDash($name). '.show', encrypt($subject->code)) }}">
+                    {{ getDocPrefix($log->subject) }}{{ $subject->code }}
+                  </a> amounting to <strong>{{ monefy($subject->amount) }}</strong> has been {{ $log->description }} by <strong>{{ $causer->full_name }}</strong>.
                 </p>
               @else
-                <p class="list-timeline-title"> {{ snakeToWords(singularize($log->subject->category)) .' '. $log->log_name }} {{ $log->description }}</p>
-                <p class="text-muted"><a target="_blank" href="{{ route(userside(). '.' . $log->subject->category .'-'. $log->log_name .'.show', encrypt($log->subject->code)) }}">{{ getDocPrefix($log->subject) }}{{ $log->subject->code }}</a> amounting to <strong>{{ monefy($log->subject->total) }}</strong> has been {{ $log->description }} by <strong>{{ $log->causer->full_name }}</strong>.</p>
+                <p class="list-timeline-title"> {{ snakeToWords(singularize($subject->category)) .' '. $log->log_name }} {{ $log->description }}</p>
+                <p class="text-muted"><a target="_blank" href="{{ route(userside(). '.' . $subject->category .'-'. $log->log_name .'.show', encrypt($subject->code)) }}">{{ getDocPrefix($log->subject) }}{{ $subject->code }}</a> amounting to <strong>{{ monefy($subject->total) }}</strong> has been {{ $log->description }} by <strong>{{ $causer->full_name }}</strong>.</p>
               @endif
             </div>
 					</li>
@@ -41,7 +45,7 @@
             <div class="list-timeline-content">
               <div class="list-timeline-time"> {{ date('M d, Y', strtotime($log->created_at)) }} <span class="text-muted">{{ date('H:i A', strtotime($log->created_at)) }}</span></div>
               <p class="list-timeline-title"> {{ snakeToWords(singularize($log->log_name)) }} {{ $log->description }}</p>
-              <p class="text-muted"><a target="_blank" href="{{ route(userside(). '.' . underscoreToDash($log->log_name). '.show', encrypt($log->subject->code)) }}">{{ getDocPrefix($log->subject) }}{{ $log->subject->code }}</a> has been {{ $log->description }} by <strong>{{ $log->causer->full_name }}</strong>.</p>
+              <p class="text-muted"><a target="_blank" href="{{ route(userside(). '.' . underscoreToDash($log->log_name). '.show', encrypt($subject->code)) }}">{{ getDocPrefix($log->subject) }}{{ $subject->code }}</a> has been {{ $log->description }} by <strong>{{ $causer->full_name }}</strong>.</p>
             </div>
           </li>
         @break
@@ -55,10 +59,10 @@
               <p class="list-timeline-title"> {{ snakeToWords(singularize($log->log_name)) }} {{ $log->description }}</p>
               <p class="text-muted">
                 <!-- Label is for the Bank Account, code is for the Bank Transaction -->
-                <a target="_blank" href="{{ route(userside(). '.' . underscoreToDash($log->log_name). '.index',['search' => $log->subject->code ? $log->subject->code : ($log->subject->label ? $log->subject->label : '')]) }}">
-                  {{ getDocPrefix($log->subject) }}{{ $log->subject->code ? $log->subject->code : $log->subject->label }}
+                <a target="_blank" href="{{ route(userside(). '.' . underscoreToDash($log->log_name). '.index',['search' => $subject->code ?? $subject->label ?? '']) }}">
+                  {{ getDocPrefix($log->subject) }}{{ $subject->code ?? $subject->label }}
                 </a>
-                has been {{ $log->description }} by <strong>{{ $log->causer->full_name }}</strong>.
+                has been {{ $log->description }} by <strong>{{ $causer->full_name }}</strong>.
               </p>
             </div>
           </li>
@@ -71,7 +75,7 @@
             <div class="list-timeline-content">
               <div class="list-timeline-time"> {{ date('M d, Y', strtotime($log->created_at)) }} <span class="text-muted">{{ date('H:i A', strtotime($log->created_at)) }}</span></div>
               <p class="list-timeline-title"> {{ snakeToWords(singularize($log->log_name)) }} {{ $log->description }}</p>
-              <p class="text-muted"><a target="_blank" href="{{ route(userside(). '.' . underscoreToDash($log->log_name). '.index',['search' => $log->subject->code ?? '']) }}">{{ getDocPrefix($log->subject) }}{{ $log->subject->code }}</a> has been {{ $log->description }} by <strong>{{ $log->causer->full_name }}</strong>.</p>
+              <p class="text-muted"><a target="_blank" href="{{ route(userside(). '.' . underscoreToDash($log->log_name). '.index',['search' => $subject->code ?? '']) }}">{{ getDocPrefix($log->subject) }}{{ $subject->code }}</a> has been {{ $log->description }} by <strong>{{ $causer->full_name }}</strong>.</p>
             </div>
           </li>
         @break

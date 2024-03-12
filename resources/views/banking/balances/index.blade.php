@@ -52,7 +52,7 @@
       <div class="modal-body text-center py-4">
         <svg xmlns="http://www.w3.org/2000/svg" class="icon mb-2 text-green icon-lg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><circle cx="12" cy="12" r="9" /><path d="M9 12l2 2l4 -4" /></svg>
         <h3>Are you sure you want to sync date balances?</h3>
-        <div class="text-muted">Kindly check and confirm all entries before closing this bank date transactions.</div>
+        <div class="text-muted">Proceeding will generate bank balance entries for this account up to the most recent day.</div>
       </div>
       <div class="modal-footer">
         <div class="w-100">
@@ -176,7 +176,7 @@
     $.get(route('{{ userside() }}' + '.bank-balances.show', mod_id), function (data) {
       offcanvas.find('#bb_balance').val(formatNumber(data.balance))
       offcanvas.find('#amount_fieldx').val(data.balance)
-      offcanvas.find('#form-submit-btn').val('UPDATE');
+      offcanvas.find('#form-submit-btn').val('Update');
     });
   });
 </script>

@@ -2,6 +2,7 @@
 
 namespace App\Models\Inflows;
 
+use App\Models\Money;
 use App\Models\Organization;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -23,6 +24,11 @@ class OtherInflowItem extends Model
         'variance_value',
         'notes',
     ];
+
+    public function moneyable()
+    {
+        return $this->morphOne(Money::class, 'moneyable');
+    }
 
     public function inflow()
     {

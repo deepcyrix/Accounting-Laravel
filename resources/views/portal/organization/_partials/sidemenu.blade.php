@@ -13,9 +13,9 @@
     @can('view organizations')
       @include('_partials.sidemenu-item', [
         'route' => 'portal.organization.bank-settings.index',
-        'label' => 'Bank Settings',
-        'description' => 'Bank Currency Settings',
-        'icon' => 'building-bank'
+        'label' => 'Currency Settings',
+        'description' => 'Currency Settings',
+        'icon' => 'coin'
       ])
     @endcan
     @can('view organizations')

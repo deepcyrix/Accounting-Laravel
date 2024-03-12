@@ -1,43 +1,35 @@
-rules:
-  # Rule for PHP files
-  - name: PHP Files
-    if:
-      - contains(app, '*.php')
-    then:
-      - laravel
-      - php
+php:
+  - changed-files:
+    - any-glob-to-any-file: '**/*.php'
 
-  # Rule for Blade templates
-  - name: Blade Templates
-    if:
-      - contains(resources/views, '*.blade.php')
-    then:
-      - laravel
-      - blade
+workflow:
+  - changed-files:
+    - any-glob-to-any-file: '**/*.yml'
 
-  - name: Files with 'table' in the name
-    if:
-      - contains(resources/views, 'table')
-    then:
-      - module-table
+app:
+  - changed-files:
+    - any-glob-to-any-file: 'app/**/*.php'
 
-  # Rule for JavaScript files
-  - name: JavaScript Files
-    if:
-      - contains(public/js, '*.js')
-    then:
-      - javascript
+javascript:
+  - changed-files:
+      - any-glob-to-any-file: '**/*.js'
 
-  # Rule for CSS files
-  - name: CSS Files
-    if:
-      - contains(public/css, '*.css')
-    then:
-      - css
+module-table:
+  - changed-files:
+      - any-glob-to-any-file: '**/table.blade.php'
 
-  # Rule for documentation files
-  - name: Documentation Files
-    if:
-      - contains(resources/docs, '*.md')
-    then:
-      - documentation
+blade:
+  - changed-files:
+      - any-glob-to-any-file: '**/*.blade.php'
+
+css:
+  - changed-files:
+      - any-glob-to-any-file: '**/*.css'
+
+database:
+  - changed-files:
+      - any-glob-to-any-file: '**/database/*.php'
+
+documentation:
+  - changed-files:
+      - any-glob-to-any-file: '**/*.md'

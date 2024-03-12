@@ -7,7 +7,7 @@
     </div>
     <div class="nav-item d-none d-md-flex">
       <a class="nav-link nav-link-expand px-0" title="Maximize">
-        <i class="ti ti-maximize icon"></i>
+        <i class="ti ti-maximize icon" style="cursor:pointer"></i>
       </a>
     </div>
     <div class="nav-item d-md-flex">

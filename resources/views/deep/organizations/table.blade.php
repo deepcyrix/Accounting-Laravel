@@ -52,7 +52,7 @@
             @endforeach
           </td>
           <td class="text-center">{{ $organization->users()->count() }}</td>
-          <td class="text-center">{{ $organization->created_at?->diffForHumans() }}</td>
+          <td class="text-center">{{ date('M j, Y h:m A', strtotime($organization->created_at)) }}</td>
           <td class="text-center">
             <span class="text-nowrap">
               <a class="me-1 update-record" data-id="{{ $organization->id }}" data-bs-toggle="offcanvas" href="#add-org" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>

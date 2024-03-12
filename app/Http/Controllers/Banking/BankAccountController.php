@@ -31,14 +31,20 @@ class BankAccountController extends Controller
             ['name'=> 'Bank Accounts'],
         ];
 
+        $listedStatus = listStatuses('bank-accounts', null);
+
         $accountTypes = AccountType::all();
         $banks = Bank::all();
+        $baseCurrency = $organization->currency_id ?? 111; //or PHP
+        $targetCurrency = $organization->other_currency_id ?? 147; //or USD
         $currencies = Currency::select('id', 'name', 'iso_code', 'symbol')
-            ->wherein('id', [147, 111])->get();
+            ->wherein('id', [$targetCurrency, $baseCurrency])->get();
         $search = $request->get('search', '');
+        $status = $request->get('status', '');
         $bankAccounts = BankAccount::organizationWide()
             ->search($search)
             ->sortable()
+            ->statusSort($status, $listedStatus)
             ->latest()
             ->paginate(10)
             ->withQueryString();

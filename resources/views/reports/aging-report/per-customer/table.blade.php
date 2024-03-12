@@ -3,7 +3,7 @@
     <table id="ar-per-cust" class="table card-table table-vcenter text-nowrap datatable">
     <thead>
         <tr>
-          <th class="dtheader">@sortablelink('customer_id','Customer')<x-sorter/></th>
+          <th class="dtheader">@sortablelink('customer_id','Customer')</th>
           <th class="dtheader text-end">Current</th>
           <th class="dtheader text-end">1-30 Days</th>
           <th class="dtheader text-end">31-60 Days</th>
@@ -58,8 +58,8 @@
             <td class="text-end"><div class="mb-3">{{ $days90 > 0 ? numReport($days90) : '' }}</div></td>
             <td class="text-end"><div class="mb-3">{{ $over90 > 0 ? numReport($over90) : '' }}</div></td>
             <td id="grand-total" class="text-end">
-              <div class="ar-total-amt">{{ monefy($grandTotal) }}</div>
-              <div class="text-primary fs-6">{{ $grandTotal > 0 ? numReport(($grandTotal / $grandTotal) * 100, 2) : 0 }}%</div>
+              <div class="ar-total-amt">{{ monefy($grandTotal, getCurrencySymbol()) }}</div>
+              <div class="text-primary fs-6">{{ $grandTotal > 0 ? numReport(($grandTotal / $grand_total) * 100, 2) : 0 }}%</div>
             </td>
           </tr>
         @empty
@@ -76,7 +76,7 @@
           <td class="subheader fs-5 text-end"><span class="pe-4">T o t a l </span></td>
           @foreach([$current, $less_thirty, $thirty_sixty, $sixty_ninety, $more_ninety] as $amount)
             <td class="ar-total">
-              <div class="ar-total-amt">{{ monefy($amount) }}</div>
+              <div class="ar-total-amt">{{ monefy($amount, getCurrencySymbol()) }}</div>
               <div class="text-primary fs-6">
                 {{ $unpaid_amount > 0 ? number_format(($amount / $unpaid_amount) * 100, 2) : 0; }}%
               </div>
@@ -84,7 +84,7 @@
           @endforeach
           <td id="grand-total" class="ar-total">
 
-            <div id="php-amount" class="ar-total-amt">{{ monefy($grand_total) }}</div>
+            <div id="php-amount" class="ar-total-amt">{{ monefy($grand_total, getCurrencySymbol()) }}</div>
             <div class="text-primary fs-6">
               {{ $grand_total > 0 ? numReport(($grand_total / $grand_total) * 100,2) : 0 }}%
             </div>

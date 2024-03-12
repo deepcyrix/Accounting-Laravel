@@ -76,7 +76,7 @@
                             <td class="col-9 p-1 no-bb">
                               <div class="input-group">
                                 <span class="input-group-text" style="height: 36px; background-color: transparent;">
-                                  &#8369;
+                                  {{ getCurrencySymbol() }}
                                 </span>
                                 <input class="maskedInput form-control input-right-radius" id="budget-amount" data-hidden-input="budget_amt" min="1"  placeholder="Amount" required oninput="checkZero(this)" />
                                 <input type="hidden" id="budget_amt" name="budget_amt" />
@@ -114,6 +114,25 @@
       </div>
     </div>
   </div>
+@endsection
+
+@section('modals')
+  @include('_partials.modals.confirm', [
+    'modalId' => 'modal-remove-repeater-item',
+    'modalTitle' => 'You are about to remove this signatory',
+    'subline' => 'Are you sure you want to remove this item?',
+    'submitBtnId' => 'remove-signatory',
+    'submitBtnLabel' => 'Remove Signatory',
+    'center' => false
+  ])
+  @include('_partials.modals.confirm', [
+    'modalId' => 'modal-confirm',
+    'modalTitle' => 'Your changes are not yet saved',
+    'subline' => 'Are you sure you want to exit without saving your changes?',
+    'submitBtnId' => 'exit-nosave',
+    'submitBtnLabel' => 'Exit without saving',
+    'center' => true
+  ])
 @endsection
 
 @section('vendor-scripts')

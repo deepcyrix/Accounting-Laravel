@@ -4,15 +4,16 @@
       <thead>
         <tr>
           <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
-          <th class="dtheader">@sortablelink('code', 'DVCHCK ID') <x-sorter /></th>
-          <th class="dtheader">@sortablelink('status', 'Status') <x-sorter /></th>
+          <th class="dtheader">@sortablelink('code', 'DVCHCK ID')</th>
+          <th class="dtheader">@sortablelink('status', 'Status')</th>
           <th class="dtheader">Payee</th>
-          <th class="dtheader text-end">@sortablelink('total_amt', 'Total Amt (PHP)') <x-sorter /></th>
-          <th class="dtheader">@sortablelink('receiver', 'Receiver') <x-sorter /></th>
+          <th class="dtheader text-end">@sortablelink('currency')</th>
+          <th class="dtheader text-end">@sortablelink('total_amt', 'Total Amt')</th>
+          <th class="dtheader">@sortablelink('receiver', 'Receiver')</th>
           <th class="dtheader">PRFID</th>
-          <th class="dtheader text-center">@sortablelink('created_at', 'Created At')<x-sorter /></th>
-          <th class="dtheader text-center">Created By</th>
-          <th class="dtheader text-center">Actions</th>
+          <th class="dtheader">@sortablelink('created_at', 'Created At')</th>
+          <th class="dtheader">Created By</th>
+          <th class="dtheader text-end">Actions</th>
         </tr>
       </thead>
       <tbody id="entitybody">
@@ -48,6 +49,9 @@
           <td>
             {{ ucwords($chv->payee?->entry) }}
           </td>
+          <td style="max-width: 50px;" class="text-end">
+            {{ $item->moneyable?->iso_code ?? 'PHP' }}
+          </td>
           <td class="text-end">
             {{ accting_format($chv->total_amt) }}
           </td>
@@ -63,24 +67,44 @@
             -
             @endif
           </td>
-          <td class="text-center">{{ $chv->created_at?->diffForHumans() }}</td>
-          <td class="text-center">
+          <td>{{ date('M j, Y h:m A', strtotime($chv->created_at)) }}</td>
+          <td>
             {{ $chv->creator_id == auser()->id? 'You': $chv->creator?->full_name }}
           </td>
-          <td class="text-center">
+          <td class="text-end">
             @if(!$chv->deleted_at)
             <span class="text-nowrap">
                 @if($chv->status == 'draft')
-                @can('update check-vouchers')
-                  <a href="{{ route('portal.check-vouchers.edit', ['check_voucher'=>encrypt($chv->code),'prid'=> $chv->paymentRequest ? encrypt($chv->paymentRequest->code) : null]) }}" class="me-1">
-                    <i class="ti ti-edit"></i>
-                  </a>
-                @endcan
+                  @can('update check-vouchers')
+                    <a href="{{ route('portal.check-vouchers.edit', ['check_voucher'=>encrypt($chv->code),'prid'=> $chv->paymentRequest ? encrypt($chv->paymentRequest->code) : null]) }}" class="me-1">
+                      <i class="ti ti-edit"></i>
+                    </a>
+                  @endcan
+                  @cannot('update check-vouchers')
+                    <a style="cursor:not-allowed;" class="me-1 disabled-tbl-action">
+                      <i class="ti ti-edit"></i>
+                    </a>
+                  @endcannot
+                @else
+                  @can('update check-vouchers')
+                    <a style="cursor:not-allowed;" class="me-1 disabled-tbl-action">
+                      <i class="ti ti-edit"></i>
+                    </a>
+                  @endcan
+                  @cannot('update check-vouchers')
+                    <a style="cursor:not-allowed;" class="me-1 disabled-tbl-action">
+                      <i class="ti ti-edit"></i>
+                    </a>
+                  @endcannot
                 @endif
                 @can('delete check-vouchers')
-                <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.check-vouchers.destroy', $chv->id) }}"><i class="ti ti-trash"></i>
-                </a>
+                  <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.check-vouchers.destroy', $chv->id) }}"><i class="ti ti-trash"></i>
+                  </a>
                 @endcan
+                @cannot('delete check-vouchers')
+                  <a style="cursor:not-allowed;" class="disabled-tbl-action"><i class="ti ti-trash"></i>
+                  </a>
+                @endcannot
             </span>
             @can('view check-vouchers')
             <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
@@ -94,6 +118,11 @@
               </li>
             </ul>
             @endcan
+            @cannot('view check-vouchers')
+              <a style="cursor:not-allowed;" class="px-0 py-2 disabled-tbl-action">
+                <i class="ti ti-dots-vertical"></i>
+              </a>
+            @endcannot
             @else
               <span class="text-nowrap">
                 @can('restore check-vouchers')
@@ -104,6 +133,11 @@
                   <i class="ti ti-repeat"></i>
                 </a>
                 @endcan
+                @cannot('restore check-vouchers')
+                <a style="cursor:not-allowed;" class="me-1 restore-record disabled-tbl-action">
+                  <i class="ti ti-repeat"></i>
+                </a>
+                @endcannot
                 @can('permanent-delete check-vouchers')
                 <a class="me-1 delete-record" href="javascript:void(0);"
                   data-url="{{ route('portal.check-vouchers.forceDelete', $chv->id) }}"
@@ -112,13 +146,18 @@
                   <i class="ti ti-trash"></i>
                 </a>
                 @endcan
+                @cannot('permanent-delete check-vouchers')
+                <a style="cursor:not-allowed;" class="me-1 delete-record disabled-tbl-action">
+                  <i class="ti ti-trash"></i>
+                </a>
+                @endcannot
               </span>
             @endif
           </td>
         </tr>
         @empty
         <tr>
-          <td colspan="10" class="text-center">
+          <td colspan="11" class="text-center">
             @include('_partials.empty-with-add')
           </td>
         </tr>

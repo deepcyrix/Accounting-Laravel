@@ -6,7 +6,7 @@
       <table id="main-table" class="main-table table table-responsive card-table table-vcenter text-nowrap datatable zero-configuration hover" style="width:100%">
         <thead>
           <tr>
-            <th class="vheader-label text-center">*Amounts in PHP</th>
+            <th class="vheader-label text-center">*Amounts in {{ getCurrencyCode() }}</th>
             @foreach ($dateRange as $year)
               <th class="latest" data-column="bank-date">{{ $year->copy()->endOfYear()->format("Y") }}</th>
             @endforeach

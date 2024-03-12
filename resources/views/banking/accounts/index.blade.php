@@ -40,6 +40,9 @@
   @include('_partials.info-alert')
 </div>
   @widget('bank_account')
+  @include('_partials.alert-filter', ['allowedQueryParams' => [
+    ['display' => 'Status',      'paramName' => 'status'],
+  ]])
   <div id="tag_container">
     @include('banking.accounts.table')
   </div>
@@ -145,7 +148,7 @@
           </div>
           <div class="modal-footer">
             <button id="form-submit-btn" class="btn btn-primary float-end" type="submit">
-              SAVE
+              Save
             </button>
           </div>
         </form>
@@ -233,7 +236,7 @@
       offcanvas.find('#currency_id').val(data[0].currency_id).trigger('change');
       offcanvas.find('#bb_date').val(data[3]);
       offcanvas.find('#bb_balance').val(data[2]);
-      offcanvas.find('#form-submit-btn').text('UPDATE');
+      offcanvas.find('#form-submit-btn').text('Update');
     });
   });
 </script>

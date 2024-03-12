@@ -1,5 +1,10 @@
+<style>
+  .avatar{
+    min-width: 32px;
+  }
+</style>
 <div class="table-responsive border">
-    <table class="table card-table table-vcenter text-nowrap datatable">
+    <table class="table card-table table-vcenter datatable">
     <thead>
       <tr class="text-primary">
         <th class="text-center">User</th>
@@ -18,19 +23,19 @@
         <td>
           <div class="me-auto d-flex align-items-center">
             <div class="d-inline-block position-relative me-2">
-              @if(auser()->avatar)
+              @if($user->avatar)
                 <img class="avatar avatar-sm rounded-circle"
-                src="{{ getSftpFile(auser()->avatar) }}"
+                src="{{ getSftpFile($user->avatar) }}"
                 height="40" width="40"/>
               @else
                 <span class="avatar avatar-sm rounded-circle"
-                id="attachment-span-tag" style="height:40px;width:40px;">{{ auser()->initialName() }}</span>
+                id="attachment-span-tag" style="height:40px;width:40px;">{{ $user->initialName() }}</span>
               @endif
             </span>
             </div>
             <div class="d-inline-block">
               <div class="text-reset fw-bold">{{ $user->full_name }}</div>
-              <div class="text-muted fs-6"><i class="ti ti-mail me-1"></i> {{ $user->email }}</div>
+              <div class="text-muted text-nowrap fs-6"><i class="ti ti-mail me-1"></i>{{ $user->email }}</div>
               <div class="text-muted fs-6"><i class="ti ti-phone me-1"></i>{{ $user->phone ?? 'Not set' }}</div>
             </div>
           </div>
@@ -43,7 +48,7 @@
         </td>
         <td>
           <div class="text-center">
-            <span class="badge bg-{{ $user->isOnline() == 'online' ? 'green':'muted' }}-lt text-capitalize fw-normal fs-6 mt-1 mb-2">{{ $user->isOnline() == 'online' ? 'online':'offline' }}</span>
+            <span class="badge bg-{{ $user->isOnline() == 'online' ? 'green':'muted' }}-lt text-capitalize text-nowrap fw-normal fs-6 mt-1 mb-2">{{ $user->isOnline() == 'online' ? 'online':'offline' }}</span>
           </div>
         </td>
         <td>
@@ -57,7 +62,7 @@
         </td>
         <td>
           <div class="text-center">
-            <span class="badge badge-outline text-{{ $user->is_active? 'green':'muted' }} text-capitalize fw-normal fs-6">{{ $user->is_active? 'Active':'Inactive' }}</span>
+            <span class="badge badge-outline text-nowrap text-{{ $user->is_active? 'green':'muted' }} text-capitalize fw-normal fs-6">{{ $user->is_active? 'Active':'Inactive' }}</span>
           </div>
         </td>
         <td class="p-0 pe-1">

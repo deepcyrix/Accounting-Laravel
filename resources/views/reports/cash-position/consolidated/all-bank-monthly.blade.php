@@ -5,7 +5,7 @@
 <table id="main-table-allbank" class="main-table-allbank table table-responsive card-table table-vcenter text-nowrap datatable zero-configuration hover" style="width:100%">
   <thead>
     <tr>
-      <th data-column="bank-account text-center">*Amounts in PHP</th>
+      <th data-column="bank-account text-center">*Amounts in {{ getCurrencyCode() }}</th>
       @forelse ($dateRange as $month)
         <th class="latest" data-column="month-header">{{ $month->copy()->format("M") }}</th>
       @empty

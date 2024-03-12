@@ -6,7 +6,7 @@
         <table id="main-table" class="main-table table table-responsive card-table table-vcenter text-nowrap datatable zero-configuration hover" style="width:100%">
           <thead>
             <tr>
-              <th class="vheader-label text-bottom" rowspan="2">*Amounts in PHP</th>
+              <th class="vheader-label text-bottom" rowspan="2">*Amounts in {{ getCurrencyCode() }}</th>
               {{-- <th class="year-header" data-column="bank-date" colspan="{{ count($weeks) }}">{{ $year }}</th> --}}
             </tr>
             <tr>

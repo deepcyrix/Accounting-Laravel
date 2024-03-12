@@ -91,191 +91,40 @@
                 @foreach($voucher->checkItems as $checkItem)
                   <tr>
                     <td class="p-2">{{ $checkItem->name }}</td>
-                    <td class="p-2 text-end"><span style="float:right;">{{ monefy($checkItem->amt) }}</span></td>
+                    <td class="p-2 text-end"><span style="float:right;">{{ monefy($checkItem->amt, getDocSymbol($checkItem)) }}</span></td>
                   </tr>
                 @endforeach
               </tbody>
               <tfoot>
                 <tr>
                   <td class="text-end fw-bold p-2">TOTAL:</th>
-                  <td class="p-2 text-end fw-bold"><span style="float:right;">{{ monefy($voucher->total_amt) }}</span></td>
+                  <td class="p-2 text-end fw-bold"><span style="float:right;">{{ monefy($voucher->total_amt, getDocSymbol($voucher)) }}</span></td>
                 </tr>
               </tfoot>
             </table>
-            {{-- <div class="form-label mb-2">Distrubution of  Amount:</div> --}}
 
             <table class="table table-borderless">
               <tr>
                 <td class="block p-2">
-
-                        {{-- <table class="table table-bordered table-hover">
-                          <thead>
-                            <tr>
-                              <th class="col">Account Title</th>
-                              <th class="col">Debit</th>
-                              <th class="col">Credit</th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            @foreach($voucher->checkDistributions as $cd)
-                            <tr>
-                              <td>{{ $cd->acct_title }}</td>
-                              <td class="text-end">{{ $cd->debit > 0? monefy($cd->debit):'' }}</td>
-                              <td class="text-end">{{ $cd->credit > 0? monefy($cd->credit):'' }}</td>
-                            </tr>
-                            @endforeach
-                          </tbody>
-                          <tfoot>
-                            <tr>
-                              <td class="text-end">Total</td>
-                              <td class="text-end">{{ monefy($voucher->total_debit) ?? '' }}</td>
-                              <td class="text-end">{{ monefy($voucher->total_credit) ?? '' }}</td>
-                            </tr>
-                          </tfoot>
-                        </table> --}}
-
                 </td>
-
-                  <!-- <div class="form-group row">
-                    <label class="form-label col-auto">PESOS:</label>
-                    <div class="col">
-                      <strong>{{ strtoupper(wordify($voucher->total_amt)) }}</strong>
-                    </div>
+                <div class="d-flex">
+                  <div class="d-flex flex-column">
+                    <label class="form-label">PESOS:</label>
+                    <label class="form-label">Bank:</label>
+                    <label class="form-label">Check No.:</label>
+                    <label class="form-label">Check Date:</label>
+                    <label class="form-label me-3">Received Payment By:</label>
                   </div>
-                  <div class="d-flex">
-
+                  <div class="d-flex flex-column">
+                    <strong class="text-start mb-2">{{ strtoupper(wordify($voucher->total_amt)) }}</strong>
+                    <strong class="text-start mb-2">{{ $voucher->bank->name }}</strong>
+                    <strong class="text-start mb-2">{{ $voucher->check_num }}</strong>
+                    <strong class="text-start mb-2">{{ date('M d, Y', strtotime($voucher->check_date)) }}</strong>
+                    <strong class="text-start mb-2">{{ strtoupper($voucher->receiver) }}</strong>
                   </div>
-                  <div class="form-group row">
-                    <label class="form-label col-auto">Bank:</label>
-                    <div class="col" >
-                      <strong>{{ $voucher->bank->name }}</strong>
-                    </div>
-                  </div>
-                  <div class="form-group row">
-                    <label class="form-label col-auto">Check No.:</label>
-                    <div class="col">
-                      <strong>{{ $voucher->check_num }}</strong>
-                    </div>
-                  </div>
-                  <div class="mb-3">
-                    <label class="form-label col-auto">Received Payment By:</label>
-                    <strong>{{ strtoupper($voucher->receiver) }}</strong>
-                  </div> -->
-                  <div class="d-flex">
-                    <div class="d-flex flex-column">
-                      <label class="form-label">PESOS:</label>
-                      <label class="form-label">Bank:</label>
-                      <label class="form-label">Check No.:</label>
-                      <label class="form-label me-3">Received Payment By:</label>
-                    </div>
-                    <div class="d-flex flex-column">
-                      <strong class="text-start mb-2">{{ strtoupper(wordify($voucher->total_amt)) }}</strong>
-                      <strong class="text-start mb-2">{{ $voucher->bank->name }}</strong>
-                      <strong class="text-start mb-2">{{ $voucher->check_num }}</strong>
-                      <strong class="text-start mb-2">{{ strtoupper($voucher->receiver) }}</strong>
-                    </div>
-                  </div>
-
-
+                </div>
               </tr>
             </table>
-
-            {{-- <div class="row">
-              <div class="col-lg-6 col-sm-12">
-                @if($voucher->checkDistributions()->count() > 0)
-                <table class="table table-bordered table-hover">
-                  <thead>
-                    <tr>
-                      <th class="col-md-8">Account Title:</th>
-                      <th class="col">Debit</th>
-                      <th class="col">Credit</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    @foreach($voucher->checkDistributions as $cd)
-                    <tr>
-                      <td>{{ $cd->acct_title }}</td>
-                      <td class="text-end">{{ $cd->debit > 0? monefy($cd->debit):'' }}</td>
-                      <td class="text-end">{{ $cd->credit > 0? monefy($cd->credit):'' }}</td>
-                    </tr>
-                    @endforeach
-                  </tbody>
-                  <tfoot>
-                    <tr>
-                      <td class="text-end">Total</td>
-                      <td class="text-end">{{ monefy($voucher->total_debit) ?? '' }}</td>
-                      <td class="text-end">{{ monefy($voucher->total_credit) ?? '' }}</td>
-                    </tr>
-                  </tfoot>
-                </table>
-                @endif
-              </div>
-              <div class="col-lg-6 col-sm-12 ps-3">
-                <div class="form-group row">
-                  <label class="form-label col-3">PESOS</label>
-                  <div class="col-lg-9 col-sm-12">
-                    <strong>{{ strtoupper(wordify($voucher->total_amt)) }}</strong>
-                  </div>
-                </div>
-                <div class="form-group row">
-                  <label class="form-label col-3">Bank</label>
-                  <div class="col-lg-9 col-sm-12" >
-                    <strong>{{ $voucher->bank->name }}</strong>
-                  </div>
-
-                  <label class="form-label col-3">Check No.</label>
-                  <div class="col-lg-9 col-sm-12">
-                    <strong>{{ $voucher->check_num }}</strong>
-                  </div>
-                </div>
-
-                <div class="mb-3">
-                  <label class="form-label">Received Payment By:</label>
-                  <strong>{{ strtoupper($voucher->receiver) }}</strong>
-                </div>
-              </div>
-            </div> --}}
-
-            {{-- <table class="table table-borderless">
-              <tr>
-                <td class="block p-2">
-                  <table>
-                    <tr>
-                      <td>
-                        <label class="form-label">Prepared By:</label>
-                        <strong>{{ $voucher->creator->full_name }}</strong>
-                      </td>
-                    </tr>
-                  </table>
-                </td>
-                <td class="block p-2">
-                  <table>
-                    <tr>
-                      <td>
-                        <label class="form-label">Certified Correct By: </label>
-                        @if($voucher->reviewed_date)
-                        <strong>{{ $voucher->reviewer->full_name }}</strong>
-                        @endif
-                      </td>
-                    </tr>
-                  </table>
-                </td>
-                <td class="block p-2">
-                  <table>
-
-                    <tr>
-                      <td>
-                        <label class="form-label">Approved By: </label>
-                        @if($voucher->approved_date)
-                        <strong>{{ $voucher->approved_by }}</strong>
-                        @endif
-                      </td>
-                    </tr>
-                  </table>
-                </td>
-              </tr>
-            </table> --}}
-
             <div class="row d-flex justify-content-center">
               @include('_partials.signatories.show-page', ['entry' => $voucher])
             </div>

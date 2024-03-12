@@ -2,6 +2,7 @@
 
 namespace App\Models\Inflows;
 
+use App\Models\Money;
 use App\Models\Scopes\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -33,6 +34,11 @@ class InvoiceItem extends Model
     public function invoice()
     {
         return $this->belongsTo(Invoice::class);
+    }
+
+    public function moneyable()
+    {
+        return $this->morphOne(Money::class, 'moneyable');
     }
 
     public function invoicePeriod()

@@ -3,9 +3,11 @@
 namespace App\Models\Outflows;
 
 use App\Models\MediaFile;
+use App\Models\Money;
 use App\Models\Organization;
 use App\Models\Project;
 use App\Models\Scopes\Searchable;
+use App\Models\Scopes\StatusSortable;
 use App\Models\Signatory;
 use App\Models\User;
 use App\Models\Vendor;
@@ -20,6 +22,7 @@ class BudgetAllocation extends Model
     use Searchable;
     use SoftDeletes;
     use Sortable;
+    use StatusSortable;
 
     protected $fillable = [
         'organization_id',
@@ -71,6 +74,11 @@ class BudgetAllocation extends Model
         'status',
         'notes',
     ];
+
+    public function moneyable()
+    {
+        return $this->morphOne(Money::class, 'moneyable');
+    }
 
     public function hasFormFile()
     {

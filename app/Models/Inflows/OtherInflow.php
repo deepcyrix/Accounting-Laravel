@@ -4,9 +4,11 @@ namespace App\Models\Inflows;
 
 use App\Models\Customer;
 use App\Models\MediaFile;
+use App\Models\Money;
 use App\Models\Organization;
 use App\Models\Project;
 use App\Models\Scopes\Searchable;
+use App\Models\Scopes\StatusSortable;
 use App\Models\Signatory;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -20,6 +22,7 @@ class OtherInflow extends Model
     use Searchable;
     use SoftDeletes;
     use Sortable;
+    use StatusSortable;
 
     protected $fillable = [
         'organization_id',
@@ -101,6 +104,11 @@ class OtherInflow extends Model
     public function getAmountAttribute()
     {
         return $this->total_expected_amt;
+    }
+
+    public function moneyable()
+    {
+        return $this->morphOne(Money::class, 'moneyable');
     }
 
     public function hasFormFile()

@@ -7,7 +7,7 @@
       <table id="main-table" class="main-table table table-responsive card-table table-vcenter text-nowrap datatable zero-configuration hover" style="width:100%">
         <thead>
           <tr>
-            <th data-column="bank-account">*Amounts in PHP</th>
+            <th data-column="bank-account">*Amounts in {{ getCurrencyCode() }}</th>
             @foreach ($dateRange as $day)
               <th class="latest" data-column="bank-date">{{ date("M d", strtotime($day)) }}</th>
             @endforeach

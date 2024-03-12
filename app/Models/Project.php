@@ -57,14 +57,6 @@ class Project extends Model
     ];
 
     protected $searchableFields = ['*'];
-
-    // protected $casts = [
-    //     'start_date' => 'date',
-    //     'completion_date' => 'date',
-    //     'contract_date' => 'date',
-    //     'ammended_date' => 'date',
-    // ];
-
     protected $appends = ['formattedStart', 'formattedDue', 'vaultId', 'vaultCode'];
 
     public function getVaultIdAttribute()
@@ -170,6 +162,11 @@ class Project extends Model
     public function attachments()
     {
         return $this->morphMany(MediaFile::class, 'mediable');
+    }
+
+    public function moneyable()
+    {
+        return $this->morphOne(Money::class, 'moneyable');
     }
 
     public function scopeOrganizationWide($query)

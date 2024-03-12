@@ -7,16 +7,12 @@
           <th class="dtheader">@sortablelink('code')</th>
           <th class="dtheader">@sortablelink('type')</th>
           <th class="dtheader">Entry</th>
-          {{-- <th class="dtheader">Company</th>
-          <th class="dtheader">First Name</th>
-          <th class="dtheader">Middle Name</th>
-          <th class="dtheader">Last Name</th> --}}
           <th class="dtheader">@sortablelink('email')</th>
           <th class="dtheader">@sortablelink('tin')</th>
           <th class="dtheader">@sortablelink('contact_num', 'Contact')</th>
           <th class="dtheader">Address</th>
-          <th class="dtheader text-center">@sortablelink('created_at', 'Created At')</th>
-          <th class="dtheader text-center">Actions</th>
+          <th class="dtheader">@sortablelink('created_at', 'Created At')</th>
+          <th class="dtheader text-end">Actions</th>
         </tr>
       </thead>
       <tbody id="entitybody">
@@ -31,10 +27,6 @@
           </td>
           <td>{{ $record->company_name? 'Corporate': 'Individual' }}</td>
           <td>{{ $record->entry }}</td>
-          {{-- <td>{{ $record->company_name }}</td>
-          <td>{{ $record->first_name }}</td>
-          <td>{{ $record->middle_name }}</td>
-          <td>{{ $record->last_name }}</td> --}}
           <td>{{ $record->email }}</td>
           <td>{{ $record->tin }}</td>
           <td>{{ $record->contact_num }}</td>
@@ -51,17 +43,25 @@
               <i class="ti ti-address-book"></i>
             </a>
           </td>
-          <td class="text-center">{{ $record->created_at?->diffForHumans() }}</td>
-          <td class="text-center">
+          <td>{{ date('M j, Y h:m A', strtotime($record->created_at)) }}</td>
+          <td class="text-end">
             <span class="text-nowrap">
               @can('update vendors')
                 <a class="me-1 update-record update-vendorx" data-id="{{ $record->id }}" data-bs-toggle="modal" data-bs-target="#modal-vendor-create"><i class="ti ti-edit"></i>
                 </a>
               @endcan
+              @cannot('update vendors')
+                <a style="cursor:not-allowed;" class="me-1 update-record update-vendorx text-muted"><i class="ti ti-edit"></i>
+                </a>
+              @endcannot
               @can('delete vendors')
                 <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.vendors.destroy-vendor', $record->id) }}"><i class="ti ti-trash"></i>
                 </a>
               @endcan
+              @cannot('delete vendors')
+                <a style="cursor:not-allowed;" class="text-muted"><i class="ti ti-trash"></i>
+                </a>
+              @endcannot
             </span>
           </td>
         </tr>

@@ -4,6 +4,7 @@ namespace App\Models\Inflows;
 
 use App\Models\Bank;
 use App\Models\MediaFile;
+use App\Models\Money;
 use App\Models\Organization;
 use App\Models\Scopes\Searchable;
 use App\Models\Scopes\StatusSortable;
@@ -77,6 +78,11 @@ class AcknowledgementReceipt extends Model
     ];
 
     protected $observables = ['uploaded'];
+
+    public function moneyable()
+    {
+        return $this->morphOne(Money::class, 'moneyable');
+    }
 
     public function organization()
     {

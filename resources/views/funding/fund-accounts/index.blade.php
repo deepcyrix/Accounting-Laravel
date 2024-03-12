@@ -45,6 +45,9 @@
   @include('_partials.info-alert')
 </div>
   @widget('fund_account')
+  @include('_partials.alert-filter', ['allowedQueryParams' => [
+    ['display' => 'Category', 'paramName' => 'status'],
+  ], 'includesListedStatus' => true])
   <div id="tag_container">
     @include('funding.fund-accounts.table')
   </div>
@@ -212,7 +215,8 @@
                 </div>
                 <div class="mb-3">
                   <label class="form-label" id="bb-label">Balance</label>
-                  <input type="number" id="bb_balance" step="0.1" class="form-control" name="balance" placeholder="Balance" value="0.00">
+                  <input type="text" id="bb_balance" step="0.01" class="maskedInput form-control" name="" placeholder="Balance" value="0.00" data-hidden-input="amount_fieldx">
+                  <input type="hidden" id="amount_fieldx" name="balance" />
                   @include('_partials.validation', [
                     'invalid' => 'enter beginning balance'
                   ])
@@ -220,7 +224,7 @@
               </div>
               <div class="modal-footer">
                 <button id="form-submit-btn" class="btn btn-primary float-end" type="submit">
-                  SAVE
+                  Save
                 </button>
               </div>
             </form>
@@ -246,6 +250,7 @@
 @include('_partials.forms.search-js')
 @include('_partials.modals.batch-delete-js')
 @include('_partials.modals.delete-js')
+@include('_partials.amount-masking-js')
 
 <script>
   $(".basic").select2({
@@ -299,7 +304,7 @@
       offcanvas.find('#currency_id').val(data[0].currency_id).trigger('change');
       offcanvas.find('#bb_date').val(data[2]);
       offcanvas.find('#bb_balance').val(data[1]);
-      offcanvas.find('#form-submit-btn').text('UPDATE');
+      offcanvas.find('#form-submit-btn').text('Update');
     });
   });
 </script>

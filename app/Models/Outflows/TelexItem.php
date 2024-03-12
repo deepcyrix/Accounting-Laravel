@@ -2,6 +2,7 @@
 
 namespace App\Models\Outflows;
 
+use App\Models\Money;
 use App\Models\Scopes\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -21,6 +22,11 @@ class TelexItem extends Model
         'attachment',
         'organization_id',
     ];
+
+    public function moneyable()
+    {
+        return $this->morphOne(Money::class, 'moneyable');
+    }
 
     protected $searchableFields = ['*'];
 

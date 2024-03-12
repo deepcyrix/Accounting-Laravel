@@ -101,12 +101,26 @@
 
 @push('scripts')
 <script>
+  function setMargin(target, width) {
+    $(target).css({
+      "margin-right": width,
+      "margin-left": width
+    })
+  }
+
   $(document).ready(function(){
-    var numberWidgets = $('#ba-widgets [id^="card-widget"]').length;
-    if(numberWidgets <= 4){
-      $('#ba-widgets').css({
-      "margin-right": "15em",
-      "margin-left": "15em"})
+    $(window).resize(function () {
+      if($(window).width() <= 992) {
+        setMargin('#ba-widgets', '0em');
+      } else {
+        setMargin('#ba-widgets', '15em');
+      }
+    })
+
+    if($(window).width() <= 992) {
+      setMargin('#ba-widgets', '0em');
+    } else {
+      setMargin('#ba-widgets', '15em');
     }
   })
 </script>

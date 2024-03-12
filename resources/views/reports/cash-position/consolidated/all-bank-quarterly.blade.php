@@ -6,7 +6,7 @@
   <table id="main-table-allbank" class="main-table-allbank table table-responsive card-table table-vcenter text-nowrap datatable zero-configuration hover" style="width:100%">
    <thead>
     <tr class="">
-      <th class="vheader-label text-center pb-sm-3" rowspan="2">*Amounts in PHP</th>
+      <th class="vheader-label text-center pb-sm-3" rowspan="2">*Amounts in {{ getCurrencyCode() }}</th>
       @foreach ($uniqueYears as $year)
         <th colspan="{{ $yearCounts[$year] }}" class="text-center vheader-label">{{ $year }}</th>
       @endforeach

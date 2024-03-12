@@ -2,6 +2,7 @@
 
 namespace App\Models\Outflows;
 
+use App\Models\Money;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -22,6 +23,11 @@ class PaymentBreakdown extends Model
             default:
                 return $status;
         }
+    }
+
+    public function moneyable()
+    {
+        return $this->morphOne(Money::class, 'moneyable');
     }
 
     public function scopeFilterByEwtStatus($query, $ewtStatus)

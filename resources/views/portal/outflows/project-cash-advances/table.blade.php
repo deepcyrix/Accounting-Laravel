@@ -1,30 +1,57 @@
+<style>
+  .table-scroll {
+    position: relative;
+    width:100%;
+    z-index: 1;
+    overflow: auto;
+    max-height: 88vh;
+  }
+  .table-scroll table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    white-space: nowrap;
+  }
+  th:nth-child(1),
+  td:nth-child(1) {
+    position: -webkit-sticky;
+    position: sticky;
+    left: 0;
+    z-index: 10;
+    border-right: 0px solid #ccd6e6;
+    color: #2487c8;
+    font-weight: normal;
+    background: white;
+    box-shadow: rgba(17, 17, 26, 0.1) 1px 0px 5px;
+    padding-right: 2em;
+  }
+</style>
 <div class="card">
-  <div class="table-responsive">
-    <table class="table card-table table-vcenter text-nowrap datatable">
+  <div class="table-scroll">
+    <table class="table card-table table-responsive table-vcenter text-nowrap datatable">
       <thead>
         <tr>
-          <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
-          <th class="dtheader">@sortablelink('code', 'PCAID')<x-sorter/></th>
-          <th class="dtheader">@sortablelink('status')<x-sorter/></th>
-          <th class="dtheader">@sortablelink('requestor', 'Requested By')<x-sorter/></th>
-          <th class="dtheader">@sortablelink('purpose', 'Purpose')<x-sorter/></th>
-          <th class="dtheader">@sortablelink('budget_amt', 'Budget Amount (PHP)')<x-sorter/></th>
-          <th class="dtheader">@sortablelink('actual_amt', 'Actual Amount (PHP)')<x-sorter/></th>
-          <th class="dtheader">@sortablelink('variance_value', '(over)/under budget')<x-sorter/></th>
-          <th class="dtheader">@sortablelink('payment_request_id', 'PRFID')<x-sorter/></th>
-          <th class="dtheader">@sortablelink('request_date', 'Request Date')<x-sorter/></th>
+          <th class="dtheader"><input class="form-check-input align-middle checkAll my-0" style="margin-right: 15px" type="checkbox" aria-label="Select all records">@sortablelink('code', 'PCAID')</th>
+          <th class="dtheader">@sortablelink('status')</th>
+          <th class="dtheader">@sortablelink('requestor', 'Requested By')</th>
+          <th class="dtheader">@sortablelink('purpose', 'Purpose')</th>
+          <th class="dtheader text-end">@sortablelink('currency')</th>
+          <th class="dtheader text-end">@sortablelink('budget_amt', 'Budget Amount')</th>
+          <th class="dtheader text-end">@sortablelink('actual_amt', 'Actual Amount')</th>
+          <th class="dtheader">@sortablelink('variance_value', '(over)/under budget')</th>
+          <th class="dtheader">@sortablelink('payment_request_id', 'PRFID')</th>
+          <th class="dtheader">@sortablelink('request_date', 'Request Date')</th>
           <th class="dtheader">Project</th>
-          <th class="dtheader text-center">@sortablelink('created_at', 'Created At')<x-sorter/></th>
-          <th class="dtheader text-center">@sortablelink('creator_id', 'Created By')<x-sorter/></th>
-          <th class="dtheader text-center">Actions</th>
+          <th class="dtheader">@sortablelink('created_at', 'Created At')</th>
+          <th class="dtheader">@sortablelink('creator_id', 'Created By')</th>
+          <th class="dtheader text-end">Actions</th>
         </tr>
       </thead>
       <tbody id="entitybody">
         @forelse ($advances as $advanceEntry)
         <tr>
-          <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $advanceEntry->id }}">
-          </td>
           <td class="text-primary">
+            <input class="form-check-input align-middle my-0" style="margin-right: 12px"" type="checkbox" aria-label="Select row" value="{{ $advanceEntry->id }}">
             @if($advanceEntry->deleted_at)
             {{ $advanceEntry->code }}
             @else
@@ -58,6 +85,9 @@
           <td style="max-width: 300px;">
             {{ substr($advanceEntry->purpose, 0, 20).'...' }}
           </td>
+          <td style="max-width: 50px;" class="text-end">
+            {{ $item->moneyable?->iso_code ?? 'PHP' }}
+          </td>
           <td class="text-end">
             {{ accting_format($advanceEntry->budget_amt) }}
           </td>
@@ -88,9 +118,9 @@
           <td>
             {{ $advanceEntry->project?->name ?? '-' }}
           </td>
-          <td class="text-center">{{ $advanceEntry->created_at?->diffForHumans() }}</td>
-          <td class="text-center">{{ $advanceEntry->creator_id == auser()->id? 'You': $advanceEntry->creator->full_name }}</td>
-          <td class="text-center">
+          <td>{{ date('M j, Y h:m A', strtotime($advanceEntry->created_at)) }}</td>
+          <td>{{ $advanceEntry->creator_id == auser()->id? 'You': $advanceEntry->creator->full_name }}</td>
+          <td class="text-end">
             @if(!$advanceEntry->deleted_at)
               <span class="text-nowrap">
                 @if($advanceEntry->status == 'draft')
@@ -99,11 +129,32 @@
                     <i class="ti ti-edit"></i>
                   </a>
                   @endcan
+                  @cannot('update project-cash-advances')
+                  <a style="cursor:not-allowed;" class="me-1 disabled-tbl-action">
+                    <i class="ti ti-edit"></i>
+                  </a>
+                  @endcannot
+                @else
+                  @can('update project-cash-advances')
+                    <a style="cursor:not-allowed;" class="me-1 disabled-tbl-action">
+                      <i class="ti ti-edit"></i>
+                    </a>
+                  @endcan
+                  @cannot('update project-cash-advances')
+                    <a style="cursor:not-allowed;" class="me-1 disabled-tbl-action">
+                      <i class="ti ti-edit"></i>
+                    </a>
+                  @endcannot
                 @endif
                 @can('delete project-cash-advances')
                 <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.project-cash-advances.destroy', $advanceEntry->id) }}"><i class="ti ti-trash"></i>
                 </a>
                 @endcan
+                @cannot('delete project-cash-advances')
+                <a style="cursor:not-allowed;" class="disabled-tbl-action">
+                  <i class="ti ti-trash"></i>
+                </a>
+                @endcannot
               </span>
               @can('view project-cash-advances')
               <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
@@ -117,6 +168,11 @@
                 </li>
               </ul>
               @endcan
+              @cannot('view project-cash-advances')
+              <a style="cursor:not-allowed;" class="px-0 py-2 disabled-tbl-action">
+                <i class="ti ti-dots-vertical"></i>
+              </a>
+              @endcannot
             @else
               <span class="text-nowrap">
                 @can('restore project-cash-advances')
@@ -127,6 +183,11 @@
                   <i class="ti ti-repeat"></i>
                 </a>
                 @endcan
+                @cannot('restore project-cash-advances')
+                <a style="cursor:not-allowed;" class="me-1 restore-record disabled-tbl-action">
+                  <i class="ti ti-repeat"></i>
+                </a>
+                @endcannot
                 @can('permanent-delete project-cash-advances')
                 <a class="me-1 delete-record" href="javascript:void(0);"
                   data-url="{{ route('portal.project-cash-advances.forceDelete', $advanceEntry->id) }}"
@@ -135,13 +196,18 @@
                   <i class="ti ti-trash"></i>
                 </a>
                 @endcan
+                @cannot('permanent-delete project-cash-advances')
+                <a style="cursor:not-allowed;" class="me-1 delete-record disabled-tbl-action">
+                  <i class="ti ti-trash"></i>
+                </a>
+                @endcannot
               </span>
             @endif
           </td>
         </tr>
         @empty
         <tr>
-          <td colspan="14" class="text-center">
+          <td colspan="15" class="text-center">
             @include('_partials.empty-with-add')
           </td>
         </tr>

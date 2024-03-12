@@ -20,7 +20,7 @@
         <th style="background: #fff; color: #206bc4;" class="text-end">VAT Output</th>
         <th style="background: #fff; color: #206bc4;">Created At</th>
         <th style="background: #fff; color: #206bc4;">Created By</th>
-        <th style="background: #fff; color: #206bc4;">Action</th>
+        <th style="background: #fff; color: #206bc4;" class="text-end">Action</th>
       </tr>
     </thead>
     <tbody id="entitybody">
@@ -66,7 +66,6 @@
           <td class="text-end">{{ format2Dec($item->withdrawal) }}</td>
           <td class="text-end">{{ format2Dec($item->deposit) }}</td>
           <td class="text-end">{{ format2Dec($item->balance) }}</td>
-          {{-- <td class="text-end">{{ format2Dec($item->previousBalance) }}</td> --}}
           @php
             $cbalance = $item->previousBalance - $item->withdrawal + $item->deposit;
             $variance = $item->balance - $cbalance;
@@ -83,9 +82,9 @@
           @endif
           <td class="text-end">{{ format2Dec($item->vat_input) }}</td>
           <td class="text-end">{{ format2Dec($item->vat_output) }}</td>
-          <td>{{ $item->created_at?->diffForHumans() }}</td>
+          <td>{{ date('M j, Y h:m A', strtotime($item->created_at)) }}</td>
           <td>{{ $item->creator_id == auser()->id ? 'You' : $item->creator?->full_name }}</td>
-          <td>
+          <td class="text-end">
             @can('update bank-transactions')
             <span class="text-nowrap">
               <a class="me-1 edit-record" data-bs-toggle="modal" data-bs-target="#addBankTrans" data-id="{{ $item->vaultInCode }}">
@@ -93,15 +92,25 @@
               </a>
             </span>
             @endcan
+            @cannot('update bank-transactions')
+            <span class="text-nowrap">
+              <a style="cursor:not-allowed;" class="me-1 edit-record disabled-tbl-action">
+                <i class="ti ti-edit"></i>
+              </a>
+            </span>
+            @endcannot
             @can('delete bank-transactions')
             <a class="delete-record me-1" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route(userside(). '.bank-transactions.destroy', $item->id)}}"><i class="ti ti-trash"></i></a></span>
             @endcan
+            @cannot('delete bank-transactions')
+            <a style="cursor:not-allowed;" class="delete-record me-1 disabled-tbl-action"><i class="ti ti-trash"></i></a></span>
+            @endcannot
           </td>
         </tr>
         @endforeach
       @empty
       <tr>
-        <td colspan="14" class="text-center" style="padding-top:0;">
+        <td colspan="16" class="text-center" style="padding-top:0;">
           @include('_partials.empty-with-add')
         </td>
       </tr>
