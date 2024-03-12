@@ -30,6 +30,7 @@ The Service Item masterlist in your finance application serves as a centralized 
 
 -	Click "Save Changes" once done.
 
+![Sample Service Item Create](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1710216988/Maxima/Masterlist/Service%20Items/Animation4_dgego9.gif)
 
 <a name="edit"></a>
 ## Edit Service Items
@@ -42,6 +43,8 @@ To edit a Service Item in the masterlist, follow these steps:
 4. An 'Edit Service Item' modal window will appear, allowing you to update the service item's details.
 5. After making the necessary changes, click the 'Update' button to save your changes.
 
+![Sample Edit Service Item](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1710216797/Maxima/Masterlist/Service%20Items/Animation_jljk6p.gif)
+
 
 <a name="delete"></a>
 ## Delete Service Items
@@ -52,6 +55,8 @@ To delete a Service Item in the masterlist:
 2. Click on the trash icon (Delete) in the 'Actions' column for the item.
 3. A confirmation modal will appear, asking if you are sure about the deletion.
 4. Confirm the action by clicking on the 'Delete' button within the modal.
+
+![Sample Delete Service Item](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1710216795/Maxima/Masterlist/Service%20Items/Animation2_ln538c.gif)
 
 >{warning} This will permanently remove the Service Item from the masterlist, along with any associated data. Always ensure you have selected the correct item before confirming deletion.
 
@@ -67,4 +72,6 @@ To perform bulk actions:
 
 -   **Delete Selected:** Remove multiple Projects at once.
 -   **Export as xlsx:** Download the list of selected Projects as an Excel spreadsheet.
+
+![Sample Bulk Action Service Item](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1710216787/Maxima/Masterlist/Service%20Items/Animation3_yhfdcc.gif)
 	
