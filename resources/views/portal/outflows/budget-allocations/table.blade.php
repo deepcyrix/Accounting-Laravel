@@ -152,7 +152,7 @@
                 </a>
               </li>
               <li>
-                @include('_partials.copy-row', ['entry' => $record])
+                @include('_partials.copy-row')
               </li>
             </ul>
             @endcan

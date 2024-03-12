@@ -187,7 +187,7 @@
                   </a>
                 </li>
                 <li>
-                  @include('_partials.copy-row', ['entry' => $pr])
+                  @include('_partials.copy-row')
                 </li>
               </ul>
               @endcan

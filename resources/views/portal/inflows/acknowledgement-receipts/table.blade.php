@@ -142,7 +142,7 @@ td:nth-child(1) {
                 </a>
               </li>
               <li>
-                @include('_partials.copy-row', ['entry' => $item])
+                @include('_partials.copy-row')
               </li>
             </ul>
             @endcan

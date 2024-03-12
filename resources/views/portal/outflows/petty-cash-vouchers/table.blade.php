@@ -117,7 +117,7 @@
                   </a>
                 </li>
                 <li>
-                  @include('_partials.copy-row', ['entry' => $pcv])
+                  @include('_partials.copy-row')
                 </li>
               </ul>
               @endcan

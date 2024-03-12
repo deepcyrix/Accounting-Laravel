@@ -105,7 +105,7 @@
                 </a>
               </li>
               <li>
-                @include('_partials.copy-row', ['entry' => $order])
+                @include('_partials.copy-row')
               </li>
             </ul>
             @endcan

@@ -167,7 +167,7 @@
                   </a>
                 </li>
                 <li>
-                  @include('_partials.copy-row', ['entry' => $advanceEntry])
+                  @include('_partials.copy-row')
                 </li>
               </ul>
               @endcan
