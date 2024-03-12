@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Concerns\SpecifiesTableOnOtherConnection;
 use App\Models\Scopes\Searchable;
 use App\Notifications\CustomResetPasswordNotification;
 use App\Notifications\CustomVerifyEmailNotification;
@@ -32,8 +33,10 @@ class User extends Authenticatable implements MustVerifyEmail
     use SoftDeletes;
     use Sortable;
     use TwoFactorAuthenticatable;
+    use SpecifiesTableOnOtherConnection;
 
     protected $connection = 'mysql2';
+
     protected $fillable = [
         'active_organization_id',
         'first_name',
