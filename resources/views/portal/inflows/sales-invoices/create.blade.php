@@ -523,7 +523,7 @@ var ItemLine = function(rootViewModel, line) {
     if (dscntType === 'percent') {
       vamt = Math.min(100, Math.max(0, vamt));
       discountedValue = (vamt > 0 && vamt <= 100) ? (vamt / 100) * rtn.toFixed(2) : 0;
-      
+
     } else { // dscntType === 'amount'
         // if(self.vat_type() == 'VATable'){
         //   // if(vamt <= rootViewModel.grandSubtotal()){
@@ -595,19 +595,14 @@ var ItemLine = function(rootViewModel, line) {
 var taxcodes = @json($taxcodes);
 
 var ItemTotal = function(items) {
-  if(items instanceof Array) {
-    var itemLine = items.map((item) => {return new ItemLine(self, item) })
-  } else {
-    var itemLine = [new ItemLine(self)];
-  }
   var self = this;
+
   self.flashAlert = function (msg, type = 'error') { flashAlert(msg, type) };
   self.flashAlertZero = function () { flashAlert('Invalid, amount should be greater than zero.') };
   self.invItems = ko.observable();
   self.invStatus = ko.observable();
   self.atcPercent = ko.observable();
   self.downlines = ko.observableArray([new DownLine()]);
-  self.lines = ko.observableArray(itemLine);
   self.grandSubtotal = ko.pureComputed(function() {
         var total = 0;
         $.each(self.lines(), function() { total += this.subtotal() });
@@ -635,6 +630,13 @@ var ItemTotal = function(items) {
   self.discountAmt = ko.observable(discountAmount);
   self.discountType = ko.observable('{{ old("discountType") ?? "percent" }}');
 
+  if(items instanceof Array) {
+    var itemLine = items.map((item) => {return new ItemLine(self, item) })
+  } else {
+    var itemLine = [new ItemLine(self)];
+  }
+
+  self.lines = ko.observableArray(itemLine);
 
   self.updateDiscountAmt = function (data, event) {
     var inputElement = event.target; // Get the current input element
@@ -713,7 +715,7 @@ var ItemTotal = function(items) {
     if(self.discountType() === 'amount'){
       discount = parseFloat(self.invDiscount());
       var totallyTotal = parseFloat(self.vaTableNot()) + parseFloat(self.zeroRatedNot());
-      if(parseFloat(self.vaTableNot()) < discount && 
+      if(parseFloat(self.vaTableNot()) < discount &&
         parseFloat(self.zeroRatedNot()) < discount &&
         totallyTotal < discount){
           vamt = parseFloat(self.invDiscount()) - (parseFloat(self.vaTableNot()) + parseFloat(self.zeroRatedNot()));
@@ -908,6 +910,8 @@ var ItemTotal = function(items) {
         self.atcPercent(null);
       }
     };
+
+
 };
 
 
@@ -918,6 +922,7 @@ ko.applyBindings(new ItemTotal(JSON.parse(items)))
 @else
 ko.applyBindings(new ItemTotal());
 @endif
+
 </script>
 <script>
   function changeDiscountType(type) {
@@ -925,5 +930,6 @@ ko.applyBindings(new ItemTotal());
       dsctype = type == '%'? 'percent':'amount';
       $('#discount-type').val(dsctype).trigger('change');
   }
+  changeDiscountType('{{ old("discountType") == 'amount' ? 'Amount' : '%' }}');
 </script>
 @endsection

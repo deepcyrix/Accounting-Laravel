@@ -54,32 +54,32 @@
                 </div>
               </section>
               <p align="center" style="margin:0 50px; ">&nbsp;</p>
-              <p align="left" style="margin:0 50px; ">Received from <input type="text" name="received_from" placeholder="received from" class="form-control d-inline mb-2" style="width: 40%" required>@include('_partials.validation', ['invalid' => 'enter where you received from',])
-              the total amount of <span><input type="number" step="0.1" min="0" name="amount" data-bind='value: amount' placeholder="amount" class="form-control d-inline" style="width: 33%" required>@include('_partials.validation', ['invalid' => 'enter amount'])</span> ( <span><select class="form-control mb-2 d-inline" name="bank_id" style="width: 38%" required>
+              <p align="left" style="margin:0 50px; ">Received from <input type="text" name="received_from" value="{{ old('received_from') }}" placeholder="received from" class="form-control d-inline mb-2" style="width: 40%" required>@include('_partials.validation', ['invalid' => 'enter where you received from',])
+              the total amount of <span><input type="number" value="{{ old('amount') }}" step="0.1" min="0" name="amount" data-bind='value: amount' placeholder="amount" class="form-control d-inline" style="width: 33%" required>@include('_partials.validation', ['invalid' => 'enter amount'])</span> ( <span><select class="form-control mb-2 d-inline" name="bank_id" style="width: 38%" required>
                 <option selected value="" disabled>Select Bank...</option>
                 @foreach($banks as $bank)
                   <option value="{{ $bank->id }}" @selected(old('bank_id') == $bank->id)>{{ $bank->name }}</option>
                 @endforeach
-              </select>@include('_partials.validation', ['invalid' => 'select your bank'])</span> <span><input type="text" name="branch" placeholder="bank branch" class="form-control  d-inline" style="width: 32%" required>@include('_partials.validation', ['invalid' => 'enter bank branch'])</span> <span># <input type="text" name="reference" placeholder="reference number" class="form-control  d-inline" style="width: 25%" required>@include('_partials.validation', ['invalid' => 'enter reference#'])</span>) received on <span><input type="date" name="received_date" value="{{ date('Y-m-d') }}" class="form-control  d-inline" style="width: 15%" required>@include('_partials.validation', ['invalid' => 'enter the date received on'])</span>representing the payment of: </p>
+              </select>@include('_partials.validation', ['invalid' => 'select your bank'])</span> <span><input type="text" value="{{ old('branch') }}" name="branch" placeholder="bank branch" class="form-control  d-inline" style="width: 32%" required>@include('_partials.validation', ['invalid' => 'enter bank branch'])</span> <span># <input type="text" value="{{ old('reference') }}" name="reference" placeholder="reference number" class="form-control  d-inline" style="width: 25%" required>@include('_partials.validation', ['invalid' => 'enter reference#'])</span>) received on <span><input type="date" name="received_date" value="{{ old('received_date', date('Y-m-d')) }}" class="form-control  d-inline" style="width: 15%" required>@include('_partials.validation', ['invalid' => 'enter the date received on'])</span>representing the payment of: </p>
               <p align="left" style="margin-top: 0; margin-bottom: 0">&nbsp;</p>
-              <p align="left" style="margin-top: 0; margin-bottom: 0; margin-left:75px"> <input type="text" name="terms" placeholder="Write terms.." class="form-control  d-inline" style="width: 80%" required> @include('_partials.validation', ['invalid' => 'enter term'])</p>
+              <p align="left" style="margin-top: 0; margin-bottom: 0; margin-left:75px"> <input type="text" name="terms" value="{{ old('terms') }}" placeholder="Write terms.." class="form-control  d-inline" style="width: 80%" required> @include('_partials.validation', ['invalid' => 'enter term'])</p>
               <p align="left" style="margin-top: 0; margin-bottom: 0">&nbsp;</p>
-              <p align="left" style="margin:0 50px; ">for <input type="text" name="purpose" placeholder="Write purpose.." class="form-control  d-inline" style="width: 80%" required> @include('_partials.validation', ['invalid' => 'enter your purpose'])</p>
+              <p align="left" style="margin:0 50px; ">for <input type="text" name="purpose" value="{{ old('purpose') }}" placeholder="Write purpose.." class="form-control  d-inline" style="width: 80%" required> @include('_partials.validation', ['invalid' => 'enter your purpose'])</p>
               <p align="left" style="margin:0 50px; ">&nbsp;</p>
               <p align="left" style="margin:0 50px; ">&nbsp;</p>
               <p align="left" style="margin:0 50px; ">Received by:</p>
               <p align="left" style="margin:0 50px; ">&nbsp;</p>
               <p align="left" style="margin:0 50px; ">_______________________</p>
               <p align="left" style="margin:0 50px; ">
-                <input type="text" name="receiver" placeholder="receiver" class="form-control  d-inline" style="width: 25%" required>
+                <input type="text" value="{{ old('receiver') }}" name="receiver"  placeholder="receiver" class="form-control  d-inline" style="width: 25%" required>
                 @include('_partials.validation', ['invalid' => 'enter the receiver'])
               </p>
               <p align="left" style="margin:0 50px; ">
-                <input type="text" name="receiver_position" placeholder="position" class="form-control  d-inline" style="width: 25%" required>
+                <input type="text" value="{{ old('receiver_position') }}" name="receiver_position" placeholder="position" class="form-control  d-inline" style="width: 25%" required>
                 @include('_partials.validation', ['invalid' => 'enter position'])
               </p>
               <p align="left" style="margin:0 50px; ">&nbsp;</p>
-              <p align="left" style="margin:20px 50px; ">Date Received: <input type="date" name="received_date" value="{{ date('Y-m-d') }}" class="form-control  d-inline" style="width: 15%" required>@include('_partials.validation', ['invalid' => 'enter the date received'])</p>
+              <p align="left" style="margin:20px 50px; ">Date Received: <input type="date" name="received_date" value="{{ old('received_date', date('Y-m-d')) }}" class="form-control  d-inline" style="width: 15%" required>@include('_partials.validation', ['invalid' => 'enter the date received'])</p>
               <font face="Bookman Old Style" size="2">
                 <p align="left" style="margin-top: 0; margin-bottom: 0">&nbsp;</p>
                 <p align="left" style="margin-top: 0; margin-bottom: 0">&nbsp;</p>

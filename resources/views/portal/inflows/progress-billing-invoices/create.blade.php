@@ -552,7 +552,7 @@ var ItemLine = function(rootViewModel, line) {
       vamt = Math.min(100, Math.max(0, vamt));
       rtn = parseFloat(rtn);
       discountedValue = (vamt > 0 && vamt <= 100) ? (vamt / 100) * rtn.toFixed(2) : 0;
-      
+
     } else { // dscntType === 'amount'
         // if(self.vat_type() == 'VATable'){
         //   // if(vamt <= rootViewModel.grandSubtotal()){
@@ -654,6 +654,9 @@ var ItemLine = function(rootViewModel, line) {
       termPopulate(proj_id, () => {
         self.percentage(nLine.percentage)
         self.unit_cost(nLine.unit_cost);
+        var parts2 = nLine.unit_cost.toString().split('.');
+        parts2[0] = parts2[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+        self.unit_cost_dis(parts2.join('.'));
         self.percentage.triggerSub = true;
       })
       runOnce = false;
@@ -664,11 +667,7 @@ var taxcodes = @json($taxcodes);
 
 var ItemTotal = function(items) {
   var self = this;
-  if(items instanceof Array) {
-    var itemLine = items.map((item) => {return new ItemLine(self, item) })
-  } else {
-    var itemLine = [new ItemLine(self)];
-  }
+
 
   self.flashAlert = function (msg, type = 'error') { flashAlert(msg, type) };
   self.flashAlertZero = function () { flashAlert('Invalid, amount should be greater than zero.') };
@@ -681,6 +680,15 @@ var ItemTotal = function(items) {
   self.invItems = ko.observable();
   self.invStatus = ko.observable();
   self.atcPercent = ko.observable();
+  var discountAmount = parseFloat('{{ old("discountAmt", 0) }}');
+  self.discountAmt = ko.observable(discountAmount);
+  self.discountType = ko.observable('{{ old("discountType") ?? "percent" }}');
+
+  if(items instanceof Array) {
+    var itemLine = items.map((item) => {return new ItemLine(self, item) })
+  } else {
+    var itemLine = [new ItemLine(self)];
+  }
   self.lines = ko.observableArray(itemLine);
 
   self.grandSubtotal = ko.pureComputed(function() {
@@ -705,9 +713,6 @@ var ItemTotal = function(items) {
         self.invItems(JSON.stringify(dataToSave));
         return total;
     });
-  var discountAmount = parseFloat('{{ old("discountAmt", 0) }}');
-  self.discountAmt = ko.observable(discountAmount);
-  self.discountType = ko.observable('{{ old("discountType") ?? "percent" }}');
 
   self.updateDiscountAmt = function (data, event) {
     var inputElement = event.target; // Get the current input element
@@ -787,7 +792,7 @@ var ItemTotal = function(items) {
     if(self.discountType() === 'amount'){
       discount = parseFloat(self.invDiscount());
       var totallyTotal = parseFloat(self.vaTableNot()) + parseFloat(self.zeroRatedNot());
-      if(parseFloat(self.vaTableNot()) < discount && 
+      if(parseFloat(self.vaTableNot()) < discount &&
         parseFloat(self.zeroRatedNot()) < discount &&
         totallyTotal < discount){
           vamt = parseFloat(self.invDiscount()) - (parseFloat(self.vaTableNot()) + parseFloat(self.zeroRatedNot()));
