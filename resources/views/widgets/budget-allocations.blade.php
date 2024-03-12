@@ -108,7 +108,7 @@
   </div>
 </div> --}}
 <div>
-  <div id="si-widgets" class="row mb-0">
+  <div id="si-widgets" class="row mb-0" style="margin-left: 15em; margin-right: 15em">
     @foreach ($layouts as $layout)
       @include('widgets.abstract_widget', ['item' => $layout])
     @endforeach
@@ -117,12 +117,26 @@
 
 @push('scripts')
 <script>
+  function setMargin(target, width) {
+    $(target).css({
+      "margin-right": width,
+      "margin-left": width
+    })
+  }
+
   $(document).ready(function(){
-    var numberWidgets = $('#si-widgets [id^="card-widget"]').length;
-    if(numberWidgets == 4){
-      $('#si-widgets').css({
-      "margin-right": "15em",
-      "margin-left": "15em"})
+    $(window).resize(function () {
+      if($(window).width() <= 992) {
+        setMargin('#si-widgets', '0em');
+      } else {
+        setMargin('#si-widgets', '15em');
+      }
+    })
+
+    if($(window).width() <= 992) {
+      setMargin('#si-widgets', '0em');
+    } else {
+      setMargin('#si-widgets', '15em');
     }
   })
 </script>

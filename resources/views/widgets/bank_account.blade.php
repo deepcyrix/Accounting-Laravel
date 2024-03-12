@@ -99,12 +99,26 @@
 
 @push('scripts')
 <script>
+  function setMargin(target, width) {
+    $(target).css({
+      "margin-right": width,
+      "margin-left": width
+    })
+  }
+
   $(document).ready(function(){
-    var numberWidgets = $('#ca-widgets [id^="card-widget"]').length;
-    if(numberWidgets <= 4){
-      $('#ca-widgets').css({
-      "margin-right": "15em",
-      "margin-left": "15em"})
+    $(window).resize(function () {
+      if($(window).width() <= 992) {
+        setMargin('#ca-widgets', '0em');
+      } else {
+        setMargin('#ca-widgets', '15em');
+      }
+    })
+
+    if($(window).width() <= 992) {
+      setMargin('#ca-widgets', '0em');
+    } else {
+      setMargin('#ca-widgets', '15em');
     }
   })
 </script>
