@@ -828,7 +828,7 @@ class ExcelController extends Controller
                         'requestor' => $record->requestor,
                         'purpose' => $record->purpose,
                         'payee' => $record->payee->entry,
-                        'Project' => $record->project->name,
+                        'Project' => $record->project?->name,
                         'Total Amount' => $record->total_amt,
                         'Notes' => $record->notes,
 
