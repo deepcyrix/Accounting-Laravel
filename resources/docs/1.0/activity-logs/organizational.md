@@ -14,9 +14,13 @@ Activity logs in Maxima are essential for tracking organization-wide actions. Th
 
    - From the main dashboard, go to the 'Manage Organization' section to access settings related to the entire organization.
 
+![Organization Settings Image](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1710214154/Maxima/Activity%20Logs/Screenshot_2024-03-12_112738_ed5kfi.png)
+
 2. **Select Activity Log:**
 
    - Within the 'Manage Organization' settings, click on 'Activity Log' to view the organization-wide logs.
+
+![Settings Select Activity Log Image](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1710214200/Maxima/Activity%20Logs/Screenshot_2024-03-12_112817_xzk6ja.png)
 
 <a name="review"></a>
 ## Reviewing Organizational Logs
@@ -34,6 +38,8 @@ Activity logs in Maxima are essential for tracking organization-wide actions. Th
 - **Audit and Monitoring:**
 
   - Organization activity logs are vital for admins to audit user actions and ensure compliance with protocols.
+
+![Sample Activity Log](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1710214207/Maxima/Activity%20Logs/5778e825-648b-4c6e-8703-7767aab6a8c0.png)
 
 ## Best Practices
 ---

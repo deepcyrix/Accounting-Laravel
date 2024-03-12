@@ -18,6 +18,8 @@ Feedback is a valuable asset for any platform, as it helps in improving the user
 
    - In the settings menu, choose 'Give Feedback' to navigate to the feedback submission page.
 
+![Give Feedback Image](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1710219745/Maxima/Feedbacks/Screenshot_2024-03-12_130046_puezgl.png)
+
 <a name="providing"></a>
 ## Providing Feedback
 ---
@@ -40,6 +42,8 @@ Feedback is a valuable asset for any platform, as it helps in improving the user
 - **Submit Your Feedback:**
 
   - Once you've filled in the details, click the 'Submit' button to send your feedback to the Maxima team.
+
+![Sample Post Feedback](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1710220570/Maxima/Feedbacks/Animation5_p86zju.gif)
 
 <a name="review"></a>
 ## Reviewing Past Feedback

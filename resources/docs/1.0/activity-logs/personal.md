@@ -15,9 +15,13 @@ Activity logs in Maxima are essential for tracking individual actions. They prov
 
    - Click on your profile or the settings icon to access the account settings.
 
+![Account Settings Image](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1710213768/Maxima/Activity%20Logs/Screenshot_2024-03-12_112003_fjh9fy.png)
+
 2. **Open Activity Logs:**
 
    - Select 'Activity Logs' from the sidebar menu. This is under the 'Account Settings' section.
+
+![Settings Select Activity Log Image](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1710213863/Maxima/Activity%20Logs/Screenshot_2024-03-12_112334_buxi3w.png)
 
 <a name="review"></a>
 ## Reviewing Your Logs
@@ -36,6 +40,8 @@ Activity logs in Maxima are essential for tracking individual actions. They prov
 - **Audit Trail:**
 
   - Use these logs as an audit trail to review your actions for accuracy or to revisit previous activities.
+
+![Sample Activity Log](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1710214000/Maxima/Activity%20Logs/FireShot_Capture_005_-_Account_Activity_Logs_-_Maxima_-_maxima.deepofficehub.com_vuz3xl.png)
 
 ## Best Practices
 ---
