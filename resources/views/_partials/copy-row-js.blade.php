@@ -3,8 +3,11 @@
     $('.copy-row').click(function() {
       var row = $(this).closest('tr');
       var rowDataArray = [];
-      row.find('td:not(:first-child):not(:last-child)').each(function() {
-        rowDataArray.push($(this).text().trim());
+      row.find('td:not(:last-child)').each(function() {
+        let toPush = $(this).text().trim();
+        if(toPush !== '') {
+          rowDataArray.push(toPush);
+        }
       });
       var rowDataString = rowDataArray.join('\n');
       var tempInput = $('<textarea>');

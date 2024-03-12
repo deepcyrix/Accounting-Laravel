@@ -141,6 +141,9 @@ td:nth-child(1) {
                   <i class="ti ti-eye me-1"></i>View Details
                 </a>
               </li>
+              <li>
+                @include('_partials.copy-row', ['entry' => $item])
+              </li>
             </ul>
             @endcan
             @cannot('view acknowledgment-receipts')

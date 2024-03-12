@@ -133,6 +133,9 @@ th:nth-child(1),
             </a>
             <ul class="dropdown-menu dropdown-menu-end">
               <li><a class="dropdown-item" href="{{ route('portal.other-inflows.show', encrypt($record->code)) }}"><i class="ti ti-file-symlink me-1"></i>View Details</a></li>
+              <li>
+                @include('_partials.copy-row', ['entry' => $record])
+              </li>
             </ul>
             @endcan
             @cannot('view other-inflows')
