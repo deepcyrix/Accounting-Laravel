@@ -26,7 +26,10 @@ use App\Models\Outflows\PaymentRequest;
 use App\Models\Outflows\PettyCashVoucher;
 use App\Models\Outflows\ProjectCashAdvance;
 use App\Models\Outflows\TelexVoucher;
+use App\Models\Organization;
 use App\Models\Project;
+use App\Models\Role;
+use App\Models\User;
 use App\Models\Vendor;
 use Carbon\Carbon;
 
@@ -391,5 +394,30 @@ class InterfaceController extends Controller
         $this->authorize('view', $feedback);
 
         return response()->json($feedback);
+    }
+
+    public function getOrganizationUsers($id)
+    {
+        $decrypt = decrypt($id);
+        $organization = Organization::find($decrypt);
+        $userIds = $organization->users->pluck('id');
+        $availableUsers = User::whereNotIn('id', $userIds)
+            ->where('type','!=','deepend')
+            ->inRandomOrder()
+            ->get();
+        $roles = Role::whereActiveOrganizationId($organization->id)->get();
+        $users = collect([]);
+        foreach($availableUsers as $user){
+            $record = [
+                'full_name' => $user->full_name,
+                'id' => encrypt($user->id)
+            ];
+            $users->push($record);
+        }
+
+        return response()->json([
+            'users' => $users,
+            'roles' => $roles
+        ]);
     }
 }
