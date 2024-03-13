@@ -65,7 +65,7 @@
                         <td class="col-9">
                           <span class="text-danger">Missing</span>
                           <input type="hidden" name="cash_advance_id" value="{{ $pr->cashAdvance?->id }}">
-                          Link New Entryxx
+                          Link New Entry
                         </td>
                       </tr>
                     @endif
