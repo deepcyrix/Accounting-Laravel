@@ -54,9 +54,6 @@ class BudgetAllocation extends Model
         'end_date',
         'request_date',
         'total_amt',
-        'creator.first_name',
-        'creator.last_name',
-        'creator.middle_name'
     ];
 
     protected $sortable = [
