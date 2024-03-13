@@ -1008,6 +1008,17 @@ class PaymentRequestController extends Controller
             ->withSuccess('Selected entries have been deleted!');
     }
 
+    public function fetch(Request $request)
+    {
+        $entries = $this->moduleClass::organizationWide()
+            ->where('type', 'ca')
+            ->OrWhere('type', 'pca')
+            ->doesntHave('projectCashAdvance')
+            ->doesntHave('cashAdvance')
+            ->get();
+        return response()->json($entries);
+    }
+
     public function archives(Request $request)
     {
         $this->authorize('archive', $this->moduleClass);

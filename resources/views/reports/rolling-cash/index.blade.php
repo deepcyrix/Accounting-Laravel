@@ -301,28 +301,35 @@
 									<tr class="grand-total-print">
 									<th>Funds Available for Working Capital</th>
 									<td>
-										<span class="text-{{ $rollingCash1[2] > 0? 'green':'red' }}">
-											{{ decimy($rollingCash1[2]) }}
+                    @php
+                      $fundsAvailable1 = $rollingCash1[2] - $rollingCash1[3];
+                      $fundsAvailable2 = $rollingCash2[2] - $rollingCash2[3];
+                      $fundsAvailable3 = $rollingCash3[2] - $rollingCash3[3];
+                      $fundsAvailable4 = $rollingCash4[2] - $rollingCash4[3];
+                      $fundsAvailable5 = $rollingCash5[2] - $rollingCash5[3];
+                    @endphp
+										<span class="text-{{ $fundsAvailable1 > 0? 'green':'red' }}">
+											{{ decimy($fundsAvailable1) }}
 										</span>
 									</td>
 									<td>
-										<span class="text-{{ $rollingCash2[2] > 0? 'green':'red' }}">
-											{{ decimy($rollingCash2[2]) }}
+										<span class="text-{{ $fundsAvailable2 > 0? 'green':'red' }}">
+											{{ decimy($fundsAvailable2) }}
 										</span>
 									</td>
 									<td>
-										<span class="text-{{ $rollingCash3[2] > 0? 'green':'red' }}">
-											{{ decimy($rollingCash3[2]) }}
+										<span class="text-{{ $fundsAvailable3 > 0? 'green':'red' }}">
+											{{ decimy($fundsAvailable3) }}
 										</span>
 									</td>
 									<td>
-										<span class="text-{{ $rollingCash4[2] > 0? 'green':'red' }}">
-											{{ decimy($rollingCash4[2]) }}
+										<span class="text-{{ $fundsAvailable4 > 0? 'green':'red' }}">
+											{{ decimy($fundsAvailable4) }}
 										</span>
 									</td>
 									<td>
-										<span class="text-{{ $rollingCash5[2] > 0? 'green':'red' }}">
-											{{ decimy($rollingCash5[2]) }}
+										<span class="text-{{ $fundsAvailable5 > 0? 'green':'red' }}">
+											{{ decimy($fundsAvailable5) }}
 										</span>
 									</td>
 									</tr>

@@ -414,6 +414,24 @@ class BaseCashAdvanceController extends Controller
         }
     }
 
+    public function link(Request $request, $cipher)
+    {
+        $request->validate([
+            'payment_request_id' => 'required|numeric|exists:payment_requests,id',
+        ]);
+
+        $advanceEntry = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
+        if ($advanceEntry) {
+            $advanceEntry->payment_request_id = $request->payment_request_id;
+            $advanceEntry->save();
+            tracelog($advanceEntry, 'linked with payment request');
+        }
+
+        return redirect()
+            ->route($this->getReturnPath('show'), encrypt($advanceEntry->code))
+            ->withSuccess("$this->ucModuleSingle Entry has been linked with Payment Request entry.");
+    }
+
     public function submit($cipher)
     {
         $advanceEntry = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
@@ -538,6 +556,11 @@ class BaseCashAdvanceController extends Controller
             ->where('id', $id)->firstOrFail();
         $this->authorize('delete', $advanceEntry, $this->moduleClass);
 
+        if($advanceEntry->paymentRequest) {
+            return redirect()
+            ->route($this->getReturnPath('index'))
+            ->withDanger("Cannot delete $this->ucModuleSingle entry linked to payment Request!");
+        }
         foreach ($advanceEntry->liquidations() as $lq) {
             $lq->delete();
             tracelog($advanceEntry, 'deleted');
