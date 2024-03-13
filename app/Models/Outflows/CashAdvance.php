@@ -172,14 +172,15 @@ class CashAdvance extends Model
             }
 
             if ($model->paymentRequest) {
-                $paymentRequest = $model->paymentRequest;
-                $model->status = 'uploaded';
-                $model->uploaded_date = date('Y-m-d H:i:s');
-                $model->payment_request_id = null;
-                $model->save();
 
-                tracelog($paymentRequest, "dislinked to related cash advance #$model->code");
-                tracelog($model, "dislinked to related Payment Request #$paymentRequest->code");
+                // $paymentRequest = $model->paymentRequest;
+                // $model->status = 'uploaded';
+                // $model->uploaded_date = date('Y-m-d H:i:s');
+                // $model->payment_request_id = null;
+                // $model->save();
+
+                // tracelog($paymentRequest, "dislinked to related cash advance #$model->code");
+                // tracelog($model, "dislinked to related Payment Request #$paymentRequest->code");
             }
         });
 
