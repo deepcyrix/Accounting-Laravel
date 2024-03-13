@@ -17,8 +17,8 @@
       @include('_partials.forms.search')
       <a data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd"
         href="#" class="btn btn-primary store-record">
-          <i class="ti ti-map icon"></i>
-        Add Address
+        <i class="ti ti-plus icon"></i>
+        New Address
       </a>
     </div>
   </div>
