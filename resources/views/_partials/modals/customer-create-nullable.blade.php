@@ -149,7 +149,7 @@ legend {
             Cancel
           </a>
           <button type="submit" id="form-submit-btn" class="btn btn-primary">
-            Create Customerdhsfhd
+            Create Customer
           </button>
         </div>
       </form>
