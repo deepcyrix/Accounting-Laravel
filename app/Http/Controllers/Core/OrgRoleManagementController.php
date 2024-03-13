@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Core;
 
 use App\Http\Controllers\Controller;
+use App\Jobs\SendAddUserJob;
 use App\Models\Organization;
 use App\Models\Role;
 use App\Models\User;
@@ -142,6 +143,44 @@ class OrgRoleManagementController extends Controller
 
         session()->flash('success', 'Selected user has been updated!');
 
+        return redirect()->route('core.organization-roles.index');
+    }
+
+    public function add(Request $request)
+    {
+        $validated = $request->validate([
+            'organization' => [
+                'required',
+                function ($attribute, $value, $fail){
+                    $user = Organization::find(decrypt($value));
+                    if (!$user) {
+                        $fail('Organization not found');
+                    }
+                },
+            ],
+            'user_id' => [
+                'required',
+                function ($attribute, $value, $fail){
+                    $user = User::find(decrypt($value));
+                    if (!$user) {
+                        $fail('User not found');
+                    }
+                },
+            ],
+            'roles' => 'required|array|min:1',
+        ]);        
+        $this->authorize('create', User::class);
+        $user = User::with('organizations')->findOrFail(decrypt($request->user_id));
+        $organization = Organization::find(decrypt($request->organization));
+        $roles = collect([]);
+        foreach($request->roles as $role){
+            $find = Role::select('id','name','active_organization_id')->findOrFail($role);
+            $roles->push($find);
+        }
+
+        dispatch(new SendAddUserJob($user->email, $user, $organization, $roles));
+
+        session()->flash('success', 'User has been invited!');
         return redirect()->route('core.organization-roles.index');
     }
 }
