@@ -5,12 +5,14 @@ namespace App\Http\Controllers\Reports;
 use App\Http\Controllers\Controller;
 use App\Models\Banking\BankAccount;
 use App\Models\Banking\BankBalance;
+use App\Models\Banking\BankTransaction;
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\OtherInflow;
 use App\Models\Outflows\BudgetAllocation;
 use App\Models\Outflows\PaymentRequest;
 use App\Policies\RollingCashPolicy;
 use Carbon\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Http\Request;
 
 class RollingCashController extends Controller
@@ -68,24 +70,7 @@ class RollingCashController extends Controller
             ->orderBy('due_date')
             ->get();
         $invoicesByDueDate = $invoices;
-        $invoiceTotals = [];
-        $date = $reportDate;
-        foreach ($rangeFromNow as $index => $dueDate) {
-            if ($index != 0) {
-                $date = Carbon::parse($date)->addDay();
-                $date = $date->toDateString();
-            }
-            $invoicesForDueDate = $invoicesByDueDate->whereIn('due_date', generateDateRange($date, $dueDate));
-            if ($index == 0) {
-                $invoicesForDueDate = $invoicesByDueDate->where('due_date', '<=', $dueDate);
-            }
-            if ($invoicesForDueDate) {
-                $invoiceTotals[$dueDate] = $invoicesForDueDate->sum('total');
-            } else {
-                $invoiceTotals[$dueDate] = 0;
-            }
-            $date = $dueDate;
-        }
+        $invoiceTotals = $this->calculateTotalsByDueDate($invoicesByDueDate, $rangeFromNow, 'due_date', 'total');
 
         $otherInflows = OtherInflow::organizationWide()
         ->where('status', 'active')
@@ -95,26 +80,7 @@ class RollingCashController extends Controller
         ->orderBy('expected_date')
         ->get();
         $otherInflowsByDueDate = $otherInflows;
-        $otherInflowTotals = [];
-        $date = $reportDate;
-        foreach ($rangeFromNow as $index => $dueDate) {
-            if ($index != 0) {
-                $date = Carbon::parse($date)->addDay();
-                $date = $date->toDateString();
-            }
-            $otherInflowsForDueDate = $otherInflowsByDueDate
-                                        ->whereIn('expected_date', generateDateRange($date, $dueDate));
-            if ($index == 0) {
-                $otherInflowsForDueDate = $otherInflowsByDueDate->where('expected_date', '<=', $dueDate);
-            }
-
-            if ($otherInflowsForDueDate) {
-                $otherInflowTotals[$dueDate] = $otherInflowsForDueDate->sum('total_expected_amt');
-            } else {
-                $otherInflowTotals[$dueDate] = 0;
-            }
-            $date = $dueDate;
-        }
+        $otherInflowTotals = $this->calculateTotalsByDueDate($otherInflowsByDueDate, $rangeFromNow, 'expected_date', 'total_expected_amt');
 
         $paymentRequests = collect();
         $eloPaymentRequests = PaymentRequest::organizationWide()
@@ -131,24 +97,7 @@ class RollingCashController extends Controller
         }
 
         $paymentRequestsByDueDate = $paymentRequests;
-        $paymentRequestTotals = [];
-        $date = $reportDate;
-        foreach ($rangeFromNow as $index=> $dueDate) {
-            if ($index != 0) {
-                $date = Carbon::parse($date)->addDay();
-                $date = $date->toDateString();
-            }
-            $paymentRequestsForDueDate = $paymentRequestsByDueDate->whereIn('req_payment_date', generateDateRange($date, $dueDate));
-            if ($index == 0) {
-                $paymentRequestsForDueDate = $paymentRequestsByDueDate->where('req_payment_date', '<=', $dueDate);
-            }
-            if ($paymentRequestsForDueDate) {
-                $paymentRequestTotals[$dueDate] = $paymentRequestsForDueDate->sum('total_amt');
-            } else {
-                $paymentRequestTotals[$dueDate] = 0;
-            }
-            $date = $dueDate;
-        }
+        $paymentRequestTotals = $this->calculateTotalsByDueDate($paymentRequestsByDueDate, $rangeFromNow, 'req_payment_date', 'total_amt');
 
         $budgetAllocations = BudgetAllocation::organizationWide()
             ->whereIn('status', ['uploaded', 'submitted', 'processed', 'active'])
@@ -159,24 +108,7 @@ class RollingCashController extends Controller
             ->get();
 
         $budgetAllocationsByDueDate = $budgetAllocations;
-        $budgetAllocationTotals = [];
-        $date = $reportDate;
-        foreach ($rangeFromNow as $index => $dueDate) {
-            if ($index != 0) {
-                $date = Carbon::parse($date)->addDay();
-                $date = $date->toDateString();
-            }
-            $budgetAllocationsForDueDate = $budgetAllocationsByDueDate->whereIn('approx_date', generateDateRange($date, $dueDate));
-            if ($index == 0) {
-                $budgetAllocationsForDueDate = $budgetAllocationsByDueDate->where('approx_date', '<=', $dueDate);
-            }
-            if ($budgetAllocationsForDueDate) {
-                $budgetAllocationTotals[$dueDate] = $budgetAllocationsForDueDate->sum('total_amt');
-            } else {
-                $budgetAllocationTotals[$dueDate] = 0;
-            }
-            $date = $dueDate;
-        }
+        $budgetAllocationTotals = $this->calculateTotalsByDueDate($budgetAllocationsByDueDate, $rangeFromNow, 'approx_date', 'total_amt');
 
         $b2 = $lastBankBalanceTotal;
         $b3 = $invoiceTotals[$rangeFromNow[0]];
@@ -272,5 +204,28 @@ class RollingCashController extends Controller
             'rangeFromNow' => $rangeFromNow,
             'title' => $title,
         ];
+    }
+
+    public function calculateTotalsByDueDate(Collection $items, array $rangeFromNow, string $dateField, string $totalField): array
+    {
+        $totals = [];
+        $date = $rangeFromNow[0];
+
+        foreach ($rangeFromNow as $index => $dueDate) {
+            if ($index != 0) {
+                $date = Carbon::parse($date)->addDay()->toDateString();
+            }
+
+            $filteredItems = $items->whereIn($dateField, generateDateRange($date, $dueDate));
+
+            if ($index == 0) {
+                $filteredItems = $items->where($dateField, '<=', $dueDate);
+            }
+
+            $totals[$dueDate] = $filteredItems->sum($totalField);
+            $date = $dueDate;
+        }
+
+        return $totals;
     }
 }
