@@ -165,8 +165,11 @@
           </div>
         </div>
         <div class="modal-footer">
-          <button id="form-submit-btn" class="btn btn-primary float-end" type="submit">
-            SAVE
+          <button class="btn ms-auto" type="button" data-bs-dismiss="modal" aria-label="Close">
+            Cancel
+          </button>
+          <button id="form-submit-btn" class="btn btn-primary me-auto" type="submit">
+            Save
           </button>
         </div>
       </form>
@@ -208,7 +211,7 @@
           </div>
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+          <button type="button" class="btn" data-bs-dismiss="modal">Close</button>
           <button type="submit" id="form-submit-btn" class="btn btn-primary">Save changes</button>
         </div>
       </form>

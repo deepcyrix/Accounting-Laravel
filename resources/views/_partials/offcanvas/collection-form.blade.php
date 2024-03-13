@@ -186,7 +186,10 @@
             <b>Overpayment:</b>
             <input type="text" name="credit" id="credit-inp" class="form-control" readonly>
           </p> -->
-          <button id="form-submit-btn" class="btn btn-primary float-end" type="submit">
+          <button class="btn ms-auto" data-bs-dismiss="modal" aria-label="Close">
+            Cancel
+          </button>
+          <button id="form-submit-btn" class="btn btn-primary me-auto" type="submit">
             Save
           </button>
         </div>

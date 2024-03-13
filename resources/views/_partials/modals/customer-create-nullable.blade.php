@@ -144,12 +144,12 @@ legend {
               </div>
             </div>
         </div>
-        <div class="modal-footer">
+        <div class="modal-footer px-4">
           <a href="#" class="btn btn-outline ms-auto" data-bs-dismiss="modal">
             Cancel
           </a>
           <button type="submit" id="form-submit-btn" class="btn btn-primary">
-            Create Customer
+            Create Customerdhsfhd
           </button>
         </div>
       </form>

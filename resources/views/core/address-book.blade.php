@@ -187,9 +187,14 @@
       </div>
     </div>
     <div class="offcanvas-footer">
-      <button id="form-submit-btn" class="btn btn-primary float-end" type="submit">
-        Save
-      </button>
+      <div class="d-flex">
+        <button class="btn ms-auto me-2"type="button">
+          Cancel
+        </button>
+        <button id="form-submit-btn" class="btn btn-primary me-auto" type="submit">
+          Save
+        </button>
+      </div>
     </div>
   </form>
 </div>

@@ -891,8 +891,8 @@
             </div>
           </div>
           <div class="modal-footer">
-            <button type="button" class="btn me-auto" data-bs-dismiss="modal">Close</button>
-            <button type="submit" class="btn btn-primary">Save changes</button>
+            <button type="button" class="btn ms-auto" data-bs-dismiss="modal">Close</button>
+            <button type="submit" class="btn btn-primary">Save</button>
           </div>
         </form>
       </div>
@@ -1023,7 +1023,7 @@
           </div>
           <div class="col-12 mt-3">
             <label class="form-label">Signatories</label>
-            <div class="px-3">
+            <div class="">
               <div class="mb-3">
                 <label class="form-label">Client</label>
                 <input type="text" class="form-control" name="sig_client" placeholder="Client Signatories" value="{{ $project->sig_client }}">
@@ -1042,8 +1042,8 @@
           </div>
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn me-auto" data-bs-dismiss="modal">Close</button>
-          <button type="submit" class="btn btn-primary">Save changes</button>
+          <button type="button" class="btn ms-auto" data-bs-dismiss="modal">Close</button>
+          <button type="submit" class="btn btn-primary">Save</button>
         </div>
         </form>
       </div>
@@ -1102,8 +1102,8 @@
             </div>
           </div>
           <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-            <button type="submit" class="btn btn-primary" id="submit_contract_file">Save changes</button>
+            <button type="button" class="btn" data-bs-dismiss="modal">Close</button>
+            <button type="submit" class="btn btn-primary" id="submit_contract_file">Save</button>
           </div>
         </form>
       </div>
@@ -1148,7 +1148,7 @@
             </div>
           </div>
           <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            <button type="button" class="btn" data-bs-dismiss="modal">Close</button>
             <button type="submit" class="btn btn-primary" id="contract_term_submit">Save changes</button>
           </div>
         </form>
@@ -1253,8 +1253,8 @@
             </div>
           </div>
           <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-            <button type="submit" id="form-submit-btn" class="btn btn-primary">Save changes</button>
+            <button type="button" class="btn" data-bs-dismiss="modal">Close</button>
+            <button type="submit" id="form-submit-btn" class="btn btn-primary">Save</button>
           </div>
         </form>
       </div>
@@ -1371,7 +1371,7 @@
       modal.find('#doc_type_field').val(data.cf.type).trigger('change');
       modal.find('#is_active_field').val(data.cf.is_active).trigger('change');
       modal.find('#remarks_field').html(data.cf.remarks);
-      modal.find('#form-submit-btn').text('Save changes');
+      modal.find('#form-submit-btn').text('Save');
     });
   });
 </script>
@@ -1409,7 +1409,7 @@
       modal.find('#percentage_field').val(data.percentage);
       modal.find('#amount_field').val(data.amount).trigger('input');
       modal.find('#term_remarks_field').val(data.remarks);
-      modal.find('#contract_term_submit').text('Save changes');
+      modal.find('#contract_term_submit').text('Save');
     });
   });
 </script>
@@ -1417,7 +1417,7 @@
   $(document).on('click', '.store-service', function () {
     var url = route('portal.service-items.store');
     var modal = $('#service-form');
-    modal.find('#form-submit-btn').text('Save Changes')
+    modal.find('#form-submit-btn').text('Save')
 
     $('#form-title').text('Add Service Item');
 
