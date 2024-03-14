@@ -438,12 +438,12 @@
                 </div>
                 <div class="mb-3">
                   <label class="form-label">VAT Input</label>
-                  <input type="text" step="0.01" class="maskedInput form-control" placeholder="VAT Input" data-hidden-input="vat_input">
+                  <input type="text" step="0.01" id="vat-in-dis" class="maskedInput form-control" placeholder="VAT Input" data-hidden-input="vat_input">
                   <input type="hidden" id="vat_input" name="vat_input" />
                 </div>
                 <div class="mb-3">
                   <label class="form-label">VAT Output</label>
-                  <input type="text" step="0.01" class="maskedInput form-control" placeholder="VAT Output" data-hidden-input="vat_output">
+                  <input type="text" step="0.01" id="vat-out-dis" class="maskedInput form-control" placeholder="VAT Output" data-hidden-input="vat_output">
                   <input type="hidden" id="vat_output" name="vat_output" />
                 </div>
                 @if($acct->isForeign())
@@ -1099,6 +1099,11 @@
 
   <script>
     var globalId;
+    function formatNumber(value) {
+      var parts = value.toString().split('.');
+      parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+      return parts.join('.');
+    }
     $(document).on('click', '.edit-record', function () {
       globalId = $(this).data('id');
       var url = route('{{ userside() }}' + '.bank-transactions.update',globalId);
@@ -1113,6 +1118,10 @@
         // $('#balance-field').val(data.balance);
         // updateMaskedInput($('#balance-field'));
         $('textarea[name="remarks"]').val(data.remarks);
+        var vat_in_dis = formatNumber(data.vat_input);
+        var vat_out_dis = formatNumber(data.vat_output);
+        $('#vat-in-dis').val(vat_in_dis);
+        $('#vat-out-dis').val(vat_out_dis);
         $('input[name="vat_input"]').val(data.vat_input);
         $('input[name="vat_output"]').val(data.vat_output);
         $('input[name="reference"]').val(data.reference);
