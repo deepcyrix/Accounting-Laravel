@@ -30,7 +30,7 @@ class InvoiceUpdateRequest extends FormRequest
             'due_date' => 'required|date',
             'tax_code_id' => 'nullable|exists:mysql2.tax_codes,id|different:id',
             'customer_id' => 'required|exists:customers,id|different:id',
-            'project_id' => 'nullable|exists:projects,id|different:id',
+            'project_id' => 'required|exists:projects,id|different:id',
             'private_notes' => 'nullable|min:3|max:3000',
             'public_notes' => 'nullable|min:3|max:3000',
             'invStatus' => 'required|string|in:draft,sent',
@@ -54,11 +54,38 @@ class InvoiceUpdateRequest extends FormRequest
     public function messages()
     {
         $messages = [
+            'inv_date.required' => 'Invoice date is required',
+            'inv_date.date' => 'Invoice date entered invalid format.',
+            'due_date.required' => 'Invoice due date is required',
+            'due_date.date' => 'Invoice due date entered invalid format.',
+            'tax_code_id.exists' => "Tax Code doesn't exists.",
+            'customer_id.required' => 'Customer is required',
+            'customer_id.exists' => "Customer doesn't exist.", 
+            'project_id.required' => "Project field is required.",
+            'project_id.exists' => "Project doesn't exist.",
+            'private_notes.min' => "Private Notes must be at least :min characters.",
+            'private_notes.max' => "Private Notes must not exceed :max characters.",
+            'public_notes.min' => "Public Notes must be at least :min characters.",
+            'public_notes.max' => "Public Notes must not exceed :max characters.",
+            'invLines.required' => 'Invoice items is required',
+            'subtotal.required' => 'Subtotal is required',
+            'vat.required' => 'VAT value is required',
+            'total.required' => 'Total amount value is required',
+            'totalDue.required' => 'Total due amount value is required',
+            'totalDue.regex' => 'Total due amount invalid format. (use XX.XX format)',
+
             'subtotal.regex' => 'Subtotal invalid format. (use XX.XX format)',
             'total.regex' => 'Total invalid format. (use XX.XX format)',
-            'vat.regex' => 'VAT invalid format. (use XX.XX format)',
-            'totalDue.regex' => 'Total Due Less EWT invalid format. (use XX.XX format)',
-            'ewt.regex' => 'EWT invalid format. (use XX.XX format)',
+            'vat.regex' => 'Total invalid format. (use XX.XX format)',
+
+            'invDiscount.numeric' => 'Invoice Discount amount should be numeric', 
+            'invDiscount.regex' => 'Invoice Discount amount invalid. (use XX.XX format)', 
+            'discountAmt.numeric' => 'Discount amount should be numeric', 
+            'discountAmt.regex' => 'Discount amount invalid. (use XX.XX format)', 
+            'discountType.string' => 'Discount type should be text.',
+            'discountType.in' => 'Invalid discount type selected',
+            'ewt.required_with' => 'Less: Withholding Tax is required',
+            'ewt.regex' => 'Less: Withholding Tax invalid format. (use XX.XX format)',
         ];
         $messages = array_merge($messages, getSignatoryMessages());
 
