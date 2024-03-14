@@ -4,9 +4,38 @@ namespace App\Rules;
 
 use Illuminate\Contracts\Validation\Rule;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Contracts\Validation\InvokableRule;
 
-class OrderItemJsonRule implements Rule
+class OrderItemJsonRule implements Rule, InvokableRule
 {
+    /**
+     * Run the validation rule.
+     *
+     * @param  string  $attribute
+     * @param  mixed  $value
+     * @param  \Closure  $fail
+     * @return void
+     */
+    public function __invoke($attribute, $value, $fail)
+    {
+        $datas = json_decode($value, true);
+        if (!is_array($datas) || empty($datas)) {
+            $fail('At least 1 item is required');
+        }
+
+        foreach ($datas as $data) {
+            $validator = Validator::make($data, [
+                'item' => 'required',
+                'description' => 'required',
+                'quantity' => 'required',
+            ]);
+
+            if ($validator->fails()) {
+                $fail('Please fill out all the fields in the Items.');
+            }
+        }
+    }
+
     /**
      * Determine if the validation rule passes.
      *
