@@ -49,7 +49,7 @@
 @section('offcanvas')
 <div class="offcanvas offcanvas-end" tabindex="-1" id="entity-add" aria-labelledby="offcanvasEndLabel">
   <div class="offcanvas-header">
-      <h2 class="offcanvas-title" id="offcanvasEndLabel"><i class="ti ti-building-bank me-1"></i><span id="form-title">Add Custodian</span></h2>
+      <h2 class="offcanvas-title" id="offcanvasEndLabel"><span id="form-title">Add Custodian</span></h2>
       <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
   </div>
     <div class="offcanvas-body">
@@ -94,18 +94,27 @@
             'invalid' => 'enter valid contact number'
           ])
         </div>
+        <div class="d-flex justify-content-center mt-4">
+          <button class="btn ms-auto flex-grow-1 me-2" type="button">
+            Cancel
+          </button>
+          <button id="form-submit-btn" class="btn btn-primary flex-grow-1 me-2" type="submit">
+            Save
+          </button>
+        </div>
       </div>
     </div>
-    <div class="offcanvas-footer">
+
+    {{-- <div class="offcanvas-footer">
       <div class="d-flex justify-content-center">
-        <button class="btn ms-auto me-2" type="button">
+        <button class="btn ms-auto flex-grow-1 me-2" type="button">
           Cancel
         </button>
         <button id="form-submit-btn" class="btn btn-primary me-auto" type="submit">
           Save
         </button>
       </div>
-    </div>
+    </div> --}}
   </form>
 </div>
 @endsection

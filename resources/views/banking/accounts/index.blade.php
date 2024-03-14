@@ -54,7 +54,7 @@
     <div class="modal-dialog">
       <div class="modal-content">
         <div class="modal-header">
-          <h5 class="modal-title"><i class="ti ti-building-bank me-1"></i><span id="form-title">Add Bank Account</span></h5>
+          <h5 class="modal-title"><span id="form-title">Add Bank Account</span></h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <form action="" class="needs-validation" id="modal-form" novalidate method="POST" enctype="multipart/form-data">
@@ -147,10 +147,10 @@
             </div>
           </div>
           <div class="modal-footer">
-            <button class="btn ms-auto">
+            <button class="btn flex-grow-1 ms-auto">
               Cancel
             </button>
-            <button id="form-submit-btn" class="btn btn-primary me-auto" type="submit">
+            <button id="form-submit-btn" class="btn btn-primary flex-grow-1 me-auto" type="submit">
               Save
             </button>
           </div>
