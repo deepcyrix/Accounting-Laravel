@@ -891,7 +891,7 @@
             </div>
           </div>
           <div class="modal-footer">
-            <button type="button" class="btn ms-auto" data-bs-dismiss="modal">Close</button>
+            <button type="button" class="btn ms-auto" data-bs-dismiss="modal">Cancel</button>
             <button type="submit" class="btn btn-primary">Save</button>
           </div>
         </form>
@@ -1042,7 +1042,7 @@
           </div>
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn ms-auto" data-bs-dismiss="modal">Close</button>
+          <button type="button" class="btn ms-auto" data-bs-dismiss="modal">Cancel</button>
           <button type="submit" class="btn btn-primary">Save</button>
         </div>
         </form>
@@ -1102,8 +1102,8 @@
             </div>
           </div>
           <div class="modal-footer">
-            <button type="button" class="btn" data-bs-dismiss="modal">Close</button>
-            <button type="submit" class="btn btn-primary" id="submit_contract_file">Save</button>
+            <button type="button" class="btn flex-grow-1" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-primary flex-grow-1" id="submit_contract_file">Save</button>
           </div>
         </form>
       </div>
@@ -1148,8 +1148,8 @@
             </div>
           </div>
           <div class="modal-footer">
-            <button type="button" class="btn" data-bs-dismiss="modal">Close</button>
-            <button type="submit" class="btn btn-primary" id="contract_term_submit">Save changes</button>
+            <button type="button" class="btn flex-grow-1" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-primary flex-grow-1" id="contract_term_submit">Save</button>
           </div>
         </form>
       </div>
@@ -1253,8 +1253,8 @@
             </div>
           </div>
           <div class="modal-footer">
-            <button type="button" class="btn" data-bs-dismiss="modal">Close</button>
-            <button type="submit" id="form-submit-btn" class="btn btn-primary">Save</button>
+            <button type="button" class="btn flex-grow-1" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" id="form-submit-btn" class="btn btn-primary flex-grow-1">Save</button>
           </div>
         </form>
       </div>

@@ -131,10 +131,10 @@
           </div>
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn" data-bs-dismiss="modal" aria-label="Close">
+          <button type="button" class="btn flex-grow-1" data-bs-dismiss="modal" aria-label="Close">
             Cancel
           </button>
-          <button type="submit" id="project-submit-btn" class="btn btn-primary">
+          <button type="submit" id="project-submit-btn" class="btn btn-primary flex-grow-1">
             Create Project
           </button>
         </div>

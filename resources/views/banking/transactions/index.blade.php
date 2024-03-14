@@ -457,11 +457,11 @@
                 </div>
                 @endif
               </div>
-              <div class="modal-footer">
-                <button type="button" class="btn btn-light me-2"  data-bs-dismiss="modal">
+              <div class="modal-footer p-0">
+                <button type="button" class="btn btn-light flex-grow-1 me-2"  data-bs-dismiss="modal">
                   Cancel
                 </button>
-                <button type="submit" class="btn btn-primary me-2">
+                <button type="submit" class="btn btn-primary flex-grow-1">
                   Save
                 </button>
               </div>

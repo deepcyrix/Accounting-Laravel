@@ -145,7 +145,7 @@
     <div class="modal-dialog">
       <div class="modal-content">
         <div class="modal-header">
-          <h5 class="modal-title"><i class="ti ti-flag me-1"></i><span id="form-title">Add Fund Account</span></h5>
+          <h5 class="modal-title"><span id="form-title">Add Fund Account</span></h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
           <div class="modal-body">
@@ -222,11 +222,11 @@
                   ])
                 </div>
               </div>
-              <div class="modal-footer">
-                <button class="btn ms-auto" type="button">
+              <div class="modal-footer p-0">
+                <button class="btn flex-grow-1 ms-auto" type="button">
                   Cancel
                 </button>
-                <button class="btn btn-primary me-auto" type="submit">
+                <button class="btn flex-grow-1 btn-primary me-auto" type="submit">
                   Save
                 </button>
               </div>

@@ -188,10 +188,10 @@
     </div>
     <div class="offcanvas-footer">
       <div class="d-flex">
-        <button class="btn ms-auto me-2"type="button">
+        <button class="btn flex-grow-1 ms-auto me-2"type="button">
           Cancel
         </button>
-        <button id="form-submit-btn" class="btn btn-primary me-auto" type="submit">
+        <button id="form-submit-btn" class="btn flex-grow-1 btn-primary me-auto" type="submit">
           Save
         </button>
       </div>
