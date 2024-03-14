@@ -45,7 +45,6 @@
         justify-content: end;
         align-items: end;
         flex-direction: column;
-
       }
       .toast{
         background:
