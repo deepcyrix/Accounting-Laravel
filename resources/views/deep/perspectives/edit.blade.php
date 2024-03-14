@@ -27,7 +27,7 @@
   <div class="col-auto ms-auto">
     <div class="btn-list">
       <a href="#" class="btn btn-alternate">
-        <i class="ti ti-edit icon"></i>
+        <i class="ti ti-edit text-decoration-none icon"></i>
         Save as Draft
       </a>
       <button href="#" form="entity-save-form" class="btn btn-primary px-4">

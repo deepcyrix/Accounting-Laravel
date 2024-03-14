@@ -76,7 +76,7 @@
               <span class="text-nowrap">
                 @if($cv->status == 'draft')
                   @can('update telex-vouchers')
-                  <a href="{{ route('portal.telex-vouchers.edit', ['telex_voucher'=>encrypt($cv->code), 'prid'=> $cv->paymentRequest ? encrypt($cv->paymentRequest->code) : null]) }}" class="me-1">
+                  <a class="text-decoration-none" href="{{ route('portal.telex-vouchers.edit', ['telex_voucher'=>encrypt($cv->code), 'prid'=> $cv->paymentRequest ? encrypt($cv->paymentRequest->code) : null]) }}" class="me-1">
                     <i class="ti ti-edit"></i>
                   </a>
                   @endcan
@@ -97,7 +97,7 @@
                   </a>
                   @endcannot
                   @can('delete telex-vouchers')
-                  <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.telex-vouchers.destroy', $cv->id) }}"><i class="ti ti-trash"></i>
+                  <a href="javascript:void(0);" class="text-decoration-none text-hover" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.telex-vouchers.destroy', $cv->id) }}"><i class="ti ti-trash"></i>
                   </a>
                   @endcan
                   @cannot('delete telex-vouchers')
@@ -107,12 +107,12 @@
                 @endif
               </span>
               @can('view telex-vouchers')
-                <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
+                <a style="cursor:pointer;" class="px-0 py-2 text-decoration-none" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
                   <i class="ti ti-dots-vertical"></i>
                 </a>
                 <ul class="dropdown-menu dropdown-menu-end">
                   <li>
-                    <a class="dropdown-item" href=" {{ route('portal.telex-vouchers.show', encrypt($cv->code)) }}">
+                    <a class="dropdown-item text-decoration-none" href=" {{ route('portal.telex-vouchers.show', encrypt($cv->code)) }}">
                       <i class="ti ti-eye me-1"></i>View Details
                     </a>
                   </li>
@@ -129,7 +129,7 @@
             @else
               <span class="text-nowrap">
                 @can('restore telex-vouchers')
-                  <a class="me-1 restore-record" href="javascript:void(0);"
+                  <a class="me-1 restore-record text-decoration-none" href="javascript:void(0);"
                     data-url="{{ route('portal.telex-vouchers.restore', $cv->id) }}"
                     data-bs-toggle="modal" data-bs-target="#entity-restore"
                     data-bs-toggle="tooltip" data-bs-placement="top" title="Restore Record">
@@ -142,7 +142,7 @@
                   </a>
                 @endcannot
                 @can('permanent-delete telex-vouchers')
-                  <a class="me-1 delete-record" href="javascript:void(0);"
+                  <a class="me-1 text-hover delete-record text-decoration-none" href="javascript:void(0);"
                     data-url="{{ route('portal.telex-vouchers.forceDelete', $cv->id) }}"
                     data-bs-toggle="modal" data-bs-target="#entity-delete"
                     data-bs-toggle="tooltip" data-bs-placement="top" title="Permanent Delete">

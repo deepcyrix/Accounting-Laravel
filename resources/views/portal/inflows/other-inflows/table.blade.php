@@ -101,7 +101,7 @@ th:nth-child(1),
             <span class="text-nowrap">
               @if($record->status == 'draft')
                 @can('update other-inflows')
-                <a class="me-1 update-recordx" href="{{ route('portal.other-inflows.edit', ['cipher' => encrypt($record->code), 'type' => $record->frequency]) }}"><i class="ti ti-edit"></i>
+                <a class="me-1 update-recordx text-decoration-none" href="{{ route('portal.other-inflows.edit', ['cipher' => encrypt($record->code), 'type' => $record->frequency]) }}"><i class="ti ti-edit"></i>
                 </a>
                 @endcan
                 @cannot('update other-inflows')
@@ -119,7 +119,7 @@ th:nth-child(1),
                 @endcannot
               @endif
               @can('delete other-inflows')
-              <a class="me-1 delete-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.other-inflows.destroy', $record->id) }}"><i class="ti ti-trash"></i>
+              <a class="me-1 delete-record text-hover text-decoration-none" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.other-inflows.destroy', $record->id) }}"><i class="ti ti-trash"></i>
               </a>
               @endcan
               @cannot('delete other-inflows')
@@ -128,11 +128,11 @@ th:nth-child(1),
               @endcannot
             </span>
             @can('view other-inflows')
-            <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
+            <a style="cursor:pointer;" class="px-0 py-2 text-decoration-none" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
               <i class="ti ti-dots-vertical"></i>
             </a>
             <ul class="dropdown-menu dropdown-menu-end">
-              <li><a class="dropdown-item" href="{{ route('portal.other-inflows.show', encrypt($record->code)) }}"><i class="ti ti-file-symlink me-1"></i>View Details</a></li>
+              <li><a class="dropdown-item text-decoration-none" href="{{ route('portal.other-inflows.show', encrypt($record->code)) }}"><i class="ti ti-file-symlink me-1"></i>View Details</a></li>
               <li>
                 @include('_partials.copy-row')
               </li>
@@ -148,7 +148,7 @@ th:nth-child(1),
               <!--Start of Archive Actions -->
               <span class="text-nowrap">
                 @can('permanent-delete other-inflows')
-                <a class="me-1 delete-record" href="javascript:void(0);"
+                <a class="me-1 delete-record text-hover text-decoration-none" href="javascript:void(0);"
                   data-url="{{ route('portal.other-inflows.forceDelete', $record->id) }}"
                   data-bs-toggle="modal" data-bs-target="#entity-delete"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Permanent Delete">
@@ -161,7 +161,7 @@ th:nth-child(1),
                 </a>
                 @endcannot
                 @can('restore other-inflows')
-                <a class="me-1 restore-record" href="javascript:void(0);"
+                <a class="me-1 restore-record text-decoration-none" href="javascript:void(0);"
                   data-url="{{ route('portal.other-inflows.restore', $record->id) }}"
                   data-bs-toggle="modal" data-bs-target="#entity-restore"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Restore Record">

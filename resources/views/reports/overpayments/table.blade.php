@@ -45,7 +45,7 @@
           <td>{{ $invoice->overpayment?->remarks }}</td>
           <td class="text-center pe-3">
             <span class="text-nowrap">
-              <a class="me-1 update-co" data-bs-toggle="modal"  data-bs-target="#modal-edit-overpayments" role="button" data-url="{{ route('portal.overpayments.store', $invoice->id) }}" data-credit="{{ $invoice->histories->sum('credit') }}" data-status="{{ $invoice->overpayment?->status }}" data-remarks="{{ $invoice->overpayment?->remarks }}"><i class="ti ti-edit"></i>
+              <a class="me-1 update-co text-decoration-none" data-bs-toggle="modal"  data-bs-target="#modal-edit-overpayments" role="button" data-url="{{ route('portal.overpayments.store', $invoice->id) }}" data-credit="{{ $invoice->histories->sum('credit') }}" data-status="{{ $invoice->overpayment?->status }}" data-remarks="{{ $invoice->overpayment?->remarks }}"><i class="ti ti-edit"></i>
               </a>
             </span>
           </td>

@@ -29,7 +29,7 @@
           <td class="text-end">
             <span class="text-nowrap">
               @can('update custodians')
-              <a class="me-1 update-record" data-id="{{ $custodian->id }}" data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
+              <a class="me-1 update-record text-decoration-none" data-id="{{ $custodian->id }}" data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
               </a>
               @endcan
               @cannot('update custodians')
@@ -37,7 +37,7 @@
               </a>
               @endcannot
               @can('delete custodians')
-              <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route(userside().'.custodians.destroy', $custodian->id) }}"><i class="ti ti-trash"></i>
+              <a href="javascript:void(0);" class="text-decoration-none text-hover" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route(userside().'.custodians.destroy', $custodian->id) }}"><i class="ti ti-trash"></i>
               </a>
               @endcan
               @cannot('delete custodians')

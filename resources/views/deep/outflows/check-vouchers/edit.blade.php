@@ -98,7 +98,7 @@
                         </td>
                         <td class="py-2">
                           <button class="btn btn-icon btn-ghost-danger cv-item-delete" href="javascript:void(0);" data-repeater-delete style="text-decoration : none; vertical-align: middle;">
-                            <i class="ti ti-trash icon"></i>
+                            <i class="ti ti-trash text-decoration-none icon"></i>
                           </button>
                         </td>
                       </tr>

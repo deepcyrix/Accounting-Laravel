@@ -121,7 +121,7 @@
               <span class="text-nowrap">
                 @if($advanceEntry->status == 'draft')
                   @can('update cash-advances')
-                  <a href="{{ route('portal.cash-advances.edit', encrypt($advanceEntry->code)) }}" class="me-1">
+                  <a href="{{ route('portal.cash-advances.edit', encrypt($advanceEntry->code)) }}" class="me-1 text-decoration-none">
                     <i class="ti ti-edit"></i>
                   </a>
                   @endcan
@@ -143,7 +143,7 @@
                   @endcannot
                 @endif
                 @can('delete cash-advances')
-                <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.cash-advances.destroy', $advanceEntry->id) }}"><i class="ti ti-trash"></i>
+                <a href="javascript:void(0);" class="text-decoration-none text-hover" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.cash-advances.destroy', $advanceEntry->id) }}"><i class="ti ti-trash"></i>
                 </a>
                 @endcan
                 @cannot('delete cash-advances')
@@ -152,12 +152,12 @@
                 @endcannot
               </span>
               @can('view cash-advances')
-              <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
+              <a style="cursor:pointer;" class="px-0 py-2 text-decoration-none" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
                 <i class="ti ti-dots-vertical"></i>
               </a>
               <ul class="dropdown-menu dropdown-menu-end">
                 <li>
-                  <a class="dropdown-item" href=" {{ route('portal.cash-advances.show', encrypt($advanceEntry->code)) }}">
+                  <a class="dropdown-item text-decoration-none" href=" {{ route('portal.cash-advances.show', encrypt($advanceEntry->code)) }}">
                     <i class="ti ti-eye me-1"></i>View Details
                   </a>
                 </li>
@@ -174,7 +174,7 @@
             @else
               <span class="text-nowrap">
                 @can('restore cash-advances')
-                <a class="me-1 restore-record" href="javascript:void(0);"
+                <a class="me-1 restore-record text-decoration-none" href="javascript:void(0);"
                   data-url="{{ route('portal.cash-advances.restore', $advanceEntry->id) }}"
                   data-bs-toggle="modal" data-bs-target="#entity-restore"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Restore Record">
@@ -187,7 +187,7 @@
                 </a>
                 @endcannot
                 @can('permanent-delete cash-advances')
-                <a class="me-1 delete-record" href="javascript:void(0);"
+                <a class="me-1 text-hover delete-record text-decoration-none" href="javascript:void(0);"
                   data-url="{{ route('portal.cash-advances.forceDelete', $advanceEntry->id) }}"
                   data-bs-toggle="modal" data-bs-target="#entity-delete"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Permanent Delete">

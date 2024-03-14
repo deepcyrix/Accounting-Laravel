@@ -44,7 +44,7 @@
             </button>
             <div class="dropdown-menu dropdown-menu-end">
               <a class="dropdown-item" data-bs-target="#batch-delete" data-bs-toggle="modal">
-                <i class="ti ti-trash me-2"></i> Delete Selected
+                <i class="ti ti-trash text-decoration-none me-2"></i> Delete Selected
               </a>
             </div>
           </div>

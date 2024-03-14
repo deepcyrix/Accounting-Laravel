@@ -150,7 +150,7 @@
               <span class="text-nowrap">
                 @if($pr->status == 'Draft')
                   @can('update payment-requests')
-                  <a class="me-1 update-record" href="{{ route('portal.payment-requests.edit', encrypt($pr->code)) }}" ><i class="ti ti-edit"></i>
+                  <a class="me-1 update-record text-decoration-none" href="{{ route('portal.payment-requests.edit', encrypt($pr->code)) }}" ><i class="ti ti-edit"></i>
                   </a>
                   @endcan
                   @cannot('update payment-requests')
@@ -168,7 +168,7 @@
                   @endcannot
                 @endif
                 @can('delete payment-requests')
-                <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.payment-requests.destroy', $pr->id) }}"><i class="ti ti-trash"></i>
+                <a href="javascript:void(0);" class="text-hover text-decoration-none" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.payment-requests.destroy', $pr->id) }}"><i class="ti ti-trash"></i>
                 </a>
                 @endcan
                 @cannot('delete payment-requests')
@@ -177,12 +177,12 @@
                 @endcannot
               </span>
               @can('list payment-requests')
-              <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
+              <a style="cursor:pointer;" class="px-0 py-2 text-decoration-none" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
                 <i class="ti ti-dots-vertical"></i>
               </a>
               <ul class="dropdown-menu dropdown-menu-end">
                 <li>
-                  <a class="dropdown-item" href=" {{ route('portal.payment-requests.show', encrypt($pr->code)) }}">
+                  <a class="dropdown-item text-decoration-none" href=" {{ route('portal.payment-requests.show', encrypt($pr->code)) }}">
                     <i class="ti ti-eye me-1"></i>View Details
                   </a>
                 </li>
@@ -199,7 +199,7 @@
               @else
               <span class="text-nowrap">
                 @can('restore payment-requests')
-                <a class="me-1 restore-record" href="javascript:void(0);"
+                <a class="me-1 restore-record text-decoration-none" href="javascript:void(0);"
                   data-url="{{ route('portal.payment-requests.restore', $pr->id) }}"
                   data-bs-toggle="modal" data-bs-target="#entity-restore"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Restore Record">
@@ -207,12 +207,12 @@
                 </a>
                 @endcan
                 @cannot('restore payment-requests')
-                <a style="cursor:not-allowed;"  class="me-1 restore-record">
+                <a style="cursor:not-allowed;"  class="me-1 restore-record disabled-tbl-action">
                   <i class="ti ti-repeat"></i>
                 </a>
                 @endcannot
                 @can('permanent-delete payment-requests')
-                <a class="me-1 delete-record" href="javascript:void(0);"
+                <a class="me-1 delete-record text-hover text-decoration-none" href="javascript:void(0);"
                   data-url="{{ route('portal.payment-requests.forceDelete', $pr->id) }}"
                   data-bs-toggle="modal" data-bs-target="#entity-delete"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Permanent Delete">

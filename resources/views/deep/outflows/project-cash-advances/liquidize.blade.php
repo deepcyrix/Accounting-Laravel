@@ -280,7 +280,7 @@
                                 </div>
                                 <div class="col-md-1 col-1">
                                   <button class="btn btn-icon btn-ghost-danger lq-item-delete" type="button" data-bs-toggle="modal" data-bs-target="#lq-item-delete-modal" data-repeater-delete>
-                                    <i class="ti ti-trash icon"></i>
+                                    <i class="ti ti-trash text-decoration-none icon"></i>
                                   </button>
                                 </div>
                               </div>
@@ -396,7 +396,7 @@
                                 </div>
                                 <div class="col-md-1 col-1">
                                   <button class="btn btn-icon btn-ghost-danger lq-item-delete" type="button" data-bs-toggle="modal" data-bs-target="#lq-item-delete-modal" data-repeater-delete>
-                                    <i class="ti ti-trash icon"></i>
+                                    <i class="ti ti-trash text-decoration-none icon"></i>
                                   </button>
                                 </div>
                                 @if(!$loop->last)

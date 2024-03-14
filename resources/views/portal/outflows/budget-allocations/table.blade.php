@@ -115,7 +115,7 @@
             <span class="text-nowrap">
               @if($record->status == 'draft')
                 @can('update budget-allocations')
-                <a class="me-1 update-record" href="{{ route('portal.budget-allocations.edit', ['id' => encrypt($record->code), 'type' => $record->frequency]) }}"><i class="ti ti-edit"></i>
+                <a class="me-1 update-record text-decoration-none" href="{{ route('portal.budget-allocations.edit', ['id' => encrypt($record->code), 'type' => $record->frequency]) }}"><i class="ti ti-edit"></i>
                 </a>
                 @endcan
                 @cannot('update budget-allocations')
@@ -133,7 +133,7 @@
                 @endcannot
               @endif
               @can('delete budget-allocations')
-              <a class="delete-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.budget-allocations.destroy', $record->id) }}"><i class="ti ti-trash"></i>
+              <a class="delete-record text-hover text-decoration-none" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.budget-allocations.destroy', $record->id) }}"><i class="ti ti-trash"></i>
               </a>
               @endcan
               @cannot('delete budget-allocations')
@@ -142,12 +142,12 @@
               @endcannot
             </span>
             @can('view budget-allocations')
-            <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
+            <a style="cursor:pointer;" class="px-0 py-2 text-decoration-none" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
               <i class="ti ti-dots-vertical"></i>
             </a>
             <ul class="dropdown-menu dropdown-menu-end">
               <li>
-                <a class="dropdown-item" href=" {{ route('portal.budget-allocations.show', encrypt($record->code)) }}">
+                <a class="dropdown-item text-decoration-none" href=" {{ route('portal.budget-allocations.show', encrypt($record->code)) }}">
                   <i class="ti ti-eye me-1"></i>View Details
                 </a>
               </li>
@@ -166,29 +166,29 @@
             <!--Start of Archive Actions -->
             <span class="text-nowrap">
               @can('restore budget-allocations')
-              <a class="me-1 delete-record" href="javascript:void(0);"
+              <a class="me-1 text-hover delete-record text-decoration-none" href="javascript:void(0);"
                 data-url="{{ route('portal.budget-allocations.forceDelete', $record->id) }}"
                 data-bs-toggle="modal" data-bs-target="#entity-delete"
                 data-bs-toggle="tooltip" data-bs-placement="top" title="Permanent Delete">
-                <i class="ti ti-trash icon"></i>
+                <i class="ti ti-trash"></i>
               </a>
               @endcan
               @cannot('restore budget-allocations')
               <a style="cursor:not-allowed;" class="me-1 delete-record disabled-tbl-action">
-                <i class="ti ti-trash icon"></i>
+                <i class="ti ti-trash"></i>
               </a>
               @endcannot
               @can('permanent-delete budget-allocations')
-              <a class="me-1 restore-record" href="javascript:void(0);"
+              <a class="me-1 restore-record text-decoration-none" href="javascript:void(0);"
                 data-url="{{ route('portal.budget-allocations.restore', $record->id) }}"
                 data-bs-toggle="modal" data-bs-target="#entity-restore"
                 data-bs-toggle="tooltip" data-bs-placement="top" title="Restore Record">
-                <i class="ti ti-repeat icon"></i>
+                <i class="ti ti-repeat"></i>
               </a>
               @endcan
               @cannot('permanent-delete budget-allocations')
               <a style="cursor:not-allowed;" class="me-1 restore-record disabled-tbl-action">
-                <i class="ti ti-repeat icon"></i>
+                <i class="ti ti-repeat"></i>
               </a>
               @endcannot
             </span>

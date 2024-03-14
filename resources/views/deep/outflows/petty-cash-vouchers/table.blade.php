@@ -67,18 +67,18 @@
                 @if($pcv->status == 'draft')
                   @can('update petty-cash-vouchers')
                   <a href="{{ route('deep.petty-cash-vouchers.edit', ['petty_cash_voucher'=>encrypt($pcv->code), 'prid'=>$pcv->paymentRequest ? encrypt($pcv->paymentRequest->code) : null]) }}" class="me-1">
-                    <i class="ti ti-edit"></i>
+                    <i class="ti ti-edit text-decoration-none"></i>
                   </a>
                   @endcan
                 @endif
                 @can('delete petty-cash-vouchers')
-                <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('deep.petty-cash-vouchers.destroy', $pcv->id) }}"><i class="ti ti-trash"></i>
+                <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('deep.petty-cash-vouchers.destroy', $pcv->id) }}"><i class="ti ti-trash text-decoration-none"></i>
                 </a>
                 @endcan
               </span>
               @can('view petty-cash-vouchers')
               <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
-                <i class="ti ti-dots-vertical"></i>
+                <i class="ti ti-dots-vertical text-decoration-none"></i>
               </a>
               <ul class="dropdown-menu dropdown-menu-end">
                 <li>
@@ -103,7 +103,7 @@
                   data-url="{{ route('deep.petty-cash-vouchers.forceDelete', $pcv->id) }}"
                   data-bs-toggle="modal" data-bs-target="#entity-delete"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Permanent Delete">
-                  <i class="ti ti-trash"></i>
+                  <i class="ti ti-trash text-decoration-none"></i>
                 </a>
                 @endcan
               </span>
