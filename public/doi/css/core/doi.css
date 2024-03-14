@@ -107,3 +107,44 @@ Changed #1ea1f1 to #196cc5
 .card.card-max-vh {
   height: 88vh !important;
 }
+
+a.form-help-title {
+  display: inline-flex;
+  background: #e7ecf2/*#f3f2f7*//*#f1effc*//*#e3e2e7*/;
+  /*padding: 0px 6px;*/
+  margin-left: 10px;
+  border-radius: 100rem;
+  font-size: 0.8rem;
+  text-align: center;
+  align-items: center;
+  justify-content: center;
+  width: 1.125rem;
+  height: 1.125rem;
+  border: 1px solid #c2c2c9;
+}
+.form-help-title:hover, .form-help-title[aria-describedby] {
+  color: #ffffff;
+  text-decoration: none;
+  background: var(--tblr-primary);
+  border: 1px solid var(--tblr-primary);
+}
+/*.form-help {
+  display: inline-flex;
+  font-weight: 600;
+  align-items: center;
+  justify-content: center;
+  width: 1.125rem;
+  height: 1.125rem;
+  font-size: 0.75rem;
+  color: #626976;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-user-select: none;
+     -moz-user-select: none;
+      -ms-user-select: none;
+          user-select: none;
+  background: var(--tblr-border-color-light);
+  border-radius: 100rem;
+  transition: background-color 0.3s, color 0.3s;
+}*/

@@ -5,6 +5,7 @@
       <div class="col {{-- col-auto --}}">
         <h2 class="page-title" data-cy="page-title">
           @yield('title')
+          <a href="" target="_blank" class="form-help-title" data-bs-toggle="tooltip" data-bs-placement="bottom" title="View ___ Guide">?</a>
         </h2>
       </div>
     </div>
