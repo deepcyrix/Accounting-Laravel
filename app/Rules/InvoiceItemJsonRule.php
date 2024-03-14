@@ -22,6 +22,18 @@ class InvoiceItemJsonRule implements Rule, InvokableRule
         if (!is_array($datas) || empty($datas)) {
             $fail('At least 1 item is required');
         }
+        foreach ($datas as $data) {
+            $validator = Validator::make($data, [
+                'item' => 'required',
+                'description' => 'required',
+                'vat_type' => 'required|in:VATable,VAT Zero_Rated,VAT Exempt',
+                'quantity' => 'required',
+            ]);
+
+            if ($validator->fails()) {
+                $fail('Please fill out all the fields in the Invoice Items and ensure that VAT Type is provided with a valid value.');
+            }
+        }
     }
     /**
      * Determine if the validation rule passes.

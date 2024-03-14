@@ -22,6 +22,18 @@ class OrderItemJsonRule implements Rule, InvokableRule
         if (!is_array($datas) || empty($datas)) {
             $fail('At least 1 item is required');
         }
+
+        foreach ($datas as $data) {
+            $validator = Validator::make($data, [
+                'item' => 'required',
+                'description' => 'required',
+                'quantity' => 'required',
+            ]);
+
+            if ($validator->fails()) {
+                $fail('Please fill out all the fields in the Items.');
+            }
+        }
     }
 
     /**
