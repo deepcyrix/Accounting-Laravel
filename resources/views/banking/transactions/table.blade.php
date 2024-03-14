@@ -83,7 +83,7 @@
           <td class="text-end">{{ format2Dec($item->vat_input) }}</td>
           <td class="text-end">{{ format2Dec($item->vat_output) }}</td>
           <td>{{ date('M j, Y h:m A', strtotime($item->created_at)) }}</td>
-          <td>{{ $item->creator_id == auser()->id ? 'You' : $item->creator?->full_name }}</td>
+          <td>{{ $item->creator?->full_name }}</td>
           <td class="text-end">
             @can('update bank-transactions')
             <span class="text-nowrap">

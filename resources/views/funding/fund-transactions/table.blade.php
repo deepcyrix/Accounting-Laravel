@@ -112,7 +112,7 @@
             <td>{{ $item->vat_input }}</td>
             <td>{{ $item->vat_output }}</td>
             <td>{{ date('M j, Y h:m A', strtotime($item->created_at)) }}</td>
-            <td>{{ $item->creator_id == auser()->id ? 'You' : $item->creator?->full_name }}</td>
+            <td>{{ $item->creator?->full_name }}</td>
             <td class="text-end">
                 @can('update fund-transactions')
                 <span class="text-nowrap"><a class="me-1 edit-record text-decoration-none" data-bs-toggle="modal" data-bs-target="#addFundTrans"

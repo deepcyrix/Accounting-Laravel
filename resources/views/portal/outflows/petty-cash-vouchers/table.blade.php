@@ -17,19 +17,19 @@
         </tr>
       </thead>
       <tbody id="entitybody">
-        @forelse ($vouchers as $pcv)
+        @forelse ($vouchers as $item)
         <tr>
-          <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $pcv->id }}">
+          <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $item->id }}">
           </td>
           <td class="text-primary">
-            @if($pcv->deleted_at)
-            {{ $pcv->code }}
+            @if($item->deleted_at)
+            {{ $item->code }}
             @else
-            <a href="{{ route('portal.petty-cash-vouchers.show', encrypt($pcv->code)) }}">{{ $pcv->code }}</a>
+            <a href="{{ route('portal.petty-cash-vouchers.show', encrypt($item->code)) }}">{{ $item->code }}</a>
             @endif
           </td>
           <td>
-            @switch($pcv->status)
+            @switch($item->status)
               @case('draft')
                 <span class="badge badge-outline text-muted text-capitalize fw-normal fs-6">Draft</span>
                 @break
@@ -50,33 +50,33 @@
             {{ $item->moneyable?->iso_code ?? 'PHP' }}
           </td>
           <td class="text-end">
-            {{ accting_format($pcv->total_amt) }}
+            {{ accting_format($item->total_amt) }}
           </td>
           <td>
-            {{ $pcv->payor }}
+            {{ $item->payor }}
           </td>
           <td>
-            {{ ucwords($pcv->payee?->entry) }}
+            {{ ucwords($item->payee?->entry) }}
           </td>
           <td>
-            @if($pcv->payment_request_id)
+            @if($item->payment_request_id)
             <strong>
-              <a href="{{ route('portal.payment-requests.show', encrypt($pcv->paymentRequest->code)) }}">{{ $pcv->paymentRequest->code }}</a>
+              <a href="{{ route('portal.payment-requests.show', encrypt($item->paymentRequest->code)) }}">{{ $item->paymentRequest->code }}</a>
             </strong>
             @else
             -
             @endif
           </td>
-          <td>{{ date('M j, Y h:m A', strtotime($pcv->created_at)) }}</td>
+          <td>{{ date('M j, Y h:m A', strtotime($item->created_at)) }}</td>
           <td>
-            {{ $pcv->creator_id == auser()->id? 'You': $pcv->creator?->full_name }}
+            {{ $item->creator?->full_name }}
           </td>
           <td class="text-end">
-            @if(!$pcv->deleted_at)
+            @if(!$item->deleted_at)
               <span class="text-nowrap">
-                @if($pcv->status == 'draft')
+                @if($item->status == 'draft')
                   @can('update petty-cash-vouchers')
-                  <a href="{{ route('portal.petty-cash-vouchers.edit', ['petty_cash_voucher'=>encrypt($pcv->code), 'prid'=>$pcv->paymentRequest ? encrypt($pcv->paymentRequest->code) : null]) }}" class="me-1 text-decoration-none">
+                  <a href="{{ route('portal.petty-cash-vouchers.edit', ['petty_cash_voucher'=>encrypt($item->code), 'prid'=>$item->paymentRequest ? encrypt($item->paymentRequest->code) : null]) }}" class="me-1 text-decoration-none">
                     <i class="ti ti-edit"></i>
                   </a>
                   @endcan
@@ -98,7 +98,7 @@
                   @endcannot
                 @endif
                 @can('delete petty-cash-vouchers')
-                <a href="javascript:void(0);" class="text-hover text-decoration-none" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.petty-cash-vouchers.destroy', $pcv->id) }}"><i class="ti ti-trash"></i>
+                <a href="javascript:void(0);" class="text-hover text-decoration-none" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.petty-cash-vouchers.destroy', $item->id) }}"><i class="ti ti-trash"></i>
                 </a>
                 @endcan
                 @cannot('delete petty-cash-vouchers')
@@ -112,7 +112,7 @@
               </a>
               <ul class="dropdown-menu dropdown-menu-end">
                 <li>
-                  <a class="dropdown-item text-decoration-none" href=" {{ route('portal.petty-cash-vouchers.show', encrypt($pcv->code)) }}">
+                  <a class="dropdown-item text-decoration-none" href=" {{ route('portal.petty-cash-vouchers.show', encrypt($item->code)) }}">
                     <i class="ti ti-eye me-1"></i>View Details
                   </a>
                 </li>
@@ -130,7 +130,7 @@
               <span class="text-nowrap">
                 @can('restore petty-cash-vouchers')
                 <a class="me-1 restore-record text-decoration-none" href="javascript:void(0);"
-                  data-url="{{ route('portal.petty-cash-vouchers.restore', $pcv->id) }}"
+                  data-url="{{ route('portal.petty-cash-vouchers.restore', $item->id) }}"
                   data-bs-toggle="modal" data-bs-target="#entity-restore"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Restore Record">
                   <i class="ti ti-repeat"></i>
@@ -143,7 +143,7 @@
                 @endcannot
                 @can('permanent-delete petty-cash-vouchers')
                 <a class="me-1 delete-record text-hover text-decoration-none" href="javascript:void(0);"
-                  data-url="{{ route('portal.petty-cash-vouchers.forceDelete', $pcv->id) }}"
+                  data-url="{{ route('portal.petty-cash-vouchers.forceDelete', $item->id) }}"
                   data-bs-toggle="modal" data-bs-target="#entity-delete"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Permanent Delete">
                   <i class="ti ti-trash"></i>
