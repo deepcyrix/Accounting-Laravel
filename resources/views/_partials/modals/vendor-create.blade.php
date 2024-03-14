@@ -210,7 +210,7 @@ legend {
             </div>
           </div>
         </div>
-        <div class="modal-footer">
+        <div class="modal-footer mx-3">
           <a href="#" class="btn btn-outline ms-auto" data-bs-dismiss="modal">
             Cancel
           </a>

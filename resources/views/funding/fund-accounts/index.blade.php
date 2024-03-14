@@ -223,7 +223,10 @@
                 </div>
               </div>
               <div class="modal-footer">
-                <button id="form-submit-btn" class="btn btn-primary float-end" type="submit">
+                <button class="btn ms-auto" type="button">
+                  Cancel
+                </button>
+                <button class="btn btn-primary me-auto" type="submit">
                   Save
                 </button>
               </div>

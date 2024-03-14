@@ -456,12 +456,12 @@
                 @endif
               </div>
               <div class="modal-footer">
-                <button type="submit" class="btn btn-primary me-2">
-                Save
+                <button type="button" class="btn btn-light me-2"  data-bs-dismiss="modal">
+                  Cancel
                 </button>
-                <a href="#" class="btn btn-light me-2"  data-bs-dismiss="modal">
-                Cancel
-                </a>
+                <button type="submit" class="btn btn-primary me-2">
+                  Save
+                </button>
               </div>
             </div>
           </form>
