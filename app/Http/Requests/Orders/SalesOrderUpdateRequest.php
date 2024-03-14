@@ -26,7 +26,7 @@ class SalesOrderUpdateRequest extends FormRequest
     {
         $rules = [
             'date' => 'required|date',
-            'total_amount' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/|max:15',
+            'total_amount' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/',
             'status' => 'required|in:draft,sent',
             'customer_id' => 'required|exists:customers,id',
             'project_id' => 'required|exists:projects,id',
@@ -47,7 +47,7 @@ class SalesOrderUpdateRequest extends FormRequest
             "customer_id.required" => "Customer field is required.",
             'customer_id.exists' => "Customer doesn't exist.", 
             'total_amount.required' => 'Total Amount field is required.',
-            'total_amount.max' => 'Total Amount field must not exceed :max digits.',
+            // 'total_amount.max' => 'Total Amount field must not exceed :max digits.',
             'total_amount.regex' => 'Total Amount invalid format. (use XX.XX format)',
         ];
         $messages = array_merge($messages, getSignatoryMessages());
