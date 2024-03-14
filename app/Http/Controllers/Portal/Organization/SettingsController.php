@@ -39,7 +39,7 @@ class SettingsController extends Controller
             'force' => 'nullable|boolean',
         ]);
 
-        $lastLevel = DefaultSignatory::organizationWide()->where('document_type', $request->document_type)->max('level');
+        $lastLevel = DefaultSignatory::organizationWide()->where('document_type', $request->document_type)->max('level') ?? 0;
         DB::beginTransaction();
         try {
             $this->createSignatory($request, $lastLevel);
