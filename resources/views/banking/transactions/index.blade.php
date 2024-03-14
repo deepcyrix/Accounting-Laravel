@@ -438,11 +438,13 @@
                 </div>
                 <div class="mb-3">
                   <label class="form-label">VAT Input</label>
-                  <input type="number" step="0.01" class="form-control" name="vat_input" placeholder="VAT Input">
+                  <input type="text" step="0.01" id="vat-in-dis" class="maskedInput form-control" placeholder="VAT Input" data-hidden-input="vat_input">
+                  <input type="hidden" id="vat_input" name="vat_input" />
                 </div>
                 <div class="mb-3">
                   <label class="form-label">VAT Output</label>
-                  <input type="number" step="0.01" class="form-control" name="vat_output" placeholder="VAT Output">
+                  <input type="text" step="0.01" id="vat-out-dis" class="maskedInput form-control" placeholder="VAT Output" data-hidden-input="vat_output">
+                  <input type="hidden" id="vat_output" name="vat_output" />
                 </div>
                 @if($acct->isForeign())
                 <div class="mb-5">
@@ -1030,6 +1032,8 @@
       $('#withdrawal-field').val('').trigger('input');
       $('#amount_withdrawal').val('');
       $('#balance-field').val(null);
+      $('#vat-in-dis').val(null).trigger('input');
+      $('#vat-out-dis').val(null).trigger('input');
       $('#amount_deposit').val('');
       $('#amount_balance').val('');
       $('#conversion-rate-field').val('{{ $conversionRate }}').trigger('input');
@@ -1111,8 +1115,10 @@
         // $('#balance-field').val(data.balance);
         // updateMaskedInput($('#balance-field'));
         $('textarea[name="remarks"]').val(data.remarks);
-        $('input[name="vat_input"]').val(data.vat_input);
-        $('input[name="vat_output"]').val(data.vat_output);
+        var vat_in_dis = formatNumber(data.vat_input);
+        var vat_out_dis = formatNumber(data.vat_output);
+        $('#vat-in-dis').val(data.vat_input).trigger('input');
+        $('#vat-out-dis').val(data.vat_output).trigger('input');
         $('input[name="reference"]').val(data.reference);
         $.get(route('conversion.fetch', data.formattedDate), function (data) {
             $('#conversion-rate-field').val(data.rate).trigger('input');
