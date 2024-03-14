@@ -62,18 +62,18 @@
             <span class="text-nowrap">
               @can('update other-inflows')
                 @if($record->status != 'received')
-                <a class="me-1 update-recordx" href="{{ route('deep.other-inflows.edit', ['cipher' => encrypt($record->code), 'type' => $record->frequency]) }}"><i class="ti ti-edit"></i>
+                <a class="me-1 update-recordx" href="{{ route('deep.other-inflows.edit', ['cipher' => encrypt($record->code), 'type' => $record->frequency]) }}"><i class="ti ti-edit text-decoration-none"></i>
                 </a>
                 @endif
               @endcan
               @can('delete other-inflows')
-              <a class="me-1 delete-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('deep.other-inflows.destroy', $record->id) }}"><i class="ti ti-trash"></i>
+              <a class="me-1 delete-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('deep.other-inflows.destroy', $record->id) }}"><i class="ti ti-trash text-decoration-none"></i>
               </a>
               @endcan
             </span>
             @can('view other-inflows')
             <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
-              <i class="ti ti-dots-vertical"></i>
+              <i class="ti ti-dots-vertical text-decoration-none"></i>
             </a>
             <ul class="dropdown-menu dropdown-menu-end">
               <li><a class="dropdown-item" href="{{ route('deep.other-inflows.show', encrypt($record->code)) }}"><i class="ti ti-file-symlink me-1"></i>View Details</a></li>
@@ -88,7 +88,7 @@
                   data-url="{{ route('deep.other-inflows.forceDelete', $record->id) }}"
                   data-bs-toggle="modal" data-bs-target="#entity-delete"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Permanent Delete">
-                  <i class="ti ti-trash icon"></i>
+                  <i class="ti ti-trash text-decoration-none icon"></i>
                 </a>
                 @endcan
                 @can('restore other-inflows')

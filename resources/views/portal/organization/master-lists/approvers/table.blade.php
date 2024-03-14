@@ -27,7 +27,7 @@
           <td class="text-end">
             <span class="text-nowrap">
               @can('update approvers')
-                <a class="me-1 update-approver" id="approver-edit" data-id="{{ encrypt($approver->id) }}" data-bs-toggle="modal" data-bs-target="#modal-edit-approver"><i class="ti ti-edit"></i>
+                <a class="me-1 update-approver text-decoration-none" id="approver-edit" data-id="{{ encrypt($approver->id) }}" data-bs-toggle="modal" data-bs-target="#modal-edit-approver"><i class="ti ti-edit"></i>
                 </a>
               @endcan
               @cannot('update approvers')
@@ -35,7 +35,7 @@
                 </a>
               @endcannot
               @can('delete approvers')
-                <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.approvers.destroy', $approver->id) }}"><i class="ti ti-trash"></i>
+                <a href="javascript:void(0);" class="text-decoration-none text-hover" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.approvers.destroy', $approver->id) }}"><i class="ti ti-trash"></i>
                 </a>
               @endcan
               @cannot('delete approvers')

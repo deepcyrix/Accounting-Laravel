@@ -68,7 +68,7 @@
             <span class="text-nowrap">
               @if($jo->currentStatus()->name == 'Draft')
                 @can('update job-orders')
-                <a class="me-1 update-record" data-id="{{ $jo->id }}" href="{{route('portal.job-orders.edit',encrypt($jo->code))}}" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
+                <a class="me-1 update-record text-decoration-none" data-id="{{ $jo->id }}" href="{{route('portal.job-orders.edit',encrypt($jo->code))}}" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
                 </a>
                 @endcan
                 @cannot('update job-orders')
@@ -86,7 +86,7 @@
                 @endcannot
               @endif
               @can('delete job-orders')
-              <a class="me-1 delete-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.job-orders.destroy', $jo->id) }}"><i class="ti ti-trash"></i>
+              <a class="me-1 delete-record text-hover text-decoration-none" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.job-orders.destroy', $jo->id) }}"><i class="ti ti-trash"></i>
               </a>
               @endcan
               @cannot('delete job-orders')
@@ -95,12 +95,12 @@
               @endcannot
             </span>
             @can('view job-orders')
-            <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
+            <a style="cursor:pointer;" class="px-0 py-2 text-decoration-none" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
               <i class="ti ti-dots-vertical"></i>
             </a>
             <ul class="dropdown-menu dropdown-menu-end">
               <li>
-                <a class="dropdown-item" href=" {{ route('portal.job-orders.show', encrypt($jo->code)) }}">
+                <a class="dropdown-item text-decoration-none" href=" {{ route('portal.job-orders.show', encrypt($jo->code)) }}">
                   <i class="ti ti-eye me-1"></i>View Details
                 </a>
               </li>
@@ -119,7 +119,7 @@
               <!--Start of Archive Actions -->
               <span class="text-nowrap">
                 @can('permanent-delete job-orders')
-                <a class="me-1 delete-record" href="javascript:void(0);"
+                <a class="me-1 delete-record text-hover text-decoration-none" href="javascript:void(0);"
                   data-url="{{ route('portal.job-orders.forceDelete', $jo->id) }}"
                   data-bs-toggle="modal" data-bs-target="#entity-delete"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Permanent Delete">
@@ -132,7 +132,7 @@
                 </a>
                 @endcannot
                 @can('restore job-orders')
-                <a class="me-1 restore-record" href="javascript:void(0);"
+                <a class="me-1 restore-record text-decoration-none" href="javascript:void(0);"
                   data-url="{{ route('portal.job-orders.restore', $jo->id) }}"
                   data-bs-toggle="modal" data-bs-target="#entity-restore"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Restore Record">

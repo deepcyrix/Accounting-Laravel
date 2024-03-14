@@ -137,7 +137,7 @@
                                         ])
                                 </td>
                                       <td class="text-center" style="padding:0px">
-                                  <a class="icon" href="javascript:void(0);" data-bind='click: $root.removeBreakline'><i class="ti ti-trash text-danger"></i></a>
+                                  <a class="icon" href="javascript:void(0);" data-bind='click: $root.removeBreakline'><i class="ti ti-trash text-decoration-none text-danger"></i></a>
                                 </td>
                               </tr>
                           </tbody>
@@ -169,7 +169,7 @@
                       </td>
                       <td>
                         <button data-bind='click: $parent.removeLine' class="btn btn-icon btn-ghost-danger" type="button">
-                          <i class="ti ti-trash icon"></i>
+                          <i class="ti ti-trash text-decoration-none icon"></i>
                         </button>
                       </td>
                           </tr>

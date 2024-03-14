@@ -72,7 +72,7 @@
             <div class="card-body row m-1">
               <div class="col-12">
                 <div class="d-grid gap-2">
-                  <a href="{{ route('deep.acknowledgement-receipts.edit', encrypt($receipt->code)) }}" class="btn btn-outline-primary mb-1"><i class="ti ti-edit icon"></i> <span>Edit Receipt</span></a>
+                  <a href="{{ route('deep.acknowledgement-receipts.edit', encrypt($receipt->code)) }}" class="btn btn-outline-primary mb-1"><i class="ti ti-edit text-decoration-none icon"></i> <span>Edit Receipt</span></a>
                 </div>
               </div>
             </div>

@@ -76,7 +76,7 @@
               <span class="text-nowrap">
                 @if($pcv->status == 'draft')
                   @can('update petty-cash-vouchers')
-                  <a href="{{ route('portal.petty-cash-vouchers.edit', ['petty_cash_voucher'=>encrypt($pcv->code), 'prid'=>$pcv->paymentRequest ? encrypt($pcv->paymentRequest->code) : null]) }}" class="me-1">
+                  <a href="{{ route('portal.petty-cash-vouchers.edit', ['petty_cash_voucher'=>encrypt($pcv->code), 'prid'=>$pcv->paymentRequest ? encrypt($pcv->paymentRequest->code) : null]) }}" class="me-1 text-decoration-none">
                     <i class="ti ti-edit"></i>
                   </a>
                   @endcan
@@ -98,7 +98,7 @@
                   @endcannot
                 @endif
                 @can('delete petty-cash-vouchers')
-                <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.petty-cash-vouchers.destroy', $pcv->id) }}"><i class="ti ti-trash"></i>
+                <a href="javascript:void(0);" class="text-hover text-decoration-none" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.petty-cash-vouchers.destroy', $pcv->id) }}"><i class="ti ti-trash"></i>
                 </a>
                 @endcan
                 @cannot('delete petty-cash-vouchers')
@@ -107,12 +107,12 @@
                 @endcannot
               </span>
               @can('view petty-cash-vouchers')
-              <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
+              <a style="cursor:pointer;" class="px-0 py-2 text-decoration-none" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
                 <i class="ti ti-dots-vertical"></i>
               </a>
               <ul class="dropdown-menu dropdown-menu-end">
                 <li>
-                  <a class="dropdown-item" href=" {{ route('portal.petty-cash-vouchers.show', encrypt($pcv->code)) }}">
+                  <a class="dropdown-item text-decoration-none" href=" {{ route('portal.petty-cash-vouchers.show', encrypt($pcv->code)) }}">
                     <i class="ti ti-eye me-1"></i>View Details
                   </a>
                 </li>
@@ -129,7 +129,7 @@
             @else
               <span class="text-nowrap">
                 @can('restore petty-cash-vouchers')
-                <a class="me-1 restore-record" href="javascript:void(0);"
+                <a class="me-1 restore-record text-decoration-none" href="javascript:void(0);"
                   data-url="{{ route('portal.petty-cash-vouchers.restore', $pcv->id) }}"
                   data-bs-toggle="modal" data-bs-target="#entity-restore"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Restore Record">
@@ -142,7 +142,7 @@
                 </a>
                 @endcannot
                 @can('permanent-delete petty-cash-vouchers')
-                <a class="me-1 delete-record" href="javascript:void(0);"
+                <a class="me-1 delete-record text-hover text-decoration-none" href="javascript:void(0);"
                   data-url="{{ route('portal.petty-cash-vouchers.forceDelete', $pcv->id) }}"
                   data-bs-toggle="modal" data-bs-target="#entity-delete"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Permanent Delete">

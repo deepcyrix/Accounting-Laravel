@@ -75,7 +75,7 @@
             <!-- Start of Index Actions -->
             <span class="text-nowrap">
               @can('update fund-accounts')
-              <a class="me-1 update-record" data-id="{{ $record->id }}" data-code="{{ encrypt($record->code) }}" data-bs-toggle="modal" data-bs-target="#entity-add"><i class="ti ti-edit"></i>
+              <a class="me-1 update-record text-decoration-none" data-id="{{ $record->id }}" data-code="{{ encrypt($record->code) }}" data-bs-toggle="modal" data-bs-target="#entity-add"><i class="ti ti-edit"></i>
               </a>
               @endcan
               @cannot('update fund-accounts')
@@ -83,7 +83,7 @@
               </a>
               @endcannot
               @can('delete fund-accounts')
-              <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route(userside().'.fund-accounts.destroy', $record->id) }}"><i class="ti ti-trash"></i>
+              <a class="text-decoration-none text-hover" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route(userside().'.fund-accounts.destroy', $record->id) }}"><i class="ti ti-trash"></i>
               </a>
               @endcan
               @cannot('delete fund-accounts')
@@ -91,12 +91,12 @@
               </a>
               @endcannot
             </span>
-            <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
+            <a style="cursor:pointer;" class="px-0 py-2 text-decoration-none" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
               <i class="ti ti-dots-vertical"></i>
             </a>
             <ul class="dropdown-menu dropdown-menu-end">
               @can('view fund-transactions')
-              <li><a class="dropdown-item" href="{{ route(userside(). '.fund-transactions.index', encrypt($record->id)) }}"><i class="ti ti-file-report me-1"></i>View Transactions</a></li>
+              <li><a class="dropdown-item text-decoration-none" href="{{ route(userside(). '.fund-transactions.index', encrypt($record->id)) }}"><i class="ti ti-file-report me-1"></i>View Transactions</a></li>
               @endcan
               @cannot('view fund-transactions')
               <li><a style="cursor:not-allowed;" class="dropdown-item disabled-tbl-action"><i class="ti ti-file-report me-1"></i>View Transactions</a></li>
@@ -107,7 +107,7 @@
               <!--Start of Archive Actions -->
               <span class="text-nowrap">
                 @can('permanent-delete fund-accounts')
-                <a class="me-1 delete-record" href="javascript:void(0);"
+                <a class="me-1 text-hover delete-record" href="javascript:void(0);"
                   data-url="{{ route(userside().'.other-inflows.forceDelete', $record->id) }}"
                   data-bs-toggle="modal" data-bs-target="#entity-delete"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Permanent Delete">
@@ -116,10 +116,10 @@
                 @endcan
                 @can('restore fund-accounts')
                 <a class="me-1 restore-record" href="javascript:void(0);"
-                data-url="{{ route(userside().'.other-inflows.restore', $record->id) }}"
-                data-bs-toggle="modal" data-bs-target="#entity-restore"
-                data-bs-toggle="tooltip" data-bs-placement="top" title="Restore Record">
-                <i class="ti ti-repeat icon"></i>
+                  data-url="{{ route(userside().'.other-inflows.restore', $record->id) }}"
+                  data-bs-toggle="modal" data-bs-target="#entity-restore"
+                  data-bs-toggle="tooltip" data-bs-placement="top" title="Restore Record">
+                  <i class="ti ti-repeat icon"></i>
                 </a>
                 @endcan
               </span>

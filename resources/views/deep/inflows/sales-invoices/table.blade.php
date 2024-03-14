@@ -71,18 +71,18 @@
                   href="
                   {{ route('deep.sales-invoices.edit',encrypt($item->code)) }}
                   "
-                  role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
+                  role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit text-decoration-none"></i>
                 </a>
                 @endcan
               @endif
               @can('delete invoices')
-              <a class="me-1 delete-record" data-cy="sales-invoice-delete-btn" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('deep.sales-invoices.destroy', $item->id) }}"><i class="ti ti-trash"></i>
+              <a class="me-1 delete-record" data-cy="sales-invoice-delete-btn" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('deep.sales-invoices.destroy', $item->id) }}"><i class="ti ti-trash text-decoration-none"></i>
               </a>
               @endcan
             </span>
             @can('view invoices')
             <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
-              <i class="ti ti-dots-vertical"></i>
+              <i class="ti ti-dots-vertical text-decoration-none"></i>
             </a>
             <ul class="dropdown-menu dropdown-menu-end">
               <li>
@@ -102,7 +102,7 @@
                   data-bs-toggle="modal" data-bs-target="#entity-delete"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Permanent Delete"
                   data-cy="permanent-delete-btn">
-                  <i class="ti ti-trash icon"></i>
+                  <i class="ti ti-trash text-decoration-none icon"></i>
                 </a>
                 @endcan
                 @can('restore invoices')

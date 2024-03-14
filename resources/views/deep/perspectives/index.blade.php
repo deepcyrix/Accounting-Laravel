@@ -137,12 +137,12 @@
                 <div class="card-actions">
                   <div class="dropdown">
                     <a href="#" class="btn-action dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                      <i class="ti ti-dots-vertical icon"></i>
+                      <i class="ti ti-dots-vertical text-decoration-none icon"></i>
                     </a>
                     <div class="dropdown-menu dropdown-menu-end">
                       <a class="dropdown-item text-primary" href="{{ route('deep.settings.perspectives.create') }}"><i class="ti ti-eye me-2"></i> View</a>
                       <a class="dropdown-item text-green" href="{{ route('deep.settings.perspectives.edit', encrypt($perspective->id)) }}"><i class="ti ti-pencil me-2"></i>Edit</a>
-                      <a class="dropdown-item text-danger" href="#"><i class="ti ti-trash me-2"></i>Delete</a>
+                      <a class="dropdown-item text-danger" href="#"><i class="ti ti-trash text-decoration-none me-2"></i>Delete</a>
                     </div>
                   </div>
                 </div>

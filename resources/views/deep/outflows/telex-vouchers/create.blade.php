@@ -115,7 +115,7 @@
                         </td>
                         <td class="py-2">
                           <button class="btn btn-icon btn-ghost-danger cv-item-delete" type="button" data-bs-toggle="modal" data-bs-target="#cv-item-delete-modal" data-repeater-delete>
-                            <i class="ti ti-trash icon"></i>
+                            <i class="ti ti-trash text-decoration-none icon"></i>
                           </button>
                         </td>
                       </tr>

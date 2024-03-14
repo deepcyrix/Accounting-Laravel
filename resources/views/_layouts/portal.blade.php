@@ -66,6 +66,9 @@
         /* color: #9ea3aa; */
         color: #b4b7ba;
       }
+      .text-hover:hover{
+        color: #D53839;
+      }
     </style>
 
   </head>
