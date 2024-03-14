@@ -228,13 +228,13 @@
           credit = overall - balanceLeft; // Calculate credit if the entered value exceeds the balance
       }
       if (maskedNumberValue !== '') {
-      var inputValue = maskedNumberValue.replace(/[^\d.]/g, '');
-      var formattedValue = formatNumber(inputValue);
-      var formattedCredit = formatNumber(credit.toFixed(2))
+        var inputValue = maskedNumberValue.replace(/[^\d.]/g, '');
+        var formattedValue = formatNumber(inputValue);
+        var formattedCredit = formatNumber(credit.toFixed(2))
 
-      $("#amount-inp-dis").text(formattedValue)
-      $('#credit-inp-dis').text(formattedCredit)
-     }
+        $("#amount-inp-dis").text(formattedValue)
+        $('#credit-inp-dis').text(formattedCredit)
+      }
 
       if(isNaN(amount)){
         amount = 0.00;

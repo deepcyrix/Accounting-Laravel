@@ -438,11 +438,13 @@
                 </div>
                 <div class="mb-3">
                   <label class="form-label">VAT Input</label>
-                  <input type="number" step="0.01" class="form-control" name="vat_input" placeholder="VAT Input">
+                  <input type="text" step="0.01" class="maskedInput form-control" placeholder="VAT Input" data-hidden-input="vat_input">
+                  <input type="hidden" id="vat_input" name="vat_input" />
                 </div>
                 <div class="mb-3">
                   <label class="form-label">VAT Output</label>
-                  <input type="number" step="0.01" class="form-control" name="vat_output" placeholder="VAT Output">
+                  <input type="text" step="0.01" class="maskedInput form-control" placeholder="VAT Output" data-hidden-input="vat_output">
+                  <input type="hidden" id="vat_output" name="vat_output" />
                 </div>
                 @if($acct->isForeign())
                 <div class="mb-5">
