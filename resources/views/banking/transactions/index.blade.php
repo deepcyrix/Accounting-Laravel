@@ -1032,6 +1032,8 @@
       $('#withdrawal-field').val('').trigger('input');
       $('#amount_withdrawal').val('');
       $('#balance-field').val(null);
+      $('#vat-in-dis').val(null).trigger('input');
+      $('#vat-out-dis').val(null).trigger('input');
       $('#amount_deposit').val('');
       $('#amount_balance').val('');
       $('#conversion-rate-field').val('{{ $conversionRate }}').trigger('input');
@@ -1099,11 +1101,6 @@
 
   <script>
     var globalId;
-    function formatNumber(value) {
-      var parts = value.toString().split('.');
-      parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-      return parts.join('.');
-    }
     $(document).on('click', '.edit-record', function () {
       globalId = $(this).data('id');
       var url = route('{{ userside() }}' + '.bank-transactions.update',globalId);
@@ -1120,10 +1117,8 @@
         $('textarea[name="remarks"]').val(data.remarks);
         var vat_in_dis = formatNumber(data.vat_input);
         var vat_out_dis = formatNumber(data.vat_output);
-        $('#vat-in-dis').val(vat_in_dis);
-        $('#vat-out-dis').val(vat_out_dis);
-        $('input[name="vat_input"]').val(data.vat_input);
-        $('input[name="vat_output"]').val(data.vat_output);
+        $('#vat-in-dis').val(data.vat_input).trigger('input');
+        $('#vat-out-dis').val(data.vat_output).trigger('input');
         $('input[name="reference"]').val(data.reference);
         $.get(route('conversion.fetch', data.formattedDate), function (data) {
             $('#conversion-rate-field').val(data.rate).trigger('input');
