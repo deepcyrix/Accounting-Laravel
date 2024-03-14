@@ -69,7 +69,7 @@
           <td style="max-width: 300px;" class="text-center">{{ $record->currency->name }}</td>
           <td class="text-end"><a href="{{ route(userside(). '.fund-transactions.index', encrypt($record->id)) }}">{{ decimy($record->latest_entry?->balance) }}</a></td>
           <td>{{ date('M j, Y h:m A', strtotime($record->created_at)) }}</td>
-          <td>{{ $record->creator_id == auser()->id ? 'You' : $record->creator?->full_name }}</td>
+          <td>{{ $record->creator?->full_name }}</td>
           <td class="text-end">
             @if(!$record->deleted_at)
             <!-- Start of Index Actions -->

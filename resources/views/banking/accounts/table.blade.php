@@ -71,7 +71,7 @@
           <td>
             {{ date('M j, Y h:m A', strtotime($bankAccount->created_at)) }}
           </td>
-          <td>{{ $bankAccount->creator_id == auser()->id ? 'You' : $bankAccount->creator?->full_name }}</td>
+          <td>{{ $bankAccount->creator?->full_name }}</td>
           <td class="text-end">
             <span class="text-nowrap">
               @can('update bank-accounts')

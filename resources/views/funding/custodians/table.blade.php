@@ -25,7 +25,7 @@
           <td>{{ $custodian->email }}</td>
           <td>{{ $custodian->contact_num }}</td>
           <td>{{ date('M j, Y h:m A', strtotime($custodian->created_at)) }}
-          <td>{{ $custodian->creator_id == auser()->id ? 'You' : $custodian->creator?->full_name }}</td>
+          <td>{{ $custodian->creator?->full_name }}</td>
           <td class="text-end">
             <span class="text-nowrap">
               @can('update custodians')
