@@ -21,7 +21,6 @@
 @endsection
 
 @section('content')
-{{ old('customer_id') }}
   <div class="container-fluid px-4">
     <div class="row">
       <div class="col-lg-9 mb-3">
@@ -303,7 +302,6 @@ var ItemBreakdown = function(){
   self.errors = ko.validation.group(self);
 }
 var ItemLine = function(soItem) {
-  console.log(soItem);
   var self = this;
   self.item = ko.observable(soItem ? soItem.itemID: '');
   self.itemText = ko.observable(soItem? soItem.item:'');
@@ -394,7 +392,7 @@ var ItemTotal = function() {
     flashAlert(msg, type)
   }
   self.soItems = ko.observable();
-  
+
   @if(old('so_lines'))
   var orders = @json(old('so_lines'));
     var mappedOrders = $.map(JSON.parse(orders), function(item) { return new ItemLine(item) });
@@ -402,7 +400,7 @@ var ItemTotal = function() {
     @else
     self.lines = ko.observableArray([new ItemLine()]);
   @endif
-  
+
   self.errors = ko.pureComputed(function() {
         var dataToSave = $.map(self.lines(), function(line) {
           var brkdowns = $.map(line.breakdowns(), function(brkline) {

@@ -299,7 +299,6 @@
     } else {
       var itemLine = [new ItemLine()];
     }
-    console.log(brk_lines)
     var self = this;
     self.flashAlert = function (msg, type = 'error') { flashAlert(msg, type) };
     self.flashAlertZero = function () { flashAlert('Invalid, amount should be greater than zero.') };

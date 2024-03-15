@@ -645,6 +645,7 @@ var ItemLine = function(rootViewModel, line) {
       getServiceItems(1, 1, () => {
         self.item(nLine.itemId);
         self.itemId(nLine.itemId);
+        self.itemText(nLine.item);
         self.description(nLine.description);
         self.breakdowns(lineBrk);
         self.item.triggerSub = true;
@@ -679,7 +680,7 @@ var ItemTotal = function(items) {
   });
   self.invItems = ko.observable();
   self.invStatus = ko.observable();
-  self.atcPercent = ko.observable();
+  self.atcPercent = ko.observable({{ old('tax_code_id') }});
   var discountAmount = parseFloat('{{ old("discountAmt", 0) }}');
   self.discountAmt = ko.observable(discountAmount);
   self.discountType = ko.observable('{{ old("discountType") ?? "percent" }}');
@@ -991,5 +992,6 @@ ko.applyBindings(new ItemTotal());
       dsctype = type == '%'? 'percent':'amount';
       $('#discount-type').val(dsctype).trigger('change');
   }
+  changeDiscountType('{{ old("discountType") == 'amount' ? 'Amount' : '%' }}');
 </script>
 @endsection

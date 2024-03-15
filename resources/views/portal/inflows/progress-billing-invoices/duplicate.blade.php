@@ -473,25 +473,34 @@
     var self = this;
 
     self.id = ko.observable(item ? item.id : '');
-    self.brk_desc = ko.observable(item ? item.description : '').extend({ required: {message: 'Description Breakdown is required '} });
-    self.brk_qty = ko.observable(item ? item.qty : '').extend({ required: {message:'Quantity Breakdown is required '} });
+    self.brk_desc = ko.observable(item ? item.brk_desc : '').extend({ required: {message: 'Description Breakdown is required '} });
+    self.brk_qty = ko.observable(item ? item.brk_qty : '').extend({ required: {message:'Quantity Breakdown is required '} });
     self.errors = ko.validation.group(self);
   }
 
   var ItemLine = function(rootViewModel,invItem) {
     var self = this;
 
+    self.formatNumber = function (value) {
+        var parts = value.toString().split('.');
+        parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+        return parts.join('.');
+    };
+
     self.id = ko.observable(invItem ? invItem.id : '');
+    self.itemId = ko.observable();
     self.item = ko.observable();
+    self.item.triggerSub = true;
     self.itemText = ko.observable();
 
     self.item.subscribe(function (serviceItemId) {
-      if (serviceItemId) {
+      if (serviceItemId && self.item.triggerSub == true) {
         $.ajax({
           url: route('service.fetch', serviceItemId),
           method: 'GET',
           dataType: 'json',
           success: function (data) {
+            self.itemId(data.itemId);
             self.itemText(data.itemText);
             self.description(data.description);
             self.vat_type(data.vat_type);
@@ -511,13 +520,14 @@
         });
       }
     });
-    self.description = ko.observable(invItem ? invItem.description : '').extend({
+    self.description = ko.observable().extend({
       required: {message:'Item Description is required '} ,
     });
-    self.quantity = ko.observable(invItem ? invItem.qty : 1);
-    self.percentage = ko.observable(invItem ? invItem.qty : 1);
+    self.quantity = ko.observable(1);
+    self.percentage = ko.observable();
+    self.percentage.triggerSub = true;
     self.percentage.subscribe(function(id){
-      if(id){
+      if(id && self.percentage.triggerSub == true){
         // selectValueDuplicated($('.termSelect'),id);
         var selectedValues = $('.termSelect option:selected').map(function() {
             return $(this).val();
@@ -593,7 +603,7 @@
       return rtn -= discountedValue;
     }
 
-    self.vat_type = ko.observable(invItem ? invItem.vat_type : '');
+  self.vat_type = ko.observable(invItem ? invItem.vat_type : '');
   self.vatableTotal = ko.computed(function(){
     var rtn = 0;
     if(self.vat_type() == 'VATable'){
@@ -649,10 +659,53 @@
       }
       return rtn;
     });
+
+  var nLine = {
+    item : invItem ? invItem.item : '',
+    itemId : invItem ? invItem.itemId : '',
+    description: invItem ? invItem.description : '',
+    unit_cost: invItem ? invItem.unit_cost : 1.0,
+    displayCost: invItem ? self.formatNumber(invItem.unit_cost) : '1.0',
+    percentage: invItem ? invItem.percentage : undefined
   };
+  if(invItem) {
+    if(invItem.breakdowns instanceof Array && invItem.breakdowns.length > 0) {
+      var lineBrk = invItem.breakdowns.map((brk) => {return new ItemBreakdown(brk)})
+    }
+  } else {
+    var lineBrk = undefined;
+  }
+
+  var runOnce = true;
+
+  $('#project-select').on('change', function () {
+    if(invItem != null && runOnce == true) {
+      self.item.triggerSub = false;
+      self.percentage.triggerSub = false;
+      getServiceItems(1, 1, () => {
+        self.item(nLine.itemId);
+        self.itemId(nLine.itemId);
+        self.description(nLine.description);
+        self.breakdowns(lineBrk);
+        self.item.triggerSub = true;
+      })
+
+      var proj_id = $('#project-select').val();
+      termPopulate(proj_id, () => {
+        self.percentage(nLine.percentage)
+        self.unit_cost(nLine.unit_cost);
+        var parts2 = nLine.unit_cost.toString().split('.');
+        parts2[0] = parts2[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+        self.unit_cost_dis(parts2.join('.'));
+        self.percentage.triggerSub = true;
+      })
+      runOnce = false;
+    }
+  })
+};
   var taxcodes = @json($taxcodes);
 
-  var ItemTotal = function() {
+  var ItemTotal = function(items) {
     var self = this;
     self.flashAlert = function (msg, type = 'error') { flashAlert(msg, type) };
     self.flashAlertZero = function () { flashAlert('Invalid, amount should be greater than zero.') };
@@ -662,17 +715,22 @@
       parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
       return parts.join('.');
     });
-    var inv_items = @json($invoice->invoiceItems);
-    self.discountAmt = ko.observable(0);
-    self.discountType = ko.observable('percent');
-    var mappedLine = $.map(inv_items, function(item) { return new ItemLine(self,item) });
+    var discountAmount = parseFloat('{{ old("discountAmt", 0) }}');
+    self.discountAmt = ko.observable(discountAmount);
+    self.discountType = ko.observable('{{ old("discountType") ?? "percent" }}');
     var taxcodes = @json($taxcodes);
     self.taxcodesx = ko.observableArray(taxcodes);
+    if(items instanceof Array) {
+      var itemLine = items.map((item) => {return new ItemLine(self, item) })
+    } else {
+      var itemLine = [new ItemLine(self)];
+    }
+
     self.invItems = ko.observable();
     self.invStatus = ko.observable();
     self.approver = ko.observable();
     self.atcPercent = ko.observable({{$invoice->tax_code_id}});
-    self.lines = ko.observableArray([new ItemLine(self)]);
+    self.lines = ko.observableArray(itemLine);
     self.grandSubtotal = ko.pureComputed(function() {
           var total = 0;
           $.each(self.lines(), function() { total += parseFloat(this.subtotal()) });
@@ -682,6 +740,7 @@
             });
             return {
               id: line.id(),
+              itemId: line.itemId(),
               item: line.item(),
               description: line.description(),
               quantity: line.quantity(),
@@ -981,7 +1040,14 @@
     };
   };
 
-  ko.applyBindings(new ItemTotal());
+@if(old('invLines'))
+var items = @json(old('invLines'))
+
+ko.applyBindings(new ItemTotal(JSON.parse(items)))
+@else
+ko.applyBindings(new ItemTotal());
+@endif
+
 </script>
 <script>
   function changeDiscountType(type) {
@@ -989,5 +1055,7 @@
       dsctype = type == '%'? 'percent':'amount';
       $('#discount-type').val(dsctype).trigger('change');
   }
+  changeDiscountType('{{ old("discountType") == 'amount' ? 'Amount' : '%' }}');
+
 </script>
 @endsection

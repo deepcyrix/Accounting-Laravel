@@ -27,6 +27,7 @@ class InvoiceItemJsonRule implements Rule
             ]);
 
             if ($validator->fails()) {
+                dd($validator->getMessageBag(), $datas);
                 return false;
             }
         }
