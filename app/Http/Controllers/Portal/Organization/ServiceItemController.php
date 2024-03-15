@@ -33,7 +33,6 @@ class ServiceItemController extends Controller
                 $serviceItem->project_id = $project->id;
             }
             $serviceItem->save();
-            createMoneyable($serviceItem);
 
             if ($request->hasServiceBreakdownGroup()) {
                 collect($request->service_breakdown_group)->map(function ($item) use ($serviceItem) {

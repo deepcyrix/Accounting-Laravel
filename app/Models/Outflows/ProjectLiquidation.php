@@ -76,5 +76,9 @@ class ProjectLiquidation extends Model
 
             $model->code = $code;
         });
+
+        static::created(function ($model) {
+            createMoneyable($model);
+        });
     }
 }

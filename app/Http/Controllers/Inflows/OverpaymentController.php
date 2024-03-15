@@ -30,7 +30,6 @@ class OverpaymentController extends Controller
                 'remarks' => $request->remarks,
             ]);
         }
-        createMoneyable($overpayment);
 
         return redirect()
             ->route('portal.overpayments.index')

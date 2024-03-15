@@ -188,6 +188,10 @@ class ProjectCashAdvance extends Model
             $model->code = $code;
         });
 
+        static::created(function ($model) {
+            createMoneyable($model);
+        });
+
         static::deleting(function ($model) {
             foreach ($model->liquidations as $entry) {
                 $entry->delete();

@@ -146,6 +146,10 @@ class BudgetAllocation extends Model
             $model->code = $code;
         });
 
+        static::created(function ($model) {
+            createMoneyable($model);
+        });
+
         //observer for model after soft deleting will also delete the child related data
         static::deleting(function ($model) {
             foreach ($model->allocationItems as $entry) {

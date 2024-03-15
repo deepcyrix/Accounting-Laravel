@@ -48,10 +48,12 @@
                   <span class="fw-semibold">{{ date('M d, Y', strtotime($invoice->due_date)) }}</span>
                 </div>
 
+                @if($invoice->project)
                 <div class="mb-2">
                   <span class="me-1">Project:</span>
                   <span class="fw-semibold">{{ $invoice->project?->name }}</span>
                 </div>
+                @endif
 
               </div>
             </div>

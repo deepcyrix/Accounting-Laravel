@@ -21,4 +21,13 @@ class Downpayment extends Model
     {
         return $this->morphOne(Money::class, 'moneyable');
     }
+
+    public static function boot()
+    {
+        parent::boot();
+
+        static::created(function ($model) {
+            createMoneyable($model);
+        });
+    }
 }

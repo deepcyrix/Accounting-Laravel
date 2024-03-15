@@ -194,22 +194,19 @@ class BaseInvoiceController extends Controller
         try {
             $invoice = new $this->moduleClass();
             $invoice->category = $this->getCategory();
-            // if ($this->getCategory() == 'progress-billing') {
-            //     $isValidDownJson = Str::isJson($request->downpayments);
-            //     if (!$isValidDownJson) {
-            //         dd('pass 1');
-            //         return redirect()
-            //             ->back()
-            //             ->withWarning("$this->ucModuleSingle Percentage contain invalid format.");
-            //     }
-            // }
+            if ($this->getCategory() == 'progress-billing') {
+                if(!$request->project_id) {
+                    return redirect()
+                    ->back()
+                    ->withDanger("Project is required..");
+                }
+            }
             $invoice->remarks = $request->remarks;
             $this->storeInvoice($invoice, $request);
             createSignatories($invoice, $request);
             $this->setFlags($invoice, $request, 'created');
             $this->storeItemsAndBreakdowns($invoice, $request);
             $this->storeDownpayments($invoice, $request);
-            createMoneyable($invoice);
             DB::commit();
 
             return redirect()

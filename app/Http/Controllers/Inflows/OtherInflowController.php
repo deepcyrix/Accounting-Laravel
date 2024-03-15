@@ -162,7 +162,6 @@ class OtherInflowController extends Controller
         $ot->save();
         tracelog($ot, 'created');
         createSignatories($ot, $request);
-        createMoneyable($ot);
 
         $inflowItems = json_decode($request->brk_lines);
         $count = count($inflowItems);

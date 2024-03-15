@@ -36,7 +36,6 @@ class CollectionHistoryController extends Controller
                 'remarks' => $request->remarks,
                 'credit' => $request->credit,
             ]);
-            createMoneyable($ch);
             $invoice->histories()->attach($ch->id, ['amount' => $request->amount_paid]);
             $balanceLeft = floatval($invoice->balance) - floatval($request->amount_paid);
             $invoice->collection_status = 'partial';

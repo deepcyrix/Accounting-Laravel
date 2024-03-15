@@ -29,7 +29,6 @@ class ProjectController extends Controller
             'vendor_id' => $request->vendor_id,
             'remarks' => $request->remarks,
         ]);
-        createMoneyable($project);
 
         return redirect()
             ->route('portal.master-lists.projects')

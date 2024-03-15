@@ -189,6 +189,10 @@ class OtherInflow extends Model
             $model->code = $code;
         });
 
+        static::created(function ($model) {
+            createMoneyable($model);
+        });
+
         static::deleting(function ($model) {
             foreach ($model->items as $entry) {
                 $entry->delete();

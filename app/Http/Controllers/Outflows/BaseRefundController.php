@@ -92,7 +92,6 @@ class BaseRefundController extends Controller
             tracelog($entry, 'added');
         }
         tracelog($advanceEntry, 'updated with cash return');
-        createMoneyable($entry);
 
         return redirect()
             ->route(
