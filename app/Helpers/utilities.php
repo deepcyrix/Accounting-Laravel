@@ -233,7 +233,7 @@ function listStatuses($model, $entry)
             $statuses = [
                 'draft' => 'Draft',
                 'active' => 'Active',
-                'received' => 'Completed'
+                'received' => 'Completed',
             ];
             break;
         case 'cash-advances':
@@ -242,7 +242,7 @@ function listStatuses($model, $entry)
                 'submitted' => 'For Approval',
                 'uploaded' => 'Pending Liquidation',
                 'liquidated' => 'Liquidated',
-                'approved' => 'Closed'
+                'approved' => 'Closed',
             ];
             break;
         case 'cash-vouchers':

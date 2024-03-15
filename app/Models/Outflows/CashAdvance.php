@@ -172,7 +172,6 @@ class CashAdvance extends Model
             }
 
             if ($model->paymentRequest) {
-
                 // $paymentRequest = $model->paymentRequest;
                 // $model->status = 'uploaded';
                 // $model->uploaded_date = date('Y-m-d H:i:s');

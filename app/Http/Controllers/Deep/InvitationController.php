@@ -57,7 +57,6 @@ class InvitationController extends Controller
 
     public function process(InvitationProcessRequest $request)
     {
-
         do {
             $token = Str::random(16);
         } while (Invitation::where('token', $token)->first());

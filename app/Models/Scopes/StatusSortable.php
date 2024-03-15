@@ -14,7 +14,7 @@ trait StatusSortable
     public function scopeStatusSort(Builder $query, string $status, array $listedStatus)
     {
         // Don't query if the status is all
-        if($status == 'all') {
+        if ($status == 'all') {
             return $query;
         }
 
@@ -39,10 +39,10 @@ trait StatusSortable
         }
 
         // If the model has customize status
-        if(method_exists(static::class, 'setStatusColumn')) {
+        if (method_exists(static::class, 'setStatusColumn')) {
             $column = $this->setStatusColumn();
-            if(! is_string($column)) {
-                throw new \Exception('The \'setStatusColumn\' method must return string, type of '. gettype($column) .' was returned.');
+            if (!is_string($column)) {
+                throw new \Exception('The \'setStatusColumn\' method must return string, type of ' . gettype($column) . ' was returned.');
             }
 
             if (in_array($column, $this->getFillable()) && array_key_exists($status, $listedStatus)) {

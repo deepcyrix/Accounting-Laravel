@@ -3,7 +3,6 @@
 namespace App\Mail;
 
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
@@ -53,7 +52,7 @@ class AddUserToOrganization extends Mailable
             with: [
                 'detatils' => $this->details,
                 'organization' => $this->organization,
-                'roles' => $this->roles
+                'roles' => $this->roles,
             ]
         );
     }

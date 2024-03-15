@@ -2,9 +2,9 @@
 
 namespace App\Rules;
 
+use Illuminate\Contracts\Validation\InvokableRule;
 use Illuminate\Contracts\Validation\Rule;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Contracts\Validation\InvokableRule;
 
 class OrderItemJsonRule implements Rule, InvokableRule
 {

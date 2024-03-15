@@ -556,7 +556,7 @@ class BaseCashAdvanceController extends Controller
             ->where('id', $id)->firstOrFail();
         $this->authorize('delete', $advanceEntry, $this->moduleClass);
 
-        if($advanceEntry->paymentRequest) {
+        if ($advanceEntry->paymentRequest) {
             return redirect()
             ->route($this->getReturnPath('index'))
             ->withDanger("Cannot delete $this->ucModuleSingle entry linked to payment Request!");

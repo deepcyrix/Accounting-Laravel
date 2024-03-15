@@ -1016,6 +1016,7 @@ class PaymentRequestController extends Controller
             ->doesntHave('projectCashAdvance')
             ->doesntHave('cashAdvance')
             ->get();
+
         return response()->json($entries);
     }
 

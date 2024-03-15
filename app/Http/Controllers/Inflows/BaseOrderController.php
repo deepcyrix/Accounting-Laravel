@@ -90,7 +90,6 @@ class BaseOrderController extends Controller
             ->statusSort($status, $listedStatus)
             ->latest();
 
-        //    dd($orders->get()[0]->currentStatus());
         $orders = setSessionDateRangePaginate($request, 'orders', $orders, 'date');
         $request->session()->put('category', $this->getCategory());
 
@@ -98,6 +97,8 @@ class BaseOrderController extends Controller
             return view($this->getReturnPath('table', 1), compact('orders'));
         }
 
+        // return view('portal.inflows.sales-orders.index')
+        // return view('portal.inflows.job-orders.index')
         return view(
             $this->getReturnPath('index', 1),
             compact('breadcrumbs', 'orders', 'listedStatus')

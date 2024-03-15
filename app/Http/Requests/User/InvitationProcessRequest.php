@@ -25,10 +25,10 @@ class InvitationProcessRequest extends FormRequest
     public function rules()
     {
         $rules = [
-            'first_name' => ['required','string','max:40'],
-            'last_name' => ['required','string','max:50'],
-            'email' => ['required','email','max:255','unique:mysql2.users','unique:mysql2.invitations'],
-            'roles' => ['required','array','min:1'],
+            'first_name' => ['required', 'string', 'max:40'],
+            'last_name' => ['required', 'string', 'max:50'],
+            'email' => ['required', 'email', 'max:255', 'unique:mysql2.users', 'unique:mysql2.invitations'],
+            'roles' => ['required', 'array', 'min:1'],
             'organizations' => [
                 'nullable',
                 function ($attribute, $value, $fail) {
@@ -37,10 +37,11 @@ class InvitationProcessRequest extends FormRequest
                     }
                 },
                 'array',
-                'min:1'
+                'min:1',
             ],
-            'position' => ['nullable','string'],
+            'position' => ['nullable', 'string'],
         ];
+
         return $rules;
     }
 
@@ -55,8 +56,9 @@ class InvitationProcessRequest extends FormRequest
             'last_name.max' => 'Last Name maximum of 50 characters only',
             'email.required' => 'Email is required',
             'email.unique' => 'Email is already taken',
-            'roles.required' => 'Select at least 1 role'
+            'roles.required' => 'Select at least 1 role',
         ];
+
         return $messages;
     }
 }

@@ -55,17 +55,17 @@ Route::group(['prefix'=>'portal', 'middleware'=> ['type:clientend',
         });
         Route::resource('invitations', InvitationController::class)
             ->only(['index', 'destroy']);
-        
+
         Route::controller(OrganizationUserController::class)->prefix('users')
         ->name('users.')->group(function () {
-            Route::post('/invitation','process')->name('process');
+            Route::post('/invitation', 'process')->name('process');
             Route::get('{user}/edit', 'edit')->name('edit');
-            Route::patch('{user}','update')->name('update');
+            Route::patch('{user}', 'update')->name('update');
             Route::post('{user}/activate', 'activate')->name('activate');
-            Route::post('{user}/deactivate','deactivate')->name('deactivate');
+            Route::post('{user}/deactivate', 'deactivate')->name('deactivate');
 
-            Route::post('add','add')->name('add');
-            Route::get('accept/{organization}/{roles}{details}','accept')->name('accept');
+            Route::post('add', 'add')->name('add');
+            Route::get('accept/{organization}/{roles}{details}', 'accept')->name('accept');
         });
 
         Route::get('/users', [OrganizationUserController::class, 'index'])->name('users');

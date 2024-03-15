@@ -4,7 +4,6 @@ namespace App\Jobs;
 
 use App\Mail\AddUserToOrganization;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
@@ -25,7 +24,7 @@ class SendAddUserJob implements ShouldQueue
      *
      * @return void
      */
-    public function __construct($sendmail, $details, $organization,$roles)
+    public function __construct($sendmail, $details, $organization, $roles)
     {
         $this->sendmail = $sendmail;
         $this->details = $details;

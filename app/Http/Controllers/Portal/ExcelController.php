@@ -521,10 +521,9 @@ class ExcelController extends Controller
             'chv' => 'Check Voucher',
             'pcv' => 'Petty Cash Voucher',
             'wt' => 'Wire Transfer',
-            'txv' => 'Telex Voucher'
+            'txv' => 'Telex Voucher',
         ];
-        if($pr->cashAdvance?->liquidations)
-        {
+        if ($pr->cashAdvance?->liquidations) {
             foreach ($pr->cashAdvance->liquidations as $pri) {
                 $records = [
                     'PRID' => $pr->code,
@@ -541,67 +540,66 @@ class ExcelController extends Controller
                     'Total Amount Requested' => $pr->total_amt,
                     // 'Project' => $pr->project,
                     'Special Instructions' => $pr->instructions,
-    
+
                     'SD ID' => $pri->code,
                     'Expense Name' => $pri->budget_item,
                     'Amount' => $pri->budget_amt,
                     'Tax Purpose' => $pri->purpose,
                     'Input Tax Type'=> $pri->input_tax_type ? inputTaxType($pri->input_tax_type) : '-',
                     'Input Tax'=> $pri->input_tax ? decimy($pri->input_tax) : '-',
-    
+
                     'Budget Item' => $pri->budget_item,
                     'Budget Purpose' => 'SD' . $pri->purpose,
                     'Breakdown Amount' => $pri->budget_amt,
-    
+
                     'Creator' => $pr->creator->full_name,
                     'Date Drafted' => $pr->drafted_date ? date('m/d/Y H:i:s', strtotime($pr->drafted_date)) : null,
                     'Date Submitted' => $pr->submitted_date ? date('m/d/Y H:i:s', strtotime($pr->submitted_date)) : null,
-    
+
                     'Created At' => date('m/d/Y H:i A', strtotime($pr->created_at)),
                     'Last Update' => date('m/d/Y H:i A', strtotime($pr->updated_at)),
                 ];
-    
+
                 $list->push($records);
             }
-        }
-        else{
+        } else {
             // foreach ($pr->cashAdvance as $pri) {
-                $recordsx = [
-                    'PRID' => $pr->code,
-                    'Company ID' => $pr->organization->code,
-                    'Company Name' => $pr->organization->name,
-                    'Requestor' => $pr->requestor,
-                    'Status' => $pr->status,
-                    'Type' => $prTypes[$pr->type],
-                    'Mode of Payment' => $mops[$pr->mop],
-                    'Purpose'=> $pr->purpose,
-                    'Request Date'=> $pr->request_date ? date('m/d/Y', strtotime($pr->request_date)) : null,
-                    'Required Payment Date'=> $pr->req_payment_date ? date('m/d/Y', strtotime($pr->req_payment_date)) : null,
-                    'Payee' => $pr->payee->entry,
-                    'Total Amount Requested' => $pr->total_amt,
-                    // 'Project' => $pr->project,
-                    'Special Instructions' => $pr->instructions,
-    
-                    'SD ID' => 's',
-                    'Expense Name' => 'a',
-                    'Amount' => 'd',
-                    'Tax Purpose' => 'f',
-                    'Input Tax Type'=> '-',
-                    'Input Tax'=> '-',
-    
-                    'Budget Item' => null,
-                    'Budget Purpose' => null,
-                    'Breakdown Amount' => null,
-    
-                    'Creator' => $pr->creator->full_name,
-                    'Date Drafted' => $pr->drafted_date ? date('m/d/Y H:i:s', strtotime($pr->drafted_date)) : null,
-                    'Date Submitted' => $pr->submitted_date ? date('m/d/Y H:i:s', strtotime($pr->submitted_date)) : null,
-    
-                    'Created At' => date('m/d/Y H:i A', strtotime($pr->created_at)),
-                    'Last Update' => date('m/d/Y H:i A', strtotime($pr->updated_at)),
-                ];
-    
-                $list->push($recordsx);
+            $recordsx = [
+                'PRID' => $pr->code,
+                'Company ID' => $pr->organization->code,
+                'Company Name' => $pr->organization->name,
+                'Requestor' => $pr->requestor,
+                'Status' => $pr->status,
+                'Type' => $prTypes[$pr->type],
+                'Mode of Payment' => $mops[$pr->mop],
+                'Purpose'=> $pr->purpose,
+                'Request Date'=> $pr->request_date ? date('m/d/Y', strtotime($pr->request_date)) : null,
+                'Required Payment Date'=> $pr->req_payment_date ? date('m/d/Y', strtotime($pr->req_payment_date)) : null,
+                'Payee' => $pr->payee->entry,
+                'Total Amount Requested' => $pr->total_amt,
+                // 'Project' => $pr->project,
+                'Special Instructions' => $pr->instructions,
+
+                'SD ID' => 's',
+                'Expense Name' => 'a',
+                'Amount' => 'd',
+                'Tax Purpose' => 'f',
+                'Input Tax Type'=> '-',
+                'Input Tax'=> '-',
+
+                'Budget Item' => null,
+                'Budget Purpose' => null,
+                'Breakdown Amount' => null,
+
+                'Creator' => $pr->creator->full_name,
+                'Date Drafted' => $pr->drafted_date ? date('m/d/Y H:i:s', strtotime($pr->drafted_date)) : null,
+                'Date Submitted' => $pr->submitted_date ? date('m/d/Y H:i:s', strtotime($pr->submitted_date)) : null,
+
+                'Created At' => date('m/d/Y H:i A', strtotime($pr->created_at)),
+                'Last Update' => date('m/d/Y H:i A', strtotime($pr->updated_at)),
+            ];
+
+            $list->push($recordsx);
             // }
         }
 
@@ -622,7 +620,7 @@ class ExcelController extends Controller
             'chv' => 'Check Voucher',
             'pcv' => 'Petty Cash Voucher',
             'wt' => 'Wire Transfer',
-            'txv' => 'Telex Voucher'
+            'txv' => 'Telex Voucher',
         ];
         foreach ($pr->paymentRequestItems as $pri) {
             $records = [

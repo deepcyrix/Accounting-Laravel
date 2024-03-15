@@ -8,8 +8,8 @@ use App\Jobs\SendAddUserJob;
 use App\Jobs\SendInvitationEmail;
 use App\Models\Invitation;
 use App\Models\Module;
-use App\Models\Role;
 use App\Models\Organization;
+use App\Models\Role;
 use App\Models\User;
 use App\Models\Verb;
 use Illuminate\Http\Request;
@@ -39,7 +39,7 @@ class OrganizationUserController extends Controller
             ->paginate(10);
 
         $availableUsers = User::whereNotIn('id', $userIds)
-            ->where('type','!=','deepend')
+            ->where('type', '!=', 'deepend')
             ->inRandomOrder()
             ->get();
 
@@ -154,7 +154,7 @@ class OrganizationUserController extends Controller
         $validated = $request->validate([
             'user_id' => [
                 'required',
-                function ($attribute, $value, $fail){
+                function ($attribute, $value, $fail) {
                     $user = User::find(decrypt($value));
                     if (!$user) {
                         $fail('User not found');
@@ -162,39 +162,42 @@ class OrganizationUserController extends Controller
                 },
             ],
             'roles' => 'required|array|min:1',
-        ]);        
+        ]);
         $this->authorize('create', User::class);
         $user = User::with('organizations')->findOrFail(decrypt($request->user_id));
         $organization = auser()->organization;
         $roles = collect([]);
-        foreach($request->roles as $role){
-            $find = Role::select('id','name','active_organization_id')->findOrFail($role);
+        foreach ($request->roles as $role) {
+            $find = Role::select('id', 'name', 'active_organization_id')->findOrFail($role);
             $roles->push($find);
         }
 
         dispatch(new SendAddUserJob($user->email, $user, $organization, $roles));
 
         session()->flash('success', 'User has been invited!');
+
         return redirect()->route('portal.organization.users');
     }
 
     public function accept(Request $request, $organization, $roles, $details)
     {
-        if(!Auth::check()){
+        if (!Auth::check()) {
             abort(404);
         }
-        
-        $org = Organization::where('code',decrypt($organization))->first();
+
+        $org = Organization::where('code', decrypt($organization))->first();
         $user = auser();
         $decrypted = $details;
         //Validation if the user is already part of the organization
-        if($user->organizations->contains('id', $org->id)){
+        if ($user->organizations->contains('id', $org->id)) {
             session()->flash('info', 'You are already a member of this organization.');
+
             return redirect()->route('portal.home');
         }
         //Validation the right auth user accepted the invite
-        if(auser()->id != $decrypted){
+        if (auser()->id != $decrypted) {
             session()->flash('warning', 'You do not have permission to accept this invitation.');
+
             return redirect()->route('portal.home');
         }
         $user->organizations()->attach($org->id);
@@ -209,6 +212,7 @@ class OrganizationUserController extends Controller
             }
         }
         session()->flash('success', 'Successfully accepted the invitation!');
+
         return redirect()->route('portal.home');
     }
 }

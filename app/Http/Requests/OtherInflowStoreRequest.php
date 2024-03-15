@@ -30,7 +30,7 @@ class OtherInflowStoreRequest extends FormRequest
             'description' => 'required|string',
             'status' => 'required|in:draft,active',
 
-            'brk_lines' => ['required','json', new OtherItemJsonRule],
+            'brk_lines' => ['required', 'json', new OtherItemJsonRule],
             'total_amt_breakdown_inp' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/',
 
             'frequency' => 'required|string|in:onetime,daily,weekly,monthly,quarterly,yearly',
@@ -89,10 +89,10 @@ class OtherInflowStoreRequest extends FormRequest
     {
         $messages = [
             'total_amt_breakdown_inp.regex' => 'Total amount breakdown invalid format. (use XX.XX format)',
-            'project_id.required' => "Project field is required.",
+            'project_id.required' => 'Project field is required.',
             'project_id.exists' => "Project doesn't exist.",
-            "customer_id.required" => "Customer field is required.",
-            'customer_id.exists' => "Customer doesn't exist.", 
+            'customer_id.required' => 'Customer field is required.',
+            'customer_id.exists' => "Customer doesn't exist.",
             'total_amt_breakdown_inp.required' => 'Total amount breakdown is required',
             'total_amt_breakdown_inp.numeric' => 'Total amount breakdown must be numeric',
             'frequency.in' => 'Invalid Frequency.',

@@ -40,12 +40,12 @@ class SalesOrderUpdateRequest extends FormRequest
     public function messages()
     {
         $messages = [
-            'date.required' => "Date is required.",
-            'date.date' => "Date entered invalid format.",
-            'project_id.required' => "Project field is required.",
+            'date.required' => 'Date is required.',
+            'date.date' => 'Date entered invalid format.',
+            'project_id.required' => 'Project field is required.',
             'project_id.exists' => "Project doesn't exist.",
-            "customer_id.required" => "Customer field is required.",
-            'customer_id.exists' => "Customer doesn't exist.", 
+            'customer_id.required' => 'Customer field is required.',
+            'customer_id.exists' => "Customer doesn't exist.",
             'total_amount.required' => 'Total Amount field is required.',
             // 'total_amount.max' => 'Total Amount field must not exceed :max digits.',
             'total_amount.regex' => 'Total Amount invalid format. (use XX.XX format)',

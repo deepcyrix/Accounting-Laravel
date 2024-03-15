@@ -132,8 +132,7 @@ class OrgRoleManagementController extends Controller
                 $user->type = 'clientend';
                 $user->active_organization_id = getPermissionsTeamId();
                 $user->save();
-            }
-            else if($role && $rolex[1] == 0){
+            } elseif ($role && $rolex[1] == 0) {
                 setPermissionsTeamId(1);
                 $user->assignRole($role->name);
                 $user->type = 'deepend';
@@ -151,7 +150,7 @@ class OrgRoleManagementController extends Controller
         $validated = $request->validate([
             'organization' => [
                 'required',
-                function ($attribute, $value, $fail){
+                function ($attribute, $value, $fail) {
                     $user = Organization::find(decrypt($value));
                     if (!$user) {
                         $fail('Organization not found');
@@ -160,7 +159,7 @@ class OrgRoleManagementController extends Controller
             ],
             'user_id' => [
                 'required',
-                function ($attribute, $value, $fail){
+                function ($attribute, $value, $fail) {
                     $user = User::find(decrypt($value));
                     if (!$user) {
                         $fail('User not found');
@@ -168,19 +167,20 @@ class OrgRoleManagementController extends Controller
                 },
             ],
             'roles' => 'required|array|min:1',
-        ]);        
+        ]);
         $this->authorize('create', User::class);
         $user = User::with('organizations')->findOrFail(decrypt($request->user_id));
         $organization = Organization::find(decrypt($request->organization));
         $roles = collect([]);
-        foreach($request->roles as $role){
-            $find = Role::select('id','name','active_organization_id')->findOrFail($role);
+        foreach ($request->roles as $role) {
+            $find = Role::select('id', 'name', 'active_organization_id')->findOrFail($role);
             $roles->push($find);
         }
 
         dispatch(new SendAddUserJob($user->email, $user, $organization, $roles));
 
         session()->flash('success', 'User has been invited!');
+
         return redirect()->route('core.organization-roles.index');
     }
 }

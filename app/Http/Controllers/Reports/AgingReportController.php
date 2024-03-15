@@ -47,7 +47,7 @@ class AgingReportController extends Controller
         $reportDate = Carbon::parse($reportDate);
         $gross_amount = $invoiceRep->sum('total');
         $unpaid_amount = $gross_amount - $invoiceRep->sum('ptd');
-        $unpaid_amount = $unpaid_amount > 0? max($unpaid_amount, 1) : 0;
+        $unpaid_amount = $unpaid_amount > 0 ? max($unpaid_amount, 1) : 0;
 
         // Clone the $reportDate to ensure it is not modified for each calculation
         $oneDayAgo = $reportDate->copy()->subDays(1);
@@ -152,7 +152,7 @@ class AgingReportController extends Controller
             ->get();
         $gross_amount = $invoiceRep->sum('total');
         $unpaid_amount = $gross_amount - $invoiceRep->sum('ptd');
-        $unpaid_amount = $unpaid_amount > 0? max($unpaid_amount, 1) : 0;
+        $unpaid_amount = $unpaid_amount > 0 ? max($unpaid_amount, 1) : 0;
         // Clone the $reportDate to ensure it is not modified for each calculation
         $oneDayAgo = $reportDate->copy()->subDays(1);
         $thirtyDaysAgo = $reportDate->copy()->subDays(30);
@@ -204,7 +204,7 @@ class AgingReportController extends Controller
             ->map(function ($item) {
                 return $item->total - $item->ptd;
             })->sum();
-        $grand_total = $grand_total > 0? max($grand_total, 1) : 0;
+        $grand_total = $grand_total > 0 ? max($grand_total, 1) : 0;
 
         if ($request->ajax()) {
             return view('reports.aging-report.per-customer.table', compact('customers'));
