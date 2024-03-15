@@ -62,6 +62,12 @@
     setDefaultCustomer({{ request()->get('customer_id') }})
     setDefaultProject({{ request()->get('project_id') }})
   @endif
+  
+  @if(old('customer_id'))
+    setDefaultCustomer({{ old('customer_id') }})
+    getProjects({{ old('customer_id') }});
+    setProjectFromModel();
+  @endif
 
   function displayCustomerResponse(response) {
     toggleCustomerInfo('#span-tin', 'TIN', response.customer.tin);
@@ -124,6 +130,10 @@
 
     @if(isset($ot))
       setDefaultProject({{ $ot->project_id }});
+    @endif
+
+    @if(old('project_id'))
+      setDefaultProject({{ old('project_id') }});
     @endif
   }
 

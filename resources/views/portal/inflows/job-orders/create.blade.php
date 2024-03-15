@@ -69,7 +69,7 @@
                           <tr>
                             <td class="col-3 trlabel ps-2 no-bb" style="border:none">Date:<x-req /></td>
                             <td class="col-9 p-1 no-bb" style="border:none">
-                              <input type="date" class="form-control @error('date') is-invalid @enderror" name="date" required value="{{ date('Y-m-d') }}">
+                              <input type="date" class="form-control @error('date') is-invalid @enderror" name="date" required value="{{ old('date') ?? date('Y-m-d') }}">
                               @include('_partials.validation', [
                                 'invalid' => 'enter date'
                               ])
@@ -301,10 +301,10 @@ var ItemBreakdown = function(){
 
   self.errors = ko.validation.group(self);
 }
-var ItemLine = function() {
+var ItemLine = function(soItem) {
   var self = this;
-  self.item = ko.observable();
-  self.itemText = ko.observable();
+  self.item = ko.observable(soItem ? soItem.itemID: '');
+  self.itemText = ko.observable(soItem? soItem.item:'');
 
   self.item.subscribe(function (serviceItemId) {
     if (serviceItemId) {
@@ -332,10 +332,10 @@ var ItemLine = function() {
     }
   });
 
-  self.description = ko.observable();
-  self.quantity = ko.observable(1);
-  self.maskedNumber = ko.observable(1);
-  self.unit_cost = ko.observable(1);
+  self.description = ko.observable(soItem? soItem.description:'');
+  self.quantity = ko.observable(soItem? soItem.quantity: 1);
+  self.maskedNumber = ko.observable(soItem? soItem.unit_cost: 1);
+  self.unit_cost = ko.observable(soItem? soItem.unit_cost: 1);
   self.updateMaskedNumber = function (data, event) {
       var inputElement = event.target; // Get the current input element
       var inputValue = inputElement.value.replace(/[^\d.]/g, '');
@@ -392,7 +392,15 @@ var ItemTotal = function() {
     flashAlert(msg, type)
   }
   self.soItems = ko.observable();
-  self.lines = ko.observableArray([new ItemLine()]);
+
+  @if(old('so_lines'))
+  var orders = @json(old('so_lines'));
+    var mappedOrders = $.map(JSON.parse(orders), function(item) { return new ItemLine(item) });
+    self.lines = ko.observableArray(mappedOrders);
+    @else
+    self.lines = ko.observableArray([new ItemLine()]);
+  @endif
+
   self.errors = ko.pureComputed(function() {
         var dataToSave = $.map(self.lines(), function(line) {
           var brkdowns = $.map(line.breakdowns(), function(brkline) {
@@ -415,6 +423,7 @@ var ItemTotal = function() {
             return { brk_desc: brkline.brk_desc(), brk_qty: brkline.brk_qty() }
         });
         return {
+          itemID: line.item(),
           item: line.itemText(),
           description: line.description(),
           quantity: line.quantity(),

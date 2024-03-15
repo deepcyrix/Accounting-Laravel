@@ -73,7 +73,7 @@
                     </dt>
                     <dd class="col-sm-6 d-flex justify-content-md-end">
                       <div class="w-100">
-                        <input type="date" name="inv_date" class="form-control" value="{{ date('Y-m-d') }}" required/>
+                        <input type="date" name="inv_date" class="form-control" value="{{ old('inv_date') ?? date('Y-m-d') }}" required/>
                         @include('_partials.validation', [
                           'invalid' => 'Enter invoice date',
                         ])
@@ -84,7 +84,7 @@
                     </dt>
                     <dd class="col-sm-6 d-flex justify-content-md-end">
                       <div class="w-100">
-                        <input type="date" name="due_date" value="{{ date( 'Y-m-d', strtotime( '+5 days' ) ) }}" class="form-control" />
+                        <input type="date" name="due_date" value="{{ old('due_date') ?? date( 'Y-m-d', strtotime( '+5 days' ) ) }}" class="form-control" />
                         @include('_partials.validation', [
                           'invalid' => 'Enter due date',
                         ])
@@ -207,7 +207,6 @@
                     </div>
                   </div>
                 </div>
-
                 <div class="col-md-6 d-flex justify-content-end">
                   <div class="invoice-calculations ms-5">
                     <div class="d-flex justify-content-between mb-2">
@@ -430,10 +429,10 @@ ko.validation.init({
   insertMessages: false,
 })
 
-var ItemBreakdown = function(){
+var ItemBreakdown = function(brk){
   var self = this;
-  self.brk_desc = ko.observable().extend({ required: {message: 'Description Breakdown is required '} });
-  self.brk_qty = ko.observable().extend({
+  self.brk_desc = ko.observable(brk ? brk.brk_desc : undefined).extend({ required: {message: 'Description Breakdown is required '} });
+  self.brk_qty = ko.observable(brk ? brk.brk_qty : undefined).extend({
     required: {message:'Quantity Breakdown is required '},
   });
 
@@ -447,17 +446,40 @@ var DownLine = function(){
   self.dwn_amt = ko.observable(parseFloat(0));
 }
 
-var ItemLine = function(rootViewModel) {
+
+var ItemLine = function(rootViewModel, line) {
+
   var self = this;
-  self.item = ko.observable().extend({
+  self.formatNumber = function (value) {
+      var parts = value.toString().split('.');
+      parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+      return parts.join('.');
+  };
+  var nLine = {
+    item : line ? line.item : '',
+    description: line ? line.description : '',
+    quantity: line ? line.quantity : 1,
+    unit_cost: line ? line.unit_cost : 1.0,
+    displayCost: line ? self.formatNumber(line.unit_cost) : 1.0,
+  };
+
+  if(line) {
+    if(line.breakdowns instanceof Array && line.breakdowns.length > 0) {
+      var lineBrk = line.breakdowns.map((brk) => {return new ItemBreakdown(brk)})
+    }
+  } else {
+    var lineBrk = undefined;
+  }
+
+  self.item = ko.observable(nLine.item).extend({
     required: {message:'Item Name is required '} ,
   });
-  self.description = ko.observable().extend({
+  self.description = ko.observable(nLine.description).extend({
     required: {message:'Item Description is required '} ,
   });
-  self.quantity = ko.observable(1);
-  self.unit_cost = ko.observable(1.0);
-  self.displayCost = ko.observable(1.0);
+  self.quantity = ko.observable(nLine.quantity);
+  self.unit_cost = ko.observable(nLine.unit_cost);
+  self.displayCost = ko.observable(nLine.displayCost);
   self.updateMaskedNumber = function (data, event) {
       var inputElement = event.target; // Get the current input element
       var inputValue = inputElement.value.replace(/[^\d.]/g, '');
@@ -467,12 +489,6 @@ var ItemLine = function(rootViewModel) {
       self.unit_cost(inputValue);
   };
 
-  self.formatNumber = function (value) {
-      var parts = value.toString().split('.');
-      parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-      return parts.join('.');
-  };
-
   self.subtotal = ko.pureComputed(function() {
     val = self.quantity() * self.unit_cost();
     if(isNaN(val)){
@@ -480,7 +496,7 @@ var ItemLine = function(rootViewModel) {
     }
     return val;
   });
-  self.breakdowns = ko.observableArray();
+  self.breakdowns = ko.observableArray(lineBrk);
   // Subscribe to changes in the quantity value and update the breakdowns
   self.total_breakdown = ko.pureComputed(function(){
     var vat = 0;
@@ -507,7 +523,7 @@ var ItemLine = function(rootViewModel) {
     if (dscntType === 'percent') {
       vamt = Math.min(100, Math.max(0, vamt));
       discountedValue = (vamt > 0 && vamt <= 100) ? (vamt / 100) * rtn.toFixed(2) : 0;
-      
+
     } else { // dscntType === 'amount'
         // if(self.vat_type() == 'VATable'){
         //   // if(vamt <= rootViewModel.grandSubtotal()){
@@ -518,7 +534,7 @@ var ItemLine = function(rootViewModel) {
     return rtn -= discountedValue;
   }
 
-  self.vat_type = ko.observable();
+  self.vat_type = ko.observable(line ? line.vat_type : undefined);
   self.vatableTotal = ko.computed(function(){
       var rtn = 0;
       if(self.vat_type() == 'VATable'){
@@ -530,6 +546,7 @@ var ItemLine = function(rootViewModel) {
   });
   //No VAT Breakdown & Discount
   self.vatableTotalNot = ko.computed(function(){
+
       var rtn = 0;
       if(self.vat_type() == 'VATable'){
         rtn = self.unit_cost() * self.quantity();
@@ -577,17 +594,15 @@ var ItemLine = function(rootViewModel) {
 };
 var taxcodes = @json($taxcodes);
 
-var ItemTotal = function() {
+var ItemTotal = function(items) {
   var self = this;
+
   self.flashAlert = function (msg, type = 'error') { flashAlert(msg, type) };
   self.flashAlertZero = function () { flashAlert('Invalid, amount should be greater than zero.') };
   self.invItems = ko.observable();
   self.invStatus = ko.observable();
-  self.atcPercent = ko.observable();
+  self.atcPercent = ko.observable({{ old('tax_code_id') }});
   self.downlines = ko.observableArray([new DownLine()]);
-  self.discountAmt = ko.observable(0);
-  self.discountType = ko.observable('percent');
-  self.lines = ko.observableArray([new ItemLine(self)]);
   self.grandSubtotal = ko.pureComputed(function() {
         var total = 0;
         $.each(self.lines(), function() { total += this.subtotal() });
@@ -611,7 +626,17 @@ var ItemTotal = function() {
         }
         return total;
     });
-    
+  var discountAmount = parseFloat('{{ old("discountAmt", 0) }}');
+  self.discountAmt = ko.observable(discountAmount);
+  self.discountType = ko.observable('{{ old("discountType") ?? "percent" }}');
+
+  if(items instanceof Array) {
+    var itemLine = items.map((item) => {return new ItemLine(self, item) })
+  } else {
+    var itemLine = [new ItemLine(self)];
+  }
+
+  self.lines = ko.observableArray(itemLine);
 
   self.updateDiscountAmt = function (data, event) {
     var inputElement = event.target; // Get the current input element
@@ -690,7 +715,7 @@ var ItemTotal = function() {
     if(self.discountType() === 'amount'){
       discount = parseFloat(self.invDiscount());
       var totallyTotal = parseFloat(self.vaTableNot()) + parseFloat(self.zeroRatedNot());
-      if(parseFloat(self.vaTableNot()) < discount && 
+      if(parseFloat(self.vaTableNot()) < discount &&
         parseFloat(self.zeroRatedNot()) < discount &&
         totallyTotal < discount){
           vamt = parseFloat(self.invDiscount()) - (parseFloat(self.vaTableNot()) + parseFloat(self.zeroRatedNot()));
@@ -885,9 +910,19 @@ var ItemTotal = function() {
         self.atcPercent(null);
       }
     };
+
+
 };
 
+
+@if(old('invLines'))
+var items = @json(old('invLines'))
+
+ko.applyBindings(new ItemTotal(JSON.parse(items)))
+@else
 ko.applyBindings(new ItemTotal());
+@endif
+
 </script>
 <script>
   function changeDiscountType(type) {
@@ -895,5 +930,6 @@ ko.applyBindings(new ItemTotal());
       dsctype = type == '%'? 'percent':'amount';
       $('#discount-type').val(dsctype).trigger('change');
   }
+  changeDiscountType('{{ old("discountType") == 'amount' ? 'Amount' : '%' }}');
 </script>
 @endsection

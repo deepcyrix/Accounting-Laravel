@@ -74,7 +74,7 @@
                     </dt>
                     <dd class="col-sm-6 d-flex justify-content-md-end">
                       <div class="w-100">
-                        <input type="date" name="inv_date" class="form-control" value="{{ date('Y-m-d') }}" required/>
+                        <input type="date" name="inv_date" class="form-control" value="{{ old('inv_date', date('Y-m-d')) }}" required/>
                         @include('_partials.validation', [
                           'invalid' => 'enter invoice date'
                         ])
@@ -85,7 +85,7 @@
                     </dt>
                     <dd class="col-sm-6 d-flex justify-content-md-end">
                       <div class="w-100">
-                        <input type="date" name="due_date" value="{{ date( 'Y-m-d', strtotime( '+5 days' ) ) }}" class="form-control" required/>
+                        <input type="date" name="due_date" value="{{ old('due_date', date( 'Y-m-d', strtotime( '+5 days' ) )) }}" class="form-control" required/>
                         @include('_partials.validation', [
                           'invalid' => 'enter due date'
                         ])
@@ -523,7 +523,7 @@ var ItemLine = function(rootViewModel,orderItem) {
     return rtn -= discountedValue;
   }
 
-  self.vat_type = ko.observable();
+  self.vat_type = ko.observable(orderItem ? orderItem.vat_type: undefined);
   self.vatableTotal = ko.computed(function(){
       var rtn = 0;
       if(self.vat_type() == 'VATable'){
@@ -587,9 +587,17 @@ var ItemTotal = function() {
   self.flashAlert = function (msg, type = 'error') { flashAlert(msg, type) };
   self.flashAlertZero = function () { flashAlert('Invalid, amount should be greater than zero.') };
 
+  @if (old('invLines'))
+  var order_items = JSON.parse(@json(old('invLines')))
+  order_items.forEach((object) => {
+    object.qty = object.quantity;
+  });
+  @else
   var order_items = @json($order->salesOrderItems);
-  self.discountAmt = ko.observable(0);
-  self.discountType = ko.observable('percent');
+  @endif
+  var discountAmount = parseFloat('{{ old("discountAmt", 0) }}');
+  self.discountAmt = ko.observable(discountAmount);
+  self.discountType = ko.observable('{{ old("discountType") ?? "percent" }}');
   var mappedLines = $.map(order_items, function(item) { return new ItemLine(self,item) });
 
   self.invItems = ko.observable();
@@ -905,5 +913,6 @@ ko.applyBindings(new ItemTotal());
     dsctype = type == '%'? 'percent':'amount';
     $('#discount-type').val(dsctype).trigger('change');
   }
+  changeDiscountType('{{ old("discountType") == 'amount' ? 'Amount' : '%' }}');
 </script>
 @endsection

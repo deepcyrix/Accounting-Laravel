@@ -208,11 +208,6 @@ class OtherInflowController extends Controller
                 if (!empty($request->expected_date)) {
                     $expectedDate = Carbon::parse($request->expected_date);
                 }
-
-                if (!$expectedDate->between($startDate, $endDate)) {
-                    return redirect()->back()
-                        ->withDanger('Expected date should be within the range date.');
-                }
             }
 
             switch($request->frequency) {

@@ -68,7 +68,7 @@
                           <tr>
                             <td class="col-4 trlabel ps-2" style="border: none;">Description:</td>
                             <td class="col-8 p-2" style="border: none;">
-                              <textarea class="form-control" data-bs-toggle="autosize" name="description" placeholder="Write description here..." style="overflow: hidden; overflow-wrap: break-word; resize: none; height: 56px;" required></textarea>
+                              <textarea class="form-control" data-bs-toggle="autosize" name="description" placeholder="Write description here..." style="overflow: hidden; overflow-wrap: break-word; resize: none; height: 56px;" required>{{ old('description') }}</textarea>
                               @include('_partials.validation', [
                                 'invalid' => 'enter description',
                               ])
@@ -78,7 +78,7 @@
                           <tr id="approx-date-tr">
                             <td class="col-4 trlabel ps-2" style="border: none;">Expected Date:</td>
                             <td class="col-8 p-2" style="border: none;">
-                              <input id="approx-date-input" type="date" class="form-control @error('expected_date') is-invalid @enderror" name="expected_date" required value="{{ date('Y-m-d') }}">
+                              <input id="approx-date-input" type="date" class="form-control @error('expected_date') is-invalid @enderror" name="expected_date" required value="{{ old('expected_date', date('Y-m-d')) }}">
                               <i><small id="date-small" class="text-muted"></small></i>
                               @error('expected_date')
                                 <span class="invalid-feedback" role="alert">
@@ -143,7 +143,7 @@
                           <tr>
                             <td class="col-4 trlabel ps-2">Notes:<br><i class="trnorm">(add bank details, etc.)</i></td>
                             <td class="col-8 p-2">
-                              <textarea class="form-control" data-bs-toggle="autosize" name="notes" placeholder="Write notes here..…" style="overflow: hidden; overflow-wrap: break-word; resize: none; height: 56px;"></textarea>
+                              <textarea class="form-control" data-bs-toggle="autosize" name="notes" placeholder="Write notes here..…" style="overflow: hidden; overflow-wrap: break-word; resize: none; height: 56px;">{{ old('notes') }}</textarea>
                               @include('_partials.validation', [ ])
                             </td>
                           </tr>
@@ -249,13 +249,18 @@
 </script>
 
 <script type="text/javascript">
-  var ItemLine = function() {
+  var ItemLine = function(line) {
     var self = this;
+    self.formatNumber = function (value) {
+        var parts = value.toString().split('.');
+        parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+        return parts.join('.');
+    };
 
-    self.inflow_item = ko.observable();
-    self.expected_amt = ko.observable(1);
+    self.inflow_item = ko.observable(line ? line.inflow_item : '');
+    self.expected_amt = ko.observable(line ? line.expected_amt: 1);
 
-    self.maskedNumber = ko.observable(1);
+    self.maskedNumber = ko.observable(line ? self.formatNumber(line.expected_amt) : 1);
     self.updateMaskedNumber = function (data, event) {
       var inputElement = event.target; // Get the current input element
       var inputValue = inputElement.value.replace(/[^\d.]/g, '');
@@ -265,11 +270,7 @@
       self.expected_amt(inputValue);
     };
 
-    self.formatNumber = function (value) {
-        var parts = value.toString().split('.');
-        parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-        return parts.join('.');
-    };
+
 
     self.displayCost = ko.computed({
         read: function () {
@@ -283,13 +284,18 @@
     });
   };
 
-  var ItemTotal = function() {
+  var ItemTotal = function(brk_lines) {
+    if(brk_lines instanceof Array) {
+      var itemLine = brk_lines.map((item) => {return new ItemLine(item) })
+    } else {
+      var itemLine = [new ItemLine()];
+    }
     var self = this;
     self.flashAlert = function (msg, type = 'error') { flashAlert(msg, type) };
     self.flashAlertZero = function () { flashAlert('Invalid, amount should be greater than zero.') };
     self.status = ko.observable();
     self.soItems = ko.observable();
-    self.lines = ko.observableArray([new ItemLine()]);
+    self.lines = ko.observableArray(itemLine);
     self.grandTotal = ko.pureComputed(function() {
         let total = 0;
         $.each(self.lines(), function() { total += parseInt(this.expected_amt()) });
@@ -339,6 +345,11 @@
     }
   };
 
-  ko.applyBindings(new ItemTotal());
+  @if(old('brk_lines'))
+    let lines = @json(old('brk_lines'));
+    ko.applyBindings(new ItemTotal(JSON.parse(lines)));
+  @else
+    ko.applyBindings(new ItemTotal());
+  @endif
 </script>
 @endsection

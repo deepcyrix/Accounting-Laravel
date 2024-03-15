@@ -167,6 +167,7 @@ class InterfaceController extends Controller
             $breakdowns = $si->breakdowns;
             if ($breakdowns->count() > 0) {
                 return response()->json([
+                    'itemId' => $si->id,
                     'itemText' => $si->name,
                     'description' => $si->description,
                     'vat_type' => $si->vat_type,
@@ -175,6 +176,7 @@ class InterfaceController extends Controller
             }
 
             return response()->json([
+                'itemId' => $si->id,
                 'itemText' => $si->name,
                 'description' => $si->description,
                 'vat_type' => $si->vat_type,
