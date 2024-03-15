@@ -74,7 +74,7 @@
 @include('_partials.modals.repeater-delete') 
 @include('_partials.modals.batch-delete', ['url' => route('portal.service-items.batchDelete')])
 @include('_partials.modals.delete', ['entity' => 'Service Item'])
-<div class="modal modal-right fade" id="service-item-create-modal" tabindex="-1" role="dialog" aria-hidden="true">
+{{-- <div class="modal modal-right fade" id="service-item-create-modal" tabindex="-1" role="dialog" aria-hidden="true">
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
@@ -157,18 +157,18 @@
           </div>
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-          <button type="submit" id="form-submit-btn" class="btn btn-primary">Save changes</button>
+          <button type="button" class="btn" data-bs-dismiss="modal">Close</button>
+          <button type="submit" id="form-submit-btn" class="btn btn-primary">Save</button>
         </div>
       </form>
     </div>
   </div>
-</div>
+</div> --}}
 <div class="modal modal-right large fade" id="modal-edit-service" tabindex="-1" role="dialog" aria-hidden="true">
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="form-title">Add Service Item</h5>
+        <h5 class="modal-title" id="form-title"></h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <form action="" class="needs-validation" novalidate id="service-form" method="POST" enctype="multipart/form-data">
@@ -269,8 +269,8 @@
           </div>
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-          <button type="submit" id="form-submit-btn" class="btn btn-primary">Save changes</button>
+          <button type="button" class="btn flex-grow-1" data-bs-dismiss="modal">Close</button>
+          <button type="submit" id="form-submit-btn" class="btn btn-primary flex-grow-1">Save</button>
         </div>
       </form>
     </div>
@@ -420,8 +420,8 @@
     var mod_id = $(this).data('id');
     var modal = $('#service-form');
     var url = route('portal.service-items.update', mod_id);
-
-    $('#form-title').text('Edit Bank');
+    
+    $('#form-title').text("Edit Service Item");
     modal.attr('action', url);
     modal.find('input[name=_method]').val('PATCH');
 

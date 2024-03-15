@@ -145,7 +145,7 @@
                                   ])
                                 </td>
                                 <td class="text-center">
-                                  <a class="icon" href="javascript:void(0);" data-bind='click: $root.removeBreakline'><i class="ti ti-trash text-danger"></i></a>
+                                  <a class="icon" href="javascript:void(0);" data-bind='click: $root.removeBreakline'><i class="ti ti-trash text-decoration-none text-danger"></i></a>
                                 </td>
                               </tr>
                           </tbody>
@@ -176,7 +176,7 @@
                         <h4 class="mt-2 text-end" data-bind='text: formatCurrency(subtotal())' > </h4>
                       </td>
                       <td class="text-center">
-                        <a class="me-1 icon" href="javascript:void(0);" data-bind='click: $parent.removeLine'><i class="ti ti-trash text-danger" data-cy="remove-item"></i></a>
+                        <a class="me-1 icon" href="javascript:void(0);" data-bind='click: $parent.removeLine'><i class="ti ti-trash text-decoration-none text-danger" data-cy="remove-item"></i></a>
                       </td>
                     </tbody>
                   </table>

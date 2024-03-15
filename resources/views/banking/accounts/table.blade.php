@@ -71,11 +71,11 @@
           <td>
             {{ date('M j, Y h:m A', strtotime($bankAccount->created_at)) }}
           </td>
-          <td>{{ $bankAccount->creator_id == auser()->id ? 'You' : $bankAccount->creator?->full_name }}</td>
+          <td>{{ $bankAccount->creator?->full_name }}</td>
           <td class="text-end">
             <span class="text-nowrap">
               @can('update bank-accounts')
-              <a class="me-1 update-record" data-id="{{ $bankAccount->id }}" data-bs-toggle="modal" data-bs-target="#entity-add"><i class="ti ti-edit"></i>
+              <a class="me-1 update-record text-decoration-none" data-id="{{ $bankAccount->id }}" data-bs-toggle="modal" data-bs-target="#entity-add"><i class="ti ti-edit"></i>
               </a>
               @endcan
               @cannot('update bank-accounts')
@@ -83,7 +83,7 @@
               </a>
               @endcannot
               @can('delete bank-accounts')
-              <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route(userside().'.bank-accounts.destroy', $bankAccount->id) }}"><i class="ti ti-trash"></i>
+              <a href="javascript:void(0);" class="text-hover text-decoration-none" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route(userside().'.bank-accounts.destroy', $bankAccount->id) }}"><i class="ti ti-trash"></i>
               </a>
               @endcan
               @cannot('delete bank-accounts')
@@ -91,7 +91,7 @@
               </a>
               @endcannot
             </span>
-            <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
+            <a style="cursor:pointer;" class="px-0 py-2 text-decoration-none" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
               <i class="ti ti-dots-vertical"></i>
             </a>
             <ul class="dropdown-menu dropdown-menu-end">

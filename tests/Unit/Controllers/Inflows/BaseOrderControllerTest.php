@@ -2,12 +2,7 @@
 
 namespace Tests\Unit\Controllers\Inflows;
 
-use App\Models\Customer;
-use App\Models\Organization;
-use App\Models\Project;
 use App\Http\Controllers\Inflows\BaseOrderController;
-use App\Http\Requests\Orders\SalesOrderStoreRequest;
-use App\Models\Inflows\SalesOrder;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Foundation\Testing\WithFaker;
 use Tests\TestCase;

@@ -149,7 +149,7 @@
                                 ])
                               </td>
                               <td class="text-center">
-                                <a class="icon" href="javascript:void(0);" data-bind='click: $root.removeBreakline'><i class="ti ti-trash text-danger"></i></a>
+                                <a class="icon" href="javascript:void(0);" data-bind='click: $root.removeBreakline'><i class="ti ti-trash text-decoration-none text-danger"></i></a>
                               </td>
                             </tr>
                         </tbody>
@@ -223,7 +223,7 @@
                       {{-- <h4 class="mt-2 text-end" data-bind='text: formatCurrency(subtotal())' > </h4>
                     </td> --}}
                     <td class="text-center">
-                      <a class="me-1 icon" href="javascript:void(0);" data-bind='click: $parent.removeLine'><i class="ti ti-trash text-danger"></i></a>
+                      <a class="me-1 icon" href="javascript:void(0);" data-bind='click: $parent.removeLine'><i class="ti ti-trash text-decoration-none text-danger"></i></a>
                     </td>
                   </tbody>
                 </table>
@@ -331,7 +331,7 @@
                           <span class="me-1">%</span>
                         </div>
                         <input type="number" placeholder="amount" id="ewt_amt" data-bind='value: dwn_amt, valueUpdate: "afterkeydown"' class="form-control form-control-sm d-inline" style="width:50%" step="0.1" readonly/>
-                        <a class="icon" href="javascript:void(0);" data-bind='click: $root.removeDownline'><i class="ti ti-trash text-danger"></i></a>
+                        <a class="icon" href="javascript:void(0);" data-bind='click: $root.removeDownline'><i class="ti ti-trash text-decoration-none text-danger"></i></a>
                       </div>
                     </div>
                     <a href='#' data-bind='click: $root.addDownline'>Add Progress Billing Percentage</a> --}}

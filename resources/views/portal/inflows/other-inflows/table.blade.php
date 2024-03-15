@@ -47,19 +47,19 @@ th:nth-child(1),
         </tr>
       </thead>
       <tbody id="entitybody">
-        @forelse ($otherinflows as $record)
+        @forelse ($otherinflows as $item)
         <tr>
           <td class="text-primary">
-            <input class="form-check-input my-0 align-middle" style="margin-right: 12px" type="checkbox" aria-label="Select row" value="{{ $record->id }}">
-            @if($record->deleted_at)
-            {{ $record->code }}
+            <input class="form-check-input my-0 align-middle" style="margin-right: 12px" type="checkbox" aria-label="Select row" value="{{ $item->id }}">
+            @if($item->deleted_at)
+            {{ $item->code }}
             @else
-            <a href="{{ route('portal.other-inflows.show', encrypt($record->code)) }}">{{ $record->code }}</a>
+            <a href="{{ route('portal.other-inflows.show', encrypt($item->code)) }}">{{ $item->code }}</a>
             @endif
           </td>
-          <td>{{ $record->project?->name }}</td>
+          <td>{{ $item->project?->name }}</td>
           <td>
-            @switch($record->status)
+            @switch($item->status)
               @case('draft')
                 <span class="badge badge-outline text-secondary text-capitalize fw-normal fs-6">Draft</span>
               @break
@@ -73,35 +73,35 @@ th:nth-child(1),
                 <span class="badge badge-outline text-info text-capitalize fw-normal fs-6">None</span>
             @endswitch
           </td>
-          <td>{{ $record->description }}</td>
+          <td>{{ $item->description }}</td>
           <td>
-            {{ date('M d, Y', strtotime($record->expected_date)) }}
+            {{ date('M d, Y', strtotime($item->expected_date)) }}
           </td>
-          <td>{{ ucfirst($record->frequency) }}</td>
+          <td>{{ ucfirst($item->frequency) }}</td>
           <td>
-            @if($record->start_date)
-            {{  date('M d, Y', strtotime($record->start_date)) }} -
-            {{  date('M d, Y', strtotime($record->end_date)) }}
+            @if($item->start_date)
+            {{  date('M d, Y', strtotime($item->start_date)) }} -
+            {{  date('M d, Y', strtotime($item->end_date)) }}
             @else
             -
             @endif
           </td>
           <td style="max-width: 50px;" class="text-end">
-            {{ $record->moneyable?->iso_code ?? 'PHP' }}
+            {{ $item->moneyable?->iso_code ?? 'PHP' }}
           </td>
-          <td style="max-width: 300px;" class="text-end">{{ accting_format($record->total_expected_amt) }}</td>
+          <td style="max-width: 300px;" class="text-end">{{ accting_format($item->total_expected_amt) }}</td>
           <td>
-            {{ $record->received_date? date('M d, Y', strtotime($record->received_date)) : '-'  }}
+            {{ $item->received_date? date('M d, Y', strtotime($item->received_date)) : '-'  }}
           </td>
-          <td>{{ date('M j, Y h:m A', strtotime($record->created_at)) }}</td>
-          <td>{{ $record->creator_id == auser()->id ? 'You' : $record->creator?->full_name }}</td>
+          <td>{{ date('M j, Y h:m A', strtotime($item->created_at)) }}</td>
+          <td>{{ $item->creator?->full_name }}</td>
           <td class="text-end">
-            @if(!$record->deleted_at)
+            @if(!$item->deleted_at)
             <!-- Start of Index Actions -->
             <span class="text-nowrap">
-              @if($record->status == 'draft')
+              @if($item->status == 'draft')
                 @can('update other-inflows')
-                <a class="me-1 update-recordx" href="{{ route('portal.other-inflows.edit', ['cipher' => encrypt($record->code), 'type' => $record->frequency]) }}"><i class="ti ti-edit"></i>
+                <a class="me-1 update-recordx text-decoration-none" href="{{ route('portal.other-inflows.edit', ['cipher' => encrypt($item->code), 'type' => $item->frequency]) }}"><i class="ti ti-edit"></i>
                 </a>
                 @endcan
                 @cannot('update other-inflows')
@@ -119,7 +119,7 @@ th:nth-child(1),
                 @endcannot
               @endif
               @can('delete other-inflows')
-              <a class="me-1 delete-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.other-inflows.destroy', $record->id) }}"><i class="ti ti-trash"></i>
+              <a class="me-1 delete-record text-hover text-decoration-none" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.other-inflows.destroy', $item->id) }}"><i class="ti ti-trash"></i>
               </a>
               @endcan
               @cannot('delete other-inflows')
@@ -128,11 +128,14 @@ th:nth-child(1),
               @endcannot
             </span>
             @can('view other-inflows')
-            <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
+            <a style="cursor:pointer;" class="px-0 py-2 text-decoration-none" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
               <i class="ti ti-dots-vertical"></i>
             </a>
             <ul class="dropdown-menu dropdown-menu-end">
-              <li><a class="dropdown-item" href="{{ route('portal.other-inflows.show', encrypt($record->code)) }}"><i class="ti ti-file-symlink me-1"></i>View Details</a></li>
+              <li><a class="dropdown-item text-decoration-none" href="{{ route('portal.other-inflows.show', encrypt($item->code)) }}"><i class="ti ti-file-symlink me-1"></i>View Details</a></li>
+              <li>
+                @include('_partials.copy-row')
+              </li>
             </ul>
             @endcan
             @cannot('view other-inflows')
@@ -145,8 +148,8 @@ th:nth-child(1),
               <!--Start of Archive Actions -->
               <span class="text-nowrap">
                 @can('permanent-delete other-inflows')
-                <a class="me-1 delete-record" href="javascript:void(0);"
-                  data-url="{{ route('portal.other-inflows.forceDelete', $record->id) }}"
+                <a class="me-1 delete-record text-hover text-decoration-none" href="javascript:void(0);"
+                  data-url="{{ route('portal.other-inflows.forceDelete', $item->id) }}"
                   data-bs-toggle="modal" data-bs-target="#entity-delete"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Permanent Delete">
                   <i class="ti ti-trash"></i>
@@ -158,8 +161,8 @@ th:nth-child(1),
                 </a>
                 @endcannot
                 @can('restore other-inflows')
-                <a class="me-1 restore-record" href="javascript:void(0);"
-                  data-url="{{ route('portal.other-inflows.restore', $record->id) }}"
+                <a class="me-1 restore-record text-decoration-none" href="javascript:void(0);"
+                  data-url="{{ route('portal.other-inflows.restore', $item->id) }}"
                   data-bs-toggle="modal" data-bs-target="#entity-restore"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Restore Record">
                   <i class="ti ti-repeat"></i>

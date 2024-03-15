@@ -56,12 +56,12 @@
                   @foreach($signatoryGroup as $signatory)
                   <div class="signatory-entry col-4 mb-3">
                     <div class="sign-title prim">{{ $signatory->title }}:
-                      <a class="ms-1 update-record" href="javascript:void(0);"
+                      <a class="ms-1 update-record text-decoration-none" href="javascript:void(0);"
                       data-id="{{ encrypt($signatory->id) }}"
                       data-bs-toggle="modal" data-bs-target="#entity-add">
                         <i class="ti ti-edit"></i>
                       </a>
-                      <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.organization.document-settings.destroy', encrypt($signatory->id)) }}"><i class="ti ti-trash"></i>
+                      <a href="javascript:void(0);" class="text-hover text-decoration-none" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.organization.document-settings.destroy', encrypt($signatory->id)) }}"><i class="ti ti-trash"></i>
                       </a>
                     </div>
                     <div>
@@ -165,8 +165,11 @@
           </div>
         </div>
         <div class="modal-footer">
-          <button id="form-submit-btn" class="btn btn-primary float-end" type="submit">
-            SAVE
+          <button class="btn ms-auto" type="button" data-bs-dismiss="modal" aria-label="Close">
+            Cancel
+          </button>
+          <button id="form-submit-btn" class="btn btn-primary me-auto" type="submit">
+            Save
           </button>
         </div>
       </form>
@@ -208,7 +211,7 @@
           </div>
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+          <button type="button" class="btn" data-bs-dismiss="modal">Close</button>
           <button type="submit" id="form-submit-btn" class="btn btn-primary">Save changes</button>
         </div>
       </form>

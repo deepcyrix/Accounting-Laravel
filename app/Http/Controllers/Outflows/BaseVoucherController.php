@@ -136,7 +136,7 @@ class BaseVoucherController extends Controller
                 $voucher->payor = $request->payor;
             }
 
-            if(Schema::hasColumn($voucher->getTable(), 'receiver')){
+            if (Schema::hasColumn($voucher->getTable(), 'receiver')) {
                 $voucher->receiver = $request->receiver;
             }
 
@@ -283,7 +283,7 @@ class BaseVoucherController extends Controller
             if ($request->payor) {
                 $voucher->payor = $request->payor;
             }
-            if(Schema::hasColumn($voucher->getTable(), 'receiver')){
+            if (Schema::hasColumn($voucher->getTable(), 'receiver')) {
                 $voucher->receiver = $request->receiver;
             }
 

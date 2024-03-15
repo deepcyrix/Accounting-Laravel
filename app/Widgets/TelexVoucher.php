@@ -41,7 +41,7 @@ class TelexVoucher extends AbstractBaseWidget
                 'header' => 'Total Entries',
                 'content' => $this->formatNumber($totalAmt),
                 'subheader' => "{$totalCount} entries",
-                'url' => appendQueryParams(['status' => null])
+                'url' => appendQueryParams(['status' => null]),
             ],
             [
                 'icon' => 'ti-edit',
@@ -49,7 +49,7 @@ class TelexVoucher extends AbstractBaseWidget
                 'header' => 'Draft',
                 'content' => $this->formatNumber($draftAmt),
                 'subheader' => "{$draftCount} entries",
-                'url' => appendQueryParams(['status' => 'draft'])
+                'url' => appendQueryParams(['status' => 'draft']),
             ],
             [
                 'icon' => 'ti-file-alert',
@@ -57,7 +57,7 @@ class TelexVoucher extends AbstractBaseWidget
                 'header' => 'For Approval',
                 'content' => $this->formatNumber($submittedAmt),
                 'subheader' => "{$submittedCount} entries",
-                'url' => appendQueryParams(['status' => 'submitted'])
+                'url' => appendQueryParams(['status' => 'submitted']),
             ],
             [
                 'icon' => 'ti-file-like',
@@ -65,7 +65,7 @@ class TelexVoucher extends AbstractBaseWidget
                 'header' => 'Approved',
                 'content' => $this->formatNumber($uploadedAmt),
                 'subheader' => "{$uploadedCount} entries",
-                'url' => appendQueryParams(['status' => 'uploaded'])
+                'url' => appendQueryParams(['status' => 'uploaded']),
             ],
             [
                 'icon' => 'ti-file-check',
@@ -73,7 +73,7 @@ class TelexVoucher extends AbstractBaseWidget
                 'header' => 'Closed',
                 'content' => $this->formatNumber($approvedAmt),
                 'subheader' => "{$approvedCount} entries",
-                'url' => appendQueryParams(['status' => 'approved'])
+                'url' => appendQueryParams(['status' => 'approved']),
             ],
         ]);
 

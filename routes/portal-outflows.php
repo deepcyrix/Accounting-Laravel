@@ -65,6 +65,7 @@ Route::group(['prefix'=>'portal/outflows', 'middleware'=> ['type:clientend',
 
     Route::group(['prefix'=>'project-cash-advances', 'as'=>'project-cash-advances.'], function () {
         Route::post('batch-delete', [ProjectCashAdvanceController::class, 'batchDelete'])->name('batchDelete');
+        Route::post('{cipher}/link', [ProjectCashAdvanceController::class, 'link'])->name('link');
         Route::post('{cipher}/submit', [ProjectCashAdvanceController::class, 'submit'])->name('submit');
         Route::post('{cipher}/upload', [ProjectCashAdvanceController::class, 'upload'])->name('upload');
         Route::post('{cipher}/approve', [ProjectCashAdvanceController::class, 'approve'])->name('approve');
@@ -94,6 +95,7 @@ Route::group(['prefix'=>'portal/outflows', 'middleware'=> ['type:clientend',
         Route::patch('/{cipher}/updatex', [PaymentRequestController::class, 'updatex'])->name('updatex');
         Route::get('/{cipher}/editx', [PaymentRequestController::class, 'editx'])->name('editx');
 
+        Route::get('fetch', [PaymentRequestController::class, 'fetch'])->name('fetch');
         Route::get('archives', [PaymentRequestController::class, 'archives'])->name('archives');
         Route::delete('force-delete/{id}', [PaymentRequestController::class, 'forceDelete'])->name('forceDelete');
         Route::get('restore/{id}', [PaymentRequestController::class, 'restore'])->name('restore');

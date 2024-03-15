@@ -76,7 +76,7 @@ class HomeInvoiceInsights extends AbstractWidget
                 return $item->total - $item->ptd;
             })
             ->sum();
-        $unpaid_amount = $unpaid_amount > 0? max($unpaid_amount, 1) : 0;
+        $unpaid_amount = $unpaid_amount > 0 ? max($unpaid_amount, 1) : 0;
 
         return view('widgets.home_invoice_insights', [
             'config' => $this->config,

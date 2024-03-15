@@ -483,13 +483,13 @@
 
 			          {{-- <td class="text-center">
 			            <span class="text-nowrap">
-			              <a class="me-1 update-record" data-id="" href="" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
+			              <a class="me-1 update-record" data-id="" href="" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit text-decoration-none"></i>
 			              </a>
-			              <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url=""><i class="ti ti-trash"></i>
+			              <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url=""><i class="ti ti-trash text-decoration-none"></i>
 			              </a>
 			            </span>
 			            <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
-			              <i class="ti ti-dots-vertical"></i>
+			              <i class="ti ti-dots-vertical text-decoration-none"></i>
 			            </a>
 			            <ul class="dropdown-menu dropdown-menu-end">
 			              <li>
@@ -638,13 +638,13 @@
 
 			          {{-- <td class="text-center">
 			            <span class="text-nowrap">
-			              <a class="me-1 update-record" data-id="" href="" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
+			              <a class="me-1 update-record" data-id="" href="" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit text-decoration-none"></i>
 			              </a>
-			              <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url=""><i class="ti ti-trash"></i>
+			              <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url=""><i class="ti ti-trash text-decoration-none"></i>
 			              </a>
 			            </span>
 			            <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
-			              <i class="ti ti-dots-vertical"></i>
+			              <i class="ti ti-dots-vertical text-decoration-none"></i>
 			            </a>
 			            <ul class="dropdown-menu dropdown-menu-end">
 			              <li>

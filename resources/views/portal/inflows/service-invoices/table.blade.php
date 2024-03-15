@@ -69,14 +69,14 @@
             {{ date('M d, Y', strtotime($item->due_date)) }}
           </td>
           <td>{{ date('M j, Y h:m A', strtotime($item->created_at)) }}</td>
-          <td>{{ $item->creator_id == auser()->id ? 'You' : $item->creator?->full_name }}</td>
+          <td>{{ $item->creator?->full_name }}</td>
           <td class="text-end">
             @if(!$item->deleted_at)
             <!-- Start of Index Actions -->
             <span class="text-nowrap">
               @if($item->currentStatus()->name == 'Draft')
                 @can('update service-invoices')
-                <a class="me-1 update-record" data-id="{{ $item->id }}"
+                <a class="me-1 update-record text-decoration-none" data-id="{{ $item->id }}"
                   href="
                   {{ route('portal.service-invoices.edit',encrypt($item->code)) }}
                   "
@@ -98,7 +98,7 @@
                 @endcannot
               @endif
               @can('delete service-invoices')
-              <a class="me-1 delete-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.service-invoices.destroy', $item->id) }}"><i class="ti ti-trash"></i>
+              <a class="me-1 delete-record text-hover text-decoration-none" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.service-invoices.destroy', $item->id) }}"><i class="ti ti-trash"></i>
               </a>
               @endcan
               @cannot('delete service-invoices')
@@ -107,14 +107,17 @@
               @endcannot
             </span>
             @can('view service-invoices')
-            <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
+            <a style="cursor:pointer;" class="px-0 py-2 text-decoration-none" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
               <i class="ti ti-dots-vertical"></i>
             </a>
             <ul class="dropdown-menu dropdown-menu-end">
               <li>
-                <a class="dropdown-item" href="{{ route('portal.service-invoices.show',encrypt($item->code)) }}">
+                <a class="dropdown-item text-decoration-none" href="{{ route('portal.service-invoices.show',encrypt($item->code)) }}">
                   <i class="ti ti-eye me-1"></i>View Details
                 </a>
+              </li>
+              <li>
+                @include('_partials.copy-row')
               </li>
             </ul>
             @endcan
@@ -128,7 +131,7 @@
               <!--Start of Archive Actions -->
               <span class="text-nowrap">
                 @can('permanent-delete service-invoices')
-                <a class="me-1 delete-record" href="javascript:void(0);"
+                <a class="me-1 text-hover delete-record text-decoration-none" href="javascript:void(0);"
                   data-url="{{ route('portal.service-invoices.forceDelete', $item->id) }}"
                   data-bs-toggle="modal" data-bs-target="#entity-delete"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Permanent Delete">
@@ -141,7 +144,7 @@
                 </a>
                 @endcannot
                 @can('restore service-invoices')
-                <a class="me-1 restore-record" href="javascript:void(0);"
+                <a class="me-1 restore-record text-decoration-none" href="javascript:void(0);"
                   data-url="{{ route('portal.service-invoices.restore', $item->id) }}"
                   data-bs-toggle="modal" data-bs-target="#entity-restore"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Restore Record">

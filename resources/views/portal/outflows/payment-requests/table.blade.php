@@ -47,18 +47,18 @@
         </tr>
       </thead>
       <tbody id="entitybody">
-        @forelse ($paymentRequests as $pr)
+        @forelse ($paymentRequests as $item)
         <tr>
           <td class="text-primary">
-            <input class="form-check-input align-middle my-0" style="margin-right: 12px" type="checkbox" aria-label="Select row" value="{{ $pr->id }}">
-            @if($pr->deleted_at)
-            {{ $pr->code }}
+            <input class="form-check-input align-middle my-0" style="margin-right: 12px" type="checkbox" aria-label="Select row" value="{{ $item->id }}">
+            @if($item->deleted_at)
+            {{ $item->code }}
             @else
-            <a href="{{ route('portal.payment-requests.show', encrypt($pr->code)) }}">{{ $pr->code }}</a>
+            <a href="{{ route('portal.payment-requests.show', encrypt($item->code)) }}">{{ $item->code }}</a>
             @endif
           </td>
           <td>
-            @switch($pr->currentStatus()->name)
+            @switch($item->currentStatus()->name)
               @case('Draft')
                 <span class="badge badge-outline text-secondary text-capitalize fw-normal fs-6">Draft</span>
                 @break
@@ -85,10 +85,10 @@
             @endswitch
           </td>
           <td>
-            {{ ucwords($pr->requestor) }}
+            {{ ucwords($item->requestor) }}
           </td>
           <td>
-            @switch($pr->type)
+            @switch($item->type)
               @case('ca')
                 <span class="text-capitalize">Cash Advance</span>
                 @break
@@ -106,7 +106,7 @@
             @endswitch
           </td>
           <td>
-            @switch($pr->mop)
+            @switch($item->mop)
               @case('chv')
                 <span class="text text-capitalize">Check Voucher</span>
                 @break
@@ -127,30 +127,30 @@
             @endswitch
           </td>
           <td>
-            {{ substr($pr->purpose, 0, 20).'...' }}
+            {{ substr($item->purpose, 0, 25).'...' }}
           </td>
           <td>
-            {{ date('M d, Y', strtotime($pr->req_payment_date)) }}
+            {{ date('M d, Y', strtotime($item->req_payment_date)) }}
           </td>
           <td style="max-width: 50px;" class="text-end">
-            {{ $pr->moneyable?->iso_code ?? 'PHP' }}
+            {{ $item->moneyable?->iso_code ?? 'PHP' }}
           </td>
           <td class="text-end">
-            {{ accting_format($pr->total_amt) }}
+            {{ accting_format($item->total_amt) }}
           </td>
           <td>
-            {{ $pr->project?->name }}
+            {{ $item->project?->name }}
           </td>
-          <td>{{ date('M j, Y h:m A', strtotime($pr->created_at)) }}</td>
+          <td>{{ date('M j, Y h:m A', strtotime($item->created_at)) }}</td>
           <td>
-            {{ $pr->creator_id == auser()->id? 'You': $pr->creator?->full_name }}
+            {{ $item->creator?->full_name }}
           </td>
           <td class="text-end">
-            @if(!$pr->deleted_at)
+            @if(!$item->deleted_at)
               <span class="text-nowrap">
-                @if($pr->status == 'Draft')
+                @if($item->status == 'Draft')
                   @can('update payment-requests')
-                  <a class="me-1 update-record" href="{{ route('portal.payment-requests.edit', encrypt($pr->code)) }}" ><i class="ti ti-edit"></i>
+                  <a class="me-1 update-record text-decoration-none" href="{{ route('portal.payment-requests.edit', encrypt($item->code)) }}" ><i class="ti ti-edit"></i>
                   </a>
                   @endcan
                   @cannot('update payment-requests')
@@ -168,7 +168,7 @@
                   @endcannot
                 @endif
                 @can('delete payment-requests')
-                <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.payment-requests.destroy', $pr->id) }}"><i class="ti ti-trash"></i>
+                <a href="javascript:void(0);" class="text-hover text-decoration-none" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.payment-requests.destroy', $item->id) }}"><i class="ti ti-trash"></i>
                 </a>
                 @endcan
                 @cannot('delete payment-requests')
@@ -177,14 +177,17 @@
                 @endcannot
               </span>
               @can('list payment-requests')
-              <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
+              <a style="cursor:pointer;" class="px-0 py-2 text-decoration-none" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
                 <i class="ti ti-dots-vertical"></i>
               </a>
               <ul class="dropdown-menu dropdown-menu-end">
                 <li>
-                  <a class="dropdown-item" href=" {{ route('portal.payment-requests.show', encrypt($pr->code)) }}">
+                  <a class="dropdown-item text-decoration-none" href=" {{ route('portal.payment-requests.show', encrypt($item->code)) }}">
                     <i class="ti ti-eye me-1"></i>View Details
                   </a>
+                </li>
+                <li>
+                  @include('_partials.copy-row')
                 </li>
               </ul>
               @endcan
@@ -196,21 +199,21 @@
               @else
               <span class="text-nowrap">
                 @can('restore payment-requests')
-                <a class="me-1 restore-record" href="javascript:void(0);"
-                  data-url="{{ route('portal.payment-requests.restore', $pr->id) }}"
+                <a class="me-1 restore-record text-decoration-none" href="javascript:void(0);"
+                  data-url="{{ route('portal.payment-requests.restore', $item->id) }}"
                   data-bs-toggle="modal" data-bs-target="#entity-restore"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Restore Record">
                   <i class="ti ti-repeat"></i>
                 </a>
                 @endcan
                 @cannot('restore payment-requests')
-                <a style="cursor:not-allowed;"  class="me-1 restore-record">
+                <a style="cursor:not-allowed;"  class="me-1 restore-record disabled-tbl-action">
                   <i class="ti ti-repeat"></i>
                 </a>
                 @endcannot
                 @can('permanent-delete payment-requests')
-                <a class="me-1 delete-record" href="javascript:void(0);"
-                  data-url="{{ route('portal.payment-requests.forceDelete', $pr->id) }}"
+                <a class="me-1 delete-record text-hover text-decoration-none" href="javascript:void(0);"
+                  data-url="{{ route('portal.payment-requests.forceDelete', $item->id) }}"
                   data-bs-toggle="modal" data-bs-target="#entity-delete"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Permanent Delete">
                   <i class="ti ti-trash"></i>

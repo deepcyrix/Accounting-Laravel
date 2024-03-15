@@ -58,12 +58,33 @@
                           <a id="cash-advance-link" href="{{ route('portal.cash-advances.show', encrypt($pr->cashAdvance?->code)) }}"><i class="ti ti-external-link me-1"></i>{{ $pr->cashAdvance?->code }}</a>
                         </td>
                       </tr>
-                    @elseif($pr->type == 'pca' && $pr->projectCashAdvance)
+                    @endif
+                    @if($pr->type == 'ca' && !$pr->cashAdvance)
+                      <tr class="row">
+                        <td class="col-3"><label class="form-label mb-0">Related CALF Entry:</label></td>
+                        <td class="col-9">
+                          <span class="text-danger">Missing</span>
+                          <input type="hidden" name="cash_advance_id" value="{{ $pr->cashAdvance?->id }}">
+                          Link New Entry
+                        </td>
+                      </tr>
+                    @endif
+                    @if($pr->type == 'pca' && $pr->projectCashAdvance)
                       <tr class="row">
                         <td class="col-3"><label class="form-label mb-0">Related PCALF Entry:</label></td>
                         <td class="col">
                           <input type="hidden" name="project_cash_advance_id" value="{{ $pr->projectCashAdvance?->id }}">
                           <a id="cash-advance-link" href="{{ route('portal.project-cash-advances.show', encrypt($pr->projectCashAdvance?->code)) }}"><i class="ti ti-external-link me-1"></i>{{ $pr->projectCashAdvance?->code }}</a>
+                        </td>
+                      </tr>
+                    @endif
+                    @if($pr->type == 'pca' && !$pr->projectCashAdvance)
+                      <tr class="row">
+                        <td class="col-3"><label class="form-label mb-0">Related PCALF Entry:</label></td>
+                        <td class="col-9">
+                          <span class="text-danger">Missing</span>
+                          <input type="hidden" name="project_cash_advance_id" value="{{ $pr->projectCashAdvance?->id }}">
+                          Link New Entry
                         </td>
                       </tr>
                     @endif
@@ -197,6 +218,7 @@
                                 </tr>
                               </thead>
                               <tbody>
+                                @if($pr->projectCashAdvance)
                                 @forelse($pr->projectCashAdvance->liquidations as $lq)
                                 <tr>
                                   <td>SD{{ $lq->code }}</td>
@@ -207,6 +229,9 @@
                                 @empty
                                 <tr><td colspan="4" class="text-center">No expense breakdown</td></tr>
                                 @endforelse
+                                @else
+                                <tr><td colspan="4" class="text-center">Missing related Project Cash Advance</td></tr>
+                                @endif
                               </tbody>
                             </table>
                             <div class="total-amt-req col-auto ms-auto pe-0 py-1">
@@ -536,10 +561,25 @@
           ])
         @endif
         @if($pr->type == 'pca')
-          @include('_particles.related-pca', [
-            'side' => 'portal',
-            'pca' => $pr->projectCashAdvance
-          ])
+          @if($pr->projectCashAdvance)
+            @include('_particles.related-pca', [
+              'side' => 'portal',
+              'pca' => $pr->projectCashAdvance
+            ])
+          @else
+            <div class="card border-0 mb-3">
+              <div class="card-body row m-1">
+                <div class="col-12">
+                  <div class="fs-3">Related PCA No.:</div>
+                  <div class="fs-3">
+                    <span>Entry Missing</span>
+                    {{-- <a id="related-prf-link" href="{{ route($side. '.project-cash-advances.show', encrypt($pca->code)) }}"><i class="ti ti-external-link me-1"></i>{{ $pca->code }}</a><br>
+                    < {{ $pca->requestor }} >: {{ $pca->purpose }} --}}
+                  </div>
+                </div>
+              </div>
+            </div>
+          @endif
         @endif
         @switch($pr->mop)
           @case('cav')

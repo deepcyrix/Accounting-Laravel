@@ -88,6 +88,8 @@
 @include('_partials.modals.batch-delete-js')
 @include('_partials.modals.delete-js')
 @include('_partials.calendar-js')
+@include('_partials.copy-row-js')
+
 <script type="text/javascript">
   $(".platformselect").select2({
     dropdownAutoWidth: true,

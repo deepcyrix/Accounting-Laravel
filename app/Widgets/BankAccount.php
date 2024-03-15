@@ -39,7 +39,7 @@ class BankAccount extends AbstractBaseWidget
                 'header' => 'Total Accounts',
                 'content' => $this->formatNumber($totalAmt, $currencySymbol),
                 'subheader' => "$totalCount account" . ($totalCount > 1 ? 's' : ''),
-                'url' => appendQueryParams(['status' => null])
+                'url' => appendQueryParams(['status' => null]),
             ],
             [
                 'icon' => 'ti-square-check',
@@ -47,7 +47,7 @@ class BankAccount extends AbstractBaseWidget
                 'header' => 'Active',
                 'content' => $this->formatNumber($activeAmt, $currencySymbol),
                 'subheader' => "$activeCount account" . ($activeCount > 1 ? 's' : ''),
-                'url' => appendQueryParams(['status' => 'active'])
+                'url' => appendQueryParams(['status' => 'active']),
             ],
             [
                 'icon' => 'ti-zzz',
@@ -55,7 +55,7 @@ class BankAccount extends AbstractBaseWidget
                 'header' => 'Inactive',
                 'content' => $this->formatNumber($inactiveAmt, $currencySymbol),
                 'subheader' => "$inactiveCount account" . ($inactiveCount > 1 ? 's' : ''),
-                'url' => appendQueryParams(['status' => 'inactive'])
+                'url' => appendQueryParams(['status' => 'inactive']),
             ],
             [
                 'icon' => 'ti-circle-off',
@@ -63,7 +63,7 @@ class BankAccount extends AbstractBaseWidget
                 'header' => 'Closed',
                 'content' => $this->formatNumber($closedAmt, $currencySymbol),
                 'subheader' => "$closedCount account" . ($closedCount > 1 ? 's' : ''),
-                'url' => appendQueryParams(['status' => 'closed'])
+                'url' => appendQueryParams(['status' => 'closed']),
             ],
         ]);
 

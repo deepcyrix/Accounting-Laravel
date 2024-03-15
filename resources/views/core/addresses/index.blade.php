@@ -192,6 +192,9 @@
       </div>
     </div>
     <div class="offcanvas-footer">
+      <button class="btn ms-auto" type="button" data-bs-dismiss="offcanvas" aria-label="Close">
+        Cancel
+      </button>
       <button id="form-submit-btn" class="btn btn-primary float-end" type="submit">
         Save
       </button>

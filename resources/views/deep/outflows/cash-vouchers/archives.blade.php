@@ -51,7 +51,7 @@
                   Cancel
                 </a></div>
               <div class="col"><button type="submit" class="btn btn-danger w-100" data-bs-dismiss="modal">
-                  <i class="ti ti-trash me-1"></i>Delete <span class="idLength mx-1"></span> items
+                  <i class="ti ti-trash text-decoration-none me-1"></i>Delete <span class="idLength mx-1"></span> items
                 </button></div>
             </div>
           </div>

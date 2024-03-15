@@ -16,19 +16,19 @@
         </tr>
       </thead>
       <tbody id="entitybody">
-        @forelse ($orders as $order)
+        @forelse ($orders as $item)
         <tr>
-          <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $order->id }}">
+          <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $item->id }}">
           </td>
           <td class="text-primary">
-            @if($order->deleted_at)
-            {{ $order->code }}
+            @if($item->deleted_at)
+            {{ $item->code }}
             @else
-            <a class="show-record" href="{{ route('portal.sales-orders.show', encrypt($order->code)) }}">{{ $order->code }}</a>
+            <a class="show-record" href="{{ route('portal.sales-orders.show', encrypt($item->code)) }}">{{ $item->code }}</a>
             @endif
           </td>
           <td>
-            @switch($order->currentStatus()->name)
+            @switch($item->currentStatus()->name)
               @case('Draft')
                 <span class="badge badge-outline text-muted text-capitalize fw-normal fs-6">Draft</span>
                 @break
@@ -49,26 +49,26 @@
             @endswitch
           </td>
           <td>
-            {{ ucwords($order->customer?->entry ?? '-') }}
+            {{ ucwords($item->customer?->entry ?? '-') }}
           </td>
           <td style="max-width: 50px;" class="text-end">
-            {{ $order->moneyable?->iso_code ?? 'PHP' }}
+            {{ $item->moneyable?->iso_code ?? 'PHP' }}
           </td>
           <td style="max-width: 300px;" class="text-end">
-            {{ accting_format($order->amount) }}
+            {{ accting_format($item->amount) }}
           </td>
           <td class="text-center">
-            {{  date('M d, Y', strtotime($order->date))  }}
+            {{  date('M d, Y', strtotime($item->date))  }}
           </td>
-          <td>{{ date('M j, Y h:m A', strtotime($order->created_at)) }}</td>
-          <td>{{ $order->creator_id == auser()->id ? 'You' : $order->creator?->full_name }}</td>
+          <td>{{ date('M j, Y h:m A', strtotime($item->created_at)) }}</td>
+          <td>{{ $item->creator?->full_name }}</td>
           <td class="text-end">
-            @if(!$order->deleted_at)
+            @if(!$item->deleted_at)
             <!-- Start of Index Actions -->
             <span class="text-nowrap">
-              @if($order->currentStatus()->name == 'Draft')
+              @if($item->currentStatus()->name == 'Draft')
                 @can('update sales-orders')
-                <a class="me-1 update-record" data-id="{{ $order->id }}" href="{{route('portal.sales-orders.edit',encrypt($order->code))}}" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
+                <a class="me-1 update-record text-decoration-none" data-id="{{ $item->id }}" href="{{route('portal.sales-orders.edit',encrypt($item->code))}}" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
                 </a>
                 @endcan
                 @cannot('update sales-orders')
@@ -86,7 +86,7 @@
                 @endcannot
               @endif
               @can('delete sales-orders')
-              <a class="me-1 delete-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.sales-orders.destroy', $order->id) }}"><i class="ti ti-trash"></i>
+              <a class="me-1 delete-record text-hover text-decoration-none" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.sales-orders.destroy', $item->id) }}"><i class="ti ti-trash"></i>
               </a>
               @endcan
               @cannot('delete sales-orders')
@@ -95,17 +95,17 @@
               @endcannot
             </span>
             @can('view sales-orders')
-            <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
+            <a style="cursor:pointer;" class="px-0 py-2 text-decoration-none" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
               <i class="ti ti-dots-vertical"></i>
             </a>
             <ul class="dropdown-menu dropdown-menu-end">
               <li>
-                <a class="dropdown-item" href=" {{ route('portal.sales-orders.show', encrypt($order->code)) }}">
+                <a class="dropdown-item text-decoration-none" href=" {{ route('portal.sales-orders.show', encrypt($item->code)) }}">
                   <i class="ti ti-eye me-1"></i>View Details
                 </a>
               </li>
               <li>
-                @include('_partials.copy-row', ['entry' => $order])
+                @include('_partials.copy-row')
               </li>
             </ul>
             @endcan
@@ -119,19 +119,19 @@
               <!--Start of Archive Actions -->
               <span class="text-nowrap">
                 @can('permanent-delete sales-orders')
-                <a class="me-1 delete-record" href="javascript:void(0);"
-                  data-url="{{ route('portal.sales-orders.forceDelete', $order->id) }}"
+                <a class="me-1 delete-record text-hover text-decoration-none" href="javascript:void(0);"
+                  data-url="{{ route('portal.sales-orders.forceDelete', $item->id) }}"
                   data-bs-toggle="modal" data-bs-target="#entity-delete"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Permanent Delete">
                   <i class="ti ti-trash"></i>
                 </a>
                 @endcan
                 @cannot('permanent-delete sales-orders')
-                <a class="me-1 delete-record text-muted"<i class="ti ti-trash"></i></a>
+                <a class="me-1 delete-record disabled-tbl-action"<i class="ti ti-trash"></i></a>
                 @endcannot
                 @can('restore sales-orders')
-                <a class="me-1 restore-record" href="javascript:void(0);"
-                  data-url="{{ route('portal.sales-orders.restore', $order->id) }}"
+                <a class="me-1 restore-record text-decoration-none" href="javascript:void(0);"
+                  data-url="{{ route('portal.sales-orders.restore', $item->id) }}"
                   data-bs-toggle="modal" data-bs-target="#entity-restore"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Restore Record">
                   <i class="ti ti-repeat"></i>

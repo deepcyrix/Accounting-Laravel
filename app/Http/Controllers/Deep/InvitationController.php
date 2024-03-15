@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Deep;
 
 use App\Actions\Fortify\PasswordValidationRules;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\User\InvitationProcessRequest;
 use App\Jobs\SendInvitationEmail;
 use App\Jobs\SendWelcomeEmail;
 use App\Mail\InvitationCreated;
@@ -54,18 +55,8 @@ class InvitationController extends Controller
         return redirect()->route('deep.invitations.index');
     }
 
-    public function process(Request $request)
+    public function process(InvitationProcessRequest $request)
     {
-        $this->authorize('create', User::class);
-        $validated = $request->validate([
-            'first_name' => 'required|string|max:40',
-            'last_name' => 'required|string|max:50',
-            'email' => 'required|email|max:255|unique:mysql2.users',
-            'roles' => 'required|array|min:1',
-            'organizations' => 'required|array|min:1',
-            'position' => 'nullable|string',
-        ]);
-
         do {
             $token = Str::random(16);
         } while (Invitation::where('token', $token)->first());
@@ -152,7 +143,7 @@ class InvitationController extends Controller
             'first_name' => 'required|string|min:2',
             'last_name' => 'required|string|min:2',
             'password' => $this->passwordNoConfirmRules(),
-            'email' => 'required|exists:mysql2.invitations,email',
+            'email' => 'required|exists:mysql2.invitations,email|unique:mysql2.users',
         ]);
         $invitation = Invitation::whereEmail($request->email)->first();
         if ($invitation) {

@@ -55,13 +55,13 @@
           <td class="text-center">{{ date('M j, Y h:m A', strtotime($organization->created_at)) }}</td>
           <td class="text-center">
             <span class="text-nowrap">
-              <a class="me-1 update-record" data-id="{{ $organization->id }}" data-bs-toggle="offcanvas" href="#add-org" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
+              <a class="me-1 update-record" data-id="{{ $organization->id }}" data-bs-toggle="offcanvas" href="#add-org" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit text-decoration-none"></i>
               </a>
-              <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('deep.organizations.destroy', $organization->id) }}"><i class="ti ti-trash"></i>
+              <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('deep.organizations.destroy', $organization->id) }}"><i class="ti ti-trash text-decoration-none"></i>
               </a>
             </span>
             <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
-              <i class="ti ti-dots-vertical"></i>
+              <i class="ti ti-dots-vertical text-decoration-none"></i>
             </a>
             <ul class="dropdown-menu dropdown-menu-end">
               <li>

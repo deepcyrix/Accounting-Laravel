@@ -45,7 +45,6 @@
         justify-content: end;
         align-items: end;
         flex-direction: column;
-
       }
       .toast{
         background:
@@ -66,6 +65,9 @@
         text-decoration: none !important;
         /* color: #9ea3aa; */
         color: #b4b7ba;
+      }
+      .text-hover:hover{
+        color: #D53839;
       }
     </style>
 

@@ -55,7 +55,7 @@
             <span class="text-nowrap">
               <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-resend" data-url="{{ route('deep.invitations.resend', $inv->token) }}"><i class="ti ti-send"></i>
               </a>
-              <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('deep.invitations.destroy', $inv->id) }}"><i class="ti ti-trash"></i>
+              <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('deep.invitations.destroy', $inv->id) }}"><i class="ti ti-trash text-decoration-none"></i>
               </a>
             </span>
           </td>

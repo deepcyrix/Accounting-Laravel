@@ -32,7 +32,7 @@ class BankAccount extends Model
         'label',
         'routing_number',
         'is_active',
-        'status'
+        'status',
     ];
 
     protected $searchableFields = ['*'];

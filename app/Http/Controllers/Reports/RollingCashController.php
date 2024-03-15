@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Reports;
 use App\Http\Controllers\Controller;
 use App\Models\Banking\BankAccount;
 use App\Models\Banking\BankBalance;
+use App\Models\Banking\BankTransaction;
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\OtherInflow;
 use App\Models\Outflows\BudgetAllocation;
@@ -12,6 +13,7 @@ use App\Models\Outflows\PaymentRequest;
 use App\Policies\RollingCashPolicy;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 
 class RollingCashController extends Controller
 {
@@ -68,24 +70,7 @@ class RollingCashController extends Controller
             ->orderBy('due_date')
             ->get();
         $invoicesByDueDate = $invoices;
-        $invoiceTotals = [];
-        $date = $reportDate;
-        foreach ($rangeFromNow as $index => $dueDate) {
-            if ($index != 0) {
-                $date = Carbon::parse($date)->addDay();
-                $date = $date->toDateString();
-            }
-            $invoicesForDueDate = $invoicesByDueDate->whereIn('due_date', generateDateRange($date, $dueDate));
-            if ($index == 0) {
-                $invoicesForDueDate = $invoicesByDueDate->where('due_date', '<=', $dueDate);
-            }
-            if ($invoicesForDueDate) {
-                $invoiceTotals[$dueDate] = $invoicesForDueDate->sum('total');
-            } else {
-                $invoiceTotals[$dueDate] = 0;
-            }
-            $date = $dueDate;
-        }
+        $invoiceTotals = $this->calculateTotalsByDueDate($invoicesByDueDate, $rangeFromNow, 'due_date', 'total');
 
         $otherInflows = OtherInflow::organizationWide()
         ->where('status', 'active')
@@ -95,26 +80,7 @@ class RollingCashController extends Controller
         ->orderBy('expected_date')
         ->get();
         $otherInflowsByDueDate = $otherInflows;
-        $otherInflowTotals = [];
-        $date = $reportDate;
-        foreach ($rangeFromNow as $index => $dueDate) {
-            if ($index != 0) {
-                $date = Carbon::parse($date)->addDay();
-                $date = $date->toDateString();
-            }
-            $otherInflowsForDueDate = $otherInflowsByDueDate
-                                        ->whereIn('expected_date', generateDateRange($date, $dueDate));
-            if ($index == 0) {
-                $otherInflowsForDueDate = $otherInflowsByDueDate->where('expected_date', '<=', $dueDate);
-            }
-
-            if ($otherInflowsForDueDate) {
-                $otherInflowTotals[$dueDate] = $otherInflowsForDueDate->sum('total_expected_amt');
-            } else {
-                $otherInflowTotals[$dueDate] = 0;
-            }
-            $date = $dueDate;
-        }
+        $otherInflowTotals = $this->calculateTotalsByDueDate($otherInflowsByDueDate, $rangeFromNow, 'expected_date', 'total_expected_amt');
 
         $paymentRequests = collect();
         $eloPaymentRequests = PaymentRequest::organizationWide()
@@ -131,24 +97,7 @@ class RollingCashController extends Controller
         }
 
         $paymentRequestsByDueDate = $paymentRequests;
-        $paymentRequestTotals = [];
-        $date = $reportDate;
-        foreach ($rangeFromNow as $index=> $dueDate) {
-            if ($index != 0) {
-                $date = Carbon::parse($date)->addDay();
-                $date = $date->toDateString();
-            }
-            $paymentRequestsForDueDate = $paymentRequestsByDueDate->whereIn('req_payment_date', generateDateRange($date, $dueDate));
-            if ($index == 0) {
-                $paymentRequestsForDueDate = $paymentRequestsByDueDate->where('req_payment_date', '<=', $dueDate);
-            }
-            if ($paymentRequestsForDueDate) {
-                $paymentRequestTotals[$dueDate] = $paymentRequestsForDueDate->sum('total_amt');
-            } else {
-                $paymentRequestTotals[$dueDate] = 0;
-            }
-            $date = $dueDate;
-        }
+        $paymentRequestTotals = $this->calculateTotalsByDueDate($paymentRequestsByDueDate, $rangeFromNow, 'req_payment_date', 'total_amt');
 
         $budgetAllocations = BudgetAllocation::organizationWide()
             ->whereIn('status', ['uploaded', 'submitted', 'processed', 'active'])
@@ -159,24 +108,17 @@ class RollingCashController extends Controller
             ->get();
 
         $budgetAllocationsByDueDate = $budgetAllocations;
-        $budgetAllocationTotals = [];
-        $date = $reportDate;
-        foreach ($rangeFromNow as $index => $dueDate) {
-            if ($index != 0) {
-                $date = Carbon::parse($date)->addDay();
-                $date = $date->toDateString();
-            }
-            $budgetAllocationsForDueDate = $budgetAllocationsByDueDate->whereIn('approx_date', generateDateRange($date, $dueDate));
-            if ($index == 0) {
-                $budgetAllocationsForDueDate = $budgetAllocationsByDueDate->where('approx_date', '<=', $dueDate);
-            }
-            if ($budgetAllocationsForDueDate) {
-                $budgetAllocationTotals[$dueDate] = $budgetAllocationsForDueDate->sum('total_amt');
-            } else {
-                $budgetAllocationTotals[$dueDate] = 0;
-            }
-            $date = $dueDate;
-        }
+        $budgetAllocationTotals = $this->calculateTotalsByDueDate($budgetAllocationsByDueDate, $rangeFromNow, 'approx_date', 'total_amt');
+
+        $vatReserves = BankTransaction::organizationWide()
+            ->where('vat_output', '>', 0)
+            ->where(function ($query) use ($reportDate, $rangeFromNow) {
+                $query->where('date', '<=', end($rangeFromNow));
+            })
+            ->orderBy('date')
+            ->get();
+        $vatReservesByDueDate = $vatReserves;
+        $vatReserveTotals = $this->calculateTotalsByDueDate($vatReservesByDueDate, $rangeFromNow, 'date', 'vat_output');
 
         $b2 = $lastBankBalanceTotal;
         $b3 = $invoiceTotals[$rangeFromNow[0]];
@@ -186,10 +128,12 @@ class RollingCashController extends Controller
         $b7 = $budgetAllocationTotals[$rangeFromNow[0]];
         $b67 = $b6 + $b7;
         $b8 = $b5 - $b67;
+        $b9 = $vatReserveTotals[$rangeFromNow[0]];
+        $b10 = $b8 - $b9;
 
-        $rollingCash1 = [$b2, $b5, $b8, $b67];
+        $rollingCash1 = [$b2, $b5, $b8, $b67, $b9, $b10];
 
-        $c2 = $b8;
+        $c2 = $b10;
         $c3 = $invoiceTotals[$rangeFromNow[1]];
         $c4 = $otherInflowTotals[$rangeFromNow[1]];
         $c5 = $c2 + $c3 + $c4;
@@ -197,10 +141,12 @@ class RollingCashController extends Controller
         $c7 = $budgetAllocationTotals[$rangeFromNow[1]];
         $c67 = $c6 + $c7;
         $c8 = $c5 - $c67;
+        $c9 = $vatReserveTotals[$rangeFromNow[1]];
+        $c10 = $c8 - $c9;
 
-        $rollingCash2 = [$c2, $c5, $c8, $c67];
+        $rollingCash2 = [$c2, $c5, $c8, $c67, $c9, $c10];
 
-        $d2 = $c8;
+        $d2 = $c10;
         $d3 = $invoiceTotals[$rangeFromNow[2]];
         $d4 = $otherInflowTotals[$rangeFromNow[2]];
         $d5 = $d2 + $d3 + $d4;
@@ -208,10 +154,12 @@ class RollingCashController extends Controller
         $d7 = $budgetAllocationTotals[$rangeFromNow[2]];
         $d67 = $d6 + $d7;
         $d8 = $d5 - $d67;
+        $d9 = $vatReserveTotals[$rangeFromNow[2]];
+        $d10 = $d8 - $d9;
 
-        $rollingCash3 = [$d2, $d5, $d8, $d67];
+        $rollingCash3 = [$d2, $d5, $d8, $d67, $d9, $d10];
 
-        $e2 = $d8;
+        $e2 = $d10;
         $e3 = $invoiceTotals[$rangeFromNow[3]];
         $e4 = $otherInflowTotals[$rangeFromNow[3]];
         $e5 = $e2 + $e3 + $e4;
@@ -219,10 +167,12 @@ class RollingCashController extends Controller
         $e7 = $budgetAllocationTotals[$rangeFromNow[3]];
         $e67 = $e6 + $e7;
         $e8 = $e5 - $e67;
+        $e9 = $vatReserveTotals[$rangeFromNow[3]];
+        $e10 = $e8 - $e9;
 
-        $rollingCash4 = [$e2, $e5, $e8, $e67];
+        $rollingCash4 = [$e2, $e5, $e8, $e67, $e9, $e10];
 
-        $f2 = $e8;
+        $f2 = $e10;
         $f3 = $invoiceTotals[$rangeFromNow[4]];
         $f4 = $otherInflowTotals[$rangeFromNow[4]];
         $f5 = $f2 + $f3 + $f4;
@@ -230,8 +180,10 @@ class RollingCashController extends Controller
         $f7 = $budgetAllocationTotals[$rangeFromNow[4]];
         $f67 = $f6 + $f7;
         $f8 = $f5 - $f67;
+        $f9 = $vatReserveTotals[$rangeFromNow[4]];
+        $f10 = $f8 - $f9;
 
-        $rollingCash5 = [$f2, $f5, $f8, $f67];
+        $rollingCash5 = [$f2, $f5, $f8, $f67, $f9, $f10];
 
         // return view('reports.rolling-cash', compact('breadcrumbs', 'rangeBefore', 'rangeFromNow', 'title', 'organization', 'bankBalances', 'invoices', 'invoiceTotals', 'otherInflows', 'otherInflowTotals', 'paymentRequests', 'paymentRequestTotals', 'budgetAllocations', 'budgetAllocationTotals', 'rollingCash1', 'rollingCash2', 'rollingCash3', 'rollingCash4', 'rollingCash5', 'bankAccounts'));
         return view('reports.rolling-cash.index', compact('breadcrumbs', 'rangeBefore', 'rangeFromNow', 'title', 'organization', 'bankBalances', 'invoices', 'invoiceTotals', 'otherInflows', 'otherInflowTotals', 'paymentRequests', 'paymentRequestTotals', 'budgetAllocations', 'budgetAllocationTotals', 'rollingCash1', 'rollingCash2', 'rollingCash3', 'rollingCash4', 'rollingCash5', 'bankAccounts'));
@@ -272,5 +224,28 @@ class RollingCashController extends Controller
             'rangeFromNow' => $rangeFromNow,
             'title' => $title,
         ];
+    }
+
+    public function calculateTotalsByDueDate(Collection $items, array $rangeFromNow, string $dateField, string $totalField): array
+    {
+        $totals = [];
+        $date = $rangeFromNow[0];
+
+        foreach ($rangeFromNow as $index => $dueDate) {
+            if ($index != 0) {
+                $date = Carbon::parse($date)->addDay()->toDateString();
+            }
+
+            $filteredItems = $items->whereIn($dateField, generateDateRange($date, $dueDate));
+
+            if ($index == 0) {
+                $filteredItems = $items->where($dateField, '<=', $dueDate);
+            }
+
+            $totals[$dueDate] = $filteredItems->sum($totalField);
+            $date = $dueDate;
+        }
+
+        return $totals;
     }
 }

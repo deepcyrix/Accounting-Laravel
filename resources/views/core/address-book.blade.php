@@ -17,8 +17,8 @@
       @include('_partials.forms.search')
       <a data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd"
         href="#" class="btn btn-primary store-record">
-          <i class="ti ti-map icon"></i>
-        Add Address
+        <i class="ti ti-plus icon"></i>
+        New Address
       </a>
     </div>
   </div>
@@ -187,9 +187,14 @@
       </div>
     </div>
     <div class="offcanvas-footer">
-      <button id="form-submit-btn" class="btn btn-primary float-end" type="submit">
-        Save
-      </button>
+      <div class="d-flex">
+        <button class="btn flex-grow-1 ms-auto me-2"type="button">
+          Cancel
+        </button>
+        <button id="form-submit-btn" class="btn flex-grow-1 btn-primary me-auto" type="submit">
+          Save
+        </button>
+      </div>
     </div>
   </form>
 </div>

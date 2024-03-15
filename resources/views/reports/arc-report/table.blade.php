@@ -104,7 +104,7 @@
           <td>{{ $project->arc?->remarks }}</td>
           <td class="w-1 p-0 text-center">
             <span class="text-nowrap">
-              <a class="me-1 update-record" data-bs-toggle="modal" data-bs-target="#modal-edit-arc" role="button"
+              <a class="me-1 update-record text-decoration-none" data-bs-toggle="modal" data-bs-target="#modal-edit-arc" role="button"
               data-url="{{ route('portal.arcs.store', $project->id) }}"
               data-expected_date="{{ $project->arc?->expected_date }}"
               data-remarks="{{ $project->arc?->remarks }}"

@@ -15,7 +15,7 @@
       </div>
       <form class="needs-validation" data-ajax="true" novalidate id="project-create-form" method="POST" enctype="multipart/form-data" action="{{ route('core.projects.ajaxStore') }}">
         @csrf
-        <div class="modal-body">
+        <div class="modal-body pb-0">
           <div class="row">
             <div class="col-12 mb-3">
               <label for="type" class="form-label ">Select Type</label>
@@ -64,8 +64,13 @@
 					    <textarea id="remarks" class="form-control" name="remarks" rows="4" placeholder="Enter Remarks"></textarea>
             </div>
           </div>
-          <button type="submit" id="project-submit-btn" class="btn btn-primary ms-auto">
-            Create Project
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn flex-grow-1 ms-auto" data-bs-dismiss="modal" aria-label="Close">
+              Cancel
+          </button>
+          <button type="submit" id="project-submit-btn" class="btn btn-primary flex-grow-1">
+              Create Project
           </button>
         </div>
       </form>

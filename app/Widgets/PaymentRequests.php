@@ -42,7 +42,7 @@ class PaymentRequests extends AbstractBaseWidget
                 'header' => 'Total Entries',
                 'content' => $this->formatNumber($totalAmt),
                 'subheader' => "{$totalCount} entries",
-                'url' => appendQueryParams(['status' => null])
+                'url' => appendQueryParams(['status' => null]),
             ],
             [
                 'icon' => 'ti-edit',
@@ -50,7 +50,7 @@ class PaymentRequests extends AbstractBaseWidget
                 'header' => 'Draft',
                 'content' => $this->formatNumber($draftAmt),
                 'subheader' => "{$draftCount} entries",
-                'url' => appendQueryParams(['status' => 'Draft'])
+                'url' => appendQueryParams(['status' => 'Draft']),
             ],
             [
                 'icon' => 'ti-file-alert',
@@ -58,7 +58,7 @@ class PaymentRequests extends AbstractBaseWidget
                 'header' => 'For Approval',
                 'content' => $this->formatNumber($printingAmt),
                 'subheader' => "{$printingCount} entries",
-                'url' => appendQueryParams(['status' => 'For Printing'])
+                'url' => appendQueryParams(['status' => 'For Printing']),
             ],
             [
                 'icon' => 'ti-file-like',
@@ -66,7 +66,7 @@ class PaymentRequests extends AbstractBaseWidget
                 'header' => 'Approved',
                 'content' => $this->formatNumber($approveAmt),
                 'subheader' => "{$approveCount} entries",
-                'url' => appendQueryParams(['status' => 'Approved/Uploaded PDF'])
+                'url' => appendQueryParams(['status' => 'Approved/Uploaded PDF']),
             ],
             [
                 'icon' => 'ti-file-check',
@@ -74,7 +74,7 @@ class PaymentRequests extends AbstractBaseWidget
                 'header' => 'Closed',
                 'content' => $this->formatNumber($closedAmt),
                 'subheader' => "{$closedCount} entries",
-                'url' => appendQueryParams(['status' => 'Closed'])
+                'url' => appendQueryParams(['status' => 'Closed']),
             ],
         ]);
 
@@ -85,7 +85,7 @@ class PaymentRequests extends AbstractBaseWidget
                 'header' => 'Doc Reviewed',
                 'content' => $this->formatNumber($reviewedAmt),
                 'subheader' => "{$reviewedCount} entries",
-                'url' => appendQueryParams(['status' => 'Document Reviewed'])
+                'url' => appendQueryParams(['status' => 'Document Reviewed']),
             ],
             [
                 'icon' => 'ti-file-check',
@@ -93,7 +93,7 @@ class PaymentRequests extends AbstractBaseWidget
                 'header' => 'With EWT File',
                 'content' => $this->formatNumber($withEwtAmt),
                 'subheader' => "{$withEwtCount} entries",
-                'url' => appendQueryParams(['status' => 'EWT File Uploaded'])
+                'url' => appendQueryParams(['status' => 'EWT File Uploaded']),
             ],
         ];
 

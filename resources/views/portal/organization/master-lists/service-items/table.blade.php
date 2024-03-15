@@ -64,12 +64,12 @@
           <td class="text-end">{{ $item->duration }}</td>
           <td>{{ $item->kind == 'exvat'? 'Ex VAT': 'Inc VAT' }}</td>
           <td>{{ $item->vat_type }}</td>
-          <td>{{ $item->description }}</td>
+          <td class="text-wrap">{{ $item->description }}</td>
           <td>{{ date('M j, Y h:m A', strtotime($item->created_at)) }}</td>
           <td class="text-end">
             <span class="text-nowrap">
               @can('update service-items')
-                <a class="me-1 update-service" id="item-edit" data-id="{{ $item->id }}" data-bs-toggle="modal" data-bs-target="#modal-edit-service"><i class="ti ti-edit"></i>
+                <a class="me-1 update-service text-decoration-none" id="item-edit" data-id="{{ $item->id }}" data-bs-toggle="modal" data-bs-target="#modal-edit-service"><i class="ti ti-edit"></i>
                 </a>
               @endcan
               @cannot('update service-items')
@@ -77,7 +77,7 @@
                 </a>
               @endcannot
               @can('delete service-items')
-                <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.service-items.destroy', $item->id) }}"><i class="ti ti-trash"></i>
+                <a href="javascript:void(0);" class="text-decoration-none text-hover" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.service-items.destroy', $item->id) }}"><i class="ti ti-trash"></i>
                 </a>
               @endcan
               @cannot('delete service-items')

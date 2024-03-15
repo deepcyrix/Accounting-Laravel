@@ -193,7 +193,7 @@
                 <div class="d-grid gap-2">
                   <a href="{{ route('portal.other-inflows.edit', ['cipher' => encrypt($ot->code), 'type' => $ot->frequency]) }}"
                     class="btn btn-outline-primary mb-1 update-record">
-                    <i class="ti ti-edit icon"></i>
+                    <i class="ti ti-edit text-decoration-none icon"></i>
                     <span>
                         Edit Entry
                     </span>

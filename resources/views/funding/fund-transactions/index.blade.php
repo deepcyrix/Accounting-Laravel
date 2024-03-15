@@ -106,7 +106,7 @@
         <form id="selform" action="" method="GET">
         @csrf
             <div class="row">
-              <div class="col-5 me-0">
+              <div class="col-4 me-0">
                 <div class="form-floating">
                   <input type="hidden" name="rec_fund_account" id="rec_fund_account" value="{{ $fundAcct->id }}">
                   <select class="form-select filter-select" name="fund_account_id" id="sel_fund_account" aria-label="Select Fund Account">
@@ -118,7 +118,7 @@
                   <label for="sel_fund_account">Fund Account</label>
                 </div>
               </div>
-              <div class="col-2 me-0">
+              <div class="col-auto me-0">
                 <div class="form-floating">
                   <select class="form-select select2" name="year" id="sel_year" aria-label="Select Year">
                     <option>--</option>
@@ -387,11 +387,11 @@
               <input type="number" step="0.01" class="form-control" name="vat_output" placeholder="VAT Output">
             </div>
           </div>
-          <div class="modal-footer">
-            <button type="submit" class="btn btn-primary me-2">
-            Save
+          <div class="modal-footer p-0">
+            <button type="button" class="btn flex-grow-1" data-bs-dismiss="modal">Close</button>
+            <button type="submit" class="btn btn-primary flex-grow-1 me-2">
+              Save
             </button>
-            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
           </div>
         </form>
       </div>

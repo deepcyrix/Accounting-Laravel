@@ -5,6 +5,7 @@
         <div class="{{-- col-sm --}} col-auto">
           <h2 class="page-title mb-0" data-cy="page-title">
             @yield('title')
+            <a href="" target="_blank" class="form-help-title" data-bs-toggle="tooltip" data-bs-placement="bottom" title="View ___ Guide">?</a>
           </h2>
           <div class="breadcrumb-wrapper d-none d-sm-block">
             <ol class="breadcrumb breadcrumb-arrows p-0 mb-0 pl-1" aria-label="breadcrumbs">

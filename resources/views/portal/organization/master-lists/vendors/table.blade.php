@@ -38,8 +38,8 @@
               <br>
             @endif
 
-            {!! $record->activeAddress()->entry ?? '-' !!}
-            <a href="{{ route('core.addresses.book' , [ 'model'=> class_basename($record) ,'id'=> encrypt($record->code), 'storeurl' => true]) }}">
+            {!! $record->activeAddress()->entry ?? '' !!}
+            <a class="text-decoration-none" href="{{ route('core.addresses.book' , [ 'model'=> class_basename($record) ,'id'=> encrypt($record->code), 'storeurl' => true]) }}">
               <i class="ti ti-address-book"></i>
             </a>
           </td>
@@ -47,7 +47,7 @@
           <td class="text-end">
             <span class="text-nowrap">
               @can('update vendors')
-                <a class="me-1 update-record update-vendorx" data-id="{{ $record->id }}" data-bs-toggle="modal" data-bs-target="#modal-vendor-create"><i class="ti ti-edit"></i>
+                <a class="me-1 update-record update-vendorx text-decoration-none" data-id="{{ $record->id }}" data-bs-toggle="modal" data-bs-target="#modal-vendor-create"><i class="ti ti-edit"></i>
                 </a>
               @endcan
               @cannot('update vendors')
@@ -55,7 +55,7 @@
                 </a>
               @endcannot
               @can('delete vendors')
-                <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.vendors.destroy-vendor', $record->id) }}"><i class="ti ti-trash"></i>
+                <a href="javascript:void(0);" class="text-decoration-none text-hover" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.vendors.destroy-vendor', $record->id) }}"><i class="ti ti-trash"></i>
                 </a>
               @endcan
               @cannot('delete vendors')

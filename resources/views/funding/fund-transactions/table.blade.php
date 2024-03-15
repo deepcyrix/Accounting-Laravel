@@ -112,10 +112,10 @@
             <td>{{ $item->vat_input }}</td>
             <td>{{ $item->vat_output }}</td>
             <td>{{ date('M j, Y h:m A', strtotime($item->created_at)) }}</td>
-            <td>{{ $item->creator_id == auser()->id ? 'You' : $item->creator?->full_name }}</td>
+            <td>{{ $item->creator?->full_name }}</td>
             <td class="text-end">
                 @can('update fund-transactions')
-                <span class="text-nowrap"><a class="me-1 edit-record" data-bs-toggle="modal" data-bs-target="#addFundTrans"
+                <span class="text-nowrap"><a class="me-1 edit-record text-decoration-none" data-bs-toggle="modal" data-bs-target="#addFundTrans"
                 data-id="{{ encrypt($item->code) }}"><i class="ti ti-edit"></i></a>
                 </span>
                 @endcan
@@ -124,7 +124,7 @@
                 </span>
                 @endcannot
                 @can('delete fund-transactions')
-                <a class="delete-record me-1" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route(userside().'.fund-transactions.destroy', $item->id) }}">
+                <a class="delete-record text-hover me-1 text-decoration-none" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route(userside().'.fund-transactions.destroy', $item->id) }}">
                   <i class="ti ti-trash"></i>
                 </a>
                 @endcan

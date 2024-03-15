@@ -39,7 +39,7 @@
           <td class="text-end">
             <span class="text-nowrap">
               @can('update projects')
-                <a class="me-1 project-edit" id="project-edit" data-id="{{ $record->id }}" data-cipher="{{ encrypt($record->code) }}" data-bs-toggle="modal" data-bs-target="#project-create-modal"><i class="ti ti-edit"></i>
+                <a class="me-1 project-edit text-decoration-none" id="project-edit" data-id="{{ $record->id }}" data-cipher="{{ encrypt($record->code) }}" data-bs-toggle="modal" data-bs-target="#project-create-modal"><i class="ti ti-edit"></i>
                 </a>
               @endcan
               @cannot('update projects')
@@ -47,7 +47,7 @@
                 </a>
               @endcannot
               @can('delete projects')
-                <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.projects.destroy', $record->id) }}"><i class="ti ti-trash"></i>
+                <a href="javascript:void(0);" class="text-decoration-none text-hover" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.projects.destroy', $record->id) }}"><i class="ti ti-trash"></i>
                 </a>
               @endcan
               @cannot('delete projects')

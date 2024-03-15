@@ -186,7 +186,10 @@
             <b>Overpayment:</b>
             <input type="text" name="credit" id="credit-inp" class="form-control" readonly>
           </p> -->
-          <button id="form-submit-btn" class="btn btn-primary float-end" type="submit">
+          <button class="btn ms-auto" data-bs-dismiss="modal" aria-label="Close">
+            Cancel
+          </button>
+          <button id="form-submit-btn" class="btn btn-primary me-auto" type="submit">
             Save
           </button>
         </div>
@@ -228,13 +231,13 @@
           credit = overall - balanceLeft; // Calculate credit if the entered value exceeds the balance
       }
       if (maskedNumberValue !== '') {
-      var inputValue = maskedNumberValue.replace(/[^\d.]/g, '');
-      var formattedValue = formatNumber(inputValue);
-      var formattedCredit = formatNumber(credit.toFixed(2))
+        var inputValue = maskedNumberValue.replace(/[^\d.]/g, '');
+        var formattedValue = formatNumber(inputValue);
+        var formattedCredit = formatNumber(credit.toFixed(2))
 
-      $("#amount-inp-dis").text(formattedValue)
-      $('#credit-inp-dis').text(formattedCredit)
-     }
+        $("#amount-inp-dis").text(formattedValue)
+        $('#credit-inp-dis').text(formattedCredit)
+      }
 
       if(isNaN(amount)){
         amount = 0.00;

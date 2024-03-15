@@ -47,18 +47,18 @@
         </tr>
       </thead>
       <tbody id="entitybody">
-        @forelse ($advances as $advanceEntry)
+        @forelse ($advances as $item)
         <tr>
           <td class="text-primary">
-            <input class="form-check-input align-middle my-0" style="margin-right: 12px" type="checkbox" aria-label="Select row" value="{{ $advanceEntry->id }}">
-            @if($advanceEntry->deleted_at)
-            {{ $advanceEntry->code }}
+            <input class="form-check-input align-middle my-0" style="margin-right: 12px" type="checkbox" aria-label="Select row" value="{{ $item->id }}">
+            @if($item->deleted_at)
+            {{ $item->code }}
             @else
-            <a href="{{ route('portal.cash-advances.show', encrypt($advanceEntry->code)) }}">{{ $advanceEntry->code }}</a>
+            <a href="{{ route('portal.cash-advances.show', encrypt($item->code)) }}">{{ $item->code }}</a>
             @endif
           </td>
           <td>
-            @switch($advanceEntry->status)
+            @switch($item->status)
               @case('draft')
                 <span class="badge badge-outline text-muted text-capitalize fw-normal fs-6">Draft</span>
                 @break
@@ -79,49 +79,49 @@
             @endswitch
           </td>
           <td>
-            {{ ucwords($advanceEntry->requestor) }}
+            {{ ucwords($item->requestor) }}
           </td>
           <td style="max-width: 300px;">
-            {{ substr($advanceEntry->purpose, 0, 20).'...' }}
+            {{ substr($item->purpose, 0, 20).'...' }}
           </td>
           <td style="max-width: 50px;" class="text-end">
-            {{ $advanceEntry->moneyable?->iso_code ?? 'PHP' }}
+            {{ $item->moneyable?->iso_code ?? 'PHP' }}
           </td>
           <td class="text-end">
-            {{ accting_format($advanceEntry->budget_amt) }}
+            {{ accting_format($item->budget_amt) }}
           </td>
           <td class="text-end">
-            {{ accting_format($advanceEntry->actual_amt) }}
+            {{ accting_format($item->actual_amt) }}
           </td>
           <td class="text-end">
-            @if($advanceEntry->variance_value < 0)
-              <span class="text-danger"><i class="ti ti-arrow-narrow-down me-1"></i>{{ accting_format($advanceEntry->variance_value) }}</span>
-            @elseif($advanceEntry->variance_value > 0)
-              <span class="text-success"><i class="ti ti-arrow-narrow-down me-1"></i>{{ accting_format($advanceEntry->variance_value) }}</span>
+            @if($item->variance_value < 0)
+              <span class="text-danger"><i class="ti ti-arrow-narrow-down me-1"></i>{{ accting_format($item->variance_value) }}</span>
+            @elseif($item->variance_value > 0)
+              <span class="text-success"><i class="ti ti-arrow-narrow-down me-1"></i>{{ accting_format($item->variance_value) }}</span>
             @else
               -
             @endif
           </td>
           <td>
-            @if($advanceEntry->payment_request_id)
+            @if($item->payment_request_id)
             <strong>
-              <a href="{{ route('portal.payment-requests.show', encrypt($advanceEntry->paymentRequest->code)) }}">{{ $advanceEntry->paymentRequest->code }}</a>
+              <a href="{{ route('portal.payment-requests.show', encrypt($item->paymentRequest->code)) }}">{{ $item->paymentRequest->code }}</a>
             </strong>
             @else
             -
             @endif
           </td>
           <td>
-            {{ date('M d, Y', strtotime($advanceEntry->request_date)) }}
+            {{ date('M d, Y', strtotime($item->request_date)) }}
           </td>
-          <td>{{ date('M j, Y h:m A', strtotime($advanceEntry->created_at)) }}</td>
-          <td>{{ $advanceEntry->creator_id == auser()->id? 'You': $advanceEntry->creator?->full_name }}</td>
+          <td>{{ date('M j, Y h:m A', strtotime($item->created_at)) }}</td>
+          <td>{{ $item->creator?->full_name }}</td>
           <td class="text-end">
-            @if(!$advanceEntry->deleted_at)
+            @if(!$item->deleted_at)
               <span class="text-nowrap">
-                @if($advanceEntry->status == 'draft')
+                @if($item->status == 'draft')
                   @can('update cash-advances')
-                  <a href="{{ route('portal.cash-advances.edit', encrypt($advanceEntry->code)) }}" class="me-1">
+                  <a href="{{ route('portal.cash-advances.edit', encrypt($item->code)) }}" class="me-1 text-decoration-none">
                     <i class="ti ti-edit"></i>
                   </a>
                   @endcan
@@ -143,7 +143,7 @@
                   @endcannot
                 @endif
                 @can('delete cash-advances')
-                <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.cash-advances.destroy', $advanceEntry->id) }}"><i class="ti ti-trash"></i>
+                <a href="javascript:void(0);" class="text-decoration-none text-hover" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.cash-advances.destroy', $item->id) }}"><i class="ti ti-trash"></i>
                 </a>
                 @endcan
                 @cannot('delete cash-advances')
@@ -152,14 +152,17 @@
                 @endcannot
               </span>
               @can('view cash-advances')
-              <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
+              <a style="cursor:pointer;" class="px-0 py-2 text-decoration-none" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
                 <i class="ti ti-dots-vertical"></i>
               </a>
               <ul class="dropdown-menu dropdown-menu-end">
                 <li>
-                  <a class="dropdown-item" href=" {{ route('portal.cash-advances.show', encrypt($advanceEntry->code)) }}">
+                  <a class="dropdown-item text-decoration-none" href=" {{ route('portal.cash-advances.show', encrypt($item->code)) }}">
                     <i class="ti ti-eye me-1"></i>View Details
                   </a>
+                </li>
+                <li>
+                  @include('_partials.copy-row')
                 </li>
               </ul>
               @endcan
@@ -171,8 +174,8 @@
             @else
               <span class="text-nowrap">
                 @can('restore cash-advances')
-                <a class="me-1 restore-record" href="javascript:void(0);"
-                  data-url="{{ route('portal.cash-advances.restore', $advanceEntry->id) }}"
+                <a class="me-1 restore-record text-decoration-none" href="javascript:void(0);"
+                  data-url="{{ route('portal.cash-advances.restore', $item->id) }}"
                   data-bs-toggle="modal" data-bs-target="#entity-restore"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Restore Record">
                   <i class="ti ti-repeat"></i>
@@ -184,8 +187,8 @@
                 </a>
                 @endcannot
                 @can('permanent-delete cash-advances')
-                <a class="me-1 delete-record" href="javascript:void(0);"
-                  data-url="{{ route('portal.cash-advances.forceDelete', $advanceEntry->id) }}"
+                <a class="me-1 text-hover delete-record text-decoration-none" href="javascript:void(0);"
+                  data-url="{{ route('portal.cash-advances.forceDelete', $item->id) }}"
                   data-bs-toggle="modal" data-bs-target="#entity-delete"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Permanent Delete">
                   <i class="ti ti-trash"></i>

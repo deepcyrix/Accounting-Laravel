@@ -71,6 +71,9 @@ Route::middleware(['auth', 'verified', 'caffeinated'])->group(function () {
         ->name('conversion.fetch');
     Route::get('/get-feedback/{id}', [InterfaceController::class, 'getFeedback'])
         ->name('feedback.fetch');
+
+    Route::get('/get-organization-users/{id}', [InterfaceController::class, 'getOrganizationUsers'])
+        ->name('org-users.fetch');
 });
 
 //ADMIN GROUP
@@ -95,6 +98,7 @@ Route::group(['prefix'=>'core', 'middleware'=> ['type:deepend', 'auth', 'verifie
     Route::post('/permissions/fetch', [PermissionController::class, 'fetch'])->name('permissions.fetch');
 
     Route::resource('/organization-roles', OrgRoleManagementController::class)->only(['index', 'edit', 'update']);
+    Route::post('/organization-roles/invite', [OrgRoleManagementController::class, 'add'])->name('organization-roles.add');
 
     Route::controller(CategoryController::class)->prefix('categories')
         ->name('categories.')->group(function () {
