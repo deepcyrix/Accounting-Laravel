@@ -1115,8 +1115,6 @@
         // $('#balance-field').val(data.balance);
         // updateMaskedInput($('#balance-field'));
         $('textarea[name="remarks"]').val(data.remarks);
-        var vat_in_dis = formatNumber(data.vat_input);
-        var vat_out_dis = formatNumber(data.vat_output);
         $('#vat-in-dis').val(data.vat_input).trigger('input');
         $('#vat-out-dis').val(data.vat_output).trigger('input');
         $('input[name="reference"]').val(data.reference);
