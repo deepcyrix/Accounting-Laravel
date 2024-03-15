@@ -12,6 +12,7 @@
       <th>Reference</th>
       <th>Remarks</th>
       <th>Balance</th>
+      <th>Bank Statement File</th>
   </tr>
   </thead>
   <tbody>
@@ -28,6 +29,15 @@
           <td>{{ $row->reference ?? null }}</td>
           <td>{{ $row->remarks ?? null }}</td>
           <td>{{ $row->balance ?? null }}</td>
+          @if($row->hasBankStatementFile())
+            <td>
+              <a href="{{ route('portal.media-files.retrieve', $row->hasBankStatementFile()->uuid) }}">
+                {{ route('portal.media-files.retrieve', $row->hasBankStatementFile()->uuid) }}
+              </a>
+            </td>
+          @else
+            <td></td>
+          @endif
       </tr>
   @endforeach
   </tbody>
