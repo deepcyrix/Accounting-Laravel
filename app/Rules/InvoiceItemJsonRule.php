@@ -56,7 +56,6 @@ class InvoiceItemJsonRule implements Rule, InvokableRule
             ]);
 
             if ($validator->fails()) {
-                dd($validator->getMessageBag(), $datas);
                 return false;
             }
         }
