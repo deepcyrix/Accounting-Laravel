@@ -363,141 +363,37 @@ function filterUsersByPermission(array $permissions)
 function docRoute()
 {
     $title = app()->view->getSections()['title'] ?? '';
-    $parsedTitle = Str::kebab(Str::lower($title));
     $baseUrl = request()->getSchemeAndHttpHost();
-    $latestDocVersion = config('app.documentation.version.latest', '1.0');
+    $latestDocVersion = '1.0';
 
-    $defaultReturn = ["{$baseUrl}/docs/{$latestDocVersion}/welcome", 'View Documentation Guide'];
+    $defaultReturn = [request()->getUriForPath("/docs/{$latestDocVersion}/welcome"), 'View Documentation Guide'];
 
     if($title === '') {
         return $defaultReturn;
     }
 
-    // INFLOWS
-    $moduleTitle = collect([
-        'sales-order',
-        'job-order',
-        'sales-invoice',
-        'service-invoice',
-        'progress-billing',
-        'acknowledgement-receipt' => 'ack-receipts',
-        'other-inflow'
-    ])->map(fn ($item, $index) => parseToDocumentation([$index, $item], $baseUrl, $latestDocVersion, $parsedTitle, 'inflows'))
-    ->reject(fn ($item) => $item === null);
+    // If the url is from the inflows, outflows, banking
+    $url = request()->getPathInfo('');
 
+    $arrayUrl = explode('/', $url);
 
-    if($moduleTitle->isNotEmpty()) {
-        return $moduleTitle->first();
-    }
+    if(isset($arrayUrl[3]) && in_array($arrayUrl[2], ['inflows', 'outflows', 'banking', 'funds', 'reports'])) {
+        switch($arrayUrl[3]) {
+            case 'custodians':
+            case 'fund-accounts':
+            case 'fund-transactions':
+                $fileName = 'funds';
+                break;
+            default:
+                $fileName = $arrayUrl[3];
+        }
 
-    // OUTFLOWS
-    $moduleTitle = collect([
-        'payment-request',
-        'project-cash-advance',
-        'cash-advance',
-        'petty-cash-voucher',
-        'cash-voucher',
-        'check-voucher',
-        'telex-voucher',
-        'budget-allocation'
-    ])->map(fn ($item, $index) => parseToDocumentation([$index, $item], $baseUrl, $latestDocVersion, $parsedTitle, 'outflows'))
-    ->reject(fn ($item) => $item === null);
-
-    if($moduleTitle->isNotEmpty()) {
-        return $moduleTitle->first();
-    }
-
-    // BANK ACCOUNTS
-    $moduleTitle = collect([
-        'bank-account',
-        'bank-transaction'
-    ])->map(fn ($item, $index) => parseToDocumentation([$index, $item], $baseUrl, $latestDocVersion, $parsedTitle, 'banking'))
-    ->reject(fn ($item) => $item === null);
-
-    if($moduleTitle->isNotEmpty()) {
-        return $moduleTitle->first();
-    }
-
-    // FUNDS
-    $moduleTitle = collect([
-        'custodian' => 'funds',
-        'fund-account' => 'funds',
-        'fund-transaction' => 'funds'
-    ])->map(fn ($item, $index) => parseToDocumentation([$index, $item], $baseUrl, $latestDocVersion, $parsedTitle, 'funds'))
-    ->reject(fn ($item) => $item === null);
-
-
-    if($moduleTitle->isNotEmpty()) {
-        return $moduleTitle->first();
-    }
-
-    // REPORTS
-    $moduleTitle = collect([
-        'cash-position',
-        'rolling-cash-flow-forecast' => 'rolling-cashflow-forecasts',
-        'aging-report',
-        'arc-report',
-        'overpayment',
-    ])->map(fn ($item, $index) => parseToDocumentation([$index, $item], $baseUrl, $latestDocVersion, $parsedTitle, 'reports'))
-    ->reject(fn ($item) => $item === null);
-
-    if($moduleTitle->isNotEmpty()) {
-        return $moduleTitle->first();
-    }
-
-    // ACCOUNT PROFILE
-    $moduleTitle = collect([
-        'account-profile' => 'account-profile',
-        'account-setting' => 'security',
-    ])->map(fn ($item, $index) => parseToDocumentation([$index, $item], $baseUrl, $latestDocVersion, $parsedTitle, 'acc-settings'))
-    ->reject(fn ($item) => $item === null);
-
-
-    if($moduleTitle->isNotEmpty()) {
-        return $moduleTitle->first();
-    }
-
-    $moduleTitle = collect([
-        'activity-log' => 'overview',
-    ])->map(fn ($item, $index) => parseToDocumentation([$index, $item], $baseUrl, $latestDocVersion, $parsedTitle, 'activity-logs'))
-    ->reject(fn ($item) => $item === null);
-
-    if($moduleTitle->isNotEmpty()) {
-        return $moduleTitle->first();
+        return [
+            request()->getUriForPath("/docs/{$latestDocVersion}/{$arrayUrl[2]}/{$fileName}"),
+            "View ".kebabToWords($arrayUrl[3])." Guide"
+        ];
     }
 
     return $defaultReturn;
-}
-
-
-/**
- * Module into documentation title and url
- *
- * @param string $item
- * @param string $baseUrl
- * @param string $latestDocVersion
- * @param string $parsedTitle
- * @param string $moduleCategory folder on which the documentation version starts
- * @return array|null
- */
-function parseToDocumentation($array, $baseUrl, $latestDocVersion, $parsedTitle, $moduleCategory)
-{
-    [$index, $item] = $array;
-
-    if(is_string($index) && Str::contains($parsedTitle, $index)) {
-        return [
-            "{$baseUrl}/docs/{$latestDocVersion}/{$moduleCategory}/". $item,
-            'View ' . Str::title(Str::replace('-', ' ', Str::plural($index))) . ' Documentation'
-        ];
-    }
-
-    if(Str::contains($parsedTitle, $item)) {
-        return [
-            "{$baseUrl}/docs/{$latestDocVersion}/{$moduleCategory}/". Str::plural($item),
-            'View ' . Str::title(Str::replace('-', ' ', Str::plural($item))) . ' Documentation'
-        ];
-    }
-
-    return null;
 }
 
