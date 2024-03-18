@@ -11,7 +11,7 @@
     - [Sales Invoices](/{{route}}/{{version}}/inflows/sales-invoices)
     - [Service Invoices](/{{route}}/{{version}}/inflows/service-invoices)
     - [Progress Billing Invoices](/{{route}}/{{version}}/inflows/progress-billings)
-    - [Acknowledgement Receipts](/{{route}}/{{version}}/inflows/ack-receipts)
+    - [Acknowledgement Receipts](/{{route}}/{{version}}/inflows/acknowledgement-receipts)
     - [Other Inflows](/{{route}}/{{version}}/inflows/other-inflows)
 
 
@@ -37,7 +37,7 @@
 
 - ## Reports
     - [Cash Position](/{{route}}/{{version}}/reports/cash-positions)
-    - [Rolling Cashflow Forecast](/{{route}}/{{version}}/reports/rolling-cashflow-forecasts)
+    - [Rolling Cashflow Forecast](/{{route}}/{{version}}/reports/rolling-cashflow-forecast)
     - [Aging Report](/{{route}}/{{version}}/reports/aging-reports)
     - [ARC Report](/{{route}}/{{version}}/reports/arc-reports)
     - [Overpayment](/{{route}}/{{version}}/reports/overpayments)

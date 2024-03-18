@@ -7,9 +7,7 @@ use App\Models\Permission;
 use App\Models\Signatory;
 use App\Models\User;
 use App\Models\Vendor;
-use DBlackborough\Quill\Delta\GithubMarkdown\Strike;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Str;
 
 function createMoneyable($model)
 {
@@ -362,22 +360,19 @@ function filterUsersByPermission(array $permissions)
  */
 function docRoute()
 {
-    $title = app()->view->getSections()['title'] ?? '';
-    $baseUrl = request()->getSchemeAndHttpHost();
     $latestDocVersion = '1.0';
 
     $defaultReturn = [request()->getUriForPath("/docs/{$latestDocVersion}/welcome"), 'View Documentation Guide'];
-
-    if($title === '') {
-        return $defaultReturn;
-    }
 
     // If the url is from the inflows, outflows, banking
     $url = request()->getPathInfo('');
 
     $arrayUrl = explode('/', $url);
 
-    if(isset($arrayUrl[3]) && in_array($arrayUrl[2], ['inflows', 'outflows', 'banking', 'funds', 'reports'])) {
+    $moduleArray = ['inflows', 'outflows', 'banking', 'funds', 'reports', 'master-lists'];
+    $organizationArray = ['organization'];
+
+    if(isset($arrayUrl[3]) && in_array($arrayUrl[2], $moduleArray)) {
         switch($arrayUrl[3]) {
             case 'custodians':
             case 'fund-accounts':
@@ -388,9 +383,65 @@ function docRoute()
                 $fileName = $arrayUrl[3];
         }
 
+        switch($arrayUrl[2]) {
+            case 'master-lists':
+                $categoryName = 'masterlists';
+                break;
+            default:
+                $categoryName = $arrayUrl[2];
+        }
+
         return [
-            request()->getUriForPath("/docs/{$latestDocVersion}/{$arrayUrl[2]}/{$fileName}"),
+            request()->getUriForPath("/docs/{$latestDocVersion}/{$categoryName}/{$fileName}"),
             "View ".kebabToWords($arrayUrl[3])." Guide"
+        ];
+    }
+
+    if(in_array($arrayUrl[2], $organizationArray)) {
+        $categoryName = 'manage-org';
+
+        switch($arrayUrl[3] ?? null) {
+            case null:
+                $fileName = 'billing-invoice';
+                break;
+            case 'bank-settings':
+                $fileName = 'currency-settings';
+                break;
+            case 'document-settings':
+                $fileName = 'signatories-settings';
+                break;
+            case 'activity-log':
+                $fileName = 'overview';
+                $categoryName = 'activity-logs';
+                break;
+        }
+
+        return [
+            request()->getUriForPath("/docs/{$latestDocVersion}/{$categoryName}/{$fileName}"),
+            "View ".kebabToWords($arrayUrl[3] ?? 'billing-invoice')." Guide"
+        ];
+    }
+
+    if(in_array($arrayUrl[1], ['account'])) {
+        $categoryName = 'acc-settings';
+        switch(true) {
+            case (($arrayUrl[2] ?? '') === 'settings') && (($arrayUrl[3] ?? '') === 'profile'):
+                $words = "View Profile Guide";
+                $fileName = 'account-profile';
+                break;
+            case (($arrayUrl[2] ?? '') === 'settings') && (($arrayUrl[3] ?? '') === 'activity-logs'):
+                $words = "View Activity Log Guide";
+                $fileName = 'overview';
+                $categoryName = 'activity-logs';
+                break;
+            case (($arrayUrl[2] ?? '') === 'devices') && (($arrayUrl[3] ?? '') === 'logged-in-devices'):
+                $words = "View Security Guide";
+                $fileName = 'security';
+        }
+
+        return [
+            request()->getUriForPath("/docs/{$latestDocVersion}/{$categoryName}/{$fileName}"),
+            $words
         ];
     }
 
