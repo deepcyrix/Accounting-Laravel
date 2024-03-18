@@ -64,6 +64,7 @@ class ExcelController extends Controller
                         'SubTotal'=> $item->amount,
                         'Breakdown' => '',
                         'Breakdown Quantity'=> '',
+                        'Form File' => $order->hasFormFile() ? route('portal.media-files.retrieve', $order->ff_uuid) : '',
                         'Creator' => $order->creator->full_name,
                     ];
                     $list->push($records);
@@ -105,8 +106,12 @@ class ExcelController extends Controller
         $invoices = dateRangeSession($invoices, 'inv_date');
 
         $list = collect([]);
+        $header = 'Quantity';
+        if(session('category') == 'progress-billing'){
+            $header = 'Percentage';
+        }
 
-        $invoices->chunk(1000, function ($invoices) use (&$list) {
+        $invoices->chunk(1000, function ($invoices) use (&$list, &$header) {
             foreach ($invoices as $record) {
                 foreach ($record->invoiceItems as $row) {
                     $records = [
@@ -117,7 +122,7 @@ class ExcelController extends Controller
                         'Due Date' =>date('m/d/Y', strtotime($record->due_date)) ?? '-',
                         'Item' => $row->item ?? $row->serviceItem->name,
                         'Description' => $row->description ?? $row->serviceItem->description,
-                        'Quantity' => $row->qty ?? '-',
+                        $header => $row->qty ?? '-',
                         'Unit Cost' => $row->unit_cost ?? $row->serviceItem->amount,
                         'SubTotal' => $row->subtotal,
                         'VAT Type' => $row->vat_type ?? '-',
@@ -129,6 +134,8 @@ class ExcelController extends Controller
                         'Amount' => monefy($record->total),
                         'Breakdown' => '',
                         'Breakdown Quantity' => '',
+                        'Form File' => $record->hasFormFile() ? route('portal.media-files.retrieve', $record->ff_uuid) : '',
+                        'Creator' => $record->creator->full_name,
                     ];
                     $list->push($records);
                     foreach ($row->itemBreakdowns as $ib) {
@@ -244,6 +251,7 @@ class ExcelController extends Controller
         $receipts = dateRangeSession($receipts, 'received_date');
         $headers = [
                 'ARID',
+                'Status',
                 'Received From',
                 'Bank',
                 'Receiver',
@@ -251,6 +259,8 @@ class ExcelController extends Controller
                 'Reference',
                 'Purpose',
                 'Received Date',
+                'Form File',
+                'Creator'
             ];
 
         $list = collect([]);
@@ -258,6 +268,7 @@ class ExcelController extends Controller
             foreach ($receipts as $record) {
                 $records = [
                     $record->code ?? '-',
+                    $record->currentStatus()->name ?? '-',
                     $record->received_from ?? '-',
                     $record->bank->name ?? '-',
                     $record->receiver ?? '-',
@@ -265,6 +276,8 @@ class ExcelController extends Controller
                     $record->reference ?? '-',
                     $record->purpose ?? '-',
                     date('m/d/Y', strtotime($record->received_date)),
+                    $record->hasFormFile() ? route('portal.media-files.retrieve', $record->ff_uuid) : '',
+                    $record->creator->full_name
                 ];
                 $list->push($records);
             }
@@ -295,10 +308,21 @@ class ExcelController extends Controller
         $list = collect([]);
         $receipts->chunk(1000, function ($receipts) use (&$list) {
             foreach ($receipts as $record) {
+                switch($record->status){
+                    case 'active':
+                        $status = 'Ongoing';
+                        break;
+                    case 'received':
+                        $status = 'Completed';
+                        break;
+                    default:
+                        $status = 'Draft';
+                }
                 $records = [
                     'OTID' => $record->code ?? '-',
+                    'Status' => $record->status ?? '-',
                     'Project' => $record->project->name ?? '-',
-                    'Status' => $record->status,
+                    'Status' => $status ?? '-',
                     'Description' => $record->description ?? '-',
                     'Frequency' => $record->frequency ?? '-',
                     'Expected Date' => date('m/d/Y', strtotime($record->expected_date)) ?? '-',
@@ -306,6 +330,8 @@ class ExcelController extends Controller
                     'Expected Amount' => $record->expected_amt ?? '-',
                     'Actual Amount' => $record->actual_amt ?? '-',
                     'Received Date' => date('m/d/Y', strtotime($record->received_date)),
+                    'Form File' => $record->hasFormFile() ? route('portal.media-files.retrieve', $record->ff_uuid) : '',
+                    'Creator' => $record->creator->full_name
                 ];
                 $list->push($records);
             }
