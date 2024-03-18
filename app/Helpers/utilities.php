@@ -365,7 +365,7 @@ function docRoute()
     $defaultReturn = [request()->getUriForPath("/docs/{$latestDocVersion}/welcome"), 'View Documentation Guide'];
 
     // If the url is from the inflows, outflows, banking
-    $url = request()->getPathInfo('');
+    $url = request()->getPathInfo();
 
     $arrayUrl = explode('/', $url);
 
@@ -391,10 +391,7 @@ function docRoute()
                 $categoryName = $arrayUrl[2];
         }
 
-        return [
-            request()->getUriForPath("/docs/{$latestDocVersion}/{$categoryName}/{$fileName}"),
-            "View ".kebabToWords($arrayUrl[3])." Guide"
-        ];
+        return request()->getUriForPath("/docs/{$latestDocVersion}/{$categoryName}/{$fileName}");
     }
 
     if(in_array($arrayUrl[2], $organizationArray)) {
@@ -419,21 +416,16 @@ function docRoute()
                 break;
         }
 
-        return [
-            request()->getUriForPath("/docs/{$latestDocVersion}/{$categoryName}/{$fileName}"),
-            "View ".kebabToWords($arrayUrl[3] ?? 'billing-invoice')." Guide"
-        ];
+        return request()->getUriForPath("/docs/{$latestDocVersion}/{$categoryName}/{$fileName}");
     }
 
     if(in_array($arrayUrl[1], ['account'])) {
         $categoryName = 'acc-settings';
         switch(true) {
             case (($arrayUrl[2] ?? '') === 'settings') && (($arrayUrl[3] ?? '') === 'profile'):
-                $words = "View Profile Guide";
                 $fileName = 'account-profile';
                 break;
             case (($arrayUrl[2] ?? '') === 'settings') && (($arrayUrl[3] ?? '') === 'activity-logs'):
-                $words = "View Activity Log Guide";
                 $fileName = 'overview';
                 $categoryName = 'activity-logs';
                 break;
@@ -442,12 +434,15 @@ function docRoute()
                 $fileName = 'security';
         }
 
-        return [
-            request()->getUriForPath("/docs/{$latestDocVersion}/{$categoryName}/{$fileName}"),
-            $words
-        ];
+        return request()->getUriForPath("/docs/{$latestDocVersion}/{$categoryName}/{$fileName}");
     }
 
     return $defaultReturn;
+}
+
+function docTitle()
+{
+    $urlArray = explode('/', request()->getPathInfo());
+    return "View " . kebabToWords($urlArray[3] ?? 'billing-invoice') . " Guide";
 }
 
