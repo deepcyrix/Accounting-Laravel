@@ -362,7 +362,7 @@ function docRoute()
 {
     $latestDocVersion = '1.0';
 
-    $defaultReturn = [request()->getUriForPath("/docs/{$latestDocVersion}/welcome"), 'View Documentation Guide'];
+    $defaultReturn = request()->getUriForPath("/docs/{$latestDocVersion}/welcome");
 
     // If the url is from the inflows, outflows, banking
     $url = request()->getPathInfo();
@@ -430,8 +430,13 @@ function docRoute()
                 $categoryName = 'activity-logs';
                 break;
             case (($arrayUrl[2] ?? '') === 'devices') && (($arrayUrl[3] ?? '') === 'logged-in-devices'):
-                $words = "View Security Guide";
                 $fileName = 'security';
+            case ((($arrayUrl[2] ?? '') === 'feedback') && (($arrayUrl[3] ?? null) === null)):
+                $categoryName = "give-feedback";
+                $fileName = "";
+                break;
+            default:
+                return $defaultReturn;
         }
 
         return request()->getUriForPath("/docs/{$latestDocVersion}/{$categoryName}/{$fileName}");
@@ -443,6 +448,14 @@ function docRoute()
 function docTitle()
 {
     $urlArray = explode('/', request()->getPathInfo());
-    return "View " . kebabToWords($urlArray[3] ?? 'billing-invoice') . " Guide";
+    if(in_array('feedback', $urlArray)) {
+        $urlArray[3] = 'Feedback';
+    }
+
+    if(request()->getPathInfo() === '/portal/organization') {
+        $urlArray[3] = 'billing-invoice';
+    }
+
+    return "View " . kebabToWords($urlArray[3]) . " Guide";
 }
 

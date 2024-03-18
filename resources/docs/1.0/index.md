@@ -10,7 +10,7 @@
     - [Job Orders](/{{route}}/{{version}}/inflows/job-orders)
     - [Sales Invoices](/{{route}}/{{version}}/inflows/sales-invoices)
     - [Service Invoices](/{{route}}/{{version}}/inflows/service-invoices)
-    - [Progress Billing Invoices](/{{route}}/{{version}}/inflows/progress-billings)
+    - [Progress Billing Invoices](/{{route}}/{{version}}/inflows/progress-billing-invoices)
     - [Acknowledgement Receipts](/{{route}}/{{version}}/inflows/acknowledgement-receipts)
     - [Other Inflows](/{{route}}/{{version}}/inflows/other-inflows)
 
