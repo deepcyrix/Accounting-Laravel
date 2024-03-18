@@ -7,7 +7,7 @@
           <!-- code, caid, type, cash reimbursed, reimbursed by, reimbursed date, variance, variance value -->
           <form class="mt-1" action="{{ route($side .'.reimbursements.store') }}" method="POST">
             @csrf
-            <input type="hidden" name="caid" value="{{ $advanceEntry->code }}">
+            <input type="hidden" name="cacode" value="{{ $advanceEntry->code }}">
             <input type="hidden" name="type" value="{{ isset($type) ? $type : 'ca' }}" readonly>
             <label class="form-label">Cash Reimbursed <x-req /></label>
             <div class="input-icon mb-1">

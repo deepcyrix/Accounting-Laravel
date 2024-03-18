@@ -26,7 +26,7 @@
       </a>
       @endcan
       @canany(['batch-delete telex-vouchers','export telex-vouchers'])
-      @include('_partials.drop-actions', ['xlxs' => route('portal.reports.cv-xlsx')])
+      @include('_partials.drop-actions', ['xlxs' => route('portal.reports.telex-xlsx')])
       @endcanany
       <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon mx-0"></i>
       </a>
