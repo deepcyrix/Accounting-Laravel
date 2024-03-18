@@ -43,4 +43,13 @@ class CollectionHistory extends Model
     {
         return $this->morphMany(MediaFile::class, 'mediable');
     }
+
+    public static function boot()
+    {
+        parent::boot();
+
+        static::created(function ($model) {
+            createMoneyable($model);
+        });
+    }
 }

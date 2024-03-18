@@ -157,6 +157,10 @@ class AcknowledgementReceipt extends Model
             $model->code = $code;
         });
 
+        static::created(function ($model) {
+            createMoneyable($model);
+        });
+
         static::deleting(function ($model) {
         });
         static::forceDeleted(function ($model) {

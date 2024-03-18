@@ -30,7 +30,7 @@ class InvoiceStoreRequest extends FormRequest
             'due_date' => 'required|date',
             'tax_code_id' => 'nullable|exists:mysql2.tax_codes,id',
             'customer_id' => 'required|exists:customers,id',
-            'project_id' => 'required|exists:projects,id',
+            'project_id' => 'nullable|exists:projects,id',
             'private_notes' => 'nullable|min:3|max:3000',
             'public_notes' => 'nullable|min:3|max:3000',
             'invStatus' => 'required|string|in:draft,sent',

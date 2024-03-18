@@ -28,7 +28,6 @@ class ArcController extends Controller
                 'remarks' => $request->remarks,
             ]);
         }
-        createMoneyable($arc);
 
         return redirect()
             ->route('portal.arc-reports.index')

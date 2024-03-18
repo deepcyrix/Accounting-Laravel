@@ -40,4 +40,13 @@ class ContractTerm extends Model
     {
         return $this->belongsTo(InvoiceItem::class);
     }
+
+    public static function boot()
+    {
+        parent::boot();
+
+        static::created(function ($model) {
+            createMoneyable($model);
+        });
+    }
 }

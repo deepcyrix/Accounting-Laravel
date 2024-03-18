@@ -163,7 +163,8 @@
               @else
                 @include('_partials.forms.file-upload', [
                   'url' => route(userside(). '.job-orders.upload', $cipher),
-                  'entity' => 'Job Order'
+                  'entity' => 'Job Order',
+                  'approveUrl' => route(userside(). '.job-orders.approve', $cipher),
                 ])
               @endif
               @break

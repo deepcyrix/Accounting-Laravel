@@ -41,4 +41,13 @@ class TelexItem extends Model
     {
         return $this->belongsTo(TelexVoucher::class);
     }
+
+    public static function boot()
+    {
+        parent::boot();
+
+        static::created(function ($model) {
+            createMoneyable($model);
+        });
+    }
 }

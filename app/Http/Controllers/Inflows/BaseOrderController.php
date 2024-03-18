@@ -117,6 +117,8 @@ class BaseOrderController extends Controller
         ];
         $projects = Project::organizationWide()->get();
 
+        // return view('portal.inflows.sales-orders.create')
+        // return view('portal.inflows.job-orders.create')
         return view(
             $this->getReturnPath('create', 1),
             compact('breadcrumbs', 'organization', 'projects')
@@ -559,7 +561,6 @@ class BaseOrderController extends Controller
         $order->project_id = $request->project_id;
         $order->save();
         createSignatories($order, $request);
-        createMoneyable($order);
 
         if ($request->status == 'draft') {
             $status = new StatusFlag([
@@ -589,7 +590,6 @@ class BaseOrderController extends Controller
                 $soi->unit_cost = $si->unit_cost;
                 $soi->amount = $si->subtotal;
                 $soi->save();
-                createMoneyable($soi);
                 $countBrk = count($si->breakdowns);
                 if ($countBrk > 0) {
                     foreach ($si->breakdowns as $brk) {

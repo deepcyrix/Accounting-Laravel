@@ -41,4 +41,13 @@ class CheckItem extends Model
     {
         return $this->belongsTo(CheckVoucher::class);
     }
+
+    public static function boot()
+    {
+        parent::boot();
+
+        static::created(function ($model) {
+            createMoneyable($model);
+        });
+    }
 }

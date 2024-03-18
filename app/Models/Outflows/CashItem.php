@@ -41,4 +41,13 @@ class CashItem extends Model
     {
         return $this->belongsTo(CashVoucher::class);
     }
+
+    public static function boot()
+    {
+        parent::boot();
+
+        static::created(function ($model) {
+            createMoneyable($model);
+        });
+    }
 }

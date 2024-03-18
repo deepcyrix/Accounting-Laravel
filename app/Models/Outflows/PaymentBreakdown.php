@@ -44,4 +44,13 @@ class PaymentBreakdown extends Model
     {
         return $this->belongsTo(PaymentRequest::class);
     }
+
+    public static function boot()
+    {
+        parent::boot();
+
+        static::created(function ($model) {
+            createMoneyable($model);
+        });
+    }
 }

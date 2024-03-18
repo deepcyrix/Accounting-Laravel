@@ -111,7 +111,6 @@ class AcknowledgementReceiptController extends Controller
             'name' => $request->status == 'Draft' ? 'Draft' : 'Pending',
         ]));
         createSignatories($receipt, $request);
-        createMoneyable($receipt);
 
         return redirect()
             ->route($this->getReturnPath('show'), encrypt($receipt->code))
