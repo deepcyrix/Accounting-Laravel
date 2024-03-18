@@ -414,6 +414,9 @@ function docRoute()
                 $fileName = 'overview';
                 $categoryName = 'activity-logs';
                 break;
+            case 'users' :
+                $fileName = 'users';
+                break;
         }
 
         return [
