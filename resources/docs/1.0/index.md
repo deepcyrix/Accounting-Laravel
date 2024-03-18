@@ -16,7 +16,7 @@
 
 
 - ## Outflows
-    - [Payment Requests](/{{route}}/{{version}}/outflows/payment-request)
+    - [Payment Requests](/{{route}}/{{version}}/outflows/payment-requests)
     - [Cash Advances](/{{route}}/{{version}}/outflows/cash-advances)
     - [Project Cash Advances](/{{route}}/{{version}}/outflows/project-cash-advances)
     - [Cash Vouchers](/{{route}}/{{version}}/outflows/cash-vouchers)
@@ -27,7 +27,7 @@
 
 
 - ## Banking
-    - [Bank Accounts](/{{route}}/{{version}}/banking/bank-account)
+    - [Bank Accounts](/{{route}}/{{version}}/banking/bank-accounts)
     - [Bank Transactions](/{{route}}/{{version}}/banking/bank-transactions)
 
 
@@ -36,11 +36,11 @@
 
 
 - ## Reports
-    - [Cash Position](/{{route}}/{{version}}/reports/cash-position)
-    - [Rolling Cashflow Forecast](/{{route}}/{{version}}/reports/rolling-cashflow-forecast)
-    - [Aging Report](/{{route}}/{{version}}/reports/aging-report)
-    - [ARC Report](/{{route}}/{{version}}/reports/arc-report)
-    - [Overpayment](/{{route}}/{{version}}/reports/overpayment)
+    - [Cash Position](/{{route}}/{{version}}/reports/cash-positions)
+    - [Rolling Cashflow Forecast](/{{route}}/{{version}}/reports/rolling-cashflow-forecasts)
+    - [Aging Report](/{{route}}/{{version}}/reports/aging-reports)
+    - [ARC Report](/{{route}}/{{version}}/reports/arc-reports)
+    - [Overpayment](/{{route}}/{{version}}/reports/overpayments)
 
 
 - ## Account Settings
