@@ -1,6 +1,6 @@
 @extends('_layouts.portal')
 
-@section('title', $organization->name. ' Settings')
+@section('title', $organization->name. ' Invoice Settings')
 
 @section('page-styles')
 <meta name="csrf-token" content="{{ csrf_token() }}">

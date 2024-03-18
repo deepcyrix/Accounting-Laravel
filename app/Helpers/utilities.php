@@ -7,6 +7,7 @@ use App\Models\Permission;
 use App\Models\Signatory;
 use App\Models\User;
 use App\Models\Vendor;
+use DBlackborough\Quill\Delta\GithubMarkdown\Strike;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
@@ -357,7 +358,7 @@ function filterUsersByPermission(array $permissions)
 /**
  * Get the title of the current url and parse it into documentation route
  *
- * @return array<string, string>
+ * @return array<int, string>
  */
 function docRoute()
 {
@@ -365,116 +366,138 @@ function docRoute()
     $parsedTitle = Str::kebab(Str::lower($title));
     $baseUrl = request()->getSchemeAndHttpHost();
     $latestDocVersion = config('app.documentation.version.latest', '1.0');
-    $moduleTitle = '#';
-    $documentationTitle = 'View Documentation Guide';
 
-    $defaultReturn = ["{$baseUrl}/docs/{$latestDocVersion}/welcome", $documentationTitle];
+    $defaultReturn = ["{$baseUrl}/docs/{$latestDocVersion}/welcome", 'View Documentation Guide'];
 
     if($title === '') {
         return $defaultReturn;
     }
 
-    collect([
+    // INFLOWS
+    $moduleTitle = collect([
         'sales-order',
         'job-order',
         'sales-invoice',
         'service-invoice',
         'progress-billing',
-        'acknowledgement-receipt',
+        'acknowledgement-receipt' => 'ack-receipts',
         'other-inflow'
-    ])->map(function ($item) {
-
-    });
-
-    collect([
-        'payment-request',
-        'cash-advance',
-        'project-cash-advance',
-        'cash-voucher',
-        'check-voucher',
-        'petty-cash-voucher',
-        'telex-voucher',
-        'budget-allocation'
-    ])->map(function ($item) {
-
-    });
+    ])->map(fn ($item, $index) => parseToDocumentation([$index, $item], $baseUrl, $latestDocVersion, $parsedTitle, 'inflows'))
+    ->reject(fn ($item) => $item === null);
 
 
-    // Use snake case and on singular word at the end of the word
-    // switch(true) {
-    //     // INFLOWS
-    //     case Str::contains($parsedTitle, $expression = 'sales_order'):
-    //         $moduleTitle = 'inflows/sales-orders';
-    //         $expression = Str::title(Str::plural($expression));
-    //         $documentationTitle = "View {$expression} Documentation";
-    //         break;
-
-    //     case Str::contains($parsedTitle, 'job_order'):
-    //         $moduleTitle = 'inflows/job-orders';
-    //         $documentationTitle = 'View Job Order Documentation';
-    //         break;
-    //     case Str::contains($parsedTitle, 'sales_invoice'):
-    //         $moduleTitle = 'inflows/sales-invoices';
-    //         $documentationTitle = 'View Sales Invoice Documentation';
-    //         break;
-    //     case Str::contains($parsedTitle, 'service_invoice'):
-    //         $moduleTitle = 'inflows/service-invoices';
-    //         $documentationTitle = 'View Service Invoice Documentation';
-    //         break;
-    //     case Str::contains($parsedTitle, 'progress_billing'):
-    //         $moduleTitle = 'inflows/progress-billings';
-    //         $documentationTitle = 'View Progress Billing Documentation';
-    //         break;
-    //     case Str::contains($parsedTitle, 'acknowledgement_receipt'):
-    //         $moduleTitle = 'inflows/ack-reciepts';
-    //         $documentationTitle = 'View Acknowledgement Receipt Documentation';
-    //         break;
-    //     case Str::contains($parsedTitle, 'other_inflow'):
-    //         $moduleTitle = 'inflows/other-inflows';
-    //         $documentationTitle = 'View Other Inflow Documentation';
-    //         break;
-
-    //     // OUTFLOWS
-    //     case Str::contains($parsedTitle, 'payment_request'):
-    //         $moduleTitle = 'outflows/payment-request';
-    //         $documentationTitle = 'View Payment Request Documentation';
-    //         break;
-    //     case Str::contains($parsedTitle, 'cash_advance'):
-    //         $moduleTitle = 'outflows/payment-request';
-    //         $documentationTitle = 'View Cash Advance Documentation';
-    //         break;
-    //     case Str::contains($parsedTitle, 'project_cash_advance'):
-    //         $moduleTitle = 'outflows/payment-request';
-    //         $documentationTitle = 'View Project Cash Advance Documentation';
-    //         break;
-    //     case Str::contains($parsedTitle, 'cash_voucher'):
-    //         $moduleTitle = 'outflows/payment-request';
-    //         $documentationTitle = 'View Cash Voucher Documentation';
-    //         break;
-    //     case Str::contains($parsedTitle, 'check_voucher'):
-    //         $moduleTitle = 'outflows/payment-request';
-    //         $documentationTitle = 'View Check Voucher Documentation';
-    //         break;
-    //     case Str::contains($parsedTitle, 'petty_cash_voucher'):
-    //         $moduleTitle = 'outflows/payment-request';
-    //         $documentationTitle = 'View Petty Cash Voucher Documentation';
-    //         break;
-    //     case Str::contains($parsedTitle, 'telex_voucher'):
-    //         $moduleTitle = 'outflows/payment-request';
-    //         $documentationTitle = 'View Telex Voucehr Documentation';
-    //         break;
-    //     case Str::contains($parsedTitle, 'budget_allocation'):
-    //         $moduleTitle = 'outflows/payment-request';
-    //         $documentationTitle = 'View Budget Allocation Documentation';
-    //         break;
-
-    //     // BANKING
-    // };
-
-    if($moduleTitle === '#') {
-        return $defaultReturn;
+    if($moduleTitle->isNotEmpty()) {
+        return $moduleTitle->first();
     }
 
-    return ["{$baseUrl}/docs/{$latestDocVersion}/{$moduleTitle}", $documentationTitle];
+    // OUTFLOWS
+    $moduleTitle = collect([
+        'payment-request',
+        'project-cash-advance',
+        'cash-advance',
+        'petty-cash-voucher',
+        'cash-voucher',
+        'check-voucher',
+        'telex-voucher',
+        'budget-allocation'
+    ])->map(fn ($item, $index) => parseToDocumentation([$index, $item], $baseUrl, $latestDocVersion, $parsedTitle, 'outflows'))
+    ->reject(fn ($item) => $item === null);
+
+    if($moduleTitle->isNotEmpty()) {
+        return $moduleTitle->first();
+    }
+
+    // BANK ACCOUNTS
+    $moduleTitle = collect([
+        'bank-account',
+        'bank-transaction'
+    ])->map(fn ($item, $index) => parseToDocumentation([$index, $item], $baseUrl, $latestDocVersion, $parsedTitle, 'banking'))
+    ->reject(fn ($item) => $item === null);
+
+    if($moduleTitle->isNotEmpty()) {
+        return $moduleTitle->first();
+    }
+
+    // FUNDS
+    $moduleTitle = collect([
+        'custodian' => 'funds',
+        'fund-account' => 'funds',
+        'fund-transaction' => 'funds'
+    ])->map(fn ($item, $index) => parseToDocumentation([$index, $item], $baseUrl, $latestDocVersion, $parsedTitle, 'funds'))
+    ->reject(fn ($item) => $item === null);
+
+
+    if($moduleTitle->isNotEmpty()) {
+        return $moduleTitle->first();
+    }
+
+    // REPORTS
+    $moduleTitle = collect([
+        'cash-position',
+        'rolling-cash-flow-forecast' => 'rolling-cashflow-forecasts',
+        'aging-report',
+        'arc-report',
+        'overpayment',
+    ])->map(fn ($item, $index) => parseToDocumentation([$index, $item], $baseUrl, $latestDocVersion, $parsedTitle, 'reports'))
+    ->reject(fn ($item) => $item === null);
+
+    if($moduleTitle->isNotEmpty()) {
+        return $moduleTitle->first();
+    }
+
+    // ACCOUNT PROFILE
+    $moduleTitle = collect([
+        'account-profile' => 'account-profile',
+        'account-setting' => 'security',
+    ])->map(fn ($item, $index) => parseToDocumentation([$index, $item], $baseUrl, $latestDocVersion, $parsedTitle, 'acc-settings'))
+    ->reject(fn ($item) => $item === null);
+
+
+    if($moduleTitle->isNotEmpty()) {
+        return $moduleTitle->first();
+    }
+
+    $moduleTitle = collect([
+        'activity-log' => 'overview',
+    ])->map(fn ($item, $index) => parseToDocumentation([$index, $item], $baseUrl, $latestDocVersion, $parsedTitle, 'activity-logs'))
+    ->reject(fn ($item) => $item === null);
+
+    if($moduleTitle->isNotEmpty()) {
+        return $moduleTitle->first();
+    }
+
+    return $defaultReturn;
+}
+
+
+/**
+ * Module into documentation title and url
+ *
+ * @param string $item
+ * @param string $baseUrl
+ * @param string $latestDocVersion
+ * @param string $parsedTitle
+ * @param string $moduleCategory folder on which the documentation version starts
+ * @return array|null
+ */
+function parseToDocumentation($array, $baseUrl, $latestDocVersion, $parsedTitle, $moduleCategory)
+{
+    [$index, $item] = $array;
+
+    if(is_string($index) && Str::contains($parsedTitle, $index)) {
+        return [
+            "{$baseUrl}/docs/{$latestDocVersion}/{$moduleCategory}/". $item,
+            'View ' . Str::title(Str::replace('-', ' ', Str::plural($index))) . ' Documentation'
+        ];
+    }
+
+    if(Str::contains($parsedTitle, $item)) {
+        return [
+            "{$baseUrl}/docs/{$latestDocVersion}/{$moduleCategory}/". Str::plural($item),
+            'View ' . Str::title(Str::replace('-', ' ', Str::plural($item))) . ' Documentation'
+        ];
+    }
+
+    return null;
 }
 

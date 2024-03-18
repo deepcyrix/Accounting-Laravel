@@ -1,6 +1,6 @@
 @extends('_layouts.portal')
 
-@section('title', auser()->organization?->name . ' Settings')
+@section('title', auser()->organization?->name . ' Currency Settings')
 
 @section('page-styles')
 <style>
