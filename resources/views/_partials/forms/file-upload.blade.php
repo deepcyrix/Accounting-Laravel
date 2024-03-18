@@ -20,6 +20,17 @@
       <button id="form-submit-btn" class="btn btn-primary float-end" type="button">UPLOAD</button>
     </form>
   </div>
+  @if(isset($approveUrl))
+  <div class="hr-text">Or</div>
+  <div class="card-body row m-1">
+    <form action="{{ $approveUrl }}" method="POST">
+      @csrf
+      <div class="d-grid gap-2">
+        <button type="submit" id="approve-entry-btn" class="btn btn-success mb-1"><i class="ti ti-file-like icon"></i>Mark as Approved by Client</button>
+      </div>
+    </form>
+  </div>
+  @endif
 </div>
 
 @push('scripts')
