@@ -28,7 +28,7 @@ css:
 
 database:
   - changed-files:
-      - any-glob-to-any-file: '**/database/*.php'
+      - any-glob-to-any-file: 'database/**/*.php'
 
 documentation:
   - changed-files:
