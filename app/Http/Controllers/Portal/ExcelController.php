@@ -18,6 +18,7 @@ use App\Models\Outflows\CheckVoucher;
 use App\Models\Outflows\PaymentRequest;
 use App\Models\Outflows\PettyCashVoucher;
 use App\Models\Outflows\ProjectCashAdvance;
+use App\Models\Outflows\TelexVoucher;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Rap2hpoutre\FastExcel\FastExcel;
@@ -33,8 +34,8 @@ class ExcelController extends Controller
             $startdate = session('startdate');
             $enddate = session('enddate');
         } else {
-            $startdate = '2019-01-01';
-            $enddate = '2022-12-01';
+            $startdate = Carbon::now()->startOfMonth()->toDateString();
+            $enddate = Carbon::now()->endOfMonth()->toDateString();
         }
 
         $orders = SalesOrder::query()
@@ -243,8 +244,8 @@ class ExcelController extends Controller
             $startdate = session('startdate');
             $enddate = session('enddate');
         } else {
-            $startdate = '2019-01-01';
-            $enddate = '2022-12-01';
+            $startdate = Carbon::now()->startOfMonth()->toDateString();
+            $enddate = Carbon::now()->endOfMonth()->toDateString();
         }
 
         $receipts = AcknowledgementReceipt::query()->organizationWide();
@@ -298,8 +299,8 @@ class ExcelController extends Controller
             $startdate = session('startdate');
             $enddate = session('enddate');
         } else {
-            $startdate = '2019-01-01';
-            $enddate = '2022-12-01';
+            $startdate = Carbon::now()->startOfMonth()->toDateString();
+            $enddate = Carbon::now()->endOfMonth()->toDateString();
         }
 
         $receipts = OtherInflow::query()->organizationWide();
@@ -351,8 +352,8 @@ class ExcelController extends Controller
             $startdate = session('startdate');
             $enddate = session('enddate');
         } else {
-            $startdate = '2019-01-01';
-            $enddate = '2022-12-01';
+            $startdate = Carbon::now()->startOfMonth()->toDateString();
+            $enddate = Carbon::now()->endOfMonth()->toDateString();
         }
 
         $cashAdvances = CashAdvance::query()->organizationWide();
@@ -362,9 +363,25 @@ class ExcelController extends Controller
         $list2 = collect([]);
         $cashAdvances->chunk(1000, function ($cashAdvances) use (&$list, &$list2) {
             foreach ($cashAdvances as $advanceEntry) {
+                switch($advanceEntry->status){
+                    case 'submitted':
+                        $status = 'For Approval';
+                        break;
+                    case 'uploaded':
+                        $status = 'Pending Liquidation';
+                        break;
+                    case 'liquidated':
+                        $status = 'Liquidated';
+                        break;
+                    case 'approved':
+                        $status = 'Closed';
+                        break;
+                    default:
+                        $status = 'Draft';
+                }
                 $records = [
                     'CAID' => $advanceEntry->code,
-                    'Status' => $advanceEntry->status,
+                    'Status' => $status,
                     'CA Budget Amount' => $advanceEntry->budget_amt,
                     'CA Actual Amount' => $advanceEntry->actual_amt ? $advanceEntry->actual_amt : '-',
                     'Requestor'=> $advanceEntry->requestor ?? '-',
@@ -373,7 +390,9 @@ class ExcelController extends Controller
                     'Variance'=> $advanceEntry->variance ?? '-',
                     'Variance Value'=> $advanceEntry->variance_value ?? '-',
                     'Payment Request'=> $advanceEntry->paymentRequest ? $advanceEntry->paymentRequest->code : '-',
+                    'Form File' => $advanceEntry->hasFormFile() ? route('portal.media-files.retrieve', $advanceEntry->ff_uuid) : '',
                     'Created At'=> $advanceEntry->created_at ?? '-',
+                    'Creator' => $advanceEntry->creator->full_name,
                 ];
                 $list->push($records);
 
@@ -400,7 +419,7 @@ class ExcelController extends Controller
                         'Supplier'=> $lq->supplier ?? '-',
                         'Reference No.'=> $lq->ref_no ?? '-',
                         'Item Purpose'=> $lq->purpose ?? '-',
-                        'Attachment'=> $lq->uuid ? route('portal.liquidations.retrieve', $lq->uuid) : '-',
+                        'Attachment'=> $lq->attachments->first()?->uuid ? route('portal.media-files.retrieve', $lq->attachments->first()->uuid) : '-',
                     ];
                     $list2->push($records);
                 }
@@ -425,8 +444,8 @@ class ExcelController extends Controller
             $startdate = session('startdate');
             $enddate = session('enddate');
         } else {
-            $startdate = '2019-01-01';
-            $enddate = '2022-12-01';
+            $startdate = Carbon::now()->startOfMonth()->toDateString();
+            $enddate = Carbon::now()->endOfMonth()->toDateString();
         }
 
         $projectCashAdvances = ProjectCashAdvance::query()->organizationWide();
@@ -436,11 +455,27 @@ class ExcelController extends Controller
         $list2 = collect([]);
         $projectCashAdvances->chunk(1000, function ($projectCashAdvances) use (&$list, &$list2) {
             foreach ($projectCashAdvances as $advanceEntry) {
+                switch($advanceEntry->status){
+                    case 'submitted':
+                        $status = 'For Approval';
+                        break;
+                    case 'uploaded':
+                        $status = 'Pending Liquidation';
+                        break;
+                    case 'liquidated':
+                        $status = 'Liquidated';
+                        break;
+                    case 'approved':
+                        $status = 'Closed';
+                        break;
+                    default:
+                        $status = 'Draft';
+                }
                 $records = [
                     'CAID' => $advanceEntry->code,
                     'Company ID' => $advanceEntry->organization->code,
                     'Company Name' => $advanceEntry->organization->name,
-                    'Status' => $advanceEntry->status,
+                    'Status' => $status,
                     'CA Budget Amount' => $advanceEntry->budget_amt,
                     'CA Actual Amount' => $advanceEntry->actual_amt ? $advanceEntry->actual_amt : '-',
                     'Requestor'=> $advanceEntry->requestor ?? '-',
@@ -450,7 +485,9 @@ class ExcelController extends Controller
                     'Variance'=> $advanceEntry->variance ?? '-',
                     'Variance Value'=> $advanceEntry->variance_value ?? '-',
                     'Payment Request'=> $advanceEntry->paymentRequest ? $advanceEntry->paymentRequest->code : '-',
+                    'Form File' => $advanceEntry->hasFormFile() ? route('portal.media-files.retrieve', $advanceEntry->ff_uuid) : '',
                     'Created At'=> $advanceEntry->created_at ?? '-',
+                    'Creator' => $advanceEntry->creator->full_name,
                 ];
                 $list->push($records);
 
@@ -480,7 +517,7 @@ class ExcelController extends Controller
                         'Supplier'=> $lq->supplier ?? '-',
                         'Reference No.'=> $lq->ref_no ?? '-',
                         'Item Purpose'=> $lq->purpose ?? '-',
-                        'Attachment'=> $lq->uuid ? route('portal.liquidations.retrieve', $lq->uuid) : '-',
+                        'Attachment'=> $lq->attachments->first()?->uuid ? route('portal.media-files.retrieve', $lq->attachments->first()->uuid) : '-',
                     ];
                     $list2->push($records);
                 }
@@ -505,12 +542,12 @@ class ExcelController extends Controller
             $startdate = session('startdate');
             $enddate = session('enddate');
         } else {
-            $startdate = '2019-01-01';
-            $enddate = '2022-12-01';
+            $startdate = Carbon::now()->startOfMonth()->toDateString();
+            $enddate = Carbon::now()->endOfMonth()->toDateString();
         }
 
         $paymentRequests = PaymentRequest::query()->organizationWide();
-        $paymentRequests = dateRangeSession($paymentRequests, 'needed_date');
+        $paymentRequests = dateRangeSession($paymentRequests, 'req_payment_date');
 
         $list = collect([]);
 
@@ -529,6 +566,9 @@ class ExcelController extends Controller
                 }
             }
         });
+
+        $date = ['Period', date('m/d/Y', strtotime($startdate)), date('m/d/Y', strtotime($enddate))];
+        $list->push($date);
 
         return (new FastExcel($list))->download($organization->name . '-prf-report.xlsx');
     }
@@ -577,7 +617,9 @@ class ExcelController extends Controller
                     'Budget Item' => $pri->budget_item,
                     'Budget Purpose' => 'SD' . $pri->purpose,
                     'Breakdown Amount' => $pri->budget_amt,
+                    'Breakdown File' => $pri->attachments()->first()->uuid ? route('portal.media-files.retrieve', $pri->attachments()->first()->uuid) : '-',
 
+                    'Form File' => $pr->hasFormFile() ? route('portal.media-files.retrieve', $pr->ff_uuid) : '',
                     'Creator' => $pr->creator->full_name,
                     'Date Drafted' => $pr->drafted_date ? date('m/d/Y H:i:s', strtotime($pr->drafted_date)) : null,
                     'Date Submitted' => $pr->submitted_date ? date('m/d/Y H:i:s', strtotime($pr->submitted_date)) : null,
@@ -606,17 +648,19 @@ class ExcelController extends Controller
                 // 'Project' => $pr->project,
                 'Special Instructions' => $pr->instructions,
 
-                'SD ID' => 's',
-                'Expense Name' => 'a',
-                'Amount' => 'd',
-                'Tax Purpose' => 'f',
+                'SD ID' => '-',
+                'Expense Name' => '-',
+                'Amount' => '-',
+                'Tax Purpose' => '-',
                 'Input Tax Type'=> '-',
                 'Input Tax'=> '-',
 
                 'Budget Item' => null,
                 'Budget Purpose' => null,
                 'Breakdown Amount' => null,
+                'Breakdown File' => '-',
 
+                'Form File' => $pr->hasFormFile() ? route('portal.media-files.retrieve', $pr->ff_uuid) : '',
                 'Creator' => $pr->creator->full_name,
                 'Date Drafted' => $pr->drafted_date ? date('m/d/Y H:i:s', strtotime($pr->drafted_date)) : null,
                 'Date Submitted' => $pr->submitted_date ? date('m/d/Y H:i:s', strtotime($pr->submitted_date)) : null,
@@ -675,7 +719,9 @@ class ExcelController extends Controller
                 'Budget Item' => null,
                 'Budget Purpose' => null,
                 'Breakdown Amount' => null,
+                'Breakdown File' => $pri->attachments()->first()->uuid ? route('portal.media-files.retrieve', $pri->attachments()->first()->uuid) : '-',
 
+                'Form File' => $pr->hasFormFile() ? route('portal.media-files.retrieve', $pr->ff_uuid) : '',
                 'Creator' => $pr->creator->full_name,
                 'Date Drafted' => $pr->drafted_date ? date('m/d/Y H:i:s', strtotime($pr->drafted_date)) : null,
                 'Date Submitted' => $pr->submitted_date ? date('m/d/Y H:i:s', strtotime($pr->submitted_date)) : null,
@@ -697,74 +743,52 @@ class ExcelController extends Controller
             $startdate = session('startdate');
             $enddate = session('enddate');
         } else {
-            $startdate = '2019-01-01';
-            $enddate = '2022-12-01';
+            $startdate = Carbon::now()->startOfMonth()->toDateString();
+            $enddate = Carbon::now()->endOfMonth()->toDateString();
         }
 
         $cashVouchers = CashVoucher::query()->organizationWide();
         $cashVouchers = dateRangeSession($cashVouchers, 'date');
 
-        $headers = [
-            'CAVID',
-            'Date',
-            'Company ID',
-            'Company Name',
-            'Status',
-            'Address',
-            'PRID',
-            'Payee',
-            'Total Amount Requested',
-            'Receiver',
-            'CAV Item Name',
-            'CAV Item Amount',
-            'Creator',
-            'Date Drafted',
-            'Date Submitted',
-            'Created At',
-            'Last Update',
-        ];
 
         $list = collect([]);
         $cashVouchers->chunk(1000, function ($cashVouchers) use (&$list) {
             foreach ($cashVouchers as $cv) {
                 foreach ($cv->cashItems as $cvi) {
                     $records = [
-                        $cv->code,
-                        $cv->date ? date('m/d/Y', strtotime($cv->date)) : null,
-                        $cv->organization->code,
-                        $cv->organization->name,
-                        $cv->status,
-                        $cv->address ?? null,
-                        $cv->paymentRequest ? $cv->paymentRequest->code : null,
-                        $cv->payee->entry,
-                        $cv->total_amt,
-                        $cv->receiver ?? null,
+                        'CAVID' => $cv->code,
+                        'Date' => $cv->date ? date('m/d/Y', strtotime($cv->date)) : null,
+                        'Company ID' => $cv->organization->code,
+                        'Company Name' => $cv->organization->name,
+                        'Status' => $cv->status,
+                        'Address' => $cv->address ?? null,
+                        'PRID' => $cv->paymentRequest ? $cv->paymentRequest->code : null,
+                        'Payee' => $cv->payee->entry,
+                        'Total Amount Requested' => $cv->total_amt,
+                        'Receiver' => $cv->receiver ?? null,
 
-                        $cvi->name,
-                        $cvi->amt,
+                        'CAV Item Name' => $cvi->name,
+                        'CAV Item Amount' => $cvi->amt,
 
-                        $cv->creator->full_name,
-                        $cv->drafted_date ? date('m/d/Y H:i:s', strtotime($cv->drafted_date)) : null,
-                        $cv->submitted_date ? date('m/d/Y H:i:s', strtotime($cv->submitted_date)) : null,
+                        'Creator' => $cv->creator->full_name,
+                        'Date Drafted' => $cv->drafted_date ? date('m/d/Y H:i:s', strtotime($cv->drafted_date)) : null,
+                        'Date Submitted' => $cv->submitted_date ? date('m/d/Y H:i:s', strtotime($cv->submitted_date)) : null,
 
-                        $cv->reviewer ? $cv->reviewer->full_name : null,
-                        $cv->reviewed_date ? date('m/d/Y H:i:s', strtotime($cv->reviewed_date)) : null,
-                        $cv->review_notes ?? null,
-
-                        $cv->approver ? $cv->approver->full_name : null,
-                        $cv->approved_date ? date('m/d/Y H:i:s', strtotime($cv->approved_date)) : null,
-
-                        date('m/d/Y H:i A', strtotime($cvi->created_at)),
-                        date('m/d/Y H:i A', strtotime($cvi->updated_at)),
+                        'Form File' => $cv->hasFormFile() ? route('portal.media-files.retrieve', $cv->ff_uuid) : '',
+                        'Created At' => date('m/d/Y H:i A', strtotime($cvi->created_at)),
+                        'Last Update' => date('m/d/Y H:i A', strtotime($cvi->updated_at)),
 
                     ];
                     $list->push($records);
                 }
             }
         });
+        $date = ['Period', date('m/d/Y', strtotime($startdate)), date('m/d/Y', strtotime($enddate))];
+        $list->push($date);
 
-        return (new FastExcel(generatorModel($cashVouchers, $headers, $list)))
-        ->download($organization->name . '-cav-report.xlsx');
+        // return (new FastExcel(generatorModel($cashVouchers, $headers, $list)))
+        // ->download($organization->name . '-cav-report.xlsx');
+        return (new FastExcel($list))->download($organization->name . '-cav-report.xlsx');
     }
 
     public function generateCheckVouchers()
@@ -775,8 +799,8 @@ class ExcelController extends Controller
             $startdate = session('startdate');
             $enddate = session('enddate');
         } else {
-            $startdate = '2019-01-01';
-            $enddate = '2022-12-01';
+            $startdate = Carbon::now()->startOfMonth()->toDateString();
+            $enddate = Carbon::now()->endOfMonth()->toDateString();
         }
 
         $checkVouchers = CheckVoucher::query()->organizationWide()->with('checkItems');
@@ -803,6 +827,7 @@ class ExcelController extends Controller
                         'CHV Item Name' => $cvi->name,
                         'CHV Item Amount' => $cvi->amt,
 
+                        'Form File' => $cv->hasFormFile() ? route('portal.media-files.retrieve', $cv->ff_uuid) : '',
                         'Creator' => $cv->creator->full_name,
                         'Date Drafted' => $cv->drafted_date ? date('m/d/Y H:i:s', strtotime($cv->drafted_date)) : null,
                         'Date Submitted' => $cv->submitted_date ? date('m/d/Y H:i:s', strtotime($cv->submitted_date)) : null,
@@ -815,6 +840,8 @@ class ExcelController extends Controller
                 }
             }
         });
+        $date = ['Period', date('m/d/Y', strtotime($startdate)), date('m/d/Y', strtotime($enddate))];
+        $list->push($date);
 
         return (new FastExcel($list))->download($organization->name . '-chv-report.xlsx');
     }
@@ -827,8 +854,8 @@ class ExcelController extends Controller
             $startdate = session('startdate');
             $enddate = session('enddate');
         } else {
-            $startdate = '2019-01-01';
-            $enddate = '2022-12-01';
+            $startdate = Carbon::now()->startOfMonth()->toDateString();
+            $enddate = Carbon::now()->endOfMonth()->toDateString();
         }
 
         $pettyCashVouchers = PettyCashVoucher::query()->organizationWide()->with('pettyCashItems');
@@ -852,6 +879,7 @@ class ExcelController extends Controller
                         'PCV Item Name' => $pcvi->name,
                         'PCV Item Amount' => $pcvi->amt,
 
+                        'Form File' => $pcv->hasFormFile() ? route('portal.media-files.retrieve', $pcv->ff_uuid) : '',
                         'Creator' => $pcv->creator->full_name,
                         'Date Drafted' => $pcv->drafted_date ? date('m/d/Y H:i:s', strtotime($pcv->drafted_date)) : null,
                         'Date Submitted' => $pcv->submitted_date ? date('m/d/Y H:i:s', strtotime($pcv->submitted_date)) : null,
@@ -864,6 +892,8 @@ class ExcelController extends Controller
                 }
             }
         });
+        $date = ['Period', date('m/d/Y', strtotime($startdate)), date('m/d/Y', strtotime($enddate))];
+        $list->push($date);
 
         return (new FastExcel($list))->download($organization->name . '-pcv-report.xlsx');
     }
@@ -876,8 +906,8 @@ class ExcelController extends Controller
             $startdate = session('startdate');
             $enddate = session('enddate');
         } else {
-            $startdate = '2019-01-01';
-            $enddate = '2022-12-01';
+            $startdate = Carbon::now()->startOfMonth()->toDateString();
+            $enddate = Carbon::now()->endOfMonth()->toDateString();
         }
 
         $allocations = BudgetAllocation::query()->organizationWide()->with('allocationItems');
@@ -903,6 +933,7 @@ class ExcelController extends Controller
                         'BAID Item Name' => $item->budget_item,
                         'BAID Item Amount' => $item->budget_amt,
 
+                        'Form File' => $record->hasFormFile() ? route('portal.media-files.retrieve', $record->ff_uuid) : '',
                         'Creator' => $record->creator->full_name,
                         'Date Drafted' => $record->drafted_date ? date('m/d/Y H:i:s', strtotime($record->drafted_date)) : null,
                         'Date Submitted' => $record->submitted_date ? date('m/d/Y H:i:s', strtotime($record->submitted_date)) : null,
@@ -920,6 +951,60 @@ class ExcelController extends Controller
         $list->push($date);
 
         return (new FastExcel($list))->download($organization->name . '-budget-report.xlsx');
+    }
+
+    public function generateTelexVouchers()
+    {
+        $organization = auser()->organization;
+
+        if (session('startdate') && session('enddate')) {
+            $startdate = session('startdate');
+            $enddate = session('enddate');
+        } else {
+            $startdate = Carbon::now()->startOfMonth()->toDateString();
+            $enddate = Carbon::now()->endOfMonth()->toDateString();
+        }
+
+        $telexVouchers = TelexVoucher::query()->organizationWide();
+        $telexVouchers = dateRangeSession($telexVouchers, 'date');
+
+
+        $list = collect([]);
+        $telexVouchers->chunk(1000, function ($telexVouchers) use (&$list) {
+            foreach ($telexVouchers as $cv) {
+                foreach ($cv->telexItems as $cvi) {
+                    $records = [
+                        'TVID' => $cv->code,
+                        'Date' => $cv->date ? date('m/d/Y', strtotime($cv->date)) : null,
+                        'Company ID' => $cv->organization->code,
+                        'Company Name' => $cv->organization->name,
+                        'Status' => $cv->status,
+                        'Address' => $cv->address ?? null,
+                        'PRID' => $cv->paymentRequest ? $cv->paymentRequest->code : null,
+                        'Payee' => $cv->payee->entry,
+                        'Total Amount Requested' => $cv->total_amt,
+                        'Receiver' => $cv->receiver ?? null,
+
+                        'TV Item Name' => $cvi->name,
+                        'TV Item Amount' => $cvi->amt,
+
+                        'Creator' => $cv->creator->full_name,
+                        'Date Drafted' => $cv->drafted_date ? date('m/d/Y H:i:s', strtotime($cv->drafted_date)) : null,
+                        'Date Submitted' => $cv->submitted_date ? date('m/d/Y H:i:s', strtotime($cv->submitted_date)) : null,
+
+                        'Form File' => $cv->hasFormFile() ? route('portal.media-files.retrieve', $cv->ff_uuid) : '',
+                        'Created At' => date('m/d/Y H:i A', strtotime($cvi->created_at)),
+                        'Last Update' => date('m/d/Y H:i A', strtotime($cvi->updated_at)),
+
+                    ];
+                    $list->push($records);
+                }
+            }
+        });
+        $date = ['Period', date('m/d/Y', strtotime($startdate)), date('m/d/Y', strtotime($enddate))];
+        $list->push($date);
+
+        return (new FastExcel($list))->download($organization->name . '-telex-report.xlsx');
     }
 
     public function generateLiquidation()

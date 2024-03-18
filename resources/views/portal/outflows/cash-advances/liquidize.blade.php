@@ -453,7 +453,8 @@
                                         <span class="input-icon-addon mt-3" style="width:10px;">
                                             {{ getCurrencySymbol() }}
                                           </span>
-                                        <input type="number" class="form-control lq_budget_amt @error('lq_budget_amt') is-invalid @enderror" name="lq_budget_amt" value="0.00">
+                                          <input type="text" class="maskedInput form-control lq_budget_amtx @error('lq_budget_amt') is-invalid @enderror" data-hidden-input="lq_budget_amt" autocomplete="off">
+                                          <input type="hidden" id="lq_budget_amt" name="lq_budget_amt" class="lq_budget_amt" />
                                         <label for="lq_budget_amt" class="form-label required">Budget Amount</label>
                                         @error('lq_budget_amt')
                                             <span class="invalid-feedback" role="alert">
@@ -467,7 +468,8 @@
                                         <span class="input-icon-addon mt-3" style="width:10px;">
                                             {{ getCurrencySymbol() }}
                                           </span>
-                                        <input type="number" class="form-control lq_actual_amt @error('lq_actual_amt') is-invalid @enderror" value="0.00" name="lq_actual_amt" autocomplete="off">
+                                        <input type="text" class="maskedInput form-control lq_actual_amtx @error('lq_actual_amt') is-invalid @enderror" data-hidden-input="lq_actual_amt" autocomplete="off">
+                                        <input type="hidden" id="lq_actual_amt" name="lq_actual_amt" class="lq_actual_amt" />
                                         <label for="lq_actual_amt" class="form-label required">Actual Amount</label>
                                         @error('lq_actual_amt')
                                             <span class="invalid-feedback" role="alert">

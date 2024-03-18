@@ -173,4 +173,5 @@ Route::group(['prefix'=>'portal/outflows', 'middleware'=> ['type:clientend',
     Route::get('/reports/check-xlsx', [ExcelController::class, 'generateCheckVouchers'])->name('reports.check-xlsx');
     Route::get('/reports/pcv-xlsx', [ExcelController::class, 'generatePettyCashVouchers'])->name('reports.pcv-xlsx');
     Route::get('/reports/budget-xlsx', [ExcelController::class, 'generateBudgetAllocation'])->name('reports.budget-xlsx');
+    Route::get('/reports/telex-xlsx', [ExcelController::class, 'generateTelexVouchers'])->name('reports.telex-xlsx');
 });
