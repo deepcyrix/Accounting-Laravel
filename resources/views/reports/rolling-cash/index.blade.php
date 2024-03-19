@@ -262,27 +262,27 @@
 										Rolling Cash Flow Forecast <span class="text-green">Surplus </span>/<span class="text-pink"> (Deficit)</span>
 									</th>
 									<td>
-										<span class="text-{{ $rollingCash1[2] > 0? 'green':'red' }}">
+										<span class="text-{{ $rollingCash1[2] > 0? 'green':'pink' }}">
 											{{ decimy($rollingCash1[2]) }}
 										</span>
 									</td>
 									<td>
-										<span class="text-{{ $rollingCash2[2] > 0? 'green':'red' }}">
+										<span class="text-{{ $rollingCash2[2] > 0? 'green':'pink' }}">
 											{{ decimy($rollingCash2[2]) }}
 										</span>
 									</td>
 									<td>
-										<span class="text-{{ $rollingCash3[2] > 0? 'green':'red' }}">
+										<span class="text-{{ $rollingCash3[2] > 0? 'green':'pink' }}">
 											{{ decimy($rollingCash3[2]) }}
 										</span>
 									</td>
 									<td>
-										<span class="text-{{ $rollingCash4[2] > 0? 'green':'red' }}">
+										<span class="text-{{ $rollingCash4[2] > 0? 'green':'pink' }}">
 											{{ decimy($rollingCash4[2]) }}
 										</span>
 									</td>
 									<td>
-										<span class="text-{{ $rollingCash5[2] > 0? 'green':'red' }}">
+										<span class="text-{{ $rollingCash5[2] > 0? 'green':'pink' }}">
 											{{ decimy($rollingCash5[2]) }}
 										</span>
 									</td>
@@ -301,27 +301,27 @@
 									<tr class="grand-total-print">
 									<th>Funds Available for Working Capital</th>
 									<td>
-										<span class="text-{{ $rollingCash1[5] > 0? 'green':'red' }}">
+										<span class="text-{{ $rollingCash1[5] > 0? 'green':'pink' }}">
 											{{ decimy($rollingCash1[5]) }}
 										</span>
 									</td>
 									<td>
-										<span class="text-{{ $rollingCash1[5] > 0? 'green':'red' }}">
+										<span class="text-{{ $rollingCash1[5] > 0? 'green':'pink' }}">
 											{{ decimy($rollingCash2[5]) }}
 										</span>
 									</td>
 									<td>
-										<span class="text-{{ $rollingCash1[5] > 0? 'green':'red' }}">
+										<span class="text-{{ $rollingCash1[5] > 0? 'green':'pink' }}">
 											{{ decimy($rollingCash3[5]) }}
 										</span>
 									</td>
 									<td>
-										<span class="text-{{ $rollingCash1[5] > 0? 'green':'red' }}">
+										<span class="text-{{ $rollingCash1[5] > 0? 'green':'pink' }}">
 											{{ decimy($rollingCash4[5]) }}
 										</span>
 									</td>
 									<td>
-										<span class="text-{{ $rollingCash1[5] > 0? 'green':'red' }}">
+										<span class="text-{{ $rollingCash1[5] > 0? 'green':'pink' }}">
 											{{ decimy($rollingCash5[5]) }}
 										</span>
 									</td>
@@ -665,27 +665,27 @@
                 Rolling Cash Flow Forecast <span class="text-green">Surplus </span>/<span class="text-pink"> (Deficit)</span>
               </th>
               <td class="ar-total">
-                <span class="text-{{ $rollingCash1[2] > 0? 'green':'red' }}">
+                <span class="text-{{ $rollingCash1[2] > 0? 'green':'pink' }}">
                   {{ decimy($rollingCash1[2]) }}
                 </span>
               </td>
               <td class="ar-total">
-                <span class="text-{{ $rollingCash2[2] > 0? 'green':'red' }}">
+                <span class="text-{{ $rollingCash2[2] > 0? 'green':'pink' }}">
                   {{ decimy($rollingCash2[2]) }}
                 </span>
               </td>
               <td class="ar-total">
-                <span class="text-{{ $rollingCash3[2] > 0? 'green':'red' }}">
+                <span class="text-{{ $rollingCash3[2] > 0? 'green':'pink' }}">
                   {{ decimy($rollingCash3[2]) }}
                 </span>
               </td>
               <td class="ar-total">
-                <span class="text-{{ $rollingCash4[2] > 0? 'green':'red' }}">
+                <span class="text-{{ $rollingCash4[2] > 0? 'green':'pink' }}">
                   {{ decimy($rollingCash4[2]) }}
                 </span>
               </td>
               <td class="ar-total">
-                <span class="text-{{ $rollingCash5[2] > 0? 'green':'red' }}">
+                <span class="text-{{ $rollingCash5[2] > 0? 'green':'pink' }}">
                   {{ decimy($rollingCash5[2]) }}
                 </span>
               </td>
@@ -702,27 +702,27 @@
             <tr>
               <th class="subheader fs-5 text-start">Funds Available for Working Capital</th>
               <td class="ar-total">
-                <span class="text-{{ $rollingCash1[5] > 0? 'green':'red' }}">
+                <span class="text-{{ $rollingCash1[5] > 0? 'green':'pink' }}">
                   {{ decimy($rollingCash1[5]) }}
                 </span>
               </td>
               <td class="ar-total">
-                <span class="text-{{ $rollingCash2[5] > 0? 'green':'red' }}">
+                <span class="text-{{ $rollingCash2[5] > 0? 'green':'pink' }}">
                   {{ decimy($rollingCash2[5]) }}
                 </span>
               </td>
               <td class="ar-total">
-                <span class="text-{{ $rollingCash3[5] > 0? 'green':'red' }}">
+                <span class="text-{{ $rollingCash3[5] > 0? 'green':'pink' }}">
                   {{ decimy($rollingCash3[5]) }}
                 </span>
               </td>
               <td class="ar-total">
-                <span class="text-{{ $rollingCash4[5] > 0? 'green':'red' }}">
+                <span class="text-{{ $rollingCash4[5] > 0? 'green':'pink' }}">
                   {{ decimy($rollingCash4[5]) }}
                 </span>
               </td>
               <td class="ar-total">
-                <span class="text-{{ $rollingCash5[5] > 0? 'green':'red' }}">
+                <span class="text-{{ $rollingCash5[5] > 0? 'green':'pink' }}">
                   {{ decimy($rollingCash5[5]) }}
                 </span>
               </td>
