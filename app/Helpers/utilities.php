@@ -9,6 +9,8 @@ use App\Models\User;
 use App\Models\Vendor;
 use Illuminate\Database\Eloquent\Model;
 
+use function PHPUnit\Framework\returnSelf;
+
 function createMoneyable($model)
 {
     $model->moneyable()->create([
@@ -414,6 +416,8 @@ function docRoute()
             case 'users' :
                 $fileName = 'users';
                 break;
+            default:
+                return $defaultReturn;
         }
 
         return request()->getUriForPath("/docs/{$latestDocVersion}/{$categoryName}/{$fileName}");
@@ -443,19 +447,5 @@ function docRoute()
     }
 
     return $defaultReturn;
-}
-
-function docTitle()
-{
-    $urlArray = explode('/', request()->getPathInfo());
-    if(in_array('feedback', $urlArray)) {
-        $urlArray[3] = 'Feedback';
-    }
-
-    if(request()->getPathInfo() === '/portal/organization') {
-        $urlArray[3] = 'billing-invoice';
-    }
-
-    return "View " . kebabToWords($urlArray[3]) . " Guide";
 }
 
