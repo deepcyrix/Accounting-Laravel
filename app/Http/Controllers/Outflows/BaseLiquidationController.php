@@ -130,6 +130,10 @@ class BaseLiquidationController extends Controller
                 }
             }
         }
+        if($advanceEntry->variance_value == 0){
+            $advanceEntry->status = 'liquidated';
+            $advanceEntry->save();
+        }
         tracelog($advanceEntry, 'attached with liquidations');
         Notification::send($advanceEntry->creator, new StatusChangedNotification($advanceEntry));
 
