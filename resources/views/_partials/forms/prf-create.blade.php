@@ -1,4 +1,4 @@
-@if($entry->creator_id == auser()->id && $entry->payment_request_id == null)
+@if($entry->payment_request_id == null)
   <div class="card border-0 mb-3">
     <div class="card-body row m-1">
       <label class="form-label">Create Payment Request</label>

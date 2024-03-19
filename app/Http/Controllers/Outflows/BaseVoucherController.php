@@ -453,7 +453,7 @@ class BaseVoucherController extends Controller
         ]);
 
         $voucher = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
-        if ($voucher && $voucher->creator_id == auser()->id) {
+        if ($voucher) {
             $voucher->status = 'uploaded';
             $voucher->uploaded_date = date('Y-m-d H:i:s');
 
@@ -492,7 +492,7 @@ class BaseVoucherController extends Controller
     public function approve($cipher)
     {
         $voucher = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
-        if ($voucher && $voucher->creator_id == auser()->id) {
+        if ($voucher) {
             $voucher->status = 'approved';
             $voucher->approved_date = date('Y-m-d H:i:s');
             $voucher->save();
@@ -508,7 +508,7 @@ class BaseVoucherController extends Controller
     public function submit($cipher)
     {
         $voucher = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
-        if ($voucher && $voucher->creator_id == auser()->id) {
+        if ($voucher) {
             $voucher->status = 'submitted';
             $voucher->submitted_date = date('Y-m-d H:i:s');
             $voucher->save();

@@ -432,7 +432,7 @@ class BaseCashAdvanceController extends Controller
     public function submit($cipher)
     {
         $advanceEntry = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
-        if ($advanceEntry && $advanceEntry->creator_id == auser()->id) {
+        if ($advanceEntry) {
             $advanceEntry->status = 'submitted';
             $advanceEntry->submitted_date = date('Y-m-d H:i:s');
             $advanceEntry->save();
@@ -455,7 +455,7 @@ class BaseCashAdvanceController extends Controller
         try {
             $advanceEntry = $this->moduleClass::whereCode(decrypt($cipher))
                 ->lockForUpdate()->firstOrFail();
-            if ($advanceEntry && $advanceEntry->creator_id == auser()->id) {
+            if ($advanceEntry) {
                 $advanceEntry->status = 'uploaded';
                 $advanceEntry->uploaded_date = date('Y-m-d H:i:s');
 
@@ -534,7 +534,7 @@ class BaseCashAdvanceController extends Controller
     public function approve($cipher)
     {
         $advanceEntry = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
-        if ($advanceEntry && $advanceEntry->creator_id == auser()->id) {
+        if ($advanceEntry) {
             $advanceEntry->status = 'approved';
             $advanceEntry->approved_date = date('Y-m-d H:i:s');
             $advanceEntry->save();

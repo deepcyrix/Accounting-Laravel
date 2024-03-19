@@ -358,7 +358,6 @@
         @endif
 
         @if($advanceEntry->status == 'uploaded')
-          @if($advanceEntry->creator_id == auser()->id)
             @if($advanceEntry->paymentRequest && $advanceEntry->paymentRequest->status == 'Closed')
             <div class="card border-0 mb-3">
               <div class="card-body row m-1">
@@ -369,7 +368,6 @@
               </div>
             </div>
             @endif
-          @endif
         @endif
 
         @include('_partials.multiple-uploads', [
