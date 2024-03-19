@@ -263,4 +263,11 @@ return [
     ],
 
     'platform_alias' => env('PLATFORM_ALIAS', 'solarflow'),
+
+    'documentation' => [
+        'version' => [
+            'latest' => '1.0',
+            'other' => [],
+        ],
+    ],
 ];

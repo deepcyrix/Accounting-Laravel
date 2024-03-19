@@ -9,6 +9,8 @@ use App\Models\User;
 use App\Models\Vendor;
 use Illuminate\Database\Eloquent\Model;
 
+use function PHPUnit\Framework\returnSelf;
+
 function createMoneyable($model)
 {
     $model->moneyable()->create([
@@ -352,3 +354,98 @@ function filterUsersByPermission(array $permissions)
             return $user->hasAnyPermission([$permissions]);
         });
 }
+
+/**
+ * Get the title of the current url and parse it into documentation route
+ *
+ * @return array<int, string>
+ */
+function docRoute()
+{
+    $latestDocVersion = '1.0';
+
+    $defaultReturn = request()->getUriForPath("/docs/{$latestDocVersion}/welcome");
+
+    // If the url is from the inflows, outflows, banking
+    $url = request()->getPathInfo();
+
+    $arrayUrl = explode('/', $url);
+
+    $moduleArray = ['inflows', 'outflows', 'banking', 'funds', 'reports', 'master-lists'];
+    $organizationArray = ['organization'];
+
+    if(isset($arrayUrl[3]) && in_array($arrayUrl[2], $moduleArray)) {
+        switch($arrayUrl[3]) {
+            case 'custodians':
+            case 'fund-accounts':
+            case 'fund-transactions':
+                $fileName = 'funds';
+                break;
+            default:
+                $fileName = $arrayUrl[3];
+        }
+
+        switch($arrayUrl[2]) {
+            case 'master-lists':
+                $categoryName = 'masterlists';
+                break;
+            default:
+                $categoryName = $arrayUrl[2];
+        }
+
+        return request()->getUriForPath("/docs/{$latestDocVersion}/{$categoryName}/{$fileName}");
+    }
+
+    if(in_array($arrayUrl[2], $organizationArray)) {
+        $categoryName = 'manage-org';
+
+        switch($arrayUrl[3] ?? null) {
+            case null:
+                $fileName = 'billing-invoice';
+                break;
+            case 'bank-settings':
+                $fileName = 'currency-settings';
+                break;
+            case 'document-settings':
+                $fileName = 'signatories-settings';
+                break;
+            case 'activity-log':
+                $fileName = 'overview';
+                $categoryName = 'activity-logs';
+                break;
+            case 'users' :
+                $fileName = 'users';
+                break;
+            default:
+                return $defaultReturn;
+        }
+
+        return request()->getUriForPath("/docs/{$latestDocVersion}/{$categoryName}/{$fileName}");
+    }
+
+    if(in_array($arrayUrl[1], ['account'])) {
+        $categoryName = 'acc-settings';
+        switch(true) {
+            case (($arrayUrl[2] ?? '') === 'settings') && (($arrayUrl[3] ?? '') === 'profile'):
+                $fileName = 'account-profile';
+                break;
+            case (($arrayUrl[2] ?? '') === 'settings') && (($arrayUrl[3] ?? '') === 'activity-logs'):
+                $fileName = 'overview';
+                $categoryName = 'activity-logs';
+                break;
+            case (($arrayUrl[2] ?? '') === 'devices') && (($arrayUrl[3] ?? '') === 'logged-in-devices'):
+                $fileName = 'security';
+            case ((($arrayUrl[2] ?? '') === 'feedback') && (($arrayUrl[3] ?? null) === null)):
+                $categoryName = "give-feedback";
+                $fileName = "";
+                break;
+            default:
+                return $defaultReturn;
+        }
+
+        return request()->getUriForPath("/docs/{$latestDocVersion}/{$categoryName}/{$fileName}");
+    }
+
+    return $defaultReturn;
+}
+
