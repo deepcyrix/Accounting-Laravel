@@ -108,7 +108,7 @@ class ExcelController extends Controller
 
         $list = collect([]);
         $header = 'Quantity';
-        if(session('category') == 'progress-billing'){
+        if (session('category') == 'progress-billing') {
             $header = 'Percentage';
         }
 
@@ -261,7 +261,7 @@ class ExcelController extends Controller
                 'Purpose',
                 'Received Date',
                 'Form File',
-                'Creator'
+                'Creator',
             ];
 
         $list = collect([]);
@@ -278,7 +278,7 @@ class ExcelController extends Controller
                     $record->purpose ?? '-',
                     date('m/d/Y', strtotime($record->received_date)),
                     $record->hasFormFile() ? route('portal.media-files.retrieve', $record->ff_uuid) : '',
-                    $record->creator->full_name
+                    $record->creator->full_name,
                 ];
                 $list->push($records);
             }
@@ -309,7 +309,7 @@ class ExcelController extends Controller
         $list = collect([]);
         $receipts->chunk(1000, function ($receipts) use (&$list) {
             foreach ($receipts as $record) {
-                switch($record->status){
+                switch($record->status) {
                     case 'active':
                         $status = 'Ongoing';
                         break;
@@ -332,7 +332,7 @@ class ExcelController extends Controller
                     'Actual Amount' => $record->actual_amt ?? '-',
                     'Received Date' => date('m/d/Y', strtotime($record->received_date)),
                     'Form File' => $record->hasFormFile() ? route('portal.media-files.retrieve', $record->ff_uuid) : '',
-                    'Creator' => $record->creator->full_name
+                    'Creator' => $record->creator->full_name,
                 ];
                 $list->push($records);
             }
@@ -363,7 +363,7 @@ class ExcelController extends Controller
         $list2 = collect([]);
         $cashAdvances->chunk(1000, function ($cashAdvances) use (&$list, &$list2) {
             foreach ($cashAdvances as $advanceEntry) {
-                switch($advanceEntry->status){
+                switch($advanceEntry->status) {
                     case 'submitted':
                         $status = 'For Approval';
                         break;
@@ -455,7 +455,7 @@ class ExcelController extends Controller
         $list2 = collect([]);
         $projectCashAdvances->chunk(1000, function ($projectCashAdvances) use (&$list, &$list2) {
             foreach ($projectCashAdvances as $advanceEntry) {
-                switch($advanceEntry->status){
+                switch($advanceEntry->status) {
                     case 'submitted':
                         $status = 'For Approval';
                         break;
@@ -750,7 +750,6 @@ class ExcelController extends Controller
         $cashVouchers = CashVoucher::query()->organizationWide();
         $cashVouchers = dateRangeSession($cashVouchers, 'date');
 
-
         $list = collect([]);
         $cashVouchers->chunk(1000, function ($cashVouchers) use (&$list) {
             foreach ($cashVouchers as $cv) {
@@ -967,7 +966,6 @@ class ExcelController extends Controller
 
         $telexVouchers = TelexVoucher::query()->organizationWide();
         $telexVouchers = dateRangeSession($telexVouchers, 'date');
-
 
         $list = collect([]);
         $telexVouchers->chunk(1000, function ($telexVouchers) use (&$list) {

@@ -4,8 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration
-{
+return new class extends Migration {
     /**
      * Run the migrations.
      *
@@ -81,7 +80,7 @@ return new class extends Migration
             $table->decimal('amount', 20, 2)->default(0)->change();
         });
 
-        Schema::table('other_inflows', function (Blueprint $table){
+        Schema::table('other_inflows', function (Blueprint $table) {
             $table->decimal('total_expected_amt', 20, 2)->default(0)->change();
         });
 
@@ -165,7 +164,7 @@ return new class extends Migration
             $table->decimal('amount', 15, 2)->default(0)->change();
         });
 
-        Schema::table('other_inflows', function (Blueprint $table){
+        Schema::table('other_inflows', function (Blueprint $table) {
             $table->decimal('total_expected_amt', 15, 2)->default(0)->change();
         });
 

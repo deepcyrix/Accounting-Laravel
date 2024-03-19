@@ -2,8 +2,8 @@
 
 namespace App\Http\Requests;
 
-use Carbon\Carbon;
 use App\Rules\OtherItemJsonRule;
+use Carbon\Carbon;
 use Illuminate\Foundation\Http\FormRequest;
 
 class OtherInflowStoreRequest extends FormRequest
@@ -65,23 +65,20 @@ class OtherInflowStoreRequest extends FormRequest
                         return;
                     }
 
-
-
                     $startDate = trim($dateParts[0]);
                     $endDate = trim($dateParts[1]);
 
-                    if(! empty($this->input('range_date'))) {
+                    if (!empty($this->input('range_date'))) {
                         $parsedStartDate = Carbon::parse($startDate);
                         $parsedEndDate = Carbon::parse($endDate);
 
                         $expectedDate = $parsedStartDate;
 
-                        if(! empty($this->input('expected_date'))) {
+                        if (!empty($this->input('expected_date'))) {
                             $expectedDate = Carbon::parse($this->input('expected_date'));
-
                         }
 
-                        if (! $expectedDate->between($parsedStartDate, $parsedEndDate)) {
+                        if (!$expectedDate->between($parsedStartDate, $parsedEndDate)) {
                             $fail('Expected date should be within the range date.');
                         }
                     }

@@ -354,7 +354,7 @@ function filterUsersByPermission(array $permissions)
 }
 
 /**
- * Get the title of the current url and parse it into documentation route
+ * Get the title of the current url and parse it into documentation route.
  *
  * @return array<int, string>
  */
@@ -372,7 +372,7 @@ function docRoute()
     $moduleArray = ['inflows', 'outflows', 'banking', 'funds', 'reports', 'master-lists'];
     $organizationArray = ['organization'];
 
-    if(isset($arrayUrl[3]) && in_array($arrayUrl[2], $moduleArray)) {
+    if (isset($arrayUrl[3]) && in_array($arrayUrl[2], $moduleArray)) {
         switch($arrayUrl[3]) {
             case 'custodians':
             case 'fund-accounts':
@@ -394,7 +394,7 @@ function docRoute()
         return request()->getUriForPath("/docs/{$latestDocVersion}/{$categoryName}/{$fileName}");
     }
 
-    if(in_array($arrayUrl[2], $organizationArray)) {
+    if (in_array($arrayUrl[2], $organizationArray)) {
         $categoryName = 'manage-org';
 
         switch($arrayUrl[3] ?? null) {
@@ -421,7 +421,7 @@ function docRoute()
         return request()->getUriForPath("/docs/{$latestDocVersion}/{$categoryName}/{$fileName}");
     }
 
-    if(in_array($arrayUrl[1], ['account'])) {
+    if (in_array($arrayUrl[1], ['account'])) {
         $categoryName = 'acc-settings';
         switch(true) {
             case (($arrayUrl[2] ?? '') === 'settings') && (($arrayUrl[3] ?? '') === 'profile'):
@@ -433,9 +433,9 @@ function docRoute()
                 break;
             case (($arrayUrl[2] ?? '') === 'devices') && (($arrayUrl[3] ?? '') === 'logged-in-devices'):
                 $fileName = 'security';
-            case ((($arrayUrl[2] ?? '') === 'feedback') && (($arrayUrl[3] ?? null) === null)):
-                $categoryName = "give-feedback";
-                $fileName = "";
+            case (($arrayUrl[2] ?? '') === 'feedback') && (($arrayUrl[3] ?? null) === null):
+                $categoryName = 'give-feedback';
+                $fileName = '';
                 break;
             default:
                 return $defaultReturn;
@@ -446,4 +446,3 @@ function docRoute()
 
     return $defaultReturn;
 }
-

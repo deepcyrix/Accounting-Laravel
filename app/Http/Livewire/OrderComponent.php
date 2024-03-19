@@ -106,10 +106,12 @@ class OrderComponent extends Component
             }
             // $this->itemArray = $items; // Assuming a relationship 'items' in the Order model
             $this->calculateTotals();
+
             return;
         }
-        if($soLines = old('so_lines')) {
+        if ($soLines = old('so_lines')) {
             $this->itemArray = json_decode($soLines, true);
+
             return;
         }
 

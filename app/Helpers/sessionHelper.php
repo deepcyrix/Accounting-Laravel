@@ -37,8 +37,7 @@ function dateRangeSession($model, $column_name)
 
     if ($startdate && $enddate) {
         $model = $model->whereBetween($column_name, [$startdate, $enddate]);
-    }
-    else{
+    } else {
         $startdate = Carbon::now()->startOfMonth()->toDateString();
         $enddate = Carbon::now()->endOfMonth()->toDateString();
         $model = $model->whereBetween($column_name, [$startdate, $enddate]);

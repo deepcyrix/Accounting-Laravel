@@ -195,10 +195,10 @@ class BaseInvoiceController extends Controller
             $invoice = new $this->moduleClass();
             $invoice->category = $this->getCategory();
             if ($this->getCategory() == 'progress-billing') {
-                if(!$request->project_id) {
+                if (!$request->project_id) {
                     return redirect()
                     ->back()
-                    ->withDanger("Project is required..");
+                    ->withDanger('Project is required..');
                 }
             }
             $invoice->remarks = $request->remarks;
