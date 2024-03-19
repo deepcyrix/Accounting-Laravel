@@ -30,7 +30,7 @@
                 $status = $beginBalances[$formattedQuarter][$ba->id]['status'];
               @endphp
               <td data-column="bank-ending">
-                <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
+                <span class="{{ ($status === 'confirmed' || $status === 'beginning') ? '' : 'text-yellow'}}">
                   {{ numReport($beginBalances[$formattedQuarter][$ba->id]['balance']) }}
                 </span>
               </td>
@@ -44,7 +44,7 @@
                 $status = $depositBalances[$formattedQuarter][$ba->id]['status'];
               @endphp
               <td data-column="bank-ending">
-                <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
+                <span class="{{ ($status === 'confirmed' || $status === 'beginning') ? '' : 'text-yellow'}}">
                   {{ numReport($depositBalances[$formattedQuarter][$ba->id]['balance']) }}
                 </span>
               </td>
@@ -58,7 +58,7 @@
                 $status = $withdrawalBalances[$formattedQuarter][$ba->id]['status'];
               @endphp
               <td data-column="bank-ending">
-                <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
+                <span class="{{ ($status === 'confirmed' || $status === 'beginning') ? '' : 'text-yellow'}}">
                   {{ numReport($withdrawalBalances[$formattedQuarter][$ba->id]['balance']) }}
                 </span>
               </td>
@@ -72,7 +72,7 @@
                 $status = $quarterBalances[$formattedQuarter][$ba->id]['status'];
               @endphp
               <td class="total" data-column="bank-ending">
-                <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
+                <span class="{{ ($status === 'confirmed' || $status === 'beginning') ? '' : 'text-yellow'}}">
                   {{ numReport($quarterBalances[$formattedQuarter][$ba->id]['balance']) }}
                 </span>
               </td>

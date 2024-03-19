@@ -27,7 +27,7 @@
             $status = $yearBalances[$formattedYearEnd][$ba->id]['status'];
           @endphp
           <td data-column="bank-ending">
-            <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
+            <span class="{{ ($status === 'confirmed' || $status === 'beginning') ? '' : 'text-yellow'}}">
               {{ numReport($yearBalances[$formattedYearEnd][$ba->id]['balance']) }}
             </span>
           </td>
@@ -43,8 +43,11 @@
         <td class="total" data-column="bank-ending">
           @php
             $formattedYearEnd = $year->copy()->endOfYear()->format('Y-m-d');
+            $status = $yearBalances[$formattedYearEnd][$ba->id]['status'];
           @endphp
-          {{ numReport($totalBalances[$formattedYearEnd]) ?? '-' }}
+          <span class="{{ ($status === 'confirmed' || $status === 'beginning') ? '' : 'text-yellow'}}">
+            {{ numReport($totalBalances[$formattedYearEnd]) }}
+          </span>
         </td>
       @endforeach
     </tr>

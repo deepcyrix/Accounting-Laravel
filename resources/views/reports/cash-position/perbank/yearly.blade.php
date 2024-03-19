@@ -21,7 +21,7 @@
                 $status = $beginBalances[$formattedYear][$ba->id]['status'];
               @endphp
               <td data-column="bank-ending">
-                <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
+                <span class="{{ ($status === 'confirmed' || $status === 'beginning') ? '' : 'text-yellow'}}">
                   {{ numReport($beginBalances[$formattedYear][$ba->id]['balance']) }}
                 </span>
               </td>
@@ -35,7 +35,7 @@
                 $status = $depositBalances[$formattedYear][$ba->id]['status'];
               @endphp
               <td data-column="bank-ending">
-                <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
+                <span class="{{ ($status === 'confirmed' || $status === 'beginning') ? '' : 'text-yellow'}}">
                   {{ numReport($depositBalances[$formattedYear][$ba->id]['balance']) }}
                 </span>
               </td>
@@ -49,7 +49,7 @@
                 $status = $withdrawalBalances[$formattedYear][$ba->id]['status'];
               @endphp
               <td data-column="bank-ending">
-                <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
+                <span class="{{ ($status === 'confirmed' || $status === 'beginning') ? '' : 'text-yellow'}}">
                   {{ numReport($withdrawalBalances[$formattedYear][$ba->id]['balance']) }}
                 </span>
               </td>
@@ -63,7 +63,7 @@
                 $status = $yearBalances[$formattedYear][$ba->id]['status'];
               @endphp
               <td class="total" data-column="bank-ending">
-                <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
+                <span class="{{ ($status === 'confirmed' || $status === 'beginning') ? '' : 'text-yellow'}}">
                   {{ numReport($yearBalances[$formattedYear][$ba->id]['balance']) }}
                 </span>
               </td>

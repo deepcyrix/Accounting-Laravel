@@ -32,7 +32,7 @@
             $status = $weekBalances[$formattedWeekEnd][$ba->id]['status'];
           @endphp
           <td data-column="bank-ending">
-            <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
+            <span class="{{ ($status === 'confirmed' || $status === 'beginning') ? '' : 'text-yellow'}}">
               {{ numReport($weekBalances[$formattedWeekEnd][$ba->id]['balance']) }}
             </span>
           </td>
@@ -48,8 +48,11 @@
         <td class="total"data-column="bank-ending">
           @php
             $formattedWeekEnd = $week->copy()->endOfWeek()->format('Y-m-d');
+            $status = $weekBalances[$formattedWeekEnd][$ba->id]['status'];
           @endphp
-          {{ numReport($totalBalances[$formattedWeekEnd]) ?? '-' }}
+          <span class="{{ ($status === 'confirmed' || $status === 'beginning') ? '' : 'text-yellow'}}">
+            {{ numReport($totalBalances[$formattedWeekEnd]) }}
+          </span>
         </td>
       @endforeach
     </tr>

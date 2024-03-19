@@ -27,7 +27,7 @@
                       $status = $beginBalances[$formattedMonth][$ba->id]['status'];
                     @endphp
                     <td data-column="bank-ending">
-                      <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
+                      <span class="{{ ($status === 'confirmed' || $status === 'beginning') ? '' : 'text-yellow'}}">
                         {{ numReport($beginBalances[$formattedMonth][$ba->id]['balance']) }}
                       </span>
                     </td>
@@ -41,7 +41,7 @@
                       $status = $depositBalances[$formattedMonth][$ba->id]['status'];
                     @endphp
                     <td data-column="bank-ending">
-                      <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
+                      <span class="{{ ($status === 'confirmed' || $status === 'beginning') ? '' : 'text-yellow'}}">
                         {{ numReport($depositBalances[$formattedMonth][$ba->id]['balance']) }}
                       </span>
                     </td>
@@ -55,7 +55,7 @@
                       $status = $withdrawalBalances[$formattedMonth][$ba->id]['status'];
                     @endphp
                     <td data-column="bank-ending">
-                      <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
+                      <span class="{{ ($status === 'confirmed' || $status === 'beginning') ? '' : 'text-yellow'}}">
                         {{ numReport($withdrawalBalances[$formattedMonth][$ba->id]['balance']) }}
                       </span>
                     </td>
@@ -69,7 +69,7 @@
                       $status = $monthBalances[$formattedMonth][$ba->id]['status'];
                     @endphp
                     <td class="total" data-column="bank-ending">
-                      <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
+                      <span class="{{ ($status === 'confirmed' || $status === 'beginning') ? '' : 'text-yellow'}}">
                         {{ numReport($monthBalances[$formattedMonth][$ba->id]['balance']) }}
                       </span>
                     </td>

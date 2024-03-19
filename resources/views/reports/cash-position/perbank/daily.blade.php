@@ -22,7 +22,7 @@
                 $status = $beginBalances[$formattedDay][$ba->id]['status'];
               @endphp
               <td data-column="bank-ending">
-                <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
+                <span class="{{ ($status === 'confirmed' || $status === 'beginning') ? '' : 'text-yellow'}}">
                   {{ numReport($beginBalances[$formattedDay][$ba->id]['balance']) }}
                 </span>
               </td>
@@ -36,7 +36,7 @@
                 $status = $depositBalances[$formattedDay][$ba->id]['status'];
               @endphp
               <td data-column="bank-ending">
-                <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
+                <span class="{{ ($status === 'confirmed' || $status === 'beginning') ? '' : 'text-yellow'}}">
                   {{ numReport($depositBalances[$formattedDay][$ba->id]['balance']) }}
                 </span>
               </td>
@@ -50,7 +50,7 @@
                 $status = $withdrawalBalances[$formattedDay][$ba->id]['status'];
               @endphp
               <td data-column="bank-ending">
-                <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
+                <span class="{{ ($status === 'confirmed' || $status === 'beginning') ? '' : 'text-yellow'}}">
                   {{ numReport($withdrawalBalances[$formattedDay][$ba->id]['balance']) }}
                 </span>
               </td>
@@ -64,7 +64,7 @@
                 $status = $dayBalances[$formattedDay][$ba->id]['status'];
               @endphp
               <td class="total" data-column="bank-ending">
-                <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
+                <span class="{{ ($status === 'confirmed' || $status === 'beginning') ? '' : 'text-yellow'}}">
                   {{ numReport($dayBalances[$formattedDay][$ba->id]['balance']) }}
                 </span>
               </td>

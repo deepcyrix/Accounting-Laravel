@@ -20,7 +20,7 @@
           $status = $beginBalances[$formattedDay]['status'];
         @endphp
         <td data-column="bank-ending">
-          <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
+          <span class="{{ ($status === 'confirmed' || $status === 'beginning') ? '' : 'text-yellow'}}">
             {{ numReport($beginBalances[$formattedDay]['balance']) }}
           </span>
         </td>
@@ -34,7 +34,7 @@
           $status = $withdrawalBalances[$formattedDay]['status'];
         @endphp
         <td data-column="bank-ending">
-          <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
+          <span class="{{ ($status === 'confirmed' || $status === 'beginning') ? '' : 'text-yellow'}}">
             {{ numReport($withdrawalBalances[$formattedDay]['balance']) }}
           </span>
         </td>
@@ -48,7 +48,7 @@
           $status = $depositBalances[$formattedDay]['status'];
         @endphp
         <td data-column="bank-ending">
-          <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
+          <span class="{{ ($status === 'confirmed' || $status === 'beginning') ? '' : 'text-yellow'}}">
             {{ numReport($depositBalances[$formattedDay]['balance']) }}
           </span>
         </td>
@@ -62,7 +62,7 @@
           $status = $dayBalances[$formattedDay]['status'];
         @endphp
         <td class="total" data-column="bank-ending">
-          <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
+          <span class="{{ ($status === 'confirmed' || $status === 'beginning') ? '' : 'text-yellow'}}">
             {{ numReport($dayBalances[$formattedDay]['balance']) }}
           </span>
         </td>

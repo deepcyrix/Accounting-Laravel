@@ -32,7 +32,7 @@
             $status = $monthBalances[$formattedMonthEnd][$ba->id]['status'];
           @endphp
           <td data-column="bank-ending">
-            <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
+            <span class="{{ ($status === 'confirmed' || $status === 'beginning') ? '' : 'text-yellow'}}">
               {{ numReport($monthBalances[$formattedMonthEnd][$ba->id]['balance']) }}
             </span>
           </td>
@@ -48,8 +48,11 @@
         <td class="total fw-normal" data-column="bank-ending">
           @php
             $formattedMonthEnd = $month->copy()->endOfMonth()->format('Y-m-d');
+            $status = $monthBalances[$formattedMonthEnd][$ba->id]['status'];
           @endphp
-          {{ numReport($totalBalances[$formattedMonthEnd]) ?? '-' }}
+          <span class="{{ ($status === 'confirmed' || $status === 'beginning') ? '' : 'text-yellow'}}">
+            {{ numReport($totalBalances[$formattedMonthEnd]) }}
+          </span>
         </td>
       @endforeach
     </tr>
