@@ -28,7 +28,7 @@
               $status = $dayBalances[$formattedDay][$ba->id]['status'];
             @endphp
             <td data-column="bank-ending">
-              <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
+              <span class="{{ ($status === 'confirmed' || $status === 'beginning') ? '' : 'text-yellow'}}">
                 {{ numReport($dayBalances[$formattedDay][$ba->id]['balance']) }}
               </span>
             </td>
@@ -41,10 +41,13 @@
       <th class="vheader-label text-muted me-3">Total</th>
       @foreach ($dateRange as $day)
           @php
-              $formattedDay = $day->format('Y-m-d');
+            $formattedDay = $day->format('Y-m-d');
+            $status = $dayBalances[$formattedDay][$ba->id]['status'];
           @endphp
           <td class="total fw-normal" data-column="bank-ending">
-              {{ numReport($totalBalances[$formattedDay]) ?? '-' }}
+              <span class="{{ ($status === 'confirmed' || $status === 'beginning') ? '' : 'text-yellow'}}">
+                {{ numReport($totalBalances[$formattedDay]) }}
+              </span>
           </td>
       @endforeach
     </tr>

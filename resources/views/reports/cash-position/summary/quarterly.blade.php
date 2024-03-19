@@ -35,7 +35,7 @@
             $status = $quarterBalances[$formattedQuarterEnd][$ba->id]['status'];
           @endphp
           <td data-column="bank-ending">
-            <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
+            <span class="{{ ($status === 'confirmed' || $status === 'beginning') ? '' : 'text-yellow'}}">
               {{ numReport($quarterBalances[$formattedQuarterEnd][$ba->id]['balance']) }}
             </span>
           </td>
@@ -51,8 +51,11 @@
         <td class="total" data-column="bank-ending">
           @php
             $formattedQuarterEnd = $quarter->copy()->endOfQuarter()->format('Y-m-d');
+            $status = $quarterBalances[$formattedQuarterEnd][$ba->id]['status'];
           @endphp
-          {{ numReport($totalBalances[$formattedQuarterEnd]) ?? '-' }}
+          <span class="{{ ($status === 'confirmed' || $status === 'beginning') ? '' : 'text-yellow'}}">
+            {{ numReport($totalBalances[$formattedQuarterEnd]) }}
+          </span>
         </td>
       @endforeach
     </tr>

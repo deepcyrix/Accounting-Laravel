@@ -173,11 +173,9 @@
         @endif
 
         @if($voucher->status == 'uploaded' && $voucher->paymentRequest)
-          @if($voucher->creator_id == auser()->id)
             @include('_partials.forms.approve-entry', [
               'url' => route('deep.cash-vouchers.approve', $cipher)
             ])
-          @endif
         @endif
 
         @include('_partials.multiple-uploads', [

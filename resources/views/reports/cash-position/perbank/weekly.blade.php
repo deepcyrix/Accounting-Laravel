@@ -24,7 +24,7 @@
                   $status = $beginBalances[$formattedWeek][$ba->id]['status'];
                 @endphp
                 <td data-column="bank-ending">
-                  <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
+                  <span class="{{ ($status === 'confirmed' || $status === 'beginning') ? '' : 'text-yellow'}}">
                     {{ numReport($beginBalances[$formattedWeek][$ba->id]['balance']) }}
                   </span>
                 </td>
@@ -38,7 +38,7 @@
                   $status = $depositBalances[$formattedWeek][$ba->id]['status'];
                 @endphp
                 <td data-column="bank-ending">
-                  <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
+                  <span class="{{ ($status === 'confirmed' || $status === 'beginning') ? '' : 'text-yellow'}}">
                     {{ numReport($depositBalances[$formattedWeek][$ba->id]['balance']) }}
                   </span>
                 </td>
@@ -52,7 +52,7 @@
                   $status = $withdrawalBalances[$formattedWeek][$ba->id]['status'];
                 @endphp
                 <td data-column="bank-ending">
-                  <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
+                  <span class="{{ ($status === 'confirmed' || $status === 'beginning') ? '' : 'text-yellow'}}">
                     {{ numReport($withdrawalBalances[$formattedWeek][$ba->id]['balance']) }}
                   </span>
                 </td>
@@ -66,7 +66,7 @@
                   $status = $weekBalances[$formattedWeek][$ba->id]['status'];
                 @endphp
                 <td class="total" data-column="bank-ending">
-                  <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
+                  <span class="{{ ($status === 'confirmed' || $status === 'beginning') ? '' : 'text-yellow'}}">
                     {{ numReport($weekBalances[$formattedWeek][$ba->id]['balance']) }}
                   </span>
                 </td>

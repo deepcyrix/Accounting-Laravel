@@ -184,7 +184,6 @@
 
 					<section id="rolling-cff-report" class="mt-5">
 						<h3>2. Rolling Cash Flow Forecast Surplus/(Deficit)</h3>
-
 						<div class="row justify-content-center">
 							<div class="col-auto">
 								<div class="mt-3 mb-2 text-muted"><i>All figures in PHP unless stated</i></div>
