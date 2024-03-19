@@ -26,7 +26,7 @@ class UsersTableSeeder extends Seeder
             'avatar' => null,
             'uuid' => Str::uuid(),
             'bio' => 'Test Client',
-            'password' => bcrypt('2023ClientMgrYarn?#$'),
+            'password' => bcrypt('2024Overseer~!#'),
             'type' => 'clientend',
         ])->assignRole('Manager')->markEmailAsVerified();
 
@@ -40,7 +40,7 @@ class UsersTableSeeder extends Seeder
             'avatar' => null,
             'uuid' => Str::uuid(),
             'bio' => 'Test Client',
-            'password' => bcrypt('2023ClientUserYarn?#$'),
+            'password' => bcrypt('2024Overseer~!#'),
             'type' => 'clientend',
         ])->assignRole('User')->markEmailAsVerified();
     }

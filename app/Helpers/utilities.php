@@ -9,12 +9,10 @@ use App\Models\User;
 use App\Models\Vendor;
 use Illuminate\Database\Eloquent\Model;
 
-use function PHPUnit\Framework\returnSelf;
-
 function createMoneyable($model)
 {
     $model->moneyable()->create([
-        'currency_id' => auser()->organization->currency_id,
+        'currency_id' => auser()->organization?->currency_id ?? 111, //default to Peso
     ]);
 }
 
