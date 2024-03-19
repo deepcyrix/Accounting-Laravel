@@ -106,8 +106,9 @@ class BaseLiquidationController extends Controller
             $strFile = 'lq_item_group.' . $i . '.lq_attachment';
             if ($request->has($strFile)) {
                 if ($request->hasFile($strFile)) {
-                    foreach ($lq->attachments()->whereType('sf') as $lqsf) {
+                    foreach ($lq->attachments()->whereType('sf')->get() as $lqsf) {
                         if ($lqsf && sftpFileExists($lqsf->attachment)) {
+                            $lqsf->delete();
                             deleteSftpFile($lqsf->attachment);
                         }
                     }
@@ -128,6 +129,10 @@ class BaseLiquidationController extends Controller
                     $lq->attachments()->save($media);
                 }
             }
+        }
+        if($advanceEntry->variance_value == 0){
+            $advanceEntry->status = 'liquidated';
+            $advanceEntry->save();
         }
         tracelog($advanceEntry, 'attached with liquidations');
         Notification::send($advanceEntry->creator, new StatusChangedNotification($advanceEntry));
