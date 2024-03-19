@@ -338,7 +338,7 @@ class BudgetAllocationController extends Controller
     public function submit($cipher)
     {
         $ba = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
-        if ($ba && $ba->creator_id == auser()->id) {
+        if ($ba) {
             $ba->status = 'submitted';
             $ba->submitted_date = date('Y-m-d H:i:s');
             $ba->save();
@@ -361,7 +361,7 @@ class BudgetAllocationController extends Controller
         try {
             $ba = $this->moduleClass::whereCode(decrypt($cipher))
                 ->lockForUpdate()->firstOrFail();
-            if ($ba && $ba->creator_id == auser()->id) {
+            if ($ba) {
                 $ba->status = 'processed';
                 $ba->processed_date = date('Y-m-d H:i:s');
 
@@ -408,7 +408,7 @@ class BudgetAllocationController extends Controller
     public function approve($cipher)
     {
         $ba = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
-        if ($ba && $ba->creator_id == auser()->id) {
+        if ($ba) {
             $ba->status = 'approved';
             $ba->approved_date = date('Y-m-d H:i:s');
             $ba->save();

@@ -322,17 +322,15 @@
         @endif
 
         @if($advanceEntry->status == 'uploaded')
-          @if($advanceEntry->creator_id == auser()->id)
-            @if($advanceEntry->paymentRequest && $advanceEntry->paymentRequest->status == 'Closed')
-            <div class="card border-0 mb-3">
-              <div class="card-body row m-1">
-                <div class="d-grid gap-2">
-                  <a id="attach-liquidation-link" href="{{ route('deep.cash-advances.liquidize', $cipher) }}" class="btn btn-outline-primary mb-1"><i class="ti ti-layout-grid-add icon"></i> <span>{{ $advanceEntry->status == 'liquidated'? 'Edit':'Attach' }} Liquidation</span>
-                  </a>
-                </div>
+          @if($advanceEntry->paymentRequest && $advanceEntry->paymentRequest->status == 'Closed')
+          <div class="card border-0 mb-3">
+            <div class="card-body row m-1">
+              <div class="d-grid gap-2">
+                <a id="attach-liquidation-link" href="{{ route('deep.cash-advances.liquidize', $cipher) }}" class="btn btn-outline-primary mb-1"><i class="ti ti-layout-grid-add icon"></i> <span>{{ $advanceEntry->status == 'liquidated'? 'Edit':'Attach' }} Liquidation</span>
+                </a>
               </div>
             </div>
-            @endif
+          </div>
           @endif
         @endif
 

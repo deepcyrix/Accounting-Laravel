@@ -83,10 +83,10 @@
             {{ date('M d, Y', strtotime($advanceEntry->request_date)) }}
           </td>
           <td>
-            {{ $advanceEntry->paymentRequest? $advanceEntry->paymentRequest->project?->name:'-' }}
+            {{ $advanceEntry->paymentRequest->project?->name:'-' }}
           </td>
           <td class="text-center">{{ date('M j, Y h:m A', strtotime($advanceEntry->created_at)) }}</td>
-          <td class="text-center">{{ $advanceEntry->creator_id == auser()->id? 'You': $advanceEntry->creator->full_name }}</td>
+          <td class="text-center">{{ $advanceEntry->creator?->full_name }}</td>
           <td class="text-end">
             @if(!$advanceEntry->deleted_at)
               <span class="text-nowrap">

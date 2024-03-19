@@ -703,7 +703,7 @@ class PaymentRequestController extends Controller
     public function submit($cipher)
     {
         $pr = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
-        if ($pr && $pr->creator_id == auser()->id) {
+        if ($pr) {
             $status = new StatusFlag([
                 'name' => 'For Printing',
                 'remarks' => "$this->ucModuleSingle form saved for printing",
@@ -729,7 +729,7 @@ class PaymentRequestController extends Controller
         try {
             $pr = $this->moduleClass::whereCode(decrypt($cipher))
                 ->lockForUpdate()->firstOrFail();
-            if ($pr && $pr->creator_id == auser()->id) {
+            if ($pr) {
                 $uuid = Str::uuid();
                 if (request()->hasFile('entity_upload_file')) {
                     $prff = $pr->attachments()->whereType('ff')->first();
@@ -784,7 +784,7 @@ class PaymentRequestController extends Controller
         try {
             $pr = $this->moduleClass::whereCode(decrypt($cipher))
                 ->lockForUpdate()->firstOrFail();
-            if ($pr && $pr->creator_id == auser()->id) {
+            if ($pr) {
                 $uuid = Str::uuid();
                 if (request()->hasFile('entity_upload_file')) {
                     $prff = $pr->getWtFile();
@@ -839,7 +839,7 @@ class PaymentRequestController extends Controller
         try {
             $pr = $this->moduleClass::whereCode(decrypt($cipher))
                 ->lockForUpdate()->firstOrFail();
-            if ($pr && $pr->creator_id == auser()->id) {
+            if ($pr) {
                 $uuid = Str::uuid();
                 if (request()->hasFile('entity_upload_file')) {
                     $prff = $pr->getEwtFile();
