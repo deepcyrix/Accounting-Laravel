@@ -106,8 +106,9 @@ class BaseLiquidationController extends Controller
             $strFile = 'lq_item_group.' . $i . '.lq_attachment';
             if ($request->has($strFile)) {
                 if ($request->hasFile($strFile)) {
-                    foreach ($lq->attachments()->whereType('sf') as $lqsf) {
+                    foreach ($lq->attachments()->whereType('sf')->get() as $lqsf) {
                         if ($lqsf && sftpFileExists($lqsf->attachment)) {
+                            $lqsf->delete();
                             deleteSftpFile($lqsf->attachment);
                         }
                     }

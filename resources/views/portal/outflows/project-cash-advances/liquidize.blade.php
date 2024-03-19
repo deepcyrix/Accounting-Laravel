@@ -590,13 +590,14 @@
     $(".lqitem-repeater").repeater({
       isFirstItemUndeletable: false,
       show: function () {
-        $(this).find(".lq_budget_amt").val('0.00');
+        $(this).find(".lq_budget_amtx").val('0.00');
         $(this).slideDown();
       },
       hide: function(deleteElement) {
         document.getElementById('repeater-delete').addEventListener('click', function(){
           deleteElement();
-          $(".lq_actual_amt").trigger("change");
+          $(".lq_budget_amtx").trigger("change");
+          $(".lq_actual_amtx").trigger("change");
         })
       }
     });
