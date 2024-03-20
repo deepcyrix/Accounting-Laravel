@@ -45,11 +45,20 @@ class CashVoucherStoreRequest extends FormRequest
     public function messages()
     {
         $messages = [
+            'prid.exists' => 'Payment Request does not exists.',
+            'request_date.required' => 'Request Date is required.',
+            'request_date.date' => 'Request Date invalid format. (MM/DD/YYYY)',
             'vendor_id.required' => 'Payee field is required.',
+            'vendor_id.exists' => 'Payee field does not exists.',
+            'address.required' => 'Address has reach maximum characters.',
             'total_amt.required' => 'Total Amount field is required.',
             'total_amt.regex' => 'Received payment format is not valid',
             'receiver.required' => 'Receiver is required.',
+            'receiver.max' => 'Receiver has reach maximum characters.',
+            'tax_code_id.exists' => 'Tax Code does not exists.',
 
+            'cv_item_group.required' => 'At least 1 breakdown item is required.',
+            'cv_item_group.min' => 'At least 1 breakdown item is required.',
             'cv_item_group.*.particular_item.required' => 'All particular item field must be filled',
             'cv_item_group.*.particular_amt.required' => 'All particular amount field must be filled',
             'cv_item_group.*.particular_amt.regex' => 'Particular amount field is invalid. (use XX.XX format)',

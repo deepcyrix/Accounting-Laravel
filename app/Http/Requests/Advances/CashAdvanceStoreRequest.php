@@ -45,12 +45,19 @@ class CashAdvanceStoreRequest extends FormRequest
     {
         $messages = [
             'purpose.required' => 'Purpose field is required.',
+            'purpose.max' => 'Purpose has reached maximum characters.',
+            'purpose.string' => 'Purpose field must be string.',
             'budget_amt.required' => 'Budget Amount field is required.',
             'budget_amt.regex' => 'Budget Amount invalid format. (use XX.XX format)',
             'requestor.required' => 'Requestor is required.',
-            'lq_item_group.*.lq_budget_amt.required_if' => 'Atleast 1 Budget Amount is required if liquidation form added.',
-            'lq_item_group.*.lq_budget_item.required_if' => 'Atleast 1 Budget Item is required.',
-            'lq_item_group.*.lq_purpose.required_if' => 'Atleast 1 Budget Item Purpose is required.',
+            'requestor.max' => 'Requestor has reached maximum characters.',
+            'requestor.string' => 'Requestor must be string.',
+            'request_date.required' => "Request Date is requried.",
+            'request_date.date' => "Request Date invalid format. (MM/DD/YYYY)",
+            'lq_item_group.required_if' => "At least 1 item breakdown is required",
+            'lq_item_group.*.lq_budget_amt.required_if' => 'At least 1 Budget Amount is required if liquidation form added.',
+            'lq_item_group.*.lq_budget_item.required_if' => 'At least 1 Budget Item is required.',
+            'lq_item_group.*.lq_purpose.required_if' => 'At least 1 Budget Item Purpose is required.',
             'lq_item_group.*.lq_budget_amt.regex' => 'Balance invalid format. (use XX.XX format)',
         ];
         $messages = array_merge($messages, getSignatoryMessages());

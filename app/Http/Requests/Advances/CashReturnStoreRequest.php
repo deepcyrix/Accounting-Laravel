@@ -38,7 +38,12 @@ class CashReturnStoreRequest extends FormRequest
     {
         $messages = [
             'cacode.required' => 'Cash Advance entry is required',
+            'cash_returned.required' => 'Cash return is required',
             'cash_returned.regex' => 'Cash return invalid format. (use XX.XX format)',
+            'receiver.required' => 'Receiver is required.',
+            'receiver.string' => 'Receiver must be string.',
+            'returned_date.required' => 'Return Date is required',
+            'returned_date.date' => 'Return Date invalid format. (MM/DD/YYYY)'
         ];
 
         return $messages;

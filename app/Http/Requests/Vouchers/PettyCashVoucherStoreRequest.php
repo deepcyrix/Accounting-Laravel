@@ -43,6 +43,18 @@ class PettyCashVoucherStoreRequest extends FormRequest
     public function messages()
     {
         $messages = [
+            'prid.exists' => 'Payment Request does not exists.',
+            'request_date.required' => 'Request Date is required.',
+            'request_date.date' => 'Request Date invalid format. (MM/DD/YYYY)',
+            'vendor_id.requried' => 'Payee is required.',
+            'vendor_id.exists' => 'Payee does not exists.',
+            'payor.required' => 'Payor is required',
+            'payor.max' => 'Payor has reached the maximum character.',
+            'total_amt.required' => 'Total Amount is required',
+            'total_amt.regex' => 'Total Amount invalid format. (use XX.XX format)',
+
+            'cv_item_group.required' => 'At least 1 breakdown item is required.',
+            'cv_item_group.min' => 'At least 1 breakdown item is required.',
             'cv_item_group.*.particular_item.required' => 'One of the particular item field is required',
             'cv_item_group.*.particular_item.string' => 'One of the particular item field must be a string',
             'cv_item_group.*.particular_amt.required' => 'One of the particular amount field is required',

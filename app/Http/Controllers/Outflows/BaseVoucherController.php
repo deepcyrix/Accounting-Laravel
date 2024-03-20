@@ -119,7 +119,7 @@ class BaseVoucherController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate((new $this->moduleRequestClass())->rules());
+        $request->validate((new $this->moduleRequestClass())->rules(),(new $this->moduleRequestClass())->messages());
         $this->authorize('create', $this->moduleClass);
         DB::beginTransaction();
         try {
@@ -265,7 +265,7 @@ class BaseVoucherController extends Controller
 
     public function update(Request $request, $cipher)
     {
-        $request->validate((new $this->moduleRequestClass())->rules());
+        $request->validate((new $this->moduleRequestClass())->rules(),(new $this->moduleRequestClass())->messages());
         DB::beginTransaction();
         try {
             $organization = $this->getOrganization();
