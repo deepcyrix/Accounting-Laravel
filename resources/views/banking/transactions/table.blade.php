@@ -24,6 +24,14 @@
       </tr>
     </thead>
     <tbody id="entitybody">
+      <tr>
+        <td>
+          <input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="0">
+        </td>
+        <td colspan="5"><span class="text-primary font-bold">Beginning Balance: </span></td>
+        <td class="text-end">{{ numReport($bankAcct->balances()->beginning()->first()?->balance) }}</td>
+        <td colspan="7"></td>
+      </tr>
       @forelse ($transactions as $date => $items)
         <td colspan="16" style="background-color: rgb(217, 231, 243); left: 0px; position: sticky;" class="dtfc-fixed-left">
           <div class="d-flex fw-bolder">

@@ -73,7 +73,7 @@ class FundTransactionController extends Controller
                 $q->whereBetween('date', [$startDate, $endDate]);
             })
             ->search($search)
-            ->orderBy('date', 'desc')
+            ->orderBy('date', 'asc')
             ->orderBy('level', 'desc')
             ->paginate($perPage)
             ->withQueryString();

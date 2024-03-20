@@ -42,46 +42,24 @@
         <th style="background: #fff; color: #206bc4;">Source <br/ >Docs</th>
         <th style="background: #fff; color: #206bc4;">@sortablelink('vat_input', 'VAT Input')</th>
         <th style="background: #fff; color: #206bc4;">@sortablelink('vat_output', 'VAT Output')</th>
-        {{-- <th style="background: #fff; color: #206bc4;">Tags</th> --}}
         <th style="background: #fff; color: #206bc4;">@sortablelink('created_at', 'Created At')</th>
         <th style="background: #fff; color: #206bc4;">Created By</th>
         <th style="background: #fff; color: #206bc4;" class="text-end">Actions</th>
       </tr>
     </thead>
     <tbody id="entitybody">
+      <tr>
+        <td>
+          <input type="checkbox" class="dt-checkboxes form-check-input my-0" style="margin-right: 12px" value="0">
+          <span class="text-primary font-bold">Beginning Balance: </span>
+        </td>
+        <td></td>
+        <td colspan="3"></td>
+        <td class="text-end">{{ numReport($fundAcct->balances()->beginning()->first()?->balance) }}</td>
+        <td colspan="9"></td>
+      </tr>
       @forelse ($fundTransactions as $date => $items)
       <tr>
-        {{-- <td colspan="15" style="background-color:#d9e7f3">
-          <div class="d-flex">
-            <div class="font-weight-bold ">{{ $date }}</div>
-            @if($items->first()->hasFundStatement())
-            <a href="{{ route(userside().'.media-files.retrieve', $items->first()->hasFundStatementFile()->uuid) }}" id="view-bs" target="_blank" class="ms-auto">
-              <i class="ti ti-file-invoice"></i>  View fund Statement
-            </a>
-            @else
-            <label id="upload-bs" class="ms-auto">
-              <input id="input-upload-bs" type="file" style="display:none" />
-              <a data-id="{{ $items->first()->fund_account_id }}" data-group="{{ $date }}" data-bs-toggle="modal" href="#uploadFile" role="button" class="disabled-tbl-action" id="uploadfund">
-                <i class="ti ti-upload"></i>  Upload Fund Statement
-              </a>
-            </label>
-            @endif
-
-            @if($items->first()->confirmedBeb())
-            <div class="mx-3">
-              <a href="#" data-beb_date="{{ $items->first()->formattedDate }}" id="unconfirmed-beb" target="_blank" class="text-green" data-bs-toggle="modal" data-bs-target="#modal-unconfirm-beb">
-                <i class="ti ti-circle-check"></i>  Confirmed BEB
-              </a>
-            </div>
-            @else
-            <div class="mx-3">
-              <a data-beb_date="{{ $items->first()->formattedDate }}" id="confirm-beb" class="text-yellow" data-bs-toggle="modal" data-bs-target="#modal-confirm-beb">
-                <i class="ti ti-circle-dashed"></i>  Confirm BEB
-              </a>
-            </div>
-            @endif
-          </div>
-        </td> --}}
         @foreach ($items as $item)
           <tr>
             <td>
