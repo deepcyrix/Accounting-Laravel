@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Rules\AllocationItemJsonRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 class AllocationUpdateRequest extends FormRequest
@@ -27,6 +28,7 @@ class AllocationUpdateRequest extends FormRequest
             'status' => 'required|in:draft,active',
             'purpose' => 'required|string',
             'requestor' => 'required|string',
+            'so_lines' => ['required','json', new AllocationItemJsonRule],
             'total_amt_breakdown_inp' => 'required|regex:/^\d+(\.\d{1,2})?$/',
             'request_date' => 'required|date',
             'vendor_id' => 'required|exists:vendors,id|different:id',

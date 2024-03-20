@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Rules\AllocationItemJsonRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 class AllocationStoreRequest extends FormRequest
@@ -30,7 +31,7 @@ class AllocationStoreRequest extends FormRequest
             'requestor' => 'required|string',
             'status' => 'required|in:draft,active',
 
-            'so_lines' => 'required|json',
+            'so_lines' => ['required','json', new AllocationItemJsonRule],
             'total_amt_breakdown_inp' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/',
 
             'frequency' => 'required|string|in:onetime,daily,weekly,monthly,quarterly,yearly',

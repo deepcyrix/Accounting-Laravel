@@ -42,11 +42,18 @@ class FundTransactionStoreRequest extends FormRequest
     public function messages()
     {
         return [
+            'desc.required' => 'Description is required.',
+            'desc.max' => 'Description has reach the maximum characters.',
+            'withdrawal.required_if' => 'Withdrawal field is required',
             'withdrawal.regex' => 'Withdrawal invalid format. (use XX.XX format)',
             'deposit.regex' => 'Deposit invalid format. (use XX.XX format)',
+            'deposit.required_if' => 'Deposit field is required',
             'vat_output.regex' => 'Withdrawal invalid format. (use XX.XX format)',
             'vat_input.regex' => 'Withdrawal invalid format. (use XX.XX format)',
             'balance.regex' => 'Withdrawal invalid format. (use XX.XX format)',
+            'remarks.max' => 'Remarks has reach the maximum characters.',
+            'bank_account_id.required' => 'Bank account is required.',
+            'bank_account_id.exists' => 'Bank account does not exists.'
         ];
     }
 }
