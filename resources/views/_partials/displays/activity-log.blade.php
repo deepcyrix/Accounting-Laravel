@@ -26,6 +26,10 @@
                     {{ $activity->created_at?->diffForHumans() }}
                     <p class="text-muted mt-1">
                       {{ $entity }} has been {{ $activity->description }} by <strong>{{ $activity->causer_id? $activity->causer->full_name:'system' }}</strong>
+                      @if(!empty($activity->properties['approval_id']))
+                        <br>
+                        Approval ID: <strong>{{ $activity->properties['approval_id'] }}</strong>
+                      @endif
                     </p>
                   </div>
                 </div>
@@ -54,6 +58,10 @@
                     {{ $activity->created_at?->diffForHumans() }}
                     <p class="text-muted mt-1">
                       {{ $entity }} has been {{ $activity->description }} by {{ $activity->causer_id? $activity->causer->full_name:'system' }}
+                      @if(!empty($activity->properties['approval_id']))
+                        <br>
+                        Approval ID: <strong>{{ $activity->properties['approval_id'] }}</strong>
+                      @endif
                     </p>
                   </div>
                 </div>
@@ -84,6 +92,10 @@
                     {{ $activity->created_at?->diffForHumans() }}
                     <p class="text-muted mt-1">
                       {{ $entity }} has been {{ $activity->description }} by {{ $activity->causer_id? $activity->causer->full_name:'system' }}
+                      @if(!empty($activity->properties['approval_id']))
+                        <br>
+                        Approval ID: <strong>{{ $activity->properties['approval_id'] }}</strong>
+                      @endif
                     </p>
                   </div>
                 </div>

@@ -2,6 +2,8 @@
 
 //Description: Helper functions in relation to date and time manipulation
 use Carbon\Carbon;
+use Spatie\Activitylog\Models\Activity;
+use App\Models\User;
 
 /**
  * Parses the provided date string using Carbon library or defaults to the current date if no date is given.
@@ -674,34 +676,45 @@ function generateDateRange($startDate, $endDate)
 /**
  * @param \Illuminate\Database\Eloquent\Model|mixed $model
  * @param string $log (format: 'start with verb past tense')
- * @param array|null $group
+ * @param boolean|false $approval
  * @param mixed|null $event
  * @return array
  */
-function tracelog($model, $log, $group = null, $event = null)
+function tracelog($model, $log, $approval = 0, $event = null)
 {
     $inflows = ['sales_orders', 'invoices', 'acknowledgement_receipts', 'other_inflows'];
     $outflows = ['cash_advances', 'project_cash_advances', 'payment_requests', 'cash_vouchers', 'petty_cash_vouchers', 'check_vouchers', 'telex_vouchers', 'budget_allocations'];
     $funds = ['custodians', 'fund_accounts', 'fund_balances', 'fund_transactions'];
     $banks = ['bank_accounts', 'bank_balances', 'bank_statements', 'bank_transactions'];
     $databases = ['projects', 'vendors', 'customers'];
-    $userId = auser() ? auser()->id : null;
-    $orgId = auser() ? auser()->active_organization_id : null;
+    $user = auser();
+    $userId = $user?->id ?? null;
+    $orgId = $user?->active_organization_id ?? null;
 
-    if ($group === null) {
-        $table = $model->getTable();
-        if (in_array($table, $inflows)) {
-            $group = 'inflows';
-        } elseif (in_array($table, $outflows)) {
-            $group = 'outflows';
-        } elseif (in_array($table, $funds)) {
-            $group = 'funds';
-        } elseif (in_array($table, $banks)) {
-            $group = 'banks';
-        } elseif (in_array($table, $databases)) {
-            $group = 'databases';
-        } else {
-            $group = 'others';
+    $table = $model->getTable();
+    $group = 'others';
+    $groups = [
+        'inflows' => $inflows,
+        'outflows' => $outflows,
+        'funds' => $funds,
+        'banks' => $banks,
+        'databases' => $databases
+    ];
+    foreach ($groups as $groupName => $tables) {
+        if (in_array($table, $tables)) {
+            $group = $groupName;
+            break;
+        }
+    }
+
+    $approvalId = null;
+    if($approval){
+        if($user) {
+            $prefix = substr($user->first_name, 0, 1) .
+                substr($user->last_name, 0, 3) .
+                str_pad($user->id, 3, '0', STR_PAD_LEFT);
+            $count = approvalCount($user->id);
+            $approvalId = strtoupper($prefix) . '-' . str_pad($count, 4, '0', STR_PAD_LEFT);
         }
     }
 
@@ -709,10 +722,24 @@ function tracelog($model, $log, $group = null, $event = null)
         ->performedOn($model)
         ->useLog($model->getTable())
         ->causedBy($userId)
-        ->withProperties(['organization_id' => $orgId, 'group' => $group])
+        ->withProperties([
+            'organization_id' => $orgId,
+            'group' => $group,
+            'approval_id' => $approvalId
+        ])
         ->log($log);
 
     if ($event) {
         $activity->event($event);
     }
+}
+
+function approvalCount($userId)
+{
+    $activitiesCnt = Activity::where('causer_type', User::class)
+        ->where('causer_id', $userId)
+        ->whereNotNull('properties->approval_id')
+        ->count() + 1;
+
+    return max($activitiesCnt, 1);
 }
