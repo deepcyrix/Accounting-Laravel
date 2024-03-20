@@ -92,7 +92,7 @@ class FortifyServiceProvider extends ServiceProvider
 
             if ($user &&
                 Hash::check($request->password, $user->password)) {
-                tracelog($user, 'This user has logged in', 'logged');
+                tracelog($user, 'This user has logged in');
 
                 return $user;
             }

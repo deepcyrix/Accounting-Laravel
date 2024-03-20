@@ -758,7 +758,7 @@ class PaymentRequestController extends Controller
                     'name' => 'Approved/Uploaded PDF',
                 ]);
                 $pr->statusFlags()->save($status);
-                tracelog($pr, 'uploaded with form pdf');
+                tracelog($pr, 'uploaded with form pdf', 1);
                 Notification::send($pr->creator, new StatusChangedNotification($pr));
             }
 
