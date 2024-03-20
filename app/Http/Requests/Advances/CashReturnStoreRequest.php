@@ -43,7 +43,7 @@ class CashReturnStoreRequest extends FormRequest
             'receiver.required' => 'Receiver is required.',
             'receiver.string' => 'Receiver must be string.',
             'returned_date.required' => 'Return Date is required',
-            'returned_date.date' => 'Return Date invalid format. (MM/DD/YYYY)'
+            'returned_date.date' => 'Return Date invalid format. (MM/DD/YYYY)',
         ];
 
         return $messages;

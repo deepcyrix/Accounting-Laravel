@@ -60,7 +60,7 @@ class CheckVoucherStoreRequest extends FormRequest
             'check_num.required' => 'Check Number is required',
             'check_num.max' => 'Check Number has reached maximum character.',
             'check_date' => 'Check Date invalid format. (MM/DD/YYYY)',
-            
+
             'total_amt.required' => 'Total Amount field is required.',
             'total_amt.regex' => 'Received payment format is not valid',
             'receiver.required' => 'Receiver is required.',

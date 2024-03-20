@@ -43,7 +43,7 @@ class ReimbursementStoreRequest extends FormRequest
             'reimburser.required' => 'Reimburse by is required',
             'reimburser.string' => 'Reimburse by must be a text',
             'reimbursed_date.required' => 'Reimburse Date is required',
-            'reimbursed_date.date' => 'Reimburse Date invalid format. (MM/DD/YYYY)'
+            'reimbursed_date.date' => 'Reimburse Date invalid format. (MM/DD/YYYY)',
         ];
 
         return $messages;

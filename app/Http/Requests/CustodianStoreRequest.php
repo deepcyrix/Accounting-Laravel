@@ -34,7 +34,7 @@ class CustodianStoreRequest extends FormRequest
     public function messages()
     {
         return [
-            'name.required' => "Name field is required",
+            'name.required' => 'Name field is required',
             'name.max' => 'Name has reached maximum characters',
             'email.unique' => 'Email has already been taken.',
             'contact_num' => 'Contact Number has already been taken',

@@ -130,7 +130,7 @@ class BaseLiquidationController extends Controller
                 }
             }
         }
-        if($advanceEntry->variance_value == 0){
+        if ($advanceEntry->variance_value == 0) {
             $advanceEntry->status = 'liquidated';
             $advanceEntry->save();
         }

@@ -46,8 +46,8 @@ class CashAdvanceQuickRequest extends FormRequest
             'requestor.required' => 'Requestor is required.',
             'requestor.max' => 'Requestor has reached maximum characters.',
             'requestor.string' => 'Requestor must be string.',
-            'request_date.required' => "Request Date is requried.",
-            'request_date.date' => "Request Date invalid format. (MM/DD/YYYY)",
+            'request_date.required' => 'Request Date is requried.',
+            'request_date.date' => 'Request Date invalid format. (MM/DD/YYYY)',
         ];
         $messages = array_merge($messages, getSignatoryMessages());
 

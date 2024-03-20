@@ -52,7 +52,7 @@ class BankTransactionUpdateRequest extends FormRequest
             'balance.regex' => 'Balance invalid format. (use XX.XX format)',
             'remarks.max' => 'Remarks has reach the maximum characters.',
             'bank_account_id.required' => 'Bank account is required.',
-            'bank_account_id.exists' => 'Bank account does not exists.'
+            'bank_account_id.exists' => 'Bank account does not exists.',
         ];
     }
 }

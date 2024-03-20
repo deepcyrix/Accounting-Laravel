@@ -336,21 +336,21 @@ class PaymentRequestController extends Controller
                 'For Printing' => 'For Approval',
                 'Uploaded PDF' => 'Uploaded PDF',
                 'Approved' => 'Approved',
-                'Closed' => 'Closed'
+                'Closed' => 'Closed',
             ];
 
             foreach ($statuses as $status => $display) {
                 $steps[] = [
                     'status' => $status,
                     'date' => humanify($pr->getStatus($status)?->created_at),
-                    'display' => $display
+                    'display' => $display,
                 ];
             }
 
             if (auser()->type == 'deepend') {
                 $additionalSteps = [
                     ['status' => 'Document Reviewed', 'display' => 'Doc reviewed'],
-                    ['status' => 'EWT File Uploaded', 'display' => 'With EWT File']
+                    ['status' => 'EWT File Uploaded', 'display' => 'With EWT File'],
                 ];
 
                 foreach ($additionalSteps as $step) {

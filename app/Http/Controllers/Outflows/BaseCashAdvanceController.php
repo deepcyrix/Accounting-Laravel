@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Outflows;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Advances\CashAdvanceStoreRequest;
 use App\Http\Requests\Advances\CashAdvanceQuickRequest;
 use App\Http\Requests\Advances\ProjectCashAdvanceQuickRequest;
 use App\Http\Requests\BulkActionsRequest;
@@ -155,7 +154,7 @@ class BaseCashAdvanceController extends Controller
 
     public function quickStore(Request $request)
     {
-        $request->validate((new $this->quickRequestClass())->rules(),(new $this->moduleRequestClass())->messages());
+        $request->validate((new $this->quickRequestClass())->rules(), (new $this->moduleRequestClass())->messages());
         $this->authorize('create', $this->moduleClass);
         DB::beginTransaction();
         try {
@@ -204,7 +203,7 @@ class BaseCashAdvanceController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate((new $this->moduleRequestClass())->rules(),(new $this->moduleRequestClass())->messages());
+        $request->validate((new $this->moduleRequestClass())->rules(), (new $this->moduleRequestClass())->messages());
         $this->authorize('create', $this->moduleClass);
         DB::beginTransaction();
         try {
@@ -345,7 +344,7 @@ class BaseCashAdvanceController extends Controller
 
     public function update(Request $request, $cipher)
     {
-        $request->validate((new $this->moduleRequestClass())->rules(),(new $this->moduleRequestClass())->messages());
+        $request->validate((new $this->moduleRequestClass())->rules(), (new $this->moduleRequestClass())->messages());
         DB::beginTransaction();
         try {
             $organization = $this->getOrganization();

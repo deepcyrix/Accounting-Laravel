@@ -6,7 +6,7 @@ use Illuminate\Contracts\Validation\InvokableRule;
 use Illuminate\Contracts\Validation\Rule;
 use Illuminate\Support\Facades\Validator;
 
-class AllocationItemJsonRule implements Rule,InvokableRule
+class AllocationItemJsonRule implements Rule, InvokableRule
 {
     public function __invoke($attribute, $value, $fail)
     {
@@ -23,10 +23,8 @@ class AllocationItemJsonRule implements Rule,InvokableRule
             $validator = Validator::make($data, [
                 'budget_item' => 'required',
                 'budget_amt' => 'required',
-            ],$messages);
+            ], $messages);
 
-            
-            
             $validator->validate();
 
             if ($validator->fails()) {

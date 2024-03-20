@@ -1,9 +1,9 @@
 <?php
 
 //Description: Helper functions in relation to date and time manipulation
+use App\Models\User;
 use Carbon\Carbon;
 use Spatie\Activitylog\Models\Activity;
-use App\Models\User;
 
 /**
  * Parses the provided date string using Carbon library or defaults to the current date if no date is given.
@@ -676,7 +676,7 @@ function generateDateRange($startDate, $endDate)
 /**
  * @param \Illuminate\Database\Eloquent\Model|mixed $model
  * @param string $log (format: 'start with verb past tense')
- * @param boolean|false $approval
+ * @param bool|false $approval
  * @param mixed|null $event
  * @return array
  */
@@ -698,7 +698,7 @@ function tracelog($model, $log, $approval = 0, $event = null)
         'outflows' => $outflows,
         'funds' => $funds,
         'banks' => $banks,
-        'databases' => $databases
+        'databases' => $databases,
     ];
     foreach ($groups as $groupName => $tables) {
         if (in_array($table, $tables)) {
@@ -708,8 +708,8 @@ function tracelog($model, $log, $approval = 0, $event = null)
     }
 
     $approvalId = null;
-    if($approval){
-        if($user) {
+    if ($approval) {
+        if ($user) {
             $prefix = substr($user->first_name, 0, 1) .
                 substr($user->last_name, 0, 3) .
                 str_pad($user->id, 3, '0', STR_PAD_LEFT);
@@ -725,7 +725,7 @@ function tracelog($model, $log, $approval = 0, $event = null)
         ->withProperties([
             'organization_id' => $orgId,
             'group' => $group,
-            'approval_id' => $approvalId
+            'approval_id' => $approvalId,
         ])
         ->log($log);
 
