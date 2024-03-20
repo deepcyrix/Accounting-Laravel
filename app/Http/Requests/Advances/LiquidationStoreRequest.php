@@ -51,7 +51,13 @@ class LiquidationStoreRequest extends FormRequest
     public function messages()
     {
         $messages = [
+            'ca_code.required' => 'Cash Advance Code is required',
             'ca_actual_amt.required' => 'Total Actual Amount is required.',
+            'ca_actual_amt.regex' => 'Total Actual Amount invalid format. (use XX.XX format)',
+            'ca_budget_amt.required' => 'Total Budget Amount is required.',
+            'ca_budget_amt.regex' => 'Total Budget Amount invalid format. (use XX.XX format)',
+            'lq_item_group.required' => 'At least 1 Liquidation Item is required',
+            'lq_item_group.min' => 'At least 1 Liquidation Item is required',
             'lq_item_group.*.lq_attachment.mimes' => 'The file must be a JPG, JPEG, PDF or PNG file.',
             'lq_item_group.*.lq_attachment.required' => 'The file is required',
             'lq_item_group.*.lq_id.numeric' => 'Liquidation id must be a number',

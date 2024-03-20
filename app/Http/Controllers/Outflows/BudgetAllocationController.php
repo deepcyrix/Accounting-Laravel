@@ -598,7 +598,6 @@ class BudgetAllocationController extends Controller
             $count = count($items);
             if ($count > 0) {
                 foreach ($items as $item) {
-                    $existingIds[] = $item->id;
                     $soi = AllocationItem::updateOrCreate(
                         ['id' => $item->id],
                         [
@@ -608,6 +607,7 @@ class BudgetAllocationController extends Controller
                             'organization_id' => $organization->id,
                         ]
                     );
+                    $existingIds[] = $soi->id;
                 }
                 AllocationItem::where('budget_allocation_id', $ba->id)
                     ->whereNotIn('id', $existingIds)

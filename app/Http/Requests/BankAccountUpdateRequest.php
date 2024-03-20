@@ -38,7 +38,20 @@ class BankAccountUpdateRequest extends FormRequest
     public function messages()
     {
         return [
-            'balance.regex' => 'Amount invalid format. (use XX.XX format)',
+            'bank_id.required' => 'Bank is required.',
+            'bank_id.exists' => 'Bank does not exists.',
+            'account_type_id.required' => 'Account type is required.',
+            'account_type_id.exists' => 'Account Type does not exists.',
+            'currency_id.required' => 'Currency is required',
+            'currency_id.exists' => 'Currency does not exists',
+            'account_number.required' => 'Account Number is required',
+            'account_number.min' => 'Account number is minimum of 4 entry',
+            'account_number.max' => 'Account Number has reach the maximum entry.',
+            'routing_number.required' => 'Routing Number is required',
+            'routing_number.min' => 'Routing Number is minimum of 4 entry',
+            'routing_number.max' => 'Routing Number has reach the maximum entry.',
+            'label.min' => 'Label is minimum of 3 entry',
+            'balance.regex' => 'Balance invalid format. (use XX.XX format)',
         ];
     }
 }

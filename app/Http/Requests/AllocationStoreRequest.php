@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Rules\AllocationItemJsonRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 class AllocationStoreRequest extends FormRequest
@@ -30,7 +31,7 @@ class AllocationStoreRequest extends FormRequest
             'requestor' => 'required|string',
             'status' => 'required|in:draft,active',
 
-            'so_lines' => 'required|json',
+            'so_lines' => ['required','json', new AllocationItemJsonRule],
             'total_amt_breakdown_inp' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/',
 
             'frequency' => 'required|string|in:onetime,daily,weekly,monthly,quarterly,yearly',
@@ -88,9 +89,18 @@ class AllocationStoreRequest extends FormRequest
     public function messages()
     {
         $messages = [
+            'project_id.required' => 'Project is required.',
+            'project_id.exists' => 'Project does not exists.',
+            'vendor_id.required' => 'Payee is required.',
+            'vendor_id.exists' => 'Payee does not exists.',
+            'purpose.required' => 'Purpose is required',
+            'requestor.required' => 'Requestor is required',
+            'frequency.in' => 'Frequency is invalid.',
+            'approx_date.required_if' => 'Approximate Date is required',
+            'approx_date.date' => 'Approximate Date invalid format. (MM/DD/YYYY)',
+            'processed_date.date' => 'Processed Date invalid format. (MM/DD/YYYY)',
+            'total_amt_breakdown_inp.required' => 'Total amount breakdown is required.',
             'total_amt_breakdown_inp.regex' => 'Total amount breakdown invalid format. (use XX.XX format)',
-            'signatories.*.sign_name.required_with' => 'Signatory name missing.',
-            'signatories.*.sign_position.required_with' => 'Signatory position missing.',
         ];
         $messages = array_merge($messages, getSignatoryMessages());
 

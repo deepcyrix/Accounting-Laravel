@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Rules\AllocationItemJsonRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 class AllocationUpdateRequest extends FormRequest
@@ -27,6 +28,7 @@ class AllocationUpdateRequest extends FormRequest
             'status' => 'required|in:draft,active',
             'purpose' => 'required|string',
             'requestor' => 'required|string',
+            'so_lines' => ['required','json', new AllocationItemJsonRule],
             'total_amt_breakdown_inp' => 'required|regex:/^\d+(\.\d{1,2})?$/',
             'request_date' => 'required|date',
             'vendor_id' => 'required|exists:vendors,id|different:id',
@@ -44,7 +46,17 @@ class AllocationUpdateRequest extends FormRequest
     public function messages()
     {
         $messages = [
-            'total_amt_breakdown_inp.regex' => 'Budget amount invalid format. (use XX.XX format)',
+            'project_id.required' => 'Project is required.',
+            'project_id.exists' => 'Project does not exists.',
+            'vendor_id.required' => 'Payee is required.',
+            'vendor_id.exists' => 'Payee does not exists.',
+            'purpose.required' => 'Purpose is required',
+            'requestor.required' => 'Requestor is required',
+            'frequency.in' => 'Frequency is invalid.',
+            'approx_date.required_if' => 'Approximate Date is required',
+            'approx_date.date' => 'Approximate Date invalid format. (MM/DD/YYYY)',
+            'total_amt_breakdown_inp.required' => 'Total amount breakdown is required.',
+            'total_amt_breakdown_inp.regex' => 'Total amount breakdown invalid format. (use XX.XX format)',
         ];
         $messages = array_merge($messages, getSignatoryMessages());
 

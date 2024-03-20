@@ -31,4 +31,14 @@ class CustodianUpdateRequest extends FormRequest
             'contact_num' =>  ['nullable', 'max:255', 'string', Rule::unique('custodians', 'contact_num')->ignore($this->custodian)],
         ];
     }
+
+    public function messages()
+    {
+        return [
+            'name.required' => "Name field is required",
+            'name.max' => 'Name has reached maximum characters',
+            'email.unique' => 'Email has already been taken.',
+            'contact_num' => 'Contact Number has already been taken',
+        ];
+    }
 }

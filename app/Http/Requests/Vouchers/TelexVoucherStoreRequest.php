@@ -44,11 +44,18 @@ class TelexVoucherStoreRequest extends FormRequest
     public function messages()
     {
         $messages = [
+            'prid.exists' => 'Payment Request does not exists.',
+            'request_date.required' => 'Request Date is required.',
+            'request_date.date' => 'Request Date invalid format. (MM/DD/YYYY)',
             'vendor_id.required' => 'Payee field is required.',
+            'vendor_id.exists' => 'Payee does not exists.',
             'total_amt.required' => 'Total Amount field is required.',
+            'address.required' => 'Address has reach maximum characters.',
             'approver_id.required_if' => 'Approver field is required when submitting for approval.',
             'total_amt.regex' => 'Received payment format is not valid',
+            'receiver.max' => 'Receiver has reached the maximum character.',
             'receiver.required' => 'Receiver is required.',
+            'tax_code_id.exists' => 'Tax Code does not exists.',
             'cv_item_group.*.particular_item.required' => 'All particular item field must be filled',
             'cv_item_group.*.particular_amt.required' => 'All particular amount field must be filled',
             'cv_item_group.*.particular_amt.regex' => 'Particular amount field is invalid. (use XX.XX format)',

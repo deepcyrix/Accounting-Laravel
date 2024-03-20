@@ -37,7 +37,13 @@ class ReimbursementStoreRequest extends FormRequest
     public function messages()
     {
         $messages = [
+            'cacode.required' => 'Cash Advance Code is required',
             'cash_reimbursed.regex' => 'Cash reimbursed invalid format. (use XX.XX)',
+            'cash_reimbursed.required' => 'Cash reimbursed is required.',
+            'reimburser.required' => 'Reimburse by is required',
+            'reimburser.string' => 'Reimburse by must be a text',
+            'reimbursed_date.required' => 'Reimburse Date is required',
+            'reimbursed_date.date' => 'Reimburse Date invalid format. (MM/DD/YYYY)'
         ];
 
         return $messages;
