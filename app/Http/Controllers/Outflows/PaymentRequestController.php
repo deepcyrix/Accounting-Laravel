@@ -328,26 +328,49 @@ class PaymentRequestController extends Controller
                     ->typeWide($this->kbModulePlural)->get()->sortBy('level');
             }
             $statuses = listStatuses('prf', $pr);
-            $steps = [
-                ['status' => 'Draft', 'date' => humanify($pr->getStatus('Draft')?->created_at), 'display' => 'Draft'],
-                ['status' => 'For Printing', 'date' => humanify($pr->getStatus('For Printing')?->created_at), 'display' => 'For Approval'],
-                ['status' => 'Approved/Uploaded PDF', 'date' => humanify($pr->getStatus('Approved/Uploaded PDF')?->created_at), 'display' => 'Approved'],
-                ['status' => 'Closed', 'date' => humanify($pr->getStatus('Closed')?->created_at), 'display' => 'Closed'],
+
+            //Preparing statuses for step progress display
+            $steps = [];
+            $statuses = [
+                'Draft' => 'Draft',
+                'For Printing' => 'For Approval',
+                'Uploaded PDF' => 'Uploaded PDF',
+                'Approved' => 'Approved',
+                'Closed' => 'Closed'
             ];
 
+            foreach ($statuses as $status => $display) {
+                $steps[] = [
+                    'status' => $status,
+                    'date' => humanify($pr->getStatus($status)?->created_at),
+                    'display' => $display
+                ];
+            }
+
             if (auser()->type == 'deepend') {
-                $steps[] = ['status' => 'Document Reviewed', 'date' => humanify($pr->getStatus('Document Reviewed')?->created_at), 'display' => 'Doc reviewed'];
-                $steps[] = ['status' => 'EWT File Uploaded', 'date' => humanify($pr->getStatus('EWT File Uploaded')?->created_at), 'display' => 'With EWT File'];
+                $additionalSteps = [
+                    ['status' => 'Document Reviewed', 'display' => 'Doc reviewed'],
+                    ['status' => 'EWT File Uploaded', 'display' => 'With EWT File']
+                ];
+
+                foreach ($additionalSteps as $step) {
+                    $step['date'] = humanify($pr->getStatus($step['status'])?->created_at);
+                    $steps[] = $step;
+                }
             }
 
             $activities = Activity::where('subject_type', $this->moduleClass)
                 ->where('subject_id', $pr->id)->get();
 
             $model = $pr;
-            $cashVouchers = CashVoucher::organizationWide()->whereStatus('approved')->get();
-            $checkVouchers = CheckVoucher::organizationWide()->whereStatus('approved')->get();
-            $pettyCashVouchers = PettyCashVoucher::organizationWide()->whereStatus('approved')->get();
-            $telexVouchers = TelexVoucher::organizationWide()->whereStatus('approved')->get();
+            $cashVouchers = CashVoucher::organizationWide()
+                ->whereStatus('approved')->get();
+            $checkVouchers = CheckVoucher::organizationWide()
+                ->whereStatus('approved')->get();
+            $pettyCashVouchers = PettyCashVoucher::organizationWide()
+                ->whereStatus('approved')->get();
+            $telexVouchers = TelexVoucher::organizationWide()
+                ->whereStatus('approved')->get();
 
             return view($this->getReturnPath('show', 1), compact(
                 'breadcrumbs',
@@ -755,10 +778,10 @@ class PaymentRequestController extends Controller
                 DB::commit();
 
                 $status = new StatusFlag([
-                    'name' => 'Approved/Uploaded PDF',
+                    'name' => 'Uploaded PDF',
                 ]);
                 $pr->statusFlags()->save($status);
-                tracelog($pr, 'uploaded with form pdf', 1);
+                tracelog($pr, 'uploaded with form pdf');
                 Notification::send($pr->creator, new StatusChangedNotification($pr));
             }
 
@@ -885,19 +908,38 @@ class PaymentRequestController extends Controller
 
     public function approve($cipher)
     {
+        $verb = 'approved';
         $pr = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
         if ($pr) {
             $status = new StatusFlag([
-                'name' => 'Closed',
+                'name' => ucfirst($verb),
             ]);
             $pr->statusFlags()->save($status);
-            tracelog($pr, 'approved and closed');
+            tracelog($pr, $verb, 1);
             Notification::send($pr->creator, new StatusChangedNotification($pr));
         }
 
         return redirect()
             ->route($this->getReturnPath('show'), $cipher)
-            ->withSuccess("$this->ucModuleSingle entry has been approved.");
+            ->withSuccess("$this->ucModuleSingle entry has been $verb.");
+    }
+
+    public function close($cipher)
+    {
+        $verb = 'closed';
+        $pr = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
+        if ($pr) {
+            $status = new StatusFlag([
+                'name' => ucfirst($verb),
+            ]);
+            $pr->statusFlags()->save($status);
+            tracelog($pr, $verb);
+            Notification::send($pr->creator, new StatusChangedNotification($pr));
+        }
+
+        return redirect()
+            ->route($this->getReturnPath('show'), $cipher)
+            ->withSuccess("$this->ucModuleSingle entry has been $verb.");
     }
 
     public function review(PrfReviewRequest $request, $cipher)
