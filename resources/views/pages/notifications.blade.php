@@ -125,14 +125,14 @@
                 </div>
                 <div class="tab-pane fade" id="unread-avatar1" role="tabpanel" aria-labelledby="unread-tab">
                   <div class="list-group list-group-flush list-group-hoverable unread-tabs">
-                    @forelse($unread_notifs as $notif)
-                    <div class="list-group-item list-group-item-action" id="unread-tab{{ $notif->id }}">
+                    @forelse($unread_notifs as $unread)
+                    <div class="list-group-item list-group-item-action" id="unread-tab{{ $unread->id }}">
                       <div class="row align-items-center">
                         <div class="col-auto">
                           @php
                             $bgColor = 'bg-primary';
-                            if(isset($notif->data['type'])){
-                              switch ($notif->data['type']) {
+                            if(isset($unread->data['type'])){
+                              switch ($unread->data['type']) {
                               case 'due':
                                 $bgColor = 'bg-pink';
                                 break;
@@ -164,17 +164,17 @@
                           @endif --}}
                         {{-- </div> --}}
                         <div class="col">
-                          <a href="{{$notif->data['link']}}" class="text-body text-primary fw-bold d-block">{{$notif->data['title']}}</a>
+                          <a href="{{$unread->data['link']}}" class="text-body text-primary fw-bold d-block">{{$unread->data['title']}}</a>
                           <div class="d-block text-muted mt-n1">
-                            {{$notif->data['message']}}
+                            {{$unread->data['message']}}
                           </div>
                         </div>
                         <div class="col-auto">
                           <div class="text-muted fs-5 float-end">
-                            {{ $notif->created_at?->diffForHumans() }}
+                            {{ $unread->created_at?->diffForHumans() }}
                           </div>
                           <div class=" fs-5">
-                            <a href="#" class="mark-as-read float-end" data-id="{{ $notification->id }}">Mark as read</a>
+                            <a href="#" class="mark-as-read float-end" data-id="{{ $unread->id }}">Mark as read</a>
                           </div>
                         </div>
                       </div>
