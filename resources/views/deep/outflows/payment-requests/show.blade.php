@@ -482,9 +482,9 @@
           </div>
         @endif
 
-        @if($pr->currentStatus()->name == 'Approved/Uploaded PDF' && $pr->hasApprovedVoucherFile())
+        @if($pr->currentStatus()->name == 'Approved' && $pr->hasApprovedVoucherFile())
           @include('_partials.forms.approve-entry', [
-            'url' => route('deep.payment-requests.approve', $cipher)
+            'url' => route('deep.payment-requests.close', $cipher)
           ])
         @endif
 

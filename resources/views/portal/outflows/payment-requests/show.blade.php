@@ -469,12 +469,12 @@
       </div>
     </div>
     <div class="col-md-12 col-lg-3">
-<div class="alert-container d-flex justify-content-end p-0 m-0" id="alert-con">
-    @include('_partials.error-alert')
-    @include('_partials.warning-alert')
-    @include('_partials.danger-alert')
-    @include('_partials.info-alert')
-  </div>
+    <div class="alert-container d-flex justify-content-end p-0 m-0" id="alert-con">
+      @include('_partials.error-alert')
+      @include('_partials.warning-alert')
+      @include('_partials.danger-alert')
+      @include('_partials.info-alert')
+    </div>
       <div class="col-md-6 col-lg-12">
         @if($pr->currentStatus()->name == 'Draft')
           @include('_particles.cta-draft', [
@@ -484,7 +484,7 @@
             'entry' => $pr
           ])
         @endif
-        @if($pr->currentStatus()->name == 'Approved/Uploaded PDF')
+        @if($pr->currentStatus()->name == 'Approved')
           <div class="card border-0 mb-3">
             <div class="card-body row m-1">
               <label class="form-label">For PRF Closing Requirements</label>
@@ -549,19 +549,21 @@
           </div>
         @endif
 
-        @if($pr->currentStatus()->name == 'Approved/Uploaded PDF' && $pr->hasApprovedVoucherFile())
+        @if($pr->currentStatus()->name == 'Approved' && $pr->hasApprovedVoucherFile())
           @include('_partials.forms.approve-entry', [
-            'url' => route('portal.payment-requests.approve', $cipher)
+            'url' => route('portal.payment-requests.close', $cipher)
           ])
         @endif
         @if($pr->type == 'ca')
-          @include('_particles.related-ca', [
-            'side' => 'portal',
-            'ca' => $pr->cashAdvance
-          ])
+          @if($pr->cash_advance_id)
+            @include('_particles.related-ca', [
+              'side' => 'portal',
+              'ca' => $pr->cashAdvance
+            ])
+          @endif
         @endif
         @if($pr->type == 'pca')
-          @if($pr->projectCashAdvance)
+          @if($pr->project_cash_advance_id)
             @include('_particles.related-pca', [
               'side' => 'portal',
               'pca' => $pr->projectCashAdvance
@@ -573,8 +575,6 @@
                   <div class="fs-3">Related PCA No.:</div>
                   <div class="fs-3">
                     <span>Entry Missing</span>
-                    {{-- <a id="related-prf-link" href="{{ route($side. '.project-cash-advances.show', encrypt($pca->code)) }}"><i class="ti ti-external-link me-1"></i>{{ $pca->code }}</a><br>
-                    < {{ $pca->requestor }} >: {{ $pca->purpose }} --}}
                   </div>
                 </div>
               </div>
@@ -590,7 +590,7 @@
                 'voucher' => $pr->cashVoucher
               ])
             @else
-              @if($pr->currentStatus()->name == 'Approved/Uploaded PDF')
+              @if($pr->currentStatus()->name == 'Approved')
                 @include('_partials.forms.voucher-create', [
                   'entity' => 'Cash Voucher',
                   'url' => route('portal.cash-vouchers.create'),
@@ -607,7 +607,7 @@
                 'voucher' => $pr->checkVoucher
               ])
             @else
-              @if($pr->currentStatus()->name == 'Approved/Uploaded PDF')
+              @if($pr->currentStatus()->name == 'Approved')
                 @include('_partials.forms.voucher-create', [
                   'entity' => 'Check Voucher',
                   'url' => route('portal.check-vouchers.create'),
@@ -624,7 +624,7 @@
                 'voucher' => $pr->pettyCashVoucher
               ])
             @else
-              @if($pr->currentStatus()->name == 'Approved/Uploaded PDF')
+              @if($pr->currentStatus()->name == 'Approved')
                 @include('_partials.forms.voucher-create', [
                   'entity' => 'Petty Cash Voucher',
                   'url' => route('portal.petty-cash-vouchers.create'),
@@ -641,7 +641,7 @@
                 'voucher' => $pr->telexVoucher
               ])
             @else
-              @if($pr->currentStatus()->name == 'Approved/Uploaded PDF')
+              @if($pr->currentStatus()->name == 'Approved')
                 @include('_partials.forms.voucher-create', [
                   'entity' => 'Telex Voucher',
                   'url' => route('portal.telex-vouchers.create'),
@@ -652,12 +652,12 @@
             @break
           @case('wt')
             @if($pr->currentStatus()->name == 'WT File Uploaded' && $pr->hasWtFile())
-              @include('_partials.forms.approve-entry', ['url' => route('portal.payment-requests.approve', $cipher)])
+              @include('_partials.forms.approve-entry', ['url' => route('portal.payment-requests.close', $cipher)])
             @endif
             @break
         @endswitch
 
-        @if($pr->mop == 'wt' && $pr->currentStatus()->name == 'Approved/Uploaded PDF' && !$pr->hasWtFile())
+        @if($pr->mop == 'wt' && $pr->currentStatus()->name == 'Approved' && !$pr->hasWtFile())
           @include('_partials.forms.file-upload', [
             'url' => route('portal.payment-requests.uploadwt', $cipher),
             'entity' => 'Bank/Wire Transfer Document'
@@ -668,6 +668,12 @@
           @include('_partials.forms.file-upload', [
             'url' => route('portal.payment-requests.upload', $cipher),
             'entity' => 'Payment Request'
+          ])
+        @endif
+
+        @if($pr->currentStatus()->name == 'Uploaded PDF')
+          @include('_partials.forms.approve-status', [
+            'url' => route('portal.payment-requests.approve', $cipher)
           ])
         @endif
 
