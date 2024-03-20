@@ -65,7 +65,7 @@
               @case('For Printing')
                 <span class="badge badge-outline text-yellow text-capitalize fw-normal fs-6">For Approval</span>
                 @break
-              @case('Approved/Uploaded PDF')
+              @case('Approved')
                 <span class="badge badge-outline text-lime text-capitalize fw-normal fs-6">Approved</span>
                 @break
               @case('Closed')
@@ -127,7 +127,7 @@
             @endswitch
           </td>
           <td>
-            {{ substr($item->purpose, 0, 25).'...' }}
+            {{ substr($item->purpose, 0, 30).'...' }}
           </td>
           <td>
             {{ date('M d, Y', strtotime($item->req_payment_date)) }}
