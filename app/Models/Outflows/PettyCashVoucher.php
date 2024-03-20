@@ -147,8 +147,8 @@ class PettyCashVoucher extends Model
                 $model->payment_request_id = null;
                 $model->save();
 
-                tracelog($paymentRequest, "dislinked to related petty cash voucher #$model->code");
-                tracelog($model, "dislinked to related Payment Request #$paymentRequest->code");
+                tracelog($paymentRequest, "unlinked to related petty cash voucher #$model->code");
+                tracelog($model, "unlinked to related Payment Request #$paymentRequest->code");
             }
         });
 

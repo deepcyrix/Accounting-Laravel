@@ -278,8 +278,8 @@ class PaymentRequest extends Model
                             'name' => 'Approved/Uploaded PDF',
                         ]);
                         $model->statusFlags()->save($status);
-                        tracelog($model, "dislinked to related $relationship #$relatedModel->code");
-                        tracelog($relatedModel, "dislinked to related Payment Request #$model->code");
+                        tracelog($model, "unlinked to related $relationship #$relatedModel->code");
+                        tracelog($relatedModel, "unlinked to related Payment Request #$model->code");
                     }
                 }
             }
