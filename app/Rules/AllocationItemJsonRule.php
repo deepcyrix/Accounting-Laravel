@@ -18,11 +18,14 @@ class AllocationItemJsonRule implements Rule, InvokableRule
         foreach ($datas as $data) {
             $messages = [
                 'budget_item.required' => 'The Expense item field is required.',
+                'budget_item.max' => 'The Expense item field has reached maximum character.',
                 'budget_amt.required' => 'The Expense amount field is required.',
+                'budget_amt.regex' => 'Expected Amount field invalid format. (use XX.XX format)',
+                'budget_amt.max' => 'Expected Amount field must not exceed hundred trillion digits.',
             ];
             $validator = Validator::make($data, [
-                'budget_item' => 'required',
-                'budget_amt' => 'required',
+                'budget_item' => 'required|max:255',
+                'budget_amt' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/|max:999999999999999.99',,
             ], $messages);
 
             $validator->validate();

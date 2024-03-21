@@ -23,10 +23,19 @@ class OtherItemJsonRule implements Rule, InvokableRule
             $fail('At least 1 item is required.');
         }
         foreach ($datas as $data) {
+            $messages = [
+                'inflow_item.required' => 'The Item field is required.',
+                'inflow_item.max' => 'The Item field has reached maximum character.',
+                'expected_amt.required' => 'Expected Amount field is required.',
+                'expected_amt.regex' => 'Expected Amount field invalid format. (use XX.XX format)',
+                'expected_amt.max' => 'Expected Amount field must not exceed hundred trillion digits.',
+            ];
             $validator = Validator::make($data, [
-                'inflow_item' => 'required',
-                'expected_amt' => 'required',
-            ]);
+                'inflow_item' => 'required|max:255',
+                'expected_amt' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/|max:999999999999999.99',
+            ],$messages);
+
+            $validator->validate();
 
             if ($validator->fails()) {
                 $fail('Please fill out all the fields in the Items.');

@@ -31,7 +31,7 @@ class BankAccountStoreRequest extends FormRequest
         'routing_number' => 'nullable|min:4|max:40|digits_between:9,10',
         'label' => 'nullable|min:3|max:20|string',
         'date' => 'nullable|date',
-        'balance' => 'nullable|numeric|regex:/^\d+(\.\d{1,2})?$/',
+        'balance' => 'nullable|numeric|regex:/^\d+(\.\d{1,2})?$/|max:999999999999999.99',
         ];
     }
 
@@ -52,6 +52,7 @@ class BankAccountStoreRequest extends FormRequest
             'routing_number.max' => 'Routing Number has reach the maximum entry.',
             'label.min' => 'Label is minimum of 3 entry',
             'balance.regex' => 'Balance invalid format. (use XX.XX format)',
+            'balance.max' => 'Balance must not exceed hundred trillion digits.',
         ];
     }
 }

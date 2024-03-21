@@ -31,7 +31,7 @@ class CheckVoucherStoreRequest extends FormRequest
             'check_num' => 'required|max:25|string',
             'check_date' => 'nullable|date',
             'receiver' => 'nullable|max:255|string',
-            'total_amt' => 'required|regex:/^\d+(\.\d{1,2})?$/',
+            'total_amt' => 'required|regex:/^\d+(\.\d{1,2})?$/|max:999999999999999.99',
             // 'total_debit' => 'required|regex:/^\d+(\.\d{1,2})?$/',
             // 'total_credit' => 'required|regex:/^\d+(\.\d{1,2})?$/',
             'prep' => 'nullable|max:255|string',
@@ -40,7 +40,7 @@ class CheckVoucherStoreRequest extends FormRequest
 
             'cv_item_group' => 'required|array|min:1',
             'cv_item_group.*.particular_item' => 'nullable|required|string',
-            'cv_item_group.*.particular_amt' => 'required|regex:/^\d+(\.\d{1,2})?$/',
+            'cv_item_group.*.particular_amt' => 'required|regex:/^\d+(\.\d{1,2})?$/|max:999999999999999.99',
         ];
         $rules = array_merge($rules, getSignatoryRules());
 
@@ -63,6 +63,7 @@ class CheckVoucherStoreRequest extends FormRequest
 
             'total_amt.required' => 'Total Amount field is required.',
             'total_amt.regex' => 'Received payment format is not valid',
+            'total_amt.max' => 'Received payment must not exceed hundred trillion digits.',
             'receiver.required' => 'Receiver is required.',
             'receiver.max' => 'Receiver has reach maximum characters.',
             'tax_code_id.exists' => 'Tax Code does not exists.',
@@ -72,6 +73,7 @@ class CheckVoucherStoreRequest extends FormRequest
             'cv_item_group.*.particular_item.required' => 'All particular item field must be filled',
             'cv_item_group.*.particular_amt.required' => 'All particular amount field must be filled',
             'cv_item_group.*.particular_amt.regex' => 'Particular amount field is invalid. (use XX.XX format)',
+            'cv_item_group.*.particular_amt.max' => 'Particular amount field must not exceed hundred trillion digits.',
         ];
         $messages = array_merge($messages, getSignatoryMessages());
 

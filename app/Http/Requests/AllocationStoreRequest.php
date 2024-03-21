@@ -32,7 +32,7 @@ class AllocationStoreRequest extends FormRequest
             'status' => 'required|in:draft,active',
 
             'so_lines' => ['required', 'json', new AllocationItemJsonRule],
-            'total_amt_breakdown_inp' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/',
+            'total_amt_breakdown_inp' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/|max:999999999999999.99',
 
             'frequency' => 'required|string|in:onetime,daily,weekly,monthly,quarterly,yearly',
             'approx_date' => 'nullable|required_if:frequency,!=weekly|date',
@@ -101,6 +101,7 @@ class AllocationStoreRequest extends FormRequest
             'processed_date.date' => 'Processed Date invalid format. (MM/DD/YYYY)',
             'total_amt_breakdown_inp.required' => 'Total amount breakdown is required.',
             'total_amt_breakdown_inp.regex' => 'Total amount breakdown invalid format. (use XX.XX format)',
+            'total_amt_breakdown_inp.max' => 'Amount must not exceed hundred trillion digits.',
         ];
         $messages = array_merge($messages, getSignatoryMessages());
 
