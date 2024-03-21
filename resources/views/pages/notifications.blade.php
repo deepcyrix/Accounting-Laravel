@@ -79,16 +79,6 @@
                           <span class="status-dot status-dot-animated {{$bgColor}} d-block"></span>
                         @endif
                         </div>
-                        {{-- <div class="col-auto"> --}}
-                          {{-- @php
-                            $notif_user = App\Models\User::select('uuid','avatar')->where('uuid',$notification->data['uuid'])->first();
-                          @endphp
-                          @if($notif_user?->avatar)
-                            <img class="avatar rounded-circle" src="{{ getSftpFile($notif_user->avatar) }}" alt="">
-                          @else
-                            <span class="avatar avatar-sm rounded-circle" style="height:40px;width:40px;">{{ auser()->initialName() }}</span>
-                          @endif --}}
-                        {{-- </div> --}}
                         <div class="col">
                           <a href="{{$notification->data['link']}}" class="text-body text-primary fw-bold d-block">{{$notification->data['title']}}</a>
                           <div class="d-block text-muted mt-n1">
