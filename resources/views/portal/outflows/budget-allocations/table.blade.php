@@ -105,7 +105,7 @@
           <td class="text-end">
             {{ accting_format($item->total_amt) }}
           </td>
-          <td>{{ date('M j, Y h:m A', strtotime($item->created_at)) }}</td>
+          <td>{{ date('M j, Y h:i A', strtotime($item->created_at)) }}</td>
           <td>
             {{ $item->creator?->full_name }}
           </td>

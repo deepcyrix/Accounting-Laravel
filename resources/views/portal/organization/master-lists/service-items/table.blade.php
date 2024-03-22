@@ -65,7 +65,7 @@
           <td>{{ $item->kind == 'exvat'? 'Ex VAT': 'Inc VAT' }}</td>
           <td>{{ $item->vat_type }}</td>
           <td class="text-wrap">{{ $item->description }}</td>
-          <td>{{ date('M j, Y h:m A', strtotime($item->created_at)) }}</td>
+          <td>{{ date('M j, Y h:i A', strtotime($item->created_at)) }}</td>
           <td class="text-end">
             <span class="text-nowrap">
               @can('update service-items')

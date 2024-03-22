@@ -23,7 +23,7 @@
           </td>
           <td>{{ $approver->name }}</td>
           <td>{{ $approver->position }}</td>
-          <td>{{ date('M j, Y h:m A', strtotime($approver->created_at)) }}</td>
+          <td>{{ date('M j, Y h:i A', strtotime($approver->created_at)) }}</td>
           <td class="text-end">
             <span class="text-nowrap">
               @can('update approvers')

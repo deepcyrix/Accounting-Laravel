@@ -59,7 +59,7 @@
             -
             @endif
           </td>
-          <td class="text-center">{{ date('M j, Y h:m A', strtotime($cv->created_at)) }}</td>
+          <td class="text-center">{{ date('M j, Y h:i A', strtotime($cv->created_at)) }}</td>
           <td class="text-center">{{ $cv->creator->full_name }}</td>
           <td class="text-end">
             @if(!$cv->deleted_at)

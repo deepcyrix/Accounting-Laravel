@@ -43,7 +43,7 @@
               <i class="ti ti-address-book"></i>
             </a>
           </td>
-          <td>{{ date('M j, Y h:m A', strtotime($record->created_at)) }}</td>
+          <td>{{ date('M j, Y h:i A', strtotime($record->created_at)) }}</td>
           <td class="text-end">
             <span class="text-nowrap">
               @can('update customers')

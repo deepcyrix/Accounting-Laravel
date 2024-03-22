@@ -93,7 +93,7 @@ th:nth-child(1),
           <td>
             {{ $item->received_date? date('M d, Y', strtotime($item->received_date)) : '-'  }}
           </td>
-          <td>{{ date('M j, Y h:m A', strtotime($item->created_at)) }}</td>
+          <td>{{ date('M j, Y h:i A', strtotime($item->created_at)) }}</td>
           <td>{{ $item->creator?->full_name }}</td>
           <td class="text-end">
             @if(!$item->deleted_at)
