@@ -41,7 +41,7 @@
           <td>{{ $address->region }}</td>
           <td>{{ $address->country }}</td>
           <td>{{ $address->zip }}</td>
-          <td class="text-center">{{ date('M j, Y h:m A', strtotime($address->created_at)) }}</td>
+          <td class="text-center">{{ date('M j, Y h:i A', strtotime($address->created_at)) }}</td>
           <td class="text-center">
             <span class="text-nowrap">
               <a class="me-1 update-record" data-id="{{ $address->id }}" data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>

@@ -68,7 +68,7 @@
           <td class="text-end">
             {{ accting_format($record->total_amt) }}
           </td>
-          <td class="text-center">{{ date('M j, Y h:m A', strtotime($record->created_at)) }}</td>
+          <td class="text-center">{{ date('M j, Y h:i A', strtotime($record->created_at)) }}</td>
           <td class="text-center">{{ $record->creator->full_name }}</td>
           <td class="text-center">
             @if(!$record->deleted_at)

@@ -45,7 +45,7 @@
             </a>
           </td>
           <td>{{ $entry->organization->name }}</td>
-          <td class="text-center">{{ date('M j, Y h:m A', strtotime($entry->created_at)) }}</td>
+          <td class="text-center">{{ date('M j, Y h:i A', strtotime($entry->created_at)) }}</td>
           <td class="text-center">
             <span class="text-nowrap">
               <a class="me-1 update-record" data-id="{{ $entry->id }}" data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>

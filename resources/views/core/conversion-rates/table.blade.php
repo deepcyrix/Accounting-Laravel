@@ -21,7 +21,7 @@
             1 {{ $rate->targetCurrency->iso_code }} = {{ $rate->baseCurrency->iso_code }} {{ accting_format($rate->amount) }}
           </td>
           <td>{{ $rate->remarks }}</td>
-          <td>{{ $rate->created_at? date('M j, Y h:m A', strtotime($rate->created_at)):'-' }}</td>
+          <td>{{ $rate->created_at? date('M j, Y h:i A', strtotime($rate->created_at)):'-' }}</td>
           <td class="text-end">
             <span class="text-nowrap">
               <a class="me-1 update-record" data-id="{{ $rate->id }}" data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
