@@ -29,7 +29,7 @@ class AllocationUpdateRequest extends FormRequest
             'purpose' => 'required|string',
             'requestor' => 'required|string',
             'so_lines' => ['required', 'json', new AllocationItemJsonRule],
-            'total_amt_breakdown_inp' => 'required|regex:/^\d+(\.\d{1,2})?$/',
+            'total_amt_breakdown_inp' => 'required|regex:/^\d+(\.\d{1,2})?$/|max:999999999999999.99',
             'request_date' => 'required|date',
             'vendor_id' => 'required|exists:vendors,id|different:id',
             'project_id' => 'required|exists:projects,id|different:id',
@@ -57,6 +57,7 @@ class AllocationUpdateRequest extends FormRequest
             'approx_date.date' => 'Approximate Date invalid format. (MM/DD/YYYY)',
             'total_amt_breakdown_inp.required' => 'Total amount breakdown is required.',
             'total_amt_breakdown_inp.regex' => 'Total amount breakdown invalid format. (use XX.XX format)',
+            'total_amt_breakdown_inp.max' => 'Amount must not exceed hundred trillion digits.',
         ];
         $messages = array_merge($messages, getSignatoryMessages());
 

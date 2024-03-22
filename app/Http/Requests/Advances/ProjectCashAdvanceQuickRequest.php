@@ -27,7 +27,7 @@ class ProjectCashAdvanceQuickRequest extends FormRequest
             'project_id' => 'required||exists:projects,id',
             'requestor' => 'required|max:255|string',
             'status' => 'required|in:draft,submitted',
-            'budget_amt' => 'required|regex:/^\d+(\.\d{1,2})?$/',
+            'budget_amt' => 'required|regex:/^\d+(\.\d{1,2})?$/|max:999999999999999.99',
             'purpose' => 'required|max:255|string',
             'request_date' => 'required|date',
         ];
@@ -44,6 +44,7 @@ class ProjectCashAdvanceQuickRequest extends FormRequest
             'purpose.string' => 'Purpose field must be string.',
             'budget_amt.required' => 'Budget Amount field is required.',
             'budget_amt.regex' => 'Budget Amount invalid format. (use XX.XX format)',
+            'budget_amt.max' => 'Budget Amount must not exceed hundred trillion digits.',
             'requestor.required' => 'Requestor is required.',
             'requestor.max' => 'Requestor has reached maximum characters.',
             'requestor.string' => 'Requestor must be string.',

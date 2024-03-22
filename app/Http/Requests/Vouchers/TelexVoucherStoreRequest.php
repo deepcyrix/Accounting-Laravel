@@ -29,12 +29,12 @@ class TelexVoucherStoreRequest extends FormRequest
             'vendor_id' => 'required|exists:vendors,id',
             'status' => 'required|in:draft,submitted,reviewed,approved',
             'address' => 'nullable|max:255|string',
-            'total_amt' => 'required|regex:/^\d+(\.\d{1,2})?$/',
+            'total_amt' => 'required|regex:/^\d+(\.\d{1,2})?$/|max:999999999999999.99',
             'receiver' => 'required|max:255|string',
             'tax_code_id' => 'nullable|exists:tax_codes,id',
             'cv_item_group' => 'required|array|min:1',
             'cv_item_group.*.particular_item' => 'required|string',
-            'cv_item_group.*.particular_amt' => 'required|regex:/^\d+(\.\d{1,2})?$/',
+            'cv_item_group.*.particular_amt' => 'required|regex:/^\d+(\.\d{1,2})?$/|max:999999999999999.99',
         ];
         $rules = array_merge($rules, getSignatoryRules());
 
@@ -53,12 +53,14 @@ class TelexVoucherStoreRequest extends FormRequest
             'address.required' => 'Address has reach maximum characters.',
             'approver_id.required_if' => 'Approver field is required when submitting for approval.',
             'total_amt.regex' => 'Received payment format is not valid',
+            'total_amt.max' => 'Received must not exceed hundred trillion digits.',
             'receiver.max' => 'Receiver has reached the maximum character.',
             'receiver.required' => 'Receiver is required.',
             'tax_code_id.exists' => 'Tax Code does not exists.',
             'cv_item_group.*.particular_item.required' => 'All particular item field must be filled',
             'cv_item_group.*.particular_amt.required' => 'All particular amount field must be filled',
             'cv_item_group.*.particular_amt.regex' => 'Particular amount field is invalid. (use XX.XX format)',
+            'cv_item_group.*.particular_amt.max' => 'Particular amount field must not exceed hundred trillion digits.',
         ];
         $messages = array_merge($messages, getSignatoryMessages());
 

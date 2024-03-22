@@ -25,7 +25,7 @@ class AckReceiptStoreRequest extends FormRequest
     {
         $rules = [
             'received_from' => 'required|max:255|string',
-            'amount' => 'required|regex:/^\d+(\.\d{1,2})?$/',
+            'amount' => 'required|regex:/^\d+(\.\d{1,2})?$/|max:999999999999999.99',
             'bank_id' => 'nullable|exists:mysql2.banks,id',
             'branch' => 'nullable|max:255|string',
             'reference' => 'nullable|max:255|string',
@@ -48,7 +48,7 @@ class AckReceiptStoreRequest extends FormRequest
             'received_from.string' => 'Received from field invalid format',
             'amount.required' => 'Amount is required.',
             'amount.regex' => 'Amount invalid format. (use XX.XX format)',
-            // 'amount.max' => 'Amount must not exceed :max digits.',
+            'amount.max' => 'Amount must not exceed hundred trillion digits.',
             'bank_id.exists' => 'Bank does not exists.',
             'branch.max' => 'Branch field must not exceed :max characters',
             'branch.string' => 'Branch field invalid format',
@@ -65,8 +65,6 @@ class AckReceiptStoreRequest extends FormRequest
             'receiver_position.string' => 'Receiver Position invalid format',
             'received_date.required' => 'Received Date is required',
             'received_date.date' => 'Received Date invalid format.',
-            'signatories.*.sign_name.required_with' => 'Signatory name missing.',
-            'signatories.*.sign_position.required_with' => 'Signatory position missing.',
         ];
         $messages = array_merge($messages, getSignatoryMessages());
 

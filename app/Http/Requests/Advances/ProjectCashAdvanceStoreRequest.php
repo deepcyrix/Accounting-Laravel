@@ -28,12 +28,12 @@ class ProjectCashAdvanceStoreRequest extends FormRequest
             'requestor' => 'required|max:255|string',
             'payment_request_id' => 'nullable|exists:payment_requests,id',
             'status' => 'required|in:draft,submitted',
-            'budget_amt' => 'required|regex:/^\d+(\.\d{1,2})?$/',
+            'budget_amt' => 'required|regex:/^\d+(\.\d{1,2})?$/|max:999999999999999.99',
             'purpose' => 'required|max:255|string',
             'request_date' => 'nullable|date',
             'liquidation_flag' => 'boolean',
             'lq_item_group' => 'nullable|required_if:liquidation_flag,==,1|array|min:1',
-            'lq_item_group.*.lq_budget_amt' => 'nullable|required_if:liquidation_flag,==,1|regex:/^\d+(\.\d{1,2})?$/',
+            'lq_item_group.*.lq_budget_amt' => 'nullable|required_if:liquidation_flag,==,1|regex:/^\d+(\.\d{1,2})?$/|max:999999999999999.99',
             'lq_item_group.*.lq_budget_item' => 'nullable|required_if:liquidation_flag,==,1|string',
             'lq_item_group.*.lq_purpose' => 'nullable|required_if:liquidation_flag,==,1|string',
         ];
@@ -50,6 +50,7 @@ class ProjectCashAdvanceStoreRequest extends FormRequest
             'purpose.string' => 'Purpose field must be string.',
             'budget_amt.required' => 'Budget Amount field is required.',
             'budget_amt.regex' => 'Budget Amount invalid format. (use XX.XX format)',
+            'budget_amt.max' => 'Budget Amount must not exceed hundred trillion digits.',
             'requestor.required' => 'Requestor is required.',
             'requestor.max' => 'Requestor has reached maximum characters.',
             'requestor.string' => 'Requestor must be string.',
@@ -60,6 +61,7 @@ class ProjectCashAdvanceStoreRequest extends FormRequest
             'lq_item_group.*.lq_budget_item.required_if' => 'At least 1 Budget Item is required.',
             'lq_item_group.*.lq_purpose.required_if' => 'At least 1 Budget Item Purpose is required.',
             'lq_item_group.*.lq_budget_amt.regex' => 'Balance invalid format. (use XX.XX format)',
+            'lq_item_group.*.lq_budget_amt.max' => 'Balance must not exceed hundred trillion digits.',
         ];
         $messages = array_merge($messages, getSignatoryMessages());
 

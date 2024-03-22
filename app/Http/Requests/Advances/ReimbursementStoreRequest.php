@@ -26,7 +26,7 @@ class ReimbursementStoreRequest extends FormRequest
         $rules = [
             'cacode' => 'required|alpha_num',
             'type' => 'string|in:ca,pca',
-            'cash_reimbursed' => 'required|regex:/^\d+(\.\d{1,2})?$/',
+            'cash_reimbursed' => 'required|regex:/^\d+(\.\d{1,2})?$/|max:999999999999999.99',
             'reimburser' => 'required|string',
             'reimbursed_date' => 'required|date',
         ];
@@ -39,6 +39,7 @@ class ReimbursementStoreRequest extends FormRequest
         $messages = [
             'cacode.required' => 'Cash Advance Code is required',
             'cash_reimbursed.regex' => 'Cash reimbursed invalid format. (use XX.XX)',
+            'cash_reimbursed.max' => 'Cash reimbursed must not exceed hundred trillion digits.',
             'cash_reimbursed.required' => 'Cash reimbursed is required.',
             'reimburser.required' => 'Reimburse by is required',
             'reimburser.string' => 'Reimburse by must be a text',

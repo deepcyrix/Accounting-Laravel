@@ -35,14 +35,14 @@ class PrfStoreRequest extends FormRequest
             'purpose' => 'required_if:request_type,re,ip',
             'requestor' => 'required_if:request_type,re,ip',
             'project_id' => 'nullable|exists:projects,id',
-            'total_amt_breakdown_inp' => 'required_if:request_type,re,ip|regex:/^\d+(\.\d{1,2})?$/',
+            'total_amt_breakdown_inp' => 'required_if:request_type,re,ip|regex:/^\d+(\.\d{1,2})?$/|max:999999999999999.99',
 
             'request_date' => 'required|date',
             'req_payment_date' => 'required|date',
             'vendor_id' => 'required|exists:vendors,id',
             'pr_item_group' => 'required_if:request_type,re,ip|array|min:1',
             'pr_item_group.*.expense_item' => 'required_if:request_type,re,ip|string',
-            'pr_item_group.*.expense_item_amt' => 'required_if:request_type,re,ip|regex:/^\d+(\.\d{1,2})?$/',
+            'pr_item_group.*.expense_item_amt' => 'required_if:request_type,re,ip|regex:/^\d+(\.\d{1,2})?$/|max:999999999999999.99',
             'pr_item_group.*.expense_item_file' => 'required_if:request_type,re,ip|file|mimes:jpg,jpeg,png,pdf,doc,docx',
             'pr_item_group.*.expense_item_purpose' => 'required_if:request_type,re,ip|string',
 
@@ -63,6 +63,7 @@ class PrfStoreRequest extends FormRequest
             'req_payment_date.date' => 'Request Payment Date invalid format. (MM/DD/YYYY)',
             'total_amt_breakdown_inp.required_if' => 'Total Amount Breakdown Input is requried',
             'total_amt_breakdown_inp.regex' => 'Total Amount Breakdown Input invalid format. (use XX.XX format)',
+            'total_amt_breakdown_inp.max' => 'Total Amount Breakdown Input must not exceed hundred trillion digits.',
             'project_id.required' => 'Project Name is required.',
             'project_id.exists' => 'Project does not exists.',
             'mop.required' => 'Mode of Payment is required.',
@@ -79,6 +80,7 @@ class PrfStoreRequest extends FormRequest
             'pr_item_group.*.expense_item.required_if' => 'Expense Item is required.',
             'pr_item_group.*.expense_item_amt.required_if' => 'Expense Amount is required.',
             'pr_item_group.*.expense_item_amt.regex' => 'Expense Amount invalid format. (use XX.XX format)',
+            'pr_item_group.*.expense_item_amt.max' => 'Expense Amount must not exceed hundred trillion digits.',
             'pr_item_group.*.expense_item_file.required_if' => 'Expense file is required, when type of request is Invoice Payment or Reimbursement',
             'pr_item_group.*.expense_item_file.mimes' => 'The file must be a JPG, JPEG, PNG, PDF, DOC, or DOCX file.',
         ];

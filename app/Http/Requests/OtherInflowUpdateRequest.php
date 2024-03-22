@@ -31,7 +31,7 @@ class OtherInflowUpdateRequest extends FormRequest
             'status' => 'required|in:draft,active',
 
             'brk_lines' => ['required', 'json', new OtherItemJsonRule],
-            'total_amt_breakdown_inp' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/',
+            'total_amt_breakdown_inp' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/|max:999999999999999.99',
 
             'frequency' => 'required|string|in:onetime,daily,weekly,monthly,quarterly,yearly',
             'expected_date' => 'nullable|required_if:frequency,!=weekly|date',
@@ -90,6 +90,7 @@ class OtherInflowUpdateRequest extends FormRequest
     {
         $messages = [
             'total_amt_breakdown_inp.regex' => 'Total amount breakdown invalid format. (use XX.XX format)',
+            'total_amt_breakdown_inp.max' => 'Total amount breakdown must not exceed hundred trillion digits.',
             'project_id.required' => 'Project field is required.',
             'project_id.exists' => "Project doesn't exist.",
             'customer_id.required' => 'Customer field is required.',
