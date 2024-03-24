@@ -60,7 +60,7 @@
                           <tr>
                             <td class="col-4 trlabel ps-2">Request Date:</td>
                             <td class="col-8 p-1">
-                              <input type="date" class="form-control @error('request_date') is-invalid @enderror" name="request_date" size="40" required value="{{ date('Y-m-d') }}">
+                              <input type="date" class="form-control @error('request_date') is-invalid @enderror" name="request_date" size="40" required value="{{ old('request_date', date('Y-m-d')) }}">
                               @error('request_date')
                                 <span class="invalid-feedback" role="alert">
                                   <strong>{{ $message }}</strong>
@@ -78,21 +78,21 @@
                                 <tbody>
                                   <tr>
                                     <td class="ps-0">
-                                      <input class="cb-custom me-1" type="radio" id="caid" name="request_type" value="ca" disabled>
+                                      <input class="cb-custom me-1" type="radio" id="caid" name="request_type" @checked(old('request_type') == 'ca') value="ca" disabled>
                                       <label for="caid">Cash Advance (For Liquidation)</label>
                                     </td>
                                     <td class="ps-1">
-                                      <input class="cb-custom me-1" type="radio" id="invp" name="request_type" value="ip" disabled>
+                                      <input class="cb-custom me-1" type="radio" id="invp" name="request_type" @checked(old('request_type') == 'ip') value="ip" disabled>
                                       <label for="invp">Invoice Payment</label>
                                     </td>
                                   </tr>
                                   <tr>
                                     <td class="ps-0">
-                                      <input class="cb-custom me-1" type="radio" id="brid" name="request_type" value="pca" checked readonly required>
+                                      <input class="cb-custom me-1" type="radio" id="brid" name="request_type" @checked(old('request_type') == 'pca') value="pca" checked readonly required>
                                       <label for="brid">Project Cash Advance (For Liquidation)</label>
                                     </td>
                                     <td class="ps-1">
-                                      <input class="cb-custom me-1" type="radio" id="reid" name="request_type" value="re" disabled>
+                                      <input class="cb-custom me-1" type="radio" id="reid" name="request_type" @checked(old('request_type') == 're') value="re" disabled>
                                       <label for="reid">Reimbursement</label>
                                     </td>
                                   </tr>
@@ -107,27 +107,27 @@
                                 <tbody>
                                   <tr>
                                     <td class="ps-0">
-                                      <input class="cb-custom me-1" type="radio" id="cpid" name="mop" value="chv" required>
+                                      <input class="cb-custom me-1" type="radio" id="cpid" name="mop" @checked(old('mop', 'cav') == 'chv') value="chv" required>
                                       <label for="cpid">Check Payment</label>
                                     </td>
                                     <td class="ps-3">
-                                      <input class="cb-custom me-1" type="radio" id="cvid" name="mop" value="cav" checked required>
+                                      <input class="cb-custom me-1" type="radio" id="cvid" name="mop" @checked(old('mop', 'cav') == 'cav') value="cav" required>
                                       <label for="cvid">Cash Payment</label>
                                     </td>
                                   </tr>
                                   <tr>
                                     <td class="ps-0">
-                                      <input class="cb-custom me-1" type="radio" id="pcvid" name="mop" value="pcv" required>
+                                      <input class="cb-custom me-1" type="radio" id="pcvid" name="mop" @checked(old('mop', 'cav') == 'pcv') value="pcv" required>
                                       <label for="pcvid">Petty Cash Voucher</label>
                                     </td>
                                     <td class="ps-3">
-                                      <input class="cb-custom me-1" type="radio" id="wtid" name="mop" value="wt" required>
+                                      <input class="cb-custom me-1" type="radio" id="wtid" name="mop" @checked(old('mop', 'cav') == 'wt') value="wt" required>
                                       <label for="wtid">Bank/Wire Transfer</label>
                                     </td>
                                   </tr>
                                   <tr>
                                     <td class="ps-0">
-                                      <input class="cb-custom me-1" type="radio" id="txvid" name="mop" value="txv" required>
+                                      <input class="cb-custom me-1" type="radio" id="txvid" name="mop" @checked(old('mop', 'cav') == 'txv') value="txv" required>
                                       <label for="txvid">Telex Voucher</label>
                                     </td>
                                   </tr>
@@ -145,7 +145,7 @@
                           <tr>
                             <td class="col-4 trlabel ps-2">Payment Required Date:</td>
                             <td class="col-8 p-1">
-                              <input type="date" class="form-control @error('req_payment_date') is-invalid @enderror" name="req_payment_date" size="40" required value="{{ date('Y-m-d') }}">
+                              <input type="date" class="form-control @error('req_payment_date') is-invalid @enderror" name="req_payment_date" size="40" required value="{{ old('req_payment_date', date('Y-m-d')) }}">
                               @error('req_payment_date')
                                 <span class="invalid-feedback" role="alert">
                                   <strong>{{ $message }}</strong>
@@ -190,7 +190,7 @@
                           <tr>
                             <td class="col-4 trlabel ps-2">Special Instructions:<br><i class="trnorm">(add bank details, etc.)</i></td>
                             <td class="col-8 p-1">
-                              <textarea class="form-control" data-bs-toggle="autosize" id="spec_ins" name="instructions" placeholder="Write special instructions here..…" style="overflow: hidden; overflow-wrap: break-word; resize: none; height: 56px;"></textarea>
+                              <textarea class="form-control" data-bs-toggle="autosize" id="spec_ins" name="instructions" placeholder="Write special instructions here..…" style="overflow: hidden; overflow-wrap: break-word; resize: none; height: 56px;">{{ old('instructions') }}</textarea>
                             </td>
                           </tr>
                           {{-- <tr>

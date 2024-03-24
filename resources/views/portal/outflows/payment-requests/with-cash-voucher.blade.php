@@ -56,7 +56,7 @@
                               <select class="form-control calfselect" name="cash_advance_id" id="ca-select">
                                 <option selected disabled>Select</option>
                                 @foreach($cashAdvances as $advanceEntry)
-                                  <option id="{{ $advanceEntry->code }}" value="{{ $advanceEntry->id }}">{{ $advanceEntry->cash_advance_entry }}</option>
+                                  <option id="{{ $advanceEntry->code }}" value="{{ $advanceEntry->id }}" @selected(old('request_type') == 'pca' && old('cash_advance_id ') == $advanceEntry->id)>{{ $advanceEntry->cash_advance_entry }}</option>
                                 @endforeach
                               </select>
                             </td>
@@ -67,7 +67,7 @@
                               <select class="form-control calfselect" name="project_cash_advance_id" id="pca-select">
                                 <option selected disabled>Select</option>
                                 @foreach($projectCashAdvances as $advanceEntry)
-                                  <option id="{{ $advanceEntry->code }}" value="{{ $advanceEntry->id }}">{{ $advanceEntry->cash_advance_entry }}</option>
+                                  <option id="{{ $advanceEntry->code }}" value="{{ $advanceEntry->id }}" @selected(old('request_type') == 'pca' && old('project_cash_advance_id') == $advanceEntry->id)>{{ $advanceEntry->cash_advance_entry }}</option>
                                 @endforeach
                               </select>
                             </td>
@@ -92,7 +92,7 @@
                           <tr>
                             <td class="col-4 trlabel ps-2">Request Date:</td>
                             <td class="col-8 p-1">
-                              <input type="date" class="form-control @error('request_date') is-invalid @enderror" name="request_date" required value="{{ date('Y-m-d') }}">
+                              <input type="date" class="form-control @error('request_date') is-invalid @enderror" name="request_date" required value="{{ old('request_date', date('Y-m-d')) }}">
                               @error('request_date')
                                 <span class="invalid-feedback" role="alert">
                                   <strong>{{ $message }}</strong>
@@ -110,21 +110,21 @@
                                 <tbody>
                                   <tr>
                                     <td class="ps-0">
-                                      <input class="cb-custom me-1" type="radio" id="caid" name="request_type" value="ca" required>
+                                      <input class="cb-custom me-1" type="radio" id="caid" name="request_type" @checked(old('request_type') == 'ca') value="ca" required>
                                       <label for="caid">Cash Advance (For Liquidation)</label>
                                     </td>
                                     <td class="ps-1">
-                                      <input class="cb-custom me-1" type="radio" id="invp" name="request_type" value="ip" required>
+                                      <input class="cb-custom me-1" type="radio" id="invp" name="request_type" @checked(old('request_type') == 'ip') value="ip" required>
                                       <label for="invp">Invoice Payment</label>
                                     </td>
                                   </tr>
                                   <tr>
                                     <td class="ps-0">
-                                      <input class="cb-custom me-1" type="radio" id="pcaid" name="request_type" value="pca" required>
+                                      <input class="cb-custom me-1" type="radio" id="pcaid" name="request_type" @checked(old('request_type') == 'pca') value="pca" required>
                                       <label for="pcaid">Project Cash Advance (For Liquidation)</label>
                                     </td>
                                     <td class="ps-1">
-                                      <input class="cb-custom me-1" type="radio" id="reid" name="request_type" value="re" required>
+                                      <input class="cb-custom me-1" type="radio" id="reid" name="request_type" @checked(old('request_type') == 're') value="re" required>
                                       <label for="reid">Reimbursement</label>
                                     </td>
                                   </tr>
@@ -139,27 +139,27 @@
                                 <tbody>
                                   <tr>
                                     <td class="ps-0">
-                                      <input class="cb-custom me-1" type="radio" id="cpid" name="mop" value="chv" disabled required>
+                                      <input class="cb-custom me-1" type="radio" id="cpid" name="mop" @checked(old('mop') == 'chv') value="chv" disabled required>
                                       <label for="cpid">Check Payment</label>
                                     </td>
                                     <td class="ps-3">
-                                      <input class="cb-custom me-1" type="radio" id="cvid" name="mop" value="cav" checked readonly required>
+                                      <input class="cb-custom me-1" type="radio" id="cvid" name="mop" @checked(old('mop') == 'cav') value="cav" checked readonly required>
                                       <label for="cvid">Cash Payment</label>
                                     </td>
                                   </tr>
                                   <tr>
                                     <td class="ps-0">
-                                      <input class="cb-custom me-1" type="radio" id="pcvid" name="mop" value="pcv" disabled required>
+                                      <input class="cb-custom me-1" type="radio" id="pcvid" name="mop" @checked(old('mop') == 'pcv') value="pcv" disabled required>
                                       <label for="pcvid">Petty Cash Voucher</label>
                                     </td>
                                     <td class="ps-3">
-                                      <input class="cb-custom me-1" type="radio" id="wtid" name="mop" value="wt" disabled required>
+                                      <input class="cb-custom me-1" type="radio" id="wtid" name="mop" @checked(old('mop') == 'wt') value="wt" disabled required>
                                       <label for="wtid">Bank/Wire Transfer</label>
                                     </td>
                                   </tr>
                                   <tr>
                                     <td class="ps-0">
-                                      <input class="cb-custom me-1" type="radio" id="txvid" name="mop" value="txv" disabled required>
+                                      <input class="cb-custom me-1" type="radio" id="txvid" name="mop" @checked(old('mop') == 'txv') value="txv" disabled required>
                                       <label for="txvid">Telex Voucher</label>
                                     </td>
                                   </tr>
@@ -187,7 +187,7 @@
                           <tr>
                             <td class="col-4 trlabel ps-2">Payment Required Date:</td>
                             <td class="col-8 p-1">
-                              <input type="date" class="form-control @error('req_payment_date') is-invalid @enderror" name="req_payment_date" required value="{{ date('Y-m-d') }}">
+                              <input type="date" class="form-control @error('req_payment_date') is-invalid @enderror" name="req_payment_date" required value="{{ old('req_payment_date', date('Y-m-d')) }}">
                               @error('req_payment_date')
                                 <span class="invalid-feedback" role="alert">
                                   <strong>{{ $message }}</strong>
@@ -644,4 +644,66 @@ let alert = document.getElementById("alert-success")
     }
   }
 </script>
+
+@if(old('pr_item_group'))
+  <script>
+    var form = $('#prf-form').find('[data-repeater-list="pr_item_group"]');
+    form.find('[data-repeater-item]').remove();
+    function formatNumber(value) {
+      var parts = value.toString().split('.');
+      parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+      return parts.join('.');
+    }
+    @foreach (old('pr_item_group') as $index => $group)
+    var formattedAmount = formatNumber({{ $group['expense_item_amt'] }})
+    var fields = `
+    <div class="row mb-1" data-repeater-item>
+      <div class="col-md-11 col-11">
+        <div class="d-flex flex-column">
+          <div class="d-flex flex-row">
+            <div class="d-flex flex-column me-1">
+              <input type="text" aria-label="Expense Item" name="pr_item_group[{{ $index }}][expense_item]" value="{{ $group['expense_item'] }}" class="expense_item form-control @error('expense_item') is-invalid @enderror me-1" placeholder="Expense Item" required>
+              @include('_partials.validation', [
+                'invalid' => 'enter expense item',
+              ])
+            </div>
+            <div class="input-group">
+              <span class="input-group-text" style="height: 36px; background-color: transparent;">
+                {{ getCurrencySymbol() }}
+              </span>
+              <input class="maskedInput form-control expense_item_amt @error('pr_item_group.*.expense_item_amt') is-invalid @enderror input-right-radius" data-hidden-input="expenseItemAmt" value="${formattedAmount}" placeholder="Amount" step="0.01" required oninput="checkZero(this)" />
+              <input type="hidden"  class="expenseItemAmt" id="expenseItemAmt" value="{{ $group['expense_item_amt'] }}" name="pr_item_group[{{ $index }}][expense_item_amt]" required/>
+              @include('_partials.validation', [
+                'invalid' => 'enter expense item amount',
+              ])
+            </div>
+          </div>
+          <div class="d-flex flex-row">
+            <div class="d-flex flex-column me-1">
+              <input type="file" name="pr_item_group[{{ $index }}][expense_item_file]" aria-label="Attachment" class="expense_item_file form-control mt-1 me-1 @error('pr_item_group.*.expense_item_file') is-invalid @enderror" placeholder="Attachment" accept=".pdf, .jpeg, .jpg, .png" required>
+              @include('_partials.validation', [
+                'invalid' => 'file upload is required',
+              ])
+            </div>
+            <div class="d-flex flex-column">
+              <input type="text" name="pr_item_group[{{ $index }}][expense_item_purpose]" value="{{ $group['expense_item_purpose'] }}" aria-label="Purpose" class="expense_item_purpose form-control mt-1" placeholder="Purpose" required>
+              @include('_partials.validation', [
+                'invalid' => 'write the purpose of you request',
+              ])
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-1 col-1">
+        <button class="btn btn-icon btn-ghost-danger pr-item-delete" type="button" data-bs-toggle="modal" data-bs-target="#modal-repeater-delete" data-repeater-delete>
+          <i class="ti ti-trash icon"></i>
+        </button>
+      </div>
+    </div>
+    `
+    form.append(fields);
+    @endforeach
+    $(".expense_item_amt").trigger('change');
+  </script>
+@endif
 @endsection
