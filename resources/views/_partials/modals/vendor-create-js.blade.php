@@ -39,7 +39,7 @@
     setProjectFromModel();
   @endif
 
-  @if(isset($advanceEntry))
+  @if(isset($advanceEntry) && $advanceEntry->vendor_id != null)
     setDefaultVendor({{ $advanceEntry->vendor_id }})
     getProjects({{ $advanceEntry->vendor_id }});
     setProjectFromModel();
@@ -48,6 +48,12 @@
   @if(isset($ba))
     setDefaultVendor({{ $ba->payee_id }})
     getProjects({{ $ba->payee_id }});
+    setProjectFromModel();
+  @endif
+
+  @if(old('vendor_id'))
+    setDefaultVendor({{ old('vendor_id') }})
+    getProjects({{ old('vendor_id') }});
     setProjectFromModel();
   @endif
 
@@ -118,6 +124,10 @@
 
     @if(isset($ot))
       setDefaultProject({{ $ot->project_id }});
+    @endif
+
+    @if(old('project_id'))
+      setDefaultProject({{ old('project_id') }});
     @endif
   }
 
@@ -245,7 +255,7 @@
         tinInput.reportValidity();
     });
   }
-  
+
 
   $('#form-submit-btn').click(function() {
     var hasCompanyName = Boolean($('#company_name').val());
