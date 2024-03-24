@@ -56,7 +56,7 @@
                           <tr>
                             <td class="col-3 trlabel ps-2 no-bb">Request Date:<x-req /></td>
                             <td class="col-9 p-1 no-bb">
-                              <input type="date" class="form-control @error('request_date') is-invalid @enderror" name="request_date"  required value="{{ date('Y-m-d') }}">
+                              <input type="date" class="form-control @error('request_date') is-invalid @enderror" name="request_date"  required value="{{ old('request_date', date('Y-m-d')) }}">
                               @include('_partials.validation', [
                                 'invalid' => 'enter the date of request'
                               ])
@@ -265,4 +265,59 @@
     }
   });
 </script>
+
+@if(old('lq_item_group'))
+<script>
+  var form = $('#ca-form').find('[data-repeater-list="lq_item_group"]');
+  form.find('[data-repeater-item]').remove();
+  @foreach (old('lq_item_group') as $key => $group)
+    var fields = `
+    <div class="row mb-1" data-repeater-item>
+      <div class="col-md-11 col-11">
+        <div class="row">
+          <div class="col-4">
+            <div class="form-floating mb-1">
+              <input type="text" class="form-control lq_budget_item @error('lq_budget_item') is-invalid @enderror" value="{{ $group['lq_budget_item'] }}"  name="lq_item_group[{{ $key }}][lq_budget_item]" autocomplete="off" required>
+              <label for="lq_budget_item">Budget Item <x-req /></label>
+              @include('_partials.validation', [
+                'invalid' => 'enter budget item'
+              ])
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="form-floating input-icon mb-1">
+              <span class="input-icon-addon mt-3" style="width:10px;">
+                {{ getCurrencySymbol() }}
+              </span>
+              <input type="text" class="maskedInput form-control lq_budget_amtx" data-hidden-input="lq_budget_amt1" value="{{ $group['lq_budget_amt'] != null ? format2Dec($group['lq_budget_amt']) : null }}" autocomplete="off" required oninput="checkZero(this)"/>
+              <input type="hidden" id="lq_budget_amt1" name="lq_item_group[{{ $key }}][lq_budget_amt]" value="{{ $group['lq_budget_amt'] }}" class="lq_budget_amt" />
+              <label for="lq_budget_amt">Budget Amount <x-req /></label>
+              @include('_partials.validation', [
+                'invalid' => 'enter budget amount'
+              ])
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="form-floating mb-1">
+              <input type="text" class="form-control lq_purpose @error('lq_purpose') is-invalid @enderror" name="lq_item_group[{{ $key }}][lq_purpose]" value="{{ $group['lq_purpose'] }}" autocomplete="off" required>
+              <label for="lq_purpose">Purpose <x-req /></label>
+              @include('_partials.validation', [
+                'invalid' => 'enter purpose'
+              ])
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="ps-2 py-2 col-md-1 col-1">
+        <button class="btn btn-icon btn-ghost-danger pr-item-delete" type="button" data-bs-toggle="modal" data-bs-target="#modal-repeater-delete" data-repeater-delete>
+          <i class="ti ti-trash icon"></i>
+        </button>
+      </div>
+    </div>
+    `;
+    form.append(fields);
+  @endforeach
+$(".lq_budget_amtx").trigger('change');
+</script>
+@endif
 @endsection
