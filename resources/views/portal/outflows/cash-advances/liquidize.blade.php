@@ -818,7 +818,7 @@
       @endforeach
     @elseif($advanceEntry->liquidations->count() == 0)
       var form = $('#lq-form').find('[data-repeater-list="lq_item_group"]');
-      form.find('[data-repeater-item]').remove();
+      form.find('[data-repeater-item]:visible').remove();
       @foreach (old('lq_item_group') as $key => $group)
         form.append(addLqForm(
           {{ $loop->iteration }},
