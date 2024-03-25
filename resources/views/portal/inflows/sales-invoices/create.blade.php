@@ -9,8 +9,6 @@
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/badge.css') }}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
-{{-- ckeditor4 --}}
-{{-- <link rel="stylesheet" href="{{ asset ('doi/css/styles/forms/ckeditor4.css') }}"> --}}
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css') }}">
 <link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
 

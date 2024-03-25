@@ -13,6 +13,8 @@ use App\Http\Controllers\Portal\Organization\InvitationController;
 use App\Http\Controllers\Portal\Organization\MasterListController;
 use App\Http\Controllers\Portal\Organization\ProfileController;
 use App\Http\Controllers\Portal\Organization\ProjectController;
+use App\Http\Controllers\Portal\Organization\ProductBreakdownController;
+use App\Http\Controllers\Portal\Organization\ProductItemController;
 use App\Http\Controllers\Portal\Organization\ServiceBreakdownController;
 use App\Http\Controllers\Portal\Organization\ServiceItemController;
 use App\Http\Controllers\Portal\Organization\SettingsController;

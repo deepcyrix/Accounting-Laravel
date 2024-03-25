@@ -37,7 +37,7 @@
           <th class="dtheader text-end">@sortablelink('currency')</th>
           <th class="dtheader text-end">@sortablelink('amount')</th>
           <th class="dtheader">@sortablelink('unit')</th>
-          <th class="dtheader">@sortablelink('duration')</th>
+          <th class="dtheader">@sortablelink('quantity')</th>
           <th class="dtheader">@sortablelink('kind')</th>
           <th class="dtheader">@sortablelink('vat_type', 'VAT Type')</th>
           {{-- <th class="dtheader">Availability</th> --}}
@@ -63,7 +63,7 @@
           <td>{{ $item->unit }}</td>
           <td class="text-end">{{ $item->duration }}</td>
           <td>{{ $item->kind == 'exvat'? 'Ex VAT': 'Inc VAT' }}</td>
-          <td>{{ $item->vat_type }}</td>
+          <td>{{ $item->vat_type == 'VATable'? 'VAT Sales': $item->vat_type }}</td>
           <td class="text-wrap">{{ $item->description }}</td>
           <td>{{ date('M j, Y h:i A', strtotime($item->created_at)) }}</td>
           <td class="text-end">

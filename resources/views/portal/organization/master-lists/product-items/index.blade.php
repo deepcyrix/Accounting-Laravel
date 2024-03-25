@@ -204,7 +204,7 @@
               <div class="col">
                 <div class="d-flex py-1 align-items-center">
                   <div class="flex-fill">
-                    <div class="form-label">Duration</div>
+                    <div class="form-label">Quantity</div>
                     <input type="text" id="product-duration" name="duration" placeholder="enter duration.." class="form-control" />
                   </div>
                 </div>
@@ -251,10 +251,10 @@
             <div data-repeater-list="product_breakdown_group">
               <div class="row mb-1" data-repeater-item>
                 <div class="col-7 mb-2">
-                  <textarea type="text" id="description_field" class="form-control" name="breakdown_description" rows="1" placeholder="Write description.." required></textarea>
+                  <textarea type="text" id="description_field" class="form-control" name="breakdown_description" rows="1" placeholder="Write description.."></textarea>
                 </div>
                 <div class="col-4 mb-2">
-                  <input type="text" class="regexInput form-control" name="qty" placeholder="enter quantity.." id="term_field" required>
+                  <input type="text" class="regexInput form-control" name="qty" placeholder="enter quantity.." id="term_field">
                 </div>
                 <div class="col-1 mb-2 pr-item-delete">
                   {{-- <button class="btn btn-icon btn-ghost-danger pr-item-delete" data-bs-toggle="modal" data-bs-target="#modal-repeater-delete" type="button" data-repeater-delete>
@@ -395,10 +395,10 @@
       var emptyItem = `
         <div class="row mb-1" data-repeater-item>
           <div class="col-7 mb-2">
-            <textarea type="text" class="form-control" name="breakdown_description" rows="1" placeholder="Write description.." required></textarea>
+            <textarea type="text" class="form-control" name="breakdown_description" rows="1" placeholder="Write description.."></textarea>
           </div>
           <div class="col-4 mb-2">
-            <input type="text" class="form-control" name="qty" placeholder="enter quantity.." required>
+            <input type="text" class="form-control" name="qty" placeholder="enter quantity..">
           </div>
           <div class="col-1 mb-2">
             <button class="btn btn-icon btn-ghost-danger pr-item-delete" type="button" data-repeater-delete>
