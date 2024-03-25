@@ -50,7 +50,7 @@ class ModuleController extends Controller
         $module->verbs()->attach($request->verbs);
         foreach ($request->verbs as $verb) {
             $verb = Verb::find($verb);
-            $pername = $verb->name . ' ' . pluralize($module->name);
+            $pername = $verb->name . ' ' . kebize($module->name);
             $permission = Permission::where('name', $pername)->first();
             if (!$permission) {
                 Permission::create(['name' => $pername]);
@@ -92,7 +92,7 @@ class ModuleController extends Controller
 
         foreach ($request->verbs as $verb) {
             $verb = Verb::find($verb);
-            $pername = $verb->name . ' ' . pluralize($request->name);
+            $pername = $verb->name . ' ' . kebize($request->name);
             $permission = Permission::where('name', $pername)->first();
             if (!$permission) {
                 Permission::create(['name' => $pername]);

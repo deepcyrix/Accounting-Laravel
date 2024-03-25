@@ -144,7 +144,7 @@ class MasterListController extends Controller
         ];
 
         $search = $request->get('search', '');
-        $serviceItems = ServiceItem::organizationWide()
+        $productItems = ProductItem::organizationWide()
             ->sortable()
             ->whereNull('project_id')
             ->search($search)

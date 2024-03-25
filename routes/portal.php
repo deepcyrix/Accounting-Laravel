@@ -149,6 +149,13 @@ Route::group(['prefix'=>'portal', 'middleware'=> ['type:clientend',
             Route::get('/vendors/{id}', 'show')->name('show');
         });
 
+    Route::controller(ProductItemController::class)->prefix('product-items')
+        ->name('product-items.')->group(function () {
+            Route::post('batch-delete', 'batchDelete')->name('batchDelete');
+        });
+    Route::resource('product-items', ProductItemController::class)
+        ->only(['store', 'edit', 'update', 'destroy']);
+
     Route::controller(ServiceItemController::class)->prefix('service-items')
         ->name('service-items.')->group(function () {
             Route::post('batch-delete', 'batchDelete')->name('batchDelete');
