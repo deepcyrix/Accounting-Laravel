@@ -60,6 +60,10 @@
       setDefaultProject({{ $ot->project_id }});
     @endif
 
+    @if(old('project_id'))
+      setDefaultProject({{ old('project_id') }});
+    @endif
+
     function setDefaultProject($id) {
       const project_id = $id;
         $.ajax({

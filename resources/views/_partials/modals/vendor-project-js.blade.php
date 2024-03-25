@@ -59,6 +59,12 @@
     setProjectFromModel();
   @endif
 
+  @if(old('vendor_id'))
+    setDefaultVendor({{ old('vendor_id') }})
+    getProjects({{ old('vendor_id') }});
+    setProjectFromModel();
+  @endif
+
   function displayVendorResponse(response) {
     toggleVendorInfo('#span-tin', 'TIN', response.vendor.tin);
     toggleVendorInfo('#span-email', 'Email', response.vendor.email);
@@ -120,6 +126,10 @@
 
     @if(isset($ot))
       setDefaultProject({{ $ot->project_id }});
+    @endif
+
+    @if(old('project_id'))
+      setDefaultProject({{ old('project_id') }});
     @endif
   }
 
@@ -220,7 +230,7 @@
       var inputValue = $(this).val();
       if (!regexPattern.test(inputValue)) {
         $(this).val('');
-      } 
+      }
   });
 
   function validateInputx(event) {
@@ -232,16 +242,18 @@
     }
   }
   const tinInput = document.getElementById('tin');
-  tinInput.addEventListener('input', () => {
-    const tinValue = tinInput.value;
-    const tinLength = tinValue.length;
-    if (tinLength > 0 && tinLength < 9) {
-      tinInput.setCustomValidity('Please enter a valid TIN with at least 9 digits.');
-    } else {
-      tinInput.setCustomValidity('');
-    }
-    tinInput.reportValidity();
-  });
+  if(tinInput != null) {
+    tinInput.addEventListener('input', () => {
+      const tinValue = tinInput.value;
+      const tinLength = tinValue.length;
+      if (tinLength > 0 && tinLength < 9) {
+        tinInput.setCustomValidity('Please enter a valid TIN with at least 9 digits.');
+      } else {
+        tinInput.setCustomValidity('');
+      }
+      tinInput.reportValidity();
+    });
+  }
 
   $('#form-submit-btn').click(function() {
     var hasCompanyName = Boolean($('#company_name').val());

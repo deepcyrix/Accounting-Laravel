@@ -25,7 +25,7 @@ class AllocationItemJsonRule implements Rule, InvokableRule
             ];
             $validator = Validator::make($data, [
                 'budget_item' => 'required|max:255',
-                'budget_amt' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/|max:999999999999999.99',,
+                'budget_amt' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/|max:999999999999999.99',
             ], $messages);
 
             $validator->validate();

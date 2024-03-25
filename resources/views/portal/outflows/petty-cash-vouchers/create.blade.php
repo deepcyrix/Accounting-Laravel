@@ -52,7 +52,7 @@
                     <div class="form-group row">
                       <label class="form-label col col-3">Date: </label>
                       <div class="col">
-                        <input type="date" name="request_date" class="form-control form-control-sm" id="datepicker-2" value="" required/>
+                        <input type="date" name="request_date" value="{{ old('request_date') }}" class="form-control form-control-sm" id="datepicker-2" value="" required/>
                         @include('_partials.validation', [
                           'invalid' => 'enter date'
                         ])
@@ -73,7 +73,7 @@
                         <th class="col"></th>
                       </tr>
                     </thead>
-                    <tbody>
+                    <tbody id="data-items">
                       <tr data-repeater-item>
                         <td class="p-2">
                           <input type="text" aria-label="Particular Item" name="particular_item" class="form-control" placeholder="Particular Item" required>
@@ -138,7 +138,7 @@
                   <div class="col-lg-4 col-sm-12">
                     <div class="mb-3">
                       <label class="form-label">Paid By: </label>
-                      <input type="text" name="payor" class="form-control" required>
+                      <input type="text" name="payor" value="{{ old('payor') }}" class="form-control" required>
                       @include('_partials.validation', [
                         'invalid' => 'enter paid by'
                       ])
@@ -299,4 +299,53 @@
       fileInput.attr('id', uniqueId); // Update the 'id' attribute of the file input
     });
   </script>
+
+  @if(old('cv_item_group'))
+    <script>
+      var form = $('#cv-form').find('[data-repeater-list="cv_item_group"]');
+      form.find('[data-repeater-item]').remove();
+      @foreach (old('cv_item_group') as $key => $group )
+        var fields = `
+        <tr data-repeater-item>
+          <td class="p-2">
+            <input type="text" aria-label="Particular Item" name="cv_item_group[{{ $key }}][particular_item]" value="{{ $group['particular_item'] }}" class="form-control" placeholder="Particular Item" required>
+            @include('_partials.validation', [
+              'invalid' => 'enter item'
+            ])
+          </td>
+          <td class="py-2 ps-2">
+            <div class="input-group">
+              <span class="input-group-text" style="height: 36px; background-color: transparent;">
+                {{ getCurrencySymbol() }}
+              </span>
+              <input class="maskedInput form-control particular_amt @error('particular_amt') is-invalid @enderror text-end input-right-radius" data-hidden-input="pcva" value="{{ $group['particular_amt'] != null ? format2Dec($group['particular_amt']) : null }}" placeholder="Amount" step="0.1" style="padding-right:1.5em;" required oninput="checkZero(this)">
+              <input type="hidden" class="pcva" id="pcva" name="cv_item_group[{{ $key }}][particular_amt]" value="{{ $group['particular_amt'] }}" required/>
+              @include('_partials.validation', [
+                'invalid' => 'enter amount'
+              ])
+            </div>
+          </td>
+          <td class="py-2 ps-2">
+            <div class="input-group custom-file-button">
+              <label class="input-group-text upload-btn" for="inputGroupFile4"><i class="ti ti-upload"></i></label>
+              <input type="file" class="form-control" id="inputGroupFile4" name="name="cv_item_group[{{ $key }}][attachment]"" required accept="image/png, image/jpeg, .pdf">
+              @include('_partials.validation', [
+                'invalid' => 'upload supporting file'
+              ])
+            </div>
+          </td>
+          <td class="py-2">
+            <button class="btn btn-icon btn-ghost-danger cv-item-delete" type="button" data-bs-toggle="modal" data-bs-target="#modal-repeater-delete" data-repeater-delete>
+              <i class="ti ti-trash icon"></i>
+            </button>
+          </td>
+        </tr>
+        `;
+
+        $('#data-items').append(fields)
+      @endforeach
+      $('.particular_amt').trigger('change')
+
+    </script>
+  @endif
 @endsection

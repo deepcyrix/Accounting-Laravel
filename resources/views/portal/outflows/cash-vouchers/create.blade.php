@@ -62,7 +62,7 @@
                     <div class="form-group row">
                       <label class="form-label col-3">Address</label>
                       <div class="col">
-                        <input type="text" name="address" class="form-control form-control-sm" required>
+                        <input type="text" name="address" value="{{ old('address') }}" class="form-control form-control-sm" required>
                         @include('_partials.validation', [
                           'invalid' => 'enter address'
                         ])
@@ -80,7 +80,7 @@
                     <div class="form-group row">
                       <label class="form-label col col-3">Date: </label>
                       <div class="col">
-                        <input type="date" name="request_date" class="form-control form-control-sm" id="datepicker-2" value="" required/>
+                        <input type="date" name="request_date" class="form-control form-control-sm" id="datepicker-2" value="{{ old('request_date', date('Y-m-d')) }}" required/>
                         @include('_partials.validation', [
                           'invalid' => 'enter date'
                         ])
@@ -100,7 +100,7 @@
                         <th class="col"></th>
                       </tr>
                     </thead>
-                    <tbody>
+                    <tbody id="data-items">
                       <tr data-repeater-item>
                         <td class="p-2">
                           <input type="text" aria-label="Particular Item" name="particular_item" class="form-control @error('particular_item') is-invalid @enderror" placeholder="Particular Item" required>
@@ -151,7 +151,7 @@
                   <div class="col-lg-6 col-sm-12 order-1 order-md-2">
                     <p>
                         RECEIVED from
-                        <input type="text" name="receiver" class="form-control form-control-sm d-inline" style="width: 75%" required>
+                        <input type="text" name="receiver" value="{{ old('receiver') }}" class="form-control form-control-sm d-inline" style="width: 75%" required>
                         @include('_partials.validation', [
                           'invalid' => 'enter where you received'
                         ])
@@ -247,7 +247,7 @@
     var totalAmt = $('#total_amt');
     var totalText = $('#total_amt_breakdown');
     var repeater = $(".cvitem-repeater");
-    
+
     repeater.on("change", ".particular_amt", function () {
       var total = 0;
       var formatter = new Intl.NumberFormat('en-US', {
@@ -295,4 +295,42 @@
       }
     });
   </script>
+
+  @if(old('cv_item_group'))
+  <script>
+    var form = $('#cv-form').find('[data-repeater-list="cv_item_group"]');
+    form.find('[data-repeater-item]').remove();
+    @foreach (old('cv_item_group') as $key => $group)
+      var fields = `
+      <tr data-repeater-item>
+        <td class="p-2">
+          <input type="text" aria-label="Particular Item" name="cv_item_group[{{ $key }}][particular_item]" class="form-control @error('particular_item') is-invalid @enderror" placeholder="Particular Item" required value={{ $group['particular_item'] }}>
+          @include('_partials.validation', [
+            'invalid' => 'enter item'
+          ])
+        </td>
+        <td class="py-2 ps-2">
+          <div class="input-group">
+            <span class="input-group-text" style="height: 36px; background-color: transparent;">
+              {{ getCurrencySymbol() }}
+            </span>
+            <input class="maskedInput form-control particular_amt @error('particular_amt') is-invalid @enderror text-end input-right-radius" value="{{ $group['particular_amt'] != null ? format2Dec($group['particular_amt']) : null }}" data-hidden-input="cva"  placeholder="Amount" step="0.01" style="padding-right:1.5em" required oninput="checkZero(this)">
+            <input type="hidden"  class="cva" id="cva" name="cv_item_group[{{ $key }}][particular_amt]" value={{ $group['particular_amt'] }} required/>
+            @include('_partials.validation', [
+              'invalid' => 'enter amount'
+            ])
+          </div>
+        </td>
+        <td class="py-2">
+          <button class="btn btn-icon btn-ghost-danger cv-item-delete" type="button" data-bs-toggle="modal" data-bs-target="#modal-repeater-delete" data-repeater-delete>
+            <i class="ti ti-trash icon"></i>
+          </button>
+        </td>
+      </tr>
+      `;
+      $('#data-items').append(fields)
+    @endforeach
+    $('.particular_amt').trigger('change')
+  </script>
+  @endif
 @endsection

@@ -54,7 +54,7 @@
                     <div class="form-group row">
                       <label class="form-label col col-3">Date: </label>
                       <div class="col">
-                        <input type="date" name="request_date" class="form-control form-control-sm" id="datepicker-2" value="" required/>
+                        <input type="date" name="request_date" class="form-control form-control-sm" id="datepicker-2" value="{{ old('request_date', date('Y-m-d')) }}" required/>
                         @include('_partials.validation', [
                           'invalid' => 'enter date'
                         ])
@@ -74,7 +74,7 @@
                         <th class="col"></th>
                       </tr>
                     </thead>
-                    <tbody>
+                    <tbody id="data-items">
                       <tr data-repeater-item>
                         <td class="p-2">
                           <input type="text" aria-label="Particular Item" name="particular_item" class="form-control @error('particular_item') is-invalid @enderror" placeholder="Particular Item" required>
@@ -136,7 +136,7 @@
                         <select id="bank-select" class="bankselect" name="bank_id" required>
                           <option value="" disabled selected>--Select--</option>
                           @foreach($banks as $bank)
-                            <option value="{{ $bank->id }}">{{ $bank->name }}</option>
+                            <option value="{{ $bank->id }}" @selected(old('bank_id') == $bank->id)>{{ $bank->name }}</option>
                           @endforeach
                         </select>
                         @include('_partials.validation', [
@@ -146,14 +146,14 @@
 
                       <label class="form-label col-3">Check No.</label>
                       <div class="col-lg-9 col-sm-12 mb-1">
-                        <input type="text" name="check_num" class="form-control" required>
+                        <input type="text" name="check_num" value="{{ old('check_num') }}" class="form-control" required>
                         @include('_partials.validation', [
                           'invalid' => 'enter check #'
                         ])
                       </div>
                       <label class="form-label col-3">Date</label>
                       <div class="col-lg-9 col-sm-12">
-                        <input type="date" name="check_date" class="form-control mb-3" required>
+                        <input type="date" name="check_date" value="{{ old('check_date') }}" class="form-control mb-3" required>
                         @include('_partials.validation', [
                           'invalid' => 'enter date'
                         ])
@@ -162,7 +162,7 @@
 
                     <div class="mb-3">
                       <label class="form-label">Received Payment By:</label>
-                      <input type="text" class="form-control" name="receiver" required>
+                      <input type="text" value="{{ old('receiver') }}" class="form-control" name="receiver" required>
                       @include('_partials.validation', [
                           'invalid' => 'enter received by'
                       ])
@@ -312,4 +312,42 @@
       }
     });
   </script>
+
+  @if(old('cv_item_group'))
+    <script>
+      var form = $('#cv-form').find('[data-repeater-list="cv_item_group"]');
+      form.find('[data-repeater-item]').remove();
+      @foreach (old('cv_item_group') as $key => $group)
+        var fields = `
+        <tr data-repeater-item>
+          <td class="p-2">
+            <input type="text" aria-label="Particular Item" name="cv_item_group[{{ $key }}][particular_item]" class="form-control @error('particular_item') is-invalid @enderror" placeholder="Particular Item" required value={{ $group['particular_item'] }}>
+            @include('_partials.validation', [
+              'invalid' => 'enter item'
+            ])
+          </td>
+          <td class="py-2 ps-2">
+            <div class="input-group">
+              <span class="input-group-text" style="height: 36px; background-color: transparent;">
+                {{ getCurrencySymbol() }}
+              </span>
+              <input class="maskedInput form-control particular_amt @error('particular_amt') is-invalid @enderror text-end input-right-radius" value="{{ $group['particular_amt'] != null ? format2Dec($group['particular_amt']) : null }}" data-hidden-input="cva"  placeholder="Amount" step="0.01" style="padding-right:1.5em" required oninput="checkZero(this)">
+              <input type="hidden"  class="cva" id="cva" name="cv_item_group[{{ $key }}][particular_amt]" value={{ $group['particular_amt'] }} required/>
+              @include('_partials.validation', [
+                'invalid' => 'enter amount'
+              ])
+            </div>
+          </td>
+          <td class="py-2">
+            <button class="btn btn-icon btn-ghost-danger cv-item-delete" type="button" data-bs-toggle="modal" data-bs-target="#modal-repeater-delete" data-repeater-delete>
+              <i class="ti ti-trash icon"></i>
+            </button>
+          </td>
+        </tr>
+        `;
+        $('#data-items').append(fields)
+      @endforeach
+      $('.particular_amt').trigger('change')
+    </script>
+  @endif
 @endsection

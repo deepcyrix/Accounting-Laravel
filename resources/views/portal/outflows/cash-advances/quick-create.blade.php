@@ -56,7 +56,7 @@
                           <tr>
                             <td class="col-3 trlabel ps-2 no-bb">Request Date:<x-req /></td>
                             <td class="col-9 p-1 no-bb">
-                              <input type="date" class="form-control @error('request_date') is-invalid @enderror" name="request_date"  required value="{{ date('Y-m-d') }}">
+                              <input type="date" class="form-control @error('request_date') is-invalid @enderror" name="request_date" required value="{{ old('request_date', date('Y-m-d'))   }}">
                               @include('_partials.validation', [
                                 'invalid' => 'enter requested date'
                               ])
@@ -78,8 +78,8 @@
                                 <span class="input-group-text" style="height: 36px; background-color: transparent;">
                                   {{ getCurrencySymbol() }}
                                 </span>
-                                <input class="maskedInput form-control input-right-radius" id="budget-amount" data-hidden-input="budget_amt" min="1"  placeholder="Amount" required oninput="checkZero(this)" />
-                                <input type="hidden" id="budget_amt" name="budget_amt" />
+                                <input class="maskedInput form-control input-right-radius" id="budget-amount" data-hidden-input="budget_amt" min="1" value="{{ old('budget_amt') != null ? format2Dec(old('budget_amt')) : null }}" placeholder="Amount" required oninput="checkZero(this)" />
+                                <input type="hidden" id="budget_amt" name="budget_amt" value="{{ old('budget_amt') }}" />
                                 @include('_partials.validation', [
                                   'invalid' => 'enter amount'
                                 ])
