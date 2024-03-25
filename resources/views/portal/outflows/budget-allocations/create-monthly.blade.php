@@ -84,7 +84,7 @@
                           <tr>
                             <td class="col-4 trlabel ps-2" style="border: none;">Request Date:</td>
                             <td class="col-8 p-1" style="border: none;">
-                              <input type="date" class="form-control @error('request_date') is-invalid @enderror" name="request_date" required value="{{ date('Y-m-d') }}">
+                              <input type="date" class="form-control @error('request_date') is-invalid @enderror" name="request_date" required value="{{ old('request_date', date('Y-m-d')) }}">
                               @include('_partials.validation', [
                                 'invalid' => 'enter request date'
                               ])
@@ -95,7 +95,7 @@
                           <tr id="approx-date-tr">
                             <td class="col-4 trlabel ps-2" style="border: none;">Approximate Date:</td>
                             <td class="col-8 p-1" style="border: none;">
-                              <input id="approx-date-input" type="date" class="form-control @error('approx_date') is-invalid @enderror" name="approx_date" required value="{{ date('Y-m-d') }}">
+                              <input id="approx-date-input" type="date" class="form-control @error('approx_date') is-invalid @enderror" name="approx_date" required value="{{ old('approx_date', date('Y-m-d')) }}">
                               <i><small id="date-small" class="text-muted"></small></i>
                               @include('_partials.validation', [
                                 'invalid' => 'enter approximate date'
@@ -105,7 +105,7 @@
                           <tr id="rangedate-tr">
                             <td class="col-4 trlabel ps-2" style="border: none;">Applicable Period:</td>
                             <td class="col-8 p-1" style="border: none;">
-                              <input type="text" id="reportrange" class="form-control @error('range_date') is-invalid @enderror" name="range_date" required value="{{ date('Y-m-d') }}">
+                              <input type="text" id="reportrange" class="form-control @error('range_date') is-invalid @enderror" name="range_date" required value="{{ old('range_date', date('Y-m-d')) }}">
                               @include('_partials.validation', [
                                 'invalid' => 'enter applicable date'
                               ])
@@ -170,7 +170,7 @@
                           <tr>
                             <td class="col-4 trlabel ps-2">Notes:<br><i class="trnorm">(add bank details, etc.)</i></td>
                             <td class="col-8 p-1">
-                              <textarea class="form-control" data-bs-toggle="autosize" name="notes" placeholder="Write notes here..…" style="overflow: hidden; overflow-wrap: break-word; resize: none; height: 56px;"></textarea>
+                              <textarea class="form-control" data-bs-toggle="autosize" name="notes" placeholder="Write notes here..…" style="overflow: hidden; overflow-wrap: break-word; resize: none; height: 56px;">{{ old('notes') }}</textarea>
                               @include('_partials.validation', [
                               ])
                             </td>
@@ -274,11 +274,16 @@
 </script>
 
 <script type="text/javascript">
-  var ItemLine = function() {
+  var ItemLine = function(line) {
     var self = this;
-    self.budget_item = ko.observable();
-    self.maskedNumber = ko.observable(1.0);
-    self.budget_amt = ko.observable(1);
+    self.formatNumber = function (value) {
+      var parts = value.toString().split('.');
+      parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+      return parts.join('.');
+    };
+    self.budget_item = ko.observable(line ? line.budget_item : undefined);
+    self.maskedNumber = ko.observable(line ? self.formatNumber(line.budget_amt) : 1.0);
+    self.budget_amt = ko.observable(line ? line.budget_amt : 1);
     self.updateMaskedNumber = function (data, event) {
       var inputElement = event.target; // Get the current input element
       var inputValue = inputElement.value.replace(/[^\d.]/g, '');
@@ -287,11 +292,7 @@
       self.maskedNumber(formattedValue);
       self.budget_amt(inputValue);
     };
-    self.formatNumber = function (value) {
-      var parts = value.toString().split('.');
-      parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-      return parts.join('.');
-    };
+
     self.displayAmount = ko.computed({
       read: function () {
           return self.formatNumber(self.maskedNumber());
@@ -304,12 +305,17 @@
     });
   };
 
-  var ItemTotal = function() {
+  var ItemTotal = function(lines) {
     var self = this;
+    if(lines instanceof Array) {
+      var itemLine = lines.map((item) => {return new ItemLine(item) })
+    } else {
+      var itemLine = [new ItemLine()];
+    }
     self.flashAlert = function (msg, type = 'error') { flashAlert(msg, type) };
     self.flashAlertZero = function () { flashAlert('Invalid, amount should be greater than zero.') };
     self.soItems = ko.observable();
-    self.lines = ko.observableArray([new ItemLine()]);
+    self.lines = ko.observableArray(itemLine);
     self.grandTotal = ko.pureComputed(function() {
         let total = 0;
         $.each(self.lines(), function() { total += parseInt(this.budget_amt()) });
@@ -358,6 +364,11 @@
     }
   };
 
-  ko.applyBindings(new ItemTotal());
+  @if(old('so_lines'))
+    let lines = @json(old('so_lines'));
+    ko.applyBindings(new ItemTotal(JSON.parse(lines)));
+  @else
+    ko.applyBindings(new ItemTotal());
+  @endif
 </script>
 @endsection

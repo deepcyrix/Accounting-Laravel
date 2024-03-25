@@ -86,7 +86,7 @@
                       <tr>
                         <td class="col-4 trlabel ps-2">Request Date:</td>
                         <td class="col-8 p-1">
-                          <input type="date" class="form-control @error('request_date') is-invalid @enderror" name="request_date" required value="{{ date('Y-m-d') }}">
+                          <input type="date" class="form-control @error('request_date') is-invalid @enderror" name="request_date" required value="{{ old('request_date', date('Y-m-d')) }}">
                           @include('_partials.validation', [
                             'invalid' => 'enter request date'
                           ])
@@ -98,11 +98,11 @@
                           <select class="basic tblr-input-round" name="frequency" id="freq-type" required>
                             <option></option>
                             <option value="onetime" selected>Onetime</option>
-                            <option value="daily">Daily</option>
-                            <option value="weekly">Weekly</option>
-                            <option value="monthly">Monthly</option>
-                            <option value="quarterly">Quarterly</option>
-                            <option value="yearly">Yearly</option>
+                            <option value="daily" @selected(old('frequency') == 'daily')>Daily</option>
+                            <option value="weekly" @selected(old('frequency') == 'weekly')>Weekly</option>
+                            <option value="monthly" @selected(old('frequency') == 'monthly')>Monthly</option>
+                            <option value="quarterly" @selected(old('frequency') == 'quarterly')>Quarterly</option>
+                            <option value="yearly @selected(old('frequency') == 'yearly')">Yearly</option>
                           </select>
                           @include('_partials.validation', [
                             'invalid' => 'select frequency'
@@ -112,7 +112,7 @@
                       <tr id="approx-date-tr">
                         <td class="col-4 trlabel ps-2">Approximate Date:</td>
                         <td class="col-8 p-1">
-                          <input id="approx-date-input" type="date" class="form-control @error('approx_date') is-invalid @enderror" name="approx_date" required value="{{ date('Y-m-d') }}">
+                          <input id="approx-date-input" type="date" class="form-control @error('approx_date') is-invalid @enderror" name="approx_date" required value="{{ old('approx_date', date('Y-m-d')) }}">
                           <i><small id="date-small" class="text-muted"></small></i>
                           @include('_partials.validation', [
                             'invalid' => 'enter approximate date'
@@ -124,11 +124,11 @@
                         <td class="col-8 p-1">
                           <select id="weekday-select" name="weekday" class="form-control @error('weekday') is-invalid @enderror" role="select" required>
                             <option selected disabled>Select Weekday</option>
-                            <option value="1">Monday</option>
-                            <option value="2">Tuesday</option>
-                            <option value="3">Wednesday</option>
-                            <option value="4">Thursday</option>
-                            <option value="5">Friday</option>
+                            <option value="1" @selected(old('weekday') == 1) >Monday</option>
+                            <option value="2" @selected(old('weekday') == 2) >Tuesday</option>
+                            <option value="3" @selected(old('weekday') == 3) >Wednesday</option>
+                            <option value="4" @selected(old('weekday') == 4) >Thursday</option>
+                            <option value="5" @selected(old('weekday') == 5) >Friday</option>
                           </select>
                           @include('_partials.validation', [
                             'invalid' => 'select frequency'
@@ -139,7 +139,7 @@
                       <tr id="rangedate-tr" style="display: none;">
                         <td class="col-4 trlabel ps-2">Applicable Period:</td>
                         <td class="col-8 p-1">
-                          <input type="text" id="reportrange" class="form-control @error('range_date') is-invalid @enderror" name="range_date" required value="{{ date('Y-m-d') }}">
+                          <input type="text" id="reportrange" class="form-control @error('range_date') is-invalid @enderror" name="range_date" required value="{{ old('range_date', date('Y-m-d')) }}">
                           @include('_partials.validation', [
                             'invalid' => 'enter applicable date'
                           ])
@@ -206,7 +206,7 @@
                       <tr>
                         <td class="col-4 trlabel ps-2">Notes:<br><i class="trnorm">(add bank details, etc.)</i></td>
                         <td class="col-8 p-1">
-                          <textarea class="form-control" data-bs-toggle="autosize" name="notes" placeholder="Write notes here..…" style="overflow: hidden; overflow-wrap: break-word; resize: none; height: 56px;"></textarea>
+                          <textarea class="form-control" data-bs-toggle="autosize" name="notes" placeholder="Write notes here..…" style="overflow: hidden; overflow-wrap: break-word; resize: none; height: 56px;">{{ old('notes') }}</textarea>
                           @include('_partials.validation', [
                           ])
                         </td>
@@ -400,18 +400,23 @@
 </script>
 
 <script type="text/javascript">
-  var ItemLine = function() {
+  var ItemLine = function(line) {
     var self = this;
-    self.budget_item = ko.observable();
-    self.budget_amt = ko.observable(1);
+    self.budget_item = ko.observable(line ? line.budget_item : undefined);
+    self.budget_amt = ko.observable(line ? line.budget_amt : 1);
   };
 
-  var ItemTotal = function() {
+  var ItemTotal = function(lines) {
     var self = this;
+    if(lines instanceof Array) {
+      var itemLine = lines.map((item) => {return new ItemLine(item) })
+    } else {
+      var itemLine = [new ItemLine()];
+    }
     self.flashAlert = function (msg, type = 'error') { flashAlert(msg, type) };
     self.flashAlertZero = function () { flashAlert('Invalid, amount should be greater than zero.') };
     self.soItems = ko.observable();
-    self.lines = ko.observableArray([new ItemLine()]);
+    self.lines = ko.observableArray(itemLine);
     self.grandTotal = ko.pureComputed(function() {
         let total = 0;
         $.each(self.lines(), function() { total += parseInt(this.budget_amt()) });
@@ -457,6 +462,11 @@
     }
   };
 
-  ko.applyBindings(new ItemTotal());
+  @if(old('so_lines'))
+    let lines = @json(old('so_lines'));
+    ko.applyBindings(new ItemTotal(JSON.parse(lines)));
+  @else
+    ko.applyBindings(new ItemTotal());
+  @endif
 </script>
 @endsection

@@ -95,7 +95,7 @@
                           <tr id="rangedate-tr">
                             <td class="col-4 trlabel ps-2" style="border: none;">Applicable Period:</td>
                             <td class="col-8 p-1" style="border: none;">
-                              <input type="text" id="reportrange" class="form-control @error('range_date') is-invalid @enderror" name="range_date" required value="{{ old('range_date', date('Y-m-d')) }}">
+                              <input type="text" id="reportrange" class="form-control @error('range_date') is-invalid @enderror" name="range_date" required value="{{ old('range_date',   date('Y-m-d')) }}">
                               @include('_partials.validation', [
                                 'invalid' => 'enter applicable date'
                               ])
@@ -272,7 +272,7 @@
     };
     self.budget_item = ko.observable(line ? line.budget_item : undefined);
     self.maskedNumber = ko.observable(line ? self.formatNumber(line.budget_amt) : 1.0);
-    self.budget_amt = ko.observable(line ? self.formatNumber(line.budget_amt) : 1);
+    self.budget_amt = ko.observable(line ? line.budget_amt : 1);
     self.updateMaskedNumber = function (data, event) {
       var inputElement = event.target; // Get the current input element
       var inputValue = inputElement.value.replace(/[^\d.]/g, '');
@@ -281,7 +281,6 @@
       self.maskedNumber(formattedValue);
       self.budget_amt(inputValue);
     };
-
     self.displayAmount = ko.computed({
       read: function () {
           return self.formatNumber(self.maskedNumber());
@@ -294,13 +293,13 @@
     });
   };
 
-  var ItemTotal = function(so_lines) {
-    if(so_lines instanceof Array) {
-      var itemLine = so_lines.map((item) => {return new ItemLine(item) })
+  var ItemTotal = function(lines) {
+    var self = this;
+    if(lines instanceof Array) {
+      var itemLine = lines.map((item) => {return new ItemLine(item) })
     } else {
       var itemLine = [new ItemLine()];
     }
-    var self = this;
     self.flashAlert = function (msg, type = 'error') { flashAlert(msg, type) };
     self.flashAlertZero = function () { flashAlert('Invalid, amount should be greater than zero.') };
     self.soItems = ko.observable();
@@ -359,5 +358,5 @@
   @else
     ko.applyBindings(new ItemTotal());
   @endif
-</script>
+  </script>
 @endsection
