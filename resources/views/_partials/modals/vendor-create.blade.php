@@ -30,76 +30,6 @@ legend {
         @csrf
         @method('POST')
         <div class="modal-body pb-2">
-          {{-- <div class="d-flex justify-content-center">
-            <div class="col-7 row me-2">
-              <div class="col-lg-12">
-                <div class="mb-3">
-                  <label class="form-label required">Type</label>
-                  <select class="form-control" name="type" id="vendor-type">
-                    <option value="ind" selected>Individual</option>
-                    <option value="corp">Corporate</option>
-                  </select>
-                  @include('_partials.validation', [
-                    'invalid' => "select type"
-                  ])
-                </div>
-              </div>
-              <div class="col-lg-12" id="corp-div" style="display: none;">
-                <div class="mb-3">
-                  <label class="form-label required">Company Name</label>
-                  <input type="text" class="form-control" name="company_name" placeholder="Please Enter Company Name" id="company_name">
-                  @include('_partials.validation', [
-                    'invalid' => "enter company name"
-                  ])
-                </div>
-              </div>
-              <div class="col-lg-6 ind-div">
-                <div class="mb-3">
-                  <label class="form-label required">First Name</label>
-                  <input type="text" class="form-control" name="first_name" placeholder="Your first name" id="first_name">
-                  @include('_partials.validation', [
-                    'invalid' => "enter first name"
-                  ])
-                </div>
-              </div>
-              <div class="col-lg-6 ind-div">
-                <div class="mb-3">
-                  <label class="form-label">Middle Name</label>
-                  <input type="text" class="form-control" name="middle_name" placeholder="Your middle name" id="middle_name">
-                </div>
-              </div>
-              <div class="col-lg-6 ind-div">
-                <div class="mb-3">
-                  <label class="form-label required">Last Name</label>
-                  <input type="text" class="form-control" name="last_name" placeholder="Your last name" id="last_name">
-                  @include('_partials.validation', [
-                    'invalid' => "enter last name"
-                  ])
-                </div>
-              </div>
-              <div class="col-lg-6" id="tin-div">
-                <div class="mb-3">
-                  <label class="form-label">TIN</label>
-                  <input type="text" class="regexInput form-control" name="tin" placeholder="Please Enter TIN" id="tin" maxlength="12" minlength="9">
-                </div>
-              </div>
-              <div class="col-lg-12">
-                <div class="mb-3">
-                  <label class="form-label">Email Address</label>
-                  <input type="email" class="form-control" name="email" placeholder="Your email address" id="email_address">
-                </div>
-              </div>
-              <div class="col-lg-12">
-                <div class="mb-3">
-                  <label class="form-label">Contact</label>
-                  <input type="text" class="regexInput form-control" maxlength="12" minlength="7" name="contact_num" placeholder="Please enter contact number" id="contact_num">
-                </div>
-              </div>
-            </div>
-            <div class="col-5" style="border-left: 1px solid #bcc2bc; padding-left: 10px;">
-              @include('_partials.forms.fields.address-fields-nullable')
-            </div>
-          </div> --}}
           <div class="row m-2">
             <div class="col-7 me-3 row">
               <fieldset class="col mb-4" id="type">
@@ -115,7 +45,7 @@ legend {
                   ])
                 </div>
               </fieldset>
-              <fieldset class="col mb-4" id="tin-ind">
+              <div class="tin_html" style="display: none;">
                 <legend class="text-muted">Tin:</legend>
                 <div class="px-2">
                   <label class="form-label">TIN</label>
@@ -124,6 +54,9 @@ legend {
                     Looks good!
                   </div>
                 </div>
+              </div>
+              <fieldset class="col mb-4" id="tin-ind">
+                {{-- Filled by the tin_html class --}}
               </fieldset>
               <fieldset class="col-12 mb-4">
                 <legend class="text-muted" id="info-ind">Personal Info:</legend>
@@ -139,13 +72,7 @@ legend {
                     </div>
                   </div>
                   <div class="col-12" id="tin-corp" style="display: none;">
-                    <div class="px-2">
-                      <label class="form-label">TIN</label>
-                      <input type="text" class="regexInput form-control" name="tin" placeholder="Enter TIN" id="tin" maxlength="12" minlength="9">
-                      <div class="valid-feedback">
-                        Looks good!
-                      </div>
-                    </div>
+                    {{-- Filled by the tin_html class --}}
                   </div>
                   <div class="col-6 ind-div">
                     <div class="ps-2">

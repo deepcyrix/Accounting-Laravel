@@ -49,7 +49,7 @@ legend {
                     ])
                   </div>
                 </fieldset>
-                <fieldset class="col mb-4" id="tin-ind">
+                <div class="tin_html" style="display: none;">
                   <legend class="text-muted">Tin:</legend>
                   <div class="px-2">
                     <label class="form-label">TIN</label>
@@ -58,6 +58,9 @@ legend {
                       Looks good!
                     </div>
                   </div>
+                </div>
+                <fieldset class="col mb-4" id="tin-ind">
+                  {{-- Filled by the tin_html class --}}
                 </fieldset>
                 <fieldset class="col-12 mb-4">
                   <legend class="text-muted" id="info-ind">Personal Info:</legend>
@@ -73,13 +76,7 @@ legend {
                       </div>
                     </div>
                     <div class="col-7" id="tin-corp">
-                      <div class="px-2">
-                        <label class="form-label">TIN</label>
-                        <input type="text" class="regexInput form-control" name="tin" placeholder="Enter TIN" id="tin" maxlength="12" minlength="9">
-                        <div class="valid-feedback">
-                          Looks good!
-                        </div>
-                      </div>
+                      {{-- Filled by the tin_html class --}}
                     </div>
                     <div class="col-6 ind-div">
                       <div class="ps-2">

@@ -156,6 +156,16 @@
     $('#info-corp').toggle(vendorType== 'corp');
     $('#info-ind').toggle(vendorType== 'ind');
 
+    var tin_html = $('.tin_html').html();
+    $('#tin-ind').html('');
+    $('#tin-corp').html('');
+    if (vendorType === 'ind') {
+      $('#tin-ind').append(tin_html);
+    }
+    else if (vendorType === 'corp') {
+      $('#tin-corp').append(tin_html);
+    }
+
     // Adjust the class of #tin-div based on customerType
     $('#tin-ind').toggleClass('col-lg-6', vendorType !== 'ind');
     $('#tin-corp').toggleClass('col-lg-12', vendorType === 'corp');
@@ -222,7 +232,7 @@
         modal.find('#last_name').val(data.vendor.last_name);
       }
 
-      modal.find('#tin').val(data.vendor.tin);
+      modal.find('input[name="tin"]').val(data.vendor.tin);
       modal.find('#email_address').val(data.vendor.email);
       modal.find('#contact_num').val(data.vendor.contact_num);
       modal.find('#line').val(data.vendor.line);

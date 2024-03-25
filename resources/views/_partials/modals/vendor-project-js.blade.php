@@ -216,6 +216,16 @@
     $('#info-corp').toggle(payeeType== 'corp');
     $('#info-ind').toggle(payeeType== 'ind');
 
+    var tin_html = $('.tin_html').html();
+    $('#tin-ind').html('');
+    $('#tin-corp').html('');
+    if (payeeType === 'ind') {
+      $('#tin-ind').append(tin_html);
+    }
+    else if (payeeType === 'corp') {
+      $('#tin-corp').append(tin_html);
+    }
+
     // // Adjust the class of #tin-div based on customerType
     // $('#tin-ind').toggleClass('col-lg-6', payeeType !== 'ind');
     // $('#tin-corp').toggleClass('col-lg-12', payeeType === 'corp');
