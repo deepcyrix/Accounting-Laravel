@@ -167,13 +167,13 @@
     $('#tin-ind').toggleClass('col-lg-6', customerType !== 'ind');
     $('#tin-corp').toggleClass('col-lg-12', customerType === 'corp');
 
+    $('#tin-ind').html('');
+    $('#tin-corp').html('');
     if (customerType === 'ind') {
       $('#tin-ind').append(tin_html);
-      $('#tin-corp').html('');
     }
     else if (customerType === 'corp') {
       $('#tin-corp').append(tin_html);
-      $('#tin-ind').html('');
     }
 
     $('#tin-ind').toggle(customerType== 'ind')
@@ -229,7 +229,7 @@
         modal.find('#middle_name').val(data.customer.middle_name);
         modal.find('#last_name').val(data.customer.last_name);
       }
-      modal.find('#tin').val(data.customer.tin);
+      modal.find('input[name="tin"]').val(data.customer.tin);
       modal.find('#email_address').val(data.customer.email);
       modal.find('#contact_num').val(data.customer.contact_num);
       modal.find('#line').val(data.customer.line);

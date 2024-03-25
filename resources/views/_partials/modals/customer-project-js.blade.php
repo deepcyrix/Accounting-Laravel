@@ -247,13 +247,13 @@
     $('#tin-ind').toggleClass('col-lg-6', customerType !== 'ind');
     $('#tin-corp').toggleClass('col-lg-12', customerType === 'corp');
 
+    $('#tin-ind').html('');
+    $('#tin-corp').html('');
     if (customerType === 'ind') {
       $('#tin-ind').append(tin_html);
-      $('#tin-corp').html('');
     }
     else if (customerType === 'corp') {
       $('#tin-corp').append(tin_html);
-      $('#tin-ind').html('');
     }
 
     $('#tin-ind').toggle(customerType== 'ind')

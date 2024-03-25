@@ -207,13 +207,13 @@
     $('#info-ind').toggle(payeeType== 'ind');
 
     var tin_html = $('.tin_html').html();
+    $('#tin-ind').html('');
+    $('#tin-corp').html('');
     if (payeeType === 'ind') {
       $('#tin-ind').append(tin_html);
-      $('#tin-corp').html('');
     }
     else if (payeeType === 'corp') {
       $('#tin-corp').append(tin_html);
-      $('#tin-ind').html('');
     }
 
     // // Adjust the class of #tin-div based on customerType

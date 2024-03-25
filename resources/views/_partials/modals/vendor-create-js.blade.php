@@ -217,13 +217,13 @@
     $('#info-ind').toggle(vendorType== 'ind');
 
     var tin_html = $('.tin_html').html();
+    $('#tin-ind').html('');
+    $('#tin-corp').html('');
     if (vendorType === 'ind') {
       $('#tin-ind').append(tin_html);
-      $('#tin-corp').html('');
     }
     else if (vendorType === 'corp') {
       $('#tin-corp').append(tin_html);
-      $('#tin-ind').html('');
     }
 
     // Adjust the class of #tin-div based on customerType
