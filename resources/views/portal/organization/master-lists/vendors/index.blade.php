@@ -156,6 +156,16 @@
     $('#info-corp').toggle(vendorType== 'corp');
     $('#info-ind').toggle(vendorType== 'ind');
 
+    var tin_html = $('.tin_html').html();
+    if (vendorType === 'ind') {
+      $('#tin-ind').append(tin_html);
+      $('#tin-corp').html('');
+    }
+    else if (vendorType === 'corp') {
+      $('#tin-corp').append(tin_html);
+      $('#tin-ind').html('');
+    }
+
     // Adjust the class of #tin-div based on customerType
     $('#tin-ind').toggleClass('col-lg-6', vendorType !== 'ind');
     $('#tin-corp').toggleClass('col-lg-12', vendorType === 'corp');

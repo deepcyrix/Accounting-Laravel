@@ -161,9 +161,20 @@
     $('#info-corp').toggle(customerType== 'corp');
     $('#info-ind').toggle(customerType== 'ind');
 
+    var tin_html = $('.tin_html').html();
+
     // Adjust the class of #tin-div based on customerType
     $('#tin-ind').toggleClass('col-lg-6', customerType !== 'ind');
     $('#tin-corp').toggleClass('col-lg-12', customerType === 'corp');
+
+    if (customerType === 'ind') {
+      $('#tin-ind').append(tin_html);
+      $('#tin-corp').html('');
+    }
+    else if (customerType === 'corp') {
+      $('#tin-corp').append(tin_html);
+      $('#tin-ind').html('');
+    }
 
     $('#tin-ind').toggle(customerType== 'ind')
     $('#tin-corp').toggle(customerType== 'corp')
