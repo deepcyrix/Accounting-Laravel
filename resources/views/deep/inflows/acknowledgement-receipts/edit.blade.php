@@ -53,7 +53,7 @@
                 <h1 class="doc-title">ACKNOWLEDGEMENT RECEIPT</h1>
                 <div id=""><strong>AR No. <u>{{ $receipt->code }}</u></strong></div>
               </section>
-                  <p align="left" style="margin:0 50px; ">Received from <input type="text" name="received_from" value="{{ $receipt->received_from }}" placeholder="received from" class="form-control form-control-sm d-inline" style="width: 40%" required>@include('_partials.validation', ['invalid' => 'enter where you received from',]) the total amount of <input type="number" step="0.1" min="0" name="amount" data-bind='value: amount' placeholder="amount" class="form-control form-control-sm d-inline" style="width: 33%" required> ( <select class="form-control form-control-sm d-inline" name="bank_id" style="width: 38%">
+                  <p align="left" style="margin:0 50px; ">Received from <input type="text" name="received_from" value="{{ $receipt->received_from }}" placeholder="received from" class="form-control form-control-sm d-inline" style="width: 40%" required>@include('_partials.validation', ['invalid' => 'enter where you received from',]) the total amount of <input type="number" step="0.01" min="0" name="amount" data-bind='value: amount' placeholder="amount" class="form-control form-control-sm d-inline" style="width: 33%" required> ( <select class="form-control form-control-sm d-inline" name="bank_id" style="width: 38%">
                 <option selected disabled>Select..</option>
                 @foreach($banks as $bank)
                   <option value="{{ $bank->id }}" {{ $bank->id == $receipt->bank_id? 'selected':'' }}>{{ $bank->name }}</option>

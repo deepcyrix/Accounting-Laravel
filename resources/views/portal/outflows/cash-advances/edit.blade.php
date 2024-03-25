@@ -142,7 +142,7 @@
                                   {{ getCurrencySymbol() }}
                                 </span>
                                 <input type="number" name="budget_amt" id="budget_amt" class="form-control @error('unit_budget_amtcost') is-invalid @enderror" oninput="checkZero(this)"  placeholder="Budget Amount"
-                                value="{{ $advanceEntry->budget_amt }}" step="0.1">
+                                value="{{ $advanceEntry->budget_amt }}" step="0.01">
                                 @error('budget_amt')
                                   <span class="invalid-feedback" role="alert">
                                     <strong>{{ $message }}</strong>

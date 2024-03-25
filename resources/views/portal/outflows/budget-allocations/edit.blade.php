@@ -165,7 +165,7 @@
                                     <span class="input-group-text" style="height: 36px; background-color: transparent;">
                                       {{ getCurrencySymbol() }}
                                     </span>
-                                    <input type="number" data-bind='value: budget_amt, valueUpdate: "afterkeydown"' name="budget_amt" class="form-control budget_amt @error('budget_amt') is-invalid @enderror input-right-radius" placeholder="Amount" step="0.1" oninput="checkZero(this)">
+                                    <input type="number" data-bind='value: budget_amt, valueUpdate: "afterkeydown"' name="budget_amt" class="form-control budget_amt @error('budget_amt') is-invalid @enderror input-right-radius" placeholder="Amount" step="0.01" oninput="checkZero(this)">
                                     @include('_partials.validation', [
                                       'invalid' => 'enter amount'
                                     ])
