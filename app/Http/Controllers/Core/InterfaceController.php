@@ -17,6 +17,7 @@ use App\Models\Inflows\ContractTerm;
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\OtherInflow;
 use App\Models\Inflows\SalesOrder;
+use App\Models\Inflows\ProductItem;
 use App\Models\Inflows\ServiceItem;
 use App\Models\Organization;
 use App\Models\Outflows\BudgetAllocation;
@@ -125,6 +126,20 @@ class InterfaceController extends Controller
         return response()->json($formattedOptions);
     }
 
+    public function getProductItems()
+    {
+        $options = ProductItem::organizationWide()->get();
+        $formattedOptions = [];
+        foreach ($options as $option) {
+            $formattedOptions[] = [
+                'id' => $option->id,
+                'text' => $option->name,
+            ];
+        }
+
+        return response()->json($formattedOptions);
+    }
+
     public function getServiceItems()
     {
         $options = ServiceItem::organizationWide()->get();
@@ -158,6 +173,25 @@ class InterfaceController extends Controller
         }
 
         return response()->json($formattedOptions);
+    }
+
+    public function getProductDetails($id)
+    {
+        $product = ProductItem::findOrFail($id);
+        if ($product) {
+            $response = [
+                'itemId' => $product->id,
+                'itemText' => $product->name,
+                'description' => $product->description,
+                'vat_type' => $product->vat_type,
+                'quantity' => $product->duration,
+                'unit' => $product->unit,
+                'amount' => $product->amount,
+                'breakdowns' => $product->breakdowns->count() > 0 ? $product->breakdowns : null,
+            ];
+
+            return response()->json($response);
+        }
     }
 
     public function getServiceDetails($id)
