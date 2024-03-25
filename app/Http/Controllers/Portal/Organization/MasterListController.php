@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Address;
 use App\Models\Approver;
 use App\Models\Customer;
+use App\Models\Inflows\ProductItem;
 use App\Models\Inflows\ServiceItem;
 use App\Models\Organization;
 use App\Models\Project;
@@ -128,6 +129,38 @@ class MasterListController extends Controller
                 'breadcrumbs',
                 'organization',
                 'projects'
+            )
+        );
+    }
+
+    public function productItems(Request $request)
+    {
+        $this->authorize('view-any', ProductItem::class);
+        $organization = auser()->organization;
+        $breadcrumbs = [
+            ['link' => '/', 'name'=>'Home'],
+            ['name' => 'Master List'],
+            ['name' => $organization->name],
+        ];
+
+        $search = $request->get('search', '');
+        $serviceItems = ServiceItem::organizationWide()
+            ->sortable()
+            ->whereNull('project_id')
+            ->search($search)
+            ->paginate(10);
+
+        setPermissionsTeamId($organization->id);
+        if ($request->ajax()) {
+            return view('portal.organization.master-lists.product-items.table', compact('productItems'));
+        }
+
+        return view(
+            'portal.organization.master-lists.product-items.index',
+            compact(
+                'breadcrumbs',
+                'organization',
+                'productItems'
             )
         );
     }

@@ -71,13 +71,11 @@ class ServiceItemController extends Controller
     public function edit($id)
     {
         $serviceItem = ServiceItem::find($id);
-
         return response()->json(['service_item' => $serviceItem, 'service_breakdown' => $serviceItem->breakdowns]);
     }
 
     public function update(ServiceItemUpdateRequest $request, $id)
     {
-        /** @var \App\Models\Inflows\ServiceItem $serviceItem */
         $serviceItem = ServiceItem::find($id);
         if (!$serviceItem) {
             return redirect()

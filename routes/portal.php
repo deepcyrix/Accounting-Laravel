@@ -126,6 +126,7 @@ Route::group(['prefix'=>'portal', 'middleware'=> ['type:clientend',
             Route::get('/approvers', 'approvers')->name('approvers');
             Route::get('/customers', 'customers')->name('customers');
             Route::get('/projects', 'projects')->name('projects');
+            Route::get('/product-items', 'productItems')->name('product-items');
             Route::get('/service-items', 'serviceItems')->name('service-items');
             Route::get('/vendors', 'vendors')->name('vendors');
 
