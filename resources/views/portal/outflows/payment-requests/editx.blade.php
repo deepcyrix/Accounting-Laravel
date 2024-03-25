@@ -230,7 +230,7 @@
                                       <span class="input-icon-addon" style="width:10px">
                                         {{ getCurrencySymbol() }}
                                       </span>
-                                      <input type="number" name="expense_item_amt" value="{{ $item->amt }}" class="form-control expense_item_amt @error('expense_item_amt') is-invalid @enderror" placeholder="Amount" value="0.00" step="0.1">
+                                      <input type="number" name="expense_item_amt" value="{{ $item->amt }}" class="form-control expense_item_amt @error('expense_item_amt') is-invalid @enderror" placeholder="Amount" value="0.00" step="0.01">
                                       @error('expense_item_amt')
                                         <span class="invalid-feedback" role="alert">
                                           <strong>{{ $message }}</strong>

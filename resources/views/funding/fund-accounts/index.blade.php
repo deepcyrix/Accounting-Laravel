@@ -55,92 +55,6 @@
 @endsection
 
 @section('offcanvas')
-<!-- <div class="offcanvas offcanvas-end" tabindex="-1" id="entity-add" aria-labelledby="offcanvasEndLabel">
-  <div class="offcanvas-header">
-      <h2 class="offcanvas-title" id="offcanvasEndLabel"><i class="ti ti-flag me-1"></i><span id="form-title">Add Fund Account</span></h2>
-      <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
-  </div>
-    <div class="offcanvas-body">
-      <form action="" class="needs-validation" novalidate id="offcanvas-form" method="POST" enctype="multipart/form-data">
-      @csrf
-      @method('PATCH')
-      <div class="row">
-        <div class="mb-3">
-          <label class="form-label required">Custodian</label>
-          <select class="basic form-select" name="custodian_id" id="custodian_id" required>
-            <option value="" selected disabled>Select custodian</option>
-            @foreach ($custodians as $item)
-              <option value="{{$item->id}}">
-                {{$item->name}}
-              </option>
-            @endforeach
-          </select>
-          @include('_partials.validation', [
-            'invalid' => 'select custodian'
-          ])
-        </div>
-        <div class="mb-3">
-          <label class="form-label required">Category</label>
-          <select class="form-select" name="category" id="category" required>
-            <option value="" selected disabled>--</option>
-            <option value="revolving">Revolving</option>
-            <option value="petty-cash">Petty Cash</option>
-          </select>
-          @include('_partials.validation', [
-            'invalid' => 'select category'
-          ])
-        </div>
-        <div class="mb-3">
-          <label class="form-label">Label</label>
-          <input type="text" class="form-control" name="label" placeholder="Enter Label" id="label">
-          @include('_partials.validation', [
-            'invalid' => 'enter label'
-          ])
-        </div>
-        <div class="mb-3">
-          <label class="form-label">Purpose</label>
-          <textarea class="form-control" name="purpose" id="purpose" rows="2" placeholder="purpose" required></textarea>
-          @include('_partials.validation', [
-            'invalid' => 'enter purpose'
-          ])
-        </div>
-        <div class="mb-3">
-          <label class="form-label required">Currency</label>
-          <select class="basic form-select" name="currency_id" id="currency_id" required>
-            <option value="" selected disabled>Select Currency</option>
-            @foreach ($currencies as $item)
-              <option value="{{$item->id}}">
-                {{$item->name}}
-              </option>
-            @endforeach
-          </select>
-          @include('_partials.validation', [
-            'invalid' => 'select currency'
-          ])
-        </div>
-        <div class="mb-3">
-          <label class="form-label">Balance Date</label>
-          <input type="date" id="bb_date" class="form-control" name="date" value="{{ date('Y-m-d') }}">
-          @include('_partials.validation', [
-            'invalid' => 'select balance date'
-          ])
-        </div>
-        <div class="mb-3">
-          <label class="form-label" id="bb-label">Balance</label>
-          <input type="number" id="bb_balance" step="0.1" class="form-control" name="balance" placeholder="Balance" value="0.00">
-          @include('_partials.validation', [
-            'invalid' => 'enter beginning balance'
-          ])
-        </div>
-      </div>
-    </div>
-    <div class="offcanvas-footer">
-      <button id="form-submit-btn" class="btn btn-primary float-end" type="submit">
-        SAVE
-      </button>
-    </div>
-  </form>
-</div> -->
 <div class="modal modal-right fade" id="entity-add" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog">
       <div class="modal-content">
@@ -186,7 +100,7 @@
                   ])
                 </div>
                 <div class="mb-3">
-                  <label class="form-label">Purpose</label>
+                  <label class="form-label required">Purpose</label>
                   <textarea class="form-control" name="purpose" id="purpose" rows="2" placeholder="purpose" required></textarea>
                   @include('_partials.validation', [
                     'invalid' => 'enter purpose'

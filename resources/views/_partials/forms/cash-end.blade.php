@@ -14,7 +14,7 @@
               <span class="input-icon-addon" style="width:10px">
                 &#x20B1;
               </span>
-              <input type="number" name="cash_reimbursed" class="form-control @error('cash_reimbursed') is-invalid @enderror" placeholder="Cash Reimbursed" value="{{ abs($advanceEntry->variance_value) }}" step="0.1" autocomplete="off" required>
+              <input type="number" name="cash_reimbursed" class="form-control @error('cash_reimbursed') is-invalid @enderror" placeholder="Cash Reimbursed" value="{{ abs($advanceEntry->variance_value) }}" step="0.01" autocomplete="off" required>
               @error('cash_reimbursed')
                 <span class="invalid-feedback" role="alert">
                   <strong>{{ $message }}</strong>
@@ -56,7 +56,7 @@
               <span class="input-icon-addon" style="width:10px">
                 &#x20B1;
               </span>
-              <input type="number" name="cash_returned" class="form-control @error('cash_returned') is-invalid @enderror" placeholder="Cash Returned" value="{{ abs($advanceEntry->variance_value) }}" step="0.1" autocomplete="off" required>
+              <input type="number" name="cash_returned" class="form-control @error('cash_returned') is-invalid @enderror" placeholder="Cash Returned" value="{{ abs($advanceEntry->variance_value) }}" step="0.01" autocomplete="off" required>
               @error('cash_returned')
                 <span class="invalid-feedback" role="alert">
                   <strong>{{ $message }}</strong>

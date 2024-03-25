@@ -230,7 +230,7 @@
                                             <span class="input-group-text" style="height: 36px; background-color: transparent;">
                                               {{ getCurrencySymbol() }}
                                             </span>
-                                            <input name="expense_item_amt" value="{{ $item->amt }}" class="maskedInput form-control expense_item_amt @error('expense_item_amt') is-invalid @enderror input-right-radius"  data-hidden-input="expenseItemAmt" placeholder="Amount" step="0.1" oninput="checkZero(this)" required>
+                                            <input name="expense_item_amt" value="{{ $item->amt }}" class="maskedInput form-control expense_item_amt @error('expense_item_amt') is-invalid @enderror input-right-radius"  data-hidden-input="expenseItemAmt" placeholder="Amount" step="0.01" oninput="checkZero(this)" required>
                                             <input type="hidden"  class="expenseItemAmt" id="expenseItemAmt" name="expense_item_amt" required/>
                                             @include('_partials.validation', [
                                               'invalid' => 'enter expense item amount',

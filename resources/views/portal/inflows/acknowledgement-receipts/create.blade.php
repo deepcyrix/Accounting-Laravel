@@ -55,7 +55,7 @@
               </section>
               <p align="center" style="margin:0 50px; ">&nbsp;</p>
               <p align="left" style="margin:0 50px; ">Received from <input type="text" name="received_from" value="{{ old('received_from') }}" placeholder="received from" class="form-control d-inline mb-2" style="width: 40%" required>@include('_partials.validation', ['invalid' => 'enter where you received from',])
-              the total amount of <span><input type="number" value="{{ old('amount') }}" step="0.1" min="0" name="amount" data-bind='value: amount' placeholder="amount" class="form-control d-inline" style="width: 33%" required>@include('_partials.validation', ['invalid' => 'enter amount'])</span> ( <span><select class="form-control mb-2 d-inline" name="bank_id" style="width: 38%" required>
+              the total amount of <span><input type="number" value="{{ old('amount') }}" step="0.01" min="0" name="amount" data-bind='value: amount' placeholder="amount" class="form-control d-inline" style="width: 33%" required>@include('_partials.validation', ['invalid' => 'enter amount'])</span> ( <span><select class="form-control mb-2 d-inline" name="bank_id" style="width: 38%" required>
                 <option selected value="" disabled>Select Bank...</option>
                 @foreach($banks as $bank)
                   <option value="{{ $bank->id }}" @selected(old('bank_id') == $bank->id)>{{ $bank->name }}</option>

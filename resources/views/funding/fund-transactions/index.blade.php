@@ -340,7 +340,7 @@
             </div>
             <div class="mb-3">
               <label class="form-label required">Description</label>
-              <textarea class="form-control" name="desc" rows="2" placeholder="Description"></textarea>
+              <textarea class="form-control" name="desc" rows="2" required placeholder="Description"></textarea>
             </div>
             <div class="mb-3" id="withdrawal-div" style="display: none;">
               <label class="form-label required">Expenses</label>
