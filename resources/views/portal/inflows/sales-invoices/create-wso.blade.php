@@ -36,7 +36,6 @@
   .ck-editor__main .ck-editor__editable{
   height: 200px;
 }
-
 </style>
 @endsection
 
@@ -349,6 +348,10 @@
 {{-- ckedito5 --}}
 <script src="https://cdn.ckeditor.com/ckeditor5/41.1.0/classic/ckeditor.js"></script>
   <script src="{{ asset('doi/js/vendors/jquery.repeater.min.js') }}"></script>
+  <script src="{{ asset ('doi/js/vendors/regex.js') }}"></script>
+  @can('list product-items')
+  @include('_partials.order-service-items')
+  @endcan
   @include('_partials.modals.customer-project-js')
 @endsection
 
@@ -446,19 +449,19 @@ var DownLine = function(){
 
 var ItemLine = function(rootViewModel,orderItem) {
   var self = this;
+  self.formatNumber = function (value) {
+      var parts = value.toString().split('.');
+      parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+      return parts.join('.');
+  };
   self.item = ko.observable(orderItem ? orderItem.item : '').extend({
     required: {message:'Item Name is required '} ,
   });
   self.description = ko.observable(orderItem ? orderItem.description : '').extend({
     required: {message:'Item Description is required '} ,
   });
-  self.formatNumber = function (value) {
-      var parts = value.toString().split('.');
-      parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-      return parts.join('.');
-  };
   self.quantity = ko.observable(orderItem? orderItem.qty : 1);
-  self.displayCost = ko.observable(orderItem? self.formatNumber(orderItem.unit_cost) : 1);
+  self.displayCost = ko.observable(orderItem? self.formatNumber(orderItem.unit_cost) : 1.0);
   self.unit_cost = ko.observable(orderItem? orderItem.unit_cost : 1.0);
   self.updateMaskedNumber = function (data, event) {
       var inputElement = event.target; // Get the current input element
@@ -468,7 +471,6 @@ var ItemLine = function(rootViewModel,orderItem) {
       self.displayCost(formattedValue);
       self.unit_cost(inputValue);
   };
-
 
   self.subtotal = ko.pureComputed(function() {
     val = self.quantity() * self.unit_cost();
@@ -503,7 +505,6 @@ var ItemLine = function(rootViewModel,orderItem) {
   }).extend({validatable: true});
 
   self.errors = ko.validation.group(self);
-
   function discountedValue(rtn){
     const dscntType = rootViewModel.discountType();
     let vamt = parseFloat(rootViewModel.discountAmt()) || 0;
@@ -599,7 +600,6 @@ var ItemTotal = function() {
   self.discountAmt = ko.observable(discountAmount);
   self.discountType = ko.observable('{{ old("discountType") ?? "percent" }}');
   var mappedLines = $.map(order_items, function(item) { return new ItemLine(self,item) });
-
   self.invItems = ko.observable();
   self.invStatus = ko.observable();
   self.atcPercent = ko.observable();
@@ -628,7 +628,6 @@ var ItemTotal = function() {
         }
         return total;
     });
-
   self.updateDiscountAmt = function (data, event) {
     var inputElement = event.target; // Get the current input element
     var inputValue = inputElement.value.replace(/[^\d.]/g, '');

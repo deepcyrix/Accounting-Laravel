@@ -579,7 +579,7 @@ var ItemLine = function(rootViewModel, line) {
         success: function (data) {
           self.itemId(data.itemId);
           self.itemText(data.itemText);
-          self.description(data.amount);
+          self.description(data.description);
           self.vat_type(data.vat_type);
           // self.quantity(data.duration);
           // self.unit_cost(data.amount);

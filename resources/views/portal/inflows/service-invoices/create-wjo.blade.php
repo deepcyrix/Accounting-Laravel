@@ -10,15 +10,15 @@
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/badge.css') }}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
 {{-- <link rel="stylesheet" href="{{ asset ('doi/css/styles/forms/ckeditor4.css') }}"> --}}
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css') }}">
+<link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
+@include('_partials.solarform-style')
 
 <style>
   #fr-logo{
     display: none;
   }
 </style>
-<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css') }}">
-<link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
-@include('_partials.solarform-style')
 <style type="text/css">
   /* Chrome, Safari, Edge, Opera */
   input::-webkit-outer-spin-button,
@@ -413,7 +413,6 @@ ko.validation.init({
 
 var ItemBreakdown = function(item){
   var self = this;
-  //Extend and validation belong to validation extension
   self.id = ko.observable(item ? item.id : '');
   self.brk_desc = ko.observable(item ? item.description : '').extend({ required: {message: 'Description Breakdown is required '} });
   self.brk_qty = ko.observable(item ? item.qty : '').extend({
@@ -444,8 +443,8 @@ var ItemLine = function(rootViewModel,orderItem) {
     required: {message:'Item Description is required '} ,
   });
   self.quantity = ko.observable(orderItem? orderItem.qty : 1);
-  self.unit_cost = ko.observable(orderItem? orderItem.unit_cost : 1.0);
   self.displayCost = ko.observable(orderItem? self.formatNumber(orderItem.unit_cost) : 1.0);
+  self.unit_cost = ko.observable(orderItem? orderItem.unit_cost : 1.0);
   self.updateMaskedNumber = function (data, event) {
       var inputElement = event.target; // Get the current input element
       var inputValue = inputElement.value.replace(/[^\d.]/g, '');
@@ -568,6 +567,8 @@ var taxcodes = @json($taxcodes);
 
 var ItemTotal = function() {
   var self = this;
+  self.flashAlert = function (msg, type = 'error') { flashAlert(msg, type) };
+  self.flashAlertZero = function () { flashAlert('Invalid, amount should be greater than zero.') };
 
   @if (old('invLines'))
   var order_items = JSON.parse(@json(old('invLines')))
@@ -581,8 +582,6 @@ var ItemTotal = function() {
   self.discountAmt = ko.observable(discountAmount);
   self.discountType = ko.observable('{{ old("discountType") ?? "percent" }}');
   var mappedLines = $.map(order_items, function(item) { return new ItemLine(self,item) });
-  self.flashAlert = function (msg, type = 'error') { flashAlert(msg, type) };
-  self.flashAlertZero = function () { flashAlert('Invalid, amount should be greater than zero.') };
   self.invItems = ko.observable();
   self.invStatus = ko.observable();
   self.atcPercent = ko.observable();
@@ -839,7 +838,7 @@ var ItemTotal = function() {
           self.invStatus('draft');
           document.getElementById('invoice-form').dispatchEvent(new Event('submit'));
         } else {
-          self.flashAlert(`${uniqueMessages}, Please check your submission.`);
+          self.flashAlert(`${uniqueMessages}, Please check your submission`, 'warning');
         }
       } else {
         self.flashAlertZero();
@@ -898,6 +897,5 @@ ko.applyBindings(new ItemTotal());
       $('#discount-type').val(dsctype).trigger('change');
   }
   changeDiscountType('{{ old("discountType") == 'amount' ? 'Amount' : '%' }}');
-
 </script>
 @endsection
