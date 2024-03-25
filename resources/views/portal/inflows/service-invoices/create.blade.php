@@ -9,15 +9,14 @@
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/badge.css') }}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
-{{-- <link rel="stylesheet" href="{{ asset ('doi/css/styles/forms/ckeditor4.css') }}"> --}}
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css') }}">
+<link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
 
 <style>
   #fr-logo{
     display: none;
   }
 </style>
-<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css') }}">
-<link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
 @include('_partials.solarform-style')
 <style type="text/css">
   /* Chrome, Safari, Edge, Opera */
@@ -343,7 +342,6 @@
 @section('vendor-scripts')
   <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/knockout-validation/2.0.4/knockout.validation.js"></script>
-  {{-- <script src="{{ asset('doi/js/vendors/editor/ckeditor4-full/ckeditor.js') }}"></script> --}}
 {{-- ckedito5 --}}
 <script src="https://cdn.ckeditor.com/ckeditor5/41.1.0/classic/ckeditor.js"></script>
   <script src="{{ asset('doi/js/vendors/jquery.repeater.min.js') }}"></script>
@@ -357,7 +355,6 @@
 @include('_partials.signatories.create-page-js', [
   'module' => 'service-invoices'
 ])
-{{-- @include('_partials.forms.fields.basic-ckeditor', ['field_id' => 'public-notes-editor']) --}}
 {{-- ckeditor5 --}}
 <script>
   ClassicEditor
@@ -504,7 +501,6 @@ var ItemLine = function(rootViewModel, line) {
       self.unit_cost(inputValue);
   };
 
-
   self.subtotal = ko.pureComputed(function() {
     val = self.quantity() * self.unit_cost();
     if(isNaN(val)){
@@ -531,7 +527,6 @@ var ItemLine = function(rootViewModel, line) {
   }).extend({validatable: true});
 
   self.errors = ko.validation.group(self);
-
   function discountedValue(rtn){
     const dscntType = rootViewModel.discountType();
     let vamt = parseFloat(rootViewModel.discountAmt()) || 0;
@@ -619,8 +614,6 @@ var ItemLine = function(rootViewModel, line) {
 var taxcodes = @json($taxcodes);
 
 var ItemTotal = function(items) {
-
-
   var self = this;
 
   self.flashAlert = function (msg, type = 'error') { flashAlert(msg, type) };
@@ -629,17 +622,6 @@ var ItemTotal = function(items) {
   self.invStatus = ko.observable();
   self.atcPercent = ko.observable({{ old('tax_code_id') }});
   self.downlines = ko.observableArray([new DownLine()]);
-  var discountAmount = parseFloat('{{ old("discountAmt", 0) }}');
-  self.discountAmt = ko.observable(discountAmount);
-  self.discountType = ko.observable('{{ old("discountType") ?? "percent" }}');
-
-  if(items instanceof Array) {
-    var itemLine = items.map((item) => {return new ItemLine(self, item) })
-  } else {
-    var itemLine = [new ItemLine(self)];
-  }
-  self.lines = ko.observableArray(itemLine);
-
   self.grandSubtotal = ko.pureComputed(function() {
         var total = 0;
         $.each(self.lines(), function() { total += this.subtotal() });
@@ -664,6 +646,17 @@ var ItemTotal = function(items) {
         }
         return total;
     });
+    var discountAmount = parseFloat('{{ old("discountAmt", 0) }}');
+  self.discountAmt = ko.observable(discountAmount);
+  self.discountType = ko.observable('{{ old("discountType") ?? "percent" }}');
+
+  if(items instanceof Array) {
+    var itemLine = items.map((item) => {return new ItemLine(self, item) })
+  } else {
+    var itemLine = [new ItemLine(self)];
+  }
+  self.lines = ko.observableArray(itemLine);
+
   self.updateDiscountAmt = function (data, event) {
       var inputElement = event.target; // Get the current input element
       var inputValue = inputElement.value.replace(/[^\d.]/g, '');

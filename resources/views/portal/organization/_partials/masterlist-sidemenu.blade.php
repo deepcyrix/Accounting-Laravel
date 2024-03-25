@@ -18,6 +18,15 @@
       ])
     @endcan
 
+    @can('list product-items')
+      @include('_partials.sidemenu-item', [
+        'route' => 'portal.master-lists.product-items',
+        'label' => 'Product Items',
+        'description' => 'List of all the product items',
+        'icon' => 'dice'
+      ])
+    @endcan
+
     @can('list service-items')
       @include('_partials.sidemenu-item', [
         'route' => 'portal.master-lists.service-items',

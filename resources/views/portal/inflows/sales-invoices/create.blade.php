@@ -9,8 +9,6 @@
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/badge.css') }}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
-{{-- ckeditor4 --}}
-{{-- <link rel="stylesheet" href="{{ asset ('doi/css/styles/forms/ckeditor4.css') }}"> --}}
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css') }}">
 <link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
 
@@ -84,7 +82,7 @@
                     </dt>
                     <dd class="col-sm-6 d-flex justify-content-md-end">
                       <div class="w-100">
-                        <input type="date" name="due_date" value="{{ old('due_date') ?? date( 'Y-m-d', strtotime( '+5 days' ) ) }}" class="form-control" />
+                        <input type="date" name="due_date" value="{{ old('due_date') ?? date( 'Y-m-d', strtotime( '+5 days' ) ) }}" class="form-control" required />
                         @include('_partials.validation', [
                           'invalid' => 'Enter due date',
                         ])
@@ -115,6 +113,84 @@
                     </tr>
                   </thead>
                   <tbody id="body-lines" data-bind="foreach: lines">
+                    @can('list product-items')
+                    <td>
+                      <select name="item" class="productselect form-select form-control mt-1" data-bind="value: item" required>
+                        <option value="" selected disabled>Select Item</option>
+                      </select>
+                      @include('_partials.validation', [
+                        'invalid' => 'Select Item'
+                      ])
+                      <input type="hidden" name="itemText" class="itemText" data-bind="value: itemText">
+                      <select name="vat_type" id="vat_type" class="form-control mt-1" data-bind="value: vat_type" required data-cy="vat_type">
+                        <option value="" selected disabled>Select VAT Type</option>
+                        <option value="VATable">VAT Sales</option>
+                        <option value="VAT Zero_Rated">Zero Rated</option>
+                        <option value="VAT Exempt">VAT Exempt</option>
+                      </select>
+                      @include('_partials.validation', [
+                        'invalid' => 'Select VAT Type'
+                      ])
+                    </td>
+                    <td>
+                      <input type="text" name="description" data-bind='value: description' data-cy="description" class="description form-control @error('description') is-invalid @enderror" value="{{ old('description') }}" placeholder="Enter item description.." required>
+                      @include('_partials.validation', [
+                        'invalid' => 'enter description'
+                      ])
+                      <table>
+                        <tbody data-bind="foreach: breakdowns">
+                            <tr>
+                              <td>
+                                <input placeholder="description" data-bind='value: brk_desc' data-cy="brk_desc"
+                                class="form-control form-control-sm d-inline" style="width: 100%" required/>
+                                @include('_partials.validation', [
+                                  'invalid' => 'enter description',
+                                ])
+                              </td>
+                              <td>
+                                <input type="text" placeholder="quantity" data-bind='value: brk_qty' data-cy="brk_qty"
+                                class="form-control form-control-sm d-inline" style="width: 100%"
+                                onkeypress="validateInput(event)" required/>
+                                @include('_partials.validation', [
+                                'invalid' => 'enter quantity',
+                                ])
+                              </td>
+                              <td class="text-center">
+                                <a class="icon" href="javascript:void(0);" data-bind='click: $root.removeBreakline'><i class="ti ti-trash text-danger"></i></a>
+                              </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <a href='#' class="addBreakdown" data-bind='click: $root.addBreakline'><small>Add Breakdown</small></a>
+                    </td>
+                    <td>
+                      <input type="number" data-cy="quantity" data-bind='value: quantity, valueUpdate: "afterkeydown"' class="form-control @error('quantity') is-invalid @enderror" style="width:60px;" placeholder="Quantity" min="1" step="0.1">
+                        @include('_partials.validation', [
+                          'invalid' => 'Enter quantity'
+                        ])
+                    </td>
+                    <td>
+                      <div class="input-group">
+                        <span class="input-group-text" style="height: 36px; background-color: transparent;">
+                          {{ getCurrencySymbol() }}
+                        </span>
+                        <input class="form-control display_cost input-right-radius" data-bind="textInput: displayCost, event: { input: updateMaskedNumber }" />
+                        <input type="hidden" data-bind='value: unit_cost, valueUpdate: "afterkeydown"' name="unit_cost">
+                          @include('_partials.validation', [
+                            'invalid' => 'Enter Amount'
+                          ])
+                      </div>
+                      <i id="vat-sales-info"><small><i class="ti ti-info-circle"></i> If VAT type is VAT Sales, include tax on amount.</small></i>
+                    </td>
+                    <td>
+                      <input type="hidden" data-bind='value: subtotal()'>
+                      <h4 class="mt-2 text-end" data-bind='text: formatCurrency(subtotal())' > </h4>
+                    </td>
+                    <td class="text-center">
+                      <a class="me-1 icon" data-bs-toggle="modal" data-bs-target="#modal-repeater-delete" href="javascript:void(0);" data-bind='click: $parent.removeLine'><i class="ti ti-trash text-danger"></i></a>
+                    </td>
+                    @endcan
+                    @cannot('list product-items')
                     <td>
                       <input type="text" name="item" data-bind="value: item" class="form-control" placeholder="Enter item name.." required data-cy="item">
                       @include('_partials.validation', [
@@ -188,12 +264,18 @@
                     <td class="text-center">
                       <a class="me-1 icon" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#modal-repeater-delete" data-bind='click: $parent.removeLine' data-cy="item-remove-btn"><i class="ti ti-trash text-danger" ></i></a>
                     </td>
+                    @endcannot
                   </tbody>
                 </table>
               </div>
               <div class="row">
                 <div class="col-12">
                   <button type="button" class="btn btn-primary me-1" data-bind='click: addLine' data-cy="add-item-btn">Add Item</button>
+                  @can('list product-items')
+                  <a href="{{ route('portal.master-lists.product-items') }}" target="_blank">
+                    <i class="ti ti-external-link"></i> Manage Product Items
+                  </a>
+                  @endcan
                 </div>
               </div>
               <hr class="my-2 mx-n4" />
@@ -201,10 +283,7 @@
                 <div class="col-md-6 mb-md-0 mb-1">
                   <div class="mb-3">
                     <label class="form-label fw-semibold">Public Notes:</label>
-                    <div id="container">
-                      <textarea name="public_notes" id="public-notes-editor" data-cy="public_notes">
-                      </textarea>
-                    </div>
+                    <textarea class="editor form-control border-0" name="public_notes" id="public-notes-editor" placeholder="Invoice public notes.."></textarea>
                   </div>
                 </div>
                 <div class="col-md-6 d-flex justify-content-end">
@@ -220,7 +299,7 @@
                       <input type="hidden" name="invDiscount" data-bind='value: invDiscount'>
                       <span class="me-2">Discount</span>
                       <div class="input-group w-50">
-                        <input id="discount-amt" name="discountAmt" class="form-control" aria-label="Discount input" data-bind="textInput: discountAmt, event: { input: updateDiscountAmt }">
+                        <input type="text" id="discount-amt" name="discountAmt" class="form-control" aria-label="Discount input" data-bind='textInput: discountAmt, event: { input: updateDiscountAmt }'>
                         <button id="btn-discount" type="button" class="btn dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" style="height:36px;">%</button>
                         <input type="hidden" name="discountType" id="discount-type" data-bind='value: discountType, valueUpdate: "afterkeydown"'>
                         <div class="dropdown-menu">
@@ -269,8 +348,7 @@
                     <input type="hidden" data-bind="value: percentTotal()">
                     <div class="d-flex justify-content-start mb-2">
                       <div class="d-inline">Select ATC</div>
-                      <select name="tax_code_id" class="atcselect form-control"
-                      data-cy="atc-select"
+                      <select name="tax_code_id" class="atcselect form-select form-control"
                       data-bind="options:taxcodes,
                       optionsText: 'atc_entry',
                       optionsCaption: 'Select..',
@@ -343,12 +421,12 @@
 @section('vendor-scripts')
   <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/knockout-validation/2.0.4/knockout.validation.js"></script>
-  {{-- ckeditor4 --}}
-  {{-- <script src="{{ asset('doi/js/vendors/editor/ckeditor4-full/ckeditor.js') }}"></script> --}}
-  {{-- ckedito5 --}}
-  <script src="https://cdn.ckeditor.com/ckeditor5/41.1.0/classic/ckeditor.js"></script>
-
+{{-- ckedito5 --}}
+<script src="https://cdn.ckeditor.com/ckeditor5/41.1.0/classic/ckeditor.js"></script>
   <script src="{{ asset('doi/js/vendors/jquery.repeater.min.js') }}"></script>
+  @can('list product-items')
+  @include('_partials.product-items')
+  @endcan
   @include('_partials.modals.customer-project-js')
 @endsection
 
@@ -358,10 +436,6 @@
 @include('_partials.signatories.create-page-js', [
   'module' => 'sales-invoices'
 ])
-{{-- ckeditor4 --}}
-{{-- @include('_partials.forms.fields.basic-ckeditor', ['field_id' => 'public-notes-editor']) --}}
-@include('_partials.jshelpers.currency-format-js')
-
 {{-- ckeditor5 --}}
 <script>
   ClassicEditor
@@ -374,13 +448,21 @@
           console.error( error );
       } );
 </script>
-
+@include('_partials.jshelpers.currency-format-js')
 <script type="text/javascript">
   $(".atcselect").select2({
     dropdownAutoWidth: true,
     width: '100%',
     placeholder: "Select ATC"
   });
+  @can('list product-items')
+  $(document).ready(function () {
+    $('.productselect').select2({
+      dropdownAutoWidth: true,
+      width: '100%',
+    });
+  });
+  @endcan
 </script>
 <script type="text/javascript">
   $(document).ready(function() {
@@ -446,9 +528,7 @@ var DownLine = function(){
   self.dwn_amt = ko.observable(parseFloat(0));
 }
 
-
 var ItemLine = function(rootViewModel, line) {
-
   var self = this;
   self.formatNumber = function (value) {
       var parts = value.toString().split('.');
@@ -457,6 +537,9 @@ var ItemLine = function(rootViewModel, line) {
   };
   var nLine = {
     item : line ? line.item : '',
+    @can('list product-items')
+    itemId : line ? line.itemId : '',
+    @endcan
     description: line ? line.description : '',
     quantity: line ? line.quantity : 1,
     unit_cost: line ? line.unit_cost : 1.0,
@@ -471,9 +554,53 @@ var ItemLine = function(rootViewModel, line) {
     var lineBrk = undefined;
   }
 
+  @can('list product-items')
+  self.item = ko.observable(nLine.itemId).extend({
+    required: { message:' Item Name is required '} ,
+  });
+  @endcan
+  @cannot('list product-items')
   self.item = ko.observable(nLine.item).extend({
     required: {message:'Item Name is required '} ,
   });
+  @endcannot
+  self.item.triggerSub = true;
+
+  @can('list product-items')
+  self.itemText = ko.observable(nLine.item);
+  self.itemId = ko.observable(nLine.itemId);
+
+  self.item.subscribe(function (productItemId) {
+    if (productItemId && self.item.triggerSub == true) {
+      $.ajax({
+        url: route('product.fetch', productItemId),
+        method: 'GET',
+        dataType: 'json',
+        success: function (data) {
+          self.itemId(data.itemId);
+          self.itemText(data.itemText);
+          self.description(data.amount);
+          self.vat_type(data.vat_type);
+          // self.quantity(data.duration);
+          // self.unit_cost(data.amount);
+          self.breakdowns.removeAll();
+          if (data.breakdowns && data.breakdowns.length > 0) {
+            data.breakdowns.forEach(function (breakdown) {
+              var newBreakdown = new ItemBreakdown();
+              newBreakdown.brk_desc(breakdown.description);
+              newBreakdown.brk_qty(breakdown.qty);
+              self.breakdowns.push(newBreakdown);
+            });
+          }
+        },
+        error: function (error) {
+          console.error(error);
+        }
+      });
+    }
+  });
+  @endcan
+
   self.description = ko.observable(nLine.description).extend({
     required: {message:'Item Description is required '} ,
   });
@@ -546,7 +673,6 @@ var ItemLine = function(rootViewModel, line) {
   });
   //No VAT Breakdown & Discount
   self.vatableTotalNot = ko.computed(function(){
-
       var rtn = 0;
       if(self.vat_type() == 'VATable'){
         rtn = self.unit_cost() * self.quantity();
@@ -591,6 +717,16 @@ var ItemLine = function(rootViewModel, line) {
       }
       return rtn;
     });
+  @can('list product-items')
+  if(nLine.itemId) {
+    getProductItems(1, 1, () => {
+      self.item.triggerSub = false;
+      self.item(nLine.itemId);
+      self.breakdowns(lineBrk);
+      self.item.triggerSub = true;
+    })
+  }
+  @endcan
 };
 var taxcodes = @json($taxcodes);
 
@@ -611,7 +747,13 @@ var ItemTotal = function(items) {
             return { brk_desc: brkline.brk_desc(), brk_qty: brkline.brk_qty() }
           });
           return {
+            @can('list product-items')
+            itemId: line.itemId(),
+            item: line.itemText(),
+            @endcan
+            @cannot('list product-items')
             item: line.item(),
+            @endcannot
             description: line.description(),
             quantity: line.quantity(),
             unit_cost: line.unit_cost(),
@@ -635,7 +777,6 @@ var ItemTotal = function(items) {
   } else {
     var itemLine = [new ItemLine(self)];
   }
-
   self.lines = ko.observableArray(itemLine);
 
   self.updateDiscountAmt = function (data, event) {
@@ -805,7 +946,7 @@ var ItemTotal = function(items) {
 
   self.addDownline = function() {
     if(self.percentTotal() >= 100){
-      self.flashAlert('Total percent should not be greater than 100%', 'warning')
+      self.flashAlert('Total percent should not be greater than 100%', 'warning');
     } else {
       self.downlines.push(new DownLine())
     }
@@ -823,7 +964,25 @@ var ItemTotal = function(items) {
     $.each(self.lines(), function() { this.breakdowns.remove(breakline) })
   };
 
-  self.addLine = function() { self.lines.push(new ItemLine(self)) };
+  @can('list product-items')
+  getProductItems();
+  self.addLine = function() {
+    self.lines.push(new ItemLine(self));
+    setTimeout(function () {
+      $('.productselect').select2({
+        dropdownAutoWidth: true,
+        width: '100%',
+      });
+    }, 100);
+    getProductItems();
+  };
+  @endcan
+  @cannot('list product-items')
+  self.addLine = function() {
+    self.lines.push(new ItemLine(self))
+  };
+  @endcannot
+
   self.removeLine = function(line) {
     document.getElementById('repeater-delete').addEventListener('click', function(){
       self.lines.remove(line)
@@ -862,7 +1021,7 @@ var ItemTotal = function(items) {
             self.invStatus('draft');
             document.getElementById('invoice-form').dispatchEvent(new Event('submit'));
         } else {
-          self.flashAlert(`${uniqueMessages}, Please check your submission.`);
+          self.flashAlert(`${uniqueMessages}, Please check your submission.`, 'warning');
         }
       } else {
         self.flashAlertZero();
@@ -886,7 +1045,7 @@ var ItemTotal = function(items) {
           self.invStatus('sent');
           document.getElementById('invoice-form').dispatchEvent(new Event('submit'));
         } else {
-          self.flashAlert(`${uniqueMessages}, Please check your submission`);
+          self.flashAlert(`${uniqueMessages}, Please check your submission.`);
         }
       } else {
         self.flashAlertZero();
@@ -901,7 +1060,7 @@ var ItemTotal = function(items) {
         alert.classList.add('fade-out');
       }, 1100);
       document.getElementById('invoice-form').reset();
-    };
+    }
 
     self.clearSelection = function() {
       // Check if the selected option is the default caption
@@ -922,7 +1081,6 @@ ko.applyBindings(new ItemTotal(JSON.parse(items)))
 @else
 ko.applyBindings(new ItemTotal());
 @endif
-
 </script>
 <script>
   function changeDiscountType(type) {

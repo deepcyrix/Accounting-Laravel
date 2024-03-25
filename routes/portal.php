@@ -13,6 +13,8 @@ use App\Http\Controllers\Portal\Organization\InvitationController;
 use App\Http\Controllers\Portal\Organization\MasterListController;
 use App\Http\Controllers\Portal\Organization\ProfileController;
 use App\Http\Controllers\Portal\Organization\ProjectController;
+use App\Http\Controllers\Portal\Organization\ProductBreakdownController;
+use App\Http\Controllers\Portal\Organization\ProductItemController;
 use App\Http\Controllers\Portal\Organization\ServiceBreakdownController;
 use App\Http\Controllers\Portal\Organization\ServiceItemController;
 use App\Http\Controllers\Portal\Organization\SettingsController;
@@ -126,6 +128,7 @@ Route::group(['prefix'=>'portal', 'middleware'=> ['type:clientend',
             Route::get('/approvers', 'approvers')->name('approvers');
             Route::get('/customers', 'customers')->name('customers');
             Route::get('/projects', 'projects')->name('projects');
+            Route::get('/product-items', 'productItems')->name('product-items');
             Route::get('/service-items', 'serviceItems')->name('service-items');
             Route::get('/vendors', 'vendors')->name('vendors');
 
@@ -147,6 +150,13 @@ Route::group(['prefix'=>'portal', 'middleware'=> ['type:clientend',
             Route::post('/batch-delete', 'batchDelete')->name('batchDelete');
             Route::get('/vendors/{id}', 'show')->name('show');
         });
+
+    Route::controller(ProductItemController::class)->prefix('product-items')
+        ->name('product-items.')->group(function () {
+            Route::post('batch-delete', 'batchDelete')->name('batchDelete');
+        });
+    Route::resource('product-items', ProductItemController::class)
+        ->only(['store', 'edit', 'update', 'destroy']);
 
     Route::controller(ServiceItemController::class)->prefix('service-items')
         ->name('service-items.')->group(function () {

@@ -1,0 +1,163 @@
+<?php
+
+namespace App\Http\Controllers\Portal\Organization;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\BulkActionsRequest;
+use App\Http\Requests\ProductItemStoreRequest;
+use App\Http\Requests\ProductItemUpdateRequest;
+use App\Models\Inflows\ProductItem;
+use App\Models\Project;
+use Exception;
+use Illuminate\Support\Facades\DB;
+
+class ProductItemController extends Controller
+{
+    public function store(ProductItemStoreRequest $request)
+    {
+        DB::beginTransaction();
+        try {
+            $productItem = new ProductItem();
+            $productItem->organization_id = auser()->active_organization_id;
+            $productItem->name = $request->name;
+            $productItem->description = $request->description;
+            $productItem->unit = $request->unit;
+            $productItem->duration = $request->duration;
+            $productItem->amount = $request->amount;
+            $productItem->kind = $request->kind;
+            $productItem->vat_type = $request->vat_type;
+            $productItem->category = $request->project_id ? 'project' : 'product';
+            $productItem->created_by = auser()->id;
+            if ($request->project_cipher) {
+                $project = Project::whereCode(decrypt($request->project_cipher))->first();
+                $productItem->project_id = $project->id;
+            }
+            $productItem->save();
+
+            if ($request->hasProductBreakdownGroup()) {
+                collect($request->product_breakdown_group)->map(function ($item) use ($productItem) {
+                    $productItem->breakdowns()->create([
+                        'description' => $item['breakdown_description'],
+                        'qty' => $item['qty'],
+                    ]);
+                });
+            }
+
+            DB::commit();
+            if ($request->project_cipher) {
+                return redirect()
+                    ->route('portal.projects.show', $request->project_cipher)
+                    ->withSuccess('Product Item and Breakdowns saved successfully!');
+            } else {
+                return redirect()
+                    ->route('portal.master-lists.product-items')
+                    ->withSuccess('Product Item and Breakdowns saved successfully!');
+            }
+        } catch (Exception $e) {
+            DB::rollBack();
+
+            if ($request->project_cipher) {
+                return redirect()
+                    ->route('portal.projects.show', $request->project_cipher)
+                    ->withDanger('Product Item not saved..');
+            } else {
+                return redirect()
+                    ->route('portal.master-lists.product-items')
+                    ->withDanger('Product Item not saved..');
+            }
+        }
+    }
+
+    public function edit($id)
+    {
+        $productItem = ProductItem::find($id);
+
+        return response()->json(['product_item' => $productItem, 'product_breakdown' => $productItem->breakdowns]);
+    }
+
+    public function update(ProductItemUpdateRequest $request, $id)
+    {
+        /** @var \App\Models\Inflows\ProductItem $productItem */
+        $productItem = ProductItem::find($id);
+        if (!$productItem) {
+            return redirect()
+            ->route('portal.master-lists.product-items')
+            ->withDanger('Product Item not found!');
+        }
+
+        DB::beginTransaction();
+        try {
+            $productItem->organization_id = auser()->active_organization_id;
+            $productItem->name = $request->name;
+            $productItem->description = $request->description;
+            $productItem->unit = $request->unit;
+            $productItem->duration = $request->duration;
+            $productItem->amount = $request->amount;
+            $productItem->kind = $request->kind;
+            $productItem->vat_type = $request->vat_type;
+            $productItem->modified_by = auser()->id;
+            $productItem->category = $request->project_id ? 'project' : 'product';
+            $productItem->save();
+
+            $productItem->breakdowns()->delete();
+
+            if ($request->hasProductBreakdownGroup()) {
+                collect($request->product_breakdown_group)->map(function ($item) use ($productItem) {
+                    $productItem->breakdowns()->create([
+                        'description' => $item['breakdown_description'],
+                        'qty' => $item['qty'],
+                    ]);
+                });
+            }
+
+            DB::commit();
+
+            if ($request->project_cipher) {
+                return redirect()
+                    ->route('portal.projects.show', $request->project_cipher)
+                    ->withSuccess('Product Item and Breakdowns saved successfully!');
+            } else {
+                return redirect()
+                    ->route('portal.master-lists.product-items')
+                    ->withSuccess('Product Item and Breakdowns saved successfully!');
+            }
+        } catch (Exception $e) {
+            throw $e;
+            DB::rollBack();
+
+            if ($request->project_cipher) {
+                return redirect()
+                    ->route('portal.projects.show', $request->project_cipher)
+                    ->withDanger('Product Item not saved..');
+            } else {
+                return redirect()
+                    ->route('portal.master-lists.product-items')
+                    ->withDanger('Product Item not saved..');
+            }
+        }
+    }
+
+    public function destroy($id)
+    {
+        $si = ProductItem::findOrFail($id);
+
+        $si->breakdowns()->delete();
+        $si->delete();
+
+        return redirect()->back(fallback: route('portal.master-lists.product-items'))
+            ->with('success', 'Successfully deleted product item');
+    }
+
+    public function batchDelete(BulkActionsRequest $request)
+    {
+        $bulkids = explode(',', $request->bulkids);
+        $productItems = ProductItem::find($bulkids);
+
+        foreach ($productItems as $productItem) {
+            $productItem->delete();
+        }
+
+        return redirect()->route('portal.master-lists.product-items')
+            ->withSuccess('Selected entries have been deleted!');
+    }
+}
