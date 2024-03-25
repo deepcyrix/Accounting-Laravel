@@ -60,8 +60,8 @@
             {{ $item->moneyable?->iso_code ?? 'PHP' }}
           </td>
           <td class="text-end">{{ accting_format($item->amount, getDocSymbol($item)) }}</td>
-          <td>{{ $item->unit }}</td>
-          <td class="text-end">{{ $item->duration }}</td>
+          <td>{{ strtoupper($item->unit) }}</td>
+          <td class="text-end">{{ remDec($item->duration) }}</td>
           <td>{{ $item->kind == 'exvat'? 'Ex VAT': 'Inc VAT' }}</td>
           <td>{{ $item->vat_type == 'VATable'? 'VAT Sales': $item->vat_type }}</td>
           <td class="text-wrap">{{ $item->description }}</td>

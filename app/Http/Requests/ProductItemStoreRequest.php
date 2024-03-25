@@ -27,13 +27,13 @@ class ProductItemStoreRequest extends FormRequest
             'name' => ['required', 'max:255', 'string'],
             'description' => ['required', 'max:255', 'string'],
             'unit' => ['nullable', 'max:255', 'string'],
-            'duration' => ['nullable', 'max:255', 'numeric'],
+            'duration' => ['nullable', 'max:99999', 'numeric'],
             'amount' => 'nullable|numeric|regex:/^\d+(\.\d{1,2})?$/|max:999999999999999.99',
             'kind' => ['required', 'string', 'in:exvat,incvat'],
             'vat_type' => ['required', 'string', 'in:VATable,VAT Zero_Rated,VAT Exempt,Non-VAT'],
             'product_breakdown_group' => ['nullable', 'array'],
-            'product_breakdown_group.*.breakdown_description' => ['nullable', 'max:255'],
-            'product_breakdown_group.*.qty' => ['nullable', 'max:255'],
+            'product_breakdown_group.*.breakdown_description' => ['nullable', 'max:9999'],
+            'product_breakdown_group.*.qty' => ['nullable', 'max:9999'],
         ];
     }
 
@@ -41,8 +41,8 @@ class ProductItemStoreRequest extends FormRequest
     {
         return [
             'amount.max' => 'Amount must not exceed hundred trillion digits.',
-            'product_breakdown_group.*.breakdown_description.max' => 'Please limit the breakdown description to 255 characters.',
-            'product_breakdown_group.*.quantity.max' => 'Please limit the breakdown quantity to 255 characters.',
+            'product_breakdown_group.*.breakdown_description.max' => 'Please limit the breakdown description to 9999 characters.',
+            'product_breakdown_group.*.quantity.max' => 'Please limit the breakdown quantity to 9999 characters.',
         ];
     }
 
