@@ -78,6 +78,14 @@ class SettingsController extends Controller
             $signatory = DefaultSignatory::query()->findOrFail(decrypt($id));
             $lastLevel = DefaultSignatory::organizationWide()->where('document_type', $request->document_type)->max('level');
 
+            $signatory->update([
+                'organization_id' => auser()->active_organization_id,
+                'document_type' => $request->document_type,
+                'title' => $request->title,
+                'name' => $request->name,
+                'position' => $request->position,
+            ]);
+
             // Switch when only two signatories left
             if ($signatory->level != $request->level && $request->document_type == $signatory->document_type) {
                 $signatoryTwo = DefaultSignatory::organizationWide()
@@ -85,13 +93,6 @@ class SettingsController extends Controller
                     ->whereLevel($request->level ?? $lastLevel)
                     ->first();
 
-                $signatory->update([
-                    'organization_id' => auser()->active_organization_id,
-                    'document_type' => $request->document_type,
-                    'title' => $request->title,
-                    'name' => $request->name,
-                    'position' => $request->position,
-                ]);
 
                 $this->switchSignatoryLevel($signatory, $signatoryTwo);
 
