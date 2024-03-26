@@ -105,34 +105,34 @@ td:nth-child(1) {
             <span class="text-nowrap">
               @if($item->currentStatus()->name == 'Draft')
                 @can('update acknowledgment-receipts')
-                <a class="me-1 update-record text-decoration-none" data-id="{{ $item->id }}" href="{{route('portal.acknowledgement-receipts.edit',encrypt($item->code))}}" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
+                <a class="me-1 update-record text-decoration-none cursor-pointer" data-id="{{ $item->id }}" href="{{route('portal.acknowledgement-receipts.edit',encrypt($item->code))}}" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
                 </a>
                 @endcan
                 @cannot('update acknowledgment-receipts')
-                <a style="cursor:not-allowed" class="me-1 update-record disabled-tbl-action"><i class="ti ti-edit"></i>
+                <a class="me-1 update-record disabled-tbl-action cursor-not-allowed"><i class="ti ti-edit"></i>
                 </a>
                 @endcannot
               @else
                 @can('update acknowledgment-receipts')
-                <a style="cursor:not-allowed" class="me-1 update-record disabled-tbl-action"><i class="ti ti-edit"></i>
+                <a class="me-1 update-record disabled-tbl-action cursor-not-allowed"><i class="ti ti-edit"></i>
                 </a>
                 @endcan
                 @cannot('update acknowledgment-receipts')
-                  <a style="cursor:not-allowed" class="me-1 update-record disabled-tbl-action"><i class="ti ti-edit"></i>
+                  <a class="me-1 update-record disabled-tbl-action cursor-not-allowed"><i class="ti ti-edit"></i>
                   </a>
                 @endcannot
               @endif
               @can('delete acknowledgment-receipts')
-              <a class="me-1 delete-record text-hover text-decoration-none" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.acknowledgement-receipts.destroy', $item->id) }}"><i class="ti ti-trash"></i>
+              <a class="me-1 delete-record text-hover text-decoration-none cursor-pointer" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.acknowledgement-receipts.destroy', $item->id) }}"><i class="ti ti-trash"></i>
               </a>
               @endcan
               @cannot('delete acknowledgment-receipts')
-              <a style="cursor:not-allowed" class="me-1 delete-recordn disabled-tbl-action"><i class="ti ti-trash"></i>
+              <a class="me-1 delete-recordn disabled-tbl-action cursor-not-allowed"><i class="ti ti-trash"></i>
               </a>
               @endcannot
             </span>
             @can('view acknowledgment-receipts')
-            <a style="cursor:pointer;" class="px-0 py-2 text-decoration-none" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
+            <a class="px-0 py-2 text-decoration-none cursor-pointer" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
               <i class="ti ti-dots-vertical"></i>
             </a>
             <ul class="dropdown-menu dropdown-menu-end">
@@ -147,7 +147,7 @@ td:nth-child(1) {
             </ul>
             @endcan
             @cannot('view acknowledgment-receipts')
-            <a style="cursor:not-allowed;" class="px-0 py-2 disabled-tbl-action">
+            <a class="px-0 py-2 disabled-tbl-action cursor-not-allowed">
               <i class="ti ti-dots-vertical"></i>
             </a>
             @endcannot
@@ -156,7 +156,7 @@ td:nth-child(1) {
               <!--Start of Archive Actions -->
               <span class="text-nowrap">
                 @can('permanent-delete acknowledgment-receipts')
-                <a class="me-1 delete-record text-decoration-none" href="javascript:void(0);"
+                <a class="me-1 delete-record text-decoration-none cursor-pointer" 
                   data-url="{{ route('portal.acknowledgement-receipts.forceDelete', $item->id) }}"
                   data-bs-toggle="modal" data-bs-target="#entity-delete"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Permanent Delete">
@@ -164,12 +164,12 @@ td:nth-child(1) {
                 </a>
                 @endcan
                 @cannot('permanent-delete acknowledgment-receipts')
-                <a style="cursor:not-allowed;" class="me-1 delete-record disabled-tbl-action" >
+                <a class="me-1 delete-record disabled-tbl-action cursor-not-allowed" >
                   <i class="ti ti-trash"></i>
                 </a>
                 @endcannot
                 @can('restore acknowledgment-receipts')
-                <a class="me-1 restore-record text-decoration-none" href="javascript:void(0);"
+                <a class="me-1 restore-record text-decoration-none cursor-pointer"
                   data-url="{{ route('portal.acknowledgement-receipts.restore', $item->id) }}"
                   data-bs-toggle="modal" data-bs-target="#entity-restore"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Restore Record">
@@ -177,7 +177,7 @@ td:nth-child(1) {
                 </a>
                 @endcan
                 @cannot('restore acknowledgment-receipts')
-                <a style="cursor:not-allowed;" class="me-1 restore-record disabled-tbl-action">
+                <a class="me-1 restore-record disabled-tbl-action cursor-not-allowed">
                   <i class="ti ti-repeat"></i>
                 </a>
                 @endcannot

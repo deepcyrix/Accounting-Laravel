@@ -527,10 +527,10 @@
                           <td class="text-center">{{ date('M Y', strtotime($term->target_date)) }}</td>
                           <td class="text-center">
                             <span class="text-nowrap">
-                              <a class="me-1 update-term text-decoration-none" data-id="{{ $term->id }}"  href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#modal-edit-terms" role="button">
+                              <a class="me-1 update-term text-decoration-none cursor-pointer" data-id="{{ $term->id }}" data-bs-toggle="modal" data-bs-target="#modal-edit-terms" role="button">
                                 <i class="ti ti-edit"></i>
                               </a>
-                              <a href="javascript:void(0);" class="text-hover text-decoration-none" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.contract-terms.destroy', $term->id) }}"><i class="ti ti-trash"></i>
+                              <a class="text-hover text-decoration-none cursor-pointer" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.contract-terms.destroy', $term->id) }}"><i class="ti ti-trash"></i>
                               </a>
                             </span>
                           </td>
@@ -607,10 +607,10 @@
                         </td>
                         <td class="text-center">
                           <span class="text-nowrap">
-                            <a class="me-1 update-service text-decoration-none" data-id="{{ $serviceItem->id }}"  href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#modal-edit-service" role="button">
+                            <a class="me-1 update-service text-decoration-none cursor-pointer" data-id="{{ $serviceItem->id }}"data-bs-toggle="modal" data-bs-target="#modal-edit-service" role="button">
                               <i class="ti ti-edit"></i>
                             </a>
-                            <a href="javascript:void(0);" class="text-decoration-none text-hover" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.service-items.destroy', $serviceItem->id) }}"><i class="ti ti-trash"></i>
+                            <a class="text-decoration-none text-hover cursor-pointer" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.service-items.destroy', $serviceItem->id) }}"><i class="ti ti-trash"></i>
                             </a>
                           </span>
                         </td>

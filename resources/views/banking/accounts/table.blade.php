@@ -75,23 +75,23 @@
           <td class="text-end">
             <span class="text-nowrap">
               @can('update bank-accounts')
-              <a class="me-1 update-record text-decoration-none" data-id="{{ $bankAccount->id }}" data-bs-toggle="modal" data-bs-target="#entity-add"><i class="ti ti-edit"></i>
+              <a class="me-1 update-record text-decoration-none cursor-pointer" data-id="{{ $bankAccount->id }}" data-bs-toggle="modal" data-bs-target="#entity-add"><i class="ti ti-edit"></i>
               </a>
               @endcan
               @cannot('update bank-accounts')
-              <a style="cursor:not-allowed;" class="me-1 update-record disabled-tbl-action"><i class="ti ti-edit"></i>
+              <a class="me-1 update-record disabled-tbl-action cursor-not-allowed"><i class="ti ti-edit"></i>
               </a>
               @endcannot
               @can('delete bank-accounts')
-              <a href="javascript:void(0);" class="text-hover text-decoration-none" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route(userside().'.bank-accounts.destroy', $bankAccount->id) }}"><i class="ti ti-trash"></i>
+              <a class="text-hover text-decoration-none cursor-pointer" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route(userside().'.bank-accounts.destroy', $bankAccount->id) }}"><i class="ti ti-trash"></i>
               </a>
               @endcan
               @cannot('delete bank-accounts')
-              <a style="cursor:not-allowed;" class="disabled-tbl-action"><i class="ti ti-trash"></i>
+              <a class="disabled-tbl-action cursor-not-allowed"><i class="ti ti-trash"></i>
               </a>
               @endcannot
             </span>
-            <a style="cursor:pointer;" class="px-0 py-2 text-decoration-none" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
+            <a class="px-0 py-2 text-decoration-none cursor-pointer" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
               <i class="ti ti-dots-vertical"></i>
             </a>
             <ul class="dropdown-menu dropdown-menu-end">
@@ -99,13 +99,13 @@
               <li><a class="dropdown-item" href="{{ route(userside(). '.bank-transactions.index', encrypt($bankAccount->id)) }}"><i class="ti ti-file-report me-1"></i>View Transactions</a></li>
               @endcan
               @cannot('view bank-transactions')
-              <li><a style="cursor:not-allowed;" class="dropdown-item disabled-tbl-action"><i class="ti ti-file-report me-1"></i>View Transactions</a></li>
+              <li><a class="dropdown-item disabled-tbl-action cursor-not-allowed"><i class="ti ti-file-report me-1"></i>View Transactions</a></li>
               @endcannot
               @can('view bank-transactions')
               <li><a class="dropdown-item" href="{{ route(userside(). '.bank-balances.index', encrypt($bankAccount->id)) }}"><i class="ti ti-file-report me-1"></i>Balance History</a></li>
               @endcan
               @cannot('view bank-transactions')
-              <li><a style="cursor:not-allowed;" class="dropdown-item disabled-tbl-action" href="{{ route(userside(). '.bank-balances.index', encrypt($bankAccount->id)) }}"><i class="ti ti-file-report me-1"></i>Balance History</a></li>
+              <li><a class="dropdown-item disabled-tbl-action cursor-not-allowed" href="{{ route(userside(). '.bank-balances.index', encrypt($bankAccount->id)) }}"><i class="ti ti-file-report me-1"></i>Balance History</a></li>
               @endcannot
               <li>
                 <hr class="dropdown-divider">

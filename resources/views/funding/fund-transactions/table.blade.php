@@ -93,12 +93,12 @@
             <td>{{ $item->creator?->full_name }}</td>
             <td class="text-end">
                 @can('update fund-transactions')
-                <span class="text-nowrap"><a class="me-1 edit-record text-decoration-none" data-bs-toggle="modal" data-bs-target="#addFundTrans"
+                <span class="text-nowrap"><a class="me-1 edit-record text-decoration-none cursor-pointer" data-bs-toggle="modal" data-bs-target="#addFundTrans"
                 data-id="{{ encrypt($item->code) }}"><i class="ti ti-edit"></i></a>
                 </span>
                 @endcan
                 @cannot('update fund-transactions')
-                <span style="cursor:not-allowed;" class="text-nowrap disabled-tbl-action"><a><i class="ti ti-edit"></i></a>
+                <span class="text-nowrap disabled-tbl-action cursor-not-allowed"><a><i class="ti ti-edit"></i></a>
                 </span>
                 @endcannot
                 @can('delete fund-transactions')
@@ -107,7 +107,7 @@
                 </a>
                 @endcan
                 @cannot('delete fund-transactions')
-                <a style="cursor:not-allowed;" class="delete-record me-1 disabled-tbl-action">
+                <a class="delete-record me-1 disabled-tbl-action cursor-not-allowed">
                   <i class="ti ti-trash"></i>
                 </a>
                 @endcannot

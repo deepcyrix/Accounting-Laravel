@@ -51,7 +51,7 @@
         @forelse ($advances as $item)
         <tr>
           <td class="text-primary">
-            <input class="form-check-input align-middle my-0" style="margin-right: 12px"" type="checkbox" aria-label="Select row" value="{{ $item->id }}">
+            <input class="form-check-input align-middle my-0" style="margin-right: 12px" type="checkbox" aria-label="Select row" value="{{ $item->id }}">
             @if($item->deleted_at)
             {{ $item->code }}
             @else
@@ -125,39 +125,32 @@
               <span class="text-nowrap">
                 @if($item->status == 'draft')
                   @can('update project-cash-advances')
-                  <a href="{{ route('portal.project-cash-advances.edit', encrypt($item->code)) }}" class="me-1 text-decoration-none">
+                  <a href="{{ route('portal.project-cash-advances.edit', encrypt($item->code)) }}" class="me-1 text-decoration-none cursor-pointer">
                     <i class="ti ti-edit"></i>
                   </a>
                   @endcan
                   @cannot('update project-cash-advances')
-                  <a style="cursor:not-allowed;" class="me-1 disabled-tbl-action">
+                  <a class="me-1 disabled-tbl-action cursor-not-allowed">
                     <i class="ti ti-edit"></i>
                   </a>
                   @endcannot
                 @else
-                  @can('update project-cash-advances')
-                    <a style="cursor:not-allowed;" class="me-1 disabled-tbl-action">
-                      <i class="ti ti-edit"></i>
-                    </a>
-                  @endcan
-                  @cannot('update project-cash-advances')
-                    <a style="cursor:not-allowed;" class="me-1 disabled-tbl-action">
-                      <i class="ti ti-edit"></i>
-                    </a>
-                  @endcannot
+                  <a class="me-1 disabled-tbl-action cursor-not-allowed">
+                    <i class="ti ti-edit"></i>
+                  </a>
                 @endif
                 @can('delete project-cash-advances')
-                <a href="javascript:void(0);" class="text-hover text-decoration-none" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.project-cash-advances.destroy', $item->id) }}"><i class="ti ti-trash"></i>
+                <a class="text-hover text-decoration-none cursor-pointer" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.project-cash-advances.destroy', $item->id) }}"><i class="ti ti-trash"></i>
                 </a>
                 @endcan
                 @cannot('delete project-cash-advances')
-                <a style="cursor:not-allowed;" class="disabled-tbl-action">
+                <a class="disabled-tbl-action cursor-not-allowed">
                   <i class="ti ti-trash"></i>
                 </a>
                 @endcannot
               </span>
               @can('view project-cash-advances')
-              <a style="cursor:pointer;" class="px-0 py-2 text-decoration-none" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover" href="javascript:void(0);">
+              <a class="px-0 py-2 text-decoration-none cursor-pointer" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
                 <i class="ti ti-dots-vertical"></i>
               </a>
               <ul class="dropdown-menu dropdown-menu-end">
@@ -172,7 +165,7 @@
               </ul>
               @endcan
               @cannot('view project-cash-advances')
-              <a style="cursor:not-allowed;" class="px-0 py-2 disabled-tbl-action">
+              <a class="px-0 py-2 disabled-tbl-action cursor-not-allowed">
                 <i class="ti ti-dots-vertical"></i>
               </a>
               @endcannot
@@ -187,12 +180,12 @@
                 </a>
                 @endcan
                 @cannot('restore project-cash-advances')
-                <a style="cursor:not-allowed;" class="me-1 restore-record disabled-tbl-action">
+                <a class="me-1 restore-record disabled-tbl-action cursor-not-allowed">
                   <i class="ti ti-repeat"></i>
                 </a>
                 @endcannot
                 @can('permanent-delete project-cash-advances')
-                <a class="me-1 text-hover delete-record text-decoration-none" href="javascript:void(0);"
+                <a class="me-1 text-hover delete-record text-decoration-none cursor-pointer"
                   data-url="{{ route('portal.project-cash-advances.forceDelete', $item->id) }}"
                   data-bs-toggle="modal" data-bs-target="#entity-delete"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Permanent Delete">
@@ -200,7 +193,7 @@
                 </a>
                 @endcan
                 @cannot('permanent-delete project-cash-advances')
-                <a style="cursor:not-allowed;" class="me-1 delete-record disabled-tbl-action">
+                <a class="me-1 delete-record disabled-tbl-action cursor-not-allowed">
                   <i class="ti ti-trash"></i>
                 </a>
                 @endcannot

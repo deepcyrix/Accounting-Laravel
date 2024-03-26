@@ -135,7 +135,7 @@
                     <td>{{ $feedback->reason }}</td>
                     <td>{{ $feedback->created_at->diffForHumans() }}</td>
                     <td>
-                      <a href="#" data-rating="{{ $feedback->rating }}" class="feedback-edit" data-reason="{{ $feedback->reason }}" data-id="{{ $feedback->id }}">
+                      <a data-rating="{{ $feedback->rating }}" class="feedback-edit cursor-pointer text-decoration-none" data-reason="{{ $feedback->reason }}" data-id="{{ $feedback->id }}">
                         <i class="ti ti-edit"></i>
                       </a>
                     </td>

@@ -75,7 +75,7 @@
             <!-- Start of Index Actions -->
             <span class="text-nowrap">
               @can('update fund-accounts')
-              <a class="me-1 update-record text-decoration-none" data-id="{{ $record->id }}" data-code="{{ encrypt($record->code) }}" data-bs-toggle="modal" data-bs-target="#entity-add"><i class="ti ti-edit"></i>
+              <a class="me-1 update-record text-decoration-none cursor-pointer" data-id="{{ $record->id }}" data-code="{{ encrypt($record->code) }}" data-bs-toggle="modal" data-bs-target="#entity-add"><i class="ti ti-edit"></i>
               </a>
               @endcan
               @cannot('update fund-accounts')
@@ -83,15 +83,15 @@
               </a>
               @endcannot
               @can('delete fund-accounts')
-              <a class="text-decoration-none text-hover" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route(userside().'.fund-accounts.destroy', $record->id) }}"><i class="ti ti-trash"></i>
+              <a class="text-decoration-none text-hover cursor-pointer" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route(userside().'.fund-accounts.destroy', $record->id) }}"><i class="ti ti-trash"></i>
               </a>
               @endcan
               @cannot('delete fund-accounts')
-              <a style="cursor:not-allowed;" class="disabled-tbl-action"><i class="ti ti-trash"></i>
+              <a class="disabled-tbl-action cursor-not-allowed"><i class="ti ti-trash"></i>
               </a>
               @endcannot
             </span>
-            <a style="cursor:pointer;" class="px-0 py-2 text-decoration-none" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
+            <a class="px-0 py-2 text-decoration-none cursor-pointer" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
               <i class="ti ti-dots-vertical"></i>
             </a>
             <ul class="dropdown-menu dropdown-menu-end">
@@ -99,7 +99,7 @@
               <li><a class="dropdown-item text-decoration-none" href="{{ route(userside(). '.fund-transactions.index', encrypt($record->id)) }}"><i class="ti ti-file-report me-1"></i>View Transactions</a></li>
               @endcan
               @cannot('view fund-transactions')
-              <li><a style="cursor:not-allowed;" class="dropdown-item disabled-tbl-action"><i class="ti ti-file-report me-1"></i>View Transactions</a></li>
+              <li><a class="dropdown-item disabled-tbl-action cursor-not-allowed"><i class="ti ti-file-report me-1"></i>View Transactions</a></li>
               @endcannot
             </ul>
             <!-- End of Index Actions -->
