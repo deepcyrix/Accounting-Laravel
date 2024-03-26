@@ -31,6 +31,7 @@
         "infureal/artisan-gui": "^2.0@beta",
         "intervention/image": "^2.7",
         "ivannofick/laravelminifyobfuscate": "^1.0",
+        "justinkekeocha/database-dump": "^1.5",
         "karmendra/laravel-agent-detector": "^1.1",
         "kyslik/column-sortable": "^6.4",
         "laravel/fortify": "^1.17.0",
