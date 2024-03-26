@@ -317,7 +317,7 @@
     self.lines = ko.observableArray(itemLine);
     self.grandTotal = ko.pureComputed(function() {
         let total = 0;
-        $.each(self.lines(), function() { total += parseInt(this.budget_amt()) });
+        $.each(self.lines(), function() { total += parseFloat(this.budget_amt() != '' ? this.budget_amt() : 0) });
         var dataToSave = $.map(self.lines(), function(line) {
           return {
             budget_item: line.budget_item(),
@@ -325,6 +325,9 @@
           }
         });
         self.soItems(JSON.stringify(dataToSave));
+        if(isNaN(total)){
+          total = 0;
+        }
         return total;
     });
 

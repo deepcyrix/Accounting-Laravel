@@ -317,7 +317,7 @@
     self.lines = ko.observableArray(mappedOrders);
     self.grandTotal = ko.pureComputed(function() {
         let total = 0;
-        $.each(self.lines(), function() { total += parseInt(this.expected_amt()) });
+        $.each(self.lines(), function() { total += parseFloat(this.expected_amt() != '' ? this.expected_amt() : 0) });
         var dataToSave = $.map(self.lines(), function(line) {
           return {
             id: line.id(),
@@ -326,6 +326,9 @@
           }
         });
         self.soItems(JSON.stringify(dataToSave));
+        if(isNaN(total)){
+          total = 0;
+        }
         return total;
     });
 
