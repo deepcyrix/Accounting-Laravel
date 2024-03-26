@@ -313,7 +313,7 @@
     self.lines = ko.observableArray(itemLine);
     self.grandTotal = ko.pureComputed(function() {
         let total = 0;
-        $.each(self.lines(), function() { total += parseInt(this.expected_amt() != '' ? this.expected_amt() : 0) });
+        $.each(self.lines(), function() { total += parseFloat(this.expected_amt() != '' ? this.expected_amt() : 0) });
         var dataToSave = $.map(self.lines(), function(line) {
           return {
             inflow_item: line.inflow_item(),

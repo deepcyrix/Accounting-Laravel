@@ -329,7 +329,7 @@
     self.lines = ko.observableArray(mappedOrders);
     self.grandTotal = ko.pureComputed(function() {
         let total = 0;
-        $.each(self.lines(), function() { total += parseInt(this.budget_amt() != '' ? this.budget_amt() : 0) });
+        $.each(self.lines(), function() { total += parseFloat(this.budget_amt() != '' ? this.budget_amt() : 0) });
         var dataToSave = $.map(self.lines(), function(line) {
           return {
             id: line.id(),
