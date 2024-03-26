@@ -56,12 +56,12 @@
                   @foreach($signatoryGroup as $signatory)
                   <div class="signatory-entry col-4 mb-3">
                     <div class="sign-title prim">{{ $signatory->title }}:
-                      <a class="ms-1 update-record text-decoration-none" href="javascript:void(0);"
+                      <a class="ms-1 update-record text-decoration-none cursor-pointer" href="javascript:void(0);"
                       data-id="{{ encrypt($signatory->id) }}"
                       data-bs-toggle="modal" data-bs-target="#entity-add">
                         <i class="ti ti-edit"></i>
                       </a>
-                      <a href="javascript:void(0);" class="text-hover text-decoration-none" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.organization.document-settings.destroy', encrypt($signatory->id)) }}"><i class="ti ti-trash"></i>
+                      <a class="text-hover text-decoration-none cursor-pointer" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.organization.document-settings.destroy', encrypt($signatory->id)) }}"><i class="ti ti-trash"></i>
                       </a>
                     </div>
                     <div>

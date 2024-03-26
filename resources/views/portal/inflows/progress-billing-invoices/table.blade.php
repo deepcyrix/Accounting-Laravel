@@ -80,7 +80,7 @@
             <span class="text-nowrap">
               @if($item->currentStatus()->name == 'Draft')
                 @can('update progress-billing-invoices')
-                <a class="me-1 update-record text-decoration-none" data-id="{{ $item->id }}"
+                <a class="me-1 update-record text-decoration-none cursor-pointer" data-id="{{ $item->id }}"
                   href="
                   {{ route('portal.progress-billing-invoices.edit',encrypt($item->code)) }}
                   "
@@ -88,30 +88,30 @@
                 </a>
                 @endcan
                 @cannot('update progress-billing-invoices')
-                <a style="cursor:not-allowed;" class="me-1 update-record disabled-tbl-action"><i class="ti ti-edit"></i>
+                <a class="me-1 update-record disabled-tbl-action cursor-not-allowed"><i class="ti ti-edit"></i>
                 </a>
                 @endcannot
               @else
                 @can('update progress-billing-invoices')
-                  <a style="cursor:not-allowed;" class="me-1 update-record disabled-tbl-action"><i class="ti ti-edit"></i>
+                  <a class="me-1 update-record disabled-tbl-action cursor-not-allowed"><i class="ti ti-edit"></i>
                   </a>
                 @endcan
                 @cannot('update progress-billing-invoices')
-                  <a style="cursor:not-allowed;" class="me-1 update-record disabled-tbl-action"><i class="ti ti-edit"></i>
+                  <a class="me-1 update-record disabled-tbl-action cursor-not-allowed"><i class="ti ti-edit"></i>
                   </a>
                 @endcannot
               @endif
               @can('delete progress-billing-invoices')
-              <a class="me-1 text-hover delete-record text-decoration-none" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.progress-billing-invoices.destroy', $item->id) }}"><i class="ti ti-trash"></i>
+              <a class="me-1 text-hover delete-record text-decoration-none cursor-pointer" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.progress-billing-invoices.destroy', $item->id) }}"><i class="ti ti-trash"></i>
               </a>
               @endcan
               @cannot('delete progress-billing-invoices')
-              <a style="cursor:not-allowed;" class="me-1 delete-record disabled-tbl-action"><i class="ti ti-trash"></i>
+              <a class="me-1 delete-record disabled-tbl-action cursor-not-allowed"><i class="ti ti-trash"></i>
               </a>
               @endcannot
             </span>
             @can('view progress-billing-invoices')
-            <a style="cursor:pointer;" class="px-0 py-2 text-decoration-none" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
+            <a class="px-0 py-2 text-decoration-none cursor-pointer" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
               <i class="ti ti-dots-vertical"></i>
             </a>
             <ul class="dropdown-menu dropdown-menu-end">
@@ -126,7 +126,7 @@
             </ul>
             @endcan
             @cannot('view progress-billing-invoices')
-            <a style="cursor:not-allowed;" class="px-0 py-2 disabled-tbl-action">
+            <a class="px-0 py-2 disabled-tbl-action cursor-not-allowed">
               <i class="ti ti-dots-vertical"></i>
             </a>
             @endcannot
@@ -135,7 +135,7 @@
               <!--Start of Archive Actions -->
               <span class="text-nowrap">
                 @can('permanent-delete progress-billing-invoices')
-                <a class="me-1 delete-record text-hover text-decoration-none" href="javascript:void(0);"
+                <a class="me-1 delete-record text-hover text-decoration-none cursor-pointer"
                   data-url="{{ route('portal.progress-billing-invoices.forceDelete', $item->id) }}"
                   data-bs-toggle="modal" data-bs-target="#entity-delete"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Permanent Delete">
@@ -143,7 +143,7 @@
                 </a>
                 @endcan
                 @cannot('permanent-delete progress-billing-invoices')
-                <a style="cursor:not-allowed;" class="me-1 delete-record disabled-tbl-action">
+                <a class="me-1 delete-record disabled-tbl-action cursor-not-allowed">
                   <i class="ti ti-trash"></i>
                 </a>
                 @endcannot
@@ -156,7 +156,7 @@
                 </a>
                 @endcan
                 @cannot('restore progress-billing-invoices')
-                <a style="cursor:not-allowed;" class="me-1 restore-record disabled-tbl-action">
+                <a class="me-1 restore-record disabled-tbl-action cursor-not-allowed">
                   <i class="ti ti-repeat"></i>
                 </a>
                 @endcannot

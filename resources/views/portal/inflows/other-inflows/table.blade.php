@@ -101,34 +101,34 @@ th:nth-child(1),
             <span class="text-nowrap">
               @if($item->status == 'draft')
                 @can('update other-inflows')
-                <a class="me-1 update-recordx text-decoration-none" href="{{ route('portal.other-inflows.edit', ['cipher' => encrypt($item->code), 'type' => $item->frequency]) }}"><i class="ti ti-edit"></i>
+                <a class="me-1 update-recordx text-decoration-none cursor-pointer" href="{{ route('portal.other-inflows.edit', ['cipher' => encrypt($item->code), 'type' => $item->frequency]) }}"><i class="ti ti-edit"></i>
                 </a>
                 @endcan
                 @cannot('update other-inflows')
-                <a style="cursor:not-allowed;" class="me-1 update-recordx disabled-tbl-action"><i class="ti ti-edit"></i>
+                <a class="me-1 update-recordx disabled-tbl-action cursor-not-allowed"><i class="ti ti-edit"></i>
                 </a>
                 @endcannot
               @else
                 @can('update other-inflows')
-                  <a style="cursor:not-allowed;" class="me-1 update-recordx disabled-tbl-action"><i class="ti ti-edit"></i>
+                  <a class="me-1 update-recordx disabled-tbl-action cursor-not-allowed"><i class="ti ti-edit"></i>
                   </a>
                 @endcan
                 @cannot('update other-inflows')
-                  <a style="cursor:not-allowed;" class="me-1 update-recordx disabled-tbl-action"><i class="ti ti-edit"></i>
+                  <a class="me-1 update-recordx disabled-tbl-action cursor-not-allowed"><i class="ti ti-edit"></i>
                   </a>
                 @endcannot
               @endif
               @can('delete other-inflows')
-              <a class="me-1 delete-record text-hover text-decoration-none" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.other-inflows.destroy', $item->id) }}"><i class="ti ti-trash"></i>
+              <a class="me-1 delete-record text-hover text-decoration-none cursor-pointer" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.other-inflows.destroy', $item->id) }}"><i class="ti ti-trash"></i>
               </a>
               @endcan
               @cannot('delete other-inflows')
-              <a style="cursor:not-allowed;" class="me-1 delete-record disabled-tbl-action"><i class="ti ti-trash"></i>
+              <a class="me-1 delete-record disabled-tbl-action cursor-not-allowed"><i class="ti ti-trash"></i>
               </a>
               @endcannot
             </span>
             @can('view other-inflows')
-            <a style="cursor:pointer;" class="px-0 py-2 text-decoration-none" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
+            <a class="px-0 py-2 text-decoration-none cursor-pointer" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
               <i class="ti ti-dots-vertical"></i>
             </a>
             <ul class="dropdown-menu dropdown-menu-end">
@@ -139,7 +139,7 @@ th:nth-child(1),
             </ul>
             @endcan
             @cannot('view other-inflows')
-            <a style="cursor:not-allowed;" class="px-0 py-2 disabled-tbl-action">
+            <a class="px-0 py-2 disabled-tbl-action cursor-not-allowed">
               <i class="ti ti-dots-vertical"></i>
             </a>
             @endcannot
@@ -156,12 +156,12 @@ th:nth-child(1),
                 </a>
                 @endcan
                 @cannot('permanent-delete other-inflows')
-                <a style="cursor:not-allowed;" class="me-1 delete-record disabled-tbl-action">
+                <a class="me-1 delete-record disabled-tbl-action cursor-not-allowed">
                   <i class="ti ti-trash"></i>
                 </a>
                 @endcannot
                 @can('restore other-inflows')
-                <a class="me-1 restore-record text-decoration-none" href="javascript:void(0);"
+                <a class="me-1 restore-record text-decoration-none cursor-pointer"
                   data-url="{{ route('portal.other-inflows.restore', $item->id) }}"
                   data-bs-toggle="modal" data-bs-target="#entity-restore"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Restore Record">
@@ -169,7 +169,7 @@ th:nth-child(1),
                 </a>
                 @endcan
                 @cannot('restore other-inflows')
-                <a style="cursor:not-allowed;" class="me-1 restore-record disabled-tbl-action">
+                <a class="me-1 restore-record disabled-tbl-action cursor-not-allowed">
                   <i class="ti ti-repeat"></i>
                 </a>
                 @endcannot

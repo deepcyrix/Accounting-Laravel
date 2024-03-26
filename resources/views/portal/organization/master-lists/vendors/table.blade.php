@@ -47,11 +47,11 @@
           <td class="text-end">
             <span class="text-nowrap">
               @can('update vendors')
-                <a class="me-1 update-record update-vendorx text-decoration-none" data-id="{{ $record->id }}" data-bs-toggle="modal" data-bs-target="#modal-vendor-create"><i class="ti ti-edit"></i>
+                <a class="me-1 update-record update-vendorx text-decoration-none cursor-pointer" data-id="{{ $record->id }}" data-bs-toggle="modal" data-bs-target="#modal-vendor-create"><i class="ti ti-edit"></i>
                 </a>
               @endcan
               @cannot('update vendors')
-                <a style="cursor:not-allowed;" class="me-1 update-record update-vendorx text-muted"><i class="ti ti-edit"></i>
+                <a class="me-1 update-record update-vendorx text-muted cursor-not-allowed"><i class="ti ti-edit"></i>
                 </a>
               @endcannot
               @can('delete vendors')
@@ -59,7 +59,7 @@
                 </a>
               @endcan
               @cannot('delete vendors')
-                <a style="cursor:not-allowed;" class="text-muted"><i class="ti ti-trash"></i>
+                <a class="text-muted cursor-not-allowed"><i class="ti ti-trash"></i>
                 </a>
               @endcannot
             </span>

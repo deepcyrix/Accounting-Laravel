@@ -29,19 +29,19 @@
           <td class="text-end">
             <span class="text-nowrap">
               @can('update custodians')
-              <a class="me-1 update-record text-decoration-none" data-id="{{ $custodian->id }}" data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
+              <a class="me-1 update-record text-decoration-none cursor-pointer" data-id="{{ $custodian->id }}" data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
               </a>
               @endcan
               @cannot('update custodians')
-              <a style="cursor:not-allowed;" class="me-1 update-record disabled-tbl-action"><i class="ti ti-edit"></i>
+              <a class="me-1 update-record disabled-tbl-action cursor-not-allowed"><i class="ti ti-edit"></i>
               </a>
               @endcannot
               @can('delete custodians')
-              <a href="javascript:void(0);" class="text-decoration-none text-hover" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route(userside().'.custodians.destroy', $custodian->id) }}"><i class="ti ti-trash"></i>
+              <a class="text-decoration-none text-hover cursor-pointer" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route(userside().'.custodians.destroy', $custodian->id) }}"><i class="ti ti-trash"></i>
               </a>
               @endcan
               @cannot('delete custodians')
-              <a style="cursor:not-allowed;"  class="disabled-tbl-action"><i class="ti ti-trash"></i>
+              <a class="disabled-tbl-action cursor-not-allowed"><i class="ti ti-trash"></i>
               </a>
               @endcannot
             </span>

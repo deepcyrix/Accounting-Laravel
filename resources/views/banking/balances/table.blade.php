@@ -25,7 +25,7 @@
           <td class="text-end">
             <span class="text-nowrap">
               @can('update bank-accounts')
-              <a class="me-1 update-record" data-id="{{ $balance->id }}" data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
+              <a class="me-1 update-record text-decoration-none" data-id="{{ $balance->id }}" data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
               </a>
               @endcan
               @can('delete bank-accounts')

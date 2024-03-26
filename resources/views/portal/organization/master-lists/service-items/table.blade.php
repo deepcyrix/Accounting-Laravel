@@ -69,19 +69,19 @@
           <td class="text-end">
             <span class="text-nowrap">
               @can('update service-items')
-                <a class="me-1 update-service text-decoration-none" id="item-edit" data-id="{{ $item->id }}" data-bs-toggle="modal" data-bs-target="#modal-edit-service"><i class="ti ti-edit"></i>
+                <a class="me-1 update-service text-decoration-none cursor-pointer" id="item-edit" data-id="{{ $item->id }}" data-bs-toggle="modal" data-bs-target="#modal-edit-service"><i class="ti ti-edit"></i>
                 </a>
               @endcan
               @cannot('update service-items')
-                <a style="cursor:not-allowed;"  class="me-1 update-service text-muted" id="item-edit"><i class="ti ti-edit"></i>
+                <a class="me-1 update-service text-muted cursor-not-allowed" id="item-edit"><i class="ti ti-edit"></i>
                 </a>
               @endcannot
               @can('delete service-items')
-                <a href="javascript:void(0);" class="text-decoration-none text-hover" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.service-items.destroy', $item->id) }}"><i class="ti ti-trash"></i>
+                <a class="text-decoration-none text-hover cursor-pointer" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.service-items.destroy', $item->id) }}"><i class="ti ti-trash"></i>
                 </a>
               @endcan
               @cannot('delete service-items')
-                <a style="cursor:not-allowed;" class="text-muted"><i class="ti ti-trash"></i>
+                <a class="text-muted cursor-not-allowed"><i class="ti ti-trash"></i>
                 </a>
               @endcannot
             </span>

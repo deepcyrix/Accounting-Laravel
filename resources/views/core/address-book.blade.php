@@ -42,7 +42,7 @@
             </div>
             <div class="card-actions" style="z-index: 99">
               <div class="dropdown">
-                <a href="javascript:void(0);" class="card-dropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                <a class="card-dropdown cursor-pointer" data-bs-toggle="dropdown" aria-expanded="false">
                   <i class="ti ti-dots-vertical icon"></i>
                 </a>
                 <div class="dropdown-menu dropdown-menu-end" style="">

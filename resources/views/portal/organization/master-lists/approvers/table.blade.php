@@ -27,19 +27,19 @@
           <td class="text-end">
             <span class="text-nowrap">
               @can('update approvers')
-                <a class="me-1 update-approver text-decoration-none" id="approver-edit" data-id="{{ encrypt($approver->id) }}" data-bs-toggle="modal" data-bs-target="#modal-edit-approver"><i class="ti ti-edit"></i>
+                <a class="me-1 update-approver text-decoration-none cursor-pointer" id="approver-edit" data-id="{{ encrypt($approver->id) }}" data-bs-toggle="modal" data-bs-target="#modal-edit-approver"><i class="ti ti-edit"></i>
                 </a>
               @endcan
               @cannot('update approvers')
-                <a style="cursor:not-allowed;" class="me-1 update-approver disabled-tbl-action" id="approver-edit"><i class="ti ti-edit"></i>
+                <a class="me-1 update-approver disabled-tbl-action cursor-not-allowed" id="approver-edit"><i class="ti ti-edit"></i>
                 </a>
               @endcannot
               @can('delete approvers')
-                <a href="javascript:void(0);" class="text-decoration-none text-hover" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.approvers.destroy', $approver->id) }}"><i class="ti ti-trash"></i>
+                <a class="text-decoration-none text-hover cursor-pointer" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.approvers.destroy', $approver->id) }}"><i class="ti ti-trash"></i>
                 </a>
               @endcan
               @cannot('delete approvers')
-                <a style="cursor:not-allowed;" class="disabled-tbl-action"><i class="ti ti-trash"></i>
+                <a class="disabled-tbl-action cursor-not-allowed"><i class="ti ti-trash"></i>
                 </a>
               @endcannot
             </span>
