@@ -123,7 +123,8 @@ class ProfileController extends Controller
         }
 
         // $user->sendEmailVerificationNotification();
-        dispatch(new SendEmailVerify($decryptedNewEmail, $user->first_name));
+        // dispatch(new SendEmailVerify($decryptedNewEmail, $user->first_name));
+        SendEmailVerify::dispatch($decryptedNewEmail,$user->first_name)->onConnection('redis')->onQueue('auth');
         $user->email = $decryptedNewEmail;
         $user->email_verified_at = null;
         $user->last_email_update_at = Carbon::now();

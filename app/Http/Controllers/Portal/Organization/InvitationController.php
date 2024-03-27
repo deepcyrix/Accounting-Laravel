@@ -38,7 +38,8 @@ class InvitationController extends Controller
     {
         $details = Invitation::where('token', $token)->first();
         if ($details) {
-            dispatch(new SendInvitationEmail($details->email, $details));
+            // dispatch(new SendInvitationEmail($details->email, $details));
+            SendInvitationEmail::dispatch($details->email,$details)->onConnection('redis')->onQueue('invitation');
 
             return redirect()->route('portal.organization.invitations.index')
                 ->withSuccess('Invitation has been resent!');
@@ -53,7 +54,8 @@ class InvitationController extends Controller
         $invitations = Invitation::latest()->get();
         foreach ($invitations as $invitation) {
             $details = $invitation;
-            dispatch(new SendInvitationEmail($invitation->email, $details));
+            // dispatch(new SendInvitationEmail($invitation->email, $details));
+            SendInvitationEmail::dispatch($details->email,$details)->onConnection('redis')->onQueue('invitation');
         }
 
         return redirect()->route('portal.organization.invitations.index')

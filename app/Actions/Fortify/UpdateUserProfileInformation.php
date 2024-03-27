@@ -37,7 +37,8 @@ class UpdateUserProfileInformation implements UpdatesUserProfileInformation
         ])->validate();
 
         if ($input['email'] !== $user->email) {
-            dispatch(new SendEmailUpdateConfirmation($user->email, $input['email'], $user->first_name));
+            // dispatch(new SendEmailUpdateConfirmation($user->email, $input['email'], $user->first_name));
+            SendEmailUpdateConfirmation::dispatch($user->email, $input['email'], $user->first_name)->onConnection('redis')->onQueue('auth');
             session(['await_email' => $input['email']]);
         }
 
@@ -63,7 +64,8 @@ class UpdateUserProfileInformation implements UpdatesUserProfileInformation
      */
     protected function updateVerifiedUser($user, array $input)
     {
-        dispatch(new SendEmailUpdate($user->email, $input['email']));
+        // dispatch(new SendEmailUpdate($user->email, $input['email']));
+        SendEmailUpdate::dispatch($user->email, $input['email'])->onConnection('redis')->onQueue('auth');
         $user->forceFill([
             'first_name' => $input['first_name'],
             'middle_name' => $input['middle_name'],

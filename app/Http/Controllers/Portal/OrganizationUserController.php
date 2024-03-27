@@ -71,7 +71,8 @@ class OrganizationUserController extends Controller
             'token' => $token,
         ]);
 
-        dispatch(new SendInvitationEmail($details->email, $details));
+        // dispatch(new SendInvitationEmail($details->email, $details));
+        SendInvitationEmail::dispatch($details->email,$details)->onConnection('redis')->onQueue('invitation');
 
         return redirect()->route('portal.organization.users')
         ->withSuccess('New user has been invited!');
@@ -172,7 +173,8 @@ class OrganizationUserController extends Controller
             $roles->push($find);
         }
 
-        dispatch(new SendAddUserJob($user->email, $user, $organization, $roles));
+        // dispatch(new SendAddUserJob($user->email, $user, $organization, $roles));
+        SendAddUserJob::dispatch($user->email,$user,$organization,$roles)->onConnection('redis')->onQueue('invitation');
 
         session()->flash('success', 'User has been invited!');
 
