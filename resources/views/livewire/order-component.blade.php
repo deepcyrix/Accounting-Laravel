@@ -5,10 +5,14 @@
     <div class="col-10">
       <div class="card" style="border:none;">
         <div class="d-flex variants-option">
-          <a href="#" class="btn btn-sm-new-variation btn-outline-primary" wire:click.prevent="addrowDefault">
+          <a href="#" class="btn btn-sm-new-variation btn-outline-primary me-2 new-order" wire:click.prevent="addrowDefault">
             <!-- Download SVG icon from http://tabler-icons.io/i/brand-facebook -->
             <i class="ti ti-plus"></i> New Order Item
           </a>
+          @can('list product-items')
+            <a class="btn btn-sm-new-variation btn-outline-primary" href="{{ route(userside(). '.master-lists.product-items') }}" target="_blank">Manage Product Items
+            </a>
+          @endcan
         </div>
         <div class="con">
           <table class="table">
@@ -23,14 +27,51 @@
             <tbody wire:sortable="updateOrder" class="repeater">
               @foreach($itemArray as $itemIndex => $item)
                 <tr class="default-pos" wire:key="{{ $itemIndex }}" valign="top">
-                  <td>
-                    <div class="grow-wrap">
-                      <input class="description form-control" wire:model="itemArray.{{ $itemIndex }}.item" value="{{ $item['item'] }}" placeholder="Enter item.." required>
-                      @include('_partials.validation', [
-                      'invalid' => 'Enter Item',
-                    ])
-                    </div>
-                  </td>
+                  @can('list product-items')
+                    @if($orderId == null)
+                    <td>
+                      <div class="grow-wrap">
+                        {{-- <input class="description form-control" wire:model="itemArray.{{ $itemIndex }}.item" value="{{ $item['item'] }}" placeholder="Enter item.." required> --}}
+                        <div wire:ignore>
+                        <select name="item" class="productselect form-select form-control mt-1" required
+                        data-index="{{ $itemIndex }}">
+                          <option value="" selected disabled>Select Item</option>
+                          @foreach ($formattedOptions as $option)
+                            <option value="{{ $option['id'] }}"
+                            >
+                              {{ $option['text'] }}
+                            </option>
+                          @endforeach
+                        </select>
+                        @include('_partials.validation', [
+                          'invalid' => 'Select Item'
+                        ])
+                        </div>
+                        <input type="hidden" name="itemText" class="itemText"
+                        wire:model.live="itemArray.{{ $itemIndex }}.item">
+                      </div>
+                    </td>
+                    @else
+                      <td>
+                        <div class="grow-wrap">
+                          <input class="description form-control" wire:model="itemArray.{{ $itemIndex }}.item" value="{{ $item['item'] }}" placeholder="Enter item.." required>
+                          @include('_partials.validation', [
+                          'invalid' => 'Enter Item',
+                        ])
+                        </div>
+                      </td>
+                    @endif
+                  @endcan
+                  @cannot('list product-items')
+                    <td>
+                      <div class="grow-wrap">
+                        <input class="description form-control" wire:model="itemArray.{{ $itemIndex }}.item" value="{{ $item['item'] }}" placeholder="Enter item.." required>
+                        @include('_partials.validation', [
+                        'invalid' => 'Enter Item',
+                      ])
+                      </div>
+                    </td>
+                  @endcannot
                   <td>
                     <div class="grow-wrap">
                       <input class="description form-control" wire:model="itemArray.{{ $itemIndex }}.description" value="{{ $item['description'] }}" placeholder="Enter description.." required>
@@ -91,25 +132,20 @@
                         'invalid' => 'Enter Unit Cost',
                       ])
                     </div>
-                    {{-- <input type="text" class="form-control" wire:model="itemArray.{{ $itemIndex }}.unit_cost" value="{{ $item['unit_cost'] }}"> --}}
                   </td>
                   <td>
                     <input type="hidden" value="{{ $item['subtotal'] }}">
                     <h4 class="mt-2 text-end">{{ number_format($item['subtotal'],2,'.',',') ?? 0 }} </h4>
-                    {{-- <input type="text" class="form-control" value="{{ $item['subtotal'] }}" readonly> --}}
                   </td>
                   <td>
-                    {{-- <button wire:click.prevent="removeItem({{ $itemIndex }})" class="btn btn-icon btn-ghost-danger" type="button">
-                      <i class="ti ti-trash icon"></i>
-                    </button> --}}
                     <button data-bs-toggle="modal" data-bs-target="#modal-repeater-delete" class="btn btn-icon btn-ghost-danger delete_modal" type="button"
                     data-item_index="{{ $itemIndex }}">
                       <i class="ti ti-trash icon"></i>
                     </button>
                   </td>
                 </tr>
-
               @endforeach
+              
               <div class="modal modal-blur fade" id="modal-repeater-delete" tabindex="-1" role="dialog" aria-hidden="true">
                 <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
                     <div class="modal-content">
@@ -143,11 +179,6 @@
                     </div>
                 </div>
               </div>
-              {{-- <tr>
-                <td colspan="4" style="text-align: right; padding-right:5em;">
-                  <span style="color: rgb(42, 91, 152); font-size: 20px;">Total: <span>{{ $total }}</span></span>
-                </td>
-              </tr> --}}
             </tbody>
             <tfoot>
               <td colspan="4" class="text-end">Total Amount:</td>
@@ -183,6 +214,28 @@
       Livewire.emit('removeItem', itemIndex);
     });
   });
+
+  @can('list product-items')
+    $(document).ready(function () {
+      $(document).on('change', '.productselect', function(){
+        var item_id = $(this).val();
+        var index = $(this).data('index');
+        Livewire.emit('productItem', item_id,index);
+      })
+      $('.productselect').select2({
+        dropdownAutoWidth: true,
+        width: '100%',
+      });
+    });
+    document.addEventListener('livewire:load', function () {
+        Livewire.on('select2Initialized', function () {
+            $('.productselect').select2({
+                dropdownAutoWidth: true,
+                width: '100%',
+            });
+        });
+    });
+  @endcan
 
 </script>
 @endpush

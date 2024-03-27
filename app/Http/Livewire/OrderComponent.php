@@ -2,14 +2,19 @@
 
 namespace App\Http\Livewire;
 
+use App\Models\Inflows\ProductItem;
 use App\Models\Inflows\SalesOrder;
 use Livewire\Component;
 
 class OrderComponent extends Component
 {
-    protected $listeners = ['removeItem'=> 'removeItem'];
+    protected $listeners = [
+        'removeItem'=> 'removeItem',
+        'productItem' => 'fetchDescription',
+    ];
     public array $itemArray = [];
     public array $breakArray = [];
+    public $orderId;
 
     public $total = 0;
 
@@ -60,9 +65,32 @@ class OrderComponent extends Component
             'breakdowns' => [],
         ];
         $this->itemArray[] = $newRow;
-        // foreach ($this->productsray as $item) {
-        //     $this->total += $item["total"];
-        // }
+        $this->emit('select2Initialized');
+    }
+
+    public function fetchDescription($id,$index)
+    {
+        $product = ProductItem::findOrFail($id);
+        if ($product) {
+            $response = [
+                'itemId' => $product->id,
+                'itemText' => $product->name,
+                'description' => $product->description,
+                'vat_type' => $product->vat_type,
+                'quantity' => $product->duration,
+                'unit' => $product->unit,
+                'amount' => $product->amount,
+                'breakdowns' => $product->breakdowns->count() > 0 ? $product->breakdowns->map(function ($breakdown) {
+                    return [
+                        'brk_desc' => $breakdown->description ?? '', 
+                        'brk_qty' => $breakdown->qty ?? '',
+                    ];
+                })->toArray() : [],
+            ];
+            $this->itemArray[$index]['item'] = $response['itemText'];
+            $this->itemArray[$index]['description'] = $response['description'];
+            $this->itemArray[$index]['breakdowns'] = $response['breakdowns'];
+        }
     }
 
     public function removeItem($index)
@@ -129,6 +157,15 @@ class OrderComponent extends Component
 
     public function render()
     {
-        return view('livewire.order-component');
+        $options = ProductItem::organizationWide()->get();
+        $formattedOptions = [];
+        foreach ($options as $option) {
+            $formattedOptions[] = [
+                'id' => $option->id,
+                'text' => $option->name,
+            ];
+        }
+
+        return view('livewire.order-component',compact('formattedOptions'));
     }
 }
