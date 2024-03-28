@@ -33,7 +33,7 @@ class OtherItemJsonRule implements Rule, InvokableRule
             $validator = Validator::make($data, [
                 'inflow_item' => 'required|max:255',
                 'expected_amt' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/|max:999999999999999.99',
-            ],$messages);
+            ], $messages);
 
             $validator->validate();
 

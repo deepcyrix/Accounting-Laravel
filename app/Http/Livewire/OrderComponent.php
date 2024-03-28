@@ -68,7 +68,7 @@ class OrderComponent extends Component
         $this->emit('select2Initialized');
     }
 
-    public function fetchDescription($id,$index)
+    public function fetchDescription($id, $index)
     {
         $product = ProductItem::findOrFail($id);
         if ($product) {
@@ -82,7 +82,7 @@ class OrderComponent extends Component
                 'amount' => $product->amount,
                 'breakdowns' => $product->breakdowns->count() > 0 ? $product->breakdowns->map(function ($breakdown) {
                     return [
-                        'brk_desc' => $breakdown->description ?? '', 
+                        'brk_desc' => $breakdown->description ?? '',
                         'brk_qty' => $breakdown->qty ?? '',
                     ];
                 })->toArray() : [],
@@ -166,6 +166,6 @@ class OrderComponent extends Component
             ];
         }
 
-        return view('livewire.order-component',compact('formattedOptions'));
+        return view('livewire.order-component', compact('formattedOptions'));
     }
 }

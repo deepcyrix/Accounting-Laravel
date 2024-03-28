@@ -43,8 +43,8 @@ class OrderItemJsonRule implements Rule, InvokableRule
                 'description' => 'required|max:255',
                 'quantity' => 'required|numeric',
                 'unit_cost' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/|max:999999999999999.99',
-                'subtotal' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/|max:999999999999999.99'
-            ],$messages);
+                'subtotal' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/|max:999999999999999.99',
+            ], $messages);
 
             $validator->validate();
 

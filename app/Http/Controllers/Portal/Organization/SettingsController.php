@@ -93,7 +93,6 @@ class SettingsController extends Controller
                     ->whereLevel($request->level ?? $lastLevel)
                     ->first();
 
-
                 $this->switchSignatoryLevel($signatory, $signatoryTwo);
 
                 DB::commit();

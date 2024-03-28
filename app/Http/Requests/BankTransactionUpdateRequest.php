@@ -27,13 +27,13 @@ class BankTransactionUpdateRequest extends FormRequest
             'txntype' => ['required', 'in:withdrawal,deposit'],
             'date' => ['required', 'date'],
             'desc' => ['required', 'max:255', 'string'],
-            'withdrawal' => ['nullable', 'required_if:txntype,withdrawal', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/','max:999999999999999.99'],
-            'deposit' => ['nullable', 'required_if:txntype,deposit', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/','max:999999999999999.99'],
-            'vat_output' => ['nullable', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/','max:999999999999999.99'],
-            'vat_input' => ['nullable', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/','max:999999999999999.99'],
+            'withdrawal' => ['nullable', 'required_if:txntype,withdrawal', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/', 'max:999999999999999.99'],
+            'deposit' => ['nullable', 'required_if:txntype,deposit', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/', 'max:999999999999999.99'],
+            'vat_output' => ['nullable', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/', 'max:999999999999999.99'],
+            'vat_input' => ['nullable', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/', 'max:999999999999999.99'],
             'remarks' => ['nullable', 'max:255', 'string'],
             'reference' => ['nullable', 'max:255', 'string'],
-            'balance' => ['required', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/','max:999999999999999.99'],
+            'balance' => ['required', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/', 'max:999999999999999.99'],
             'bank_account_id' => ['required', 'exists:bank_accounts,id'],
         ];
     }

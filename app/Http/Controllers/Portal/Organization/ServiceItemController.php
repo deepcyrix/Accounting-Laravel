@@ -71,6 +71,7 @@ class ServiceItemController extends Controller
     public function edit($id)
     {
         $serviceItem = ServiceItem::find($id);
+
         return response()->json(['service_item' => $serviceItem, 'service_breakdown' => $serviceItem->breakdowns]);
     }
 
