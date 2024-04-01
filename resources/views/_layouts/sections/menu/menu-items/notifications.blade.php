@@ -79,9 +79,6 @@
 
 @push('scripts')
 <script>
-  $('.list-group-item').click(function(event){
-    console.log('items is clicked');
-  })
   $('.span-mar').click(function(event) {
     event.stopPropagation();
     event.preventDefault();
