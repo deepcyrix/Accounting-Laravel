@@ -30,7 +30,7 @@ class BTExport extends Component
         $this->exportFinished = false;
         $batch = Bus::batch([
             new BTExportJob($bank_account_id, $organization->id, $this->file_name, $xyear),
-        ])->dispatch();
+        ])->onConnection('redis')->onQueue('export')->dispatch();
 
         $this->batchId = $batch->id;
     }

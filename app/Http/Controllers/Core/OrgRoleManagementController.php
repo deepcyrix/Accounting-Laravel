@@ -177,7 +177,8 @@ class OrgRoleManagementController extends Controller
             $roles->push($find);
         }
 
-        dispatch(new SendAddUserJob($user->email, $user, $organization, $roles));
+        // dispatch(new SendAddUserJob($user->email, $user, $organization, $roles));
+        SendAddUserJob::dispatch($user->email,$user,$organization,$roles)->onConnection('redis')->onQueue('emails');
 
         session()->flash('success', 'User has been invited!');
 
