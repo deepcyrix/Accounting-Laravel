@@ -5,8 +5,11 @@ namespace App\Imports;
 use App\Models\Banking\BankAccount;
 use App\Models\Banking\BankBalance;
 use App\Models\Banking\BankTransaction;
+use App\Models\User;
+use App\Notifications\ImportHasFailedNotification;
 use Carbon\Carbon;
 use DateTime;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Maatwebsite\Excel\Concerns\Importable;
 use Maatwebsite\Excel\Concerns\SkipsEmptyRows;
 use Maatwebsite\Excel\Concerns\SkipsFailures;
@@ -15,19 +18,25 @@ use Maatwebsite\Excel\Concerns\ToModel;
 use Maatwebsite\Excel\Concerns\WithBatchInserts;
 use Maatwebsite\Excel\Concerns\WithChunkReading;
 use Maatwebsite\Excel\Concerns\WithCustomValueBinder;
+use Maatwebsite\Excel\Concerns\WithEvents;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
 use Maatwebsite\Excel\Concerns\WithMultipleSheets;
 use Maatwebsite\Excel\Concerns\WithUpserts;
 use Maatwebsite\Excel\Concerns\WithValidation;
+use Maatwebsite\Excel\Events\ImportFailed;
 use Maatwebsite\Excel\DefaultValueBinder;
+use Maatwebsite\Excel\Events\AfterImport;
+use Maatwebsite\Excel\Validators\Failure;
 use PhpOffice\PhpSpreadsheet\Cell\Cell;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Shared\Date;
 
-class BankTransactionImport extends DefaultValueBinder implements ToModel, WithHeadingRow, SkipsEmptyRows, WithUpserts, WithValidation, SkipsOnFailure, WithCustomValueBinder, WithChunkReading, WithBatchInserts, WithMultipleSheets
+class BankTransactionImport extends DefaultValueBinder implements ToModel, WithHeadingRow, 
+SkipsEmptyRows, WithUpserts, WithValidation, SkipsOnFailure, WithCustomValueBinder, 
+WithChunkReading, WithBatchInserts, WithMultipleSheets, ShouldQueue, WithEvents
 {
     use Importable;
-    use SkipsFailures;
+    // use SkipsFailures;
 
     public $bank_account_id;
     public BankAccount $bankAccount;
@@ -35,6 +44,10 @@ class BankTransactionImport extends DefaultValueBinder implements ToModel, WithH
     public $creator_id;
     public $decrypted_account_number;
     public $success_rows = 0;
+    public $failed_rows = 0;
+    public $skipped_rows = 0;
+    public $failures;
+    public $importedBy;
 
     // set the preferred date format
     private $date_format = 'Y-m-d';
@@ -66,6 +79,24 @@ class BankTransactionImport extends DefaultValueBinder implements ToModel, WithH
         ];
     }
 
+    public function registerEvents(): array
+    {
+        return [
+            ImportFailed::class => function(ImportFailed $event) {
+                // $this->importedBy->notify(new ImportHasFailedNotification($this->creator_id));
+            },
+            AfterImport::class => function(AfterImport $event){
+                $this->importedBy->notify(new ImportHasFailedNotification(
+                    $this->creator_id,
+                    $this->success_rows,
+                    $this->skipped_rows,
+                    $this->failed_rows,
+                    $this->failures
+                ));
+            },
+        ];
+    }
+
     public function __construct($bank_account_id, $organization_id, $creator_id)
     {
         // $this->users = User::all(['id', 'name'])->pluck('id', 'name');
@@ -74,6 +105,7 @@ class BankTransactionImport extends DefaultValueBinder implements ToModel, WithH
         $this->creator_id = $creator_id;
         $this->bankAccount = BankAccount::with('bank')->find($bank_account_id);
         $this->decrypted_account_number = decrypt($this->bankAccount->account_number);
+        $this->importedBy = User::findOrFail($creator_id);
     }
 
     public function rules(): array
@@ -141,6 +173,7 @@ class BankTransactionImport extends DefaultValueBinder implements ToModel, WithH
     public function model(array $row)
     {
         if (isset($row['bank_account']) && $row['bank_account'] !== $this->bankAccount->bank_filter) {
+            $this->skipped_rows++;
             return null; // Skip this row (ignore it)
         }
 
@@ -220,6 +253,7 @@ class BankTransactionImport extends DefaultValueBinder implements ToModel, WithH
         $bankTransaction->bank_account_id = $this->bank_account_id;
         // $bankTransaction->source_doc = $row['Source Doc'];
         $bankTransaction->creator_id = $this->creator_id;
+        $bankTransaction->save();
 
         $bankTransaction->organization_id = $this->organization_id;
         $bankTransaction->save();
@@ -247,5 +281,14 @@ class BankTransactionImport extends DefaultValueBinder implements ToModel, WithH
     public function getRowCount(): int
     {
         return $this->success_rows;
+    }
+
+    /**
+     * @param Failure[] $failures
+     */
+    public function onFailure(Failure ...$failures)
+    {
+        $this->failed_rows++;
+        $this->failures = $failures;
     }
 }

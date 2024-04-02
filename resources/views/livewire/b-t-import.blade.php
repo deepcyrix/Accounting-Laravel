@@ -1,11 +1,35 @@
-{{-- <div>
+<div>
   <form wire:submit.prevent="import" enctype="multipart/form-data">
       @csrf
-      <input type="file" wire:model="importFile" class="@error('import_file') is-invalid @enderror">
-      <button class="btn btn-outline-secondary">Import</button>
-      @error('import_file')
-          <span class="invalid-feedback" role="alert">{{ $message }}</span>
-      @enderror
+      <div class="modal-content">
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <div class="modal-status bg-primary"></div>
+        <div class="modal-body text-center py-3">
+          <div class="modal-body py-0 mt-3">
+            <div class="input-group custom-file-button  py-3 px-5">
+              <label class="input-group-text" for="inputGroupFile"><i class="ti ti-cloud-upload icon"></i></label>
+              <input type="file" wire:model="importFile" class="form-control @error('importFile') is-invalid @enderror rounded-end" accept=".xls, .xlsx">
+              <small class="text-muted form-text text-center w-100">Please upload a file less than 30 MB. Supported File Formats: XLS, XLSX</small>
+            </div>
+          </div>
+
+        </div>
+        <div class="modal-footer">
+          <div class="w-100">
+            <div class="row">
+              <div class="col"><a href="#" class="btn w-100" data-bs-dismiss="modal">
+                  Cancel
+                </a></div>
+              <div class="col">
+                <button type="submit" class="btn btn-primary w-100">Import</button>
+                @error('import_file')
+                    <span class="invalid-feedback" role="alert">{{ $message }}</span>
+                @enderror
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
   </form>
 
   @if($importing && !$importFinished)
@@ -15,8 +39,8 @@
   @if($importFinished)
       Finished importing.
   @endif
-</div> --}}
-<div>
+</div>
+{{-- <div>
   <form wire:submit.prevent="import" enctype="multipart/form-data">
     @csrf
     <div class="modal-content">
@@ -159,4 +183,4 @@
     </div>
   </form>
 
-</div>
+</div> --}}
