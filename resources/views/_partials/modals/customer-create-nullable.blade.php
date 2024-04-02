@@ -29,7 +29,7 @@ legend {
         <h5 class="modal-title">Create Customer with Address</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
-      
+
       <form class="needs-validation" data-ajax="true" novalidate id="create-customer-form" method="POST" enctype="multipart/form-data">
         @csrf
         @method('POST')
@@ -128,7 +128,7 @@ legend {
                         </div>
                       </div>
                     </div>
-                  </div> 
+                  </div>
                 </fieldset>
               </div>
               <div class="col-5 row">
@@ -154,12 +154,16 @@ legend {
   </div>
 </div>
 
-{{-- @section('page-scripts')
+@push('scripts')
 <script>
-  $(document).ready(function(){
-    var myModal = new bootstrap.Modal(document.getElementById("modal-create"), {});
-      myModal.show();
-  })
+  $(document).ready(function() {
+    $("#create-customer-form").submit(function(event) {
+      $("#form-submit-btn").prop("disabled", true);
+      setTimeout(function() {
+        $("#form-submit-btn").prop("disabled", false);
+      }, 5000); // 5 seconds delay (5000 milliseconds)
+    });
+  });
 </script>
-@endsection --}}
- 
+@endpush
+

@@ -124,7 +124,7 @@ legend {
                       </div>
                     </div>
                   </div>
-                </div> 
+                </div>
               </fieldset>
             </div>
             <div class="col-5 row">
@@ -149,3 +149,16 @@ legend {
     </div>
   </div>
 </div>
+
+@push('scripts')
+<script>
+  $(document).ready(function() {
+    $("#modal-vendor-create").submit(function(event) {
+      $("#form-submit-btn").prop("disabled", true);
+      setTimeout(function() {
+        $("#form-submit-btn").prop("disabled", false);
+      }, 5000); // 5 seconds delay (5000 milliseconds)
+    });
+  });
+</script>
+@endpush

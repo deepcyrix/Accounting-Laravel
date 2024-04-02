@@ -65,6 +65,9 @@ class MasterlistController extends Controller
         $storeRequestClass = 'App\Http\Requests\Masterlist\\' .
             kebabToPascal($this->kbModulePlural) . 'AddressNullStoreRequest';
         $request->validate((new $storeRequestClass())->rules());
+
+        $this->checkExist($request);
+
         $entry = new $this->moduleClass();
         $entry->organization_id = auser()->active_organization_id;
 
@@ -141,6 +144,9 @@ class MasterlistController extends Controller
             kebabToPascal($this->kbModulePlural) . 'AddressNullStoreRequest';
         $request->validate((new $storeRequestClass())->rules());
         $entry = $this->moduleClass::find($id);
+
+        $this->checkExist($request, $entry);
+
         $entry->organization_id = auser()->active_organization_id;
 
         $entry->company_name = null;
@@ -207,6 +213,9 @@ class MasterlistController extends Controller
         $storeRequestClass = 'App\Http\Requests\Masterlist\\' .
             kebabToPascal($this->kbModulePlural) . 'AddressNullStoreRequest';
         $request->validate((new $storeRequestClass())->rules());
+
+        $this->checkExist($request);
+
         $entry = new $this->moduleClass();
         $entry->organization_id = auser()->active_organization_id;
 
@@ -264,6 +273,9 @@ class MasterlistController extends Controller
         $request->validate((new $storeRequestClass())->rules());
         $field = $this->getEntryField();
         $entry = $this->moduleClass::find($request->$field);
+
+        $this->checkExist($request, $entry);
+
         if ($entry) {
             $entry->organization_id = auser()->active_organization_id;
 
@@ -314,6 +326,32 @@ class MasterlistController extends Controller
                 'message' => "$this->ucModuleSingle not found..",
             ]);
         }
+    }
+
+    public function checkExist($request, $entry = null)
+    {
+        $existQuery = $this->moduleClass::query();
+
+        if ($request->has('company_name')) {
+            $existQuery->where('company_name', 'like', '%' . $request->company_name . '%');
+        } elseif ($request->has('first_name') && $request->has('last_name') && $request->has('email')) {
+            $existQuery->where('first_name', 'like', '%' . $request->first_name . '%')
+                    ->where('last_name', 'like', '%' . $request->last_name . '%')
+                    ->where('email', $request->email);
+        } elseif ($request->has('email')) {
+            $existQuery->where('email', $request->email);
+        } else {
+            // No specific criteria provided, return false
+            return false;
+        }
+
+        $exist = $existQuery->first();
+
+        if ($exist && (!$entry || $exist->id != $entry->id)) {
+            return redirect()->back()->withDanger('Similar Entry already exists!');
+        }
+
+        return false;
     }
 
     public function fetch(Request $request)
