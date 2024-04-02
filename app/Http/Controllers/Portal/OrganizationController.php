@@ -28,7 +28,7 @@ class OrganizationController extends Controller
 
         $profile = $organization->profile;
         $primaryAddress = $organization->addresses?->where('type', 'primary')->first();
-        $hasAddress = $primaryAddress->exists;
+        $hasAddress = $primaryAddress?->exists;
 
         $currencies = Currency::all();
 
