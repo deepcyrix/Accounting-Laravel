@@ -133,11 +133,10 @@
                 <div class="form-group mb-2">
                   <div class="form-label">Country: </div>
                   <select class="form-select address-input" name="country" id="country" @cannot('update organizations') disabled @endcannot>
-                    {{-- <option disabled @selected(! $hasAddress)> --SELECT COUNTRY-- </option> --}}
                     @if ($hasAddress)
                     @foreach ($countries as $country)
-                    <option value="{{ $country }}" @selected($hasAddress && $primaryAddress?->country == $country)>{{
-                      $country }}</option>
+                    <option value="{{ $country->id }}" @selected($hasAddress && $primaryAddress?->country == $country->id)>{{
+                      $country->name }}</option>
                     @endforeach
                     @endif
                   </select>
@@ -151,8 +150,9 @@
                     {{-- <option disabled @selected(! $hasAddress)> --SELECT REGION-- </option> --}}
                     @if ($hasAddress)
                     @foreach ($regions as $region)
-                    <option value="{{ $region['name'] }}" @selected($hasAddress && $primaryAddress?->
-                      region == $region['name'])> {{ $region['name'] }} </option>
+                    <option value="{{ $region->id }}" @selected($hasAddress && $primaryAddress?->region == $region->id)>
+                      {{ $region->name }}
+                    </option>
                     @endforeach
                     @endif
                   </select>
@@ -166,8 +166,9 @@
                     {{-- <option disabled @selected(! $hasAddress)> --SELECT CITY-- </option> --}}
                     @if ($hasAddress)
                     @foreach ($cities as $city)
-                    <option value="{{ $city['name'] }}" @selected($hasAddress && $primaryAddress?->city
-                      == $city['name'])> {{ $city['name'] }} </option>
+                    <option value="{{ $city->id }}" @selected($hasAddress && $primaryAddress?->city == $city->id)>
+                      {{ $city->name }}
+                    </option>
                     @endforeach
                     @endif
                   </select>
@@ -233,20 +234,18 @@
     placeholder: "Select a city",
   });
 
-
 </script>
 @if (!$hasAddress)
 <script>
-var country = $('#country');
-  $.get(route('api.world.countries'), function (data) {
-    country
-      .find('option')
+  var country = $('#country');
+  $.get(route('countries.fetch'), function (data) {
+    country.find('option')
       .remove()
       .end()
       .append('<option></option>')
     data.forEach(element => {
       country.append(
-        $('<option></option>').val(element).html(element)
+        $('<option></option>').val(element.id).html(element.name)
       )
     });
   })
@@ -258,7 +257,7 @@ var country = $('#country');
       $select2.empty(); // Clear existing options
       $select2.append('<option></option>'); // Add an empty option
       data.forEach(function (element) {
-          $select2.append($('<option></option>').val(element.name).html(element.name));
+          $select2.append($('<option></option>').val(element.id).html(element.name));
       });
       $select2.trigger('change'); // Trigger change event to update Select2
       if(params){
@@ -281,7 +280,7 @@ var country = $('#country');
 
       if (country) {
         // Make an Ajax request to get regions for the selected country
-        populateSelect2Options(route('api.world.states', country), params, $region);
+        populateSelect2Options(route('regions.fetch', country), params, $region);
       } else {
         // If no country is selected, clear and trigger change for dependent dropdowns
         $region.empty().trigger('change');
@@ -298,7 +297,7 @@ var country = $('#country');
 
       if (country && region) {
         // Make an Ajax request to get cities for the selected country and region
-        populateSelect2Options(route('api.world.cities', { country: country, state: region }), params, $city);
+        populateSelect2Options(route('cities.fetch', region), params, $city);
       } else {
           // If no country or region is selected, clear and trigger change for dependent dropdown
           $city.empty().trigger('change');
