@@ -6,6 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\PortalOrganizationUpdateRequest;
 use App\Models\Address;
 use App\Models\Currency;
+use App\Models\City;
+use App\Models\Country;
+use App\Models\Region;
 use App\Models\Organization;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
@@ -25,14 +28,20 @@ class OrganizationController extends Controller
 
         $profile = $organization->profile;
         $primaryAddress = $organization->addresses?->where('type', 'primary')->first();
-
-        $hasAddress = $primaryAddress?->exists;
+        $hasAddress = $primaryAddress->exists;
 
         $currencies = Currency::all();
 
-        $countries = world_get_countries();
-        $regions = $hasAddress ? world_get_states_by_country($primaryAddress->country) : [];
-        $cities = $hasAddress ? world_get_city_by_states_and_country($primaryAddress->country, $primaryAddress->region) : [];
+        $countries = Country::with('regions')
+        ->orderBy('name', 'asc')->get();
+
+        $regions = [];
+        $cities = [];
+        if($primaryAddress){
+            $regions = Region::where('country_id', intval($primaryAddress->country))->get();
+            $regionsArray = $regions->pluck('id')->toArray();
+            $cities = City::whereIn('region_id', $regionsArray)->get();
+        }
 
         return view('portal.organization.index', compact(
             'organization',

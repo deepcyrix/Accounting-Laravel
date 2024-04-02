@@ -3,6 +3,7 @@
 use App\Http\Controllers\ArtisanController;
 use App\Http\Controllers\Core\AddressController;
 use App\Http\Controllers\Core\CategoryController;
+use App\Http\Controllers\Core\CityController;
 use App\Http\Controllers\Core\ConversionRateController;
 use App\Http\Controllers\Core\CustomerController;
 use App\Http\Controllers\Core\ExcelController;
@@ -21,6 +22,16 @@ use App\Http\Controllers\Core\VerbController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth', 'verified', 'caffeinated'])->group(function () {
+
+    Route::get('/get-countries', [CityController::class, 'countries'])
+        ->name('countries.fetch');
+
+    Route::get('/get-regions/{id}', [CityController::class, 'regions'])
+    ->name('regions.fetch');
+
+    Route::get('/get-cities/{id}', [CityController::class, 'cities'])
+    ->name('cities.fetch');
+
     Route::get('/get-customers', [InterfaceController::class, 'getCustomers'])
         ->name('customers.fetch');
 
