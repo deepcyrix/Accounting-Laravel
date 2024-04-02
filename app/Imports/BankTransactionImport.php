@@ -16,6 +16,7 @@ use Maatwebsite\Excel\Concerns\WithBatchInserts;
 use Maatwebsite\Excel\Concerns\WithChunkReading;
 use Maatwebsite\Excel\Concerns\WithCustomValueBinder;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
+use Maatwebsite\Excel\Concerns\WithMultipleSheets;
 use Maatwebsite\Excel\Concerns\WithUpserts;
 use Maatwebsite\Excel\Concerns\WithValidation;
 use Maatwebsite\Excel\DefaultValueBinder;
@@ -23,7 +24,7 @@ use PhpOffice\PhpSpreadsheet\Cell\Cell;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Shared\Date;
 
-class BankTransactionImport extends DefaultValueBinder implements ToModel, WithHeadingRow, SkipsEmptyRows, WithUpserts, WithValidation, SkipsOnFailure, WithCustomValueBinder, WithChunkReading, WithBatchInserts
+class BankTransactionImport extends DefaultValueBinder implements ToModel, WithHeadingRow, SkipsEmptyRows, WithUpserts, WithValidation, SkipsOnFailure, WithCustomValueBinder, WithChunkReading, WithBatchInserts, WithMultipleSheets
 {
     use Importable;
     use SkipsFailures;
@@ -52,6 +53,17 @@ class BankTransactionImport extends DefaultValueBinder implements ToModel, WithH
         }
         // else return default behavior
         return parent::bindValue($cell, $value);
+    }
+
+    /**
+     * @return array
+     * First Sheet only will be imported
+     */
+    public function sheets(): array
+    {
+        return [
+            0 => $this,
+        ];
     }
 
     public function __construct($bank_account_id, $organization_id, $creator_id)
@@ -97,6 +109,32 @@ class BankTransactionImport extends DefaultValueBinder implements ToModel, WithH
             'remarks' => ['nullable', 'string', 'max:255'],
             'reference' => ['nullable', 'string', 'max:255'],
             'balance' => ['required', 'numeric'],
+        ];
+    }
+
+    /**
+     * @return array
+     */
+    public function customValidationMessages()
+    {
+        return [
+            'bank_account.required' => 'Bank Account Column is required.',
+            'bank_account.string' => 'Bank Account must be string.',
+            'transaction_date.required' => 'Transaction Date Column is required.',
+            'transaction_date.date' => 'Transaction Date Column must be a date value.',
+            'description.required' => 'Description Column is required.',
+            'description.max' => 'Description Column has reach maximum characters',
+            'description.string' => 'Description Column must be string',
+            'withdrawal.numeric' => 'Withdrawal Column must a number.',
+            'deposit.numeric' => 'Deposit Column must be a number',
+            'vat_output.numeric' => 'VAT Output Column must be a number',
+            'vat_input.numeric' => 'VAT Input Column must be a number',
+            'remarks.string' => 'Remarks Column must be string.',
+            'remarks.max' => 'Remarks Column has reach maximum characters',
+            'reference.string' => 'Reference Column must be string.',
+            'reference.max' => 'Reference Column has reach maximum characters',
+            'balance.required' => 'Balance Column is required.',
+            'balance.numeric' => 'Balance Column must be a number.',
         ];
     }
 
