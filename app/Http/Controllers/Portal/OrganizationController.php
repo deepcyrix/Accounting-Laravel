@@ -5,11 +5,11 @@ namespace App\Http\Controllers\Portal;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\PortalOrganizationUpdateRequest;
 use App\Models\Address;
-use App\Models\Currency;
 use App\Models\City;
 use App\Models\Country;
-use App\Models\Region;
+use App\Models\Currency;
 use App\Models\Organization;
+use App\Models\Region;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -37,7 +37,7 @@ class OrganizationController extends Controller
 
         $regions = [];
         $cities = [];
-        if($primaryAddress){
+        if ($primaryAddress) {
             $regions = Region::where('country_id', intval($primaryAddress->country))->get();
             $regionsArray = $regions->pluck('id')->toArray();
             $cities = City::whereIn('region_id', $regionsArray)->get();

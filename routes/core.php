@@ -22,7 +22,6 @@ use App\Http\Controllers\Core\VerbController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth', 'verified', 'caffeinated'])->group(function () {
-
     Route::get('/get-countries', [CityController::class, 'countries'])
         ->name('countries.fetch');
 
