@@ -74,8 +74,11 @@ class ImportHasFailedNotification extends Notification
         $user = User::findOrFail($this->user);
 
         $message = "Your Import Process has been completed and {$this->success_rows} row imported.";
-        if($this->skipped_rows > 0 || $this->failed_rows > 0){
-            $message = "Your Import Process has been completed and {$this->success_rows} row imported. {$this->skipped_rows} row skipped to import. {$this->failed_rows} row failed to import";
+        if ($this->skipped_rows > 0) {
+            $message .= " {$this->skipped_rows} row skipped to import.";
+        }
+        if($this->failed_rows > 0) {
+            $message .= " {$this->failed_rows} row failed to import.";
         }
 
         return [

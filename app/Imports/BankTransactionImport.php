@@ -33,7 +33,7 @@ use PhpOffice\PhpSpreadsheet\Shared\Date;
 
 class BankTransactionImport extends DefaultValueBinder implements ToModel, WithHeadingRow, 
 SkipsEmptyRows, WithUpserts, WithValidation, SkipsOnFailure, WithCustomValueBinder, 
-WithChunkReading, WithBatchInserts, WithMultipleSheets, ShouldQueue, WithEvents
+WithChunkReading, WithBatchInserts, WithMultipleSheets, WithEvents
 {
     use Importable;
     // use SkipsFailures;
@@ -86,11 +86,15 @@ WithChunkReading, WithBatchInserts, WithMultipleSheets, ShouldQueue, WithEvents
                 // $this->importedBy->notify(new ImportHasFailedNotification($this->creator_id));
             },
             AfterImport::class => function(AfterImport $event){
+                $collection = collect();
+                foreach ($this->failures as $failure) {
+                    $collection->push($failure->row());
+                }
                 $this->importedBy->notify(new ImportHasFailedNotification(
                     $this->creator_id,
                     $this->success_rows,
                     $this->skipped_rows,
-                    $this->failed_rows,
+                    $collection->unique()->count(), // Failed Rows count
                     $this->failures
                 ));
             },
@@ -253,10 +257,7 @@ WithChunkReading, WithBatchInserts, WithMultipleSheets, ShouldQueue, WithEvents
         $bankTransaction->bank_account_id = $this->bank_account_id;
         // $bankTransaction->source_doc = $row['Source Doc'];
         $bankTransaction->creator_id = $this->creator_id;
-        $bankTransaction->save();
-
         $bankTransaction->organization_id = $this->organization_id;
-        $bankTransaction->save();
 
         $this->success_rows++;
 
@@ -288,7 +289,6 @@ WithChunkReading, WithBatchInserts, WithMultipleSheets, ShouldQueue, WithEvents
      */
     public function onFailure(Failure ...$failures)
     {
-        $this->failed_rows++;
         $this->failures = $failures;
     }
 }
