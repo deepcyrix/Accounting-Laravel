@@ -74,8 +74,6 @@ Route::group(['prefix'=>'portal', 'middleware'=> ['type:clientend',
 
     Route::post('/company/refresh-permissions-cache', [OrganizationController::class, 'refresh'])->name('company.refresh');
     Route::get('/company/{cipher}/activate', [OrganizationController::class, 'activate'])->name('company.activate');
-    Route::get('/company/{uuid}/logo', [OrganizationController::class, 'retrieve'])->name('logo.retrieve');
-    Route::get('/company/{uuid}/icon', [OrganizationController::class, 'retrieveIcon'])->name('icon.retrieve');
 
     //Excel Report
     Route::controller(ExcelController::class)->prefix('reports')

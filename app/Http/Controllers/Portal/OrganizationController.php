@@ -76,53 +76,43 @@ class OrganizationController extends Controller
             ->withSuccess('Successfully switch active organization to ' . $organization->name);
     }
 
-    public function update(PortalOrganizationUpdateRequest $request, $org_id)
+    public function update(PortalOrganizationUpdateRequest $request, $organizationId)
     {
-        $organization = Organization::query()->find(decrypt($org_id));
+        $organization = Organization::find(decrypt($organizationId));
         $this->authorize('update', $organization, Organization::class);
 
         abort_if(!$organization, 404);
         $this->authorize('update', $organization);
 
         $address = $organization->addresses->where('type', 'primary')->first();
-        $profile = $organization->profile;
         DB::beginTransaction();
         try {
-            if (!$profile) {
-                $organization->profile()->create([
-                    'tin' => $request->tin,
-                    'website' => $request->website,
-                    'email' => $request->email,
-                    'telephone' => $request->contact_number,
-                ]);
+            $profileData = [
+                'tin' => $request->tin,
+                'website' => $request->website,
+                'email' => $request->email,
+                'telephone' => $request->contact_number,
+            ];
+
+            if ($organization->profile) {
+                $organization->profile->update($profileData);
             } else {
-                $profile->update([
-                    'tin' => $request->tin,
-                    'website' => $request->website,
-                    'email' => $request->email,
-                    'telephone' => $request->contact_number,
-                ]);
+                $organization->profile()->create($profileData);
             }
+
             $organization->update(['name' => $request->organization_name]);
+            $addressData = [
+                'line' => $request->line_one,
+                'line2' => $request->line_two,
+                'city' => $request->city,
+                'region' => $request->region,
+                'country' => $request->country,
+                'zip' => $request->zip,
+            ];
             if ($address) {
-                $address->update([
-                    'line' => $request->line_one,
-                    'line2' => $request->line_two,
-                    'city' => $request->city,
-                    'region' => $request->region,
-                    'country' => $request->country,
-                    'zip' => $request->zip,
-                ]);
+                $address->update($addressData);
             } else {
-                $address = Address::create([
-                    'line' => $request->line_one,
-                    'line2' => $request->line_two,
-                    'city' => $request->city,
-                    'region' => $request->region,
-                    'country' => $request->country,
-                    'zip' => $request->zip,
-                ]);
-                $organization->addresses()->save($address);
+                $organization->addresses()->create($addressData);
             }
 
             DB::commit();
@@ -134,33 +124,5 @@ class OrganizationController extends Controller
         }
 
         return redirect()->route('portal.organization.index')->withSuccess('Organization updated successfully');
-    }
-
-    public function retrieve($uuid)
-    {
-        $organization = Organization::whereUuid($uuid)->firstOrFail();
-        if ($organization->logo) {
-            $pathToFile = config('solarflow.primecc_url') . '/storage/' . $organization->logo;
-
-            return response()->download($pathToFile, null, [], null);
-        } else {
-            $pathToFile = public_path() . '/doi/assets/branding/maxima-icon.png';
-
-            return response()->download($pathToFile, null, [], null);
-        }
-    }
-
-    public function retrieveIcon($uuid)
-    {
-        $organization = Organization::whereUuid($uuid)->firstOrFail();
-        if ($organization->icon_logo) {
-            $pathToFile = config('solarflow.primecc_url') . '/storage/' . $organization->icon_logo;
-
-            return response()->download($pathToFile, null, [], null);
-        } else {
-            $pathToFile = public_path() . '/doi/assets/branding/maxima-icon.png';
-
-            return response()->download($pathToFile, null, [], null);
-        }
     }
 }

@@ -20,8 +20,6 @@ Route::group(['prefix'=>'deep', 'middleware'=> ['type:deepend', 'auth', 'verifie
     Route::get('/company', [CompanyController::class, 'index'])->name('company');
     Route::post('/company/refresh-permissions-cache', [CompanyController::class, 'refresh'])->name('company.refresh');
     Route::get('/company/{cipher}/activate', [CompanyController::class, 'activate'])->name('company.activate');
-    Route::get('/company/{uuid}/logo', [CompanyController::class, 'retrieve'])->name('logo.retrieve');
-    Route::get('/company/{uuid}/icon', [CompanyController::class, 'retrieveIcon'])->name('icon.retrieve');
 
     Route::resource('platforms', PlatformController::class)->except(['create'])->middleware(['auth', 'verified']);
     Route::get('/platform/{uuid}/logo', [PlatformController::class, 'retrieve'])->name('platforms.retrieve');

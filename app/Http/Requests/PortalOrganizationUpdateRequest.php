@@ -40,12 +40,11 @@ class PortalOrganizationUpdateRequest extends FormRequest
         ];
 
         // Add the 'required' rule dynamically if any of the specified fields have values
-        if (!empty(request('line_one')) || !empty(request('line_two')) || !empty(request('country')) || !empty(request('region')) || !empty(request('city')) || !empty(request('zip'))) {
-            $rules['line_one'][] = 'required';
-            $rules['country'][] = 'required';
-            $rules['region'][] = 'required';
-            $rules['city'][] = 'required';
-            $rules['zip'][] = 'required';
+        $fields = ['line_one', 'line_two', 'country', 'region', 'city', 'zip'];
+        foreach ($fields as $field) {
+            if (!empty(request($field))) {
+                $rules[$field][] = 'required';
+            }
         }
 
         if ($organization->profile) {
