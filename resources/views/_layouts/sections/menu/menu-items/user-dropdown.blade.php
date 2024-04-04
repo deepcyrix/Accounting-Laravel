@@ -21,7 +21,11 @@
       @endif
       <div class="d-flex flex-column">
         {{ auser()->full_name }}
-        <span class="text-muted">{{  auser()->bio }}</span>
+        @php
+            $bio = \App\Models\UserPosition::organizationWide()
+              ->userWide(auser()->id)->first()
+          @endphp
+        <span class="text-muted">{{ $bio?->position ?? '' }}</span>
       </div>
     </div>
     <a href="{{ route('account.profile') }}" class="dropdown-item {{ activeMenu('account.profile') }} ps-3"><i class="ti ti-settings me-1"></i>My Account</a>
