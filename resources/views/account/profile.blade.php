@@ -8,7 +8,7 @@
     width: 448px;
     margin-bottom: 0px;
   }
-  
+
 </style>
 @endsection
 @section('header-actions')
@@ -94,7 +94,7 @@
               <div class="col-md">
                 <label class="form-label required">Position</label>
                 <input type="text" class="form-control" name="bio"
-                  placeholder="Position" value="{{auser()->bio}}" required>
+                  placeholder="Position" value="{{ $bio?->position }}" required>
                   @include('_partials.validation', [
                   'invalid' => 'position required'
                 ])

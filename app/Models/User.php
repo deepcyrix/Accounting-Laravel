@@ -139,11 +139,6 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasRole('Administrator');
     }
 
-    public function teams()
-    {
-        return $this->belongsToMany(Team::class)->withPivot('role');
-    }
-
     public function timezones()
     {
         return $this->belongsToMany(Timezone::class);
@@ -157,16 +152,6 @@ class User extends Authenticatable implements MustVerifyEmail
     public function platforms()
     {
         return $this->belongsToMany(Platform::class);
-    }
-
-    public function team()
-    {
-        return $this->hasMany(Team::class);
-    }
-
-    public function tmember()
-    {
-        return $this->hasOne(TeamMember::class);
     }
 
     /**
