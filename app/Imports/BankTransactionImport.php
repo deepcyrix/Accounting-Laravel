@@ -6,7 +6,8 @@ use App\Models\Banking\BankAccount;
 use App\Models\Banking\BankBalance;
 use App\Models\Banking\BankTransaction;
 use App\Models\User;
-use App\Notifications\ImportHasFailedNotification;
+use App\Notifications\FailedImportNotification;
+use App\Notifications\ImportNotification;
 use Carbon\Carbon;
 use DateTime;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -83,14 +84,14 @@ WithChunkReading, WithBatchInserts, WithMultipleSheets, WithEvents
     {
         return [
             ImportFailed::class => function(ImportFailed $event) {
-                // $this->importedBy->notify(new ImportHasFailedNotification($this->creator_id));
+                $this->importedBy->notify(new FailedImportNotification('Bank Transaction',$this->creator_id));
             },
             AfterImport::class => function(AfterImport $event){
                 $collection = collect();
                 foreach ($this->failures as $failure) {
                     $collection->push($failure->row());
                 }
-                $this->importedBy->notify(new ImportHasFailedNotification(
+                $this->importedBy->notify(new ImportNotification(
                     $this->creator_id,
                     $this->success_rows,
                     $this->skipped_rows,

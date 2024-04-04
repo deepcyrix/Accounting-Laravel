@@ -3,13 +3,17 @@
 namespace App\Jobs;
 
 use App\Imports\BankTransactionImport;
+use App\Models\User;
+use App\Notifications\FailedImportNotification;
 use Illuminate\Bus\Batchable;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\Notification;
 use Maatwebsite\Excel\Facades\Excel;
+use Throwable;
 
 class BTImportJob implements ShouldQueue
 {
@@ -44,5 +48,14 @@ class BTImportJob implements ShouldQueue
     public function handle()
     {
         Excel::import(new BankTransactionImport($this->bank_account_id, $this->organization_id, $this->creator_id), $this->uploadFile);
+    }
+
+    /**
+     * Handle a job failure.
+     */
+    public function failed(?Throwable $exception): void
+    {
+        $user = User::findOrFail($this->creator_id);
+        Notification::send($user, new FailedImportNotification('Bank Transaction',$this->creator_id));
     }
 }

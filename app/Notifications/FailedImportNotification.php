@@ -8,34 +8,23 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-class ImportHasFailedNotification extends Notification
+class FailedImportNotification extends Notification
 {
     use Queueable;
 
     protected $user;
-    protected $skipped_rows;
-    protected $success_rows;
-    protected $failed_rows;
-    protected $failures;
     
+    protected $module;
+
     /**
      * Create a new notification instance.
      *
      * @return void
      */
-    public function __construct(
-        $user,
-        $success_rows,
-        $skipped_rows,
-        $failed_rows,
-        $failures
-    )
+    public function __construct($module = null,$user)
     {
+        $this->module = $module;
         $this->user = $user;
-        $this->success_rows = $success_rows;
-        $this->skipped_rows = $skipped_rows;
-        $this->failed_rows = $failed_rows;
-        $this->failures = $failures;
     }
 
     /**
@@ -72,19 +61,14 @@ class ImportHasFailedNotification extends Notification
     public function toArray($notifiable)
     {
         $user = User::findOrFail($this->user);
-
-        $message = "Your Import Process has been completed and {$this->success_rows} row imported.";
-        if ($this->skipped_rows > 0) {
-            $message .= " {$this->skipped_rows} row skipped to import.";
+        $module = $this->module;
+        if($module != null){
+            $module = 'in '.$this->module;
         }
-        if($this->failed_rows > 0) {
-            $message .= " {$this->failed_rows} row failed to import.";
-        }
-
         return [
-            'type' => 'success',
-            'title' => "Import Done",
-            'message'=> $message,
+            'type' => 'danger',
+            'title' => "Import Failed",
+            'message'=> "There was a problem importing your data {$module}. Please try again.",
             'link'=> '#',
             'organization' => $user->active_organization_id,
             'uuid' => $user->uuid,
