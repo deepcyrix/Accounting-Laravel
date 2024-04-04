@@ -87,7 +87,6 @@ WithChunkReading, WithBatchInserts, WithMultipleSheets, WithEvents
                 $this->importedBy->notify(new FailedImportNotification('Bank Transaction',$this->creator_id));
             },
             AfterImport::class => function(AfterImport $event){
-                
                 $parsedFailure = $this->getParsedFailures();
                 $failedRowsCount = $parsedFailure->count();
                 $array_action = null;
@@ -133,12 +132,12 @@ WithChunkReading, WithBatchInserts, WithMultipleSheets, WithEvents
     public function rules(): array
     {
         return [
-            'bank_account' => ['required', 'string', function ($attribute, $value, $fail) {
+            'Bank Account' => ['required', 'string', function ($attribute, $value, $fail) {
                 if ($value !== $this->bankAccount->bank_filter) {
                     $fail('The Bank Account does not match the expected bank account.');
                 }
             }],
-            'transaction_date' => ['required', 'date', function ($attribute, $value, $fail) {
+            'Transaction Date' => ['required', 'date', function ($attribute, $value, $fail) {
                 $date = DateTime::createFromFormat('Y-m-d', $value);
                 if (!$date || $date->format('Y-m-d') !== $value) {
                     $fail('The Transaction Date must be in the format YYYY-MM-DD.');
@@ -155,14 +154,14 @@ WithChunkReading, WithBatchInserts, WithMultipleSheets, WithEvents
                     $fail('The Transaction Date, date has a confirmed balance.');
                 }
             }],
-            'description' => ['required', 'max:255', 'string'],
-            'withdrawal' => ['nullable', 'numeric'],
-            'deposit' => ['nullable', 'numeric'],
-            'vat_output' => ['nullable', 'numeric'],
-            'vat_input' => ['nullable', 'numeric'],
-            'remarks' => ['nullable', 'string', 'max:255'],
-            'reference' => ['nullable', 'string', 'max:255'],
-            'balance' => ['required', 'numeric'],
+            'Description' => ['required', 'max:255', 'string'],
+            'Withdrawal' => ['nullable', 'numeric'],
+            'Deposit' => ['nullable', 'numeric'],
+            'VAT Output' => ['nullable', 'numeric'],
+            'VAT Input' => ['nullable', 'numeric'],
+            'Remarks' => ['nullable', 'string', 'max:255'],
+            'Reference' => ['nullable', 'string', 'max:255'],
+            'Balance' => ['required', 'numeric'],
         ];
     }
 
@@ -172,29 +171,29 @@ WithChunkReading, WithBatchInserts, WithMultipleSheets, WithEvents
     public function customValidationMessages()
     {
         return [
-            'bank_account.required' => 'Bank Account Column is required.',
-            'bank_account.string' => 'Bank Account must be string.',
-            'transaction_date.required' => 'Transaction Date Column is required.',
-            'transaction_date.date' => 'Transaction Date Column must be a date value.',
-            'description.required' => 'Description Column is required.',
-            'description.max' => 'Description Column has reach maximum characters',
-            'description.string' => 'Description Column must be string',
-            'withdrawal.numeric' => 'Withdrawal Column must a number.',
-            'deposit.numeric' => 'Deposit Column must be a number',
-            'vat_output.numeric' => 'VAT Output Column must be a number',
-            'vat_input.numeric' => 'VAT Input Column must be a number',
-            'remarks.string' => 'Remarks Column must be string.',
-            'remarks.max' => 'Remarks Column has reach maximum characters',
-            'reference.string' => 'Reference Column must be string.',
-            'reference.max' => 'Reference Column has reach maximum characters',
-            'balance.required' => 'Balance Column is required.',
-            'balance.numeric' => 'Balance Column must be a number.',
+            'Bank Account.required' => 'Bank Account Column is required.',
+            'Bank Account.string' => 'Bank Account must be string.',
+            'Transaction Date.required' => 'Transaction Date Column is required.',
+            'Transaction Date.date' => 'Transaction Date Column must be a date value.',
+            'Description.required' => 'Description Column is required.',
+            'Description.max' => 'Description Column has reach maximum characters',
+            'Description.string' => 'Description Column must be string',
+            'Withdrawal.numeric' => 'Withdrawal Column must a number.',
+            'Deposit.numeric' => 'Deposit Column must be a number',
+            'VAT Output.numeric' => 'VAT Output Column must be a number',
+            'VAT Input.numeric' => 'VAT Input Column must be a number',
+            'Remarks.string' => 'Remarks Column must be string.',
+            'Remarks.max' => 'Remarks Column has reach maximum characters',
+            'Reference.string' => 'Reference Column must be string.',
+            'Reference.max' => 'Reference Column has reach maximum characters',
+            'Balance.required' => 'Balance Column is required.',
+            'Balance.numeric' => 'Balance Column must be a number.',
         ];
     }
 
     public function model(array $row)
     {
-        if (isset($row['bank_account']) && $row['bank_account'] !== $this->bankAccount->bank_filter) {
+        if (isset($row['Bank Account']) && $row['Bank Account'] !== $this->bankAccount->bank_filter) {
             $this->skipped_rows++;
             return null; // Skip this row (ignore it)
         }
@@ -206,7 +205,7 @@ WithChunkReading, WithBatchInserts, WithMultipleSheets, WithEvents
         }
 
         // Assuming it's a string date representation
-        $requestDate = Carbon::parse($row['transaction_date']);
+        $requestDate = Carbon::parse($row['Transaction Date']);
 
         $confirmedEntry = BankBalance::accountWide($this->bank_account_id)
             ->dateWide($requestDate) //get runing entry by date
@@ -233,14 +232,14 @@ WithChunkReading, WithBatchInserts, WithMultipleSheets, WithEvents
                     'organization_id' => $this->organization_id,
                     'bank_account_id' => $this->bankAccount->id,
                     'date' => $requestDate,
-                    'balance' => $row['balance'],
+                    'balance' => $row['Balance'],
                     'status' => 'running',
                     'remarks' => 'Running Balance',
                 ]
             );
         }
         if ($runningEntry) {
-            $runningEntry->balance = $row['balance'];
+            $runningEntry->balance = $row['Balance'];
             $runningEntry->save();
         }
 
@@ -250,8 +249,8 @@ WithChunkReading, WithBatchInserts, WithMultipleSheets, WithEvents
             ///// generated Code from Model ////
             ////////////////////////////////////
             $lastTransaction = BankTransaction::
-                whereDate('date', $bankTransaction->date)
-                ->where('bank_account_id', $bankTransaction->bank_account_id)
+                whereDate('date', $requestDate)
+                ->where('bank_account_id', $this->bankAccount->id)
                 ->orderByDesc('level')
                 ->first();
             // If there's a transaction on the same date, increment the level; otherwise, set level to 1
@@ -264,14 +263,14 @@ WithChunkReading, WithBatchInserts, WithMultipleSheets, WithEvents
             $bankTransaction->code = $this->bankAccount?->bank?->alias . substr($this->decrypted_account_number, -4) . $this->bankAccount?->currency_code . str_pad($num, 7, '0', STR_PAD_LEFT);
         }
         $bankTransaction->date = $requestDate;
-        $bankTransaction->desc = $row['description'];
-        $bankTransaction->withdrawal = intval($row['withdrawal']) ?? null;
-        $bankTransaction->deposit = intval($row['deposit']) ?? null;
-        $bankTransaction->balance = $row['balance'];
-        $bankTransaction->vat_input = $row['vat_input'] != null ? $row['vat_input'] : null;
-        $bankTransaction->vat_output = $row['vat_output'] != null ? $row['vat_output'] : null;
-        $bankTransaction->remarks = $row['remarks'];
-        $bankTransaction->reference = $row['reference'];
+        $bankTransaction->desc = $row['Description'];
+        $bankTransaction->withdrawal = intval($row['Withdrawal']) ?? null;
+        $bankTransaction->deposit = intval($row['Deposit']) ?? null;
+        $bankTransaction->balance = $row['Balance'];
+        $bankTransaction->vat_input = $row['VAT Input'] != null ? $row['VAT Input'] : null;
+        $bankTransaction->vat_output = $row['VAT Output'] != null ? $row['VAT Output'] : null;
+        $bankTransaction->remarks = $row['Remarks'];
+        $bankTransaction->reference = $row['Reference'];
         $bankTransaction->bank_account_id = $this->bank_account_id;
         // $bankTransaction->source_doc = $row['Source Doc'];
         $bankTransaction->creator_id = $this->creator_id;

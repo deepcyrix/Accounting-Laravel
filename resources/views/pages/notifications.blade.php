@@ -59,15 +59,18 @@
                             if(isset($notification->data['type'])){
                               switch ($notification->data['type']) {
                               case 'due':
+                              case 'danger':
                                 $bgColor = 'bg-pink';
                                 break;
                               case 'announcement':
+                              case 'primary':
                                 $bgColor = 'bg-blue';
                                 break;
                               case 'success':
                                 $bgColor = 'bg-green';
                                 break;
                               case 'reminder':
+                              case 'warning':
                                 $bgColor = 'bg-yellow';
                                 break;
                               default:
@@ -124,15 +127,18 @@
                             if(isset($unread->data['type'])){
                               switch ($unread->data['type']) {
                               case 'due':
+                              case 'danger':
                                 $bgColor = 'bg-pink';
                                 break;
                               case 'announcement':
+                              case 'primary':
                                 $bgColor = 'bg-blue';
                                 break;
                               case 'success':
                                 $bgColor = 'bg-green';
                                 break;
                               case 'reminder':
+                              case 'warning':
                                 $bgColor = 'bg-yellow';
                                 break;
                               default:
