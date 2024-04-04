@@ -17,6 +17,7 @@ class ImportNotification extends Notification
     protected $success_rows;
     protected $failed_rows;
     protected $failures;
+    protected $action;
     
     /**
      * Create a new notification instance.
@@ -28,7 +29,8 @@ class ImportNotification extends Notification
         $success_rows,
         $skipped_rows,
         $failed_rows,
-        $failures
+        $failures,
+        $action = null
     )
     {
         $this->user = $user;
@@ -36,6 +38,7 @@ class ImportNotification extends Notification
         $this->skipped_rows = $skipped_rows;
         $this->failed_rows = $failed_rows;
         $this->failures = $failures;
+        $this->action = $action;
     }
 
     /**
@@ -86,6 +89,7 @@ class ImportNotification extends Notification
             'title' => "Import Completed",
             'message'=> $message,
             'link'=> '#',
+            'action' => $this->action,
             'organization' => $user->active_organization_id,
             'uuid' => $user->uuid,
         ];

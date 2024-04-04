@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Banking;
 
 use App\Imports\BankTransactionImport;
 use App\Jobs\BTImportJob;
+use App\Jobs\ProcessImport;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\BankTransactionStoreRequest;
 use App\Http\Requests\BankTransactionUpdateRequest;
@@ -539,16 +540,13 @@ class BankTransactionController extends Controller
             'importFile' => 'required|file|mimes:xlsx|max:30720', // 30 MB
             'bank_account_id' => 'required',
         ]);
-
         $file = $request->file('importFile')->storePublicly('imports/temp');
 
         $organization = auser()->organization;
         $bank_account_id = decrypt($request->bank_account_id);
         $creator = auser()->id;
-        // ProcessImport::dispatch(UserImport::class, $file, auth()->user());
-        // $import = new BankTransactionImport($bank_account_id, $organization->id, $creator);
-        BTImportJob::dispatch($file,$bank_account_id,$organization->id,$creator);
-
+        ProcessImport::dispatch(new BankTransactionImport($bank_account_id, $organization->id, $creator), $file, auth()->user());
+        
         return redirect()->back()->withInfo('Your Import has begun and will processed in background.');
     }
 }

@@ -2,6 +2,8 @@
 
 namespace App\Imports;
 
+use App\Concerns\ExcelSkipsFailures;
+use App\Exports\ImportFailureExport;
 use App\Models\Banking\BankAccount;
 use App\Models\Banking\BankBalance;
 use App\Models\Banking\BankTransaction;
@@ -11,9 +13,9 @@ use App\Notifications\ImportNotification;
 use Carbon\Carbon;
 use DateTime;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Support\Facades\Storage;
 use Maatwebsite\Excel\Concerns\Importable;
 use Maatwebsite\Excel\Concerns\SkipsEmptyRows;
-use Maatwebsite\Excel\Concerns\SkipsFailures;
 use Maatwebsite\Excel\Concerns\SkipsOnFailure;
 use Maatwebsite\Excel\Concerns\ToModel;
 use Maatwebsite\Excel\Concerns\WithBatchInserts;
@@ -27,7 +29,6 @@ use Maatwebsite\Excel\Concerns\WithValidation;
 use Maatwebsite\Excel\Events\ImportFailed;
 use Maatwebsite\Excel\DefaultValueBinder;
 use Maatwebsite\Excel\Events\AfterImport;
-use Maatwebsite\Excel\Validators\Failure;
 use PhpOffice\PhpSpreadsheet\Cell\Cell;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Shared\Date;
@@ -36,8 +37,8 @@ class BankTransactionImport extends DefaultValueBinder implements ToModel, WithH
 SkipsEmptyRows, WithUpserts, WithValidation, SkipsOnFailure, WithCustomValueBinder, 
 WithChunkReading, WithBatchInserts, WithMultipleSheets, WithEvents
 {
+    use ExcelSkipsFailures;
     use Importable;
-    // use SkipsFailures;
 
     public $bank_account_id;
     public BankAccount $bankAccount;
@@ -47,7 +48,6 @@ WithChunkReading, WithBatchInserts, WithMultipleSheets, WithEvents
     public $success_rows = 0;
     public $failed_rows = 0;
     public $skipped_rows = 0;
-    public $failures;
     public $importedBy;
 
     // set the preferred date format
@@ -87,16 +87,33 @@ WithChunkReading, WithBatchInserts, WithMultipleSheets, WithEvents
                 $this->importedBy->notify(new FailedImportNotification('Bank Transaction',$this->creator_id));
             },
             AfterImport::class => function(AfterImport $event){
-                $collection = collect();
-                foreach ($this->failures as $failure) {
-                    $collection->push($failure->row());
+                
+                $parsedFailure = $this->getParsedFailures();
+                $failedRowsCount = $parsedFailure->count();
+                $array_action = null;
+
+                if ($this?->failures()?->isNotEmpty() ?? false) {
+                    $fileType = 'xlsx';
+                    $fileName = "{$this->bankAccount->bank_filter}-bank-transaction-import";
+                    $fileError = "{$fileName}-errors.{$fileType}";
+        
+                    (new ImportFailureExport($parsedFailure))
+                        ->store("imports/temp/{$fileError}", 'local_public');
+                    
+                    $array_action = [[
+                        'type' => 'url',
+                        'display' => 'Download for more information about failed rows.',
+                        'link' => Storage::url("imports/temp/{$fileError}"),
+                    ]];
                 }
+
                 $this->importedBy->notify(new ImportNotification(
                     $this->creator_id,
                     $this->success_rows,
                     $this->skipped_rows,
-                    $collection->unique()->count(), // Failed Rows count
-                    $this->failures
+                    $failedRowsCount, // Failed Rows count
+                    $parsedFailure,
+                    $array_action
                 ));
             },
         ];
@@ -110,7 +127,7 @@ WithChunkReading, WithBatchInserts, WithMultipleSheets, WithEvents
         $this->creator_id = $creator_id;
         $this->bankAccount = BankAccount::with('bank')->find($bank_account_id);
         $this->decrypted_account_number = decrypt($this->bankAccount->account_number);
-        $this->importedBy = User::findOrFail($creator_id);
+        $this->importedBy = User::find($creator_id);
     }
 
     public function rules(): array
@@ -283,13 +300,5 @@ WithChunkReading, WithBatchInserts, WithMultipleSheets, WithEvents
     public function getRowCount(): int
     {
         return $this->success_rows;
-    }
-
-    /**
-     * @param Failure[] $failures
-     */
-    public function onFailure(Failure ...$failures)
-    {
-        $this->failures = $failures;
     }
 }
