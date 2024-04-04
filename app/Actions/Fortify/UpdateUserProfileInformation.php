@@ -34,7 +34,7 @@ class UpdateUserProfileInformation implements UpdatesUserProfileInformation
             ],
             'birthday' => ['nullable'],
             'phone' => ['nullable'],
-            'bio' => ['nullable', 'string', 'max:20'],
+            'bio' => ['nullable', 'string', 'max:60'],
         ])->validate();
 
         if ($input['email'] !== $user->email) {
