@@ -44,7 +44,11 @@
           {{ $user->birthday? date('M d, Y', strtotime($user->birthday)) : 'Not set' }}
         </td>
         <td>
-          {{ $user->bio ?? 'Not set' }}
+          @php
+            $bio = \App\Models\UserPosition::organizationWide()
+              ->userWide($user->id)->first()
+          @endphp
+          {{ $bio?->position ?? '' }}
         </td>
         <td>
           <div class="text-center">

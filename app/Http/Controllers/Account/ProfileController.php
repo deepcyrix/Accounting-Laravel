@@ -7,6 +7,7 @@ use App\Http\Requests\FeedbackRequest;
 use App\Jobs\SendEmailVerify;
 use App\Models\Feedback;
 use App\Models\Platform;
+use App\Models\UserPosition;
 use App\Notifications\ChangeEmailNotification;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -24,7 +25,11 @@ class ProfileController extends Controller
             ['name' => 'My Account'],
         ];
 
-        return view('account.profile', compact('breadcrumbs'));
+        $bio = UserPosition::organizationWide()
+            ->where('user_id', auser()->id)
+            ->first();
+
+        return view('account.profile', compact('breadcrumbs', 'bio'));
     }
 
     public function passwordChange()

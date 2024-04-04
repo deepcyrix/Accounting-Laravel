@@ -2,6 +2,7 @@
 
 namespace App\Actions\Fortify;
 
+use App\Models\UserPosition;
 use App\Jobs\SendEmailUpdate;
 use App\Jobs\SendEmailUpdateConfirmation;
 use Illuminate\Support\Facades\Validator;
@@ -44,7 +45,7 @@ class UpdateUserProfileInformation implements UpdatesUserProfileInformation
 
         $fieldsToUpdate = [
             'first_name', 'middle_name', 'last_name', 'suffix',
-            'birthday', 'phone', 'bio',
+            'birthday', 'phone',
         ];
         foreach ($fieldsToUpdate as $field) {
             if (isset($input[$field])) {
@@ -52,6 +53,15 @@ class UpdateUserProfileInformation implements UpdatesUserProfileInformation
             }
         }
         $user->save();
+
+        if($input['bio']){
+            UserPosition::create([
+                'user_id' => $user->id,
+                'organization_id' => $user->active_organization_id,
+                'position' => $input['bio']
+            ]);
+        }
+
         session()->flash('success', 'Successfully updated the profile!');
     }
 
