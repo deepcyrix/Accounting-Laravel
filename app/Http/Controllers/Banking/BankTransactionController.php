@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Banking;
 
 use App\Imports\BankTransactionImport;
-use App\Jobs\BTImportJob;
 use App\Jobs\ProcessImport;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\BankTransactionStoreRequest;
