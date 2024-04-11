@@ -5,10 +5,11 @@ namespace App\Exports;
 use Illuminate\Support\Collection;
 use Maatwebsite\Excel\Concerns\Exportable;
 use Maatwebsite\Excel\Concerns\FromCollection;
+use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Validators\Failure;
 
-class ImportFailureExport implements FromCollection, WithHeadings
+class ImportFailureExport implements FromCollection, WithHeadings, ShouldAutoSize
 {
     use Exportable;
 
