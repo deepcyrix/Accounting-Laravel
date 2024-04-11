@@ -145,6 +145,22 @@ Changed #1ea1f1 to #196cc5
 .cursor-zoom-in {cursor: zoom-in;}
 .cursor-zoom-out {cursor: zoom-out;}
 
+/* color ways variation */
+.text-primary-50 { color: #f2f8fd; }
+.text-primary-100 { color: #e3effb; }
+.text-primary-200 { color: #c1dff6; }
+.text-primary-300 { color: #8bc6ee; }
+.text-primary-400 { color: #4da8e3; }
+.text-primary-600 { color: #1770b2; }
+.text-primary-700 { color: #145990; }
+.text-primary-800 { color: #154d77; }
+.text-primary-900 { color: #174063; }
+.text-primary-950 { color: #0f2a42; }
+.text-primary-sub { color: #5098c9; }
+.text-normal-sub { color: #2f3e5d; }
+.text-muted-sub { color: #7e8592; }
+.text-muted-300 { color: #a9aeb7; }
+
 .topnavheader {
   padding: 10px 0 0 12px;
   color: var(--tblr-primary);
