@@ -28,7 +28,9 @@
           <td>{{ $row->vat_output ?? null }}</td>
           <td>{{ $row->reference ?? null }}</td>
           <td>{{ $row->remarks ?? null }}</td>
-          <td>{{ $row->balance ?? null }}</td>
+          <td bgcolor="#00FFFF">
+            {{ $row->balance ?? null }}
+          </td>
           @if($row->hasBankStatementFile())
             <td>
               <a href="{{ route('portal.media-files.retrieve', $row->hasBankStatementFile()->uuid) }}">
