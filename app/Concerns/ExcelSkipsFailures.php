@@ -44,6 +44,7 @@ trait ExcelSkipsFailures
 
         return $this->getOnlyValues()->mapWithKeys(function ($arr) use ($errors) {
             return [$arr['row'] => [
+                'row' => $arr['row'],
                 'values' => $arr['values'],
                 'errors' => $errors->where('row', $arr['row'])->pluck('error')->toArray(),
             ]];

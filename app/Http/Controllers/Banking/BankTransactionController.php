@@ -546,7 +546,9 @@ class BankTransactionController extends Controller
         $organization = auser()->organization;
         $bank_account_id = decrypt($request->bank_account_id);
         $creator = auser()->id;
-        ProcessImport::dispatch(new BankTransactionImport($bank_account_id, $organization->id, $creator), $file, auth()->user());
+        ProcessImport::dispatch(new BankTransactionImport($bank_account_id, $organization->id, $creator), $file, auth()->user())
+            ->onConnection('redis')
+            ->onQueue('import');
         
         return redirect()->back()->withInfo('Your Import has begun and will processed in background.');
     }

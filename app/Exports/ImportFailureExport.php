@@ -21,7 +21,8 @@ class ImportFailureExport implements FromCollection, WithHeadings
             ->map(
                 fn($array) => array_merge(
                     $array['values'],
-                    ['errors' => implode(' ', $array['errors'])]
+                    ['errors' => implode(' ', $array['errors'])],
+                    ['row #' => $array['row']]
                 )
             );
     }
