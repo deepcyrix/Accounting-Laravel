@@ -199,7 +199,7 @@ class BankTransactionController extends Controller
                     deleteSftpFile($btsd->attachment);
                 }
                 $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
-                $filename = $organization->code . '/source-docs/ff/' . $basicName;
+                $filename = $organization->code . '/bank-sources/ff/' . $basicName;
                 $path = $filename;
                 storeSftpFile($path, $file);
 
@@ -261,7 +261,7 @@ class BankTransactionController extends Controller
                     deleteSftpFile($btsd->attachment);
                 }
                 $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
-                $filename = $organization->code . '/source-docs/ff/' . $basicName;
+                $filename = $organization->code . '/bank-sources/ff/' . $basicName;
                 $path = $filename;
                 storeSftpFile($path, $file);
 
@@ -382,7 +382,7 @@ class BankTransactionController extends Controller
                 if (request()->hasFile('entity_upload_file')) {
                     $file = request()->file('entity_upload_file');
                     $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
-                    $filename = $bt->organization->code . '/bank-transactions/sf/' . $basicName;
+                    $filename = $bt->organization->code . '/bank-statements/sf/' . $basicName;
                     $path = $filename;
                     storeSftpFile($path, $file);
 
@@ -549,7 +549,7 @@ class BankTransactionController extends Controller
         ProcessImport::dispatch(new BankTransactionImport($bank_account_id, $organization->id, $creator), $file, auth()->user())
             ->onConnection('redis')
             ->onQueue('import');
-        
+
         return redirect()->back()->withInfo('Your Import has begun and will processed in background.');
     }
     public function export(Request $request)
@@ -565,7 +565,7 @@ class BankTransactionController extends Controller
         ProcessExport::dispatch(new BankTransactionExport($bank_account_id, $organization->id, $xyear), $request->file_name, auth()->user(), 'local_public')
             ->onConnection('redis')
             ->onQueue('export');
-    
+
         return redirect()->back()->withInfo('Your Export has begun and will processed in background.');
     }
 }
