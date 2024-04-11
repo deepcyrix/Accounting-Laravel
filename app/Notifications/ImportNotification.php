@@ -4,7 +4,6 @@ namespace App\Notifications;
 
 use App\Models\User;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
@@ -18,7 +17,7 @@ class ImportNotification extends Notification
     protected $failed_rows;
     protected $failures;
     protected $action;
-    
+
     /**
      * Create a new notification instance.
      *
@@ -31,8 +30,7 @@ class ImportNotification extends Notification
         $failed_rows,
         $failures,
         $action = null
-    )
-    {
+    ) {
         $this->user = $user;
         $this->success_rows = $success_rows;
         $this->skipped_rows = $skipped_rows;
@@ -80,13 +78,13 @@ class ImportNotification extends Notification
         if ($this->skipped_rows > 0) {
             $message .= " {$this->skipped_rows} row skipped to import.";
         }
-        if($this->failed_rows > 0) {
+        if ($this->failed_rows > 0) {
             $message .= " {$this->failed_rows} row failed to import.";
         }
 
         return [
             'type' => 'success',
-            'title' => "Import Completed",
+            'title' => 'Import Completed',
             'message'=> $message,
             'link'=> '#',
             'action' => $this->action,

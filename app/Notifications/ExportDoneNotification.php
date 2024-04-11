@@ -4,7 +4,6 @@ namespace App\Notifications;
 
 use App\Models\User;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
@@ -15,12 +14,13 @@ class ExportDoneNotification extends Notification
     public object $user;
     public object $excelClass;
     public array $actions = [];
+
     /**
      * Create a new notification instance.
      *
      * @return void
      */
-    public function __construct($user,$excelClass,$actions)
+    public function __construct($user, $excelClass, $actions)
     {
         $this->user = $user;
         $this->excelClass = $excelClass;
@@ -60,13 +60,12 @@ class ExportDoneNotification extends Notification
      */
     public function toArray($notifiable)
     {
-
         // $user = User::findOrFail($this->user);
-        $message = "Your Export Process has been completed ";
+        $message = 'Your Export Process has been completed ';
 
         return [
             'type' => 'success',
-            'title' => "Export Completed",
+            'title' => 'Export Completed',
             'message'=> $message,
             'link'=> '#',
             'action' => $this->actions,

@@ -12,7 +12,6 @@ use App\Notifications\FailedImportNotification;
 use App\Notifications\ImportNotification;
 use Carbon\Carbon;
 use DateTime;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Support\Facades\Storage;
 use Maatwebsite\Excel\Concerns\Importable;
 use Maatwebsite\Excel\Concerns\SkipsEmptyRows;
@@ -26,16 +25,25 @@ use Maatwebsite\Excel\Concerns\WithHeadingRow;
 use Maatwebsite\Excel\Concerns\WithMultipleSheets;
 use Maatwebsite\Excel\Concerns\WithUpserts;
 use Maatwebsite\Excel\Concerns\WithValidation;
-use Maatwebsite\Excel\Events\ImportFailed;
 use Maatwebsite\Excel\DefaultValueBinder;
 use Maatwebsite\Excel\Events\AfterImport;
+use Maatwebsite\Excel\Events\ImportFailed;
 use PhpOffice\PhpSpreadsheet\Cell\Cell;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Shared\Date;
 
-class BankTransactionImport extends DefaultValueBinder implements ToModel, WithHeadingRow, 
-SkipsEmptyRows, WithUpserts, WithValidation, SkipsOnFailure, WithCustomValueBinder, 
-WithChunkReading, WithBatchInserts, WithMultipleSheets, WithEvents
+class BankTransactionImport extends DefaultValueBinder implements
+    ToModel,
+    WithHeadingRow,
+    SkipsEmptyRows,
+    WithUpserts,
+    WithValidation,
+    SkipsOnFailure,
+    WithCustomValueBinder,
+    WithChunkReading,
+    WithBatchInserts,
+    WithMultipleSheets,
+    WithEvents
 {
     use ExcelSkipsFailures;
     use Importable;
@@ -83,10 +91,10 @@ WithChunkReading, WithBatchInserts, WithMultipleSheets, WithEvents
     public function registerEvents(): array
     {
         return [
-            ImportFailed::class => function(ImportFailed $event) {
-                $this->importedBy->notify(new FailedImportNotification('Bank Transaction',$this->creator_id));
+            ImportFailed::class => function (ImportFailed $event) {
+                $this->importedBy->notify(new FailedImportNotification('Bank Transaction', $this->creator_id));
             },
-            AfterImport::class => function(AfterImport $event){
+            AfterImport::class => function (AfterImport $event) {
                 $parsedFailure = $this->getParsedFailures();
                 $failedRowsCount = $parsedFailure->count();
                 $array_action = null;
@@ -95,10 +103,10 @@ WithChunkReading, WithBatchInserts, WithMultipleSheets, WithEvents
                     $fileType = 'xlsx';
                     $fileName = "{$this->bankAccount->bank_filter}-bank-transaction-import";
                     $fileError = "{$fileName}-errors.{$fileType}";
-        
+
                     (new ImportFailureExport($parsedFailure))
                         ->store("imports/temp/{$fileError}", 'local_public');
-                    
+
                     $array_action = [[
                         'type' => 'url',
                         'display' => 'Download for more information about failed rows.',
@@ -195,6 +203,7 @@ WithChunkReading, WithBatchInserts, WithMultipleSheets, WithEvents
     {
         if (isset($row['Bank Account']) && $row['Bank Account'] !== $this->bankAccount->bank_filter) {
             $this->skipped_rows++;
+
             return null; // Skip this row (ignore it)
         }
 

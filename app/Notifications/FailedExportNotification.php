@@ -4,7 +4,6 @@ namespace App\Notifications;
 
 use App\Models\User;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
@@ -15,12 +14,13 @@ class FailedExportNotification extends Notification
     protected $user;
 
     protected $module;
+
     /**
      * Create a new notification instance.
      *
      * @return void
      */
-    public function __construct($module = null,$user)
+    public function __construct($module, $user)
     {
         $this->module = $module;
         $this->user = $user;
@@ -61,12 +61,13 @@ class FailedExportNotification extends Notification
     {
         $user = User::findOrFail($this->user);
         $module = $this->module;
-        if($module != null){
-            $module = 'in '.$this->module;
+        if ($module != null) {
+            $module = 'in ' . $this->module;
         }
+
         return [
             'type' => 'danger',
-            'title' => "Export Failed",
+            'title' => 'Export Failed',
             'message'=> "There was a problem exporting your data {$module}. Please try again.",
             'link'=> '#',
             'organization' => $user->active_organization_id,

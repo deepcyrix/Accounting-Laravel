@@ -6,7 +6,6 @@ use App\Models\User;
 use App\Notifications\ExportDoneNotification;
 use App\Notifications\FailedExportNotification;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
@@ -45,7 +44,7 @@ class ProcessExport implements ShouldQueue
         $fileName = "{$this->file_name}.xlsx";
         $this->actions[] = [
             'type' => 'url',
-            'display' => "Download in .xlsx File.",
+            'display' => 'Download in .xlsx File.',
             'link' => Storage::url("exports/temp/{$fileName}"),
         ];
         Notification::send(
@@ -58,7 +57,6 @@ class ProcessExport implements ShouldQueue
         );
     }
 
-
     public function failed(?\Throwable $exception)
     {
         Notification::send(
@@ -68,6 +66,6 @@ class ProcessExport implements ShouldQueue
                 $this->userId,
             )
         );
-        return;
+
     }
 }

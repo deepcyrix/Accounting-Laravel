@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Portal;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\PortalOrganizationUpdateRequest;
-use App\Models\Address;
 use App\Models\City;
 use App\Models\Country;
 use App\Models\Currency;

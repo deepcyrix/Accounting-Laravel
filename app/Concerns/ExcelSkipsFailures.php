@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Concerns;
+
 use Illuminate\Support\Collection;
 use Maatwebsite\Excel\Validators\Failure;
 
@@ -33,7 +34,7 @@ trait ExcelSkipsFailures
         return $this->failures()->map(function (Failure $failure) {
             return [
                 'row' => $failure->row(),
-                'error' => $failure->errors()[0]
+                'error' => $failure->errors()[0],
             ];
         });
     }

@@ -7,7 +7,6 @@ use Maatwebsite\Excel\Concerns\Exportable;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithHeadings;
-use Maatwebsite\Excel\Validators\Failure;
 
 class ImportFailureExport implements FromCollection, WithHeadings, ShouldAutoSize
 {
@@ -15,12 +14,11 @@ class ImportFailureExport implements FromCollection, WithHeadings, ShouldAutoSiz
 
     public Collection $failures;
 
-
     public function __construct(Collection $failures)
     {
         $this->failures = $failures
             ->map(
-                fn($array) => array_merge(
+                fn ($array) => array_merge(
                     $array['values'],
                     ['errors' => implode(' ', $array['errors'])],
                     ['row #' => $array['row']]

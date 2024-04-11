@@ -10,7 +10,7 @@ class UserPosition extends Model
     use HasFactory;
 
     protected $fillable = [
-        'user_id', 'organization_id', 'position'
+        'user_id', 'organization_id', 'position',
     ];
 
     public function organization()

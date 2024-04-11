@@ -4,7 +4,6 @@ namespace App\Notifications;
 
 use App\Models\User;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
@@ -13,7 +12,7 @@ class FailedImportNotification extends Notification
     use Queueable;
 
     protected $user;
-    
+
     protected $module;
 
     /**
@@ -21,7 +20,7 @@ class FailedImportNotification extends Notification
      *
      * @return void
      */
-    public function __construct($module = null,$user)
+    public function __construct($module, $user)
     {
         $this->module = $module;
         $this->user = $user;
@@ -62,12 +61,13 @@ class FailedImportNotification extends Notification
     {
         $user = User::findOrFail($this->user);
         $module = $this->module;
-        if($module != null){
-            $module = 'in '.$this->module;
+        if ($module != null) {
+            $module = 'in ' . $this->module;
         }
+
         return [
             'type' => 'danger',
-            'title' => "Import Failed",
+            'title' => 'Import Failed',
             'message'=> "There was a problem importing your data {$module}. Please try again.",
             'link'=> '#',
             'organization' => $user->active_organization_id,
