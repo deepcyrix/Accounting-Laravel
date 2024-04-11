@@ -39,6 +39,7 @@ Route::group(['prefix'=>'portal/banking', 'middleware'=> ['type:clientend',
 
         Route::get('confirm/{account}/fetch/{date}/daytransactions', 'fetchDayTransactions')->name('fetchDayTransactions');
         Route::post('import', 'import')->name('import');
+        Route::post('exports', 'export')->name('export');
         Route::post('upload/multiple/{id}', 'multipleUpload')->name('multipleUpload');
         Route::post('upload/{id}', 'uploadStatement')->name('uploadStatement');
         Route::post('upload/fetch/statement', 'fetchBankStatement')->name('fetchBankStatement');

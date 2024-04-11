@@ -12,7 +12,7 @@
     <div class="modal-body">
       <label class="form-label required">File Name</label>
       <div class="input-group custom-file-button">
-        <input type="text" wire:model="file_name" id="file_name" class="form-control" required>
+        <input type="text" name="file_name" id="file_name" class="form-control" required>
       </div>
       @error('file_name') <small><span class="text-danger">{{ $message }}</span> </small>@enderror
     </div>
@@ -24,13 +24,7 @@
             Cancel
           </a></div>
         <div class="col">
-          <a wire:click="export" class="btn btn-primary w-100">Export</a>
-          @if($exporting && !$exportFinished)
-              <div class="d-inline" wire:poll="updateExportProgress">Exporting...please wait.</div>
-          @endif
-          @if($exportFinished)
-              Done. Download file <a class="stretched-link" wire:click="downloadExport">here</a>
-          @endif
+          <button type="submit" class="btn btn-primary w-100">Export</button>
         </div>
       </div>
     </div>

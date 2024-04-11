@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers\Banking;
 
+use App\Exports\BankTransactionExport;
 use App\Imports\BankTransactionImport;
+use App\Jobs\ProcessExport;
 use App\Jobs\ProcessImport;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\BankTransactionStoreRequest;
@@ -547,5 +549,19 @@ class BankTransactionController extends Controller
         ProcessImport::dispatch(new BankTransactionImport($bank_account_id, $organization->id, $creator), $file, auth()->user());
         
         return redirect()->back()->withInfo('Your Import has begun and will processed in background.');
+    }
+    public function export(Request $request)
+    {
+        $request->validate([
+            'file_name' => 'required|string|max:255', // Define the validation rule
+        ]);
+
+        $organization = auser()->organization;
+        $bank_account_id = session('bank_account_id');
+        $xyear = session('xyear');
+
+        ProcessExport::dispatch(new BankTransactionExport($bank_account_id, $organization->id, $xyear), $request->file_name, auth()->user(), 'local_public');
+    
+        return redirect()->back()->withInfo('Your Export has begun and will processed in background.');
     }
 }
