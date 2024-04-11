@@ -1,11 +1,35 @@
 {{-- <div>
   <form wire:submit.prevent="import" enctype="multipart/form-data">
       @csrf
-      <input type="file" wire:model="importFile" class="@error('import_file') is-invalid @enderror">
-      <button class="btn btn-outline-secondary">Import</button>
-      @error('import_file')
-          <span class="invalid-feedback" role="alert">{{ $message }}</span>
-      @enderror
+      <div class="modal-content">
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <div class="modal-status bg-primary"></div>
+        <div class="modal-body text-center py-3">
+          <div class="modal-body py-0 mt-3">
+            <div class="input-group custom-file-button  py-3 px-5">
+              <label class="input-group-text" for="inputGroupFile"><i class="ti ti-cloud-upload icon"></i></label>
+              <input type="file" wire:model="importFile" class="form-control @error('importFile') is-invalid @enderror rounded-end" accept=".xls, .xlsx">
+              <small class="text-muted form-text text-center w-100">Please upload a file less than 30 MB. Supported File Formats: XLS, XLSX</small>
+            </div>
+          </div>
+
+        </div>
+        <div class="modal-footer">
+          <div class="w-100">
+            <div class="row">
+              <div class="col"><a href="#" class="btn w-100" data-bs-dismiss="modal">
+                  Cancel
+                </a></div>
+              <div class="col">
+                <button type="submit" class="btn btn-primary w-100">Import</button>
+                @error('import_file')
+                    <span class="invalid-feedback" role="alert">{{ $message }}</span>
+                @enderror
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
   </form>
 
   @if($importing && !$importFinished)
@@ -17,7 +41,7 @@
   @endif
 </div> --}}
 <div>
-  <form wire:submit.prevent="import" enctype="multipart/form-data">
+  <form action="{{ route(userside(). '.bank-transactions.import') }}" method="POST" enctype="multipart/form-data">
     @csrf
     <div class="modal-content">
       <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -54,7 +78,8 @@
           <!-- input fileupload -->
           <div class="input-group custom-file-button  py-3 px-5">
             <label class="input-group-text" for="inputGroupFile"><i class="ti ti-cloud-upload icon"></i></label>
-            <input type="file" wire:model="importFile" class="form-control @error('importFile') is-invalid @enderror rounded-end" accept=".xls, .xlsx">
+            <input type="file" name="importFile" class="form-control @error('importFile') is-invalid @enderror rounded-end" accept=".xls, .xlsx">
+            <input type="hidden" name="bank_account_id" value="{{ encrypt($bankAccount->id) }}">
             <small class="text-muted form-text text-center w-100">Please upload a file less than 30 MB. Supported File Formats: XLS, XLSX</small>
           </div>
           <p>
@@ -64,7 +89,7 @@
                 @enderror
             </small>
           </p>
-          @if($importFinished || $importError)
+          {{-- @if($importFinished || $importError)
             <div class="d-flex flex-column bg-muted-lt mb-4 w-100 rounded import-details-wrapper p-3 text-start">
               <!--Start Success Handler -->
               <span class="text-muted">[{{ $success }}] rows <span class="fst-italic">successfully imported...</span></span>
@@ -77,7 +102,7 @@
               @endforeach
               <!--End Error Handler -->
             </div>
-          @endif
+          @endif --}}
 
           <div class="alert alert-important bg-blue-lt">
             <div class="d-flex flex-column mt-1">
@@ -135,6 +160,11 @@
                 Cancel
               </a></div>
             <div class="col">
+              <button type="submit" class="btn btn-primary w-100">
+                <i class="ti ti-file-import me-1"></i> Import
+              </button>
+            </div>
+            {{-- <div class="col">
               <button type="submit" class="btn btn-primary w-100"
               @if($importError || $importFinished || $importing) disabled @endif>
                 <i class="ti ti-file-import me-1"></i> Import
@@ -152,7 +182,7 @@
                   Finished importing.All rows successfully imported
                 </div>
               @endif
-            </div>
+            </div> --}}
           </div>
         </div>
       </div>

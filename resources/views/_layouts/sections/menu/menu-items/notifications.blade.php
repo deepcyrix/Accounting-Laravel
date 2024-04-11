@@ -15,23 +15,26 @@
   <div class="list-group list-group-flush list-group-hoverable card-body-scrollable" id="notif-list" style="max-height: 300px; width: 530.6px !important;">
 
     @forelse($notifications as $notification)
-    <div class="list-group-item list-group-item-action notif-item mark-as-read" data-id="{{ $notification->id }}" id="notification-tab{{ $notification->id }}">
-      <a href="{{ $notification->data['link'] }}" class="row align-items-center text-decoration-none">
+    <div class="list-group-item list-group-item-action notif-item "  id="notification-tab{{ $notification->id }}">
+      <a href="{{ $notification->data['link'] }}" class="row align-items-center text-decoration-none mark-as-read" data-id="{{ $notification->id }}">
         <div class="col-auto">
           @php
             $bgColor = 'bg-primary';
             if(isset($notification->data['type'])){
               switch ($notification->data['type']) {
               case 'due':
+              case 'danger':
                 $bgColor = 'bg-pink';
                 break;
               case 'announcement':
+              case 'primary':
                 $bgColor = 'bg-blue';
                 break;
               case 'success':
                 $bgColor = 'bg-green';
                 break;
               case 'reminder':
+              case 'warning':
                 $bgColor = 'bg-yellow';
                 break;
               default:
@@ -57,6 +60,16 @@
           </div>
         </div>
       </a>
+      @if (isset($notification->data['action']))
+        <hr class="my-0">
+        <div @class(['mt-2', 'd-flex' => count($notification->data['action']) > 0, 'text-center' ])>
+          @foreach ($notification->data['action'] as $action)
+              @if ($action['type'] === 'url')
+                  <a href="{{ asset($action['link']) }}">{{ $action['display'] }}</a>
+              @endif
+          @endforeach
+        </div>
+      @endif
     </div>
 
     @empty

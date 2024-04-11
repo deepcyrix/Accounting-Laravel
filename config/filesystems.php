@@ -35,6 +35,13 @@ return [
             'root' => storage_path('app'),
         ],
 
+        'local_public' => [
+            'driver' => 'local',
+            'root' => storage_path('app/public'),
+            'url' => env('APP_URL') . '/storage',
+            'visibility' => 'public',
+        ],
+
         'logos' => [
             'driver' => 'sftp',
             'root' => storage_path('app/logos'),

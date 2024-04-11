@@ -2,31 +2,43 @@
 
 namespace App\Imports;
 
+use App\Concerns\ExcelSkipsFailures;
+use App\Exports\ImportFailureExport;
 use App\Models\Banking\BankAccount;
 use App\Models\Banking\BankBalance;
 use App\Models\Banking\BankTransaction;
+use App\Models\User;
+use App\Notifications\FailedImportNotification;
+use App\Notifications\ImportNotification;
 use Carbon\Carbon;
 use DateTime;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Support\Facades\Storage;
 use Maatwebsite\Excel\Concerns\Importable;
 use Maatwebsite\Excel\Concerns\SkipsEmptyRows;
-use Maatwebsite\Excel\Concerns\SkipsFailures;
 use Maatwebsite\Excel\Concerns\SkipsOnFailure;
 use Maatwebsite\Excel\Concerns\ToModel;
 use Maatwebsite\Excel\Concerns\WithBatchInserts;
 use Maatwebsite\Excel\Concerns\WithChunkReading;
 use Maatwebsite\Excel\Concerns\WithCustomValueBinder;
+use Maatwebsite\Excel\Concerns\WithEvents;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
+use Maatwebsite\Excel\Concerns\WithMultipleSheets;
 use Maatwebsite\Excel\Concerns\WithUpserts;
 use Maatwebsite\Excel\Concerns\WithValidation;
+use Maatwebsite\Excel\Events\ImportFailed;
 use Maatwebsite\Excel\DefaultValueBinder;
+use Maatwebsite\Excel\Events\AfterImport;
 use PhpOffice\PhpSpreadsheet\Cell\Cell;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Shared\Date;
 
-class BankTransactionImport extends DefaultValueBinder implements ToModel, WithHeadingRow, SkipsEmptyRows, WithUpserts, WithValidation, SkipsOnFailure, WithCustomValueBinder, WithChunkReading, WithBatchInserts
+class BankTransactionImport extends DefaultValueBinder implements ToModel, WithHeadingRow, 
+SkipsEmptyRows, WithUpserts, WithValidation, SkipsOnFailure, WithCustomValueBinder, 
+WithChunkReading, WithBatchInserts, WithMultipleSheets, WithEvents
 {
+    use ExcelSkipsFailures;
     use Importable;
-    use SkipsFailures;
 
     public $bank_account_id;
     public BankAccount $bankAccount;
@@ -34,6 +46,9 @@ class BankTransactionImport extends DefaultValueBinder implements ToModel, WithH
     public $creator_id;
     public $decrypted_account_number;
     public $success_rows = 0;
+    public $failed_rows = 0;
+    public $skipped_rows = 0;
+    public $importedBy;
 
     // set the preferred date format
     private $date_format = 'Y-m-d';
@@ -54,6 +69,55 @@ class BankTransactionImport extends DefaultValueBinder implements ToModel, WithH
         return parent::bindValue($cell, $value);
     }
 
+    /**
+     * @return array
+     * First Sheet only will be imported
+     */
+    public function sheets(): array
+    {
+        return [
+            0 => $this,
+        ];
+    }
+
+    public function registerEvents(): array
+    {
+        return [
+            ImportFailed::class => function(ImportFailed $event) {
+                $this->importedBy->notify(new FailedImportNotification('Bank Transaction',$this->creator_id));
+            },
+            AfterImport::class => function(AfterImport $event){
+                $parsedFailure = $this->getParsedFailures();
+                $failedRowsCount = $parsedFailure->count();
+                $array_action = null;
+
+                if ($this?->failures()?->isNotEmpty() ?? false) {
+                    $fileType = 'xlsx';
+                    $fileName = "{$this->bankAccount->bank_filter}-bank-transaction-import";
+                    $fileError = "{$fileName}-errors.{$fileType}";
+        
+                    (new ImportFailureExport($parsedFailure))
+                        ->store("imports/temp/{$fileError}", 'local_public');
+                    
+                    $array_action = [[
+                        'type' => 'url',
+                        'display' => 'Download for more information about failed rows.',
+                        'link' => Storage::url("imports/temp/{$fileError}"),
+                    ]];
+                }
+
+                $this->importedBy->notify(new ImportNotification(
+                    $this->creator_id,
+                    $this->success_rows,
+                    $this->skipped_rows,
+                    $failedRowsCount, // Failed Rows count
+                    $parsedFailure,
+                    $array_action
+                ));
+            },
+        ];
+    }
+
     public function __construct($bank_account_id, $organization_id, $creator_id)
     {
         // $this->users = User::all(['id', 'name'])->pluck('id', 'name');
@@ -62,17 +126,18 @@ class BankTransactionImport extends DefaultValueBinder implements ToModel, WithH
         $this->creator_id = $creator_id;
         $this->bankAccount = BankAccount::with('bank')->find($bank_account_id);
         $this->decrypted_account_number = decrypt($this->bankAccount->account_number);
+        $this->importedBy = User::find($creator_id);
     }
 
     public function rules(): array
     {
         return [
-            'bank_account' => ['required', 'string', function ($attribute, $value, $fail) {
+            'Bank Account' => ['required', 'string', function ($attribute, $value, $fail) {
                 if ($value !== $this->bankAccount->bank_filter) {
                     $fail('The Bank Account does not match the expected bank account.');
                 }
             }],
-            'transaction_date' => ['required', 'date', function ($attribute, $value, $fail) {
+            'Transaction Date' => ['required', 'date', function ($attribute, $value, $fail) {
                 $date = DateTime::createFromFormat('Y-m-d', $value);
                 if (!$date || $date->format('Y-m-d') !== $value) {
                     $fail('The Transaction Date must be in the format YYYY-MM-DD.');
@@ -89,20 +154,47 @@ class BankTransactionImport extends DefaultValueBinder implements ToModel, WithH
                     $fail('The Transaction Date, date has a confirmed balance.');
                 }
             }],
-            'description' => ['required', 'max:255', 'string'],
-            'withdrawal' => ['nullable', 'numeric'],
-            'deposit' => ['nullable', 'numeric'],
-            'vat_output' => ['nullable', 'numeric'],
-            'vat_input' => ['nullable', 'numeric'],
-            'remarks' => ['nullable', 'string', 'max:255'],
-            'reference' => ['nullable', 'string', 'max:255'],
-            'balance' => ['required', 'numeric'],
+            'Description' => ['required', 'max:255', 'string'],
+            'Withdrawal' => ['nullable', 'numeric'],
+            'Deposit' => ['nullable', 'numeric'],
+            'VAT Output' => ['nullable', 'numeric'],
+            'VAT Input' => ['nullable', 'numeric'],
+            'Remarks' => ['nullable', 'string', 'max:255'],
+            'Reference' => ['nullable', 'string', 'max:255'],
+            'Balance' => ['required', 'numeric'],
+        ];
+    }
+
+    /**
+     * @return array
+     */
+    public function customValidationMessages()
+    {
+        return [
+            'Bank Account.required' => 'Bank Account Column is required.',
+            'Bank Account.string' => 'Bank Account must be string.',
+            'Transaction Date.required' => 'Transaction Date Column is required.',
+            'Transaction Date.date' => 'Transaction Date Column must be a date value.',
+            'Description.required' => 'Description Column is required.',
+            'Description.max' => 'Description Column has reach maximum characters',
+            'Description.string' => 'Description Column must be string',
+            'Withdrawal.numeric' => 'Withdrawal Column must a number.',
+            'Deposit.numeric' => 'Deposit Column must be a number',
+            'VAT Output.numeric' => 'VAT Output Column must be a number',
+            'VAT Input.numeric' => 'VAT Input Column must be a number',
+            'Remarks.string' => 'Remarks Column must be string.',
+            'Remarks.max' => 'Remarks Column has reach maximum characters',
+            'Reference.string' => 'Reference Column must be string.',
+            'Reference.max' => 'Reference Column has reach maximum characters',
+            'Balance.required' => 'Balance Column is required.',
+            'Balance.numeric' => 'Balance Column must be a number.',
         ];
     }
 
     public function model(array $row)
     {
-        if (isset($row['bank_account']) && $row['bank_account'] !== $this->bankAccount->bank_filter) {
+        if (isset($row['Bank Account']) && $row['Bank Account'] !== $this->bankAccount->bank_filter) {
+            $this->skipped_rows++;
             return null; // Skip this row (ignore it)
         }
 
@@ -113,7 +205,7 @@ class BankTransactionImport extends DefaultValueBinder implements ToModel, WithH
         }
 
         // Assuming it's a string date representation
-        $requestDate = Carbon::parse($row['transaction_date']);
+        $requestDate = Carbon::parse($row['Transaction Date']);
 
         $confirmedEntry = BankBalance::accountWide($this->bank_account_id)
             ->dateWide($requestDate) //get runing entry by date
@@ -140,14 +232,14 @@ class BankTransactionImport extends DefaultValueBinder implements ToModel, WithH
                     'organization_id' => $this->organization_id,
                     'bank_account_id' => $this->bankAccount->id,
                     'date' => $requestDate,
-                    'balance' => $row['balance'],
+                    'balance' => $row['Balance'],
                     'status' => 'running',
                     'remarks' => 'Running Balance',
                 ]
             );
         }
         if ($runningEntry) {
-            $runningEntry->balance = $row['balance'];
+            $runningEntry->balance = $row['Balance'];
             $runningEntry->save();
         }
 
@@ -157,8 +249,8 @@ class BankTransactionImport extends DefaultValueBinder implements ToModel, WithH
             ///// generated Code from Model ////
             ////////////////////////////////////
             $lastTransaction = BankTransaction::
-                whereDate('date', $bankTransaction->date)
-                ->where('bank_account_id', $bankTransaction->bank_account_id)
+                whereDate('date', $requestDate)
+                ->where('bank_account_id', $this->bankAccount->id)
                 ->orderByDesc('level')
                 ->first();
             // If there's a transaction on the same date, increment the level; otherwise, set level to 1
@@ -171,20 +263,18 @@ class BankTransactionImport extends DefaultValueBinder implements ToModel, WithH
             $bankTransaction->code = $this->bankAccount?->bank?->alias . substr($this->decrypted_account_number, -4) . $this->bankAccount?->currency_code . str_pad($num, 7, '0', STR_PAD_LEFT);
         }
         $bankTransaction->date = $requestDate;
-        $bankTransaction->desc = $row['description'];
-        $bankTransaction->withdrawal = intval($row['withdrawal']) ?? null;
-        $bankTransaction->deposit = intval($row['deposit']) ?? null;
-        $bankTransaction->balance = $row['balance'];
-        $bankTransaction->vat_input = $row['vat_input'] != null ? $row['vat_input'] : null;
-        $bankTransaction->vat_output = $row['vat_output'] != null ? $row['vat_output'] : null;
-        $bankTransaction->remarks = $row['remarks'];
-        $bankTransaction->reference = $row['reference'];
+        $bankTransaction->desc = $row['Description'];
+        $bankTransaction->withdrawal = intval($row['Withdrawal']) ?? null;
+        $bankTransaction->deposit = intval($row['Deposit']) ?? null;
+        $bankTransaction->balance = $row['Balance'];
+        $bankTransaction->vat_input = $row['VAT Input'] != null ? $row['VAT Input'] : null;
+        $bankTransaction->vat_output = $row['VAT Output'] != null ? $row['VAT Output'] : null;
+        $bankTransaction->remarks = $row['Remarks'];
+        $bankTransaction->reference = $row['Reference'];
         $bankTransaction->bank_account_id = $this->bank_account_id;
         // $bankTransaction->source_doc = $row['Source Doc'];
         $bankTransaction->creator_id = $this->creator_id;
-
         $bankTransaction->organization_id = $this->organization_id;
-        $bankTransaction->save();
 
         $this->success_rows++;
 
