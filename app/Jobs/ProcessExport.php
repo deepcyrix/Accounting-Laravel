@@ -45,7 +45,7 @@ class ProcessExport implements ShouldQueue
         $fileName = "{$this->file_name}.xlsx";
         $this->actions[] = [
             'type' => 'url',
-            'display' => "Download {$fileName}.",
+            'display' => "Download in .xlsx File.",
             'link' => Storage::url("exports/temp/{$fileName}"),
         ];
         Notification::send(

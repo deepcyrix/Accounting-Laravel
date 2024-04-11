@@ -62,7 +62,7 @@ class ExportDoneNotification extends Notification
     {
 
         // $user = User::findOrFail($this->user);
-        $message = "Your Import Process has been completed ";
+        $message = "Your Export Process has been completed ";
 
         return [
             'type' => 'success',

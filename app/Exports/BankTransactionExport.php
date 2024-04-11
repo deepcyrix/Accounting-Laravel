@@ -7,8 +7,11 @@ use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Maatwebsite\Excel\Concerns\Exportable;
 use Maatwebsite\Excel\Concerns\FromView;
+use Maatwebsite\Excel\Concerns\ShouldAutoSize;
+use Maatwebsite\Excel\Concerns\WithColumnFormatting;
+use PhpOffice\PhpSpreadsheet\Style\NumberFormat;
 
-class BankTransactionExport implements FromView
+class BankTransactionExport implements FromView, ShouldAutoSize, WithColumnFormatting
 {
     use Exportable;
 
@@ -43,64 +46,12 @@ class BankTransactionExport implements FromView
         return view('exports.template', ['rows' => $rows]);
     }
 
-    // public function query()
-    // {
-    //     return BankTransaction::query()
-    //         ->where('organization_id', $this->organization_id)
-    //         ->where('bank_account_id', $this->bank_account_id)
-    //         ->orderBy('date', 'asc')
-    //         ->orderBy('level', 'asc')
-    //         ->with('bankAccount');
-    // }
-
-    // public function headings(): array
-    // {
-    //     return [
-    //         'Bank Account',
-    //         'Code',
-    //         'Transaction Date',
-    //         'Description',
-    //         'Withdrawal',
-    //         'Deposit',
-    //         'VAT Input',
-    //         'VAT Output',
-    //         'Reference',
-    //         'Remarks',
-    //         'Balance',
-    //     ];
-    // }
-
-    // public function map($transaction): array
-    // {
-    //     return [
-    //         $transaction->bankAccount->bank_filter,
-    //         $transaction->code,
-    //         date('m/d/Y', strtotime($transaction->date)),
-    //         $transaction->desc ?? null,
-    //         $transaction->withdrawal ?? null,
-    //         $transaction->deposit ?? null,
-    //         $transaction->vat_input ?? null,
-    //         $transaction->vat_output ?? null,
-    //         $transaction->reference ?? null,
-    //         $transaction->remarks ?? null,
-    //         $transaction->balance ?? null,
-
-    //     ];
-    // }
-
-    // public function fields(): array
-    // {
-    //     return [
-    //         'bankAccount',
-    //         'code',
-    //         'desc',
-    //         'withdrawal',
-    //         'deposit',
-    //         'vat_input',
-    //         'vat_output',
-    //         'reference',
-    //         'remarks',
-    //         'balance',
-    //     ];
-    // }
+    public function columnFormats(): array
+    {
+        return [
+            'E' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Withdrawal Column e.g 12,000.00
+            'F' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Deposit Column e.g 12,000.00
+            'K' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Balance Column e.g 12,000.00
+        ];
+    }
 }
