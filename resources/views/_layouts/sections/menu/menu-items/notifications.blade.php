@@ -64,9 +64,11 @@
         <hr class="my-0">
         <div @class(['mt-2', 'd-flex' => count($notification->data['action']) > 0, 'text-center' ])>
           @foreach ($notification->data['action'] as $action)
-              @if ($action['type'] === 'url')
-                  <a href="{{ asset($action['link']) }}">{{ $action['display'] }}</a>
-              @endif
+            @if (Storage::disk('local_public')->exists($action['link']))
+              <a href="{{ asset($action['link']) }}">{{ $action['display'] }}</a>
+            @else
+              <p class="text-muted">The file is no longer available</p>
+            @endif
           @endforeach
         </div>
       @endif
