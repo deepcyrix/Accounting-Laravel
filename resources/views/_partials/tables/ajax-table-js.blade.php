@@ -5,16 +5,26 @@
     $(document).on('click', '.pagination a', function(event) {
         event.preventDefault();
         var pageUrl = new URL($(this).attr('href'), window.location.href);
-        var pageNum = pageUrl.searchParams.get('page');
-        getData('page=' + pageNum, pageNum);
+        if (!pageUrl.search.includes('?search')) {
+            var pageNum = pageUrl.searchParams.get('page');
+            getData('page=' + pageNum, pageNum);
+        }
     });
 });
 
 function loadPageFromHash() {
     var hash = window.location.hash;
-    var storedUrl = sessionStorage.getItem('lastVisitedUrl');
     var currentUrl = window.location.pathname + window.location.search;
+    var storedUrl = sessionStorage.getItem('lastVisitedUrl');
     var storedPage = sessionStorage.getItem('lastVisitedPage');
+
+    // Check if the current URL contains '?search'
+    if (currentUrl.includes('search')) {
+        // Clear session storage values if the search URL is detected
+        sessionStorage.removeItem('lastVisitedUrl');
+        sessionStorage.removeItem('lastVisitedPage');
+        return;
+    }
 
     if (hash && storedUrl === currentUrl && storedPage === null) {
         var pageNum = parseInt(hash.replace('#', ''));
