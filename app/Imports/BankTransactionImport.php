@@ -41,7 +41,6 @@ class BankTransactionImport extends DefaultValueBinder implements
     SkipsOnFailure,
     WithCustomValueBinder,
     WithChunkReading,
-    WithBatchInserts,
     WithMultipleSheets,
     WithEvents
 {
