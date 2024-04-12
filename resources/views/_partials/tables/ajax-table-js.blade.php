@@ -19,7 +19,7 @@ function loadPageFromHash() {
     var storedPage = sessionStorage.getItem('lastVisitedPage');
 
     // Check if the current URL contains '?search'
-    if (currentUrl.includes('search')) {
+    if (currentUrl.includes('search') || currentUrl.includes('sort')) {
         // Clear session storage values if the search URL is detected
         sessionStorage.removeItem('lastVisitedUrl');
         sessionStorage.removeItem('lastVisitedPage');
