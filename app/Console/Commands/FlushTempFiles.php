@@ -67,7 +67,7 @@ class FlushTempFiles extends Command implements PromptsForMissingInput
             }
         }
         $this->info("Temporary Files Flush Completed");
-        $this->info("Delete {$this->counter} files.");
+        $this->info("Deleted {$this->counter} files.");
         return Command::SUCCESS;
     }
 
