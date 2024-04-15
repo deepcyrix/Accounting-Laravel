@@ -10,10 +10,10 @@ use App\Models\Organization;
 use App\Models\User;
 use App\Notifications\FailedImportNotification;
 use App\Notifications\ImportNotification;
-use Illuminate\Support\Collection;
+use App\Rules\DecryptAndCheckIfExists;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Validation\Rule;
 use Maatwebsite\Excel\Concerns\Importable;
+use Maatwebsite\Excel\Concerns\OnEachRow;
 use Maatwebsite\Excel\Concerns\SkipsEmptyRows;
 use Maatwebsite\Excel\Concerns\SkipsOnFailure;
 use Maatwebsite\Excel\Concerns\ToModel;
@@ -25,9 +25,10 @@ use Maatwebsite\Excel\Concerns\WithUpserts;
 use Maatwebsite\Excel\Concerns\WithValidation;
 use Maatwebsite\Excel\Events\AfterImport;
 use Maatwebsite\Excel\Events\ImportFailed;
+use Maatwebsite\Excel\Row;
 
 class CustomerImport implements 
-    ToModel,
+    OnEachRow,
     WithHeadingRow,
     SkipsEmptyRows,
     SkipsOnFailure,
@@ -101,9 +102,10 @@ class CustomerImport implements
             },
         ];
     }
-
-    public function model(array $row)
+    public function onRow(Row $row)
     {
+        $row = $row->toArray();
+
         $entry = Customer::where('code', '=', $row['Code'])->first();
         if(!$entry){
             $entry = new Customer();
@@ -139,8 +141,8 @@ class CustomerImport implements
         $entry->email = $row['Email'];
         $entry->tin = $row['TIN'];
         $entry->contact_num = $row['Contact Num'];
-        // $entry->save();
-        if (!empty($row['Line 1']) || !empty($row['Line 2']) || !empty($row['City']) || !empty($row['Region']) || !empty($row['Country']) || !empty($row['Zip']) || !empty($row['Address ID'])) {
+        $entry->saveQuietly();
+        if (!empty($row['Address Type']) || !empty($row['Line 1']) || !empty($row['City']) || !empty($row['Region']) || !empty($row['Country']) || !empty($row['Zip'])) {
             // At least one address-related field is present, so create or update the address
             $address = Address::updateOrCreate(
                 ['id' => $row['Address ID']],
@@ -158,14 +160,12 @@ class CustomerImport implements
             $entry->addresses()->save($address);
         }
         $this->success_rows++;
-        
-        return $entry;
     }
 
     public function rules(): array
     {
         return [
-            'Code' => 'nullable',
+            'Code' => 'nullable|exists:mysql.customers,code',
             'Company' => 'nullable|required_without_all:First Name,Middle Name,Last Name|string|max:50',
             'First Name' => 'nullable|required_without:Company|required_with:Last Name, Middle Name|string|max:50',
             'Middle Name' => 'nullable|string|max:50',
@@ -173,7 +173,11 @@ class CustomerImport implements
             'Email' => 'nullable|email',
             'TIN' => 'nullable|regex:/^[\-0-9]+$/|min:9|max:12',
             'Contact Num' => 'nullable|regex:/^[\+\-]?\d{10,}$/|min:10',
-            'Address ID' => 'nullable|integer',
+            'Address ID' => [
+                'nullable',
+                'exists:mysql.addresses,id' 
+                // new DecryptAndCheckIfExists('addresses','Address ID','Address ID does not exists.')
+            ],
             'Address Type' => [
                 'nullable',
                 'required_with:Line 1,Line 2,City,Region,Country,Zip,Address ID',
@@ -191,6 +195,16 @@ class CustomerImport implements
             'Region' => 'nullable|required_with:Line 1,Line 2,City,Country,Zip,Address ID,Address Type|string|max:255',
             'Country' => 'nullable|required_with:Line 1,Line 2,City,Region,Zip,Address ID,Address Type|string|max:255',
             'Zip' => 'nullable|required_with:Line 1,Line 2,City,Region,Country,Address ID,Address Type|max:20'
+        ];
+    }
+
+    /**
+     * @return array
+     */
+    public function customValidationMessages() : array
+    {
+        return [
+
         ];
     }
 
