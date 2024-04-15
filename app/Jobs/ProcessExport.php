@@ -59,11 +59,12 @@ class ProcessExport implements ShouldQueue
 
     public function failed(?\Throwable $exception)
     {
+        $user = $this->userId;
         Notification::send(
-            $this->userId,
+            $user,
             new FailedExportNotification(
                 null,
-                $this->userId,
+                $this->userId->id,
             )
         );
 

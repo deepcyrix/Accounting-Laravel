@@ -26,67 +26,6 @@ use Rap2hpoutre\FastExcel\SheetCollection;
 
 class ExcelController extends Controller
 {
-    public function generateSalesOrders()
-    {
-        $organization = auser()->organization;
-
-        if (session('startdate') && session('enddate')) {
-            $startdate = session('startdate');
-            $enddate = session('enddate');
-        } else {
-            $startdate = Carbon::now()->startOfMonth()->toDateString();
-            $enddate = Carbon::now()->endOfMonth()->toDateString();
-        }
-
-        $orders = SalesOrder::query()
-            ->organizationWide()
-            ->with('salesOrderItems')
-            ->where('category', session('category'));
-        $orders = dateRangeSession($orders, 'date');
-
-        $list = collect([]);
-
-        $orders->chunk(1000, function ($orders) use (&$list, &$options) {
-            foreach ($orders as $order) {
-                foreach ($order->salesOrderItems as $item) {
-                    $records = [
-                        'SOID' => $order->code,
-                        'Organization' => $order->organization->name,
-                        'Status' => $order->currentStatus()->name ?? '-',
-                        'Customer' => ucwords($order->customer->entry),
-                        'Amount' => monefy($order->amount),
-                        'Date'=>  date('m/d/Y', strtotime($order->date)),
-                        'Project' => $order->project->name,
-                        'Item ID' => $item->id ?? '',
-                        'Item' => $item->item ?? '-',
-                        'Description'=> $item->description ?? '-',
-                        'Quantity'=> $item->qty ?? '-',
-                        'Unit Cost'=> $item->unit_cost ?? '-',
-                        'SubTotal'=> $item->amount,
-                        'Breakdown' => '',
-                        'Breakdown Quantity'=> '',
-                        'Form File' => $order->hasFormFile() ? route('portal.media-files.retrieve', $order->ff_uuid) : '',
-                        'Creator' => $order->creator->full_name,
-                    ];
-                    $list->push($records);
-                    foreach ($item->itemBreakdowns as $ib) {
-                        $record_ib = [
-                            'Breakdown' => $ib->description,
-                            'Breakdown Quantity' => $ib->qty,
-                        ];
-                        $records = array_merge($records, $record_ib);
-                        $list->push($records);
-                        //$list->put('Breakdown',$dw->description);
-                    }
-                }
-            }
-        });
-        $date = ['Period', date('m/d/Y', strtotime($startdate)), date('m/d/Y', strtotime($enddate))];
-        $list->push($date);
-
-        return (new FastExcel($list))->download($organization->name . '-' . session('category') . '-orders-report.xlsx');
-    }
-
     //Variant 2 is exporting of invoices under one sheet
     public function generateInvoicesVariantTwo()
     {
