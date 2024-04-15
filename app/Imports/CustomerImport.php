@@ -79,7 +79,8 @@ class CustomerImport implements
                 if ($this?->failures()?->isNotEmpty() ?? false) {
                     $fileType = 'xlsx';
                     $fileName = "{$this->organization->code}-customer-import";
-                    $fileError = "{$fileName}-errors.{$fileType}";
+                    $timestamp = now()->format('Y-m-d-H-i-s');
+                    $fileError = "{$fileName}-{$timestamp}-errors.{$fileType}";
 
                     (new ImportFailureExport($parsedFailure))
                         ->store("imports/temp/{$fileError}", 'local_public');
@@ -150,7 +151,7 @@ class CustomerImport implements
         if (!empty($row['Address Type']) || !empty($row['Line 1']) || !empty($row['City']) || !empty($row['Region']) || !empty($row['Country']) || !empty($row['Zip'])) {
             // At least one address-related field is present, so create or update the address
             $address = Address::updateOrCreate(
-                ['id' => decrypt($row['Address ID'])],
+                ['id' => $row['Address ID']],
                 [
                     'type' => $row['Address Type'],
                     'line' => $row['Line 1'],

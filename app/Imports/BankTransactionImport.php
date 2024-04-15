@@ -101,7 +101,8 @@ class BankTransactionImport extends DefaultValueBinder implements
                 if ($this?->failures()?->isNotEmpty() ?? false) {
                     $fileType = 'xlsx';
                     $fileName = "{$this->bankAccount->bank_filter}-bank-transaction-import";
-                    $fileError = "{$fileName}-errors.{$fileType}";
+                    $timestamp = now()->format('Y-m-d-H-i-s');
+                    $fileError = "{$fileName}-{$timestamp}-errors.{$fileType}";
 
                     (new ImportFailureExport($parsedFailure))
                         ->store("imports/temp/{$fileError}", 'local_public');
