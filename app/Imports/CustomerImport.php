@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Notifications\FailedImportNotification;
 use App\Notifications\ImportNotification;
 use App\Rules\DecryptAndCheckIfExists;
+use App\Rules\DecryptMaskedId;
 use Illuminate\Support\Facades\Storage;
 use Maatwebsite\Excel\Concerns\Importable;
 use Maatwebsite\Excel\Concerns\OnEachRow;
@@ -151,7 +152,7 @@ class CustomerImport implements
         if (!empty($row['Address Type']) || !empty($row['Line 1']) || !empty($row['City']) || !empty($row['Region']) || !empty($row['Country']) || !empty($row['Zip'])) {
             // At least one address-related field is present, so create or update the address
             $address = Address::updateOrCreate(
-                ['id' => $row['Address ID']],
+                ['id' => extractIdFromMaskedId($row['Address ID'])],
                 [
                     'type' => $row['Address Type'],
                     'line' => $row['Line 1'],
@@ -181,8 +182,8 @@ class CustomerImport implements
             'Contact Num' => 'nullable|regex:/^[\+\-]?\d{10,}$/|min:10',
             'Address ID' => [
                 'nullable',
-                'exists:mysql.addresses,id' 
-                // new DecryptAndCheckIfExists('addresses','id','Address ID does not exists.')
+                // 'exists:mysql.addresses,id' 
+                new DecryptMaskedId('addresses','id','Address ID does not exists.')
             ],
             'Address Type' => [
                 'nullable',
