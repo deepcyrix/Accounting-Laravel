@@ -102,6 +102,7 @@ class CustomerImport implements
             },
         ];
     }
+
     public function onRow(Row $row)
     {
         $row = $row->toArray();
@@ -110,9 +111,12 @@ class CustomerImport implements
         if(!$entry){
             $entry = new Customer();
 
-            ////////////////////////////////////
-            ///// generated Code from Model ////
-            ////////////////////////////////////
+            //////////////////////////////////////
+            ///// generated Code from Model   ////
+            ///// update this portion if      ////
+            ///// there is change in creating ////
+            ///// event.                      ////
+            //////////////////////////////////////
 
             $entry->organization_id = $this->organization->id;
             $baseCode = 'CS' . date('ymd');
@@ -141,11 +145,12 @@ class CustomerImport implements
         $entry->email = $row['Email'];
         $entry->tin = $row['TIN'];
         $entry->contact_num = $row['Contact Num'];
-        $entry->saveQuietly();
+        $entry->saveQuietly(); // won't trigger creating event observer
+
         if (!empty($row['Address Type']) || !empty($row['Line 1']) || !empty($row['City']) || !empty($row['Region']) || !empty($row['Country']) || !empty($row['Zip'])) {
             // At least one address-related field is present, so create or update the address
             $address = Address::updateOrCreate(
-                ['id' => $row['Address ID']],
+                ['id' => decrypt($row['Address ID'])],
                 [
                     'type' => $row['Address Type'],
                     'line' => $row['Line 1'],
@@ -176,7 +181,7 @@ class CustomerImport implements
             'Address ID' => [
                 'nullable',
                 'exists:mysql.addresses,id' 
-                // new DecryptAndCheckIfExists('addresses','Address ID','Address ID does not exists.')
+                // new DecryptAndCheckIfExists('addresses','id','Address ID does not exists.')
             ],
             'Address Type' => [
                 'nullable',
@@ -204,7 +209,41 @@ class CustomerImport implements
     public function customValidationMessages() : array
     {
         return [
-
+            'Code.exists' => 'Code Column does not exists.',
+            'Company.required_without_all' => 'Company Column is required when First Name, Middle Name and Last Name Columns are not present.',
+            'Company.string' => 'Company Column must be string',
+            'Company.max' => 'Company Column has reach maximum characters.',
+            'First Name.required_without' => 'First Name Column is required when Company Column is not Present.',
+            'First Name.required_with' => 'First Name Column is required when Middle Name or Last Name columns are Present.',
+            'First Name.string' => 'First Name Column must be string',
+            'First Name.max' => 'First Name Column has reach maximum characters.',
+            'Middle Name.string' => 'Middle Name Column must be string',
+            'Middle Name.max' => 'Middle Name Column has reach maximum characters.',
+            'Last Name.required_without' => 'Last Name Column is required when Company Column is not Present.',
+            'Last Name.required_with' => 'Last Name Column is required when Middle Name or First Name columns are Present.',
+            'Email.email' => 'Email Column invalid format of email.',
+            'TIN.min' => 'TIN Column must be at least 9 entry.',
+            'TIN.max' => 'TIN Column has reach maximum characters.',
+            'Contact Num.min' => 'Contact Num Column must be at least 10 entry.',
+            'Address Type.required_with' => 'Address Type Column is required when any Address related columns are present.',
+            'Address Type.string' => 'Address Type Column must be string',
+            'Line 1.required_with' => 'Line 1 Column is required when any Address related columns are present.',
+            'Line 1.string' => 'Line 1 Column must be string',
+            'Line 1.max' => 'Line 1 Column has reach maximum characters.',
+            'Line 2.string' => 'Line 2 Column must be string',
+            'Line 2.max' => 'Line 2 Column has reach maximum characters.',
+            'City.required_with' => 'City Column is required when any Address related columns are present.',
+            'City.string' => 'City Column must be string',
+            'City.max' => 'City Column has reach maximum characters.',
+            'Region.required_with' => 'Region Column is required when any Address related columns are present.',
+            'Region.string' => 'Region Column must be string',
+            'Region.max' => 'Region Column has reach maximum characters.',
+            'Country.required_with' => 'Country Column is required when any Address related columns are present.',
+            'Country.string' => 'Country Column must be string',
+            'Country.max' => 'Country Column has reach maximum characters.',
+            'Zip.required_with' => 'Zip Column is required when any Address related columns are present.',
+            'Zip.string' => 'Zip Column must be string',
+            'Zip.max' => 'Zip Column has reach maximum characters.',
         ];
     }
 
