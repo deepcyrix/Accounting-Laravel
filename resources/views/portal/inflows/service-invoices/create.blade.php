@@ -469,6 +469,9 @@ var ItemLine = function(rootViewModel, line) {
           self.itemText(data.itemText);
           self.description(data.description);
           self.vat_type(data.vat_type);
+          self.quantity(data.quantity);
+          self.displayCost(data.amount);
+          $('.display_cost').trigger('input');
           self.breakdowns.removeAll();
           if (data.breakdowns && data.breakdowns.length > 0) {
             data.breakdowns.forEach(function (breakdown) {

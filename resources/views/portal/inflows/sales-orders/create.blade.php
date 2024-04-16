@@ -146,7 +146,7 @@
   <script src="{{ asset('doi/js/vendors/jquery.repeater.min.js') }}"></script>
   @include('_partials.modals.customer-project-js')
   @livewireScripts()
-  @include('_partials.amount-masking-repeater-js')
+  @include('_partials.amount-masking-js')
 @endsection
 
 @section('page-scripts')
