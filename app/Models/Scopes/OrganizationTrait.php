@@ -2,7 +2,7 @@
 
 namespace App\Models\Scopes;
 
-trait OrganizationTrait;
+trait OrganizationTrait
 {
     public function scopeOrganizationWide($query, $orgId = null)
     {
