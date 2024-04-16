@@ -446,3 +446,39 @@ function docRoute()
 
     return $defaultReturn;
 }
+
+if (!function_exists('generateMaskedId')) {
+    function generateMaskedId($name, $id)
+    {
+        // Get organization initials
+        $initials = preg_replace("/\b(\w)\w*\s?/i", '$1', strtoupper($name));
+
+        // Generate a timestamp
+        $timestamp = now()->format('YmdHis');
+
+        // Concatenate initials, timestamp, and ID
+        $maskedId = $initials . $timestamp + $id;
+
+        return $maskedId;
+    }
+}
+
+if (!function_exists('extractIdFromMaskedId')) {
+    function extractIdFromMaskedId($maskedId)
+    {
+        // Find the position of the first digit in the masked ID
+        $firstDigitPosition = strcspn($maskedId, '0123456789');
+
+        // Extract the Timestamp & ID part from the masked ID
+        $numbers = substr($maskedId, $firstDigitPosition);
+
+        // Extract ID portion from masked ID
+        // 14 is the length of the timestamp
+        $id = substr($numbers, 14); // Extract everything after initials and timestamp
+
+        // Convert the extracted ID to integer
+        $originalId = (int)$id;
+
+        return $originalId;
+    }
+}
