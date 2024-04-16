@@ -2,8 +2,8 @@
 
 namespace App\Models\Inflows;
 
-use App\Models\Organization;
 use App\Models\Customer;
+use App\Models\Organization;
 use App\Models\Scopes\OrganizationTrait;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;

@@ -4,10 +4,10 @@ namespace App\Models\Inflows;
 
 use App\Models\Money;
 use App\Models\Organization;
+use App\Models\Scopes\OrganizationTrait;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use App\Models\Scopes\OrganizationTrait;
 
 class OtherInflowItem extends Model
 {

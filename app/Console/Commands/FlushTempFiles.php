@@ -4,9 +4,8 @@ namespace App\Console\Commands;
 
 use Carbon\Carbon;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\Storage;
-use Symfony\Component\Console\Command\Command as SymfonyCommand;
 use Illuminate\Contracts\Console\PromptsForMissingInput;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 
 class FlushTempFiles extends Command implements PromptsForMissingInput
@@ -29,15 +28,14 @@ class FlushTempFiles extends Command implements PromptsForMissingInput
     private string $diskName;
     private int $counter = 0;
 
-
     public function __construct()
     {
         parent::__construct();
 
         $this->disk = config('filesystems.disks.local_public.root');
         $this->diskName = 'local_public';
-
     }
+
     /**
      * Execute the console command.
      *
@@ -49,14 +47,14 @@ class FlushTempFiles extends Command implements PromptsForMissingInput
         $days = $this->argument('days') != null ? $this->argument('days') : 15;
         $disk = Storage::disk($this->diskName);
         $allDirectories = $disk->allDirectories();
-        
+
         $directoriesWithTemp = [];
         foreach ($allDirectories as $directory) {
             if ($disk->exists($directory . '/temp')) {
                 $directoriesWithTemp[] = $directory . '/temp';
             }
         }
-        foreach($directoriesWithTemp as $tempFolder) {
+        foreach ($directoriesWithTemp as $tempFolder) {
             $files = $disk->files($tempFolder);
             foreach ($files as $file) {
                 if ($this->isDaysAgo(Carbon::createFromTimestamp($disk->lastModified($file)), $days)) {
@@ -66,15 +64,16 @@ class FlushTempFiles extends Command implements PromptsForMissingInput
                 }
             }
         }
-        $this->info("Temporary Files Flush Completed");
+        $this->info('Temporary Files Flush Completed');
         $this->info("Deleted {$this->counter} files.");
+
         return Command::SUCCESS;
     }
 
     public function isDaysAgo(Carbon $dateTime, int $days): bool
     {
         $daysAgo = Carbon::now()->subDays($days)->startOfDay()->copy();
-        
+
         return $daysAgo->gte($dateTime->startOfDay());
     }
 
@@ -106,6 +105,4 @@ class FlushTempFiles extends Command implements PromptsForMissingInput
             'days' => 'Please provide the number of days from today for deletion.',
         ];
     }
-
-
 }
