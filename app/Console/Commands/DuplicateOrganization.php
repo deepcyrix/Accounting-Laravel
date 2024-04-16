@@ -38,10 +38,10 @@ class DuplicateOrganization extends Command
 
         $this->info("Organization {$originalOrganization->name} duplicated successfully.");
 
-        SalesOrder::
+        $orders = SalesOrder::organizationWide($originalOrganization->id)
+            ->get();
 
-        // Step 3: Duplicate related entities (Sales Orders, Sales Order Items, Media Files)
-        foreach ($originalOrganization->orders as $originalSalesOrder) {
+        foreach ($orders as $originalSalesOrder) {
             $duplicatedSalesOrder = $originalSalesOrder->replicate();
             $duplicatedSalesOrder->organization_id = $duplicatedOrganization->id;
             $duplicatedSalesOrder->save();
@@ -51,6 +51,8 @@ class DuplicateOrganization extends Command
                 $duplicatedSalesOrderItem->sales_order_id = $duplicatedSalesOrder->id;
                 $duplicatedSalesOrderItem->save();
             }
+
+
 
             foreach ($originalSalesOrder->mediaFiles as $originalMediaFile) {
                 $duplicatedMediaFile = $originalMediaFile->replicate();
