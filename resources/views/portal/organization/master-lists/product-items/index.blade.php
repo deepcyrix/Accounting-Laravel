@@ -74,96 +74,6 @@
 @include('_partials.modals.repeater-delete')
 @include('_partials.modals.batch-delete', ['url' => route('portal.product-items.batchDelete')])
 @include('_partials.modals.delete', ['entity' => 'Product Item'])
-{{-- <div class="modal modal-right fade" id="product-item-create-modal" tabindex="-1" role="dialog" aria-hidden="true">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="form-title">Add Product Item</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <form action="" class="needs-validation" novalidate id="modal-form" method="POST" enctype="multipart/form-data">
-        @csrf
-        @method('PATCH')
-        <div class="modal-body">
-          <div class="mb-3">
-            <div class="d-flex py-1 align-items-center">
-              <div class="flex-fill">
-                <div class="form-label required">Name</div>
-                <input type="text" id="product-name" name="name" placeholder="enter name.." class="form-control" required/>
-              </div>
-            </div>
-          </div>
-          <div class="mb-3">
-            <div class="d-flex py-1 align-items-center">
-              <div class="flex-fill">
-                <div class="form-label required">Description</div>
-                <input type="text" id="product-desc" name="description" placeholder="write description.." class="form-control" required/>
-              </div>
-            </div>
-          </div>
-          <div class="mb-3">
-            <div class="row">
-              <div class="col-7">
-                <div class="d-flex py-1 align-items-center">
-                  <div class="flex-fill">
-                    <div class="form-label">Unit</div>
-                    <input type="text" id="product-unit" name="unit" placeholder="enter unit.." class="form-control"/>
-                  </div>
-                </div>
-              </div>
-              <div class="col">
-                <div class="d-flex py-1 align-items-center">
-                  <div class="flex-fill">
-                    <div class="form-label">Duration</div>
-                    <input type="text" id="product-duration" name="duration" placeholder="enter duration.." class="form-control" />
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="mb-3">
-            <div class="d-flex py-1 align-items-center">
-              <div class="flex-fill">
-                <div class="form-label required">Amount</div>
-                <input type="text" id="product-amount" name="amount" min="0.00" id="amount" placeholder="Enter total amount.." class="form-control">
-              </div>
-            </div>
-          </div>
-          <div class="mb-3">
-            <div class="d-flex py-1 align-items-center">
-              <div class="flex-fill">
-                <label class="form-label required">Kind</label>
-                <select class="form-select" id="product-kind" name="kind" required>
-                  <option value="" disabled selected>Select</option>
-                  <option value="exvat">Ex VAT</option>
-                  <option value="incvat">Inc VAT</option>
-                </select>
-              </div>
-            </div>
-          </div>
-          <div class="mb-3">
-            <div class="d-flex py-1 align-items-center">
-              <div class="flex-fill">
-                <label class="form-label required">VAT Type</label>
-                <select class="form-select" id="product-vat-type" name="vat_type" required>
-                  <option value="" disabled selected>Select</option>
-                  <option value="VATable">VAT Sales</option>
-                  <option value="VAT Exempt">VAT Exempt</option>
-                  <option value="VAT Zero_Rated">VAT Zero Rated</option>
-                  <option value="Non-VAT">Non VAT</option>
-                </select>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn" data-bs-dismiss="modal">Close</button>
-          <button type="submit" id="form-submit-btn" class="btn btn-primary">Save</button>
-        </div>
-      </form>
-    </div>
-  </div>
-</div> --}}
 <div class="modal modal-right large fade" id="modal-edit-product" tabindex="-1" role="dialog" aria-hidden="true">
   <div class="modal-dialog">
     <div class="modal-content">
@@ -323,10 +233,10 @@
       ]
     }
   );
-  $(document).on('click', '#form-submit-btn', function () {
-    var amount = currencyMask.unmaskedValue;
-    $('#product-amount').val(amount);
-  });
+  // $(document).on('click', '#form-submit-btn', function () {
+  //   var amount = currencyMask.unmaskedValue;
+  //   $('#product-amount').val(amount);
+  // });
 </script>
 
 <script type="text/javascript">
@@ -358,28 +268,6 @@
 </script>
 
 <script>
-  $(document).on('click', '.update-record', function () {
-    var mod_id = $(this).data('id');
-    var modal = $('#modal-form');
-    var url = route('portal.product-items.update', mod_id);
-
-    $('#form-title').text('Edit Bank');
-    modal.attr('action', url);
-    modal.find('input[name=_method]').val('PATCH');
-
-    $.get(route('portal.product-items.edit', mod_id), function (data) {
-      modal.find('#product-name').val(data.name);
-      modal.find('#product-desc').val(data.description);
-      modal.find('#product-unit').val(data.unit);
-      modal.find('#product-duration').val(data.duration);
-      modal.find('#product-amount').val(data.amount);
-      modal.find('#product-kind').val(data.kind);
-      modal.find('#product-vat-type').val(data.vat_type);
-      modal.find('#form-submit-btn').text('Update');
-    });
-  });
-</script>
-<script>
   $(document).on('click', '.store-product', function () {
     var url = route('portal.product-items.store');
     var modal = $('#product-form');
@@ -390,25 +278,6 @@
     repeaterList.find('[data-repeater-item]').remove();
     var existingItems = repeaterList.find('[data-repeater-item]').length;
 
-    // If no existing items, add an empty item
-    if (existingItems === 0) {
-      var emptyItem = `
-        <div class="row mb-1" data-repeater-item>
-          <div class="col-7 mb-2">
-            <textarea type="text" class="form-control" name="breakdown_description" rows="1" placeholder="Write description.."></textarea>
-          </div>
-          <div class="col-4 mb-2">
-            <input type="text" class="form-control" name="qty" placeholder="enter quantity..">
-          </div>
-          <div class="col-1 mb-2">
-            <button class="btn btn-icon btn-ghost-danger pr-item-delete" type="button" data-repeater-delete>
-              <i class="ti ti-trash icon"></i>
-            </button>
-          </div>
-        </div>
-      `;
-      repeaterList.append(emptyItem);
-    }
 
     modal.attr('action', url);
     modal.find('input[name=_method]').val('POST');
@@ -430,7 +299,7 @@
       modal.find('#product-desc').val(data.product_item.description);
       modal.find('#product-unit').val(data.product_item.unit);
       modal.find('#product-duration').val(data.product_item.duration);
-      modal.find('#product-amount').val(data.product_item.amount);
+      modal.find('#product-amount').val(data.product_item.amount).trigger('input');
       modal.find('#product-amountx').val(data.product_item.amount);
       modal.find('#product-kind').val(data.product_item.kind);
       modal.find('#product-vat-type').val(data.product_item.vat_type);
@@ -445,10 +314,10 @@
         var newItem = `
           <div class="row mb-1" data-repeater-item>
             <div class="col-7 mb-2">
-              <textarea type="text" class="form-control" name="product_breakdown_group[${index}][breakdown_description]" rows="1" placeholder="Write description.." required>${item.description}</textarea>
+              <textarea type="text" class="form-control" name="product_breakdown_group[${index}][breakdown_description]" rows="1" placeholder="Write description..">${item.description}</textarea>
             </div>
             <div class="col-4 mb-2">
-              <input type="text" class="form-control" name="product_breakdown_group[${index}][qty]" placeholder="enter quantity.." value="${item.qty}" required>
+              <input type="text" class="form-control" name="product_breakdown_group[${index}][qty]" placeholder="enter quantity.." value="${item.qty}">
             </div>
             <div class="col-1 mb-2">
               <button class="btn btn-icon btn-ghost-danger pr-item-delete" type="button" data-repeater-delete>
