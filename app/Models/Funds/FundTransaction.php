@@ -4,6 +4,7 @@ namespace App\Models\Funds;
 
 use App\Models\MediaFile;
 use App\Models\Organization;
+use App\Models\Scopes\OrganizationTrait;
 use App\Models\Scopes\Searchable;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -15,6 +16,7 @@ class FundTransaction extends Model
     use HasFactory;
     use Searchable;
     use Sortable;
+    use OrganizationTrait;
 
     protected $fillable = [
         'organization_id',
@@ -165,11 +167,6 @@ class FundTransaction extends Model
     public function scopeFund($query, $accountId)
     {
         return $query->where('fund_account_id', $accountId);
-    }
-
-    public function scopeOrganizationWide($query)
-    {
-        return $query->where('organization_id', auser()->active_organization_id);
     }
 
     public function scopeAccountWide($query, $acctId)

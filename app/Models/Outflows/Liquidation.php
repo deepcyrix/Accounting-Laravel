@@ -4,6 +4,7 @@ namespace App\Models\Outflows;
 
 use App\Models\MediaFile;
 use App\Models\Money;
+use App\Models\Scopes\OrganizationTrait;
 use App\Models\Scopes\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -14,6 +15,7 @@ class Liquidation extends Model
     use HasFactory;
     use Searchable;
     use SoftDeletes;
+    use OrganizationTrait;
 
     protected $fillable = [
         'organization_id',
@@ -41,11 +43,6 @@ class Liquidation extends Model
     public function moneyable()
     {
         return $this->morphOne(Money::class, 'moneyable');
-    }
-
-    public function scopeOrganizationWide($query)
-    {
-        return $query->where('organization_id', auser()->active_organization_id);
     }
 
     public function cashAdvance()

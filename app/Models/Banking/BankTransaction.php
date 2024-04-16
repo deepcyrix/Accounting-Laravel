@@ -4,6 +4,7 @@ namespace App\Models\Banking;
 
 use App\Models\MediaFile;
 use App\Models\Organization;
+use App\Models\Scopes\OrganizationTrait;
 use App\Models\Scopes\Searchable;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -15,6 +16,7 @@ class BankTransaction extends Model
     use HasFactory;
     use Searchable;
     use Sortable;
+    use OrganizationTrait;
 
     protected $fillable = [
         'organization_id',
@@ -185,11 +187,6 @@ class BankTransaction extends Model
     public function scopeTodate($query, $date)
     {
         return $query->where('date', $date);
-    }
-
-    public function scopeOrganizationWide($query)
-    {
-        return $query->where('organization_id', auser()->active_organization_id);
     }
 
     public function scopeDateWide($query, $date)

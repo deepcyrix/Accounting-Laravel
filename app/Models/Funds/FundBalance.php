@@ -3,6 +3,7 @@
 namespace App\Models\Funds;
 
 use App\Models\Organization;
+use App\Models\Scopes\OrganizationTrait;
 use App\Models\Scopes\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -13,6 +14,7 @@ class FundBalance extends Model
     use HasFactory;
     use Searchable;
     use Sortable;
+    use OrganizationTrait;
 
     protected $fillable = [
         'organization_id',
@@ -69,11 +71,6 @@ class FundBalance extends Model
     public function scopeRunning($query)
     {
         return $query->where('status', 'running')->latest();
-    }
-
-    public function scopeOrganizationWide($query)
-    {
-        return $query->where('organization_id', auser()->active_organization_id);
     }
 
     public static function boot()

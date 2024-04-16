@@ -3,6 +3,7 @@
 namespace App\Models\Funds;
 
 use App\Models\Organization;
+use App\Models\Scopes\OrganizationTrait;
 use App\Models\Scopes\Searchable;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -14,6 +15,7 @@ class Custodian extends Model
     use HasFactory;
     use Searchable;
     use Sortable;
+    use OrganizationTrait;
 
     protected $fillable = [
         'organization_id',
@@ -44,11 +46,6 @@ class Custodian extends Model
     public function accounts()
     {
         return $this->hasMany(FundAccount::class);
-    }
-
-    public function scopeOrganizationWide($query)
-    {
-        return $query->where('organization_id', auser()->active_organization_id);
     }
 
     public function creator()

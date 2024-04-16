@@ -8,6 +8,7 @@ use App\Models\Money;
 use App\Models\Organization;
 use App\Models\Scopes\Searchable;
 use App\Models\Scopes\StatusSortable;
+use App\Models\Scopes\OrganizationTrait;
 use App\Models\Signatory;
 use App\Models\StatusFlag;
 use App\Models\User;
@@ -23,6 +24,7 @@ class AcknowledgementReceipt extends Model
     use SoftDeletes;
     use Sortable;
     use StatusSortable;
+    use OrganizationTrait;
 
     protected $fillable = [
         'code',
@@ -92,11 +94,6 @@ class AcknowledgementReceipt extends Model
     public function bank()
     {
         return $this->belongsTo(Bank::class);
-    }
-
-    public function scopeOrganizationWide($query)
-    {
-        return $query->where('organization_id', auser()->active_organization_id);
     }
 
     public function signatories()

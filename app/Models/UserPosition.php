@@ -2,12 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Scopes\OrganizationTrait;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class UserPosition extends Model
 {
     use HasFactory;
+    use OrganizationTrait;
 
     protected $fillable = [
         'user_id', 'organization_id', 'position',
@@ -21,11 +23,6 @@ class UserPosition extends Model
     public function user()
     {
         return $this->belongsTo(User::class);
-    }
-
-    public function scopeOrganizationWide($query)
-    {
-        return $query->where('organization_id', auser()->active_organization_id);
     }
 
     public function scopeUserWide($query, $userId)

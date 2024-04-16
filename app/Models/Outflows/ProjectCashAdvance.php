@@ -6,6 +6,7 @@ use App\Models\MediaFile;
 use App\Models\Money;
 use App\Models\Organization;
 use App\Models\Project;
+use App\Models\Scopes\OrganizationTrait;
 use App\Models\Scopes\Searchable;
 use App\Models\Scopes\StatusSortable;
 use App\Models\Signatory;
@@ -22,6 +23,7 @@ class ProjectCashAdvance extends Model
     use SoftDeletes;
     use Sortable;
     use StatusSortable;
+    use OrganizationTrait;
 
     protected $fillable = [
         'organization_id',
@@ -110,11 +112,6 @@ class ProjectCashAdvance extends Model
     public function getFfUuidAttribute()
     {
         return $this->attachments()->whereType('ff')->first()?->uuid;
-    }
-
-    public function scopeOrganizationWide($query)
-    {
-        return $query->where('organization_id', auser()->active_organization_id);
     }
 
     public function creator()

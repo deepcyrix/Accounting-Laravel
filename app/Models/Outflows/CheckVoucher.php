@@ -6,6 +6,7 @@ use App\Models\Bank;
 use App\Models\MediaFile;
 use App\Models\Money;
 use App\Models\Organization;
+use App\Models\Scopes\OrganizationTrait;
 use App\Models\Scopes\Searchable;
 use App\Models\Scopes\StatusSortable;
 use App\Models\Signatory;
@@ -23,6 +24,7 @@ class CheckVoucher extends Model
     use SoftDeletes;
     use Sortable;
     use StatusSortable;
+    use OrganizationTrait;
 
     protected $fillable = [
         'payment_request_id',
@@ -117,11 +119,6 @@ class CheckVoucher extends Model
     public function getVoucherDetailAttribute()
     {
         return '<' . $this->payee?->entry . '>: ' . monefy($this->total_amt);
-    }
-
-    public function scopeOrganizationWide($query)
-    {
-        return $query->where('organization_id', auser()->active_organization_id);
     }
 
     public function organization()
