@@ -27,59 +27,6 @@ use Rap2hpoutre\FastExcel\SheetCollection;
 class ExcelController extends Controller
 {
 
-    public function generateOthers()
-    {
-        $organization = auser()->organization;
-
-        if (session('startdate') && session('enddate')) {
-            $startdate = session('startdate');
-            $enddate = session('enddate');
-        } else {
-            $startdate = Carbon::now()->startOfMonth()->toDateString();
-            $enddate = Carbon::now()->endOfMonth()->toDateString();
-        }
-
-        $receipts = OtherInflow::query()->organizationWide();
-        $receipts = dateRangeSession($receipts, 'date');
-
-        $list = collect([]);
-        $receipts->chunk(1000, function ($receipts) use (&$list) {
-            foreach ($receipts as $record) {
-                switch($record->status) {
-                    case 'active':
-                        $status = 'Ongoing';
-                        break;
-                    case 'received':
-                        $status = 'Completed';
-                        break;
-                    default:
-                        $status = 'Draft';
-                }
-                $records = [
-                    'OTID' => $record->code ?? '-',
-                    'Status' => $record->status ?? '-',
-                    'Project' => $record->project->name ?? '-',
-                    'Status' => $status ?? '-',
-                    'Description' => $record->description ?? '-',
-                    'Frequency' => $record->frequency ?? '-',
-                    'Expected Date' => date('m/d/Y', strtotime($record->expected_date)) ?? '-',
-                    'Applicable Period' => $record->frequency != 'onetime' ? date('M d, Y', strtotime($record->start_date)) . '-' . date('M d, Y', strtotime($record->end_date)) : '-',
-                    'Expected Amount' => $record->expected_amt ?? '-',
-                    'Actual Amount' => $record->actual_amt ?? '-',
-                    'Received Date' => date('m/d/Y', strtotime($record->received_date)),
-                    'Form File' => $record->hasFormFile() ? route('portal.media-files.retrieve', $record->ff_uuid) : '',
-                    'Creator' => $record->creator->full_name,
-                ];
-                $list->push($records);
-            }
-        });
-
-        $date = ['Period', date('m/d/Y', strtotime($startdate)), date('m/d/Y', strtotime($enddate))];
-        $list->push($date);
-
-        return (new FastExcel($list))->download($organization->name . '-other-inflows-report.xlsx');
-    }
-
     public function generateCashAdvances()
     {
         $organization = auser()->organization;

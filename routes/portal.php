@@ -78,8 +78,6 @@ Route::group(['prefix'=>'portal', 'middleware'=> ['type:clientend',
     //Excel Report
     Route::controller(ExcelController::class)->prefix('reports')
         ->name('reports.')->group(function () {
-            Route::get('/reports/others-xlsx', 'generateOthers')->name('others-xlsx');
-
             Route::post('/reports/bank-trans-xlsx', 'generateBankTrans')->name('transactions-xlsx');
             Route::get('/reports/fund-trans-xlsx', 'generateFundTrans')->name('fund-transactions-xlsx');
             Route::get('/reports/bank-accounts-xlsx', 'generateBankAccounts')->name('bank-accounts-xlsx');
