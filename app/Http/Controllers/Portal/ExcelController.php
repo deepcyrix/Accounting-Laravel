@@ -27,61 +27,6 @@ use Rap2hpoutre\FastExcel\SheetCollection;
 class ExcelController extends Controller
 {
 
-    public function generateReceipts()
-    {
-        $organization = auser()->organization;
-
-        if (session('startdate') && session('enddate')) {
-            $startdate = session('startdate');
-            $enddate = session('enddate');
-        } else {
-            $startdate = Carbon::now()->startOfMonth()->toDateString();
-            $enddate = Carbon::now()->endOfMonth()->toDateString();
-        }
-
-        $receipts = AcknowledgementReceipt::query()->organizationWide();
-        $receipts = dateRangeSession($receipts, 'received_date');
-        $headers = [
-                'ARID',
-                'Status',
-                'Received From',
-                'Bank',
-                'Receiver',
-                'Amount',
-                'Reference',
-                'Purpose',
-                'Received Date',
-                'Form File',
-                'Creator',
-            ];
-
-        $list = collect([]);
-        $receipts->chunk(1000, function ($receipts) use (&$list) {
-            foreach ($receipts as $record) {
-                $records = [
-                    $record->code ?? '-',
-                    $record->currentStatus()->name ?? '-',
-                    $record->received_from ?? '-',
-                    $record->bank->name ?? '-',
-                    $record->receiver ?? '-',
-                    $record->amount ?? '-',
-                    $record->reference ?? '-',
-                    $record->purpose ?? '-',
-                    date('m/d/Y', strtotime($record->received_date)),
-                    $record->hasFormFile() ? route('portal.media-files.retrieve', $record->ff_uuid) : '',
-                    $record->creator->full_name,
-                ];
-                $list->push($records);
-            }
-        });
-
-        $date = ['Period', date('m/d/Y', strtotime($startdate)), date('m/d/Y', strtotime($enddate))];
-        $list->push($date);
-
-        return (new FastExcel(generatorModel($receipts, $headers, $list)))
-        ->download($organization->name . '-receipts-report.xlsx');
-    }
-
     public function generateOthers()
     {
         $organization = auser()->organization;

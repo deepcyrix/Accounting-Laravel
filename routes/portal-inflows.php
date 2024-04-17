@@ -147,6 +147,7 @@ Route::group(['prefix'=>'portal/inflows', 'middleware'=> ['web', 'type:clientend
         Route::delete('force-delete/{id}', 'forceDelete')->name('forceDelete');
         Route::post('batch-force-delete', 'batchForceDelete')->name('batchForceDelete');
         Route::post('batch-restore', 'batchRestore')->name('batchRestore');
+        Route::post('export','export')->name('export');
 
         //Process
         Route::post('/{cipher}/submit', 'submit')->name('submit');
