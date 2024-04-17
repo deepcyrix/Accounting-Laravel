@@ -482,3 +482,17 @@ if (!function_exists('extractIdFromMaskedId')) {
         return $originalId;
     }
 }
+
+if (!function_exists('obfuscate')) {
+    function obfuscate($code) {
+        $cipher = base64_encode($code);
+        return $cipher;
+    }
+}
+
+if (!function_exists('deobfuscate')) {
+    function deobfuscate($cipher) {
+        $code = base64_decode($cipher);
+        return $code;
+    }
+}
