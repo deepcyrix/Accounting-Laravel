@@ -171,6 +171,7 @@ Route::group(['prefix'=>'portal/outflows', 'middleware'=> ['type:clientend',
         Route::get('restore/{id}', 'restore')->name('restore');
         Route::post('batch-force-delete', 'batchForceDelete')->name('batchForceDelete');
         Route::post('batch-restore', 'batchRestore')->name('batchRestore');
+        Route::post('export','export')->name('export');
     });
     Route::resource('petty-cash-vouchers', PettyCashVoucherController::class);
 
