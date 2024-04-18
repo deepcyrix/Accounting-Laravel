@@ -119,9 +119,9 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->organization->name;
     }
 
-    public function scopeOrganizationWide($query)
+    public function scopeOrganizationWide($query, $orgId = null)
     {
-        return $query->where('active_organization_id', $this->active_organization_id);
+        return $query->where('active_organization_id', $orgId ?? $this->active_organization_id);
     }
 
     public function addresses()

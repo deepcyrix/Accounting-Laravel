@@ -27,6 +27,8 @@ class SalesOrder extends Model
     use StatusSortable;
     use OrganizationTrait;
 
+    protected $connection = 'mysql';
+
     protected $fillable = [
         'organization_id',
         'code',
