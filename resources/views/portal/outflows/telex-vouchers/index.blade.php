@@ -26,7 +26,7 @@
       </a>
       @endcan
       @canany(['batch-delete telex-vouchers','export telex-vouchers'])
-      @include('_partials.drop-actions', ['xlxs' => route('portal.reports.telex-xlsx')])
+      @include('_partials.drop-actions', ['xlxs' => '#entity-export'])
       @endcanany
       <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon mx-0"></i>
       </a>
@@ -61,6 +61,7 @@
 @section('modals')
 @include('_partials.modals.batch-delete', ['url' => route('portal.telex-vouchers.batchDelete')])
 @include('_partials.modals.delete', ['entity' => 'Telex Voucher'])
+@include('_partials.modals.export', ['url' => route(userside(). '.telex-vouchers.export')])
 @endsection
 
 @section('offcanvas')
