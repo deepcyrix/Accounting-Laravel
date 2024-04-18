@@ -30,18 +30,18 @@ class CashAdvanceExport implements FromView, ShouldAutoSize, WithColumnFormattin
     
     public function view(): View
     {
-        $paymentRequests = $this->moduleClass::query()
+        $advances = $this->moduleClass::query()
             ->where('organization_id',$this->organization_id)
             ->with('liquidations');
         if ($this->startDate && $this->endDate) {
-            $paymentRequests = $paymentRequests->whereBetween('request_date', [$this->startDate, $this->endDate]);
+            $advances = $advances->whereBetween('request_date', [$this->startDate, $this->endDate]);
         } else {
             $startdate = Carbon::now()->startOfMonth()->toDateString();
             $enddate = Carbon::now()->endOfMonth()->toDateString();
-            $paymentRequests = $paymentRequests->whereBetween('request_date', [$startdate, $enddate]);
+            $advances = $advances->whereBetween('request_date', [$startdate, $enddate]);
         }
         $rows = collect();
-        $paymentRequests->chunk(1000, function ($results) use ($rows) {
+        $advances->chunk(1000, function ($results) use ($rows) {
             foreach ($results as $row) {
                 $rows->push($row);
             }

@@ -26,7 +26,7 @@
       </a>
       @endcan
       @canany(['batch-delete cash-vouchers','export cash-vouchers'])
-      @include('_partials.drop-actions', ['xlxs' => route('portal.reports.cv-xlsx')])
+      @include('_partials.drop-actions', ['xlxs' => '#entity-export'])
       @endcanany
       <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon mx-0"></i>
       </a>
@@ -61,6 +61,7 @@
 @section('modals')
 @include('_partials.modals.batch-delete', ['url' => route('portal.cash-vouchers.batchDelete')])
 @include('_partials.modals.delete', ['entity' => 'Cash Voucher'])
+@include('_partials.modals.export', ['url' => route(userside(). '.cash-vouchers.export')])
 @endsection
 
 @section('offcanvas')

@@ -26,61 +26,6 @@ use Rap2hpoutre\FastExcel\SheetCollection;
 
 class ExcelController extends Controller
 {
-    public function generateCashVouchers()
-    {
-        $organization = auser()->organization;
-
-        if (session('startdate') && session('enddate')) {
-            $startdate = session('startdate');
-            $enddate = session('enddate');
-        } else {
-            $startdate = Carbon::now()->startOfMonth()->toDateString();
-            $enddate = Carbon::now()->endOfMonth()->toDateString();
-        }
-
-        $cashVouchers = CashVoucher::query()->organizationWide();
-        $cashVouchers = dateRangeSession($cashVouchers, 'date');
-
-        $list = collect([]);
-        $cashVouchers->chunk(1000, function ($cashVouchers) use (&$list) {
-            foreach ($cashVouchers as $cv) {
-                foreach ($cv->cashItems as $cvi) {
-                    $records = [
-                        'CAVID' => $cv->code,
-                        'Date' => $cv->date ? date('m/d/Y', strtotime($cv->date)) : null,
-                        'Company ID' => $cv->organization->code,
-                        'Company Name' => $cv->organization->name,
-                        'Status' => $cv->status,
-                        'Address' => $cv->address ?? null,
-                        'PRID' => $cv->paymentRequest ? $cv->paymentRequest->code : null,
-                        'Payee' => $cv->payee->entry,
-                        'Total Amount Requested' => $cv->total_amt,
-                        'Receiver' => $cv->receiver ?? null,
-
-                        'CAV Item Name' => $cvi->name,
-                        'CAV Item Amount' => $cvi->amt,
-
-                        'Creator' => $cv->creator->full_name,
-                        'Date Drafted' => $cv->drafted_date ? date('m/d/Y H:i:s', strtotime($cv->drafted_date)) : null,
-                        'Date Submitted' => $cv->submitted_date ? date('m/d/Y H:i:s', strtotime($cv->submitted_date)) : null,
-
-                        'Form File' => $cv->hasFormFile() ? route('portal.media-files.retrieve', $cv->ff_uuid) : '',
-                        'Created At' => date('m/d/Y H:i A', strtotime($cvi->created_at)),
-                        'Last Update' => date('m/d/Y H:i A', strtotime($cvi->updated_at)),
-
-                    ];
-                    $list->push($records);
-                }
-            }
-        });
-        $date = ['Period', date('m/d/Y', strtotime($startdate)), date('m/d/Y', strtotime($enddate))];
-        $list->push($date);
-
-        // return (new FastExcel(generatorModel($cashVouchers, $headers, $list)))
-        // ->download($organization->name . '-cav-report.xlsx');
-        return (new FastExcel($list))->download($organization->name . '-cav-report.xlsx');
-    }
-
     public function generateCheckVouchers()
     {
         $organization = auser()->organization;
