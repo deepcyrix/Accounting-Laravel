@@ -84,24 +84,25 @@ Route::group(['prefix'=>'portal/outflows', 'middleware'=> ['type:clientend',
     Route::get('/project-liquidations/{uuid}/attachment', [ProjectLiquidationController::class, 'retrieve'])->name('project-liquidations.retrieve');
     Route::resource('project-liquidations', ProjectLiquidationController::class)->only(['index', 'store', 'retrieve']);
 
-    Route::group(['prefix' => 'payment-requests', 'as'=>'payment-requests.'], function () {
-        Route::post('batch-delete', [PaymentRequestController::class, 'batchDelete'])->name('batchDelete');
-        Route::post('{cipher}/submit', [PaymentRequestController::class, 'submit'])->name('submit');
-        Route::post('{cipher}/upload', [PaymentRequestController::class, 'upload'])->name('upload');
-        Route::post('/{cipher}/uploadwt', [PaymentRequestController::class, 'uploadwt'])->name('uploadwt');
-        Route::post('{cipher}/approve', [PaymentRequestController::class, 'approve'])->name('approve');
-        Route::post('{cipher}/close', [PaymentRequestController::class, 'close'])->name('close');
-        Route::post('{cipher}/review', [PaymentRequestController::class, 'review'])->name('review');
-        Route::post('{cipher}/release', [PaymentRequestController::class, 'release'])->name('release');
-        Route::patch('/{cipher}/updatex', [PaymentRequestController::class, 'updatex'])->name('updatex');
-        Route::get('/{cipher}/editx', [PaymentRequestController::class, 'editx'])->name('editx');
+    Route::controller(PaymentRequestController::class)->prefix('payment-requests')->name('payment-requests.')->group(function () {
+        Route::post('batch-delete', 'batchDelete')->name('batchDelete');
+        Route::post('{cipher}/submit', 'submit')->name('submit');
+        Route::post('{cipher}/upload', 'upload')->name('upload');
+        Route::post('/{cipher}/uploadwt', 'uploadwt')->name('uploadwt');
+        Route::post('{cipher}/approve', 'approve')->name('approve');
+        Route::post('{cipher}/close', 'close')->name('close');
+        Route::post('{cipher}/review', 'review')->name('review');
+        Route::post('{cipher}/release', 'release')->name('release');
+        Route::patch('/{cipher}/updatex', 'updatex')->name('updatex');
+        Route::get('/{cipher}/editx', 'editx')->name('editx');
 
-        Route::get('fetch', [PaymentRequestController::class, 'fetch'])->name('fetch');
-        Route::get('archives', [PaymentRequestController::class, 'archives'])->name('archives');
-        Route::delete('force-delete/{id}', [PaymentRequestController::class, 'forceDelete'])->name('forceDelete');
-        Route::get('restore/{id}', [PaymentRequestController::class, 'restore'])->name('restore');
-        Route::post('batch-force-delete', [PaymentRequestController::class, 'batchForceDelete'])->name('batchForceDelete');
-        Route::post('batch-restore', [PaymentRequestController::class, 'batchRestore'])->name('batchRestore');
+        Route::get('fetch', 'fetch')->name('fetch');
+        Route::get('archives', 'archives')->name('archives');
+        Route::delete('force-delete/{id}', 'forceDelete')->name('forceDelete');
+        Route::get('restore/{id}', 'restore')->name('restore');
+        Route::post('batch-force-delete', 'batchForceDelete')->name('batchForceDelete');
+        Route::post('batch-restore', 'batchRestore')->name('batchRestore');
+        Route::post('export','export')->name('export');
     });
     Route::resource('payment-requests', PaymentRequestController::class);
 
