@@ -37,6 +37,8 @@ Route::group(['prefix'=>'portal/outflows', 'middleware'=> ['type:clientend',
         Route::post('batch-force-delete', 'batchForceDelete')->name('batchForceDelete');
         Route::post('batch-restore', 'batchRestore')->name('batchRestore');
         Route::delete('removeItem/{id}', 'removeItem')->name('removeItem');
+
+        Route::post('export','export')->name('export');
     });
     Route::resource('budget-allocations', BudgetAllocationController::class)->except(['create', 'edit']);
 
