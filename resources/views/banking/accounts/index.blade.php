@@ -25,7 +25,7 @@
         </a>
       @endcan
       @canAny(['batch-delete bank-accounts', 'export bank-accounts'])
-        @include('_partials.drop-actions', ['xlxs' => route(userside(). '.reports.bank-accounts-xlsx')])
+        @include('_partials.drop-actions', ['xlxs' => '#entity-export'])
       @endcan
     </div>
   </div>
@@ -163,6 +163,7 @@
 @section('modals')
 @include('_partials.modals.batch-delete', ['url' => route(userside() . '.bank-accounts.batchDelete')])
 @include('_partials.modals.delete', ['entity' => 'Bank'])
+@include('_partials.modals.export', ['url' => route(userside(). '.bank-accounts.export')])
 @endsection
 
 @section('vendor-scripts')

@@ -265,7 +265,6 @@
                   <i class="ti ti-filter icon me-0"></i>
                 </button>
                 @can('export bank-transactions')
-                  {{-- <a class="btn btn-outline-primary mx-1" href="{{ route(userside(). '.reports.transactions-xlsx') }}"> --}}
                   <a data-bs-toggle="modal" data-bs-target="#entity-export" class="btn btn-outline-primary mx-1">
                     <i class="ti ti-database-export me-1"></i> Export
                   </a>

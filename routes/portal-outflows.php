@@ -12,7 +12,6 @@ use App\Http\Controllers\Outflows\ProjectCashAdvanceController;
 use App\Http\Controllers\Outflows\ProjectLiquidationController;
 use App\Http\Controllers\Outflows\ReimbursementController;
 use App\Http\Controllers\Outflows\TelexVoucherController;
-use App\Http\Controllers\Portal\ExcelController;
 use Illuminate\Support\Facades\Route;
 
 Route::group(['prefix'=>'portal/outflows', 'middleware'=> ['type:clientend',
@@ -178,13 +177,4 @@ Route::group(['prefix'=>'portal/outflows', 'middleware'=> ['type:clientend',
     });
     Route::resource('petty-cash-vouchers', PettyCashVoucherController::class);
 
-    //Reports Excel Export
-    Route::get('/reports/calf-xlsx', [ExcelController::class, 'generateCashAdvances'])->name('reports.calf-xlsx');
-    Route::get('/reports/pr-xlsx', [ExcelController::class, 'generatePaymentRequests'])->name('reports.pr-xlsx');
-    Route::get('/reports/pca-xlsx', [ExcelController::class, 'generateProjectCashAdvances'])->name('reports.pca-xlsx');
-    Route::get('/reports/cv-xlsx', [ExcelController::class, 'generateCashVouchers'])->name('reports.cv-xlsx');
-    Route::get('/reports/check-xlsx', [ExcelController::class, 'generateCheckVouchers'])->name('reports.check-xlsx');
-    Route::get('/reports/pcv-xlsx', [ExcelController::class, 'generatePettyCashVouchers'])->name('reports.pcv-xlsx');
-    Route::get('/reports/budget-xlsx', [ExcelController::class, 'generateBudgetAllocation'])->name('reports.budget-xlsx');
-    Route::get('/reports/telex-xlsx', [ExcelController::class, 'generateTelexVouchers'])->name('reports.telex-xlsx');
 });

@@ -1,7 +1,6 @@
 <?php
 
 use App\Http\Controllers\Core\MediaController;
-use App\Http\Controllers\Portal\ExcelController;
 use App\Http\Controllers\Portal\HomeController;
 use App\Http\Controllers\Portal\Organization\ApproverController;
 use App\Http\Controllers\Portal\Organization\BankSettingsController;
@@ -75,13 +74,6 @@ Route::group(['prefix'=>'portal', 'middleware'=> ['type:clientend',
     Route::post('/company/refresh-permissions-cache', [OrganizationController::class, 'refresh'])->name('company.refresh');
     Route::get('/company/{cipher}/activate', [OrganizationController::class, 'activate'])->name('company.activate');
 
-    //Excel Report
-    Route::controller(ExcelController::class)->prefix('reports')
-        ->name('reports.')->group(function () {
-            Route::post('/reports/bank-trans-xlsx', 'generateBankTrans')->name('transactions-xlsx');
-            Route::get('/reports/fund-trans-xlsx', 'generateFundTrans')->name('fund-transactions-xlsx');
-            Route::get('/reports/bank-accounts-xlsx', 'generateBankAccounts')->name('bank-accounts-xlsx');
-        });
     Route::prefix('organization-settings')->group(function () {
         Route::view('activity-log', 'portal.settings.org-settings.activity-log')->name('org-settings.activity-log');
         Route::view('billing-setting', 'portal.settings.org-settings.billing-setting')->name('org-settings.billing-setting');

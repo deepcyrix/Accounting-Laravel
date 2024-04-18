@@ -2,9 +2,12 @@
 
 namespace App\Http\Controllers\Banking;
 
+use App\Exports\Banking\BankAccountExport;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\BankAccountStoreRequest;
 use App\Http\Requests\BankAccountUpdateRequest;
+use App\Http\Requests\Core\ExportRequest;
+use App\Jobs\ProcessExport;
 use App\Models\Bank;
 use App\Models\Banking\AccountType;
 use App\Models\Banking\BankAccount;
@@ -356,5 +359,19 @@ class BankAccountController extends Controller
 
         return redirect()->route(userside() . '.bank-accounts.index')
             ->withSuccess($msg);
+    }
+
+    public function export(ExportRequest $request)
+    {
+        // $this->authorize('export', $this->getCategoryPolicy());
+        $organization = auser()->organization;
+
+        ProcessExport::dispatch(new BankAccountExport($organization->id), $request->file_name, auth()->user(), 'local_public')
+            ->onConnection('redis')
+            ->onQueue('export');
+
+        return redirect()
+                ->route(userside() . '.bank-accounts.index')
+                ->withInfo('Your Export has begun and will processed in background.');
     }
 }

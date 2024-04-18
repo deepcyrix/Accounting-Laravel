@@ -447,7 +447,7 @@
 
   <div class="modal modal-blur fade" id="entity-export" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-md" role="document">
-      <form id="batch-import-form" action="{{ route(userside(). '.reports.transactions-xlsx') }}" method="POST" enctype="multipart/form-data">
+      <form id="batch-import-form" action="" method="POST" enctype="multipart/form-data">
       @csrf
         <div class="modal-content">
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>

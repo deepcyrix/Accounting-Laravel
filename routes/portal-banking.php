@@ -20,6 +20,7 @@ Route::group(['prefix'=>'portal/banking', 'middleware'=> ['type:clientend',
         Route::patch('{cipher}/activate', 'activate')->name('activate');
         Route::patch('{cipher}/deactivate', 'deactivate')->name('deactivate');
         Route::patch('{cipher}/close', 'close')->name('close');
+        Route::post('export','export')->name('export');
     });
     Route::resource('bank-accounts', BankAccountController::class)->except(['create', 'show']);
 
