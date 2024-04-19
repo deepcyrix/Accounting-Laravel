@@ -120,14 +120,14 @@
               {{-- If Billing Address is Philippines --}}
               <div class="col-12 col-md-6 px-3">
                 <div class="form-group mb-2">
-                  <div class="form-label">Line 1: </div>
+                  <div class="form-label">Address Line 1: </div>
                   <input type="text" class="form-control address-input" placeholder="Line One" name="line_one" value="{{ $primaryAddress?->line ?? old('line_one') }}" @cannot('update organizations') disabled @endcannot>
                   @include('_partials.validation', [
                     'invalid' => 'Enter line 1'
                   ])
                 </div>
                 <div class="form-group mb-2">
-                  <div class="form-label">Line 2: </div>
+                  <div class="form-label">Address Line 2: </div>
                   <input type="text" class="form-control" placeholder="Line Two" name="line_two" value="{{ $primaryAddress?->line2 ?? old('line_two') }}" @cannot('update organizations') disabled @endcannot>
                 </div>
                 <div class="form-group mb-2">
