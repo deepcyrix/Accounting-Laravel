@@ -1,0 +1,380 @@
+<form>
+  <div class="d-flex my-3">
+    <div class="col-auto">
+      <div id="select-project" class="input-group mb-2">
+        <span class="input-group-text">
+          <span class="subheader">Project:</span>
+        </span>
+        <select class="sel-project tblr-input-round" name="select-proj">
+          <option value="p1">All Projects</option>
+          <option value="p1" selected>ABC Beach Resort and Waterpark</option>
+          <option value="p2">Cavite-Makati Skyway</option>
+          <option value="p3">Steel Supply Replenishments</option>
+        </select>
+      </div>
+    </div>
+    <div class="col-auto ps-2">
+      <div id="select-view" class="input-group mb-2">
+        <span class="input-group-text">
+          <span class="subheader">Select View:</span>
+        </span>
+        <select class="sel-view tblr-input-round" name="select-view">         
+          <option value="p1">Inflow & Outflow</option>
+          <option value="p2">Excluding VAT</option>
+        </select>
+      </div>
+    </div>
+    <div class="col-auto ps-2">
+      <div class="input-group mb-2">
+        <span class="input-group-text">
+          <span class="subheader">Period:</span>
+        </span>
+        <select id="select-period" name="rcf_type" class="form-select">
+          <option>Daily</option>
+          <option>Weekly</option>
+          <option>Monthly</option>
+          <option>Quarterly</option>
+          <option>Annually</option>
+        </select>
+      </div>
+    </div>
+    <div class="col-auto ps-2">
+      <div class="input-icon range-date">
+        <span class="input-icon-addon">
+         <i class="ti ti-calendar"></i>
+        </span>
+        <input type="text" name="dates" class="form-control" />
+      </div>
+    </div>
+    <div class="col-auto ps-2">
+      <button type="submit" id="generate-btn" class="btn btn-outline-info mb-2">
+        <i class="ti ti-report icon"></i> Generate
+      </button>
+    </div>
+  </div>
+</form>
+<h3 class="fw-normal mb-3">Cash Flow Summary (Per Project)</h3>
+<div id="rcff-report-table">
+  <h3 class="project-label">ABC Beach Resort and Waterpark</h3>
+  <div class="card mb-4 ps-0">
+    <div class="table-responsive">
+      <table id="tbl-rolling-cf" class="table card-table table-vcenter text-nowrap">
+        <thead style="background-color: white">
+          <tr class="text-end py-1">
+            <th class="dtheader"></th>
+            <th class="dtheader">Apr 10</th>
+            <th class="dtheader">Apr 11</th>
+            <th class="dtheader">Apr 12</th>
+            <th class="dtheader">Apr 13</th>
+            <th class="dtheader">Apr 14</th>
+            <th class="dtheader">Apr 15</th>
+            <th class="dtheader">Apr 16</th>
+          </tr>
+        </thead>
+        <tbody class="text-end">
+          <tr>
+            <th class="text-start fw-normal ps-4"><a href="#sched-1">Actual Invoice Collections (Schedule 1)</a></th>
+            <td>5,000,000</td>
+            <td>8,000,000 </td>
+            <td>6,000,000</td>
+            <td>7,000,000</td>
+            <td>9,000,000</td>
+            <td>10,000,000</td>
+            <td>8,000,000</td>
+          </tr>
+          <tr>
+            <th class="text-start fw-normal ps-4"><a href="#sched-2">Actual Other Inflows (Schedule 2)</a></th>
+            <td>3,000,000</td>
+            <td>2,000,000</td>
+            <td>4,000,000</td>
+            <td>1,000,000</td>
+            <td>5,000,000</td>
+            <td>3,000,000</td>
+            <td>2,000,000</td>
+          </tr>
+          <tr class="sub-total-print" style="border-top: 2px solid #8cb3cc;">
+            <th class="text-primary text-start ps-4">Actual Cash Inflows</th>
+            <td>8,000,000</td>
+            <td>10,000,000</td>
+            <td>10,000,000</td>
+            <td>8,000,000</td>
+            <td>14,000,000</td>
+            <td>13,000,000</td>
+            <td>10,000,000</td>
+          <tr class="sublabel text-start">
+            <th colspan="12" class="pb-1 ps-4"><span class="fw-normal text-muted small"><i>Less</i></span></th>
+          </tr>
+          <tr>
+            <th class="text-primary text-start ps-4"><a href="#sched-3">Actual Disbursements (Schedule 3)</a></th>
+            <td>(4,000,000)</td>
+            <td>(5,000,000)</td>
+            <td>(3,000,000)</td>
+            <td>(6,000,000)</td>
+            <td>(2,000,000)</td>
+            <td>(5,000,000)</td>
+            <td>(4,000,000)</td>
+          </tr>
+          </tr>
+        </tbody>
+        <tfoot class="ar-totals-footer fw-bolds-footer text-end">
+          <tr>
+            <th class="subheader fs-5 text-start ps-4">
+              Net Cash Flow <span class="text-green">Positive </span>/<span class="text-pink"> (Negative)</span>
+            </th>
+            <td class="ar-total fw-bold">
+              <span class="text-green"> 
+                4,000,000
+              </span>
+            </td>
+            <td class="ar-total fw-bold">
+              <span class="text-green"> 
+                5,000,000
+              </span>
+            </td>
+            <td class="ar-total fw-bold">
+              <span class="text-green"> 
+                7,000,000
+              </span>
+            </td>
+            <td class="ar-total fw-bold">
+              <span class="text-pink"> 
+                2,000,000
+              </span>
+            </td>
+            <td class="ar-total fw-bold">
+              <span class="text-green"> 
+                12,000,000
+              </span>
+            </td>
+            <td class="ar-total fw-bold">
+              <span class="text-pink"> 
+                8,000,000
+              </span>
+            </td>
+            <td class="ar-total fw-bold">
+              <span class="text-pink"> 
+                6,000,000
+              </span>
+            </td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+</div>
+
+
+<!-- Schedule 1: Actual Invoice Collections -->
+<div id="sched-1">
+  <h3 class="fw-normal">Schedule 1: Actual Invoice Collections</h3>
+  <div class="card mb-3">
+    <div class="table-responsive">
+      <table id="tbl-expInf" class="table card-table table-vcenter">
+        <thead>
+          <tr>
+            {{-- <th class="dtheader">Project/Client Name</th> --}}
+            <th class="dtheader">Customer</th>
+            <th class="dtheader">INV#</th>
+            <th class="dtheader">Desc/Purpose</th>
+            <th class="dtheader">Category</th>
+            <th class="dtheader">Collection Date</th>
+            <th class="dtheader text-end">Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            {{-- <td></td> --}}
+            <td>Mira Reyes</td>
+            <td>SLI240229000055</td>
+            <td>Electrical</td>
+            <td>Residential</td>
+            <td>Apr 01, 2024</td>
+            <td class="text-end">2,000,000.00</td>
+          </tr>
+          <tr>
+            {{-- <td></td> --}}
+            <td>Ricky Dela Cruz</td>
+            <td>SLI240229000057</td>
+            <td>Electrical</td>
+            <td>Industrial</td>
+            <td>Apr 16, 2024</td>
+            <td class="text-end">2,000,000.00</td>
+          </tr>
+          <tr>
+            {{-- <td></td> --}}
+            <td>Cyrix Joshua Corpuz</td>
+            <td>SLI240229000065</td>
+            <td>Electrical</td>
+            <td>Commercial</td>
+            <td>Apr 16, 2024</td>
+            <td class="text-end">4,000,000.00</td>
+          </tr>
+        </tbody>
+        <tfoot class="ar-totals-footer text-end">
+          <tr>
+            <td colspan="5" class="subheader fs-5 text-end"><span class="pe-4">Total </span></td>
+            <td colspan="2" class="ar-total fw-bold">8,000,000.00</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Schedule 1: Actual Invoice Collections (Excluding VAT) -->
+<div id="sched-1">
+  <h3 class="fw-normal">Schedule 1: Actual Invoice Collections (Excluding VAT)</h3>
+  <div class="card mb-3">
+    <div class="table-responsive">
+      <table id="tbl-expInf" class="table card-table table-vcenter">
+        <thead>
+          <tr>
+            <th class="dtheader">Customer</th>
+            <th class="dtheader">INV#</th>
+            <th class="dtheader">Desc/Purpose</th>
+            <th class="dtheader">Category</th>
+            <th class="dtheader">Collection Date</th>
+            <th class="dtheader text-end">VAT Amount</th>
+            <th class="dtheader text-end">Amount (Less VAT)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Mira Reyes</td>
+            <td>SLI240229000055</td>
+            <td>Electrical</td>
+            <td>Residential</td>
+            <td>Apr 01, 2024</td>
+            <td class="text-end">240,000.00</td>
+            <td class="text-end">2,000,000.00</td>
+          </tr>
+          <tr>
+            <td>Ricky Dela Cruz</td>
+            <td>SLI240229000057</td>
+            <td>Electrical</td>
+            <td>Industrial</td>
+            <td>Apr 16, 2024</td>
+            <td class="text-end">240,000.00</td>
+            <td class="text-end">2,000,000.00</td>
+          </tr>
+          <tr>
+            <td>Cyrix Joshua Corpuz</td>
+            <td>SLI240229000065</td>
+            <td>Electrical</td>
+            <td>Commercial</td>
+            <td>Apr 16, 2024</td>
+            <td class="text-end">240,000.00</td>
+            <td class="text-end">4,000,000.00</td>
+          </tr>
+        </tbody>
+        <tfoot class="ar-totals-footer text-end">
+          <tr>
+            <td colspan="5" class="subheader fs-5 text-end"><span class="pe-4">Total </span></td>
+            <td colspan="1" class="ar-total fw-bold">400,000.00</td>
+            <td colspan="1" class="ar-total fw-bold">8,000,000.00</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+</div>
+
+  <!-- Schedule 2: Actual Other Inflows -->
+<div id="sched-2">
+  <h3 class="fw-normal">Schedule 2: Actual Other Inflows</h3>
+  <div class="card mb-3">
+    <div class="table-responsive">
+      <table id="tbl-exp-otherInf" class="table card-table vcenter">
+        <thead>
+          <tr>
+            {{-- <th class="dtheader">Project/Client Name</th> --}}
+            <th class="dtheader">Customer</th>
+            <th class="dtheader">Particulars</th>
+            <th class="dtheader">Desc/Purpose</th>
+            <th class="dtheader">Received Date</th>
+            <th class="dtheader text-end">Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Rovelyn Magsayo</td>
+            <td>SLI240229000071</td>
+            <td>Electrical</td>
+            <td>Apr 01, 2024</td>
+            <td class="text-end">500,000.00</td>
+          </tr>
+          <tr>
+            <td>Charity Ann Prudente</td>
+            <td>SLI240229000088</td>
+            <td>Electrical</td>
+            <td>Apr 12, 2024</td>
+            <td class="text-end">500,000.00</td>
+          </tr>
+          <tr>
+            <td>Daniel Joshua Tuazon</td>
+            <td>SLI240229000090</td>
+            <td>Electrical</td>
+            <td>Apr 15, 2024</td>
+            <td class="text-end">1,000,000.00</td>
+          </tr>
+        </tbody>
+        <tfoot class="ar-totals-footer text-end">
+          <tr>
+            <td colspan="4" class="subheader fs-5 text-end"><span class="pe-4">Total </span></td>
+            <td colspan="2" class="ar-total fw-bold ms-auto">2,000,000.00</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+</div>
+
+  <!-- Schedule 3: Actual Disbursements -->
+<div id="sched-3">
+  <h3 class="fw-normal">Schedule 3: Actual Disbursements</h3>
+  <div class="card mb-3">
+    <div class="table-responsive">
+      <table class="table card-table vcenter">
+        <thead>
+          <tr>
+            {{-- <th class="dtheader">Project/Client Name</th> --}}
+            <th class="dtheader">Payee</th>
+            <th class="dtheader">PRF#</th>
+            <th class="dtheader">Desc/Purpose</th>
+            <th class="dtheader">Payment Date</th>
+            <th class="dtheader text-end">Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Harley Tecson</td>
+            <td>SLI240229000093</td>
+            <td>Electrical</td>
+            <td>Apr 02, 2024</td>
+            <td class="text-end">1,000,000.00</td>
+          </tr>
+          <tr>
+            <td>Pamela Dignadice</td>
+            <td>SLI240229000097</td>
+            <td>Electrical</td>
+            <td>Apr 03, 2024</td>
+            <td class="text-end">1,000,000.00</td>
+          </tr>
+          <tr>
+            <td>Jeremia Perez</td>
+            <td>SLI240229000097</td>
+            <td>Electrical</td>
+            <td>Apr 04, 2024</td>
+            <td class="text-end">2,000,000.00</td>
+          </tr>
+        </tbody>
+        <tfoot class="ar-totals-footer text-end">
+          <tr>
+            <td colspan="4" class="subheader fs-5 text-end"><span class="pe-4">Total </span></td>
+            <td colspan="2" class="ar-total fw-bold ms-auto">4,000,000.00</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+</div>

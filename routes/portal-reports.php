@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Reports\AgingReportController;
 use App\Http\Controllers\Reports\ArcReportController;
+use App\Http\Controllers\Reports\CashflowSummaryController;
 use App\Http\Controllers\Reports\CashPositionController;
 use App\Http\Controllers\Reports\ConsolidatedCashController;
 use App\Http\Controllers\Reports\OverpaymentController;
@@ -11,6 +12,9 @@ use Illuminate\Support\Facades\Route;
 
 Route::group(['prefix'=>'portal/reports', 'middleware'=> ['type:clientend',
 'auth', 'verified', 'caffeinated', ], 'as'=>'portal.'], function () {
+
+    // Route::view('/cashflow-summary', 'reports.cashflow-summary.index')->name('cashflow-summary');
+    Route::get('/cashflow-summary', [CashflowSummaryController::class, 'index'])->name('cashflow-summary');
     Route::post('cash-positions-sync', [CashPositionController::class, 'sync'])->name('cash-positions.sync');
     Route::get('cash-positions-daily', [CashPositionController::class, 'daily'])->name('cash-positions.daily');
     Route::get('cash-positions-weekly', [CashPositionController::class, 'weekly'])->name('cash-positions.weekly');
@@ -61,4 +65,5 @@ Route::group(['prefix'=>'portal/reports', 'middleware'=> ['type:clientend',
         });
     Route::resource('/aging-reports', AgingReportController::class)->only(['index']);
     Route::get('/overpayments', [OverpaymentController::class, 'index'])->name('overpayments.index');
+
 });
