@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Exports;
+namespace App\Exports\Banking;
 
 use App\Models\Banking\BankTransaction;
 use Carbon\Carbon;
@@ -43,7 +43,7 @@ class BankTransactionExport implements FromView, ShouldAutoSize, WithColumnForma
             }
         });
 
-        return view('exports.template', ['rows' => $rows]);
+        return view('exports.banking.transactions', ['rows' => $rows]);
     }
 
     public function columnFormats(): array

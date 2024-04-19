@@ -11,7 +11,7 @@ use App\Models\User;
 use App\Notifications\FailedImportNotification;
 use App\Notifications\ImportNotification;
 use App\Rules\DecryptAndCheckIfExists;
-use App\Rules\DecryptMaskedId;
+use App\Rules\DecryptBase64;
 use Illuminate\Support\Facades\Storage;
 use Maatwebsite\Excel\Concerns\Importable;
 use Maatwebsite\Excel\Concerns\OnEachRow;
@@ -109,7 +109,7 @@ class CustomerImport implements
     {
         $row = $row->toArray();
 
-        $entry = Customer::where('code', '=', $row['Code'])->first();
+        $entry = Customer::where('code', '=', deobfuscate($row['Code']))->first();
         if(!$entry){
             $entry = new Customer();
 
@@ -152,7 +152,7 @@ class CustomerImport implements
         if (!empty($row['Address Type']) || !empty($row['Line 1']) || !empty($row['City']) || !empty($row['Region']) || !empty($row['Country']) || !empty($row['Zip'])) {
             // At least one address-related field is present, so create or update the address
             $address = Address::updateOrCreate(
-                ['id' => extractIdFromMaskedId($row['Address ID'])],
+                ['id' => deobfuscate($row['Address ID'])],
                 [
                     'type' => $row['Address Type'],
                     'line' => $row['Line 1'],
@@ -172,7 +172,11 @@ class CustomerImport implements
     public function rules(): array
     {
         return [
-            'Code' => 'nullable|exists:mysql.customers,code',
+            'Code' => [
+                'nullable',
+                // 'exists:mysql.customers,code',
+                new DecryptBase64('customers','code','Customer Code does not exists.')
+            ],
             'Company' => 'nullable|required_without_all:First Name,Middle Name,Last Name|string|max:50',
             'First Name' => 'nullable|required_without:Company|required_with:Last Name, Middle Name|string|max:50',
             'Middle Name' => 'nullable|string|max:50',
@@ -183,7 +187,7 @@ class CustomerImport implements
             'Address ID' => [
                 'nullable',
                 // 'exists:mysql.addresses,id' 
-                new DecryptMaskedId('addresses','id','Address ID does not exists.')
+                new DecryptBase64('addresses','id','Address ID does not exists.')
             ],
             'Address Type' => [
                 'nullable',

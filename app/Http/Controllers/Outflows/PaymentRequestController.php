@@ -2,10 +2,13 @@
 
 namespace App\Http\Controllers\Outflows;
 
+use App\Exports\Outflows\PaymentRequestExport;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\BulkActionsRequest;
+use App\Http\Requests\Core\ExportRequest;
 use App\Http\Requests\PrfReviewRequest;
 use App\Http\Requests\PrfStoreRequest;
+use App\Jobs\ProcessExport;
 use App\Models\Activity;
 use App\Models\DefaultSignatory;
 use App\Models\MediaFile;
@@ -23,6 +26,7 @@ use App\Models\Outflows\TelexVoucher;
 use App\Models\StatusFlag;
 use App\Models\TaxCode;
 use App\Notifications\StatusChangedNotification;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
@@ -1145,5 +1149,27 @@ class PaymentRequestController extends Controller
         return redirect()
             ->route($this->getReturnPath('archives'))
             ->withSuccess('Selected entries have been restored!');
+    }
+
+    public function export(ExportRequest $request)
+    {
+        // $this->authorize('export', $this->getCategoryPolicy());
+        $organization = auser()->organization;
+
+        if (session('startdate') && session('enddate')) {
+            $startdate = session('startdate');
+            $enddate = session('enddate');
+        } else {
+            $startdate = Carbon::now()->startOfMonth()->toDateString();
+            $enddate = Carbon::now()->endOfMonth()->toDateString();
+        }
+
+        ProcessExport::dispatch(new PaymentRequestExport($organization->id, $startdate, $enddate), $request->file_name, auth()->user(), 'local_public')
+            ->onConnection('redis')
+            ->onQueue('export');
+
+        return redirect()
+                ->route($this->getReturnPath('index'))
+                ->withInfo('Your Export has begun and will processed in background.');
     }
 }

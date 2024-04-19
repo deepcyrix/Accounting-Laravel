@@ -1,0 +1,68 @@
+<?php
+
+namespace App\Exports\Outflows;
+
+use Carbon\Carbon;
+use Illuminate\Contracts\View\View;
+use Maatwebsite\Excel\Concerns\Exportable;
+use Maatwebsite\Excel\Concerns\FromCollection;
+use Maatwebsite\Excel\Concerns\FromView;
+use Maatwebsite\Excel\Concerns\ShouldAutoSize;
+use Maatwebsite\Excel\Concerns\WithColumnFormatting;
+use PhpOffice\PhpSpreadsheet\Style\NumberFormat;
+
+class CashAdvanceExport implements FromView, ShouldAutoSize, WithColumnFormatting
+{
+    use Exportable;
+
+    public $organization_id;
+    public $startDate;
+    public $endDate;
+    public $moduleClass;
+
+    public function __construct($organization_id, $startDate, $endDate,$moduleClass)
+    {
+        $this->organization_id = $organization_id;
+        $this->startDate = $startDate;
+        $this->endDate = $endDate;
+        $this->moduleClass = $moduleClass;
+    }
+    
+    public function view(): View
+    {
+        $advances = $this->moduleClass::query()
+            ->where('organization_id',$this->organization_id)
+            ->with('liquidations');
+        if ($this->startDate && $this->endDate) {
+            $advances = $advances->whereBetween('request_date', [$this->startDate, $this->endDate]);
+        } else {
+            $startdate = Carbon::now()->startOfMonth()->toDateString();
+            $enddate = Carbon::now()->endOfMonth()->toDateString();
+            $advances = $advances->whereBetween('request_date', [$startdate, $enddate]);
+        }
+        $rows = collect();
+        $advances->chunk(1000, function ($results) use ($rows) {
+            foreach ($results as $row) {
+                $rows->push($row);
+            }
+        });
+        $project = false;
+        if($this->moduleClass == "App\Models\Outflows\ProjectCashAdvance"){
+            $project = true;
+        }
+
+        return view('exports.outflows.advances', compact('rows','project'));
+    }
+
+    public function columnFormats(): array
+    {
+        return [
+            'E' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // CA Budget Amount Column e.g 12,000.00
+            'F' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // CA Actual Amount Column e.g 12,000.00
+            'K' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Variance Value Column e.g 12,000.00
+            'S' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Budget Amount Column e.g 12,000.00
+            'T' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Actual Amount Column e.g 12,000.00
+            'V' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Input Tax Column e.g 12,000.00
+        ];
+    }
+}

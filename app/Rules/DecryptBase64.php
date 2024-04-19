@@ -6,7 +6,7 @@ use Exception;
 use Illuminate\Contracts\Validation\Rule;
 use Illuminate\Support\Facades\DB;
 
-class DecryptMaskedId implements Rule
+class DecryptBase64 implements Rule
 {
     protected $table;
     protected $column;
@@ -24,6 +24,7 @@ class DecryptMaskedId implements Rule
         $this->customMessage = $customMessage;
     }
 
+
     /**
      * Determine if the validation rule passes.
      *
@@ -35,7 +36,7 @@ class DecryptMaskedId implements Rule
     {
         // Decrypt the value
         try{
-            $decryptedValue = extractIdFromMaskedId($value);
+            $decryptedValue = deobfuscate($value);
         } catch(Exception $e){
             return false;
         }

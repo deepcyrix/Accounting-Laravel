@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Banking;
 
-use App\Exports\BankTransactionExport;
+use App\Exports\Banking\BankTransactionExport;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\BankTransactionStoreRequest;
 use App\Http\Requests\BankTransactionUpdateRequest;

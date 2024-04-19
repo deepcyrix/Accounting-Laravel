@@ -27,7 +27,7 @@
       @endcan
       @canany(['batch-delete progress-billing-invoices','export progress-billing-invoices'])
       @include('_partials.drop-actions', [
-        'xlxs' => route('portal.reports.invoices-xlsx')
+        'xlxs' => '#entity-export',
       ])
       @endcanany
       <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon mx-0"></i>
@@ -50,22 +50,6 @@
     @include('_partials.info-alert')
   </div>
   @widget('progress_billing_invoice')
-  {{-- @if(request()->has('daterange') || request()->has('status'))
-  <div class="alert alert-important bg-info-lt alert-dismissible" role="alert" id="alert">
-    <div class="d-flex">
-      <div class="me-1">
-        <i class="ti ti-alert-circle icon"></i>
-        Active Filter:
-        <br> Daterange: {{ request()->daterange }} <br>
-        Status: {{ request()->status }}
-      </div>
-      <div id="error-msg">
-
-      </div>
-    </div>
-    <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
-  </div>
-  @endif --}}
   @include('_partials.alert-filter', ['allowedQueryParams' => [
     ['display' => 'Status',      'paramName' => 'status'],
     ['display' => 'Date Range',  'paramName' => 'daterange']
@@ -80,6 +64,7 @@
 @section('modals')
 @include('_partials.modals.batch-delete', ['url' => route('portal.progress-billing-invoices.batchDelete')])
 @include('_partials.modals.delete', ['entity' => 'Progress Billing Invoice'])
+@include('_partials.modals.export', ['url' => route(userside(). '.progress-billing-invoices.export')])
 @endsection
 
 @section('offcanvas')
