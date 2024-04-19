@@ -11,7 +11,8 @@
   tfoot.ar-totals-footer { /*border: 2px solid #e8eef7;*//*border-top:2px solid #e3e6e8;*/
     background: #fbfeff/*#f7faff*//*#f4f7fb*/;}
   tfoot.ar-totals-footer td { padding:0.6em !important; }
-  tfoot.ar-totals-footer td.ar-total { 
+  tfoot.ar-totals-footer td.ar-total, 
+  tbody.ar-totals-footer td.ar-total { 
     border-top: 2px solid #8cb3cc/*#5db5f1*/ ;
     border-bottom: 4px double var(--tblr-primary);
     margin: 20px;
@@ -27,4 +28,11 @@
   }
   table#ar-per-cust td:not(:first-child) {padding:0.6em 2em 0.6em 0.6em!important; }
   .ar-item { border-left: 1px solid #ededed !important }
+
+  .grand-total-line {
+    border-top: 2px solid #8cb3cc;
+    border-bottom: 4px double var(--tblr-primary) !important;
+    margin: 20px;
+    padding: 20px;
+  }
 </style>
