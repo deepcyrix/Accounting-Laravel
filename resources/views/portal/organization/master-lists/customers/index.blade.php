@@ -56,7 +56,7 @@
                 @endcan
                 @canany(['batch-delete customers','export customers'])
                   @include('_partials.drop-actions', [
-                    'xlxs' => route('portal.master-lists.customers-xlsx')
+                    'xlxs' => '#entity-export'
                   ])
                 @endcanany
               </div>
@@ -76,6 +76,7 @@
 @section('modals')
 @include('_partials.modals.batch-delete', ['url' => route('core.customers.batchDelete')])
 @include('_partials.modals.delete', ['entity' => 'Customer'])
+@include('_partials.modals.export', ['url' => route('portal.master-lists.customers-xlsx')])
 @include('_partials.modals.customer-create-nullable')
 <input type="hidden" id="hidden-region">
 <input type="hidden" id="hidden-city">
