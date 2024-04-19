@@ -120,7 +120,7 @@ Route::group(['prefix'=>'portal', 'middleware'=> ['type:clientend',
             Route::post('/import/vendors', 'importVendor')->name('import-vendor');
 
             Route::post('/reports/customers-xlsx', 'generateCustomers')->name('customers-xlsx');
-            Route::get('/reports/vendors-xlsx', 'generateVendors')->name('vendors-xlsx');
+            Route::post('/reports/vendors-xlsx', 'generateVendors')->name('vendors-xlsx');
         });
     Route::resource('approvers', ApproverController::class)
         ->only(['store', 'edit', 'update', 'destroy']);

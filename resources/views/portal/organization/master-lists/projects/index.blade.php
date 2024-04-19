@@ -49,9 +49,7 @@
                   </a>
                 @endcan
                 @canany(['batch-delete projects', 'export projects'])
-                  @include('_partials.drop-actions', [
-                    'xlxs' => route('portal.master-lists.customers-xlsx')
-                  ])
+                  @include('_partials.drop-actions', [])
                 @endcanany
                 
               </div>

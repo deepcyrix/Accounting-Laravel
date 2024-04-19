@@ -11,6 +11,7 @@ use App\Models\Vendor;
 use App\Notifications\FailedImportNotification;
 use App\Notifications\ImportNotification;
 use App\Rules\DecryptAndCheckIfExists;
+use App\Rules\DecryptBase64;
 use App\Rules\DecryptMaskedId;
 use Illuminate\Support\Facades\Storage;
 use Maatwebsite\Excel\Concerns\Importable;
@@ -79,7 +80,7 @@ class VendorImport implements
 
                 if ($this?->failures()?->isNotEmpty() ?? false) {
                     $fileType = 'xlsx';
-                    $fileName = "{$this->organization->code}-customer-import";
+                    $fileName = "{$this->organization->code}-vendor-import";
                     $timestamp = now()->format('Y-m-d-H-i-s');
                     $fileError = "{$fileName}-{$timestamp}-errors.{$fileType}";
 
@@ -109,7 +110,7 @@ class VendorImport implements
     {
         $row = $row->toArray();
 
-        $entry = Vendor::where('code', '=', $row['Code'])->first();
+        $entry = Vendor::where('code', '=', deobfuscate($row['Code']))->first();
         if(!$entry){
             $entry = new Vendor();
 
@@ -152,7 +153,7 @@ class VendorImport implements
         if (!empty($row['Address Type']) || !empty($row['Line 1']) || !empty($row['City']) || !empty($row['Region']) || !empty($row['Country']) || !empty($row['Zip'])) {
             // At least one address-related field is present, so create or update the address
             $address = Address::updateOrCreate(
-                ['id' => extractIdFromMaskedId($row['Address ID'])],
+                ['id' => deobfuscate($row['Address ID'])],
                 [
                     'type' => $row['Address Type'],
                     'line' => $row['Line 1'],
@@ -172,7 +173,10 @@ class VendorImport implements
     public function rules(): array
     {
         return [
-            'Code' => 'nullable|exists:mysql.vendors,code',
+            'Code' => [
+                'nullable',
+                new DecryptBase64('vendors','code','Vendor Code does not exists.')
+            ],
             'Company' => 'nullable|required_without_all:First Name,Middle Name,Last Name|string|max:50',
             'First Name' => 'nullable|required_without:Company|required_with:Last Name, Middle Name|string|max:50',
             'Middle Name' => 'nullable|string|max:50',
@@ -183,7 +187,7 @@ class VendorImport implements
             'Address ID' => [
                 'nullable',
                  // 'exists:mysql.addresses,id' 
-                 new DecryptMaskedId('addresses','id','Address ID does not exists.')
+                new DecryptBase64('addresses','id','Address ID does not exists.')
             ],
             'Address Type' => [
                 'nullable',
