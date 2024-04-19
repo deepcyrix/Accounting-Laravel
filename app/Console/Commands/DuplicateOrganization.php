@@ -2,6 +2,8 @@
 
 namespace App\Console\Commands;
 
+use App\Models\Customer;
+use App\Models\Activity;
 use App\Models\Organization;
 use App\Models\Role;
 use App\Models\Permission;
@@ -32,7 +34,8 @@ class DuplicateOrganization extends Command
      */
     public function handle()
     {
-        DB::transaction(function () {
+        DB::beginTransaction();
+        try {
             $originalCode = $this->argument('originalCode');
             $includeRolesAndUsers = $this->argument('includeUsers');
 
@@ -76,8 +79,22 @@ class DuplicateOrganization extends Command
                 ->with('salesOrderItems')->get();
 
             foreach ($orders as $order) {
+                $customer = $order->customer;
+                $newCustomer = $customer?->replicate();
+                $newProject = $order->project?->replicate();
+
+                $cust = Customer::find($order->customer_id);
+                $repCust = $cust->replicate();
+
+                $this->info("Customer: " . $newCustomer->id);
+                $this->info("Old Customer: " . $order->customer->name);
+                $this->info("Ref Customer: " . $cust->id);
+                $this->info("Rep Customer: " . $repCust->id);
+
                 $newOrder = $order->replicate();
                 $newOrder->organization_id = $newOrganization->id;
+                $newOrder->customer_id = $newCustomer?->id ?? 0;
+                $newOrder->project_id = $newProject?->id ?? 0;
                 $newOrder->save();
 
                 foreach ($order->salesOrderItems as $item) {
@@ -92,9 +109,25 @@ class DuplicateOrganization extends Command
                     }
                 }
 
+                // if($order->invoice) {
+                //     $newInvoice = $order->invoice->replicate();
+                // }
+
+                $activities = Activity::where('subject_type', SalesOrder::class)
+                    ->where('subject_id', $order->id)
+                    ->get();
+
+                foreach ($activities as $activity) {
+                    $properties = json_decode($activity->properties, true);
+                    $properties['organization_id'] = $newOrganization->id;
+                    $activity->properties = json_encode($properties);
+                    $activity->save();
+                }
+
                 foreach($order->signatories as $signatory){
                     $newSig = $signatory->replicate();
                     $newSig->organization_id = $newOrganization->id;
+                    $newSig->signatoryable_id = $newOrder->id;
                     $newSig->save();
                 }
 
@@ -106,8 +139,11 @@ class DuplicateOrganization extends Command
             }
 
             $this->info("Order Entries duplicated successfully.");
-        });
 
-        return 0;
+            DB::commit();
+        } catch (\Exception $e) {
+            DB::rollback();
+            $this->error("Something went wrong: " .$e);
+        }
     }
 }
