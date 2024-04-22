@@ -479,7 +479,7 @@ class OtherInflowController extends Controller
         /** @var \App\Models\Inflows\OtherInflow $ot */
         $ot = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
         if ($ot) {
-            $ot->received_date = date('Y-m-d');
+            // $ot->received_date = date('Y-m-d');
             $ot->status = 'received';
 
             $uuid = Str::uuid();
@@ -501,13 +501,32 @@ class OtherInflowController extends Controller
             }
             $ot->saveQuietly();
             $ot->uploaded();
+        }
+
+        return redirect()
+            ->route($this->getReturnPath('show'), $cipher)
+            ->withSuccess("$this->ucModuleSingle offline file has been uploaded.");
+    }
+
+    public function received(Request $request,$cipher)
+    {
+        $request->validate([
+            'received_date' => 'required|date',
+        ]);
+
+        $ot = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
+
+        if($ot){
+            $ot->received_date = $request->received_date;
+            $ot->saveQuietly();
+            $ot->received();
 
             Notification::send($ot->creator, new OtherInflowReceivedNotification($ot));
         }
 
         return redirect()
             ->route($this->getReturnPath('show'), $cipher)
-            ->withSuccess("$this->ucModuleSingle offline file has been uploaded.");
+            ->withSuccess("$this->ucModuleSingle has been mark as received.");
     }
 
     /**
