@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Reports;
 
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\OtherInflow;
+use App\Models\Outflows\BudgetAllocation;
+use App\Models\Outflows\PaymentRequest;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 
@@ -55,32 +57,29 @@ class CashflowSummaryController extends Controller
             ->whereIn('received_date', $dateRanges)
             ->get();
 
+        $allocations = BudgetAllocation::organizationWide()
+            ->whereNotNull('approx_date')
+            ->whereIn('approx_date', $dateRanges)
+            ->get();
+
+        $paymentRequests = PaymentRequest::organizationWide()
+            ->whereNotNull('req_payment_date')
+            ->whereIn('req_payment_date', $dateRanges)
+            ->get();
         foreach ($dateRanges as $date) {
             $ch[$date] = $invoices->sum(function ($invoice) use ($date) {
                 return $invoice->histories->where('date', $date)->sum('pivot.amount');
             });
-            $ot[$date] = $otherInflows->where('date', $date)->sum('total_expected_amt');
+            $ot[$date] = $otherInflows->where('received_date', $date)->sum('total_expected_amt');
+            $totalCash[$date] = $ch[$date] + $ot[$date];
+
+            $ba[$date] = $allocations->where('approx_date', $date)->sum('total_amt');
+            $prf[$date] = $paymentRequests->where('req_payment_date', $date)->sum('total_amt');
+            $disbursements[$date] = $ba[$date] + $prf[$date];
+            $net[$date] = $totalCash[$date] - $disbursements[$date];
         }
 
-        // dd($otherInflows);
-
-        // foreach ($dateRanges as $date) {
-        //     // $invoices = Invoice::organizationWide()
-        //     //     ->with(['histories' => function ($query) use ($date) {
-        //     //         $query->whereDate('date', $date);
-        //     //     }])
-        //     //     ->get();
-
-        //     $amount = 0;
-        //     foreach ($invoices as $invoice) {
-        //         foreach ($invoice->histories as $history) {
-        //             $amount += $history->pivot->amount;
-        //         }
-        //     }
-        //     $cashflow[$date] = $amount;
-        // }
-
-        return view('reports.cashflow-summary.index', compact('organization', 'breadcrumbs', 'type', 'dateRanges', 'ch', 'ot'));
+        return view('reports.cashflow-summary.index', compact('organization', 'breadcrumbs', 'type', 'dateRanges', 'ch', 'ot', 'totalCash', 'disbursements', 'net'));
     }
 
     public function projects(Request $request)

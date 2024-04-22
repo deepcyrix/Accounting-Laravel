@@ -76,10 +76,10 @@ class OtherInflow extends Model
     //Custom Event observable
     protected $observables = ['uploaded', 'submitted'];
 
-    protected $casts = [
-        // 'expected_date' => 'datetime',
-        'received_date' => 'datetime',
-    ];
+    // protected $casts = [
+    //     // 'expected_date' => 'datetime',
+    //     'received_date' => 'datetime',
+    // ];
 
     protected $appends = ['formattedExpDate', 'formattedRecDate'];
 
