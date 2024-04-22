@@ -137,7 +137,9 @@ Route::group(['prefix'=>'core', 'middleware'=> ['type:deepend', 'auth', 'verifie
             Route::get('/reports/vendors-xlsx', 'generateVendors')->name('vendors-xlsx');
         });
     Route::post('/customers/import', [CustomerController::class, 'import'])->name('customers.import');
+    Route::post('/customers/export', [CustomerController::class, 'export'])->name('customers.export');
     Route::post('/vendors/import', [VendorController::class, 'import'])->name('vendors.import');
+    Route::post('/vendors/export', [VendorController::class, 'export'])->name('vendors.export');
 
     Route::resource('/signatories', SignatoryController::class)->except(['create', 'show']);
     Route::post('/signatories/batch-delete', [SignatoryController::class, 'batchDelete'])->name('signatories.batchDelete');

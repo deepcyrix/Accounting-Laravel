@@ -44,7 +44,7 @@
               <i class="ti ti-address-book"></i>
             </a>
           </td>
-          <td>{{ $entry->organization->name }}</td>
+          <td>{{ $entry->organization?->name }}</td>
           <td class="text-center">{{ date('M j, Y h:i A', strtotime($entry->created_at)) }}</td>
           <td class="text-center">
             <span class="text-nowrap">
