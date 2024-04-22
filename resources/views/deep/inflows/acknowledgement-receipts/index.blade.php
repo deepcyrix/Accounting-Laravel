@@ -22,7 +22,7 @@
       @endcan
       @canany(['batch-delete acknowledgment-receipts','export acknowledgment-receipts'])
       @include('_partials.drop-actions', [
-        'xlxs' => route('deep.reports.receipts-xlsx')
+        'xlxs' => '#entity-export'
       ])
       @endcanany
       @include('_partials.filter-anchor')
@@ -47,6 +47,7 @@
 @section('modals')
 @include('_partials.modals.batch-delete', ['url' => route('deep.acknowledgement-receipts.batchDelete')])
 @include('_partials.modals.delete', ['entity' => 'Acknowledgement Receipts'])
+@include('_partials.modals.export', ['url' => route(userside(). '.acknowledgement-receipts.export')])
 @endsection
 
 @section('offcanvas')
