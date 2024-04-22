@@ -4,7 +4,10 @@ namespace App\Http\Controllers\Reports;
 
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\OtherInflow;
-use App\Models\Outflows\BudgetAllocation;
+use App\Models\Outflows\CashVoucher;
+use App\Models\Outflows\CheckVoucher;
+use App\Models\Outflows\PettyCashVoucher;
+use App\Models\Outflows\TelexVoucher;
 use App\Models\Outflows\PaymentRequest;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
@@ -43,8 +46,8 @@ class CashflowSummaryController extends Controller
 
         $startDate = date('Y-m-d', strtotime($request->start_date ?? '-6 days'));
         $endDate = date('Y-m-d', strtotime($request->end_date ?? 'now'));
-
         $dateRanges = generateDateRange($startDate, $endDate);
+
         $invoices = Invoice::organizationWide()
             ->with(['histories'])
             ->whereHas('histories', function ($query) use ($dateRanges) {
@@ -57,15 +60,26 @@ class CashflowSummaryController extends Controller
             ->whereIn('received_date', $dateRanges)
             ->get();
 
-        $allocations = BudgetAllocation::organizationWide()
-            ->whereNotNull('approx_date')
-            ->whereIn('approx_date', $dateRanges)
+        $cashVouchers = CashVoucher::organizationWide()
+            ->whereIn('date', $dateRanges)
+            ->whereStatus('approved')
             ->get();
 
-        $paymentRequests = PaymentRequest::organizationWide()
-            ->whereNotNull('req_payment_date')
-            ->whereIn('req_payment_date', $dateRanges)
+        $checkVouchers = CheckVoucher::organizationWide()
+            ->whereIn('date', $dateRanges)
+            ->whereStatus('approved')
             ->get();
+
+        $pettyCashVouchers = PettyCashVoucher::organizationWide()
+            ->whereIn('date', $dateRanges)
+            ->whereStatus('approved')
+            ->get();
+
+        $telexVouchers = TelexVoucher::organizationWide()
+            ->whereIn('date', $dateRanges)
+            ->whereStatus('approved')
+            ->get();
+
         foreach ($dateRanges as $date) {
             $ch[$date] = $invoices->sum(function ($invoice) use ($date) {
                 return $invoice->histories->where('date', $date)->sum('pivot.amount');
@@ -73,9 +87,12 @@ class CashflowSummaryController extends Controller
             $ot[$date] = $otherInflows->where('received_date', $date)->sum('total_expected_amt');
             $totalCash[$date] = $ch[$date] + $ot[$date];
 
-            $ba[$date] = $allocations->where('approx_date', $date)->sum('total_amt');
-            $prf[$date] = $paymentRequests->where('req_payment_date', $date)->sum('total_amt');
-            $disbursements[$date] = $ba[$date] + $prf[$date];
+            $cv[$date] = $cashVouchers->where('date', $date)->sum('total_amt');
+            $chv[$date] = $checkVouchers->where('date', $date)->sum('total_amt');
+            $pcv[$date] = $pettyCashVouchers->where('date', $date)->sum('total_amt');
+            $tv[$date] = $telexVouchers->where('date', $date)->sum('total_amt');
+
+            $disbursements[$date] = $cv[$date] + $chv[$date] + $pcv[$date] + $tv[$date];
             $net[$date] = $totalCash[$date] - $disbursements[$date];
         }
 

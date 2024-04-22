@@ -343,7 +343,11 @@
                 <tr>
                   <th class="text-primary text-start">Actual Disbursements</th>
                   @foreach($dateRanges as $date)
-                    <td>{{ numReport($disbursements[$date]) }}</td>
+                    @if($disbursements[$date] > 0)
+                    <td>({{ numReport($disbursements[$date]) }})</td>
+                    @else
+                    <td>0</td>
+                    @endif
                   @endforeach
                 </tr>
                 </tr>
@@ -355,9 +359,9 @@
                   </th>
                   @foreach($dateRanges as $index => $date)
                     <td class="ar-total fw-bold">
-                      <span class="{{ ($index > 0 && $net[$date] > $net[$dateRanges[$index - 1]]) ? 'text-green' : 'text-pink' }}">
-                        {{ numReport($net[$date]) }}
-                      </span>
+                        <span class="{{ ($index == 0 || ($index > 0 && $net[$date] > $net[$dateRanges[$index - 1]])) ? 'text-green' : 'text-pink' }}">
+                            {{ numReport($net[$date]) }}
+                        </span>
                     </td>
                   @endforeach
                 </tr>
