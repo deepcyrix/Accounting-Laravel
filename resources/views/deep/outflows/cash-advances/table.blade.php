@@ -83,7 +83,7 @@
             {{ date('M d, Y', strtotime($advanceEntry->request_date)) }}
           </td>
           <td>
-            {{ $advanceEntry->paymentRequest->project?->name:'-' }}
+            {{ $advanceEntry->paymentRequest->project?->name ?? '-' }}
           </td>
           <td class="text-center">{{ date('M j, Y h:i A', strtotime($advanceEntry->created_at)) }}</td>
           <td class="text-center">{{ $advanceEntry->creator?->full_name }}</td>
