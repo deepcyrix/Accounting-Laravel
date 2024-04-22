@@ -1,0 +1,29 @@
+<ul class="nav nav-tabs-primary tabs-line" data-bs-toggle="tabs">
+  <li class="nav-item">
+    <a href="{{ route('portal.cashflow-summary') }}" id="tab-summary-id" class="nav-link nav-link-title {{ $type == 'conso'? 'active':'' }}">
+      Consolidated
+    </a>
+  </li>
+  <li class="nav-item">
+    <a href="{{ route('portal.cashflow-projects') }}" id="tab-conso-id" class="nav-link nav-link-title {{ $type == 'projects'? 'active':'' }}">
+      All Projects (As of Date)
+    </a>
+  </li>
+  <li class="nav-item">
+    <a href="{{ route('portal.cashflow-detailed') }}" id="tab-per-bank-id" class="nav-link nav-link-title {{ $type == 'detailed'? 'active':'' }}">
+      Per Project (Detailed)
+    </a>
+  </li>
+</ul>
+
+<div class="tab-content">
+  <div class="tab-pane {{ $type == 'conso'? 'active show':'' }}" id="tab-conso">
+    @include('reports.cashflow-summary.conso')
+  </div>
+  <div class="tab-pane {{ $type == 'projects'? 'active show':'' }}" id="tab-all-proj">
+    @include('reports.cashflow-summary.all-projects')
+  </div>
+  <div class="tab-pane {{ $type == 'detailed'? 'active show':'' }}" id="tab-per-proj">
+    @include('reports.cashflow-summary.per-project')
+  </div>
+</div>
