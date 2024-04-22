@@ -6,7 +6,6 @@ use App\Http\Controllers\Core\CategoryController;
 use App\Http\Controllers\Core\CityController;
 use App\Http\Controllers\Core\ConversionRateController;
 use App\Http\Controllers\Core\CustomerController;
-use App\Http\Controllers\Core\ExcelController;
 use App\Http\Controllers\Core\FeedbackController;
 use App\Http\Controllers\Core\InterfaceController;
 use App\Http\Controllers\Core\MediaController;
@@ -130,12 +129,6 @@ Route::group(['prefix'=>'core', 'middleware'=> ['type:deepend', 'auth', 'verifie
     Route::resource('/projects', ProjectController::class)->except(['create', 'show']);
     Route::post('/projects/batch-delete', [ProjectController::class, 'batchDelete'])->name('projects.batchDelete');
 
-    //Excel Report
-    Route::controller(ExcelController::class)->prefix('reports')
-        ->name('reports.')->group(function () {
-            Route::get('/reports/customers-xlsx', 'generateCustomers')->name('customers-xlsx');
-            Route::get('/reports/vendors-xlsx', 'generateVendors')->name('vendors-xlsx');
-        });
     Route::post('/customers/import', [CustomerController::class, 'import'])->name('customers.import');
     Route::post('/customers/export', [CustomerController::class, 'export'])->name('customers.export');
     Route::post('/vendors/import', [VendorController::class, 'import'])->name('vendors.import');
