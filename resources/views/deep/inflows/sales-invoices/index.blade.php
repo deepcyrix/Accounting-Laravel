@@ -27,7 +27,7 @@
       @endcan
       @canany(['batch-delete invoices','export invoices'])
       @include('_partials.drop-actions', [
-        'xlxs' => route('deep.reports.invoices-xlsx')
+        'xlxs' => '#entity-export'
       ])
       @endcanany
       <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon mx-0"></i>
@@ -53,6 +53,7 @@
 @section('modals')
 @include('_partials.modals.batch-delete', ['url' => route('deep.sales-invoices.batchDelete')])
 @include('_partials.modals.delete', ['entity' => 'Sales Invoice'])
+@include('_partials.modals.export', ['url' => route(userside(). '.sales-invoices.export')])
 @endsection
 
 @section('offcanvas')

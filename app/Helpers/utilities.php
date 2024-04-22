@@ -216,7 +216,7 @@ function listStatuses($model, $entry)
             }
             if (auser()->type == 'deepend') {
                 array_push($statuses, 'Document Reviewed');
-                if ($entry->tax_code_id) {
+                if ($entry?->tax_code_id) {
                     array_push($statuses, 'EWT File Uploaded');
                 }
             }

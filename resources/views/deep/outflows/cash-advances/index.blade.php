@@ -31,7 +31,7 @@
       @include('_particles.ca-multi-new', ['side' => 'deep'])
       @endcan
       @canany(['batch-delete cash-advances','export cash-advances'])
-      @include('_partials.drop-actions', ['xlxs' => route('deep.reports.calf-xlsx')])
+      @include('_partials.drop-actions', ['xlxs' => '#entity-export'])
       @endcanany
       <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon mx-0"></i>
       </a>
@@ -56,6 +56,7 @@
 @section('modals')
 @include('_partials.modals.batch-delete', ['url' => route('deep.cash-advances.batchDelete')])
 @include('_partials.modals.delete', ['entity' => 'Cash Advance'])
+@include('_partials.modals.export', ['url' => route(userside(). '.cash-advances.export')])
 @endsection
 
 @section('offcanvas')
