@@ -90,7 +90,7 @@
             </div>
           </td>
           <td class="ar-total fw-bold">
-            <div class="ar-total-amt text-{{ repColor($sumDisb) }}">{{ numReport($sumCash) }}</div>
+            <div class="ar-total-amt text-{{ repColor($sumDisb) }}">{{ numReport($sumDisb) }}</div>
             <div class="text-primary fs-6">
               100.00%
             </div>
