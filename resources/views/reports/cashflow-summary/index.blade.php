@@ -94,7 +94,7 @@
     startDate: startDate,
     endDate: endDate
   });
-  $('input[name="singular-date"]').daterangepicker({
+  $('input[name="report_date"]').daterangepicker({
     singleDatePicker: true,
     showDropdowns: true,
     minYear: 1901,
