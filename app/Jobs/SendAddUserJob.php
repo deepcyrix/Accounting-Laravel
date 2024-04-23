@@ -16,24 +16,20 @@ use Throwable;
 class SendAddUserJob implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels,IsMonitored;
-    protected $details;
+    protected $object;
     protected $sendmail;
-    protected $organization;
     protected $roles;
-    protected $token;
 
     /**
      * Create a new job instance.
      *
      * @return void
      */
-    public function __construct($sendmail, $details, $organization, $roles, $token)
+    public function __construct($sendmail, $object, $roles)
     {
         $this->sendmail = $sendmail;
-        $this->details = $details;
-        $this->organization = $organization;
+        $this->object = $object;
         $this->roles = $roles;
-        $this->token = $token;
     }
 
     /**
@@ -43,16 +39,10 @@ class SendAddUserJob implements ShouldQueue
      */
     public function handle()
     {
-        Mail::to($this->sendmail)->send(new AddUserToOrganization($this->details, $this->organization, $this->roles, $this->token));
-    }
-
-    /**
-     * Handle a job failure.
-     */
-    public function failed(?Throwable $exception): void
-    {
-        // $user = $this->userId;
-        // Notification::send($user, new FailedImportNotification(null, $this->userId->id));
-        OrganizationInvitation::where('token',$this->token)->first()->delete();
+        Mail::to($this->sendmail)
+            ->send(new AddUserToOrganization(
+                $this->object, 
+                $this->roles
+            ));
     }
 }

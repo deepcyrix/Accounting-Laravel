@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Rules\DecryptAndCheckIfExists;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use stdClass;
 
 class OrgRoleManagementController extends Controller
 {
@@ -170,20 +171,24 @@ class OrgRoleManagementController extends Controller
             $roles->push($find);
         }
 
-        do {
-            $token = Str::random(16);
-        } while (OrganizationInvitation::where('token', $token)->first());
+        $user->organizations()->attach($organization->id);
+        $user->save();
+        foreach ($roles as $roleName) {
+            $role = \App\Models\Role::where('name', $roleName->name)
+                ->whereActiveOrganizationId($organization->id)
+                ->firstOrFail();
+            if ($role) {
+                $user->assignRole($role);
+            }
+        }
+        $object = new stdClass();
+        $object->user = $user;
+        $object->organization = $organization;
 
-        $details = OrganizationInvitation::create([
-            'email' => $user->email,
-            'roles' => implode(', ', $request->roles),
-            'token' => $token,
-        ]);
+        SendAddUserJob::dispatch($user->email, $object, $roles)
+            ->onConnection('redis')->onQueue('emails');
 
-        // dispatch(new SendAddUserJob($user->email, $user, $organization, $roles));
-        SendAddUserJob::dispatch($user->email, $user, $organization, $roles, $details->token)->onConnection('redis')->onQueue('emails');
-
-        session()->flash('success', 'User has been invited!');
+        session()->flash('success', 'User has been added to the organization!');
 
         return redirect()->route('core.organization-roles.index');
     }

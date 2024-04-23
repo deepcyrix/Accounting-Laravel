@@ -12,22 +12,18 @@ use romanzipp\QueueMonitor\Traits\IsMonitored;
 class AddUserToOrganization extends Mailable
 {
     use Queueable, SerializesModels, IsMonitored;
-    public $details;
-    public $organization;
+    public $object;
     public $roles;
-    public $token;
 
     /**
      * Create a new message instance.
      *
      * @return void
      */
-    public function __construct($details, $organization, $roles, $token)
+    public function __construct($object, $roles)
     {
-        $this->details = $details;
-        $this->organization = $organization;
+        $this->object = $object;
         $this->roles = $roles;
-        $this->token = $token;
     }
 
     /**
@@ -38,7 +34,7 @@ class AddUserToOrganization extends Mailable
     public function envelope()
     {
         return new Envelope(
-            subject: "You've been Invited to Join {$this->organization->name}",
+            subject: "You've been invited to Join {$this->object->organization->name}",
         );
     }
 
@@ -52,10 +48,9 @@ class AddUserToOrganization extends Mailable
         return new Content(
             view: 'emails.add-invitation',
             with: [
-                'detatils' => $this->details,
-                'organization' => $this->organization,
-                'roles' => $this->roles,
-                'token' => $this->token
+                'details' => $this->object->user,
+                'organization' => $this->object->organization,
+                'roles' => $this->roles
             ]
         );
     }
