@@ -9,7 +9,6 @@ use App\Jobs\SendInvitationEmail;
 use App\Models\Invitation;
 use App\Models\Module;
 use App\Models\Organization;
-use App\Models\OrganizationInvitation;
 use App\Models\Role;
 use App\Models\User;
 use App\Models\Verb;
@@ -157,8 +156,7 @@ class OrganizationUserController extends Controller
         $validated = $request->validate([
             'user_email' => [
                 'required',
-                'exists:mysql2.users,email',
-                'unique:mysql2.organization_invitations,email'
+                'exists:mysql2.users,email'
             ],
             'roles' => 'required|array|min:1',
         ], [
@@ -213,7 +211,7 @@ class OrganizationUserController extends Controller
 
         $org = Organization::where('code', decrypt($organization))->first();
         $user = auser();
-        $invitation = OrganizationInvitation::where('token', $details)->first();
+        $invitation = Invitation::where('token', $details)->first();
 
         if (!$invitation) {
             abort(404);

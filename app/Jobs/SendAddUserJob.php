@@ -3,7 +3,6 @@
 namespace App\Jobs;
 
 use App\Mail\AddUserToOrganization;
-use App\Models\OrganizationInvitation;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;

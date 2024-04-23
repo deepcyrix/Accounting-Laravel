@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Core;
 use App\Http\Controllers\Controller;
 use App\Jobs\SendAddUserJob;
 use App\Models\Organization;
-use App\Models\OrganizationInvitation;
 use App\Models\Role;
 use App\Models\User;
 use App\Rules\DecryptAndCheckIfExists;
