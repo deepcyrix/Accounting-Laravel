@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Kyslik\ColumnSortable\Sortable;
+use stdClass;
 
 class CashAdvance extends Model
 {
@@ -85,6 +86,34 @@ class CashAdvance extends Model
     public function hasFormFile()
     {
         return $this->attachments()->whereType('ff')->exists();
+    }
+
+    public function currentStatus()
+    {
+        $value = null;
+        switch($this->status){
+            case 'draft':
+                $value = 'Draft';
+                break;
+            case 'submitted':
+                $value = 'For Approval';
+                break;
+            case 'uploaded':
+                $value = 'Pending Liquidation';
+                break;
+            case 'liquidated':
+                $value = 'Liquidated';
+                break;
+            case 'approved':
+                $value = 'Closed';
+                break;
+            default:
+                'None';
+        }
+        $result = new stdClass();
+        $result->name = $value;
+        
+        return $result;
     }
 
     public function getCashAdvanceEntryAttribute()
