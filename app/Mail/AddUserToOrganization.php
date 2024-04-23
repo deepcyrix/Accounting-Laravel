@@ -15,17 +15,19 @@ class AddUserToOrganization extends Mailable
     public $details;
     public $organization;
     public $roles;
+    public $token;
 
     /**
      * Create a new message instance.
      *
      * @return void
      */
-    public function __construct($details, $organization, $roles)
+    public function __construct($details, $organization, $roles, $token)
     {
         $this->details = $details;
         $this->organization = $organization;
         $this->roles = $roles;
+        $this->token = $token;
     }
 
     /**
@@ -53,6 +55,7 @@ class AddUserToOrganization extends Mailable
                 'detatils' => $this->details,
                 'organization' => $this->organization,
                 'roles' => $this->roles,
+                'token' => $this->token
             ]
         );
     }

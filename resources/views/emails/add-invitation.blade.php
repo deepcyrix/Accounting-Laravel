@@ -378,7 +378,7 @@
                                                 </ul>
                                                 
                                                 <p align="center" style="margin-top:20px; margin-bottom: 30px">
-                                                  <a href="{{ route('portal.organization.users.accept',['organization' => encrypt($organization->code), 'roles' => encrypt($roles), 'details' => $details->id]) }}" 
+                                                  <a href="{{ route('portal.organization.users.accept',['organization' => encrypt($organization->code), 'roles' => encrypt($roles), 'details' => $token]) }}" 
                                                     class="email-link-btn">
                                                     Accept Invitation
                                                   </a>

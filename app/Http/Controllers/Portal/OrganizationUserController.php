@@ -9,6 +9,7 @@ use App\Jobs\SendInvitationEmail;
 use App\Models\Invitation;
 use App\Models\Module;
 use App\Models\Organization;
+use App\Models\OrganizationInvitation;
 use App\Models\Role;
 use App\Models\User;
 use App\Models\Verb;
@@ -153,28 +154,46 @@ class OrganizationUserController extends Controller
     public function add(Request $request)
     {
         $validated = $request->validate([
-            'user_id' => [
+            'user_email' => [
                 'required',
-                function ($attribute, $value, $fail) {
-                    $user = User::find(decrypt($value));
-                    if (!$user) {
-                        $fail('User not found');
-                    }
-                },
+                'exists:mysql2.users,email',
+                'unique:mysql2.organization_invitations,email'
             ],
             'roles' => 'required|array|min:1',
+        ], [
+            'user_email.required' => 'Email of the user is required.',
+            'user_email.exists' => 'User does not exists.',
+            'roles.required' => 'At least one role must be selected.',
+            'roles.array' => 'Roles should be an array.',
+            'roles.min' => 'At least one role must be provided.',
         ]);
         $this->authorize('create', User::class);
-        $user = User::with('organizations')->findOrFail(decrypt($request->user_id));
+        $user = User::with('organizations')->where('email',$request->user_email)->firstOrFail();
         $organization = auser()->organization;
+        if ($user->organizations->contains('id', $organization->id)) {
+            session()->flash('info', 'User is already a member of this organization.');
+
+            return redirect()->route('portal.organization.users');
+        }
+        
         $roles = collect([]);
         foreach ($request->roles as $role) {
             $find = Role::select('id', 'name', 'active_organization_id')->findOrFail($role);
             $roles->push($find);
         }
 
+        do {
+            $token = Str::random(16);
+        } while (OrganizationInvitation::where('token', $token)->first());
+
+        $details = OrganizationInvitation::create([
+            'email' => $request->user_email,
+            'roles' => implode(', ', $request->roles),
+            'token' => $token,
+        ]);
+
         // dispatch(new SendAddUserJob($user->email, $user, $organization, $roles));
-        SendAddUserJob::dispatch($user->email, $user, $organization, $roles)->onConnection('redis')->onQueue('emails');
+        SendAddUserJob::dispatch($user->email, $user, $organization, $roles, $details->token)->onConnection('redis')->onQueue('emails');
 
         session()->flash('success', 'User has been invited!');
 
@@ -189,7 +208,12 @@ class OrganizationUserController extends Controller
 
         $org = Organization::where('code', decrypt($organization))->first();
         $user = auser();
-        $decrypted = $details;
+        $invitation = OrganizationInvitation::where('token', $details)->first();
+
+        if (!$invitation) {
+            abort(404);
+        }
+
         //Validation if the user is already part of the organization
         if ($user->organizations->contains('id', $org->id)) {
             session()->flash('info', 'You are already a member of this organization.');
@@ -197,7 +221,7 @@ class OrganizationUserController extends Controller
             return redirect()->route('portal.home');
         }
         //Validation the right auth user accepted the invite
-        if (auser()->id != $decrypted) {
+        if ($user->email != $invitation->email) {
             session()->flash('warning', 'You do not have permission to accept this invitation.');
 
             return redirect()->route('portal.home');
@@ -213,6 +237,7 @@ class OrganizationUserController extends Controller
                 $user->assignRole($role);
             }
         }
+        $invitation->delete();
         session()->flash('success', 'Successfully accepted the invitation!');
 
         return redirect()->route('portal.home');

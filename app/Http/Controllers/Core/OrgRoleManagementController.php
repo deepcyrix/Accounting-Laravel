@@ -5,9 +5,12 @@ namespace App\Http\Controllers\Core;
 use App\Http\Controllers\Controller;
 use App\Jobs\SendAddUserJob;
 use App\Models\Organization;
+use App\Models\OrganizationInvitation;
 use App\Models\Role;
 use App\Models\User;
+use App\Rules\DecryptAndCheckIfExists;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 class OrgRoleManagementController extends Controller
 {
@@ -150,21 +153,11 @@ class OrgRoleManagementController extends Controller
         $validated = $request->validate([
             'organization' => [
                 'required',
-                function ($attribute, $value, $fail) {
-                    $user = Organization::find(decrypt($value));
-                    if (!$user) {
-                        $fail('Organization not found');
-                    }
-                },
+                new DecryptAndCheckIfExists('mysql2.organizations','id','Organization not found.')
             ],
             'user_id' => [
                 'required',
-                function ($attribute, $value, $fail) {
-                    $user = User::find(decrypt($value));
-                    if (!$user) {
-                        $fail('User not found');
-                    }
-                },
+                new DecryptAndCheckIfExists('mysql2.users','id','Organization not found.')
             ],
             'roles' => 'required|array|min:1',
         ]);
@@ -177,8 +170,18 @@ class OrgRoleManagementController extends Controller
             $roles->push($find);
         }
 
+        do {
+            $token = Str::random(16);
+        } while (OrganizationInvitation::where('token', $token)->first());
+
+        $details = OrganizationInvitation::create([
+            'email' => $user->email,
+            'roles' => implode(', ', $request->roles),
+            'token' => $token,
+        ]);
+
         // dispatch(new SendAddUserJob($user->email, $user, $organization, $roles));
-        SendAddUserJob::dispatch($user->email, $user, $organization, $roles)->onConnection('redis')->onQueue('emails');
+        SendAddUserJob::dispatch($user->email, $user, $organization, $roles, $details->token)->onConnection('redis')->onQueue('emails');
 
         session()->flash('success', 'User has been invited!');
 
