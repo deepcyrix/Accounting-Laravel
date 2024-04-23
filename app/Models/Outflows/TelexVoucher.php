@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Kyslik\ColumnSortable\Sortable;
+use stdClass;
 
 class TelexVoucher extends Model
 {
@@ -90,6 +91,31 @@ class TelexVoucher extends Model
     public function payee()
     {
         return $this->belongsTo(Vendor::class, 'payee_id');
+    }
+
+    public function currentStatus()
+    {
+        $value = null;
+        switch($this->status){
+            case 'draft':
+                $value = 'Draft';
+                break;
+            case 'submitted':
+                $value = 'For Approval';
+                break;
+            case 'uploaded':
+                $value = 'Approved';
+                break;
+            case 'approved':
+                $value = 'Closed';
+                break;
+            default:
+                'None';
+        }
+        $result = new stdClass();
+        $result->name = $value;
+        
+        return $result;
     }
 
     public function organization()

@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Kyslik\ColumnSortable\Sortable;
+use stdClass;
 
 class CheckVoucher extends Model
 {
@@ -119,6 +120,31 @@ class CheckVoucher extends Model
     public function getVoucherDetailAttribute()
     {
         return '<' . $this->payee?->entry . '>: ' . monefy($this->total_amt);
+    }
+
+    public function currentStatus()
+    {
+        $value = null;
+        switch($this->status){
+            case 'draft':
+                $value = 'Draft';
+                break;
+            case 'submitted':
+                $value = 'For Approval';
+                break;
+            case 'uploaded':
+                $value = 'Approved';
+                break;
+            case 'approved':
+                $value = 'Closed';
+                break;
+            default:
+                'None';
+        }
+        $result = new stdClass();
+        $result->name = $value;
+        
+        return $result;
     }
 
     public function organization()

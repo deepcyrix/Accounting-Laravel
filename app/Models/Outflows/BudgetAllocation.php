@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Kyslik\ColumnSortable\Sortable;
+use stdClass;
 
 class BudgetAllocation extends Model
 {
@@ -90,6 +91,28 @@ class BudgetAllocation extends Model
     public function getFfUuidAttribute()
     {
         return $this->attachments()->whereType('ff')->first()?->uuid;
+    }
+
+    public function currentStatus()
+    {
+        $value = null;
+        switch($this->status){
+            case 'draft':
+                $value = 'Draft';
+                break;
+            case 'processed':
+                $value = 'Completed';
+                break;
+            case 'active':
+                $value = 'Ongoing';
+                break;
+            default:
+                'None';
+        }
+        $result = new stdClass();
+        $result->name = $value;
+        
+        return $result;
     }
 
     public function creator()
