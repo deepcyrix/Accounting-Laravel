@@ -76,10 +76,10 @@
                         href="#" class="dropdown-item store-record">
                         <i class="ti ti-users-plus me-2"></i>New User
                       </a>
-                      {{-- <a class="dropdown-item" id="avail-record" href="#availableUser" role="button"
+                      <a class="dropdown-item" id="avail-record" href="#availableUser" role="button"
                         data-bs-toggle="modal">
                         <i class="ti ti-user-up me-2"></i>Add to Organization
-                      </a> --}}
+                      </a>
                     </div>
                   </div>
                 </div>
@@ -97,7 +97,7 @@
 
 @section('modals')
   <!-- INVITE EXISTING USER -->
-  {{-- <div class="modal fade scroll-out" id="availableUser" tabindex="-1" role="dialog" aria-labelledby="editUserLabel" aria-hidden="true">
+  <div class="modal fade scroll-out" id="availableUser" tabindex="-1" role="dialog" aria-labelledby="editUserLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-scrollable short modal-dialog-centered">
       <div class="modal-content">
         <div class="modal-header">
@@ -111,20 +111,13 @@
         <div class="scroll-track-visible">
           <div class="row">
             <div class="col-md-12 mb-3">
-              <label id="firstNameLabel" class="form-label required">Available Users</label>
-              <select id="user-select" class="userselect" name="user_id" required>
-                <option value="" selected disabled>Select User..</option>
-                @foreach($availableUsers as $user)
-                  <option value="{{ encrypt($user->id) }}"> 
-                    {{ $user->full_name }} ({{ $user->email }})
-                  </option>
-                @endforeach
-              </select>
+              <label id="firstNameLabel" class="form-label required">Type the complete email of the user</label>
+              <input type="email" name="user_email" class="form-control" required>
               <div class="valid-feedback">
                 Looks good!
               </div>
               <div class="invalid-feedback">
-                Please select user
+                Please enter valid email
               </div>
             </div>
           </div>
@@ -148,12 +141,12 @@
       </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-          <button type="submit" class="btn btn-primary" id="form-submit-btn">Save changes</button>
+          <button type="submit" class="btn btn-primary" id="form-submit-btn">Send Invitation</button>
         </div>
       </form>
       </div>
     </div>
-  </div> --}}
+  </div>
   <!-- INVITE NEW USER -->
   <div class="modal fade scroll-out" id="editUser" tabindex="-1" role="dialog" aria-labelledby="editUserLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-scrollable short modal-dialog-centered">

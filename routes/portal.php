@@ -65,7 +65,7 @@ Route::group(['prefix'=>'portal', 'middleware'=> ['type:clientend',
             Route::post('{user}/deactivate', 'deactivate')->name('deactivate');
 
             Route::post('add', 'add')->name('add');
-            Route::get('accept/{organization}/{roles}{details}', 'accept')->name('accept');
+            Route::get('accept/{organization}/{roles}/{details}', 'accept')->name('accept');
         });
 
         Route::get('/users', [OrganizationUserController::class, 'index'])->name('users');

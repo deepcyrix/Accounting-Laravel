@@ -40,9 +40,20 @@ class DecryptAndCheckIfExists implements Rule
             return false;
         }
         
-        
+        if (strpos($this->table, '.') !== false) {
+            [$connectionName, $tableName] = explode('.', $this->table);
+        } else {
+            // Use the default connection if no connection name is provided
+            $connectionName = config('database.default');
+            $tableName = $this->table;
+        }
+
         // Check if the decrypted value exists in the specified table and column
-        return DB::table($this->table)->where($this->column, $decryptedValue)->exists();
+        // return DB::table($this->table)->where($this->column, $decryptedValue)->exists();
+        return DB::connection($connectionName)
+                ->table($tableName)
+                ->where($this->column, $decryptedValue)
+                ->exists();
     }
 
     /**
