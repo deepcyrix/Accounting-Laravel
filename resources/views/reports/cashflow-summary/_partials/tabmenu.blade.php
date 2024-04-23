@@ -18,12 +18,18 @@
 
 <div class="tab-content">
   <div class="tab-pane {{ $type == 'conso'? 'active show':'' }}" id="tab-conso">
-    @include('reports.cashflow-summary.conso')
+    @if($type == 'conso')
+      @include('reports.cashflow-summary.conso')
+    @endif
   </div>
   <div class="tab-pane {{ $type == 'projects'? 'active show':'' }}" id="tab-all-proj">
-    @include('reports.cashflow-summary.all-projects')
+    @if($type == 'projects')
+      @include('reports.cashflow-summary.all-projects')
+    @endif
   </div>
   <div class="tab-pane {{ $type == 'detailed'? 'active show':'' }}" id="tab-per-proj">
+    @if($type == 'detailed')
     @include('reports.cashflow-summary.per-project')
+    @endif
   </div>
 </div>

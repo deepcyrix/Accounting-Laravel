@@ -62,7 +62,7 @@
 <div class="container-fluid">
   <div class="row">
     <div class="cash-pos-tabs">
-      @include('reports.cashflow-summary._partials.tabmenu', ['type' => $type])
+      @include('reports.cashflow-summary._partials.tabmenu')
     </div>
   </div>
 </div>

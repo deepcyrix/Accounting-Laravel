@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Reports;
 
+use App\Models\Project;
 use App\Models\Banking\BankBalance;
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\OtherInflow;
@@ -116,6 +117,10 @@ class CashflowSummaryController extends Controller
         ];
 
         $type = 'projects';
+        $today = date('Y-m-d');
+
+        $projects = Project::organizationWide()
+            ->get();
         return view('reports.cashflow-summary.index', compact('organization', 'breadcrumbs', 'type'));
     }
 
