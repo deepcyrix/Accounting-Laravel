@@ -1,6 +1,6 @@
-php:
+checking:
   - changed-files:
-    - any-glob-to-any-file: '**/*.php'
+    - any-glob-to-any-file: '**'
 
 workflow:
   - changed-files:
@@ -9,6 +9,14 @@ workflow:
 app:
   - changed-files:
     - any-glob-to-any-file: 'app/**/*.php'
+
+config:
+  - changed-files:
+    - any-glob-to-any-file: 'config/**/*.php'
+
+model:
+  - changed-files:
+    - any-glob-to-any-file: 'app/Models/**/*.php'
 
 javascript:
   - changed-files:

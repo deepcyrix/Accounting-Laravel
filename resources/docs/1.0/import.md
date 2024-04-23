@@ -25,6 +25,18 @@ In every module there is a "Bulk Actions" button that can be found in the upper 
 By default the exported file will be the data of the current month for example
 Month of `July` it will only export the data that is set date `July 01 - July 31` current year.
 
+3. Upon Clicking the Export as xlsx button a popup will appear, Input the your desired name of the file
+then click `Export` Button.
+
+![Export Modal Popup](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1713835365/Maxima/Import/Screenshot_2024-04-23_at_9.20.55_AM_wvzeup.png)
+
+## Process In Background
+After Clicking the `Export` Button in the popup the process of the export will happen in the background
+so you only need to wait for it to process and `Refresh` the page.
+
+The Process Exported file will be available in the `Notification` Bell icon in the upper right, Click the Notification bell icon and click the Download button to retrieve the Exported Datas.
+
+>{info} **NOTE:** If the Notification shows `Export Failed` kindly repeat the process if this still persist to occur kindly reach out for support.
 
 ## Filtered Data
 To select a filtered out date or even a much later date click the Filter button to set a date range
@@ -102,6 +114,17 @@ By following these guidelines and utilizing the provided resources, you can ensu
 
 >{warning} Upon importing the file again if it doesn't have a matching **code** chances of duplication will happen.
 
+
+## Process in Background
+Similar to `Export` after clicking the `Import` button the process of importation will happen in the background so you may still continue on working on other task.
+
+`Refresh` the page as the result of the importation process will show in the Notification Bell icon in the upper right, the result will consist of numbers of Rows **Successfully** imported, **Skipped** and **Failed** Rows imported.
+
+If there is a **Failed** rows imported the Notification of this will include a report of why the row has failed to be imported, Click the download button of the report and the downloaded file will be an `XLSX` format file.
+
+upon opening the downloaded report of the failed rows, the report consist of the values of the data you tried to import and then the message error Column reasoning of why they failed and a column of what row are they positioned in the original imported file.
+
+![Import Failed Report](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1713836710/Maxima/Import/Screenshot_2024-04-23_at_9.44.55_AM_lmnbsz.png)
 
 <!-- <a name="changelog"></a>
 ## Changelog
