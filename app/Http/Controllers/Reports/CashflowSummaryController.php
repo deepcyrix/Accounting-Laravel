@@ -186,7 +186,37 @@ class CashflowSummaryController extends Controller
             ['name' => 'Summary Report for ' . $organization->name],
         ];
 
+        $projects = Project::organizationWide()->get();
         $type = 'detailed';
-        return view('reports.cashflow-summary.index', compact('organization', 'breadcrumbs', 'type'));
+        $project = $request->project ?? $projects[0];
+        $perspective = $request->perspective ?? 'p1';
+        $period = 'daily';
+
+        if($request->period_range) {
+            $periodRange = $request->period_range;
+            $dateRange = explode(' - ', $periodRange);
+
+            if (!$dateRange[1]) {
+                session()->flash('error', 'Invalid date range!' . json_encode($dateRange));
+            } else {
+                $request->merge([
+                    'start_date' => $dateRange[0],
+                    'end_date' => $dateRange[1],
+                ]);
+                $request->validate([
+                    'start_date' => 'required|date_format:m/d/Y|before_or_equal:end_date',
+                    'end_date' => 'required|date_format:m/d/Y|after_or_equal:start_date',
+                ]);
+            }
+        }
+
+        $startDate = date('Y-m-d', strtotime($request->start_date ?? '-6 days'));
+        $endDate = date('Y-m-d', strtotime($request->end_date ?? 'now'));
+        $dateRanges = generateDateRange($startDate, $endDate);
+
+        return view('reports.cashflow-summary.index', compact(
+            'organization', 'breadcrumbs', 'type', 'projects', 'perspective',
+            'period', 'dateRanges'
+        ));
     }
 }

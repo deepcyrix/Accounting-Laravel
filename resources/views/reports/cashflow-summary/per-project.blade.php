@@ -6,10 +6,12 @@
           <span class="subheader">Project:</span>
         </span>
         <select class="sel-project tblr-input-round" name="select-proj">
-          <option value="p1">All Projects</option>
-          <option value="p1" selected>ABC Beach Resort and Waterpark</option>
-          <option value="p2">Cavite-Makati Skyway</option>
-          <option value="p3">Steel Supply Replenishments</option>
+          {{-- <option value="p1">All Projects</option> --}}
+          @foreach($projects as $project)
+            <option value="{{ $project->code }}" {{ $loop->first ? 'selected' : '' }}>
+              {{ $project->name }}
+            </option>
+          @endforeach
         </select>
       </div>
     </div>
@@ -18,7 +20,7 @@
         <span class="input-group-text">
           <span class="subheader">Select View:</span>
         </span>
-        <select class="sel-view tblr-input-round" name="select-view">         
+        <select class="sel-view tblr-input-round" name="select-view">
           <option value="p1">Inflow & Outflow</option>
           <option value="p2">Excluding VAT</option>
         </select>
@@ -43,7 +45,7 @@
         <span class="input-icon-addon">
          <i class="ti ti-calendar"></i>
         </span>
-        <input type="text" name="dates" class="form-control" />
+        <input type="text" name="period_range" class="form-control" />
       </div>
     </div>
     <div class="col-auto ps-2">
@@ -122,37 +124,37 @@
               Net Cash Flow <span class="text-green">Positive </span>/<span class="text-pink"> (Negative)</span>
             </th>
             <td class="ar-total fw-bold">
-              <span class="text-green"> 
+              <span class="text-green">
                 4,000,000
               </span>
             </td>
             <td class="ar-total fw-bold">
-              <span class="text-green"> 
+              <span class="text-green">
                 5,000,000
               </span>
             </td>
             <td class="ar-total fw-bold">
-              <span class="text-green"> 
+              <span class="text-green">
                 7,000,000
               </span>
             </td>
             <td class="ar-total fw-bold">
-              <span class="text-pink"> 
+              <span class="text-pink">
                 2,000,000
               </span>
             </td>
             <td class="ar-total fw-bold">
-              <span class="text-green"> 
+              <span class="text-green">
                 12,000,000
               </span>
             </td>
             <td class="ar-total fw-bold">
-              <span class="text-pink"> 
+              <span class="text-pink">
                 8,000,000
               </span>
             </td>
             <td class="ar-total fw-bold">
-              <span class="text-pink"> 
+              <span class="text-pink">
                 6,000,000
               </span>
             </td>
