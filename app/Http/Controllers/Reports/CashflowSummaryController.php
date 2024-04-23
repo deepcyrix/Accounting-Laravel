@@ -2,13 +2,13 @@
 
 namespace App\Http\Controllers\Reports;
 
+use App\Models\Banking\BankBalance;
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\OtherInflow;
 use App\Models\Outflows\CashVoucher;
 use App\Models\Outflows\CheckVoucher;
 use App\Models\Outflows\PettyCashVoucher;
 use App\Models\Outflows\TelexVoucher;
-use App\Models\Outflows\PaymentRequest;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 
@@ -48,6 +48,11 @@ class CashflowSummaryController extends Controller
         $endDate = date('Y-m-d', strtotime($request->end_date ?? 'now'));
         $dateRanges = generateDateRange($startDate, $endDate);
 
+        $balances = BankBalance::organizationWide()
+            ->wherein('date',  $dateRanges)
+            ->whereStatus('confirmed')
+            ->get();
+
         $invoices = Invoice::organizationWide()
             ->with(['histories'])
             ->whereHas('histories', function ($query) use ($dateRanges) {
@@ -81,6 +86,7 @@ class CashflowSummaryController extends Controller
             ->get();
 
         foreach ($dateRanges as $date) {
+            $beginnings[$date] = $balances->sum('balance');
             $ch[$date] = $invoices->sum(function ($invoice) use ($date) {
                 return $invoice->histories->where('date', $date)->sum('pivot.amount');
             });
@@ -94,9 +100,10 @@ class CashflowSummaryController extends Controller
 
             $disbursements[$date] = $cv[$date] + $chv[$date] + $pcv[$date] + $tv[$date];
             $net[$date] = $totalCash[$date] - $disbursements[$date];
+            $endings[$date] = $beginnings[$date] + $net[$date];
         }
 
-        return view('reports.cashflow-summary.index', compact('organization', 'breadcrumbs', 'type', 'dateRanges', 'ch', 'ot', 'totalCash', 'disbursements', 'net'));
+        return view('reports.cashflow-summary.index', compact('organization', 'breadcrumbs', 'type', 'dateRanges', 'ch', 'ot', 'totalCash', 'disbursements', 'net', 'beginnings', 'endings'));
     }
 
     public function projects(Request $request)

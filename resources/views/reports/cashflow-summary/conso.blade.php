@@ -7,8 +7,9 @@
           <span class="subheader">Select View:</span>
         </span>
         <select class="sel-view tblr-input-round" name="perspective">
+          {{-- 'p2' => 'Excluding VAT', --}}
           @php
-              $perspectives = ['p1' => 'Inflow & Outflow', 'p2' => 'Excluding VAT', 'p3' => 'with Cash Balance Beginning & Ending'];
+              $perspectives = ['p1' => 'Inflow & Outflow', 'p3' => 'with Cash Balance Beginning & Ending'];
               $selected = request()->perspective;
           @endphp
 
@@ -179,70 +180,50 @@
               <thead style="background-color: white">
                 <tr class="text-end">
                   <th class="dtheader"></th>
-                  <th class="dtheader">Apr 10</th>
-                  <th class="dtheader">Apr 11</th>
-                  <th class="dtheader">Apr 12</th>
-                  <th class="dtheader">Apr 13</th>
-                  <th class="dtheader">Apr 14</th>
-                  <th class="dtheader">Apr 15</th>
-                  <th class="dtheader">Apr 16</th>
+                  @foreach($dateRanges as $date)
+                    <th class="dtheader">{{ date('M d', strtotime($date)) }}</th>
+                  @endforeach
                 </tr>
               </thead>
               <tbody class="text-end">
                 <tr class="text-primary fw-500">
                   <th class="text-start">Cash Balance Beginning</i></th>
-                  <td class="text-end">50,000,000</td>
-                  <td class="text-end">54,000,000</td>
-                  <td class="text-end">59,000,000</td>
-                  <td class="text-end">66,000,000</td>
-                  <td class="text-end">68,000,000</td>
-                  <td class="text-end">80,000,000</td>
-                  <td class="text-end">88,000,000</td>
+                  @foreach($dateRanges as $date)
+                    <td>{{ numReport($beginnings[$date]) }}</td>
+                  @endforeach
                 </tr>
                 <tr class="sublabel text-start">
                   <th colspan="8" class="pb-1"><span class="fw-normal text-muted small"><i>Additions to Cash</i></span></th>
                 </tr>
                 <tr>
                   <th class="text-primary text-start fw-normal"> Actual Invoice Collections</th>
-                  <td>5,000,000</td>
-                  <td>8,000,000 </td>
-                  <td>6,000,000</td>
-                  <td>7,000,000</td>
-                  <td>9,000,000</td>
-                  <td>10,000,000</td>
-                  <td>8,000,000</td>
+                  @foreach($dateRanges as $date)
+                    <td>{{ numReport($ch[$date]) }}</td>
+                  @endforeach
                 </tr>
                 <tr>
                   <th class="text-primary text-start fw-normal">Actual Other Inflows</th>
-                  <td>3,000,000</td>
-                  <td>2,000,000</td>
-                  <td>4,000,000</td>
-                  <td>1,000,000</td>
-                  <td>5,000,000</td>
-                  <td>3,000,000</td>
-                  <td>2,000,000</td>
+                  @foreach($dateRanges as $date)
+                    <td>{{ numReport($ot[$date]) }}</td>
+                  @endforeach
                 </tr>
                 <tr class="sub-total-print" style="border-top: 2px solid #8cb3cc;">
                   <th class="text-primary text-start">Actual Cash Inflows</th>
-                  <td>8,000,000</td>
-                  <td>10,000,000</td>
-                  <td>10,000,000</td>
-                  <td>8,000,000</td>
-                  <td>14,000,000</td>
-                  <td>13,000,000</td>
-                  <td>10,000,000</td>
+                  @foreach($dateRanges as $date)
+                    <td>{{ numReport($totalCash[$date]) }}</td>
+                  @endforeach
                 <tr class="sublabel text-start">
                   <th colspan="12" class="pb-1"><span class="fw-normal text-muted small pb-0"><i>Less</i></span></th>
                 </tr>
                 <tr>
                   <th class="text-primary text-start">Actual Disbursements</th>
-                  <td>(4,000,000)</td>
-                  <td>(5,000,000)</td>
-                  <td>(3,000,000)</td>
-                  <td>(6,000,000)</td>
-                  <td>(2,000,000)</td>
-                  <td>(5,000,000)</td>
-                  <td>(4,000,000)</td>
+                  @foreach($dateRanges as $date)
+                    @if($disbursements[$date] > 0)
+                    <td>({{ numReport($disbursements[$date]) }})</td>
+                    @else
+                    <td>0</td>
+                    @endif
+                  @endforeach
                 </tr>
                 </tr>
               </tbody>
@@ -251,53 +232,27 @@
                   <th class="subheader fs-5 text-start">
                     Net Cash Flow <span class="text-green">Increase </span>/<span class="text-pink"> (Decrease)</span>
                   </th>
-                  <td class="grand-total-line fw-bold">
-                    <span class="text-green">
-                      4,000,000
-                    </span>
-                  </td>
-                  <td class="grand-total-line fw-bold">
-                    <span class="text-green">
-                      5,000,000
-                    </span>
-                  </td>
-                  <td class="grand-total-line fw-bold">
-                    <span class="text-green">
-                      7,000,000
-                    </span>
-                  </td>
-                  <td class="grand-total-line fw-bold">
-                    <span class="text-pink">
-                      2,000,000
-                    </span>
-                  </td>
-                  <td class="grand-total-line fw-bold">
-                    <span class="text-green">
-                      12,000,000
-                    </span>
-                  </td>
-                  <td class="grand-total-line fw-bold">
-                    <span class="text-pink">
-                      8,000,000
-                    </span>
-                  </td>
-                  <td class="grand-total-line fw-bold">
-                    <span class="text-pink">
-                      6,000,000
-                    </span>
-                  </td>
+                  @foreach($dateRanges as $index => $date)
+                    <td class="ar-total fw-bold">
+                        @if($net[$date] > 0)
+                          <span class="{{ ($index == 0 || ($index > 0 && $net[$date] > $net[$dateRanges[$index - 1]])) ? 'text-green' : 'text-pink' }}">
+                              {{ numReport($net[$date]) }}
+                          </span>
+                        @else
+                          <span class="text-yellow">
+                            {{ numReport($net[$date]) }}
+                        </span>
+                        @endif
+                    </td>
+                  @endforeach
                 </tr>
               </tbody>
               <tfoot>
                 <tr class="text-primary fw-500">
                   <th class="text-start">Cash Balance Ending</i></th>
-                  <td class="text-end">54,000,000</td>
-                  <td class="text-end">59,000,000</td>
-                  <td class="text-end">66,000,000</td>
-                  <td class="text-end">68,000,000</td>
-                  <td class="text-end">80,000,000</td>
-                  <td class="text-end">88,000,000</td>
-                  <td class="text-end">94,000,000</td>
+                  @foreach($dateRanges as $date)
+                    <td class="text-end">{{ numReport($endings[$date]) }}</td>
+                  @endforeach
                 </tr>
               </tfoot>
             </table>
@@ -359,9 +314,15 @@
                   </th>
                   @foreach($dateRanges as $index => $date)
                     <td class="ar-total fw-bold">
-                        <span class="{{ ($index == 0 || ($index > 0 && $net[$date] > $net[$dateRanges[$index - 1]])) ? 'text-green' : 'text-pink' }}">
+                        @if($net[$date] > 0)
+                          <span class="{{ ($index == 0 || ($index > 0 && $net[$date] > $net[$dateRanges[$index - 1]])) ? 'text-green' : 'text-pink' }}">
+                              {{ numReport($net[$date]) }}
+                          </span>
+                        @else
+                          <span class="text-yellow">
                             {{ numReport($net[$date]) }}
                         </span>
+                        @endif
                     </td>
                   @endforeach
                 </tr>
