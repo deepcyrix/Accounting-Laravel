@@ -200,7 +200,7 @@
         markAsText.text('Mark as unread');
         notification.removeClass('unread').addClass('read');
       } else if  (notification.hasClass('read')) {
-        statusDotSection.append('<span class="status-dot status-dot-animated {{ $bgColor }} d-block"></span>');
+        statusDotSection.append('<span class="status-dot status-dot-animated ' + $bgColor + ' d-block"></span>');
         statusDotSection.removeClass('pe-3');
         heading.removeClass('text-muted fw-500').addClass('text-primary fw-bold');
         notifBody.removeClass('text-muted');
