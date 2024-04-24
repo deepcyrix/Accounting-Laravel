@@ -21,8 +21,9 @@
           <span class="subheader">Select View:</span>
         </span>
         <select class="sel-view tblr-input-round" name="perspective">
+          {{-- , 'p2' => 'Excluding VAT' --}}
           @php
-              $perspectives = ['p1' => 'Inflow & Outflow', 'p2' => 'Excluding VAT'];
+              $perspectives = ['p1' => 'Inflow & Outflow'];
               $selected = request()->perspective;
           @endphp
 
@@ -117,16 +118,22 @@
               Net Cash Flow <span class="text-green">Positive </span>/<span class="text-pink"> (Negative)</span>
             </th>
             @foreach($dateRanges as $index => $date)
+              @php
+                  $currentNet = $net[$date];
+                  $previousNet = $index > 0 ? $net[$dateRanges[$index - 1]] : null;
+                  $isPositive = $currentNet > 0;
+                  $isIncrease = $index == 0 || ($index > 0 && $currentNet > $previousNet);
+                  $textClass = $isPositive ? ($isIncrease ? 'text-green' : 'text-pink') : 'text-yellow';
+              @endphp
+
               <td class="ar-total fw-bold">
-                  @if($net[$date] > 0)
-                    <span class="{{ ($index == 0 || ($index > 0 && $net[$date] > $net[$dateRanges[$index - 1]])) ? 'text-green' : 'text-pink' }}">
-                        {{ numReport($net[$date]) }}
-                    </span>
+                <span class="{{ $textClass }}">
+                  @if($isPositive)
+                    {{ $isIncrease ? numReport($currentNet) : '(' . numReport($currentNet) . ')' }}
                   @else
-                    <span class="text-yellow">
-                      {{ numReport($net[$date]) }}
-                  </span>
+                    {{ numReport($currentNet) }}
                   @endif
+                </span>
               </td>
             @endforeach
           </tr>
