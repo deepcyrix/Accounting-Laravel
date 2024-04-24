@@ -155,7 +155,7 @@
           </tr>
         </thead>
         <tbody>
-          @foreach($invoices as $invoice)
+          @forelse($invoices as $invoice)
             @forelse($invoice->histories as $coll)
               <tr>
                 <td>{{ $invoice->customer?->entry }}</td>
@@ -170,12 +170,16 @@
                 <td colspan="6" class="no-entries-print text-muted text-center">No entries to show</td>
               </tr>
             @endforelse
-          @endforeach
+          @empty
+            <tr>
+              <td colspan="6" class="no-entries-print text-muted text-center">No entries to show</td>
+            </tr>
+          @endforelse
         </tbody>
         <tfoot class="ar-totals-footer text-end">
           <tr>
             <td colspan="5" class="subheader fs-5 text-end"><span class="pe-4">Total </span></td>
-            <td colspan="2" class="ar-total fw-bold">{{ numReport($invoice->histories?->sum('amount')) }}</td>
+            <td colspan="2" class="ar-total fw-bold">{{ numReport(array_sum($ch)) }}</td>
           </tr>
         </tfoot>
       </table>
@@ -261,7 +265,11 @@
           @forelse($otherInflows as $inflow)
           <tr>
             <td>{{ $inflow->customer?->entry }}</td>
-            <td>{{ $inflow->code }}</td>
+            <td>
+              @foreach($inflow->items as $item)
+              {{ $item->inflow_item }}
+              @endforeach
+            </td>
             <td>{{ $inflow->description }}</td>
             <td>{{ date('M d, Y', strtotime($inflow->received_date)) }}</td>
             <td class="text-end">{{ numReport($inflow->total_expected_amt) }}</td>
