@@ -23,7 +23,7 @@
         Import
       </a>
       @include('_partials.drop-actions', [
-        'xlxs' => route('core.reports.customers-xlsx')
+        'xlxs' => '#entity-export'
       ])
     </div>
   </div>
@@ -149,6 +149,7 @@
 @section('modals')
 @include('_partials.modals.batch-delete', ['url' => route('core.customers.batchDelete')])
 @include('_partials.modals.delete', ['entity' => 'Customer'])
+@include('_partials.modals.export', ['url' => route('core.customers.export')])
 
 <div class="modal modal-blur fade" id="entity-import" tabindex="-1" role="dialog" aria-hidden="true">
   <div class="modal-dialog modal-sm modal-dialog-centered" role="document">

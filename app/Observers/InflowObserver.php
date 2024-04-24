@@ -60,6 +60,19 @@ class InflowObserver
     }
 
     /**
+     * Handle the model "uploaded" event.
+     * This is a custom event set in model.
+     *
+     * @param $model
+     * @return void
+     */
+    public function received(Model $model)
+    {
+        tracelog($model, 'received');
+        Notification::send($model->creator, new StatusChangedNotification($model));
+    }
+
+    /**
      * Handle the model "submitted" event.
      * This is a custom event set in model.
      *

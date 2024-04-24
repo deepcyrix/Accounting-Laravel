@@ -17,6 +17,7 @@ Route::group(['prefix'=>'deep/banking', 'middleware'=> ['type:deepend',
         Route::get('{id}/balance/{day}', 'fetchDateBalance')->name('fetchDateBalance');
         Route::get('{id}/statement/{day}', 'fetchStatement')->name('fetchStatement');
         Route::patch('{id}/toggle', 'toggleActive')->name('toggleActive');
+        Route::post('export','export')->name('export');
     });
     Route::resource('bank-accounts', BankAccountController::class)->except(['create', 'show']);
 
@@ -40,6 +41,7 @@ Route::group(['prefix'=>'deep/banking', 'middleware'=> ['type:deepend',
         Route::post('upload/{id}', 'uploadStatement')->name('uploadStatement');
         Route::post('upload/fetch/statement', 'fetchBankStatement')->name('fetchBankStatement');
         Route::post('batch-delete', 'batchDelete')->name('batchDelete');
+        Route::post('export','export')->name('export');
     });
 
     Route::resource('bank-transactions', BankTransactionController::class)->except(['index', 'create']);

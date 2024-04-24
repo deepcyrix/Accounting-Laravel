@@ -74,14 +74,9 @@ class OtherInflow extends Model
     protected $table = 'other_inflows';
 
     //Custom Event observable
-    protected $observables = ['uploaded', 'submitted'];
+    protected $observables = ['uploaded', 'submitted','received'];
 
-    // protected $casts = [
-    //     // 'expected_date' => 'datetime',
-    //     'received_date' => 'datetime',
-    // ];
-
-    protected $appends = ['formattedExpDate', 'formattedRecDate'];
+    protected $appends = ['formattedExpDate', 'formattedRecDate','formattedReceivedDate'];
 
     public function getFormattedExpDateAttribute()
     {
@@ -96,6 +91,11 @@ class OtherInflow extends Model
     public function getFormattedRecDateAttribute()
     {
         return date('Y-m-d', strtotime($this->received_date));
+    }
+
+    public function getFormattedReceivedDateAttribute($value)
+    {
+        return $this->received_date ? date('F, d Y', strtotime($this->received_date)) : null;
     }
 
     public function getTotalAttribute()
@@ -162,6 +162,11 @@ class OtherInflow extends Model
     public function uploaded()
     {
         $this->fireModelEvent('uploaded');
+    }
+
+    public function received()
+    {
+        $this->fireModelEvent('received');
     }
 
     public function submitted()

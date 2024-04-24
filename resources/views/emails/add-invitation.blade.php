@@ -370,19 +370,21 @@
                                             <tr>
                                                 <td class="col msg-2" align="left">
                                                 <h3>Dear {{ $details->first_name }},</h3>
-                                                <p>You've been invited to join the organization <strong>{{ $organization->name }}</strong> with the following role(s):</p>
+                                                <p>You're now part of <strong>{{ $organization->name }}</strong>! with the following role(s):</p>
+                                                {{-- <p>You've been added to join the organization <strong>{{ $organization->name }}</strong> with the following role(s):</p> --}}
                                                 <ul>
                                                   @foreach ($roles as $role)
                                                       <li>{{ $role->name }}</li>
                                                   @endforeach
                                                 </ul>
+                                                <p>Let us know if you have any questions</p>
                                                 
-                                                <p align="center" style="margin-top:20px; margin-bottom: 30px">
-                                                  <a href="{{ route('portal.organization.users.accept',['organization' => encrypt($organization->code), 'roles' => encrypt($roles), 'details' => $details->id]) }}" 
+                                                {{-- <p align="center" style="margin-top:20px; margin-bottom: 30px">
+                                                  <a href="{{ route('portal.organization.users.accept',['organization' => encrypt($organization->code), 'roles' => encrypt($roles), 'details' => $token]) }}" 
                                                     class="email-link-btn">
                                                     Accept Invitation
                                                   </a>
-                                                </p>
+                                                </p> --}}
             
                                                 <p>Best regards, <br />
                                                 <b>DeepOffice Team</b></p>

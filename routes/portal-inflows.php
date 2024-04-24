@@ -177,6 +177,7 @@ Route::group(['prefix'=>'portal/inflows', 'middleware'=> ['web', 'type:clientend
         //Process
         Route::post('/{cipher}/submit', 'submit')->name('submit');
         Route::post('/{cipher}/upload', 'upload')->name('upload');
+        Route::post('/{cipher}/mark-as-received', 'received')->name('received');
         // Route::get('/{cipher}/edit', 'edit')->name('edit');
     });
     Route::resource('other-inflows', OtherInflowController::class)->except(['edit', 'create']);

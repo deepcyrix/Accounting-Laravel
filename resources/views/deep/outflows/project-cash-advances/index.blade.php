@@ -18,7 +18,7 @@
       @include('_particles.pca-multi-new', ['side' => 'deep'])
       @endcan
       @canany(['batch-delete project-cash-advances','export project-cash-advances'])
-      @include('_partials.drop-actions', ['xlxs' => route('deep.reports.pca-xlsx')])
+      @include('_partials.drop-actions', ['xlxs' => '#entity-export'])
       @endcanany
       <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon mx-0"></i>
       </a>
@@ -43,6 +43,7 @@
 @section('modals')
 @include('_partials.modals.batch-delete', ['url' => route('deep.project-cash-advances.batchDelete')])
 @include('_partials.modals.delete', ['entity' => 'Project Cash Advance'])
+@include('_partials.modals.export', ['url' => route(userside(). '.project-cash-advances.export')])
 @endsection
 
 @section('offcanvas')

@@ -166,7 +166,7 @@
                         <tr>
                           <td>
                             <label class="form-label mb-4">Received date: </label>
-                            <strong>{{ $ot->received_date }}</strong>
+                            <strong>{{ $ot->formattedReceivedDate }}</strong>
                           </td>
                         </tr>
                       </table>
@@ -194,6 +194,11 @@
         @if($ot->status == 'active')
           @include('_partials.forms.file-upload', [
             'url' => route('portal.other-inflows.upload',encrypt($ot->code)),
+            'entity' => 'Other Inflow'
+          ])
+        @elseif ($ot->status == 'received' && $ot->received_date == null)
+          @include('_partials.forms.mark-as-received', [
+            'url' => route('portal.other-inflows.received',encrypt($ot->code)),
             'entity' => 'Other Inflow'
           ])
         @endif

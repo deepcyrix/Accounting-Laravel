@@ -67,7 +67,11 @@ th:nth-child(1),
                 <span class="badge badge-outline text-yellow text-capitalize fw-normal fs-6">Ongoing</span>
                 @break
               @case('received')
-                <span class="badge badge-outline text-teal text-capitalize fw-normal fs-6">Completed</span>
+                  @if($item->received_date)
+                  <span class="badge badge-outline text-teal text-capitalize fw-normal fs-6">Completed</span>
+                  @else
+                  <span class="badge badge-outline text-info text-capitalize fw-normal fs-6">Uploaded</span>
+                  @endif
                 @break
               @default
                 <span class="badge badge-outline text-info text-capitalize fw-normal fs-6">None</span>
