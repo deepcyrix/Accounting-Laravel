@@ -224,7 +224,7 @@ class CashflowSummaryController extends Controller
             ->get();
 
         $paymentRequests = $project->paymentRequests()
-            ->whereIn('request_date', $dateRanges)
+            ->whereIn('req_payment_date', $dateRanges)
             ->get();
 
         foreach ($paymentRequests as $key => $paymentRequest) {
@@ -240,9 +240,11 @@ class CashflowSummaryController extends Controller
             $ot[$date] = $otherInflows->where('received_date', $date)->sum('total_expected_amt');
             $totalCash[$date] = $ch[$date] + $ot[$date];
 
-            $disbursements[$date] = $paymentRequests->sum('total_amt');
+            $disbursements[$date] = $paymentRequests->where('req_payment_date', $date)->sum('total_amt');
             $net[$date] = $totalCash[$date] - $disbursements[$date];
         }
+
+        // dd($ch);
 
         return view('reports.cashflow-summary.index', compact(
             'organization',

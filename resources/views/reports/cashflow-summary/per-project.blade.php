@@ -119,17 +119,17 @@
             </th>
             @foreach($dateRanges as $index => $date)
               @php
-                  $currentNet = $net[$date];
-                  $previousNet = $index > 0 ? $net[$dateRanges[$index - 1]] : null;
-                  $isPositive = $currentNet > 0;
-                  $isIncrease = $index == 0 || ($index > 0 && $currentNet > $previousNet);
-                  $textClass = $isPositive ? ($isIncrease ? 'text-green' : 'text-pink') : 'text-yellow';
+                $currentNet = $net[$date];
+                $previousNet = $index > 0 ? $net[$dateRanges[$index - 1]] : null;
+                $isPositive = $currentNet > 0;
+                $isIncrease = $index == 0 || ($index > 0 && $currentNet > $previousNet);
+                $textClass = $isPositive ? ($isPositive ? 'text-green' : 'text-pink') : 'text-yellow';
               @endphp
 
               <td class="ar-total fw-bold">
                 <span class="{{ $textClass }}">
                   @if($isPositive)
-                    {{ $isIncrease ? numReport($currentNet) : '(' . numReport($currentNet) . ')' }}
+                    {{ $isPositive ? numReport($currentNet) : '(' . numReport($currentNet) . ')' }}
                   @else
                     {{ numReport($currentNet) }}
                   @endif
@@ -166,7 +166,18 @@
             @forelse($invoice->histories as $coll)
               <tr>
                 <td>{{ $invoice->customer?->entry }}</td>
-                <td>{{ $invoice->code }}</td>
+                <td>
+                  @php
+                    $invlink = 'portal.sales-invoices.show';
+                    if($invoice->category == 'service'){
+                      $invlink = 'portal.service-invoices.show';
+                    }
+                    if($invoice->category == 'progress-billing'){
+                      $invlink = 'portal.progress-billing-invoices.show';
+                    }
+                  @endphp
+                  <a class="show-record" href="{{ route($invlink,encrypt($invoice->code)) }}">{{ $invoice->code }}</a>
+                </td>
                 <td>{{ $invoice->invoiceItems()->first()?->description }}</td>
                 <td>{{ ucfirst($invoice->category) }}</td>
                 <td>{{ date('M d, Y', strtotime($coll->date)) }}</td>
@@ -319,7 +330,7 @@
           <tr>
             <td>{{ $prf->payee?->entry }}</td>
             <td>{{ $prf->code }}</td>
-            <td>{{ $pr->purpose }}</td>
+            <td>{{ $prf->purpose }}</td>
             <td>{{ date('M d, Y', strtotime($prf->req_payment_date)) }}</td>
             <td class="text-end">{{ numReport($prf->total_amt) }}</td>
           </tr>
@@ -332,7 +343,7 @@
         <tfoot class="ar-totals-footer text-end">
           <tr>
             <td colspan="4" class="subheader fs-5 text-end"><span class="pe-4">Total </span></td>
-            <td colspan="2" class="ar-total fw-bold ms-auto">{{ $paymentRequests->sum('total_amt') }}</td>
+            <td colspan="2" class="ar-total fw-bold ms-auto">{{ numReport($paymentRequests->sum('total_amt')) }}</td>
           </tr>
         </tfoot>
       </table>

@@ -329,21 +329,21 @@
               <tfoot class="ar-totals-footer text-end">
                 <tr>
                   <th class="subheader fs-5 text-start">
-                    Net Cash Flow <span class="text-green">Increase </span>/<span class="text-pink"> (Decrease)</span>
+                    Net Cash Flow <span class="text-green">Increase </span>/<span class="text-pink"> Decrease</span>
                   </th>
                   @foreach($dateRanges as $index => $date)
                     @php
-                        $currentNet = $net[$date];
-                        $previousNet = $index > 0 ? $net[$dateRanges[$index - 1]] : null;
-                        $isPositive = $currentNet > 0;
-                        $isIncrease = $index == 0 || ($index > 0 && $currentNet > $previousNet);
-                        $textClass = $isPositive ? ($isIncrease ? 'text-green' : 'text-pink') : 'text-yellow';
+                      $currentNet = $net[$date];
+                      $previousNet = $index > 0 ? $net[$dateRanges[$index - 1]] : null;
+                      $isPositive = $currentNet > 0;
+                      $isIncrease = $index == 0 || ($index > 0 && $currentNet > $previousNet) || ($index > 0 && $currentNet == $previousNet);
+                      $textClass = $isPositive ? ($isIncrease ? 'text-green' : 'text-pink') : 'text-yellow';
                     @endphp
 
                     <td class="ar-total fw-bold">
                       <span class="{{ $textClass }}">
                         @if($isPositive)
-                          {{ $isIncrease ? numReport($currentNet) : '(' . numReport($currentNet) . ')' }}
+                          {{ $isPositive ? numReport($currentNet) : '(' . numReport($currentNet) . ')' }}
                         @else
                           {{ numReport($currentNet) }}
                         @endif
