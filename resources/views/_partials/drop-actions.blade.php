@@ -10,7 +10,7 @@
       <i class="ti ti-fingerprint me-2"></i> Approve Selected
     </a> --}}
     @if (isset($xlxs))
-      <a class="dropdown-item" href="{{ $xlxs?? '#' }}">
+      <a data-bs-toggle="modal" data-bs-target="{{ $xlxs?? '#' }}" class="dropdown-item">
         <i class="ti ti-file-export me-2"></i> Export as xlxs
       </a>
     @endif

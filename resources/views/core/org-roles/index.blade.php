@@ -123,7 +123,7 @@
             <select id="user-select" class="userselect" name="user_id" required>
               <option value="" selected disabled>Select User..</option>
               {{-- @foreach($availableUsers as $user)
-                <option value="{{ encrypt($user->id) }}"> 
+                <option value="{{ encrypt($user->id) }}">
                   {{ $user->full_name }} ({{ $user->email }})
                 </option>
               @endforeach --}}

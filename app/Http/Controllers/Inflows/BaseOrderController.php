@@ -2,10 +2,13 @@
 
 namespace App\Http\Controllers\Inflows;
 
+use App\Exports\Inflows\OrderExport;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\BulkActionsRequest;
+use App\Http\Requests\Core\ExportRequest;
 use App\Http\Requests\Orders\SalesOrderStoreRequest;
 use App\Http\Requests\Orders\SalesOrderUpdateRequest;
+use App\Jobs\ProcessExport;
 use App\Models\Activity;
 use App\Models\Customer;
 use App\Models\DefaultSignatory;
@@ -19,6 +22,7 @@ use App\Models\StatusFlag;
 use App\Notifications\StatusChangedNotification;
 use App\Policies\JobOrderPolicy;
 use App\Policies\SalesOrderPolicy;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
@@ -704,5 +708,28 @@ class BaseOrderController extends Controller
         $item->delete();
 
         return response()->json('success');
+    }
+
+    public function export(ExportRequest $request)
+    {
+        // $this->authorize('export', $this->getCategoryPolicy());
+        $organization = auser()->organization;
+
+        if (session('startdate') && session('enddate')) {
+            $startdate = session('startdate');
+            $enddate = session('enddate');
+        } else {
+            $startdate = Carbon::now()->startOfMonth()->toDateString();
+            $enddate = Carbon::now()->endOfMonth()->toDateString();
+        }
+        $category = $this->getCategory();
+
+        ProcessExport::dispatch(new OrderExport($organization->id, $startdate, $enddate, $this->getCategory()), $request->file_name, auth()->user(), 'local_public')
+            ->onConnection('redis')
+            ->onQueue('export');
+
+        return redirect()
+                ->route($this->getReturnPath('index'))
+                ->withInfo('Your Export has begun and will processed in background.');
     }
 }

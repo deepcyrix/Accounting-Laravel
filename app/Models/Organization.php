@@ -81,6 +81,16 @@ class Organization extends Model
         return $this->hasMany(self::class, 'parent_id');
     }
 
+    public function orders()
+    {
+        return $this->hasMany(Inflows\SalesOrder::class);
+    }
+
+    public function invoices()
+    {
+        return $this->hasMany(Inflows\Invoice::class);
+    }
+
     public function customers()
     {
         return $this->hasMany(Customer::class);

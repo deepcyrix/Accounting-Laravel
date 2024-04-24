@@ -23,7 +23,7 @@
       </a> --}}
       @endcan
       @canany(['batch-delete other-inflows','export other-inflows'])
-      @include('_partials.drop-actions', ['xlxs' => route('portal.reports.others-xlsx')])
+      @include('_partials.drop-actions', ['xlxs' => '#entity-export'])
       @endcanany
       <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon mx-0"></i>
       </a>
@@ -48,6 +48,7 @@
 @section('modals')
 @include('_partials.modals.batch-delete', ['url' => route('deep.other-inflows.batchDelete')])
 @include('_partials.modals.delete', ['entity' => 'Other Inflow'])
+@include('_partials.modals.export', ['url' => route(userside(). '.other-inflows.export')])
 @endsection
 
 @section('offcanvas')

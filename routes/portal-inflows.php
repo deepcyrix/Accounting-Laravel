@@ -40,6 +40,7 @@ Route::group(['prefix'=>'portal/inflows', 'middleware'=> ['web', 'type:clientend
             Route::post('batch-force-delete', 'batchForceDelete')->name('batchForceDelete');
             Route::post('batch-restore', 'batchRestore')->name('batchRestore');
             Route::post('/import', 'import')->name('import');
+            Route::post('export','export')->name('export');
         });
     Route::resource('sales-orders', SalesOrderController::class);
 
@@ -56,6 +57,7 @@ Route::group(['prefix'=>'portal/inflows', 'middleware'=> ['web', 'type:clientend
             Route::delete('force-delete/{id}', 'forceDelete')->name('forceDelete');
             Route::post('batch-force-delete', 'batchForceDelete')->name('batchForceDelete');
             Route::post('batch-restore', 'batchRestore')->name('batchRestore');
+            Route::post('export','export')->name('export');
         });
     Route::resource('job-orders', JobOrderController::class);
 
@@ -69,6 +71,7 @@ Route::group(['prefix'=>'portal/inflows', 'middleware'=> ['web', 'type:clientend
             Route::delete('force-delete/{id}', 'forceDelete')->name('forceDelete');
             Route::post('batch-force-delete', 'batchForceDelete')->name('batchForceDelete');
             Route::post('batch-restore', 'batchRestore')->name('batchRestore');
+            Route::post('export','export')->name('export');
 
             //Process
             Route::post('/{cipher}/submit', [SalesInvoiceController::class, 'submit'])->name('submit');
@@ -93,6 +96,7 @@ Route::group(['prefix'=>'portal/inflows', 'middleware'=> ['web', 'type:clientend
         Route::delete('force-delete/{id}', 'forceDelete')->name('forceDelete');
         Route::post('batch-force-delete', 'batchForceDelete')->name('batchForceDelete');
         Route::post('batch-restore', 'batchRestore')->name('batchRestore');
+        Route::post('export','export')->name('export');
 
         //Process
         Route::post('/{cipher}/submit', 'submit')->name('submit');
@@ -116,6 +120,7 @@ Route::group(['prefix'=>'portal/inflows', 'middleware'=> ['web', 'type:clientend
             Route::delete('force-delete/{id}', 'forceDelete')->name('forceDelete');
             Route::post('batch-force-delete', 'batchForceDelete')->name('batchForceDelete');
             Route::post('batch-restore', 'batchRestore')->name('batchRestore');
+            Route::post('export','export')->name('export');
 
             //Process
             Route::post('/{cipher}/submit', 'submit')->name('submit');
@@ -142,6 +147,7 @@ Route::group(['prefix'=>'portal/inflows', 'middleware'=> ['web', 'type:clientend
         Route::delete('force-delete/{id}', 'forceDelete')->name('forceDelete');
         Route::post('batch-force-delete', 'batchForceDelete')->name('batchForceDelete');
         Route::post('batch-restore', 'batchRestore')->name('batchRestore');
+        Route::post('export','export')->name('export');
 
         //Process
         Route::post('/{cipher}/submit', 'submit')->name('submit');
@@ -166,10 +172,12 @@ Route::group(['prefix'=>'portal/inflows', 'middleware'=> ['web', 'type:clientend
         Route::delete('force-delete/{id}', 'forceDelete')->name('forceDelete');
         Route::post('batch-force-delete', 'batchForceDelete')->name('batchForceDelete');
         Route::post('batch-restore', 'batchRestore')->name('batchRestore');
+        Route::post('export','export')->name('export');
 
         //Process
         Route::post('/{cipher}/submit', 'submit')->name('submit');
         Route::post('/{cipher}/upload', 'upload')->name('upload');
+        Route::post('/{cipher}/mark-as-received', 'received')->name('received');
         // Route::get('/{cipher}/edit', 'edit')->name('edit');
     });
     Route::resource('other-inflows', OtherInflowController::class)->except(['edit', 'create']);

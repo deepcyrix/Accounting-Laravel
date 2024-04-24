@@ -4,6 +4,7 @@ namespace App\Models\Inflows;
 
 use App\Models\Money;
 use App\Models\Project;
+use App\Models\Scopes\OrganizationTrait;
 use App\Models\Scopes\Searchable;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -15,6 +16,7 @@ class ServiceItem extends Model
     use HasFactory;
     use Searchable;
     use Sortable;
+    use OrganizationTrait;
 
     protected $fillable = [
         'code',
@@ -78,11 +80,6 @@ class ServiceItem extends Model
     public function organization()
     {
         return $this->belongsTo(Organization::class);
-    }
-
-    public function scopeOrganizationWide($query)
-    {
-        return $query->where('organization_id', auser()->active_organization_id);
     }
 
     public function scopeProjectWide($query, $projectId)

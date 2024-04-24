@@ -153,7 +153,7 @@ crossorigin="anonymous"></script>
           <i class="ti ti-alert-triangle icon"></i>
         </div>
         <div>
-          {{ $message }}, 'Notice!'
+          {{ $message }}
         </div>
       </div>
       <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>

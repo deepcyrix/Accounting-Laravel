@@ -35,6 +35,9 @@ class Kernel extends ConsoleKernel
         $schedule->command('maxima:friendly-reminder 7')->dailyAt('00:00')->when(function () {
             return Carbon::now()->isSameDay(Carbon::now()->endOfMonth()->subDays(7));
         });
+
+        // $schedule->command('maxima:flush-temporary-files 15')->dailyAt('00:00');
+
         //Daily optimize
         $schedule->command('optimize:clear')->dailyAt('00:00');
     }

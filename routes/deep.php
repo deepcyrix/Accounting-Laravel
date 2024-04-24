@@ -1,7 +1,6 @@
 <?php
 
 use App\Http\Controllers\Deep\CompanyController;
-use App\Http\Controllers\Deep\ExcelController;
 use App\Http\Controllers\Deep\InvitationController;
 use App\Http\Controllers\Deep\MediaController as DeepMediaController;
 use App\Http\Controllers\Deep\OrganizationProfileController;
@@ -37,19 +36,6 @@ Route::group(['prefix'=>'deep', 'middleware'=> ['type:deepend', 'auth', 'verifie
     Route::post('process-invitation', [InvitationController::class, 'process'])->name('invitations.process');
     Route::post('/invitations-resends', [InvitationController::class, 'resendAll'])->name('invitations.resendAll');
     Route::post('/invitations-bulk-resend', [InvitationController::class, 'bulkResend'])->name('invitations.bulkResend');
-
-    //Excel Report
-    Route::controller(ExcelController::class)->prefix('reports')
-        ->name('reports.')->group(function () {
-            Route::get('/reports/sales-xlsx', 'generateSalesOrders')->name('sales-xlsx');
-            Route::get('/reports/invoices-xlsx', 'generateInvoicesVariantTwo')->name('invoices-xlsx');
-            Route::get('/reports/receipts-xlsx', 'generateReceipts')->name('receipts-xlsx');
-            Route::get('/reports/others-xlsx', 'generateOthers')->name('others-xlsx');
-
-            Route::get('/reports/bank-trans-xlsx', 'generateBankTrans')->name('transactions-xlsx');
-            Route::get('/reports/fund-trans-xlsx', 'generateFundTrans')->name('fund-transactions-xlsx');
-            Route::get('/reports/bank-accounts-xlsx', 'generateBankAccounts')->name('bank-accounts-xlsx');
-        });
 
     Route::group(['prefix'=>'settings', 'middleware'=> ['type:deepend', 'auth', 'verified', 'caffeinated'], 'as'=>'settings.'], function () {
         Route::resource('perspectives', PerspectiveController::class)->except(['show', 'destroy']);

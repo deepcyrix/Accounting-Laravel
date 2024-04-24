@@ -2,7 +2,6 @@
 
 namespace App\Http\Livewire;
 
-use App\Jobs\BTExportJob;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Component;
@@ -22,17 +21,17 @@ class BTExport extends Component
     {
         $this->validate();
 
-        $organization = auser()->organization;
-        $bank_account_id = session('bank_account_id');
-        $xyear = session('xyear');
+        // $organization = auser()->organization;
+        // $bank_account_id = session('bank_account_id');
+        // $xyear = session('xyear');
 
-        $this->exporting = true;
-        $this->exportFinished = false;
-        $batch = Bus::batch([
-            new BTExportJob($bank_account_id, $organization->id, $this->file_name, $xyear),
-        ])->onConnection('redis')->onQueue('export')->dispatch();
+        // $this->exporting = true;
+        // $this->exportFinished = false;
+        // $batch = Bus::batch([
+        //     new BTExportJob($bank_account_id, $organization->id, $this->file_name, $xyear),
+        // ])->onConnection('redis')->onQueue('export')->dispatch();
 
-        $this->batchId = $batch->id;
+        // $this->batchId = $batch->id;
     }
 
     public function getExportBatchProperty()

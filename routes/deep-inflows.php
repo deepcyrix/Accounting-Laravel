@@ -34,6 +34,7 @@ Route::group(['prefix'=>'deep/inflows', 'middleware'=> ['type:deepend',
             Route::post('batch-force-delete', 'batchForceDelete')->name('batchForceDelete');
             Route::post('batch-restore', 'batchRestore')->name('batchRestore');
             Route::post('/import', 'import')->name('import');
+            Route::post('export','export')->name('export');
         });
     Route::resource('sales-orders', SalesOrderController::class);
 
@@ -50,6 +51,7 @@ Route::group(['prefix'=>'deep/inflows', 'middleware'=> ['type:deepend',
             Route::delete('force-delete/{id}', 'forceDelete')->name('forceDelete');
             Route::post('batch-force-delete', 'batchForceDelete')->name('batchForceDelete');
             Route::post('batch-restore', 'batchRestore')->name('batchRestore');
+            Route::post('export','export')->name('export');
         });
     Route::resource('job-orders', JobOrderController::class);
 
@@ -76,6 +78,8 @@ Route::group(['prefix'=>'deep/inflows', 'middleware'=> ['type:deepend',
 
             //on sales_invoice implemented yet for checking
             Route::get('/{code}/edit', 'edit')->name('edit')->middleware('check.status');
+
+            Route::post('export','export')->name('export');
         });
     Route::resource('sales-invoices', SalesInvoiceController::class)->except('edit');
 
@@ -87,6 +91,7 @@ Route::group(['prefix'=>'deep/inflows', 'middleware'=> ['type:deepend',
             Route::delete('force-delete/{id}', 'forceDelete')->name('forceDelete');
             Route::post('batch-force-delete', 'batchForceDelete')->name('batchForceDelete');
             Route::post('batch-restore', 'batchRestore')->name('batchRestore');
+            Route::post('export','export')->name('export');
 
             //Process
             Route::post('/{cipher}/submit', 'submit')->name('submit');
@@ -108,6 +113,7 @@ Route::group(['prefix'=>'deep/inflows', 'middleware'=> ['type:deepend',
             Route::delete('force-delete/{id}', 'forceDelete')->name('forceDelete');
             Route::post('batch-force-delete', 'batchForceDelete')->name('batchForceDelete');
             Route::post('batch-restore', 'batchRestore')->name('batchRestore');
+            Route::post('export','export')->name('export');
 
             //Process
             Route::post('/{cipher}/submit', 'submit')->name('submit');
@@ -129,6 +135,7 @@ Route::group(['prefix'=>'deep/inflows', 'middleware'=> ['type:deepend',
         Route::delete('force-delete/{id}', 'forceDelete')->name('forceDelete');
         Route::post('batch-force-delete', 'batchForceDelete')->name('batchForceDelete');
         Route::post('batch-restore', 'batchRestore')->name('batchRestore');
+        Route::post('export','export')->name('export');
 
         //Process
         Route::post('/{cipher}/submit', 'submit')->name('submit');
@@ -145,6 +152,7 @@ Route::group(['prefix'=>'deep/inflows', 'middleware'=> ['type:deepend',
         Route::delete('force-delete/{id}', 'forceDelete')->name('forceDelete');
         Route::post('batch-force-delete', 'batchForceDelete')->name('batchForceDelete');
         Route::post('batch-restore', 'batchRestore')->name('batchRestore');
+        Route::post('export','export')->name('export');
 
         //Process
         Route::post('/{cipher}/submit', 'submit')->name('submit');

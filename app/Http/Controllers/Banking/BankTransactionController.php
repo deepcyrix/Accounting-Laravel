@@ -2,10 +2,14 @@
 
 namespace App\Http\Controllers\Banking;
 
+use App\Exports\Banking\BankTransactionExport;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\BankTransactionStoreRequest;
 use App\Http\Requests\BankTransactionUpdateRequest;
 use App\Http\Requests\BulkActionsRequest;
+use App\Imports\BankTransactionImport;
+use App\Jobs\ProcessExport;
+use App\Jobs\ProcessImport;
 use App\Models\Banking\BankAccount;
 use App\Models\Banking\BankBalance;
 use App\Models\Banking\BankStatement;
@@ -195,7 +199,7 @@ class BankTransactionController extends Controller
                     deleteSftpFile($btsd->attachment);
                 }
                 $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
-                $filename = $organization->code . '/source-docs/ff/' . $basicName;
+                $filename = $organization->code . '/bank-sources/ff/' . $basicName;
                 $path = $filename;
                 storeSftpFile($path, $file);
 
@@ -257,7 +261,7 @@ class BankTransactionController extends Controller
                     deleteSftpFile($btsd->attachment);
                 }
                 $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
-                $filename = $organization->code . '/source-docs/ff/' . $basicName;
+                $filename = $organization->code . '/bank-sources/ff/' . $basicName;
                 $path = $filename;
                 storeSftpFile($path, $file);
 
@@ -378,7 +382,7 @@ class BankTransactionController extends Controller
                 if (request()->hasFile('entity_upload_file')) {
                     $file = request()->file('entity_upload_file');
                     $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
-                    $filename = $bt->organization->code . '/bank-transactions/sf/' . $basicName;
+                    $filename = $bt->organization->code . '/bank-statements/sf/' . $basicName;
                     $path = $filename;
                     storeSftpFile($path, $file);
 
@@ -529,5 +533,40 @@ class BankTransactionController extends Controller
         return redirect()
             ->back()
             ->withSuccess('Remove bank statement successfully');
+    }
+
+    public function import(Request $request)
+    {
+        $request->validate([
+            'importFile' => 'required|file|mimes:xlsx|max:30720', // 30 MB
+            'bank_account_id' => 'required',
+        ]);
+        $file = $request->file('importFile')->storePublicly('imports/temp', 'local_public');
+
+        $organization = auser()->organization;
+        $bank_account_id = decrypt($request->bank_account_id);
+        $creator = auser()->id;
+        ProcessImport::dispatch(new BankTransactionImport($bank_account_id, $organization->id, $creator), $file, auth()->user(), 'local_public')
+            ->onConnection('redis')
+            ->onQueue('import');
+
+        return redirect()->back()->withInfo('Your Import has begun and will processed in background.');
+    }
+
+    public function export(Request $request)
+    {
+        $request->validate([
+            'file_name' => 'required|string|max:255', // Define the validation rule
+        ]);
+
+        $organization = auser()->organization;
+        $bank_account_id = session('bank_account_id');
+        $xyear = session('xyear');
+
+        ProcessExport::dispatch(new BankTransactionExport($bank_account_id, $organization->id, $xyear), $request->file_name, auth()->user(), 'local_public')
+            ->onConnection('redis')
+            ->onQueue('export');
+
+        return redirect()->back()->withInfo('Your Export has begun and will processed in background.');
     }
 }

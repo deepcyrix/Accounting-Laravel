@@ -14,9 +14,8 @@ use romanzipp\QueueMonitor\Traits\IsMonitored;
 class SendAddUserJob implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels,IsMonitored;
-    protected $details;
+    protected $object;
     protected $sendmail;
-    protected $organization;
     protected $roles;
 
     /**
@@ -24,11 +23,10 @@ class SendAddUserJob implements ShouldQueue
      *
      * @return void
      */
-    public function __construct($sendmail, $details, $organization, $roles)
+    public function __construct($sendmail, $object, $roles)
     {
         $this->sendmail = $sendmail;
-        $this->details = $details;
-        $this->organization = $organization;
+        $this->object = $object;
         $this->roles = $roles;
     }
 
@@ -39,6 +37,10 @@ class SendAddUserJob implements ShouldQueue
      */
     public function handle()
     {
-        Mail::to($this->sendmail)->send(new AddUserToOrganization($this->details, $this->organization, $this->roles));
+        Mail::to($this->sendmail)
+            ->send(new AddUserToOrganization(
+                $this->object,
+                $this->roles
+            ));
     }
 }

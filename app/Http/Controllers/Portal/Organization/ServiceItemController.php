@@ -36,10 +36,12 @@ class ServiceItemController extends Controller
 
             if ($request->hasServiceBreakdownGroup()) {
                 collect($request->service_breakdown_group)->map(function ($item) use ($serviceItem) {
-                    $serviceItem->breakdowns()->create([
-                        'description' => $item['breakdown_description'],
-                        'qty' => $item['qty'],
-                    ]);
+                    if ($item['breakdown_description'] != null && $item['qty'] != null) {
+                        $serviceItem->breakdowns()->create([
+                            'description' => $item['breakdown_description'],
+                            'qty' => $item['qty'],
+                        ]);
+                    }
                 });
             }
 
@@ -102,10 +104,12 @@ class ServiceItemController extends Controller
 
             if ($request->hasServiceBreakdownGroup()) {
                 collect($request->service_breakdown_group)->map(function ($item) use ($serviceItem) {
-                    $serviceItem->breakdowns()->create([
-                        'description' => $item['breakdown_description'],
-                        'qty' => $item['qty'],
-                    ]);
+                    if ($item['breakdown_description'] != null && $item['qty'] != null) {
+                        $serviceItem->breakdowns()->create([
+                            'description' => $item['breakdown_description'],
+                            'qty' => $item['qty'],
+                        ]);
+                    }
                 });
             }
 

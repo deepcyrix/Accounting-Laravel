@@ -5,6 +5,7 @@ namespace App\Models\Banking;
 use App\Models\Bank;
 use App\Models\Currency;
 use App\Models\Organization;
+use App\Models\Scopes\OrganizationTrait;
 use App\Models\Scopes\Searchable;
 use App\Models\Scopes\StatusSortable;
 use App\Models\User;
@@ -20,6 +21,7 @@ class BankAccount extends Model
     use Sortable;
     use SoftDeletes;
     use StatusSortable;
+    use OrganizationTrait;
 
     protected $fillable = [
         'organization_id',
@@ -159,11 +161,6 @@ class BankAccount extends Model
     public function scopeClosed($query)
     {
         return $query->where('status', 'closed');
-    }
-
-    public function scopeOrganizationWide($query)
-    {
-        return $query->where('organization_id', auser()->active_organization_id);
     }
 
     public static function boot()

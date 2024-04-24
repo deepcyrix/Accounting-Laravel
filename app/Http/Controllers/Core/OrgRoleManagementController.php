@@ -7,7 +7,9 @@ use App\Jobs\SendAddUserJob;
 use App\Models\Organization;
 use App\Models\Role;
 use App\Models\User;
+use App\Rules\DecryptAndCheckIfExists;
 use Illuminate\Http\Request;
+use stdClass;
 
 class OrgRoleManagementController extends Controller
 {
@@ -150,21 +152,11 @@ class OrgRoleManagementController extends Controller
         $validated = $request->validate([
             'organization' => [
                 'required',
-                function ($attribute, $value, $fail) {
-                    $user = Organization::find(decrypt($value));
-                    if (!$user) {
-                        $fail('Organization not found');
-                    }
-                },
+                new DecryptAndCheckIfExists('mysql2.organizations', 'id', 'Organization not found.'),
             ],
             'user_id' => [
                 'required',
-                function ($attribute, $value, $fail) {
-                    $user = User::find(decrypt($value));
-                    if (!$user) {
-                        $fail('User not found');
-                    }
-                },
+                new DecryptAndCheckIfExists('mysql2.users', 'id', 'Organization not found.'),
             ],
             'roles' => 'required|array|min:1',
         ]);
@@ -177,10 +169,24 @@ class OrgRoleManagementController extends Controller
             $roles->push($find);
         }
 
-        // dispatch(new SendAddUserJob($user->email, $user, $organization, $roles));
-        SendAddUserJob::dispatch($user->email, $user, $organization, $roles)->onConnection('redis')->onQueue('emails');
+        $user->organizations()->attach($organization->id);
+        $user->save();
+        foreach ($roles as $roleName) {
+            $role = \App\Models\Role::where('name', $roleName->name)
+                ->whereActiveOrganizationId($organization->id)
+                ->firstOrFail();
+            if ($role) {
+                $user->assignRole($role);
+            }
+        }
+        $object = new stdClass();
+        $object->user = $user;
+        $object->organization = $organization;
 
-        session()->flash('success', 'User has been invited!');
+        SendAddUserJob::dispatch($user->email, $object, $roles)
+            ->onConnection('redis')->onQueue('emails');
+
+        session()->flash('success', 'User has been added to the organization!');
 
         return redirect()->route('core.organization-roles.index');
     }

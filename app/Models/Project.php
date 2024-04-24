@@ -9,6 +9,7 @@ use App\Models\Inflows\OtherInflow;
 use App\Models\Inflows\SalesOrder;
 use App\Models\Inflows\ServiceItem;
 use App\Models\Outflows\PaymentRequest;
+use App\Models\Scopes\OrganizationTrait;
 use App\Models\Scopes\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -21,6 +22,7 @@ class Project extends Model
     use Searchable;
     use SoftDeletes;
     use Sortable;
+    use OrganizationTrait;
 
     protected $fillable = [
         'organization_id',
@@ -167,11 +169,6 @@ class Project extends Model
     public function moneyable()
     {
         return $this->morphOne(Money::class, 'moneyable');
-    }
-
-    public function scopeOrganizationWide($query)
-    {
-        return $query->where('organization_id', auser()->active_organization_id);
     }
 
     public function scopeCustomerWide($query, $customerId)

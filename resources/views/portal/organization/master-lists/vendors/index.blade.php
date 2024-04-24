@@ -56,7 +56,7 @@
                   </a>
                 @endcan
                 @include('_partials.drop-actions', [
-                  'xlxs' => route('portal.master-lists.vendors-xlsx')
+                  'xlxs' => '#entity-export'
                 ])
               </div>
             </div>
@@ -74,6 +74,7 @@
 @section('modals')
 @include('_partials.modals.vendor-create')
 @include('_partials.modals.batch-delete', ['url' => route('portal.vendors.batchDelete')])
+@include('_partials.modals.export', ['url' => route('portal.master-lists.vendors-xlsx')])
 @include('_partials.modals.delete', ['entity' => 'Vendor'])
 <input type="hidden" id="hidden-region">
 <input type="hidden" id="hidden-city">

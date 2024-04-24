@@ -1,7 +1,6 @@
 <?php
 
 use App\Http\Controllers\Core\MediaController;
-use App\Http\Controllers\Portal\ExcelController;
 use App\Http\Controllers\Portal\HomeController;
 use App\Http\Controllers\Portal\Organization\ApproverController;
 use App\Http\Controllers\Portal\Organization\BankSettingsController;
@@ -66,7 +65,7 @@ Route::group(['prefix'=>'portal', 'middleware'=> ['type:clientend',
             Route::post('{user}/deactivate', 'deactivate')->name('deactivate');
 
             Route::post('add', 'add')->name('add');
-            Route::get('accept/{organization}/{roles}{details}', 'accept')->name('accept');
+            Route::get('accept/{organization}/{roles}/{details}', 'accept')->name('accept');
         });
 
         Route::get('/users', [OrganizationUserController::class, 'index'])->name('users');
@@ -75,18 +74,6 @@ Route::group(['prefix'=>'portal', 'middleware'=> ['type:clientend',
     Route::post('/company/refresh-permissions-cache', [OrganizationController::class, 'refresh'])->name('company.refresh');
     Route::get('/company/{cipher}/activate', [OrganizationController::class, 'activate'])->name('company.activate');
 
-    //Excel Report
-    Route::controller(ExcelController::class)->prefix('reports')
-        ->name('reports.')->group(function () {
-            Route::get('/reports/sales-xlsx', 'generateSalesOrders')->name('sales-xlsx');
-            Route::get('/reports/invoices-xlsx', 'generateInvoicesVariantTwo')->name('invoices-xlsx');
-            Route::get('/reports/receipts-xlsx', 'generateReceipts')->name('receipts-xlsx');
-            Route::get('/reports/others-xlsx', 'generateOthers')->name('others-xlsx');
-
-            Route::post('/reports/bank-trans-xlsx', 'generateBankTrans')->name('transactions-xlsx');
-            Route::get('/reports/fund-trans-xlsx', 'generateFundTrans')->name('fund-transactions-xlsx');
-            Route::get('/reports/bank-accounts-xlsx', 'generateBankAccounts')->name('bank-accounts-xlsx');
-        });
     Route::prefix('organization-settings')->group(function () {
         Route::view('activity-log', 'portal.settings.org-settings.activity-log')->name('org-settings.activity-log');
         Route::view('billing-setting', 'portal.settings.org-settings.billing-setting')->name('org-settings.billing-setting');
@@ -132,8 +119,8 @@ Route::group(['prefix'=>'portal', 'middleware'=> ['type:clientend',
             Route::post('/import', 'import')->name('import');
             Route::post('/import/vendors', 'importVendor')->name('import-vendor');
 
-            Route::get('/reports/customers-xlsx', 'generateCustomers')->name('customers-xlsx');
-            Route::get('/reports/vendors-xlsx', 'generateVendors')->name('vendors-xlsx');
+            Route::post('/reports/customers-xlsx', 'generateCustomers')->name('customers-xlsx');
+            Route::post('/reports/vendors-xlsx', 'generateVendors')->name('vendors-xlsx');
         });
     Route::resource('approvers', ApproverController::class)
         ->only(['store', 'edit', 'update', 'destroy']);

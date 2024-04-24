@@ -2,10 +2,13 @@
 
 namespace App\Http\Controllers\Inflows;
 
+use App\Exports\Inflows\OtherInflowExport;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\BulkActionsRequest;
+use App\Http\Requests\Core\ExportRequest;
 use App\Http\Requests\OtherInflowStoreRequest;
 use App\Http\Requests\OtherInflowUpdateRequest;
+use App\Jobs\ProcessExport;
 use App\Models\Activity;
 use App\Models\Customer;
 use App\Models\DefaultSignatory;
@@ -476,7 +479,7 @@ class OtherInflowController extends Controller
         /** @var \App\Models\Inflows\OtherInflow $ot */
         $ot = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
         if ($ot) {
-            $ot->received_date = date('Y-m-d');
+            // $ot->received_date = date('Y-m-d');
             $ot->status = 'received';
 
             $uuid = Str::uuid();
@@ -498,13 +501,32 @@ class OtherInflowController extends Controller
             }
             $ot->saveQuietly();
             $ot->uploaded();
+        }
+
+        return redirect()
+            ->route($this->getReturnPath('show'), $cipher)
+            ->withSuccess("$this->ucModuleSingle offline file has been uploaded.");
+    }
+
+    public function received(Request $request, $cipher)
+    {
+        $request->validate([
+            'received_date' => 'required|date',
+        ]);
+
+        $ot = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
+
+        if ($ot) {
+            $ot->received_date = $request->received_date;
+            $ot->saveQuietly();
+            $ot->received();
 
             Notification::send($ot->creator, new OtherInflowReceivedNotification($ot));
         }
 
         return redirect()
             ->route($this->getReturnPath('show'), $cipher)
-            ->withSuccess("$this->ucModuleSingle offline file has been uploaded.");
+            ->withSuccess("$this->ucModuleSingle has been mark as received.");
     }
 
     /**
@@ -619,5 +641,27 @@ class OtherInflowController extends Controller
         return redirect()
             ->route($this->getReturnPath('archives'))
             ->withSuccess('Selected entries have been restored!');
+    }
+
+    public function export(ExportRequest $request)
+    {
+        // $this->authorize('export', $this->getCategoryPolicy());
+        $organization = auser()->organization;
+
+        if (session('startdate') && session('enddate')) {
+            $startdate = session('startdate');
+            $enddate = session('enddate');
+        } else {
+            $startdate = Carbon::now()->startOfMonth()->toDateString();
+            $enddate = Carbon::now()->endOfMonth()->toDateString();
+        }
+
+        ProcessExport::dispatch(new OtherInflowExport($organization->id, $startdate, $enddate), $request->file_name, auth()->user(), 'local_public')
+            ->onConnection('redis')
+            ->onQueue('export');
+
+        return redirect()
+                ->route($this->getReturnPath('index'))
+                ->withInfo('Your Export has begun and will processed in background.');
     }
 }

@@ -7,6 +7,7 @@ use App\Models\MediaFile;
 use App\Models\Money;
 use App\Models\Organization;
 use App\Models\Project;
+use App\Models\Scopes\OrganizationTrait;
 use App\Models\Scopes\Searchable;
 use App\Models\Scopes\StatusSortable;
 use App\Models\Signatory;
@@ -23,6 +24,7 @@ class OtherInflow extends Model
     use SoftDeletes;
     use Sortable;
     use StatusSortable;
+    use OrganizationTrait;
 
     protected $fillable = [
         'organization_id',
@@ -72,14 +74,9 @@ class OtherInflow extends Model
     protected $table = 'other_inflows';
 
     //Custom Event observable
-    protected $observables = ['uploaded', 'submitted'];
+    protected $observables = ['uploaded', 'submitted', 'received'];
 
-    protected $casts = [
-        // 'expected_date' => 'datetime',
-        'received_date' => 'datetime',
-    ];
-
-    protected $appends = ['formattedExpDate', 'formattedRecDate'];
+    protected $appends = ['formattedExpDate', 'formattedRecDate', 'formattedReceivedDate'];
 
     public function getFormattedExpDateAttribute()
     {
@@ -94,6 +91,11 @@ class OtherInflow extends Model
     public function getFormattedRecDateAttribute()
     {
         return date('Y-m-d', strtotime($this->received_date));
+    }
+
+    public function getFormattedReceivedDateAttribute($value)
+    {
+        return $this->received_date ? date('F, d Y', strtotime($this->received_date)) : null;
     }
 
     public function getTotalAttribute()
@@ -146,11 +148,6 @@ class OtherInflow extends Model
         return $this->belongsTo(Customer::class, 'customer_id');
     }
 
-    public function scopeOrganizationWide($query)
-    {
-        return $query->where('organization_id', auser()->active_organization_id);
-    }
-
     public function organization()
     {
         return $this->belongsTo(Organization::class);
@@ -165,6 +162,11 @@ class OtherInflow extends Model
     public function uploaded()
     {
         $this->fireModelEvent('uploaded');
+    }
+
+    public function received()
+    {
+        $this->fireModelEvent('received');
     }
 
     public function submitted()

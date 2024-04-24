@@ -205,6 +205,8 @@ class InterfaceController extends Controller
                     'itemText' => $si->name,
                     'description' => $si->description,
                     'vat_type' => $si->vat_type,
+                    'quantity' => $si->duration,
+                    'amount' => $si->amount,
                     'breakdowns' => $breakdowns,
                 ]);
             }
@@ -214,6 +216,8 @@ class InterfaceController extends Controller
                 'itemText' => $si->name,
                 'description' => $si->description,
                 'vat_type' => $si->vat_type,
+                'quantity' => $si->duration,
+                'amount' => $si->amount,
                 'breakdowns' => null,
             ]);
         }

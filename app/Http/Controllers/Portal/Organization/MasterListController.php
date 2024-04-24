@@ -2,17 +2,21 @@
 
 namespace App\Http\Controllers\Portal\Organization;
 
+use App\Exports\Masterlist\CustomerExport;
+use App\Exports\Masterlist\VendorExport;
 use App\Http\Controllers\Controller;
-use App\Models\Address;
+use App\Http\Requests\Core\ExportRequest;
+use App\Imports\CustomerImport;
+use App\Imports\VendorImport;
+use App\Jobs\ProcessExport;
+use App\Jobs\ProcessImport;
 use App\Models\Approver;
 use App\Models\Customer;
 use App\Models\Inflows\ProductItem;
 use App\Models\Inflows\ServiceItem;
-use App\Models\Organization;
 use App\Models\Project;
 use App\Models\Vendor;
 use Illuminate\Http\Request;
-use Rap2hpoutre\FastExcel\FastExcel;
 
 class MasterListController extends Controller
 {
@@ -253,88 +257,23 @@ class MasterListController extends Controller
         ]);
 
         if ($request->hasFile('importfile')) {
-            $file = $request->file('importfile');
-            $filePath = $file->path();
-            $headers = (new FastExcel)->sheet(1)->import($filePath)->first();
-            //Add the validation header here
-            $requiredHeaders = ['Code', 'Company', 'First Name', 'Middle Name', 'Last Name', 'Email',
-            'TIN', 'Organization', 'Address ID', 'Address Type', 'Line 1', 'Line 2', 'City', 'Region', 'Country', 'Zip', 'Set As Default Address(yes or no)', ];
+            $file = $request->file('importfile')->storePublicly('imports/temp', 'local_public');
+            $organization = auser()->organization;
+            $creator = auser()->id;
 
-            $missingHeaders = array_diff($requiredHeaders, array_keys($headers));
-
-            if (count($missingHeaders) > 0) {
-                return redirect()
-                    ->back()
-                    ->withDanger('Invalid file format. Missing headers: '
-                        . implode(', ', $missingHeaders));
-            }
-            $entry = (new FastExcel())->sheet(1)->import($file, function ($line) {
-                $entry = Customer::where('code', '=', $line['Code'])->first();
-                //$organization = Organization::where('name', 'LIKE', "%{$line['Organization']}%")->first();
-                $organization = auser()->organization;
-                if ($entry) {
-                    $entry->code = $line['Code'];
-                    $entry->company_name = ucwords($line['Company']);
-                    $entry->first_name = ucfirst($line['First Name']);
-                    $entry->middle_name = ucfirst($line['Middle Name']);
-                    $entry->last_name = ucfirst($line['Last Name']);
-                    $entry->email = $line['Email'];
-                    $entry->tin = $line['TIN'];
-                    $entry->organization_id = $organization->id ?? '';
-                    $entry->contact_num = $line['Contact Num'];
-                    $entry->save();
-                } else {
-                    $entry = Customer::create(
-                        [
-                            'code' => $line['Code'] ?? '',
-                            'company_name' => ucwords($line['Company']),
-                            'first_name' => ucfirst($line['First Name']),
-                            'middle_name' => ucfirst($line['Middle Name']),
-                            'last_name' => ucfirst($line['Last Name']),
-                            'email' => $line['Email'],
-                            'tin' => $line['TIN'],
-                            'contact_num' => $line['Contact Num'],
-                            'organization_id' => $organization->id ?? '',
-                        ]
-                    );
-                }
-                if ($line['Address ID'] != null) {
-                    $address = Address::find($line['Address ID']);
-
-                    if ($address) {
-                        $address->type = $line['Address Type'];
-                        $address->line = $line['Line 1'];
-                        $address->line2 = $line['Line 2'];
-                        $address->city = $line['City'];
-                        $address->region = $line['Region'];
-                        $address->country = $line['Country'];
-                        $address->zip = !empty($line['Zip']) ? $line['Zip'] : null;
-                        $address->is_active = $line['Set As Default Address(yes or no)'] == 'yes' ? true : false;
-                        $address->save();
-                    } else {
-                        $address = Address::create(
-                            [
-                                'type' => $line['Address Type'],
-                                'line' => $line['Line 1'],
-                                'line2' => $line['Line 2'],
-                                'city' => $line['City'],
-                                'region' => $line['Region'],
-                                'country' => $line['Country'],
-                                'is_active'=> $line['Set As Default Address(yes or no)'] == 'yes' ? true : false,
-                                'zip' => !empty($line['Zip']) ? $line['Zip'] : null,
-                            ]
-                        );
-                    }
-                    $entry->addresses()->save($address);
-                }
-
-                return $entry;
-            });
+            ProcessImport::dispatch(new CustomerImport($organization, $creator), $file, auth()->user(), 'local_public')
+                ->onConnection('redis')
+                ->onQueue('import');
+        } else {
+            return redirect()
+                ->route('portal.master-lists.customers')
+                ->withWarning('No Selected File');
         }
 
         return redirect()
             ->route('portal.master-lists.customers')
-            ->withSuccess('Customer data has been imported! Existing entries were updated!');
+            // ->withSuccess('Customer data has been imported! Existing entries were updated!');
+            ->withInfo('Your Import has begun and will processed in background.');
     }
 
     public function importVendor(Request $request)
@@ -344,83 +283,17 @@ class MasterListController extends Controller
         ]);
 
         if ($request->hasFile('importfile')) {
-            $file = $request->file('importfile');
-            $filePath = $file->path();
-            $headers = (new FastExcel)->sheet(1)->import($filePath)->first();
-            //Add the validation header here
-            $requiredHeaders = ['Code', 'Company', 'First Name', 'Middle Name', 'Last Name', 'Email',
-            'TIN', 'Organization', 'Address ID', 'Address Type', 'Line 1', 'Line 2', 'City', 'Region', 'Country', 'Zip', 'Set As Default Address(yes or no)', ];
+            $file = $request->file('importfile')->storePublicly('imports/temp', 'local_public');
+            $organization = auser()->organization;
+            $creator = auser()->id;
 
-            $missingHeaders = array_diff($requiredHeaders, array_keys($headers));
-
-            if (count($missingHeaders) > 0) {
-                return redirect()
-                    ->back()
-                    ->withDanger('Invalid file format. Missing headers: '
-                        . implode(', ', $missingHeaders));
-            }
-            $entry = (new FastExcel())->sheet(1)->import($file, function ($line) {
-                $entry = Vendor::where('code', '=', $line['Code'])->first();
-                //$organization = Organization::where('name', 'LIKE', "%{$line['Organization']}%")->first();
-                $organization = auser()->organization;
-                if ($entry) {
-                    $entry->code = $line['Code'];
-                    $entry->company_name = ucwords($line['Company']);
-                    $entry->first_name = ucfirst($line['First Name']);
-                    $entry->middle_name = ucfirst($line['Middle Name']);
-                    $entry->last_name = ucfirst($line['Last Name']);
-                    $entry->email = $line['Email'];
-                    $entry->tin = $line['TIN'];
-                    $entry->organization_id = $organization->id ?? '';
-                    $entry->contact_num = $line['Contact Num'];
-                    $entry->save();
-                } else {
-                    $entry = Vendor::create(
-                        [
-                            'code' => $line['Code'] ?? '',
-                            'company_name' => ucwords($line['Company']),
-                            'first_name' => ucfirst($line['First Name']),
-                            'middle_name' => ucfirst($line['Middle Name']),
-                            'last_name' => ucfirst($line['Last Name']),
-                            'email' => $line['Email'],
-                            'tin' => $line['TIN'],
-                            'contact_num' => $line['Contact Num'],
-                            'organization_id' => $organization->id ?? '',
-                        ]
-                    );
-                }
-                if ($line['Address ID'] != null) {
-                    $address = Address::find($line['Address ID']);
-
-                    if ($address) {
-                        $address->type = $line['Address Type'];
-                        $address->line = $line['Line 1'];
-                        $address->line2 = $line['Line 2'];
-                        $address->city = $line['City'];
-                        $address->region = $line['Region'];
-                        $address->country = $line['Country'];
-                        $address->zip = !empty($line['Zip']) ? $line['Zip'] : null;
-                        $address->is_active = $line['Set As Default Address(yes or no)'] == 'yes' ? true : false;
-                        $address->save();
-                    } else {
-                        $address = Address::create(
-                            [
-                                'type' => $line['Address Type'],
-                                'line' => $line['Line 1'],
-                                'line2' => $line['Line 2'],
-                                'city' => $line['City'],
-                                'region' => $line['Region'],
-                                'country' => $line['Country'],
-                                'is_active'=> $line['Set As Default Address(yes or no)'] == 'yes' ? true : false,
-                                'zip' => !empty($line['Zip']) ? $line['Zip'] : null,
-                            ]
-                        );
-                    }
-                    $entry->addresses()->save($address);
-                }
-
-                return $entry;
-            });
+            ProcessImport::dispatch(new VendorImport($organization, $creator), $file, auth()->user(), 'local_public')
+                ->onConnection('redis')
+                ->onQueue('import');
+        } else {
+            return redirect()
+                ->route('portal.master-lists.vendors')
+                ->withWarning('No Selected File');
         }
 
         return redirect()
@@ -428,129 +301,30 @@ class MasterListController extends Controller
             ->withSuccess('Vendor data has been imported! Existing entries were updated!');
     }
 
-    public function generateCustomers()
+    public function generateCustomers(ExportRequest $request)
     {
+        // $this->authorize('export', $this->getCategoryPolicy());
         $organization = auser()->organization;
 
-        $customers = Customer::query()->organizationWide();
+        ProcessExport::dispatch(new CustomerExport($organization->id), $request->file_name, auth()->user(), 'local_public')
+            ->onConnection('redis')
+            ->onQueue('export');
 
-        $list = collect([]);
-        $customers->chunk(1000, function ($customers) use (&$list) {
-            foreach ($customers as $customer) {
-                if ($customer->addresses()->count() !== 0) {
-                    foreach ($customer->addresses()->get() as $record) {
-                        $record1 = [
-                            'Code' => $customer->code ?? null,
-                            'Company' => $customer->company_name ?? null,
-                            'First Name' => $customer->first_name ?? null,
-                            'Middle Name' => $customer->middle_name ?? null,
-                            'Last Name' => $customer->last_name ?? null,
-                            'Email' => $customer->email ?? null,
-                            'Contact Num' => $customer->contact_num ?? null,
-                            'TIN' => $customer->tin ?? null,
-                            'Address ID' => $record->id ?? null,
-                            'Address Type' => $record->type ?? null,
-                            'Line 1' => $record->line ?? null,
-                            'Line 2' => $record->line2 ?? null,
-                            'City' => $record->city ?? null,
-                            'Region' => $record->region ?? null,
-                            'Country' => $record->country ?? null,
-                            'Zip' => $record->zip ?? null,
-                            'Set As Default Address(yes or no)' => $record->is_active == 1 ? 'yes' : 'no',
-                            // 'Address' => $record->activeAddress()->entry ?? null,
-                            'Organization' => $customer->organization->name ?? null,
-                        ];
-                        $list->push($record1);
-                    }
-                } else {
-                    $record1 = [
-                        'Code' => $customer->code ?? null,
-                        'Company' => $customer->company_name ?? null,
-                        'First Name' => $customer->first_name ?? null,
-                        'Middle Name' => $customer->middle_name ?? null,
-                        'Last Name' => $customer->last_name ?? null,
-                        'Email' => $customer->email ?? null,
-                        'Contact Num' => $customer->contact_num ?? null,
-                        'TIN' => $customer->tin ?? null,
-                        'Address ID'  => $customer->activeAddress()->id ?? null,
-                        'Address Type' => $customer->activeAddress()->type ?? null,
-                        'Line 1' => $customer->activeAddress()->line ?? null,
-                        'Line 2' => $customer->activeAddress()->line2 ?? null,
-                        'City' => $customer->activeAddress()->city ?? null,
-                        'Region' => $customer->activeAddress()->region ?? null,
-                        'Country' => $customer->activeAddress()->country ?? null,
-                        'Zip' => $customer->activeAddress()->zip ?? null,
-                        'Set As Default Address(yes or no)' => 'no',
-                        'Organization' => $customer->organization->name ?? null,
-                    ];
-                    $list->push($record1);
-                }
-            }
-        });
-
-        return (new FastExcel($list))->download($organization->name . '-customers-report.xlsx');
+        return redirect()
+                ->route('portal.master-lists.customers')
+                ->withInfo('Your Export has begun and will processed in background.');
     }
 
-    public function generateVendors()
+    public function generateVendors(ExportRequest $request)
     {
         $organization = auser()->organization;
 
-        $vendors = Vendor::query()->organizationWide();
+        ProcessExport::dispatch(new VendorExport($organization->id), $request->file_name, auth()->user(), 'local_public')
+            ->onConnection('redis')
+            ->onQueue('export');
 
-        $list = collect([]);
-        $vendors->chunk(1000, function ($vendors) use (&$list) {
-            foreach ($vendors as $vendor) {
-                if ($vendor->addresses()->count() !== 0) {
-                    foreach ($vendor->addresses()->get() as $record) {
-                        $record1 = [
-                            'Code' => $vendor->code ?? null,
-                            'Company' => $vendor->company_name ?? null,
-                            'First Name' => $vendor->first_name ?? null,
-                            'Middle Name' => $vendor->middle_name ?? null,
-                            'Last Name' => $vendor->last_name ?? null,
-                            'Email' => $vendor->email ?? null,
-                            'Contact Num' => $vendor->contact_num ?? null,
-                            'TIN' => $vendor->tin ?? null,
-                            'Address ID' => $record->id ?? null,
-                            'Address Type' => $record->type ?? null,
-                            'Line 1' => $record->line ?? null,
-                            'Line 2' => $record->line2 ?? null,
-                            'City' => $record->city ?? null,
-                            'Region' => $record->region ?? null,
-                            'Country' => $record->country ?? null,
-                            'Zip' => $record->zip ?? null,
-                            'Set As Default Address(yes or no)' => $record->is_active == 1 ? 'yes' : 'no',
-                            // 'Address' => $record->activeAddress()->entry ?? null,
-                            'Organization' => $vendor->organization->name ?? null,
-                        ];
-                        $list->push($record1);
-                    }
-                } else {
-                    $record1 = [
-                        'Code' => $vendor->code ?? null,
-                        'Company' => $vendor->company_name ?? null,
-                        'First Name' => $vendor->first_name ?? null,
-                        'Middle Name' => $vendor->middle_name ?? null,
-                        'Last Name' => $vendor->last_name ?? null,
-                        'Email' => $vendor->email ?? null,
-                        'Contact Num' => $vendor->contact_num ?? null,
-                        'TIN' => $vendor->tin ?? null,
-                        'Address ID'  => $vendor->activeAddress()->id ?? null,
-                        'Address Type' => $vendor->activeAddress()->type ?? null,
-                        'Line 1' => $vendor->activeAddress()->line ?? null,
-                        'Line 2' => $vendor->activeAddress()->line2 ?? null,
-                        'City' => $vendor->activeAddress()->city ?? null,
-                        'Region' => $vendor->activeAddress()->region ?? null,
-                        'Country' => $vendor->activeAddress()->country ?? null,
-                        'Zip' => $vendor->activeAddress()->zip ?? null,
-                        'Set As Default Address(yes or no)' => 'no',
-                        'Organization' => $vendor->organization->name ?? null,
-                    ];
-                    $list->push($record1);
-                }
-            }
-        });
-
-        return (new FastExcel($list))->download($organization->name . '-vendors-report.xlsx');
+        return redirect()
+                ->route('portal.master-lists.vendors')
+                ->withInfo('Your Export has begun and will processed in background.');
     }
 }

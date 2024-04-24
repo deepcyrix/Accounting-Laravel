@@ -2,9 +2,9 @@
 
 namespace App\Actions\Fortify;
 
-use App\Models\UserPosition;
 use App\Jobs\SendEmailUpdate;
 use App\Jobs\SendEmailUpdateConfirmation;
+use App\Models\UserPosition;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Laravel\Fortify\Contracts\UpdatesUserProfileInformation;
@@ -54,11 +54,11 @@ class UpdateUserProfileInformation implements UpdatesUserProfileInformation
         }
         $user->save();
 
-        if($input['bio']){
+        if ($input['bio']) {
             UserPosition::create([
                 'user_id' => $user->id,
                 'organization_id' => $user->active_organization_id,
-                'position' => $input['bio']
+                'position' => $input['bio'],
             ]);
         }
 

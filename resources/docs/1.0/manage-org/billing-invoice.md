@@ -32,7 +32,7 @@ The Billing Invoice Settings in Maxima are designed to personalize and configure
    - **Company Contact No.:** Add the main contact number for billing inquiries.
 
 5. **Address Details:**
-   - Fill in the address fields with the appropriate details, including Line 1, Line 2, Country, Region, City, and Zip code.
+   - Fill in the address fields with the appropriate details, including Address Line 1, Address Line 2, Country, Region, City, and Zip code.
 
 6. **Save Changes:**
    - After reviewing all information for accuracy, click 'Update' to save the settings.

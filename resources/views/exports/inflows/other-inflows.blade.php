@@ -1,0 +1,56 @@
+<table>
+  <thead>
+  <tr>
+      <th>OTID</th>
+      <th>Organization</th>
+      <th>Status</th>
+      <th>Project</th>
+      <th>Description</th>
+      <th>Frequency</th>
+      <th>Expected Date</th>
+      <th>Applicable Period</th>
+      <th>Item</th>
+      <th>SD ID</th>
+      <th>Amount</th>
+      <th>Total Expected Amount</th>
+      <th>Received Date</th>
+      <th>Form File</th>
+      <th>Creator</th>
+  </tr>
+  </thead>
+  <tbody>
+  @foreach($rows as $row)
+    @foreach ($row->items as $item)
+      @php
+        switch($row->status) {
+          case 'active':
+              $status = 'Ongoing';
+              break;
+          case 'received':
+              $status = 'Completed';
+              break;
+          default:
+              $status = 'Draft';
+        }
+      @endphp
+      <tr>
+        <td>{{ obfuscate($row->code) ?? '-' }}</td>
+        <td>{{ $row->organization->name }}</td>
+        <td>{{ $status ?? '-' }}</td>
+        <td>{{ $row->project->name ?? '-' }}</td>
+        <td>{{ $row->description }}</td>
+        <td>{{ $row->frequency }}</td>
+        <td>{{ date('m/d/Y', strtotime($row->expected_date)) ?? '-' }}</td>
+        <td>{{ $row->frequency != 'onetime' ? date('M d, Y', strtotime($row->start_date)) . '-' . date('M d, Y', strtotime($row->end_date)) : '-' }}</td>
+        <td>{{ $item->inflow_item }}</td>
+        <td>{{ obfuscate($item->code) }}</td>
+        <td>{{ $item->expected_amt }}</td>
+        <td>{{ $row->total_expected_amt ?? '-' }}</td>
+        <td>{{ $row->received_date != null ? date('m/d/Y', strtotime($row->received_date)) : '-' }}</td>
+        <td>{{ $row->hasFormFile() ? route('portal.media-files.retrieve', $row->ff_uuid) : '' }}</td>
+        <td>{{ $row->creator->full_name }}</td>
+      </tr>
+    @endforeach
+  @endforeach
+  </tbody>
+</table>

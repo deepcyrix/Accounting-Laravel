@@ -6,6 +6,7 @@ use App\Models\Bank;
 use App\Models\MediaFile;
 use App\Models\Money;
 use App\Models\Organization;
+use App\Models\Scopes\OrganizationTrait;
 use App\Models\Scopes\Searchable;
 use App\Models\Scopes\StatusSortable;
 use App\Models\Signatory;
@@ -15,6 +16,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Kyslik\ColumnSortable\Sortable;
+use stdClass;
 
 class CheckVoucher extends Model
 {
@@ -23,6 +25,7 @@ class CheckVoucher extends Model
     use SoftDeletes;
     use Sortable;
     use StatusSortable;
+    use OrganizationTrait;
 
     protected $fillable = [
         'payment_request_id',
@@ -119,9 +122,29 @@ class CheckVoucher extends Model
         return '<' . $this->payee?->entry . '>: ' . monefy($this->total_amt);
     }
 
-    public function scopeOrganizationWide($query)
+    public function currentStatus()
     {
-        return $query->where('organization_id', auser()->active_organization_id);
+        $value = null;
+        switch($this->status) {
+            case 'draft':
+                $value = 'Draft';
+                break;
+            case 'submitted':
+                $value = 'For Approval';
+                break;
+            case 'uploaded':
+                $value = 'Approved';
+                break;
+            case 'approved':
+                $value = 'Closed';
+                break;
+            default:
+                'None';
+        }
+        $result = new stdClass();
+        $result->name = $value;
+
+        return $result;
     }
 
     public function organization()

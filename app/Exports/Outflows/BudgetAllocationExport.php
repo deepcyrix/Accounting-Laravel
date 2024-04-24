@@ -1,0 +1,58 @@
+<?php
+
+namespace App\Exports\Outflows;
+
+use App\Models\Outflows\BudgetAllocation;
+use Carbon\Carbon;
+use Illuminate\Contracts\View\View;
+use Maatwebsite\Excel\Concerns\Exportable;
+use Maatwebsite\Excel\Concerns\FromView;
+use Maatwebsite\Excel\Concerns\ShouldAutoSize;
+use Maatwebsite\Excel\Concerns\WithColumnFormatting;
+use PhpOffice\PhpSpreadsheet\Style\NumberFormat;
+
+class BudgetAllocationExport implements FromView, ShouldAutoSize, WithColumnFormatting
+{
+    use Exportable;
+
+    public $organization_id;
+    public $startDate;
+    public $endDate;
+
+    public function __construct($organization_id, $startDate, $endDate)
+    {
+        $this->organization_id = $organization_id;
+        $this->startDate = $startDate;
+        $this->endDate = $endDate;
+    }
+
+    public function view(): View
+    {
+        $advances = BudgetAllocation::query()
+            ->where('organization_id', $this->organization_id)
+            ->with('allocationItems');
+        if ($this->startDate && $this->endDate) {
+            $advances = $advances->whereBetween('request_date', [$this->startDate, $this->endDate]);
+        } else {
+            $startdate = Carbon::now()->startOfMonth()->toDateString();
+            $enddate = Carbon::now()->endOfMonth()->toDateString();
+            $advances = $advances->whereBetween('request_date', [$startdate, $enddate]);
+        }
+        $rows = collect();
+        $advances->chunk(1000, function ($results) use ($rows) {
+            foreach ($results as $row) {
+                $rows->push($row);
+            }
+        });
+
+        return view('exports.outflows.budget-allocations', compact('rows'));
+    }
+
+    public function columnFormats(): array
+    {
+        return [
+            'J' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Total Amount Column e.g 12,000.00
+            'M' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // BAID Item Amount Column e.g 12,000.00
+        ];
+    }
+}

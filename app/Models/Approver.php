@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Scopes\OrganizationTrait;
 use App\Models\Scopes\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -12,6 +13,7 @@ class Approver extends Model
     use HasFactory;
     use Searchable;
     use Sortable;
+    use OrganizationTrait;
 
     protected $searchableFields = ['*'];
     protected $fillable = [
@@ -25,11 +27,6 @@ class Approver extends Model
     public function organization()
     {
         return $this->belongsTo(Organization::class);
-    }
-
-    public function scopeOrganizationWide($query)
-    {
-        return $query->where('organization_id', auser()->active_organization_id);
     }
 
     public static function boot()

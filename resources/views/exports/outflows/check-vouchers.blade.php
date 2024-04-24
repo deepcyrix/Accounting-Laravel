@@ -1,0 +1,69 @@
+<table>
+  <thead>
+    <tr>
+        <th>CHVID</th>
+        <th>Organization ID</th>
+        <th>Organization</th>
+        <th>Status</th>
+        <th>Date</th>
+        <th>PRID</th>
+        <th>Payee</th>
+        <th>Total Amount</th>
+        <th>Check Number</th>
+        <th>Check Date</th>
+        <th>Bank</th>
+        <th>Receiver</th>
+        <th>CHV Item Name</th>
+        <th>CHV Item Amount</th>
+        <th>Form File</th>
+        <th>Creator</th>
+        <th>Date Drafted</th>
+        <th>Date Submitted</th>
+        <th>Created At</th>
+        <th>Last Update</th>
+    </tr>
+  </thead>
+  <tbody>
+    @foreach ($rows as $row)
+      @foreach($row->checkItems as $cvi)
+        <tr>
+          <td>{{ $row->code }}</td>
+          <td>{{ $row->organization->code }}</td>
+          <td>{{ $row->organization->name }}</td>
+          @switch($row->status)
+            @case('draft')
+              <td>Draft</td>
+              @break
+            @case('submitted')
+              <td>For Approval</td>
+              @break
+            @case('uploaded')
+              <td>Approved</td>
+              @break
+            @case('approved')
+              <td>Closed</td>
+              @break
+            @default
+              <td>None</td>
+          @endswitch
+          <td>{{ $row->date ? date('m/d/Y', strtotime($row->date)) : null }}</td>
+          <td>{{ $row->paymentRequest ? $row->paymentRequest->code : null }}</td>
+          <td>{{ $row->payee->entry }}</td>
+          <td>{{ $row->total_amt }}</td>
+          <td>{{ $row->check_num }}</td>
+          <td>{{ $row->check_date ? date('m/d/Y', strtotime($row->check_date)) : null }}</td>
+          <td>{{ $row->bank_id ? $row->bank->name : null }}</td>
+          <td>{{ $row->receiver ?? null }}</td>
+          <td>{{ $cvi->name }}</td>
+          <td>{{ $cvi->amt }}</td>
+          <td>{{ $row->hasFormFile() ? route('portal.media-files.retrieve', $row->ff_uuid) : '' }}</td>
+          <td>{{ $row->creator->full_name }}</td>
+          <td>{{ $row->drafted_date ? date('m/d/Y H:i:s', strtotime($row->drafted_date)) : null }}</td>
+          <td>{{ $row->submitted_date ? date('m/d/Y H:i:s', strtotime($row->submitted_date)) : null }}</td>
+          <td>{{ date('m/d/Y H:i A', strtotime($cvi->created_at)) }}</td>
+          <td>{{ date('m/d/Y H:i A', strtotime($cvi->updated_at)) }}</td>
+        </tr>
+      @endforeach
+    @endforeach
+  </tbody>
+</table>

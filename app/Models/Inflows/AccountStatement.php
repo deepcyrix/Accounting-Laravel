@@ -3,12 +3,15 @@
 namespace App\Models\Inflows;
 
 use App\Models\Customer;
+use App\Models\Organization;
+use App\Models\Scopes\OrganizationTrait;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class AccountStatement extends Model
 {
     use HasFactory;
+    use OrganizationTrait;
 
     protected $fillable = [
         'code',

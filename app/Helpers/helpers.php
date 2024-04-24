@@ -25,6 +25,20 @@ function lastLoggedIn($user)
     }
 }
 
+function decimalToPercent($decimal)
+{
+    if ($decimal == 0) {
+        return '0.00%';
+    }
+
+    return number_format($decimal * 100, 2) . '%';
+}
+
+function repColor($value)
+{
+    return $value > 0 ? 'green' : ($value == 0 ? 'yellow' : 'pink');
+}
+
 function customRot13($input)
 {
     $output = '';

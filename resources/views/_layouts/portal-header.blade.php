@@ -59,8 +59,6 @@
     @yield('vendor-scripts')
 
     @yield('page-scripts')
-    
-    @include('_layouts.sections.menu.menu-items.notif-script')
-
+    @stack('scripts')
   </body>
 </html>

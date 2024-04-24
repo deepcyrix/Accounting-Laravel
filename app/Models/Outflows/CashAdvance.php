@@ -5,6 +5,7 @@ namespace App\Models\Outflows;
 use App\Models\MediaFile;
 use App\Models\Money;
 use App\Models\Organization;
+use App\Models\Scopes\OrganizationTrait;
 use App\Models\Scopes\Searchable;
 use App\Models\Scopes\StatusSortable;
 use App\Models\Signatory;
@@ -13,6 +14,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Kyslik\ColumnSortable\Sortable;
+use stdClass;
 
 class CashAdvance extends Model
 {
@@ -21,6 +23,7 @@ class CashAdvance extends Model
     use SoftDeletes;
     use Sortable;
     use StatusSortable;
+    use OrganizationTrait;
 
     protected $fillable = [
         'organization_id',
@@ -85,6 +88,34 @@ class CashAdvance extends Model
         return $this->attachments()->whereType('ff')->exists();
     }
 
+    public function currentStatus()
+    {
+        $value = null;
+        switch($this->status) {
+            case 'draft':
+                $value = 'Draft';
+                break;
+            case 'submitted':
+                $value = 'For Approval';
+                break;
+            case 'uploaded':
+                $value = 'Pending Liquidation';
+                break;
+            case 'liquidated':
+                $value = 'Liquidated';
+                break;
+            case 'approved':
+                $value = 'Closed';
+                break;
+            default:
+                'None';
+        }
+        $result = new stdClass();
+        $result->name = $value;
+
+        return $result;
+    }
+
     public function getCashAdvanceEntryAttribute()
     {
         return $this->code . '<' . $this->requestor . '>: ' . $this->purpose;
@@ -93,11 +124,6 @@ class CashAdvance extends Model
     public function getFfUuidAttribute()
     {
         return $this->attachments()->whereType('ff')->first()?->uuid;
-    }
-
-    public function scopeOrganizationWide($query)
-    {
-        return $query->where('organization_id', auser()->active_organization_id);
     }
 
     public function creator()

@@ -21,7 +21,7 @@
       </a>
       @endcan
       @canany(['batch-delete salesorders','export salesorders'])
-      @include('_partials.drop-actions', ['xlxs' => route(userside(). '.reports.sales-xlsx')])
+      @include('_partials.drop-actions', ['xlxs' => '#entity-export'])
       @endcanany
       <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon mx-0"></i>
       </a>
@@ -46,6 +46,7 @@
 @section('modals')
 @include('_partials.modals.batch-delete', ['url' => route(userside(). '.job-orders.batchDelete')])
 @include('_partials.modals.delete', ['entity' => 'Job Order'])
+@include('_partials.modals.export', ['url' => route(userside(). '.job-orders.export')])
 @endsection
 
 @section('offcanvas')

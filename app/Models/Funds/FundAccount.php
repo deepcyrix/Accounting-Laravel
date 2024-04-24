@@ -4,6 +4,7 @@ namespace App\Models\Funds;
 
 use App\Models\Currency;
 use App\Models\Organization;
+use App\Models\Scopes\OrganizationTrait;
 use App\Models\Scopes\Searchable;
 use App\Models\Scopes\StatusSortable;
 use App\Models\User;
@@ -17,6 +18,7 @@ class FundAccount extends Model
     use Searchable;
     use Sortable;
     use StatusSortable;
+    use OrganizationTrait;
 
     protected $fillable = [
         'organization_id',
@@ -96,11 +98,6 @@ class FundAccount extends Model
     public function scopeDateBalance($query, $date)
     {
         return $query->where('date', $date)->latest();
-    }
-
-    public function scopeOrganizationWide($query)
-    {
-        return $query->where('organization_id', auser()->active_organization_id);
     }
 
     public function setStatusColumn()

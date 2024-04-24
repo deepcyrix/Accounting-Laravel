@@ -14,9 +14,9 @@ class Activity extends SpatieActivity
         return $this->getExtraProperty('group');
     }
 
-    public function scopeOrganizationWide($query)
+    public function scopeOrganizationWide($query, $orgId = null)
     {
-        $organizationId = auser()->active_organization_id;
+        $organizationId = $orgId ?? auser()->active_organization_id;
 
         return $query->whereJsonContains('properties', ['organization_id' => $organizationId]);
     }

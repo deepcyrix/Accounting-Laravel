@@ -5,6 +5,7 @@ namespace App\Models\Inflows;
 use App\Models\MediaFile;
 use App\Models\Money;
 use App\Models\Organization;
+use App\Models\Scopes\OrganizationTrait;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -13,6 +14,7 @@ class Overpayment extends Model
 {
     use HasFactory;
     use SoftDeletes;
+    use OrganizationTrait;
 
     protected $fillable = [
         'code',
@@ -36,11 +38,6 @@ class Overpayment extends Model
     public function invoice()
     {
         return $this->belongsTo(Invoice::class);
-    }
-
-    public function scopeOrganizationWide($query)
-    {
-        return $query->where('organization_id', auser()->active_organization_id);
     }
 
     public function attachments()

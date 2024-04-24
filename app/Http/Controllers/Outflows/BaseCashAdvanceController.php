@@ -2,10 +2,13 @@
 
 namespace App\Http\Controllers\Outflows;
 
+use App\Exports\Outflows\CashAdvanceExport;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Advances\CashAdvanceQuickRequest;
 use App\Http\Requests\Advances\ProjectCashAdvanceQuickRequest;
 use App\Http\Requests\BulkActionsRequest;
+use App\Http\Requests\Core\ExportRequest;
+use App\Jobs\ProcessExport;
 use App\Models\Activity;
 use App\Models\DefaultSignatory;
 use App\Models\MediaFile;
@@ -14,6 +17,7 @@ use App\Models\Outflows\PaymentRequest;
 use App\Models\Outflows\ProjectLiquidation;
 use App\Models\Project;
 use App\Notifications\StatusChangedNotification;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
@@ -700,5 +704,27 @@ class BaseCashAdvanceController extends Controller
         return redirect()
             ->route($this->getReturnPath('archives'))
             ->withSuccess('Selected entries have been restored!');
+    }
+
+    public function export(ExportRequest $request)
+    {
+        // $this->authorize('export', $this->getCategoryPolicy());
+        $organization = auser()->organization;
+
+        if (session('startdate') && session('enddate')) {
+            $startdate = session('startdate');
+            $enddate = session('enddate');
+        } else {
+            $startdate = Carbon::now()->startOfMonth()->toDateString();
+            $enddate = Carbon::now()->endOfMonth()->toDateString();
+        }
+
+        ProcessExport::dispatch(new CashAdvanceExport($organization->id, $startdate, $enddate, $this->moduleClass), $request->file_name, auth()->user(), 'local_public')
+            ->onConnection('redis')
+            ->onQueue('export');
+
+        return redirect()
+                ->route($this->getReturnPath('index'))
+                ->withInfo('Your Export has begun and will processed in background.');
     }
 }

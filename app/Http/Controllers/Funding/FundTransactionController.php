@@ -174,7 +174,7 @@ class FundTransactionController extends Controller
                     deleteSftpFile($btsd->attachment);
                 }
                 $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
-                $filename = $organization->code . '/source-docs/ff/' . $basicName;
+                $filename = $organization->code . '/fund-sources/ff/' . $basicName;
                 $path = $filename;
                 storeSftpFile($path, $file);
 
@@ -220,7 +220,7 @@ class FundTransactionController extends Controller
                     deleteSftpFile($btsd->attachment);
                 }
                 $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
-                $filename = $organization->code . '/source-docs/ff/' . $basicName;
+                $filename = $organization->code . '/fund-sources/ff/' . $basicName;
                 $path = $filename;
                 storeSftpFile($path, $file);
 
@@ -378,7 +378,7 @@ class FundTransactionController extends Controller
                 if (request()->hasFile('entity_upload_file')) {
                     $file = request()->file('entity_upload_file');
                     $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
-                    $filename = $bt->organization->code . '/fund-transactions/ff/' . $basicName;
+                    $filename = $bt->organization->code . '/fund-statements/ff/' . $basicName;
                     $path = $filename;
                     storeSftpFile($path, $file);
 
@@ -440,7 +440,7 @@ class FundTransactionController extends Controller
                 if (request()->hasFile('entity_upload_file')) {
                     $file = request()->file('entity_upload_file');
                     $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
-                    $filename = $bt->organization->code . '/source-docs/ff/' . $basicName;
+                    $filename = $bt->organization->code . '/fund-statements/ff/' . $basicName;
                     $path = $filename;
                     storeSftpFile($path, $file);
 

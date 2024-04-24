@@ -203,25 +203,28 @@
               </span>
             </a>
             <div class="dropdown-menu" data-bs-popper="static">
-              @can('list cash-positions')
-              <a class="dropdown-item {{ activeMenu('portal.cash-positions.index') }}" href="{{ route('portal.cash-positions.index') }}">
-                <span class="nav-link-title">Cash Position</span>
-              </a>
-              @endcan
-              @can('list rolling-cash-forecasts')
-              <a class="dropdown-item {{ activeMenu('portal.reports.rolling-forecast') }}" href="{{ route('portal.reports.rolling-forecast') }}">
-                <span class="nav-link-title">Rolling Cash Forecast</span>
-              </a>
-              @endcan
               <a class="dropdown-item {{ activeMenu('portal.aging-reports.index') }}" href="{{ route('portal.aging-reports.index') }}">
                 <span class="nav-link-title">Aging Report</span>
               </a>
               <a class="dropdown-item {{ activeMenu('portal.arc-reports.index') }}" href="{{ route('portal.arc-reports.index') }}">
                 <span class="nav-link-title">ARC Report</span>
               </a>
+              <a class="dropdown-item {{ activeMenu('portal.cashflow-summary') }}" href="{{ route('portal.cashflow-summary') }}">
+                <span class="nav-link-title">Cash Flow Summary</span>
+              </a>
+              @can('list cash-positions')
+              <a class="dropdown-item {{ activeMenu('portal.cash-positions.index') }}" href="{{ route('portal.cash-positions.index') }}">
+                <span class="nav-link-title">Cash Position</span>
+              </a>
+              @endcan
               <a class="dropdown-item {{ activeMenu('portal.overpayments.customer') }}" href="{{ route('portal.overpayments.index') }}">
                 <span class="nav-link-title">Overpayments</span>
               </a>
+              @can('list rolling-cash-forecasts')
+              <a class="dropdown-item {{ activeMenu('portal.reports.rolling-forecast') }}" href="{{ route('portal.reports.rolling-forecast') }}">
+                <span class="nav-link-title">Rolling Cash Forecast</span>
+              </a>
+              @endcan
             </div>
           </li>
           @endcanany

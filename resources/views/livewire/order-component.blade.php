@@ -124,6 +124,7 @@
                       <input class="maskedInput form-control input-right-radius"
                       data-hidden-input="unit_cost" placeholder="0.00" required
                       wire:model="itemArray.{{ $itemIndex }}.unit_cost_display" value="{{ $item['unit_cost'] }}"
+                      id="unit_cost_display{{ $itemIndex }}"
                       />
                       <input type="hidden" id="unit_cost" name="unit_cost"
                       wire:model="itemArray.{{ $itemIndex }}.unit_cost"
@@ -233,6 +234,13 @@
                 dropdownAutoWidth: true,
                 width: '100%',
             });
+        });
+        //FIRST VARIANT: Manually trigger input event for maskedInput
+        Livewire.on('fetch_input', function (index) {
+          var inputElement = $('#unit_cost_display' + index);
+            if (inputElement) {
+              inputElement.trigger('input');
+            }
         });
     });
   @endcan

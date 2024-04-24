@@ -6,6 +6,7 @@ use App\Models\MediaFile;
 use App\Models\Money;
 use App\Models\Organization;
 use App\Models\Project;
+use App\Models\Scopes\OrganizationTrait;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -14,6 +15,7 @@ class Arc extends Model
 {
     use HasFactory;
     use SoftDeletes;
+    use OrganizationTrait;
 
     protected $fillable = [
         'code',
@@ -37,11 +39,6 @@ class Arc extends Model
     public function project()
     {
         return $this->belongsTo(Project::class);
-    }
-
-    public function scopeOrganizationWide($query)
-    {
-        return $query->where('organization_id', auser()->active_organization_id);
     }
 
     public function attachments()

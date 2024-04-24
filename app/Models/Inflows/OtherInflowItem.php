@@ -4,6 +4,7 @@ namespace App\Models\Inflows;
 
 use App\Models\Money;
 use App\Models\Organization;
+use App\Models\Scopes\OrganizationTrait;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -12,6 +13,7 @@ class OtherInflowItem extends Model
 {
     use HasFactory;
     use SoftDeletes;
+    use OrganizationTrait;
 
     protected $fillable = [
         'organization_id',
@@ -38,11 +40,6 @@ class OtherInflowItem extends Model
     public function organization()
     {
         return $this->belongsTo(Organization::class);
-    }
-
-    public function scopeOrganizationWide($query)
-    {
-        return $query->where('organization_id', auser()->active_organization_id);
     }
 
     public static function boot()

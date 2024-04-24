@@ -66,7 +66,6 @@
     @stack('scripts')
     @include('_layouts.structure.sidemenu-js')
     @yield('page-scripts')
-    
-    @include('_layouts.sections.menu.menu-items.notif-script')
+    @stack('scripts')
   </body>
 </html>

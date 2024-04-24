@@ -316,6 +316,9 @@ var ItemLine = function(soItem) {
           self.itemText(data.itemText);
           self.description(data.description);
           self.breakdowns.removeAll();
+          self.quantity(data.quantity);
+          self.displayCost(data.amount);
+          $('.display_cost').trigger('input');
           if (data.breakdowns && data.breakdowns.length > 0) {
             data.breakdowns.forEach(function (breakdown) {
               var newBreakdown = new ItemBreakdown();

@@ -26,6 +26,7 @@ class BTImport extends Component
         'importFile' => 'required|file|mimes:xlsx|max:30720', // 30 MB
     ];
 
+    //## Unused method
     public function import()
     {
         $this->progress = true;
@@ -64,6 +65,7 @@ class BTImport extends Component
         }
     }
 
+    //## Unused Method
     public function importStatus()
     {
         if ($this->importFinished) {
