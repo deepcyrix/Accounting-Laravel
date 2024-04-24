@@ -55,5 +55,6 @@
     @stack('scripts')
     @include('_layouts.structure.sidemenu-js')
     @yield('page-scripts')
+    @stack('scripts')
   </body>
 </html>

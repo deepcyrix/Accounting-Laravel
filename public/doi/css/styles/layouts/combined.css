@@ -72,11 +72,11 @@
 /*nav links hover states*/
 .navbar-vertical a.nav-link:hover, 
 #hover-menu a.nav-link:hover, 
-a.dropdown-item:hover {
+/*a.dropdown-item:hover {
   background-color: rgba(98, 105, 118, 0.06);
   font-weight: 500 !important;
   font-size: 0.8rem !important;
-}
+}*/
 a.nav-link:hover > span.nav-link-icon > i, 
 a.nav-link:hover > span.nav-link-title {
   font-weight: 500 !important;

@@ -59,6 +59,6 @@
     @yield('vendor-scripts')
 
     @yield('page-scripts')
-
+    @stack('scripts')
   </body>
 </html>

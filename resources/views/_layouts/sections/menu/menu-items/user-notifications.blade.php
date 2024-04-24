@@ -1,5 +1,5 @@
 <div id="topnav-notifs" class="nav-item dropdown d-none d-md-flex me-3">
-  <a href="" class="nav-link px-0"  data-bs-toggle="dropdown" tabindex="-1" aria-label="Show notifications">
+  <a href="" class="nav-link px-0"  data-bs-toggle="dropdown"  data-bs-auto-close="outside" tabindex="-1" aria-label="Show notifications">
     <i class="ti ti-bell icon"></i>
     @if($notifications->count() > 0)
       <span class="badge badge-pill bg-red mb-3 fs-6" id="notif-count">{{$notifications->count()}}</span></h3>

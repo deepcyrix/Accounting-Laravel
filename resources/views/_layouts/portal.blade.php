@@ -108,5 +108,6 @@
     @yield('vendor-scripts')
     @stack('scripts')
     @yield('page-scripts')
+    @stack('scripts')
   </body>
 </html>

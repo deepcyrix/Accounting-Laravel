@@ -1,0 +1,96 @@
+
+            <div class="nav-item dropdown d-flex me-3">
+              <a href="#" class="nav-link px-0" data-bs-toggle="dropdown" data-bs-auto-close="outside" tabindex="-1" aria-label="Show notifications">
+                <i class="ti ti-bell icon"></i>
+                <span class="badge bg-red"></span>
+              </a>
+              <div id="notif-main-dropdown" class="dropdown-menu dropdown-menu-arrow dropdown-menu-end dropdown-menu-card">
+                <div id="notif-main-dropdown" class="card">
+                  <div class="card-header">
+                    <h3 class="card-title">Last updates</h3>
+                  </div>
+                  <div class="list-group list-group-flush list-group-hoverable">
+                    <div class="list-group-item unread cursor-pointer">
+                      <div class="row align-items-center">
+                        <div class="col-auto"><span class="status-dot status-dot-animated bg-red d-block"></span></div>
+                        <div class="col">
+                          <a class="text-body text-primary fw-bold d-block text-decoration-none">Friendly Reminder: Month Ending Today - Review Transactions for Monthly Reports</a>
+                          <div class="d-block text-truncate mt-n1">
+                            Please review all transactions and ensure they are accurately recorded in preparation for the monthly reports. The month is ending today. Thank you.
+                          </div>
+                          <div class="text-muted-sub notif-date mt-2">
+                            Mar 19, 2024 at 03:03 PM
+                          </div>
+                        </div>
+                        <div class="col-auto px-0">
+                          <div class="dropdown">
+                            <a href="#" class="notif-dropdown text-decoration-none" data-bs-toggle="dropdown" tabindex="-1" aria-expanded="false">
+                              <i class="ti ti-dots-vertical notif-icon"></i>
+                            </a>
+                            <div class="dropdown-menu dropdown-menu-end">
+                              <a class="dropdown-item">Mark as read</a>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="list-group-item read cursor-pointer">
+                      <div class="row align-items-center">
+                        <div class="col-auto"><span class="ms-2"></span></div>
+                        <div class="col text-truncate">
+                          <a class="text-muted d-block fw-500 text-decoration-none">Example 2</a>
+                          <div class="d-block text-muted text-truncate mt-n1">
+                            justify-content-tblr:between ⇒ justify-content-tblr:space-between (#29734)
+                          </div>
+                          <div class="text-muted-sub notif-date mt-2">
+                            Mar 19, 2024 at 03:03 PM
+                          </div>
+                        </div>
+                        <div class="col-auto px-0">
+                          <div class="dropdown">
+                            <a href="#" class="notif-dropdown text-decoration-none" data-bs-toggle="dropdown" aria-expanded="false">
+                              <i class="ti ti-dots-vertical notif-icon"></i>
+                            </a>
+                            <div class="dropdown-menu dropdown-menu-end">
+                              <a class="dropdown-item">Mark as unread</a>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="list-group-item read cursor-pointer">
+                      <div class="row align-items-center">
+                        <div class="col-auto"><span class="ms-2"></span></div>
+                        <div class="col text-truncate">
+                          <a class="text-muted d-block fw-500 text-decoration-none">Import Completed</a>
+                          <div class="d-block text-muted text-truncate mt-n1">
+                            Your Import Process has been completed and 1 row im hehe
+                          </div>
+                          <div class="mt-2">
+                            <a href="#" target="_blank">
+                              Download for more information about failed rows.
+                            </a>
+                          </div>
+                          <div class="text-muted-sub notif-date mt-2">
+                            Mar 19, 2024 at 03:03 PM
+                          </div>
+                        </div>
+                        <div class="col-auto px-0">
+                          <div class="dropdown">
+                            <a href="#" class="notif-dropdown text-decoration-none" data-bs-toggle="dropdown" aria-expanded="false">
+                              <i class="ti ti-dots-vertical notif-icon"></i>
+                            </a>
+                            <div class="dropdown-menu dropdown-menu-end">
+                              <a class="dropdown-item">Mark as unread</a>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="card-footer d-flex justify-content-tblr-center">
+                    <a href="{{ route('notification') }}">View All Received Notification</a>
+                  </div>
+                </div>
+              </div>
+            </div>
