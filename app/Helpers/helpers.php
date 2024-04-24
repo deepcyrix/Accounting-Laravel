@@ -25,11 +25,13 @@ function lastLoggedIn($user)
     }
 }
 
-function decimalToPercent($decimal) {
+function decimalToPercent($decimal)
+{
     if ($decimal == 0) {
-        return "0.00%";
+        return '0.00%';
     }
-    return number_format($decimal * 100, 2) . "%";
+
+    return number_format($decimal * 100, 2) . '%';
 }
 
 function repColor($value)

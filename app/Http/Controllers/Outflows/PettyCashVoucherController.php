@@ -32,7 +32,7 @@ class PettyCashVoucherController extends BaseVoucherController
             ->onQueue('export');
 
         return redirect()
-                ->route(userSide() .'.petty-cash-vouchers.index')
+                ->route(userSide() . '.petty-cash-vouchers.index')
                 ->withInfo('Your Export has begun and will processed in background.');
     }
 }

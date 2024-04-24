@@ -719,7 +719,7 @@ class BaseCashAdvanceController extends Controller
             $enddate = Carbon::now()->endOfMonth()->toDateString();
         }
 
-        ProcessExport::dispatch(new CashAdvanceExport($organization->id, $startdate, $enddate,$this->moduleClass), $request->file_name, auth()->user(), 'local_public')
+        ProcessExport::dispatch(new CashAdvanceExport($organization->id, $startdate, $enddate, $this->moduleClass), $request->file_name, auth()->user(), 'local_public')
             ->onConnection('redis')
             ->onQueue('export');
 

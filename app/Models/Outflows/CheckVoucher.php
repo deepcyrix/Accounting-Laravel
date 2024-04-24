@@ -125,7 +125,7 @@ class CheckVoucher extends Model
     public function currentStatus()
     {
         $value = null;
-        switch($this->status){
+        switch($this->status) {
             case 'draft':
                 $value = 'Draft';
                 break;
@@ -143,7 +143,7 @@ class CheckVoucher extends Model
         }
         $result = new stdClass();
         $result->name = $value;
-        
+
         return $result;
     }
 

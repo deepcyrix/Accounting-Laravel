@@ -6,7 +6,6 @@ use App\Models\Inflows\Invoice;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Maatwebsite\Excel\Concerns\Exportable;
-use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\FromView;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithColumnFormatting;
@@ -14,7 +13,6 @@ use PhpOffice\PhpSpreadsheet\Style\NumberFormat;
 
 class InvoiceExport implements FromView, ShouldAutoSize, WithColumnFormatting
 {
-
     use Exportable;
 
     public $organization_id;
@@ -33,7 +31,7 @@ class InvoiceExport implements FromView, ShouldAutoSize, WithColumnFormatting
     public function view(): View
     {
         $invoices = Invoice::query()
-            ->where('organization_id',$this->organization_id)
+            ->where('organization_id', $this->organization_id)
             ->with('invoiceItems')
             ->where('category', $this->category);
         if ($this->startDate && $this->endDate) {
@@ -55,7 +53,7 @@ class InvoiceExport implements FromView, ShouldAutoSize, WithColumnFormatting
             $header = 'Percentage';
         }
 
-        return view('exports.inflows.invoices', compact('rows','header'));
+        return view('exports.inflows.invoices', compact('rows', 'header'));
     }
 
     public function columnFormats(): array

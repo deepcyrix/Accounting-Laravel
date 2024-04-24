@@ -29,8 +29,8 @@ class PaymentRequestExport implements FromView, ShouldAutoSize, WithColumnFormat
     public function view(): View
     {
         $paymentRequests = PaymentRequest::query()
-            ->where('organization_id',$this->organization_id)
-            ->with('paymentRequestItems','cashAdvance');
+            ->where('organization_id', $this->organization_id)
+            ->with('paymentRequestItems', 'cashAdvance');
         if ($this->startDate && $this->endDate) {
             $paymentRequests = $paymentRequests->whereBetween('req_payment_date', [$this->startDate, $this->endDate]);
         } else {
@@ -60,7 +60,7 @@ class PaymentRequestExport implements FromView, ShouldAutoSize, WithColumnFormat
             'txv' => 'Telex Voucher',
         ];
 
-        return view('exports.outflows.payment-request', compact('rows','prTypes','mops'));
+        return view('exports.outflows.payment-request', compact('rows', 'prTypes', 'mops'));
     }
 
     public function columnFormats(): array

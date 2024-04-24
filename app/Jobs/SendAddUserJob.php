@@ -10,7 +10,6 @@ use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Mail;
 use romanzipp\QueueMonitor\Traits\IsMonitored;
-use Throwable;
 
 class SendAddUserJob implements ShouldQueue
 {
@@ -40,7 +39,7 @@ class SendAddUserJob implements ShouldQueue
     {
         Mail::to($this->sendmail)
             ->send(new AddUserToOrganization(
-                $this->object, 
+                $this->object,
                 $this->roles
             ));
     }

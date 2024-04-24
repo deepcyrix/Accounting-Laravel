@@ -67,6 +67,5 @@ class ProcessExport implements ShouldQueue
                 $this->userId->id,
             )
         );
-
     }
 }

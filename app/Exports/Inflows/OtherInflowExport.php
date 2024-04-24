@@ -6,7 +6,6 @@ use App\Models\Inflows\OtherInflow;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Maatwebsite\Excel\Concerns\Exportable;
-use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\FromView;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithColumnFormatting;
@@ -31,7 +30,7 @@ class OtherInflowExport implements FromView, ShouldAutoSize, WithColumnFormattin
     public function view(): View
     {
         $others = OtherInflow::query()
-            ->where('organization_id',$this->organization_id)
+            ->where('organization_id', $this->organization_id)
             ->with('items');
         if ($this->startDate && $this->endDate) {
             $others = $others->whereBetween('expected_date', [$this->startDate, $this->endDate]);

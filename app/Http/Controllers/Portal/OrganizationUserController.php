@@ -156,7 +156,7 @@ class OrganizationUserController extends Controller
         $validated = $request->validate([
             'user_email' => [
                 'required',
-                'exists:mysql2.users,email'
+                'exists:mysql2.users,email',
             ],
             'roles' => 'required|array|min:1',
         ], [
@@ -167,14 +167,14 @@ class OrganizationUserController extends Controller
             'roles.min' => 'At least one role must be provided.',
         ]);
         $this->authorize('create', User::class);
-        $user = User::with('organizations')->where('email',$request->user_email)->firstOrFail();
+        $user = User::with('organizations')->where('email', $request->user_email)->firstOrFail();
         $organization = auser()->organization;
         if ($user->organizations->contains('id', $organization->id)) {
             session()->flash('info', 'User is already a member of this organization.');
 
             return redirect()->route('portal.organization.users');
         }
-        
+
         $roles = collect([]);
         foreach ($request->roles as $role) {
             $find = Role::select('id', 'name', 'active_organization_id')->findOrFail($role);

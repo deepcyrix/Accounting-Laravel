@@ -31,7 +31,6 @@ class OrderComponent extends Component
             $unitCost = floatval(str_replace(',', '', $item['unit_cost_display']));
             $this->itemArray[$key]['unit_cost'] = $unitCost;
 
-
             // FOR SECOND VARIANT NOT USING MASKEDINPUT
             // // Format the 'unit_cost' with commas
             // $formattedUnitCost = $unitCost ? number_format($unitCost, 2, '.', ',') : null;
@@ -99,7 +98,7 @@ class OrderComponent extends Component
             $this->itemArray[$index]['description'] = $response['description'];
             $this->itemArray[$index]['breakdowns'] = $response['breakdowns'];
             //FIRST VARIANT: Manually emit an event
-            $this->emit('fetch_input',$index);
+            $this->emit('fetch_input', $index);
             $this->updatedItemArray($index);
         }
     }

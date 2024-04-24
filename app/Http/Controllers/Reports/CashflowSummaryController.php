@@ -2,15 +2,12 @@
 
 namespace App\Http\Controllers\Reports;
 
-use App\Models\Project;
+use App\Http\Controllers\Controller;
 use App\Models\Banking\BankBalance;
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\OtherInflow;
 use App\Models\Outflows\PaymentRequest;
-use App\Models\Outflows\CheckVoucher;
-use App\Models\Outflows\PettyCashVoucher;
-use App\Models\Outflows\TelexVoucher;
-use App\Http\Controllers\Controller;
+use App\Models\Project;
 use Illuminate\Http\Request;
 
 class CashflowSummaryController extends Controller
@@ -24,7 +21,7 @@ class CashflowSummaryController extends Controller
             ['name' => 'Summary Report for ' . $organization->name],
         ];
 
-        if($request->period_range) {
+        if ($request->period_range) {
             $periodRange = $request->period_range;
             $dateRange = explode(' - ', $periodRange);
 
@@ -50,7 +47,7 @@ class CashflowSummaryController extends Controller
         $dateRanges = generateDateRange($startDate, $endDate);
 
         $balances = BankBalance::organizationWide()
-            ->wherein('date',  $dateRanges)
+            ->wherein('date', $dateRanges)
             ->whereStatus('confirmed')
             ->get();
 
@@ -70,7 +67,7 @@ class CashflowSummaryController extends Controller
             ->whereIn('request_date', $dateRanges)
             ->get();
 
-        foreach($paymentRequests as $key => $paymentRequest){
+        foreach ($paymentRequests as $key => $paymentRequest) {
             if (!$paymentRequest->hasApprovedVoucherFile()) {
                 unset($paymentRequests[$key]);
             }
@@ -112,7 +109,7 @@ class CashflowSummaryController extends Controller
         $totalCash = [];
         $totalCh = [];
 
-        foreach($projects as $project) {
+        foreach ($projects as $project) {
             $invoices = $project->invoices()
             ->with(['histories'])
             ->whereHas('histories', function ($query) use ($dateRanges) {
@@ -129,13 +126,13 @@ class CashflowSummaryController extends Controller
                 ->whereIn('request_date', $dateRanges)
                 ->get();
 
-            foreach($paymentRequests as $key => $paymentRequest){
+            foreach ($paymentRequests as $key => $paymentRequest) {
                 if (!$paymentRequest->hasApprovedVoucherFile()) {
                     unset($paymentRequests[$key]);
                 }
             }
 
-            foreach($dateRanges as $date) {
+            foreach ($dateRanges as $date) {
                 $ch[$project->id] = $invoices->sum(function ($invoice) use ($date) {
                     return $invoice->histories->where('date', $date)->sum('pivot.amount');
                 });
@@ -156,9 +153,21 @@ class CashflowSummaryController extends Controller
         $sumNet = array_sum($net);
 
         return view('reports.cashflow-summary.index', compact(
-            'organization', 'breadcrumbs', 'type', 'endDate',
-            'projects', 'ch', 'ot', 'totalCash', 'disbursements', 'net',
-            'sumColl', 'sumOth', 'sumCash', 'sumDisb', 'sumNet'
+            'organization',
+            'breadcrumbs',
+            'type',
+            'endDate',
+            'projects',
+            'ch',
+            'ot',
+            'totalCash',
+            'disbursements',
+            'net',
+            'sumColl',
+            'sumOth',
+            'sumCash',
+            'sumDisb',
+            'sumNet'
         ));
     }
 
@@ -180,7 +189,7 @@ class CashflowSummaryController extends Controller
         $perspective = $request->perspective ?? 'p1';
         $period = 'daily';
 
-        if($request->period_range) {
+        if ($request->period_range) {
             $periodRange = $request->period_range;
             $dateRange = explode(' - ', $periodRange);
 
@@ -218,13 +227,13 @@ class CashflowSummaryController extends Controller
             ->whereIn('request_date', $dateRanges)
             ->get();
 
-        foreach($paymentRequests as $key => $paymentRequest){
+        foreach ($paymentRequests as $key => $paymentRequest) {
             if (!$paymentRequest->hasApprovedVoucherFile()) {
                 unset($paymentRequests[$key]);
             }
         }
 
-        foreach($dateRanges as $date) {
+        foreach ($dateRanges as $date) {
             $ch[$date] = $invoices->sum(function ($invoice) use ($date) {
                 return $invoice->histories->where('date', $date)->sum('pivot.amount');
             });
@@ -236,9 +245,22 @@ class CashflowSummaryController extends Controller
         }
 
         return view('reports.cashflow-summary.index', compact(
-            'organization', 'breadcrumbs', 'type', 'projects', 'project', 'perspective',
-            'period', 'dateRanges', 'invoices', 'otherInflows', 'paymentRequests',
-            'ch', 'ot', 'totalCash', 'disbursements', 'net'
+            'organization',
+            'breadcrumbs',
+            'type',
+            'projects',
+            'project',
+            'perspective',
+            'period',
+            'dateRanges',
+            'invoices',
+            'otherInflows',
+            'paymentRequests',
+            'ch',
+            'ot',
+            'totalCash',
+            'disbursements',
+            'net'
         ));
     }
 }

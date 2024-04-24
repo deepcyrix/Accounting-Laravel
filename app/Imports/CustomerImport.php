@@ -10,14 +10,12 @@ use App\Models\Organization;
 use App\Models\User;
 use App\Notifications\FailedImportNotification;
 use App\Notifications\ImportNotification;
-use App\Rules\DecryptAndCheckIfExists;
 use App\Rules\DecryptBase64;
 use Illuminate\Support\Facades\Storage;
 use Maatwebsite\Excel\Concerns\Importable;
 use Maatwebsite\Excel\Concerns\OnEachRow;
 use Maatwebsite\Excel\Concerns\SkipsEmptyRows;
 use Maatwebsite\Excel\Concerns\SkipsOnFailure;
-use Maatwebsite\Excel\Concerns\ToModel;
 use Maatwebsite\Excel\Concerns\WithChunkReading;
 use Maatwebsite\Excel\Concerns\WithEvents;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
@@ -28,7 +26,7 @@ use Maatwebsite\Excel\Events\AfterImport;
 use Maatwebsite\Excel\Events\ImportFailed;
 use Maatwebsite\Excel\Row;
 
-class CustomerImport implements 
+class CustomerImport implements
     OnEachRow,
     WithHeadingRow,
     SkipsEmptyRows,
@@ -48,7 +46,7 @@ class CustomerImport implements
     public $success_rows = 0;
     public $skipped_rows = 0;
 
-    public function __construct(Organization $organization,$creator_id)
+    public function __construct(Organization $organization, $creator_id)
     {
         $this->organization = $organization;
         $this->creator_id = $creator_id;
@@ -110,7 +108,7 @@ class CustomerImport implements
         $row = $row->toArray();
 
         $entry = Customer::where('code', '=', deobfuscate($row['Code']))->first();
-        if(!$entry){
+        if (!$entry) {
             $entry = new Customer();
 
             //////////////////////////////////////
@@ -175,7 +173,7 @@ class CustomerImport implements
             'Code' => [
                 'nullable',
                 // 'exists:mysql.customers,code',
-                new DecryptBase64('customers','code','Customer Code does not exists.')
+                new DecryptBase64('customers', 'code', 'Customer Code does not exists.'),
             ],
             'Company' => 'nullable|required_without_all:First Name,Middle Name,Last Name|string|max:50',
             'First Name' => 'nullable|required_without:Company|required_with:Last Name, Middle Name|string|max:50',
@@ -186,8 +184,8 @@ class CustomerImport implements
             'Contact Num' => 'nullable|regex:/^[\+\-]?\d{10,}$/|min:10',
             'Address ID' => [
                 'nullable',
-                // 'exists:mysql.addresses,id' 
-                new DecryptBase64('addresses','id','Address ID does not exists.')
+                // 'exists:mysql.addresses,id'
+                new DecryptBase64('addresses', 'id', 'Address ID does not exists.'),
             ],
             'Address Type' => [
                 'nullable',
@@ -196,7 +194,7 @@ class CustomerImport implements
                 function ($attribute, $value, $fail) {
                     $allowedValues = ['primary', 'billing', 'others'];
                     if (!in_array(strtolower($value), array_map('strtolower', $allowedValues))) {
-                        $fail($attribute.' is invalid.');
+                        $fail($attribute . ' is invalid.');
                     }
                 },
             ],
@@ -205,7 +203,7 @@ class CustomerImport implements
             'City' => 'nullable|required_with:Line 1,Line 2,Region,Country,Zip,Address ID,Address Type|string|max:255',
             'Region' => 'nullable|required_with:Line 1,Line 2,City,Country,Zip,Address ID,Address Type|string|max:255',
             'Country' => 'nullable|required_with:Line 1,Line 2,City,Region,Zip,Address ID,Address Type|string|max:255',
-            'Zip' => 'nullable|required_with:Line 1,Line 2,City,Region,Country,Address ID,Address Type|max:20'
+            'Zip' => 'nullable|required_with:Line 1,Line 2,City,Region,Country,Address ID,Address Type|max:20',
         ];
     }
 

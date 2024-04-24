@@ -9,7 +9,6 @@ use App\Models\Role;
 use App\Models\User;
 use App\Rules\DecryptAndCheckIfExists;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 use stdClass;
 
 class OrgRoleManagementController extends Controller
@@ -153,11 +152,11 @@ class OrgRoleManagementController extends Controller
         $validated = $request->validate([
             'organization' => [
                 'required',
-                new DecryptAndCheckIfExists('mysql2.organizations','id','Organization not found.')
+                new DecryptAndCheckIfExists('mysql2.organizations', 'id', 'Organization not found.'),
             ],
             'user_id' => [
                 'required',
-                new DecryptAndCheckIfExists('mysql2.users','id','Organization not found.')
+                new DecryptAndCheckIfExists('mysql2.users', 'id', 'Organization not found.'),
             ],
             'roles' => 'required|array|min:1',
         ]);

@@ -5,7 +5,6 @@ namespace App\Exports\Outflows;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Maatwebsite\Excel\Concerns\Exportable;
-use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\FromView;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithColumnFormatting;
@@ -20,18 +19,18 @@ class CashAdvanceExport implements FromView, ShouldAutoSize, WithColumnFormattin
     public $endDate;
     public $moduleClass;
 
-    public function __construct($organization_id, $startDate, $endDate,$moduleClass)
+    public function __construct($organization_id, $startDate, $endDate, $moduleClass)
     {
         $this->organization_id = $organization_id;
         $this->startDate = $startDate;
         $this->endDate = $endDate;
         $this->moduleClass = $moduleClass;
     }
-    
+
     public function view(): View
     {
         $advances = $this->moduleClass::query()
-            ->where('organization_id',$this->organization_id)
+            ->where('organization_id', $this->organization_id)
             ->with('liquidations');
         if ($this->startDate && $this->endDate) {
             $advances = $advances->whereBetween('request_date', [$this->startDate, $this->endDate]);
@@ -47,11 +46,11 @@ class CashAdvanceExport implements FromView, ShouldAutoSize, WithColumnFormattin
             }
         });
         $project = false;
-        if($this->moduleClass == "App\Models\Outflows\ProjectCashAdvance"){
+        if ($this->moduleClass == "App\Models\Outflows\ProjectCashAdvance") {
             $project = true;
         }
 
-        return view('exports.outflows.advances', compact('rows','project'));
+        return view('exports.outflows.advances', compact('rows', 'project'));
     }
 
     public function columnFormats(): array

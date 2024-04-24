@@ -32,7 +32,7 @@ class CashVoucherController extends BaseVoucherController
             ->onQueue('export');
 
         return redirect()
-                ->route(userSide() .'.cash-vouchers.index')
+                ->route(userSide() . '.cash-vouchers.index')
                 ->withInfo('Your Export has begun and will processed in background.');
     }
 }

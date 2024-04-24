@@ -20,9 +20,8 @@ class CustomerController extends MasterlistController
         ProcessExport::dispatch(new CustomerExport($organization->id), $request->file_name, auth()->user(), 'local_public')
             ->onConnection('redis')
             ->onQueue('export');
-        
+
         return redirect()
             ->route('core.customers.index');
-            
     }
 }

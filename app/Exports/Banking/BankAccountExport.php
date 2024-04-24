@@ -3,10 +3,8 @@
 namespace App\Exports\Banking;
 
 use App\Models\Banking\BankAccount;
-use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Maatwebsite\Excel\Concerns\Exportable;
-use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\FromView;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithColumnFormatting;
@@ -22,17 +20,18 @@ class BankAccountExport implements FromView, ShouldAutoSize, WithColumnFormattin
     {
         $this->organization_id = $organization_id;
     }
-    
+
     public function view(): View
     {
         $accounts = BankAccount::query()
-            ->where('organization_id',$this->organization_id);
+            ->where('organization_id', $this->organization_id);
         $rows = collect();
         $accounts->chunk(1000, function ($results) use ($rows) {
             foreach ($results as $row) {
                 $rows->push($row);
             }
         });
+
         return view('exports.banking.bank-accounts', compact('rows'));
     }
 

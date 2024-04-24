@@ -34,12 +34,12 @@ class DecryptAndCheckIfExists implements Rule
     public function passes($attribute, $value)
     {
         // Decrypt the value
-        try{
+        try {
             $decryptedValue = decrypt($value);
-        } catch(Exception $e){
+        } catch(Exception $e) {
             return false;
         }
-        
+
         if (strpos($this->table, '.') !== false) {
             [$connectionName, $tableName] = explode('.', $this->table);
         } else {

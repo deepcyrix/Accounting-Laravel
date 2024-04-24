@@ -6,7 +6,6 @@ use App\Models\Inflows\AcknowledgementReceipt;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Maatwebsite\Excel\Concerns\Exportable;
-use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\FromView;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithColumnFormatting;
@@ -15,7 +14,7 @@ use PhpOffice\PhpSpreadsheet\Style\NumberFormat;
 class ReceiptExport implements FromView, ShouldAutoSize, WithColumnFormatting
 {
     use Exportable;
-    
+
     public $organization_id;
     public $startDate;
     public $endDate;
@@ -31,7 +30,7 @@ class ReceiptExport implements FromView, ShouldAutoSize, WithColumnFormatting
     public function view(): View
     {
         $receipts = AcknowledgementReceipt::query()
-            ->where('organization_id',$this->organization_id);
+            ->where('organization_id', $this->organization_id);
         if ($this->startDate && $this->endDate) {
             $receipts = $receipts->whereBetween('received_date', [$this->startDate, $this->endDate]);
         } else {

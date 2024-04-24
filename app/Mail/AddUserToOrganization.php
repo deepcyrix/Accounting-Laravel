@@ -50,7 +50,7 @@ class AddUserToOrganization extends Mailable
             with: [
                 'details' => $this->object->user,
                 'organization' => $this->object->organization,
-                'roles' => $this->roles
+                'roles' => $this->roles,
             ]
         );
     }

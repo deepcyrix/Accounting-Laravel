@@ -477,22 +477,26 @@ if (!function_exists('extractIdFromMaskedId')) {
         $id = substr($numbers, 14); // Extract everything after initials and timestamp
 
         // Convert the extracted ID to integer
-        $originalId = (int)$id;
+        $originalId = (int) $id;
 
         return $originalId;
     }
 }
 
 if (!function_exists('obfuscate')) {
-    function obfuscate($code) {
+    function obfuscate($code)
+    {
         $cipher = base64_encode($code);
+
         return $cipher;
     }
 }
 
 if (!function_exists('deobfuscate')) {
-    function deobfuscate($cipher) {
+    function deobfuscate($cipher)
+    {
         $code = base64_decode($cipher);
+
         return $code;
     }
 }

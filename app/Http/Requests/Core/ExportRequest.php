@@ -16,7 +16,6 @@ class ExportRequest extends FormRequest
         return true;
     }
 
-
     /**
      * Get the validation rules that apply to the request.
      *
@@ -34,7 +33,7 @@ class ExportRequest extends FormRequest
         return [
             'file_name.required' => 'File Name is required.',
             'file_name.string' => 'File Name must be a string.',
-            'file_name.max' => 'File Name has reach the maximum characters.'
+            'file_name.max' => 'File Name has reach the maximum characters.',
         ];
     }
 }

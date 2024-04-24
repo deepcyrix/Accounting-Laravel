@@ -5,9 +5,9 @@ namespace App\Http\Controllers\Inflows;
 use App\Exports\Inflows\OtherInflowExport;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\BulkActionsRequest;
+use App\Http\Requests\Core\ExportRequest;
 use App\Http\Requests\OtherInflowStoreRequest;
 use App\Http\Requests\OtherInflowUpdateRequest;
-use App\Http\Requests\Core\ExportRequest;
 use App\Jobs\ProcessExport;
 use App\Models\Activity;
 use App\Models\Customer;
@@ -508,7 +508,7 @@ class OtherInflowController extends Controller
             ->withSuccess("$this->ucModuleSingle offline file has been uploaded.");
     }
 
-    public function received(Request $request,$cipher)
+    public function received(Request $request, $cipher)
     {
         $request->validate([
             'received_date' => 'required|date',
@@ -516,7 +516,7 @@ class OtherInflowController extends Controller
 
         $ot = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
 
-        if($ot){
+        if ($ot) {
             $ot->received_date = $request->received_date;
             $ot->saveQuietly();
             $ot->received();
@@ -655,7 +655,7 @@ class OtherInflowController extends Controller
             $startdate = Carbon::now()->startOfMonth()->toDateString();
             $enddate = Carbon::now()->endOfMonth()->toDateString();
         }
-        
+
         ProcessExport::dispatch(new OtherInflowExport($organization->id, $startdate, $enddate), $request->file_name, auth()->user(), 'local_public')
             ->onConnection('redis')
             ->onQueue('export');

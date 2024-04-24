@@ -24,7 +24,6 @@ class DecryptBase64 implements Rule
         $this->customMessage = $customMessage;
     }
 
-
     /**
      * Determine if the validation rule passes.
      *
@@ -35,12 +34,12 @@ class DecryptBase64 implements Rule
     public function passes($attribute, $value)
     {
         // Decrypt the value
-        try{
+        try {
             $decryptedValue = deobfuscate($value);
-        } catch(Exception $e){
+        } catch(Exception $e) {
             return false;
         }
-        
+
         // Check if the decrypted value exists in the specified table and column
         return DB::table($this->table)->where($this->column, $decryptedValue)->exists();
     }

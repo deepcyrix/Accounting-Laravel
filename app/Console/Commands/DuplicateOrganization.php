@@ -2,12 +2,11 @@
 
 namespace App\Console\Commands;
 
-use App\Models\Customer;
 use App\Models\Activity;
+use App\Models\Customer;
+use App\Models\Inflows\SalesOrder;
 use App\Models\Organization;
 use App\Models\Role;
-use App\Models\Permission;
-use App\Models\Inflows\SalesOrder;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 
@@ -47,7 +46,7 @@ class DuplicateOrganization extends Command
             $newOrganization->platforms()->attach(5); //Maxima Platform
             $this->info("Organization {$organization->name} duplicated successfully.");
 
-            if($includeRolesAndUsers == 1) {
+            if ($includeRolesAndUsers == 1) {
                 setPermissionsTeamId($newOrganization->id);
 
                 $this->info("Creating {$organization->name} users.");
@@ -63,7 +62,7 @@ class DuplicateOrganization extends Command
                 }
 
                 $users = $organization->users;
-                foreach($users as $user) {
+                foreach ($users as $user) {
                     $user->organizations()->attach($newOrganization->id);
                     $UserRoles = DB::table('model_has_roles')
                         ->where('active_organization_id', $organization->id)
@@ -86,10 +85,10 @@ class DuplicateOrganization extends Command
                 $cust = Customer::find($order->customer_id);
                 $repCust = $cust->replicate();
 
-                $this->info("Customer: " . $newCustomer->id);
-                $this->info("Old Customer: " . $order->customer->name);
-                $this->info("Ref Customer: " . $cust->id);
-                $this->info("Rep Customer: " . $repCust->id);
+                $this->info('Customer: ' . $newCustomer->id);
+                $this->info('Old Customer: ' . $order->customer->name);
+                $this->info('Ref Customer: ' . $cust->id);
+                $this->info('Rep Customer: ' . $repCust->id);
 
                 $newOrder = $order->replicate();
                 $newOrder->organization_id = $newOrganization->id;
@@ -102,7 +101,7 @@ class DuplicateOrganization extends Command
                     $newItem->sales_order_id = $newOrder->id;
                     $newItem->save();
 
-                    foreach($item->breakdowns as $brk) {
+                    foreach ($item->breakdowns as $brk) {
                         $newBrk = $brk->replicate();
                         $newBrk->sales_order_item_id = $newItem->id;
                         $newBrk->save();
@@ -124,26 +123,26 @@ class DuplicateOrganization extends Command
                     $activity->save();
                 }
 
-                foreach($order->signatories as $signatory){
+                foreach ($order->signatories as $signatory) {
                     $newSig = $signatory->replicate();
                     $newSig->organization_id = $newOrganization->id;
                     $newSig->signatoryable_id = $newOrder->id;
                     $newSig->save();
                 }
 
-                foreach($order->statusFlags as $status) {
+                foreach ($order->statusFlags as $status) {
                     $newStatus = $status->replicate();
                     $newStatus->flaggable_id = $newOrder->id;
                     $newStatus->save();
                 }
             }
 
-            $this->info("Order Entries duplicated successfully.");
+            $this->info('Order Entries duplicated successfully.');
 
             DB::commit();
         } catch (\Exception $e) {
             DB::rollback();
-            $this->error("Something went wrong: " .$e);
+            $this->error('Something went wrong: ' . $e);
         }
     }
 }

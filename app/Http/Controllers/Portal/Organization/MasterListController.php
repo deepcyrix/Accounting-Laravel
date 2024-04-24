@@ -6,21 +6,17 @@ use App\Exports\Masterlist\CustomerExport;
 use App\Exports\Masterlist\VendorExport;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Core\ExportRequest;
-use App\Jobs\ProcessImport;
 use App\Imports\CustomerImport;
 use App\Imports\VendorImport;
 use App\Jobs\ProcessExport;
-use App\Models\Address;
+use App\Jobs\ProcessImport;
 use App\Models\Approver;
 use App\Models\Customer;
 use App\Models\Inflows\ProductItem;
 use App\Models\Inflows\ServiceItem;
-use App\Models\Organization;
 use App\Models\Project;
 use App\Models\Vendor;
-use Carbon\Carbon;
 use Illuminate\Http\Request;
-use Rap2hpoutre\FastExcel\FastExcel;
 
 class MasterListController extends Controller
 {
@@ -261,15 +257,14 @@ class MasterListController extends Controller
         ]);
 
         if ($request->hasFile('importfile')) {
-            $file = $request->file('importfile')->storePublicly('imports/temp','local_public');
+            $file = $request->file('importfile')->storePublicly('imports/temp', 'local_public');
             $organization = auser()->organization;
             $creator = auser()->id;
 
-            ProcessImport::dispatch(new CustomerImport($organization,$creator), $file, auth()->user(),'local_public')
+            ProcessImport::dispatch(new CustomerImport($organization, $creator), $file, auth()->user(), 'local_public')
                 ->onConnection('redis')
                 ->onQueue('import');
-        }
-        else{
+        } else {
             return redirect()
                 ->route('portal.master-lists.customers')
                 ->withWarning('No Selected File');
@@ -288,15 +283,14 @@ class MasterListController extends Controller
         ]);
 
         if ($request->hasFile('importfile')) {
-            $file = $request->file('importfile')->storePublicly('imports/temp','local_public');
+            $file = $request->file('importfile')->storePublicly('imports/temp', 'local_public');
             $organization = auser()->organization;
             $creator = auser()->id;
 
-            ProcessImport::dispatch(new VendorImport($organization,$creator), $file, auth()->user(),'local_public')
+            ProcessImport::dispatch(new VendorImport($organization, $creator), $file, auth()->user(), 'local_public')
                 ->onConnection('redis')
                 ->onQueue('import');
-        }
-        else{
+        } else {
             return redirect()
                 ->route('portal.master-lists.vendors')
                 ->withWarning('No Selected File');
@@ -323,7 +317,6 @@ class MasterListController extends Controller
 
     public function generateVendors(ExportRequest $request)
     {
-
         $organization = auser()->organization;
 
         ProcessExport::dispatch(new VendorExport($organization->id), $request->file_name, auth()->user(), 'local_public')

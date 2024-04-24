@@ -32,7 +32,7 @@ class TelexVoucherController extends BaseVoucherController
             ->onQueue('export');
 
         return redirect()
-                ->route(userSide() .'.telex-vouchers.index')
+                ->route(userSide() . '.telex-vouchers.index')
                 ->withInfo('Your Export has begun and will processed in background.');
     }
 }

@@ -6,12 +6,10 @@ use App\Models\Outflows\CheckVoucher;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Maatwebsite\Excel\Concerns\Exportable;
-use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\FromView;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithColumnFormatting;
 use PhpOffice\PhpSpreadsheet\Style\NumberFormat;
-
 
 class CheckVoucherExport implements FromView, ShouldAutoSize, WithColumnFormatting
 {
@@ -31,7 +29,7 @@ class CheckVoucherExport implements FromView, ShouldAutoSize, WithColumnFormatti
     public function view(): View
     {
         $advances = CheckVoucher::query()
-            ->where('organization_id',$this->organization_id)
+            ->where('organization_id', $this->organization_id)
             ->with('checkItems');
         if ($this->startDate && $this->endDate) {
             $advances = $advances->whereBetween('date', [$this->startDate, $this->endDate]);
@@ -46,6 +44,7 @@ class CheckVoucherExport implements FromView, ShouldAutoSize, WithColumnFormatti
                 $rows->push($row);
             }
         });
+
         return view('exports.outflows.check-vouchers', compact('rows'));
     }
 

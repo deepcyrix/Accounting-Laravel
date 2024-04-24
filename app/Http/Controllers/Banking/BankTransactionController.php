@@ -541,12 +541,12 @@ class BankTransactionController extends Controller
             'importFile' => 'required|file|mimes:xlsx|max:30720', // 30 MB
             'bank_account_id' => 'required',
         ]);
-        $file = $request->file('importFile')->storePublicly('imports/temp','local_public');
+        $file = $request->file('importFile')->storePublicly('imports/temp', 'local_public');
 
         $organization = auser()->organization;
         $bank_account_id = decrypt($request->bank_account_id);
         $creator = auser()->id;
-        ProcessImport::dispatch(new BankTransactionImport($bank_account_id, $organization->id, $creator), $file, auth()->user(),'local_public')
+        ProcessImport::dispatch(new BankTransactionImport($bank_account_id, $organization->id, $creator), $file, auth()->user(), 'local_public')
             ->onConnection('redis')
             ->onQueue('import');
 

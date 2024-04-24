@@ -5,7 +5,6 @@ namespace App\Exports\Masterlist;
 use App\Models\Customer;
 use Illuminate\Contracts\View\View;
 use Maatwebsite\Excel\Concerns\Exportable;
-use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\FromView;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithColumnFormatting;
@@ -21,7 +20,7 @@ class CustomerExport implements FromView, ShouldAutoSize, WithColumnFormatting
     {
         $this->organization_id = $organization_id;
     }
-    
+
     public function view(): View
     {
         $rows = collect();

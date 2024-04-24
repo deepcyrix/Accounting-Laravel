@@ -6,7 +6,6 @@ use App\Models\Inflows\SalesOrder;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Maatwebsite\Excel\Concerns\Exportable;
-use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\FromView;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithColumnFormatting;
@@ -31,7 +30,7 @@ class OrderExport implements FromView, ShouldAutoSize, WithColumnFormatting
     public function view(): View
     {
         $orders = SalesOrder::query()
-            ->where('organization_id',$this->organization_id)
+            ->where('organization_id', $this->organization_id)
             ->with('salesOrderItems')
             ->where('category', $this->category);
         if ($this->startDate && $this->endDate) {

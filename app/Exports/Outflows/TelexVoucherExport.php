@@ -6,7 +6,6 @@ use App\Models\Outflows\TelexVoucher;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Maatwebsite\Excel\Concerns\Exportable;
-use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\FromView;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithColumnFormatting;
@@ -26,11 +25,11 @@ class TelexVoucherExport implements FromView, ShouldAutoSize, WithColumnFormatti
         $this->startDate = $startDate;
         $this->endDate = $endDate;
     }
-    
+
     public function view(): View
     {
         $advances = TelexVoucher::query()
-            ->where('organization_id',$this->organization_id)
+            ->where('organization_id', $this->organization_id)
             ->with('telexItems');
         if ($this->startDate && $this->endDate) {
             $advances = $advances->whereBetween('date', [$this->startDate, $this->endDate]);
@@ -45,6 +44,7 @@ class TelexVoucherExport implements FromView, ShouldAutoSize, WithColumnFormatti
                 $rows->push($row);
             }
         });
+
         return view('exports.outflows.telex-vouchers', compact('rows'));
     }
 
