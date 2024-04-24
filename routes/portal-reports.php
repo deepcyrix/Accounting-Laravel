@@ -15,6 +15,9 @@ Route::group(['prefix'=>'portal/reports', 'middleware'=> ['type:clientend',
 
     // Route::view('/cashflow-summary', 'reports.cashflow-summary.index')->name('cashflow-summary');
     Route::get('/cashflow-summary', [CashflowSummaryController::class, 'index'])->name('cashflow-summary');
+    Route::get('/cashflow-projects', [CashflowSummaryController::class, 'projects'])->name('cashflow-projects');
+    Route::get('/cashflow-detailed', [CashflowSummaryController::class, 'detailed'])->name('cashflow-detailed');
+
     Route::post('cash-positions-sync', [CashPositionController::class, 'sync'])->name('cash-positions.sync');
     Route::get('cash-positions-daily', [CashPositionController::class, 'daily'])->name('cash-positions.daily');
     Route::get('cash-positions-weekly', [CashPositionController::class, 'weekly'])->name('cash-positions.weekly');

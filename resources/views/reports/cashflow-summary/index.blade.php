@@ -8,7 +8,7 @@
 	<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/date-range-picker.css') }}" />
   <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-first-style.css')}}">
   <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-second-style.css')}}">
-  <link href="{{asset('css/tabler-vendors.min.css')}}" rel="stylesheet"/> 
+  <link href="{{asset('css/tabler-vendors.min.css')}}" rel="stylesheet"/>
 @endsection
 
 @section('page-styles')
@@ -62,35 +62,7 @@
 <div class="container-fluid">
   <div class="row">
     <div class="cash-pos-tabs">
-      <ul class="nav nav-tabs-primary tabs-line" data-bs-toggle="tabs">
-        <li class="nav-item">
-          <a href="#tab-conso" id="tab-summary-id" {{-- onclick="tablerswitch('daily', 'summary')" --}} class="nav-link nav-link-title active" data-bs-toggle="tab">
-            Consolidated
-          </a>
-        </li>
-        <li class="nav-item">
-          <a href="#tab-all-proj" id="tab-conso-id" onclick="tablerswitch('daily', 'consolidated')" class="nav-link nav-link-title" data-bs-toggle="tab">
-            All Projects (As of Date)
-          </a>
-        </li>
-        <li class="nav-item">
-          <a href="#tab-per-proj" id="tab-per-bank-id" onclick="tablerswitch('daily', 'perbank')" class="nav-link nav-link-title" data-bs-toggle="tab">
-            Per Project (Detailed)
-          </a>
-        </li>
-      </ul>
-
-      <div class="tab-content">
-        <div class="tab-pane active show" id="tab-conso">
-          @include('reports.cashflow-summary.conso')
-        </div>
-        <div class="tab-pane" id="tab-all-proj">
-          @include('reports.cashflow-summary.all-projects')
-        </div>
-        <div class="tab-pane" id="tab-per-proj">
-          @include('reports.cashflow-summary.per-project')
-        </div>
-      </div>
+      @include('reports.cashflow-summary._partials.tabmenu')
     </div>
   </div>
 </div>
@@ -114,14 +86,20 @@
 </script>
 <script>
   // Date Range initialization
-  $('input[name="dates"]').daterangepicker({ startDate: moment(), endDate: moment().add(7, 'day')});
-  $('input[name="singular-date"]').daterangepicker({
+  var periodRange = '{{ request()->period_range }}';
+  var startDate = periodRange ? moment(periodRange.split(' - ')[0]) :  moment().subtract(6, 'day');
+  var endDate = periodRange ? moment(periodRange.split(' - ')[1]) : moment();
+
+  $('input[name="period_range"]').daterangepicker({
+    startDate: startDate,
+    endDate: endDate
+  });
+  $('input[name="report_date"]').daterangepicker({
     singleDatePicker: true,
     showDropdowns: true,
     minYear: 1901,
     maxYear: parseInt(moment().format('YYYY'),10)
   });
-
 
 </script>
 <script>

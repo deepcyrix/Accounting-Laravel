@@ -76,10 +76,6 @@ class OtherInflow extends Model
     //Custom Event observable
     protected $observables = ['uploaded', 'submitted','received'];
 
-    protected $casts = [
-        // 'expected_date' => 'datetime',
-    ];
-
     protected $appends = ['formattedExpDate', 'formattedRecDate','formattedReceivedDate'];
 
     public function getFormattedExpDateAttribute()

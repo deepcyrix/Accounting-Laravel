@@ -5,11 +5,13 @@
         <span class="input-group-text">
           <span class="subheader">Project:</span>
         </span>
-        <select class="sel-project tblr-input-round" name="select-proj">
-          <option value="p1">All Projects</option>
-          <option value="p1" selected>ABC Beach Resort and Waterpark</option>
-          <option value="p2">Cavite-Makati Skyway</option>
-          <option value="p3">Steel Supply Replenishments</option>
+        <select class="sel-project tblr-input-round" name="project">
+          {{-- <option value="p1">All Projects</option> --}}
+          @foreach($projects as $project)
+            <option value="{{ $project->code }}" {{ $project->code == request()->project? 'selected': ($loop->first ? 'selected' : '') }}>
+              {{ $project->name }}
+            </option>
+          @endforeach
         </select>
       </div>
     </div>
@@ -18,9 +20,15 @@
         <span class="input-group-text">
           <span class="subheader">Select View:</span>
         </span>
-        <select class="sel-view tblr-input-round" name="select-view">         
-          <option value="p1">Inflow & Outflow</option>
-          <option value="p2">Excluding VAT</option>
+        <select class="sel-view tblr-input-round" name="perspective">
+          @php
+              $perspectives = ['p1' => 'Inflow & Outflow', 'p2' => 'Excluding VAT'];
+              $selected = request()->perspective;
+          @endphp
+
+          @foreach($perspectives as $key => $value)
+              <option value="{{ $key }}" {{ $selected == $key ? 'selected' : '' }}>{{ $value }}</option>
+          @endforeach
         </select>
       </div>
     </div>
@@ -29,12 +37,15 @@
         <span class="input-group-text">
           <span class="subheader">Period:</span>
         </span>
-        <select id="select-period" name="rcf_type" class="form-select">
-          <option>Daily</option>
-          <option>Weekly</option>
-          <option>Monthly</option>
-          <option>Quarterly</option>
-          <option>Annually</option>
+        <select id="select-period" name="period" class="form-select">
+          @php
+              $periods = ['Daily', 'Weekly', 'Monthly', 'Quarterly', 'Annually'];
+              $selectedPeriod = request()->input('period');
+          @endphp
+
+          @foreach($periods as $period)
+              <option {{ $selectedPeriod == $period ? 'selected' : '' }}>{{ $period }}</option>
+          @endforeach
         </select>
       </div>
     </div>
@@ -43,7 +54,7 @@
         <span class="input-icon-addon">
          <i class="ti ti-calendar"></i>
         </span>
-        <input type="text" name="dates" class="form-control" />
+        <input type="text" name="period_range" class="form-control" value="{{ request()->period_range }}" />
       </div>
     </div>
     <div class="col-auto ps-2">
@@ -62,57 +73,41 @@
         <thead style="background-color: white">
           <tr class="text-end py-1">
             <th class="dtheader"></th>
-            <th class="dtheader">Apr 10</th>
-            <th class="dtheader">Apr 11</th>
-            <th class="dtheader">Apr 12</th>
-            <th class="dtheader">Apr 13</th>
-            <th class="dtheader">Apr 14</th>
-            <th class="dtheader">Apr 15</th>
-            <th class="dtheader">Apr 16</th>
+            @foreach($dateRanges as $date)
+              <th class="dtheader">{{ date('M d', strtotime($date)) }}</th>
+            @endforeach
           </tr>
         </thead>
         <tbody class="text-end">
           <tr>
             <th class="text-start fw-normal ps-4"><a href="#sched-1">Actual Invoice Collections (Schedule 1)</a></th>
-            <td>5,000,000</td>
-            <td>8,000,000 </td>
-            <td>6,000,000</td>
-            <td>7,000,000</td>
-            <td>9,000,000</td>
-            <td>10,000,000</td>
-            <td>8,000,000</td>
+            @foreach($dateRanges as $date)
+              <td>{{ numReport($ch[$date]) }}</td>
+            @endforeach
           </tr>
           <tr>
             <th class="text-start fw-normal ps-4"><a href="#sched-2">Actual Other Inflows (Schedule 2)</a></th>
-            <td>3,000,000</td>
-            <td>2,000,000</td>
-            <td>4,000,000</td>
-            <td>1,000,000</td>
-            <td>5,000,000</td>
-            <td>3,000,000</td>
-            <td>2,000,000</td>
+            @foreach($dateRanges as $date)
+              <td>{{ numReport($ot[$date]) }}</td>
+            @endforeach
           </tr>
           <tr class="sub-total-print" style="border-top: 2px solid #8cb3cc;">
             <th class="text-primary text-start ps-4">Actual Cash Inflows</th>
-            <td>8,000,000</td>
-            <td>10,000,000</td>
-            <td>10,000,000</td>
-            <td>8,000,000</td>
-            <td>14,000,000</td>
-            <td>13,000,000</td>
-            <td>10,000,000</td>
+            @foreach($dateRanges as $date)
+              <td>{{ numReport($totalCash[$date]) }}</td>
+            @endforeach
           <tr class="sublabel text-start">
             <th colspan="12" class="pb-1 ps-4"><span class="fw-normal text-muted small"><i>Less</i></span></th>
           </tr>
           <tr>
             <th class="text-primary text-start ps-4"><a href="#sched-3">Actual Disbursements (Schedule 3)</a></th>
-            <td>(4,000,000)</td>
-            <td>(5,000,000)</td>
-            <td>(3,000,000)</td>
-            <td>(6,000,000)</td>
-            <td>(2,000,000)</td>
-            <td>(5,000,000)</td>
-            <td>(4,000,000)</td>
+            @foreach($dateRanges as $date)
+              @if($disbursements[$date] > 0)
+              <td>({{ numReport($disbursements[$date]) }})</td>
+              @else
+              <td>0</td>
+              @endif
+            @endforeach
           </tr>
           </tr>
         </tbody>
@@ -121,41 +116,19 @@
             <th class="subheader fs-5 text-start ps-4">
               Net Cash Flow <span class="text-green">Positive </span>/<span class="text-pink"> (Negative)</span>
             </th>
-            <td class="ar-total fw-bold">
-              <span class="text-green"> 
-                4,000,000
-              </span>
-            </td>
-            <td class="ar-total fw-bold">
-              <span class="text-green"> 
-                5,000,000
-              </span>
-            </td>
-            <td class="ar-total fw-bold">
-              <span class="text-green"> 
-                7,000,000
-              </span>
-            </td>
-            <td class="ar-total fw-bold">
-              <span class="text-pink"> 
-                2,000,000
-              </span>
-            </td>
-            <td class="ar-total fw-bold">
-              <span class="text-green"> 
-                12,000,000
-              </span>
-            </td>
-            <td class="ar-total fw-bold">
-              <span class="text-pink"> 
-                8,000,000
-              </span>
-            </td>
-            <td class="ar-total fw-bold">
-              <span class="text-pink"> 
-                6,000,000
-              </span>
-            </td>
+            @foreach($dateRanges as $index => $date)
+              <td class="ar-total fw-bold">
+                  @if($net[$date] > 0)
+                    <span class="{{ ($index == 0 || ($index > 0 && $net[$date] > $net[$dateRanges[$index - 1]])) ? 'text-green' : 'text-pink' }}">
+                        {{ numReport($net[$date]) }}
+                    </span>
+                  @else
+                    <span class="text-yellow">
+                      {{ numReport($net[$date]) }}
+                  </span>
+                  @endif
+              </td>
+            @endforeach
           </tr>
         </tfoot>
       </table>
@@ -182,38 +155,31 @@
           </tr>
         </thead>
         <tbody>
-          <tr>
-            {{-- <td></td> --}}
-            <td>Mira Reyes</td>
-            <td>SLI240229000055</td>
-            <td>Electrical</td>
-            <td>Residential</td>
-            <td>Apr 01, 2024</td>
-            <td class="text-end">2,000,000.00</td>
-          </tr>
-          <tr>
-            {{-- <td></td> --}}
-            <td>Ricky Dela Cruz</td>
-            <td>SLI240229000057</td>
-            <td>Electrical</td>
-            <td>Industrial</td>
-            <td>Apr 16, 2024</td>
-            <td class="text-end">2,000,000.00</td>
-          </tr>
-          <tr>
-            {{-- <td></td> --}}
-            <td>Cyrix Joshua Corpuz</td>
-            <td>SLI240229000065</td>
-            <td>Electrical</td>
-            <td>Commercial</td>
-            <td>Apr 16, 2024</td>
-            <td class="text-end">4,000,000.00</td>
-          </tr>
+          @forelse($invoices as $invoice)
+            @forelse($invoice->histories as $coll)
+              <tr>
+                <td>{{ $invoice->customer?->entry }}</td>
+                <td>{{ $invoice->code }}</td>
+                <td>{{ $invoice->invoiceItems()->first()?->description }}</td>
+                <td>{{ ucfirst($invoice->category) }}</td>
+                <td>{{ date('M d, Y', strtotime($coll->date)) }}</td>
+                <td class="text-end">{{ numReport($coll->amount) }}</td>
+              </tr>
+              @empty
+              <tr>
+                <td colspan="6" class="no-entries-print text-muted text-center">No entries to show</td>
+              </tr>
+            @endforelse
+          @empty
+            <tr>
+              <td colspan="6" class="no-entries-print text-muted text-center">No entries to show</td>
+            </tr>
+          @endforelse
         </tbody>
         <tfoot class="ar-totals-footer text-end">
           <tr>
             <td colspan="5" class="subheader fs-5 text-end"><span class="pe-4">Total </span></td>
-            <td colspan="2" class="ar-total fw-bold">8,000,000.00</td>
+            <td colspan="2" class="ar-total fw-bold">{{ numReport(array_sum($ch)) }}</td>
           </tr>
         </tfoot>
       </table>
@@ -222,7 +188,7 @@
 </div>
 
 <!-- Schedule 1: Actual Invoice Collections (Excluding VAT) -->
-<div id="sched-1">
+{{-- <div id="sched-1">
   <h3 class="fw-normal">Schedule 1: Actual Invoice Collections (Excluding VAT)</h3>
   <div class="card mb-3">
     <div class="table-responsive">
@@ -277,7 +243,7 @@
       </table>
     </div>
   </div>
-</div>
+</div> --}}
 
   <!-- Schedule 2: Actual Other Inflows -->
 <div id="sched-2">
@@ -296,32 +262,28 @@
           </tr>
         </thead>
         <tbody>
+          @forelse($otherInflows as $inflow)
           <tr>
-            <td>Rovelyn Magsayo</td>
-            <td>SLI240229000071</td>
-            <td>Electrical</td>
-            <td>Apr 01, 2024</td>
-            <td class="text-end">500,000.00</td>
+            <td>{{ $inflow->customer?->entry }}</td>
+            <td>
+              @foreach($inflow->items as $item)
+              {{ $item->inflow_item }}
+              @endforeach
+            </td>
+            <td>{{ $inflow->description }}</td>
+            <td>{{ date('M d, Y', strtotime($inflow->received_date)) }}</td>
+            <td class="text-end">{{ numReport($inflow->total_expected_amt) }}</td>
           </tr>
+          @empty
           <tr>
-            <td>Charity Ann Prudente</td>
-            <td>SLI240229000088</td>
-            <td>Electrical</td>
-            <td>Apr 12, 2024</td>
-            <td class="text-end">500,000.00</td>
+            <td colspan="5" class="no-entries-print text-muted text-center">No entries to show</td>
           </tr>
-          <tr>
-            <td>Daniel Joshua Tuazon</td>
-            <td>SLI240229000090</td>
-            <td>Electrical</td>
-            <td>Apr 15, 2024</td>
-            <td class="text-end">1,000,000.00</td>
-          </tr>
+          @endforelse
         </tbody>
         <tfoot class="ar-totals-footer text-end">
           <tr>
             <td colspan="4" class="subheader fs-5 text-end"><span class="pe-4">Total </span></td>
-            <td colspan="2" class="ar-total fw-bold ms-auto">2,000,000.00</td>
+            <td colspan="2" class="ar-total fw-bold ms-auto">{{ numReport($otherInflows->sum('total_expected_amt')) }}</td>
           </tr>
         </tfoot>
       </table>
@@ -346,32 +308,24 @@
           </tr>
         </thead>
         <tbody>
+          @forelse($paymentRequests as $prf)
           <tr>
-            <td>Harley Tecson</td>
-            <td>SLI240229000093</td>
-            <td>Electrical</td>
-            <td>Apr 02, 2024</td>
-            <td class="text-end">1,000,000.00</td>
+            <td>{{ $prf->payee?->entry }}</td>
+            <td>{{ $prf->code }}</td>
+            <td>{{ $pr->purpose }}</td>
+            <td>{{ date('M d, Y', strtotime($prf->req_payment_date)) }}</td>
+            <td class="text-end">{{ numReport($prf->total_amt) }}</td>
           </tr>
+          @empty
           <tr>
-            <td>Pamela Dignadice</td>
-            <td>SLI240229000097</td>
-            <td>Electrical</td>
-            <td>Apr 03, 2024</td>
-            <td class="text-end">1,000,000.00</td>
+            <td colspan="5" class="no-entries-print text-muted text-center">No entries to show</td>
           </tr>
-          <tr>
-            <td>Jeremia Perez</td>
-            <td>SLI240229000097</td>
-            <td>Electrical</td>
-            <td>Apr 04, 2024</td>
-            <td class="text-end">2,000,000.00</td>
-          </tr>
+          @endforelse
         </tbody>
         <tfoot class="ar-totals-footer text-end">
           <tr>
             <td colspan="4" class="subheader fs-5 text-end"><span class="pe-4">Total </span></td>
-            <td colspan="2" class="ar-total fw-bold ms-auto">4,000,000.00</td>
+            <td colspan="2" class="ar-total fw-bold ms-auto">{{ $paymentRequests->sum('total_amt') }}</td>
           </tr>
         </tfoot>
       </table>

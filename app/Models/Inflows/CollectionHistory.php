@@ -24,6 +24,11 @@ class CollectionHistory extends Model
         return $query->where('type', $type);
     }
 
+    public function scopeDate($query, $date)
+    {
+        return $query->whereDate('date', $date);
+    }
+
     public function invoice()
     {
         return $this->belongsToMany(Invoice::class)->withPivot('amount');
