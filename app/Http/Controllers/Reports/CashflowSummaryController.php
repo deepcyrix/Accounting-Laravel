@@ -6,7 +6,7 @@ use App\Models\Project;
 use App\Models\Banking\BankBalance;
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\OtherInflow;
-use App\Models\Outflows\CashVoucher;
+use App\Models\Outflows\PaymentRequest;
 use App\Models\Outflows\CheckVoucher;
 use App\Models\Outflows\PettyCashVoucher;
 use App\Models\Outflows\TelexVoucher;
@@ -66,25 +66,15 @@ class CashflowSummaryController extends Controller
             ->whereIn('received_date', $dateRanges)
             ->get();
 
-        $cashVouchers = CashVoucher::organizationWide()
-            ->whereIn('date', $dateRanges)
-            ->whereStatus('approved')
+        $paymentRequests = PaymentRequest::organizationWide()
+            ->whereIn('request_date', $dateRanges)
             ->get();
 
-        $checkVouchers = CheckVoucher::organizationWide()
-            ->whereIn('date', $dateRanges)
-            ->whereStatus('approved')
-            ->get();
-
-        $pettyCashVouchers = PettyCashVoucher::organizationWide()
-            ->whereIn('date', $dateRanges)
-            ->whereStatus('approved')
-            ->get();
-
-        $telexVouchers = TelexVoucher::organizationWide()
-            ->whereIn('date', $dateRanges)
-            ->whereStatus('approved')
-            ->get();
+        foreach($paymentRequests as $key => $paymentRequest){
+            if (!$paymentRequest->hasApprovedVoucherFile()) {
+                unset($paymentRequests[$key]);
+            }
+        }
 
         foreach ($dateRanges as $date) {
             $beginnings[$date] = $balances->sum('balance');
@@ -94,12 +84,7 @@ class CashflowSummaryController extends Controller
             $ot[$date] = $otherInflows->where('received_date', $date)->sum('total_expected_amt');
             $totalCash[$date] = $ch[$date] + $ot[$date];
 
-            $cv[$date] = $cashVouchers->where('date', $date)->sum('total_amt');
-            $chv[$date] = $checkVouchers->where('date', $date)->sum('total_amt');
-            $pcv[$date] = $pettyCashVouchers->where('date', $date)->sum('total_amt');
-            $tv[$date] = $telexVouchers->where('date', $date)->sum('total_amt');
-
-            $disbursements[$date] = $cv[$date] + $chv[$date] + $pcv[$date] + $tv[$date];
+            $disbursements[$date] = $paymentRequests->where('req_payment_date', $date)->sum('total_amt');
             $net[$date] = $totalCash[$date] - $disbursements[$date];
             $endings[$date] = $beginnings[$date] + $net[$date];
         }
@@ -239,8 +224,6 @@ class CashflowSummaryController extends Controller
             }
         }
 
-        // dd($invoices->count(), $otherInflows->count(), $paymentRequests->count());
-
         foreach($dateRanges as $date) {
             $ch[$date] = $invoices->sum(function ($invoice) use ($date) {
                 return $invoice->histories->where('date', $date)->sum('pivot.amount');
@@ -251,13 +234,6 @@ class CashflowSummaryController extends Controller
             $disbursements[$date] = $paymentRequests->sum('total_amt');
             $net[$date] = $totalCash[$date] - $disbursements[$date];
         }
-        // $ch[$project->id] = $invoices->sum(function ($invoice) {
-        //     return $invoice->histories->sum('pivot.amount');
-        // });
-        // $ot[$project->id] = $otherInflows->sum('total_expected_amt');
-        // $totalCash[$project->id] = $ch[$project->id] + $ot[$project->id];
-        // $disbursements[$project->id] = $paymentRequests->sum('total_amt');
-        // $net[$project->id] = $totalCash[$project->id] - $disbursements[$project->id];
 
         return view('reports.cashflow-summary.index', compact(
             'organization', 'breadcrumbs', 'type', 'projects', 'project', 'perspective',
