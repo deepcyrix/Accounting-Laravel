@@ -9,12 +9,32 @@
         <select class="sel-view tblr-input-round" name="perspective">
           {{-- 'p2' => 'Excluding VAT', --}}
           @php
-              $perspectives = ['p1' => 'Inflow & Outflow', 'p3' => 'with Cash Balance Beginning & Ending'];
-              $selected = request()->perspective;
+            $perspectives = ['p1' => 'Inflow & Outflow', 'p3' => 'with Cash Balance Beginning & Ending'];
+            $selected = request()->perspective;
           @endphp
 
           @foreach($perspectives as $key => $value)
-              <option value="{{ $key }}" {{ $selected == $key ? 'selected' : '' }}>{{ $value }}</option>
+            <option value="{{ $key }}" {{ $selected == $key ? 'selected' : '' }}>{{ $value }}</option>
+          @endforeach
+        </select>
+      </div>
+    </div>
+    <div class="col-auto ps-2">
+      <div id="select-view" class="input-group mb-2">
+        <span class="input-group-text">
+          <span class="subheader">Bank Balance:</span>
+        </span>
+        <select class="sel-view tblr-input-round" name="bank_options">
+          @php
+            $perspectives = [
+              'includeUnconfirmed' => 'Include Unconfirmed Balance',
+              'onlyConfirmed' => 'Confirmed Balance Only'
+            ];
+            $selected = request()->bank_options;
+          @endphp
+
+          @foreach($perspectives as $key => $value)
+            <option value="{{ $key }}" {{ $selected == $key ? 'selected' : '' }}>{{ $value }}</option>
           @endforeach
         </select>
       </div>
@@ -26,12 +46,12 @@
         </span>
         <select id="select-period" name="period" class="form-select">
           @php
-              $periods = ['Daily', 'Weekly', 'Monthly', 'Quarterly', 'Annually'];
-              $selectedPeriod = request()->input('period');
+            $periods = ['Daily', 'Weekly', 'Monthly', 'Quarterly', 'Annually'];
+            $selectedPeriod = request()->input('period');
           @endphp
 
           @foreach($periods as $period)
-              <option {{ $selectedPeriod == $period ? 'selected' : '' }}>{{ $period }}</option>
+            <option {{ $selectedPeriod == $period ? 'selected' : '' }}>{{ $period }}</option>
           @endforeach
         </select>
       </div>
@@ -180,8 +200,19 @@
               <thead style="background-color: white">
                 <tr class="text-end">
                   <th class="dtheader"></th>
+                  {{ dd(request()->period); }}
+                  @php
+                    $headerFormats = [
+                      'Daily' => 'M d',
+                      'Weekly' => 'M d',
+                      'Monthly' => 'M Y',
+                      'Quarterly' => 'M Y',
+                      'Annually' => 'Y'
+                  ];
+                  dd(request()->period);
+                  @endphp
                   @foreach($dateRanges as $date)
-                    <th class="dtheader">{{ date('M d', strtotime($date)) }}</th>
+                    <th class="dtheader">{{ date($headerFormats[request()->period] ?? 'M d', strtotime($date)) }}</th>
                   @endforeach
                 </tr>
               </thead>
@@ -230,21 +261,21 @@
               <tbody class="text-end">
                 <tr>
                   <th class="subheader fs-5 text-start">
-                    Net Cash Flow <span class="text-green">Increase </span>/<span class="text-pink"> (Decrease)</span>
+                    Net Cash Flow <span class="text-green">Increase </span>/<span class="text-pink"> Decrease</span>
                   </th>
                   @foreach($dateRanges as $index => $date)
                     @php
-                        $currentNet = $net[$date];
-                        $previousNet = $index > 0 ? $net[$dateRanges[$index - 1]] : null;
-                        $isPositive = $currentNet > 0;
-                        $isIncrease = $index == 0 || ($index > 0 && $currentNet > $previousNet);
-                        $textClass = $isPositive ? ($isIncrease ? 'text-green' : 'text-pink') : 'text-yellow';
+                      $currentNet = $net[$date];
+                      $previousNet = $index > 0 ? $net[$dateRanges[$index - 1]] : null;
+                      $isPositive = $currentNet > 0;
+                      $isIncrease = $index == 0 || ($index > 0 && $currentNet > $previousNet) || ($index > 0 && $currentNet == $previousNet);
+                      $textClass = $isPositive ? ($isIncrease ? 'text-green' : 'text-pink') : 'text-yellow';
                     @endphp
 
                     <td class="ar-total fw-bold">
                       <span class="{{ $textClass }}">
                         @if($isPositive)
-                          {{ $isIncrease ? numReport($currentNet) : '(' . numReport($currentNet) . ')' }}
+                          {{ $isPositive ? numReport($currentNet) : '(' . numReport($currentNet) . ')' }}
                         @else
                           {{ numReport($currentNet) }}
                         @endif
@@ -288,8 +319,17 @@
               <thead style="background-color: white">
                 <tr class="text-end">
                   <th class="dtheader"></th>
+                  @php
+                    $headerFormats = [
+                      'Daily' => 'M d',
+                      'Weekly' => 'M d',
+                      'Monthly' => 'M Y',
+                      'Quarterly' => 'M Y',
+                      'Annually' => 'Y'
+                  ];
+                  @endphp
                   @foreach($dateRanges as $date)
-                    <th class="dtheader">{{ date('M d', strtotime($date)) }}</th>
+                    <th class="dtheader">{{ date($headerFormats[request()->period], strtotime($date)) }}</th>
                   @endforeach
                 </tr>
               </thead>
