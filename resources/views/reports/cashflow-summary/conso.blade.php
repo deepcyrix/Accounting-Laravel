@@ -49,9 +49,8 @@
             $periods = ['Daily', 'Weekly', 'Monthly', 'Quarterly', 'Annually'];
             $selectedPeriod = request()->input('period');
           @endphp
-
-          @foreach($periods as $period)
-            <option {{ $selectedPeriod == $period ? 'selected' : '' }}>{{ $period }}</option>
+          @foreach($periods as $periodx)
+            <option {{ $selectedPeriod == $periodx ? 'selected' : '' }}>{{ $periodx }}</option>
           @endforeach
         </select>
       </div>
@@ -200,19 +199,17 @@
               <thead style="background-color: white">
                 <tr class="text-end">
                   <th class="dtheader"></th>
-                  {{ dd(request()->period); }}
                   @php
                     $headerFormats = [
-                      'Daily' => 'M d',
-                      'Weekly' => 'M d',
-                      'Monthly' => 'M Y',
-                      'Quarterly' => 'M Y',
-                      'Annually' => 'Y'
+                      'daily' => 'M d',
+                      'weekly' => 'M d',
+                      'monthly' => 'M Y',
+                      'quarterly' => 'M Y',
+                      'annually' => 'Y'
                   ];
-                  dd(request()->period);
                   @endphp
                   @foreach($dateRanges as $date)
-                    <th class="dtheader">{{ date($headerFormats[request()->period] ?? 'M d', strtotime($date)) }}</th>
+                    <th class="dtheader">{{ date($headerFormats[$period] ?? 'M d', strtotime($date)) }}</th>
                   @endforeach
                 </tr>
               </thead>
@@ -321,15 +318,15 @@
                   <th class="dtheader"></th>
                   @php
                     $headerFormats = [
-                      'Daily' => 'M d',
-                      'Weekly' => 'M d',
-                      'Monthly' => 'M Y',
-                      'Quarterly' => 'M Y',
-                      'Annually' => 'Y'
+                      'daily' => 'M d',
+                      'weekly' => 'M d',
+                      'monthly' => 'M Y',
+                      'quarterly' => 'M Y',
+                      'annually' => 'Y'
                   ];
                   @endphp
                   @foreach($dateRanges as $date)
-                    <th class="dtheader">{{ date($headerFormats[request()->period], strtotime($date)) }}</th>
+                    <th class="dtheader">{{ date($headerFormats[$period], strtotime($date)) }}</th>
                   @endforeach
                 </tr>
               </thead>

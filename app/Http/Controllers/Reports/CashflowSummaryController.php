@@ -93,7 +93,7 @@ class CashflowSummaryController extends Controller
                 $net[$date] = $totalCash[$date] - $disbursements[$date];
                 $endings[$date] = $beginnings[$date] + $net[$date];
             }
-            return view('reports.cashflow-summary.index', compact('organization', 'breadcrumbs', 'type', 'dateRanges', 'ch', 'ot', 'totalCash', 'disbursements', 'net', 'beginnings', 'endings'));
+            return view('reports.cashflow-summary.index', compact('organization', 'breadcrumbs', 'type', 'dateRanges', 'ch', 'ot', 'totalCash', 'disbursements', 'net', 'beginnings', 'endings', 'period'));
         } else {
             $rangeValidators = [
                 'weekly' => getValidWeeksFromRange($startDate, $endDate),
@@ -161,7 +161,7 @@ class CashflowSummaryController extends Controller
                 $endings[$date] = $beginnings[$date] + $net[$date];
             }
 
-            return view('reports.cashflow-summary.index', compact('organization', 'breadcrumbs', 'type', 'dateRanges', 'ch', 'ot', 'totalCash', 'disbursements', 'net', 'beginnings', 'endings'));
+            return view('reports.cashflow-summary.index', compact('organization', 'breadcrumbs', 'type', 'dateRanges', 'ch', 'ot', 'totalCash', 'disbursements', 'net', 'beginnings', 'endings', 'period'));
         }
     }
 
@@ -200,8 +200,13 @@ class CashflowSummaryController extends Controller
 
             $paymentRequests = $project->paymentRequests()
                 ->whereIn('req_payment_date', $dateRanges)
-                ->whereHas('approvedVoucherFile')
                 ->get();
+
+            foreach ($paymentRequests as $key => $paymentRequest) {
+                if (!$paymentRequest->hasApprovedVoucherFile()) {
+                    unset($paymentRequests[$key]);
+                }
+            }
 
             foreach ($dateRanges as $date) {
                 $ch[$project->id] = $invoices->sum(function ($invoice) use ($date) {
