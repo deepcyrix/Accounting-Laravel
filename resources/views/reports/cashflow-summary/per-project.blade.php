@@ -312,7 +312,7 @@
           <tr>
             <td>{{ $prf->payee?->entry }}</td>
             <td>{{ $prf->code }}</td>
-            <td>{{ $pr->purpose }}</td>
+            <td>{{ $prf->purpose }}</td>
             <td>{{ date('M d, Y', strtotime($prf->req_payment_date)) }}</td>
             <td class="text-end">{{ numReport($prf->total_amt) }}</td>
           </tr>
