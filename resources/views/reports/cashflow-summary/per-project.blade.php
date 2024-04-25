@@ -21,8 +21,9 @@
           <span class="subheader">Select View:</span>
         </span>
         <select class="sel-view tblr-input-round" name="perspective">
+          {{-- , 'p2' => 'Excluding VAT' --}}
           @php
-              $perspectives = ['p1' => 'Inflow & Outflow', 'p2' => 'Excluding VAT'];
+              $perspectives = ['p1' => 'Inflow & Outflow'];
               $selected = request()->perspective;
           @endphp
 
@@ -40,11 +41,11 @@
         <select id="select-period" name="period" class="form-select">
           @php
               $periods = ['Daily', 'Weekly', 'Monthly', 'Quarterly', 'Annually'];
-              $selectedPeriod = request()->input('period');
+              $selectedPeriod = request()->period;
           @endphp
 
-          @foreach($periods as $period)
-              <option {{ $selectedPeriod == $period ? 'selected' : '' }}>{{ $period }}</option>
+          @foreach($periods as $periodx)
+              <option {{ $selectedPeriod == $periodx ? 'selected' : '' }}>{{ $periodx }}</option>
           @endforeach
         </select>
       </div>
@@ -73,8 +74,17 @@
         <thead style="background-color: white">
           <tr class="text-end py-1">
             <th class="dtheader"></th>
+            @php
+              $headerFormats = [
+                'daily' => 'M d',
+                'weekly' => 'M d',
+                'monthly' => 'M Y',
+                'quarterly' => 'M Y',
+                'annually' => 'Y'
+            ];
+            @endphp
             @foreach($dateRanges as $date)
-              <th class="dtheader">{{ date('M d', strtotime($date)) }}</th>
+              <th class="dtheader">{{ date($headerFormats[$period], strtotime($date)) }}</th>
             @endforeach
           </tr>
         </thead>
@@ -117,16 +127,22 @@
               Net Cash Flow <span class="text-green">Positive </span>/<span class="text-pink"> (Negative)</span>
             </th>
             @foreach($dateRanges as $index => $date)
+              @php
+                $currentNet = $net[$date];
+                $previousNet = $index > 0 ? $net[$dateRanges[$index - 1]] : null;
+                $isPositive = $currentNet > 0;
+                $isIncrease = $index == 0 || ($index > 0 && $currentNet > $previousNet);
+                $textClass = $isPositive ? ($isPositive ? 'text-green' : 'text-pink') : 'text-yellow';
+              @endphp
+
               <td class="ar-total fw-bold">
-                  @if($net[$date] > 0)
-                    <span class="{{ ($index == 0 || ($index > 0 && $net[$date] > $net[$dateRanges[$index - 1]])) ? 'text-green' : 'text-pink' }}">
-                        {{ numReport($net[$date]) }}
-                    </span>
+                <span class="{{ $textClass }}">
+                  @if($isPositive)
+                    {{ $isPositive ? numReport($currentNet) : '(' . numReport($currentNet) . ')' }}
                   @else
-                    <span class="text-yellow">
-                      {{ numReport($net[$date]) }}
-                  </span>
+                    {{ numReport($currentNet) }}
                   @endif
+                </span>
               </td>
             @endforeach
           </tr>
@@ -159,7 +175,18 @@
             @forelse($invoice->histories as $coll)
               <tr>
                 <td>{{ $invoice->customer?->entry }}</td>
-                <td>{{ $invoice->code }}</td>
+                <td>
+                  @php
+                    $invlink = 'portal.sales-invoices.show';
+                    if($invoice->category == 'service'){
+                      $invlink = 'portal.service-invoices.show';
+                    }
+                    if($invoice->category == 'progress-billing'){
+                      $invlink = 'portal.progress-billing-invoices.show';
+                    }
+                  @endphp
+                  <a class="show-record" href="{{ route($invlink,encrypt($invoice->code)) }}">{{ $invoice->code }}</a>
+                </td>
                 <td>{{ $invoice->invoiceItems()->first()?->description }}</td>
                 <td>{{ ucfirst($invoice->category) }}</td>
                 <td>{{ date('M d, Y', strtotime($coll->date)) }}</td>
@@ -325,7 +352,7 @@
         <tfoot class="ar-totals-footer text-end">
           <tr>
             <td colspan="4" class="subheader fs-5 text-end"><span class="pe-4">Total </span></td>
-            <td colspan="2" class="ar-total fw-bold ms-auto">{{ $paymentRequests->sum('total_amt') }}</td>
+            <td colspan="2" class="ar-total fw-bold ms-auto">{{ numReport($paymentRequests->sum('total_amt')) }}</td>
           </tr>
         </tfoot>
       </table>

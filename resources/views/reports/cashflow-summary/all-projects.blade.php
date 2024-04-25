@@ -62,9 +62,12 @@
               @if($net[$project->id] > 0)
                 {{ numReport($net[$project->id]) }}
               @else
-                ({{ numReport(abs($net[$project->id])) }})
+                @if($net[$project->id] == 0)
+                  0
+                @else
+                  ({{ numReport(abs($net[$project->id])) }})
+                @endif
               @endif
-              {{-- {{ numReport($net[$project->id] > 0? $net[$project->id]:abs($net[$project->id])) }} --}}
             </div>
             <div class="text-primary fs-6 fw-bold">
               {{ $sumNet > 0 ? decimalToPercent($net[$project->id] / $sumNet) : decimalToPercent(0) }}
@@ -107,7 +110,7 @@
               @if($sumNet > 0)
                 {{ numReport($sumNet) }}
               @else
-                ({{ numReport(abs($sumNet)) }})
+                {{ $sumNet == 0? '0': '('. numReport(abs($sumNet)) .')' }}
               @endif
             </div>
             <div class="text-primary fs-6">

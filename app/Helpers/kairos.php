@@ -673,6 +673,76 @@ function generateDateRange($startDate, $endDate)
     return $dateRange;
 }
 
+function getValidWeeksFromRange($startDate, $endDate)
+{
+    $validWeeks = [];
+    $startDate = Carbon::parse($startDate)->startOfWeek(); // Start from the beginning of the week
+    $endDate = Carbon::parse($endDate);
+
+    while ($startDate->lte($endDate)) {
+        if ($startDate->dayOfWeek === Carbon::SATURDAY) {
+            $validWeeks[] = [
+                'start_date' => $startDate->copy()->toDateString(),
+                'end_date' => $startDate->copy()->addDays(6)->toDateString() // End of the week (Friday)
+            ];
+        }
+        $startDate->addDay(); // Move to the next day
+    }
+
+    return $validWeeks;
+}
+
+function getValidMonthsFromRange($startDate, $endDate)
+{
+    $validMonths = [];
+    $startDate = Carbon::parse($startDate)->startOfMonth();
+    $endDate = Carbon::parse($endDate)->endOfMonth();
+
+    while ($startDate->lte($endDate)) {
+        $validMonths[] = [
+            'start_date' => $startDate->copy()->toDateString(),
+            'end_date' => $startDate->copy()->endOfMonth()->toDateString()
+        ];
+        $startDate->addMonth(); // Move to the next month
+    }
+
+    return $validMonths;
+}
+
+function getValidQuartersFromRange($startDate, $endDate)
+{
+    $validQuarters = [];
+    $startDate = Carbon::parse($startDate)->startOfQuarter(); // Start from the beginning of the quarter
+    $endDate = Carbon::parse($endDate)->endOfQuarter(); // End at the end of the quarter
+
+    while ($startDate->lte($endDate)) {
+        $validQuarters[] = [
+            'start_date' => $startDate->copy()->toDateString(),
+            'end_date' => $startDate->copy()->endOfQuarter()->toDateString() // End of the quarter
+        ];
+        $startDate->addQuarter(); // Move to the next quarter
+    }
+
+    return $validQuarters;
+}
+
+function getValidYearsFromRange($startDate, $endDate)
+{
+    $validPeriods = [];
+    $startDate = Carbon::parse($startDate)->startOfYear(); // Start from the beginning of the year
+    $endDate = Carbon::parse($endDate)->endOfYear(); // End at the end of the year
+
+    while ($startDate->lte($endDate)) {
+        $validPeriods[] = [
+            'start_date' => $startDate->copy()->toDateString(),
+            'end_date' => $startDate->copy()->endOfYear()->toDateString() // End of the year
+        ];
+        $startDate->addYear(); // Move to the next year
+    }
+
+    return $validPeriods;
+}
+
 /**
  * @param \Illuminate\Database\Eloquent\Model|mixed $model
  * @param string $log (format: 'start with verb past tense')
