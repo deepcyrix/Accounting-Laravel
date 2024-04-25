@@ -261,9 +261,7 @@ class CashflowSummaryController extends Controller
 
         $requestProject = Project::whereCode($request->project)->first();
         $project = $requestProject ?? $projects[0];
-
         $perspective = $request->perspective ?? 'p1';
-        $period = 'daily';
 
         if ($request->period_range) {
             $periodRange = $request->period_range;
@@ -283,45 +281,96 @@ class CashflowSummaryController extends Controller
             }
         }
 
+        $period = $request->period? strtolower($request->period) : 'daily';
         $startDate = date('Y-m-d', strtotime($request->start_date ?? '-6 days'));
         $endDate = date('Y-m-d', strtotime($request->end_date ?? 'now'));
-        $dateRanges = generateDateRange($startDate, $endDate);
 
-        $invoices = $project->invoices()
-            ->with(['histories'])
-            ->whereHas('histories', function ($query) use ($dateRanges) {
-                $query->whereIn('date', $dateRanges);
-            })
-            ->get();
+        if($period == 'daily'){
+            $dateRanges = generateDateRange($startDate, $endDate);
+            $invoices = $project->invoices()
+                ->with(['histories'])
+                ->whereHas('histories', function ($query) use ($dateRanges) {
+                    $query->whereIn('date', $dateRanges);
+                })
+                ->get();
 
-        $otherInflows = $project->otherInflows()
-            ->whereNotNull('received_date')
-            ->whereIn('received_date', $dateRanges)
-            ->get();
+            $otherInflows = $project->otherInflows()
+                ->whereNotNull('received_date')
+                ->whereIn('received_date', $dateRanges)
+                ->get();
 
-        $paymentRequests = $project->paymentRequests()
-            ->whereIn('req_payment_date', $dateRanges)
-            ->get();
+            $paymentRequests = $project->paymentRequests()
+                ->whereIn('req_payment_date', $dateRanges)
+                ->get();
 
-        foreach ($paymentRequests as $key => $paymentRequest) {
-            if (!$paymentRequest->hasApprovedVoucherFile()) {
-                unset($paymentRequests[$key]);
+            foreach ($paymentRequests as $key => $paymentRequest) {
+                if (!$paymentRequest->hasApprovedVoucherFile()) {
+                    unset($paymentRequests[$key]);
+                }
             }
+
+            foreach ($dateRanges as $date) {
+                $ch[$date] = $invoices->sum(function ($invoice) use ($date) {
+                    return $invoice->histories->where('date', $date)->sum('pivot.amount');
+                });
+                $ot[$date] = $otherInflows->where('received_date', $date)->sum('total_expected_amt');
+                $totalCash[$date] = $ch[$date] + $ot[$date];
+
+                $disbursements[$date] = $paymentRequests->where('req_payment_date', $date)->sum('total_amt');
+                $net[$date] = $totalCash[$date] - $disbursements[$date];
+            }
+        } else {
+            $rangeValidators = [
+                'weekly' => getValidWeeksFromRange($startDate, $endDate),
+                'monthly' => getValidMonthsFromRange($startDate, $endDate),
+                'quarterly' => getValidQuartersFromRange($startDate, $endDate),
+                'annually' => getValidYearsFromRange($startDate, $endDate),
+            ];
+
+            $validRanges = $rangeValidators[$period];
+            $endOfRanges = [];
+            $invoices = collect();
+            $otherInflows = collect();
+            $paymentRequests = collect();
+
+            foreach ($validRanges as $rng) {
+                array_push($endOfRanges, $rng['end_date']);
+
+                $invoicesForRange = $project->invoices()
+                    ->with(['histories'])
+                    ->whereHas('histories', function ($query) use ($rng) {
+                        $query->whereBetween('date', [$rng['start_date'], $rng['end_date']]);
+                    })
+                    ->get();
+                $invoices = $invoices->merge($invoicesForRange);
+                $ch[$rng['end_date']] = $invoicesForRange->sum(function ($invoice) {
+                    return $invoice->histories->sum('pivot.amount');
+                });
+
+                $otherInflowsForRange = $project->otherInflows()
+                    ->whereNotNull('received_date')
+                    ->whereBetween('received_date', [$rng['start_date'], $rng['end_date']])
+                    ->get();
+                $otherInflows = $otherInflows->merge($otherInflowsForRange);
+                $ot[$rng['end_date']] = $otherInflows->sum('total_expected_amt');
+                $totalCash[$rng['end_date']] = $ch[$rng['end_date']] + $ot[$rng['end_date']];
+
+                $paymentRequestsForRange = $project->paymentRequests()
+                    ->whereBetween('req_payment_date', [$rng['start_date'], $rng['end_date']])
+                    ->get();
+
+                foreach ($paymentRequestsForRange as $key => $paymentRequest) {
+                    if (!$paymentRequest->hasApprovedVoucherFile()) {
+                        unset($paymentRequestsForRange[$key]);
+                    }
+                }
+
+                $paymentRequests = $paymentRequests->merge($paymentRequestsForRange);
+                $disbursements[$rng['end_date']] = $paymentRequests->sum('total_amt');
+                $net[$rng['end_date']] = $totalCash[$rng['end_date']] - $disbursements[$rng['end_date']];
+            }
+            $dateRanges = $endOfRanges;
         }
-
-        foreach ($dateRanges as $date) {
-            $ch[$date] = $invoices->sum(function ($invoice) use ($date) {
-                return $invoice->histories->where('date', $date)->sum('pivot.amount');
-            });
-            $ot[$date] = $otherInflows->where('received_date', $date)->sum('total_expected_amt');
-            $totalCash[$date] = $ch[$date] + $ot[$date];
-
-            $disbursements[$date] = $paymentRequests->where('req_payment_date', $date)->sum('total_amt');
-            $net[$date] = $totalCash[$date] - $disbursements[$date];
-        }
-
-        // dd($ch);
-
         return view('reports.cashflow-summary.index', compact(
             'organization',
             'breadcrumbs',

@@ -41,11 +41,11 @@
         <select id="select-period" name="period" class="form-select">
           @php
               $periods = ['Daily', 'Weekly', 'Monthly', 'Quarterly', 'Annually'];
-              $selectedPeriod = request()->input('period');
+              $selectedPeriod = request()->period;
           @endphp
 
-          @foreach($periods as $period)
-              <option {{ $selectedPeriod == $period ? 'selected' : '' }}>{{ $period }}</option>
+          @foreach($periods as $periodx)
+              <option {{ $selectedPeriod == $periodx ? 'selected' : '' }}>{{ $periodx }}</option>
           @endforeach
         </select>
       </div>
@@ -74,8 +74,17 @@
         <thead style="background-color: white">
           <tr class="text-end py-1">
             <th class="dtheader"></th>
+            @php
+              $headerFormats = [
+                'daily' => 'M d',
+                'weekly' => 'M d',
+                'monthly' => 'M Y',
+                'quarterly' => 'M Y',
+                'annually' => 'Y'
+            ];
+            @endphp
             @foreach($dateRanges as $date)
-              <th class="dtheader">{{ date('M d', strtotime($date)) }}</th>
+              <th class="dtheader">{{ date($headerFormats[$period], strtotime($date)) }}</th>
             @endforeach
           </tr>
         </thead>
