@@ -1,13 +1,4 @@
-{{-- <div> --}}
-  <div id="notif-main-dropdown" class="card">
-    <div class="card-header">
-      <h3 class="card-title">Notification</h3>
-      <div class="ms-auto lh-1">
-        <a href="#" class="fs-5" id="mark-all-read" wire:click.prevent="markAllAsRead">
-          {{ $notifications->empty() ?  'Mark all as read' : ''}}
-        </a>
-      </div>
-    </div>
+
     <div id="notif-list" class="list-group list-group-flush list-group-hoverable card-body-scrollable">
       @forelse($notifications as $notification)
         <div class="list-group-item unread redirect-notif cursor-pointer position-relative ps-3"  id="notification-tab{{ $notification->id }}"
@@ -62,7 +53,6 @@
                   @endif
                 @endforeach
               @endif
-              {{-- NOTE: Kindly add this date format :))) --}}
               <div class="text-muted-sub notif-date mt-2">
                 {{-- Mar 19, 2024 at 03:03 PM --}}
                 {{ date('M j, Y h:i A', strtotime($notification->created_at?->diffForHumans())) }}
@@ -105,9 +95,6 @@
         </div>
       @endforelse
     </div>
-  </div>
-  
-{{-- </div> --}}
 
 
 @push('scripts')
@@ -118,8 +105,11 @@
 
       Livewire.on('counterMinus', function() {
         var count_badge = $('#notif-count').html();
-        $('#notif-count').html(parseInt(count_badge) - 1);
-        var count = $('#notif-count').text();
+        var count = parseInt($('#notif-count').text());
+        if (count != 0) {
+          $('#notif-count').html(parseInt(count_badge) - 1);
+          count -= 1;
+        }
         if (count == 0) {
           $('#notif-count').hide();
           $('#mark-all-read').hide();
@@ -138,7 +128,7 @@
         $('#notif-count').html(parseInt(count_badge) + 1);
       });
     }
-    
+
   });
 </script>
 @endpush
