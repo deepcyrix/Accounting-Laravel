@@ -10,7 +10,6 @@
     margin-bottom: 0px;
   }
 </style>
-@livewireStyles
 @endsection
 
 @section('header-actions')
@@ -45,5 +44,4 @@
 @endsection
 
 @section('vendor-scripts')
-  @livewireScripts
 @endsection

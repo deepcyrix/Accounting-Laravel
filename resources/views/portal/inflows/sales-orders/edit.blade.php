@@ -18,7 +18,6 @@
     width: 100%;
   }
 </style>
-@livewireStyles()
 @endsection
 
 @section('content')
@@ -144,7 +143,6 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/knockout-validation/2.0.4/knockout.validation.js"></script>
   <script src="{{ asset('doi/js/vendors/jquery.repeater.min.js') }}"></script>
   @include('_partials.modals.customer-project-js')
-  @livewireScripts()
   @include('_partials.amount-masking-repeater-js')
 @endsection
 

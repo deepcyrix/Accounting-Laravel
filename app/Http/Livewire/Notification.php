@@ -9,8 +9,32 @@ class Notification extends Component
 
     protected $listeners = [
         'markAllAsRead'=> 'markAllAsRead',
+        'tabUnread'=> 'tabUnread',
+        'tabAll'=> 'tabAll',
     ];
     public $notifications;
+    public $unread_notifications;
+
+    public function mount()
+    {
+        $this->notifications = auser()->notifications->filter(function ($notification){
+            return isset($notification->data['organization']) && $notification->data['organization'] == auth()->user()->active_organization_id;
+        });
+    }
+
+    public function tabAll()
+    {
+        $this->notifications = auser()->notifications->filter(function ($notification){
+            return isset($notification->data['organization']) && $notification->data['organization'] == auth()->user()->active_organization_id;
+        });
+    }
+
+    public function tabUnread()
+    {
+        $this->notifications = auser()->unreadNotifications->filter(function ($notification){
+            return isset($notification->data['organization']) && $notification->data['organization'] == auth()->user()->active_organization_id;
+        });
+    }
 
     public function markAsRead($id = null)
     {
@@ -25,7 +49,7 @@ class Notification extends Component
 
     public function markAsUnread($id)
     {
-        $notifs = $this
+        $this
         ->notifications
         ->when($id, function ($query) use ($id) {
             return $query->where('id', $id);

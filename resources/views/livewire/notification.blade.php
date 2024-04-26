@@ -1,5 +1,11 @@
-
-    <div id="notif-list" class="list-group list-group-flush list-group-hoverable card-body-scrollable">
+    <div>
+      {{-- <div wire:loading.remove wire:target="markAsRead, markAsUnread">
+        <div wire:loading class="text-center">
+          <div class="spinner-grow text-blue" role="status"></div><br>
+          Loading..
+        </div>
+      </div> --}}
+      {{-- <div wire:loading.remove wire:target="tabAll, tabUnread"> --}}
       @forelse($notifications as $notification)
         <div class="list-group-item unread redirect-notif cursor-pointer position-relative ps-3"  id="notification-tab{{ $notification->id }}"
           data-redirect_link={{ $notification->data['link'] }}>
@@ -94,6 +100,8 @@
           </p>
         </div>
       @endforelse
+      {{-- </div> --}}
+      
     </div>
 
 

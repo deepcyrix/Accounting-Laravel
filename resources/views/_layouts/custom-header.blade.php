@@ -24,6 +24,8 @@
     <link href="{{ asset('doi/css/themes/theme-dark-custom.css') }}" rel="stylesheet"/>
     @include('_layouts.structure.styles')
     <link rel="stylesheet" href="{{ asset('assets/icons/tabler-icons-2.45.0/webfont/tabler-icons.min.css') }}">
+    @livewireStyles
+    @livewireScripts
     @yield('vendor-styles')
     @yield('page-styles')
   </head>

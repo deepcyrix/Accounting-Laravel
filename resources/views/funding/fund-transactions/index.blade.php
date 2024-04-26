@@ -9,7 +9,6 @@
 <link rel="stylesheet" href="https://unpkg.com/@tabler/core@1.0.0-beta10/dist/css/tabler-flags.min.css">
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/vendors/dropzone/dropzone.min.css')}}">
 <link rel="stylesheet" href="{{ asset('doi/css/styles/interface/plugins/sweetalert2.min.css')}}">
-@livewireStyles
 @endsection
 
 @section('page-styles')
@@ -764,7 +763,6 @@
   <script src="https://cdn.datatables.net/rowgroup/1.0.2/js/dataTables.rowGroup.min.js"></script>
   <script src="https://cdn.datatables.net/plug-ins/1.12.1/sorting/natural.js"></script>
   <script src="{{asset('doi/js/vendors/dropzone/dropzone.min.js')}}"></script>
-  @livewireScripts
 @endsection
 
 @section('page-scripts')
