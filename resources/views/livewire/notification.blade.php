@@ -55,7 +55,9 @@
                     </a>
                   </div>
                   @else
-                    <p class="text-muted">The file is no longer available</p>
+                    <p class="text-muted mt-2">
+                      The file is no longer available
+                    </p>
                   @endif
                 @endforeach
               @endif
