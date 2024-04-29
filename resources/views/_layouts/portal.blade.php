@@ -24,6 +24,8 @@
     <link rel="stylesheet" href="{{ asset('doi/css/styles/interface/components/modals.css') }}">
     @include('_layouts.structure.styles')
     <link rel="stylesheet" href="{{ asset('assets/icons/tabler-icons-2.45.0/webfont/tabler-icons.min.css') }}">
+    @livewireStyles
+    @livewireScripts
     @yield('vendor-styles')
     @stack('styles')
     @yield('page-styles')

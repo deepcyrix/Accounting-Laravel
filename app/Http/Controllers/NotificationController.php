@@ -21,13 +21,13 @@ class NotificationController extends Controller
 
     public function markRead(Request $request)
     {
-        auth()->user()
-        ->unreadNotifications
-        ->when($request->id, function ($query) use ($request) {
-            return $query->where('id', $request->id);
-        })
-        ->markAsRead();
+        // auth()->user()
+        // ->unreadNotifications
+        // ->when($request->id, function ($query) use ($request) {
+        //     return $query->where('id', $request->id);
+        // })
+        // ->markAsRead();
 
-        return response()->noContent();
+        // return response()->noContent();
     }
 }
