@@ -116,7 +116,7 @@
         </tr>
         @empty
         <tr>
-          <td colspan="14" class="text-center">
+          <td colspan="15" class="text-center">
             @include('_partials.empty-state')
           </td>
         </tr>

@@ -49,7 +49,7 @@
         </tr>
         @empty
         <tr>
-          <td colspan="8" class="text-center">
+          <td colspan="9" class="text-center">
             @include('_partials.empty-with-add')
           </td>
         </tr>
