@@ -46,28 +46,15 @@
       <div class="row">
         <div class="form-group mb-3">
           <div class="form-label required">Base Currency</div>
-          <select class="form-select" name="base_currency_id" id="base_currency_id">
-            <option disabled selected>Select Base Currency</option>
-            @foreach ($currencies as $currency)
-              <option value="{{ $currency->id }}">
-                {{ $currency->iso_code }} {{ $currency->name }}
-              </option>
-            @endforeach
-          </select>
+          <div class="form-control">{{ $primaryCurrency->name }}</div>
           @include('_partials.validation', [
             'invalid' => 'Select Base Currency'
           ])
         </div>
         <div class="form-group mb-3">
           <div class="form-label">Target Currency</div>
-          <select class="form-select" name="target_currency_id" id="target_currency_id">
-            <option disabled selected value="asd">Select Target Currency</option>
-            @foreach ($currencies as $currency)
-              <option value="{{ $currency->id }}">
-                {{ $currency->iso_code }} {{ $currency->name }}
-              </option>
-            @endforeach
-          </select>
+          <div class="form-control">{{ $secondaryCurrency->name }}</div>
+
           @include('_partials.validation', [
             'invalid' => 'Select Target Currency'
           ])
@@ -154,9 +141,6 @@ $("#target_currency_id").select2({
       .val('')
       .prop('checked', false)
       .prop('selected', false);
-
-    offcanvas.find('#base_currency_id').val({{ $primaryCurrency }}).trigger('change');
-    offcanvas.find('#target_currency_id').val({{ $secondaryCurrency }}).trigger('change');
   });
 </script>
 
@@ -169,8 +153,6 @@ $("#target_currency_id").select2({
     offcanvas.find('input[name=_method]').val('PATCH');
 
     $.get(route('portal.conversion-rates.edit', mod_id), function (data) {
-      offcanvas.find('#base_currency_id').val(data.conversion_rate.base_currency_id).trigger('change');
-      offcanvas.find('#target_currency_id').val(data.conversion_rate.target_currency_id).trigger('change');
       offcanvas.find('#conversion_date').val(data.conversion_rate.date);
       offcanvas.find('#remarks').val(data.conversion_rate.remarks);
       offcanvas.find('#amount_fieldx').val(data.conversion_rate.amount);

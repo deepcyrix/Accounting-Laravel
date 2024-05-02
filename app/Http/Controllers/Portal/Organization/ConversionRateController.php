@@ -20,17 +20,18 @@ class ConversionRateController extends Controller
             ['name' => 'Conversion Rates'],
         ];
 
+        [$primaryCurrency, $secondaryCurrency] = $this->getCurrencies();
+
         $search = $request->get('search', '');
         $conversionRates = ConversionRate::search($search)
+            ->where([
+                'base_currency_id' => $primaryCurrency->id,
+                'target_currency_id' => $secondaryCurrency->id
+            ])
             ->orderBy('date', 'desc')
             ->paginate(20)
             ->withQueryString();
-
         $currencies = Currency::all();
-        $defaultCurrency = Currency::find(111);
-        $defaultSecondaryCurrency = Currency::find(147);
-        $primaryCurrency = auser()->organization->currency_id ?? $defaultCurrency->id;
-        $secondaryCurrency = auser()->organization->other_currency_id ?? $defaultSecondaryCurrency->id;
 
         if ($request->ajax()) {
             return view('portal.organization.conversion-rates.table', compact('conversionRates', 'currencies'));
@@ -38,7 +39,7 @@ class ConversionRateController extends Controller
 
         return view(
             'portal.organization.conversion-rates.index',
-            compact('breadcrumbs', 'conversionRates', 'search', 'currencies', 'primaryCurrency', 'secondaryCurrency')
+            compact('breadcrumbs', 'conversionRates', 'search', 'currencies', 'primaryCurrency', 'secondaryCurrency'),
         );
     }
 
@@ -49,17 +50,17 @@ class ConversionRateController extends Controller
     {
         $request->validate([
             'date' => 'required|date',
-            'base_currency_id' => 'required|numeric|exists:mysql2.currencies,id',
             'amount' => 'required|regex:/^\d+(\.\d{1,2})?$/',
-            'target_currency_id' => 'required|numeric|exists:mysql2.currencies,id',
             'remarks' => 'nullable',
         ]);
 
+        [$primaryCurrency, $secondaryCurrency] = $this->getCurrencies();
+
         ConversionRate::create([
             'date' => $request->date,
-            'base_currency_id' => $request->base_currency_id,
+            'base_currency_id' => $primaryCurrency->id,
             'amount' => $request->amount,
-            'target_currency_id' => $request->target_currency_id,
+            'target_currency_id' => $secondaryCurrency->id,
             'remarks' => $request->remarks,
         ]);
 
@@ -84,18 +85,14 @@ class ConversionRateController extends Controller
     {
         $request->validate([
             'date' => 'required|date',
-            'base_currency_id' => 'required|numeric|exists:mysql2.currencies,id',
             'amount' => 'required|regex:/^\d+(\.\d{1,2})?$/',
-            'target_currency_id' => 'required|numeric|exists:mysql2.currencies,id',
             'remarks' => 'nullable',
         ]);
 
         $rate = ConversionRate::findOrFail($id);
         $rate->update([
             'date' => $request->date,
-            'base_currency_id' => $request->base_currency_id,
             'amount' => $request->amount,
-            'target_currency_id' => $request->target_currency_id,
             'remarks' => $request->remarks,
         ]);
 
@@ -123,5 +120,15 @@ class ConversionRateController extends Controller
         return redirect()
             ->route('portal.conversion-rates.index')
             ->withSuccess('Rate deleted successfully!');
+    }
+
+    protected function getCurrencies()
+    {
+        $defaultCurrency = Currency::find(111);
+        $defaultSecondaryCurrency = Currency::find(147);
+        $primaryCurrency = auser()->organization?->currency ?? $defaultCurrency;
+        $secondaryCurrency = auser()->organization?->secondary ?? $defaultSecondaryCurrency;
+
+        return [$primaryCurrency, $secondaryCurrency];
     }
 }
