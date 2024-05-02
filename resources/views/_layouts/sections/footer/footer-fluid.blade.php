@@ -17,7 +17,15 @@
         <ul class="list-inline list-inline-dots mb-0">
           <li class="list-inline-item">
             Copyright &copy; {{ date('Y') }}
-            <a href="/" class="link-secondary">{{ env('APP_NAME') }} {{config('version.string')}}</a>.
+            <a href="/" class="link-secondary">{{ env('APP_NAME') }}
+              @auth
+                @if(auser()->type == 'clientend')
+                  {{ config('version.tag') }}
+                @else
+                {{config('version.string')}}
+                @endif
+              @endauth
+            </a>
             All rights reserved.
           </li>
           {{-- <li class="list-inline-item">
