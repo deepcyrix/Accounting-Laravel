@@ -11,7 +11,7 @@ use Spatie\Activitylog\Traits\LogsActivity;
 
 class Invitation extends Model
 {
-    use HasFactory,LogsActivity;
+    use HasFactory;
     use Searchable;
     use OrganizationTrait;
 
@@ -22,22 +22,22 @@ class Invitation extends Model
 
     protected $searchableFields = ['*'];
 
-    public function getActivitylogOptions(): LogOptions
-    {
-        return LogOptions::defaults()
-        ->setDescriptionForEvent(fn (string $eventName) => "This invitation has been {$eventName} by " . $this->full_name)
-        ->useLogName('invitations')
-        ->logOnly([
-            'email',
-            'first_name',
-            'last_name',
-            'token',
-            'roles',
-            'organizations',
-        ])
-        ->dontLogIfAttributesChangedOnly(['token'])
-        ->logOnlyDirty();
-    }
+    // public function getActivitylogOptions(): LogOptions
+    // {
+    //     return LogOptions::defaults()
+    //     ->setDescriptionForEvent(fn (string $eventName) => "This invitation has been {$eventName} by " . $this->full_name)
+    //     ->useLogName('invitations')
+    //     ->logOnly([
+    //         'email',
+    //         'first_name',
+    //         'last_name',
+    //         'token',
+    //         'roles',
+    //         'organizations',
+    //     ])
+    //     ->dontLogIfAttributesChangedOnly(['token'])
+    //     ->logOnlyDirty();
+    // }
 
     public function getFullNameAttribute()
     {

@@ -89,10 +89,14 @@ class FortifyServiceProvider extends ServiceProvider
 
         Fortify::authenticateUsing(function (Request $request) {
             $user = User::where('email', $request->email)->first();
+            // $originalConnection = config('activitylog.database_connection');
 
             if ($user &&
                 Hash::check($request->password, $user->password)) {
-                tracelog($user, 'This user has logged in');
+                
+                // config(['activitylog.database_connection' => env('DB_CONNECTION_2')]);
+                // tracelog($user, 'This user has logged in');
+                // config(['activitylog.database_connection' => $originalConnection]);
 
                 return $user;
             }
