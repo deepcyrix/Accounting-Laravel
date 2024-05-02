@@ -74,7 +74,7 @@
         </div>
         <div class="mb-3">
           <label class="form-label required">Conversion Date</label>
-          <input type="date" id="conversion_date" class="form-control" name="date" value="{{ date('Y-m-d') }}" readonly>
+          <input type="date" id="conversion_date" class="form-control" name="date" value="{{ date('Y-m-d') }}">
           @include('_partials.validation', [
             'invalid' => 'select conversion date..'
           ])
