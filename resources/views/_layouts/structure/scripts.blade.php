@@ -200,7 +200,12 @@ Lock Screen Feature Backlog June 08, 2023
 </script> --}}
 @endauth
 
-<script>
+<!--
+============================================================================
+Mark As Read Feature for Notifications April 29, 2024
+============================================================================
+-->
+{{-- <script>
   $.ajaxSetup({
       headers: {
           'X-CSRF-TOKEN': '<?= csrf_token() ?>'
@@ -272,7 +277,7 @@ Lock Screen Feature Backlog June 08, 2023
       });
   });
 
-</script>
+</script> --}}
 
 <script>
   function checkZero(input) {

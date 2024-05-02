@@ -10,7 +10,6 @@
     margin-bottom: 0px;
   }
 </style>
-@livewireStyles
 @endsection
 @section('header-actions')
 <div class="col-auto ms-auto">
@@ -46,7 +45,6 @@
 
 @section('vendor-scripts')
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-@livewireScripts
 @endsection
 
 @section('page-scripts')

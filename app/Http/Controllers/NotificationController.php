@@ -12,11 +12,11 @@ class NotificationController extends Controller
             return isset($notification->data['organization']) && $notification->data['organization'] == auth()->user()->active_organization_id;
         });
 
-        $unread_notifs = auth()->user()->unreadNotifications->filter(function ($notification) {
+        $unread_notifications = auth()->user()->unreadNotifications->filter(function ($notification) {
             return isset($notification->data['organization']) && $notification->data['organization'] == auth()->user()->active_organization_id;
         });
 
-        return view('pages.notifications', compact('notifications', 'unread_notifs'));
+        return view('pages.notifications', compact('notifications', 'unread_notifications'));
     }
 
     public function markRead(Request $request)
