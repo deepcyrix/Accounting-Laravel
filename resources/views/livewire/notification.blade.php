@@ -1,11 +1,11 @@
     <div>
-      {{-- <div wire:loading.remove wire:target="markAsRead, markAsUnread">
-        <div wire:loading class="text-center">
+      <div class="text-center">
+        <div wire:loading wire:target="tabAll, tabUnread">
           <div class="spinner-grow text-blue" role="status"></div><br>
           Loading..
         </div>
-      </div> --}}
-      {{-- <div wire:loading.remove wire:target="tabAll, tabUnread"> --}}
+      </div>
+      <div wire:loading.remove wire:target="tabAll, tabUnread">
       @forelse($notifications as $notification)
         <div class="list-group-item unread redirect-notif cursor-pointer position-relative ps-3"  id="notification-tab{{ $notification->id }}"
           data-redirect_link={{ $notification->data['link'] }}>
@@ -102,13 +102,21 @@
           </p>
         </div>
       @endforelse
-      {{-- </div> --}}
+      </div>
       
     </div>
 
 
 @push('scripts')
 <script>
+  Livewire.on("tabAll", () => {
+    @this.tabAll();
+  });
+
+  Livewire.on("tabUnread", (item) => {
+      @this.tabUnread();
+  });
+
   document.addEventListener('livewire:load', function () {
     if (!window.livewireCounterMinusListener) {
       window.livewireCounterMinusListener = true;
