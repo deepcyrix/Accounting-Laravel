@@ -683,7 +683,7 @@ function getValidWeeksFromRange($startDate, $endDate)
         if ($startDate->dayOfWeek === Carbon::SATURDAY) {
             $validWeeks[] = [
                 'start_date' => $startDate->copy()->toDateString(),
-                'end_date' => $startDate->copy()->addDays(6)->toDateString() // End of the week (Friday)
+                'end_date' => $startDate->copy()->addDays(6)->toDateString(), // End of the week (Friday)
             ];
         }
         $startDate->addDay(); // Move to the next day
@@ -701,7 +701,7 @@ function getValidMonthsFromRange($startDate, $endDate)
     while ($startDate->lte($endDate)) {
         $validMonths[] = [
             'start_date' => $startDate->copy()->toDateString(),
-            'end_date' => $startDate->copy()->endOfMonth()->toDateString()
+            'end_date' => $startDate->copy()->endOfMonth()->toDateString(),
         ];
         $startDate->addMonth(); // Move to the next month
     }
@@ -718,7 +718,7 @@ function getValidQuartersFromRange($startDate, $endDate)
     while ($startDate->lte($endDate)) {
         $validQuarters[] = [
             'start_date' => $startDate->copy()->toDateString(),
-            'end_date' => $startDate->copy()->endOfQuarter()->toDateString() // End of the quarter
+            'end_date' => $startDate->copy()->endOfQuarter()->toDateString(), // End of the quarter
         ];
         $startDate->addQuarter(); // Move to the next quarter
     }
@@ -735,7 +735,7 @@ function getValidYearsFromRange($startDate, $endDate)
     while ($startDate->lte($endDate)) {
         $validPeriods[] = [
             'start_date' => $startDate->copy()->toDateString(),
-            'end_date' => $startDate->copy()->endOfYear()->toDateString() // End of the year
+            'end_date' => $startDate->copy()->endOfYear()->toDateString(), // End of the year
         ];
         $startDate->addYear(); // Move to the next year
     }

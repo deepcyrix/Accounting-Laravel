@@ -27,11 +27,9 @@ class NotificationHeader extends Component
     public function setActiveTab($tab)
     {
         $this->activeTab = $tab;
-        if($this->activeTab == 'unread')
-        {
+        if ($this->activeTab == 'unread') {
             $this->emit('tabUnread');
-        }
-        else{
+        } else {
             $this->emit('tabAll');
         }
         // $this->emit('switchTab',$this->activeTab);
@@ -39,6 +37,6 @@ class NotificationHeader extends Component
 
     public function render()
     {
-        return view('livewire.notification-header',['activeTab' => $this->activeTab]);
+        return view('livewire.notification-header', ['activeTab' => $this->activeTab]);
     }
 }

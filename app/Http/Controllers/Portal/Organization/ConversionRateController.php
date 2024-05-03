@@ -26,7 +26,7 @@ class ConversionRateController extends Controller
         $conversionRates = ConversionRate::search($search)
             ->where([
                 'base_currency_id' => $primaryCurrency->id,
-                'target_currency_id' => $secondaryCurrency->id
+                'target_currency_id' => $secondaryCurrency->id,
             ])
             ->orderBy('date', 'desc')
             ->paginate(20)
@@ -73,8 +73,9 @@ class ConversionRateController extends Controller
     {
         $conversionRate = ConversionRate::findOrFail($id);
         $conversionRate->load(['baseCurrency', 'targetCurrency']);
+
         return response()->json([
-            'conversion_rate' => $conversionRate
+            'conversion_rate' => $conversionRate,
         ]);
     }
 
@@ -117,6 +118,7 @@ class ConversionRateController extends Controller
     {
         $bulkids = explode(',', $request->bulkids);
         ConversionRate::whereIn('id', $bulkids)->delete();
+
         return redirect()
             ->route('portal.conversion-rates.index')
             ->withSuccess('Rate deleted successfully!');

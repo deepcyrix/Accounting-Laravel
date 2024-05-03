@@ -9,7 +9,6 @@ use App\Models\Inflows\OtherInflow;
 use App\Models\Outflows\PaymentRequest;
 use App\Models\Project;
 use Illuminate\Http\Request;
-use Carbon\Carbon;
 
 class CashflowSummaryController extends Controller
 {
@@ -41,14 +40,14 @@ class CashflowSummaryController extends Controller
         }
 
         $type = 'conso';
-        $period = $request->period? strtolower($request->period) : 'daily';
+        $period = $request->period ? strtolower($request->period) : 'daily';
         $startDate = date('Y-m-d', strtotime($request->start_date ?? '-6 days'));
         $endDate = date('Y-m-d', strtotime($request->end_date ?? 'now'));
 
-        if($period == 'daily') {
+        if ($period == 'daily') {
             $dateRanges = generateDateRange($startDate, $endDate);
 
-            if($request->bank_options == 'onlyConfirmed') {
+            if ($request->bank_options == 'onlyConfirmed') {
                 $balances = BankBalance::organizationWide()
                     ->wherein('date', $dateRanges)
                     ->whereStatus('confirmed')
@@ -93,6 +92,7 @@ class CashflowSummaryController extends Controller
                 $net[$date] = $totalCash[$date] - $disbursements[$date];
                 $endings[$date] = $beginnings[$date] + $net[$date];
             }
+
             return view('reports.cashflow-summary.index', compact('organization', 'breadcrumbs', 'type', 'dateRanges', 'ch', 'ot', 'totalCash', 'disbursements', 'net', 'beginnings', 'endings', 'period'));
         } else {
             $rangeValidators = [
@@ -145,7 +145,7 @@ class CashflowSummaryController extends Controller
                 $net[$rng['end_date']] = $totalCash[$rng['end_date']] - $disbursements[$rng['end_date']];
             }
             $dateRanges = $endOfRanges;
-            if($request->bank_options == 'onlyConfirmed') {
+            if ($request->bank_options == 'onlyConfirmed') {
                 $balances = BankBalance::organizationWide()
                     ->wherein('date', $dateRanges)
                     ->whereStatus('confirmed')
@@ -281,11 +281,11 @@ class CashflowSummaryController extends Controller
             }
         }
 
-        $period = $request->period? strtolower($request->period) : 'daily';
+        $period = $request->period ? strtolower($request->period) : 'daily';
         $startDate = date('Y-m-d', strtotime($request->start_date ?? '-6 days'));
         $endDate = date('Y-m-d', strtotime($request->end_date ?? 'now'));
 
-        if($period == 'daily'){
+        if ($period == 'daily') {
             $dateRanges = generateDateRange($startDate, $endDate);
             $invoices = $project->invoices()
                 ->with(['histories'])
@@ -371,6 +371,7 @@ class CashflowSummaryController extends Controller
             }
             $dateRanges = $endOfRanges;
         }
+
         return view('reports.cashflow-summary.index', compact(
             'organization',
             'breadcrumbs',

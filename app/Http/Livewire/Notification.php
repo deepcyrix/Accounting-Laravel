@@ -6,7 +6,6 @@ use Livewire\Component;
 
 class Notification extends Component
 {
-
     protected $listeners = [
         'markAllAsRead'=> 'markAllAsRead',
         'tabUnread'=> 'tabUnread',
@@ -26,20 +25,18 @@ class Notification extends Component
     public function load()
     {
         $this->amount += 10; // Increment the amount by 10
-        if($this->type == 'all'){
+        if ($this->type == 'all') {
             $this->loadNotifications();
-        }
-        else{
+        } else {
             $this->loadUnreadNotifications();
         }
-        
     }
 
     public function loadNotifications()
     {
         // Fetch notifications for the active organization
         $newNotifications = auser()->notifications
-            ->filter(function ($notification){
+            ->filter(function ($notification) {
                 return isset($notification->data['organization']) && $notification->data['organization'] == auth()->user()->active_organization_id;
             });
 
@@ -56,7 +53,7 @@ class Notification extends Component
     {
         // Fetch unread notifications for the active organization
         $newNotifications = auser()->unreadNotifications
-            ->filter(function ($notification){
+            ->filter(function ($notification) {
                 return isset($notification->data['organization']) && $notification->data['organization'] == auth()->user()->active_organization_id;
             });
 
