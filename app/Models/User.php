@@ -25,7 +25,7 @@ class User extends Authenticatable implements MustVerifyEmail
     use HasApiTokens;
     use HasFactory;
     use HasRoles;
-    use LogsActivity;
+    // use LogsActivity;
     use Notifiable;
     use PasswordHistoryTrait;
     use Searchable;
@@ -69,15 +69,15 @@ class User extends Authenticatable implements MustVerifyEmail
 
     protected $appends = ['full_name', 'role'];
 
-    public function getActivitylogOptions(): LogOptions
-    {
-        return LogOptions::defaults()
-        ->setDescriptionForEvent(fn (string $eventName) => "This user has been {$eventName} by " . $this->full_name)
-        ->useLogName('users')
-        ->logOnly(['first_name', 'middle_name', 'last_name', 'suffix', 'email', 'phone', 'telephone', 'bio', 'last_login_at', 'email_verified_at', 'password_changed_at'])
-        ->dontLogIfAttributesChangedOnly(['password', 'remember_token'])
-        ->logOnlyDirty();
-    }
+    // public function getActivitylogOptions(): LogOptions
+    // {
+    //     return LogOptions::defaults()
+    //     ->setDescriptionForEvent(fn (string $eventName) => "This user has been {$eventName} by " . $this->full_name)
+    //     ->useLogName('users')
+    //     ->logOnly(['first_name', 'middle_name', 'last_name', 'suffix', 'email', 'phone', 'telephone', 'bio', 'last_login_at', 'email_verified_at', 'password_changed_at'])
+    //     ->dontLogIfAttributesChangedOnly(['password', 'remember_token'])
+    //     ->logOnlyDirty();
+    // }
 
     public function setPhoneAttribute($value)
     {
