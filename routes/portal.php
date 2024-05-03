@@ -6,6 +6,7 @@ use App\Http\Controllers\Portal\Organization\ApproverController;
 use App\Http\Controllers\Portal\Organization\BankSettingsController;
 use App\Http\Controllers\Portal\Organization\ContractFileController;
 use App\Http\Controllers\Portal\Organization\ContractTermController;
+use App\Http\Controllers\Portal\Organization\ConversionRateController;
 use App\Http\Controllers\Portal\Organization\CustomerController;
 use App\Http\Controllers\Portal\Organization\DataController;
 use App\Http\Controllers\Portal\Organization\InvitationController;
@@ -170,4 +171,7 @@ Route::group(['prefix'=>'portal', 'middleware'=> ['type:clientend',
         ->except(['index', 'create', 'show']);
     Route::post('project-contract-upload/{cipher}', [ProjectController::class, 'upload'])
         ->name('projects.upload');
+
+    Route::resource('conversion-rates', ConversionRateController::class)->except(['show', 'create']);
+    Route::post('batch-delete', [ConversionRateController::class, 'batchDelete'])->name('conversion-rates.batchDelete');
 });

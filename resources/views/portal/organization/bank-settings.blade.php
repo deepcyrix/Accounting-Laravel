@@ -74,6 +74,9 @@
                       </option>
                     @endforeach
                   </select>
+                  <p class="text-muted form-text mb-0">
+                    <a href="{{ route('portal.conversion-rates.index') }}" target="_blank" id="project-create">Click Here</a> to manage conversion rates.
+                  </p>
                   @include('_partials.validation', [
                     'invalid' => 'Select Secondary Currency'
                   ])
