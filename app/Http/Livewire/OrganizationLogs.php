@@ -16,7 +16,12 @@ class OrganizationLogs extends Component
 
     public function render()
     {
+        $groupValues = ['inflows', 'outflows', 'banks', 'funds'];
         $activities = Activity::organizationWide()
+            // ->whereHas('subject',function($query){
+            //     $query->whereNotNull('id');
+            // })
+            ->whereGroupIn($groupValues)
             ->latest()
             ->paginate($this->amount);
 
