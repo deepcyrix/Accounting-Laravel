@@ -72,7 +72,7 @@
                 <select name="roles[]" id="role-select" class="roleselect" multiple required>
                   @foreach($roles as $role)
                     <option value="{{ $role->id }}">
-                      {{ $role?->name }} ({{ $role->organization?->name }})
+                      {{ $role?->name }} ({{ $role->organization?->name ?? "DeepEnd" }})
                     </option>
                   @endforeach
                 </select>
