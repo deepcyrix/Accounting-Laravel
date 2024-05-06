@@ -98,7 +98,7 @@ class OrgRoleManagementController extends Controller
         if (empty($roles)) {
             // $roles = $user->roles->pluck('id');
             foreach ($user->roles as $role) {
-                $roles[$role->active_organization_id][] = [$role->id, $role->active_organization_id];
+                $roles[] = [$role->id, 0];
             }
             // $organizations = [0];
         }

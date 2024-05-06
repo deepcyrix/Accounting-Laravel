@@ -104,7 +104,7 @@
         <div class="row">
           <div class="col-12 mt-1 mb-3">
             <label class="form-label required">Organizations</label>
-            <select id="org-select" class="orgselect-avail" name="organization" required data-cy="user-organization">
+            <select class="orgselect-avail" name="organization" required data-cy="user-organization">
               <option value="" selected disabled>Select Organization..</option>
               @foreach($organizations as $org)
                 <option value="{{ encrypt($org->id) }}">{{ $org->name }}</option>
