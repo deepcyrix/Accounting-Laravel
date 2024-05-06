@@ -67,7 +67,14 @@
               </div>
               <div class="col-6 mb-3">
                 <label class="form-label required">Roles <i>(can select multiple)</i></label>
-                <select id="role-select" class="roleselect" name="roles[]" multiple required data-cy="user-role">
+                {{-- <select id="role-select" class="roleselect" name="roles[]" multiple required data-cy="user-role">
+                </select> --}}
+                <select name="roles[]" id="role-select" class="roleselect" multiple required>
+                  @foreach($roles as $role)
+                    <option value="{{ $role->id }}">
+                      {{ $role?->name }} ({{ $role->organization?->name }})
+                    </option>
+                  @endforeach
                 </select>
                 <div class="valid-feedback">
                   Looks good!
@@ -206,7 +213,7 @@
 
     $.get(route('core.organization-roles.edit', user_id), function (data) {
       offcanvas.find('.orgselect').val(data.organizations).trigger('change');
-      offcanvas.find('#role-select').val(data.roles.map(role => role[0] + ',' + role[1])).trigger('change');
+      offcanvas.find('#role-select').val(data.roles.map(role => role[0])).trigger('change');
       offcanvas.find('#form-submit-btn').text('UPDATE');
     });
   });
@@ -228,33 +235,31 @@ var orgSelect = document.getElementById('org-select');
 // Get the role select element
 var roleSelect = document.getElementById('role-select');
 
-// Define an object to map organization IDs to their corresponding roles
-var organizationRoles = {!! json_encode($organizationRoles) !!};
+var roleOrganizations = {!! json_encode($roleOrganizations) !!};
 
-  // Function to filter and populate roles based on the selected organization
   function filterRoles() {
       // Get the selected organization IDs
-      var selectedOrgs = Array.from(orgSelect.selectedOptions).map(option => option.value, optionx => option.text);
+      // var selectedOrgs = Array.from(orgSelect.selectedOptions).map(option => option.value, optionx => option.text);
+      var selectedRoles = Array.from(roleSelect.selectedOptions).map(option => option.value, optionx => option.text);
 
-      // Clear the role select options
-      roleSelect.innerHTML = '';
+      var newValues = [];
 
-      // Iterate over the selected organization IDs
-      selectedOrgs.forEach(function(orgId) {
-          // Get the roles for the current organization
-          var roles = organizationRoles[orgId] || [];
-          // Iterate over the roles and create option elements
-          roles.forEach(function(role) {
-              var option = document.createElement('option');
-              option.value = [role.id,orgId];
-              option.text = role.name + ' (' + role.organization + ')';
-              roleSelect.appendChild(option);
-          });
+      // Loop through the selected roles
+      selectedRoles.forEach(function(roleId) {
+          var org = roleOrganizations[roleId] || [];
+          var orgId = org.organization_id; // Assuming `organization_id` property is defined
+
+          if (orgId !== null && orgId !== undefined && !newValues.includes(orgId)) {
+              newValues.push(orgId); // Add the organization ID to newValues
+          }
       });
+
+      // Update the select element with the new values
+      $("#org-select").val(newValues).trigger('change');
   }
 
   // Call the filterRoles function initially to populate the roles based on the default selected organization(s)
-  $(document).on('change', '#org-select', function () {
+  $(document).on('change', '#role-select', function () {
     filterRoles();
   });
 

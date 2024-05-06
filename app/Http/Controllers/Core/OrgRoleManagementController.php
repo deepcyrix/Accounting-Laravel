@@ -30,31 +30,26 @@ class OrgRoleManagementController extends Controller
         $roles = Role::all();
         $organizations = Organization::all();
 
-        $organizationRoles = [];
-        //organization-roles mapping
-        foreach ($organizations as $organization) {
-            if (!$organization->active_organization_id) {
-                $organizationRoles[0] = $roles->where('active_organization_id', null)
-                ->map(function ($role) use ($organization) {
-                    return [
-                        'id' => $role->id,
-                        'name' => $role->name,
-                        'organization' => 'DeepEnd',
-                    ];
-                })
-                ->values()
-                ->toArray();
+        $roleOrganizations = [];
+
+        // roles-organizations mapping
+        foreach ($roles as $role) {
+            if (!$role->active_organization_id) {
+                $roleOrganizations[$role->id] = [
+                    'id' => [$role->id, 0],
+                    'name' => $role->name,
+                    'organization_id' => 0,
+                    'organization_name' => "DeepEnd",
+                ];
+            } else {
+                $organization = $organizations->firstWhere('id', $role->active_organization_id);
+                $roleOrganizations[$role->id] = [
+                    'id' => [$role->id, $organization->id],
+                    'name' => $role->name,
+                    'organization_id' => $organization->id,
+                    'organization_name' => $organization->name,
+                ];
             }
-            $organizationRoles[$organization->id] = $roles->where('active_organization_id', $organization->id)
-                ->map(function ($role) use ($organization) {
-                    return [
-                        'id' => $role->id,
-                        'name' => $role->name,
-                        'organization' => $organization->name,
-                    ];
-                })
-                ->values()
-                ->toArray();
         }
 
         if ($request->ajax()) {
@@ -69,7 +64,7 @@ class OrgRoleManagementController extends Controller
                 'breadcrumbs',
                 'search',
                 'organizations',
-                'organizationRoles'
+                'roleOrganizations'
             )
         );
     }
@@ -125,16 +120,16 @@ class OrgRoleManagementController extends Controller
         $user->organizations()->detach();
         $user->organizations()->attach($request->organizations);
         foreach ($request->roles as $roleArray) {
-            $rolex = explode(',', $roleArray);
-            $role = Role::find($rolex[0]);
-            if ($role && $role->active_organization_id == $rolex[1]) {
-                setPermissionsTeamId($rolex[1] ?? 1);
+            // $rolex = explode(',', $roleArray);
+            $role = Role::find($roleArray);
+            if ($role && $role->active_organization_id == $role->active_organization_id) {
+                setPermissionsTeamId($role->active_organization_id ?? 1);
                 $user->assignRole($role->name);
-                setPermissionsTeamId($user->active_organization_id ?? $rolex[1]);
+                setPermissionsTeamId($user->active_organization_id ?? $role->active_organization_id);
                 $user->type = 'clientend';
                 $user->active_organization_id = getPermissionsTeamId();
                 $user->save();
-            } elseif ($role && $rolex[1] == 0) {
+            } elseif ($role && $role->active_organization_id == null) {
                 setPermissionsTeamId(1);
                 $user->assignRole($role->name);
                 $user->type = 'deepend';
