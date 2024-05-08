@@ -19,7 +19,7 @@ class OverpaymentController extends Controller
             ['name' => 'Overpayments for ' . $organization->name],
         ];
 
-        $invoices = Invoice::whereHas('histories', function ($query) {
+        $invoices = Invoice::organizationWide()->whereHas('histories', function ($query) {
             $query->where('credit', '>', 0);
         })->get();
 
