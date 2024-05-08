@@ -3,6 +3,9 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\City;
+use App\Models\Country;
+use App\Models\Region;
 
 class WorldController extends Controller
 {
@@ -13,16 +16,21 @@ class WorldController extends Controller
 
     public function countries()
     {
-        return response()->json(world_get_countries());
+        $countries = Country::with('regions')
+            ->orderBy('name', 'asc')->get();
+        
+        return response()->json($countries);
     }
 
     public function stateByCountry($country)
     {
-        return response()->json(world_get_states_by_country($country));
+        $regions = Region::where('country_id', intval($country))->get();
+        return response()->json($regions);
     }
 
     public function cityByStateAndCountry($country, $state)
     {
-        return response()->json(world_get_city_by_states_and_country($country, $state));
+        $cities = City::where('region_id', $state)->get();
+        return response()->json($cities);
     }
 }
