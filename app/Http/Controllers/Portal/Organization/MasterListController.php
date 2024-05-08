@@ -308,7 +308,7 @@ class MasterListController extends Controller
 
         ProcessExport::dispatch(new CustomerExport($organization->id), $request->file_name, auth()->user(), 'local_public')
             ->onConnection('redis')
-            ->onQueue('export');
+            ->onQueue('staging_export');
 
         return redirect()
                 ->route('portal.master-lists.customers')
@@ -321,7 +321,7 @@ class MasterListController extends Controller
 
         ProcessExport::dispatch(new VendorExport($organization->id), $request->file_name, auth()->user(), 'local_public')
             ->onConnection('redis')
-            ->onQueue('export');
+            ->onQueue('staging_export');
 
         return redirect()
                 ->route('portal.master-lists.vendors')
