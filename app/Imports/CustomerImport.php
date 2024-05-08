@@ -175,7 +175,7 @@ class CustomerImport implements
                 // 'exists:mysql.customers,code',
                 new DecryptBase64('customers', 'code', 'Customer Code does not exists.'),
             ],
-            'Company' => 'nullable|required_without_all:First Name,Middle Name,Last Name|string|max:50',
+            'Company' => 'nullable|required_without_all:First Name,Middle Name,Last Name|string|max:100',
             'First Name' => 'nullable|required_without:Company|required_with:Last Name, Middle Name|string|max:50',
             'Middle Name' => 'nullable|string|max:50',
             'Last Name' => 'nullable|required_without:Company|required_with:First Name, Middle Name|string|max:50',
