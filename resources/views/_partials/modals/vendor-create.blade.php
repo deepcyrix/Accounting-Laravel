@@ -46,7 +46,7 @@ legend {
                 </div>
               </fieldset>
               <div class="tin_html" style="display: none;">
-                <legend class="text-muted">Tin:</legend>
+                {{-- <legend class="text-muted">Tin:</legend> --}}
                 <div class="px-2">
                   <label class="form-label">TIN</label>
                   <input type="text" class="regexInput form-control" name="tin" placeholder="Enter TIN" id="tin" maxlength="12" minlength="9">
