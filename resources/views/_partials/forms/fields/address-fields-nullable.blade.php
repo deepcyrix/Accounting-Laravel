@@ -89,7 +89,7 @@
         .append('<option></option>')
       data.forEach(element => {
         country.append(
-          $('<option></option>').val(element).html(element)
+          $('<option></option>').val(element.id).html(element.name)
         )
       });
     })
@@ -100,7 +100,7 @@
       $select2.empty(); // Clear existing options
       $select2.append('<option></option>'); // Add an empty option
       data.forEach(function (element) {
-          $select2.append($('<option></option>').val(element.name).html(element.name));
+          $select2.append($('<option></option>').val(element.id).html(element.name));
       });
       $select2.trigger('change'); // Trigger change event to update Select2
       if(params){
