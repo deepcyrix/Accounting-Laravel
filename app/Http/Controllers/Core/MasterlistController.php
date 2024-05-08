@@ -393,7 +393,7 @@ class MasterlistController extends Controller
     public function import(Request $request)
     {
         $request->validate([
-            'importfile' => 'required|file|mimes:xlsx',
+            'importfile' => 'required|file|mimes:xlsx,xls',
         ]);
 
         if ($request->hasFile('importfile')) {

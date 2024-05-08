@@ -253,7 +253,7 @@ class MasterListController extends Controller
     public function import(Request $request)
     {
         $request->validate([
-            'importfile' => 'required|file|mimes:xlsx|max:30720', //30MB max size
+            'importfile' => 'required|file|mimes:xlsx,xls|max:30720', //30MB max size
         ]);
 
         if ($request->hasFile('importfile')) {
@@ -279,7 +279,7 @@ class MasterListController extends Controller
     public function importVendor(Request $request)
     {
         $request->validate([
-            'importfile' => 'required|file|mimes:xlsx|max:30720', //30MB max size
+            'importfile' => 'required|file|mimes:xlsx,xls|max:30720', //30MB max size
         ]);
 
         if ($request->hasFile('importfile')) {
