@@ -538,7 +538,7 @@ class BankTransactionController extends Controller
     public function import(Request $request)
     {
         $request->validate([
-            'importFile' => 'required|file|mimes:xlsx|max:30720', // 30 MB
+            'importFile' => 'required|file|mimes:xlsx,xls|max:30720', // 30 MB
             'bank_account_id' => 'required',
         ]);
         $file = $request->file('importFile')->storePublicly('imports/temp', 'local_public');
