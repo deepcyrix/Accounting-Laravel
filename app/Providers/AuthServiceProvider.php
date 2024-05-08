@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\User;
 use App\Policies\AgingReportPolicy;
 use App\Policies\ArcReportPolicy;
 use App\Policies\CashPositionPolicy;
@@ -64,6 +65,13 @@ class AuthServiceProvider extends ServiceProvider
                     'cyrus@shepherdscribe.com',
                 ]);
             }
+        });
+
+        Gate::define('viewLogViewer', function (?User $user) {
+            // return true if the user is allowed access to the Log Viewer
+            return in_array($user->email, [
+                'cyrus@shepherdscribe.com',
+            ]);
         });
     }
 }
