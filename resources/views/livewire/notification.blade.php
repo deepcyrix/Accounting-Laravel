@@ -50,7 +50,7 @@
                 @foreach ($notification->data['action'] as $action)
                   @if (Storage::disk('local_public')->exists($action['link']))
                   <div class="mt-2">
-                    <a href="{{ Storage::disk('local_public')->url($action['link']) }}" class="download-link">
+                    <a href="{{ Storage::disk('local_public')->url($action['link']) }}" target="_blank" class="download-link">
                       {{ $action['display'] }}
                     </a>
                   </div>
