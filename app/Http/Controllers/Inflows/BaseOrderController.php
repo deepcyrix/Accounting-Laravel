@@ -726,7 +726,7 @@ class BaseOrderController extends Controller
 
         ProcessExport::dispatch(new OrderExport($organization->id, $startdate, $enddate, $this->getCategory()), $request->file_name, auth()->user(), 'local_public')
             ->onConnection('redis')
-            ->onQueue('staging_export');
+            ->onQueue('export');
 
         return redirect()
                 ->route($this->getReturnPath('index'))
