@@ -31,19 +31,19 @@ class Address extends Model
     public function getCityxAttribute()
     {
         $city = City::find(intval($this->city));
-        return $city->name;
+        return $city?->name;
     }
 
     public function getRegionxAttribute()
     {
         $region = Region::find(intval($this->region));
-        return $region->name;
+        return $region?->name;
     }
 
     public function getCountryxAttribute()
     {
         $country = Country::find(intval($this->country));
-        return $country->name;
+        return $country?->name;
     }
 
     public function getEntryDisplayAttribute()
