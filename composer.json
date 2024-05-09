@@ -28,7 +28,6 @@
         "hashids/hashids": "^4.1",
         "honeybadger-io/honeybadger-laravel": "^3.15",
         "infinitypaul/laravel-password-history-validation": "dev-master",
-        "infureal/artisan-gui": "^2.0@beta",
         "intervention/image": "^2.7",
         "ivannofick/laravelminifyobfuscate": "^1.0",
         "karmendra/laravel-agent-detector": "^1.1",
