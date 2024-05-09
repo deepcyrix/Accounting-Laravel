@@ -34,12 +34,25 @@ class OrganizationController extends Controller
         $countries = Country::with('regions')
         ->orderBy('name', 'asc')->get();
 
+        // foreach($countries as $country){
+        //     if($country->name == 'Philippines') {
+        //         dd($hasAddress, $primaryAddress?->country, $country->name, $primaryAddress?->country == $country->name);
+        //     }
+        // }
+
+        // $primaryAddress->country = "Philippines";
+        // $primaryAddress->save();
+
+        $country = '';
         $regions = [];
         $cities = [];
         if ($primaryAddress) {
-            $regions = Region::where('country_id', intval($primaryAddress->country))->get();
-            $regionsArray = $regions->pluck('id')->toArray();
-            $cities = City::whereIn('region_id', $regionsArray)->get();
+            $country = Country::whereName($primaryAddress->country)->first();
+            if($country) {
+                $regions = Region::where('country_id', $country->id)->get();
+                $regionsArray = $regions->pluck('id')->toArray();
+                $cities = City::whereIn('region_id', $regionsArray)->get();
+            }
         }
 
         return view('portal.organization.index', compact(
@@ -50,6 +63,7 @@ class OrganizationController extends Controller
             'primaryAddress',
             'hasAddress',
             'countries',
+            'country',
             'regions',
             'cities'
         ));

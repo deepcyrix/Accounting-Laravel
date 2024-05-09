@@ -28,38 +28,38 @@ class Address extends Model
         return $query->where('type', $type);
     }
 
-    public function getCityxAttribute()
-    {
-        $city = City::find(intval($this->city));
-        return $city?->name;
-    }
+    // public function getCityxAttribute()
+    // {
+    //     $city = City::find(intval($this->city));
+    //     return $city?->name;
+    // }
 
-    public function getRegionxAttribute()
-    {
-        $region = Region::find(intval($this->region));
-        return $region?->name;
-    }
+    // public function getRegionxAttribute()
+    // {
+    //     $region = Region::find(intval($this->region));
+    //     return $region?->name;
+    // }
 
-    public function getCountryxAttribute()
-    {
-        $country = Country::find(intval($this->country));
-        return $country?->name;
-    }
+    // public function getCountryxAttribute()
+    // {
+    //     $country = Country::find(intval($this->country));
+    //     return $country?->name;
+    // }
 
     public function getEntryDisplayAttribute()
     {
-        return $this->linex . ', ' . $this->cityx . ', ' . $this->regionx . ', ' . $this->zip . ' ' . $this->countryx;
+        return $this->line . ', ' . $this->city . ', ' . $this->region . ', ' . $this->zip . ' ' . $this->country;
     }
 
     public function getEntryAttribute()
     {
-        return $this->line . '<br> ' . $this->cityx . ', ' . $this->regionx . ', ' . $this->zipx . '<br>' . $this->countryx;
+        return $this->line . '<br> ' . $this->city . ', ' . $this->region . ', ' . $this->zip . '<br>' . $this->country;
     }
 
     public function getFormAddressAttribute()
     {
         return '<div>' . $this->line . '</div><div>' .
-            $this->cityx . ', ' . $this->regionx . ', ' . $this->zip . '</div><div>' .
-            $this->countryx . '</div>';
+            $this->city . ', ' . $this->region . ', ' . $this->zip . '</div><div>' .
+            $this->country . '</div>';
     }
 }

@@ -343,7 +343,8 @@
 
       if (country) {
         // Make an Ajax request to get regions for the selected country
-        populateSelect2Options(route('api.world.states', country), params, $region);
+        // populateSelect2Options(route('api.world.states', country), params, $region);
+        populateSelect2Options(route('regions.fetch', country), params, $region);
       } else {
         // If no country is selected, clear and trigger change for dependent dropdowns
         $region.empty().trigger('change');
@@ -360,7 +361,8 @@
 
       if (country && region) {
         // Make an Ajax request to get cities for the selected country and region
-        populateSelect2Options(route('api.world.cities', { country: country, state: region }), params, $city);
+        // populateSelect2Options(route('api.world.cities', { country: country, state: region }), params, $city);
+        populateSelect2Options(route('cities.fetch', region), params, $city);
       } else {
           // If no country or region is selected, clear and trigger change for dependent dropdown
           $city.empty().trigger('change');

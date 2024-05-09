@@ -135,7 +135,7 @@
                   <select class="form-select address-input" name="country" id="country" @cannot('update organizations') disabled @endcannot>
                     @if ($hasAddress)
                     @foreach ($countries as $country)
-                    <option value="{{ $country->id }}" @selected($hasAddress && $primaryAddress?->country == $country->id)>{{
+                    <option value="{{ $country->name }}" @selected($primaryAddress?->country == $country->name)>{{
                       $country->name }}</option>
                     @endforeach
                     @endif
@@ -147,10 +147,9 @@
                 <div class="form-group mb-2">
                   <div class="form-label">Region: </div>
                   <select class="form-select address-input" name="region" id="region" @cannot('update organizations') disabled @endcannot>
-                    {{-- <option disabled @selected(! $hasAddress)> --SELECT REGION-- </option> --}}
                     @if ($hasAddress)
                     @foreach ($regions as $region)
-                    <option value="{{ $region->id }}" @selected($hasAddress && $primaryAddress?->region == $region->id)>
+                    <option value="{{ $region->name }}" @selected($primaryAddress?->region == $region->name)>
                       {{ $region->name }}
                     </option>
                     @endforeach
@@ -163,10 +162,9 @@
                 <div class="form-group mb-2">
                   <div class="form-label">City: </div>
                   <select class="form-select address-input" name="city" id="city" @cannot('update organizations') disabled @endcannot>
-                    {{-- <option disabled @selected(! $hasAddress)> --SELECT CITY-- </option> --}}
                     @if ($hasAddress)
                     @foreach ($cities as $city)
-                    <option value="{{ $city->id }}" @selected($hasAddress && $primaryAddress?->city == $city->id)>
+                    <option value="{{ $city->name }}" @selected($hasAddress && $primaryAddress?->city == $city->name)>
                       {{ $city->name }}
                     </option>
                     @endforeach
@@ -245,7 +243,7 @@
       .append('<option></option>')
     data.forEach(element => {
       country.append(
-        $('<option></option>').val(element.id).html(element.name)
+        $('<option></option>').val(element.name).html(element.name)
       )
     });
   })
@@ -257,7 +255,7 @@
       $select2.empty(); // Clear existing options
       $select2.append('<option></option>'); // Add an empty option
       data.forEach(function (element) {
-          $select2.append($('<option></option>').val(element.id).html(element.name));
+          $select2.append($('<option></option>').val(element.name).html(element.name));
       });
       $select2.trigger('change'); // Trigger change event to update Select2
       if(params){

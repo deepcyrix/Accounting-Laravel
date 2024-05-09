@@ -19,8 +19,9 @@ class CityController extends Controller
 
     public function regions($countryId)
     {
+        $country = Country::whereName($countryId)->first();
         $regions = Region::with('cities')
-            ->where('country_id', $countryId)
+            ->where('country_id', $country->id)
             ->orderBy('name', 'asc')->get();
 
         return response()->json($regions);
@@ -28,7 +29,8 @@ class CityController extends Controller
 
     public function cities($regionId)
     {
-        $cities = City::where('region_id', $regionId)
+        $region = Region::whereName($regionId)->first();
+        $cities = City::where('region_id', $region->id)
             ->orderBy('name', 'asc')->get();
 
         return response()->json($cities);

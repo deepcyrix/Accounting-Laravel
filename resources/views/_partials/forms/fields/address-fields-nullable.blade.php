@@ -89,7 +89,7 @@
         .append('<option></option>')
       data.forEach(element => {
         country.append(
-          $('<option></option>').val(element.id).html(element.name)
+          $('<option></option>').val(element.name).html(element.name)
         )
       });
     })
@@ -100,7 +100,7 @@
       $select2.empty(); // Clear existing options
       $select2.append('<option></option>'); // Add an empty option
       data.forEach(function (element) {
-          $select2.append($('<option></option>').val(element.id).html(element.name));
+          $select2.append($('<option></option>').val(element.name).html(element.name));
       });
       $select2.trigger('change'); // Trigger change event to update Select2
       if(params){
@@ -124,7 +124,8 @@
 
       if (country) {
         // Make an Ajax request to get regions for the selected country
-        populateSelect2Options(route('api.world.states', country), params, $region);
+        // populateSelect2Options(route('countries.fetch', country), params, $region);
+        populateSelect2Options(route('regions.fetch', country), params, $region);
       } else {
         // If no country is selected, clear and trigger change for dependent dropdowns
         $region.empty().trigger('change');
@@ -141,7 +142,7 @@
 
       if (country && region) {
         // Make an Ajax request to get cities for the selected country and region
-        populateSelect2Options(route('api.world.cities', { country: country, state: region }), params, $city);
+        populateSelect2Options(route('cities.fetch', region), params, $city);
       } else {
           // If no country or region is selected, clear and trigger change for dependent dropdown
           $city.empty().trigger('change');
