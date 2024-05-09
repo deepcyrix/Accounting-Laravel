@@ -300,7 +300,7 @@
 
     });
     var country = $('#country');
-    $.get(route('api.world.countries'), function (data) {
+    $.get(route('countries.fetch'), function (data) {
       country
         .find('option')
         .remove()
@@ -308,7 +308,7 @@
         .append('<option></option>')
       data.forEach(element => {
         country.append(
-          $('<option></option>').val(element).html(element)
+          $('<option></option>').val(element.name).html(element.name)
         )
       });
     })
