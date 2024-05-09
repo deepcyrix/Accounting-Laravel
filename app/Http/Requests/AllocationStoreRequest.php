@@ -25,7 +25,7 @@ class AllocationStoreRequest extends FormRequest
     public function rules()
     {
         $rules = [
-            'project_id' => 'required|exists:projects,id',
+            'project_id' => 'nullable|exists:projects,id',
             'vendor_id' => 'required|exists:vendors,id',
             'purpose' => 'required|string',
             'requestor' => 'required|string',
@@ -89,7 +89,7 @@ class AllocationStoreRequest extends FormRequest
     public function messages()
     {
         $messages = [
-            'project_id.required' => 'Project is required.',
+            // 'project_id.required' => 'Project is required.',
             'project_id.exists' => 'Project does not exists.',
             'vendor_id.required' => 'Payee is required.',
             'vendor_id.exists' => 'Payee does not exists.',

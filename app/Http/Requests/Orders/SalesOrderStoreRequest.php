@@ -29,7 +29,7 @@ class SalesOrderStoreRequest extends FormRequest
             'total_amount' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/|max:999999999999999.99',
             'status' => 'required|in:draft,sent',
             'customer_id' => 'required|exists:customers,id',
-            'project_id' => 'required|exists:projects,id',
+            'project_id' => 'nullable|exists:projects,id',
             'so_lines' => ['required', new OrderItemJsonRule],
         ];
         $rules = array_merge($rules, getSignatoryRules());
@@ -42,7 +42,7 @@ class SalesOrderStoreRequest extends FormRequest
         $messages = [
             'date.required' => 'Date is required.',
             'date.date' => 'Date entered invalid format.',
-            'project_id.required' => 'Project field is required.',
+            // 'project_id.required' => 'Project field is required.',
             'project_id.exists' => "Project doesn't exist.",
             'customer_id.required' => 'Customer field is required.',
             'customer_id.exists' => "Customer doesn't exist.",

@@ -1,6 +1,6 @@
 <div class="row">
   <div class="col-12" id="project-dd">
-    <select required id="project-select" class="projectselect form-select col" name="project_id" {{ isset($req) ? 'required' : '' }} data-cy="project-dropdown-select">
+    <select id="project-select" class="projectselect form-select col" name="project_id" {{ isset($req) ? 'required' : '' }} data-cy="project-dropdown-select">
       <option value="" disabled selected>--Select--</option>
     </select>
     @include('_partials.validation', [

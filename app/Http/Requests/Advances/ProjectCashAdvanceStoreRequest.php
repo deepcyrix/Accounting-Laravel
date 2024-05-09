@@ -45,6 +45,8 @@ class ProjectCashAdvanceStoreRequest extends FormRequest
     public function messages()
     {
         $messages = [
+            'project_id.required' => 'Project field is required.',
+            'project_id.exists' => "Project doesn't exist.",
             'purpose.required' => 'Purpose field is required.',
             'purpose.max' => 'Purpose has reached maximum characters.',
             'purpose.string' => 'Purpose field must be string.',

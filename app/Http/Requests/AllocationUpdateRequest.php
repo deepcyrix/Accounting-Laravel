@@ -32,7 +32,7 @@ class AllocationUpdateRequest extends FormRequest
             'total_amt_breakdown_inp' => 'required|regex:/^\d+(\.\d{1,2})?$/|max:999999999999999.99',
             'request_date' => 'required|date',
             'vendor_id' => 'required|exists:vendors,id|different:id',
-            'project_id' => 'required|exists:projects,id|different:id',
+            'project_id' => 'nullable|exists:projects,id|different:id',
             'notes' => 'nullable|string',
             'frequency' => 'required|string|in:onetime,daily,weekly,monthly,quarterly,yearly',
             'approx_date' => 'required_if:frequency,onetime|date',
@@ -46,7 +46,7 @@ class AllocationUpdateRequest extends FormRequest
     public function messages()
     {
         $messages = [
-            'project_id.required' => 'Project is required.',
+            // 'project_id.required' => 'Project is required.',
             'project_id.exists' => 'Project does not exists.',
             'vendor_id.required' => 'Payee is required.',
             'vendor_id.exists' => 'Payee does not exists.',
