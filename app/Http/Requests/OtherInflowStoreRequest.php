@@ -26,7 +26,7 @@ class OtherInflowStoreRequest extends FormRequest
     public function rules()
     {
         $rules = [
-            'project_id' => 'required|numeric',
+            'project_id' => 'nullable|numeric',
             'customer_id' => 'required|numeric',
             'description' => 'required|string',
             'status' => 'required|in:draft,active',
@@ -106,7 +106,7 @@ class OtherInflowStoreRequest extends FormRequest
         $messages = [
             'total_amt_breakdown_inp.regex' => 'Total amount breakdown invalid format. (use XX.XX format)',
             'total_amt_breakdown_inp.max' => 'Total amount breakdown must not exceed hundred trillion digits.',
-            'project_id.required' => 'Project field is required.',
+            // 'project_id.required' => 'Project field is required.',
             'project_id.exists' => "Project doesn't exist.",
             'customer_id.required' => 'Customer field is required.',
             'customer_id.exists' => "Customer doesn't exist.",
