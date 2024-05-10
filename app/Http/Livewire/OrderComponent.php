@@ -4,6 +4,7 @@ namespace App\Http\Livewire;
 
 use App\Models\Inflows\ProductItem;
 use App\Models\Inflows\SalesOrder;
+use App\Models\Inflows\ServiceItem;
 use Livewire\Component;
 
 class OrderComponent extends Component
@@ -15,6 +16,7 @@ class OrderComponent extends Component
     public array $itemArray = [];
     public array $breakArray = [];
     public $orderId;
+    public $category;
 
     public $total = 0;
 
@@ -75,7 +77,13 @@ class OrderComponent extends Component
 
     public function fetchDescription($id, $index)
     {
-        $product = ProductItem::findOrFail($id);
+        if($this->category == 'sales'){
+            $product = ProductItem::findOrFail($id);
+        }
+        else
+        {
+            $product = ServiceItem::findOrFail($id);
+        }
         if ($product) {
             $response = [
                 'itemId' => $product->id,
@@ -119,8 +127,15 @@ class OrderComponent extends Component
     public function mount($orderId)
     {
         if ($orderId) {
-            $order = SalesOrder::with('salesOrderItems', 'salesOrderItems.breakdowns')->findOrFail($orderId);
-            $items = $order->salesOrderItems;
+            if($this->category == 'sales'){
+                $order = SalesOrder::with('salesOrderItems', 'salesOrderItems.breakdowns')->findOrFail($orderId);
+                $items = $order->salesOrderItems;
+            }
+            else{
+                $order = SalesOrder::with('salesOrderItems', 'salesOrderItems.breakdowns')->findOrFail($orderId);
+                $items = $order->salesOrderItems;
+            }
+            
             foreach ($items as $item) {
                 $newArray = [
                     'id' => $item->id,
@@ -169,6 +184,12 @@ class OrderComponent extends Component
     {
         $options = ProductItem::organizationWide()->get();
         $formattedOptions = [];
+        if($this->category == 'services'){
+            $options = ServiceItem::organizationWide()->get();
+        }
+        else{
+            $options = ProductItem::organizationWide()->get();
+        }
         foreach ($options as $option) {
             $formattedOptions[] = [
                 'id' => $option->id,

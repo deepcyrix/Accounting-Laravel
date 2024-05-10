@@ -94,7 +94,7 @@
                 </div>
                 <div class="row">
                   <div class="col">
-                    @livewire('order-component',['orderId' => $order->id])
+                    @livewire('order-component',['orderId' => $order->id, 'category' => 'sales'])
                   </div>
                 </div>
               @include('_partials.signatories.create-page')

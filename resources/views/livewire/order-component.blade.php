@@ -9,10 +9,15 @@
             <!-- Download SVG icon from http://tabler-icons.io/i/brand-facebook -->
             <i class="ti ti-plus"></i> New Order Item
           </a>
-          @can('list product-items')
-            <a class="btn btn-sm-new-variation btn-outline-primary" href="{{ route(userside(). '.master-lists.product-items') }}" target="_blank">Manage Product Items
+          @if ($category == 'sales')
+            @can('list product-items')
+              <a class="btn btn-sm-new-variation btn-outline-primary" href="{{ route(userside(). '.master-lists.product-items') }}" target="_blank">Manage Product Items
+              </a>
+            @endcan
+          @else
+            <a class="btn btn-sm-new-variation btn-outline-primary" href="{{ route(userside(). '.master-lists.service-items') }}" target="_blank">Manage Service Items
             </a>
-          @endcan
+          @endif
         </div>
         <div class="con">
           <table class="table">
@@ -28,7 +33,7 @@
               @foreach($itemArray as $itemIndex => $item)
                 <tr class="default-pos" wire:key="{{ $itemIndex }}" valign="top">
                   @can('list product-items')
-                    @if($orderId == null)
+                    {{-- @if($orderId == null) --}}
                     <td>
                       <div class="grow-wrap">
                         {{-- <input class="description form-control" wire:model="itemArray.{{ $itemIndex }}.item" value="{{ $item['item'] }}" placeholder="Enter item.." required> --}}
@@ -38,6 +43,7 @@
                           <option value="" selected disabled>Select Item</option>
                           @foreach ($formattedOptions as $option)
                             <option value="{{ $option['id'] }}"
+                            {{ $option['text'] === $item['item'] ? 'selected' : '' }}
                             >
                               {{ $option['text'] }}
                             </option>
@@ -51,7 +57,7 @@
                         wire:model.live="itemArray.{{ $itemIndex }}.item">
                       </div>
                     </td>
-                    @else
+                    {{-- @else
                       <td>
                         <div class="grow-wrap">
                           <input class="description form-control" wire:model="itemArray.{{ $itemIndex }}.item" value="{{ $item['item'] }}" placeholder="Enter item.." required>
@@ -60,7 +66,7 @@
                         ])
                         </div>
                       </td>
-                    @endif
+                    @endif --}}
                   @endcan
                   @cannot('list product-items')
                     <td>

@@ -89,6 +89,11 @@
                   <div class="col"></div>
                 </div>
                 <div class="row">
+                  <div class="col">
+                    @livewire('order-component',['orderId' => null, 'category' => 'services'])
+                  </div>
+                </div>
+                {{-- <div class="row">
                   <div class="col"></div>
                   <div class="col-10">
                     <button class="btn btn-sm-new-variation btn-outline-primary me-2" type="button" data-bind='click: addLine'><i class="ti ti-plus"></i> New Order Item</button>
@@ -192,7 +197,7 @@
                     </div>
                   </div>
                   <div class="col"></div>
-                </div>
+                </div> --}}
                 @include('_partials.signatories.create-page')
               </div>
             </form>
