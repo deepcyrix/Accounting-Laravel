@@ -315,7 +315,7 @@ var ItemLine = function(soItem) {
       self.availableItems(data);
       // Set the 'item' observable to the current value of 'soItem.item', if it exists in 'availableItems'
       var item = ko.utils.arrayFirst(self.availableItems(), function(item) {
-        return item.id === soItem.item_id;
+        return soItem ? item.id === soItem.item_id : false;
       });
       if (item) {
         self.item(item.id);

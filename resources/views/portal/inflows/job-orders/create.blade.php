@@ -432,7 +432,8 @@ var ItemTotal = function() {
           quantity: line.quantity(),
           unit_cost: line.unit_cost(),
           subtotal: line.subtotal(),
-          breakdowns: brkdowns
+          breakdowns: brkdowns,
+          item_id: line.item(),
         }
       });
       self.soItems(JSON.stringify(dataToSave));
