@@ -68,6 +68,7 @@ class OrderComponent extends Component
             'unit_cost_display' => null,
             'subtotal' => null,
             'breakdowns' => [],
+            'item_id' => null,
         ];
         $this->itemArray[] = $newRow;
         $this->emit('select2Initialized');
@@ -93,6 +94,7 @@ class OrderComponent extends Component
                 })->toArray() : [],
             ];
             $this->itemArray[$index]['item'] = $response['itemText'];
+            $this->itemArray[$index]['item_id'] = $response['itemId'];
             $this->itemArray[$index]['quantity'] = $response['quantity'];
             $this->itemArray[$index]['unit_cost_display'] = $response['amount'];
             $this->itemArray[$index]['description'] = $response['description'];
@@ -131,6 +133,7 @@ class OrderComponent extends Component
                     'unit_cost_display' => $item->unit_cost,
                     'subtotal' => $item->amount,
                     'breakdowns' => [],
+                    'item_id' => $item->item_id,
                 ];
                 foreach ($item->breakdowns as $break) {
                     $breaking = [
@@ -161,6 +164,7 @@ class OrderComponent extends Component
             'unit_cost_display' => null,
             'subtotal' => null,
             'breakdowns' => [],
+            'item_id' => null,
         ];
         array_push($this->itemArray, $newArray);
     }

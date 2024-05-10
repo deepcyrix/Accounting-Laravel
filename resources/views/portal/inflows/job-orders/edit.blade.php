@@ -309,22 +309,19 @@ var ItemLine = function(soItem) {
   self.itemText = ko.observable(soItem? soItem.item:'');
   self.availableItems = ko.observableArray([]);
   // Load available items via AJAX
-    $.ajax({
-      url: route('serviceItems.fetch'),
-      success: function(data) {
-        self.availableItems(data);
-
-        // Set the 'item' observable to the current value of 'soItem.item', if it exists in 'availableItems'
-        var item = ko.utils.arrayFirst(self.availableItems(), function(item) {
-          console.log(item,soItem.item)
-          return item.text === soItem.item;
-        });
-        if (item) {
-          self.item(item.id, false);
-          console.log(self.item());
-        }
+  $.ajax({
+    url: route('serviceItems.fetch'),
+    success: function(data) {
+      self.availableItems(data);
+      // Set the 'item' observable to the current value of 'soItem.item', if it exists in 'availableItems'
+      var item = ko.utils.arrayFirst(self.availableItems(), function(item) {
+        return item.id === soItem.item_id;
+      });
+      if (item) {
+        self.item(item.id);
       }
-    });
+    }
+  });
 
   self.item.subscribe(function (serviceItemId) {
     if (serviceItemId) {
@@ -452,7 +449,8 @@ var ItemTotal = function() {
             quantity: line.quantity(),
             unit_cost: line.unit_cost(),
             subtotal: line.subtotal(),
-            breakdowns: brkdowns
+            breakdowns: brkdowns,
+            item_id: line.item()
           }
         });
         self.soItems(JSON.stringify(dataToSave));

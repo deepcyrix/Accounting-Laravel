@@ -38,7 +38,7 @@
                           <option value="" selected disabled>Select Item</option>
                           @foreach ($formattedOptions as $option)
                             <option value="{{ $option['id'] }}"
-                              {{ $option['text'] == $item['item'] ? 'selected' : '' }}
+                              {{ $option['id'] == $item['item_id'] ? 'selected' : '' }}
                             >
                               {{ $option['text'] }}
                             </option>
@@ -50,6 +50,8 @@
                         </div>
                         <input type="hidden" name="itemText" class="itemText"
                         wire:model.live="itemArray.{{ $itemIndex }}.item">
+                        <input type="hidden" name="item_id" class="item_id"
+                        wire:model.live="itemArray.{{ $itemIndex }}.item_id">
                       </div>
                     </td>
                     {{-- @else
