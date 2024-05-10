@@ -28,7 +28,7 @@
               @foreach($itemArray as $itemIndex => $item)
                 <tr class="default-pos" wire:key="{{ $itemIndex }}" valign="top">
                   @can('list product-items')
-                    @if($orderId == null)
+                    {{-- @if($orderId == null) --}}
                     <td>
                       <div class="grow-wrap">
                         {{-- <input class="description form-control" wire:model="itemArray.{{ $itemIndex }}.item" value="{{ $item['item'] }}" placeholder="Enter item.." required> --}}
@@ -38,6 +38,7 @@
                           <option value="" selected disabled>Select Item</option>
                           @foreach ($formattedOptions as $option)
                             <option value="{{ $option['id'] }}"
+                              {{ $option['text'] == $item['item'] ? 'selected' : '' }}
                             >
                               {{ $option['text'] }}
                             </option>
@@ -51,7 +52,7 @@
                         wire:model.live="itemArray.{{ $itemIndex }}.item">
                       </div>
                     </td>
-                    @else
+                    {{-- @else
                       <td>
                         <div class="grow-wrap">
                           <input class="description form-control" wire:model="itemArray.{{ $itemIndex }}.item" value="{{ $item['item'] }}" placeholder="Enter item.." required>
@@ -60,7 +61,7 @@
                         ])
                         </div>
                       </td>
-                    @endif
+                    @endif --}}
                   @endcan
                   @cannot('list product-items')
                     <td>

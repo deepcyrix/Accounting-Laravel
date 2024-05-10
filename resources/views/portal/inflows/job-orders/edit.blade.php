@@ -111,10 +111,14 @@
                         </thead>
                         <tbody data-bind='foreach: lines'>
                           <td>
-                            <input type="text" data-bind='value: item' class="form-control @error('item') is-invalid @enderror" name="item" value="{{ old('item') }}" placeholder="Enter item name.." required>
+                            <select name="item" class="orderservices form-select form-control mt-1" data-bind='value: item' required>
+                              <option value="" disabled>Select Item</option>
+                            </select>
+                            {{-- <input type="text" data-bind='value: item' class="form-control @error('item') is-invalid @enderror" name="item" value="{{ old('item') }}" placeholder="Enter item name.." required> --}}
                             @include('_partials.validation', [
                               'invalid' => 'enter item'
                             ])
+                            <input type="hidden" name="itemText" class="itemText" data-bind="value: itemText">
                           </td>
                           <td>
                             <input type="text" data-bind='value: description' class="form-control @error('description') is-invalid @enderror" name="description" value="{{ old('item') }}" placeholder="Enter item description.." required>
@@ -236,8 +240,9 @@
   <script src="//cdnjs.cloudflare.com/ajax/libs/numeral.js/2.0.6/numeral.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/knockout-validation/2.0.4/knockout.validation.js"></script>
   <script src="{{ asset('doi/js/vendors/jquery.repeater.min.js') }}"></script>
-  @include('_partials.modals.customer-create-js')
+  @include('_partials.order-service-items')
   @include('_partials.modals.project-create-js')
+  @include('_partials.modals.customer-project-js')
 @endsection
 
 @section('page-scripts')
@@ -250,6 +255,14 @@
 ])
 
 @include('_partials.jshelpers.currency-format-js')
+<script type="text/javascript">
+  $(document).ready(function () {
+    $('.orderservices').select2({
+      dropdownAutoWidth: true,
+      width: '100%',
+    });
+  });
+</script>
 <script type="text/javascript">
 function validateInput(event) {
   const specialChars = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]+/;
@@ -292,7 +305,56 @@ var ItemLine = function(soItem) {
   var self = this;
 
   self.id = ko.observable(soItem? soItem.id : '');
-  self.item = ko.observable(soItem? soItem.item:'');
+  self.item = ko.observable(soItem ? soItem.item : '');
+  self.itemText = ko.observable(soItem? soItem.item:'');
+  self.availableItems = ko.observableArray([]);
+  // Load available items via AJAX
+    $.ajax({
+      url: route('serviceItems.fetch'),
+      success: function(data) {
+        self.availableItems(data);
+
+        // Set the 'item' observable to the current value of 'soItem.item', if it exists in 'availableItems'
+        var item = ko.utils.arrayFirst(self.availableItems(), function(item) {
+          console.log(item,soItem.item)
+          return item.text === soItem.item;
+        });
+        if (item) {
+          self.item(item.id, false);
+          console.log(self.item());
+        }
+      }
+    });
+
+  self.item.subscribe(function (serviceItemId) {
+    if (serviceItemId) {
+      $.ajax({
+        url: route('service.fetch', serviceItemId),
+        method: 'GET',
+        dataType: 'json',
+        success: function (data) {
+          self.itemText(data.itemText);
+          self.description(data.description);
+          self.breakdowns.removeAll();
+          self.quantity(data.quantity);
+          self.displayCost(data.amount);
+          $('.display_cost').trigger('input');
+          if (data.breakdowns && data.breakdowns.length > 0) {
+            data.breakdowns.forEach(function (breakdown) {
+              var newBreakdown = new ItemBreakdown();
+              newBreakdown.brk_desc(breakdown.description);
+              newBreakdown.brk_qty(breakdown.qty);
+              self.breakdowns.push(newBreakdown);
+            });
+          }
+        },
+        error: function (error) {
+          console.error(error);
+        }
+      });
+    }
+  }, self);
+  
   self.description = ko.observable(soItem? soItem.description:'');
   self.quantity = ko.observable(soItem? soItem.qty:1 );
   self.maskedNumber = ko.observable(soItem? soItem.unit_cost:1);
@@ -385,7 +447,7 @@ var ItemTotal = function() {
           });
           return {
             id: line.id(),
-            item: line.item(),
+            item: line.itemText(),
             description: line.description(),
             quantity: line.quantity(),
             unit_cost: line.unit_cost(),
@@ -447,7 +509,16 @@ var ItemTotal = function() {
       document.getElementById('so-form').reset()
     }
 
-    self.addLine = function() { self.lines.push(new ItemLine()) };
+    self.addLine = function() { 
+      self.lines.push(new ItemLine()) 
+      setTimeout(function () {
+        $('.orderservices').select2({
+          dropdownAutoWidth: true,
+          width: '100%',
+        });
+      }, 100);
+      getServiceItems();
+    };
     self.removeLine = function(line) {
       if(line.id()){
         document.getElementById('repeater-delete').addEventListener('click', function(){
