@@ -14,7 +14,7 @@
 
 function loadPageFromHash() {
     var hash = window.location.hash;
-    var currentUrl = window.location.pathname + w indow.location.search;
+    var currentUrl = window.location.pathname + window.location.search;
     var storedUrl = sessionStorage.getItem('lastVisitedUrl');
     var storedPage = sessionStorage.getItem('lastVisitedPage');
 
@@ -44,8 +44,15 @@ function loadPageFromHash() {
 }
 
 function getData(page, pageNum) {
+    // Retains the previous query parameters when loading on an ajax call.
+    var { origin, pathname, search } = window.location;
+    var searchParams = new URLSearchParams(search);
+    searchParams.set("page", pageNum);
+    var paramsString = searchParams.toString().replace(/%2f/gi, "/");
+    var url = `${origin}${pathname}?${paramsString}`;
+
     $.ajax({
-        url: window.location.pathname + '?' + page,
+        url: url,
         type: "get",
         datatype: "html"
     }).done(function(data) {
