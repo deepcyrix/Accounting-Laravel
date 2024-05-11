@@ -14,12 +14,17 @@
 
 function loadPageFromHash() {
     var hash = window.location.hash;
-    var currentUrl = window.location.pathname + window.location.search;
+    var currentUrl = window.location.pathname + w indow.location.search;
     var storedUrl = sessionStorage.getItem('lastVisitedUrl');
     var storedPage = sessionStorage.getItem('lastVisitedPage');
 
     // Check if the current URL contains '?search'
-    if (currentUrl.includes('search') || currentUrl.includes('sort') || currentUrl.includes('daterange')) {
+    if (
+      currentUrl.includes('search') ||
+      currentUrl.includes('sort') ||
+      currentUrl.includes('daterange') ||
+      currentUrl.includes('status')
+    ) {
         // Clear session storage values if the search URL is detected
         sessionStorage.removeItem('lastVisitedUrl');
         sessionStorage.removeItem('lastVisitedPage');
