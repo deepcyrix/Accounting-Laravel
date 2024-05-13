@@ -19,7 +19,12 @@ function loadPageFromHash() {
     var storedPage = sessionStorage.getItem('lastVisitedPage');
 
     // Check if the current URL contains '?search'
-    if (currentUrl.includes('search') || currentUrl.includes('sort') || currentUrl.includes('daterange')) {
+    if (
+      currentUrl.includes('search') ||
+      currentUrl.includes('sort') ||
+      currentUrl.includes('daterange') ||
+      currentUrl.includes('status')
+    ) {
         // Clear session storage values if the search URL is detected
         sessionStorage.removeItem('lastVisitedUrl');
         sessionStorage.removeItem('lastVisitedPage');
@@ -39,8 +44,15 @@ function loadPageFromHash() {
 }
 
 function getData(page, pageNum) {
+    // Retains the previous query parameters when loading on an ajax call.
+    var { origin, pathname, search } = window.location;
+    var searchParams = new URLSearchParams(search);
+    searchParams.set("page", pageNum);
+    var paramsString = searchParams.toString().replace(/%2f/gi, "/");
+    var url = `${origin}${pathname}?${paramsString}`;
+
     $.ajax({
-        url: window.location.pathname + '?' + page,
+        url: url,
         type: "get",
         datatype: "html"
     }).done(function(data) {
