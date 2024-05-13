@@ -18,6 +18,7 @@
   Can't find the vendor? <a href="#" class="store-vendor" data-bs-toggle="modal" data-bs-target="#modal-vendor-create">Click Here</a> to create.
 </p>
 
+@if(!isset($isVoucher))
 <div id="vendor-details" class="fs-5 d-none">
   <div class="mb-1">
     <span class="me-1">TIN:</span>
@@ -36,3 +37,4 @@
     <span id="span-contact" class="badge badge-outline text-yellow text-capitalize fw-normal fs-6">No Contact Number Found</span>
   </div>
 </div>
+@endif

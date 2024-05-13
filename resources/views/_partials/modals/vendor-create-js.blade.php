@@ -80,6 +80,12 @@
     toggleVendorInfo('#span-email', 'Email', response.vendor.email);
     toggleVendorInfo('#span-address', 'Address', response.address);
     toggleVendorInfo('#span-contact', 'Contact Number', response.vendor.contact_num, 'yellow');
+    if(response.address) {
+      if ($('#address-field').length) {
+        $('#address-field').val(response.address);
+      }
+    }
+
     if (response.vendor.tin && response.vendor.email && response.address) {
       // $('#submit-btn').prop('disabled', false);
       // toastr.info('Vendor info loaded', 'Notice!', { "progressBar": true });

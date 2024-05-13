@@ -52,7 +52,7 @@
                     <div class="form-group row">
                       <label class="form-label col-3">Paid to</label>
                       <div class="col">
-                        @include('_partials.forms.fields.vendors-dropdown')
+                        @include('_partials.forms.fields.vendors-dropdown', ['isVoucher' => 1])
                         @include('_partials.validation', [
                           'invalid' => "enter vendor's name"
                         ])
@@ -61,7 +61,7 @@
                     <div class="form-group row">
                       <label class="form-label col-3">Address</label>
                       <div class="col">
-                        <input type="text" name="address" value="{{ old('address') }}" class="form-control form-control-sm" required>
+                        <input type="text" id="address-field" name="address" value="{{ old('address') }}" class="form-control form-control-sm" required>
                         @include('_partials.validation', [
                           'invalid' => "enter address"
                         ])
