@@ -115,23 +115,43 @@
                     </tr>
                   </thead>
                   <tbody id="body-lines" data-bind="foreach: lines">
-                    <td>
-                      <input type="text" name="item" data-bind="value: item" class="form-control" placeholder="Enter item name.." required data-cy="item">
+                    @can('list product-items')
+                      <td>
+                        <select name="item" class="productselect form-select form-control mt-1" data-bind="options: availableItems, optionsText: 'text', optionsValue: 'id', value: item, optionsCaption: 'Select Item'" required></select>
                         @include('_partials.validation', [
-                        'invalid' => 'enter item'
+                          'invalid' => 'Select Item'
                         ])
-                      <div>
+                        <input type="hidden" name="itemText" class="itemText" data-bind="value: itemText">
                         <select name="vat_type" id="vat_type" class="form-control mt-1" data-bind="value: vat_type" required data-cy="vat_type">
-                        <option value="" selected disabled>Select VAT Type</option>
-                        <option value="VATable">VAT Sales</option>
-                        <option value="VAT Zero_Rated">Zero Rated</option>
-                        <option value="VAT Exempt">VAT Exempt</option>
-                      </select>
-                      @include('_partials.validation', [
+                          <option value="" selected disabled>Select VAT Type</option>
+                          <option value="VATable">VAT Sales</option>
+                          <option value="VAT Zero_Rated">Zero Rated</option>
+                          <option value="VAT Exempt">VAT Exempt</option>
+                        </select>
+                        @include('_partials.validation', [
+                          'invalid' => 'Select VAT Type'
+                        ])
+                      </td>
+                    @endcan
+                    @cannot('list product-items')
+                      <td>
+                        <input type="text" name="item" data-bind="value: item" class="form-control" placeholder="Enter item name.." required data-cy="item">
+                        @include('_partials.validation', [
+                          'invalid' => 'enter item'
+                        ])
+                        <div>
+                          <select name="vat_type" id="vat_type" class="form-control mt-1" data-bind="value: vat_type" required data-cy="vat_type">
+                            <option value="" selected disabled>Select VAT Type</option>
+                            <option value="VATable">VAT Sales</option>
+                            <option value="VAT Zero_Rated">Zero Rated</option>
+                            <option value="VAT Exempt">VAT Exempt</option>
+                          </select>
+                          @include('_partials.validation', [
                         'invalid' => 'select VAT type'
-                      ])
-                      </div>
-                    </td>
+                          ])
+                        </div>
+                      </td>
+                    @endcannot
                     <td>
                       <input type="text" name="description" data-cy="description" data-bind='value: description' class="description form-control @error('description') is-invalid @enderror" value="{{ old('description') }}" placeholder="Enter item description.." required>
                       @include('_partials.validation', [
@@ -350,7 +370,7 @@
   <script src="{{ asset('doi/js/vendors/jquery.repeater.min.js') }}"></script>
   <script src="{{ asset ('doi/js/vendors/regex.js') }}"></script>
   @can('list product-items')
-  @include('_partials.order-service-items')
+  @include('_partials.product-items')
   @endcan
   @include('_partials.modals.customer-project-js')
 @endsection
@@ -381,6 +401,14 @@
     width: '100%',
     placeholder: "Select ATC"
   });
+  @can('list product-items')
+  $(document).ready(function () {
+    $('.productselect').select2({
+      dropdownAutoWidth: true,
+      width: '100%',
+    });
+  });
+  @endcan
 </script>
 <script type="text/javascript">
   $(document).ready(function() {
@@ -454,9 +482,63 @@ var ItemLine = function(rootViewModel,orderItem) {
       parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
       return parts.join('.');
   };
-  self.item = ko.observable(orderItem ? orderItem.item : '').extend({
-    required: {message:'Item Name is required '} ,
-  });
+  @can('list product-items')
+    self.item = ko.observable(orderItem? orderItem.item_id:'');
+    self.itemText = ko.observable(orderItem? orderItem.item:'');
+    self.availableItems = ko.observableArray([]);
+    self.triggerSub = true;
+    // Load available items via AJAX
+    $.ajax({
+      url: route('productItems.fetch'),
+      success: function(data) {
+        self.availableItems(data);
+        var item = ko.utils.arrayFirst(self.availableItems(), function(item) {
+          return orderItem ? item.id === orderItem.item_id : false;
+        });
+        if (item) {
+          self.triggerSub = false;
+          self.item(item.id);
+          self.triggerSub = true;
+        }
+      }
+    });
+    self.item.subscribe(function (serviceItemId) {
+      if (serviceItemId && self.triggerSub == true) {
+        $.ajax({
+          url: route('product.fetch', serviceItemId),
+          method: 'GET',
+          dataType: 'json',
+          success: function (data) {
+            self.itemText(data.itemText);
+            self.description(data.description);
+            self.vat_type(data.vat_type);
+            self.breakdowns.removeAll();
+            self.quantity(data.quantity);
+            self.displayCost(data.amount);
+            $('.display_cost').trigger('input');
+            if (data.breakdowns && data.breakdowns.length > 0) {
+              data.breakdowns.forEach(function (breakdown) {
+                var newBreakdown = new ItemBreakdown();
+                newBreakdown.brk_desc(breakdown.description);
+                newBreakdown.brk_qty(breakdown.qty);
+                self.breakdowns.push(newBreakdown);
+              });
+            }
+          },
+          error: function (error) {
+            console.error(error);
+          }
+        });
+      }
+      if(self.triggerSub == false) {
+        self.triggerSub == true;
+      }
+    }, self);
+  @endcan
+  @cannot('list product-items')
+    self.item = ko.observable(orderItem ? orderItem.item : '')
+  @endcannot
+  
   self.description = ko.observable(orderItem ? orderItem.description : '').extend({
     required: {message:'Item Description is required '} ,
   });
@@ -613,13 +695,19 @@ var ItemTotal = function() {
             return { brk_desc: brkline.brk_desc(), brk_qty: brkline.brk_qty() }
           });
           return {
+            @can('list product-items')
+            item: line.itemText(),
+            @endcan
+            @cannot('list product-items')
             item: line.item(),
+            @endcannot
             description: line.description(),
             quantity: line.quantity(),
             unit_cost: line.unit_cost(),
             subtotal: line.subtotal(),
             vat_type: line.vat_type(),
-            breakdowns: brkdowns
+            breakdowns: brkdowns,
+            item_id: line.item(),
           }
         });
         self.invItems(JSON.stringify(dataToSave));
@@ -815,7 +903,24 @@ var ItemTotal = function() {
     $.each(self.lines(), function() { this.breakdowns.remove(breakline) })
   };
 
-  self.addLine = function() { self.lines.push(new ItemLine(self)) };
+  @can('list product-items')
+  getProductItems();
+  self.addLine = function() {
+    self.lines.push(new ItemLine(self));
+    setTimeout(function () {
+      $('.productselect').select2({
+        dropdownAutoWidth: true,
+        width: '100%',
+      });
+    }, 100);
+    getProductItems();
+  };
+  @endcan
+  @cannot('list product-items')
+  self.addLine = function() {
+    self.lines.push(new ItemLine(self))
+  };
+  @endcannot
   self.removeLine = function(line) {
     document.getElementById('repeater-delete').addEventListener('click', function(){
       self.lines.remove(line)

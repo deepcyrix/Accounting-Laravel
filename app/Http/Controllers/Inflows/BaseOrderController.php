@@ -593,6 +593,7 @@ class BaseOrderController extends Controller
                 $soi->qty = $si->quantity;
                 $soi->unit_cost = $si->unit_cost;
                 $soi->amount = $si->subtotal;
+                $soi->item_id = $si->item_id;
                 $soi->save();
                 $countBrk = count($si->breakdowns);
                 if ($countBrk > 0) {
@@ -652,6 +653,7 @@ class BaseOrderController extends Controller
                         'qty'=>$si->quantity,
                         'unit_cost'=> $si->unit_cost,
                         'amount'=> $si->subtotal,
+                        'item_id' => $si->item_id
                     ] // Columns that will be updated/created here
                 );
                 $existingIds[] = $soi->id;

@@ -22,6 +22,7 @@ class SalesOrderItem extends Model
         'unit_type',
         'unit_cost',
         'amount',
+        'item_id',
     ];
 
     protected $searchableFields = ['*'];

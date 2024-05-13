@@ -655,6 +655,7 @@ class BaseInvoiceController extends Controller
                 $invi->unit_cost = $invs->unit_cost;
                 $invi->subtotal = $invs->subtotal;
                 $invi->vat_type = $invs->vat_type;
+                $invi->item_id = $invs->item_id;
                 $invi->save();
                 if ($this->kbModulePlural == 'progress-billing-invoices') {
                     if ($term) {
@@ -713,6 +714,7 @@ class BaseInvoiceController extends Controller
                         'unit_cost' => $invs->unit_cost,
                         'subtotal' => $invs->subtotal,
                         'vat_type' => $invs->vat_type,
+                        'item_id' => $invs->item_id
                     ]
                 );
                 $existingIds[] = $invi->id;

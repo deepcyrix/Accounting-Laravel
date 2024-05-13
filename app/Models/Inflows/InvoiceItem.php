@@ -25,6 +25,7 @@ class InvoiceItem extends Model
         'description',
         'unit_cost',
         'subtotal',
+        'item_id',
     ];
 
     protected $searchableFields = ['*'];
