@@ -48,7 +48,7 @@
                       <table class="table">
                         <tbody>
                           <tr>
-                            <td class="col-3 trlabel no-bb ps-2" style="border:none">Project:<x-req /></td>
+                            <td class="col-3 trlabel no-bb ps-2" style="border:none">Project:</td>
                             <td class="col-9 p-1 no-bb" style="border:none">
                               <div class="position-relative">
                                   @include('_partials.forms.fields.projects-dropdown')

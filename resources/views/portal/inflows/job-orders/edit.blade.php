@@ -46,7 +46,7 @@
                       <table class="table">
                         <tbody>
                           <tr>
-                            <td class="col-3 trlabel no-bb ps-2">Project:<x-req /></td>
+                            <td class="col-3 trlabel no-bb ps-2">Project:</td>
                             <td class="col-9 p-1 no-bb">
                               <div class="position-relative">
                                   @include('_partials.forms.fields.projects-dropdown')
@@ -357,7 +357,7 @@ var ItemLine = function(soItem) {
       self.triggerSub == true;
     }
   }, self);
-  
+
   self.description = ko.observable(soItem? soItem.description:'');
   self.quantity = ko.observable(soItem? soItem.qty:1 );
   self.maskedNumber = ko.observable(soItem? soItem.unit_cost:1);
@@ -513,8 +513,8 @@ var ItemTotal = function() {
       document.getElementById('so-form').reset()
     }
 
-    self.addLine = function() { 
-      self.lines.push(new ItemLine()) 
+    self.addLine = function() {
+      self.lines.push(new ItemLine())
       setTimeout(function () {
         $('.orderservices').select2({
           dropdownAutoWidth: true,
