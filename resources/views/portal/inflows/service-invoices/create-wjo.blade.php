@@ -116,20 +116,21 @@
                   </thead>
                   <tbody id="body-lines" data-bind="foreach: lines">
                     <td>
-                     <div>
-                      <input type="text" name="item" data-bind="value: item" class="form-control" required>
+                      <select name="item" class="serviceselect form-select form-control mt-1" data-bind="value: item" required>
+                        <option value="" disabled>Select Item</option>
+                      </select>
                       @include('_partials.validation', [
-                        'invalid' => 'enter item'
+                        'invalid' => 'Select Item'
                       ])
-                     </div>
-                      <select name="vat_type" id="vat_type" class="form-control mt-1" data-bind="value: vat_type" required>
+                      <input type="hidden" name="itemText" class="itemText" data-bind="value: itemText">
+                      <select name="vat_type" id="vat_type" class="form-control mt-1" data-bind="value: vat_type" required data-cy="vat_type">
                         <option value="" selected disabled>Select VAT Type</option>
                         <option value="VATable">VAT Sales</option>
                         <option value="VAT Zero_Rated">Zero Rated</option>
                         <option value="VAT Exempt">VAT Exempt</option>
                       </select>
                       @include('_partials.validation', [
-                        'invalid' => 'select VAT type'
+                        'invalid' => 'Select VAT Type'
                       ])
                     </td>
                     <td>
@@ -353,7 +354,7 @@
 <script src="https://cdn.ckeditor.com/ckeditor5/41.1.0/classic/ckeditor.js"></script>
   <script src="{{ asset('doi/js/vendors/jquery.repeater.min.js') }}"></script>
   <script src="{{ asset ('doi/js/vendors/regex.js') }}"></script>
-  @include('_partials.order-service-items')
+  @include('_partials.service-items')
   @include('_partials.modals.customer-project-js')
 @endsection
 
@@ -382,6 +383,12 @@
     dropdownAutoWidth: true,
     width: '100%',
     placeholder: "Select ATC"
+  });
+  $(document).ready(function () {
+    $('.serviceselect').select2({
+      dropdownAutoWidth: true,
+      width: '100%',
+    });
   });
 </script>
 <script type="text/javascript">
@@ -441,6 +448,56 @@ var ItemLine = function(rootViewModel,orderItem) {
   });
   self.description = ko.observable(orderItem ? orderItem.description : '').extend({
     required: {message:'Item Description is required '} ,
+  });
+  self.itemText = ko.observable(orderItem? orderItem.item:'');
+  self.availableItems = ko.observableArray([]);
+  self.triggerSub = true;
+  // Load available items via AJAX
+  $.ajax({
+    url: route('serviceItems.fetch'),
+    success: function(data) {
+      self.availableItems(data);
+      var item = ko.utils.arrayFirst(self.availableItems(), function(item) {
+        return orderItem ? item.id === orderItem.item_id : false;
+      });
+      if (item) {
+        self.triggerSub = false;
+        self.item(item.id);
+        self.triggerSub = true;
+      }
+    }
+  });
+  self.item.subscribe(function (serviceItemId) {
+    if (serviceItemId && self.triggerSub == true) {
+      $.ajax({
+        url: route('service.fetch', serviceItemId),
+        method: 'GET',
+        dataType: 'json',
+        success: function (data) {
+          self.itemText(data.itemText);
+          self.description(data.description);
+          self.vat_type(data.vat_type);
+          self.quantity(data.quantity);
+          self.displayCost(data.amount);
+          $('.display_cost').trigger('input');
+          self.breakdowns.removeAll();
+          if (data.breakdowns && data.breakdowns.length > 0) {
+            data.breakdowns.forEach(function (breakdown) {
+              var newBreakdown = new ItemBreakdown();
+              newBreakdown.brk_desc(breakdown.description);
+              newBreakdown.brk_qty(breakdown.qty);
+              self.breakdowns.push(newBreakdown);
+            });
+          }
+        },
+        error: function (error) {
+          console.error(error);
+        }
+      });
+    }
+    if(self.triggerSub == false) {
+      self.triggerSub == true;
+    }
   });
   self.quantity = ko.observable(orderItem? orderItem.qty : 1);
   self.displayCost = ko.observable(orderItem? self.formatNumber(orderItem.unit_cost) : 1.0);
@@ -595,13 +652,14 @@ var ItemTotal = function() {
             return { brk_desc: brkline.brk_desc(), brk_qty: brkline.brk_qty() }
           });
           return {
-            item: line.item(),
+            item: line.itemText(),
             description: line.description(),
             quantity: line.quantity(),
             unit_cost: line.unit_cost(),
             subtotal: line.subtotal(),
             vat_type: line.vat_type(),
-            breakdowns: brkdowns
+            breakdowns: brkdowns,
+            item_id: line.item(),
           }
         });
         self.invItems(JSON.stringify(dataToSave));
@@ -799,6 +857,13 @@ var ItemTotal = function() {
 
   self.addLine = function() {
     self.lines.push(new ItemLine(self));
+    setTimeout(function () {
+      $('.serviceselect').select2({
+        dropdownAutoWidth: true,
+        width: '100%',
+      });
+    }, 100);
+    getServiceItems();
   };
   self.removeLine = function(line) {
     document.getElementById('repeater-delete').addEventListener('click', function(){

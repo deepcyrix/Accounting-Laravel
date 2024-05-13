@@ -118,21 +118,22 @@
                   </thead>
                   <tbody id="body-lines" data-bind="foreach: lines">
                     <td>
-                      <input type="text" name="item" data-bind="value: item" class="form-control" required>
+                      <select name="item" class="serviceselect form-select form-control mt-1" data-bind="value: item" required>
+                        <option value="" disabled>Select Item</option>
+                      </select>
                       @include('_partials.validation', [
-                        'invalid' => 'Enter Item',
+                        'invalid' => 'Select Item'
                       ])
-                      <div>
-                        <select name="vat_type" id="vat_type" class="form-control mt-1" data-bind="value: vat_type" required>
-                          <option value="" selected disabled>Select VAT Type</option>
-                          <option value="VATable">VAT Sales</option>
-                          <option value="VAT Zero_Rated">Zero Rated</option>
-                          <option value="VAT Exempt">VAT Exempt</option>
-                        </select>
-                        @include('_partials.validation', [
-                          'invalid' => 'Select VAT Type',
-                        ])
-                      </div>
+                      <input type="hidden" name="itemText" class="itemText" data-bind="value: itemText">
+                      <select name="vat_type" id="vat_type" class="form-control mt-1" data-bind="value: vat_type" required data-cy="vat_type">
+                        <option value="" selected disabled>Select VAT Type</option>
+                        <option value="VATable">VAT Sales</option>
+                        <option value="VAT Zero_Rated">Zero Rated</option>
+                        <option value="VAT Exempt">VAT Exempt</option>
+                      </select>
+                      @include('_partials.validation', [
+                        'invalid' => 'Select VAT Type'
+                      ])
                     </td>
                     <td>
                       <input type="text" name="description" data-bind='value: description' class="description form-control @error('description') is-invalid @enderror" value="{{ old('description') }}" placeholder="Enter item description.." required>
@@ -344,7 +345,6 @@
 @section('vendor-scripts')
   <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/knockout-validation/2.0.4/knockout.validation.js"></script>
-  {{-- <script src="{{ asset('doi/js/vendors/editor/ckeditor4-full/ckeditor.js') }}"></script> --}}
 {{-- ckedito5 --}}
 <script src="https://cdn.ckeditor.com/ckeditor5/41.1.0/classic/ckeditor.js"></script>
   <script src="{{ asset('doi/js/vendors/jquery.repeater.min.js') }}"></script>
@@ -379,6 +379,12 @@
     dropdownAutoWidth: true,
     width: '100%',
     placeholder: "Select ATC"
+  });
+  $(document).ready(function () {
+    $('.serviceselect').select2({
+      dropdownAutoWidth: true,
+      width: '100%',
+    });
   });
 </script>
 <script type="text/javascript">
@@ -449,7 +455,6 @@ var DownLine = function(item){
 var ItemLine = function(rootViewModel,invItem) {
   var self = this;
 
-  getServiceItems(invItem ? invItem.project_id :'',invItem ? invItem.item : '');
   self.formatNumber = function (value) {
       var parts = value.toString().split('.');
       parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
@@ -457,8 +462,57 @@ var ItemLine = function(rootViewModel,invItem) {
   };
 
   self.id = ko.observable(invItem ? invItem.id : '');
-  self.item = ko.observable(invItem ? invItem.item : '')
-  self.itemText = ko.observable(invItem ? invItem.item : '');
+  self.item = ko.observable(invItem ? invItem.item : '');
+  self.itemText = ko.observable(invItem? invItem.item:'');
+  self.availableItems = ko.observableArray([]);
+  self.triggerSub = true;
+  // Load available items via AJAX
+  $.ajax({
+    url: route('serviceItems.fetch'),
+    success: function(data) {
+      self.availableItems(data);
+      var item = ko.utils.arrayFirst(self.availableItems(), function(item) {
+        return invItem ? item.id === invItem.item_id : false;
+      });
+      if (item) {
+        self.triggerSub = false;
+        self.item(item.id);
+        self.triggerSub = true;
+      }
+    }
+  });
+  self.item.subscribe(function (serviceItemId) {
+    if (serviceItemId && self.triggerSub == true) {
+      $.ajax({
+        url: route('service.fetch', serviceItemId),
+        method: 'GET',
+        dataType: 'json',
+        success: function (data) {
+          self.itemText(data.itemText);
+          self.description(data.description);
+          self.vat_type(data.vat_type);
+          self.quantity(data.quantity);
+          self.displayCost(data.amount);
+          $('.display_cost').trigger('input');
+          self.breakdowns.removeAll();
+          if (data.breakdowns && data.breakdowns.length > 0) {
+            data.breakdowns.forEach(function (breakdown) {
+              var newBreakdown = new ItemBreakdown();
+              newBreakdown.brk_desc(breakdown.description);
+              newBreakdown.brk_qty(breakdown.qty);
+              self.breakdowns.push(newBreakdown);
+            });
+          }
+        },
+        error: function (error) {
+          console.error(error);
+        }
+      });
+    }
+    if(self.triggerSub == false) {
+      self.triggerSub == true;
+    }
+  });
   self.description = ko.observable(invItem ? invItem.description : '')
   self.quantity = ko.observable(invItem ? invItem.qty : 1);
   self.displayCost = ko.observable(invItem ? self.formatNumber(invItem.unit_cost) : 1.0);
@@ -610,13 +664,14 @@ var ItemTotal = function() {
           });
           return {
             id: line.id(),
-            item: line.item(),
+            item: line.itemText(),
             description: line.description(),
             quantity: line.quantity(),
             unit_cost: line.unit_cost(),
             subtotal: line.subtotal(),
             vat_type: line.vat_type(),
-            breakdowns: brkdowns
+            breakdowns: brkdowns,
+            item_id: line.item(),
           }
         });
         self.invItems(JSON.stringify(dataToSave));
@@ -825,12 +880,13 @@ var ItemTotal = function() {
 
   self.addLine = function() {
     self.lines.push(new ItemLine(self));
-    var projID = $('#project-select').val();
-    if (projID) {
-      getServiceItems(projID);
-    } else {
-      getServiceItems();
-    }
+    setTimeout(function () {
+      $('.serviceselect').select2({
+        dropdownAutoWidth: true,
+        width: '100%',
+      });
+    }, 100);
+    getServiceItems();
   };
   self.removeLine = function(line) {
     if(line.id()){

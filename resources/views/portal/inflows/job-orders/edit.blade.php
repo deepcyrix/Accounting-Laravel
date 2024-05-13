@@ -308,6 +308,7 @@ var ItemLine = function(soItem) {
   self.item = ko.observable(soItem ? soItem.item : '');
   self.itemText = ko.observable(soItem? soItem.item:'');
   self.availableItems = ko.observableArray([]);
+  self.triggerSub = true;
   // Load available items via AJAX
   $.ajax({
     url: route('serviceItems.fetch'),
@@ -318,13 +319,15 @@ var ItemLine = function(soItem) {
         return soItem ? item.id === soItem.item_id : false;
       });
       if (item) {
+        self.triggerSub = false;
         self.item(item.id);
+        self.triggerSub = true;
       }
     }
   });
 
   self.item.subscribe(function (serviceItemId) {
-    if (serviceItemId) {
+    if (serviceItemId && self.triggerSub == true) {
       $.ajax({
         url: route('service.fetch', serviceItemId),
         method: 'GET',
@@ -349,6 +352,9 @@ var ItemLine = function(soItem) {
           console.error(error);
         }
       });
+    }
+    if(self.triggerSub == false) {
+      self.triggerSub == true;
     }
   }, self);
   

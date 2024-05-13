@@ -490,6 +490,7 @@ var ItemLine = function(rootViewModel,invItem) {
     self.item = ko.observable(invItem ? invItem.item_id : '');
     self.itemText = ko.observable(invItem? invItem.item:'');
     self.availableItems = ko.observableArray([]);
+    self.triggerSub = true;
     // Load available items via AJAX
     $.ajax({
       url: route('productItems.fetch'),
@@ -499,12 +500,14 @@ var ItemLine = function(rootViewModel,invItem) {
           return invItem ? item.id === invItem.item_id : false;
         });
         if (item) {
+          self.triggerSub = false;
           self.item(item.id);
+          self.triggerSub = true;
         }
       }
     });
     self.item.subscribe(function (serviceItemId) {
-      if (serviceItemId) {
+      if (serviceItemId && self.triggerSub == true) {
         $.ajax({
           url: route('product.fetch', serviceItemId),
           method: 'GET',
@@ -530,6 +533,9 @@ var ItemLine = function(rootViewModel,invItem) {
             console.error(error);
           }
         });
+      }
+      if(self.triggerSub == false) {
+        self.triggerSub == true;
       }
     }, self);
   @endcan
