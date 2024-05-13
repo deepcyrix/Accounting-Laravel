@@ -708,7 +708,8 @@ var ItemTotal = function(items) {
             unit_cost: line.unit_cost(),
             subtotal: line.subtotal(),
             vat_type: line.vat_type(),
-            breakdowns: brkdowns
+            breakdowns: brkdowns,
+            item_id: line.item(),
           }
         });
         self.invItems(JSON.stringify(dataToSave));
