@@ -49,7 +49,7 @@ class OrganizationRoleController extends Controller
         $modules = getDocModules();
         $safePermissions = getSafePermissions();
 
-        return view('portal.organizations.roles.create',
+        return view('portal.organization.roles.create',
             compact('modules', 'safePermissions'));
     }
 }
