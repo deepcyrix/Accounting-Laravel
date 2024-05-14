@@ -81,27 +81,72 @@ class CustomerImport implements
                     $timestamp = now()->format('Y-m-d-H-i-s');
                     $fileError = "{$fileName}-{$timestamp}-errors.{$fileType}";
 
-                    (new ImportFailureExport($parsedFailure))
-                        ->store("imports/temp/{$fileError}", 'local_public');
+                    try {
+                        (new ImportFailureExport($parsedFailure))
+                            ->store("imports/temp/{$fileError}", 'local_public');
 
-                    $array_action = [[
-                        'type' => 'url',
-                        'display' => 'Download for more information about failed rows.',
-                        'link' => Storage::url("imports/temp/{$fileError}"),
-                    ]];
+                        $array_action = [[
+                            'type' => 'url',
+                            'display' => 'Download for more information about failed rows.',
+                            'link' => Storage::url("imports/temp/{$fileError}"),
+                        ]];
+
+                        $this->importedBy->notify(new ImportNotification(
+                            $this->creator_id,
+                            $this->success_rows,
+                            $this->skipped_rows,
+                            $failedRowsCount, // Failed Rows count
+                            $parsedFailure,
+                            $array_action
+                        ));
+
+                    } catch (\Exception $e) {
+                        // Do nothing if file does not exist
+                    }
                 }
-
-                $this->importedBy->notify(new ImportNotification(
-                    $this->creator_id,
-                    $this->success_rows,
-                    $this->skipped_rows,
-                    $failedRowsCount, // Failed Rows count
-                    $parsedFailure,
-                    $array_action
-                ));
             },
         ];
     }
+
+
+    // public function registerEvents(): array
+    // {
+    //     return [
+    //         ImportFailed::class => function (ImportFailed $event) {
+    //             // $this->importedBy->notify(new FailedImportNotification('Customer', $this->creator_id));
+    //         },
+    //         AfterImport::class => function (AfterImport $event) {
+    //             $parsedFailure = $this->getParsedFailures();
+    //             $failedRowsCount = $parsedFailure->count();
+    //             $array_action = null;
+
+    //             if ($this?->failures()?->isNotEmpty() ?? false) {
+    //                 $fileType = 'xlsx';
+    //                 $fileName = "{$this->organization->code}-customer-import";
+    //                 $timestamp = now()->format('Y-m-d-H-i-s');
+    //                 $fileError = "{$fileName}-{$timestamp}-errors.{$fileType}";
+
+    //                 (new ImportFailureExport($parsedFailure))
+    //                     ->store("imports/temp/{$fileError}", 'local_public');
+
+    //                 $array_action = [[
+    //                     'type' => 'url',
+    //                     'display' => 'Download for more information about failed rows.',
+    //                     'link' => Storage::url("imports/temp/{$fileError}"),
+    //                 ]];
+    //             }
+
+    //             $this->importedBy->notify(new ImportNotification(
+    //                 $this->creator_id,
+    //                 $this->success_rows,
+    //                 $this->skipped_rows,
+    //                 $failedRowsCount, // Failed Rows count
+    //                 $parsedFailure,
+    //                 $array_action
+    //             ));
+    //         },
+    //     ];
+    // }
 
     public function onRow(Row $row)
     {
