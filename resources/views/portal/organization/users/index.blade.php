@@ -64,6 +64,9 @@
               </div>
               <div class="col-auto ms-auto">
                 <div class="btn-list">
+                  <a href="{{ route('portal.organization.roles.index') }}" class="btn btn-outline-primary">
+                    Manage Roles
+                  </a>
                   <a href="{{ route('portal.organization.invitations.index') }}" class="btn btn-outline-primary">
                     Invited Users
                   </a>
