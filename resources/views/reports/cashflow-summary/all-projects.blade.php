@@ -19,11 +19,11 @@
         <tr class="text-end">
           {{-- !!!NOTE!!!: Please make every columns sortable :))) Thankies so much! --}}
           <th class="dtheader text-start cursor-pointer">Projects <i class="ti ti-arrows-sort"></i></th>
-          <th class="dtheader cursor-pointer">Actual Invoice Collections <i class="ti ti-arrows-sort"></i> <br><span class="text-muted fw-normal fw-4 text-lowercase">a</span></th>
-          <th class="dtheader cursor-pointer">Actual Other Inflows <i class="ti ti-arrows-sort"></i> <br><span class="text-muted fw-normal fw-4 text-lowercase">b</span></th>
-          <th class="dtheader cursor-pointer">Actual Cash Inflows <i class="ti ti-arrows-sort"></i> <br><span class="text-muted fw-normal fw-4 text-lowercase">c = a + b </span></th>
-          <th class="dtheader cursor-pointer">Actual Disbursements <i class="ti ti-arrows-sort"></i> <br><span class="text-muted fw-normal fw-4 text-lowercase">d</span></th>
-          <th id="grand-total" class="dtheader cursor-pointer">Net Cash Flow <i class="ti ti-arrows-sort"></i><span class="ms-1 text-green">+</span>/<span class="text-pink">(-)</span><!--br><span class="text-green">Positive</span>/<span class="text-pink">(Negative)</span--><br><span class="text-muted fw-normal fw-4 text-lowercase">Net Cash Flow = c - d </span></th>
+          <th class="dtheader cursor-pointer">Actual Invoice Collections <i class="ti ti-arrows-sort"></i></th>
+          <th class="dtheader cursor-pointer">Actual Other Inflows <i class="ti ti-arrows-sort"></i></th>
+          <th class="dtheader cursor-pointer">Actual Cash Inflows <i class="ti ti-arrows-sort"></i></th>
+          <th class="dtheader cursor-pointer">Actual Disbursements <i class="ti ti-arrows-sort"></i></th>
+          <th id="grand-total" class="dtheader cursor-pointer">Net Cash Flow <i class="ti ti-arrows-sort"></i><br><span class="text-green">Positive</span>/<span class="text-pink">(Negative)</span> </th>
       </thead>
       <tbody class="text-end">
         @foreach($projects as $project)
