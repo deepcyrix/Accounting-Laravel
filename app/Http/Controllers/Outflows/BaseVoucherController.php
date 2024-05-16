@@ -454,7 +454,7 @@ class BaseVoucherController extends Controller
 
         $voucher = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
         if ($voucher) {
-            $voucher->status = 'uploaded';
+            // $voucher->status = 'uploaded';
             $voucher->uploaded_date = date('Y-m-d H:i:s');
 
             $uuid = Str::uuid();
@@ -493,7 +493,7 @@ class BaseVoucherController extends Controller
     {
         $voucher = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
         if ($voucher) {
-            $voucher->status = 'approved';
+            $voucher->status = 'uploaded';
             $voucher->approved_date = date('Y-m-d H:i:s');
             $voucher->save();
             tracelog($voucher, 'approved');
