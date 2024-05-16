@@ -38,8 +38,12 @@
     border-top-left-radius: 0 !important;
     border-bottom-left-radius: 0 !important;
   }
+  .w-sel-view {width: 290px}
+  .w-sel-bank {width: 235px}
   .sel-project {width: 300px}
   .range-date {width: 240px}
+  .w-sel-view-allp {width: 180px}
+  .w-sel-view-pp {width: 150px}
 	</style>
 @endsection
 
@@ -50,9 +54,9 @@
 			<button type="button" onclick="exportToExcel()" class="btn btn-outline-info" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Export table to excel">
 				<i class="ti ti-file-analytics icon"></i> Export
 			</button>
-			<button type="button" id="doc-printer-view-btn" class="btn btn-primary"><i class="ti ti-printer icon"></i><span>Print View</span></button>
+			{{-- <button type="button" id="doc-printer-view-btn" class="btn btn-primary"><i class="ti ti-printer icon"></i><span>Print View</span></button>
 			<button type="button" id="doc-table-view-btn" class="btn btn-primary d-none"><i class="ti ti-table icon"></i><span>Table View</span></button>
-			<button type="button" id="doc-printer-btn" class="btn btn-primary d-none"><i class="ti ti-printer icon"></i><span>Print</span></button>
+			<button type="button" id="doc-printer-btn" class="btn btn-primary d-none"><i class="ti ti-printer icon"></i><span>Print</span></button> --}}
 		</div>
   	</form>
   </div>
