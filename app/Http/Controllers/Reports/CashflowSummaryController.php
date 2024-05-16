@@ -7,6 +7,7 @@ use App\Models\Banking\BankBalance;
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\OtherInflow;
 use App\Models\Outflows\PaymentRequest;
+use App\Models\Banking\BankTransaction;
 use App\Models\Project;
 use Illuminate\Http\Request;
 
@@ -89,11 +90,18 @@ class CashflowSummaryController extends Controller
                 $totalCash[$date] = $ch[$date] + $ot[$date];
 
                 $disbursements[$date] = $paymentRequests->where('req_payment_date', $date)->sum('total_amt');
-                $net[$date] = $totalCash[$date] - $disbursements[$date];
-                $endings[$date] = $beginnings[$date] + $net[$date];
+
+                $vr[$date] = BankTransaction::organizationWide()
+                    ->whereIn('date', $dateRanges)
+                    ->where('vat_output', '>', 0)
+                    ->where('date', $date)
+                    ->sum('vat_output');
+
+                $net[$date] = ($totalCash[$date] - $disbursements[$date]) - ($vr[$date] ?? 0);
+                $endings[$date] = ($beginnings[$date] + $net[$date]);
             }
 
-            return view('reports.cashflow-summary.index', compact('organization', 'breadcrumbs', 'type', 'dateRanges', 'ch', 'ot', 'totalCash', 'disbursements', 'net', 'beginnings', 'endings', 'period'));
+            return view('reports.cashflow-summary.index', compact('organization', 'breadcrumbs', 'type', 'dateRanges', 'ch', 'ot', 'totalCash', 'disbursements', 'vr', 'net', 'beginnings', 'endings', 'period'));
         } else {
             $rangeValidators = [
                 'weekly' => getValidWeeksFromRange($startDate, $endDate),
@@ -107,6 +115,7 @@ class CashflowSummaryController extends Controller
             $invoices = collect();
             $otherInflows = collect();
             $paymentRequests = collect();
+            $vatReserves = collect();
 
             foreach ($validRanges as $rng) {
                 array_push($endOfRanges, $rng['end_date']);
@@ -139,10 +148,19 @@ class CashflowSummaryController extends Controller
                         unset($paymentRequestsForRange[$key]);
                     }
                 }
+                $vatReservesForRange = BankTransaction::organizationWide()
+                    ->whereBetween('date', [$rng['start_date'], $rng['end_date']])
+                    ->get();
+
+                $vatReserves = $vatReserves->merge($vatReservesForRange);
+                $vr[$rng['end_date']] = $vatReserves->sum('vat_output');
 
                 $paymentRequests = $paymentRequests->merge($paymentRequestsForRange);
                 $disbursements[$rng['end_date']] = $paymentRequests->sum('total_amt');
-                $net[$rng['end_date']] = $totalCash[$rng['end_date']] - $disbursements[$rng['end_date']];
+
+                $net[$rng['end_date']] =
+                    ($totalCash[$rng['end_date']] - $disbursements[$rng['end_date']])
+                    - ($vr[$rng['end_date']] ?? 0);
             }
             $dateRanges = $endOfRanges;
             if ($request->bank_options == 'onlyConfirmed') {
@@ -161,7 +179,7 @@ class CashflowSummaryController extends Controller
                 $endings[$date] = $beginnings[$date] + $net[$date];
             }
 
-            return view('reports.cashflow-summary.index', compact('organization', 'breadcrumbs', 'type', 'dateRanges', 'ch', 'ot', 'totalCash', 'disbursements', 'net', 'beginnings', 'endings', 'period'));
+            return view('reports.cashflow-summary.index', compact('organization', 'breadcrumbs', 'type', 'dateRanges', 'ch', 'ot', 'totalCash', 'disbursements', 'vr', 'net', 'beginnings', 'endings', 'period'));
         }
     }
 
@@ -175,8 +193,27 @@ class CashflowSummaryController extends Controller
         ];
 
         $type = 'projects';
-        $startDate = date('Y-m-d', strtotime('-6 months'));
-        $endDate = date('Y-m-d', strtotime($request->report_date ?? 'now'));
+
+        if ($request->period_range) {
+            $periodRange = $request->period_range;
+            $dateRange = explode(' - ', $periodRange);
+
+            if (!$dateRange[1]) {
+                session()->flash('error', 'Invalid date range!' . json_encode($dateRange));
+            } else {
+                $request->merge([
+                    'start_date' => $dateRange[0],
+                    'end_date' => $dateRange[1],
+                ]);
+                $request->validate([
+                    'start_date' => 'required|date_format:m/d/Y|before_or_equal:end_date',
+                    'end_date' => 'required|date_format:m/d/Y|after_or_equal:start_date',
+                ]);
+            }
+        }
+
+        $startDate = date('Y-m-d', strtotime($request->start_date ?? '-6 months'));
+        $endDate = date('Y-m-d', strtotime($request->end_date ?? 'now'));
         $dateRanges = generateDateRange($startDate, $endDate);
 
         $projects = Project::organizationWide()->get();
@@ -260,6 +297,7 @@ class CashflowSummaryController extends Controller
         $type = 'detailed';
 
         $requestProject = Project::whereCode($request->project)->first();
+
         $project = $requestProject ?? $projects[0];
         $perspective = $request->perspective ?? 'p1';
 
@@ -317,7 +355,14 @@ class CashflowSummaryController extends Controller
                 $totalCash[$date] = $ch[$date] + $ot[$date];
 
                 $disbursements[$date] = $paymentRequests->where('req_payment_date', $date)->sum('total_amt');
-                $net[$date] = $totalCash[$date] - $disbursements[$date];
+
+                // $vr[$date] = BankTransaction::organizationWide()
+                //     ->whereIn('date', $dateRanges)
+                //     ->where('vat_output', '>', 0)
+                //     ->where('date', $date)
+                //     ->sum('vat_output');
+
+                $net[$date] = ($totalCash[$date] - $disbursements[$date]); // - ($vr[$date] ?? 0)
             }
         } else {
             $rangeValidators = [
@@ -332,6 +377,7 @@ class CashflowSummaryController extends Controller
             $invoices = collect();
             $otherInflows = collect();
             $paymentRequests = collect();
+            $vatReserves = collect();
 
             foreach ($validRanges as $rng) {
                 array_push($endOfRanges, $rng['end_date']);
@@ -366,8 +412,17 @@ class CashflowSummaryController extends Controller
                 }
 
                 $paymentRequests = $paymentRequests->merge($paymentRequestsForRange);
+
                 $disbursements[$rng['end_date']] = $paymentRequests->sum('total_amt');
-                $net[$rng['end_date']] = $totalCash[$rng['end_date']] - $disbursements[$rng['end_date']];
+
+                // $vatReservesForRange = BankTransaction::organizationWide()
+                //     ->whereBetween('date', [$rng['start_date'], $rng['end_date']])
+                //     ->get();
+
+                // $vatReserves = $vatReserves->merge($vatReservesForRange);
+                // $vr[$rng['end_date']] = $vatReserves->sum('vat_output');
+
+                $net[$rng['end_date']] = ($totalCash[$rng['end_date']] - $disbursements[$rng['end_date']]); // - ($vr[$rng['end_date']] ?? 0)
             }
             $dateRanges = $endOfRanges;
         }
@@ -388,6 +443,7 @@ class CashflowSummaryController extends Controller
             'ot',
             'totalCash',
             'disbursements',
+            // 'vr',
             'net'
         ));
     }

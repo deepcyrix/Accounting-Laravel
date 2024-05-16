@@ -7,7 +7,7 @@
         <span class="input-group-text">
           <span class="subheader">Date View:</span>
         </span>
-        <select class="sel-view tblr-input-round w-sel-view-allp" name="date-view">
+        <select class="sel-view tblr-input-round w-sel-view-allp" name="date_view">
           <option value="1">As of Date</option>
           <option value="2">Custom Date Range</option>
         </select>
@@ -150,6 +150,9 @@
   $(document).ready(function(){
     $('#grand-total').click();
     $('input[name="report_date"]').on('change', function(){
+        $('#all-projects-form').submit();
+    });
+    $('input[name="period_range"]').on('change', function(){
         $('#all-projects-form').submit();
     });
   });

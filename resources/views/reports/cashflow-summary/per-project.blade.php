@@ -7,9 +7,9 @@
         </span>
         <select class="sel-project tblr-input-round" name="project">
           {{-- <option value="p1">All Projects</option> --}}
-          @foreach($projects as $project)
-            <option value="{{ $project->code }}" {{ $project->code == request()->project? 'selected': ($loop->first ? 'selected' : '') }}>
-              {{ $project->name }}
+          @foreach($projects as $projectx)
+            <option value="{{ $projectx->code }}" {{ $projectx->code == request()->project? 'selected': ($loop->first ? 'selected' : '') }}>
+              {{ $projectx->name }}
             </option>
           @endforeach
         </select>
@@ -27,7 +27,9 @@
           @endphp
 
           @foreach($perspectives as $key => $value)
-              <option value="{{ $key }}" {{ $selected == $key ? 'selected' : '' }}>{{ $value }}</option>
+            <option value="{{ $key }}" {{ $selected == $key ? 'selected' : '' }}>
+              {{ $value }}
+            </option>
           @endforeach
         </select>
       </div>
@@ -66,7 +68,7 @@
 </form>
 <h3 class="fw-normal mb-3">Cash Flow Summary (Per Project)</h3>
 <div id="rcff-report-table">
-  <h3 class="project-label">ABC Beach Resort and Waterpark</h3>
+  <h3 class="project-label">{{ $project->name }}</h3>
   <div class="card mb-4 ps-0">
     <div class="table-responsive">
       <table id="tbl-rolling-cf" class="table card-table table-vcenter text-nowrap">
@@ -105,6 +107,7 @@
             @foreach($dateRanges as $date)
               <td>{{ numReport($totalCash[$date]) }}</td>
             @endforeach
+          </tr>
           <tr class="sublabel text-start">
             <th colspan="12" class="pb-1 ps-4"><span class="fw-normal text-muted small"><i>Less</i></span></th>
           </tr>
@@ -118,7 +121,16 @@
               @endif
             @endforeach
           </tr>
-          </tr>
+          {{-- <tr>
+            <th class="text-primary text-start ps-4">VAT Collections</th>
+            @foreach($dateRanges as $date)
+              @if($vr[$date] > 0)
+              <td>({{ numReport($vr[$date]) }})</td>
+              @else
+              <td>0</td>
+              @endif
+            @endforeach
+          </tr> --}}
         </tbody>
         <tfoot class="ar-totals-footer fw-bolds-footer text-end">
           <tr>
