@@ -153,7 +153,7 @@
           @include('_partials.forms.file-upload', [
             'url' => (! $voucher->hasFormFile()) ? route(userside(). '.cash-vouchers.upload', $cipher) : null,
             'entity' => 'Cash Voucher',
-            'approveUrl' => route(userSide().'.cash-vouchers.approve', $cipher),
+            'approveUrl' => route(userSide().'.cash-vouchers.upload', $cipher),
           ])
         @endif
 
