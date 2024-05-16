@@ -161,17 +161,29 @@ Changed #1ea1f1 to #196cc5
 .text-muted-sub { color: #7e8592; }
 .text-muted-300 { color: #a9aeb7; }
 
+/* text wraps */
+/*.text-wrap-narrow {
+    max-width: 100px !important;
+    overflow-wrap: break-word;
+}
+.text-wrap-medium {
+    max-width: 600px !important;
+    white-space: normal !important;
+}
+.text-wrap-wide {
+    max-width: 800px !important;
+    white-space: normal !important;
+}*/
+
 .topnavheader {
   padding: 10px 0 0 12px;
   color: var(--tblr-primary);
   font-weight: 500;
   font-size: 0.8rem;
 }
-
 .card.card-max-vh {
   height: 88vh !important;
 }
-
 a.form-help-title {
   display: inline-flex;
   background: #e7ecf2/*#f3f2f7*//*#f1effc*//*#e3e2e7*/;

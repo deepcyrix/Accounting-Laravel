@@ -36,10 +36,11 @@
 
 
 - ## Reports
-    - [Cash Position](/{{route}}/{{version}}/reports/cash-positions)
-    - [Rolling Cashflow Forecast](/{{route}}/{{version}}/reports/rolling-cashflow-forecast)
     - [Aging Report](/{{route}}/{{version}}/reports/aging-reports)
     - [ARC Report](/{{route}}/{{version}}/reports/arc-reports)
+    - [Cash Position](/{{route}}/{{version}}/reports/cash-positions)
+    - [Cash Flow Summary](/{{route}}/{{version}}/reports/cashflow-summary)
+    - [Rolling Cashflow Forecast](/{{route}}/{{version}}/reports/rolling-cashflow-forecast)
     - [Overpayment](/{{route}}/{{version}}/reports/overpayments)
 
 
