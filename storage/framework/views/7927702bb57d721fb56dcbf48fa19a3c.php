@@ -1,1 +1,0 @@
-<span class="text-danger"><i class="ti ti-x me-1"></i><?php echo e($log); ?></span><?php /**PATH /Users/shepherdscribe/Codelab/Nexus/max11/resources/views/_partials/displays/span-x.blade.php ENDPATH**/ ?>

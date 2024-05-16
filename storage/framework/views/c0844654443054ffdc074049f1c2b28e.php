@@ -1,1 +1,0 @@
-<?php /**PATH /Users/shepherdscribe/Codelab/Nexus/max11/resources/views/deep/organizations/roles/show.blade.php ENDPATH**/ ?>

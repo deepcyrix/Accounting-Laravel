@@ -1,2 +1,0 @@
-<a href="/" class="navbar-brand navbar-brand-autodark"><img src="<?php echo e(asset('doi/assets/branding/maxima.png')); ?>" height="<?php echo e(isset($height)? $height:75); ?>" alt="<?php echo e(strtolower(env('APP_NAME'))); ?>-logo"></a>
-<?php /**PATH /Users/shepherdscribe/Codelab/Nexus/max11/resources/views/_layouts/sections/branding/logo.blade.php ENDPATH**/ ?>

@@ -1,1 +1,0 @@
-<?php /**PATH /Users/shepherdscribe/Codelab/Nexus/max11/resources/views/widgets/prf_widgets.blade.php ENDPATH**/ ?>

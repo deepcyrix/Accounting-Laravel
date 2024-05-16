@@ -1,1 +1,0 @@
-<?php /**PATH /Users/shepherdscribe/Codelab/Nexus/max11/resources/views/_partials/signatories/show-page-js.blade.php ENDPATH**/ ?>

@@ -1,1 +1,0 @@
-<?php /**PATH /Users/shepherdscribe/Codelab/Nexus/max11/resources/views/portal/settings/cashflow/categ-outflow.blade.php ENDPATH**/ ?>

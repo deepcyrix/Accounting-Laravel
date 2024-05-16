@@ -1,1 +1,0 @@
-<hr class="mb-1 mt-1"><?php /**PATH /Users/shepherdscribe/Codelab/Nexus/max11/resources/views/components/hr.blade.php ENDPATH**/ ?>

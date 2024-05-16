@@ -1,2 +1,0 @@
-<title><?php echo $__env->yieldContent('title'); ?> |  <?php echo e(env('APP_NAME')); ?> </title>
-<?php /**PATH /Users/shepherdscribe/Codelab/Nexus/max11/resources/views/_layouts/sections/branding/title.blade.php ENDPATH**/ ?>
