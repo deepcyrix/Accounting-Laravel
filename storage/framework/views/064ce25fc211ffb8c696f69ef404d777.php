@@ -1,0 +1,3 @@
+<link rel="stylesheet" href="//cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css">
+<link rel="stylesheet" type="text/css" href="<?php echo e(asset('doi/css/styles/forms/select2/select2-first-style.css')); ?>">
+<link rel="stylesheet" type="text/css" href="<?php echo e(asset('doi/css/styles/forms/select2/select2-second-style.css')); ?>"><?php /**PATH /Users/shepherdscribe/Codelab/Nexus/max11/resources/views/_layouts/structure/styles.blade.php ENDPATH**/ ?>

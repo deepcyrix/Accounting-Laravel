@@ -75,13 +75,13 @@
               </a>
               <div class="dropdown-menu dropdown-menu-end">
                 @if (!$notification->read_at)
-                  <a class="markAs-toggle dropdown-item" 
+                  <a class="markAs-toggle dropdown-item"
                   wire:click.prevent="markAsRead('{{ $notification->id }}')"
                   >
                     Mark as read
                   </a>
                 @else
-                  <a class="markAs-toggle dropdown-item" 
+                  <a class="markAs-toggle dropdown-item"
                   wire:click.prevent="markAsUnread('{{ $notification->id }}')"
                   >
                     Mark as unread
@@ -103,25 +103,25 @@
         </div>
       @endforelse
       </div>
-      
+
     </div>
 
 
 @push('scripts')
 <script>
-  Livewire.on("tabAll", () => {
+  Livewire.on("tab-all", () => {
     @this.tabAll();
   });
 
-  Livewire.on("tabUnread", (item) => {
+  Livewire.on("tab-unread", (item) => {
       @this.tabUnread();
   });
 
-  document.addEventListener('livewire:load', function () {
+  document.addEventListener('livewire:init', function () {
     if (!window.livewireCounterMinusListener) {
       window.livewireCounterMinusListener = true;
 
-      Livewire.on('counterMinus', function() {
+      Livewire.on('counter-minus', function() {
         var count_badge = $('#notif-count').html();
         var count = parseInt($('#notif-count').text());
         if (count != 0) {
@@ -136,7 +136,7 @@
     }
     if (!window.livewireCounterPlusListener) {
       window.livewireCounterPlusListener = true;
-      Livewire.on('counterPlus', function() {
+      Livewire.on('counter-plus', function() {
         var count_badge = $('#notif-count').html();
         var count = $('#notif-count').text();
         if (count <= 0 || count == null) {

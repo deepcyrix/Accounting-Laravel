@@ -1,0 +1,2 @@
+<link rel="icon" type="image/png" href="<?php echo e(asset('doi/assets/branding/maxima.ico')); ?>">
+<?php /**PATH /Users/shepherdscribe/Codelab/Nexus/max11/resources/views/_layouts/sections/branding/ico.blade.php ENDPATH**/ ?>

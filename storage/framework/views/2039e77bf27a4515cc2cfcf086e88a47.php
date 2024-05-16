@@ -1,0 +1,2 @@
+<img src="/doi/assets/branding/maxima-10px.png" width="auto" height="auto">
+<?php /**PATH /Users/shepherdscribe/Codelab/Nexus/max11/resources/views/vendor/larecipe/partials/logo.blade.php ENDPATH**/ ?>

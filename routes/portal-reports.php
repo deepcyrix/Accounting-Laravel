@@ -11,7 +11,7 @@ use App\Http\Controllers\Reports\RollingCashController;
 use Illuminate\Support\Facades\Route;
 
 Route::group(['prefix'=>'portal/reports', 'middleware'=> ['type:clientend',
-'auth', 'verified', 'caffeinated', ], 'as'=>'portal.'], function () {
+'auth', 'verified'], 'as'=>'portal.'], function () {
 
     // Route::view('/cashflow-summary', 'reports.cashflow-summary.index')->name('cashflow-summary');
     Route::get('/cashflow-summary', [CashflowSummaryController::class, 'index'])->name('cashflow-summary');

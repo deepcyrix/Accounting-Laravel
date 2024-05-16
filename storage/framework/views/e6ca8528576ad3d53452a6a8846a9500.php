@@ -1,0 +1,1 @@
+<?php /**PATH /Users/shepherdscribe/Codelab/Nexus/max11/resources/views/_layouts/sections/breadcrumb/default.blade.php ENDPATH**/ ?>

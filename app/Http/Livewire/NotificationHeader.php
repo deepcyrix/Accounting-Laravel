@@ -7,7 +7,7 @@ use Livewire\Component;
 class NotificationHeader extends Component
 {
     protected $listeners = [
-        'switchTab'=> 'switchTab',
+        'switch-tab' => 'switchTab',
     ];
     public $unread_notifications;
     public $notifications;
@@ -15,8 +15,8 @@ class NotificationHeader extends Component
 
     public function markAllAsRead($id = null)
     {
-        $this->emit('allRead');
-        $this->emit('markAllAsRead');
+        $this->dispatch('all-read');
+        $this->dispatch('mark-all-as-read');
     }
 
     public function switchTab($tab)
@@ -28,15 +28,18 @@ class NotificationHeader extends Component
     {
         $this->activeTab = $tab;
         if ($this->activeTab == 'unread') {
-            $this->emit('tabUnread');
+            $this->dispatch('tab-unread');
         } else {
-            $this->emit('tabAll');
+            $this->dispatch('tab-all');
         }
-        // $this->emit('switchTab',$this->activeTab);
+        // $this->dispatch('switchTab',$this->activeTab);
     }
 
     public function render()
     {
-        return view('livewire.notification-header', ['activeTab' => $this->activeTab]);
+        return view('livewire.notification-header', [
+            'activeTab' => $this->activeTab,
+            'unread_notifications' => $this->unread_notifications
+        ]);
     }
 }

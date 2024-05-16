@@ -1,0 +1,1 @@
+<strong><sup class="text-danger">*</sup></strong><?php /**PATH /Users/shepherdscribe/Codelab/Nexus/max11/resources/views/components/req.blade.php ENDPATH**/ ?>

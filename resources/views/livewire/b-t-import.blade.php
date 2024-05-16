@@ -1,5 +1,5 @@
 {{-- <div>
-  <form wire:submit.prevent="import" enctype="multipart/form-data">
+  <form wire:submit="import" enctype="multipart/form-data">
       @csrf
       <div class="modal-content">
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -8,7 +8,7 @@
           <div class="modal-body py-0 mt-3">
             <div class="input-group custom-file-button  py-3 px-5">
               <label class="input-group-text" for="inputGroupFile"><i class="ti ti-cloud-upload icon"></i></label>
-              <input type="file" wire:model="importFile" class="form-control @error('importFile') is-invalid @enderror rounded-end" accept=".xls, .xlsx">
+              <input type="file" wire:model.live="importFile" class="form-control @error('importFile') is-invalid @enderror rounded-end" accept=".xls, .xlsx">
               <small class="text-muted form-text text-center w-100">Please upload a file less than 30 MB. Supported File Formats: XLS, XLSX</small>
             </div>
           </div>

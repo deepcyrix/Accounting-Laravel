@@ -31,7 +31,7 @@
                     {{-- @if($orderId == null) --}}
                     <td>
                       <div class="grow-wrap">
-                        {{-- <input class="description form-control" wire:model="itemArray.{{ $itemIndex }}.item" value="{{ $item['item'] }}" placeholder="Enter item.." required> --}}
+                        {{-- <input class="description form-control" wire:model.live="itemArray.{{ $itemIndex }}.item" value="{{ $item['item'] }}" placeholder="Enter item.." required> --}}
                         <div wire:ignore>
                         <select name="item" class="productselect form-select form-control mt-1" required
                         data-index="{{ $itemIndex }}">
@@ -57,7 +57,7 @@
                     {{-- @else
                       <td>
                         <div class="grow-wrap">
-                          <input class="description form-control" wire:model="itemArray.{{ $itemIndex }}.item" value="{{ $item['item'] }}" placeholder="Enter item.." required>
+                          <input class="description form-control" wire:model.live="itemArray.{{ $itemIndex }}.item" value="{{ $item['item'] }}" placeholder="Enter item.." required>
                           @include('_partials.validation', [
                           'invalid' => 'Enter Item',
                         ])
@@ -68,7 +68,7 @@
                   @cannot('list product-items')
                     <td>
                       <div class="grow-wrap">
-                        <input class="description form-control" wire:model="itemArray.{{ $itemIndex }}.item" value="{{ $item['item'] }}" placeholder="Enter item.." required>
+                        <input class="description form-control" wire:model.live="itemArray.{{ $itemIndex }}.item" value="{{ $item['item'] }}" placeholder="Enter item.." required>
                         @include('_partials.validation', [
                         'invalid' => 'Enter Item',
                       ])
@@ -77,7 +77,7 @@
                   @endcannot
                   <td>
                     <div class="grow-wrap">
-                      <input class="description form-control" wire:model="itemArray.{{ $itemIndex }}.description" value="{{ $item['description'] }}" placeholder="Enter description.." required>
+                      <input class="description form-control" wire:model.live="itemArray.{{ $itemIndex }}.description" value="{{ $item['description'] }}" placeholder="Enter description.." required>
                       @include('_partials.validation', [
                         'invalid' => 'Enter Description',
                       ])
@@ -88,7 +88,7 @@
                               <td>
                                 <input placeholder="description"
                                 class="form-control form-control-sm" style="width: 100%"
-                                wire:model="itemArray.{{ $itemIndex }}.breakdowns.{{ $breakIndex }}.brk_desc" value="{{ $break['brk_desc'] }}" required/>
+                                wire:model.live="itemArray.{{ $itemIndex }}.breakdowns.{{ $breakIndex }}.brk_desc" value="{{ $break['brk_desc'] }}" required/>
                                 @include('_partials.validation', [
                                   'invalid' => 'Enter Description',
                                 ])
@@ -96,7 +96,7 @@
                               <td>
                                 <input type="text" placeholder="quantity"
                                 class="form-control form-control-sm d-inline" style="width: 100%"
-                                wire:model="itemArray.{{ $itemIndex }}.breakdowns.{{ $breakIndex }}.brk_qty"
+                                wire:model.live="itemArray.{{ $itemIndex }}.breakdowns.{{ $breakIndex }}.brk_qty"
                                 value="{{ $break['brk_qty'] }}" required
                                 />
                                 @include('_partials.validation', [
@@ -114,7 +114,7 @@
                     </div>
                   </td>
                   <td>
-                    <input type="number" class="form-control" wire:model="itemArray.{{ $itemIndex }}.quantity" value="{{ $item['quantity']}}" placeholder="Quantity" required min="1">
+                    <input type="number" class="form-control" wire:model.live="itemArray.{{ $itemIndex }}.quantity" value="{{ $item['quantity']}}" placeholder="Quantity" required min="1">
                     @include('_partials.validation', [
                       'invalid' => 'Enter Quantity',
                     ])
@@ -126,11 +126,11 @@
                       </span>
                       <input class="maskedInput form-control input-right-radius"
                       data-hidden-input="unit_cost" placeholder="0.00" required
-                      wire:model="itemArray.{{ $itemIndex }}.unit_cost_display" value="{{ $item['unit_cost'] }}"
+                      wire:model.live="itemArray.{{ $itemIndex }}.unit_cost_display" value="{{ $item['unit_cost'] }}"
                       id="unit_cost_display{{ $itemIndex }}"
                       />
                       <input type="hidden" id="unit_cost" name="unit_cost"
-                      wire:model="itemArray.{{ $itemIndex }}.unit_cost"
+                      wire:model.live="itemArray.{{ $itemIndex }}.unit_cost"
                       value="{{ $item['unit_cost'] }}" />
                       @include('_partials.validation', [
                         'invalid' => 'Enter Unit Cost',
@@ -231,7 +231,7 @@
         width: '100%',
       });
     });
-    document.addEventListener('livewire:load', function () {
+    document.addEventListener('livewire:init', function () {
         Livewire.on('select2Initialized', function () {
             $('.productselect').select2({
                 dropdownAutoWidth: true,

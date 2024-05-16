@@ -20,7 +20,7 @@ use App\Http\Controllers\Core\VendorController;
 use App\Http\Controllers\Core\VerbController;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(['auth', 'verified', 'caffeinated'])->group(function () {
+Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/get-countries', [CityController::class, 'countries'])
         ->name('countries.fetch');
 
@@ -90,7 +90,7 @@ Route::middleware(['auth', 'verified', 'caffeinated'])->group(function () {
 });
 
 //ADMIN GROUP
-Route::group(['prefix'=>'core', 'middleware'=> ['type:deepend', 'auth', 'verified', 'caffeinated'], 'as'=>'core.'], function () {
+Route::group(['prefix'=>'core', 'middleware'=> ['type:deepend', 'auth', 'verified'], 'as'=>'core.'], function () {
     Route::get('artisan-commands', [ArtisanController::class, 'index'])
         ->name('artisan-commands.index');
 
@@ -140,7 +140,7 @@ Route::group(['prefix'=>'core', 'middleware'=> ['type:deepend', 'auth', 'verifie
     Route::get('/feedbacks', [FeedbackController::class, 'index'])->name('feedbacks.index');
 });
 
-Route::group(['prefix'=>'core', 'middleware'=> ['auth', 'verified', 'caffeinated'], 'as'=>'core.'], function () {
+Route::group(['prefix'=>'core', 'middleware'=> ['auth', 'verified'], 'as'=>'core.'], function () {
     //Multiple Upload
     Route::get('/media-files/{folder}/{model}/{id}', [MediaController::class, 'index'])->name('media-files.index');
     Route::post('/media-files/multiple/store/{folder}/{model}/{id}', [MediaController::class, 'multipleStore'])->name('media-files.multipleStore');

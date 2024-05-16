@@ -9,8 +9,8 @@ use Livewire\Component;
 class OrderComponent extends Component
 {
     protected $listeners = [
-        'removeItem'=> 'removeItem',
-        'productItem' => 'fetchDescription',
+        'remove-item'=> 'removeItem',
+        'product-item' => 'fetchDescription',
     ];
     public array $itemArray = [];
     public array $breakArray = [];
@@ -71,7 +71,7 @@ class OrderComponent extends Component
             'item_id' => null,
         ];
         $this->itemArray[] = $newRow;
-        $this->emit('select2Initialized');
+        $this->dispatch('select2Initialized');
     }
 
     public function fetchDescription($id, $index)
@@ -100,7 +100,7 @@ class OrderComponent extends Component
             $this->itemArray[$index]['description'] = $response['description'];
             $this->itemArray[$index]['breakdowns'] = $response['breakdowns'];
             //FIRST VARIANT: Manually emit an event
-            $this->emit('fetch_input', $index);
+            $this->dispatch('fetch_input', $index);
             $this->updatedItemArray($index);
         }
     }

@@ -1,0 +1,1 @@
+<?php /**PATH /Users/shepherdscribe/Codelab/Nexus/max11/resources/views/core/perspectives/show.blade.php ENDPATH**/ ?>

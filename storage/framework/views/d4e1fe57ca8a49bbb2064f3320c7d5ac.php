@@ -1,0 +1,2 @@
+<h1>Build Your<br />Financial Surplus</h1>
+<span class="fs-1">Cash Flow Management System</span><?php /**PATH /Users/shepherdscribe/Codelab/Nexus/max11/resources/views/_layouts/sections/branding/description.blade.php ENDPATH**/ ?>

@@ -1,131 +1,110 @@
 {
-    "name": "laravel/laravel",
-    "type": "project",
-    "description": "The Laravel Framework.",
-    "keywords": ["framework", "laravel"],
-    "license": "MIT",
-    "repositories": [
-        {
-            "type": "vcs",
-            "url": "https://github.com/shepherdscribe/laravel-widgets"
-        }
-    ],
-    "require": {
-        "php": "^8.0",
-        "arrilot/laravel-widgets": "dev-deep",
-        "askedio/laravel-soft-cascade": "^9.0",
-        "barryvdh/laravel-dompdf": "^2.0",
-        "beyondcode/laravel-websockets": "^1.13",
-        "binarytorch/larecipe": "^2.6",
-        "calebporzio/sushi": "^2.4",
-        "camroncade/timezone": "0.1",
-        "darkaonline/l5-swagger": "^8.5",
-        "deanblackborough/php-quill-renderer": "^4.01",
-        "doctrine/dbal": "^3.5",
-        "genealabs/laravel-caffeine": "^9.0",
-        "gravitymedia/ghostscript": "^2.3",
-        "guzzlehttp/guzzle": "^7.0.1",
-        "hashids/hashids": "^4.1",
-        "honeybadger-io/honeybadger-laravel": "^3.15",
-        "infinitypaul/laravel-password-history-validation": "dev-master",
-        "intervention/image": "^2.7",
-        "ivannofick/laravelminifyobfuscate": "^1.0",
-        "karmendra/laravel-agent-detector": "^1.1",
-        "kyslik/column-sortable": "^6.4",
-        "laravel/fortify": "^1.17.0",
-        "laravel/framework": "^9.0",
-        "laravel/legacy-factories": "^1.3",
-        "laravel/passport": "^11.9",
-        "laravel/sanctum": "^2.15",
-        "laravel/tinker": "^2.5",
-        "league/flysystem-aws-s3-v3": "^3.10",
-        "league/flysystem-sftp-v3": "^3.0",
-        "livewire/livewire": "^2.12",
-        "maatwebsite/excel": "^3.1",
-        "monarobase/country-list": "^3.3",
-        "opcodesio/log-viewer": "^3.8",
-        "orangehill/iseed": "3.0.2",
-        "predis/predis": "^2.2",
-        "pusher/pusher-php-server": "^7.0",
-        "rap2hpoutre/fast-excel": "^3.2",
-        "rinvex/laravel-categories": "^6.1",
-        "romanzipp/laravel-queue-monitor": "^5.0",
-        "spatie/laravel-activitylog": "^4.4",
-        "spatie/laravel-permission": "^5.7",
-        "spatie/valuestore": "^1.3",
-        "tightenco/ziggy": "^1.4",
-        "vyuldashev/laravel-openapi": "^1.10"
-    },
-    "require-dev": {
-        "barryvdh/laravel-ide-helper": "^2.12",
-        "brianium/paratest": "^6.4",
-        "enlightn/laravel-security-checker": "^1.1",
-        "fakerphp/faker": "^1.21",
-        "laracasts/cypress": "^3.0",
-        "laravel/dusk": "^6.22",
-        "laravel/telescope": "^4.8",
-        "mockery/mockery": "^1.4.4",
-        "nunomaduro/collision": "^6.1",
-        "phpunit/phpunit": "^9.5.10",
-        "spatie/laravel-ignition": "^1.0"
-    },
-    "autoload": {
-        "psr-4": {
-            "App\\": "app/",
-            "Database\\Factories\\": "database/factories/",
-            "Database\\Seeders\\": "database/seeders/"
-        },
-        "files": [
-            "app/Helpers/helpers.php",
-            "app/Helpers/fileHelpers.php",
-            "app/Helpers/currency.php",
-            "app/Helpers/kairos.php",
-            "app/Helpers/utilities.php",
-            "app/Helpers/sessionHelper.php",
-            "app/Helpers/CollectionHelper.php",
-            "app/Helpers/worldData.php"
-        ]
-    },
-    "autoload-dev": {
-        "psr-4": {
-            "Tests\\": "tests/"
-        }
-    },
-    "scripts": {
-        "post-autoload-dump": [
-            "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
-            "@php artisan package:discover --ansi"
-        ],
-        "post-update-cmd": [
-            "@php artisan vendor:publish --tag=laravel-assets --ansi --force"
-        ],
-        "post-root-package-install": [
-            "@php -r \"file_exists('.env') || copy('.env.example', '.env');\""
-        ],
-        "post-create-project-cmd": [
-            "@php artisan key:generate --ansi"
-        ],
-        "sniff": [
-            "./vendor/bin/php-cs-fixer fix -vvv --dry-run --show-progress=dots"
-        ],
-        "lint": [
-            "./vendor/bin/php-cs-fixer fix -vvv --show-progress=dots"
-        ]
-    },
-    "extra": {
-        "laravel": {
-            "dont-discover": []
-        }
-    },
-    "config": {
-        "optimize-autoloader": true,
-        "preferred-install": "dist",
-        "sort-packages": true,
-        "platform-checks": false,
-        "allow-plugins": {
-
-        }
-    },
-    "minimum-stability": "dev",
-    "prefer-stable": true
+  "name": "laravel/laravel",
+  "type": "project",
+  "description": "The skeleton application for the Laravel framework.",
+  "keywords": ["laravel", "framework"],
+  "license": "MIT",
+  "repositories": [
+      {
+          "type": "vcs",
+          "url": "https://github.com/shepherdscribe/laravelminifyobfuscate"
+      },
+      {
+          "type": "vcs",
+          "url": "https://github.com/shepherdscribe/laravel-password-history-validation"
+      }
+  ],
+  "require": {
+    "php": "^8.2",
+    "arrilot/laravel-widgets": "^3.13",
+    "askedio/laravel-soft-cascade": "^11.0",
+    "barryvdh/laravel-dompdf": "*",
+    "binarytorch/larecipe": "^2.6",
+    "darkaonline/l5-swagger": "*",
+    "infinitypaul/laravel-password-history-validation": "dev-deep",
+    "ivannofick/laravelminifyobfuscate": "dev-deep",
+    "karmendra/laravel-agent-detector": "^1.1",
+    "kyslik/column-sortable": "^6.6",
+    "laravel/fortify": "^1.21",
+    "laravel/framework": "^11.0",
+    "laravel/sanctum": "^4.0",
+    "laravel/tinker": "^2.9",
+    "league/flysystem-sftp-v3": "^3.26",
+    "livewire/livewire": "^3.0",
+    "maatwebsite/excel": "^3.1",
+    "opcodesio/log-viewer": "^3.9",
+    "orangehill/iseed": "^3.0",
+    "predis/predis": "^2.2",
+    "rinvex/laravel-categories": "^7.1",
+    "romanzipp/laravel-queue-monitor": "^5.2",
+    "spatie/laravel-activitylog": "^4.8",
+    "spatie/laravel-permission": "^6.7",
+    "tightenco/ziggy": "^2.1"
+  },
+  "require-dev": {
+    "barryvdh/laravel-ide-helper": "^3.0",
+    "fakerphp/faker": "^1.23",
+    "laravel/pint": "^1.13",
+    "laravel/sail": "^1.26",
+    "laravel/telescope": "*",
+    "mockery/mockery": "^1.6",
+    "nunomaduro/collision": "^8.0",
+    "pestphp/pest": "^2.34",
+    "pestphp/pest-plugin-laravel": "^2.4",
+    "spatie/laravel-ignition": "^2.4"
+  },
+  "autoload": {
+      "psr-4": {
+          "App\\": "app/",
+          "Database\\Factories\\": "database/factories/",
+          "Database\\Seeders\\": "database/seeders/"
+      },
+      "files": [
+        "app/Helpers/helpers.php",
+        "app/Helpers/fileHelpers.php",
+        "app/Helpers/currency.php",
+        "app/Helpers/kairos.php",
+        "app/Helpers/utilities.php",
+        "app/Helpers/sessionHelper.php",
+        "app/Helpers/CollectionHelper.php"
+    ]
+  },
+  "autoload-dev": {
+      "psr-4": {
+          "Tests\\": "tests/"
+      }
+  },
+  "scripts": {
+      "post-autoload-dump": [
+          "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
+          "@php artisan package:discover --ansi"
+      ],
+      "post-update-cmd": [
+          "@php artisan vendor:publish --tag=laravel-assets --ansi --force"
+      ],
+      "post-root-package-install": [
+          "@php -r \"file_exists('.env') || copy('.env.example', '.env');\""
+      ],
+      "post-create-project-cmd": [
+          "@php artisan key:generate --ansi",
+          "@php -r \"file_exists('database/database.sqlite') || touch('database/database.sqlite');\"",
+          "@php artisan migrate --graceful --ansi"
+      ]
+  },
+  "extra": {
+      "laravel": {
+          "dont-discover": []
+      }
+  },
+  "config": {
+      "optimize-autoloader": true,
+      "preferred-install": "dist",
+      "sort-packages": true,
+      "allow-plugins": {
+          "pestphp/pest-plugin": true,
+          "php-http/discovery": true
+      }
+  },
+  "minimum-stability": "stable",
+  "prefer-stable": true
 }

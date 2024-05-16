@@ -4,32 +4,37 @@ namespace App\Http\Livewire;
 
 use App\Models\Activity;
 use Livewire\Component;
+use Livewire\WithPagination;
 
 class OrganizationLogs extends Component
 {
-    public $amount = 10; // initial number of data to load
+    use WithPagination;
 
-    public function authorize()
+    public $perPage = 10;
+
+    protected $listeners = ['loadMore'];
+
+    public function authorize($ability = null, $arguments = [])
     {
-        return auth()->check(); // Allow access only for authenticated users
+        return auth()->check();
     }
 
     public function render()
     {
         $groupValues = ['inflows', 'outflows', 'banks', 'funds'];
+
         $activities = Activity::organizationWide()
-            // ->whereHas('subject',function($query){
-            //     $query->whereNotNull('id');
-            // })
             ->whereGroupIn($groupValues)
             ->latest()
-            ->paginate($this->amount);
+            ->paginate($this->perPage);
 
-        return view('livewire.organization-logs', compact('activities'));
+        return view('livewire.organization-logs', [
+            'activities' => $activities,
+        ]);
     }
 
-    public function load()
+    public function loadMore()
     {
-        $this->amount += 10; //another 10 data to load
+        $this->perPage += 10;
     }
 }

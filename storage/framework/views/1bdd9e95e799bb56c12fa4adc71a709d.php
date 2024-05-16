@@ -1,0 +1,1 @@
+<i class="ti ti-arrows-sort"></i><?php /**PATH /Users/shepherdscribe/Codelab/Nexus/max11/resources/views/components/sorter.blade.php ENDPATH**/ ?>

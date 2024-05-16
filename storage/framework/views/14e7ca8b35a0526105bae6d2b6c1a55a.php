@@ -1,0 +1,1 @@
+<span class="text-success"><i class="ti ti-check me-1"></i><?php echo e($log); ?></span><?php /**PATH /Users/shepherdscribe/Codelab/Nexus/max11/resources/views/_partials/displays/span-check.blade.php ENDPATH**/ ?>
