@@ -20,10 +20,9 @@
         <span class="input-group-text">
           <span class="subheader">Select View:</span>
         </span>
-        <select class="sel-view tblr-input-round" name="perspective">
-          {{-- , 'p2' => 'Excluding VAT' --}}
+        <select class="sel-view tblr-input-round w-sel-view-pp" name="perspective">
           @php
-              $perspectives = ['p1' => 'Inflow & Outflow'];
+              $perspectives = ['p1' => 'Inflow & Outflow', 'p2' => 'Excluding VAT'];
               $selected = request()->perspective;
           @endphp
 

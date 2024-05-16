@@ -6,12 +6,12 @@
   </li>
   <li class="nav-item">
     <a href="{{ route('portal.cashflow-projects') }}" id="tab-conso-id" class="nav-link nav-link-title {{ $type == 'projects'? 'active':'' }}">
-      All Projects (As of Date)
+      All Projects
     </a>
   </li>
   <li class="nav-item">
     <a href="{{ route('portal.cashflow-detailed') }}" id="tab-per-bank-id" class="nav-link nav-link-title {{ $type == 'detailed'? 'active':'' }}">
-      Per Project (Detailed)
+      Per Project
     </a>
   </li>
 </ul>

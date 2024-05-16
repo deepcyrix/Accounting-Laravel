@@ -6,7 +6,7 @@
         <span class="input-group-text">
           <span class="subheader">Select View:</span>
         </span>
-        <select class="sel-view tblr-input-round" name="perspective">
+        <select class="sel-view tblr-input-round w-sel-view" name="perspective">
           {{-- 'p2' => 'Excluding VAT', --}}
           @php
             $perspectives = ['p1' => 'Inflow & Outflow', 'p3' => 'with Cash Balance Beginning & Ending'];
@@ -24,7 +24,7 @@
         <span class="input-group-text">
           <span class="subheader">Bank Balance:</span>
         </span>
-        <select class="sel-view tblr-input-round" name="bank_options">
+        <select class="sel-view tblr-input-round w-sel-bank" name="bank_options">
           @php
             $perspectives = [
               'includeUnconfirmed' => 'Include Unconfirmed Balance',

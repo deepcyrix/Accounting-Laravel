@@ -1,12 +1,34 @@
 <form id="all-projects-form">
   @csrf
   <div class="d-flex my-3">
+    {{-- Select Options --}}
     <div class="col-auto">
-      <div class="input-icon range-date">
+      <div id="sel-view-allp" class="input-group mb-2">
+        <span class="input-group-text">
+          <span class="subheader">Date View:</span>
+        </span>
+        <select class="sel-view tblr-input-round w-sel-view-allp" name="date-view">
+          <option value="1">As of Date</option>
+          <option value="2">Custom Date Range</option>
+        </select>
+      </div>
+    </div>
+    {{-- As of Date --}}
+    <div class="col-auto ps-2">
+      <div id="as-of-date" class="input-icon range-date">
         <span class="input-icon-addon">
          <i class="ti ti-calendar"></i>
         </span>
         <input type="text" name="report_date" class="form-control" value="{{ request()->report_date ?? date('m/d/Y') }}"/>
+      </div>
+    </div>
+    {{-- Custom Date Range --}}
+    <div class="col-auto">
+      <div id="custom-date-range" class="input-icon range-date" style="display: none;">
+        <span class="input-icon-addon">
+         <i class="ti ti-calendar"></i>
+        </span>
+        <input type="text" name="period_range" class="form-control" value="{{ request()->period_range }}" />
       </div>
     </div>
   </div>
@@ -17,13 +39,12 @@
     <table id="tbl-rolling-cf" class="table card-table table-vcenter text-nowrap table-bordered" data-sortable>
       <thead style="background-color: white">
         <tr class="text-end">
-          {{-- !!!NOTE!!!: Please make every columns sortable :))) Thankies so much! --}}
           <th class="dtheader text-start cursor-pointer">Projects <i class="ti ti-arrows-sort"></i></th>
-          <th class="dtheader cursor-pointer">Actual Invoice Collections <i class="ti ti-arrows-sort"></i></th>
-          <th class="dtheader cursor-pointer">Actual Other Inflows <i class="ti ti-arrows-sort"></i></th>
-          <th class="dtheader cursor-pointer">Actual Cash Inflows <i class="ti ti-arrows-sort"></i></th>
-          <th class="dtheader cursor-pointer">Actual Disbursements <i class="ti ti-arrows-sort"></i></th>
-          <th id="grand-total" class="dtheader cursor-pointer">Net Cash Flow <i class="ti ti-arrows-sort"></i><br><span class="text-green">Positive</span>/<span class="text-pink">(Negative)</span> </th>
+          <th class="dtheader cursor-pointer">Actual Invoice Collections <i class="ti ti-arrows-sort"></i> <br><span class="text-muted fw-normal fw-4 text-lowercase">a</span></th>
+          <th class="dtheader cursor-pointer">Actual Other Inflows <i class="ti ti-arrows-sort"></i> <br><span class="text-muted fw-normal fw-4 text-lowercase">b</span></th>
+          <th class="dtheader cursor-pointer">Actual Cash Inflows <i class="ti ti-arrows-sort"></i> <br><span class="text-muted fw-normal fw-4 text-lowercase">c = a + b </span></th>
+          <th class="dtheader cursor-pointer">Actual Disbursements <i class="ti ti-arrows-sort"></i> <br><span class="text-muted fw-normal fw-4 text-lowercase">d</span></th>
+          <th id="grand-total" class="dtheader cursor-pointer">Net Cash Flow <i class="ti ti-arrows-sort"></i><span class="ms-1 text-green">+</span>/<span class="text-pink">(-)</span><!--br><span class="text-green">Positive</span>/<span class="text-pink">(Negative)</span--><br><span class="text-muted fw-normal fw-4 text-lowercase">Net Cash Flow = c - d </span></th>
       </thead>
       <tbody class="text-end">
         @foreach($projects as $project)
@@ -132,5 +153,19 @@
         $('#all-projects-form').submit();
     });
   });
-  </script>
+</script>
+
+<script>
+  /* Shows and Hides the date fields based on selected option*/
+  $(document).ready(function() {
+    $('#sel-view-allp').on('select2:select', function(e) {
+      var selectedValue = e.params.data.id;
+      $('#as-of-date').toggle(selectedValue == '1');
+      $('#custom-date-range').toggle(selectedValue == '2');
+    });
+    $('#sel-view-allp').trigger('select2:select');
+  });
+</script>
+
+
 @endpush
