@@ -51,10 +51,6 @@ Route::group(['prefix' => 'policies', 'as' => 'policies.'], function () {
     Route::view('security-policy', 'pages.policies.security-policy')->name('security-policy');
 });
 
-//Jobs Monitor
-Route::group(['prefix'=>'jobs', 'middleware'=> ['role:Administrator', 'auth', 'verified']], function () {
-    Route::queueMonitor(); //default route url = /jobs/
-});
 
 //account settings for both deepend and clientend
 Route::group(['prefix'=>'account', 'as'=>'account.', 'middleware'=> ['auth', 'verified']], function () {
