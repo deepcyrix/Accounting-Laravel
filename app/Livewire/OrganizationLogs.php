@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Livewire;
+namespace App\Livewire;
 
 use App\Models\Activity;
 use Livewire\Component;
@@ -12,7 +12,7 @@ class OrganizationLogs extends Component
 
     public $perPage = 10;
 
-    protected $listeners = ['loadMore'];
+    protected $listeners = ['load-more'];
 
     public function authorize($ability = null, $arguments = [])
     {

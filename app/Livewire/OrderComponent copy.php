@@ -1,10 +1,11 @@
 <?php
 
-namespace App\Http\Livewire;
+namespace App\Livewire;
 
 use App\Models\Inflows\ProductItem;
 use App\Models\Inflows\SalesOrder;
 use Livewire\Component;
+use Illuminate\Support\Arr;
 
 class OrderComponent extends Component
 {
@@ -18,24 +19,30 @@ class OrderComponent extends Component
 
     public $total = 0;
 
-    public function updatedItemArray($index)
+    public function updateOrder($items)
     {
-        $this->formatUnitCost();
-        $this->calculateTotals();
+        // This method is called by the wire:sortable directive
+        $this->itemArray = $items;
+        $this->calculateTotals(); // Recalculate totals after reordering
     }
 
-    public function formatUnitCost()
+    public function updatedItemArray($value, $key)
     {
-        foreach ($this->itemArray as $key => $item) {
-            // Remove commas from 'unit_cost' string and convert it to float
-            $unitCost = floatval(str_replace(',', '', $item['unit_cost_display']));
-            $this->itemArray[$key]['unit_cost'] = $unitCost;
+        // Determine the updated item's index and property name
+        [$itemIndex, $propertyName] = explode('.', $key, 3); // Limit to 3 parts
+        $itemIndex = (int) $itemIndex; // Ensure the index is an integer
 
-            // FOR SECOND VARIANT NOT USING MASKEDINPUT
-            // // Format the 'unit_cost' with commas
-            // $formattedUnitCost = $unitCost ? number_format($unitCost, 2, '.', ',') : null;
-            // $this->itemArray[$key]['unit_cost_display'] = $formattedUnitCost;
+        // Apply formatting and calculations ONLY for specific property updates
+        if (in_array($propertyName, ['quantity', 'unit_cost_display'])) {
+            $this->formatUnitCost($itemIndex);
+            $this->calculateTotals();
         }
+    }
+
+    public function formatUnitCost($index) // Accepts index as a parameter
+    {
+        $unitCost = floatval(str_replace(',', '', $this->itemArray[$index]['unit_cost_display']));
+        $this->itemArray[$index]['unit_cost'] = $unitCost;
     }
 
     public function calculateTotals()
@@ -71,7 +78,7 @@ class OrderComponent extends Component
             'item_id' => null,
         ];
         $this->itemArray[] = $newRow;
-        $this->dispatch('select2Initialized');
+        $this->dispatch('select2-initialized');
     }
 
     public function fetchDescription($id, $index)
@@ -100,22 +107,25 @@ class OrderComponent extends Component
             $this->itemArray[$index]['description'] = $response['description'];
             $this->itemArray[$index]['breakdowns'] = $response['breakdowns'];
             //FIRST VARIANT: Manually emit an event
-            $this->dispatch('fetch_input', $index);
+            $this->dispatch('fetch-input', $index);
             $this->updatedItemArray($index);
         }
     }
 
-    public function removeItem($index)
+    public function removeItem($itemId)
     {
-        unset($this->itemArray[$index]);
-        $this->itemArray = array_values($this->itemArray);
+        unset($this->itemArray[$itemId]);
+        // $this->itemArray = array_values($this->itemArray);
+        $this->itemArray = array_filter($this->itemArray, function ($item) use ($itemId) {
+            return $item['item_id'] !== $itemId;
+        });
+
         $this->calculateTotals();
     }
 
     public function removeBreakRow($index, $break)
     {
         unset($this->itemArray[$index]['breakdowns'][$break]);
-        // $this->itemArray[$index]['breakdowns'][] = array_values($this->itemArray[$index]['breakdowns'][]);
     }
 
     public function mount($orderId)
@@ -145,7 +155,6 @@ class OrderComponent extends Component
                 }
                 array_push($this->itemArray, $newArray);
             }
-            // $this->itemArray = $items; // Assuming a relationship 'items' in the Order model
             $this->calculateTotals();
 
             return;
@@ -172,13 +181,9 @@ class OrderComponent extends Component
     public function render()
     {
         $options = ProductItem::organizationWide()->get();
-        $formattedOptions = [];
-        foreach ($options as $option) {
-            $formattedOptions[] = [
-                'id' => $option->id,
-                'text' => $option->name,
-            ];
-        }
+        $formattedOptions = $options->map(function ($option) {
+            return ['id' => $option->id, 'text' => $option->name];
+        })->toArray(); // Modern collection syntax
 
         return view('livewire.order-component', compact('formattedOptions'));
     }

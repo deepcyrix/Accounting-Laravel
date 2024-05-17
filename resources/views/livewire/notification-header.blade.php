@@ -37,7 +37,7 @@
   </div>
   @push('scripts')
   <script>
-    document.addEventListener('livewire:load', function () {
+    document.addEventListener('livewire:init', function () {
       Livewire.on('all-read', function() {
         $('#notif-count').html(0);
         $('#notif-count').hide();

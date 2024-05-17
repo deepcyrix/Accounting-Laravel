@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Livewire;
+namespace App\Livewire;
 
 use App\Models\Activity;
 use App\Models\User;
@@ -10,7 +10,7 @@ class UserLogs extends Component
 {
     public $amount = 10; // initial number of data to load
 
-    public function authorize()
+    public function authorize($ability = null, $arguments = [])
     {
         return auth()->check(); // Allow access only for authenticated users
     }
