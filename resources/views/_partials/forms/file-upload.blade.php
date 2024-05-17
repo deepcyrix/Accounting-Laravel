@@ -1,4 +1,5 @@
 <div class="card border-0 mb-3">
+  @if(isset($url))
   <div class="card-body row m-1">
     <form action="{{ $url }}" method="POST" enctype="multipart/form-data" id="entityUploadForm" class="needs-validation" novalidate>
       @csrf
@@ -20,8 +21,11 @@
       <button id="form-submit-btn" class="btn btn-primary float-end" type="button">UPLOAD</button>
     </form>
   </div>
+  @endif
+  @if(isset($url) && isset($approveUrl))
+    <div class="hr-text">Or</div>
+  @endif
   @if(isset($approveUrl))
-  <div class="hr-text">Or</div>
   <div class="card-body row m-1">
     <form action="{{ $approveUrl }}" method="POST">
       @csrf

@@ -151,8 +151,9 @@
 
         @if($voucher->status == 'submitted')
           @include('_partials.forms.file-upload', [
+            'url' => (! $voucher->hasFormFile()) ? route(userside(). '.telex-vouchers.upload', $cipher) : null,
             'entity' => 'Telex Voucher',
-            'url' => route('portal.telex-vouchers.upload', $cipher)
+            'approveUrl' => route(userSide().'.telex-vouchers.upload', $cipher),
           ])
         @endif
 

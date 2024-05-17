@@ -449,17 +449,14 @@ class BaseVoucherController extends Controller
     public function upload(Request $request, $cipher)
     {
         $request->validate([
-            'entity_upload_file' => 'required|file|max:5120|mimes:pdf',
+            'entity_upload_file' => 'sometimes|required|file|max:5120|mimes:pdf',
         ]);
 
         $voucher = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
         if ($voucher) {
-            $voucher->status = 'uploaded';
-            $voucher->uploaded_date = date('Y-m-d H:i:s');
-
             $uuid = Str::uuid();
-            $voucher->save();
             if (request()->hasFile('entity_upload_file')) {
+                $voucher->uploaded_date = date('Y-m-d H:i:s');
                 $cvff = $voucher->attachments()->whereType('ff')->first();
                 if ($cvff && sftpFileExists($cvff->attachment)) {
                     deleteSftpFile($cvff->attachment);
@@ -478,7 +475,11 @@ class BaseVoucherController extends Controller
                     'creator_id' => auser()->id,
                 ]);
                 $voucher->attachments()->save($media);
+            } else {
+                // If the request doesn't have a file only update the status
+                $voucher->status = 'uploaded';
             }
+            $voucher->save();
 
             tracelog($voucher, 'uploaded');
             Notification::send($voucher->creator, new StatusChangedNotification($voucher));
