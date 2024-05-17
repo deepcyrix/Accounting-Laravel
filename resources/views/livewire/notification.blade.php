@@ -8,7 +8,7 @@
       <div wire:loading.remove wire:target="tabAll, tabUnread">
       @forelse($notifications as $notification)
         <div class="list-group-item unread redirect-notif cursor-pointer position-relative ps-3"  id="notification-tab{{ $notification->id }}"
-          data-redirect_link={{ $notification->data['link'] }}>
+          data-redirect_link="{{ $notification->data['link'] }}">
           <div class="row align-items-center">
             <div class="col-auto status-dot-section {{ !$notification->read_at ? '' : 'pe-3' }}">
               @php
