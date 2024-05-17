@@ -21,6 +21,7 @@ class OrderComponent extends Component
         'itemArray.*.item_id' => 'required',
         'itemArray.*.quantity' => 'required|numeric|min:1',
         'itemArray.*.unit_cost' => 'required|numeric|min:0',
+        'itemArray.*.unit_cost_display' => 'required|numeric|min:0',
     ];
 
     public function mount($orderId = null)
@@ -42,8 +43,9 @@ class OrderComponent extends Component
                 'item' => $item->item,
                 'description' => $item->description,
                 'quantity' => $item->qty,
-                'unit_cost' => $item->unit_cost,
-                'subtotal' => $item->amount,
+                'unit_cost' => $item->amount,
+                'unit_cost_display' => $item->amount,
+                'subtotal' => $item->subtotal,
                 'breakdowns' => $item->breakdowns->count() > 0 ?
                     $item->breakdowns->map(function ($breakdown) {
                         return [
@@ -61,14 +63,42 @@ class OrderComponent extends Component
     public function updatedItemArray()
     {
         $this->validate();
+        $this->formatUnitCost();
         $this->calculateTotals();
     }
 
+    public function formatUnitCost()
+    {
+        foreach ($this->itemArray as $key => $item) {
+            // Remove commas from 'unit_cost' string and convert it to float
+            $unitCost = floatval(str_replace(',', '', $item['unit_cost_display']));
+            $this->itemArray[$key]['unit_cost'] = $unitCost;
+
+            // FOR SECOND VARIANT NOT USING MASKEDINPUT
+            // // Format the 'unit_cost' with commas
+            // $formattedUnitCost = $unitCost ? number_format($unitCost, 2, '.', ',') : null;
+            // $this->itemArray[$key]['unit_cost_display'] = $formattedUnitCost;
+        }
+    }
+
+    // public function calculateTotals()
+    // {
+    //     $this->total = array_reduce($this->itemArray, function ($carry, $item) {
+    //         dump($carry, $item, $this->itemArray, $item['quantity'] * $item['unit_cost']);
+    //         return $carry + ($item['quantity'] * $item['unit_cost']);
+    //     }, 0);
+    // }
+
     public function calculateTotals()
     {
-        $this->total = array_reduce($this->itemArray, function ($carry, $item) {
-            return $carry + ($item['quantity'] * $item['unit_cost']);
-        }, 0);
+        $total = 0;
+        foreach ($this->itemArray as $key => $item) {
+            // Remove commas from 'unit_cost' string and convert it to float
+            $unitCost = floatval(str_replace(',', '', $item['unit_cost']));
+            $this->itemArray[$key]['subtotal'] = intval($item['quantity']) * $unitCost;
+            $total += $this->itemArray[$key]['subtotal'];
+        }
+        $this->total = $total;
     }
 
     public function addrowDefault()
@@ -78,11 +108,11 @@ class OrderComponent extends Component
             'description' => '',
             'quantity' => 1,
             'unit_cost' => 0,
+            'unit_cost_display' => 0,
             'subtotal' => 0,
             'breakdowns' => [],
             'item_id' => null,
         ];
-        $this->dispatch('select2-initialized');
     }
 
     public function fetchDescription($id, $index)
@@ -94,6 +124,7 @@ class OrderComponent extends Component
             'description' => $product->description,
             'quantity' => $product->duration,
             'unit_cost' => $product->amount,
+            'unit_cost_display' => $product->amount,
             'subtotal' => $product->duration * $product->amount,
             'breakdowns' => $product->breakdowns->count() > 0 ?
                 $product->breakdowns->map(function ($breakdown) {
@@ -106,7 +137,8 @@ class OrderComponent extends Component
         ]);
 
         $this->calculateTotals();
-        // $this->dispatch('fetch-input', $index);
+        $this->dispatch('fetch_input', $index);
+        $this->updatedItemArray($index);
     }
 
     public function removeItem($index)
@@ -133,6 +165,7 @@ class OrderComponent extends Component
     public function render()
     {
         $options = ProductItem::organizationWide()->pluck('name', 'id');
+        $this->dispatch('initselect');
         return view('livewire.order-component', compact('options'));
     }
 }

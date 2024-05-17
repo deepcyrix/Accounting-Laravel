@@ -1,3 +1,4 @@
+
 <div class="container">
   <div class="row">
     <div class="col"></div>
@@ -5,6 +6,7 @@
       <div class="card" style="border:none;">
         <div class="d-flex variants-option">
           <a href="#" class="btn btn-sm-new-variation btn-outline-primary me-2 new-order" wire:click.prevent="addrowDefault">
+            <!-- Download SVG icon from http://tabler-icons.io/i/brand-facebook -->
             <i class="ti ti-plus"></i> New Order Item
           </a>
           @can('list product-items')
@@ -26,47 +28,78 @@
               @foreach($itemArray as $itemIndex => $item)
                 <tr class="default-pos" wire:key="{{ $itemIndex }}" valign="top">
                   @can('list product-items')
+                    {{-- @if($orderId == null) --}}
                     <td>
-                      <div class="grow-wrap" wire:ignore.self>
+                      <div class="grow-wrap">
+                        {{-- <input class="description form-control" wire:model.live="itemArray.{{ $itemIndex }}.item" value="{{ $item['item'] }}" placeholder="Enter item.." required> --}}
+                        <div wire:ignore>
                         <select name="item" class="productselect form-select form-control mt-1" required
-                                wire:model.live="itemArray.{{ $itemIndex }}.item_id"
-                                wire:change="fetchDescription($event.target.value, {{ $itemIndex }})">
-                          <option value="">Select Item</option>
+                        data-index="{{ $itemIndex }}">
+                          <option value="" selected disabled>Select Item</option>
                           @foreach ($options as $id => $text)
-                            <option value="{{ $id }}"
-                                    {{ $id == $item['item_id'] ? 'selected' : '' }}
-                            >
+                            <option value="{{ $id }}" {{ $id == $item['item_id'] ? 'selected' : '' }}>
                               {{ $text }}
                             </option>
                           @endforeach
                         </select>
-                        @error('itemArray.' . $itemIndex . '.item') <span class="error">{{ $message }}</span> @enderror
+                        @include('_partials.validation', [
+                          'invalid' => 'Select Item'
+                        ])
+                        </div>
+                        <input type="hidden" name="itemText" class="itemText"
+                        wire:model.live="itemArray.{{ $itemIndex }}.item">
+                        <input type="hidden" name="item_id" class="item_id"
+                        wire:model.live="itemArray.{{ $itemIndex }}.item_id">
                       </div>
                     </td>
+                    {{-- @else
+                      <td>
+                        <div class="grow-wrap">
+                          <input class="description form-control" wire:model.live="itemArray.{{ $itemIndex }}.item" value="{{ $item['item'] }}" placeholder="Enter item.." required>
+                          @include('_partials.validation', [
+                          'invalid' => 'Enter Item',
+                        ])
+                        </div>
+                      </td>
+                    @endif --}}
                   @endcan
                   @cannot('list product-items')
                     <td>
                       <div class="grow-wrap">
-                        <input class="description form-control" wire:model.defer="itemArray.{{ $itemIndex }}.item" placeholder="Enter item.." required>
-                        @error('itemArray.' . $itemIndex . '.item') <span class="error">{{ $message }}</span> @enderror
+                        <input class="description form-control" wire:model="itemArray.{{ $itemIndex }}.item" value="{{ $item['item'] }}" placeholder="Enter item.." required>
+                        @include('_partials.validation', [
+                        'invalid' => 'Enter Item',
+                      ])
                       </div>
                     </td>
                   @endcannot
                   <td>
                     <div class="grow-wrap">
-                      <input class="description form-control" wire:model.defer="itemArray.{{ $itemIndex }}.description" placeholder="Enter description.." required>
-                      @error('itemArray.' . $itemIndex . '.description') <span class="error">{{ $message }}</span> @enderror
+                      <input class="description form-control" wire:model="itemArray.{{ $itemIndex }}.description" value="{{ $item['description'] }}" placeholder="Enter description.." required>
+                      @include('_partials.validation', [
+                        'invalid' => 'Enter Description',
+                      ])
                       <table>
                         <tbody>
                           @foreach ($item['breakdowns'] as $breakIndex => $break)
                             <tr>
                               <td>
-                                <input placeholder="description" class="form-control form-control-sm" style="width: 100%" wire:model.defer="itemArray.{{ $itemIndex }}.breakdowns.{{ $breakIndex }}.brk_desc" required/>
-                                @error('itemArray.' . $itemIndex . '.breakdowns.' . $breakIndex . '.brk_desc') <span class="error">{{ $message }}</span> @enderror
+                                <input placeholder="description"
+                                class="form-control form-control-sm" style="width: 100%"
+                                wire:model="itemArray.{{ $itemIndex }}.breakdowns.{{ $breakIndex }}.brk_desc" value="{{ $break['brk_desc'] }}" required/>
+                                @include('_partials.validation', [
+                                  'invalid' => 'Enter Description',
+                                ])
                               </td>
                               <td>
-                                <input type="text" placeholder="quantity" class="form-control form-control-sm d-inline" style="width: 100%" wire:model.defer="itemArray.{{ $itemIndex }}.breakdowns.{{ $breakIndex }}.brk_qty" required/>
-                                @error('itemArray.' . $itemIndex . '.breakdowns.' . $breakIndex . '.brk_qty') <span class="error">{{ $message }}</span> @enderror
+                                <input type="text" placeholder="quantity"
+                                class="form-control form-control-sm d-inline" style="width: 100%"
+                                wire:model="itemArray.{{ $itemIndex }}.breakdowns.{{ $breakIndex }}.brk_qty"
+                                value="{{ $break['brk_qty'] }}" required
+                                />
+                                @include('_partials.validation', [
+                                  'invalid' => 'Enter Quantity',
+                                ])
                               </td>
                               <td class="text-center">
                                 <a class="icon" href="#" wire:click.prevent="removeBreakRow({{ $itemIndex }}, {{ $breakIndex }})"><i class="ti ti-trash text-danger"></i></a>
@@ -79,34 +112,80 @@
                     </div>
                   </td>
                   <td>
-                    <input type="number" class="form-control" wire:model.defer="itemArray.{{ $itemIndex }}.quantity" placeholder="Quantity" required min="1">
-                    @error('itemArray.' . $itemIndex . '.quantity') <span class="error">{{ $message }}</span> @enderror
+                    <input type="number" class="form-control" wire:model.blur="itemArray.{{ $itemIndex }}.quantity" value="{{ $item['quantity']}}" placeholder="Quantity" required min="1">
+                    @include('_partials.validation', [
+                      'invalid' => 'Enter Quantity',
+                    ])
                   </td>
                   <td>
                     <div class="input-group">
                       <span class="input-group-text" style="height: 36px; background-color: transparent;">
-                        {{ getCurrencySymbol() }}
+                      {{ getCurrencySymbol() }}
                       </span>
-                      <input class="form-control input-right-radius"
+
+                      {{-- <input class="form-control input-right-radius"
                              placeholder="0.00" required
-                             wire:model.defer="itemArray.{{ $itemIndex }}.unit_cost"/>
-                      @error('itemArray.' . $itemIndex . '.unit_cost') <span class="error">{{ $message }}</span> @enderror
+                             wire:model="itemArray.{{ $itemIndex }}.unit_cost"/> --}}
+
+                      <input class="maskedInput form-control input-right-radius"
+                      data-hidden-input="unit_cost" placeholder="0.00" required
+                      wire:model.blur="itemArray.{{ $itemIndex }}.unit_cost_display" value="{{ $item['unit_cost'] }}"
+                      id="unit_cost_display{{ $itemIndex }}"
+                      />
+                      <input type="hidden" id="unit_cost" name="unit_cost"
+                      wire:model.blur="itemArray.{{ $itemIndex }}.unit_cost"
+                      value="{{ $item['unit_cost'] }}" />
+                      @include('_partials.validation', [
+                        'invalid' => 'Enter Unit Cost',
+                      ])
                     </div>
                   </td>
                   <td>
-                    <h4 class="mt-2 text-end">{{ number_format($item['subtotal'], 2, '.', ',') }}</h4>
+                    <input type="hidden" value="{{ $item['subtotal'] }}">
+                    <h4 class="mt-2 text-end">{{ number_format($item['subtotal'],2,'.',',') ?? 0 }} </h4>
                   </td>
                   <td>
                     <button data-bs-toggle="modal" data-bs-target="#modal-repeater-delete" class="btn btn-icon btn-ghost-danger delete_modal" type="button"
                     data-item_index="{{ $itemIndex }}">
                       <i class="ti ti-trash icon"></i>
                     </button>
-                    {{-- <button wire:click="removeItem({{ $itemIndex }})" class="delete_modal btn btn-icon btn-ghost-danger" type="button">
-                      <i class="ti ti-trash icon"></i>
-                    </button> --}}
                   </td>
                 </tr>
               @endforeach
+
+              <div class="modal modal-blur fade" id="modal-repeater-delete" tabindex="-1" role="dialog" aria-hidden="true">
+                <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
+                    <div class="modal-content">
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <div class="modal-status bg-danger"></div>
+                    <div class="modal-body text-center py-4">
+                        <input type="hidden" class="hidden_index">
+                        <!-- Download SVG icon from http://tabler-icons.io/i/alert-triangle -->
+                        <svg xmlns="http://www.w3.org/2000/svg" class="icon mb-2 text-danger icon-lg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 9v2m0 4v.01" /><path d="M5 19h14a2 2 0 0 0 1.84 -2.75l-7.1 -12.25a2 2 0 0 0 -3.5 0l-7.1 12.25a2 2 0 0 0 1.75 2.75" /></svg>
+                        <h3>Are you sure to delete this item?</h3>
+                        @if(isset($msg))
+                        <div class="text-muted">{{ $msg }}</div>
+                        @else
+                        <div class="text-muted">This can never be undone..</div>
+
+                        @endif
+                    </div>
+                    <div class="modal-footer">
+                        <div class="w-100">
+                        <div class="row">
+                            <div class="col"><a href="#" class="btn w-100" data-bs-dismiss="modal">
+                                No, cancel!
+                            </a></div>
+                            <div class="col"><a
+                              href="#" id="repeater-delete" class="btn btn-danger w-100 repeater-delete" data-bs-dismiss="modal">
+                                Yes!
+                            </a></div>
+                        </div>
+                        </div>
+                    </div>
+                    </div>
+                </div>
+              </div>
             </tbody>
             <tfoot>
               <td colspan="4" class="text-end">Total Amount:</td>
@@ -123,72 +202,53 @@
     </div>
     <div class="col"></div>
   </div>
-
-  <div class="modal modal-blur fade" id="modal-repeater-delete" tabindex="-1" role="dialog" aria-hidden="true">
-      <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
-          <div class="modal-content">
-              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-              <div class="modal-status bg-danger"></div>
-              <div class="modal-body text-center py-4">
-                  <input type="hidden" class="hidden_index">
-                  <svg xmlns="http://www.w3.org/2000/svg" class="icon mb-2 text-danger icon-lg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                    <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-                    <path d="M12 9v2m0 4v.01" />
-                    <path d="M5 19h14a2 2 0 0 0 1.84 -2.75l-7.1 -12.25a2 2 0 0 0 -3.5 0l-7.1 12.25a2 2 0 0 0 1.75 2.75" />
-                  </svg>
-                  <h3>Are you sure to delete this item?</h3>
-                  @if(isset($msg))
-                    <div class="text-muted">{{ $msg }}</div>
-                  @else
-                    <div class="text-muted">This can never be undone..</div>
-                  @endif
-              </div>
-              <div class="modal-footer">
-                  <div class="w-100">
-                      <div class="row">
-                          <div class="col">
-                            <a href="#" class="btn w-100" data-bs-dismiss="modal">No, cancel!</a>
-                          </div>
-                          <div class="col">
-                            <a href="#" id="repeater-delete" class="btn btn-danger w-100 repeater-delete" data-bs-dismiss="modal">Yes!</a>
-                          </div>
-                      </div>
-                  </div>
-              </div>
-          </div>
-      </div>
-  </div>
 </div>
 
 @push('scripts')
 <script>
   $(document).ready(function() {
+    $('.productselect').select2({
+      dropdownAutoWidth: true,
+      width: '100%',
+    });
     @can('list product-items')
       $(document).on('change', '.productselect', function(){
         var item_id = $(this).val();
         var index = $(this).data('index');
         Livewire.dispatch('product-item', {id: item_id, index: index});
       });
-      $('.productselect').select2({
-        dropdownAutoWidth: true,
-        width: '100%',
-      });
-      document.addEventListener('livewire:init', function () {
-        Livewire.on('select2Initialized', function () {
-            $('.productselect').select2({
-                dropdownAutoWidth: true,
-                width: '100%',
-            });
+
+      // document.addEventListener('livewire:init', function () {
+      //   Livewire.on('select-initialized', function () {
+      //       $('.productselect').select2({
+      //           dropdownAutoWidth: true,
+      //           width: '100%',
+      //       });
+      //   });
+      //   //FIRST VARIANT: Manually trigger input event for maskedInput
+      //   Livewire.on('fetch_input', function (index) {
+      //     var inputElement = $('#unit_cost_display' + index);
+      //       if (inputElement) {
+      //         inputElement.trigger('input');
+      //       }
+      //   });
+      // });
+    @endcan
+
+    $(document).on('click', '.new-order', function() {
+      setTimeout(function() {
+        $('.productselect').select2({
+          dropdownAutoWidth: true,
+          width: '100%',
         });
-        //FIRST VARIANT: Manually trigger input event for maskedInput
-        Livewire.on('fetch_input', function (index) {
-          var inputElement = $('#unit_cost_display' + index);
+          Livewire.on('fetch_input', function (index) {
+            var inputElement = $('#unit_cost_display' + index);
             if (inputElement) {
               inputElement.trigger('input');
             }
-        });
-      });
-    @endcan
+          });
+      }, 1000);
+    });
 
     $(document).on('click', '.delete_modal', function() {
       var itemIndex = $(this).data('item_index');
