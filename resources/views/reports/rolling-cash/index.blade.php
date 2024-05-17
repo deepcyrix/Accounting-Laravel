@@ -231,7 +231,7 @@
 												<td>{{ decimy($rollingCash5[1]) }}</td>
 											</tr>
 											<tr class="sublabel-print pb-0">
-												<th colspan="2" class="pb-0"><span class="small pb-0"><i>Anticipated Subtractions to Cash</i></span></th>
+												<th colspan="2" class="pb-0"><span class="small pb-0"><i>Anticipated Subtractions from Cash</i></span></th>
 											</tr>
 											<tr>
 											<th>Disbursements (Schedule 3)</th>
@@ -636,7 +636,7 @@
             <td class="text-end ar-total">{{ decimy($rollingCash5[1]) }}</td>
           </tr>
           <tr class="sublabel">
-            <th colspan="12"><span class="fw-normal text-muted small pb-0"><i>Anticipated Subtractions to Cash</i></span></th>
+            <th colspan="12"><span class="fw-normal text-muted small pb-0"><i>Anticipated Subtractions from Cash</i></span></th>
           </tr>
           <tr>
             <th class="text-primary">Disbursements (Schedule 3)</th>
