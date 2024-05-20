@@ -27,6 +27,7 @@
     "kyslik/column-sortable": "^6.6",
     "laravel/fortify": "^1.21",
     "laravel/framework": "^11.0",
+    "laravel/reverb": "@beta",
     "laravel/sanctum": "^4.0",
     "laravel/tinker": "^2.9",
     "league/flysystem-sftp-v3": "^3.26",
