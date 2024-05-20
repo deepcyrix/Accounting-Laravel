@@ -18,13 +18,13 @@
           <li class="list-inline-item">
             Copyright &copy; {{ date('Y') }}
             <a href="/" class="link-secondary">{{ env('APP_NAME') }}
-              @auth
+              {{-- @auth
                 @if(auser()->type == 'clientend')
                   {{ config('version.tag') }}
                 @else
                 {{config('version.string')}}
                 @endif
-              @endauth
+              @endauth --}}
             </a>
             All rights reserved.
           </li>
