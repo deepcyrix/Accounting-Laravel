@@ -73,12 +73,18 @@ class Project extends Model
 
     public function getFormattedStartAttribute()
     {
-        return date('Y-m-d', strtotime($this->start_date));
+        if($this->start_date) {
+            return date('Y-m-d', strtotime($this->start_date));
+        }
+        return $this->start_date;
     }
 
     public function getFormattedDueAttribute()
     {
-        return date('Y-m-d', strtotime($this->completion_date));
+        if($this->completion_date) {
+            return date('Y-m-d', strtotime($this->completion_date));
+        }
+        return $this->completion_date;
     }
 
     public function collection()
