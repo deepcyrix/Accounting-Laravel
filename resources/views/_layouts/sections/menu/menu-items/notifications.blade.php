@@ -59,7 +59,7 @@
           if (!event.target.closest('.download-link, .markAs')) {
             var redirectLink = $(this).data('redirect_link');
             var envUrl = "{{ env('APP_URL') }}"; // Get the environment URL from Laravel env file
-            var fullUrl = envUrl + redirectLink; // Append the redirectLink to the environment URL
+            var fullUrl = redirectLink; // Append the redirectLink to the environment URL
             window.location.href = fullUrl;
           }
         });

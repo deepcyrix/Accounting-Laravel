@@ -62,7 +62,13 @@ class StatusChangedNotification extends Notification
 
         return [
             'type' => 'announcement',
-            // 'title'=> 'Your ' . snakeToWords(singularize(method_exists($this->entity, 'getTableName') ? $this->entity->getTableName() : $this->entity->getTable())) . ' entry has changed status.',
+            'code' => encrypt($this->entity->code), // Encrypted code or ID of the module
+            'module' => underscoreToDash(method_exists($this->entity, 'getTableName') ? $this->entity->getTableName() : $this->entity->getTable()), // Module Name
+            'group' => null, // Nullable
+            'namespace' => get_class($this->entity->getModel()), // Namespace e.g App\Models\Model
+            'side' => $user_side, // first part of route e.g core,portal,deep,account
+            'method' => "show", // Method will be used
+            'parameters' => encrypt($this->entity->code),
             'title' => "Your {$this->entity->code} entry has changed status.",
             'message'=> 'The entry #' . $this->entity->code . ' status has been changed into ' . $this->entity->currentStatus()->name . ' by ' . $user->full_name,
             'link'=> route($user_side . '.' . underscoreToDash(method_exists($this->entity, 'getTableName') ? $this->entity->getTableName() : $this->entity->getTable()) . '.show', encrypt($this->entity->code)),

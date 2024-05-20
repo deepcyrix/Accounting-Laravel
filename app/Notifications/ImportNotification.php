@@ -84,9 +84,15 @@ class ImportNotification extends Notification
 
         return [
             'type' => 'success',
+            'code' => null, // Encrypted code or ID of the module
+            'module' => null, // Module Name
+            'group' => null, // Nullable
+            'namespace' => null, // Namespace e.g App\Models\Model
+            'side' => null, // first part of route e.g core,portal,deep,account
+            'method' => null, // Method will be used
+            'parameters' => null,
             'title' => 'Import Completed',
             'message'=> $message,
-            'link'=> '#',
             'action' => $this->action,
             'organization' => $user->active_organization_id,
             'uuid' => $user->uuid,

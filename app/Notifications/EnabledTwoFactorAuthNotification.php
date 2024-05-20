@@ -52,9 +52,15 @@ class EnabledTwoFactorAuthNotification extends Notification
     {
         return [
             'type' => 'reminder',
+            'code' => null, // Encrypted code or ID of the module
+            'module' => "devices", // Module Name
+            'group' => null, // Nullable
+            'namespace' => null, // Namespace e.g App\Models\Model
+            'side' => 'account', // first part of route e.g core,portal,deep,account
+            'method' => 'index', // Method will be used
+            'parameters' => null,
             'title'=> 'Enabled Two-Factor Authentication',
             'message'=> "Please remember to securely store your 2FA code. It's essential for accessing your account safely and should be kept confidential. Consider using a password manager or secure document.",
-            'link'=> route('account.devices.index'),
             'organization' => auser()->active_organization_id,
             'uuid' => auser()->uuid,
         ];

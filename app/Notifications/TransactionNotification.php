@@ -31,9 +31,15 @@ class TransactionNotification extends Notification
 
         return [
             'type' => 'reminder',
+            'code' => null, // Encrypted code or ID of the module
+            'module' => null, // Module Name
+            'group' => null, // Nullable
+            'namespace' => null, // Namespace e.g App\Models\Model
+            'side' => null, // first part of route e.g core,portal,deep,account
+            'method' => null, // Method will be used
+            'parameters' => null,
             'title'=> "Friendly Reminder: Month Ending {$days} - Review Transactions for Monthly Reports",
             'message'=> "Please review all transactions and ensure they are accurately recorded in preparation for the monthly reports. The month is ending in {$days}. Thank you",
-            'link'=> '#',
             'organization' => $this->organizationId,
             'uuid' => $this->logoUuid,
         ];

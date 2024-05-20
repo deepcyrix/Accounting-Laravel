@@ -7,8 +7,21 @@
       </div>
       <div wire:loading.remove wire:target="tabAll, tabUnread">
       @forelse($notifications as $notification)
+        @php
+          $data = $notification->data;
+          $side = $data['side'] ?? '';
+          $module = Str::plural(Str::kebab($data['module'] ?? ''));
+          $method = $data['method'] ?? '';
+          $parameters = $data['parameters'] ?? null;
+        
+          $link = $side && $module && $method ? (
+            $parameters ? route("{$side}.{$module}.{$method}", $parameters) : route("{$side}.{$module}.{$method}")
+          ) : "#";
+        @endphp
         <div class="list-group-item unread redirect-notif cursor-pointer position-relative ps-3"  id="notification-tab{{ $notification->id }}"
-          data-redirect_link="{{ $notification->data['link'] }}">
+          {{-- data-redirect_link="{{ route('account.notifications.show', ['code' => $code, 'namespace' => $namespace]) }}" --}}
+          data-redirect_link="{{ isset($notification->data['link']) ? $notification->data['link'] : $link }}"
+          >
           <div class="row align-items-center">
             <div class="col-auto status-dot-section {{ !$notification->read_at ? '' : 'pe-3' }}">
               @php

@@ -43,7 +43,9 @@ class UpdateNotificationsCommand extends Command
 
         foreach ($notifications as $notification) {
             $data = json_decode($notification->data, true);
-            $data['link'] = str_replace("https://maxima.deepofficehub.com", '', $data['link']);
+            if(isset($data['link'])){
+                $data['link'] = str_replace("https://maxima.deepofficehub.com", '', $data['link']);
+            }
             $updatedData = json_encode($data);
 
             DB::table('notifications')

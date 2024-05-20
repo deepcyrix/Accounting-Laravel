@@ -54,9 +54,15 @@ class ChangeEmailNotification extends Notification
     {
         return [
             'type' => 'reminder',
+            'code' => null, // Encrypted code or ID of the module
+            'module' => null, // Module Name
+            'group' => null, // Nullable
+            'namespace' => null, // Namespace e.g App\Models\Model
+            'side' => 'account', // first part of route e.g core,portal,deep,account
+            'method' => 'profile', // Method will be used
+            'parameters' => null,
             'title'=> 'Email Changed',
             'message'=> 'Email address associated with your account has been successfully changed. ',
-            'link'=> route('account.profile'),
             'organization' => auser()->active_organization_id,
             'uuid' => auser()->uuid,
         ];
