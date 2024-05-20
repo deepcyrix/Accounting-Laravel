@@ -4,6 +4,7 @@ namespace App\Notifications;
 
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Notification;
+use Illuminate\Support\Str;
 
 class InvoiceDueNotification extends Notification
 {
@@ -50,9 +51,15 @@ class InvoiceDueNotification extends Notification
 
         return [
             'type' => 'due',
+            'code' => encrypt($this->entity->code), // Encrypted code or ID of the module
+            'module' => $route, // Module Name
+            'group' => "Inflows", // Nullable
+            'namespace' => get_class($this->entity->getModel()), // Namespace e.g App\Models\Model
+            'side' => $this->getUserType(), // first part of route e.g core,portal,deep,account
+            'method' => "show", // Method will be used
+            'parameters' => [str_replace('-', '_',Str::singular($route)) => encrypt($this->entity->code)],
             'title' => $title,
             'message' => $message,
-            'link' => $link,
             'organization' => $user->active_organization_id,
             'uuid' => $user->uuid,
         ];

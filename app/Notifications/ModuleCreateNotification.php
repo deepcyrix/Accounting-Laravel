@@ -46,9 +46,15 @@ class ModuleCreateNotification extends Notification
         if ($this->entity::class == BankAccount::class) {
             return [
                 'type' => 'announcement',
+                'code' => null, // Encrypted code or ID of the module
+                'module' => 'bank-accounts', // Module Name
+                'group' => 'Funds', // Nullable
+                'namespace' => "App\Models\Funds\FundAccount", // Namespace e.g App\Models\Model
+                'side' => userside(), // first part of route e.g core,portal,deep,account
+                'method' => "show", // Method will be used
+                'parameters' => null,
                 'title' => 'New Bank Account Added',
                 'message' => 'A new bank account has been added to the system.',
-                'link' => route(userside() . '.bank-accounts.index'),
                 'organization' => $user->active_organization_id,
                 'uuid' => $user->uuid,
             ];
@@ -57,9 +63,15 @@ class ModuleCreateNotification extends Notification
         if ($this->entity::class == FundAccount::class) {
             return [
                 'type' => 'announcement',
+                'code' => null, // Encrypted code or ID of the module
+                'module' => 'fund-accounts', // Module Name
+                'group' => 'Funds', // Nullable
+                'namespace' => "App\Models\Funds\FundAccount", // Namespace e.g App\Models\Model
+                'side' => userside(), // first part of route e.g core,portal,deep,account
+                'method' => "show", // Method will be used
+                'parameters' => null,
                 'title' => 'New Fund Account Added',
                 'message' => "A new {$this->entity->category} fund account has been added to the system.",
-                'link' => route(userside() . '.fund-accounts.index'),
                 'organization' => $user->active_organization_id,
                 'uuid' => $user->uuid,
             ];

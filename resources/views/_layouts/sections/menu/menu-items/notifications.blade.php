@@ -57,7 +57,10 @@
       document.querySelectorAll('.redirect-notif').forEach(function(notif) {
         notif.addEventListener('click', function(event) {
           if (!event.target.closest('.download-link, .markAs')) {
-            window.location.href = $(this).data('redirect_link');
+            var redirectLink = $(this).data('redirect_link');
+            var envUrl = "{{ env('APP_URL') }}"; // Get the environment URL from Laravel env file
+            var fullUrl = redirectLink; // Append the redirectLink to the environment URL
+            window.location.href = fullUrl;
           }
         });
       });
