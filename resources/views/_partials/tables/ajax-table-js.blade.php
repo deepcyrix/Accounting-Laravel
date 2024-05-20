@@ -5,10 +5,8 @@
     $(document).on('click', '.pagination a', function(event) {
         event.preventDefault();
         var pageUrl = new URL($(this).attr('href'), window.location.href);
-        if (!pageUrl.search.includes('?search')) {
-            var pageNum = pageUrl.searchParams.get('page');
-            getData('page=' + pageNum, pageNum);
-        }
+        var pageNum = pageUrl.searchParams.get('page');
+        getData('page=' + pageNum, pageNum);
     });
 });
 
@@ -18,14 +16,14 @@ function loadPageFromHash() {
     var storedUrl = sessionStorage.getItem('lastVisitedUrl');
     var storedPage = sessionStorage.getItem('lastVisitedPage');
 
-    // Check if the current URL contains '?search'
+    // Check if the current URL contains '?search, sort, daterange, and status'
     if (
       currentUrl.includes('search') ||
       currentUrl.includes('sort') ||
       currentUrl.includes('daterange') ||
       currentUrl.includes('status')
     ) {
-        // Clear session storage values if the search URL is detected
+        // Clear session storage values if the any values is detected
         sessionStorage.removeItem('lastVisitedUrl');
         sessionStorage.removeItem('lastVisitedPage');
         return;
