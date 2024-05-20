@@ -31,16 +31,14 @@
                     {{-- @if($orderId == null) --}}
                     <td>
                       <div class="grow-wrap">
-                        {{-- <input class="description form-control" wire:model="itemArray.{{ $itemIndex }}.item" value="{{ $item['item'] }}" placeholder="Enter item.." required> --}}
+                        {{-- <input class="description form-control" wire:model.live="itemArray.{{ $itemIndex }}.item" value="{{ $item['item'] }}" placeholder="Enter item.." required> --}}
                         <div wire:ignore>
                         <select name="item" class="productselect form-select form-control mt-1" required
                         data-index="{{ $itemIndex }}">
                           <option value="" selected disabled>Select Item</option>
-                          @foreach ($formattedOptions as $option)
-                            <option value="{{ $option['id'] }}"
-                              {{ $option['id'] == $item['item_id'] ? 'selected' : '' }}
-                            >
-                              {{ $option['text'] }}
+                          @foreach ($options as $id => $text)
+                            <option value="{{ $id }}" {{ $id == $item['item_id'] ? 'selected' : '' }}>
+                              {{ $text }}
                             </option>
                           @endforeach
                         </select>
@@ -57,7 +55,7 @@
                     {{-- @else
                       <td>
                         <div class="grow-wrap">
-                          <input class="description form-control" wire:model="itemArray.{{ $itemIndex }}.item" value="{{ $item['item'] }}" placeholder="Enter item.." required>
+                          <input class="description form-control" wire:model.live="itemArray.{{ $itemIndex }}.item" value="{{ $item['item'] }}" placeholder="Enter item.." required>
                           @include('_partials.validation', [
                           'invalid' => 'Enter Item',
                         ])
@@ -114,7 +112,7 @@
                     </div>
                   </td>
                   <td>
-                    <input type="number" class="form-control" wire:model="itemArray.{{ $itemIndex }}.quantity" value="{{ $item['quantity']}}" placeholder="Quantity" required min="1">
+                    <input type="number" class="form-control" wire:model.blur="itemArray.{{ $itemIndex }}.quantity" value="{{ $item['quantity']}}" placeholder="Quantity" required min="1">
                     @include('_partials.validation', [
                       'invalid' => 'Enter Quantity',
                     ])
@@ -124,13 +122,18 @@
                       <span class="input-group-text" style="height: 36px; background-color: transparent;">
                       {{ getCurrencySymbol() }}
                       </span>
+
+                      {{-- <input class="form-control input-right-radius"
+                             placeholder="0.00" required
+                             wire:model="itemArray.{{ $itemIndex }}.unit_cost"/> --}}
+
                       <input class="maskedInput form-control input-right-radius"
                       data-hidden-input="unit_cost" placeholder="0.00" required
-                      wire:model="itemArray.{{ $itemIndex }}.unit_cost_display" value="{{ $item['unit_cost'] }}"
+                      wire:model.blur="itemArray.{{ $itemIndex }}.unit_cost_display" value="{{ $item['unit_cost'] }}"
                       id="unit_cost_display{{ $itemIndex }}"
                       />
                       <input type="hidden" id="unit_cost" name="unit_cost"
-                      wire:model="itemArray.{{ $itemIndex }}.unit_cost"
+                      wire:model.blur="itemArray.{{ $itemIndex }}.unit_cost"
                       value="{{ $item['unit_cost'] }}" />
                       @include('_partials.validation', [
                         'invalid' => 'Enter Unit Cost',
@@ -149,7 +152,7 @@
                   </td>
                 </tr>
               @endforeach
-              
+
               <div class="modal modal-blur fade" id="modal-repeater-delete" tabindex="-1" role="dialog" aria-hidden="true">
                 <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
                     <div class="modal-content">
@@ -204,49 +207,60 @@
 @push('scripts')
 <script>
   $(document).ready(function() {
-    $(document).on('click', '.delete_modal', function() {
-      var itemIndex = $(this).data('item_index');
-      // Show the modal using its unique identifier
-      $('#modal-repeater-delete').modal('show');
-      // Set data attribute on the "Yes" button
-      $('#repeater-delete').attr('data-item_index', itemIndex);
-      $('.hidden_index').val(itemIndex);
+    $('.productselect').select2({
+      dropdownAutoWidth: true,
+      width: '100%',
     });
-    $(document).on('click', '#repeater-delete', function() {
-      // var itemIndex = $('.repeater-delete').data('item_index');
-      var itemIndex = $('.hidden_index').val();
-      Livewire.emit('removeItem', itemIndex);
-    });
-  });
-
-  @can('list product-items')
-    $(document).ready(function () {
+    @can('list product-items')
       $(document).on('change', '.productselect', function(){
         var item_id = $(this).val();
         var index = $(this).data('index');
-        Livewire.emit('productItem', item_id,index);
-      })
-      $('.productselect').select2({
-        dropdownAutoWidth: true,
-        width: '100%',
+        Livewire.dispatch('product-item', {id: item_id, index: index});
       });
-    });
-    document.addEventListener('livewire:load', function () {
-        Livewire.on('select2Initialized', function () {
-            $('.productselect').select2({
-                dropdownAutoWidth: true,
-                width: '100%',
-            });
+
+      // document.addEventListener('livewire:init', function () {
+      //   Livewire.on('select-initialized', function () {
+      //       $('.productselect').select2({
+      //           dropdownAutoWidth: true,
+      //           width: '100%',
+      //       });
+      //   });
+      //   //FIRST VARIANT: Manually trigger input event for maskedInput
+      //   Livewire.on('fetch_input', function (index) {
+      //     var inputElement = $('#unit_cost_display' + index);
+      //       if (inputElement) {
+      //         inputElement.trigger('input');
+      //       }
+      //   });
+      // });
+    @endcan
+
+    $(document).on('click', '.new-order', function() {
+      setTimeout(function() {
+        $('.productselect').select2({
+          dropdownAutoWidth: true,
+          width: '100%',
         });
-        //FIRST VARIANT: Manually trigger input event for maskedInput
-        Livewire.on('fetch_input', function (index) {
-          var inputElement = $('#unit_cost_display' + index);
+          Livewire.on('fetch_input', function (index) {
+            var inputElement = $('#unit_cost_display' + index);
             if (inputElement) {
               inputElement.trigger('input');
             }
-        });
+          });
+      }, 1000);
     });
-  @endcan
 
+    $(document).on('click', '.delete_modal', function() {
+      var itemIndex = $(this).data('item_index');
+      $('#modal-repeater-delete').modal('show');
+      $('#repeater-delete').attr('data-item_index', itemIndex);
+      $('.hidden_index').val(itemIndex);
+    });
+
+    $(document).on('click', '#repeater-delete', function() {
+      var itemIndex = $('.hidden_index').val();
+      Livewire.dispatch('remove-item', {index: itemIndex});
+    });
+  });
 </script>
 @endpush

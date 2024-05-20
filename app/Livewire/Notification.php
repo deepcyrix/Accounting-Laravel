@@ -1,15 +1,15 @@
 <?php
 
-namespace App\Http\Livewire;
+namespace App\Livewire;
 
 use Livewire\Component;
 
 class Notification extends Component
 {
     protected $listeners = [
-        'markAllAsRead'=> 'markAllAsRead',
-        'tabUnread'=> 'tabUnread',
-        'tabAll'=> 'tabAll',
+        'mark-all-as-read'=> 'markAllAsRead',
+        'tab-unread'=> 'tabUnread',
+        'tab-all'=> 'tabAll',
     ];
 
     public $notifications;
@@ -88,7 +88,7 @@ class Notification extends Component
             return $query->where('id', $id);
         });
         $notification->markAsRead();
-        $this->emit('counterMinus');
+        $this->dispatch('counter-minus');
     }
 
     public function markAsUnread($id)
@@ -99,12 +99,14 @@ class Notification extends Component
             return $query->where('id', $id);
         })
         ->markAsUnread();
-        $this->emit('counterPlus');
+        $this->dispatch('counter-plus');
     }
 
     public function markAllAsRead()
     {
-        $this->markAsRead();
+        if(auser()->unreadNotifications->count() > 0){
+            $this->markAsRead();
+        }
     }
 
     public function render()

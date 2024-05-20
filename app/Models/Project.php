@@ -59,27 +59,33 @@ class Project extends Model
     ];
 
     protected $searchableFields = ['*'];
-    protected $appends = ['formattedStart', 'formattedDue', 'vaultId', 'vaultCode'];
+    // protected $appends = ['formattedStart', 'formattedDue', 'vaultId', 'vaultCode'];
 
-    public function getVaultIdAttribute()
-    {
-        return encrypt($this->id);
-    }
+    // public function getVaultIdAttribute()
+    // {
+    //     return encrypt($this->id);
+    // }
 
-    public function getVaultCodeAttribute()
-    {
-        return encrypt($this->code);
-    }
+    // public function getVaultCodeAttribute()
+    // {
+    //     return encrypt($this->code);
+    // }
 
-    public function getFormattedStartAttribute()
-    {
-        return date('Y-m-d', strtotime($this->start_date));
-    }
+    // public function getFormattedStartAttribute()
+    // {
+    //     if($this->start_date) {
+    //         return date('Y-m-d', strtotime($this->start_date));
+    //     }
+    //     return $this->start_date;
+    // }
 
-    public function getFormattedDueAttribute()
-    {
-        return date('Y-m-d', strtotime($this->completion_date));
-    }
+    // public function getFormattedDueAttribute()
+    // {
+    //     if($this->completion_date) {
+    //         return date('Y-m-d', strtotime($this->completion_date));
+    //     }
+    //     return $this->completion_date;
+    // }
 
     public function collection()
     {

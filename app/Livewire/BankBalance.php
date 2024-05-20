@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Livewire;
+namespace App\Livewire;
 
 use App\Models\Banking\BankBalance as BankingBankBalance;
 use Livewire\Component;

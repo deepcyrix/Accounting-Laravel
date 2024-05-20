@@ -10,7 +10,7 @@ use App\Http\Controllers\Reports\RollingCashController;
 use Illuminate\Support\Facades\Route;
 
 Route::group(['prefix'=>'deep/reports', 'middleware'=> ['type:deepend',
-'auth', 'verified', 'caffeinated', ], 'as'=>'deep.'], function () {
+'auth', 'verified'], 'as'=>'deep.'], function () {
     Route::get('cash-positions-daily', [CashPositionController::class, 'daily'])->name('cash-positions.daily');
     Route::get('cash-positions-weekly', [CashPositionController::class, 'weekly'])->name('cash-positions.weekly');
     Route::get('cash-positions-monthly', [CashPositionController::class, 'monthly'])->name('cash-positions.monthly');

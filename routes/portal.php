@@ -24,7 +24,7 @@ use App\Http\Controllers\Portal\OrganizationUserController;
 use Illuminate\Support\Facades\Route;
 
 Route::group(['prefix'=>'portal', 'middleware'=> ['type:clientend',
-'auth', 'verified', 'caffeinated', ], 'as'=>'portal.'], function () {
+'auth', 'verified'], 'as'=>'portal.'], function () {
     Route::get('/', [HomeController::class, 'index'])->name('home');
 
     Route::post('/upload-logo', [ProfileController::class, 'uploadLogo'])->name('uploadLogo');
@@ -94,7 +94,7 @@ Route::group(['prefix'=>'portal', 'middleware'=> ['type:clientend',
     Route::post('/media-files-replacewt/{uuid}', [MediaController::class, 'replacewt'])->name('media-files.replacewt');
     Route::resource('media-files', MediaController::class)->only(['destroy']);
 
-    Route::group(['prefix'=>'company', 'middleware'=> ['type:clientend', 'auth', 'verified', 'caffeinated'], 'as'=>'.'], function () {
+    Route::group(['prefix'=>'company', 'middleware'=> ['type:clientend', 'auth', 'verified'], 'as'=>'.'], function () {
     });
 
     // Categories Tagging

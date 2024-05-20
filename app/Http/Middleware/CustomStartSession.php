@@ -11,9 +11,9 @@ class CustomStartSession extends StartSession
         parent::storeCurrentUrl($request, $session);
 
         // Create a new Device entry
-        if (auth()->check()) {
-            $device = \App\Models\Device::createFromRequest($request);
-            // You can perform additional operations with the newly created Device entry if needed
-        }
+        // if (auth()->check()) {
+        //     $device = \App\Models\Device::createFromRequest($request);
+        //     // You can perform additional operations with the newly created Device entry if needed
+        // }
     }
 }

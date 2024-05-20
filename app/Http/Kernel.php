@@ -80,9 +80,9 @@ class Kernel extends HttpKernel
         \App\Http\Middleware\CheckSolarflowPlatform::class,
         \Illuminate\Auth\Middleware\Authorize::class,
 
-        \Spatie\Permission\Middlewares\RoleMiddleware::class,
-        \Spatie\Permission\Middlewares\PermissionMiddleware::class,
-        \Spatie\Permission\Middlewares\RoleOrPermissionMiddleware::class,
+        \Spatie\Permission\Middleware\RoleMiddleware::class,
+        \Spatie\Permission\Middleware\PermissionMiddleware::class,
+        \Spatie\Permission\Middleware\RoleOrPermissionMiddleware::class,
     ];
 
     /**
@@ -102,7 +102,7 @@ class Kernel extends HttpKernel
         'signed' => \Illuminate\Routing\Middleware\ValidateSignature::class,
         'throttle' => \Illuminate\Routing\Middleware\ThrottleRequests::class,
         'verified' => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
-        'role' => \Spatie\Permission\Middlewares\RoleMiddleware::class,
+        'role' => \Spatie\Permission\Middleware\RoleMiddleware::class,
         'type' => \App\Http\Middleware\CheckTypeUser::class,
         'testing' => \App\Http\Middleware\TestingRoutes::class,
         'check.status' => \App\Http\Middleware\CheckStatusMiddleware::class,

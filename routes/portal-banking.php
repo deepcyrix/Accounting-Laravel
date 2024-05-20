@@ -6,7 +6,7 @@ use App\Http\Controllers\Banking\BankTransactionController;
 use Illuminate\Support\Facades\Route;
 
 Route::group(['prefix'=>'portal/banking', 'middleware'=> ['type:clientend',
-'auth', 'verified', 'caffeinated', ], 'as'=>'portal.'], function () {
+'auth', 'verified'], 'as'=>'portal.'], function () {
     Route::controller(BankAccountController::class)->prefix('bank-accounts')
     ->name('bank-accounts.')->group(function () {
         Route::post('batch-delete', 'batchDelete')->name('batchDelete');

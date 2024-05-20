@@ -15,7 +15,7 @@ use App\Http\Controllers\Outflows\TelexVoucherController;
 use Illuminate\Support\Facades\Route;
 
 Route::group(['prefix'=>'portal/outflows', 'middleware'=> ['type:clientend',
-'auth', 'verified', 'caffeinated', ], 'as'=>'portal.'], function () {
+'auth', 'verified'], 'as'=>'portal.'], function () {
     Route::controller(BudgetAllocationController::class)->prefix('budget-allocations')->name('budget-allocations.')->group(function () {
         Route::post('{cipher}/submit', 'submit')->name('submit');
         Route::post('{cipher}/upload', 'upload')->name('upload');

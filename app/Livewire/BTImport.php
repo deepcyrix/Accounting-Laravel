@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Livewire;
+namespace App\Livewire;
 
 use App\Imports\BankTransactionImport;
 use App\Models\Banking\BankAccount;

@@ -1,31 +1,31 @@
 <?php
 
-namespace App\Http\Livewire;
+namespace App\Livewire;
 
 use App\Models\Activity;
+use App\Models\User;
 use Livewire\Component;
 
-class OrganizationLogs extends Component
+class UserLogs extends Component
 {
     public $amount = 10; // initial number of data to load
 
-    public function authorize()
+    public function authorize($ability = null, $arguments = [])
     {
         return auth()->check(); // Allow access only for authenticated users
     }
 
     public function render()
     {
-        $groupValues = ['inflows', 'outflows', 'banks', 'funds'];
+        $user = User::find(auser()->id);
+
         $activities = Activity::organizationWide()
-            // ->whereHas('subject',function($query){
-            //     $query->whereNotNull('id');
-            // })
-            ->whereGroupIn($groupValues)
+            ->where('causer_type', User::class)
+            ->where('causer_id', auser()->id)
             ->latest()
             ->paginate($this->amount);
 
-        return view('livewire.organization-logs', compact('activities'));
+        return view('livewire.user-logs', compact('activities'));
     }
 
     public function load()
