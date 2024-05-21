@@ -475,13 +475,14 @@ class BaseVoucherController extends Controller
                     'creator_id' => auser()->id,
                 ]);
                 $voucher->attachments()->save($media);
+                tracelog($voucher, 'uploaded');
             } else {
                 // If the request doesn't have a file only update the status
                 $voucher->status = 'uploaded';
+                tracelog($voucher, 'mark as approved', 1);
             }
             $voucher->save();
 
-            tracelog($voucher, 'uploaded');
             Notification::send($voucher->creator, new StatusChangedNotification($voucher));
         }
 
