@@ -18,7 +18,7 @@ class OrderComponent extends Component
     ];
 
     protected $rules = [
-        'itemArray.*.item_id' => 'required',
+        'itemArray.*.item_id' => 'required_if:list product-items,true|nullable',
         'itemArray.*.quantity' => 'required|numeric|min:1',
         'itemArray.*.unit_cost' => 'required|numeric|min:0',
         'itemArray.*.unit_cost_display' => 'required|numeric|min:0',
