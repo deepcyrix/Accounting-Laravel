@@ -14,6 +14,7 @@ class Notification extends Component
 
     public $notifications;
     public $amount = 10; // Initial amount of notifications to load
+    public $offset = 0; // Initial offset of notifications to load
     public $hasMore = true; // Flag to check if there are more notifications to load
     public $type = 'all';
 
@@ -24,7 +25,8 @@ class Notification extends Component
 
     public function load()
     {
-        $this->amount += 10; // Increment the amount by 10
+        // $this->amount += 10; // Increment the amount by 10
+        $this->offset += 10;
         if ($this->type == 'all') {
             $this->loadNotifications();
         } else {
@@ -38,7 +40,9 @@ class Notification extends Component
         $newNotifications = auser()->notifications
             ->filter(function ($notification) {
                 return isset($notification->data['organization']) && $notification->data['organization'] == auth()->user()->active_organization_id;
-            });
+            })
+            ->skip($this->offset)
+            ->take($this->amount);
 
         // If there are no new notifications, set hasMore to false
         if ($newNotifications->count() < 10) {
@@ -46,7 +50,12 @@ class Notification extends Component
         }
 
         // Assign the notifications to the property
-        $this->notifications = $newNotifications;
+        if (empty($this->notifications)){
+            $this->notifications = $newNotifications;
+        }
+        else{
+            $this->notifications = $this->notifications->concat($newNotifications); 
+        }
     }
 
     public function loadUnreadNotifications()
@@ -55,7 +64,9 @@ class Notification extends Component
         $newNotifications = auser()->unreadNotifications
             ->filter(function ($notification) {
                 return isset($notification->data['organization']) && $notification->data['organization'] == auth()->user()->active_organization_id;
-            });
+            })
+            ->skip($this->offset)
+            ->take($this->amount);
 
         // If there are no new notifications, set hasMore to false
         if ($newNotifications->count() < 10) {
@@ -63,7 +74,12 @@ class Notification extends Component
         }
 
         // Assign the notifications to the property
-        $this->notifications = $newNotifications;
+        if (empty($this->notifications)){
+            $this->notifications = $newNotifications;
+        }
+        else{
+            $this->notifications = $this->notifications->concat($newNotifications); 
+        }
     }
 
     public function tabAll()

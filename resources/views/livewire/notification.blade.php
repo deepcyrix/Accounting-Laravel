@@ -116,7 +116,13 @@
         </div>
       @endforelse
       </div>
-
+      @if ($hasMore)
+        <div class="mt-2">
+          <a class="text-center cursor-pointer" wire:click="load()">
+            <p>See More</p>
+          </a>
+        </div>
+      @endif
     </div>
 
 
