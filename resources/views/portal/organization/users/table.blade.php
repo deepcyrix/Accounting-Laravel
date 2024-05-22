@@ -25,7 +25,7 @@
             <div class="d-inline-block position-relative me-2">
               @if($user->avatar)
                 <img class="avatar avatar-sm rounded-circle"
-                src="{{ getSftpFile($user->avatar) }}"
+                src="{{ getSftpStaticFile($user->avatar) }}"
                 height="40" width="40"/>
               @else
                 <span class="avatar avatar-sm rounded-circle"

@@ -1,7 +1,7 @@
 <a href="#" class="nav-link d-flex lh-1 text-reset p-0" data-bs-toggle="dropdown" aria-label="Open user menu">
   @if(auser()->organization->icon_logo)
     <img class="avatar avatar-xs rounded-circle"
-    src="{{ getSftpFile(auser()->organization->icon_logo) }}" />
+    src="{{ getSftpStaticFile(auser()->organization->icon_logo) }}" />
   @else
     <span class="avatar avatar-xs rounded-circle"
     id="attachment-span-tag">{{ ucfirst(auser()->organization->name[0]) }}</span>

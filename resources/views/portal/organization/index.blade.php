@@ -53,7 +53,7 @@
               <div class="logo-preview">
                 @if($organization->logo)
                   {{-- avatar avatar-xl --}}
-                  <img class="" id="attachment-img-tag" src="{{ getSftpFile($organization->logo) }}" height="40" width="auto">
+                  <img class="" id="attachment-img-tag" src="{{ getSftpStaticFile($organization->logo) }}" height="40" width="auto">
                 @else
                   <a href="javascript::void(0);"><img src="https://via.placeholder.com/300x112/cfd2d5/fff?text=No+Image+Uploaded"></a>
                 @endif
@@ -75,7 +75,7 @@
 
               <div class="icon-preview">
                 @if($organization->icon_logo)
-                  <img class="avatar avatar-lg" id="icon-attachment-img-tag" src="{{ getSftpFile($organization->icon_logo) }}" height="40">
+                  <img class="avatar avatar-lg" id="icon-attachment-img-tag" src="{{ getSftpStaticFile($organization->icon_logo) }}" height="40">
                 @else
                   <a href="javascript::void(0);"><img src="https://via.placeholder.com/112/cfd2d5/fff?text=No+Image+Uploaded"></a>
                 @endif

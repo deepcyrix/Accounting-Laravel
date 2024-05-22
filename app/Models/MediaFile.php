@@ -16,6 +16,7 @@ class MediaFile extends Model
         'mediable_type',
         'mediable_id',
         'name',
+        'disk',
         'uuid',
         'attachment',
         'type',

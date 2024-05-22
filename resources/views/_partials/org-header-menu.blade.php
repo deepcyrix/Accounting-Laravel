@@ -15,7 +15,7 @@
     <div class="container-fluid">
       <div class="d-flex justify-content-start">
         <h1 class="navbar-brand navbar-brand-autodark d-none-navbar-horizontal pe-0 pe-md-3">
-          <img src="{{ getSftpFile($organization->icon_logo) }}" height="35" alt="company-name" class="me-2">
+          <img src="{{ getSftpStaticFile($organization->icon_logo) }}" height="35" alt="company-name" class="me-2">
           {{ $organization->name }} </a>
         </h1>
         <div class="d-flex align-items-center">

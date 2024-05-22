@@ -74,7 +74,7 @@
 				</div>
 				<div class="card-body-print my-4 mx-3">
 					<div class="report-header-print-details mt-5">
-						<img class="print-logo" id="client_logo" src="{{ getSftpFile($organization->logo) }}" height="60px" />
+						<img class="print-logo" id="client_logo" src="{{ getSftpStaticFile($organization->logo) }}" height="60px" />
 						<h3 class="report-title-print">Cash Position Report &<br /> Rolling Cash Flow Forecast ({{ request()->rcf_type? ucfirst(request()->rcf_type):'Daily' }})</h3>
 						<span class="report-date-title-print mb-3">
 							As of {{ request()->rcf_type ? date('M d, Y', strtotime(reset($rangeBefore))) : date('M d, Y', strtotime(end($rangeBefore))) }} -
@@ -692,7 +692,7 @@
           </tr>
           {{-- <tr><td colspan="6" class=" bg-white"></td></tr> --}}
 
-          
+
           <tr class="sublabel text-start">
             <th colspan="12"><span class="fw-normal text-muted small pb-0"><i>Less</i></span></th>
           </tr>

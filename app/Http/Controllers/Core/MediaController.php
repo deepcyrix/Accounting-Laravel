@@ -7,7 +7,6 @@ use App\Models\MediaFile;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Intervention\Image\Facades\Image;
 
 class MediaController extends Controller
 {
@@ -247,12 +246,10 @@ class MediaController extends Controller
     {
         $file = MediaFile::whereUuid($uuid)->firstOrFail();
         if ($file->attachment != null && sftpFileExists($file->attachment)) {
-            $pathToFile = getSftpFile($file->attachment);
-
+            $pathToFile = getSftpFile($file);
             return redirect()->away($pathToFile);
         } else {
             $pathToFile = public_path() . '/doi/assets/branding/maxima-icon.png';
-
             return response()->download($pathToFile, null, [], null);
         }
     }
@@ -261,28 +258,11 @@ class MediaController extends Controller
     {
         $file = MediaFile::whereUuid($uuid)->firstOrFail();
         if ($file->attachment != null) {
-            $pathToFile = getSftpFile($file->attachment);
-
+            $pathToFile = getSftpFile($file);
             return redirect()->away($pathToFile);
-        // $pathToFile = storage_path('app/' . $file->attachment);
-        // return response()->download($pathToFile, null, [], null);
         } else {
             $pathToFile = public_path() . '/doi/assets/branding/maxima-icon.png';
-
             return response()->download($pathToFile, null, [], null);
-        }
-    }
-
-    private function isImageValid($path)
-    {
-        try {
-            $image = Image::make($path);
-            $width = $image->width();
-            $height = $image->height();
-
-            return true;
-        } catch (\Exception $e) {
-            return false;
         }
     }
 }
