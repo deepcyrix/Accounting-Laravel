@@ -22,7 +22,7 @@
             </div>
             <div class="text-center">
               @if(auser()->avatar)
-                <span class="avatar avatar-xl mb-3 avatar-rounded" style="background-image: url({{ getSftpFile(auser()->avatar) }})"></span>
+                <span class="avatar avatar-xl mb-3 avatar-rounded" style="background-image: url({{ getSftpStaticFile(auser()->avatar) }})"></span>
               @else
                 <span id="attachment-span-tag" class="avatar avatar-xl mb-3 avatar-rounded">{{ auser()->initialName() }}</span>
               @endif

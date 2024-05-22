@@ -92,7 +92,7 @@
               </div>
               <div class="col-5"></div>
               <div class="col-3">
-                <img id="organization_logo" src="{{ getSftpFile($organization->logo) }}">
+                <img id="organization_logo" src="{{ getSftpStaticFile($organization->logo) }}">
               </div>
             </div>
             <div class="row">

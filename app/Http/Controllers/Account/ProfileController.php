@@ -13,7 +13,7 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
-use Notification;
+use Illuminate\Support\Facades\Notification;
 
 class ProfileController extends Controller
 {
@@ -201,7 +201,7 @@ class ProfileController extends Controller
         return response()
             ->json([
                 'success' => true,
-                'path' => getSftpFile($path),
+                'path' => getSftpStaticFile($path),
                 'message' => 'File uploaded successfully',
             ]);
     }

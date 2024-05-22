@@ -42,10 +42,7 @@ function storeSftpFile($path, $file)
     }
     // Write the contents of the local file to the remote file on SFTP
     $result = $sftpDisk->put($path, $localStream);
-
-    // Close the local file stream
     fclose($localStream);
-
     return $result;
 }
 
@@ -53,7 +50,16 @@ function storeSftpFile($path, $file)
  * @param string $url
  * @return string
  */
-function getSftpFile($url)
+function getSftpFile($file) //for mediafiles
+{
+    $sftpServer = env('SFTP_URL');
+    $path = Storage::disk($file->disk)->url($file->attachment);
+    $directoryPath = $sftpServer . '/maxima';
+
+    return $directoryPath . '/' . $path;
+}
+
+function getSftpStaticFile($url) //for static files
 {
     $sftpServer = env('SFTP_URL');
     $path = Storage::disk('sftp')->url($url);

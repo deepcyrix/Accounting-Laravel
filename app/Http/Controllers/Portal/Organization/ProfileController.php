@@ -35,7 +35,7 @@ class ProfileController extends Controller
         return response()
             ->json([
                 'success' => true,
-                'path' => getSftpFile($path),
+                'path' => getSftpStaticFile($path),
                 'message' => 'File uploaded successfully',
             ]);
     }
@@ -67,7 +67,7 @@ class ProfileController extends Controller
         return response()
             ->json([
                 'success' => true,
-                'path' => getSftpFile($path),
+                'path' => getSftpStaticFile($path),
                 'message' => 'File uploaded successfully',
             ]);
     }

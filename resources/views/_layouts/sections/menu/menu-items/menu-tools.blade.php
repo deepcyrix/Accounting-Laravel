@@ -22,7 +22,7 @@
       <i class="ti ti-sun icon"></i>
     </a>   --}}
     <div class="nav-item dropdown d-md-flex">
-      @include('_layouts.sections.menu.menu-items.user-notifications', 
+      @include('_layouts.sections.menu.menu-items.user-notifications',
       [
         'notifications' => auser()->notifications->filter(function ($notification){
           return isset($notification->data['organization']) && $notification->data['organization'] == auth()->user()->active_organization_id;
@@ -38,7 +38,7 @@
     <a href="#" class="nav-link d-flex lh-1 text-reset p-0" data-bs-toggle="dropdown" aria-label="Open user menu">
       @if(auser()->avatar)
         <img class="avatar avatar-sm rounded-circle"
-        src="{{ getSftpFile(auser()->avatar) }}"
+        src="{{ getSftpStaticFile(auser()->avatar) }}"
         height="40" width="40"/>
       @else
         <span class="avatar avatar-sm rounded-circle"

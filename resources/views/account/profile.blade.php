@@ -36,7 +36,7 @@
                 @if(auser()->avatar)
                   <img class="avatar avatar-xl me-3"
                   id="attachment-img-tag"
-                  src="{{ getSftpFile(auser()->avatar) }}"
+                  src="{{ getSftpStaticFile(auser()->avatar) }}"
                   height="40" width="40">
                 @else
                   <span class="avatar avatar-xl me-3"

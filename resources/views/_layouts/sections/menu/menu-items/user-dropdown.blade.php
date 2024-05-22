@@ -1,7 +1,7 @@
 <a href="#" class="nav-link d-flex lh-1 text-reset p-0" data-bs-toggle="dropdown" aria-label="Open user menu">
   @if(auser()->avatar)
     <img class="avatar avatar-sm rounded-circle"
-    src="{{ getSftpFile(auser()->avatar) }}"
+    src="{{ getSftpStaticFile(auser()->avatar) }}"
     height="40" width="40"/>
   @else
     <span class="avatar avatar-sm rounded-circle"
@@ -11,7 +11,7 @@
 <div class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
     <div class="dropdown-item d-flex">
       @if(auser()->avatar)
-        <span class="avatar avatar-sm rounded-circle me-2" style="background-image: url('{{ getSftpFile(auser()->avatar) }}')"
+        <span class="avatar avatar-sm rounded-circle me-2" style="background-image: url('{{ getSftpStaticFile(auser()->avatar) }}')"
         id="attachment-span-tag" style="height:40px;width:40px;">
         </span>
       @else

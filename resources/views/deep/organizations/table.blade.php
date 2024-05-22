@@ -37,7 +37,7 @@
           <td class="text-center">
             @if($organization->uuid && $organization->icon_logo)
               <span class="avatar avatar" style="background-image: url(
-                {{ getSftpFile($organization->icon_logo) }})">
+                {{ getSftpStaticFile($organization->icon_logo) }})">
               </span>
             @else
               <span class="avatar avatar" style="background-image: url({{ asset('/doi/assets/branding/maxima-icon.png') }})">
