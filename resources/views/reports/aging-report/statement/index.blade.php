@@ -41,9 +41,11 @@
           </button>
         </div>
         <div class="col-auto">
+          @if (isset($person))
           <button type="button" onclick="exportToExcel()" class="btn btn-outline-info" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Export table to excel">
             <i class="ti ti-file-analytics icon"></i> Export
           </button>
+          @endif
         </div>
       </div>
     </form>
