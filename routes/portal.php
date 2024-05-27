@@ -20,6 +20,7 @@ use App\Http\Controllers\Portal\Organization\SettingsController;
 use App\Http\Controllers\Portal\Organization\VendorController;
 use App\Http\Controllers\Portal\OrganizationController;
 use App\Http\Controllers\Portal\OrganizationLogController;
+use App\Http\Controllers\Portal\OrganizationRoleController;
 use App\Http\Controllers\Portal\OrganizationUserController;
 use Illuminate\Support\Facades\Route;
 
@@ -56,6 +57,8 @@ Route::group(['prefix'=>'portal', 'middleware'=> ['type:clientend',
         });
         Route::resource('invitations', InvitationController::class)
             ->only(['index', 'destroy']);
+
+        Route::resource('/roles', OrganizationRoleController::class);
 
         Route::controller(OrganizationUserController::class)->prefix('users')
         ->name('users.')->group(function () {

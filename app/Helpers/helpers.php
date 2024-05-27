@@ -470,9 +470,24 @@ function getDocModules()
         'check-vouchers',
         'petty-cash-vouchers',
         'telex-vouchers',
+        'customers',
+        'vendors',
+        'service-items',
+        'product-items',
+        'projects',
+        'approvers'
     ];
 
     return $modules;
+}
+
+function getSafePermissions()
+{
+    return [
+        'list', 'view', 'create', 'update',
+        'delete', 'restore', 'import', 'export',
+        'print'
+    ];
 }
 
 /**

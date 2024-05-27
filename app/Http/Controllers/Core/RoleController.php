@@ -57,8 +57,7 @@ class RoleController extends Controller
         $entities = Module::with('verbs')->get();
         $verbs = Verb::pluck('name');
 
-        return view(
-            'core.roles.create',
+        return view('core.roles.create',
             compact('role', 'verbs', 'entities', 'organizations', 'permissions')
         );
     }

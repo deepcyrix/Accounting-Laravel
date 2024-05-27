@@ -57,5 +57,13 @@
       'icon' => 'users'
     ])
     @endcan
+    @can('list users')
+    @include('_partials.sidemenu-item', [
+      'route' => 'portal.organization.roles.index',
+      'label' => 'Roles',
+      'description' => 'Manage all organization roles',
+      'icon' => 'scale'
+    ])
+    @endcan
   </div>
 </div>
