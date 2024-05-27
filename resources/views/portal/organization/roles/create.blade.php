@@ -155,19 +155,28 @@
     var expandCollapseAllCheckbox = document.getElementById("expand-collapse-all");
     var collapseElements = document.querySelectorAll('.collapse');
 
+    // Set all elements to be expanded by default
+    collapseElements.forEach(function (element) {
+      element.classList.add('show');
+      element.classList.remove('collapse');
+    });
+
+    // Change the checkbox label to "Collapse All" since all elements are expanded by default
+    expandCollapseAllCheckbox.nextElementSibling.innerText = "Collapse All";
+
     expandCollapseAllCheckbox.addEventListener("change", function () {
       if (expandCollapseAllCheckbox.checked) {
-        collapseElements.forEach(function (element) {
-          element.classList.add('show');
-          element.classList.remove('collapse');
-        });
-        expandCollapseAllCheckbox.nextElementSibling.innerText = "Collapse All";
-      } else {
         collapseElements.forEach(function (element) {
           element.classList.add('collapse');
           element.classList.remove('show');
         });
         expandCollapseAllCheckbox.nextElementSibling.innerText = "Expand All";
+      } else {
+        collapseElements.forEach(function (element) {
+          element.classList.add('show');
+          element.classList.remove('collapse');
+        });
+        expandCollapseAllCheckbox.nextElementSibling.innerText = "Collapse All";
       }
     });
   });
