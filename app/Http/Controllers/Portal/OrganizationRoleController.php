@@ -7,6 +7,8 @@ use App\Models\Role;
 use App\Models\Verb;
 use App\Models\User;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\BulkActionsRequest;
+use App\Http\Requests\RoleUpdateRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -19,6 +21,7 @@ class OrganizationRoleController extends Controller
             ['link' => '/', 'name' => 'Home'],
             ['name' => 'Organization'],
             ['name' => $organization->name],
+            ['name' => 'Roles'],
         ];
 
         $search = $request->get('search', '');
@@ -70,5 +73,69 @@ class OrganizationRoleController extends Controller
         return redirect()
             ->route('portal.organization.roles.index')
             ->withSuccess('Role created successfully!');
+    }
+
+    public function edit($id)
+    {
+        $role = Role::find($id);
+        // $this->authorize('update', $role);
+        $organization = auser()->organization;
+        $breadcrumbs = [
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Organization'],
+            ['name' => $organization->name],
+            ['link' => route('portal.organization.roles.index'), 'name' => 'Roles'],
+            ['name' => 'Edit Role']
+        ];
+
+        $modules = getDocModules();
+        $safePermissions = getSafePermissions();
+
+        $firstHalfModules = array_slice($modules, 0, floor(count($modules) / 2));
+        $secondHalfModules = array_slice($modules, floor(count($modules) / 2));
+        $permissionChunks = array_chunk($safePermissions, 3);
+
+        $rolePermissions = DB::table('role_has_permissions')
+            ->where('role_has_permissions.role_id', $role->id)
+            ->pluck('role_has_permissions.permission_id', 'role_has_permissions.permission_id')
+            ->all();
+
+        return view('portal.organization.roles.edit',
+            compact('role', 'breadcrumbs', 'firstHalfModules', 'secondHalfModules', 'safePermissions', 'rolePermissions', 'permissionChunks'));
+    }
+
+    public function update(Request $request, $id)
+    {
+        $organization = auser()->organization;
+        $this->authorize('view', $organization);
+
+        $role = Role::find($id);
+        $role->name = $request->role;
+        $role->save();
+
+        $role->syncPermissions($request->permissions);
+        app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
+
+        return redirect()
+            ->route('portal.organization.roles.index')
+            ->withSuccess('Role updated successfully!');
+    }
+
+    public function destroy($id)
+    {
+        $this->authorize('delete roles');
+        DB::table('roles')->where('id', $id)->delete();
+        session()->flash('success', 'Role deleted successfully!');
+
+        return redirect()->route('portal.organization.roles.index');
+    }
+
+    public function batchDelete(BulkActionsRequest $request)
+    {
+        $bulkids = explode(',', $request->bulkids);
+        DB::table('roles')->whereIn('id', $bulkids)->delete();
+
+        return redirect()->route('portal.organization.roles.index')
+            ->with('success', 'Selected entries have been deleted!');
     }
 }

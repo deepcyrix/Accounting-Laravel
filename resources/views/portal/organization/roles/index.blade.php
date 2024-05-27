@@ -81,6 +81,8 @@
 @endsection
 
 @section('modals')
+@include('_partials.modals.batch-delete', ['url' => route('portal.organization.roles.batchDelete')])
+@include('_partials.modals.delete', ['entity' => 'Role'])
 @endsection
 
 @section('vendor-scripts')

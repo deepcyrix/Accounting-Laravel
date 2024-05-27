@@ -58,6 +58,10 @@ Route::group(['prefix'=>'portal', 'middleware'=> ['type:clientend',
         Route::resource('invitations', InvitationController::class)
             ->only(['index', 'destroy']);
 
+        Route::controller(OrganizationRoleController::class)->prefix('roles')
+        ->name('roles.')->group(function () {
+            Route::post('batch-delete', 'batchDelete')->name('batchDelete');
+        });
         Route::resource('/roles', OrganizationRoleController::class);
 
         Route::controller(OrganizationUserController::class)->prefix('users')

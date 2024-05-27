@@ -105,8 +105,7 @@ class RoleController extends Controller
             ->pluck('role_has_permissions.permission_id', 'role_has_permissions.permission_id')
             ->all();
 
-        return view(
-            'core.roles.edit',
+        return view('core.roles.edit',
             compact('role', 'verbs', 'entities', 'permissions', 'rolePermissions', 'organizations')
         );
     }
