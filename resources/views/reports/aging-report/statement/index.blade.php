@@ -40,6 +40,13 @@
             <i class="ti ti-report icon"></i> Generate
           </button>
         </div>
+        <div class="col-auto">
+          @if (isset($person))
+          <button type="button" onclick="exportToExcel()" class="btn btn-outline-info" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Export table to excel">
+            <i class="ti ti-file-analytics icon"></i> Export
+          </button>
+          @endif
+        </div>
       </div>
     </form>
   </div>
@@ -240,12 +247,12 @@
       @endif
     </div>
     <div class="col-md-12 col-lg-3">
-<div class="alert-container d-flex justify-content-end p-0 m-0" id="alert-con">
-    @include('_partials.error-alert')
-    @include('_partials.warning-alert')
-    @include('_partials.danger-alert')
-    @include('_partials.info-alert')
-  </div>
+      <div class="alert-container d-flex justify-content-end p-0 m-0" id="alert-con">
+        @include('_partials.error-alert')
+        @include('_partials.warning-alert')
+        @include('_partials.danger-alert')
+        @include('_partials.info-alert')
+      </div>
       @if (isset($person))
         @include('_particles.print-doc')
       @endif
@@ -263,6 +270,7 @@
 <script src="{{asset('doi/js/vendors/jquery.repeater.min.js')}}"></script>
 <script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
 <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.3/xlsx.full.min.js"></script>
 <script type="text/javascript" src="{{ asset('doi/js/scripts/forms/date-range-picker.js') }}"></script>
 @endsection
 
@@ -280,6 +288,30 @@
     startDate: moment(momentStart, "MM/DD/YYYY hh:mm:ss"),
     endDate: moment(momentEnd, "MM/DD/YYYY hh:mm:ss")
   });
+</script>
+
+<script>
+  function isParentHidden(element) {
+    if (!element.parentElement) return false;
+    if (element.parentElement.classList.contains('d-none')) return true;
+    return isParentHidden(element.parentElement);
+  }
+
+  function exportToExcel() {
+    const tables = document.querySelectorAll('table');
+    const wb = XLSX.utils.book_new();
+    let sheetIndex = 1;
+
+    tables.forEach((table) => {
+      if (!isParentHidden(table)) {
+        const ws = XLSX.utils.table_to_sheet(table);
+        XLSX.utils.book_append_sheet(wb, ws, 'Table ' + sheetIndex);
+        sheetIndex++;
+      }
+    });
+
+    XLSX.writeFile(wb, 'quick_export_statement_of_account.xlsx');
+  }
 </script>
 @endsection
 
