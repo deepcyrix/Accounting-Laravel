@@ -117,11 +117,11 @@ class OrganizationUserController extends Controller
         if ($exrole == $request->roles) {
         } else {
             $user->roles()->detach();
-            $user->assignRole($request->roles);
+            $roles = Role::findMany($request->roles);
+            $user->syncRoles($roles);
         }
 
         session()->flash('success', 'Selected user has been updated!');
-
         return redirect()->route('portal.organization.users');
     }
 
@@ -199,7 +199,6 @@ class OrganizationUserController extends Controller
             ->onConnection('redis')->onQueue('emails');
 
         session()->flash('success', 'User has been added to the organization!');
-
         return redirect()->route('portal.organization.users');
     }
 
@@ -220,7 +219,6 @@ class OrganizationUserController extends Controller
         //Validation if the user is already part of the organization
         if ($user->organizations->contains('id', $org->id)) {
             session()->flash('info', 'You are already a member of this organization.');
-
             return redirect()->route('portal.home');
         }
         //Validation the right auth user accepted the invite
@@ -242,7 +240,6 @@ class OrganizationUserController extends Controller
         }
         $invitation->delete();
         session()->flash('success', 'Successfully accepted the invitation!');
-
         return redirect()->route('portal.home');
     }
 }

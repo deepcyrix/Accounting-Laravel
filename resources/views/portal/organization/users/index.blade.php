@@ -175,13 +175,13 @@
               </div>
             </div>
             <div class="col-md-4 mb-3">
-              <label id="middleNameLabel" class="form-label required">Middle Name</label>
+              <label id="middleNameLabel" class="form-label">Middle Name</label>
               <input type="text" class="form-control" name="middle_name" placeholder="Middle Name">
               <div class="valid-feedback">
                 Looks good!
               </div>
               <div class="invalid-feedback">
-                Please enter last name
+                Please enter middle name
               </div>
             </div>
             <div class="col-md-4 mb-3">
@@ -519,9 +519,6 @@
     offcanvas.find('input[name=first_name]').prop('required',false);
     offcanvas.find('#firstNameLabel').removeClass('required');
 
-    offcanvas.find('input[name=middle_name]').prop('required',false);
-    offcanvas.find('#middleNameLabel').removeClass('required');
-
     offcanvas.find('input[name=last_name]').prop('required',false);
     offcanvas.find('#lastNameLabel').removeClass('required');
 
@@ -549,9 +546,6 @@
 
     offcanvas.find('input[name=first_name]').prop('required',true);
     offcanvas.find('#firstNameLabel').addClass('required');
-
-    offcanvas.find('input[name=middle_name]').prop('required',true);
-    offcanvas.find('#middleNameLabel').addClass('required');
 
     offcanvas.find('input[name=last_name]').prop('required',true);
     offcanvas.find('#lastNameLabel').addClass('required');
