@@ -131,19 +131,6 @@ $("#doc-table-view-btn").click(function(){
   $("#rcff-report-table").removeClass("d-none")
 })
 </script>
-{{-- <script>
-  function exportToExcel() {
-    const tables = document.querySelectorAll('table');
-    const wb = XLSX.utils.book_new();
-
-    tables.forEach((table, index) => {
-      const ws = XLSX.utils.table_to_sheet(table);
-      XLSX.utils.book_append_sheet(wb, ws, 'Table ' + (index + 1));
-    });
-
-    XLSX.writeFile(wb, 'quick_export_rolling_cash.xlsx');
-  }
-</script> --}}
 <script>
   function isParentHidden(element) {
     if (!element.parentElement) return false;
@@ -164,7 +151,7 @@ $("#doc-table-view-btn").click(function(){
       }
     });
 
-    XLSX.writeFile(wb, 'quick_export_rolling_cash.xlsx');
+    XLSX.writeFile(wb, 'quick_export_cash_flow.xlsx');
   }
   </script>
 @endsection
