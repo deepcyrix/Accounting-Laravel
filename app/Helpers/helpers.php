@@ -455,7 +455,7 @@ function moduleCategory($module)
 function getDocModules()
 {
     $modules = [
-        'acknowledgement-receipts',
+        'acknowledgment-receipts',
         'sales-orders',
         'job-orders',
         'sales-invoices',
@@ -485,7 +485,7 @@ function getSafePermissions()
 {
     return [
         'list', 'view', 'create', 'update',
-        'delete', 'restore', 'import', 'export',
+        'delete', 'import', 'export',
         'print'
     ];
 }

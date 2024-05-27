@@ -36,7 +36,6 @@ class OrganizationRoleController extends Controller
         return view('portal.organization.roles.index', compact(
             'breadcrumbs',
             'organization',
-            'modules',
             'roles',
         ));
     }
@@ -49,7 +48,27 @@ class OrganizationRoleController extends Controller
         $modules = getDocModules();
         $safePermissions = getSafePermissions();
 
+        $firstHalfModules = array_slice($modules, 0, floor(count($modules) / 2));
+        $secondHalfModules = array_slice($modules, floor(count($modules) / 2));
+        $permissionChunks = array_chunk($safePermissions, 3);
+
         return view('portal.organization.roles.create',
-            compact('modules', 'safePermissions'));
+            compact('firstHalfModules', 'secondHalfModules', 'safePermissions', 'permissionChunks'));
+    }
+
+    public function store(Request $request)
+    {
+        $this->authorize('create roles');
+        $role = Role::create([
+            'name' => $request->role,
+            'active_organization_id' => auser()->active_organization_id,
+        ]);
+
+        $role->syncPermissions($request->permissions);
+        app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
+
+        return redirect()
+            ->route('portal.organization.roles.index')
+            ->withSuccess('Role created successfully!');
     }
 }

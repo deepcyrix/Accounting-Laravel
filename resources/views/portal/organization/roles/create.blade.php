@@ -1,4 +1,4 @@
-@extends('_layouts.deep')
+@extends('_layouts.portal')
 
 @section('title', 'Create Organization Role')
 
@@ -13,155 +13,99 @@
     <div id="tag_container">
       <div class="card">
         <div class="card-body">
-          <form action="{{ route('core.roles.store') }}" method="POST" enctype="multipart/form-data">
+          <form action="{{ route('portal.organization.roles.store') }}" method="POST" enctype="multipart/form-data">
             @csrf
             @method('POST')
-            <div class="row">
-              <div class="col-6 mb-2">
-                <label for="form-label">Role</label>
-                <input type="text" class="form-control" name="role" id="role-edit" placeholder="Enter Role Name" required data-cy="role-name">
+            <div class="form-group mb-3 row">
+              <label class="form-label col-auto col-form-label">Role</label>
+              <div class="col-3">
+                <input type="text" class="form-control" name="role" id="role-edit" placeholder="Enter Role Name" required>
               </div>
               <div class="col-6 mb-2">
-                <label for="form-label">Manual Permission</label>
-                <select name="additional[]" id="permission_select" class="permission_select" multiple data-cy="role-permission">
-                  @foreach($permissions as $permission)
-                    <option value="{{$permission->name}}">{{$permission->name}}</option>
-                  @endforeach
-                </select>
-                <small class="form-hint mt-1">If you cannot find the Permission kindly manual select here.</small>
-              </div>
-            </div>
-            <div class="row">
-              <div class="col-6 mb-2">
-                <label for="form-label">Organization</label>
-                  <select name="active_organization_id" class="form-control">
-                    <option value="0">-- SELECT ORGANIZATION --</option>
-                    @foreach ($organizations as $org)
-                      <option value="{{ $org->id }}">{{ $org->name }}</option>
-                    @endforeach
-                  </select>
+                <div class="col-md-12">
+                  <div class="row mt-2 ms-1">
+                    <div class="form-check col-auto">
+                      <input type="checkbox" id="select-all" class="form-check-input">
+                      <label class="form-check-label" for="select-all">Select All</label>
+                    </div>
+                    <div class="form-check col-auto">
+                      <input type="checkbox" id="expand-collapse-all" class="form-check-input">
+                      <label class="form-check-label" for="expand-collapse-all">Expand All</label>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
             <div class="row">
               <div class="row">
-                <div class="col-md-12">
-                  <div class="form-check">
-                    <input type="checkbox" id="select-all" class="form-check-input">
-                    <label class="form-check-label" for="select-all">Select All</label>
-                  </div>
-                </div>
                 <div class="col-md-6">
                   <ul class="list-group">
-                    @foreach($entities->take($entities->count()/2) as $module)
+                    @foreach($firstHalfModules as $module)
                       <li class="list-group-item">
                         <div class="checkbox">
                           <input type="checkbox" id="module" class="form-check-input module-chk">
-                          <a data-bs-toggle="collapse" href=".verbs{{ kebize($module->name) }}" data-cy="{{ 'module-' . $module->name }}">
-                            <label>{{$module->name}}</label>
+                          <a data-bs-toggle="collapse" href=".verbs{{ kebize($module) }}">
+                            <label>{{ kebabToWords($module) }}</label>
                           </a>
                         </div>
+                        @foreach($permissionChunks as $chunk)
                         <div class="row">
+                          @foreach($chunk as $permission)
                           <div class="col-md-4">
-                            <ul class="list-group-flush collapse verbs{{ kebize($module->name) }}">
-                              @foreach($module->verbs->take($module->verbs->count()/3) as $verb)
+                            <ul class="list-group-flush collapse verbs{{ kebize($module) }}">
                               <li class="list-group-item">
                                 <div class="checkbox">
-                                  <input type="checkbox" id="{{ $module->name . '.' .$verb->name }}" name="permissions[]" value="{{ $verb->name . ' ' . kebize($module->name) }}" class="form-check-input" data-cy="{{ 'perms-'. $verb->name . ' ' . kebize($module->name) }}">
-                                  <label for="{{ $module->name . '.' .$verb->name }}">{{ $verb->name }}</label>
+                                  <input type="checkbox" id="{{ $module . '.' .$permission }}" name="permissions[]" value="{{ $permission . ' ' . kebize($module) }}" class="form-check-input">
+                                  <label for="{{ $module . '.' .$permission }}">{{ $permission }}</label>
                                 </div>
                               </li>
-                              @endforeach
                             </ul>
                           </div>
-                          <div class="col-md-4">
-                            <ul class="list-group-flush collapse verbs{{ kebize($module->name) }}" style="padding-left: 10px;">
-                              @foreach($module->verbs->slice($module->verbs->count()/3, $module->verbs->count()/3) as $verb)
-                              <li class="list-group-item">
-                                <div class="checkbox">
-                                  <input type="checkbox" id="{{ $module->name . '.' .$verb->name }}" name="permissions[]" value="{{ $verb->name . ' ' . kebize($module->name) }}" class="form-check-input" data-cy="{{ 'perms-'. $verb->name . ' ' . kebize($module->name) }}">
-                                  <label for="{{ $module->name . '.' .$verb->name }}">{{ $verb->name }}</label>
-                                </div>
-                              </li>
-                              @endforeach
-                            </ul>
-                          </div>
-                          <div class="col-md-4">
-                            <ul class="list-group-flush collapse verbs{{ kebize($module->name) }}" style="padding-left: 10px;">
-                              @foreach($module->verbs->slice($module->verbs->count()*2/3) as $verb)
-                              <li class="list-group-item">
-                                <div class="checkbox">
-                                  <input type="checkbox" id="{{ $module->name . '.' .$verb->name }}" name="permissions[]" value="{{ $verb->name . ' ' . kebize($module->name) }}" class="form-check-input" data-cy="{{ 'perms-'. $verb->name . ' ' . kebize($module->name) }}">
-                                  <label for="{{ $module->name . '.' .$verb->name }}">{{ $verb->name }}</label>
-                                </div>
-                              </li>
-                              @endforeach
-                            </ul>
-                          </div>
+                          @endforeach
                         </div>
+                        @endforeach
                       </li>
                     @endforeach
                   </ul>
                 </div>
                 <div class="col-md-6">
                   <ul class="list-group">
-                    @foreach($entities->skip($entities->count()/2) as $module)
+                    @foreach($secondHalfModules as $module)
                       <li class="list-group-item">
                         <div class="checkbox">
                           <input type="checkbox" id="module" class="form-check-input module-chk">
-                          <a data-bs-toggle="collapse" href=".verbs{{ kebize($module->name) }}" data-cy="{{ 'module-' . $module->name }}">
-                            <label>{{$module->name}}</label>
+                          <a data-bs-toggle="collapse" href=".verbs{{ kebize($module) }}">
+                            <label>{{ kebabToWords($module) }}</label>
                           </a>
                         </div>
+                        @foreach($permissionChunks as $chunk)
                         <div class="row">
+                          @foreach($chunk as $permission)
                           <div class="col-md-4">
-                            <ul class="list-group-flush collapse verbs{{ kebize($module->name) }}">
-                              @foreach($module->verbs->take($module->verbs->count()/3) as $verb)
+                            <ul class="list-group-flush collapse verbs{{ kebize($module) }}">
                               <li class="list-group-item">
                                 <div class="checkbox">
-                                  <input type="checkbox" id="{{ $module->name . '.' .$verb->name }}" name="permissions[]" value="{{ $verb->name . ' ' . kebize($module->name) }}" class="form-check-input" data-cy="{{ 'perms-'. $verb->name . ' ' . kebize($module->name) }}">
-                                  <label for="{{ $module->name . '.' .$verb->name }}">{{ $verb->name }}</label>
+                                  <input type="checkbox" id="{{ $module . '.' .$permission }}" name="permissions[]" value="{{ $permission . ' ' . kebize($module) }}" class="form-check-input">
+                                  <label for="{{ $module . '.' .$permission }}">{{ $permission }}</label>
                                 </div>
                               </li>
-                              @endforeach
                             </ul>
                           </div>
-                          <div class="col-md-4">
-                            <ul class="list-group-flush collapse verbs{{ kebize($module->name) }}" style="padding-left: 10px;">
-                              @foreach($module->verbs->slice($module->verbs->count()/3, $module->verbs->count()/3) as $verb)
-                              <li class="list-group-item">
-                                <div class="checkbox">
-                                  <input type="checkbox" id="{{ $module->name . '.' .$verb->name }}" name="permissions[]" value="{{ $verb->name . ' ' . kebize($module->name) }}" class="form-check-input" data-cy="{{ 'perms-'. $verb->name . ' ' . kebize($module->name) }}">
-                                  <label for="{{ $module->name . '.' .$verb->name }}">{{ $verb->name }}</label>
-                                </div>
-                              </li>
-                              @endforeach
-                            </ul>
-                          </div>
-                          <div class="col-md-4">
-                            <ul class="list-group-flush collapse verbs{{ kebize($module->name) }}" style="padding-left: 10px;">
-                              @foreach($module->verbs->slice($module->verbs->count()*2/3) as $verb)
-                              <li class="list-group-item">
-                                <div class="checkbox">
-                                  <input type="checkbox" id="{{ $module->name . '.' .$verb->name }}" name="permissions[]" value="{{ $verb->name . ' ' . kebize($module->name) }}" class="form-check-input" data-cy="{{ 'perms-'. $verb->name . ' ' . kebize($module->name) }}">
-                                  <label for="{{ $module->name . '.' .$verb->name }}">{{ $verb->name }}</label>
-                                </div>
-                              </li>
-                              @endforeach
-                            </ul>
-                          </div>
+                          @endforeach
                         </div>
+                        @endforeach
                       </li>
                     @endforeach
                   </ul>
                 </div>
               </div>
 
-              <div class="col-12 d-flex flex-sm-row flex-column justify-content-end mt-1">
+              <div class="col-12 d-flex flex-sm-row flex-column justify-content-end mt-3 me-4">
               @can('create roles')
                 <button type="submit" class="btn btn-primary glow mb-1 mb-sm-0 mr-0 mr-sm-1 me-1" data-cy="submit">Save
                   changes</button>
               @endcan
-                <button type="reset" class="btn btn-light">Reset</button>
+                <button type="reset" class="btn btn-light me-3">Reset</button>
               </div>
             </div>
           </form>
@@ -204,6 +148,27 @@
       checkboxes.forEach(function(checkbox) {
         checkbox.checked = isChecked;
       });
+    });
+  });
+
+  document.addEventListener("DOMContentLoaded", function () {
+    var expandCollapseAllCheckbox = document.getElementById("expand-collapse-all");
+    var collapseElements = document.querySelectorAll('.collapse');
+
+    expandCollapseAllCheckbox.addEventListener("change", function () {
+      if (expandCollapseAllCheckbox.checked) {
+        collapseElements.forEach(function (element) {
+          element.classList.add('show');
+          element.classList.remove('collapse');
+        });
+        expandCollapseAllCheckbox.nextElementSibling.innerText = "Collapse All";
+      } else {
+        collapseElements.forEach(function (element) {
+          element.classList.add('collapse');
+          element.classList.remove('show');
+        });
+        expandCollapseAllCheckbox.nextElementSibling.innerText = "Expand All";
+      }
     });
   });
 </script>
