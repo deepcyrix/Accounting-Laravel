@@ -8,7 +8,7 @@ use App\Models\Verb;
 use App\Models\User;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\BulkActionsRequest;
-use App\Http\Requests\RoleUpdateRequest;
+use App\Http\Requests\OrganizationRoleRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -43,7 +43,7 @@ class OrganizationRoleController extends Controller
         ));
     }
 
-    public function create(Request $request)
+    public function create()
     {
         $organization = auser()->organization;
         $this->authorize('view', $organization);
@@ -59,7 +59,7 @@ class OrganizationRoleController extends Controller
             compact('firstHalfModules', 'secondHalfModules', 'safePermissions', 'permissionChunks'));
     }
 
-    public function store(Request $request)
+    public function store(OrganizationRoleRequest $request)
     {
         $this->authorize('create roles');
         $role = Role::create([
@@ -104,7 +104,7 @@ class OrganizationRoleController extends Controller
             compact('role', 'breadcrumbs', 'firstHalfModules', 'secondHalfModules', 'safePermissions', 'rolePermissions', 'permissionChunks'));
     }
 
-    public function update(Request $request, $id)
+    public function update(OrganizationRoleRequest $request, $id)
     {
         $organization = auser()->organization;
         $this->authorize('view', $organization);
