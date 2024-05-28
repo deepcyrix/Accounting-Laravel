@@ -27,6 +27,10 @@ function lastLoggedIn($user)
 
 function decimalToPercent($decimal)
 {
+    if (!is_numeric($decimal)) {
+        return '0.00%'; // Gracefully return zero percent
+    }
+
     if ($decimal == 0) {
         return '0.00%';
     }
@@ -37,41 +41,6 @@ function decimalToPercent($decimal)
 function repColor($value)
 {
     return $value > 0 ? 'green' : ($value == 0 ? 'yellow' : 'pink');
-}
-
-function customRot13($input)
-{
-    $output = '';
-    $length = strlen($input);
-
-    for ($i = 0; $i < $length; $i++) {
-        $char = $input[$i];
-
-        if (ctype_alpha($char)) {
-            $is_upper = ctype_upper($char);
-            $range_start = $is_upper ? ord('A') : ord('a');
-            $range_end = $is_upper ? ord('Z') : ord('z');
-            $rotated = ord($char) + 13;
-
-            if ($rotated > $range_end) {
-                $rotated -= 26;
-            }
-
-            $output .= chr($rotated);
-        } elseif (ctype_digit($char)) {
-            $rotated = ord($char) + 5;
-
-            if ($rotated > ord('9')) {
-                $rotated -= 10;
-            }
-
-            $output .= chr($rotated);
-        } else {
-            $output .= $char; // Keep non-alphanumeric characters as-is.
-        }
-    }
-
-    return $output;
 }
 
 /**
@@ -92,33 +61,6 @@ function getUserAvatar()
 function userside()
 {
     return auser()->type == 'deepend' ? 'deep' : 'portal';
-}
-
-function getLastWord($string)
-{
-    $parts = explode('\\', $string);
-
-    return end($parts);
-}
-
-function parseRouteContent($code)
-{
-    $parsedRoutes = [];
-
-    // Use a regular expression to match 'route()' calls while ignoring 'userside()' calls
-    $pattern = "/route\([^)]+\)|userside\([^)]+\)/";
-
-    // Find all matches in the input code
-    preg_match_all($pattern, $code, $matches);
-
-    // Filter out 'userside()' calls and add 'route()' calls to the result
-    foreach ($matches[0] as $match) {
-        if (strpos($match, 'userside(') === false) {
-            $parsedRoutes[] = trim($match, " \t\n\r\0\x0B");
-        }
-    }
-
-    return $parsedRoutes;
 }
 
 /**
@@ -206,15 +148,6 @@ function extractFirstLetters($input)
 function extractFirstLetterFromString($string)
 {
     return preg_replace('/[^A-Za-z]+.*$/', '', $string);
-}
-
-/**
- * @param string $string
- * @return string
- */
-function snakeToWords($string)
-{
-    return ucwords(str_replace('_', ' ', $string));
 }
 
 /**
