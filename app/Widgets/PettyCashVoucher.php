@@ -11,19 +11,19 @@ class PettyCashVoucher extends AbstractBaseWidget
     public function run()
     {
         $totalCount = OutflowsPettyCashVoucher::organizationWide()->count();
-        $totalAmt = OutflowsPettyCashVoucher::organizationWide()->get()->sum('total_amt');
+        $totalAmt = OutflowsPettyCashVoucher::organizationWide()->sum('total_amt');
 
         $draftCount = OutflowsPettyCashVoucher::organizationWide()->whereStatus('draft')->count();
-        $draftAmt = OutflowsPettyCashVoucher::organizationWide()->whereStatus('draft')->get()->sum('total_amt');
+        $draftAmt = OutflowsPettyCashVoucher::organizationWide()->whereStatus('draft')->sum('total_amt');
 
         $submittedCount = OutflowsPettyCashVoucher::organizationWide()->whereStatus('submitted')->count();
-        $submittedAmt = OutflowsPettyCashVoucher::organizationWide()->whereStatus('submitted')->get()->sum('total_amt');
+        $submittedAmt = OutflowsPettyCashVoucher::organizationWide()->whereStatus('submitted')->sum('total_amt');
 
         $uploadedCount = OutflowsPettyCashVoucher::organizationWide()->whereStatus('uploaded')->count();
-        $uploadedAmt = OutflowsPettyCashVoucher::organizationWide()->whereStatus('uploaded')->get()->sum('total_amt');
+        $uploadedAmt = OutflowsPettyCashVoucher::organizationWide()->whereStatus('uploaded')->sum('total_amt');
 
         $approvedCount = OutflowsPettyCashVoucher::organizationWide()->whereStatus('approved')->count();
-        $approvedAmt = OutflowsPettyCashVoucher::organizationWide()->whereStatus('approved')->get()->sum('total_amt');
+        $approvedAmt = OutflowsPettyCashVoucher::organizationWide()->whereStatus('approved')->sum('total_amt');
 
         $this->setLayout([
             [

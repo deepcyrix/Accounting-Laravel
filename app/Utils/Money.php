@@ -17,8 +17,8 @@ class Money
         $this->amount = $amount;
 
         // Set currency based on organization if available
-        if ($organization && $organization->primaryCurrency && $organization->primaryCurrency->iso_code) {
-            $this->currency = $organization->primaryCurrency->iso_code;
+        if ($organization && $organization->getPrimaryCurrency() && $organization->getPrimaryCurrency()->iso_code) {
+            $this->currency = $organization->getPrimaryCurrency()->iso_code;
         }
 
         // Set currency based on parameter if not set by organization

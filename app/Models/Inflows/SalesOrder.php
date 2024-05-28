@@ -15,6 +15,7 @@ use App\Models\StatusFlag;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Kyslik\ColumnSortable\Sortable;
 
@@ -95,7 +96,7 @@ class SalesOrder extends Model
         return $this->hasOne(Invoice::class)->latest();
     }
 
-    public function statusFlags()
+    public function statusFlags() : MorphMany
     {
         return $this->morphMany(StatusFlag::class, 'flaggable');
     }

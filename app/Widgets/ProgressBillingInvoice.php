@@ -16,7 +16,7 @@ class ProgressBillingInvoice extends AbstractBaseWidget
         $this->model = new Invoice();
 
         $totalCount = Invoice::organizationWide()->whereCategory('progress-billing')->count();
-        $totalAmt = Invoice::organizationWide()->whereCategory('progress-billing')->get()->sum('total');
+        $totalAmt = Invoice::organizationWide()->whereCategory('progress-billing')->sum('total');
 
         $draftCount = $this->queryStatusCount('Draft');
         $draftAmt = $this->queryStatusAmt('Draft');
@@ -115,6 +115,6 @@ class ProgressBillingInvoice extends AbstractBaseWidget
                             ->whereColumn('flaggable_id', $this->model->getTable() . '.' . $this->model->getKeyName())
                             ->where('status_flags.flaggable_type', $this->model->getMorphClass());
                     });
-            })->get()->sum('total');
+            })->sum('total');
     }
 }

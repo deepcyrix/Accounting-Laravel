@@ -16,6 +16,7 @@ use App\Models\User;
 use App\Models\Vendor;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Kyslik\ColumnSortable\Sortable;
 
@@ -184,7 +185,7 @@ class PaymentRequest extends Model
         return $this->hasOne(PaymentBreakdown::class);
     }
 
-    public function statusFlags()
+    public function statusFlags() : MorphMany
     {
         return $this->morphMany(StatusFlag::class, 'flaggable');
     }

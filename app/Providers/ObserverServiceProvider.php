@@ -40,7 +40,7 @@ class ObserverServiceProvider extends ServiceProvider
 
     private static function registerInflowObserver()
     {
-        /** @var \Illuminate\Database\Eloquent\Model[] $MODELS */
+        /** @var \Illuminate\Database\Eloquent\Model[] $models */
         $models = [
             // SalesOrder::class,
             // Invoice::class,
@@ -56,7 +56,7 @@ class ObserverServiceProvider extends ServiceProvider
 
     private static function registerFundObserver()
     {
-        /** @var \Illuminate\Database\Eloquent\Model[] $MODELS */
+        /** @var \Illuminate\Database\Eloquent\Model[] $models */
         $models = [
             \App\Models\Funds\Custodian::class,
             \App\Models\Funds\FundAccount::class,
@@ -71,7 +71,7 @@ class ObserverServiceProvider extends ServiceProvider
 
     private static function registerBankingObserver()
     {
-        /** @var \Illuminate\Database\Eloquent\Model[] $MODELS */
+        /** @var \Illuminate\Database\Eloquent\Model[] $models */
         $models = [
             \App\Models\Banking\BankAccount::class,
             \App\Models\Banking\BankTransaction::class,
@@ -89,7 +89,7 @@ class ObserverServiceProvider extends ServiceProvider
     /////////////////////////////////////////////
     private static function notifPaymentReceived()
     {
-        /** @var \Illuminate\Database\Eloquent\Model[] $MODELS */
+        /** @var \Illuminate\Database\Eloquent\Model[] $models */
         $models = [
             Invoice::class,
             // ...... more models here

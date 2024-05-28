@@ -33,13 +33,11 @@ class Clock extends AbstractWidget
         $weekday = $weekMap[$dayOfTheWeek];
         $officialDate = Carbon::now()->format('d M');
 
-        $client = auser()->client;
 
         return view('widgets.clock', [
             'config' => $this->config,
             'weekday'=> $weekday,
             'officialDate'=>$officialDate,
-            'client'=>$client,
         ]);
     }
 }

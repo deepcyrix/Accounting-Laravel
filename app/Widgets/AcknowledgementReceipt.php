@@ -25,7 +25,7 @@ class AcknowledgementReceipt extends AbstractBaseWidget
         $this->model = new InflowsAcknowledgementReceipt();
 
         $totalCount = InflowsAcknowledgementReceipt::organizationWide()->count();
-        $totalAmt = InflowsAcknowledgementReceipt::organizationWide()->get()->sum('amount');
+        $totalAmt = InflowsAcknowledgementReceipt::organizationWide()->sum('amount');
 
         $draftCount = $this->queryStatusCount('Draft');
         $draftAmt = $this->queryStatusAmt('Draft');
@@ -106,6 +106,6 @@ class AcknowledgementReceipt extends AbstractBaseWidget
                             ->whereColumn('flaggable_id', $this->model->getTable() . '.' . $this->model->getKeyName())
                             ->where('status_flags.flaggable_type', $this->model->getMorphClass());
                     });
-            })->get()->sum('amount');
+            })->sum('amount');
     }
 }

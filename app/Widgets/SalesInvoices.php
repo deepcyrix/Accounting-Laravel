@@ -16,7 +16,7 @@ class SalesInvoices extends AbstractBaseWidget
         $this->model = new Invoice();
 
         $totalCount = Invoice::organizationWide()->whereCategory('sales')->count();
-        $totalAmt = Invoice::organizationWide()->whereCategory('sales')->get()->sum('total');
+        $totalAmt = Invoice::organizationWide()->whereCategory('sales')->sum('total');
 
         $draftCount = $this->queryStatusCount('Draft');
         $draftAmt = $this->queryStatusAmt('Draft');
@@ -115,6 +115,6 @@ class SalesInvoices extends AbstractBaseWidget
                             ->whereColumn('flaggable_id', $this->model->getTable() . '.' . $this->model->getKeyName())
                             ->where('status_flags.flaggable_type', $this->model->getMorphClass());
                     });
-            })->get()->sum('total');
+            })->sum('total');
     }
 }

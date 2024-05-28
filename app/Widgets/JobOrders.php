@@ -16,22 +16,22 @@ class JobOrders extends AbstractBaseWidget
         $this->model = new SalesOrder();
 
         $totalCount = SalesOrder::organizationWide()->whereCategory('service')->count();
-        $totalAmt = SalesOrder::organizationWide()->whereCategory('service')->get()->sum('amount');
+        $totalAmt = SalesOrder::organizationWide()->whereCategory('service')->sum('amount');
 
         $draftCount = $this->queryStatus('Draft')->count();
-        $draftAmt = $this->queryStatus('Draft')->get()->sum('amount');
+        $draftAmt = $this->queryStatus('Draft')->sum('amount');
 
         $sentCount = $this->queryStatus('Sent to client')->count();
-        $sentAmt = $this->queryStatus('Sent to client')->get()->sum('amount');
+        $sentAmt = $this->queryStatus('Sent to client')->sum('amount');
 
         $approveCount = $this->queryStatus('Approved by client')->count();
-        $approveAmt = $this->queryStatus('Approved by client')->get()->sum('amount');
+        $approveAmt = $this->queryStatus('Approved by client')->sum('amount');
 
         $withInvoiceCount = $this->queryStatus('With service invoice')->count();
-        $withInvoiceAmt = $this->queryStatus('With service invoice')->get()->sum('amount');
+        $withInvoiceAmt = $this->queryStatus('With service invoice')->sum('amount');
 
         $fulfilledCount = $this->queryStatus('Served')->count();
-        $fulfilledAmt = $this->queryStatus('Served')->get()->sum('amount');
+        $fulfilledAmt = $this->queryStatus('Served')->sum('amount');
 
         $this->setLayout([
             [

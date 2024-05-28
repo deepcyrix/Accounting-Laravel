@@ -20,19 +20,19 @@ class TelexVoucher extends AbstractBaseWidget
     public function run()
     {
         $totalCount = OutflowsTelexVoucher::organizationWide()->count();
-        $totalAmt = OutflowsTelexVoucher::organizationWide()->get()->sum('total_amt');
+        $totalAmt = OutflowsTelexVoucher::organizationWide()->sum('total_amt');
 
         $draftCount = OutflowsTelexVoucher::organizationWide()->whereStatus('draft')->count();
-        $draftAmt = OutflowsTelexVoucher::organizationWide()->whereStatus('draft')->get()->sum('total_amt');
+        $draftAmt = OutflowsTelexVoucher::organizationWide()->whereStatus('draft')->sum('total_amt');
 
         $submittedCount = OutflowsTelexVoucher::organizationWide()->whereStatus('submitted')->count();
-        $submittedAmt = OutflowsTelexVoucher::organizationWide()->whereStatus('submitted')->get()->sum('total_amt');
+        $submittedAmt = OutflowsTelexVoucher::organizationWide()->whereStatus('submitted')->sum('total_amt');
 
         $uploadedCount = OutflowsTelexVoucher::organizationWide()->whereStatus('uploaded')->count();
-        $uploadedAmt = OutflowsTelexVoucher::organizationWide()->whereStatus('uploaded')->get()->sum('total_amt');
+        $uploadedAmt = OutflowsTelexVoucher::organizationWide()->whereStatus('uploaded')->sum('total_amt');
 
         $approvedCount = OutflowsTelexVoucher::organizationWide()->whereStatus('approved')->count();
-        $approvedAmt = OutflowsTelexVoucher::organizationWide()->whereStatus('approved')->get()->sum('total_amt');
+        $approvedAmt = OutflowsTelexVoucher::organizationWide()->whereStatus('approved')->sum('total_amt');
 
         $this->setLayout([
             [

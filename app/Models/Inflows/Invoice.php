@@ -19,6 +19,7 @@ use App\Policies\SalesInvoicePolicy;
 use App\Policies\ServiceInvoicePolicy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Kyslik\ColumnSortable\Sortable;
 
@@ -193,7 +194,7 @@ class Invoice extends Model
         return $this->belongsTo(TaxCode::class);
     }
 
-    public function statusFlags()
+    public function statusFlags() : MorphMany
     {
         return $this->morphMany(StatusFlag::class, 'flaggable');
     }
@@ -230,11 +231,6 @@ class Invoice extends Model
     public function invoiceItems()
     {
         return $this->hasMany(InvoiceItem::class);
-    }
-
-    public function invoiceDocs()
-    {
-        return $this->hasMany(InvoiceDoc::class);
     }
 
     public function downpayments()
