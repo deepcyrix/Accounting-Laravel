@@ -2,6 +2,7 @@
 
 namespace App\Widgets;
 
+use App\Models\Organization;
 use Arrilot\Widgets\AbstractWidget;
 
 class UserWidget extends AbstractWidget

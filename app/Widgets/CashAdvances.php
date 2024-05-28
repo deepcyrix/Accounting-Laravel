@@ -20,31 +20,23 @@ class CashAdvances extends AbstractBaseWidget
     public function run()
     {
         $totalCount = CashAdvance::organizationWide()->count();
-        $totalAmt = CashAdvance::organizationWide()->get()->sum('budget_amt');
+        $totalAmt = CashAdvance::organizationWide()->sum('budget_amt');
 
         $draftCount = CashAdvance::organizationWide()->whereStatus('draft')->count();
-        $draftAmt = CashAdvance::organizationWide()->whereStatus('draft')->get()->sum('budget_amt');
+        $draftAmt = CashAdvance::organizationWide()->whereStatus('draft')->sum('budget_amt');
 
         $submittedCount = CashAdvance::organizationWide()->whereStatus('submitted')->count();
-        $submittedAmt = CashAdvance::organizationWide()->whereStatus('submitted')->get()->sum('budget_amt');
+        $submittedAmt = CashAdvance::organizationWide()->whereStatus('submitted')->sum('budget_amt');
 
         $uploadedCount = CashAdvance::organizationWide()->whereStatus('uploaded')->count();
-        $uploadedAmt = CashAdvance::organizationWide()->whereStatus('uploaded')->get()->sum('budget_amt');
+        $uploadedAmt = CashAdvance::organizationWide()->whereStatus('uploaded')->sum('budget_amt');
 
         $liquidatedCount = CashAdvance::organizationWide()->whereStatus('liquidated')->count();
-        $liquidatedAmt = CashAdvance::organizationWide()->whereStatus('liquidated')->get()->sum('budget_amt');
+        $liquidatedAmt = CashAdvance::organizationWide()->whereStatus('liquidated')->sum('budget_amt');
 
         $approvedCount = CashAdvance::organizationWide()->whereStatus('approved')->count();
-        $approvedAmt = CashAdvance::organizationWide()->whereStatus('approved')->get()->sum('budget_amt');
+        $approvedAmt = CashAdvance::organizationWide()->whereStatus('approved')->sum('budget_amt');
 
-        $uploadedxCount = CashAdvance::organizationWide()->with('attachments')->get()
-            ->loadMorphCount('mediable', [
-                CashAdvance::class => ['cash_advances'],
-            ])->count();
-        $uploadedxAmt = CashAdvance::organizationWide()->with('attachments')->get()
-            ->loadMorphCount('mediable', [
-                CashAdvance::class => ['cash_advances'],
-            ])->sum('budget_amt');
 
         $this->setLayout([
             [

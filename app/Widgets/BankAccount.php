@@ -13,22 +13,22 @@ class BankAccount extends AbstractBaseWidget
         $currencySymbol = $this->getCurrencySymbol();
 
         $totalCount = BankingBankAccount::organizationWide()->count();
-        $totalAmt = BankingBankAccount::organizationWide()->get()->sum(function ($bankAccount) {
+        $totalAmt = BankingBankAccount::organizationWide()->sum(function ($bankAccount) {
             return $bankAccount->latest_entry?->balance ?? 0;
         });
 
         $activeCount = BankingBankAccount::organizationWide()->active()->count();
-        $activeAmt = BankingBankAccount::organizationWide()->active()->get()->sum(function ($bankAccount) {
+        $activeAmt = BankingBankAccount::organizationWide()->active()->sum(function ($bankAccount) {
             return $bankAccount->latest_entry?->balance ?? 0;
         });
 
         $inactiveCount = BankingBankAccount::organizationWide()->inactive()->count();
-        $inactiveAmt = BankingBankAccount::organizationWide()->inactive()->get()->sum(function ($bankAccount) {
+        $inactiveAmt = BankingBankAccount::organizationWide()->inactive()->sum(function ($bankAccount) {
             return $bankAccount->latest_entry?->balance ?? 0;
         });
 
         $closedCount = BankingBankAccount::organizationWide()->closed()->count();
-        $closedAmt = BankingBankAccount::organizationWide()->closed()->get()->sum(function ($bankAccount) {
+        $closedAmt = BankingBankAccount::organizationWide()->closed()->sum(function ($bankAccount) {
             return $bankAccount->latest_entry?->balance ?? 0;
         });
 

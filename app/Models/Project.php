@@ -13,6 +13,7 @@ use App\Models\Scopes\OrganizationTrait;
 use App\Models\Scopes\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Kyslik\ColumnSortable\Sortable;
 
@@ -92,7 +93,7 @@ class Project extends Model
         return $this->hasOne(ProjectCollection::class);
     }
 
-    public function statusFlags()
+    public function statusFlags() : MorphMany
     {
         return $this->morphMany(StatusFlag::class, 'flaggable');
     }

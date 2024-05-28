@@ -15,7 +15,7 @@ class PaymentRequests extends AbstractBaseWidget
     {
         $this->model = new PaymentRequest();
         $totalCount = PaymentRequest::organizationWide()->count();
-        $totalAmt = PaymentRequest::organizationWide()->get()->sum('total_amt');
+        $totalAmt = PaymentRequest::organizationWide()->sum('total_amt');
 
         $draftCount = $this->queryStatusCount('Draft');
         $draftAmt = $this->queryStatusAmt('Draft');
@@ -129,6 +129,6 @@ class PaymentRequests extends AbstractBaseWidget
                             ->whereColumn('flaggable_id', $this->model->getTable() . '.' . $this->model->getKeyName())
                             ->where('status_flags.flaggable_type', $this->model->getMorphClass());
                     });
-            })->get()->sum('total_amt');
+            })->sum('total_amt');
     }
 }

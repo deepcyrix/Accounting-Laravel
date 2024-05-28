@@ -21,7 +21,7 @@ class ServiceInvoice extends AbstractBaseWidget
         $this->model = new Invoice();
 
         $totalCount = Invoice::organizationWide()->whereCategory('service')->count();
-        $totalAmt = Invoice::organizationWide()->whereCategory('service')->get()->sum('total');
+        $totalAmt = Invoice::organizationWide()->whereCategory('service')->sum('total');
 
         $draftCount = $this->queryStatusCount('Draft');
         $draftAmt = $this->queryStatusAmt('Draft');
@@ -120,6 +120,6 @@ class ServiceInvoice extends AbstractBaseWidget
                             ->whereColumn('flaggable_id', $this->model->getTable() . '.' . $this->model->getKeyName())
                             ->where('status_flags.flaggable_type', $this->model->getMorphClass());
                     });
-            })->get()->sum('total');
+            })->sum('total');
     }
 }

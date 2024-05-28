@@ -20,16 +20,16 @@ class OtherInflow extends AbstractBaseWidget
     public function run()
     {
         $totalCount = InflowsOtherInflow::organizationWide()->count();
-        $totalAmt = InflowsOtherInflow::organizationWide()->get()->sum('total_expected_amt');
+        $totalAmt = InflowsOtherInflow::organizationWide()->sum('total_expected_amt');
 
         $draftCount = InflowsOtherInflow::organizationWide()->whereStatus('draft')->count();
-        $draftAmt = InflowsOtherInflow::organizationWide()->whereStatus('draft')->get()->sum('total_expected_amt');
+        $draftAmt = InflowsOtherInflow::organizationWide()->whereStatus('draft')->sum('total_expected_amt');
 
         $activeCount = InflowsOtherInflow::organizationWide()->whereStatus('active')->count();
-        $activeAmt = InflowsOtherInflow::organizationWide()->whereStatus('active')->get()->sum('total_expected_amt');
+        $activeAmt = InflowsOtherInflow::organizationWide()->whereStatus('active')->sum('total_expected_amt');
 
         $recievedCount = InflowsOtherInflow::organizationWide()->whereStatus('received')->count();
-        $recievedAmt = InflowsOtherInflow::organizationWide()->whereStatus('received')->get()->sum('total_expected_amt');
+        $recievedAmt = InflowsOtherInflow::organizationWide()->whereStatus('received')->sum('total_expected_amt');
 
         $this->setLayout([
             [

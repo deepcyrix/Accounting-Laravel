@@ -25,8 +25,8 @@ class CashPositionWidgets extends AbstractWidget
         $balances = 0;
         $withoutConfirmed = 0;
         foreach ($bankAccounts as $bankAccount) {
-            $balances += $bankAccount?->latest_entry?->balance;
-            if ($bankAccount?->latest_entry?->status != 'confirmed') {
+            $balances += $bankAccount->latest_entry?->balance;
+            if ($bankAccount->latest_entry?->status != 'confirmed') {
                 $withoutConfirmed += 1;
             }
         }

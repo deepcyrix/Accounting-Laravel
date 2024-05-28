@@ -11,19 +11,19 @@ class CashVoucher extends AbstractBaseWidget
     public function run()
     {
         $totalCount = OutflowsCashVoucher::organizationWide()->count();
-        $totalAmt = OutflowsCashVoucher::organizationWide()->get()->sum('total_amt');
+        $totalAmt = OutflowsCashVoucher::organizationWide()->sum('total_amt');
 
         $draftCount = OutflowsCashVoucher::organizationWide()->whereStatus('draft')->count();
-        $draftAmt = OutflowsCashVoucher::organizationWide()->whereStatus('draft')->get()->sum('total_amt');
+        $draftAmt = OutflowsCashVoucher::organizationWide()->whereStatus('draft')->sum('total_amt');
 
         $submittedCount = OutflowsCashVoucher::organizationWide()->whereStatus('submitted')->count();
-        $submittedAmt = OutflowsCashVoucher::organizationWide()->whereStatus('submitted')->get()->sum('total_amt');
+        $submittedAmt = OutflowsCashVoucher::organizationWide()->whereStatus('submitted')->sum('total_amt');
 
         $uploadedCount = OutflowsCashVoucher::organizationWide()->whereStatus('uploaded')->count();
-        $uploadedAmt = OutflowsCashVoucher::organizationWide()->whereStatus('uploaded')->get()->sum('total_amt');
+        $uploadedAmt = OutflowsCashVoucher::organizationWide()->whereStatus('uploaded')->sum('total_amt');
 
         $approvedCount = OutflowsCashVoucher::organizationWide()->whereStatus('approved')->count();
-        $approvedAmt = OutflowsCashVoucher::organizationWide()->whereStatus('approved')->get()->sum('total_amt');
+        $approvedAmt = OutflowsCashVoucher::organizationWide()->whereStatus('approved')->sum('total_amt');
 
         $this->setLayout([
             [

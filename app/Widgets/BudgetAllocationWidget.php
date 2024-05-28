@@ -11,16 +11,16 @@ class BudgetAllocationWidget extends AbstractBaseWidget
     public function run()
     {
         $totalCount = BudgetAllocation::organizationWide()->count();
-        $totalAmt = BudgetAllocation::organizationWide()->get()->sum('total_amt');
+        $totalAmt = BudgetAllocation::organizationWide()->sum('total_amt');
 
         $draftCount = BudgetAllocation::organizationWide()->whereStatus('draft')->count();
-        $draftAmt = BudgetAllocation::organizationWide()->whereStatus('draft')->get()->sum('total_amt');
+        $draftAmt = BudgetAllocation::organizationWide()->whereStatus('draft')->sum('total_amt');
 
         $activeCount = BudgetAllocation::organizationWide()->whereStatus('active')->count();
-        $activeAmt = BudgetAllocation::organizationWide()->whereStatus('active')->get()->sum('total_amt');
+        $activeAmt = BudgetAllocation::organizationWide()->whereStatus('active')->sum('total_amt');
 
         $recievedCount = BudgetAllocation::organizationWide()->whereStatus('processed')->count();
-        $recievedAmt = BudgetAllocation::organizationWide()->whereStatus('processed')->get()->sum('total_amt');
+        $recievedAmt = BudgetAllocation::organizationWide()->whereStatus('processed')->sum('total_amt');
 
         $this->setLayout([
             [
