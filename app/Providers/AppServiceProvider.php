@@ -4,6 +4,8 @@ namespace App\Providers;
 
 use App\Actions\Compressor\Compressor;
 use App\Services\SettingsService;
+use App\Utils\FakerDictionary;
+use Faker\Generator;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\ServiceProvider;
 
@@ -17,6 +19,10 @@ class AppServiceProvider extends ServiceProvider
     public function register()
     {
         Paginator::useBootstrapFive();
+
+        if(! app()->isProduction()) {
+            app()->make(Generator::class)->addProvider(new FakerDictionary);
+        }
 
         $this->app->bind('compressor', function () {
             $config = config('compression');
@@ -44,6 +50,6 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot()
     {
-        //
+
     }
 }
