@@ -52,6 +52,7 @@
     "nunomaduro/collision": "^8.0",
     "pestphp/pest": "^2.34",
     "pestphp/pest-plugin-laravel": "^2.4",
+    "phpstan/phpstan": "^1.11",
     "spatie/laravel-ignition": "^2.4"
   },
   "autoload": {
