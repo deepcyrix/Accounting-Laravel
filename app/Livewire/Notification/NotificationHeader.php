@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Livewire;
+namespace App\Livewire\Notification;
 
 use Livewire\Component;
 
@@ -37,7 +37,7 @@ class NotificationHeader extends Component
 
     public function render()
     {
-        return view('livewire.notification-header', [
+        return view('livewire.notification.notification-header', [
             'activeTab' => $this->activeTab,
             'unread_notifications' => $this->unread_notifications
         ]);

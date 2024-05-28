@@ -26,13 +26,13 @@
         <div class="row d-flex justify-content-center mb-3">
           <div class="col-sm-12 col-md-10 col-lg-8">
             <div class="card mb-3">
-              @livewire('notification-header',['unread_notifications' => $unread_notifications])
+              @livewire('notification.notification-header',['unread_notifications' => $unread_notifications])
               <div class="tab-content">
                 <div class="tab-pane fade show active" id="all-notif-avatar1" role="tabpanel" aria-labelledby="all-notif-tab">
-                  @livewire('notification')
+                  @livewire('notification.notification')
                 </div>
                 <div class="tab-pane fade" id="unread-avatar1" role="tabpanel" aria-labelledby="unread-tab">
-                  @livewire('notification')
+                  @livewire('notification.notification')
                 </div>
               </div>
             </div>

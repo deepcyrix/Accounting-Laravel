@@ -1,0 +1,25 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Activity;
+use App\Models\Inflows\AcknowledgementReceipt;
+use App\Models\Inflows\Invoice;
+use App\Models\Inflows\OtherInflow;
+use App\Models\Inflows\SalesOrder;
+use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use Illuminate\Database\Seeder;
+
+class InflowSeeder extends Seeder
+{
+    /**
+     * Run the database seeds.
+     */
+    public function run(): void
+    {
+        SalesOrder::factory()->count(100)->create();
+        Invoice::factory()->count(100)->create();
+        AcknowledgementReceipt::factory()->count(100)->create();
+        OtherInflow::factory()->count(100)->create();
+    }
+}
