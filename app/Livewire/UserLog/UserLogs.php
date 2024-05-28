@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Livewire;
+namespace App\Livewire\UserLog;
 
 use App\Models\Activity;
 use App\Models\User;
@@ -8,7 +8,8 @@ use Livewire\Component;
 
 class UserLogs extends Component
 {
-    public $amount = 10; // initial number of data to load
+    public $page = 1;
+    public $perPage = 10;
 
     public function authorize($ability = null, $arguments = [])
     {
@@ -23,13 +24,9 @@ class UserLogs extends Component
             ->where('causer_type', User::class)
             ->where('causer_id', auser()->id)
             ->latest()
-            ->paginate($this->amount);
+            ->paginate($this->perPage, ['*'], null, $this->page);
 
-        return view('livewire.user-logs', compact('activities'));
+        return view('livewire.user-log.user-logs', compact('activities'));
     }
 
-    public function load()
-    {
-        $this->amount += 10; //another 10 data to load
-    }
 }

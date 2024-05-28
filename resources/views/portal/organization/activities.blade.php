@@ -34,7 +34,7 @@
           <div class="card-body">
             <h2 class="mt-1 mb-4">Activity Log</h2>
 						<div class="px-3 mb-3">
-							@livewire('organization-logs')
+							@livewire('organization-log.organization-logs')
 	          </div>
           </div>
         </div>

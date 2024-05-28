@@ -32,7 +32,7 @@
         <div class="card-body">
           <h2 class="mt-1 mb-4">Activity Logs</h2>
             <div class="d-flex py-1 align-items-center">
-              @livewire('user-logs')
+              @livewire('user-log.user-logs')
             </div>
         </div>
       </div>
