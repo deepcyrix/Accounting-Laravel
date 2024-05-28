@@ -87,10 +87,11 @@
 
   <div class="btn-list justify-content-center mb-3">
     @if($activities->hasMorePages())
-      <button wire:click="load" class="btn btn-outline-primary px-4">
+      {{-- <button wire:click="load" class="btn btn-outline-primary px-4">
         <span wire:loading.remove>See More</span>
         <span wire:loading>Loading...</span>
-      </button>
+      </button> --}}
+      @livewire('user-log.load-button', ['page' => $page, 'perPage' => $perPage])
     @endif
   </div>
 </div>
