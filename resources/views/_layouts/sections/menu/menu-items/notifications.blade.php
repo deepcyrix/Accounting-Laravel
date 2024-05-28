@@ -29,17 +29,17 @@
   }
 </style>
 <div id="notif-main-dropdown" class="card">
-  @livewire('notification-header',['unread_notifications' => $unread_notifications])
+  @livewire('notification.notification-header',['unread_notifications' => $unread_notifications])
   <div id="notif-list" class="list-group list-group-flush list-group-hoverable card-body-scrollable">
     <div class="tab-content">
       <div class="tab-pane fade show active" id="all-notif-avatar1" role="tabpanel" aria-labelledby="all-notif-tab">
         <div id="notif-list" class="list-group list-group-flush list-group-hoverable card-body-scrollable">
-          @livewire('notification')
+          @livewire('notification.notification')
         </div>
       </div>
       <div class="tab-pane fade" id="unread-avatar1" role="tabpanel" aria-labelledby="unread-tab">
         <div id="notif-list" class="list-group list-group-flush list-group-hoverable card-body-scrollable">
-          @livewire('notification')
+          @livewire('notification.notification')
         </div>
       </div>
     </div>

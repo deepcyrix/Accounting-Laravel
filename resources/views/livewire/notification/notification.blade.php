@@ -117,11 +117,12 @@
       @endforelse
       </div>
       @if ($hasMore)
-        <div class="mt-2">
-          <a class="text-center cursor-pointer" wire:click="load()">
+        {{-- <div class="mt-2">
+          <a class="text-center cursor-pointer" wire:click="reload()">
             <p>See More</p>
           </a>
-        </div>
+        </div> --}}
+        @livewire('notification.load-button', ['page' => $page, 'perPage' => $perPage, 'type' => $type])
       @endif
     </div>
 
