@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Livewire;
+namespace App\Livewire\OrganizationLog;
 
 use App\Models\Activity;
 use Livewire\Component;
@@ -30,7 +30,7 @@ class OrganizationLogs extends Component
             // ->paginate($this->perPage);
             ->paginate($this->perPage, ['*'], null, $this->page);
 
-        return view('livewire.organization-logs', [
+        return view('livewire.organization-log.organization-logs', [
             'activities' => $activities,
         ]);
     }

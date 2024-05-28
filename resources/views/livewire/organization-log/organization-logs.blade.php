@@ -91,6 +91,6 @@
               <span wire:loading>Loading...</span>
           </button>
       </div> --}}
-    @livewire('load-button', ['page' => $page, 'perPage' => $perPage])
+    @livewire('organization-log.load-button', ['page' => $page, 'perPage' => $perPage])
   @endif
 </div>

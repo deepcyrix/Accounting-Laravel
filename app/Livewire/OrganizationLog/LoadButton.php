@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Livewire;
+namespace App\Livewire\OrganizationLog;
 
 use App\Models\Activity;
 use Livewire\Component;
@@ -35,11 +35,11 @@ class LoadButton extends Component
                 // ->paginate($this->perPage);
                 ->paginate($this->perPage, ['*'], null, $this->page);
 
-            return view('livewire.organization-logs', [
+            return view('livewire.organization-log.organization-logs', [
                 'activities' => $activities,
             ]);
         } else {
-            return view('livewire.load-button');
+            return view('livewire.organization-log.load-button');
         }
     }
 }
