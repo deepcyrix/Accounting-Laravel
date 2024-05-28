@@ -20,13 +20,13 @@ class FundAccount extends AbstractBaseWidget
     public function run()
     {
         $totalCount = FundsFundAccount::organizationWide()->count();
-        $totalAmt = FundsFundAccount::organizationWide()->sum(fn ($fund) => $fund->latest_entry?->balance);
+        $totalAmt = FundsFundAccount::organizationWide()->get()->sum(fn ($fund) => $fund->latest_entry?->balance);
 
         $pettyCount = FundsFundAccount::organizationWide()->whereCategory('petty-cash')->count();
-        $pettyAmt = FundsFundAccount::organizationWide()->whereCategory('petty-cash')->sum(fn ($fund) => $fund->latest_entry?->balance);
+        $pettyAmt = FundsFundAccount::organizationWide()->whereCategory('petty-cash')->get()->sum(fn ($fund) => $fund->latest_entry?->balance);
 
         $revolvingCount = FundsFundAccount::organizationWide()->whereCategory('revolving')->count();
-        $revolvingAmt = FundsFundAccount::organizationWide()->whereCategory('revolving')->sum(fn ($fund) => $fund->latest_entry?->balance);
+        $revolvingAmt = FundsFundAccount::organizationWide()->whereCategory('revolving')->get()->sum(fn ($fund) => $fund->latest_entry?->balance);
 
         $this->setLayout([
             [

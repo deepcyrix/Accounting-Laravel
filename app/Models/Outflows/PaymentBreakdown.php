@@ -5,6 +5,7 @@ namespace App\Models\Outflows;
 use App\Models\Money;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class PaymentBreakdown extends Model
 {
@@ -40,7 +41,7 @@ class PaymentBreakdown extends Model
         return $query->selectRaw("SUM(CASE WHEN input_tax_type = '$taxType' THEN input_tax ELSE 0 END) as sum_$taxType");
     }
 
-    public function paymentRequest()
+    public function paymentRequest() : BelongsTo
     {
         return $this->belongsTo(PaymentRequest::class);
     }

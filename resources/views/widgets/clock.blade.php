@@ -1,7 +1,7 @@
 
   <div class="d-flex justify-content-between">
   <div>
-      <h1 class="greeting mb-0">{{ auser()->client->name }}</h1>
+      {{-- <h1 class="greeting mb-0">{{ auser()->client->name }}</h1> --}}
       <span class="date">{{ $officialDate }},</span> <span class="day">{{$weekday}}</span>
   </div>
     <div class="time">
