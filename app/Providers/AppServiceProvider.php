@@ -22,6 +22,8 @@ class AppServiceProvider extends ServiceProvider
 
         if(! app()->isProduction()) {
             app()->make(Generator::class)->addProvider(new FakerDictionary);
+            // Uncomment the line below if you want to use the dictionary in your faker() helper
+            // fake()->addProvider(new FakerDictionary);
         }
 
         $this->app->bind('compressor', function () {
