@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+ <head>
+  <meta charset="UTF-8">
+  <title>Dashboard for /Users/shepherdscribe/Codelab/Nexus/solarflow/app/Models/Inflows</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="../../_css/bootstrap.min.css?v=9.2.26" rel="stylesheet" type="text/css">
+  <link href="../../_css/nv.d3.min.css?v=9.2.26" rel="stylesheet" type="text/css">
+  <link href="../../_css/style.css?v=9.2.26" rel="stylesheet" type="text/css">
+  <link href="../../_css/custom.css" rel="stylesheet" type="text/css">
+ </head>
+ <body>
+  <header>
+   <div class="container-fluid">
+    <div class="row">
+     <div class="col-md-12">
+      <nav aria-label="breadcrumb">
+       <ol class="breadcrumb">
+         <li class="breadcrumb-item"><a href="../../index.html">/Users/shepherdscribe/Codelab/Nexus/solarflow/app</a></li>
+         <li class="breadcrumb-item"><a href="../index.html">Models</a></li>
+         <li class="breadcrumb-item"><a href="index.html">Inflows</a></li>
+         <li class="breadcrumb-item active">(Dashboard)</li>
+
+       </ol>
+      </nav>
+     </div>
+    </div>
+   </div>
+  </header>
+  <div class="container-fluid">
+   <div class="row">
+    <div class="col-md-12">
+     <h2>Classes</h2>
+    </div>
+   </div>
+   <div class="row">
+    <div class="col-md-6">
+     <h3>Coverage Distribution</h3>
+     <div id="classCoverageDistribution" style="height: 300px;">
+       <svg></svg>
+     </div>
+    </div>
+    <div class="col-md-6">
+     <h3>Complexity</h3>
+     <div id="classComplexity" style="height: 300px;">
+       <svg></svg>
+     </div>
+    </div>
+   </div>
+   <div class="row">
+    <div class="col-md-6">
+     <h3>Insufficient Coverage</h3>
+     <div class="scrollbox">
+      <table class="table">
+       <thead>
+        <tr>
+         <th>Class</th>
+         <th class="text-right">Coverage</th>
+        </tr>
+       </thead>
+       <tbody>
+       <tr><td><a href="CollectionHistory.php.html#9">App\Models\Inflows\CollectionHistory</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Downpayment.php.html#8">App\Models\Inflows\Downpayment</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="InvoiceItem.php.html#10">App\Models\Inflows\InvoiceItem</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="InvoicePeriod.php.html#9">App\Models\Inflows\InvoicePeriod</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="ItemBreakdown.php.html#9">App\Models\Inflows\ItemBreakdown</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="OrderItemBreakdown.php.html#9">App\Models\Inflows\OrderItemBreakdown</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="OtherInflowItem.php.html#10">App\Models\Inflows\OtherInflowItem</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="SalesOrder.php.html#19">App\Models\Inflows\SalesOrder</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="SalesOrderItem.php.html#10">App\Models\Inflows\SalesOrderItem</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="AcknowledgementReceipt.php.html#16">App\Models\Inflows\AcknowledgementReceipt</a></td><td class="text-right">21%</td></tr>
+       <tr><td><a href="OtherInflow.php.html#17">App\Models\Inflows\OtherInflow</a></td><td class="text-right">30%</td></tr>
+       <tr><td><a href="Invoice.php.html#20">App\Models\Inflows\Invoice</a></td><td class="text-right">50%</td></tr>
+
+       </tbody>
+      </table>
+     </div>
+    </div>
+    <div class="col-md-6">
+     <h3>Project Risks</h3>
+     <div class="scrollbox">
+      <table class="table">
+       <thead>
+        <tr>
+         <th>Class</th>
+         <th class="text-right"><abbr title="Change Risk Anti-Patterns (CRAP) Index">CRAP</abbr></th>
+        </tr>
+       </thead>
+       <tbody>
+       <tr><td><a href="SalesOrder.php.html#19">App\Models\Inflows\SalesOrder</a></td><td class="text-right">462</td></tr>
+       <tr><td><a href="Invoice.php.html#20">App\Models\Inflows\Invoice</a></td><td class="text-right">134</td></tr>
+       <tr><td><a href="OtherInflow.php.html#17">App\Models\Inflows\OtherInflow</a></td><td class="text-right">116</td></tr>
+       <tr><td><a href="AcknowledgementReceipt.php.html#16">App\Models\Inflows\AcknowledgementReceipt</a></td><td class="text-right">69</td></tr>
+
+       </tbody>
+      </table>
+     </div>
+    </div>
+   </div>
+   <div class="row">
+    <div class="col-md-12">
+     <h2>Methods</h2>
+    </div>
+   </div>
+   <div class="row">
+    <div class="col-md-6">
+     <h3>Coverage Distribution</h3>
+     <div id="methodCoverageDistribution" style="height: 300px;">
+       <svg></svg>
+     </div>
+    </div>
+    <div class="col-md-6">
+     <h3>Complexity</h3>
+     <div id="methodComplexity" style="height: 300px;">
+       <svg></svg>
+     </div>
+    </div>
+   </div>
+   <div class="row">
+    <div class="col-md-6">
+     <h3>Insufficient Coverage</h3>
+     <div class="scrollbox">
+      <table class="table">
+       <thead>
+        <tr>
+         <th>Method</th>
+         <th class="text-right">Coverage</th>
+        </tr>
+       </thead>
+       <tbody>
+       <tr><td><a href="AcknowledgementReceipt.php.html#70"><abbr title="App\Models\Inflows\AcknowledgementReceipt::organization">organization</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="AcknowledgementReceipt.php.html#75"><abbr title="App\Models\Inflows\AcknowledgementReceipt::bank">bank</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="AcknowledgementReceipt.php.html#80"><abbr title="App\Models\Inflows\AcknowledgementReceipt::scopeOrganizationWide">scopeOrganizationWide</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="AcknowledgementReceipt.php.html#85"><abbr title="App\Models\Inflows\AcknowledgementReceipt::signatories">signatories</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="AcknowledgementReceipt.php.html#90"><abbr title="App\Models\Inflows\AcknowledgementReceipt::attachments">attachments</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="AcknowledgementReceipt.php.html#95"><abbr title="App\Models\Inflows\AcknowledgementReceipt::hasFormFile">hasFormFile</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="AcknowledgementReceipt.php.html#100"><abbr title="App\Models\Inflows\AcknowledgementReceipt::getFfUuidAttribute">getFfUuidAttribute</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="AcknowledgementReceipt.php.html#105"><abbr title="App\Models\Inflows\AcknowledgementReceipt::creator">creator</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="AcknowledgementReceipt.php.html#111"><abbr title="App\Models\Inflows\AcknowledgementReceipt::uploaded">uploaded</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="CollectionHistory.php.html#17"><abbr title="App\Models\Inflows\CollectionHistory::invoice">invoice</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="CollectionHistory.php.html#22"><abbr title="App\Models\Inflows\CollectionHistory::attachments">attachments</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Downpayment.php.html#14"><abbr title="App\Models\Inflows\Downpayment::invoice">invoice</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Invoice.php.html#95"><abbr title="App\Models\Inflows\Invoice::hasFormFile">hasFormFile</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Invoice.php.html#100"><abbr title="App\Models\Inflows\Invoice::getFfUuidAttribute">getFfUuidAttribute</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Invoice.php.html#105"><abbr title="App\Models\Inflows\Invoice::hasEwtFile">hasEwtFile</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Invoice.php.html#110"><abbr title="App\Models\Inflows\Invoice::getEwtUuidAttribute">getEwtUuidAttribute</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Invoice.php.html#120"><abbr title="App\Models\Inflows\Invoice::signatories">signatories</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Invoice.php.html#125"><abbr title="App\Models\Inflows\Invoice::salesOrder">salesOrder</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Invoice.php.html#130"><abbr title="App\Models\Inflows\Invoice::TaxCode">TaxCode</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Invoice.php.html#150"><abbr title="App\Models\Inflows\Invoice::histories">histories</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Invoice.php.html#160"><abbr title="App\Models\Inflows\Invoice::invoiceDocs">invoiceDocs</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Invoice.php.html#165"><abbr title="App\Models\Inflows\Invoice::downpayments">downpayments</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Invoice.php.html#170"><abbr title="App\Models\Inflows\Invoice::project">project</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Invoice.php.html#185"><abbr title="App\Models\Inflows\Invoice::scopeCategoryWide">scopeCategoryWide</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Invoice.php.html#190"><abbr title="App\Models\Inflows\Invoice::scopeRangeWide">scopeRangeWide</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Invoice.php.html#195"><abbr title="App\Models\Inflows\Invoice::creator">creator</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Invoice.php.html#201"><abbr title="App\Models\Inflows\Invoice::uploaded">uploaded</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Invoice.php.html#206"><abbr title="App\Models\Inflows\Invoice::submitted">submitted</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Invoice.php.html#212"><abbr title="App\Models\Inflows\Invoice::getTableName">getTableName</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="InvoiceItem.php.html#33"><abbr title="App\Models\Inflows\InvoiceItem::invoice">invoice</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="InvoiceItem.php.html#38"><abbr title="App\Models\Inflows\InvoiceItem::invoicePeriod">invoicePeriod</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="InvoiceItem.php.html#43"><abbr title="App\Models\Inflows\InvoiceItem::itemBreakdowns">itemBreakdowns</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="InvoicePeriod.php.html#20"><abbr title="App\Models\Inflows\InvoicePeriod::invoiceItems">invoiceItems</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="ItemBreakdown.php.html#18"><abbr title="App\Models\Inflows\ItemBreakdown::invoiceItem">invoiceItem</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="OrderItemBreakdown.php.html#18"><abbr title="App\Models\Inflows\OrderItemBreakdown::salesOrderItem">salesOrderItem</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="OtherInflow.php.html#70"><abbr title="App\Models\Inflows\OtherInflow::getFormattedExpDateAttribute">getFormattedExpDateAttribute</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="OtherInflow.php.html#75"><abbr title="App\Models\Inflows\OtherInflow::getFormattedRngDateAttribute">getFormattedRngDateAttribute</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="OtherInflow.php.html#80"><abbr title="App\Models\Inflows\OtherInflow::getFormattedRecDateAttribute">getFormattedRecDateAttribute</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="OtherInflow.php.html#85"><abbr title="App\Models\Inflows\OtherInflow::hasFormFile">hasFormFile</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="OtherInflow.php.html#90"><abbr title="App\Models\Inflows\OtherInflow::getFfUuidAttribute">getFfUuidAttribute</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="OtherInflow.php.html#95"><abbr title="App\Models\Inflows\OtherInflow::items">items</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="OtherInflow.php.html#100"><abbr title="App\Models\Inflows\OtherInflow::creator">creator</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="OtherInflow.php.html#105"><abbr title="App\Models\Inflows\OtherInflow::attachments">attachments</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="OtherInflow.php.html#110"><abbr title="App\Models\Inflows\OtherInflow::project">project</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="OtherInflow.php.html#115"><abbr title="App\Models\Inflows\OtherInflow::customer">customer</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="OtherInflow.php.html#125"><abbr title="App\Models\Inflows\OtherInflow::organization">organization</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="OtherInflow.php.html#130"><abbr title="App\Models\Inflows\OtherInflow::signatories">signatories</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="OtherInflow.php.html#136"><abbr title="App\Models\Inflows\OtherInflow::uploaded">uploaded</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="OtherInflow.php.html#141"><abbr title="App\Models\Inflows\OtherInflow::submitted">submitted</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="OtherInflowItem.php.html#27"><abbr title="App\Models\Inflows\OtherInflowItem::inflow">inflow</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="OtherInflowItem.php.html#32"><abbr title="App\Models\Inflows\OtherInflowItem::organization">organization</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="OtherInflowItem.php.html#37"><abbr title="App\Models\Inflows\OtherInflowItem::scopeOrganizationWide">scopeOrganizationWide</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="OtherInflowItem.php.html#42"><abbr title="App\Models\Inflows\OtherInflowItem::boot">boot</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="SalesOrder.php.html#62"><abbr title="App\Models\Inflows\SalesOrder::hasFormFile">hasFormFile</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="SalesOrder.php.html#67"><abbr title="App\Models\Inflows\SalesOrder::getFfUuidAttribute">getFfUuidAttribute</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="SalesOrder.php.html#72"><abbr title="App\Models\Inflows\SalesOrder::scopeOrganizationWide">scopeOrganizationWide</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="SalesOrder.php.html#77"><abbr title="App\Models\Inflows\SalesOrder::scopeCategoryWide">scopeCategoryWide</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="SalesOrder.php.html#82"><abbr title="App\Models\Inflows\SalesOrder::invoice">invoice</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="SalesOrder.php.html#87"><abbr title="App\Models\Inflows\SalesOrder::statusFlags">statusFlags</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="SalesOrder.php.html#92"><abbr title="App\Models\Inflows\SalesOrder::currentStatus">currentStatus</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="SalesOrder.php.html#97"><abbr title="App\Models\Inflows\SalesOrder::salesOrderItems">salesOrderItems</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="SalesOrder.php.html#102"><abbr title="App\Models\Inflows\SalesOrder::customer">customer</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="SalesOrder.php.html#107"><abbr title="App\Models\Inflows\SalesOrder::attachments">attachments</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="SalesOrder.php.html#112"><abbr title="App\Models\Inflows\SalesOrder::project">project</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="SalesOrder.php.html#117"><abbr title="App\Models\Inflows\SalesOrder::organization">organization</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="SalesOrder.php.html#122"><abbr title="App\Models\Inflows\SalesOrder::signatories">signatories</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="SalesOrder.php.html#127"><abbr title="App\Models\Inflows\SalesOrder::creator">creator</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="SalesOrder.php.html#132"><abbr title="App\Models\Inflows\SalesOrder::getTableName">getTableName</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="SalesOrder.php.html#157"><abbr title="App\Models\Inflows\SalesOrder::submitted">submitted</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="SalesOrder.php.html#163"><abbr title="App\Models\Inflows\SalesOrder::boot">boot</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="SalesOrderItem.php.html#30"><abbr title="App\Models\Inflows\SalesOrderItem::salesOrder">salesOrder</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="SalesOrderItem.php.html#35"><abbr title="App\Models\Inflows\SalesOrderItem::itemBreakdowns">itemBreakdowns</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="AcknowledgementReceipt.php.html#117"><abbr title="App\Models\Inflows\AcknowledgementReceipt::boot">boot</abbr></a></td><td class="text-right">60%</td></tr>
+       <tr><td><a href="Invoice.php.html#217"><abbr title="App\Models\Inflows\Invoice::boot">boot</abbr></a></td><td class="text-right">81%</td></tr>
+
+       </tbody>
+      </table>
+     </div>
+    </div>
+    <div class="col-md-6">
+     <h3>Project Risks</h3>
+     <div class="scrollbox">
+      <table class="table">
+       <thead>
+        <tr>
+         <th>Method</th>
+         <th class="text-right"><abbr title="Change Risk Anti-Patterns (CRAP) Index">CRAP</abbr></th>
+        </tr>
+       </thead>
+       <tbody>
+       <tr><td><a href="SalesOrder.php.html#163"><abbr title="App\Models\Inflows\SalesOrder::boot">boot</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="AcknowledgementReceipt.php.html#95"><abbr title="App\Models\Inflows\AcknowledgementReceipt::hasFormFile">hasFormFile</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="Invoice.php.html#95"><abbr title="App\Models\Inflows\Invoice::hasFormFile">hasFormFile</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="Invoice.php.html#105"><abbr title="App\Models\Inflows\Invoice::hasEwtFile">hasEwtFile</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="OtherInflow.php.html#85"><abbr title="App\Models\Inflows\OtherInflow::hasFormFile">hasFormFile</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="SalesOrder.php.html#62"><abbr title="App\Models\Inflows\SalesOrder::hasFormFile">hasFormFile</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="SalesOrder.php.html#132"><abbr title="App\Models\Inflows\SalesOrder::getTableName">getTableName</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="Invoice.php.html#217"><abbr title="App\Models\Inflows\Invoice::boot">boot</abbr></a></td><td class="text-right">3</td></tr>
+
+       </tbody>
+      </table>
+     </div>
+    </div>
+   </div>
+   <footer>
+    <hr/>
+    <p>
+     <small>Generated by <a href="https://github.com/sebastianbergmann/php-code-coverage" target="_top">php-code-coverage 9.2.26</a> using <a href="https://secure.php.net/" target="_top">PHP 8.1.23</a> at Mon Sep 11 7:32:18 PST 2023.</small>
+    </p>
+   </footer>
+  </div>
+  <script src="../../_js/jquery.min.js?v=9.2.26" type="text/javascript"></script>
+  <script src="../../_js/d3.min.js?v=9.2.26" type="text/javascript"></script>
+  <script src="../../_js/nv.d3.min.js?v=9.2.26" type="text/javascript"></script>
+  <script type="text/javascript">
+$(document).ready(function() {
+  nv.addGraph(function() {
+    var chart = nv.models.multiBarChart();
+    chart.tooltips(false)
+      .showControls(false)
+      .showLegend(false)
+      .reduceXTicks(false)
+      .staggerLabels(true)
+      .yAxis.tickFormat(d3.format('d'));
+
+    d3.select('#classCoverageDistribution svg')
+      .datum(getCoverageDistributionData([9,0,0,1,1,0,1,0,0,0,0,0], "Class Coverage"))
+      .transition().duration(500).call(chart);
+
+    nv.utils.windowResize(chart.update);
+
+    return chart;
+  });
+
+  nv.addGraph(function() {
+    var chart = nv.models.multiBarChart();
+    chart.tooltips(false)
+      .showControls(false)
+      .showLegend(false)
+      .reduceXTicks(false)
+      .staggerLabels(true)
+      .yAxis.tickFormat(d3.format('d'));
+
+    d3.select('#methodCoverageDistribution svg')
+      .datum(getCoverageDistributionData([72,0,0,0,0,0,0,1,0,1,0,9], "Method Coverage"))
+      .transition().duration(500).call(chart);
+
+    nv.utils.windowResize(chart.update);
+
+    return chart;
+  });
+
+  function getCoverageDistributionData(data, label) {
+    var labels = [
+      '0%',
+      '0-10%',
+      '10-20%',
+      '20-30%',
+      '30-40%',
+      '40-50%',
+      '50-60%',
+      '60-70%',
+      '70-80%',
+      '80-90%',
+      '90-100%',
+      '100%'
+    ];
+    var values = [];
+    $.each(labels, function(key) {
+      values.push({x: labels[key], y: data[key]});
+    });
+
+    return [
+      {
+        key: label,
+        values: values,
+        color: "#4572A7"
+      }
+    ];
+  }
+  nv.addGraph(function() {
+    var chart = nv.models.scatterChart()
+      .showDistX(true)
+      .showDistY(true)
+      .showLegend(false)
+      .forceX([0, 100]);
+    chart.tooltipContent(function(graph) {
+      return '<p>' + graph.point.class + '</p>';
+    });
+
+    chart.xAxis.axisLabel('Code Coverage (in percent)');
+    chart.yAxis.axisLabel('Cyclomatic Complexity');
+
+    d3.select('#classComplexity svg')
+      .datum(getComplexityData([[21.428571428571427,11,"<a href=\"AcknowledgementReceipt.php.html#16\">App\\Models\\Inflows\\AcknowledgementReceipt<\/a>"],[0,2,"<a href=\"CollectionHistory.php.html#9\">App\\Models\\Inflows\\CollectionHistory<\/a>"],[0,1,"<a href=\"Downpayment.php.html#8\">App\\Models\\Inflows\\Downpayment<\/a>"],[50,29,"<a href=\"Invoice.php.html#20\">App\\Models\\Inflows\\Invoice<\/a>"],[0,3,"<a href=\"InvoiceItem.php.html#10\">App\\Models\\Inflows\\InvoiceItem<\/a>"],[0,1,"<a href=\"InvoicePeriod.php.html#9\">App\\Models\\Inflows\\InvoicePeriod<\/a>"],[0,1,"<a href=\"ItemBreakdown.php.html#9\">App\\Models\\Inflows\\ItemBreakdown<\/a>"],[0,1,"<a href=\"OrderItemBreakdown.php.html#9\">App\\Models\\Inflows\\OrderItemBreakdown<\/a>"],[30,17,"<a href=\"OtherInflow.php.html#17\">App\\Models\\Inflows\\OtherInflow<\/a>"],[0,4,"<a href=\"OtherInflowItem.php.html#10\">App\\Models\\Inflows\\OtherInflowItem<\/a>"],[0,21,"<a href=\"SalesOrder.php.html#19\">App\\Models\\Inflows\\SalesOrder<\/a>"],[0,2,"<a href=\"SalesOrderItem.php.html#10\">App\\Models\\Inflows\\SalesOrderItem<\/a>"]], 'Class Complexity'))
+      .transition()
+      .duration(500)
+      .call(chart);
+
+    nv.utils.windowResize(chart.update);
+
+    return chart;
+  });
+
+  nv.addGraph(function() {
+    var chart = nv.models.scatterChart()
+      .showDistX(true)
+      .showDistY(true)
+      .showLegend(false)
+      .forceX([0, 100]);
+    chart.tooltipContent(function(graph) {
+      return '<p>' + graph.point.class + '</p>';
+    });
+
+    chart.xAxis.axisLabel('Code Coverage (in percent)');
+    chart.yAxis.axisLabel('Method Complexity');
+
+    d3.select('#methodComplexity svg')
+      .datum(getComplexityData([[0,1,"<a href=\"AcknowledgementReceipt.php.html#70\">App\\Models\\Inflows\\AcknowledgementReceipt::organization<\/a>"],[0,1,"<a href=\"AcknowledgementReceipt.php.html#75\">App\\Models\\Inflows\\AcknowledgementReceipt::bank<\/a>"],[0,1,"<a href=\"AcknowledgementReceipt.php.html#80\">App\\Models\\Inflows\\AcknowledgementReceipt::scopeOrganizationWide<\/a>"],[0,1,"<a href=\"AcknowledgementReceipt.php.html#85\">App\\Models\\Inflows\\AcknowledgementReceipt::signatories<\/a>"],[0,1,"<a href=\"AcknowledgementReceipt.php.html#90\">App\\Models\\Inflows\\AcknowledgementReceipt::attachments<\/a>"],[0,2,"<a href=\"AcknowledgementReceipt.php.html#95\">App\\Models\\Inflows\\AcknowledgementReceipt::hasFormFile<\/a>"],[0,1,"<a href=\"AcknowledgementReceipt.php.html#100\">App\\Models\\Inflows\\AcknowledgementReceipt::getFfUuidAttribute<\/a>"],[0,1,"<a href=\"AcknowledgementReceipt.php.html#105\">App\\Models\\Inflows\\AcknowledgementReceipt::creator<\/a>"],[0,1,"<a href=\"AcknowledgementReceipt.php.html#111\">App\\Models\\Inflows\\AcknowledgementReceipt::uploaded<\/a>"],[60,1,"<a href=\"AcknowledgementReceipt.php.html#117\">App\\Models\\Inflows\\AcknowledgementReceipt::boot<\/a>"],[0,1,"<a href=\"CollectionHistory.php.html#17\">App\\Models\\Inflows\\CollectionHistory::invoice<\/a>"],[0,1,"<a href=\"CollectionHistory.php.html#22\">App\\Models\\Inflows\\CollectionHistory::attachments<\/a>"],[0,1,"<a href=\"Downpayment.php.html#14\">App\\Models\\Inflows\\Downpayment::invoice<\/a>"],[0,2,"<a href=\"Invoice.php.html#95\">App\\Models\\Inflows\\Invoice::hasFormFile<\/a>"],[0,1,"<a href=\"Invoice.php.html#100\">App\\Models\\Inflows\\Invoice::getFfUuidAttribute<\/a>"],[0,2,"<a href=\"Invoice.php.html#105\">App\\Models\\Inflows\\Invoice::hasEwtFile<\/a>"],[0,1,"<a href=\"Invoice.php.html#110\">App\\Models\\Inflows\\Invoice::getEwtUuidAttribute<\/a>"],[100,1,"<a href=\"Invoice.php.html#115\">App\\Models\\Inflows\\Invoice::organization<\/a>"],[0,1,"<a href=\"Invoice.php.html#120\">App\\Models\\Inflows\\Invoice::signatories<\/a>"],[0,1,"<a href=\"Invoice.php.html#125\">App\\Models\\Inflows\\Invoice::salesOrder<\/a>"],[0,1,"<a href=\"Invoice.php.html#130\">App\\Models\\Inflows\\Invoice::TaxCode<\/a>"],[100,1,"<a href=\"Invoice.php.html#135\">App\\Models\\Inflows\\Invoice::statusFlags<\/a>"],[100,1,"<a href=\"Invoice.php.html#140\">App\\Models\\Inflows\\Invoice::currentStatus<\/a>"],[100,1,"<a href=\"Invoice.php.html#145\">App\\Models\\Inflows\\Invoice::customer<\/a>"],[0,1,"<a href=\"Invoice.php.html#150\">App\\Models\\Inflows\\Invoice::histories<\/a>"],[100,1,"<a href=\"Invoice.php.html#155\">App\\Models\\Inflows\\Invoice::invoiceItems<\/a>"],[0,1,"<a href=\"Invoice.php.html#160\">App\\Models\\Inflows\\Invoice::invoiceDocs<\/a>"],[0,1,"<a href=\"Invoice.php.html#165\">App\\Models\\Inflows\\Invoice::downpayments<\/a>"],[0,1,"<a href=\"Invoice.php.html#170\">App\\Models\\Inflows\\Invoice::project<\/a>"],[100,1,"<a href=\"Invoice.php.html#175\">App\\Models\\Inflows\\Invoice::attachments<\/a>"],[100,1,"<a href=\"Invoice.php.html#180\">App\\Models\\Inflows\\Invoice::scopeOrganizationWide<\/a>"],[0,1,"<a href=\"Invoice.php.html#185\">App\\Models\\Inflows\\Invoice::scopeCategoryWide<\/a>"],[0,1,"<a href=\"Invoice.php.html#190\">App\\Models\\Inflows\\Invoice::scopeRangeWide<\/a>"],[0,1,"<a href=\"Invoice.php.html#195\">App\\Models\\Inflows\\Invoice::creator<\/a>"],[0,1,"<a href=\"Invoice.php.html#201\">App\\Models\\Inflows\\Invoice::uploaded<\/a>"],[0,1,"<a href=\"Invoice.php.html#206\">App\\Models\\Inflows\\Invoice::submitted<\/a>"],[0,1,"<a href=\"Invoice.php.html#212\">App\\Models\\Inflows\\Invoice::getTableName<\/a>"],[81.25,3,"<a href=\"Invoice.php.html#217\">App\\Models\\Inflows\\Invoice::boot<\/a>"],[0,1,"<a href=\"InvoiceItem.php.html#33\">App\\Models\\Inflows\\InvoiceItem::invoice<\/a>"],[0,1,"<a href=\"InvoiceItem.php.html#38\">App\\Models\\Inflows\\InvoiceItem::invoicePeriod<\/a>"],[0,1,"<a href=\"InvoiceItem.php.html#43\">App\\Models\\Inflows\\InvoiceItem::itemBreakdowns<\/a>"],[0,1,"<a href=\"InvoicePeriod.php.html#20\">App\\Models\\Inflows\\InvoicePeriod::invoiceItems<\/a>"],[0,1,"<a href=\"ItemBreakdown.php.html#18\">App\\Models\\Inflows\\ItemBreakdown::invoiceItem<\/a>"],[0,1,"<a href=\"OrderItemBreakdown.php.html#18\">App\\Models\\Inflows\\OrderItemBreakdown::salesOrderItem<\/a>"],[0,1,"<a href=\"OtherInflow.php.html#70\">App\\Models\\Inflows\\OtherInflow::getFormattedExpDateAttribute<\/a>"],[0,1,"<a href=\"OtherInflow.php.html#75\">App\\Models\\Inflows\\OtherInflow::getFormattedRngDateAttribute<\/a>"],[0,1,"<a href=\"OtherInflow.php.html#80\">App\\Models\\Inflows\\OtherInflow::getFormattedRecDateAttribute<\/a>"],[0,2,"<a href=\"OtherInflow.php.html#85\">App\\Models\\Inflows\\OtherInflow::hasFormFile<\/a>"],[0,1,"<a href=\"OtherInflow.php.html#90\">App\\Models\\Inflows\\OtherInflow::getFfUuidAttribute<\/a>"],[0,1,"<a href=\"OtherInflow.php.html#95\">App\\Models\\Inflows\\OtherInflow::items<\/a>"],[0,1,"<a href=\"OtherInflow.php.html#100\">App\\Models\\Inflows\\OtherInflow::creator<\/a>"],[0,1,"<a href=\"OtherInflow.php.html#105\">App\\Models\\Inflows\\OtherInflow::attachments<\/a>"],[0,1,"<a href=\"OtherInflow.php.html#110\">App\\Models\\Inflows\\OtherInflow::project<\/a>"],[0,1,"<a href=\"OtherInflow.php.html#115\">App\\Models\\Inflows\\OtherInflow::customer<\/a>"],[100,1,"<a href=\"OtherInflow.php.html#120\">App\\Models\\Inflows\\OtherInflow::scopeOrganizationWide<\/a>"],[0,1,"<a href=\"OtherInflow.php.html#125\">App\\Models\\Inflows\\OtherInflow::organization<\/a>"],[0,1,"<a href=\"OtherInflow.php.html#130\">App\\Models\\Inflows\\OtherInflow::signatories<\/a>"],[0,1,"<a href=\"OtherInflow.php.html#136\">App\\Models\\Inflows\\OtherInflow::uploaded<\/a>"],[0,1,"<a href=\"OtherInflow.php.html#141\">App\\Models\\Inflows\\OtherInflow::submitted<\/a>"],[100,1,"<a href=\"OtherInflow.php.html#147\">App\\Models\\Inflows\\OtherInflow::boot<\/a>"],[0,1,"<a href=\"OtherInflowItem.php.html#27\">App\\Models\\Inflows\\OtherInflowItem::inflow<\/a>"],[0,1,"<a href=\"OtherInflowItem.php.html#32\">App\\Models\\Inflows\\OtherInflowItem::organization<\/a>"],[0,1,"<a href=\"OtherInflowItem.php.html#37\">App\\Models\\Inflows\\OtherInflowItem::scopeOrganizationWide<\/a>"],[0,1,"<a href=\"OtherInflowItem.php.html#42\">App\\Models\\Inflows\\OtherInflowItem::boot<\/a>"],[0,2,"<a href=\"SalesOrder.php.html#62\">App\\Models\\Inflows\\SalesOrder::hasFormFile<\/a>"],[0,1,"<a href=\"SalesOrder.php.html#67\">App\\Models\\Inflows\\SalesOrder::getFfUuidAttribute<\/a>"],[0,1,"<a href=\"SalesOrder.php.html#72\">App\\Models\\Inflows\\SalesOrder::scopeOrganizationWide<\/a>"],[0,1,"<a href=\"SalesOrder.php.html#77\">App\\Models\\Inflows\\SalesOrder::scopeCategoryWide<\/a>"],[0,1,"<a href=\"SalesOrder.php.html#82\">App\\Models\\Inflows\\SalesOrder::invoice<\/a>"],[0,1,"<a href=\"SalesOrder.php.html#87\">App\\Models\\Inflows\\SalesOrder::statusFlags<\/a>"],[0,1,"<a href=\"SalesOrder.php.html#92\">App\\Models\\Inflows\\SalesOrder::currentStatus<\/a>"],[0,1,"<a href=\"SalesOrder.php.html#97\">App\\Models\\Inflows\\SalesOrder::salesOrderItems<\/a>"],[0,1,"<a href=\"SalesOrder.php.html#102\">App\\Models\\Inflows\\SalesOrder::customer<\/a>"],[0,1,"<a href=\"SalesOrder.php.html#107\">App\\Models\\Inflows\\SalesOrder::attachments<\/a>"],[0,1,"<a href=\"SalesOrder.php.html#112\">App\\Models\\Inflows\\SalesOrder::project<\/a>"],[0,1,"<a href=\"SalesOrder.php.html#117\">App\\Models\\Inflows\\SalesOrder::organization<\/a>"],[0,1,"<a href=\"SalesOrder.php.html#122\">App\\Models\\Inflows\\SalesOrder::signatories<\/a>"],[0,1,"<a href=\"SalesOrder.php.html#127\">App\\Models\\Inflows\\SalesOrder::creator<\/a>"],[0,2,"<a href=\"SalesOrder.php.html#132\">App\\Models\\Inflows\\SalesOrder::getTableName<\/a>"],[0,1,"<a href=\"SalesOrder.php.html#157\">App\\Models\\Inflows\\SalesOrder::submitted<\/a>"],[0,3,"<a href=\"SalesOrder.php.html#163\">App\\Models\\Inflows\\SalesOrder::boot<\/a>"],[0,1,"<a href=\"SalesOrderItem.php.html#30\">App\\Models\\Inflows\\SalesOrderItem::salesOrder<\/a>"],[0,1,"<a href=\"SalesOrderItem.php.html#35\">App\\Models\\Inflows\\SalesOrderItem::itemBreakdowns<\/a>"]], 'Method Complexity'))
+      .transition()
+      .duration(500)
+      .call(chart);
+
+    nv.utils.windowResize(chart.update);
+
+    return chart;
+  });
+
+  function getComplexityData(data, label) {
+    var values = [];
+    $.each(data, function(key) {
+      var value = Math.round(data[key][0]*100) / 100;
+      values.push({
+        x: value,
+        y: data[key][1],
+        class: data[key][2],
+        size: 0.05,
+        shape: 'diamond'
+      });
+    });
+
+    return [
+      {
+        key: label,
+        values: values,
+        color: "#4572A7"
+      }
+    ];
+  }
+});
+  </script>
+ </body>
+</html>

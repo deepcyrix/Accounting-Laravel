@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+ <head>
+  <meta charset="UTF-8">
+  <title>Dashboard for /Users/shepherdscribe/Codelab/Nexus/solarflow/app/Models/Outflows</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="../../_css/bootstrap.min.css?v=9.2.26" rel="stylesheet" type="text/css">
+  <link href="../../_css/nv.d3.min.css?v=9.2.26" rel="stylesheet" type="text/css">
+  <link href="../../_css/style.css?v=9.2.26" rel="stylesheet" type="text/css">
+  <link href="../../_css/custom.css" rel="stylesheet" type="text/css">
+ </head>
+ <body>
+  <header>
+   <div class="container-fluid">
+    <div class="row">
+     <div class="col-md-12">
+      <nav aria-label="breadcrumb">
+       <ol class="breadcrumb">
+         <li class="breadcrumb-item"><a href="../../index.html">/Users/shepherdscribe/Codelab/Nexus/solarflow/app</a></li>
+         <li class="breadcrumb-item"><a href="../index.html">Models</a></li>
+         <li class="breadcrumb-item"><a href="index.html">Outflows</a></li>
+         <li class="breadcrumb-item active">(Dashboard)</li>
+
+       </ol>
+      </nav>
+     </div>
+    </div>
+   </div>
+  </header>
+  <div class="container-fluid">
+   <div class="row">
+    <div class="col-md-12">
+     <h2>Classes</h2>
+    </div>
+   </div>
+   <div class="row">
+    <div class="col-md-6">
+     <h3>Coverage Distribution</h3>
+     <div id="classCoverageDistribution" style="height: 300px;">
+       <svg></svg>
+     </div>
+    </div>
+    <div class="col-md-6">
+     <h3>Complexity</h3>
+     <div id="classComplexity" style="height: 300px;">
+       <svg></svg>
+     </div>
+    </div>
+   </div>
+   <div class="row">
+    <div class="col-md-6">
+     <h3>Insufficient Coverage</h3>
+     <div class="scrollbox">
+      <table class="table">
+       <thead>
+        <tr>
+         <th>Class</th>
+         <th class="text-right">Coverage</th>
+        </tr>
+       </thead>
+       <tbody>
+       <tr><td><a href="AllocationItem.php.html#10">App\Models\Outflows\AllocationItem</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="BudgetAllocation.php.html#17">App\Models\Outflows\BudgetAllocation</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="CashAdvance.php.html#15">App\Models\Outflows\CashAdvance</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="CashItem.php.html#9">App\Models\Outflows\CashItem</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="CashReturn.php.html#9">App\Models\Outflows\CashReturn</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="CashVoucher.php.html#15">App\Models\Outflows\CashVoucher</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="CheckItem.php.html#9">App\Models\Outflows\CheckItem</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="CheckVoucher.php.html#16">App\Models\Outflows\CheckVoucher</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Liquidation.php.html#11">App\Models\Outflows\Liquidation</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="PaymentBreakdown.php.html#8">App\Models\Outflows\PaymentBreakdown</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="PaymentRequest.php.html#19">App\Models\Outflows\PaymentRequest</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="PaymentRequestItem.php.html#11">App\Models\Outflows\PaymentRequestItem</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="PettyCashItem.php.html#10">App\Models\Outflows\PettyCashItem</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="PettyCashVoucher.php.html#15">App\Models\Outflows\PettyCashVoucher</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="ProjectCashAdvance.php.html#15">App\Models\Outflows\ProjectCashAdvance</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="ProjectCashReturn.php.html#9">App\Models\Outflows\ProjectCashReturn</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="ProjectLiquidation.php.html#11">App\Models\Outflows\ProjectLiquidation</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="ProjectReimbursement.php.html#9">App\Models\Outflows\ProjectReimbursement</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Reimbursement.php.html#9">App\Models\Outflows\Reimbursement</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="TelexItem.php.html#9">App\Models\Outflows\TelexItem</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="TelexVoucher.php.html#15">App\Models\Outflows\TelexVoucher</a></td><td class="text-right">0%</td></tr>
+
+       </tbody>
+      </table>
+     </div>
+    </div>
+    <div class="col-md-6">
+     <h3>Project Risks</h3>
+     <div class="scrollbox">
+      <table class="table">
+       <thead>
+        <tr>
+         <th>Class</th>
+         <th class="text-right"><abbr title="Change Risk Anti-Patterns (CRAP) Index">CRAP</abbr></th>
+        </tr>
+       </thead>
+       <tbody>
+       <tr><td><a href="PaymentRequest.php.html#19">App\Models\Outflows\PaymentRequest</a></td><td class="text-right">2862</td></tr>
+       <tr><td><a href="CheckVoucher.php.html#16">App\Models\Outflows\CheckVoucher</a></td><td class="text-right">380</td></tr>
+       <tr><td><a href="CashVoucher.php.html#15">App\Models\Outflows\CashVoucher</a></td><td class="text-right">342</td></tr>
+       <tr><td><a href="PettyCashVoucher.php.html#15">App\Models\Outflows\PettyCashVoucher</a></td><td class="text-right">342</td></tr>
+       <tr><td><a href="TelexVoucher.php.html#15">App\Models\Outflows\TelexVoucher</a></td><td class="text-right">342</td></tr>
+       <tr><td><a href="CashAdvance.php.html#15">App\Models\Outflows\CashAdvance</a></td><td class="text-right">306</td></tr>
+       <tr><td><a href="ProjectCashAdvance.php.html#15">App\Models\Outflows\ProjectCashAdvance</a></td><td class="text-right">306</td></tr>
+       <tr><td><a href="BudgetAllocation.php.html#17">App\Models\Outflows\BudgetAllocation</a></td><td class="text-right">210</td></tr>
+       <tr><td><a href="PaymentBreakdown.php.html#8">App\Models\Outflows\PaymentBreakdown</a></td><td class="text-right">56</td></tr>
+
+       </tbody>
+      </table>
+     </div>
+    </div>
+   </div>
+   <div class="row">
+    <div class="col-md-12">
+     <h2>Methods</h2>
+    </div>
+   </div>
+   <div class="row">
+    <div class="col-md-6">
+     <h3>Coverage Distribution</h3>
+     <div id="methodCoverageDistribution" style="height: 300px;">
+       <svg></svg>
+     </div>
+    </div>
+    <div class="col-md-6">
+     <h3>Complexity</h3>
+     <div id="methodComplexity" style="height: 300px;">
+       <svg></svg>
+     </div>
+    </div>
+   </div>
+   <div class="row">
+    <div class="col-md-6">
+     <h3>Insufficient Coverage</h3>
+     <div class="scrollbox">
+      <table class="table">
+       <thead>
+        <tr>
+         <th>Method</th>
+         <th class="text-right">Coverage</th>
+        </tr>
+       </thead>
+       <tbody>
+       <tr><td><a href="AllocationItem.php.html#24"><abbr title="App\Models\Outflows\AllocationItem::scopeOrganizationWide">scopeOrganizationWide</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="AllocationItem.php.html#29"><abbr title="App\Models\Outflows\AllocationItem::organization">organization</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="AllocationItem.php.html#34"><abbr title="App\Models\Outflows\AllocationItem::budgetAllocation">budgetAllocation</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="AllocationItem.php.html#39"><abbr title="App\Models\Outflows\AllocationItem::boot">boot</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="BudgetAllocation.php.html#64"><abbr title="App\Models\Outflows\BudgetAllocation::hasFormFile">hasFormFile</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="BudgetAllocation.php.html#69"><abbr title="App\Models\Outflows\BudgetAllocation::getFfUuidAttribute">getFfUuidAttribute</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="BudgetAllocation.php.html#74"><abbr title="App\Models\Outflows\BudgetAllocation::creator">creator</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="BudgetAllocation.php.html#79"><abbr title="App\Models\Outflows\BudgetAllocation::organization">organization</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="BudgetAllocation.php.html#84"><abbr title="App\Models\Outflows\BudgetAllocation::signatories">signatories</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="BudgetAllocation.php.html#89"><abbr title="App\Models\Outflows\BudgetAllocation::allocationItems">allocationItems</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="BudgetAllocation.php.html#94"><abbr title="App\Models\Outflows\BudgetAllocation::attachments">attachments</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="BudgetAllocation.php.html#99"><abbr title="App\Models\Outflows\BudgetAllocation::payee">payee</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="BudgetAllocation.php.html#104"><abbr title="App\Models\Outflows\BudgetAllocation::project">project</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="BudgetAllocation.php.html#109"><abbr title="App\Models\Outflows\BudgetAllocation::scopeOrganizationWide">scopeOrganizationWide</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="BudgetAllocation.php.html#114"><abbr title="App\Models\Outflows\BudgetAllocation::boot">boot</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="CashAdvance.php.html#75"><abbr title="App\Models\Outflows\CashAdvance::hasFormFile">hasFormFile</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="CashAdvance.php.html#80"><abbr title="App\Models\Outflows\CashAdvance::getCashAdvanceEntryAttribute">getCashAdvanceEntryAttribute</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="CashAdvance.php.html#85"><abbr title="App\Models\Outflows\CashAdvance::getFfUuidAttribute">getFfUuidAttribute</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="CashAdvance.php.html#90"><abbr title="App\Models\Outflows\CashAdvance::scopeOrganizationWide">scopeOrganizationWide</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="CashAdvance.php.html#95"><abbr title="App\Models\Outflows\CashAdvance::creator">creator</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="CashAdvance.php.html#100"><abbr title="App\Models\Outflows\CashAdvance::organization">organization</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="CashAdvance.php.html#105"><abbr title="App\Models\Outflows\CashAdvance::signatories">signatories</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="CashAdvance.php.html#110"><abbr title="App\Models\Outflows\CashAdvance::liquidations">liquidations</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="CashAdvance.php.html#115"><abbr title="App\Models\Outflows\CashAdvance::paymentRequest">paymentRequest</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="CashAdvance.php.html#120"><abbr title="App\Models\Outflows\CashAdvance::reimbursement">reimbursement</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="CashAdvance.php.html#125"><abbr title="App\Models\Outflows\CashAdvance::cashReturn">cashReturn</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="CashAdvance.php.html#130"><abbr title="App\Models\Outflows\CashAdvance::attachments">attachments</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="CashAdvance.php.html#135"><abbr title="App\Models\Outflows\CashAdvance::hasExistingRelatedToPaymentRequest">hasExistingRelatedToPaymentRequest</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="CashAdvance.php.html#145"><abbr title="App\Models\Outflows\CashAdvance::boot">boot</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="CashItem.php.html#27"><abbr title="App\Models\Outflows\CashItem::scopeOrganizationWide">scopeOrganizationWide</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="CashItem.php.html#32"><abbr title="App\Models\Outflows\CashItem::cashVoucher">cashVoucher</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="CashReturn.php.html#28"><abbr title="App\Models\Outflows\CashReturn::cashAdvance">cashAdvance</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="CashReturn.php.html#33"><abbr title="App\Models\Outflows\CashReturn::boot">boot</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="CashVoucher.php.html#51"><abbr title="App\Models\Outflows\CashVoucher::hasFormFile">hasFormFile</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="CashVoucher.php.html#56"><abbr title="App\Models\Outflows\CashVoucher::getFfUuidAttribute">getFfUuidAttribute</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="CashVoucher.php.html#61"><abbr title="App\Models\Outflows\CashVoucher::getVoucherEntryAttribute">getVoucherEntryAttribute</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="CashVoucher.php.html#66"><abbr title="App\Models\Outflows\CashVoucher::getVoucherDetailAttribute">getVoucherDetailAttribute</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="CashVoucher.php.html#71"><abbr title="App\Models\Outflows\CashVoucher::scopeOrganizationWide">scopeOrganizationWide</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="CashVoucher.php.html#76"><abbr title="App\Models\Outflows\CashVoucher::payee">payee</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="CashVoucher.php.html#81"><abbr title="App\Models\Outflows\CashVoucher::organization">organization</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="CashVoucher.php.html#86"><abbr title="App\Models\Outflows\CashVoucher::signatories">signatories</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="CashVoucher.php.html#91"><abbr title="App\Models\Outflows\CashVoucher::creator">creator</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="CashVoucher.php.html#96"><abbr title="App\Models\Outflows\CashVoucher::cashItems">cashItems</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="CashVoucher.php.html#101"><abbr title="App\Models\Outflows\CashVoucher::paymentRequest">paymentRequest</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="CashVoucher.php.html#106"><abbr title="App\Models\Outflows\CashVoucher::attachments">attachments</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="CashVoucher.php.html#111"><abbr title="App\Models\Outflows\CashVoucher::hasExistingRelatedToPaymentRequest">hasExistingRelatedToPaymentRequest</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="CashVoucher.php.html#121"><abbr title="App\Models\Outflows\CashVoucher::boot">boot</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="CheckItem.php.html#27"><abbr title="App\Models\Outflows\CheckItem::scopeOrganizationWide">scopeOrganizationWide</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="CheckItem.php.html#32"><abbr title="App\Models\Outflows\CheckItem::checkVoucher">checkVoucher</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="CheckVoucher.php.html#59"><abbr title="App\Models\Outflows\CheckVoucher::hasFormFile">hasFormFile</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="CheckVoucher.php.html#64"><abbr title="App\Models\Outflows\CheckVoucher::getFfUuidAttribute">getFfUuidAttribute</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="CheckVoucher.php.html#69"><abbr title="App\Models\Outflows\CheckVoucher::getVoucherEntryAttribute">getVoucherEntryAttribute</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="CheckVoucher.php.html#74"><abbr title="App\Models\Outflows\CheckVoucher::getVoucherDetailAttribute">getVoucherDetailAttribute</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="CheckVoucher.php.html#79"><abbr title="App\Models\Outflows\CheckVoucher::scopeOrganizationWide">scopeOrganizationWide</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="CheckVoucher.php.html#84"><abbr title="App\Models\Outflows\CheckVoucher::organization">organization</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="CheckVoucher.php.html#89"><abbr title="App\Models\Outflows\CheckVoucher::signatories">signatories</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="CheckVoucher.php.html#94"><abbr title="App\Models\Outflows\CheckVoucher::paymentRequest">paymentRequest</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="CheckVoucher.php.html#99"><abbr title="App\Models\Outflows\CheckVoucher::payee">payee</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="CheckVoucher.php.html#104"><abbr title="App\Models\Outflows\CheckVoucher::bank">bank</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="CheckVoucher.php.html#109"><abbr title="App\Models\Outflows\CheckVoucher::checkItems">checkItems</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="CheckVoucher.php.html#114"><abbr title="App\Models\Outflows\CheckVoucher::creator">creator</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="CheckVoucher.php.html#119"><abbr title="App\Models\Outflows\CheckVoucher::attachments">attachments</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="CheckVoucher.php.html#124"><abbr title="App\Models\Outflows\CheckVoucher::hasExistingRelatedToPaymentRequest">hasExistingRelatedToPaymentRequest</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="CheckVoucher.php.html#144"><abbr title="App\Models\Outflows\CheckVoucher::boot">boot</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Liquidation.php.html#40"><abbr title="App\Models\Outflows\Liquidation::scopeOrganizationWide">scopeOrganizationWide</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Liquidation.php.html#45"><abbr title="App\Models\Outflows\Liquidation::cashAdvance">cashAdvance</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Liquidation.php.html#50"><abbr title="App\Models\Outflows\Liquidation::attachments">attachments</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Liquidation.php.html#55"><abbr title="App\Models\Outflows\Liquidation::boot">boot</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="PaymentBreakdown.php.html#15"><abbr title="App\Models\Outflows\PaymentBreakdown::statusDisplay">statusDisplay</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="PaymentBreakdown.php.html#27"><abbr title="App\Models\Outflows\PaymentBreakdown::scopeFilterByEwtStatus">scopeFilterByEwtStatus</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="PaymentBreakdown.php.html#32"><abbr title="App\Models\Outflows\PaymentBreakdown::scopeSumInputTax">scopeSumInputTax</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="PaymentBreakdown.php.html#37"><abbr title="App\Models\Outflows\PaymentBreakdown::paymentRequest">paymentRequest</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="PaymentRequest.php.html#51"><abbr title="App\Models\Outflows\PaymentRequest::hasFormFile">hasFormFile</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="PaymentRequest.php.html#56"><abbr title="App\Models\Outflows\PaymentRequest::hasVoucherFile">hasVoucherFile</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="PaymentRequest.php.html#66"><abbr title="App\Models\Outflows\PaymentRequest::hasApprovedVoucherFile">hasApprovedVoucherFile</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="PaymentRequest.php.html#78"><abbr title="App\Models\Outflows\PaymentRequest::getStatusAttribute">getStatusAttribute</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="PaymentRequest.php.html#83"><abbr title="App\Models\Outflows\PaymentRequest::getFfUuidAttribute">getFfUuidAttribute</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="PaymentRequest.php.html#88"><abbr title="App\Models\Outflows\PaymentRequest::hasWtFile">hasWtFile</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="PaymentRequest.php.html#93"><abbr title="App\Models\Outflows\PaymentRequest::getWtFile">getWtFile</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="PaymentRequest.php.html#98"><abbr title="App\Models\Outflows\PaymentRequest::getWtUuidAttribute">getWtUuidAttribute</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="PaymentRequest.php.html#103"><abbr title="App\Models\Outflows\PaymentRequest::hasEWtFile">hasEWtFile</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="PaymentRequest.php.html#108"><abbr title="App\Models\Outflows\PaymentRequest::getEwtFile">getEwtFile</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="PaymentRequest.php.html#113"><abbr title="App\Models\Outflows\PaymentRequest::getEwtUuidAttribute">getEwtUuidAttribute</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="PaymentRequest.php.html#118"><abbr title="App\Models\Outflows\PaymentRequest::scopeOrganizationWide">scopeOrganizationWide</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="PaymentRequest.php.html#123"><abbr title="App\Models\Outflows\PaymentRequest::payee">payee</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="PaymentRequest.php.html#128"><abbr title="App\Models\Outflows\PaymentRequest::creator">creator</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="PaymentRequest.php.html#133"><abbr title="App\Models\Outflows\PaymentRequest::organization">organization</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="PaymentRequest.php.html#138"><abbr title="App\Models\Outflows\PaymentRequest::signatories">signatories</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="PaymentRequest.php.html#143"><abbr title="App\Models\Outflows\PaymentRequest::paymentRequestItems">paymentRequestItems</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="PaymentRequest.php.html#148"><abbr title="App\Models\Outflows\PaymentRequest::paymentBreakdown">paymentBreakdown</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="PaymentRequest.php.html#153"><abbr title="App\Models\Outflows\PaymentRequest::statusFlags">statusFlags</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="PaymentRequest.php.html#158"><abbr title="App\Models\Outflows\PaymentRequest::currentStatus">currentStatus</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="PaymentRequest.php.html#163"><abbr title="App\Models\Outflows\PaymentRequest::taxCode">taxCode</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="PaymentRequest.php.html#168"><abbr title="App\Models\Outflows\PaymentRequest::cashAdvance">cashAdvance</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="PaymentRequest.php.html#173"><abbr title="App\Models\Outflows\PaymentRequest::projectCashAdvance">projectCashAdvance</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="PaymentRequest.php.html#178"><abbr title="App\Models\Outflows\PaymentRequest::cashVoucher">cashVoucher</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="PaymentRequest.php.html#183"><abbr title="App\Models\Outflows\PaymentRequest::checkVoucher">checkVoucher</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="PaymentRequest.php.html#188"><abbr title="App\Models\Outflows\PaymentRequest::pettyCashVoucher">pettyCashVoucher</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="PaymentRequest.php.html#193"><abbr title="App\Models\Outflows\PaymentRequest::telexVoucher">telexVoucher</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="PaymentRequest.php.html#198"><abbr title="App\Models\Outflows\PaymentRequest::project">project</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="PaymentRequest.php.html#203"><abbr title="App\Models\Outflows\PaymentRequest::attachments">attachments</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="PaymentRequest.php.html#208"><abbr title="App\Models\Outflows\PaymentRequest::boot">boot</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="PaymentRequestItem.php.html#30"><abbr title="App\Models\Outflows\PaymentRequestItem::getTypeAttribute">getTypeAttribute</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="PaymentRequestItem.php.html#42"><abbr title="App\Models\Outflows\PaymentRequestItem::scopeOrganizationWide">scopeOrganizationWide</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="PaymentRequestItem.php.html#47"><abbr title="App\Models\Outflows\PaymentRequestItem::organization">organization</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="PaymentRequestItem.php.html#52"><abbr title="App\Models\Outflows\PaymentRequestItem::paymentRequest">paymentRequest</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="PaymentRequestItem.php.html#57"><abbr title="App\Models\Outflows\PaymentRequestItem::attachments">attachments</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="PaymentRequestItem.php.html#62"><abbr title="App\Models\Outflows\PaymentRequestItem::boot">boot</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="PettyCashItem.php.html#28"><abbr title="App\Models\Outflows\PettyCashItem::scopeOrganizationWide">scopeOrganizationWide</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="PettyCashItem.php.html#33"><abbr title="App\Models\Outflows\PettyCashItem::pettyCashVoucher">pettyCashVoucher</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="PettyCashItem.php.html#38"><abbr title="App\Models\Outflows\PettyCashItem::attachments">attachments</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="PettyCashItem.php.html#43"><abbr title="App\Models\Outflows\PettyCashItem::boot">boot</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="PettyCashVoucher.php.html#48"><abbr title="App\Models\Outflows\PettyCashVoucher::hasFormFile">hasFormFile</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="PettyCashVoucher.php.html#53"><abbr title="App\Models\Outflows\PettyCashVoucher::getFfUuidAttribute">getFfUuidAttribute</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="PettyCashVoucher.php.html#58"><abbr title="App\Models\Outflows\PettyCashVoucher::getVoucherEntryAttribute">getVoucherEntryAttribute</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="PettyCashVoucher.php.html#63"><abbr title="App\Models\Outflows\PettyCashVoucher::getVoucherDetailAttribute">getVoucherDetailAttribute</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="PettyCashVoucher.php.html#68"><abbr title="App\Models\Outflows\PettyCashVoucher::scopeOrganizationWide">scopeOrganizationWide</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="PettyCashVoucher.php.html#73"><abbr title="App\Models\Outflows\PettyCashVoucher::organization">organization</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="PettyCashVoucher.php.html#78"><abbr title="App\Models\Outflows\PettyCashVoucher::signatories">signatories</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="PettyCashVoucher.php.html#83"><abbr title="App\Models\Outflows\PettyCashVoucher::payee">payee</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="PettyCashVoucher.php.html#88"><abbr title="App\Models\Outflows\PettyCashVoucher::paymentRequest">paymentRequest</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="PettyCashVoucher.php.html#93"><abbr title="App\Models\Outflows\PettyCashVoucher::pettyCashItems">pettyCashItems</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="PettyCashVoucher.php.html#98"><abbr title="App\Models\Outflows\PettyCashVoucher::creator">creator</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="PettyCashVoucher.php.html#103"><abbr title="App\Models\Outflows\PettyCashVoucher::attachments">attachments</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="PettyCashVoucher.php.html#108"><abbr title="App\Models\Outflows\PettyCashVoucher::hasExistingRelatedToPaymentRequest">hasExistingRelatedToPaymentRequest</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="PettyCashVoucher.php.html#118"><abbr title="App\Models\Outflows\PettyCashVoucher::boot">boot</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="ProjectCashAdvance.php.html#77"><abbr title="App\Models\Outflows\ProjectCashAdvance::hasFormFile">hasFormFile</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="ProjectCashAdvance.php.html#82"><abbr title="App\Models\Outflows\ProjectCashAdvance::getCashAdvanceEntryAttribute">getCashAdvanceEntryAttribute</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="ProjectCashAdvance.php.html#87"><abbr title="App\Models\Outflows\ProjectCashAdvance::getFfUuidAttribute">getFfUuidAttribute</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="ProjectCashAdvance.php.html#92"><abbr title="App\Models\Outflows\ProjectCashAdvance::scopeOrganizationWide">scopeOrganizationWide</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="ProjectCashAdvance.php.html#97"><abbr title="App\Models\Outflows\ProjectCashAdvance::creator">creator</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="ProjectCashAdvance.php.html#102"><abbr title="App\Models\Outflows\ProjectCashAdvance::organization">organization</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="ProjectCashAdvance.php.html#107"><abbr title="App\Models\Outflows\ProjectCashAdvance::liquidations">liquidations</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="ProjectCashAdvance.php.html#112"><abbr title="App\Models\Outflows\ProjectCashAdvance::paymentRequest">paymentRequest</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="ProjectCashAdvance.php.html#117"><abbr title="App\Models\Outflows\ProjectCashAdvance::project">project</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="ProjectCashAdvance.php.html#122"><abbr title="App\Models\Outflows\ProjectCashAdvance::reimbursement">reimbursement</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="ProjectCashAdvance.php.html#127"><abbr title="App\Models\Outflows\ProjectCashAdvance::cashReturn">cashReturn</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="ProjectCashAdvance.php.html#132"><abbr title="App\Models\Outflows\ProjectCashAdvance::attachments">attachments</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="ProjectCashAdvance.php.html#137"><abbr title="App\Models\Outflows\ProjectCashAdvance::hasExistingRelatedToPaymentRequest">hasExistingRelatedToPaymentRequest</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="ProjectCashAdvance.php.html#147"><abbr title="App\Models\Outflows\ProjectCashAdvance::boot">boot</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="ProjectCashReturn.php.html#28"><abbr title="App\Models\Outflows\ProjectCashReturn::projectCashAdvance">projectCashAdvance</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="ProjectCashReturn.php.html#33"><abbr title="App\Models\Outflows\ProjectCashReturn::boot">boot</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="ProjectLiquidation.php.html#40"><abbr title="App\Models\Outflows\ProjectLiquidation::scopeOrganizationWide">scopeOrganizationWide</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="ProjectLiquidation.php.html#45"><abbr title="App\Models\Outflows\ProjectLiquidation::projectCashAdvance">projectCashAdvance</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="ProjectLiquidation.php.html#50"><abbr title="App\Models\Outflows\ProjectLiquidation::attachments">attachments</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="ProjectLiquidation.php.html#55"><abbr title="App\Models\Outflows\ProjectLiquidation::boot">boot</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="ProjectReimbursement.php.html#28"><abbr title="App\Models\Outflows\ProjectReimbursement::projectCashAdvance">projectCashAdvance</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="ProjectReimbursement.php.html#33"><abbr title="App\Models\Outflows\ProjectReimbursement::boot">boot</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Reimbursement.php.html#28"><abbr title="App\Models\Outflows\Reimbursement::cashAdvance">cashAdvance</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Reimbursement.php.html#33"><abbr title="App\Models\Outflows\Reimbursement::boot">boot</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="TelexItem.php.html#27"><abbr title="App\Models\Outflows\TelexItem::scopeOrganizationWide">scopeOrganizationWide</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="TelexItem.php.html#32"><abbr title="App\Models\Outflows\TelexItem::telexVoucher">telexVoucher</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="TelexVoucher.php.html#50"><abbr title="App\Models\Outflows\TelexVoucher::hasFormFile">hasFormFile</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="TelexVoucher.php.html#55"><abbr title="App\Models\Outflows\TelexVoucher::getFfUuidAttribute">getFfUuidAttribute</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="TelexVoucher.php.html#60"><abbr title="App\Models\Outflows\TelexVoucher::getVoucherEntryAttribute">getVoucherEntryAttribute</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="TelexVoucher.php.html#65"><abbr title="App\Models\Outflows\TelexVoucher::getVoucherDetailAttribute">getVoucherDetailAttribute</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="TelexVoucher.php.html#70"><abbr title="App\Models\Outflows\TelexVoucher::scopeOrganizationWide">scopeOrganizationWide</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="TelexVoucher.php.html#75"><abbr title="App\Models\Outflows\TelexVoucher::payee">payee</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="TelexVoucher.php.html#80"><abbr title="App\Models\Outflows\TelexVoucher::organization">organization</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="TelexVoucher.php.html#85"><abbr title="App\Models\Outflows\TelexVoucher::signatories">signatories</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="TelexVoucher.php.html#90"><abbr title="App\Models\Outflows\TelexVoucher::creator">creator</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="TelexVoucher.php.html#95"><abbr title="App\Models\Outflows\TelexVoucher::telexItems">telexItems</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="TelexVoucher.php.html#100"><abbr title="App\Models\Outflows\TelexVoucher::paymentRequest">paymentRequest</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="TelexVoucher.php.html#105"><abbr title="App\Models\Outflows\TelexVoucher::attachments">attachments</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="TelexVoucher.php.html#110"><abbr title="App\Models\Outflows\TelexVoucher::hasExistingRelatedToPaymentRequest">hasExistingRelatedToPaymentRequest</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="TelexVoucher.php.html#120"><abbr title="App\Models\Outflows\TelexVoucher::boot">boot</abbr></a></td><td class="text-right">0%</td></tr>
+
+       </tbody>
+      </table>
+     </div>
+    </div>
+    <div class="col-md-6">
+     <h3>Project Risks</h3>
+     <div class="scrollbox">
+      <table class="table">
+       <thead>
+        <tr>
+         <th>Method</th>
+         <th class="text-right"><abbr title="Change Risk Anti-Patterns (CRAP) Index">CRAP</abbr></th>
+        </tr>
+       </thead>
+       <tbody>
+       <tr><td><a href="PaymentRequest.php.html#66"><abbr title="App\Models\Outflows\PaymentRequest::hasApprovedVoucherFile">hasApprovedVoucherFile</abbr></a></td><td class="text-right">110</td></tr>
+       <tr><td><a href="PaymentRequest.php.html#208"><abbr title="App\Models\Outflows\PaymentRequest::boot">boot</abbr></a></td><td class="text-right">72</td></tr>
+       <tr><td><a href="PaymentRequest.php.html#56"><abbr title="App\Models\Outflows\PaymentRequest::hasVoucherFile">hasVoucherFile</abbr></a></td><td class="text-right">30</td></tr>
+       <tr><td><a href="PaymentBreakdown.php.html#15"><abbr title="App\Models\Outflows\PaymentBreakdown::statusDisplay">statusDisplay</abbr></a></td><td class="text-right">20</td></tr>
+       <tr><td><a href="BudgetAllocation.php.html#114"><abbr title="App\Models\Outflows\BudgetAllocation::boot">boot</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="CashAdvance.php.html#135"><abbr title="App\Models\Outflows\CashAdvance::hasExistingRelatedToPaymentRequest">hasExistingRelatedToPaymentRequest</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="CashVoucher.php.html#111"><abbr title="App\Models\Outflows\CashVoucher::hasExistingRelatedToPaymentRequest">hasExistingRelatedToPaymentRequest</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="CheckVoucher.php.html#124"><abbr title="App\Models\Outflows\CheckVoucher::hasExistingRelatedToPaymentRequest">hasExistingRelatedToPaymentRequest</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="PettyCashVoucher.php.html#108"><abbr title="App\Models\Outflows\PettyCashVoucher::hasExistingRelatedToPaymentRequest">hasExistingRelatedToPaymentRequest</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="ProjectCashAdvance.php.html#137"><abbr title="App\Models\Outflows\ProjectCashAdvance::hasExistingRelatedToPaymentRequest">hasExistingRelatedToPaymentRequest</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="TelexVoucher.php.html#110"><abbr title="App\Models\Outflows\TelexVoucher::hasExistingRelatedToPaymentRequest">hasExistingRelatedToPaymentRequest</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="BudgetAllocation.php.html#64"><abbr title="App\Models\Outflows\BudgetAllocation::hasFormFile">hasFormFile</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="CashAdvance.php.html#75"><abbr title="App\Models\Outflows\CashAdvance::hasFormFile">hasFormFile</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="CashVoucher.php.html#51"><abbr title="App\Models\Outflows\CashVoucher::hasFormFile">hasFormFile</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="CashVoucher.php.html#121"><abbr title="App\Models\Outflows\CashVoucher::boot">boot</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="CheckVoucher.php.html#59"><abbr title="App\Models\Outflows\CheckVoucher::hasFormFile">hasFormFile</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="CheckVoucher.php.html#144"><abbr title="App\Models\Outflows\CheckVoucher::boot">boot</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="PaymentRequest.php.html#51"><abbr title="App\Models\Outflows\PaymentRequest::hasFormFile">hasFormFile</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="PaymentRequest.php.html#88"><abbr title="App\Models\Outflows\PaymentRequest::hasWtFile">hasWtFile</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="PaymentRequest.php.html#103"><abbr title="App\Models\Outflows\PaymentRequest::hasEWtFile">hasEWtFile</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="PettyCashVoucher.php.html#48"><abbr title="App\Models\Outflows\PettyCashVoucher::hasFormFile">hasFormFile</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="PettyCashVoucher.php.html#118"><abbr title="App\Models\Outflows\PettyCashVoucher::boot">boot</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="ProjectCashAdvance.php.html#77"><abbr title="App\Models\Outflows\ProjectCashAdvance::hasFormFile">hasFormFile</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="TelexVoucher.php.html#50"><abbr title="App\Models\Outflows\TelexVoucher::hasFormFile">hasFormFile</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="TelexVoucher.php.html#120"><abbr title="App\Models\Outflows\TelexVoucher::boot">boot</abbr></a></td><td class="text-right">6</td></tr>
+
+       </tbody>
+      </table>
+     </div>
+    </div>
+   </div>
+   <footer>
+    <hr/>
+    <p>
+     <small>Generated by <a href="https://github.com/sebastianbergmann/php-code-coverage" target="_top">php-code-coverage 9.2.26</a> using <a href="https://secure.php.net/" target="_top">PHP 8.1.23</a> at Mon Sep 11 7:32:18 PST 2023.</small>
+    </p>
+   </footer>
+  </div>
+  <script src="../../_js/jquery.min.js?v=9.2.26" type="text/javascript"></script>
+  <script src="../../_js/d3.min.js?v=9.2.26" type="text/javascript"></script>
+  <script src="../../_js/nv.d3.min.js?v=9.2.26" type="text/javascript"></script>
+  <script type="text/javascript">
+$(document).ready(function() {
+  nv.addGraph(function() {
+    var chart = nv.models.multiBarChart();
+    chart.tooltips(false)
+      .showControls(false)
+      .showLegend(false)
+      .reduceXTicks(false)
+      .staggerLabels(true)
+      .yAxis.tickFormat(d3.format('d'));
+
+    d3.select('#classCoverageDistribution svg')
+      .datum(getCoverageDistributionData([21,0,0,0,0,0,0,0,0,0,0,0], "Class Coverage"))
+      .transition().duration(500).call(chart);
+
+    nv.utils.windowResize(chart.update);
+
+    return chart;
+  });
+
+  nv.addGraph(function() {
+    var chart = nv.models.multiBarChart();
+    chart.tooltips(false)
+      .showControls(false)
+      .showLegend(false)
+      .reduceXTicks(false)
+      .staggerLabels(true)
+      .yAxis.tickFormat(d3.format('d'));
+
+    d3.select('#methodCoverageDistribution svg')
+      .datum(getCoverageDistributionData([166,0,0,0,0,0,0,0,0,0,0,0], "Method Coverage"))
+      .transition().duration(500).call(chart);
+
+    nv.utils.windowResize(chart.update);
+
+    return chart;
+  });
+
+  function getCoverageDistributionData(data, label) {
+    var labels = [
+      '0%',
+      '0-10%',
+      '10-20%',
+      '20-30%',
+      '30-40%',
+      '40-50%',
+      '50-60%',
+      '60-70%',
+      '70-80%',
+      '80-90%',
+      '90-100%',
+      '100%'
+    ];
+    var values = [];
+    $.each(labels, function(key) {
+      values.push({x: labels[key], y: data[key]});
+    });
+
+    return [
+      {
+        key: label,
+        values: values,
+        color: "#4572A7"
+      }
+    ];
+  }
+  nv.addGraph(function() {
+    var chart = nv.models.scatterChart()
+      .showDistX(true)
+      .showDistY(true)
+      .showLegend(false)
+      .forceX([0, 100]);
+    chart.tooltipContent(function(graph) {
+      return '<p>' + graph.point.class + '</p>';
+    });
+
+    chart.xAxis.axisLabel('Code Coverage (in percent)');
+    chart.yAxis.axisLabel('Cyclomatic Complexity');
+
+    d3.select('#classComplexity svg')
+      .datum(getComplexityData([[0,4,"<a href=\"AllocationItem.php.html#10\">App\\Models\\Outflows\\AllocationItem<\/a>"],[0,14,"<a href=\"BudgetAllocation.php.html#17\">App\\Models\\Outflows\\BudgetAllocation<\/a>"],[0,17,"<a href=\"CashAdvance.php.html#15\">App\\Models\\Outflows\\CashAdvance<\/a>"],[0,2,"<a href=\"CashItem.php.html#9\">App\\Models\\Outflows\\CashItem<\/a>"],[0,2,"<a href=\"CashReturn.php.html#9\">App\\Models\\Outflows\\CashReturn<\/a>"],[0,18,"<a href=\"CashVoucher.php.html#15\">App\\Models\\Outflows\\CashVoucher<\/a>"],[0,2,"<a href=\"CheckItem.php.html#9\">App\\Models\\Outflows\\CheckItem<\/a>"],[0,19,"<a href=\"CheckVoucher.php.html#16\">App\\Models\\Outflows\\CheckVoucher<\/a>"],[0,4,"<a href=\"Liquidation.php.html#11\">App\\Models\\Outflows\\Liquidation<\/a>"],[0,7,"<a href=\"PaymentBreakdown.php.html#8\">App\\Models\\Outflows\\PaymentBreakdown<\/a>"],[0,53,"<a href=\"PaymentRequest.php.html#19\">App\\Models\\Outflows\\PaymentRequest<\/a>"],[0,6,"<a href=\"PaymentRequestItem.php.html#11\">App\\Models\\Outflows\\PaymentRequestItem<\/a>"],[0,4,"<a href=\"PettyCashItem.php.html#10\">App\\Models\\Outflows\\PettyCashItem<\/a>"],[0,18,"<a href=\"PettyCashVoucher.php.html#15\">App\\Models\\Outflows\\PettyCashVoucher<\/a>"],[0,17,"<a href=\"ProjectCashAdvance.php.html#15\">App\\Models\\Outflows\\ProjectCashAdvance<\/a>"],[0,2,"<a href=\"ProjectCashReturn.php.html#9\">App\\Models\\Outflows\\ProjectCashReturn<\/a>"],[0,4,"<a href=\"ProjectLiquidation.php.html#11\">App\\Models\\Outflows\\ProjectLiquidation<\/a>"],[0,2,"<a href=\"ProjectReimbursement.php.html#9\">App\\Models\\Outflows\\ProjectReimbursement<\/a>"],[0,2,"<a href=\"Reimbursement.php.html#9\">App\\Models\\Outflows\\Reimbursement<\/a>"],[0,2,"<a href=\"TelexItem.php.html#9\">App\\Models\\Outflows\\TelexItem<\/a>"],[0,18,"<a href=\"TelexVoucher.php.html#15\">App\\Models\\Outflows\\TelexVoucher<\/a>"]], 'Class Complexity'))
+      .transition()
+      .duration(500)
+      .call(chart);
+
+    nv.utils.windowResize(chart.update);
+
+    return chart;
+  });
+
+  nv.addGraph(function() {
+    var chart = nv.models.scatterChart()
+      .showDistX(true)
+      .showDistY(true)
+      .showLegend(false)
+      .forceX([0, 100]);
+    chart.tooltipContent(function(graph) {
+      return '<p>' + graph.point.class + '</p>';
+    });
+
+    chart.xAxis.axisLabel('Code Coverage (in percent)');
+    chart.yAxis.axisLabel('Method Complexity');
+
+    d3.select('#methodComplexity svg')
+      .datum(getComplexityData([[0,1,"<a href=\"AllocationItem.php.html#24\">App\\Models\\Outflows\\AllocationItem::scopeOrganizationWide<\/a>"],[0,1,"<a href=\"AllocationItem.php.html#29\">App\\Models\\Outflows\\AllocationItem::organization<\/a>"],[0,1,"<a href=\"AllocationItem.php.html#34\">App\\Models\\Outflows\\AllocationItem::budgetAllocation<\/a>"],[0,1,"<a href=\"AllocationItem.php.html#39\">App\\Models\\Outflows\\AllocationItem::boot<\/a>"],[0,2,"<a href=\"BudgetAllocation.php.html#64\">App\\Models\\Outflows\\BudgetAllocation::hasFormFile<\/a>"],[0,1,"<a href=\"BudgetAllocation.php.html#69\">App\\Models\\Outflows\\BudgetAllocation::getFfUuidAttribute<\/a>"],[0,1,"<a href=\"BudgetAllocation.php.html#74\">App\\Models\\Outflows\\BudgetAllocation::creator<\/a>"],[0,1,"<a href=\"BudgetAllocation.php.html#79\">App\\Models\\Outflows\\BudgetAllocation::organization<\/a>"],[0,1,"<a href=\"BudgetAllocation.php.html#84\">App\\Models\\Outflows\\BudgetAllocation::signatories<\/a>"],[0,1,"<a href=\"BudgetAllocation.php.html#89\">App\\Models\\Outflows\\BudgetAllocation::allocationItems<\/a>"],[0,1,"<a href=\"BudgetAllocation.php.html#94\">App\\Models\\Outflows\\BudgetAllocation::attachments<\/a>"],[0,1,"<a href=\"BudgetAllocation.php.html#99\">App\\Models\\Outflows\\BudgetAllocation::payee<\/a>"],[0,1,"<a href=\"BudgetAllocation.php.html#104\">App\\Models\\Outflows\\BudgetAllocation::project<\/a>"],[0,1,"<a href=\"BudgetAllocation.php.html#109\">App\\Models\\Outflows\\BudgetAllocation::scopeOrganizationWide<\/a>"],[0,3,"<a href=\"BudgetAllocation.php.html#114\">App\\Models\\Outflows\\BudgetAllocation::boot<\/a>"],[0,2,"<a href=\"CashAdvance.php.html#75\">App\\Models\\Outflows\\CashAdvance::hasFormFile<\/a>"],[0,1,"<a href=\"CashAdvance.php.html#80\">App\\Models\\Outflows\\CashAdvance::getCashAdvanceEntryAttribute<\/a>"],[0,1,"<a href=\"CashAdvance.php.html#85\">App\\Models\\Outflows\\CashAdvance::getFfUuidAttribute<\/a>"],[0,1,"<a href=\"CashAdvance.php.html#90\">App\\Models\\Outflows\\CashAdvance::scopeOrganizationWide<\/a>"],[0,1,"<a href=\"CashAdvance.php.html#95\">App\\Models\\Outflows\\CashAdvance::creator<\/a>"],[0,1,"<a href=\"CashAdvance.php.html#100\">App\\Models\\Outflows\\CashAdvance::organization<\/a>"],[0,1,"<a href=\"CashAdvance.php.html#105\">App\\Models\\Outflows\\CashAdvance::signatories<\/a>"],[0,1,"<a href=\"CashAdvance.php.html#110\">App\\Models\\Outflows\\CashAdvance::liquidations<\/a>"],[0,1,"<a href=\"CashAdvance.php.html#115\">App\\Models\\Outflows\\CashAdvance::paymentRequest<\/a>"],[0,1,"<a href=\"CashAdvance.php.html#120\">App\\Models\\Outflows\\CashAdvance::reimbursement<\/a>"],[0,1,"<a href=\"CashAdvance.php.html#125\">App\\Models\\Outflows\\CashAdvance::cashReturn<\/a>"],[0,1,"<a href=\"CashAdvance.php.html#130\">App\\Models\\Outflows\\CashAdvance::attachments<\/a>"],[0,3,"<a href=\"CashAdvance.php.html#135\">App\\Models\\Outflows\\CashAdvance::hasExistingRelatedToPaymentRequest<\/a>"],[0,1,"<a href=\"CashAdvance.php.html#145\">App\\Models\\Outflows\\CashAdvance::boot<\/a>"],[0,1,"<a href=\"CashItem.php.html#27\">App\\Models\\Outflows\\CashItem::scopeOrganizationWide<\/a>"],[0,1,"<a href=\"CashItem.php.html#32\">App\\Models\\Outflows\\CashItem::cashVoucher<\/a>"],[0,1,"<a href=\"CashReturn.php.html#28\">App\\Models\\Outflows\\CashReturn::cashAdvance<\/a>"],[0,1,"<a href=\"CashReturn.php.html#33\">App\\Models\\Outflows\\CashReturn::boot<\/a>"],[0,2,"<a href=\"CashVoucher.php.html#51\">App\\Models\\Outflows\\CashVoucher::hasFormFile<\/a>"],[0,1,"<a href=\"CashVoucher.php.html#56\">App\\Models\\Outflows\\CashVoucher::getFfUuidAttribute<\/a>"],[0,1,"<a href=\"CashVoucher.php.html#61\">App\\Models\\Outflows\\CashVoucher::getVoucherEntryAttribute<\/a>"],[0,1,"<a href=\"CashVoucher.php.html#66\">App\\Models\\Outflows\\CashVoucher::getVoucherDetailAttribute<\/a>"],[0,1,"<a href=\"CashVoucher.php.html#71\">App\\Models\\Outflows\\CashVoucher::scopeOrganizationWide<\/a>"],[0,1,"<a href=\"CashVoucher.php.html#76\">App\\Models\\Outflows\\CashVoucher::payee<\/a>"],[0,1,"<a href=\"CashVoucher.php.html#81\">App\\Models\\Outflows\\CashVoucher::organization<\/a>"],[0,1,"<a href=\"CashVoucher.php.html#86\">App\\Models\\Outflows\\CashVoucher::signatories<\/a>"],[0,1,"<a href=\"CashVoucher.php.html#91\">App\\Models\\Outflows\\CashVoucher::creator<\/a>"],[0,1,"<a href=\"CashVoucher.php.html#96\">App\\Models\\Outflows\\CashVoucher::cashItems<\/a>"],[0,1,"<a href=\"CashVoucher.php.html#101\">App\\Models\\Outflows\\CashVoucher::paymentRequest<\/a>"],[0,1,"<a href=\"CashVoucher.php.html#106\">App\\Models\\Outflows\\CashVoucher::attachments<\/a>"],[0,3,"<a href=\"CashVoucher.php.html#111\">App\\Models\\Outflows\\CashVoucher::hasExistingRelatedToPaymentRequest<\/a>"],[0,2,"<a href=\"CashVoucher.php.html#121\">App\\Models\\Outflows\\CashVoucher::boot<\/a>"],[0,1,"<a href=\"CheckItem.php.html#27\">App\\Models\\Outflows\\CheckItem::scopeOrganizationWide<\/a>"],[0,1,"<a href=\"CheckItem.php.html#32\">App\\Models\\Outflows\\CheckItem::checkVoucher<\/a>"],[0,2,"<a href=\"CheckVoucher.php.html#59\">App\\Models\\Outflows\\CheckVoucher::hasFormFile<\/a>"],[0,1,"<a href=\"CheckVoucher.php.html#64\">App\\Models\\Outflows\\CheckVoucher::getFfUuidAttribute<\/a>"],[0,1,"<a href=\"CheckVoucher.php.html#69\">App\\Models\\Outflows\\CheckVoucher::getVoucherEntryAttribute<\/a>"],[0,1,"<a href=\"CheckVoucher.php.html#74\">App\\Models\\Outflows\\CheckVoucher::getVoucherDetailAttribute<\/a>"],[0,1,"<a href=\"CheckVoucher.php.html#79\">App\\Models\\Outflows\\CheckVoucher::scopeOrganizationWide<\/a>"],[0,1,"<a href=\"CheckVoucher.php.html#84\">App\\Models\\Outflows\\CheckVoucher::organization<\/a>"],[0,1,"<a href=\"CheckVoucher.php.html#89\">App\\Models\\Outflows\\CheckVoucher::signatories<\/a>"],[0,1,"<a href=\"CheckVoucher.php.html#94\">App\\Models\\Outflows\\CheckVoucher::paymentRequest<\/a>"],[0,1,"<a href=\"CheckVoucher.php.html#99\">App\\Models\\Outflows\\CheckVoucher::payee<\/a>"],[0,1,"<a href=\"CheckVoucher.php.html#104\">App\\Models\\Outflows\\CheckVoucher::bank<\/a>"],[0,1,"<a href=\"CheckVoucher.php.html#109\">App\\Models\\Outflows\\CheckVoucher::checkItems<\/a>"],[0,1,"<a href=\"CheckVoucher.php.html#114\">App\\Models\\Outflows\\CheckVoucher::creator<\/a>"],[0,1,"<a href=\"CheckVoucher.php.html#119\">App\\Models\\Outflows\\CheckVoucher::attachments<\/a>"],[0,3,"<a href=\"CheckVoucher.php.html#124\">App\\Models\\Outflows\\CheckVoucher::hasExistingRelatedToPaymentRequest<\/a>"],[0,2,"<a href=\"CheckVoucher.php.html#144\">App\\Models\\Outflows\\CheckVoucher::boot<\/a>"],[0,1,"<a href=\"Liquidation.php.html#40\">App\\Models\\Outflows\\Liquidation::scopeOrganizationWide<\/a>"],[0,1,"<a href=\"Liquidation.php.html#45\">App\\Models\\Outflows\\Liquidation::cashAdvance<\/a>"],[0,1,"<a href=\"Liquidation.php.html#50\">App\\Models\\Outflows\\Liquidation::attachments<\/a>"],[0,1,"<a href=\"Liquidation.php.html#55\">App\\Models\\Outflows\\Liquidation::boot<\/a>"],[0,4,"<a href=\"PaymentBreakdown.php.html#15\">App\\Models\\Outflows\\PaymentBreakdown::statusDisplay<\/a>"],[0,1,"<a href=\"PaymentBreakdown.php.html#27\">App\\Models\\Outflows\\PaymentBreakdown::scopeFilterByEwtStatus<\/a>"],[0,1,"<a href=\"PaymentBreakdown.php.html#32\">App\\Models\\Outflows\\PaymentBreakdown::scopeSumInputTax<\/a>"],[0,1,"<a href=\"PaymentBreakdown.php.html#37\">App\\Models\\Outflows\\PaymentBreakdown::paymentRequest<\/a>"],[0,2,"<a href=\"PaymentRequest.php.html#51\">App\\Models\\Outflows\\PaymentRequest::hasFormFile<\/a>"],[0,5,"<a href=\"PaymentRequest.php.html#56\">App\\Models\\Outflows\\PaymentRequest::hasVoucherFile<\/a>"],[0,10,"<a href=\"PaymentRequest.php.html#66\">App\\Models\\Outflows\\PaymentRequest::hasApprovedVoucherFile<\/a>"],[0,1,"<a href=\"PaymentRequest.php.html#78\">App\\Models\\Outflows\\PaymentRequest::getStatusAttribute<\/a>"],[0,1,"<a href=\"PaymentRequest.php.html#83\">App\\Models\\Outflows\\PaymentRequest::getFfUuidAttribute<\/a>"],[0,2,"<a href=\"PaymentRequest.php.html#88\">App\\Models\\Outflows\\PaymentRequest::hasWtFile<\/a>"],[0,1,"<a href=\"PaymentRequest.php.html#93\">App\\Models\\Outflows\\PaymentRequest::getWtFile<\/a>"],[0,1,"<a href=\"PaymentRequest.php.html#98\">App\\Models\\Outflows\\PaymentRequest::getWtUuidAttribute<\/a>"],[0,2,"<a href=\"PaymentRequest.php.html#103\">App\\Models\\Outflows\\PaymentRequest::hasEWtFile<\/a>"],[0,1,"<a href=\"PaymentRequest.php.html#108\">App\\Models\\Outflows\\PaymentRequest::getEwtFile<\/a>"],[0,1,"<a href=\"PaymentRequest.php.html#113\">App\\Models\\Outflows\\PaymentRequest::getEwtUuidAttribute<\/a>"],[0,1,"<a href=\"PaymentRequest.php.html#118\">App\\Models\\Outflows\\PaymentRequest::scopeOrganizationWide<\/a>"],[0,1,"<a href=\"PaymentRequest.php.html#123\">App\\Models\\Outflows\\PaymentRequest::payee<\/a>"],[0,1,"<a href=\"PaymentRequest.php.html#128\">App\\Models\\Outflows\\PaymentRequest::creator<\/a>"],[0,1,"<a href=\"PaymentRequest.php.html#133\">App\\Models\\Outflows\\PaymentRequest::organization<\/a>"],[0,1,"<a href=\"PaymentRequest.php.html#138\">App\\Models\\Outflows\\PaymentRequest::signatories<\/a>"],[0,1,"<a href=\"PaymentRequest.php.html#143\">App\\Models\\Outflows\\PaymentRequest::paymentRequestItems<\/a>"],[0,1,"<a href=\"PaymentRequest.php.html#148\">App\\Models\\Outflows\\PaymentRequest::paymentBreakdown<\/a>"],[0,1,"<a href=\"PaymentRequest.php.html#153\">App\\Models\\Outflows\\PaymentRequest::statusFlags<\/a>"],[0,1,"<a href=\"PaymentRequest.php.html#158\">App\\Models\\Outflows\\PaymentRequest::currentStatus<\/a>"],[0,1,"<a href=\"PaymentRequest.php.html#163\">App\\Models\\Outflows\\PaymentRequest::taxCode<\/a>"],[0,1,"<a href=\"PaymentRequest.php.html#168\">App\\Models\\Outflows\\PaymentRequest::cashAdvance<\/a>"],[0,1,"<a href=\"PaymentRequest.php.html#173\">App\\Models\\Outflows\\PaymentRequest::projectCashAdvance<\/a>"],[0,1,"<a href=\"PaymentRequest.php.html#178\">App\\Models\\Outflows\\PaymentRequest::cashVoucher<\/a>"],[0,1,"<a href=\"PaymentRequest.php.html#183\">App\\Models\\Outflows\\PaymentRequest::checkVoucher<\/a>"],[0,1,"<a href=\"PaymentRequest.php.html#188\">App\\Models\\Outflows\\PaymentRequest::pettyCashVoucher<\/a>"],[0,1,"<a href=\"PaymentRequest.php.html#193\">App\\Models\\Outflows\\PaymentRequest::telexVoucher<\/a>"],[0,1,"<a href=\"PaymentRequest.php.html#198\">App\\Models\\Outflows\\PaymentRequest::project<\/a>"],[0,1,"<a href=\"PaymentRequest.php.html#203\">App\\Models\\Outflows\\PaymentRequest::attachments<\/a>"],[0,8,"<a href=\"PaymentRequest.php.html#208\">App\\Models\\Outflows\\PaymentRequest::boot<\/a>"],[0,1,"<a href=\"PaymentRequestItem.php.html#30\">App\\Models\\Outflows\\PaymentRequestItem::getTypeAttribute<\/a>"],[0,1,"<a href=\"PaymentRequestItem.php.html#42\">App\\Models\\Outflows\\PaymentRequestItem::scopeOrganizationWide<\/a>"],[0,1,"<a href=\"PaymentRequestItem.php.html#47\">App\\Models\\Outflows\\PaymentRequestItem::organization<\/a>"],[0,1,"<a href=\"PaymentRequestItem.php.html#52\">App\\Models\\Outflows\\PaymentRequestItem::paymentRequest<\/a>"],[0,1,"<a href=\"PaymentRequestItem.php.html#57\">App\\Models\\Outflows\\PaymentRequestItem::attachments<\/a>"],[0,1,"<a href=\"PaymentRequestItem.php.html#62\">App\\Models\\Outflows\\PaymentRequestItem::boot<\/a>"],[0,1,"<a href=\"PettyCashItem.php.html#28\">App\\Models\\Outflows\\PettyCashItem::scopeOrganizationWide<\/a>"],[0,1,"<a href=\"PettyCashItem.php.html#33\">App\\Models\\Outflows\\PettyCashItem::pettyCashVoucher<\/a>"],[0,1,"<a href=\"PettyCashItem.php.html#38\">App\\Models\\Outflows\\PettyCashItem::attachments<\/a>"],[0,1,"<a href=\"PettyCashItem.php.html#43\">App\\Models\\Outflows\\PettyCashItem::boot<\/a>"],[0,2,"<a href=\"PettyCashVoucher.php.html#48\">App\\Models\\Outflows\\PettyCashVoucher::hasFormFile<\/a>"],[0,1,"<a href=\"PettyCashVoucher.php.html#53\">App\\Models\\Outflows\\PettyCashVoucher::getFfUuidAttribute<\/a>"],[0,1,"<a href=\"PettyCashVoucher.php.html#58\">App\\Models\\Outflows\\PettyCashVoucher::getVoucherEntryAttribute<\/a>"],[0,1,"<a href=\"PettyCashVoucher.php.html#63\">App\\Models\\Outflows\\PettyCashVoucher::getVoucherDetailAttribute<\/a>"],[0,1,"<a href=\"PettyCashVoucher.php.html#68\">App\\Models\\Outflows\\PettyCashVoucher::scopeOrganizationWide<\/a>"],[0,1,"<a href=\"PettyCashVoucher.php.html#73\">App\\Models\\Outflows\\PettyCashVoucher::organization<\/a>"],[0,1,"<a href=\"PettyCashVoucher.php.html#78\">App\\Models\\Outflows\\PettyCashVoucher::signatories<\/a>"],[0,1,"<a href=\"PettyCashVoucher.php.html#83\">App\\Models\\Outflows\\PettyCashVoucher::payee<\/a>"],[0,1,"<a href=\"PettyCashVoucher.php.html#88\">App\\Models\\Outflows\\PettyCashVoucher::paymentRequest<\/a>"],[0,1,"<a href=\"PettyCashVoucher.php.html#93\">App\\Models\\Outflows\\PettyCashVoucher::pettyCashItems<\/a>"],[0,1,"<a href=\"PettyCashVoucher.php.html#98\">App\\Models\\Outflows\\PettyCashVoucher::creator<\/a>"],[0,1,"<a href=\"PettyCashVoucher.php.html#103\">App\\Models\\Outflows\\PettyCashVoucher::attachments<\/a>"],[0,3,"<a href=\"PettyCashVoucher.php.html#108\">App\\Models\\Outflows\\PettyCashVoucher::hasExistingRelatedToPaymentRequest<\/a>"],[0,2,"<a href=\"PettyCashVoucher.php.html#118\">App\\Models\\Outflows\\PettyCashVoucher::boot<\/a>"],[0,2,"<a href=\"ProjectCashAdvance.php.html#77\">App\\Models\\Outflows\\ProjectCashAdvance::hasFormFile<\/a>"],[0,1,"<a href=\"ProjectCashAdvance.php.html#82\">App\\Models\\Outflows\\ProjectCashAdvance::getCashAdvanceEntryAttribute<\/a>"],[0,1,"<a href=\"ProjectCashAdvance.php.html#87\">App\\Models\\Outflows\\ProjectCashAdvance::getFfUuidAttribute<\/a>"],[0,1,"<a href=\"ProjectCashAdvance.php.html#92\">App\\Models\\Outflows\\ProjectCashAdvance::scopeOrganizationWide<\/a>"],[0,1,"<a href=\"ProjectCashAdvance.php.html#97\">App\\Models\\Outflows\\ProjectCashAdvance::creator<\/a>"],[0,1,"<a href=\"ProjectCashAdvance.php.html#102\">App\\Models\\Outflows\\ProjectCashAdvance::organization<\/a>"],[0,1,"<a href=\"ProjectCashAdvance.php.html#107\">App\\Models\\Outflows\\ProjectCashAdvance::liquidations<\/a>"],[0,1,"<a href=\"ProjectCashAdvance.php.html#112\">App\\Models\\Outflows\\ProjectCashAdvance::paymentRequest<\/a>"],[0,1,"<a href=\"ProjectCashAdvance.php.html#117\">App\\Models\\Outflows\\ProjectCashAdvance::project<\/a>"],[0,1,"<a href=\"ProjectCashAdvance.php.html#122\">App\\Models\\Outflows\\ProjectCashAdvance::reimbursement<\/a>"],[0,1,"<a href=\"ProjectCashAdvance.php.html#127\">App\\Models\\Outflows\\ProjectCashAdvance::cashReturn<\/a>"],[0,1,"<a href=\"ProjectCashAdvance.php.html#132\">App\\Models\\Outflows\\ProjectCashAdvance::attachments<\/a>"],[0,3,"<a href=\"ProjectCashAdvance.php.html#137\">App\\Models\\Outflows\\ProjectCashAdvance::hasExistingRelatedToPaymentRequest<\/a>"],[0,1,"<a href=\"ProjectCashAdvance.php.html#147\">App\\Models\\Outflows\\ProjectCashAdvance::boot<\/a>"],[0,1,"<a href=\"ProjectCashReturn.php.html#28\">App\\Models\\Outflows\\ProjectCashReturn::projectCashAdvance<\/a>"],[0,1,"<a href=\"ProjectCashReturn.php.html#33\">App\\Models\\Outflows\\ProjectCashReturn::boot<\/a>"],[0,1,"<a href=\"ProjectLiquidation.php.html#40\">App\\Models\\Outflows\\ProjectLiquidation::scopeOrganizationWide<\/a>"],[0,1,"<a href=\"ProjectLiquidation.php.html#45\">App\\Models\\Outflows\\ProjectLiquidation::projectCashAdvance<\/a>"],[0,1,"<a href=\"ProjectLiquidation.php.html#50\">App\\Models\\Outflows\\ProjectLiquidation::attachments<\/a>"],[0,1,"<a href=\"ProjectLiquidation.php.html#55\">App\\Models\\Outflows\\ProjectLiquidation::boot<\/a>"],[0,1,"<a href=\"ProjectReimbursement.php.html#28\">App\\Models\\Outflows\\ProjectReimbursement::projectCashAdvance<\/a>"],[0,1,"<a href=\"ProjectReimbursement.php.html#33\">App\\Models\\Outflows\\ProjectReimbursement::boot<\/a>"],[0,1,"<a href=\"Reimbursement.php.html#28\">App\\Models\\Outflows\\Reimbursement::cashAdvance<\/a>"],[0,1,"<a href=\"Reimbursement.php.html#33\">App\\Models\\Outflows\\Reimbursement::boot<\/a>"],[0,1,"<a href=\"TelexItem.php.html#27\">App\\Models\\Outflows\\TelexItem::scopeOrganizationWide<\/a>"],[0,1,"<a href=\"TelexItem.php.html#32\">App\\Models\\Outflows\\TelexItem::telexVoucher<\/a>"],[0,2,"<a href=\"TelexVoucher.php.html#50\">App\\Models\\Outflows\\TelexVoucher::hasFormFile<\/a>"],[0,1,"<a href=\"TelexVoucher.php.html#55\">App\\Models\\Outflows\\TelexVoucher::getFfUuidAttribute<\/a>"],[0,1,"<a href=\"TelexVoucher.php.html#60\">App\\Models\\Outflows\\TelexVoucher::getVoucherEntryAttribute<\/a>"],[0,1,"<a href=\"TelexVoucher.php.html#65\">App\\Models\\Outflows\\TelexVoucher::getVoucherDetailAttribute<\/a>"],[0,1,"<a href=\"TelexVoucher.php.html#70\">App\\Models\\Outflows\\TelexVoucher::scopeOrganizationWide<\/a>"],[0,1,"<a href=\"TelexVoucher.php.html#75\">App\\Models\\Outflows\\TelexVoucher::payee<\/a>"],[0,1,"<a href=\"TelexVoucher.php.html#80\">App\\Models\\Outflows\\TelexVoucher::organization<\/a>"],[0,1,"<a href=\"TelexVoucher.php.html#85\">App\\Models\\Outflows\\TelexVoucher::signatories<\/a>"],[0,1,"<a href=\"TelexVoucher.php.html#90\">App\\Models\\Outflows\\TelexVoucher::creator<\/a>"],[0,1,"<a href=\"TelexVoucher.php.html#95\">App\\Models\\Outflows\\TelexVoucher::telexItems<\/a>"],[0,1,"<a href=\"TelexVoucher.php.html#100\">App\\Models\\Outflows\\TelexVoucher::paymentRequest<\/a>"],[0,1,"<a href=\"TelexVoucher.php.html#105\">App\\Models\\Outflows\\TelexVoucher::attachments<\/a>"],[0,3,"<a href=\"TelexVoucher.php.html#110\">App\\Models\\Outflows\\TelexVoucher::hasExistingRelatedToPaymentRequest<\/a>"],[0,2,"<a href=\"TelexVoucher.php.html#120\">App\\Models\\Outflows\\TelexVoucher::boot<\/a>"]], 'Method Complexity'))
+      .transition()
+      .duration(500)
+      .call(chart);
+
+    nv.utils.windowResize(chart.update);
+
+    return chart;
+  });
+
+  function getComplexityData(data, label) {
+    var values = [];
+    $.each(data, function(key) {
+      var value = Math.round(data[key][0]*100) / 100;
+      values.push({
+        x: value,
+        y: data[key][1],
+        class: data[key][2],
+        size: 0.05,
+        shape: 'diamond'
+      });
+    });
+
+    return [
+      {
+        key: label,
+        values: values,
+        color: "#4572A7"
+      }
+    ];
+  }
+});
+  </script>
+ </body>
+</html>
