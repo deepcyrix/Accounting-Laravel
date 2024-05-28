@@ -42,3 +42,40 @@ it('handles snakeToWords invalid input gracefully', function () {
     expect(snakeToWords(null))->toBe('');       // Null
     expect(snakeToWords([]))->toBe('');   // Array (converted to "Array")
 });
+
+//underscoreToDash
+it('converts underscores to dashes', function () {
+    expect(underscoreToDash('hello_world'))->toBe('hello-world');
+    expect(underscoreToDash('multiple_underscores_test'))->toBe('multiple-underscores-test');
+    expect(underscoreToDash('no_underscores'))->toBe('no-underscores'); // Test with no underscores
+});
+
+it('handles underscoreToDash invalid input gracefully', function () {
+    // Test with non-string input (should be implicitly cast to strings)
+    expect(underscoreToDash(123))->toBe('123');
+    expect(underscoreToDash(3.14))->toBe('3.14');
+    expect(underscoreToDash(true))->toBe('1');
+    expect(underscoreToDash(false))->toBe('');
+});
+
+//kebabToWords
+it('correctly converts kebab-case to words', function () {
+    // Test basic conversions
+    expect(kebabToWords('hello-world'))->toBe('Hello World');
+    expect(kebabToWords('this-is-a-test'))->toBe('This Is A Test');
+    expect(kebabToWords('single-word'))->toBe('Single Word');
+
+    // Test edge cases
+    expect(kebabToWords(''))->toBe('');        // Empty string
+    expect(kebabToWords('ALL-CAPS'))->toBe('ALL CAPS'); // All caps
+    expect(kebabToWords('multiple---dashes'))->toBe('Multiple   Dashes'); // Multiple dashes
+});
+
+it('handles kebabToWords invalid input gracefully', function () {
+    // Test for unexpected input types
+    expect(kebabToWords(123))->toBe('123');     // Integer
+    expect(kebabToWords(true))->toBe('1');      // Boolean (converted to "1")
+    expect(kebabToWords(null))->toBe('');       // Null
+});
+
+

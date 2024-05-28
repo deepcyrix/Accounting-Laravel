@@ -45,3 +45,28 @@ function snakeToWords($string)
     }
     return ucwords(str_replace('_', ' ', $string));
 }
+
+/**
+ * Converts underscores (_) in a string to dashes (-).
+ *
+ * @param string $str The input string.
+ * @return string The string with underscores replaced by dashes.
+ */
+function underscoreToDash($str)
+{
+    return str_replace('_', '-', $str);
+}
+
+/**
+ * Converts kebab-case string to words with spaces.
+ *
+ * @param mixed $string The input string (or mixed value) to convert.
+ * @return string The converted string.
+ */
+function kebabToWords($string)
+{
+    if (!is_string($string)) {
+        $string = (string)$string; // Convert non-strings to strings (e.g., arrays to 'Array')
+    }
+    return ucwords(str_replace('-', ' ', $string));
+}
