@@ -13,7 +13,7 @@
               'p2' => 'Excluding VAT',
               'p3' => 'with Cash Balance Beginning & Ending'
             ];
-            $selected = request()->perspective;
+            $selected = request()->perspective ?? 'p1';
           @endphp
 
           @foreach($perspectives as $key => $value)
@@ -28,8 +28,7 @@
         <span class="input-group-text">
           <span class="subheader">Bank Balance:</span>
         </span>
-        <select class="sel-view tblr-input-round w-sel-bank" name="bank_options" id="form-bank-options"
-          {{ request()->perspective == 'p1'? 'disabled':'' }}>
+        <select class="sel-view tblr-input-round w-sel-bank" name="bank_options" id="form-bank-options" disabled>
           @php
             $perspectives = [
               'includeUnconfirmed' => 'Include Unconfirmed Balance',
@@ -547,7 +546,7 @@
 
   <div section="rolling-cf">
 
-    @if(request()->perspective == 'p1')
+    @if(request()->perspective == 'p1' || !request()->perspective)
     <div section="rolling-cf">
       <!--  Rolling Cash Flow Forecast Surplus/(Deficit) -->
       <h3 class="fw-normal">Rolling Cash Flow Forecast Surplus/(Deficit)</h3>
