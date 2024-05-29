@@ -17,48 +17,6 @@ use Illuminate\Support\Collection;
 
 class RollingCashController extends Controller
 {
-    // public function index(Request $request)
-    // {
-    //     $organization = auser()->organization;
-    //     $breadcrumbs = [
-    //         ['link' => '/', 'name'=>'Home'],
-    //         ['name' => 'Reports'],
-    //         ['name' => 'Rolling Cashflow Forecast Report for ' . $organization->name],
-    //     ];
-
-    //     if ($request->period_range) {
-    //         $periodRange = $request->period_range;
-    //         $dateRange = explode(' - ', $periodRange);
-
-    //         if (!$dateRange[1]) {
-    //             session()->flash('error', 'Invalid date range!' . json_encode($dateRange));
-    //         } else {
-    //             $request->merge([
-    //                 'start_date' => $dateRange[0],
-    //                 'end_date' => $dateRange[1],
-    //             ]);
-    //             $request->validate([
-    //                 'start_date' => 'required|date_format:m/d/Y|before_or_equal:end_date',
-    //                 'end_date' => 'required|date_format:m/d/Y|after_or_equal:start_date',
-    //             ]);
-    //         }
-    //     }
-
-    //     $type = 'conso';
-    //     $period = $request->period ? strtolower($request->period) : 'daily';
-    //     $startDate = date('Y-m-d', strtotime($request->start_date ?? '-6 days'));
-    //     $endDate = date('Y-m-d', strtotime($request->end_date ?? 'now'));
-
-    //     if ($period == 'daily') {
-    //         $dateRanges = generateDateRange($startDate, $endDate);
-
-    //         return view('reports.rolling-cash.index',
-    //         compact('organization', 'breadcrumbs', 'type', 'dateRanges', 'period'));
-    //     } else {
-
-    //     }
-    // }
-
     public function index(Request $request)
     {
         $this->authorize('view-any', RollingCashPolicy::class);
@@ -92,19 +50,19 @@ class RollingCashController extends Controller
             }
         }
 
+        $type = 'conso';
         $period = $request->period ? strtolower($request->period) : 'daily';
         $startDate = date('Y-m-d', strtotime($request->start_date ?? $currentWeekStart));
         $endDate = date('Y-m-d', strtotime($request->end_date ?? $currentWeekEnd));
         $reportDate = $endDate;
-
-        $type = 'conso';
-        $period = $request->period ? strtolower($request->period) : 'daily';
         $bankStatus = $request->bank_options ? ($request->bank_options == 'onlyConfirmed' ? 'confirmed':'unconfirmed') : 'unconfirmed';
 
-        $titleRange = $this->getTitleRange($reportDate, $request->rcf_type);
+        $titleRange = $this->getTitleRange($reportDate, $period);
         $rangeBefore = $titleRange['rangeBefore'];
         $rangeFromNow = $titleRange['rangeFromNow'];
         $title = $titleRange['title'];
+
+        // dd($rangeBefore, $rangeFromNow, $titleRange, $period, $reportDate);
 
         $pivotDate = $reportDate;
         $latestBankDate = BankBalance::organizationWide()->max('date');
