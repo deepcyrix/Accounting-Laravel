@@ -6,7 +6,7 @@
         <span class="input-group-text">
           <span class="subheader">Select View:</span>
         </span>
-        <select class="sel-view tblr-input-round w-sel-view" name="perspective">
+        <select class="sel-view tblr-input-round w-sel-view" name="perspective" id="form-perspective">
           @php
             $perspectives = [
               'p1' => 'Inflow & Outflow',
@@ -22,12 +22,14 @@
         </select>
       </div>
     </div>
+    {{-- @if(request()->perspective != 'p1') --}}
     <div class="col-auto ps-2">
       <div id="select-view bank-view" class="input-group mb-2">
         <span class="input-group-text">
           <span class="subheader">Bank Balance:</span>
         </span>
-        <select class="sel-view tblr-input-round w-sel-bank" name="bank_options">
+        <select class="sel-view tblr-input-round w-sel-bank" name="bank_options" id="form-bank-options"
+          {{ request()->perspective == 'p1'? 'disabled':'' }}>
           @php
             $perspectives = [
               'includeUnconfirmed' => 'Include Unconfirmed Balance',
@@ -42,6 +44,7 @@
         </select>
       </div>
     </div>
+    {{-- @endif --}}
     <div class="col-auto ps-2">
       <div class="input-group mb-2">
         <span class="input-group-text">
@@ -547,7 +550,7 @@
     @if(request()->perspective == 'p1')
     <div section="rolling-cf">
       <!--  Rolling Cash Flow Forecast Surplus/(Deficit) -->
-      <h3 class="fw-normal">Inflow & Outflow</h3>
+      <h3 class="fw-normal">Rolling Cash Flow Forecast Surplus/(Deficit)</h3>
       <div class="card mb-3">
         <div class="table-responsive">
           <table id="tbl-rolling-cf" class="table card-table table-vcenter text-nowrap">
@@ -643,10 +646,241 @@
     </div>
     @endif
 
+    @if(request()->perspective == 'p3')
+    <!--  Rolling Cash Flow Forecast Surplus/(Deficit) -->
+    <h3 class="fw-normal">Cash Position Report</h3>
+    <div section="cashpos">
+      <!-- CASH POSITION -->
+      {{-- <h4 class="fw-normal ps-2 pt-1" style="font-size:1.1em">Cash Position Report</h4> --}}
+      <div class="card mb-3 bg-white">
+      <div class="table-responsive">
+        <table id="tbl-cash-pos" class="table card-table table-vcenter text-nowrap">
+          <thead>
+            <tr>
+              <th class="dtheader"></th>
+              @php sort($rangeBefore) @endphp
+              @foreach($rangeBefore as $date)
+                <th class="dtheader text-end">{{ aesDate($date, request()->rcf_type) }}</th>
+              @endforeach
+            </tr>
+          </thead>
+          <tbody>
+          @foreach($bankBalances->pluck('bank_account_id')->unique() as $bb)
+            @php
+              $ba = App\Models\Banking\BankAccount::find($bb);
+            @endphp
+            @if(!$ba)
+              @continue
+            @endif
+            <tr>
+              <th class="text-primary fw-normal">
+                <a target="_blank" href="{{ route(userside(). '.bank-transactions.index', encrypt($ba->id)) }}">{{ $ba->bank_filter }}
+                </a>
+              </th>
+              @foreach($rangeBefore as $date)
+                <td class="text-end">
+                {{ decimy($ba->balances()->where('date','<=', $date)->latest('date')->first()? $ba->balances()->where('date','<=', $date)->latest('date')->first()->balance : 0) }}
+                </td>
+              @endforeach
+            </tr>
+          @endforeach
+          </tbody>
+          <tfoot class="ar-totals-footer text-end">
+            <tr class="">
+              <td class="subheader fs-5 text-end">
+                  <span class="pe-4">Total</span>
+              </td>
+              @foreach($rangeBefore as $date)
+                @php
+                  $balanceSum = 0;
+                  foreach ($bankAccounts as $account){
+                    $balanceSum += $account->balances()->where('date','<=', $date)->latest('date')->first()?->balance;
+                  }
+                @endphp
+                <td class="text-end ar-total">
+                  {{ decimy($balanceSum) }}
+                </td>
+              @endforeach
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+      </div>
+    </div>
+    @endif
+
+    {{-- <h4 class="fw-normal ps-2 pt-1" style="font-size:1.1em">Rolling Cash Flow Forecast</h4>
+    <div class="card mb-3">
+      <div class="table-responsive">
+        <table id="tbl-rolling-cf" class="table card-table table-vcenter text-nowrap">
+          <thead style="background-color: white">
+            <tr>
+              <th class="dtheader"></th>
+              @php sort($rangeFromNow) @endphp
+              @foreach($rangeFromNow as $date)
+                <th class="dtheader text-end">{{ aesDate($date, request()->rcf_type) }}</th>
+              @endforeach
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th class="text-primary">Cash Position/<i>Running Balance</i></th>
+              <td class="text-end">{{ decimy($rollingCash1[0]) }}</td>
+              <td class="text-end">{{ decimy($rollingCash2[0]) }}</td>
+              <td class="text-end">{{ decimy($rollingCash3[0]) }}</td>
+              <td class="text-end">{{ decimy($rollingCash4[0]) }}</td>
+              <td class="text-end">{{ decimy($rollingCash5[0]) }}</td>
+            </tr>
+            <tr class="sublabel">
+              <th colspan="6"><span class="fw-normal text-muted small pb-0"><i>Expected Additions to Cash</i></span></th>
+            </tr>
+            <tr>
+              <th class="text-primary">Invoice Collections (Schedule 1)</th>
+              @foreach($invoiceTotals as $invoiceTotal)
+              <td class="text-end">{{ decimy($invoiceTotal) }}</td>
+              @endforeach
+            </tr>
+            <tr>
+              <th class="text-primary">Other Inflows (Schedule 2)</th>
+              @foreach($otherInflowTotals as $otherInflowTotal)
+              <td class="text-end">{{ decimy($otherInflowTotal) }}</td>
+              @endforeach
+            </tr>
+            <tr class="sub-total-print" style="border-top: 2px solid #8cb3cc;">
+              <th class="text-primary">Expected Available Cash</th>
+              <td class="text-end ar-total">{{ decimy($rollingCash1[1]) }}</td>
+              <td class="text-end ar-total">{{ decimy($rollingCash2[1]) }}</td>
+              <td class="text-end ar-total">{{ decimy($rollingCash3[1]) }}</td>
+              <td class="text-end ar-total">{{ decimy($rollingCash4[1]) }}</td>
+              <td class="text-end ar-total">{{ decimy($rollingCash5[1]) }}</td>
+            </tr>
+            <tr class="sublabel">
+              <th colspan="12"><span class="fw-normal text-muted small pb-0"><i>Anticipated Subtractions from Cash</i></span></th>
+            </tr>
+            <tr>
+              <th class="text-primary">Disbursements (Schedule 3)</th>
+              @foreach($paymentRequestTotals as $paymentRequestTotal)
+              <td class="text-end">({{ decimy($paymentRequestTotal) }})</td>
+              @endforeach
+            </tr>
+            <tr>
+              <th class="text-primary">Budget Allocations (Schedule 4)</th>
+              @foreach($budgetAllocationTotals as $budgetAllocationTotal)
+              <td class="text-end">({{ decimy($budgetAllocationTotal) }})</td>
+              @endforeach
+            </tr>
+            <tr class="sub-total-print" style="border-top: 2px solid #8cb3cc/*#5db5f1*/;">
+              <th class="text-primary">Expected Disbursements</th>
+              <td class="text-end">({{ decimy($rollingCash1[3]) }})</td>
+              <td class="text-end">({{ decimy($rollingCash2[3]) }})</td>
+              <td class="text-end">({{ decimy($rollingCash3[3]) }})</td>
+              <td class="text-end">({{ decimy($rollingCash4[3]) }})</td>
+              <td class="text-end">({{ decimy($rollingCash5[3]) }})</td>
+            </tr>
+          </tbody>
+          <tfoot class="ar-totals-footer text-end">
+            <tr>
+              <th class="subheader fs-5 text-start">
+                Rolling Cash Flow Forecast <span class="text-green">Surplus </span>/<span class="text-pink"> (Deficit)</span>
+              </th>
+              <td class="ar-total">
+                <span class="text-{{ $rollingCash1[2] > 0? 'green':'pink' }}">
+                  {{ decimy($rollingCash1[2]) }}
+                </span>
+              </td>
+              <td class="ar-total">
+                <span class="text-{{ $rollingCash2[2] > 0? 'green':'pink' }}">
+                  {{ decimy($rollingCash2[2]) }}
+                </span>
+              </td>
+              <td class="ar-total">
+                <span class="text-{{ $rollingCash3[2] > 0? 'green':'pink' }}">
+                  {{ decimy($rollingCash3[2]) }}
+                </span>
+              </td>
+              <td class="ar-total">
+                <span class="text-{{ $rollingCash4[2] > 0? 'green':'pink' }}">
+                  {{ decimy($rollingCash4[2]) }}
+                </span>
+              </td>
+              <td class="ar-total">
+                <span class="text-{{ $rollingCash5[2] > 0? 'green':'pink' }}">
+                  {{ decimy($rollingCash5[2]) }}
+                </span>
+              </td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div> --}}
+
+    <!--  Rolling Cash Flow Forecast Surplus/(Deficit) -->
+    @if(request()->perspective == 'p2' || request()->perspective == 'p3')
+    <h3 class="fw-normal">1. Cash Position Report</h3>
+    <div section="cashpos">
+      {{-- <h3 class="fw-normal ps-2 pt-1" style="font-size:1.1em">Cash Position Report</h3> --}}
+      <!-- CASH POSITION -->
+      <div class="card mb-3 bg-white">
+      <div class="table-responsive">
+        <table id="tbl-cash-pos" class="table card-table table-vcenter text-nowrap">
+          <thead>
+            <tr>
+              <th class="dtheader"></th>
+              @php sort($rangeBefore) @endphp
+              @foreach($rangeBefore as $date)
+                <th class="dtheader text-end">{{ aesDate($date, request()->rcf_type) }}</th>
+              @endforeach
+            </tr>
+          </thead>
+          <tbody>
+          @foreach($bankBalances->pluck('bank_account_id')->unique() as $bb)
+            @php
+              $ba = App\Models\Banking\BankAccount::find($bb);
+            @endphp
+            @if(!$ba)
+              @continue
+            @endif
+            <tr>
+              <th class="text-primary fw-normal">
+                <a target="_blank" href="{{ route(userside(). '.bank-transactions.index', encrypt($ba->id)) }}">{{ $ba->bank_filter }}
+                </a>
+              </th>
+              @foreach($rangeBefore as $date)
+                <td class="text-end">
+                {{ decimy($ba->balances()->where('date','<=', $date)->latest('date')->first()? $ba->balances()->where('date','<=', $date)->latest('date')->first()->balance : 0) }}
+                </td>
+              @endforeach
+            </tr>
+          @endforeach
+          </tbody>
+          <tfoot class="ar-totals-footer text-end">
+            <tr class="">
+              <td class="subheader fs-5 text-end">
+                  <span class="pe-4">Total</span>
+              </td>
+              @foreach($rangeBefore as $date)
+                @php
+                  $balanceSum = 0;
+                  foreach ($bankAccounts as $account){
+                    $balanceSum += $account->balances()->where('date','<=', $date)->latest('date')->first()?->balance;
+                  }
+                @endphp
+                <td class="text-end ar-total">
+                  {{ decimy($balanceSum) }}
+                </td>
+              @endforeach
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+      </div>
+    </div>
+    @endif
+
     @if(request()->perspective == 'p2')
     <div section="rolling-cf">
       <!--  Rolling Cash Flow Forecast Surplus/(Deficit) -->
-      <h3 class="fw-normal">Excluding VAT</h3>
+      <h3 class="fw-normal">2. Rolling Cash Flow Forecast Surplus/(Deficit)</h3>
       <div class="card mb-3">
         <div class="table-responsive">
           <table id="tbl-rolling-cf" class="table card-table table-vcenter text-nowrap">
@@ -784,70 +1018,7 @@
     </div>
     @endif
 
-    @if(request()->perspective == 'p3')
-    <!--  Rolling Cash Flow Forecast Surplus/(Deficit) -->
-    {{-- <h3 class="fw-normal">With Cash Position</h3> --}}
-    <div section="cashpos">
-      <!-- CASH POSITION -->
-      <h4 class="fw-normal ps-2 pt-1" style="font-size:1.1em">Cash Position Report</h4>
-      <div class="card mb-3 bg-white">
-      <div class="table-responsive">
-        <table id="tbl-cash-pos" class="table card-table table-vcenter text-nowrap">
-          <thead>
-            <tr>
-              <th class="dtheader"></th>
-              @php sort($rangeBefore) @endphp
-              @foreach($rangeBefore as $date)
-                <th class="dtheader text-end">{{ aesDate($date, request()->rcf_type) }}</th>
-              @endforeach
-            </tr>
-          </thead>
-          <tbody>
-          @foreach($bankBalances->pluck('bank_account_id')->unique() as $bb)
-            @php
-              $ba = App\Models\Banking\BankAccount::find($bb);
-            @endphp
-            @if(!$ba)
-              @continue
-            @endif
-            <tr>
-              <th class="text-primary fw-normal">
-                <a target="_blank" href="{{ route(userside(). '.bank-transactions.index', encrypt($ba->id)) }}">{{ $ba->bank_filter }}
-                </a>
-              </th>
-              @foreach($rangeBefore as $date)
-                <td class="text-end">
-                {{ decimy($ba->balances()->where('date','<=', $date)->latest('date')->first()? $ba->balances()->where('date','<=', $date)->latest('date')->first()->balance : 0) }}
-                </td>
-              @endforeach
-            </tr>
-          @endforeach
-          </tbody>
-          <tfoot class="ar-totals-footer text-end">
-            <tr class="">
-              <td class="subheader fs-5 text-end">
-                  <span class="pe-4">Total</span>
-              </td>
-              @foreach($rangeBefore as $date)
-                @php
-                  $balanceSum = 0;
-                  foreach ($bankAccounts as $account){
-                    $balanceSum += $account->balances()->where('date','<=', $date)->latest('date')->first()?->balance;
-                  }
-                @endphp
-                <td class="text-end ar-total">
-                  {{ decimy($balanceSum) }}
-                </td>
-              @endforeach
-            </tr>
-          </tfoot>
-        </table>
-      </div>
-      </div>
-    </div>
-    @endif
-
-    <h4 class="fw-normal ps-2 pt-1" style="font-size:1.1em">Rolling Cash Flow Forecast</h4>
+    {{-- <h4 class="fw-normal ps-2 pt-1" style="font-size:1.1em">Rolling Cash Flow Forecast</h4>
     <div class="card mb-3">
       <div class="table-responsive">
         <table id="tbl-rolling-cf" class="table card-table table-vcenter text-nowrap">
@@ -947,174 +1118,6 @@
                 </span>
               </td>
             </tr>
-          </tfoot>
-        </table>
-      </div>
-    </div>
-
-    <!--  Rolling Cash Flow Forecast Surplus/(Deficit) -->
-    <h3 class="fw-normal">With Cash Position & Excluding VAT</h3>
-    <div section="cashpos">
-      <h3 class="fw-normal ps-2 pt-1" style="font-size:1.1em">Cash Position Report</h3>
-      <!-- CASH POSITION -->
-      <div class="card mb-3 bg-white">
-      <div class="table-responsive">
-        <table id="tbl-cash-pos" class="table card-table table-vcenter text-nowrap">
-          <thead>
-            <tr>
-              <th class="dtheader"></th>
-              @php sort($rangeBefore) @endphp
-              @foreach($rangeBefore as $date)
-                <th class="dtheader text-end">{{ aesDate($date, request()->rcf_type) }}</th>
-              @endforeach
-            </tr>
-          </thead>
-          <tbody>
-          @foreach($bankBalances->pluck('bank_account_id')->unique() as $bb)
-            @php
-              $ba = App\Models\Banking\BankAccount::find($bb);
-            @endphp
-            @if(!$ba)
-              @continue
-            @endif
-            <tr>
-              <th class="text-primary fw-normal">
-                <a target="_blank" href="{{ route(userside(). '.bank-transactions.index', encrypt($ba->id)) }}">{{ $ba->bank_filter }}
-                </a>
-              </th>
-              @foreach($rangeBefore as $date)
-                <td class="text-end">
-                {{ decimy($ba->balances()->where('date','<=', $date)->latest('date')->first()? $ba->balances()->where('date','<=', $date)->latest('date')->first()->balance : 0) }}
-                </td>
-              @endforeach
-            </tr>
-          @endforeach
-          </tbody>
-          <tfoot class="ar-totals-footer text-end">
-            <tr class="">
-              <td class="subheader fs-5 text-end">
-                  <span class="pe-4">Total</span>
-              </td>
-              @foreach($rangeBefore as $date)
-                @php
-                  $balanceSum = 0;
-                  foreach ($bankAccounts as $account){
-                    $balanceSum += $account->balances()->where('date','<=', $date)->latest('date')->first()?->balance;
-                  }
-                @endphp
-                <td class="text-end ar-total">
-                  {{ decimy($balanceSum) }}
-                </td>
-              @endforeach
-            </tr>
-          </tfoot>
-        </table>
-      </div>
-      </div>
-    </div>
-
-    <h4 class="fw-normal ps-2 pt-1" style="font-size:1.1em">Rolling Cash Flow Forecast</h4>
-    <div class="card mb-3">
-      <div class="table-responsive">
-        <table id="tbl-rolling-cf" class="table card-table table-vcenter text-nowrap">
-          <thead style="background-color: white">
-            <tr>
-              <th class="dtheader"></th>
-              @php sort($rangeFromNow) @endphp
-              @foreach($rangeFromNow as $date)
-                <th class="dtheader text-end">{{ aesDate($date, request()->rcf_type) }}</th>
-              @endforeach
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th class="text-primary">Cash Position/<i>Running Balance</i></th>
-              <td class="text-end">{{ decimy($rollingCash1[0]) }}</td>
-              <td class="text-end">{{ decimy($rollingCash2[0]) }}</td>
-              <td class="text-end">{{ decimy($rollingCash3[0]) }}</td>
-              <td class="text-end">{{ decimy($rollingCash4[0]) }}</td>
-              <td class="text-end">{{ decimy($rollingCash5[0]) }}</td>
-            </tr>
-            <tr class="sublabel">
-              <th colspan="6"><span class="fw-normal text-muted small pb-0"><i>Expected Additions to Cash</i></span></th>
-            </tr>
-            <tr>
-              <th class="text-primary">Invoice Collections (Schedule 1)</th>
-              @foreach($invoiceTotals as $invoiceTotal)
-              <td class="text-end">{{ decimy($invoiceTotal) }}</td>
-              @endforeach
-            </tr>
-            <tr>
-              <th class="text-primary">Other Inflows (Schedule 2)</th>
-              @foreach($otherInflowTotals as $otherInflowTotal)
-              <td class="text-end">{{ decimy($otherInflowTotal) }}</td>
-              @endforeach
-            </tr>
-            <tr class="sub-total-print" style="border-top: 2px solid #8cb3cc;">
-              <th class="text-primary">Expected Available Cash</th>
-              <td class="text-end ar-total">{{ decimy($rollingCash1[1]) }}</td>
-              <td class="text-end ar-total">{{ decimy($rollingCash2[1]) }}</td>
-              <td class="text-end ar-total">{{ decimy($rollingCash3[1]) }}</td>
-              <td class="text-end ar-total">{{ decimy($rollingCash4[1]) }}</td>
-              <td class="text-end ar-total">{{ decimy($rollingCash5[1]) }}</td>
-            </tr>
-            <tr class="sublabel">
-              <th colspan="12"><span class="fw-normal text-muted small pb-0"><i>Anticipated Subtractions from Cash</i></span></th>
-            </tr>
-            <tr>
-              <th class="text-primary">Disbursements (Schedule 3)</th>
-              @foreach($paymentRequestTotals as $paymentRequestTotal)
-              <td class="text-end">({{ decimy($paymentRequestTotal) }})</td>
-              @endforeach
-            </tr>
-            <tr>
-              <th class="text-primary">Budget Allocations (Schedule 4)</th>
-              @foreach($budgetAllocationTotals as $budgetAllocationTotal)
-              <td class="text-end">({{ decimy($budgetAllocationTotal) }})</td>
-              @endforeach
-            </tr>
-            <tr class="sub-total-print" style="border-top: 2px solid #8cb3cc/*#5db5f1*/;">
-              <th class="text-primary">Expected Disbursements</th>
-              <td class="text-end">({{ decimy($rollingCash1[3]) }})</td>
-              <td class="text-end">({{ decimy($rollingCash2[3]) }})</td>
-              <td class="text-end">({{ decimy($rollingCash3[3]) }})</td>
-              <td class="text-end">({{ decimy($rollingCash4[3]) }})</td>
-              <td class="text-end">({{ decimy($rollingCash5[3]) }})</td>
-            </tr>
-          </tbody>
-          <tfoot class="ar-totals-footer text-end">
-            <tr>
-              <th class="subheader fs-5 text-start">
-                Rolling Cash Flow Forecast <span class="text-green">Surplus </span>/<span class="text-pink"> (Deficit)</span>
-              </th>
-              <td class="ar-total">
-                <span class="text-{{ $rollingCash1[2] > 0? 'green':'pink' }}">
-                  {{ decimy($rollingCash1[2]) }}
-                </span>
-              </td>
-              <td class="ar-total">
-                <span class="text-{{ $rollingCash2[2] > 0? 'green':'pink' }}">
-                  {{ decimy($rollingCash2[2]) }}
-                </span>
-              </td>
-              <td class="ar-total">
-                <span class="text-{{ $rollingCash3[2] > 0? 'green':'pink' }}">
-                  {{ decimy($rollingCash3[2]) }}
-                </span>
-              </td>
-              <td class="ar-total">
-                <span class="text-{{ $rollingCash4[2] > 0? 'green':'pink' }}">
-                  {{ decimy($rollingCash4[2]) }}
-                </span>
-              </td>
-              <td class="ar-total">
-                <span class="text-{{ $rollingCash5[2] > 0? 'green':'pink' }}">
-                  {{ decimy($rollingCash5[2]) }}
-                </span>
-              </td>
-            </tr>
-            {{-- <tr><td colspan="6" class=" bg-white"></td></tr> --}}
-
 
             <tr class="sublabel text-start">
               <th colspan="12"><span class="fw-normal text-muted small pb-0"><i>Less</i></span></th>
@@ -1158,7 +1161,7 @@
           </tfoot>
         </table>
       </div>
-    </div>
+    </div> --}}
   </div>
   <div section="scheds">
     <!-- Schedule 1: Expected Invoice Collections -->

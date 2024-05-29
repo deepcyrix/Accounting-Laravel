@@ -70,11 +70,36 @@ class RollingCashController extends Controller
             ['name' => 'Rolling Cash Flow Forecast Report for ' . $organization->name],
         ];
 
-        $reportDate = $request->report_date ?
-            date('Y-m-d', strtotime($request->report_date)) : date('Y-m-d');
+        $today = time();
+        $currentWeekStart = date('Y-m-d', strtotime('this week monday', $today)); // Monday
+        $currentWeekEnd = date('Y-m-d', strtotime('this week friday', $today)); // Friday
+
+        if ($request->period_range) {
+            $periodRange = $request->period_range;
+            $dateRange = explode(' - ', $periodRange);
+
+            if (!$dateRange[1]) {
+                session()->flash('error', 'Invalid date range!' . json_encode($dateRange));
+            } else {
+                $request->merge([
+                    'start_date' => $dateRange[0],
+                    'end_date' => $dateRange[1],
+                ]);
+                $request->validate([
+                    'start_date' => 'required|date_format:m/d/Y|before_or_equal:end_date',
+                    'end_date' => 'required|date_format:m/d/Y|after_or_equal:start_date',
+                ]);
+            }
+        }
+
+        $period = $request->period ? strtolower($request->period) : 'daily';
+        $startDate = date('Y-m-d', strtotime($request->start_date ?? $currentWeekStart));
+        $endDate = date('Y-m-d', strtotime($request->end_date ?? $currentWeekEnd));
+        $reportDate = $endDate;
 
         $type = 'conso';
         $period = $request->period ? strtolower($request->period) : 'daily';
+        $bankStatus = $request->bank_options ? ($request->bank_options == 'onlyConfirmed' ? 'confirmed':'unconfirmed') : 'unconfirmed';
 
         $titleRange = $this->getTitleRange($reportDate, $request->rcf_type);
         $rangeBefore = $titleRange['rangeBefore'];
@@ -91,7 +116,9 @@ class RollingCashController extends Controller
                 $query->whereIn('date', $rangeBefore)
                     ->orWhere('date', '<', $latestDate);
             })
-            // ->where('status', '=', 'confirmed')
+            ->when($bankStatus === 'confirmed', function ($query) use ($bankStatus) {
+                $query->where('status', $bankStatus);
+            })
             ->orderBy('date', 'asc')
             ->get();
 

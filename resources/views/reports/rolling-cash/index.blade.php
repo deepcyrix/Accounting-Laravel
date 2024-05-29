@@ -112,6 +112,14 @@
   // Select2 initializations
   $('.sel-view').select2();
   $('.sel-project').select2();
+
+  $('#form-perspective').on('change', function() {
+    if ($(this).val() === 'p1') {
+      $('#form-bank-options').prop('disabled', true);
+    } else {
+      $('#form-bank-options').prop('disabled', false);
+    }
+  });
 </script>
 {{-- <script>
 	$('input[name="reportDate"]').daterangepicker({
