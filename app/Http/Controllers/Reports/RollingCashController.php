@@ -62,8 +62,6 @@ class RollingCashController extends Controller
         $rangeFromNow = $titleRange['rangeFromNow'];
         $title = $titleRange['title'];
 
-        // dd($rangeBefore, $rangeFromNow, $titleRange, $period, $reportDate);
-
         $pivotDate = $reportDate;
         $latestBankDate = BankBalance::organizationWide()->max('date');
         $latestDate = $latestBankDate > $pivotDate ? $latestBankDate : $pivotDate;
@@ -280,9 +278,77 @@ class RollingCashController extends Controller
 
     public function projects(Request $request)
     {
+        $this->authorize('view-any', RollingCashPolicy::class);
+
+        $organization = auser()->organization;
+        $breadcrumbs = [
+            ['link' => '/', 'name'=>'Home'],
+            ['name' => 'Reports'],
+            ['name' => 'Rolling Cash Flow Forecast Report for ' . $organization->name],
+        ];
+
+        $type = 'projects';
+        if ($request->period_range) {
+            $periodRange = $request->period_range;
+            $dateRange = explode(' - ', $periodRange);
+
+            if (!$dateRange[1]) {
+                session()->flash('error', 'Invalid date range!' . json_encode($dateRange));
+            } else {
+                $request->merge([
+                    'start_date' => $dateRange[0],
+                    'end_date' => $dateRange[1],
+                ]);
+                $request->validate([
+                    'start_date' => 'required|date_format:m/d/Y|before_or_equal:end_date',
+                    'end_date' => 'required|date_format:m/d/Y|after_or_equal:start_date',
+                ]);
+            }
+        }
+
+        $startDate = date('Y-m-d', strtotime($request->start_date ?? '-6 months'));
+        $endDate = date('Y-m-d', strtotime($request->end_date ?? 'now'));
+        $dateRanges = generateDateRange($startDate, $endDate);
+        $period = $request->period ? strtolower($request->period) : 'daily';
+
+        return view('reports.rolling-cash.index', compact('breadcrumbs', 'type', 'period'));
     }
 
     public function detailed(Request $request)
     {
+        $this->authorize('view-any', RollingCashPolicy::class);
+
+        $organization = auser()->organization;
+        $breadcrumbs = [
+            ['link' => '/', 'name'=>'Home'],
+            ['name' => 'Reports'],
+            ['name' => 'Rolling Cash Flow Forecast Report for ' . $organization->name],
+        ];
+
+        $type = 'detailed';
+        if ($request->period_range) {
+            $periodRange = $request->period_range;
+            $dateRange = explode(' - ', $periodRange);
+
+            if (!$dateRange[1]) {
+                session()->flash('error', 'Invalid date range!' . json_encode($dateRange));
+            } else {
+                $request->merge([
+                    'start_date' => $dateRange[0],
+                    'end_date' => $dateRange[1],
+                ]);
+                $request->validate([
+                    'start_date' => 'required|date_format:m/d/Y|before_or_equal:end_date',
+                    'end_date' => 'required|date_format:m/d/Y|after_or_equal:start_date',
+                ]);
+            }
+        }
+
+        $startDate = date('Y-m-d', strtotime($request->start_date ?? '-6 months'));
+        $endDate = date('Y-m-d', strtotime($request->end_date ?? 'now'));
+        $dateRanges = generateDateRange($startDate, $endDate);
+        $period = $request->period ? strtolower($request->period) : 'daily';
+
+        return view('reports.rolling-cash.index', compact('breadcrumbs', 'type', 'period'));
     }
 }
