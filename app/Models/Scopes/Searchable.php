@@ -9,7 +9,7 @@ trait Searchable
      *
      * @param string $search
      * @param int $paginationQuantity
-     * @return void
+     * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeSearchLatestPaginated(
         $query,
@@ -26,9 +26,9 @@ trait Searchable
      * Adds a scope to search the table based on the
      * $searchableFields array inside the model.
      *
-     * @param [type] $query
-     * @param [type] $search
-     * @return void
+     * @param $query
+     * @param $search
+     * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeSearch($query, $search)
     {
