@@ -25,7 +25,7 @@ class BudgetAllocationPolicy
      * Determine whether the user can view the model.
      *
      * @param  \App\Models\User  $user
-     * @param  \App\Models\BudgetAllocation  $budgetAllocation
+     * @param  \App\Models\Outflows\BudgetAllocation  $budgetAllocation
      * @return \Illuminate\Auth\Access\Response|bool
      */
     public function view(User $user, BudgetAllocation $budgetAllocation)
@@ -48,7 +48,7 @@ class BudgetAllocationPolicy
      * Determine whether the user can update the model.
      *
      * @param  \App\Models\User  $user
-     * @param  \App\Models\BudgetAllocation  $budgetAllocation
+     * @param  \App\Models\Outflows\BudgetAllocation  $budgetAllocation
      * @return \Illuminate\Auth\Access\Response|bool
      */
     public function update(User $user, BudgetAllocation $budgetAllocation)
@@ -59,8 +59,8 @@ class BudgetAllocationPolicy
     /**
      * Determine whether the module can delete the model.
      *
-     * @param  App\Models\User  $user
-     * @param  App\Models\BudgetAllocation  $model
+     * @param  \App\Models\User  $user
+     * @param  \App\Models\Outflows\BudgetAllocation  $model
      * @return mixed
      */
     public function delete(User $user, BudgetAllocation $model)
@@ -71,8 +71,7 @@ class BudgetAllocationPolicy
     /**
      * Determine whether the user can access the archives of the model.
      *
-     * @param  App\Models\User  $user
-     * @param  App\Models\BudgetAllocation  $model
+     * @param  \App\Models\User  $user
      * @return mixed
      */
     public function archive(User $user)
@@ -83,8 +82,7 @@ class BudgetAllocationPolicy
     /**
      * Determine whether the user can delete multiple instances of the model.
      *
-     * @param  App\Models\User  $user
-     * @param  App\Models\BudgetAllocation  $model
+     * @param  \App\Models\User  $user
      * @return mixed
      */
     public function deleteAny(User $user)
@@ -101,7 +99,6 @@ class BudgetAllocationPolicy
      * Determine whether the user can restore the model.
      *
      * @param  \App\Models\User  $user
-     * @param  \App\Models\PaymentRequest  $salesOrder
      * @return \Illuminate\Auth\Access\Response|bool
      */
     public function restoreAny(User $user)
@@ -112,8 +109,8 @@ class BudgetAllocationPolicy
     /**
      * Determine whether the module can permanently delete the model.
      *
-     * @param  App\Models\User  $user
-     * @param  App\Models\PaymentRequest  $model
+     * @param  \App\Models\User  $user
+     * @param  \App\Models\Outflows\BudgetAllocation  $model
      * @return mixed
      */
     public function forceDelete(User $user, BudgetAllocation $model)

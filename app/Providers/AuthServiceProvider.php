@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Policies\AgingReportPolicy;
 use App\Policies\ArcReportPolicy;
 use App\Policies\CashPositionPolicy;
+use App\Policies\FeedbackPolicy;
 use App\Policies\JobOrderPolicy;
 use App\Policies\OverpaymentPolicy;
 use App\Policies\ProgressBillingInvoicePolicy;
@@ -35,6 +36,7 @@ class AuthServiceProvider extends ServiceProvider
         AgingReportPolicy::class => AgingReportPolicy::class,
         ArcReportPolicy::class => ArcReportPolicy::class,
         OverpaymentPolicy::class => OverpaymentPolicy::class,
+        FeedbackPolicy::class => FeedbackPolicy::class,
     ];
 
     /**

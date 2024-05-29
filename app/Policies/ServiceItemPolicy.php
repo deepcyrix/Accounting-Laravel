@@ -25,7 +25,7 @@ class ServiceItemPolicy
      * Determine whether the user can view the model.
      *
      * @param  \App\Models\User  $user
-     * @param  \App\Models\ServiceItem  $serviceItem
+     * @param  \App\Models\Inflows\ServiceItem  $serviceItem
      * @return \Illuminate\Auth\Access\Response|bool
      */
     public function view(User $user, ServiceItem $serviceItem)
@@ -48,7 +48,7 @@ class ServiceItemPolicy
      * Determine whether the user can update the model.
      *
      * @param  \App\Models\User  $user
-     * @param  \App\Models\ServiceItem  $serviceItem
+     * @param  \App\Models\Inflows\ServiceItem  $serviceItem
      * @return \Illuminate\Auth\Access\Response|bool
      */
     public function update(User $user, ServiceItem $serviceItem)
@@ -60,7 +60,7 @@ class ServiceItemPolicy
      * Determine whether the user can delete the model.
      *
      * @param  \App\Models\User  $user
-     * @param  \App\Models\ServiceItem  $serviceItem
+     * @param  \App\Models\Inflows\ServiceItem  $serviceItem
      * @return \Illuminate\Auth\Access\Response|bool
      */
     public function delete(User $user, ServiceItem $serviceItem)
@@ -77,7 +77,7 @@ class ServiceItemPolicy
      * Determine whether the user can restore the model.
      *
      * @param  \App\Models\User  $user
-     * @param  \App\Models\ServiceItem  $serviceItem
+     * @param  \App\Models\Inflows\ServiceItem  $serviceItem
      * @return \Illuminate\Auth\Access\Response|bool
      */
     public function restore(User $user, ServiceItem $serviceItem)
@@ -94,7 +94,7 @@ class ServiceItemPolicy
      * Determine whether the user can permanently delete the model.
      *
      * @param  \App\Models\User  $user
-     * @param  \App\Models\ServiceItem  $serviceItem
+     * @param  \App\Models\Inflows\ServiceItem  $serviceItem
      * @return \Illuminate\Auth\Access\Response|bool
      */
     public function forceDelete(User $user, ServiceItem $serviceItem)

@@ -25,7 +25,7 @@ class OtherInflowPolicy
      * Determine whether the user can view the model.
      *
      * @param  \App\Models\User  $user
-     * @param  \App\Models\OtherInflow  $otherInflow
+     * @param  \App\Models\Inflows\OtherInflow  $otherInflow
      * @return \Illuminate\Auth\Access\Response|bool
      */
     public function view(User $user, OtherInflow $otherInflow)
@@ -48,7 +48,7 @@ class OtherInflowPolicy
      * Determine whether the user can update the model.
      *
      * @param  \App\Models\User  $user
-     * @param  \App\Models\OtherInflow  $otherInflow
+     * @param  \App\Models\Inflows\OtherInflow  $otherInflow
      * @return \Illuminate\Auth\Access\Response|bool
      */
     public function update(User $user, OtherInflow $otherInflow)
@@ -60,7 +60,7 @@ class OtherInflowPolicy
      * Determine whether the user can delete the model.
      *
      * @param  \App\Models\User  $user
-     * @param  \App\Models\OtherInflow  $otherInflow
+     * @param  \App\Models\Inflows\OtherInflow  $otherInflow
      * @return \Illuminate\Auth\Access\Response|bool
      */
     public function delete(User $user, OtherInflow $otherInflow)
@@ -71,8 +71,7 @@ class OtherInflowPolicy
     /**
      * Determine whether the user can access the archives of the model.
      *
-     * @param  App\Models\User  $user
-     * @param  App\Models\OtherInflow  $model
+     * @param  \App\Models\User  $user
      * @return mixed
      */
     public function archive(User $user)
@@ -83,8 +82,7 @@ class OtherInflowPolicy
     /**
      * Determine whether the user can delete multiple instances of the model.
      *
-     * @param  App\Models\User  $user
-     * @param  App\Models\OtherInflow  $model
+     * @param  \App\Models\User  $user
      * @return mixed
      */
     public function deleteAny(User $user)
@@ -96,7 +94,7 @@ class OtherInflowPolicy
      * Determine whether the user can restore the model.
      *
      * @param  \App\Models\User  $user
-     * @param  \App\Models\OtherInflow  $otherInflow
+     * @param  \App\Models\Inflows\OtherInflow  $otherInflow
      * @return \Illuminate\Auth\Access\Response|bool
      */
     public function restore(User $user, OtherInflow $otherInflow)
@@ -108,7 +106,6 @@ class OtherInflowPolicy
      * Determine whether the user can restore the model.
      *
      * @param  \App\Models\User  $user
-     * @param  \App\Models\OtherInflow  $otherinflow
      * @return \Illuminate\Auth\Access\Response|bool
      */
     public function restoreAny(User $user)
@@ -120,7 +117,7 @@ class OtherInflowPolicy
      * Determine whether the user can permanently delete the model.
      *
      * @param  \App\Models\User  $user
-     * @param  \App\Models\OtherInflow  $otherInflow
+     * @param  \App\Models\Inflows\OtherInflow  $otherInflow
      * @return \Illuminate\Auth\Access\Response|bool
      */
     public function forceDelete(User $user, OtherInflow $otherInflow)
