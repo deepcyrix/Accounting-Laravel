@@ -25,7 +25,7 @@ class AckReceiptPolicy
      * Determine whether the user can view the model.
      *
      * @param  \App\Models\User  $user
-     * @param  \App\Models\AcknowledgementReceipt  $acknowledgementReceipt
+     * @param  \App\Models\Inflows\AcknowledgementReceipt  $acknowledgementReceipt
      * @return \Illuminate\Auth\Access\Response|bool
      */
     public function view(User $user, AcknowledgementReceipt $acknowledgementReceipt)
@@ -48,7 +48,7 @@ class AckReceiptPolicy
      * Determine whether the user can update the model.
      *
      * @param  \App\Models\User  $user
-     * @param  \App\Models\AcknowledgementReceipt  $acknowledgementReceipt
+     * @param  \App\Models\Inflows\AcknowledgementReceipt  $acknowledgementReceipt
      * @return \Illuminate\Auth\Access\Response|bool
      */
     public function update(User $user, AcknowledgementReceipt $acknowledgementReceipt)
@@ -60,7 +60,7 @@ class AckReceiptPolicy
      * Determine whether the user can delete the model.
      *
      * @param  \App\Models\User  $user
-     * @param  \App\Models\AcknowledgementReceipt  $acknowledgementReceipt
+     * @param  \App\Models\Inflows\AcknowledgementReceipt  $acknowledgementReceipt
      * @return \Illuminate\Auth\Access\Response|bool
      */
     public function delete(User $user, AcknowledgementReceipt $acknowledgementReceipt)
@@ -71,8 +71,7 @@ class AckReceiptPolicy
     /**
      * Determine whether the user can access the archives of the model.
      *
-     * @param  App\Models\User  $user
-     * @param  App\Models\CashAdvance  $model
+     * @param  \App\Models\User  $user
      * @return mixed
      */
     public function archive(User $user)
@@ -83,8 +82,7 @@ class AckReceiptPolicy
     /**
      * Determine whether the user can delete multiple instances of the model.
      *
-     * @param  App\Models\User  $user
-     * @param  App\Models\CashAdvance  $model
+     * @param  \App\Models\User  $user
      * @return mixed
      */
     public function deleteAny(User $user)
@@ -96,7 +94,7 @@ class AckReceiptPolicy
      * Determine whether the user can restore the model.
      *
      * @param  \App\Models\User  $user
-     * @param  \App\Models\AcknowledgementReceipt  $acknowledgementReceipt
+     * @param  \App\Models\Inflows\AcknowledgementReceipt  $acknowledgementReceipt
      * @return \Illuminate\Auth\Access\Response|bool
      */
     public function restore(User $user, AcknowledgementReceipt $acknowledgementReceipt)
@@ -108,7 +106,6 @@ class AckReceiptPolicy
      * Determine whether the user can restore the model.
      *
      * @param  \App\Models\User  $user
-     * @param  \App\Models\SalesOrder  $salesOrder
      * @return \Illuminate\Auth\Access\Response|bool
      */
     public function restoreAny(User $user)
@@ -120,7 +117,7 @@ class AckReceiptPolicy
      * Determine whether the user can permanently delete the model.
      *
      * @param  \App\Models\User  $user
-     * @param  \App\Models\AcknowledgementReceipt  $acknowledgementReceipt
+     * @param  \App\Models\Inflows\AcknowledgementReceipt  $acknowledgementReceipt
      * @return \Illuminate\Auth\Access\Response|bool
      */
     public function forceDelete(User $user, AcknowledgementReceipt $acknowledgementReceipt)

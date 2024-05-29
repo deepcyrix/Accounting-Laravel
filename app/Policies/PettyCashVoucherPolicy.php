@@ -13,7 +13,7 @@ class PettyCashVoucherPolicy
     /**
      * Determine whether the module can view any models.
      *
-     * @param  App\Models\User  $user
+     * @param  \App\Models\User  $user
      * @return mixed
      */
     public function viewAny(User $user)
@@ -24,8 +24,8 @@ class PettyCashVoucherPolicy
     /**
      * Determine whether the module can view the model.
      *
-     * @param  App\Models\User  $user
-     * @param  App\Models\PettyCashVoucher  $model
+     * @param  \App\Models\User  $user
+     * @param  \App\Models\Outflows\PettyCashVoucher  $model
      * @return mixed
      */
     public function view(User $user, PettyCashVoucher $model)
@@ -36,7 +36,7 @@ class PettyCashVoucherPolicy
     /**
      * Determine whether the module can create models.
      *
-     * @param  App\Models\User  $user
+     * @param  \App\Models\User  $user
      * @return mixed
      */
     public function create(User $user)
@@ -47,8 +47,8 @@ class PettyCashVoucherPolicy
     /**
      * Determine whether the module can update the model.
      *
-     * @param  App\Models\User  $user
-     * @param  App\Models\PettyCashVoucher  $model
+     * @param  \App\Models\User  $user
+     * @param  \App\Models\Outflows\PettyCashVoucher  $model
      * @return mixed
      */
     public function update(User $user, PettyCashVoucher $model)
@@ -59,8 +59,8 @@ class PettyCashVoucherPolicy
     /**
      * Determine whether the module can delete the model.
      *
-     * @param  App\Models\User  $user
-     * @param  App\Models\PettyCashVoucher  $model
+     * @param  \App\Models\User  $user
+     * @param  \App\Models\Outflows\PettyCashVoucher  $model
      * @return mixed
      */
     public function delete(User $user, PettyCashVoucher $model)
@@ -71,8 +71,7 @@ class PettyCashVoucherPolicy
     /**
      * Determine whether the user can access the archives of the model.
      *
-     * @param  App\Models\User  $user
-     * @param  App\Models\PettyCashVoucher  $model
+     * @param  \App\Models\User  $user
      * @return mixed
      */
     public function archive(User $user)
@@ -83,8 +82,7 @@ class PettyCashVoucherPolicy
     /**
      * Determine whether the user can delete multiple instances of the model.
      *
-     * @param  App\Models\User  $user
-     * @param  App\Models\PettyCashVoucher  $model
+     * @param  \App\Models\User  $user
      * @return mixed
      */
     public function deleteAny(User $user)
@@ -101,7 +99,6 @@ class PettyCashVoucherPolicy
      * Determine whether the user can restore the model.
      *
      * @param  \App\Models\User  $user
-     * @param  \App\Models\PettyCashVoucher  $salesOrder
      * @return \Illuminate\Auth\Access\Response|bool
      */
     public function restoreAny(User $user)
@@ -112,8 +109,8 @@ class PettyCashVoucherPolicy
     /**
      * Determine whether the module can permanently delete the model.
      *
-     * @param  App\Models\User  $user
-     * @param  App\Models\PettyCashVoucher  $model
+     * @param  \App\Models\User  $user
+     * @param  \App\Models\Outflows\PettyCashVoucher  $model
      * @return mixed
      */
     public function forceDelete(User $user, PettyCashVoucher $model)

@@ -56,7 +56,13 @@ class InflowObserver
     public function uploaded(Model $model)
     {
         tracelog($model, 'uploaded');
-        Notification::send($model->creator, new StatusChangedNotification($model));
+
+        $creator = $model->creator ?? null;
+
+        // Only send the notification if the $creator variable is not null
+        if ($creator) {
+            Notification::send($creator, new StatusChangedNotification($model));
+        }
     }
 
     /**
@@ -69,7 +75,12 @@ class InflowObserver
     public function received(Model $model)
     {
         tracelog($model, 'received');
-        Notification::send($model->creator, new StatusChangedNotification($model));
+        $creator = $model->creator ?? null;
+
+        // Only send the notification if the $creator variable is not null
+        if ($creator) {
+            Notification::send($creator, new StatusChangedNotification($model));
+        }
     }
 
     /**
@@ -82,6 +93,11 @@ class InflowObserver
     public function submitted(Model $model)
     {
         tracelog($model, 'submitted');
-        Notification::send($model->creator, new StatusChangedNotification($model));
+        $creator = $model->creator ?? null;
+
+        // Only send the notification if the $creator variable is not null
+        if ($creator) {
+            Notification::send($creator, new StatusChangedNotification($model));
+        }
     }
 }

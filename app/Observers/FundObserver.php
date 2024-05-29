@@ -25,11 +25,7 @@ class FundObserver
      */
     public function created(Model $model)
     {
-        if ($model->status == 'draft') {
-            $log = 'drafted';
-        } else {
-            $log = 'created';
-        }
+        $log = 'created';
         tracelog($model, $log);
     }
 

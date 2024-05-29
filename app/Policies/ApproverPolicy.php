@@ -71,8 +71,7 @@ class ApproverPolicy
     /**
      * Determine whether the user can access the archives of the model.
      *
-     * @param  App\Models\User  $user
-     * @param  App\Models\CashAdvance  $model
+     * @param  \App\Models\User  $user
      * @return mixed
      */
     public function archive(User $user)
@@ -83,8 +82,7 @@ class ApproverPolicy
     /**
      * Determine whether the user can delete multiple instances of the model.
      *
-     * @param  App\Models\User  $user
-     * @param  App\Models\CashAdvance  $model
+     * @param  \App\Models\User  $user
      * @return mixed
      */
     public function deleteAny(User $user)

@@ -40,7 +40,7 @@ trait StatusSortable
 
         // If the model has customize status
         if (method_exists(static::class, 'setStatusColumn')) {
-            $column = $this->setStatusColumn();
+            $column = app(static::class)->setStatusColumn();
             if (!is_string($column)) {
                 throw new \Exception('The \'setStatusColumn\' method must return string, type of ' . gettype($column) . ' was returned.');
             }

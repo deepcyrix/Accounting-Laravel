@@ -13,7 +13,7 @@ class VerbPolicy
     /**
      * Determine whether the moduleVerb can view any models.
      *
-     * @param  App\Models\User  $user
+     * @param  \App\Models\User  $user
      * @return mixed
      */
     public function viewAny(User $user)
@@ -24,8 +24,8 @@ class VerbPolicy
     /**
      * Determine whether the moduleVerb can view the model.
      *
-     * @param  App\Models\User  $user
-     * @param  App\Models\Verb  $model
+     * @param  \App\Models\User  $user
+     * @param  \App\Models\Verb  $model
      * @return mixed
      */
     public function view(User $user, Verb $model)
@@ -36,7 +36,7 @@ class VerbPolicy
     /**
      * Determine whether the moduleVerb can create models.
      *
-     * @param  App\Models\User  $user
+     * @param  \App\Models\User  $user
      * @return mixed
      */
     public function create(User $user)
@@ -47,8 +47,8 @@ class VerbPolicy
     /**
      * Determine whether the moduleVerb can update the model.
      *
-     * @param  App\Models\User  $user
-     * @param  App\Models\Verb  $model
+     * @param  \App\Models\User  $user
+     * @param  \App\Models\Verb  $model
      * @return mixed
      */
     public function update(User $user, Verb $model)
@@ -59,8 +59,8 @@ class VerbPolicy
     /**
      * Determine whether the moduleVerb can delete the model.
      *
-     * @param  App\Models\User  $user
-     * @param  App\Models\Verb  $model
+     * @param  \App\Models\User  $user
+     * @param  \App\Models\Verb  $model
      * @return mixed
      */
     public function delete(User $user, Verb $model)
@@ -71,8 +71,7 @@ class VerbPolicy
     /**
      * Determine whether the user can delete multiple instances of the model.
      *
-     * @param  App\Models\User  $user
-     * @param  App\Models\Verb  $model
+     * @param  \App\Models\User  $user
      * @return mixed
      */
     public function deleteAny(User $user)
@@ -83,8 +82,8 @@ class VerbPolicy
     /**
      * Determine whether the moduleVerb can restore the model.
      *
-     * @param  App\Models\User  $user
-     * @param  App\Models\Verb  $model
+     * @param  \App\Models\User  $user
+     * @param  \App\Models\Verb  $model
      * @return mixed
      */
     public function restore(User $user, Verb $model)
@@ -95,8 +94,8 @@ class VerbPolicy
     /**
      * Determine whether the moduleVerb can permanently delete the model.
      *
-     * @param  App\Models\User  $user
-     * @param  App\Models\Verb  $model
+     * @param  \App\Models\User  $user
+     * @param  \App\Models\Verb  $model
      * @return mixed
      */
     public function forceDelete(User $user, Verb $model)
