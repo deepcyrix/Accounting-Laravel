@@ -751,9 +751,11 @@ var ItemTotal = function(items) {
             @can('list product-items')
             itemId: line.itemId(),
             item: line.itemText(),
+            item_id: line.item(),
             @endcan
             @cannot('list product-items')
             item: line.item(),
+            item_id: null,
             @endcannot
             description: line.description(),
             quantity: line.quantity(),
@@ -761,7 +763,6 @@ var ItemTotal = function(items) {
             subtotal: line.subtotal(),
             vat_type: line.vat_type(),
             breakdowns: brkdowns,
-            item_id: line.item(),
           }
         });
         self.invItems(JSON.stringify(dataToSave));

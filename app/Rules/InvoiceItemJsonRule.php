@@ -38,6 +38,7 @@ class InvoiceItemJsonRule implements Rule, InvokableRule
                 'subtotal.max' => 'Subtotal field must not exceed hundred trillion digits.',
                 'vat_type.required' => 'VAT Type is required.',
                 'vat_type.in' => 'VAT Type invalid selected type.',
+                'item_id.numeric' => 'Invalid item field selected.',
             ];
             $validator = Validator::make($data, [
                 'item' => 'required|max:255|string',
@@ -46,6 +47,7 @@ class InvoiceItemJsonRule implements Rule, InvokableRule
                 'quantity' => 'required|numeric',
                 'unit_cost' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/|max:999999999999999.99',
                 'subtotal' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/|max:999999999999999.99',
+                'item_id' => 'nullable|numeric',
             ], $messages);
 
             $validator->validate();
@@ -73,6 +75,7 @@ class InvoiceItemJsonRule implements Rule, InvokableRule
                 'description' => 'required',
                 'vat_type' => 'required|in:VATable,VAT Zero_Rated,VAT Exempt',
                 'quantity' => 'required',
+                'item_id' => 'nullable|numeric',
             ]);
 
             if ($validator->fails()) {
