@@ -1,6 +1,6 @@
-@extends('_layouts.'.userside())
+@extends('_layouts.portal')
 
-@section('title', $title)
+@section('title', 'Rolling Cashflow Forecast')
 
 @section('vendor-styles')
 	<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
@@ -113,12 +113,30 @@
   $('.sel-view').select2();
   $('.sel-project').select2();
 </script>
-<script>
+{{-- <script>
 	$('input[name="reportDate"]').daterangepicker({
     singleDatePicker: true,
     showDropdowns: true,
     locale: { format: 'MMM D, YYYY' }
   });
+</script> --}}
+<script>
+  // Date Range initialization
+  var periodRange = '{{ request()->period_range }}';
+  var startDate = periodRange ? moment(periodRange.split(' - ')[0]) :  moment().subtract(6, 'day');
+  var endDate = periodRange ? moment(periodRange.split(' - ')[1]) : moment();
+
+  $('input[name="period_range"]').daterangepicker({
+    startDate: startDate,
+    endDate: endDate
+  });
+  $('input[name="report_date"]').daterangepicker({
+    singleDatePicker: true,
+    showDropdowns: true,
+    minYear: 1901,
+    maxYear: parseInt(moment().format('YYYY'),10)
+  });
+
 </script>
 @include('_particles.print-doc-js', ['entity' => 'Rolling Cash Forecast'])
 
@@ -138,19 +156,6 @@ $("#doc-table-view-btn").click(function(){
   $("#rcff-report-table").removeClass("d-none")
 })
 </script>
-{{-- <script>
-  function exportToExcel() {
-    const tables = document.querySelectorAll('table');
-    const wb = XLSX.utils.book_new();
-
-    tables.forEach((table, index) => {
-      const ws = XLSX.utils.table_to_sheet(table);
-      XLSX.utils.book_append_sheet(wb, ws, 'Table ' + (index + 1));
-    });
-
-    XLSX.writeFile(wb, 'quick_export_rolling_cash.xlsx');
-  }
-</script> --}}
 <script>
   function isParentHidden(element) {
     if (!element.parentElement) return false;

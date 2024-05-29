@@ -541,9 +541,10 @@
     @include('_partials.danger-alert')
     @include('_partials.info-alert')
   </div>
- 
+
   <div section="rolling-cf">
 
+    @if(request()->perspective == 'p1')
     <div section="rolling-cf">
       <!--  Rolling Cash Flow Forecast Surplus/(Deficit) -->
       <h3 class="fw-normal">Inflow & Outflow</h3>
@@ -640,7 +641,9 @@
         </div>
       </div>
     </div>
+    @endif
 
+    @if(request()->perspective == 'p2')
     <div section="rolling-cf">
       <!--  Rolling Cash Flow Forecast Surplus/(Deficit) -->
       <h3 class="fw-normal">Excluding VAT</h3>
@@ -779,9 +782,11 @@
         </div>
       </div>
     </div>
+    @endif
 
+    @if(request()->perspective == 'p3')
     <!--  Rolling Cash Flow Forecast Surplus/(Deficit) -->
-    <h3 class="fw-normal">With Cash Position</h3>
+    {{-- <h3 class="fw-normal">With Cash Position</h3> --}}
     <div section="cashpos">
       <!-- CASH POSITION -->
       <h4 class="fw-normal ps-2 pt-1" style="font-size:1.1em">Cash Position Report</h4>
@@ -840,6 +845,7 @@
       </div>
       </div>
     </div>
+    @endif
 
     <h4 class="fw-normal ps-2 pt-1" style="font-size:1.1em">Rolling Cash Flow Forecast</h4>
     <div class="card mb-3">
@@ -944,9 +950,9 @@
           </tfoot>
         </table>
       </div>
-    </div> 
-    
-    <!--  Rolling Cash Flow Forecast Surplus/(Deficit) -->   
+    </div>
+
+    <!--  Rolling Cash Flow Forecast Surplus/(Deficit) -->
     <h3 class="fw-normal">With Cash Position & Excluding VAT</h3>
     <div section="cashpos">
       <h3 class="fw-normal ps-2 pt-1" style="font-size:1.1em">Cash Position Report</h3>
@@ -1006,7 +1012,7 @@
       </div>
       </div>
     </div>
-    
+
     <h4 class="fw-normal ps-2 pt-1" style="font-size:1.1em">Rolling Cash Flow Forecast</h4>
     <div class="card mb-3">
       <div class="table-responsive">
@@ -1152,7 +1158,7 @@
           </tfoot>
         </table>
       </div>
-    </div> 
+    </div>
   </div>
   <div section="scheds">
     <!-- Schedule 1: Expected Invoice Collections -->

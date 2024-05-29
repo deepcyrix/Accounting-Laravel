@@ -17,6 +17,48 @@ use Illuminate\Support\Collection;
 
 class RollingCashController extends Controller
 {
+    // public function index(Request $request)
+    // {
+    //     $organization = auser()->organization;
+    //     $breadcrumbs = [
+    //         ['link' => '/', 'name'=>'Home'],
+    //         ['name' => 'Reports'],
+    //         ['name' => 'Rolling Cashflow Forecast Report for ' . $organization->name],
+    //     ];
+
+    //     if ($request->period_range) {
+    //         $periodRange = $request->period_range;
+    //         $dateRange = explode(' - ', $periodRange);
+
+    //         if (!$dateRange[1]) {
+    //             session()->flash('error', 'Invalid date range!' . json_encode($dateRange));
+    //         } else {
+    //             $request->merge([
+    //                 'start_date' => $dateRange[0],
+    //                 'end_date' => $dateRange[1],
+    //             ]);
+    //             $request->validate([
+    //                 'start_date' => 'required|date_format:m/d/Y|before_or_equal:end_date',
+    //                 'end_date' => 'required|date_format:m/d/Y|after_or_equal:start_date',
+    //             ]);
+    //         }
+    //     }
+
+    //     $type = 'conso';
+    //     $period = $request->period ? strtolower($request->period) : 'daily';
+    //     $startDate = date('Y-m-d', strtotime($request->start_date ?? '-6 days'));
+    //     $endDate = date('Y-m-d', strtotime($request->end_date ?? 'now'));
+
+    //     if ($period == 'daily') {
+    //         $dateRanges = generateDateRange($startDate, $endDate);
+
+    //         return view('reports.rolling-cash.index',
+    //         compact('organization', 'breadcrumbs', 'type', 'dateRanges', 'period'));
+    //     } else {
+
+    //     }
+    // }
+
     public function index(Request $request)
     {
         $this->authorize('view-any', RollingCashPolicy::class);
@@ -28,8 +70,11 @@ class RollingCashController extends Controller
             ['name' => 'Rolling Cash Flow Forecast Report for ' . $organization->name],
         ];
 
-        $reportDate = $request->reportDate ?
-            date('Y-m-d', strtotime($request->reportDate)) : date('Y-m-d');
+        $reportDate = $request->report_date ?
+            date('Y-m-d', strtotime($request->report_date)) : date('Y-m-d');
+
+        $type = 'conso';
+        $period = $request->period ? strtolower($request->period) : 'daily';
 
         $titleRange = $this->getTitleRange($reportDate, $request->rcf_type);
         $rangeBefore = $titleRange['rangeBefore'];
@@ -74,7 +119,7 @@ class RollingCashController extends Controller
 
         $otherInflows = OtherInflow::organizationWide()
         ->where('status', 'active')
-        ->where(function ($query) use ($reportDate, $rangeFromNow) {
+        ->where(function ($query) use ($rangeFromNow) {
             $query->where('expected_date', '<=', end($rangeFromNow));
         })
         ->orderBy('expected_date')
@@ -101,7 +146,7 @@ class RollingCashController extends Controller
 
         $budgetAllocations = BudgetAllocation::organizationWide()
             ->whereIn('status', ['uploaded', 'submitted', 'processed', 'active'])
-            ->where(function ($query) use ($reportDate, $rangeFromNow) {
+            ->where(function ($query) use ($rangeFromNow) {
                 $query->where('approx_date', '<=', end($rangeFromNow));
             })
             ->orderBy('approx_date')
@@ -185,8 +230,7 @@ class RollingCashController extends Controller
 
         $rollingCash5 = [$f2, $f5, $f8, $f67, $f9, $f10];
 
-        // return view('reports.rolling-cash', compact('breadcrumbs', 'rangeBefore', 'rangeFromNow', 'title', 'organization', 'bankBalances', 'invoices', 'invoiceTotals', 'otherInflows', 'otherInflowTotals', 'paymentRequests', 'paymentRequestTotals', 'budgetAllocations', 'budgetAllocationTotals', 'rollingCash1', 'rollingCash2', 'rollingCash3', 'rollingCash4', 'rollingCash5', 'bankAccounts'));
-        return view('reports.rolling-cash.index', compact('breadcrumbs', 'rangeBefore', 'rangeFromNow', 'title', 'organization', 'bankBalances', 'invoices', 'invoiceTotals', 'otherInflows', 'otherInflowTotals', 'paymentRequests', 'paymentRequestTotals', 'budgetAllocations', 'budgetAllocationTotals', 'rollingCash1', 'rollingCash2', 'rollingCash3', 'rollingCash4', 'rollingCash5', 'bankAccounts'));
+        return view('reports.rolling-cash.index', compact('breadcrumbs', 'type', 'period', 'rangeBefore', 'rangeFromNow', 'title', 'organization', 'bankBalances', 'invoices', 'invoiceTotals', 'otherInflows', 'otherInflowTotals', 'paymentRequests', 'paymentRequestTotals', 'budgetAllocations', 'budgetAllocationTotals', 'rollingCash1', 'rollingCash2', 'rollingCash3', 'rollingCash4', 'rollingCash5', 'bankAccounts'));
     }
 
     public function getTitleRange($date, $type)
@@ -247,5 +291,13 @@ class RollingCashController extends Controller
         }
 
         return $totals;
+    }
+
+    public function projects(Request $request)
+    {
+    }
+
+    public function detailed(Request $request)
+    {
     }
 }
