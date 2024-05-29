@@ -17,11 +17,11 @@ class NotifObserver
      */
     public function received(Model $model)
     {
-        $creator = $model->creator;
+        $creator = $model->creator ?? null;
         $logged_user = auser();
 
         // Merge the users and make the collection unique
-        $recipients = collect([$creator, $logged_user])->unique('id');
+        $recipients = collect([$creator, $logged_user])->filter()->unique('id');
         Notification::send($recipients, new PaymentReceivedNotification($model));
     }
 
