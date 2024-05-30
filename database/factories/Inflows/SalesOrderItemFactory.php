@@ -21,7 +21,7 @@ class SalesOrderItemFactory extends Factory
         $quantity = mt_rand(1, 100);
         $price = $this->faker->randomFloat(max: 999);
         $amount = $quantity * $price;
-        $unitType = $this->faker->randomElement(['kg', 'pc/s', null]);
+        $unitType = $this->faker->randomElement([null]);
 
         return [
             'item' => $word,

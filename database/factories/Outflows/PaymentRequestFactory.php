@@ -23,11 +23,13 @@ class PaymentRequestFactory extends Factory
     {
         // $date = $this->faker->dateTimeBetween('-1 year', '+1 year');
         $date = $this->faker->dateTimeBetween('-30 days', '+30 days');
+        $vendor = Vendor::factory()->create();
+        $project = Project::factory()->for($vendor)->create();
 
         return [
             'organization_id' => 1,
-            'payee_id' => Vendor::factory(),
-            'project_id' => Project::factory(),
+            'payee_id' => $vendor->id,
+            'project_id' => $project->id,
             'tax_code_id' => TaxCode::all('id')->random()->first()->id,
             'creator_id' => 1,
 

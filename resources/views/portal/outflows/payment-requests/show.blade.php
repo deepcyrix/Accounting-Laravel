@@ -555,7 +555,7 @@
           ])
         @endif
         @if($pr->type == 'ca')
-          @if($pr->cash_advance_id)
+          @if($pr->cashAdvance)
             @include('_particles.related-ca', [
               'side' => 'portal',
               'ca' => $pr->cashAdvance
@@ -563,7 +563,7 @@
           @endif
         @endif
         @if($pr->type == 'pca')
-          @if($pr->project_cash_advance_id)
+          @if($pr->projectCashAdvance)
             @include('_particles.related-pca', [
               'side' => 'portal',
               'pca' => $pr->projectCashAdvance

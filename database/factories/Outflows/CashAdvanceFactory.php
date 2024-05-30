@@ -5,6 +5,7 @@ namespace Database\Factories\Outflows;
 use App\Models\MediaFile;
 use App\Models\Outflows\CashAdvance;
 use App\Models\Outflows\Liquidation;
+use App\Models\Outflows\PaymentRequest;
 use App\Models\Signatory;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -50,6 +51,12 @@ class CashAdvanceFactory extends Factory
                 $media = MediaFile::factory()->generalFileUpload($path)->create();
                 $ca->attachments()->save($media);
                 tracelog($ca, 'uploaded');
+                if($this->faker->boolean()){
+                    $pr = PaymentRequest::factory()->create(['type' => 'ca', 'mop' => 'wt']);
+                }
+                if(isset($pr)){
+                    $ca->updateQuietly(['payment_request_id' => $pr->id]);
+                }
             }
 
             $type = $this->faker->randomElement(['quick','with_items']);
