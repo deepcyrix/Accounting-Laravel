@@ -52,18 +52,18 @@ class CheckVoucherFactory extends Factory
             } else if ($status == 'uploaded'){
                 $cv->updateQuietly(['submitted_date' => date('Y-m-d H:i:s')]);
                 tracelog($cv, 'saved for printing');
-                $path = $cv->organization->code . "/cash-vouchers/{$cv->code}/ff/";
+                $path = $cv->organization->code . "/check-vouchers/{$cv->code}/ff/";
                 $media = MediaFile::factory()->generalFileUpload($path)->create();
                 $cv->attachments()->save($media);
                 tracelog($cv, 'uploaded');
             } else if ($status == 'approved'){
                 $cv->updateQuietly(['submitted_date' => date('Y-m-d H:i:s')]);
                 tracelog($cv, 'saved for printing');
-                $path = $cv->organization->code . "/cash-vouchers/{$cv->code}/ff/";
+                $path = $cv->organization->code . "/check-vouchers/{$cv->code}/ff/";
                 $media = MediaFile::factory()->generalFileUpload($path)->create();
                 $cv->attachments()->save($media);
 
-                $pr = PaymentRequest::factory()->create(['mop' => 'cav']);
+                $pr = PaymentRequest::factory()->create(['mop' => 'chv']);
                 $cv->updateQuietly(['payment_request_id' => $pr->id]);
                 if($pr){
                     $cv->updateQuietly([
