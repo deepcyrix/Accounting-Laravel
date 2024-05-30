@@ -6,6 +6,7 @@ use App\Models\MediaFile;
 use App\Models\Outflows\PaymentRequest;
 use App\Models\Outflows\PaymentRequestItem;
 use App\Models\Project;
+use App\Models\Signatory;
 use App\Models\StatusFlag;
 use App\Models\TaxCode;
 use App\Models\Vendor;
@@ -117,6 +118,12 @@ class PaymentRequestFactory extends Factory
             ])->each(function ($pri) use ($pr) {
                 $pr->updateQuietly(['total_amt' => $pr->total_amt + $pri->amt]);
             });
+
+            if(($signatories = mt_rand(1, 10)) < 4) {
+                for($i = 0; $i < $signatories; $i++) {
+                    $pr->signatories()->save(Signatory::factory()->make(['level' => $i + 1]));
+                }
+            }
         });
     }
 }
