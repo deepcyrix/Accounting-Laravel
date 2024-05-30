@@ -50,8 +50,7 @@ class PaymentRequestFactory extends Factory
     public function configure()
     {
         return $this->afterCreating(function (PaymentRequest $pr) {
-            // $status = $this->faker->randomElement(['draft', 'sent','uploaded','approved','closed']);
-            $status = 'closed';
+            $status = $this->faker->randomElement(['draft', 'sent','uploaded','approved','closed']);
 
             if ($status == 'draft') {
                 $status = new StatusFlag([
