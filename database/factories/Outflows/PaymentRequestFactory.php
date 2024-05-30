@@ -19,7 +19,8 @@ class PaymentRequestFactory extends Factory
 
     public function definition()
     {
-        $date = $this->faker->dateTimeBetween('-1 year', '+1 year');
+        // $date = $this->faker->dateTimeBetween('-1 year', '+1 year');
+        $date = $this->faker->dateTimeBetween('-30 days', '+30 days');
 
         return [
             'organization_id' => 1,
@@ -29,16 +30,16 @@ class PaymentRequestFactory extends Factory
             'creator_id' => 1,
 
             'code' => date('ymd') . str_pad(rand(100000, 999999), 6, '0', STR_PAD_LEFT),
-            'requestor' => $this->faker->words(mt_rand(3, 5), true),
+            'requestor' => "{$this->faker->firstName()} {$this->faker->lastName()}",
             'type' => $this->faker->randomElement(['re', 'ip']),
             'mop' => 'wt',
-            'purpose' => $this->faker->sentence(),
+            'purpose' => $this->faker->dictionaryDefinition(),
             'request_date' => $date,
             'req_payment_date' => $date,
             'total_amt' => 0,
 
-            'instructions' => $this->faker->sentences(3, true),
-            'review_notes' => $this->faker->sentences(3, true),
+            'instructions' => $this->faker->dictionaryDefinition(),
+            'review_notes' => $this->faker->dictionaryDefinition(),
 
             'approved_by' => $this->faker->lastName(),
             'validated_by' => $this->faker->lastName(),

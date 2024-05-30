@@ -19,19 +19,21 @@ class PaymentRequestItemFactory extends Factory
      */
     public function definition()
     {
+        [$word, $definition] = $this->faker->dictionary();
         return [
             'organization_id' => 1,
             'payment_request_id' => PaymentRequest::all('id')->random()->first()->id,
-            'name' => $this->faker->words(3, true),
+            'name' => $word,
             'amt' => mt_rand(0, 50) * $this->faker->randomElement([5, 10]),
-            'purpose' => $this->faker->words(3, true),
+            'purpose' => $definition,
         ];
     }
 
     public function configure()
     {
         return $this->afterCreating(function (PaymentRequestItem $pri) {
-            MediaFile::factory()->forPaymentRequestItem($pri)->create();
+            $media = MediaFile::factory()->forPaymentRequestItem($pri)->create();
+            $pri->attachments()->save($media);
         });
     }
 }

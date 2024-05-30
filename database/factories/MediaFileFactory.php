@@ -4,7 +4,9 @@ namespace Database\Factories;
 
 use App\Models\Outflows\PaymentRequestItem;
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Storage;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 /**
  * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\MediaFile>
@@ -29,21 +31,31 @@ class MediaFileFactory extends Factory
 
     public function forPaymentRequestItem(PaymentRequestItem $pri)
     {
-        $path = 'prf-items/' . $pri->organization->code . '/payment-request-items/sf';
+        // $path = 'prf-items/' . $pri->organization->code . '/payment-request-items/sf';
 
-        if (!Storage::directoryExists($path)) {
-            Storage::createDirectory($path);
-        }
+        // if (!Storage::directoryExists($path)) {
+        //     Storage::createDirectory($path);
+        // }
 
-        $file = $this->faker->file(storage_path('testfiles'), storage_path('app/' . $path), false);
+        $file = UploadedFile::fake()->image('file1.png', 600, 600);
+        $uuid = Str::uuid();
+        $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
+        $filename = $pri->organization->code . "/payment-request-items/{$pri->paymentRequest->code}/sf/" . $basicName;
+        $path = $filename;
+        storeSftpFile($path, $file);
 
-        return $this->state(function (array $attributes) use ($path, $pri, $file) {
+        return $this->state(function (array $attributes) use ($path, $basicName, $uuid) {
             return [
-                'mediable_type' => $pri::class,
-                'mediable_id' => $pri->id,
+                // 'mediable_type' => $pri::class,
+                // 'mediable_id' => $pri->id,
+                // 'type' => 'ff',
+                // 'uuid' => pathinfo($file, PATHINFO_FILENAME),
+                // 'attachment' => $path . '/' . $file,
+                'name' => $basicName,
+                'uuid' => $uuid,
+                'attachment' => $path,
                 'type' => 'ff',
-                'uuid' => pathinfo($file, PATHINFO_FILENAME),
-                'attachment' => $path . '/' . $file,
+                'creator_id' => 1,
             ];
         });
     }
