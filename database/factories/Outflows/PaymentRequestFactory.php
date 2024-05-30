@@ -2,6 +2,7 @@
 
 namespace Database\Factories\Outflows;
 
+use App\Models\MediaFile;
 use App\Models\Outflows\PaymentRequest;
 use App\Models\Outflows\PaymentRequestItem;
 use App\Models\Project;
@@ -49,7 +50,8 @@ class PaymentRequestFactory extends Factory
     public function configure()
     {
         return $this->afterCreating(function (PaymentRequest $pr) {
-            $status = $this->faker->randomElement(['draft', 'sent']);
+            // $status = $this->faker->randomElement(['draft', 'sent','uploaded','approved','closed']);
+            $status = 'closed';
 
             if ($status == 'draft') {
                 $status = new StatusFlag([
@@ -58,13 +60,57 @@ class PaymentRequestFactory extends Factory
                 ]);
                 $pr->statusFlags()->save($status);
                 tracelog($pr, 'drafted');
-            } else {
+            } else if ($status == 'sent'){
                 $status = new StatusFlag([
                     'name' => 'For Printing',
                     'remarks' => 'Payment Request form saved for printing',
                 ]);
                 $pr->statusFlags()->save($status);
                 tracelog($pr, 'saved for printing');
+            } else if ($status == 'uploaded'){
+                $path = $pr->organization->code . "/payment-requests/{$pr->code}/ff/";
+                $media = MediaFile::factory()->generalFileUpload($path)->create();
+                $pr->attachments()->save($media);
+                $status = new StatusFlag([
+                    'name' => 'Uploaded PDF',
+                ]);
+                $pr->statusFlags()->save($status);
+                tracelog($pr, 'uploaded with form pdf');
+            } else if ($status == 'approved'){
+
+                $path = $pr->organization->code . "/payment-requests/{$pr->code}/ff/";
+                $media = MediaFile::factory()->generalFileUpload($path)->create();
+                $pr->attachments()->save($media);
+
+                $status = new StatusFlag([
+                    'name' => ucfirst('approved'),
+                ]);
+                $pr->statusFlags()->save($status);
+                tracelog($pr, 'approved', 1);
+            }
+
+            else if ($status == 'closed'){
+
+                $path = $pr->organization->code . "/payment-requests/{$pr->code}/ff/";
+                $media = MediaFile::factory()->generalFileUpload($path)->create();
+                $pr->attachments()->save($media);
+
+                if($pr->mop == 'wt'){
+                    $path = $pr->organization->code . "/payment-requests/{$pr->code}/sf/";
+                    $mediax = MediaFile::factory()->generalFileUpload($path)->create();
+                    $pr->attachments()->save($mediax);
+                    $status = new StatusFlag([
+                        'name' => 'WT File Uploaded',
+                    ]);
+                    $pr->statusFlags()->save($status);
+                    tracelog($pr, 'uploaded with bank/wire transfer document');
+                }
+
+                $status = new StatusFlag([
+                    'name' => ucfirst('closed'),
+                ]);
+                $pr->statusFlags()->save($status);
+                tracelog($pr, 'closed');
             }
 
             PaymentRequestItem::factory()->count(mt_rand(1, 10))->create([

@@ -29,14 +29,41 @@ class MediaFileFactory extends Factory
         ];
     }
 
+    /**
+     * Generate fake file for general use.
+     *
+     * @param string $path
+     * @return array<string, mixed>
+     */
+    public function generalFileUpload($path)
+    {
+        $file = UploadedFile::fake()->image('file1.png', 600, 600);
+        $uuid = Str::uuid();
+        $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
+        $filename = $path . $basicName;
+
+        $path = $filename;
+        storeSftpFile($path, $file);
+
+        return $this->state(function (array $attributes) use ($path, $basicName, $uuid) {
+            return [
+                'name' => $basicName,
+                'uuid' => $uuid,
+                'attachment' => $path,
+                'type' => 'ff',
+                'creator_id' => 1,
+            ];
+        });
+    }
+
+    /**
+     * Generate fake file for the items.
+     *
+     * @param  \App\Models\Outflows\PaymentRequestItem  $pri
+     * @return array<string, mixed>
+     */
     public function forPaymentRequestItem(PaymentRequestItem $pri)
     {
-        // $path = 'prf-items/' . $pri->organization->code . '/payment-request-items/sf';
-
-        // if (!Storage::directoryExists($path)) {
-        //     Storage::createDirectory($path);
-        // }
-
         $file = UploadedFile::fake()->image('file1.png', 600, 600);
         $uuid = Str::uuid();
         $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
@@ -46,11 +73,6 @@ class MediaFileFactory extends Factory
 
         return $this->state(function (array $attributes) use ($path, $basicName, $uuid) {
             return [
-                // 'mediable_type' => $pri::class,
-                // 'mediable_id' => $pri->id,
-                // 'type' => 'ff',
-                // 'uuid' => pathinfo($file, PATHINFO_FILENAME),
-                // 'attachment' => $path . '/' . $file,
                 'name' => $basicName,
                 'uuid' => $uuid,
                 'attachment' => $path,
