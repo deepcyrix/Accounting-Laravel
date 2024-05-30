@@ -91,13 +91,6 @@
     }
   });
 </script>
-{{-- <script>
-	$('input[name="reportDate"]').daterangepicker({
-    singleDatePicker: true,
-    showDropdowns: true,
-    locale: { format: 'MMM D, YYYY' }
-  });
-</script> --}}
 <script>
   // Date Range initialization
   var periodRange = '{{ request()->period_range }}';

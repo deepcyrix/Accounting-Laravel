@@ -169,6 +169,4 @@
     $('#sel-view-allp').trigger('select2:select');
   });
 </script>
-
-
 @endpush
