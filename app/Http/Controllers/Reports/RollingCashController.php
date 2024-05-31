@@ -307,14 +307,30 @@ class RollingCashController extends Controller
             }
         }
 
+        $forecastFormat = [
+            '1w' => '+1 week',
+            '2w' => '+2 weeks',
+            '3w' => '+3 weeks',
+            '1m' => '+1 month',
+            '2m' => '+2 months',
+            '3m' => '+3 months',
+            '6m' => '+6 months',
+        ];
+
+        $forecastPeriod = $request->forecast_period ?? '1w';
         $period = $request->period ? strtolower($request->period) : 'daily';
         $startDate = date('Y-m-d', strtotime($request->start_date ?? '-6 months'));
         $endDate = date('Y-m-d', strtotime($request->end_date ?? 'now'));
         $dateRanges = generateDateRange($startDate, $endDate);
-
+        $forecastEndDate = date('Y-m-d', strtotime($forecastFormat[$forecastPeriod],
+            strtotime($endDate)));
+        $forecastDateRanges = generateDateRange($endDate, $forecastEndDate);
+        
         $projects = Project::organizationWide()->get();
         $ch = [];
         $ot = [];
+        $fot = [];
+        $fba = [];
         $totalCash = [];
         $totalCh = [];
         foreach ($projects as $project) {
@@ -328,6 +344,14 @@ class RollingCashController extends Controller
             $otherInflows = $project->otherInflows()
                 ->whereNotNull('received_date')
                 ->whereIn('received_date', $dateRanges)
+                ->get();
+
+            $forecastInflows = $project->otherInflows()
+                ->whereIn('expected_date', $forecastDateRanges)
+                ->get();
+
+            $forecastOutflows = $project->budgetAllocations()
+                ->whereIn('approx_date', $forecastDateRanges)
                 ->get();
 
             //use voucher date
@@ -350,16 +374,22 @@ class RollingCashController extends Controller
                 return $invoice->histories->sum('pivot.amount');
             });
             $ot[$project->id] = $otherInflows->sum('total_expected_amt');
+            $fot[$project->id] = $forecastInflows->sum('total_expected_amt');
+            $fba[$project->id] = $forecastOutflows->sum('total_amt');
             $totalCash[$project->id] = $ch[$project->id] + $ot[$project->id];
             $disbursements[$project->id] = $paymentRequests->sum('total_amt');
             $net[$project->id] = $totalCash[$project->id] - $disbursements[$project->id];
+            $cffc[$project->id] = ($net[$project->id] + $fot[$project->id]) - $fba[$project->id];
         }
 
         $sumColl = array_sum($ch);
         $sumOth = array_sum($ot);
+        $sumFoth = array_sum($fot);
+        $sumFba = array_sum($fba);
         $sumCash = array_sum($totalCash);
         $sumDisb = array_sum($disbursements);
         $sumNet = array_sum($net);
+        $sumCffc = array_sum($cffc);
 
         return view('reports.rolling-cash.index', compact(
             'organization',
@@ -369,14 +399,19 @@ class RollingCashController extends Controller
             'projects',
             'ch',
             'ot',
+            'fot',
+            'fba',
             'totalCash',
             'disbursements',
             'net',
             'sumColl',
             'sumOth',
+            'sumFoth',
+            'sumFba',
             'sumCash',
             'sumDisb',
-            'sumNet'));
+            'sumNet',
+            'sumCffc'));
     }
 
     public function detailed(Request $request)

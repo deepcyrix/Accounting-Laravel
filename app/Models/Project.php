@@ -8,6 +8,7 @@ use App\Models\Inflows\Invoice;
 use App\Models\Inflows\OtherInflow;
 use App\Models\Inflows\SalesOrder;
 use App\Models\Inflows\ServiceItem;
+use App\Models\Outflows\BudgetAllocation;
 use App\Models\Outflows\PaymentRequest;
 use App\Models\Scopes\OrganizationTrait;
 use App\Models\Scopes\Searchable;
@@ -151,6 +152,11 @@ class Project extends Model
     public function otherInflows()
     {
         return $this->hasMany(OtherInflow::class);
+    }
+
+    public function budgetAllocations()
+    {
+        return $this->hasMany(BudgetAllocation::class);
     }
 
     public function arc()

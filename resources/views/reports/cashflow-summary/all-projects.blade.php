@@ -53,7 +53,7 @@
           <td data-value="{{ $ch[$project->id] }}">
             {{ numReport($ch[$project->id]) }}
             <div class="text-primary fs-6">
-              {{ $sumColl > 0? decimalToPercent($ch[$project->id] / $sumColl) : 0 }}
+              {{ $sumColl > 0? decimalToPercent($ch[$project->id] / $sumColl) : decimalToPercent(0) }}
             </div>
           </td>
           <td data-value="{{ $ot[$project->id] }}">
