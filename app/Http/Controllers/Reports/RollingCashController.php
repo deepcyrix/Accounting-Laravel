@@ -401,6 +401,7 @@ class RollingCashController extends Controller
             'ot',
             'fot',
             'fba',
+            'cffc',
             'totalCash',
             'disbursements',
             'net',

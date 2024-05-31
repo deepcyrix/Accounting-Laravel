@@ -57,7 +57,7 @@
 <h3 class="fw-normal mt-3 mb-3">Rolling Cash Flow Forecast (All Projects - As of {{ date('F d, Y', strtotime($endDate)) }})</h3>
 <div class="card mt-3 mb-4">
   <div class="table-responsive">
-    <table id="tbl-rolling-cf" class="table card-table table-vcenter text-nowrap table-bordered">
+    <table id="tbl-rolling-cf" class="table card-table table-vcenter text-nowrap table-bordered" data-sortable>
       <thead style="background-color: white">
         <tr class="text-end">
           {{-- !!!NOTE!!!: Please make every columns sortable :))) Thankies so much! --}}
@@ -69,7 +69,7 @@
           <th id="grand-total" class="dtheader cursor-pointer">Net Cash Flow <i class="ti ti-arrows-sort"></i><span class="ms-1 text-green">+</span>/<span class="text-pink">(-)</span><br><span class="text-muted fw-normal fw-4 text-lowercase">Net Cash Flow (e) = c - d </span></th>
           <th class="dtheader">Expected Inflows <br><span class="text-muted fw-normal fw-4 text-lowercase">f</span></th>
           <th class="dtheader">Expected Outflows <br><span class="text-muted fw-normal fw-4 text-lowercase">g</span></th>
-          <th id="grand-total" class="dtheader cursor-pointer">Cash Flow Forecast <i class="ti ti-arrows-sort"></i><span class="ms-1 text-green">+</span>/<span class="text-pink">(-)</span><!--br><span class="text-green">Positive</span>/<span class="text-pink">(Negative)</span--><br><span class="text-muted fw-normal fw-4 text-lowercase">Cash Flow Forecast (h) = (e + f) - g </span></th>
+          <th id="grand-total" class="dtheader cursor-pointer" data-sorted-direction="descending">Cash Flow Forecast <i class="ti ti-arrows-sort"></i><span class="ms-1 text-green">+</span>/<span class="text-pink">(-)</span><!--br><span class="text-green">Positive</span>/<span class="text-pink">(Negative)</span--><br><span class="text-muted fw-normal fw-4 text-lowercase">Cash Flow Forecast (h) = (e + f) - g </span></th>
           {{-- <th id="grand-total" class="dtheader">Cash Flow Forecast<br><span class="text-green">Positive</span>/<span class="text-pink">(Negative)</span> </th> --}}
       </thead>
       <tbody class="text-end">
@@ -136,16 +136,20 @@
               {{ $sumFba > 0 ? decimalToPercent($fba[$project->id] / $sumFba) : decimalToPercent(0) }}
             </div>
           </td>
-          <td id="grand-total" class="text-end">
-            <div class="ar-total-amt text-{{ repColor($sumCffc) }}">
-              @if($sumCffc > 0)
-                {{ numReport($sumCffc) }}
+          <td id="grand-total" class="text-end" data-value="{{ $cffc[$project->id] }}">
+            <div class="ar-total-amt text-{{ repColor($cffc[$project->id]) }}">
+              @if($cffc[$project->id] > 0)
+                {{ numReport($cffc[$project->id]) }}
               @else
-                {{ $sumCffc == 0? '0': '('. numReport(abs($sumCffc)) .')' }}
+                @if($cffc[$project->id] == 0)
+                  0
+                @else
+                  ({{ numReport(abs($cffc[$project->id])) }})
+                @endif
               @endif
             </div>
             <div class="text-primary fs-6 fw-bold">
-              {{ $sumCffc > 0 ? decimalToPercent($sumCffc / $sumCffc) : decimalToPercent(0) }}
+              {{ $sumCffc > 0 ? decimalToPercent($cffc[$project->id] / $sumCffc) : decimalToPercent(0) }}
             </div>
           </td>
         </tr>
@@ -389,7 +393,7 @@
 
 @push('scripts')
 <script src="{{ asset('doi/js/scripts/interface/plugins/sortable.min.js') }}"></script>
-<script>
+{{-- <script>
   $(document).ready(function(){
     $('#grand-total').click();
     $('input[name="report_date"]').on('change', function(){
@@ -399,7 +403,7 @@
         $('#all-projects-form').submit();
     });
   });
-</script>
+</script> --}}
 
 <script>
   /* Shows and Hides the date fields based on selected option*/
