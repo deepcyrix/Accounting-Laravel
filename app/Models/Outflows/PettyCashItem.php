@@ -4,6 +4,7 @@ namespace App\Models\Outflows;
 
 use App\Models\MediaFile;
 use App\Models\Money;
+use App\Models\Organization;
 use App\Models\Scopes\OrganizationTrait;
 use App\Models\Scopes\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -43,6 +44,11 @@ class PettyCashItem extends Model
     public function attachments()
     {
         return $this->morphMany(MediaFile::class, 'mediable');
+    }
+
+    public function organization()
+    {
+        return $this->belongsTo(Organization::class);
     }
 
     public static function boot()
