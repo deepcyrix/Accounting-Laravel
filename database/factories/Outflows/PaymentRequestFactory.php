@@ -19,17 +19,31 @@ class PaymentRequestFactory extends Factory
 {
     protected $model = PaymentRequest::class;
 
+    /**
+    * Indicate to set an organization.
+    */
+    public function organization($organization): Factory
+    {
+        return $this->state(function (array $attributes) use($organization) {
+            $vendor = Vendor::factory()->create(['organization_id' => $organization]);
+            $project = Project::factory()->for($vendor)->create(['organization_id' => $organization]);
+            return [
+                'organization_id' => $organization,
+                'payee_id' => $vendor->id,
+                'project_id' => $project->id,
+            ];
+        });
+    }
+
     public function definition()
     {
         // $date = $this->faker->dateTimeBetween('-1 year', '+1 year');
         $date = $this->faker->dateTimeBetween('-30 days', '+30 days');
-        $vendor = Vendor::factory()->create();
-        $project = Project::factory()->for($vendor)->create();
 
         return [
             'organization_id' => 1,
-            'payee_id' => $vendor->id,
-            'project_id' => $project->id,
+            'payee_id' => Vendor::factory()->create(),
+            'project_id' => Project::factory()->create(),
             'tax_code_id' => TaxCode::all('id')->random()->first()->id,
             'creator_id' => 1,
 
@@ -116,6 +130,7 @@ class PaymentRequestFactory extends Factory
             }
 
             PaymentRequestItem::factory()->count(mt_rand(1, 10))->create([
+                'organization_id' => $pr->organization->id,
                 'payment_request_id' => $pr,
             ])->each(function ($pri) use ($pr) {
                 $pr->updateQuietly(['total_amt' => $pr->total_amt + $pri->amt]);

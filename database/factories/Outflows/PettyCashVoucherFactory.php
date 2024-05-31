@@ -15,6 +15,19 @@ use Illuminate\Database\Eloquent\Factories\Factory;
 class PettyCashVoucherFactory extends Factory
 {
     protected $model = PettyCashVoucher::class;
+
+    /**
+    * Indicate to set an organization.
+    */
+    public function organization($organization): Factory
+    {
+        return $this->state(function (array $attributes) use($organization) {
+            return [
+                'organization_id' => $organization,
+                'payee_id' => Vendor::factory()->create(['organization_id' => $organization]),
+            ];
+        });
+    }
     /**
      * Define the model's default state.
      *
@@ -28,7 +41,7 @@ class PettyCashVoucherFactory extends Factory
             'organization_id' => 1,
             'creator_id' => 1,
             'date' => $date,
-            'payee_id' => Vendor::factory(),
+            'payee_id' => Vendor::factory()->create(['organization_id' => 1]),
             'payor' => "{$this->faker->firstName()} {$this->faker->lastName()}",
             'total_amt' => 0,
             'status' => $this->faker->randomElement(['draft','submitted','uploaded','approved'])
@@ -59,7 +72,10 @@ class PettyCashVoucherFactory extends Factory
                 $media = MediaFile::factory()->generalFileUpload($path)->create();
                 $cv->attachments()->save($media);
 
-                $pr = PaymentRequest::factory()->create(['mop' => 'pcv']);
+                $pr = PaymentRequest::factory()->create([
+                    'organization_id' => $cv->organization->id,
+                    'mop' => 'pcv'
+                ]);
                 $cv->updateQuietly(['payment_request_id' => $pr->id]);
                 if($pr){
                     $cv->updateQuietly([
@@ -71,6 +87,7 @@ class PettyCashVoucherFactory extends Factory
             }
 
             PettyCashItem::factory()->count(mt_rand(1, 10))->create([
+                'organization_id' => $cv->organization->id,
                 'petty_cash_voucher_id' => $cv,
             ])->each(function ($ci) use ($cv) {
                 $cv->updateQuietly(['total_amt' => $cv->total_amt + $ci->amt]);

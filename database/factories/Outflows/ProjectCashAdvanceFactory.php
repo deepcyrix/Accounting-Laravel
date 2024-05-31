@@ -17,6 +17,19 @@ use Illuminate\Database\Eloquent\Factories\Factory;
 class ProjectCashAdvanceFactory extends Factory
 {
     protected $model = ProjectCashAdvance::class;
+
+    /**
+    * Indicate to set an organization.
+    */
+    public function organization($organization): Factory
+    {
+        return $this->state(function (array $attributes) use($organization) {
+            return [
+                'organization_id' => $organization,
+                'project_id' => Project::factory()->create(['organization_id' => $organization]),
+            ];
+        });
+    }
     /**
      * Define the model's default state.
      *
@@ -29,7 +42,7 @@ class ProjectCashAdvanceFactory extends Factory
         return [
             'organization_id' => 1,
             'creator_id' => 1,
-            'project_id' => Project::factory(),
+            'project_id' => Project::factory()->create(['organization_id' => 1]),
             'request_date' => $date,
             'requestor' => "{$this->faker->firstName()} {$this->faker->lastName()}",
             'status' => $this->faker->randomElement(['draft','submitted','uploaded']),
@@ -55,7 +68,11 @@ class ProjectCashAdvanceFactory extends Factory
                 $pca->attachments()->save($media);
                 tracelog($pca, 'uploaded');
                 if($this->faker->boolean()){
-                    $pr = PaymentRequest::factory()->create(['type' => 'pca', 'mop' => 'wt']);
+                    $pr = PaymentRequest::factory()->create([
+                        'organization_id' => $pca->organization->id,
+                        'type' => 'pca', 
+                        'mop' => 'wt'
+                    ]);
                 }
                 if(isset($pr)){
                     $pca->updateQuietly(['payment_request_id' => $pr->id]);
@@ -69,6 +86,7 @@ class ProjectCashAdvanceFactory extends Factory
             }
             else if ($type == 'with_items'){
                 ProjectLiquidation::factory()->count(mt_rand(1, 10))->create([
+                    'organization_id' => $pca->organization->id,
                     'project_cash_advance_id' => $pca,
                 ])->each(function ($lq) use ($pca) {
                     $pca->updateQuietly(['budget_amt' => $pca->budget_amt + $lq->budget_amt]);

@@ -15,6 +15,18 @@ use Illuminate\Database\Eloquent\Factories\Factory;
 class CashAdvanceFactory extends Factory
 {
     protected $model = CashAdvance::class;
+
+    /**
+    * Indicate to set an organization.
+    */
+    public function organization($organization): Factory
+    {
+        return $this->state(function (array $attributes) use($organization) {
+            return [
+                'organization_id' => $organization,
+            ];
+        });
+    }
     /**
      * Define the model's default state.
      *
@@ -52,7 +64,11 @@ class CashAdvanceFactory extends Factory
                 $ca->attachments()->save($media);
                 tracelog($ca, 'uploaded');
                 if($this->faker->boolean()){
-                    $pr = PaymentRequest::factory()->create(['type' => 'ca', 'mop' => 'wt']);
+                    $pr = PaymentRequest::factory()->create([
+                        'organization_id' => $ca->organization->id,
+                        'type' => 'ca', 
+                        'mop' => 'wt'
+                    ]);
                 }
                 if(isset($pr)){
                     $ca->updateQuietly(['payment_request_id' => $pr->id]);
@@ -66,6 +82,7 @@ class CashAdvanceFactory extends Factory
             }
             else if ($type == 'with_items'){
                 Liquidation::factory()->count(mt_rand(1, 10))->create([
+                    'organization_id' => $ca->organization->id,
                     'cash_advance_id' => $ca,
                 ])->each(function ($lq) use ($ca) {
                     $ca->updateQuietly(['budget_amt' => $ca->budget_amt + $lq->budget_amt]);

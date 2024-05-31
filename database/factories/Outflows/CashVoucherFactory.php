@@ -15,6 +15,21 @@ use Illuminate\Database\Eloquent\Factories\Factory;
 class CashVoucherFactory extends Factory
 {
     protected $model = CashVoucher::class;
+
+    /**
+    * Indicate to set an organization.
+    */
+    public function organization($organization): Factory
+    {
+        return $this->state(function (array $attributes) use($organization) {
+            $vendor = Vendor::factory()->create(['organization_id' => $organization]);
+            return [
+                'organization_id' => $organization,
+                'payee_id' => $vendor->id,
+            ];
+        });
+    }
+
     /**
      * Define the model's default state.
      *
@@ -60,7 +75,10 @@ class CashVoucherFactory extends Factory
                 $media = MediaFile::factory()->generalFileUpload($path)->create();
                 $cv->attachments()->save($media);
 
-                $pr = PaymentRequest::factory()->create(['mop' => 'cav']);
+                $pr = PaymentRequest::factory()->create([
+                    'organization_id' => $cv->organization->id,
+                    'mop' => 'cav'
+                ]);
                 $cv->updateQuietly(['payment_request_id' => $pr->id]);
                 if($pr){
                     $cv->updateQuietly([
@@ -73,6 +91,7 @@ class CashVoucherFactory extends Factory
             }
 
             CashItem::factory()->count(mt_rand(1, 10))->create([
+                'organization_id' => $cv->organization->id,
                 'cash_voucher_id' => $cv,
             ])->each(function ($ci) use ($cv) {
                 $cv->updateQuietly(['total_amt' => $cv->total_amt + $ci->amt]);

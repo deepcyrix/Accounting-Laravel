@@ -15,6 +15,19 @@ use Illuminate\Database\Eloquent\Factories\Factory;
 class TelexVoucherFactory extends Factory
 {
     protected $model = TelexVoucher::class;
+
+    /**
+     * Indicate to set an organization.
+    */
+    public function organization($organization): Factory
+    {
+        return $this->state(function (array $attributes) use($organization) {
+            return [
+                'organization_id' => $organization,
+                'payee_id' => Vendor::factory()->create(['organization_id' => $organization]),
+            ];
+        });
+    }
     /**
      * Define the model's default state.
      *
@@ -28,7 +41,7 @@ class TelexVoucherFactory extends Factory
             'organization_id' => 1,
             'creator_id' => 1,
             'date' => $date,
-            'payee_id' => Vendor::factory(),
+            'payee_id' => Vendor::factory()->create(['organization_id' => 1]),
             'receiver' => "{$this->faker->firstName()} {$this->faker->lastName()}",
             'address' => $this->faker->address(),
             'total_amt' => 0,
@@ -60,7 +73,10 @@ class TelexVoucherFactory extends Factory
                 $media = MediaFile::factory()->generalFileUpload($path)->create();
                 $cv->attachments()->save($media);
 
-                $pr = PaymentRequest::factory()->create(['mop' => 'txv']);
+                $pr = PaymentRequest::factory()->create([
+                    'organization_id' => $cv->organization->id,
+                    'mop' => 'txv'
+                ]);
                 $cv->updateQuietly(['payment_request_id' => $pr->id]);
                 if($pr){
                     $cv->updateQuietly([
@@ -72,6 +88,7 @@ class TelexVoucherFactory extends Factory
             }
 
             TelexItem::factory()->count(mt_rand(1, 10))->create([
+                'organization_id' => $cv->organization->id,
                 'telex_voucher_id' => $cv,
             ])->each(function ($ci) use ($cv) {
                 $cv->updateQuietly(['total_amt' => $cv->total_amt + $ci->amt]);

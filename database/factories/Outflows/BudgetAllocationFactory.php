@@ -20,6 +20,22 @@ class BudgetAllocationFactory extends Factory
     /** @var Collection|array */
     protected $items = [];
 
+    /**
+    * Indicate to set an organization.
+    */
+    public function organization($organization): Factory
+    {
+        return $this->state(function (array $attributes) use($organization) {
+            $vendor = Vendor::factory()->create(['organization_id' => $organization]);
+            $project = Project::factory()->for($vendor)->create(['organization_id' => $organization]);
+            return [
+                'organization_id' => $organization,
+                'payee_id' => $vendor->id,
+                'project_id' => $project->id,
+            ];
+        });
+    }
+
     public function definition()
     {
         $startDate = $this->faker->dateTimeBetween('-1 year', '+1 year');
@@ -58,6 +74,7 @@ class BudgetAllocationFactory extends Factory
             if ($ba->allocationItems->count() == 0) {
                 dump('Added allocation item');
                 AllocationItem::factory()->count(mt_rand(1, 10))->create([
+                    'organization_id' => $ba->organization->id,
                     'budget_allocation_id' => $ba->id,
                 ])->each(function ($ba_item) use ($ba) {
                     $ba->updateQuietly(['total_amt' => $ba->total_amt + $ba_item->approx_amt]);
