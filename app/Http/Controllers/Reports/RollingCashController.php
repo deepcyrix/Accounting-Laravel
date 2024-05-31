@@ -289,7 +289,8 @@ class RollingCashController extends Controller
         ];
 
         $type = 'projects';
-        if ($request->period_range) {
+        $dateView = $request->date_view ?? '1';
+        if ($request->date_view == '2' && $request->period_range) {
             $periodRange = $request->period_range;
             $dateRange = explode(' - ', $periodRange);
 
@@ -318,7 +319,6 @@ class RollingCashController extends Controller
         ];
 
         $forecastPeriod = $request->forecast_period ?? '1w';
-        $period = $request->period ? strtolower($request->period) : 'daily';
         $startDate = date('Y-m-d', strtotime($request->start_date ?? '-6 months'));
         $endDate = date('Y-m-d', strtotime($request->end_date ?? 'now'));
         $dateRanges = generateDateRange($startDate, $endDate);
