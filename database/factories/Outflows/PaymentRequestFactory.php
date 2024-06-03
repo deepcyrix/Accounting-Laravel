@@ -32,6 +32,9 @@ class PaymentRequestFactory extends Factory
                 'payee_id' => $vendor->id,
                 'project_id' => $project->id,
             ];
+        })->afterCreating(function (PaymentRequest $paymentRequest) use ($organization) {
+            $paymentRequest->payee->update(['organization_id' => $organization]);
+            $paymentRequest->project->update(['organization_id' => $organization]);
         });
     }
 
