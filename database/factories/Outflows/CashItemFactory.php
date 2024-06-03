@@ -23,7 +23,7 @@ class CashItemFactory extends Factory
             'name' => $this->faker->dictionaryWord(),
             'amt' => mt_rand(0, 50) * $this->faker->randomElement([5, 10]),
             'organization_id' => 1,
-            'cash_voucher_id' => CashVoucher::select('id','organization_id')->where('organization_id',1)->get()->random()->first()->id,
+            // 'cash_voucher_id' => CashVoucher::select('id','organization_id')->where('organization_id',1)->get()->random()->first()->id,
         ];
     }
 }

@@ -23,7 +23,7 @@ class TelexItemFactory extends Factory
             'name' => $this->faker->dictionaryWord(),
             'amt' => mt_rand(0, 50) * $this->faker->randomElement([5, 10]),
             'organization_id' => 1,
-            'telex_voucher_id' => TelexVoucher::select('id','organization_id')->where('organization_id',1)->get()->random()->first()->id,
+            // 'telex_voucher_id' => TelexVoucher::select('id','organization_id')->where('organization_id',1)->get()->random()->first()->id,
         ];
     }
 }

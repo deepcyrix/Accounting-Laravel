@@ -23,7 +23,7 @@ class CheckItemFactory extends Factory
             'name' => $this->faker->dictionaryWord(),
             'amt' => mt_rand(1, 50) * $this->faker->randomElement([5, 10]),
             'organization_id' => 1,
-            'check_voucher_id' => CheckVoucher::select('id','organization_id')->where('organization_id',1)->get()->random()->first()->id,
+            // 'check_voucher_id' => CheckVoucher::select('id','organization_id')->where('organization_id',1)->get()->random()->first()->id,
         ];
     }
 }
