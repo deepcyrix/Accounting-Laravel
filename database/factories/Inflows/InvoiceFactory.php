@@ -2,11 +2,12 @@
 
 namespace Database\Factories\Inflows;
 
+use App\Models\Customer;
 use App\Models\Inflows\CollectionHistory;
 use App\Models\Inflows\Downpayment;
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\InvoiceItem;
-use App\Models\Inflows\ItemBreakdown;
+use App\Models\Project;
 use App\Models\Signatory;
 use App\Models\StatusFlag;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -19,6 +20,40 @@ class InvoiceFactory extends Factory
      * @var string
      */
     protected $model = Invoice::class;
+
+    /**
+    * Indicate to set an organization.
+    */
+    public function organization($organization): Factory
+    {
+        return $this->state(function (array $attributes) use($organization) {
+            $customers = Customer::where('organization_id' , $organization)
+                ->with('projects')
+                ->get();
+            if ($customers->count() >= 10) { //upto 10 existing customer
+                $customer = $customers->random();
+            } else {
+                $customer = Customer::factory()->create(['organization_id' => $organization]);
+            }
+
+            $projects = $customer->projects;
+            if ($projects->count() >= 3) { // upto 10 existing project
+                $project = $projects->random();
+            }
+            else {
+                $project = Project::factory()->for($customer)->create(['organization_id' => $organization]);
+            }
+            
+            return [
+                'organization_id' => $organization,
+                'customer_id' => $customer->id,
+                'project_id' => $project->id,
+            ];
+        })->afterCreating(function (Invoice $inv) use ($organization) {
+            $inv->customer->update(['organization_id' => $organization]);
+            $inv->project->update(['organization_id' => $organization]);
+        });
+    }
 
     /**
      * Define the model's default state.
@@ -34,13 +69,14 @@ class InvoiceFactory extends Factory
             // 'code' => $this->faker->unique->text(255),
             'inv_date' => $randomDate,
             'due_date' => $dueDate,
-            'vatable' => $this->faker->randomNumber(3),
-            'vatz' => $this->faker->randomNumber(2),
-            'vatx' => $this->faker->randomNumber(2),
+            'vatable' => 0,
+            'vatz' => 0,
+            'vatx' => 0,
+            'vat' => 0,
             // 'wth' => $this->faker->randomNumber(2),
-            'subtotal' => $this->faker->randomNumber(2),
+            'subtotal' => 0,
             'total' => 0,
-            'ptd' => $this->faker->randomNumber(2),
+            'ptd' => 0,
             'public_notes' => $this->faker->realText(),
             'private_notes' => $this->faker->realText(),
             'organization_id' => 1,
@@ -50,7 +86,7 @@ class InvoiceFactory extends Factory
             'project_id' => $this->faker->numberBetween(1, 2),
             'collection_status' => $this->faker->randomElement(['unpaid']),
             'category' => $this->faker->randomElement(['sales', 'service']),
-            'subtotal_sales' => $this->faker->randomNumber(4),
+            'subtotal_sales' => 0,
             'creator_id' => 2
         ];
     }
@@ -58,25 +94,39 @@ class InvoiceFactory extends Factory
     public function configure()
     {
         return $this->afterCreating(function (Invoice $inv) {
-            $count = $this->faker->numberBetween(1, 10);
-            for ($i = 1; $i <= $count; $i++) {
-                [$word, $definition] = $this->faker->dictionary();
-                $qty = $this->faker->numberBetween(10, 20);
-                $unit_cost = mt_rand(1, 50) * $this->faker->randomElement([5, 10]);
-                $amount = $unit_cost * $qty;
-                $invItem = InvoiceItem::create([
-                    'invoice_id' => $inv->id,
-                    'item' => $word,
-                    'description' => $definition,
-                    'qty' => $qty,
-                    'unit_cost' => $unit_cost,
-                    'subtotal' => $amount,
-                    'vat_type' => $this->faker->randomElement(['VATable', 'VAT Exempt', 'VAT Zero_Rated']),
-                ]);
+            InvoiceItem::factory()->count(mt_rand(1, 10))->create([
+                'invoice_id' => $inv->id,
+            ])->each(function ($item) use ($inv) {
+                $inv->updateQuietly(['subtotal' => $inv->total + $item->subtotal]);
+                $vatable = 0;
+                $vatx = 0;
+                $vatz = 0;
 
-                $inv->total += $amount;
-            }
-            $inv->save();
+                if ($item->vat_type == 'VATable'){
+                    $inv->vatable += $item->subtotal * (100/112);
+                    $vatable = $item->subtotal * (100/112);
+                    $inv->vat += $item->subtotal * (12/112);
+                }
+                if ($item->vat_type == 'VAT Exempt'){
+                    $inv->vatx += $item->subtotal;
+                    $vatx = $item->subtotal;
+                }
+                if ($item->vat_type == 'VAT Zero_Rated'){
+                    $inv->vatz += $item->subtotal;
+                    $vatz = $item->subtotal;
+                }
+                $inv->save();
+                $inv->subtotal_sales += $vatable;
+                $inv->subtotal_sales += $vatx;
+                $inv->subtotal_sales += $vatz;
+                $inv->save();
+                $inv->updateQuietly([
+                    'total' => $inv->subtotal_sales + $inv->vat
+                ]);
+                $inv->updateQuietly([
+                    'balance' => $inv->total
+                ]);
+            });
 
             $stats = $this->faker->randomElement(['draft', 'sent', 'partial', 'fully']);
 
@@ -85,7 +135,7 @@ class InvoiceFactory extends Factory
                 if($currentStatus === 'Fulfilled' || $currentStatus === 'Served') {
                     $stats = 'fully';
                 } else {
-                    $stats = $this->faker->randomElement(['partial', 'fully']);
+                    $stats = $this->faker->randomElement(['draft', 'sent', 'partial']);
                 }
             }
 
@@ -118,6 +168,8 @@ class InvoiceFactory extends Factory
                     'customer_id' => $inv->customer_id ?? null,
                     'amount' => $total,
                 ]);
+                $inv->ptd += $collection->amount;
+                $inv->balance -= $collection->amount;
 
                 $inv->histories()->attach($collection->id, ['amount' => $total]);
             } else {
@@ -132,37 +184,23 @@ class InvoiceFactory extends Factory
                     'customer_id' => $inv->customer_id ?? null,
                     'amount' => $inv->total,
                 ]);
+                $inv->ptd += $collection->amount;
+                $inv->balance -= $collection->amount;
 
                 $inv->histories()->attach($collection->id, ['amount' => $inv->total]);
             }
             $inv->save();
 
-            if ($inv->category == 'progress-billing') {
-                $count = $this->faker->randomNumber(1);
-                for ($i = 1; $i <= $count; $i++) {
-                    Downpayment::create([
-                        'invoice_id' => $inv->id,
-                        'description' => 'description',
-                        'amount' => $this->faker->randomNumber(2),
-                        'amt_percentage' => $this->faker->randomNumber(1),
-                    ]);
-                }
-            }
-
             if(($signatories = mt_rand(1, 10)) < 4) {
                 for($i = 0; $i < $signatories; $i++) {
-                    $inv->signatories()->save(Signatory::factory()->make(['level' => $i + 1]));
+                    $inv->signatories()->save(
+                        Signatory::factory()->make([
+                            'organization_id' => $inv->organization->id,
+                            'level' => $i + 1
+                        ])
+                    );
                 }
             }
-            // if ($inv->type == 'incVAT') {
-            //     $invItem = InvoiceItem::create([
-            //         'invoice_id' => $inv->id,
-            //         'qty' => $qty,
-            //         'subtotal' => $amount,
-            //         'service_item_id'=>$this->faker->numberBetween(1, 5),
-            //         'invoice_period_id'=>$this->faker->numberBetween(1, 5),
-            //     ]);
-            // }
         });
     }
 }

@@ -96,7 +96,7 @@
                         <td class="text-center">{{ remDec($invi->qty) }}</td>
                       @endif
                       <td class="text-end">{{ monefy($invi->unit_cost, getDocSymbol($invi)) }}</td>
-                      <td class="text-end">{{ monefy($invi->subtota, getDocSymbol($invi)) }}</td>
+                      <td class="text-end">{{ monefy($invi->subtotal, getDocSymbol($invi)) }}</td>
                     </tr>
                   @endforeach
                 </tbody>

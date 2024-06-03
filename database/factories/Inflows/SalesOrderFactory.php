@@ -35,7 +35,7 @@ class SalesOrderFactory extends Factory
             }
 
             $projects = $customer->projects;
-            if ($projects->count() >= 10) { // upto 10 existing project
+            if ($projects->count() >= 3) { // upto 10 existing project
                 $project = $projects->random();
             }
             else {
