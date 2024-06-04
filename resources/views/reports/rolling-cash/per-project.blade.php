@@ -12,7 +12,7 @@
         </select>
       </div>
     </div>
-    <div class="col-auto ps-2">
+    {{-- <div class="col-auto ps-2">
       <div id="select-view" class="input-group mb-2">
         <span class="input-group-text">
           <span class="subheader">Select View:</span>
@@ -22,7 +22,7 @@
           <option value="p2">Excluding VAT</option>
         </select>
       </div>
-    </div>
+    </div> --}}
     <div class="col-auto ps-2">
       <div class="input-group mb-2">
         <span class="input-group-text">
