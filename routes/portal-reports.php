@@ -18,6 +18,10 @@ Route::group(['prefix'=>'portal/reports', 'middleware'=> ['type:clientend',
     Route::get('/cashflow-projects', [CashflowSummaryController::class, 'projects'])->name('cashflow-projects');
     Route::get('/cashflow-detailed', [CashflowSummaryController::class, 'detailed'])->name('cashflow-detailed');
 
+    Route::get('/rolling-cashflow-forecast', [RollingCashController::class, 'index'])->name('reports.rolling-forecast');
+    Route::get('/rolling-cashflow-projects', [RollingCashController::class, 'projects'])->name('reports.rolling-projects');
+    Route::get('/rolling-cashflow-detailed', [RollingCashController::class, 'detailed'])->name('reports.rolling-detailed');
+
     Route::post('cash-positions-sync', [CashPositionController::class, 'sync'])->name('cash-positions.sync');
     Route::get('cash-positions-daily', [CashPositionController::class, 'daily'])->name('cash-positions.daily');
     Route::get('cash-positions-weekly', [CashPositionController::class, 'weekly'])->name('cash-positions.weekly');
@@ -55,7 +59,7 @@ Route::group(['prefix'=>'portal/reports', 'middleware'=> ['type:clientend',
     Route::get('cash-positions-phpbank', [CashPositionController::class, 'phpbank'])->name('cash-positions.phpbank');
     Route::get('cash-positions-usdbank', [CashPositionController::class, 'usdbank'])->name('cash-positions.usdbank');
 
-    Route::get('/rolling-cashflow-forecast', [RollingCashController::class, 'index'])->name('reports.rolling-forecast');
+    // Route::get('/rolling-cashflow-forecast', [RollingCashController::class, 'index'])->name('reports.rolling-forecast');
 
     Route::get('/arc-reports', [ArcReportController::class, 'index'])
         ->name('arc-reports.index');

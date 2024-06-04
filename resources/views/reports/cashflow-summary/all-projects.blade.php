@@ -44,7 +44,7 @@
           <th class="dtheader cursor-pointer">Actual Other Inflows <i class="ti ti-arrows-sort"></i> <br><span class="text-muted fw-normal fw-4 text-lowercase">b</span></th>
           <th class="dtheader cursor-pointer">Actual Cash Inflows <i class="ti ti-arrows-sort"></i> <br><span class="text-muted fw-normal fw-4 text-lowercase">c = a + b </span></th>
           <th class="dtheader cursor-pointer">Actual Disbursements <i class="ti ti-arrows-sort"></i> <br><span class="text-muted fw-normal fw-4 text-lowercase">d</span></th>
-          <th id="grand-total" class="dtheader cursor-pointer">Net Cash Flow <i class="ti ti-arrows-sort"></i><span class="ms-1 text-green">+</span>/<span class="text-pink">(-)</span><!--br><span class="text-green">Positive</span>/<span class="text-pink">(Negative)</span--><br><span class="text-muted fw-normal fw-4 text-lowercase">Net Cash Flow = c - d </span></th>
+          <th id="grand-totalx" class="dtheader cursor-pointer">Net Cash Flow <i class="ti ti-arrows-sort"></i><span class="ms-1 text-green">+</span>/<span class="text-pink">(-)</span><!--br><span class="text-green">Positive</span>/<span class="text-pink">(Negative)</span--><br><span class="text-muted fw-normal fw-4 text-lowercase">Net Cash Flow = c - d </span></th>
       </thead>
       <tbody class="text-end">
         @foreach($projects as $project)
@@ -53,7 +53,7 @@
           <td data-value="{{ $ch[$project->id] }}">
             {{ numReport($ch[$project->id]) }}
             <div class="text-primary fs-6">
-              {{ $sumColl > 0? decimalToPercent($ch[$project->id] / $sumColl) : 0 }}
+              {{ $sumColl > 0? decimalToPercent($ch[$project->id] / $sumColl) : decimalToPercent(0) }}
             </div>
           </td>
           <td data-value="{{ $ot[$project->id] }}">
@@ -157,18 +157,4 @@
     });
   });
 </script>
-
-<script>
-  /* Shows and Hides the date fields based on selected option*/
-  $(document).ready(function() {
-    $('#sel-view-allp').on('select2:select', function(e) {
-      var selectedValue = e.params.data.id;
-      $('#as-of-date').toggle(selectedValue == '1');
-      $('#custom-date-range').toggle(selectedValue == '2');
-    });
-    $('#sel-view-allp').trigger('select2:select');
-  });
-</script>
-
-
 @endpush
