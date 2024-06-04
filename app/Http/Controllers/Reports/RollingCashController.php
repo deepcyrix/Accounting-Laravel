@@ -308,23 +308,32 @@ class RollingCashController extends Controller
             }
         }
 
-        $forecastFormat = [
-            '1w' => '+1 week',
-            '2w' => '+2 weeks',
-            '3w' => '+3 weeks',
-            '1m' => '+1 month',
-            '2m' => '+2 months',
-            '3m' => '+3 months',
-            '6m' => '+6 months',
-        ];
+        if ($request->forecast_range) {
+            $forecastRange = $request->forecast_range;
+            $forecastDateRange = explode(' - ', $forecastRange);
+
+            if (!$forecastDateRange[1]) {
+                session()->flash('error', 'Invalid date range!' . json_encode($forecastDateRange));
+            } else {
+                $request->merge([
+                    'forecast_start_date' => $forecastDateRange[0],
+                    'forecast_end_date' => $forecastDateRange[1],
+                ]);
+                $request->validate([
+                    'forecast_start_date' => 'required|date_format:m/d/Y|before_or_equal:forecast_end_date',
+                    'forecast_end_date' => 'required|date_format:m/d/Y|after_or_equal:forecast_start_date',
+                ]);
+            }
+        }
 
         $forecastPeriod = $request->forecast_period ?? '1w';
         $startDate = date('Y-m-d', strtotime($request->start_date ?? '-6 months'));
         $endDate = date('Y-m-d', strtotime($request->end_date ?? 'now'));
         $dateRanges = generateDateRange($startDate, $endDate);
-        $forecastEndDate = date('Y-m-d', strtotime($forecastFormat[$forecastPeriod],
-            strtotime($endDate)));
-        $forecastDateRanges = generateDateRange($endDate, $forecastEndDate);
+
+        $forecastStartDate = date('Y-m-d', strtotime($request->forecast_start_date ?? 'now'));
+        $forecastEndDate = date('Y-m-d', strtotime($request->forecast_end_date ?? '+7 days'));
+        $forecastDateRanges = generateDateRange($forecastStartDate, $forecastEndDate);
         
         $projects = Project::organizationWide()->get();
         $ch = [];
@@ -346,7 +355,14 @@ class RollingCashController extends Controller
                 ->whereIn('received_date', $dateRanges)
                 ->get();
 
-            $forecastInflows = $project->otherInflows()
+            $forecastInvoices = $project->invoices()
+                ->with(['histories'])
+                ->whereHas('histories', function ($query) use ($forecastDateRanges) {
+                    $query->whereIn('date', $forecastDateRanges);
+                })
+                ->get();
+
+            $forecastOtherInflows = $project->otherInflows()
                 ->whereIn('expected_date', $forecastDateRanges)
                 ->get();
 
@@ -365,6 +381,16 @@ class RollingCashController extends Controller
                 }
             }
 
+            $forecastPaymentRequests = $project->paymentRequests()
+                ->whereIn('req_payment_date', $forecastDateRanges)
+                ->get();
+
+            foreach ($forecastPaymentRequests as $key => $paymentRequest) {
+                if (!$paymentRequest->hasApprovedVoucherFile()) {
+                    unset($paymentRequests[$key]);
+                }
+            }
+
             foreach ($dateRanges as $date) {
                 $ch[$project->id] = $invoices->sum(function ($invoice) use ($date) {
                     return $invoice->histories->where('date', $date)->sum('pivot.amount');
@@ -374,8 +400,12 @@ class RollingCashController extends Controller
                 return $invoice->histories->sum('pivot.amount');
             });
             $ot[$project->id] = $otherInflows->sum('total_expected_amt');
-            $fot[$project->id] = $forecastInflows->sum('total_expected_amt');
-            $fba[$project->id] = $forecastOutflows->sum('total_amt');
+            $fot[$project->id] = $forecastOtherInflows->sum('total_expected_amt')
+                + $forecastInvoices->sum(function ($invoice) {
+                    return $invoice->histories->sum('pivot.amount');
+                });
+            $fba[$project->id] = $forecastOutflows->sum('total_amt')
+                + $forecastPaymentRequests->sum('total_amt');
             $totalCash[$project->id] = $ch[$project->id] + $ot[$project->id];
             $disbursements[$project->id] = $paymentRequests->sum('total_amt');
             $net[$project->id] = $totalCash[$project->id] - $disbursements[$project->id];

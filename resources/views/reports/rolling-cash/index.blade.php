@@ -108,6 +108,21 @@
     maxYear: parseInt(moment().format('YYYY'),10)
   });
 
+  var forecastRange = '{{ request()->forecast_range }}';
+  var startDatex = forecastRange ? moment(forecastRange.split(' - ')[0]) :  moment();
+  var endDatex = forecastRange ? moment(forecastRange.split(' - ')[1]) : moment().add(6, 'days');
+  $('input[name="forecast_range"]').daterangepicker({
+    startDate: startDatex,
+    endDate: endDatex,
+    ranges: {
+      'Today': [moment(), moment()],
+      'Tomorrow': [moment().add(1, 'days'), moment().add(1, 'days')],
+      'Next 7 Days': [moment(), moment().add(6, 'days')],
+      'Next 30 Days': [moment(), moment().add(29, 'days')],
+      'This Month': [moment().startOf('month'), moment().endOf('month')],
+      'Next Month': [moment().add(1, 'month').startOf('month'), moment().add(1, 'month').endOf('month')]
+      }
+  });
 </script>
 @include('_particles.print-doc-js', ['entity' => 'Rolling Cash Forecast'])
 

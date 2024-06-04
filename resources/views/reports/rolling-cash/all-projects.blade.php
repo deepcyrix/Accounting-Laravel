@@ -36,7 +36,17 @@
         <span class="input-group-text">
           <span class="subheader">Forecast Range:</span>
         </span>
-        <select class="sel-view tblr-input-round w-sel-view-allp" name="forecast_period">
+        {{-- <div id="reportrange" class="form-control pull-right" >
+          <i class="fa fa-calendar"></i>&nbsp;
+          <span></span> <i class="fa fa-caret-down"></i>
+        </div> --}}
+        <div id="reportrange" class="input-icon range-date">
+          <span class="input-icon-addon">
+           <i class="ti ti-calendar"></i>
+          </span>
+          <input type="text" name="forecast_range" class="form-control" value="{{ request()->forecast_range }}" />
+        </div>
+        {{-- <select class="sel-view tblr-input-round w-sel-view-allp" name="forecast_period">
           <option value="1w" @selected(request()->forecast_period == '1w')>1 Week</option>
           <option value="2w" @selected(request()->forecast_period == '2w')>2 Weeks</option>
           <option value="3w" @selected(request()->forecast_period == '3w')>3 Weeks</option>
@@ -44,7 +54,7 @@
           <option value="2m" @selected(request()->forecast_period == '2m')>2 Months</option>
           <option value="3m" @selected(request()->forecast_period == '3m')>3 Months</option>
           <option value="6m" @selected(request()->forecast_period == '6m')>6 Months</option>
-        </select>
+        </select> --}}
       </div>
     </div>
     <div class="col-auto ps-2">
@@ -352,7 +362,7 @@
           <td id="grand-total" class="ar-total fw-bold">
             <div class="ar-total-amt text-{{ repColor($sumFoth) }}">
               @if($sumFoth > 0)
-                {{ numReport($sumFot) }}
+                {{ numReport($sumFoth) }}
               @else
                 {{ $sumFoth == 0? '0': '('. numReport(abs($sumFoth)) .')' }}
               @endif
