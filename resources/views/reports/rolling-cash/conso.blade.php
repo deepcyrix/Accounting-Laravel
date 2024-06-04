@@ -85,9 +85,9 @@
         <div class="card-body-print my-4 mx-3">
           <div class="report-header-print-details mt-5">
             <img class="print-logo" id="client_logo" src="{{ getSftpStaticFile($organization->logo) }}" height="60px" />
-            <h3 class="report-title-print">Cash Position Report &<br /> Rolling Cash Flow Forecast ({{ request()->rcf_type? ucfirst(request()->rcf_type):'Daily' }})</h3>
+            <h3 class="report-title-print">Cash Position Report &<br /> Rolling Cash Flow Forecast ({{ request()->period? ucfirst(request()->period):'Daily' }})</h3>
             <span class="report-date-title-print mb-3">
-              As of {{ request()->rcf_type ? date('M d, Y', strtotime(reset($rangeBefore))) : date('M d, Y', strtotime(end($rangeBefore))) }} -
+              As of {{ request()->period ? date('M d, Y', strtotime(reset($rangeBefore))) : date('M d, Y', strtotime(end($rangeBefore))) }} -
               {{ request()->reportDate ? date('M d, Y', strtotime(request()->reportDate)) : date('M d, Y') }}
             </span>
           </div>
@@ -147,7 +147,7 @@
                       <th></th>
                       @php sort($rangeBefore) @endphp
                       @foreach($rangeBefore as $date)
-                        <th>{{ aesDate($date, request()->rcf_type) }}</th>
+                        <th>{{ aesDate($date, request()->period) }}</th>
                       @endforeach
                     </tr>
                   </thead>
@@ -204,7 +204,7 @@
                         <th></th>
                         @php sort($rangeFromNow) @endphp
                         @foreach($rangeFromNow as $date)
-                          <th>{{ aesDate($date, request()->rcf_type) }}</th>
+                          <th>{{ aesDate($date, request()->period) }}</th>
                         @endforeach
                       </tr>
                     </thead>
@@ -558,7 +558,7 @@
                 <th class="dtheader"></th>
                 @php sort($rangeFromNow) @endphp
                 @foreach($rangeFromNow as $date)
-                  <th class="dtheader text-end">{{ aesDate($date, request()->rcf_type) }}</th>
+                  <th class="dtheader text-end">{{ aesDate($date, request()->period) }}</th>
                 @endforeach
               </tr>
             </thead>
@@ -659,7 +659,7 @@
               <th class="dtheader"></th>
               @php sort($rangeBefore) @endphp
               @foreach($rangeBefore as $date)
-                <th class="dtheader text-end">{{ aesDate($date, request()->rcf_type) }}</th>
+                <th class="dtheader text-end">{{ aesDate($date, request()->period) }}</th>
               @endforeach
             </tr>
           </thead>
@@ -717,7 +717,7 @@
               <th class="dtheader"></th>
               @php sort($rangeFromNow) @endphp
               @foreach($rangeFromNow as $date)
-                <th class="dtheader text-end">{{ aesDate($date, request()->rcf_type) }}</th>
+                <th class="dtheader text-end">{{ aesDate($date, request()->period) }}</th>
               @endforeach
             </tr>
           </thead>
@@ -827,7 +827,7 @@
               <th class="dtheader"></th>
               @php sort($rangeBefore) @endphp
               @foreach($rangeBefore as $date)
-                <th class="dtheader text-end">{{ aesDate($date, request()->rcf_type) }}</th>
+                <th class="dtheader text-end">{{ aesDate($date, request()->period) }}</th>
               @endforeach
             </tr>
           </thead>
@@ -888,7 +888,7 @@
                 <th class="dtheader"></th>
                 @php sort($rangeFromNow) @endphp
                 @foreach($rangeFromNow as $date)
-                  <th class="dtheader text-end">{{ aesDate($date, request()->rcf_type) }}</th>
+                  <th class="dtheader text-end">{{ aesDate($date, request()->period) }}</th>
                 @endforeach
               </tr>
             </thead>
@@ -1026,7 +1026,7 @@
               <th class="dtheader"></th>
               @php sort($rangeFromNow) @endphp
               @foreach($rangeFromNow as $date)
-                <th class="dtheader text-end">{{ aesDate($date, request()->rcf_type) }}</th>
+                <th class="dtheader text-end">{{ aesDate($date, request()->period) }}</th>
               @endforeach
             </tr>
           </thead>

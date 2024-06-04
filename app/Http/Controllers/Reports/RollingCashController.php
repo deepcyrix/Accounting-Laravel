@@ -445,6 +445,44 @@ class RollingCashController extends Controller
             'sumCffc'));
     }
 
+    // public function detailed(Request $request)
+    // {
+    //     $this->authorize('view-any', RollingCashPolicy::class);
+
+    //     $organization = auser()->organization;
+    //     $breadcrumbs = [
+    //         ['link' => '/', 'name'=>'Home'],
+    //         ['name' => 'Reports'],
+    //         ['name' => 'Rolling Cash Flow Forecast Report for ' . $organization->name],
+    //     ];
+
+    //     $type = 'detailed';
+    //     if ($request->period_range) {
+    //         $periodRange = $request->period_range;
+    //         $dateRange = explode(' - ', $periodRange);
+
+    //         if (!$dateRange[1]) {
+    //             session()->flash('error', 'Invalid date range!' . json_encode($dateRange));
+    //         } else {
+    //             $request->merge([
+    //                 'start_date' => $dateRange[0],
+    //                 'end_date' => $dateRange[1],
+    //             ]);
+    //             $request->validate([
+    //                 'start_date' => 'required|date_format:m/d/Y|before_or_equal:end_date',
+    //                 'end_date' => 'required|date_format:m/d/Y|after_or_equal:start_date',
+    //             ]);
+    //         }
+    //     }
+
+    //     $startDate = date('Y-m-d', strtotime($request->start_date ?? '-6 months'));
+    //     $endDate = date('Y-m-d', strtotime($request->end_date ?? 'now'));
+    //     $dateRanges = generateDateRange($startDate, $endDate);
+    //     $period = $request->period ? strtolower($request->period) : 'daily';
+
+    //     return view('reports.rolling-cash.index', compact('breadcrumbs', 'type', 'period'));
+    // }
+
     public function detailed(Request $request)
     {
         $this->authorize('view-any', RollingCashPolicy::class);
@@ -456,7 +494,14 @@ class RollingCashController extends Controller
             ['name' => 'Rolling Cash Flow Forecast Report for ' . $organization->name],
         ];
 
-        $type = 'detailed';
+        $projects = Project::organizationWide()->get();
+        $requestProject = Project::whereCode($request->project)->first();
+        $project = $requestProject ?? $projects[0];
+
+        $today = time();
+        $currentWeekStart = date('Y-m-d', strtotime('this week monday', $today)); // Monday
+        $currentWeekEnd = date('Y-m-d', strtotime('this week friday', $today)); // Friday
+
         if ($request->period_range) {
             $periodRange = $request->period_range;
             $dateRange = explode(' - ', $periodRange);
@@ -475,11 +520,170 @@ class RollingCashController extends Controller
             }
         }
 
-        $startDate = date('Y-m-d', strtotime($request->start_date ?? '-6 months'));
-        $endDate = date('Y-m-d', strtotime($request->end_date ?? 'now'));
-        $dateRanges = generateDateRange($startDate, $endDate);
+        $type = 'detailed';
         $period = $request->period ? strtolower($request->period) : 'daily';
+        $startDate = date('Y-m-d', strtotime($request->start_date ?? $currentWeekStart));
+        $endDate = date('Y-m-d', strtotime($request->end_date ?? $currentWeekEnd));
+        $reportDate = $endDate;
+        $bankStatus = $request->bank_options ? ($request->bank_options == 'onlyConfirmed' ? 'confirmed':'unconfirmed') : 'unconfirmed';
 
-        return view('reports.rolling-cash.index', compact('breadcrumbs', 'type', 'period'));
+        $titleRange = $this->getTitleRange($reportDate, $period);
+        $rangeBefore = $titleRange['rangeBefore'];
+        $rangeFromNow = $titleRange['rangeFromNow'];
+        $title = $titleRange['title'];
+
+        $pivotDate = $reportDate;
+        $latestBankDate = BankBalance::organizationWide()->max('date');
+        $latestDate = $latestBankDate > $pivotDate ? $latestBankDate : $pivotDate;
+
+        $bankAccounts = BankAccount::organizationWide()->get();
+        $bankBalances = BankBalance::organizationWide()
+            ->where(function ($query) use ($rangeBefore, $latestDate) {
+                $query->whereIn('date', $rangeBefore)
+                    ->orWhere('date', '<', $latestDate);
+            })
+            ->when($bankStatus === 'confirmed', function ($query) use ($bankStatus) {
+                $query->where('status', $bankStatus);
+            })
+            ->orderBy('date', 'asc')
+            ->get();
+
+        $balanceSum = 0;
+        foreach ($bankAccounts as $account) {
+            $latestBalance = $account->balances()
+                ->where('date', '<=', $latestDate)
+                // ->where('status', 'confirmed')
+                ->latest('date')
+                ->first();
+
+            if ($latestBalance) {
+                $balanceSum += $latestBalance->balance;
+            }
+        }
+
+        $lastBankBalanceTotal = $balanceSum;
+        $invoices = $project->invoices()
+            ->where('due_date', '<=', end($rangeFromNow))
+            ->whereIn('collection_status', ['unpaid', 'partial'])
+            ->orderBy('due_date')
+            ->get();
+        $invoicesByDueDate = $invoices;
+        $invoiceTotals = $this->calculateTotalsByDueDate($invoicesByDueDate, $rangeFromNow, 'due_date', 'total');
+
+        $otherInflows = $project->otherInflows()
+        ->where('status', 'active')
+        ->where(function ($query) use ($rangeFromNow) {
+            $query->where('expected_date', '<=', end($rangeFromNow));
+        })
+        ->orderBy('expected_date')
+        ->get();
+        $otherInflowsByDueDate = $otherInflows;
+        $otherInflowTotals = $this->calculateTotalsByDueDate($otherInflowsByDueDate, $rangeFromNow, 'expected_date', 'total_expected_amt');
+
+        $paymentRequests = collect();
+        $eloPaymentRequests = $project->paymentRequests()
+            ->where('req_payment_date', '<=', end($rangeFromNow))
+            ->whereHas('statusFlags', function ($query) {
+                $query->whereIn('name', ['Approved/Uploaded PDF', 'Closed']);
+            })
+            ->orderBy('req_payment_date')
+            ->get();
+
+        foreach ($eloPaymentRequests as $pr) {
+            if ($pr->currentStatus()->name != 'Closed') {
+                $paymentRequests->push($pr);
+            }
+        }
+
+        $paymentRequestsByDueDate = $paymentRequests;
+        $paymentRequestTotals = $this->calculateTotalsByDueDate($paymentRequestsByDueDate, $rangeFromNow, 'req_payment_date', 'total_amt');
+
+        $budgetAllocations = BudgetAllocation::organizationWide()
+            ->whereIn('status', ['uploaded', 'submitted', 'processed', 'active'])
+            ->where(function ($query) use ($rangeFromNow) {
+                $query->where('approx_date', '<=', end($rangeFromNow));
+            })
+            ->orderBy('approx_date')
+            ->get();
+
+        $budgetAllocationsByDueDate = $budgetAllocations;
+        $budgetAllocationTotals = $this->calculateTotalsByDueDate($budgetAllocationsByDueDate, $rangeFromNow, 'approx_date', 'total_amt');
+
+        $vatReserves = BankTransaction::organizationWide()
+            ->where('vat_output', '>', 0)
+            ->where(function ($query) use ($reportDate, $rangeFromNow) {
+                $query->where('date', '<=', end($rangeFromNow));
+            })
+            ->orderBy('date')
+            ->get();
+        $vatReservesByDueDate = $vatReserves;
+        $vatReserveTotals = $this->calculateTotalsByDueDate($vatReservesByDueDate, $rangeFromNow, 'date', 'vat_output');
+
+        $b2 = $lastBankBalanceTotal;
+        $b3 = $invoiceTotals[$rangeFromNow[0]];
+        $b4 = $otherInflowTotals[$rangeFromNow[0]];
+        $b5 = $b2 + $b3 + $b4;
+        $b6 = $paymentRequestTotals[$rangeFromNow[0]];
+        $b7 = $budgetAllocationTotals[$rangeFromNow[0]];
+        $b67 = $b6 + $b7;
+        $b8 = $b5 - $b67;
+        $b9 = $vatReserveTotals[$rangeFromNow[0]];
+        $b10 = $b8 - $b9;
+
+        $rollingCash1 = [$b2, $b5, $b8, $b67, $b9, $b10];
+
+        $c2 = $b10;
+        $c3 = $invoiceTotals[$rangeFromNow[1]];
+        $c4 = $otherInflowTotals[$rangeFromNow[1]];
+        $c5 = $c2 + $c3 + $c4;
+        $c6 = $paymentRequestTotals[$rangeFromNow[1]];
+        $c7 = $budgetAllocationTotals[$rangeFromNow[1]];
+        $c67 = $c6 + $c7;
+        $c8 = $c5 - $c67;
+        $c9 = $vatReserveTotals[$rangeFromNow[1]];
+        $c10 = $c8 - $c9;
+
+        $rollingCash2 = [$c2, $c5, $c8, $c67, $c9, $c10];
+
+        $d2 = $c10;
+        $d3 = $invoiceTotals[$rangeFromNow[2]];
+        $d4 = $otherInflowTotals[$rangeFromNow[2]];
+        $d5 = $d2 + $d3 + $d4;
+        $d6 = $paymentRequestTotals[$rangeFromNow[2]];
+        $d7 = $budgetAllocationTotals[$rangeFromNow[2]];
+        $d67 = $d6 + $d7;
+        $d8 = $d5 - $d67;
+        $d9 = $vatReserveTotals[$rangeFromNow[2]];
+        $d10 = $d8 - $d9;
+
+        $rollingCash3 = [$d2, $d5, $d8, $d67, $d9, $d10];
+
+        $e2 = $d10;
+        $e3 = $invoiceTotals[$rangeFromNow[3]];
+        $e4 = $otherInflowTotals[$rangeFromNow[3]];
+        $e5 = $e2 + $e3 + $e4;
+        $e6 = $paymentRequestTotals[$rangeFromNow[3]];
+        $e7 = $budgetAllocationTotals[$rangeFromNow[3]];
+        $e67 = $e6 + $e7;
+        $e8 = $e5 - $e67;
+        $e9 = $vatReserveTotals[$rangeFromNow[3]];
+        $e10 = $e8 - $e9;
+
+        $rollingCash4 = [$e2, $e5, $e8, $e67, $e9, $e10];
+
+        $f2 = $e10;
+        $f3 = $invoiceTotals[$rangeFromNow[4]];
+        $f4 = $otherInflowTotals[$rangeFromNow[4]];
+        $f5 = $f2 + $f3 + $f4;
+        $f6 = $paymentRequestTotals[$rangeFromNow[4]];
+        $f7 = $budgetAllocationTotals[$rangeFromNow[4]];
+        $f67 = $f6 + $f7;
+        $f8 = $f5 - $f67;
+        $f9 = $vatReserveTotals[$rangeFromNow[4]];
+        $f10 = $f8 - $f9;
+
+        $rollingCash5 = [$f2, $f5, $f8, $f67, $f9, $f10];
+
+        return view('reports.rolling-cash.index', compact('breadcrumbs', 'type', 'period', 'rangeBefore', 'rangeFromNow', 'title', 'organization', 'bankBalances', 'invoices', 'invoiceTotals', 'otherInflows', 'otherInflowTotals', 'paymentRequests', 'paymentRequestTotals', 'budgetAllocations', 'budgetAllocationTotals', 'rollingCash1', 'rollingCash2', 'rollingCash3', 'rollingCash4', 'rollingCash5', 'bankAccounts', 'projects', 'project'));
     }
 }
