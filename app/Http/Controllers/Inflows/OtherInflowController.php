@@ -67,7 +67,6 @@ class OtherInflowController extends Controller
 
         $search = $request->get('search', '');
         $status = $request->get('status', '');
-        $customers = Customer::organizationWide()->get();
         $otherinflows = $this->moduleClass::organizationWide()
             ->search($search)
             ->sortable()
@@ -98,11 +97,10 @@ class OtherInflowController extends Controller
         if ($request->ajax()) {
             return view($this->getReturnPath('table', 1), compact('otherinflows'));
         }
-        $projects = Project::organizationWide()->get();
 
         return view(
             $this->getReturnPath('index', 1),
-            compact('breadcrumbs', 'otherinflows', 'projects', 'customers', 'listedStatus')
+            compact('breadcrumbs', 'otherinflows', 'listedStatus')
         );
     }
 
