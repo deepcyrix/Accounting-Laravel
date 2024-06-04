@@ -180,14 +180,30 @@ class InvoiceFactory extends Factory
                 $inv->statusFlags()->save($status);
                 $inv->collection_status = 'paid';
                 tracelog($inv, 'set to full collected');
-                $collection = CollectionHistory::factory()->create([
-                    'customer_id' => $inv->customer_id ?? null,
-                    'amount' => $inv->total,
-                ]);
-                $inv->ptd += $collection->amount;
-                $inv->balance -= $collection->amount;
-
-                $inv->histories()->attach($collection->id, ['amount' => $inv->total]);
+                $boolean = $this->faker->boolean(50);
+                $total = $inv->total;
+                //Simulate with overpayment
+                if($boolean){
+                    $total += mt_rand(1000, 99999);
+                    $collection = CollectionHistory::factory()->create([
+                        'customer_id' => $inv->customer_id ?? null,
+                        'amount' => $total,
+                        'credit' => $total - $inv->total,
+                    ]);
+                    $inv->ptd += $inv->total;
+                    $inv->balance -= $inv->total;
+                    $inv->histories()->attach($collection->id, ['amount' => $inv->total]);
+                }
+                else{
+                    $collection = CollectionHistory::factory()->create([
+                        'customer_id' => $inv->customer_id ?? null,
+                        'amount' => $inv->total,
+                    ]);
+                    $inv->ptd += $collection->amount;
+                    $inv->balance -= $collection->amount;
+    
+                    $inv->histories()->attach($collection->id, ['amount' => $inv->total]);
+                }
             }
             $inv->save();
 
