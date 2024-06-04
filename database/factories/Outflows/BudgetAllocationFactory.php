@@ -26,13 +26,31 @@ class BudgetAllocationFactory extends Factory
     public function organization($organization): Factory
     {
         return $this->state(function (array $attributes) use($organization) {
-            $vendor = Vendor::factory()->create(['organization_id' => $organization]);
-            $project = Project::factory()->for($vendor)->create(['organization_id' => $organization]);
+            $vendors = Vendor::where('organization_id' , $organization)
+                ->with('projects')
+                ->get();
+            if ($vendors->count() >= 10) { //upto 10 existing vendor
+                $vendor = $vendors->random();
+            } else {
+                $vendor = Vendor::factory()->create(['organization_id' => $organization]);
+            }
+
+            $projects = $vendor->projects;
+            if ($projects->count() >= 3) { // upto 10 existing project
+                $project = $projects->random();
+            }
+            else {
+                $project = Project::factory()->for($vendor)->create(['organization_id' => $organization]);
+            }
+            
             return [
                 'organization_id' => $organization,
                 'payee_id' => $vendor->id,
                 'project_id' => $project->id,
             ];
+        })->afterCreating(function (BudgetAllocation $ba) use ($organization) {
+            $ba->payee->update(['organization_id' => $organization]);
+            $ba->project->update(['organization_id' => $organization]);
         });
     }
 
@@ -124,29 +142,29 @@ class BudgetAllocationFactory extends Factory
                 }
             }
 
-            if ($ba->frequency == 'quarterly') {
-                dump('reached quarterly');
-                $approxDate = Carbon::parse($ba->approx_date);
-                $recurrences = getQuarterlyRecurrences($ba->startDate, $ba->endDate, $approxDate);
-                foreach ($recurrences as $recurrence) {
-                    $this->createExisting($ba, Carbon::parse($recurrence));
-                }
+            // if ($ba->frequency == 'quarterly') {
+            //     dump('reached quarterly');
+            //     $approxDate = Carbon::parse($ba->approx_date);
+            //     $recurrences = getQuarterlyRecurrences($ba->startDate, $ba->endDate, $approxDate);
+            //     foreach ($recurrences as $recurrence) {
+            //         $this->createExisting($ba, Carbon::parse($recurrence));
+            //     }
 
-                return;
-            }
+            //     return;
+            // }
 
-            if ($ba->frequency == 'yearly') {
-                dump('reached yearly');
-                $startYear = Carbon::parse($ba->startDate)->year;
-                $endYear = Carbon::parse($ba->endDate)->year;
-                $approxDate = Carbon::parse($ba->approx_date)->copy();
-                $currentDate = Carbon::parse($approxDate)->setYear($startYear);
+            // if ($ba->frequency == 'yearly') {
+            //     dump('reached yearly');
+            //     $startYear = Carbon::parse($ba->startDate)->year;
+            //     $endYear = Carbon::parse($ba->endDate)->year;
+            //     $approxDate = Carbon::parse($ba->approx_date)->copy();
+            //     $currentDate = Carbon::parse($approxDate)->setYear($startYear);
 
-                while ($currentDate->year <= $endYear) {
-                    $this->createExisting($ba, $currentDate);
-                    $currentDate->addYear();
-                }
-            }
+            //     while ($currentDate->year <= $endYear) {
+            //         $this->createExisting($ba, $currentDate);
+            //         $currentDate->addYear();
+            //     }
+            // }
         });
     }
 

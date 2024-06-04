@@ -16,6 +16,15 @@ class AcknowledgementReceiptFactory extends Factory
      */
     protected $model = AcknowledgementReceipt::class;
 
+    public function organization($organization): Factory
+    {
+        return $this->state(function (array $attributes) use($organization) {
+            return [
+                'organization_id' => $organization,
+            ];
+        });
+    }
+
     /**
      * Define the model's default state.
      *
@@ -51,7 +60,12 @@ class AcknowledgementReceiptFactory extends Factory
 
             if(($signatories = mt_rand(1, 10)) < 4) {
                 for($i = 0; $i < $signatories; $i++) {
-                    $receipt->signatories()->save(Signatory::factory()->make(['level' => $i + 1]));
+                    $receipt->signatories()->save(
+                        Signatory::factory()->make([
+                            'organization_id' => $receipt->organization->id,
+                            'level' => $i + 1
+                        ])
+                    );
                 }
             }
         });

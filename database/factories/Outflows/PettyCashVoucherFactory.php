@@ -22,10 +22,21 @@ class PettyCashVoucherFactory extends Factory
     public function organization($organization): Factory
     {
         return $this->state(function (array $attributes) use($organization) {
+            $vendors = Vendor::where('organization_id' , $organization)
+                ->with('projects')
+                ->get();
+            if ($vendors->count() >= 10) { //upto 10 existing vendor
+                $vendor = $vendors->random();
+            } else {
+                $vendor = Vendor::factory()->create(['organization_id' => $organization]);
+            }
+            
             return [
                 'organization_id' => $organization,
-                'payee_id' => Vendor::factory()->create(['organization_id' => $organization]),
+                'payee_id' => $vendor->id,
             ];
+        })->afterCreating(function (PettyCashVoucher $voucher) use ($organization) {
+            $voucher->payee->update(['organization_id' => $organization]);
         });
     }
     /**

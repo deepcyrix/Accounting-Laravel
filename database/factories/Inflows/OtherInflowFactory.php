@@ -4,8 +4,10 @@ namespace Database\Factories\Inflows;
 
 use App\Http\Controllers\Inflows\OtherInflowController;
 use App\Http\Requests\OtherInflowStoreRequest;
+use App\Models\Customer;
 use App\Models\Inflows\OtherInflow;
 use App\Models\Inflows\OtherInflowItem;
+use App\Models\Project;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\DB;
@@ -15,6 +17,42 @@ use Illuminate\Support\Facades\DB;
  */
 class OtherInflowFactory extends Factory
 {
+
+    protected $model = OtherInflow::class;
+    /**
+    * Indicate to set an organization.
+    */
+    public function organization($organization): Factory
+    {
+        return $this->state(function (array $attributes) use($organization) {
+            $customers = Customer::where('organization_id' , $organization)
+                ->with('projects')
+                ->get();
+            if ($customers->count() >= 10) { //upto 10 existing customer
+                $customer = $customers->random();
+            } else {
+                $customer = Customer::factory()->create(['organization_id' => $organization]);
+            }
+
+            $projects = $customer->projects;
+            if ($projects->count() >= 3) { // upto 10 existing project
+                $project = $projects->random();
+            }
+            else {
+                $project = Project::factory()->for($customer)->create(['organization_id' => $organization]);
+            }
+            
+            return [
+                'organization_id' => $organization,
+                'customer_id' => $customer->id,
+                'project_id' => $project->id,
+            ];
+        })->afterCreating(function (OtherInflow $other) use ($organization) {
+            $other->customer->update(['organization_id' => $organization]);
+            $other->project->update(['organization_id' => $organization]);
+        });
+    }
+
     /**
      * Define the model's default state.
      *

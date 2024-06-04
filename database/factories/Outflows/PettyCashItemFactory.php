@@ -24,7 +24,7 @@ class PettyCashItemFactory extends Factory
             'name' => $this->faker->dictionaryWord(),
             'amt' => mt_rand(0, 50) * $this->faker->randomElement([5, 10]),
             'organization_id' => 1,
-            'petty_cash_voucher_id' => PettyCashVoucher::select('id','organization_id')->where('organization_id',1)->get()->random()->first()->id,
+            // 'petty_cash_voucher_id' => PettyCashVoucher::select('id','organization_id')->where('organization_id',1)->get()->random()->first()->id,
         ];
     }
 

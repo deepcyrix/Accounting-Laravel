@@ -22,7 +22,7 @@ class PaymentRequestItemFactory extends Factory
         [$word, $definition] = $this->faker->dictionary();
         return [
             'organization_id' => 1,
-            'payment_request_id' => PaymentRequest::all('id')->random()->first()->id,
+            // 'payment_request_id' => PaymentRequest::all('id')->random()->first()->id,
             'name' => $word,
             'amt' => mt_rand(0, 50) * $this->faker->randomElement([5, 10]),
             'purpose' => $definition,

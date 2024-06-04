@@ -25,13 +25,31 @@ class PaymentRequestFactory extends Factory
     public function organization($organization): Factory
     {
         return $this->state(function (array $attributes) use($organization) {
-            $vendor = Vendor::factory()->create(['organization_id' => $organization]);
-            $project = Project::factory()->for($vendor)->create(['organization_id' => $organization]);
+            $vendors = Vendor::where('organization_id' , $organization)
+                ->with('projects')
+                ->get();
+            if ($vendors->count() >= 10) { //upto 10 existing vendor
+                $vendor = $vendors->random();
+            } else {
+                $vendor = Vendor::factory()->create(['organization_id' => $organization]);
+            }
+
+            $projects = $vendor->projects;
+            if ($projects->count() >= 3) { // upto 10 existing project
+                $project = $projects->random();
+            }
+            else {
+                $project = Project::factory()->for($vendor)->create(['organization_id' => $organization]);
+            }
+            
             return [
                 'organization_id' => $organization,
                 'payee_id' => $vendor->id,
                 'project_id' => $project->id,
             ];
+        })->afterCreating(function (PaymentRequest $paymentRequest) use ($organization) {
+            $paymentRequest->payee->update(['organization_id' => $organization]);
+            $paymentRequest->project->update(['organization_id' => $organization]);
         });
     }
 
