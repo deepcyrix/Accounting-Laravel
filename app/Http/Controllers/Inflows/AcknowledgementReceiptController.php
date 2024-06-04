@@ -57,7 +57,6 @@ class AcknowledgementReceiptController extends Controller
 
         $search = $request->get('search', '');
         $status = $request->get('status', '');
-        $banks = Bank::all();
         $receipts = $this->moduleClass::organizationWide()
             ->search($search)
             ->statusSort($status, $listedStatus)
@@ -71,7 +70,7 @@ class AcknowledgementReceiptController extends Controller
 
         return view(
             $this->getReturnPath('index', 1),
-            compact('breadcrumbs', 'organization', 'receipts', 'banks', 'listedStatus')
+            compact('breadcrumbs', 'organization', 'receipts', 'listedStatus')
         );
     }
 

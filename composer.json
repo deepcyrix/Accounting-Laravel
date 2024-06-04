@@ -21,6 +21,7 @@
     "barryvdh/laravel-dompdf": "*",
     "binarytorch/larecipe": "^2.6",
     "darkaonline/l5-swagger": "*",
+    "hammerstone/fast-paginate": "^1.1",
     "infinitypaul/laravel-password-history-validation": "dev-deep",
     "ivannofick/laravelminifyobfuscate": "dev-deep",
     "karmendra/laravel-agent-detector": "^1.1",

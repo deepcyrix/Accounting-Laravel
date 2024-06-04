@@ -92,7 +92,6 @@ class BaseInvoiceController extends Controller
         ];
 
         $listedStatus = listModuleStatuses($this->kbModulePlural);
-        $customers = Customer::organizationWide()->get();
         $search = $request->get('search', '');
         $status = $request->get('status', '');
 
@@ -112,7 +111,7 @@ class BaseInvoiceController extends Controller
 
         return view(
             $this->getReturnPath('index', 1),
-            compact('breadcrumbs', 'organization', 'invoices', 'customers', 'listedStatus')
+            compact('breadcrumbs', 'organization', 'invoices', 'listedStatus')
         );
     }
 
