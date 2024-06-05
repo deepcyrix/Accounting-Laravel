@@ -4,6 +4,7 @@ use App\Http\Controllers\Reports\AgingReportController;
 use App\Http\Controllers\Reports\ArcReportController;
 use App\Http\Controllers\Reports\CashflowSummaryController;
 use App\Http\Controllers\Reports\CashPositionController;
+use App\Http\Controllers\Reports\CashPositionxController;
 use App\Http\Controllers\Reports\ConsolidatedCashController;
 use App\Http\Controllers\Reports\OverpaymentController;
 use App\Http\Controllers\Reports\PerBankCashController;
@@ -21,6 +22,11 @@ Route::group(['prefix'=>'portal/reports', 'middleware'=> ['type:clientend',
     Route::get('/rolling-cashflow-forecast', [RollingCashController::class, 'index'])->name('reports.rolling-forecast');
     Route::get('/rolling-cashflow-projects', [RollingCashController::class, 'projects'])->name('reports.rolling-projects');
     Route::get('/rolling-cashflow-detailed', [RollingCashController::class, 'detailed'])->name('reports.rolling-detailed');
+
+    Route::get('cash-positionsx', [CashPositionxController::class, 'index'])->name('cash-positionsx.index');
+    Route::get('cash-positionsx-allbanks', [CashPositionxController::class, 'allbanks'])->name('cash-positionsx.allbanks');
+    Route::get('cash-positionsx-perbank', [CashPositionxController::class, 'perbank'])->name('cash-positionsx.perbank');
+    
 
     Route::post('cash-positions-sync', [CashPositionController::class, 'sync'])->name('cash-positions.sync');
     Route::get('cash-positions-daily', [CashPositionController::class, 'daily'])->name('cash-positions.daily');
