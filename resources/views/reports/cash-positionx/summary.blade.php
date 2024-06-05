@@ -56,7 +56,7 @@
 <div class="card pb-0 mb-0">
   <div class="card-body m-0">
     <div id="main-table-report" class="table-scroll">
-      <table id="main-table-day" class="table table-responsive card-table table-vcenter text-nowrap datatable zero-configuration hover " style="width:100%">
+      <table id="main-table-day" class="table table-responsive card-table table-vcenter text-nowrap datatable zero-configuration hover" style="width:100%">
         <thead>
           <tr>
             @php
@@ -70,7 +70,7 @@
             @endphp
             <th class="dtheader vheader-label text-center">*Amounts in {{ getCurrencyCode() }}</th>
             @foreach($dateRanges as $date)
-              <th class="dtheader" data-column="bank-date">{{ date($headerFormats[$period] ?? 'M d', strtotime($date)) }}</th>
+              <th class="dtheader text-end" data-column="bank-date">{{ date($headerFormats[$period] ?? 'M d', strtotime($date)) }}</th>
             @endforeach
           </tr>
         </thead>
@@ -87,7 +87,7 @@
                   @php
                     $status = $dayBalances[$date][$ba->id]['status'];
                   @endphp
-                <td data-column="bank-ending">
+                <td data-column="bank-ending" class="text-end">
                   <span class="{{ ($status === 'confirmed' || $status === 'beginning') ? '' : 'text-yellow'}}">
                     {{ numReport($dayBalances[$date][$ba->id]['balance']) }}
                   </span>
@@ -103,7 +103,7 @@
                 @php
                   $status = $dayBalances[$date][$ba->id]['status'];
                 @endphp
-                <td class="total fw-normal" data-column="bank-ending">
+                <td class="total fw-normal text-end" data-column="bank-ending">
                     <span class="{{ ($status === 'confirmed' || $status === 'beginning') ? '' : 'text-yellow'}}">
                       {{ numReport($totalBalances[$date]) }}
                     </span>

@@ -42,6 +42,10 @@
   .range-date {width: 240px}
   .w-sel-view-allp {width: 180px}
   .w-sel-view-pp {width: 150px}
+
+  .table-scroll {
+    overflow-x: auto;
+  }
 	</style>
 @endsection
 
@@ -58,6 +62,41 @@
 		</div>
   	</form>
   </div>
+@endsection
+
+@section('modals')
+<div class="modal modal-blur fade" id="modal-confirm-beb" tabindex="-1" role="dialog" aria-hidden="true">
+  <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
+    <div class="modal-content">
+      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      <div class="modal-status bg-success"></div>
+      <div class="modal-body text-center py-4">
+        <svg xmlns="http://www.w3.org/2000/svg" class="icon mb-2 text-green icon-lg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><circle cx="12" cy="12" r="9" /><path d="M9 12l2 2l4 -4" /></svg>
+        <h3>Are you sure you want to sync date balances?</h3>
+        <div class="text-muted">Proceeding will generate bank balance entries for all accounts up to the most recent day.</div>
+      </div>
+      <div class="modal-footer">
+        <div class="w-100">
+          <form id="modal-confirm-form" class="needs-validation" novalidate action="{{ route(userside(). '.cash-positions.sync') }}" method="POST">
+            @csrf
+            <div class="row">
+              <div class="col-auto">
+                <a href="#" class="btn w-100" data-bs-dismiss="modal">
+                  Cancel
+                </a>
+             </div>
+              <div class="col">
+                <button type="submit" id="modal-confirm-btn" class="btn btn-success w-100">
+                Yes, create entries
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 @endsection
 
 @section('content')
