@@ -57,46 +57,40 @@ class CashPositionxController extends Controller
         $period = $request->period ? strtolower($request->period) : 'daily';
         $startDate = date('Y-m-d', strtotime($request->start_date ?? '-6 days'));
         $endDate = date('Y-m-d', strtotime($request->end_date ?? 'now'));
+        $balanceStatus = $request->bank_options == 'onlyConfirmed'? 'confirmed':'';
 
         if ($period == 'daily') {
             $dateRanges = generateDateRange($startDate, $endDate);
 
-            $balances = BankBalance::organizationWide()
-                ->whereIn('date', $dateRanges)
-                ->when($request->bank_options == 'onlyConfirmed',
-                    function ($query) {
-                        return $query->whereStatus('confirmed');
-                    })
-                ->get();
-
-                $balances = BankBalance::organizationWide()
-                ->whereIn('date', $dateRanges)
-                ->when($request->bank_options == 'onlyConfirmed',
-                    function ($query) {
-                        return $query->whereStatus('confirmed');
-                    })
-                ->get();
+            $filter = function ($query) {
+                return $query->where('status', 'confirmed');
+            };
 
             $totalBalances = [];
             $dayBalances = [];
             foreach ($dateRanges as $date) {
-                $beginnings[$date] = $balances->sum('balance');
+                // $beginnings[$date] = $balances->sum('balance');
 
-                $totalBalances[$date] = $bankAccounts->sum(function ($ba) use ($date) {
-                    $balance = $ba->balances->where('date', $date)->sortBy('status')->first();
+                $totalBalances[$date] = $bankAccounts->sum(function ($ba) use ($date, $balanceStatus, $filter) {
+                    $balance = $ba->balances->when($balanceStatus == 'onlyConfirmed', $filter)
+                        ->where('date', $date)->sortBy('status')->first();
     
                     return rateCheck($ba->currency_code, $balance->balance ?? 0, $date);
                 });
 
                 foreach ($bankAccounts as $ba) {
-                    $balance = $ba->balances->where('date', $date)->sortBy('status')->first();
+                    $balance = $ba->balances->where('date', $date)
+                        ->when($balanceStatus == 'onlyConfirmed', $filter)
+                        ->sortBy('status')->first();
                     $dayBalances[$date][$ba->id] = [
-                        'balance' => $balance ? rateCheck($ba->currency_code, $balance->balance ?? 0, $date) : null,
+                        'balance' => $balance ?
+                            rateCheck($ba->currency_code, $balance->balance ?? 0, $date) : null,
                         'status' => $balance ? $balance->status : null,
                         // 'tooltip' => $ba->currency_code == 'USD' ? $balance->balance ?? 0 : null,
                     ];
                 }
             }
+            // dd($dayBalances);
             return view('reports.cash-positionx.index', compact('organization', 'breadcrumbs', 'type', 'dateRanges', 'bankAccounts', 'period', 'dayBalances', 'totalBalances'));
         } else {
             $rangeValidators = [
@@ -115,14 +109,6 @@ class CashPositionxController extends Controller
             $dateRanges = $endOfRanges;
             
             $balances = BankBalance::organizationWide()
-                ->whereIn('date', $dateRanges)
-                ->when($request->bank_options == 'onlyConfirmed',
-                    function ($query) {
-                        return $query->whereStatus('confirmed');
-                    })
-                ->get();
-
-                $balances = BankBalance::organizationWide()
                 ->whereIn('date', $dateRanges)
                 ->when($request->bank_options == 'onlyConfirmed',
                     function ($query) {
