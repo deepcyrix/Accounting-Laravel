@@ -45,6 +45,12 @@ class BankAccountController extends Controller
         $search = $request->get('search', '');
         $status = $request->get('status', '');
         $bankAccounts = BankAccount::organizationWide()
+            ->with([
+                'creator',
+                'currency',
+                'balances',
+                'accountType'
+            ])
             ->search($search)
             ->sortable()
             ->statusSort($status, $listedStatus)

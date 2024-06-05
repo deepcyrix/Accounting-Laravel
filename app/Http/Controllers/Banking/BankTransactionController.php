@@ -65,11 +65,23 @@ class BankTransactionController extends Controller
             }
         }
 
-        $bankAccounts = BankAccount::organizationWide()->active()->get();
+        $bankAccounts = BankAccount::organizationWide()
+            ->with([
+                'balances',
+                'creator',
+                'accountType',
+                'bank'
+            ])
+            ->active()
+            ->get();
 
         $search = $request->get('search', '');
         $perPage = $request->get('perPage', 20);
         $transactions = BankTransaction::query()
+            ->with([
+                'bankAccount.balances',
+                'creator',
+            ])
             ->organizationWide()
             ->whereBankAccountId($bankAcctId)
             ->whereYear('date', $year)
