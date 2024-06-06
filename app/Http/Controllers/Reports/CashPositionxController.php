@@ -100,11 +100,6 @@ class CashPositionxController extends Controller
             ['name' => 'Cash Position Report for ' . $organization->name],
         ];
 
-        $type = 'allbanks';
-        $period = $request->period ? strtolower($request->period) : 'daily';
-        $startDate = date('Y-m-d', strtotime($request->start_date ?? '-6 days'));
-        $endDate = date('Y-m-d', strtotime($request->end_date ?? 'now'));
-
         if ($request->period_range) {
             $periodRange = $request->period_range;
             $dateRange = explode(' - ', $periodRange);
@@ -123,47 +118,73 @@ class CashPositionxController extends Controller
             }
         }
 
-        if ($period == 'daily') {
-            $dateRanges = generateDateRange($startDate, $endDate);
+        $type = 'allbanks';
+        $perspective = $request->perspective ? strtolower($request->perspective) : 'all';
+        $period = $request->period ? strtolower($request->period) : 'daily';
+        $startDate = date('Y-m-d', strtotime($request->start_date ?? '-6 days'));
+        $endDate = date('Y-m-d', strtotime($request->end_date ?? 'now'));
+        $balanceStatus = $request->bank_options == 'onlyConfirmed'? 'confirmed':'';
+        $dateRanges = $this->getDateRange($period, $startDate, $endDate);
 
-            $balances = BankBalance::organizationWide()
-                ->whereIn('date', $dateRanges)
-                ->when($request->bank_options == 'onlyConfirmed',
-                    function ($query) {
-                        return $query->whereStatus('confirmed');
-                    })
-                ->get();
+        $currCode = $request->perspective;
+        $filterCurrency = function ($query) use ($currCode) {
+            return $query->where('currency_code', $currCode);
+        };
 
-            foreach ($dateRanges as $date) {
-                $beginnings[$date] = $balances->sum('balance');
+        $bankAccounts = BankAccount::organizationWide()
+            ->when($currCode != 'all', $filterCurrency)
+            ->get();
+        $balanceStatus = $request->bank_options == 'onlyConfirmed'? 'confirmed':'';
+        $filter = function ($query) {
+            return $query->where('status', 'confirmed');
+        };
+        
+        $dayBalances = [];
+        $withdrawalBalances = [];
+        $depositBalances = [];
+        $beginBalances = [];
+
+        foreach ($dateRanges as $date) {
+            $dateMinus = date('Y-m-d', strtotime($date . ' -1 day'));
+            $dayBalances[$date] = ['balance' => 0, 'status' => ''];
+            $withdrawalBalances[$date] = ['balance' => 0, 'status' => ''];
+            $depositBalances[$date] = ['balance' => 0, 'status' => ''];
+            $beginBalances[$date] = ['balance' => 0, 'status' => ''];
+
+            foreach ($bankAccounts as $ba) {
+                $currencyCode = $ba->currency_code;
+
+                $balance = $ba->balances()->where('date', $date)
+                    ->when($balanceStatus == 'confirmed', $filter)
+                    ->orderBy('status', 'desc')->latest('created_at')->first();
+
+                $previous = $ba->balances()->where('date', $dateMinus)
+                    ->when($balanceStatus == 'confirmed', $filter)
+                    ->latest('date')->orderBy('status', 'desc')->first();
+
+                $beginning = $ba->balances()
+                    ->where('status', 'beginning')->first();
+
+                $dayBalances[$date]['balance'] += $balance ? rateCheck($currencyCode, $balance->balance ?? 0, $date) : 0;
+                $dayBalances[$date]['status'] = $balance ? $balance->status : '';
+
+                if ($date == $beginning->date) {
+                    $beginBalances[$date]['balance'] += $beginning ? rateCheck($currencyCode, $beginning->balance, $date) : 0;
+                    $beginBalances[$date]['status'] = $beginning ? $beginning->status : '';
+                } else {
+                    $beginBalances[$date]['balance'] += $previous ? rateCheck($currencyCode, $previous->balance ?? 0, $dateMinus) : 0;
+                    $beginBalances[$date]['status'] = $previous ? $previous->status : '';
+                }
+
+                $withdrawalBalances[$date]['balance'] += $ba->transactions()->where('date', $date)->sum('withdrawal');
+                $withdrawalBalances[$date]['status'] = $balance ? $balance->status : '';
+
+                $depositBalances[$date]['balance'] += $ba->transactions()->where('date', $date)->sum('deposit');
+                $depositBalances[$date]['status'] = $balance ? $balance->status : '';
             }
-
-            return view('reports.cash-positionx.index', compact('organization', 'breadcrumbs', 'type', 'dateRanges', 'period'));
-        } else {
-            $rangeValidators = [
-                'weekly' => getValidWeeksFromRange($startDate, $endDate),
-                'monthly' => getValidMonthsFromRange($startDate, $endDate),
-                'quarterly' => getValidQuartersFromRange($startDate, $endDate),
-                'annually' => getValidYearsFromRange($startDate, $endDate),
-            ];
-
-            $validRanges = $rangeValidators[$period];
-            $endOfRanges = [];
-           
-            foreach ($validRanges as $rng) {
-                array_push($endOfRanges, $rng['end_date']);
-            }
-            $dateRanges = $endOfRanges;
-            $balances = BankBalance::organizationWide()
-                ->whereIn('date', $dateRanges)
-                ->when($request->bank_options == 'onlyConfirmed',
-                    function ($query) {
-                        return $query->whereStatus('confirmed');
-                    })
-                ->get();
-
-            return view('reports.cash-positionx.index', compact('organization', 'breadcrumbs', 'type', 'dateRanges', 'period'));
         }
+
+        return view('reports.cash-positionx.index', compact('organization', 'breadcrumbs', 'type', 'bankAccounts', 'ba', 'dayBalances', 'perspective', 'beginBalances', 'withdrawalBalances', 'depositBalances', 'dateRanges', 'period'));
     }
 
     public function perbank(Request $request)
@@ -215,7 +236,7 @@ class CashPositionxController extends Controller
         $withdrawalBalances = [];
         $depositBalances = [];
         foreach ($dateRanges as $date) {
-            $formattedDayMinus = date('Y-m-d', strtotime($date . ' -1 day'));
+            $dateMinus = date('Y-m-d', strtotime($date . ' -1 day'));
 
             $currencyCode = $ba->currency_code;
             $balance = $ba->balances()
@@ -225,7 +246,7 @@ class CashPositionxController extends Controller
 
             $previous = $ba->balances()
                 ->when($balanceStatus == 'confirmed', $filter)
-                ->where('date', $formattedDayMinus)->latest('date')
+                ->where('date', $dateMinus)->latest('date')
                 ->orderBy('status', 'desc')->first();
 
             $beginning = $ba->balances()
@@ -244,7 +265,7 @@ class CashPositionxController extends Controller
                 ];
             } else {
                 $beginBalances[$date] = [
-                    'balance' => $previous ? rateCheck($currencyCode, $previous->balance ?? 0, $formattedDayMinus) : null,
+                    'balance' => $previous ? rateCheck($currencyCode, $previous->balance ?? 0, $dateMinus) : null,
                     'status' => $previous ? $previous->status : null,
                 ];
             }
