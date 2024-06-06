@@ -110,13 +110,13 @@
           </a>
         </li>
         <li class="nav-item">
-          <a href="{{ route('portal.cash-positionsx.allbanks') }}" id="tab-allbanks-id" class="nav-link nav-link-title {{ $type == 'allbanks'? 'active':'' }}">
-            All Banks
+          <a href="{{ route('portal.cash-positionsx.perbank') }}" id="tab-per-bank-id" class="nav-link nav-link-title {{ $type == 'perbank'? 'active':'' }}">
+            Per Bank
           </a>
         </li>
         <li class="nav-item">
-          <a href="{{ route('portal.cash-positionsx.perbank') }}" id="tab-per-bank-id" class="nav-link nav-link-title {{ $type == 'perbank'? 'active':'' }}">
-            Per Bank
+          <a href="{{ route('portal.cash-positionsx.allbanks') }}" id="tab-allbanks-id" class="nav-link nav-link-title {{ $type == 'allbanks'? 'active':'' }}">
+            Consolidated
           </a>
         </li>
       </ul>
@@ -127,14 +127,14 @@
             @include('reports.cash-positionx.summary')
           @endif
         </div>
-        <div class="tab-pane {{ $type == 'perbank'? 'active show':'' }}" id="tab-all-proj">
-          @if($type == 'perbank')
-          @include('reports.cash-positionx.perbank')
-          @endif
-        </div>
         <div class="tab-pane {{ $type == 'allbanks'? 'active show':'' }}" id="tab-per-proj">
           @if($type == 'allbanks')
           @include('reports.cash-positionx.allbanks')
+          @endif
+        </div>
+        <div class="tab-pane {{ $type == 'perbank'? 'active show':'' }}" id="tab-all-proj">
+          @if($type == 'perbank')
+          @include('reports.cash-positionx.perbank')
           @endif
         </div>
       </div>

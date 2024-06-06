@@ -58,25 +58,7 @@ class CashPositionxController extends Controller
         $startDate = date('Y-m-d', strtotime($request->start_date ?? '-6 days'));
         $endDate = date('Y-m-d', strtotime($request->end_date ?? 'now'));
         $balanceStatus = $request->bank_options == 'onlyConfirmed'? 'confirmed':'';
-
-        if ($period == 'daily') {
-            $dateRanges = generateDateRange($startDate, $endDate);
-        } else {
-            $rangeValidators = [
-                'weekly' => getValidWeeksFromRange($startDate, $endDate),
-                'monthly' => getValidMonthsFromRange($startDate, $endDate),
-                'quarterly' => getValidQuartersFromRange($startDate, $endDate),
-                'annually' => getValidYearsFromRange($startDate, $endDate),
-            ];
-
-            $validRanges = $rangeValidators[$period];
-            $endOfRanges = [];
-           
-            foreach ($validRanges as $rng) {
-                array_push($endOfRanges, $rng['end_date']);
-            }
-            $dateRanges = $endOfRanges;
-        }
+        $dateRanges = $this->getDateRange($period, $startDate, $endDate);
 
         $filter = function ($query) {
             return $query->where('status', 'confirmed');
@@ -216,30 +198,12 @@ class CashPositionxController extends Controller
         $period = $request->period ? strtolower($request->period) : 'daily';
         $startDate = date('Y-m-d', strtotime($request->start_date ?? '-6 days'));
         $endDate = date('Y-m-d', strtotime($request->end_date ?? 'now'));
+        $dateRanges = $this->getDateRange($period, $startDate, $endDate);
         
         $bankAccounts = BankAccount::organizationWide()
             ->get();
         $requestBankAccount = BankAccount::find(deobfuscate($request->bank_account));
         $ba = $requestBankAccount ?? $bankAccounts[0];
-
-        if ($period == 'daily') {
-            $dateRanges = generateDateRange($startDate, $endDate);
-        } else {
-            $rangeValidators = [
-                'weekly' => getValidWeeksFromRange($startDate, $endDate),
-                'monthly' => getValidMonthsFromRange($startDate, $endDate),
-                'quarterly' => getValidQuartersFromRange($startDate, $endDate),
-                'annually' => getValidYearsFromRange($startDate, $endDate),
-            ];
-
-            $validRanges = $rangeValidators[$period];
-            $endOfRanges = [];
-           
-            foreach ($validRanges as $rng) {
-                array_push($endOfRanges, $rng['end_date']);
-            }
-            $dateRanges = $endOfRanges;
-        }
 
         $balanceStatus = $request->bank_options == 'onlyConfirmed'? 'confirmed':'';
         $filter = function ($query) {
@@ -300,5 +264,29 @@ class CashPositionxController extends Controller
         }
 
         return view('reports.cash-positionx.index', compact('organization', 'breadcrumbs', 'type', 'bankAccounts', 'ba', 'dayBalances', 'beginBalances', 'withdrawalBalances', 'depositBalances', 'dateRanges', 'period'));
+    }
+
+    public function getDateRange($period, $startDate, $endDate)
+    {
+        if ($period == 'daily') {
+            $dateRanges = generateDateRange($startDate, $endDate);
+        } else {
+            $rangeValidators = [
+                'weekly' => getValidWeeksFromRange($startDate, $endDate),
+                'monthly' => getValidMonthsFromRange($startDate, $endDate),
+                'quarterly' => getValidQuartersFromRange($startDate, $endDate),
+                'annually' => getValidYearsFromRange($startDate, $endDate),
+            ];
+
+            $validRanges = $rangeValidators[$period];
+            $endOfRanges = [];
+           
+            foreach ($validRanges as $rng) {
+                array_push($endOfRanges, $rng['end_date']);
+            }
+            $dateRanges = $endOfRanges;
+        }
+
+        return $dateRanges;
     }
 }
