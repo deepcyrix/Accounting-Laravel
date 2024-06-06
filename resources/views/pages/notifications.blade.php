@@ -32,7 +32,7 @@
                   @livewire('notification.notification')
                 </div>
                 <div class="tab-pane fade" id="unread-avatar1" role="tabpanel" aria-labelledby="unread-tab">
-                  @livewire('notification.notification')
+                  {{-- @livewire('notification.notification') --}}
                 </div>
               </div>
             </div>

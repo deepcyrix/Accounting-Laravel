@@ -36,27 +36,29 @@ class LoadButton extends Component
 
     public function markAsRead($id = null)
     {
-        $notification = auser()->notifications
+        $notification = auser()->notificationsOver()
+        ->organizationWide()
         ->when($id, function ($query) use ($id) {
             return $query->where('id', $id);
-        });
+        })->get();
         $notification->markAsRead();
         $this->dispatch('counter-minus');
     }
 
     public function markAsUnread($id)
     {
-        $notification = auser()->notifications
+        $notification = auser()->notificationsOver()
+        ->organizationWide()
         ->when($id, function ($query) use ($id) {
             return $query->where('id', $id);
-        });
+        })->get();
         $notification->markAsUnread();
         $this->dispatch('counter-plus');
     }
 
     public function markAllAsRead()
     {
-        if(auser()->unreadNotifications->count() > 0){
+        if(auser()->notificationsOver()->organizationWide()->count() > 0){
             $this->markAsRead();
         }
     }
@@ -70,23 +72,21 @@ class LoadButton extends Component
     {
         if ($this->loadSome) {
             if ($this->type == 'all') {
-                $notifications = auser()->notifications
-                    ->filter(function ($notification) {
-                        return isset($notification->data['organization']) && $notification->data['organization'] == auth()->user()->active_organization_id;
-                    })
-                    // ->take($this->amount)
-                    ->forPage($this->page, $this->perPage);
+                $notifications = auser()->notificationsOver()
+                    ->organizationWide()
+                    ->latest()
+                    ->paginate($this->perPage, ['*'], null, $this->page);
     
                 if ($notifications->count() < 10) {
                     $this->hasMore = false;
                 }
             }
             else{
-                $notifications = auser()->unreadNotifications
-                    ->filter(function ($notification) {
-                        return isset($notification->data['organization']) && $notification->data['organization'] == auth()->user()->active_organization_id;
-                    })
-                    ->forPage($this->page, $this->perPage);
+                $notifications = auser()->notificationsOver()
+                    ->organizationWide()
+                    ->latest()
+                    ->where('read_at', null)
+                    ->paginate($this->perPage, ['*'], null, $this->page);
     
                 if ($notifications->count() < 10) {
                     $this->hasMore = false;
