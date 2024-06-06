@@ -58,6 +58,11 @@ class AcknowledgementReceiptController extends Controller
         $search = $request->get('search', '');
         $status = $request->get('status', '');
         $receipts = $this->moduleClass::organizationWide()
+            ->with([
+                'moneyable.currency',
+                'statusFlags',
+                'creator'
+            ])
             ->search($search)
             ->statusSort($status, $listedStatus)
             ->sortable()

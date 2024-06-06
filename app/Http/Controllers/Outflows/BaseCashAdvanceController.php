@@ -90,6 +90,13 @@ class BaseCashAdvanceController extends Controller
         $search = $request->get('search', '');
         $status = $request->get('status', '');
         $advances = $this->moduleClass::organizationWide()
+            ->with([
+                'moneyable.currency',
+                'creator',
+            ])
+            ->when(method_exists($this->moduleClass, 'project'), function ($query) {
+                $query->with('project');
+            })
             ->sortable()
             ->search($search)
             ->statusSort($status, $listedStatus)

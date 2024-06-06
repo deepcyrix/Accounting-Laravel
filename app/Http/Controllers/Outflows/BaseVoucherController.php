@@ -70,6 +70,11 @@ class BaseVoucherController extends Controller
         $search = $request->get('search', '');
         $status = $request->get('status', '');
         $vouchers = $this->moduleClass::organizationWide()
+            ->with([
+                'moneyable.currency',
+                'payee',
+                'creator',
+            ])
             ->sortable()
             ->search($search)
             ->statusSort($status, $listedStatus)

@@ -63,6 +63,12 @@ class BudgetAllocationController extends Controller
         $search = $request->get('search', '');
         $status = $request->get('status', '');
         $allocations = $this->moduleClass::organizationWide()
+            ->with([
+                'moneyable.currency',
+                'payee',
+                'creator',
+                'project'
+            ])
             ->sortable()
             ->statusSort($status, $listedStatus)
             ->search($search)

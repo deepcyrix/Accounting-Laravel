@@ -72,6 +72,13 @@ class PaymentRequestController extends Controller
         $search = $request->get('search', '');
         $status = $request->get('status', '');
         $paymentRequests = $this->moduleClass::organizationWide()
+            ->with([
+                'moneyable.currency',
+                'payee',
+                'statusFlags',
+                'project',
+                'creator'
+            ])
             ->sortable()
             ->statusSort($status, $listedStatus)
             ->search($search)

@@ -39,7 +39,7 @@
       </div>
       <div class="tab-pane fade" id="unread-avatar1" role="tabpanel" aria-labelledby="unread-tab">
         <div id="notif-list" class="list-group list-group-flush list-group-hoverable card-body-scrollable">
-          @livewire('notification.notification')
+          {{-- @livewire('notification.notification') --}}
         </div>
       </div>
     </div>

@@ -68,6 +68,11 @@ class OtherInflowController extends Controller
         $search = $request->get('search', '');
         $status = $request->get('status', '');
         $otherinflows = $this->moduleClass::organizationWide()
+            ->with([
+                'moneyable.currency',
+                'project',
+                'creator'
+            ])
             ->search($search)
             ->sortable()
             ->statusSort($status, $listedStatus)

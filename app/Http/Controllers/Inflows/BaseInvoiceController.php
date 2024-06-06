@@ -96,6 +96,12 @@ class BaseInvoiceController extends Controller
         $status = $request->get('status', '');
 
         $invoices = $this->moduleClass::organizationWide()
+            ->with([
+                'moneyable.currency',
+                'customer',
+                'statusFlags',
+                'creator'
+            ])
             ->whereCategory($this->getCategory())
             ->statusSort($status, $listedStatus)
             ->search($search)

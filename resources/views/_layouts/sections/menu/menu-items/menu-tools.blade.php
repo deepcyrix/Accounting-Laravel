@@ -24,12 +24,10 @@
     <div class="nav-item dropdown d-md-flex">
       @include('_layouts.sections.menu.menu-items.user-notifications',
       [
-        'notifications' => auser()->notifications->filter(function ($notification){
-          return isset($notification->data['organization']) && $notification->data['organization'] == auth()->user()->active_organization_id;
-        }),
-        'unread_notifications' => auser()->unreadNotifications->filter(function ($notification){
-          return isset($notification->data['organization']) && $notification->data['organization'] == auth()->user()->active_organization_id;
-        })
+        'unread_notifications' => auser()->notificationsOver()
+            ->organizationWide()
+            ->where('read_at', null)
+            ->get()
       ])
     </div>
   </div>
