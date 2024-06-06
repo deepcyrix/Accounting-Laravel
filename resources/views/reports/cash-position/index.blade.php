@@ -1,154 +1,71 @@
 @extends('_layouts.'.userside())
 
-@section('title', 'Cash Position Report')
+@section('title', "Cash Position Report")
 
 @section('vendor-styles')
-<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
+	<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
+  <link href="{{asset('doi/css/styles/forms/form-elements.css')}}" rel="stylesheet"/>
+	<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/date-range-picker.css') }}" />
+  <link href="{{asset('css/tabler-vendors.min.css')}}" rel="stylesheet"/>
 @endsection
 
 @section('page-styles')
-<link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/tabs.css') }}">
-<link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
-
-<style type="text/css">
-  .table thead tr th {
-    background: white;
-    color: #2487c8;
+  <link href="{{asset('doi/css/styles/forms/form-elements.css')}}" rel="stylesheet"/>
+	<link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/tabs.css') }}">
+	<link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
+	<link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/rcff-reports.css') }}">
+	@include('reports.aging-report.ar-layout')
+	<style>
+	.alert-container .alert{
+		width: 448px;
+	}
+  .text-primary-dark { color: #153265; }
+  .text-primary-light { color: #5ab6f0; }
+  .project-label {
+    color: #15598f !important;
   }
+  th.project-label {
+    text-align: left;
+    background-color: #e3effb !important;
+    text-transform: none !important;
+    color: #15598f !important;
+    border-bottom: 2px double var(--tblr-primary);
+  }
+  #select-project .select2-selection,
+  #select-view .select2-selection {
+    border-top-left-radius: 0 !important;
+    border-bottom-left-radius: 0 !important;
+  }
+  .w-sel-view {width: 290px}
+  .w-sel-bank {width: 235px}
+  .sel-project {width: 300px}
+  .range-date {width: 240px}
+  .w-sel-view-allp {width: 180px}
+  .w-sel-view-pp {width: 150px}
+
   .table-scroll {
-    position: relative;
-    width:100%;
-    z-index: 1;
-    border: 1px solid #dbe4f1;
-    border-radius: 4px;
-    overflow: auto;
-    max-height: 88vh;
+    overflow-x: auto;
   }
-  .table-scroll table {
-    width: 100%;
-    border-collapse: separate;
-    border-spacing: 0;
-    white-space: nowrap;
-  }
-  .table-wrap {
-    position: relative;
-  }
-  .table-scroll td {
-    text-align: right;
-  }
-  .table-scroll th,
-  .table-scroll td {
-    background: white;
-    vertical-align: top;
-    padding: 0.6rem 1.3rem;
-  }
-  .table-scroll thead th {
-    position: -webkit-sticky;
-    position: sticky;
-    top: 0;
-    border-bottom: 1px solid #ccd6e6;
-    text-align: center;
-    font-size: 0.7rem;
-  }
-  .table-scroll tfoot,
-  .table-scroll tfoot th,
-  .table-scroll tfoot td {
-    position: -webkit-sticky;
-    position: sticky;
-    background: #fbfeff;
-    border-top: 1px solid #ccd6e6;
-    /* color: #206bc4; */
-    z-index:4;
-  }
-  th.vheader-label,
-  th:first-child[data-column='bank-account'] {
-    position: -webkit-sticky;
-    position: sticky;
-    left: 0;
-    z-index: 2;
-    border-right: 0px solid #ccd6e6;
-    color: #2487c8;
-    font-weight: normal;
-    background: white;
-    box-shadow: rgba(17, 17, 26, 0.1) 1px 0px 5px;
-  }
-  th.vheader-label {
-    vertical-align: bottom;
-  }
-  thead th.vheader-label,
-  tfoot th.vheader-label {
-    z-index: 500;
-    font-weight: 700;
-    text-align: right;
-  }
-  tfoot td.total{
-    border-top: 2px solid #8cb3cc/*#5db5f1*/ ;
-    border-bottom: 4px double var(--tblr-primary);
-  }
-  table tr.tfooter td.total {
-    border-top: 2px solid #8cb3cc;
-    border-bottom: 4px double var(--tblr-primary);
-    background: #fbfeff;
-}
-  .filter-badge-btn {
-    background-color: #ccd6e6;
-    color: var(--tblr-blue);
-    font-size: 0.75rem;
-    font-weight: 600;
-    padding: 2px 8px;
-    border-radius: 3px;
-    margin: 2px 5px 8px 5px;
-  }
-  .filter-badge-btn:hover {
-    background-color: var(--tblr-blue);
-  }
-  .filter-badge-btn:hover > a {
-    color: #ebeff9;
-    text-decoration: none !important;
-  }
-  .badge-btn:hover {
-    background-color: var(--tblr-blue) !important;
-  }
-  .badge-btn:hover > a {
-    color: #fff;
-    text-decoration: none !important;
-  }
-  th.year-header:not(:last-child),
-  .month-view th:nth-child(12):not(:last-child),
-  .month-view td:nth-child(13):not(:last-child),
-  .quarter-view th:nth-child(4):not(:last-child),
-  .quarter-view td:nth-child(5):not(:last-child),
-  .annual-view th:not(:last-child),
-  .annual-view td:not(:last-child) {
-    border-right: 1px solid #ccd6e6;
-  }
-
-
-  .alert-container .alert{
-    width: 448px;
-    margin-bottom: 0px;
-  }
-
-</style>
+	</style>
 @endsection
+
 @section('header-actions')
   <div class="col-auto ms-auto">
-    <div class="alert-container d-flex justify-content-end p-0 m-0" id="alert-con">
-      @include('_partials.error-alert')
-      @include('_partials.warning-alert')
-      @include('_partials.danger-alert')
-      @include('_partials.info-alert')
-    </div>
-    <div class="btn-list">
-      <a data-bs-toggle="modal" href="#modal-confirm-beb" role="button"
+  	<form>
+  		<div id="rcff-report" class="btn-list">
+        <a data-bs-toggle="modal" href="#modal-confirm-beb" role="button"
         href="#" class="btn btn-outline-info">
         <i class="ti ti-refresh-alert icon" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Fetch latest bank balances.."></i>
           Sync
         </a>
-      <button onclick="exportToExcel()" class="btn btn-outline-info" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Export table to excel">
-        <i class="ti ti-file-analytics icon"></i> Export
-      </button>
-    </div>
+        <button type="button" onclick="exportToExcel()" class="btn btn-outline-info" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Export table to excel">
+          <i class="ti ti-file-analytics icon"></i> Export
+        </button>
+			{{-- <button type="button" id="doc-printer-view-btn" class="btn btn-primary"><i class="ti ti-printer icon"></i><span>Print View</span></button>
+			<button type="button" id="doc-table-view-btn" class="btn btn-primary d-none"><i class="ti ti-table icon"></i><span>Table View</span></button>
+			<button type="button" id="doc-printer-btn" class="btn btn-primary d-none"><i class="ti ti-printer icon"></i><span>Print</span></button> --}}
+		</div>
+  	</form>
   </div>
 @endsection
 
@@ -190,311 +107,126 @@
 @section('content')
 <div class="container-fluid">
   <div class="row">
-
-  <!-- ========================================================================
-      // == WIDGET STATS AREA START
-      // ======================================================================== -->
-
-      {{-- @widget('cash_position_widgets') --}}
-
-  <!-- ========================================================================
-      // == WIDGET STATS AREA END
-      // ======================================================================== -->
-
     <div class="cash-pos-tabs">
       <ul class="nav nav-tabs-primary tabs-line" data-bs-toggle="tabs">
-        <li class="nav-item ">
-          <a href="#tab-summary" id="tab-summary-id" onclick="tablerswitch('daily', 'summary')" class="nav-link nav-link-title active" data-bs-toggle="tab">
+        <li class="nav-item">
+          <a href="{{ route('portal.cash-positions.index') }}" id="tab-summary-id" class="nav-link nav-link-title {{ $type == 'summary'? 'active':'' }}">
             Cash Position Summary
           </a>
         </li>
         <li class="nav-item">
-          <a href="#tab-per-bank" id="tab-per-bank-id" onclick="tablerswitch('daily', 'perbank')" class="nav-link nav-link-title" data-bs-toggle="tab">
-            Cash Position (Per Bank)
+          <a href="{{ route('portal.cash-positions.perbank') }}" id="tab-per-bank-id" class="nav-link nav-link-title {{ $type == 'perbank'? 'active':'' }}">
+            Per Bank
           </a>
         </li>
         <li class="nav-item">
-          <a href="#tab-conso" id="tab-conso-id" onclick="tablerswitch('daily', 'consolidated')" class="nav-link nav-link-title" data-bs-toggle="tab">
-            Cash Position (Consolidated)
+          <a href="{{ route('portal.cash-positions.allbanks') }}" id="tab-allbanks-id" class="nav-link nav-link-title {{ $type == 'allbanks'? 'active':'' }}">
+            Consolidated
           </a>
         </li>
       </ul>
-
+      
       <div class="tab-content">
-        <div class="tab-pane active show" id="tab-summary">
-          @include('reports.cash-position.summary')
+        <div class="tab-pane {{ $type == 'summary'? 'active show':'' }}" id="tab-conso">
+          @if($type == 'summary')
+            @include('reports.cash-position.summary')
+          @endif
         </div>
-        <div class="tab-pane" id="tab-per-bank">
-          @include('reports.cash-position.per-bank')
+        <div class="tab-pane {{ $type == 'allbanks'? 'active show':'' }}" id="tab-per-proj">
+          @if($type == 'allbanks')
+          @include('reports.cash-position.allbanks')
+          @endif
         </div>
-        <div class="tab-pane" id="tab-conso">
-          @include('reports.cash-position.consolidated')
+        <div class="tab-pane {{ $type == 'perbank'? 'active show':'' }}" id="tab-all-proj">
+          @if($type == 'perbank')
+          @include('reports.cash-position.perbank')
+          @endif
         </div>
       </div>
+      
     </div>
   </div>
 </div>
-<input type="hidden" id="activeFrequencyType">
-<input type="hidden" id="activeTabType">
+
 @endsection
 
 @section('vendor-scripts')
-<script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
-<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
-<script src="{{asset('doi/js/vendors/dropdown-hover.js')}}"></script>
-<script src="{{ asset('doi/js/vendors/sweet-alert2/sweetalert2.min.js')}}"></script>
+	<script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
+	<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.3/xlsx.full.min.js"></script>
+  <script src="{{ asset('libs/litepicker/dist/litepicker.js') }}"></script>
+  <script src="{{ asset ('doi/js/scripts/forms/form-elements.js')}}"></script>
 @endsection
 
 @section('page-scripts')
-<script src="{{ asset('doi/js/scripts/interface/plugins/sweet-alert2.js')}}"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.3/xlsx.full.min.js"></script>
 <script type="text/javascript">
-  $(document).on('click', '#filter-btn', function () {
-    $(".filter-zone").toggle();
+  // Select2 initializations
+  $('.sel-view').select2();
+  $('.sel-project').select2();
+</script>
+<script>
+  // Date Range initialization
+  var periodRange = '{{ request()->period_range }}';
+  var startDate = periodRange ? moment(periodRange.split(' - ')[0]) :  moment().subtract(6, 'day');
+  var endDate = periodRange ? moment(periodRange.split(' - ')[1]) : moment();
+
+  $('input[name="period_range"]').daterangepicker({
+    startDate: startDate,
+    endDate: endDate
+  });
+  $('input[name="report_date"]').daterangepicker({
+    singleDatePicker: true,
+    showDropdowns: true,
+    minYear: 1901,
+    maxYear: parseInt(moment().format('YYYY'),10)
   });
 </script>
+<script>
+	$('input[name="reportDate"]').daterangepicker({
+    singleDatePicker: true,
+    showDropdowns: true,
+    locale: { format: 'MMM D, YYYY' }
+  });
+</script>
+@include('_particles.print-doc-js', ['entity' => 'Rolling Cash Forecast'])
 
 <script>
+$("#doc-printer-view-btn").click(function(){
+  $("#doc-printer-btn").removeClass("d-none")
+  $("#rcff-reportt").removeClass("d-none")
+  $("#doc-table-view-btn").removeClass("d-none")
+  $("#doc-printer-view-btn").addClass("d-none")
+  $("#rcff-report-table").addClass("d-none")
+})
+$("#doc-table-view-btn").click(function(){
+  $("#doc-printer-btn").addClass("d-none")
+  $("#rcff-reportt").addClass("d-none")
+  $("#doc-table-view-btn").addClass("d-none")
+  $("#doc-printer-view-btn").removeClass("d-none")
+  $("#rcff-report-table").removeClass("d-none")
+})
+</script>
+<script>
+  function isParentHidden(element) {
+    if (!element.parentElement) return false;
+    if (element.parentElement.classList.contains('d-none')) return true;
+    return isParentHidden(element.parentElement);
+  }
+
   function exportToExcel() {
-    // const table = document.getElementById('main-table-report');
-    // const wb = XLSX.utils.table_to_book(table);
-    // XLSX.writeFile(wb, 'cash-position.xlsx');
     const tables = document.querySelectorAll('table');
     const wb = XLSX.utils.book_new();
+    let sheetIndex = 1;
 
-    tables.forEach((table, index) => {
-      const ws = XLSX.utils.table_to_sheet(table);
-      XLSX.utils.book_append_sheet(wb, ws, 'Table ' + (index + 1));
-    });
-
-    XLSX.writeFile(wb, 'quick_export_cashposition.xlsx');
-  }
-</script>
-
-<script type="text/javascript">
-    var lastFrequencyType = localStorage.getItem('lastFrequencyType') || 'daily';
-    var lastTabType = localStorage.getItem('lastTabType') || 'summary';
-
-    //temp: apply only retention for summary report
-    if(lastTabType == 'perbank' || lastTabType == 'consolidated') {
-      tablerswitch('daily', 'summary');
-    } else {
-      tablerswitch(lastFrequencyType, lastTabType);
-    }
-
-  function tablerswitch(frequencyType, tabType) {
-
-    let tabsetup = {
-      'summary': 'tab-summary-id',
-      'perbank': 'tab-per-bank-id',
-      'consolidated': 'tab-conso-id'
-    };
-    handleTabClick(tabsetup[tabType]);
-
-    $('#activeFrequencyType').val(frequencyType);
-    $('#activeTabType').val(tabType);
-
-    localStorage.setItem('lastFrequencyType', frequencyType);
-    localStorage.setItem('lastTabType', tabType);
-
-    let setFrequencybtn_summary = 'summary'
-    let setFrequencybtn_perbank = 'perbank'
-    let setFrequencybtn_consolidated = 'consolidated'
-
-    if(tabType == 'perbank') {
-      simulateButtonClick(frequencyType,setFrequencybtn_perbank);
-      SwitchPerBank(frequencyType);
-    }
-    else if(tabType == 'consolidated'){
-      simulateButtonClick(frequencyType,setFrequencybtn_consolidated);
-      loadTable(frequencyType, tabType);
-    }
-    else {
-      simulateButtonClick(frequencyType);
-      loadTable(frequencyType, tabType);
-    }
-  }
-
-
-  function simulateButtonClick(frequencyType, ativeSetBtn) {
-    var buttons = {
-      'daily': 'daily-btn',
-      'weekly': 'weekly-btn',
-      'monthly': 'monthly-btn',
-      'quarterly': 'quarterly-btn',
-      'yearly': 'yearly-btn'
-    };
-    var buttonsPerbank = {
-      'daily': 'perbank-daily-btn',
-      'weekly': 'perbank-weekly-btn',
-      'monthly': 'perbank-monthly-btn',
-      'quarterly': 'perbank-quarterly-btn',
-      'yearly': 'perbank-yearly-btn'
-    };
-    var buttonsConsolidated = {
-      'daily': 'consolidated-daily-btn',
-      'weekly': 'consolidated-weekly-btn',
-      'monthly': 'consolidated-monthly-btn',
-      'quarterly': 'consolidated-quarterly-btn',
-      'yearly': 'consolidated-yearly-btn'
-    }
-    if(ativeSetBtn === 'perbank'){
-      var activeButtonId = buttonsPerbank[frequencyType];
-      switchActiveBtn(activeButtonId);
-    }
-    else if(ativeSetBtn === 'consolidated'){
-      var activeButtonId = buttonsConsolidated[frequencyType];
-      switchActiveBtn(activeButtonId);
-    }
-    else{
-      var activeButtonId = buttons[frequencyType];
-      switchActiveBtn(activeButtonId);
-    }
-
-  }
-
-  function handleTabClick(tabId) {
-    var tabs = document.querySelectorAll('.nav-link.nav-link-title');
-    tabs.forEach(function(item) {
-      item.classList.remove('active');
-    });
-
-    var clickedTab = document.getElementById(tabId);
-    clickedTab.classList.add('active');
-  }
-
-  function switchActiveBtn(activebtn) {
-    $('#daily-btn, #weekly-btn, #monthly-btn, #quarterly-btn, #yearly-btn').removeClass('bg-blue').addClass('bg-blue-lt');
-    $('#perbank-daily-btn, #perbank-weekly-btn, #perbank-monthly-btn, #perbank-quarterly-btn, #perbank-yearly-btn').removeClass('bg-blue').addClass('bg-blue-lt');
-    $('#consolidated-daily-btn, #consolidated-weekly-btn, #consolidated-monthly-btn, #consolidated-quarterly-btn, #consolidated-yearly-btn').removeClass('bg-blue').addClass('bg-blue-lt');
-    $('#' + activebtn).removeClass('bg-blue-lt').addClass('bg-blue');
-  }
-
-  function loadTable(frequencyType, tabType) {
-    if (frequencyType === undefined || frequencyType === null) {
-      frequencyType = 'daily';
-    }
-    if (tabType === undefined || tabType === null) {
-      tabType = 'summary';
-    }
-    var urlPush = '';
-    var tableID = '#main-table-report';
-    if (tabType == 'summary'){
-      urlPush = '/' + '{{ userside() }}' + '/reports/cash-positions-' + frequencyType;
-      tableID = '#main-table-report';
-    } else if (tabType == 'perbank'){
-
-      urlPush = '/' + '{{ userside() }}' + '/reports/cash-positions-perbank-' + frequencyType;
-      tableID = '#main-table-perbank-report';
-    } else {
-      urlPush = '/' + '{{ userside() }}' + '/reports/cash-positions-consolidated-' + frequencyType;
-    }
-    $('#main-table-day').hide();
-    $('#loader').show();
-      if(tabType != 'consolidated'){
-          $.ajax({
-            url: urlPush,
-            type: 'GET',
-            success: function(response) {
-              $('#loader').hide();
-              if (tabType == 'summary'){
-                $('#main-table-day').show();
-                $('#main-table-report').empty();
-                $('#main-table-report').html(response.html);
-              } else {
-                $('#main-table-perbank-report').empty();
-                $('#main-table-perbank-report').html(response.html);
-              }
-              $('#loader').hide();
-            },
-            error: function(xhr, status, error) {
-              $('#loader').hide();
-            }
-          });
-      } else {
-        SwitchAllBank(frequencyType);
-        SwitchPhpBank(frequencyType);
-        SwitchUsdBank(frequencyType);
-      }
-  }
-
-  function SwitchPerBank(frequencyType) {
-    // Hide all elements with class .main-table before making the AJAX request
-    $('.main-table').hide();
-    $('.loader-per').show();
-    $.ajax({
-      url: '/' + '{{ userside() }}' + '/reports/cash-positions-perbank-' + frequencyType,
-      type: 'GET',
-      success: function(response) {
-        var bankAccountId = $(this).data('bank-account-id');
-        $('#loader').hide();
-        $('.bank-card[data-bank-account-id]').each(function() {
-          $('.loader-per[data-bank-account-id="' + bankAccountId + '"]').hide();
-          $('.main-table[data-bank-account-id="' + bankAccountId + '"]').show();
-        });
-        $('#main-table-perbank-report').empty();
-        $('#main-table-perbank-report').html(response.html);
-      },
-      error: function(xhr, status, error) {
-        $('#loader').hide();
+    tables.forEach((table) => {
+      if (!isParentHidden(table)) {
+        const ws = XLSX.utils.table_to_sheet(table);
+        XLSX.utils.book_append_sheet(wb, ws, 'Table ' + sheetIndex);
+        sheetIndex++;
       }
     });
+
+    XLSX.writeFile(wb, 'quick_export_cash_flow.xlsx');
   }
-
-
-
-  function SwitchAllBank(frequencyType)
-  {
-    $.ajax({
-      url: '/' + '{{ userside() }}' + '/reports/cash-positions-allbank-' + frequencyType,
-      type: 'GET',
-      success: function(response) {
-        $('#main-table-allbank-report').empty();
-        $('#main-table-allbank-report').html(response.html);
-      },
-      error: function(xhr, status, error) {
-        $('#loader').hide();
-      }
-    });
-  }
-
-  function SwitchPhpBank(frequencyType)
-  {
-        $('.main-table-allbank').hide();
-        $('#loader').show();
-        $('#loader-per').show();
-    $.ajax({
-      url: '/' + '{{ userside() }}' + '/reports/cash-positions-phpbank-' + frequencyType,
-      type: 'GET',
-      success: function(response) {
-        $('#loader').hide();
-        $('#loader-per').hide();
-        $('.main-table-allbank').show();
-        $('#main-table-phpbank-report').empty();
-        $('#main-table-phpbank-report').html(response.html);
-      },
-      error: function(xhr, status, error) {
-        $('#loader').hide();
-      }
-    });
-  }
-
-  function SwitchUsdBank(frequencyType)
-  {
-    $.ajax({
-      url: '/' + '{{ userside() }}' + '/reports/cash-positions-usdbank-' + frequencyType,
-      type: 'GET',
-      success: function(response) {
-        $('#loader').hide();
-        $('#loader-per').hide();
-        $('.main-table-allbank').show();
-        $('#main-table-usdbank-report').empty();
-        $('#main-table-usdbank-report').html(response.html);
-      },
-      error: function(xhr, status, error) {
-        $('#loader').hide();
-      }
-    });
-  }
-</script>
+  </script>
 @endsection

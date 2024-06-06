@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\DB;
 
 class CashPositionController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         $this->authorize('view-any', CashPositionPolicy::class);
 
@@ -34,388 +34,280 @@ class CashPositionController extends Controller
             ['name' => 'Cash Position Report for ' . $organization->name],
         ];
 
-        return view('reports.cash-position.index', compact('banks', 'bankAccounts', 'breadcrumbs'));
-    }
+        if ($request->period_range) {
+            $periodRange = $request->period_range;
+            $dateRange = explode(' - ', $periodRange);
 
-    public function daily(Request $request)
-    {
-        $startDate = now()->subDays(30)->startOfDay();
-        $endDate = now()->endOfDay();
+            if (!$dateRange[1]) {
+                session()->flash('error', 'Invalid date range!' . json_encode($dateRange));
+            } else {
+                $request->merge([
+                    'start_date' => $dateRange[0],
+                    'end_date' => $dateRange[1],
+                ]);
+                $request->validate([
+                    'start_date' => 'required|date_format:m/d/Y|before_or_equal:end_date',
+                    'end_date' => 'required|date_format:m/d/Y|after_or_equal:start_date',
+                ]);
+            }
+        }
 
-        $bankAccounts = BankAccount::organizationWide()
-            ->with(['balances' => function ($query) use ($startDate, $endDate) {
-                $query->whereBetween('date', [$startDate, $endDate]);
-            }])
-            ->get();
+        $type = 'summary';
+        $period = $request->period ? strtolower($request->period) : 'daily';
+        $startDate = date('Y-m-d', strtotime($request->start_date ?? '-6 days'));
+        $endDate = date('Y-m-d', strtotime($request->end_date ?? 'now'));
+        $balanceStatus = $request->bank_options == 'onlyConfirmed'? 'confirmed':'';
+        $dateRanges = $this->getDateRange($period, $startDate, $endDate);
+
+        $filter = function ($query) {
+            return $query->where('status', 'confirmed');
+        };
 
         $totalBalances = [];
         $dayBalances = [];
-        $dateRange = CarbonPeriod::create($startDate, $endDate)->toArray();
+        foreach ($dateRanges as $date) {
+            $totalBalances[$date] = $bankAccounts->sum(function ($ba) use ($date, $balanceStatus, $filter) {
+                $balance = $ba->balances
+                    ->when($balanceStatus == 'confirmed', $filter)
+                    ->where('date', $date)->sortBy('status')->first();
 
-        foreach ($dateRange as $day) {
-            $formattedDay = $day->toDateString();
-
-            $totalBalances[$formattedDay] = $bankAccounts->sum(function ($ba) use ($formattedDay) {
-                $balance = $ba->balances->where('date', $formattedDay)->sortBy('status')->first();
-
-                return rateCheck($ba->currency_code, $balance->balance ?? 0, $formattedDay);
+                return rateCheck($ba->currency_code, $balance->balance ?? 0, $date);
             });
 
             foreach ($bankAccounts as $ba) {
-                $balance = $ba->balances->where('date', $formattedDay)->sortBy('status')->first();
-                $dayBalances[$formattedDay][$ba->id] = [
-                    'balance' => $balance ? rateCheck($ba->currency_code, $balance->balance ?? 0, $formattedDay) : null,
+                $balance = $ba->balances->where('date', $date)
+                    ->when($balanceStatus == 'confirmed', $filter)
+                    ->sortBy('status')->first();
+                $dayBalances[$date][$ba->id] = [
+                    'balance' => $balance ?
+                        rateCheck($ba->currency_code, $balance->balance ?? 0, $date) : null,
                     'status' => $balance ? $balance->status : null,
                     // 'tooltip' => $ba->currency_code == 'USD' ? $balance->balance ?? 0 : null,
                 ];
             }
         }
-
-        return response()->json([
-            'html' => view('reports.cash-position.summary.daily')
-                ->with(compact('bankAccounts', 'dateRange', 'totalBalances', 'dayBalances'))
-                ->render(),
-        ]);
+        return view('reports.cash-position.index', compact('organization', 'breadcrumbs', 'type', 'dateRanges', 'bankAccounts', 'period', 'dayBalances', 'totalBalances'));
     }
 
-    public function weekly(Request $request)
+    public function allbanks(Request $request)
     {
-        $startDate = now()->subWeeks(15)->startOfWeek()->toDateString();
-        $endDate = now()->toDateString();
-        $dateRange = Carbon::parse($startDate)->weeksUntil($endDate)->toArray();
+        $this->authorize('view-any', CashPositionPolicy::class);
+        $organization = auser()->organization;
+        $breadcrumbs = [
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Reports'],
+            ['name' => 'Cash Position Report for ' . $organization->name],
+        ];
 
-        $bankAccounts = BankAccount::organizationWide()
-            ->with([
-                'balances' => function ($query) use ($startDate, $endDate) {
-                    $query->whereBetween('date', [$startDate, $endDate]);
-                },
-            ])
-            ->get();
+        if ($request->period_range) {
+            $periodRange = $request->period_range;
+            $dateRange = explode(' - ', $periodRange);
 
-        $totalBalances = [];
-        $previousWeekBalances = [];
-        $weekBalances = [];
-
-        foreach ($dateRange as $week) {
-            $formattedWeekEnd = $week->copy()->endOfWeek()->format('Y-m-d'); // End of the week
-            $formattedWeekStart = $week->copy()->startOfWeek()->format('Y-m-d');
-            $formattedWeekEndx = $week->copy()->endOfWeek()->endOfDay()->format('Y-m-d H:i:s');
-
-            foreach ($bankAccounts as $ba) {
-                $balanceEntries = $ba->balances->whereBetween('date', [$formattedWeekStart, $formattedWeekEnd])->sortBy('status')->sortByDesc('date');
-
-                $balance = $ba->balances->whereBetween('date', [$formattedWeekStart, $formattedWeekEndx])->sortBy('status')->sortByDesc('date')->first();
-
-                $weekBalance[$ba->id] = [
-                    'balance' => $balance ? rateCheck($ba->currency_code, $balance->balance, $balance->date) : null,
-                    'status' => $balance ? $balance->status : null,
-                ];
-
-                $latestBalance = $balanceEntries->first();
-                $latestBalancer = $latestBalance ? $latestBalance->balance : 0;
-                $latestBalancerDate = $latestBalance ? $latestBalance->date : null;
-                $latestBalanceRated = rateCheck($ba->currency_code, $latestBalancer, $latestBalancerDate);
-
-                if (!isset($previousWeekBalances[$ba->id])) {
-                    $previousWeekBalances[$ba->id] = $latestBalanceRated;
-                }
-                $totalBalances[$formattedWeekEnd] = ($totalBalances[$formattedWeekEnd] ?? 0) + ($latestBalance ? $latestBalanceRated : $previousWeekBalances[$ba->id]);
-                $previousWeekBalances[$ba->id] = $totalBalances[$formattedWeekEnd]; // Update previous year balance
+            if (!$dateRange[1]) {
+                session()->flash('error', 'Invalid date range!' . json_encode($dateRange));
+            } else {
+                $request->merge([
+                    'start_date' => $dateRange[0],
+                    'end_date' => $dateRange[1],
+                ]);
+                $request->validate([
+                    'start_date' => 'required|date_format:m/d/Y|before_or_equal:end_date',
+                    'end_date' => 'required|date_format:m/d/Y|after_or_equal:start_date',
+                ]);
             }
-            $weekBalances[$formattedWeekEnd] = $weekBalance;
         }
 
-        $uniqueYears = collect($dateRange)->pluck('year')->unique()->values();
-        $yearCounts = collect($dateRange)->groupBy('year')->map->count();
+        $type = 'allbanks';
+        $perspective = $request->perspective ? strtolower($request->perspective) : 'all';
+        $period = $request->period ? strtolower($request->period) : 'daily';
+        $startDate = date('Y-m-d', strtotime($request->start_date ?? '-6 days'));
+        $endDate = date('Y-m-d', strtotime($request->end_date ?? 'now'));
+        $balanceStatus = $request->bank_options == 'onlyConfirmed'? 'confirmed':'';
+        $dateRanges = $this->getDateRange($period, $startDate, $endDate);
 
-        return response()->json([
-            'html' => view('reports.cash-position.summary.weekly')
-                ->with(compact(
-                    'bankAccounts',
-                    'dateRange',
-                    'totalBalances',
-                    'uniqueYears',
-                    'yearCounts',
-                    'weekBalances'
-                ))->render(),
-        ]);
-    }
-
-    public function monthly(Request $request)
-    {
-        $startDate = now()->startOfYear()->toDateString(); // Start of the current year
-        $endDate = now()->endOfYear()->toDateString(); // End of the current year
-
-        $dateRange = Carbon::parse($startDate)->monthsUntil($endDate)->toArray();
+        $currCode = $request->perspective;
+        $filterCurrency = function ($query) use ($currCode) {
+            return $query->where('currency_code', $currCode);
+        };
 
         $bankAccounts = BankAccount::organizationWide()
-            ->with([
-                'balances' => function ($query) use ($startDate, $endDate) {
-                    $query->whereBetween('date', [$startDate, $endDate]);
-                },
-            ])
+            ->when($currCode != 'all', $filterCurrency)
             ->get();
+        $balanceStatus = $request->bank_options == 'onlyConfirmed'? 'confirmed':'';
+        $filter = function ($query) {
+            return $query->where('status', 'confirmed');
+        };
+        
+        $dayBalances = [];
+        $withdrawalBalances = [];
+        $depositBalances = [];
+        $beginBalances = [];
 
-        $totalBalances = [];
-        $previousMonthBalances = [];
-        $monthBalances = [];
-        foreach ($dateRange as $month) {
-            $formattedMonthEnd = $month->copy()->endOfMonth()->format('Y-m-d'); // End of the month
-            $formattedMonthStart = $month->copy()->startOfMonth()->format('Y-m-d');
-            $formattedMonthEndx = $month->copy()->endOfMonth()->endOfDay()->format('Y-m-d H:i:s');
+        foreach ($dateRanges as $date) {
+            $dateMinus = date('Y-m-d', strtotime($date . ' -1 day'));
+            $dayBalances[$date] = ['balance' => 0, 'status' => ''];
+            $withdrawalBalances[$date] = ['balance' => 0, 'status' => ''];
+            $depositBalances[$date] = ['balance' => 0, 'status' => ''];
+            $beginBalances[$date] = ['balance' => 0, 'status' => ''];
 
             foreach ($bankAccounts as $ba) {
-                $balanceEntries = $ba->balances->whereBetween('date', [$formattedMonthStart, $formattedMonthEndx])->sortBy('status')->sortByDesc('date');
+                $currencyCode = $ba->currency_code;
 
-                $balance = $ba->balances->whereBetween('date', [$formattedMonthStart, $formattedMonthEndx])->sortBy('status')->sortByDesc('date')->first();
+                $balance = $ba->balances()->where('date', $date)
+                    ->when($balanceStatus == 'confirmed', $filter)
+                    ->orderBy('status', 'desc')->latest('created_at')->first();
 
-                $monthBalance[$ba->id] = [
-                    'balance' => $balance ? rateCheck($ba->currency_code, $balance->balance, $balance->date) : null,
-                    'status' => $balance ? $balance->status : null,
-                ];
+                $previous = $ba->balances()->where('date', $dateMinus)
+                    ->when($balanceStatus == 'confirmed', $filter)
+                    ->latest('date')->orderBy('status', 'desc')->first();
 
-                $latestBalance = $balanceEntries->first();
-                $latestBalancer = $latestBalance ? $latestBalance->balance : 0;
-                $latestBalancerDate = $latestBalance ? $latestBalance->date : null;
-                $latestBalanceRated = rateCheck($ba->currency_code, $latestBalancer, $latestBalancerDate);
+                $beginning = $ba->balances()
+                    ->where('status', 'beginning')->first();
 
-                if (!isset($previousMonthBalances[$ba->id])) {
-                    $previousMonthBalances[$ba->id] = $latestBalanceRated;
+                $dayBalances[$date]['balance'] += $balance ? rateCheck($currencyCode, $balance->balance ?? 0, $date) : 0;
+                $dayBalances[$date]['status'] = $balance ? $balance->status : '';
+
+                if ($date == $beginning->date) {
+                    $beginBalances[$date]['balance'] += $beginning ? rateCheck($currencyCode, $beginning->balance, $date) : 0;
+                    $beginBalances[$date]['status'] = $beginning ? $beginning->status : '';
+                } else {
+                    $beginBalances[$date]['balance'] += $previous ? rateCheck($currencyCode, $previous->balance ?? 0, $dateMinus) : 0;
+                    $beginBalances[$date]['status'] = $previous ? $previous->status : '';
                 }
 
-                $totalBalances[$formattedMonthEnd] = ($totalBalances[$formattedMonthEnd] ?? 0) + ($latestBalance ? $latestBalanceRated : $previousMonthBalances[$ba->id]);
-                $previousMonthBalances[$ba->id] = $totalBalances[$formattedMonthEnd];
+                $withdrawalBalances[$date]['balance'] += $ba->transactions()->where('date', $date)->sum('withdrawal');
+                $withdrawalBalances[$date]['status'] = $balance ? $balance->status : '';
+
+                $depositBalances[$date]['balance'] += $ba->transactions()->where('date', $date)->sum('deposit');
+                $depositBalances[$date]['status'] = $balance ? $balance->status : '';
             }
-            $monthBalances[$formattedMonthEnd] = $monthBalance;
         }
 
-        $uniqueYears = collect($dateRange)->pluck('year')->unique()->values();
-        $yearCounts = collect($dateRange)->groupBy('year')->map->count();
-
-        return response()->json([
-          'html' => view('reports.cash-position.summary.monthly')
-          ->with(compact(
-              'bankAccounts',
-              'dateRange',
-              'totalBalances',
-              'uniqueYears',
-              'yearCounts',
-              'monthBalances'
-          ))->render(),
-        ]);
+        return view('reports.cash-position.index', compact('organization', 'breadcrumbs', 'type', 'bankAccounts', 'dayBalances', 'perspective', 'beginBalances', 'withdrawalBalances', 'depositBalances', 'dateRanges', 'period'));
     }
 
-    public function quarterly(Request $request)
+    public function perbank(Request $request)
     {
-        $startDate = now()->startOfYear()->subYears(1)->toDateString(); // Start of the previous year
-        $endDate = now()->endOfYear()->toDateString(); // End of the current year
+        $this->authorize('view-any', CashPositionPolicy::class);
+        $organization = auser()->organization;
+        $breadcrumbs = [
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Reports'],
+            ['name' => 'Cash Position Report for ' . $organization->name],
+        ];
 
-        $dateRange = Carbon::parse($startDate)->quartersUntil($endDate)->toArray();
+        if ($request->period_range) {
+            $periodRange = $request->period_range;
+            $dateRange = explode(' - ', $periodRange);
 
+            if (!$dateRange[1]) {
+                session()->flash('error', 'Invalid date range!' . json_encode($dateRange));
+            } else {
+                $request->merge([
+                    'start_date' => $dateRange[0],
+                    'end_date' => $dateRange[1],
+                ]);
+                $request->validate([
+                    'start_date' => 'required|date_format:m/d/Y|before_or_equal:end_date',
+                    'end_date' => 'required|date_format:m/d/Y|after_or_equal:start_date',
+                ]);
+            }
+        }
+
+        $type = 'perbank';
+        $period = $request->period ? strtolower($request->period) : 'daily';
+        $startDate = date('Y-m-d', strtotime($request->start_date ?? '-6 days'));
+        $endDate = date('Y-m-d', strtotime($request->end_date ?? 'now'));
+        $dateRanges = $this->getDateRange($period, $startDate, $endDate);
+        
         $bankAccounts = BankAccount::organizationWide()
-            ->with([
-                'balances' => function ($query) use ($startDate, $endDate) {
-                    $query->whereBetween('date', [$startDate, $endDate]);
-                },
-            ])
             ->get();
+        $requestBankAccount = BankAccount::find(deobfuscate($request->bank_account));
+        $ba = $requestBankAccount ?? $bankAccounts[0];
 
-        $totalBalances = [];
-        $previousQuarterBalances = [];
-        $quarterBalances = [];
-        foreach ($dateRange as $quarter) {
-            $formattedQuarterEnd = $quarter->copy()->endOfQuarter()->format('Y-m-d'); // End of the year
-            $formattedQuarterStart = $quarter->copy()->startOfQuarter()->format('Y-m-d');
-            $formattedQuarterEndx = $quarter->copy()->endOfQuarter()->endOfDay()->format('Y-m-d H:i:s');
+        $balanceStatus = $request->bank_options == 'onlyConfirmed'? 'confirmed':'';
+        $filter = function ($query) {
+            return $query->where('status', 'confirmed');
+        };
 
-            foreach ($bankAccounts as $ba) {
-                $balanceEntries = $ba->balances->whereBetween('date', [$formattedQuarterStart, $formattedQuarterEndx])->sortBy('status')->sortByDesc('date');
+        $beginBalances = [];
+        $dayBalances = [];
+        $withdrawalBalances = [];
+        $depositBalances = [];
+        foreach ($dateRanges as $date) {
+            $dateMinus = date('Y-m-d', strtotime($date . ' -1 day'));
 
-                $balance = $ba->balances->whereBetween('date', [$formattedQuarterStart, $formattedQuarterEndx])->sortBy('status')->sortByDesc('date')->first();
+            $currencyCode = $ba->currency_code;
+            $balance = $ba->balances()
+                ->when($balanceStatus == 'confirmed', $filter)
+                ->where('date', $date)->orderBy('status', 'desc')
+                ->latest('created_at')->first();
 
-                $quarterBalance[$ba->id] = [
-                    'balance' => $balance ? rateCheck($ba->currency_code, $balance->balance, $balance->date) : null,
-                    'status' => $balance ? $balance->status : null,
+            $previous = $ba->balances()
+                ->when($balanceStatus == 'confirmed', $filter)
+                ->where('date', $dateMinus)->latest('date')
+                ->orderBy('status', 'desc')->first();
+
+            $beginning = $ba->balances()
+                ->where('status', 'beginning')->first();
+
+            $dayBalances[$date] = [
+                'balance' => $balance ? rateCheck($currencyCode, $balance->balance ?? 0, $date) : null,
+                'status' => $balance ? $balance->status : null,
+            ];
+
+            //!important: add check if date is for beginning balance to override carry over
+            if ($date == $beginning->date) {
+                $beginBalances[$date] = [
+                    'balance' => $beginning ? rateCheck($currencyCode, $beginning->balance, $date) : null,
+                    'status' => $beginning ? $beginning->status : null,
                 ];
-
-                $latestBalance = $balanceEntries->first();
-                $latestBalancer = $latestBalance ? $latestBalance->balance : 0;
-                $latestBalancerDate = $latestBalance ? $latestBalance->date : null;
-                $latestBalanceRated = rateCheck($ba->currency_code, $latestBalancer, $latestBalancerDate);
-
-                if (!isset($previousQuarterBalances[$ba->id])) {
-                    $previousQuarterBalances[$ba->id] = $latestBalanceRated;
-                }
-
-                $totalBalances[$formattedQuarterEnd] = ($totalBalances[$formattedQuarterEnd] ?? 0) + ($latestBalance ? $latestBalanceRated : $previousQuarterBalances[$ba->id]);
-                $previousQuarterBalances[$ba->id] = $totalBalances[$formattedQuarterEnd];
+            } else {
+                $beginBalances[$date] = [
+                    'balance' => $previous ? rateCheck($currencyCode, $previous->balance ?? 0, $dateMinus) : null,
+                    'status' => $previous ? $previous->status : null,
+                ];
             }
-            $quarterBalances[$formattedQuarterEnd] = $quarterBalance;
+
+            $withdraw = $ba->transactions()->where('date', $date)
+                ->get()->unique('id')->sum('withdrawal');
+            $withdrawalBalances[$date] = [
+                'balance' => $withdraw ? rateCheck($currencyCode, $withdraw ?? 0, $date) : null,
+                'status' => $balance ? $balance->status : null,
+            ];
+            $deposit = $ba->transactions()->where('date', $date)
+                ->get()->unique('id')->sum('deposit');
+            $depositBalances[$date] = [
+                'balance' => $balance ? rateCheck($currencyCode, $deposit ?? 0, $date) : null,
+                'status' => $balance ? $balance->status : null,
+            ];
         }
 
-        $uniqueYears = collect($dateRange)->pluck('year')->unique()->values();
-        $yearCounts = collect($dateRange)->groupBy('year')->map->count();
-
-        return response()->json([
-            'html' => view('reports.cash-position.summary.quarterly')
-            ->with(compact(
-                'bankAccounts',
-                'dateRange',
-                'totalBalances',
-                'uniqueYears',
-                'yearCounts',
-                'quarterBalances'
-            ))->render(),
-        ]);
+        return view('reports.cash-position.index', compact('organization', 'breadcrumbs', 'type', 'bankAccounts', 'ba', 'dayBalances', 'beginBalances', 'withdrawalBalances', 'depositBalances', 'dateRanges', 'period'));
     }
 
-    public function yearly(Request $request)
+    public function getDateRange($period, $startDate, $endDate)
     {
-        $startDate = now()->startOfYear()->subYears(3)->toDateString(); // Start of the past 2 years
-        $endDate = now()->endOfYear()->toDateString(); // End of the current year
-        $dateRange = Carbon::parse($startDate)->yearsUntil($endDate)->toArray();
+        if ($period == 'daily') {
+            $dateRanges = generateDateRange($startDate, $endDate);
+        } else {
+            $rangeValidators = [
+                'weekly' => getValidWeeksFromRange($startDate, $endDate),
+                'monthly' => getValidMonthsFromRange($startDate, $endDate),
+                'quarterly' => getValidQuartersFromRange($startDate, $endDate),
+                'annually' => getValidYearsFromRange($startDate, $endDate),
+            ];
 
-        $bankAccounts = BankAccount::organizationWide()
-            ->with([
-                'balances' => function ($query) use ($startDate, $endDate) {
-                    $query->whereBetween('date', [$startDate, $endDate]);
-                },
-            ])
-            ->get();
-
-        $totalBalances = [];
-        $previousYearBalances = [];
-        $yearBalances = [];
-
-        foreach ($dateRange as $year) {
-            $formattedYearEnd = $year->copy()->endOfYear()->format('Y-m-d'); // End of the year
-            $formattedYearStart = $year->copy()->startOfYear()->format('Y-m-d');
-            $formattedYearEndx = $year->copy()->endOfYear()->endOfDay()->format('Y-m-d H:i:s');
-
-            foreach ($bankAccounts as $ba) {
-                $balanceEntries = $ba->balances->whereBetween('date', [$formattedYearStart, $formattedYearEnd])->sortBy('status')->sortByDesc('date');
-
-                $balance = $ba->balances->whereBetween('date', [$formattedYearStart, $formattedYearEndx])->sortBy('status')->sortByDesc('date')->first();
-
-                $yearBalance[$ba->id] = [
-                    'balance' => $balance ? rateCheck($ba->currency_code, $balance->balance, $balance->date) : null,
-                    'status' => $balance ? $balance->status : null,
-                ];
-
-                $latestBalance = $balanceEntries->first();
-                $latestBalancer = $latestBalance ? $latestBalance->balance : 0;
-                $latestBalancerDate = $latestBalance ? $latestBalance->date : null;
-                $latestBalanceRated = rateCheck($ba->currency_code, $latestBalancer, $latestBalancerDate);
-
-                if (!isset($previousYearBalances[$ba->id])) {
-                    $previousYearBalances[$ba->id] = $latestBalanceRated;
-                }
-                $totalBalances[$formattedYearEnd] = ($totalBalances[$formattedYearEnd] ?? 0) + ($latestBalance ? $latestBalanceRated : $previousYearBalances[$ba->id]);
-                $previousYearBalances[$ba->id] = $totalBalances[$formattedYearEnd]; // Update previous year balance
+            $validRanges = $rangeValidators[$period];
+            $endOfRanges = [];
+           
+            foreach ($validRanges as $rng) {
+                array_push($endOfRanges, $rng['end_date']);
             }
-            $yearBalances[$formattedYearEnd] = $yearBalance;
+            $dateRanges = $endOfRanges;
         }
 
-        return response()->json([
-          'html' => view('reports.cash-position.summary.yearly')
-          ->with(compact(
-              'bankAccounts',
-              'dateRange',
-              'totalBalances',
-              'yearBalances'
-          ))->render(),
-        ]);
-    }
-
-    public function allbank(Request $request)
-    {
-        $date = now()->subDays(30)->format('Y-m-d');
-        $allBankBalances = DB::table('bank_balances')
-            ->where('bank_balances.organization_id', auser()->active_organization_id)
-            ->select(
-                'bank_balances.date',
-                DB::raw('MAX(CASE WHEN bank_balances.status = "running" THEN bank_balances.balance END) as running_balance'),
-                DB::raw('MAX(CASE WHEN bank_balances.status = "confirmed" THEN bank_balances.balance END) as ending_balance'),
-                DB::raw('SUM(bank_transactions.withdrawal) as withdrawals'),
-                DB::raw('SUM(bank_transactions.deposit) as deposits')
-            )
-            ->leftJoin('bank_transactions', function ($join) {
-                $join->on('bank_transactions.bank_account_id', '=', 'bank_balances.bank_account_id')
-                     ->on('bank_transactions.date', '=', 'bank_balances.date');
-            })
-            ->where('bank_balances.date', '>=', $date)
-            ->groupBy('bank_balances.date')
-            ->get();
-
-        return response()->json([
-          'html' => view('reports.cash-position.consolidated.all-bank')->with(compact('allBankBalances'))->render(),
-        ]);
-    }
-
-    public function phpbank(Request $request)
-    {
-        $date = now()->subDays(30)->format('Y-m-d');
-        $allBankBalances = DB::table('bank_balances')
-            ->where('bank_balances.organization_id', auser()->active_organization_id)
-            ->select(
-                'bank_balances.bank_account_id',
-                'bank_balances.date',
-                DB::raw('MAX(CASE WHEN bank_balances.status = "running" THEN bank_balances.balance END) as running_balance'),
-                DB::raw('MAX(CASE WHEN bank_balances.status = "confirmed" THEN bank_balances.balance END) as ending_balance'),
-                DB::raw('SUM(bank_transactions.withdrawal) as withdrawals'),
-                DB::raw('SUM(bank_transactions.deposit) as deposits')
-            )
-            ->leftJoin('bank_transactions', function ($join) {
-                $join->on('bank_transactions.bank_account_id', '=', 'bank_balances.bank_account_id')
-                     ->on('bank_transactions.date', '=', 'bank_balances.date');
-            })
-            ->where('bank_balances.date', '>=', $date)
-            ->groupBy('bank_balances.bank_account_id', 'bank_balances.date')
-            ->get();
-
-        $allBankBalancesPHP = $allBankBalances->reject(function ($item) {
-            $ba = BankAccount::find($item->bank_account_id);
-            if ($ba->currency_code != 'PHP') {
-                return $item->bank_account_id;
-            }
-        });
-
-        return response()->json([
-          'html' => view('reports.cash-position.consolidated.php-bank')->with(compact('allBankBalancesPHP'))->render(),
-        ]);
-    }
-
-    public function usdbank(Request $request)
-    {
-        $date = now()->subDays(30)->format('Y-m-d');
-        $allBankBalances = DB::table('bank_balances')
-            ->where('bank_balances.organization_id', auser()->active_organization_id)
-            ->select(
-                'bank_balances.bank_account_id',
-                'bank_balances.date',
-                DB::raw('MAX(CASE WHEN bank_balances.status = "running" THEN bank_balances.balance END) as running_balance'),
-                DB::raw('MAX(CASE WHEN bank_balances.status = "confirmed" THEN bank_balances.balance END) as ending_balance'),
-                DB::raw('SUM(bank_transactions.withdrawal) as withdrawals'),
-                DB::raw('SUM(bank_transactions.deposit) as deposits')
-            )
-            ->leftJoin('bank_transactions', function ($join) {
-                $join->on('bank_transactions.bank_account_id', '=', 'bank_balances.bank_account_id')
-                     ->on('bank_transactions.date', '=', 'bank_balances.date');
-            })
-            ->where('bank_balances.date', '>=', $date)
-            ->groupBy('bank_balances.bank_account_id', 'bank_balances.date')
-            ->get();
-
-        $allBankBalancesUSD = $allBankBalances->reject(function ($item) {
-            $ba = BankAccount::find($item->bank_account_id);
-            if ($ba->currency_code != 'USD') {
-                return $item->bank_account_id;
-            }
-        });
-
-        return response()->json([
-          'html' => view('reports.cash-position.consolidated.usd-bank')->with(compact('allBankBalancesUSD'))->render(),
-        ]);
+        return $dateRanges;
     }
 
     public function sync()
@@ -459,7 +351,7 @@ class CashPositionController extends Controller
         }
 
         return redirect()
-            ->route(userside() . '.cash-positions.index')
+            ->route('portal.cash-positions.index')
             ->withSuccess('Bank balances history synced to date..');
     }
 }
