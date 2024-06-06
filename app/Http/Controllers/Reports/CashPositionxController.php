@@ -241,6 +241,11 @@ class CashPositionxController extends Controller
             $dateRanges = $endOfRanges;
         }
 
+        $balanceStatus = $request->bank_options == 'onlyConfirmed'? 'confirmed':'';
+        $filter = function ($query) {
+            return $query->where('status', 'confirmed');
+        };
+
         $beginBalances = [];
         $dayBalances = [];
         $withdrawalBalances = [];
@@ -249,9 +254,18 @@ class CashPositionxController extends Controller
             $formattedDayMinus = date('Y-m-d', strtotime($date . ' -1 day'));
 
             $currencyCode = $ba->currency_code;
-            $balance = $ba->balances()->where('date', $date)->orderBy('status', 'desc')->latest('created_at')->first();
-            $previous = $ba->balances()->where('date', $formattedDayMinus)->latest('date')->orderBy('status', 'desc')->first();
-            $beginning = $ba->balances()->where('status', 'beginning')->first();
+            $balance = $ba->balances()
+                ->when($balanceStatus == 'confirmed', $filter)
+                ->where('date', $date)->orderBy('status', 'desc')
+                ->latest('created_at')->first();
+
+            $previous = $ba->balances()
+                ->when($balanceStatus == 'confirmed', $filter)
+                ->where('date', $formattedDayMinus)->latest('date')
+                ->orderBy('status', 'desc')->first();
+
+            $beginning = $ba->balances()
+                ->where('status', 'beginning')->first();
 
             $dayBalances[$date] = [
                 'balance' => $balance ? rateCheck($currencyCode, $balance->balance ?? 0, $date) : null,
