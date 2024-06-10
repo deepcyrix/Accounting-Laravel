@@ -73,16 +73,20 @@ class CashflowSummaryController extends Controller
                 ->get();
 
             $paymentRequestsx = PaymentRequest::organizationWide()
+                ->with([
+                    'checkVoucher',
+                    'cashVoucher',
+                    'pettyCashVoucher',
+                    'telexVoucher',
+                ])
                 ->get();
 
             $paymentRequests = collect([]);
-            foreach ($paymentRequestsx as $key => $paymentRequest) {
+            foreach ($paymentRequestsx as $paymentRequest) {
                 $voucher = $paymentRequest->relatedVoucher();
-                if($voucher){
-                    if($voucher->approved_date){
-                        if(in_array($voucher->approved_date->format('Y-m-d'), $dateRanges)){
-                            $paymentRequests->push($voucher);
-                        }
+                if ($voucher && $voucher->approved_date) {
+                    if (in_array($voucher->approved_date->format('Y-m-d'), $dateRanges)) {
+                        $paymentRequests->push($voucher);
                     }
                 }
             }
@@ -124,10 +128,19 @@ class CashflowSummaryController extends Controller
             $endOfRanges = [];
             $invoices = collect();
             $otherInflows = collect();
-            $paymentRequests = collect();
+            
             $vatReserves = collect();
 
+            $paymentRequestsx = PaymentRequest::organizationWide()
+                ->with([
+                    'checkVoucher',
+                    'cashVoucher',
+                    'pettyCashVoucher',
+                    'telexVoucher',
+                ])
+                ->get();
             foreach ($validRanges as $rng) {
+                $paymentRequests = collect();
                 array_push($endOfRanges, $rng['end_date']);
 
                 $invoicesForRange = Invoice::organizationWide()
@@ -149,17 +162,12 @@ class CashflowSummaryController extends Controller
                 $ot[$rng['end_date']] = $otherInflows->sum('total_expected_amt');
                 $totalCash[$rng['end_date']] = $ch[$rng['end_date']] + $ot[$rng['end_date']];
 
-                $paymentRequestsForRangex = PaymentRequest::organizationWide()
-                    ->get();
-
                 $paymentRequestsForRange = collect([]);
-                foreach ($paymentRequestsForRangex as $key => $paymentRequest) {
+                foreach ($paymentRequestsx as $paymentRequest) {
                     $voucher = $paymentRequest->relatedVoucher();
-                    if($voucher){
-                        if($voucher->approved_date){
-                            if($voucher->approved_date->between($rng['start_date'], $rng['end_date'])){
-                                $paymentRequestsForRange->push($voucher);
-                            }
+                    if ($voucher && $voucher->approved_date) {
+                        if($voucher->approved_date->between($rng['start_date'], $rng['end_date'])){
+                            $paymentRequestsForRange->push($voucher);
                         }
                     }
                 }
@@ -251,16 +259,20 @@ class CashflowSummaryController extends Controller
                 ->get();
 
             $paymentRequestsx = $project->paymentRequests()
+                ->with([
+                    'checkVoucher',
+                    'cashVoucher',
+                    'pettyCashVoucher',
+                    'telexVoucher',
+                ])
                 ->get();
 
             $paymentRequests = collect([]);
             foreach ($paymentRequestsx as $key => $paymentRequest) {
                 $voucher = $paymentRequest->relatedVoucher();
-                if($voucher){
-                    if($voucher->approved_date){
-                        if(in_array($voucher->approved_date->format('Y-m-d'), $dateRanges)){
-                            $paymentRequests->push($voucher);
-                        }
+                if ($voucher && $voucher->approved_date) {
+                    if (in_array($voucher->approved_date->format('Y-m-d'), $dateRanges)) {
+                        $paymentRequests->push($voucher);
                     }
                 }
             }
@@ -368,16 +380,20 @@ class CashflowSummaryController extends Controller
             // }
 
             $paymentRequestsx = $project->paymentRequests()
+                ->with([
+                    'checkVoucher',
+                    'cashVoucher',
+                    'pettyCashVoucher',
+                    'telexVoucher',
+                ])
                 ->get();
 
             $paymentRequests = collect([]);
             foreach ($paymentRequestsx as $key => $paymentRequest) {
                 $voucher = $paymentRequest->relatedVoucher();
-                if($voucher){
-                    if($voucher->approved_date){
-                        if(in_array($voucher->approved_date->format('Y-m-d'), $dateRanges)){
-                            $paymentRequests->push($voucher);
-                        }
+                if ($voucher && $voucher->approved_date) {
+                    if(in_array($voucher->approved_date->format('Y-m-d'), $dateRanges)){
+                        $paymentRequests->push($voucher);
                     }
                 }
             }
@@ -443,6 +459,12 @@ class CashflowSummaryController extends Controller
                 $totalCash[$rng['end_date']] = $ch[$rng['end_date']] + $ot[$rng['end_date']];
 
                 $paymentRequestsForRangex = $project->paymentRequests()
+                    ->with([
+                        'checkVoucher',
+                        'cashVoucher',
+                        'pettyCashVoucher',
+                        'telexVoucher',
+                    ])
                     ->get();
 
                 $paymentRequestsForRange = collect([]);

@@ -256,13 +256,12 @@ class PaymentRequest extends Model
         ];
 
         foreach ($relationships as $relationship) {
-            if (method_exists($this, $relationship)) {
-                $relatedModel = $this->$relationship;
-                if($relatedModel){
-                    return $relatedModel;
-                }
+            if ($this->relationLoaded($relationship) && $this->$relationship) {
+                return $this->$relationship;
             }
         }
+    
+        return null;
     }
 
     public static function boot()
