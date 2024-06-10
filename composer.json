@@ -37,6 +37,7 @@
     "opcodesio/log-viewer": "^3.9",
     "orangehill/iseed": "^3.0",
     "predis/predis": "^2.2",
+    "resend/resend-laravel": "*",
     "rinvex/laravel-categories": "^7.1",
     "romanzipp/laravel-queue-monitor": "^5.2",
     "spatie/laravel-activitylog": "^4.8",
@@ -44,6 +45,7 @@
     "tightenco/ziggy": "^2.1"
   },
   "require-dev": {
+    "barryvdh/laravel-debugbar": "^3.13",
     "barryvdh/laravel-ide-helper": "^3.0",
     "fakerphp/faker": "^1.23",
     "larastan/larastan": "^2.9",
