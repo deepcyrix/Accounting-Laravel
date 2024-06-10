@@ -245,6 +245,26 @@ class PaymentRequest extends Model
         return $this->morphMany(MediaFile::class, 'mediable');
     }
 
+    public function relatedVoucher()
+    {
+        $relationships = [
+            'checkVoucher',
+            'cashVoucher',
+            'pettyCashVoucher',
+            'telexVoucher',
+            // Add other child models here
+        ];
+
+        foreach ($relationships as $relationship) {
+            if (method_exists($this, $relationship)) {
+                $relatedModel = $this->$relationship;
+                if($relatedModel){
+                    return $relatedModel;
+                }
+            }
+        }
+    }
+
     public static function boot()
     {
         parent::boot();
