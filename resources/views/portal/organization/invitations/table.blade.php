@@ -40,7 +40,7 @@
           </td>
           <td class="text-center">
             <span class="text-nowrap">
-              <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-resend" data-url="{{ route('portal.organization.invitations.resend', $inv->token) }}"><i class="ti ti-send"></i>
+              <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-resend" data-url="{{ route('portal.organization.invitations.rsend', $inv->token) }}"><i class="ti ti-send"></i>
               </a>
               <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.organization.invitations.destroy', $inv->id) }}"><i class="ti ti-trash"></i>
               </a>

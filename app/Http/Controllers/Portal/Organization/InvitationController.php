@@ -34,7 +34,7 @@ class InvitationController extends Controller
         return view('portal.organization.invitations.index', compact('breadcrumbs', 'invitations', 'search'));
     }
 
-    public function resend($token)
+    public function rsend($token)
     {
         $details = Invitation::where('token', $token)->first();
         if ($details) {
