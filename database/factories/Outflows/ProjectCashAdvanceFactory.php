@@ -88,7 +88,7 @@ class ProjectCashAdvanceFactory extends Factory
                 $pca->attachments()->save($media);
                 tracelog($pca, 'uploaded');
                 if($this->faker->boolean()){
-                    $pr = PaymentRequest::factory()->create([
+                    $pr = PaymentRequest::factory()->organization($pca->organization->id)->create([
                         'organization_id' => $pca->organization->id,
                         'type' => 'pca', 
                         'mop' => 'wt'

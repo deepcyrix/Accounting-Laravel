@@ -64,7 +64,7 @@ class CashAdvanceFactory extends Factory
                 $ca->attachments()->save($media);
                 tracelog($ca, 'uploaded');
                 if($this->faker->boolean()){
-                    $pr = PaymentRequest::factory()->create([
+                    $pr = PaymentRequest::factory()->organization($ca->organization->id)->create([
                         'organization_id' => $ca->organization->id,
                         'type' => 'ca', 
                         'mop' => 'wt'

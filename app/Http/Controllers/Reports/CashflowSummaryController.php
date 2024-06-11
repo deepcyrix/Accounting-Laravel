@@ -72,7 +72,7 @@ class CashflowSummaryController extends Controller
                 ->whereIn('received_date', $dateRanges)
                 ->get();
 
-            $paymentRequestsx = PaymentRequest::organizationWide()
+            $preloadPaymentRequests = PaymentRequest::organizationWide()
                 ->with([
                     'checkVoucher',
                     'cashVoucher',
@@ -82,7 +82,7 @@ class CashflowSummaryController extends Controller
                 ->get();
 
             $paymentRequests = collect([]);
-            foreach ($paymentRequestsx as $paymentRequest) {
+            foreach ($preloadPaymentRequests as $paymentRequest) {
                 $voucher = $paymentRequest->relatedVoucher();
                 if ($voucher && $voucher->approved_date) {
                     if (in_array($voucher->approved_date->format('Y-m-d'), $dateRanges)) {
@@ -136,7 +136,7 @@ class CashflowSummaryController extends Controller
             
             $vatReserves = collect();
 
-            $paymentRequestsx = PaymentRequest::organizationWide()
+            $preloadPaymentRequests = PaymentRequest::organizationWide()
                 ->with([
                     'checkVoucher',
                     'cashVoucher',
@@ -198,7 +198,7 @@ class CashflowSummaryController extends Controller
                 $totalCash[$rng['end_date']] = $ch[$rng['end_date']] + $ot[$rng['end_date']];
 
                 $paymentRequestsForRange = collect([]);
-                foreach ($paymentRequestsx as $paymentRequest) {
+                foreach ($preloadPaymentRequests as $paymentRequest) {
                     $voucher = $paymentRequest->relatedVoucher();
                     if ($voucher && $voucher->approved_date) {
                         if($voucher->approved_date->between($rng['start_date'], $rng['end_date'])){
@@ -278,35 +278,37 @@ class CashflowSummaryController extends Controller
         $dateRanges = generateDateRange($startDate, $endDate);
 
         $projects = Project::organizationWide()->get();
+
+        $invoices = Invoice::whereHas('project', function ($query) {
+            $query->organizationWide();
+        })->with(['histories'])->whereHas('histories', function ($query) use ($dateRanges) {
+            $query->whereIn('date', $dateRanges);
+        })->get();
+        
+        $otherInflows = OtherInflow::whereHas('project', function ($query) {
+            $query->organizationWide();
+        })->whereNotNull('received_date')->whereIn('received_date', $dateRanges)->get();
+        
+        $preloadPaymentRequests = PaymentRequest::whereHas('project', function ($query) {
+                $query->organizationWide();
+            })->with([
+                'checkVoucher',
+                'cashVoucher',
+                'pettyCashVoucher',
+                'telexVoucher',
+            ])->get();
         $ch = [];
         $ot = [];
         $totalCash = [];
         $totalCh = [];
 
         foreach ($projects as $project) {
-            $invoices = $project->invoices()
-            ->with(['histories'])
-            ->whereHas('histories', function ($query) use ($dateRanges) {
-                $query->whereIn('date', $dateRanges);
-            })
-            ->get();
-
-            $otherInflows = $project->otherInflows()
-                ->whereNotNull('received_date')
-                ->whereIn('received_date', $dateRanges)
-                ->get();
-
-            $paymentRequestsx = $project->paymentRequests()
-                ->with([
-                    'checkVoucher',
-                    'cashVoucher',
-                    'pettyCashVoucher',
-                    'telexVoucher',
-                ])
-                ->get();
+            $projectInvoices = $invoices->where('project_id', $project->id);
+            $projectOtherInflows = $otherInflows->where('project_id', $project->id);
+            $projectPaymentRequests = $preloadPaymentRequests->where('project_id', $project->id);
 
             $paymentRequests = collect([]);
-            foreach ($paymentRequestsx as $key => $paymentRequest) {
+            foreach ($projectPaymentRequests as $key => $paymentRequest) {
                 $voucher = $paymentRequest->relatedVoucher();
                 if ($voucher && $voucher->approved_date) {
                     if (in_array($voucher->approved_date->format('Y-m-d'), $dateRanges)) {
@@ -316,14 +318,14 @@ class CashflowSummaryController extends Controller
             }
 
             foreach ($dateRanges as $date) {
-                $ch[$project->id] = $invoices->sum(function ($invoice) use ($date) {
+                $ch[$project->id] = $projectInvoices->sum(function ($invoice) use ($date) {
                     return $invoice->histories->where('date', $date)->sum('pivot.amount');
                 });
             }
-            $ch[$project->id] = $invoices->sum(function ($invoice) {
+            $ch[$project->id] = $projectInvoices->sum(function ($invoice) {
                 return $invoice->histories->sum('pivot.amount');
             });
-            $ot[$project->id] = $otherInflows->sum('total_expected_amt');
+            $ot[$project->id] = $projectOtherInflows->sum('total_expected_amt');
             $totalCash[$project->id] = $ch[$project->id] + $ot[$project->id];
             $disbursements[$project->id] = $paymentRequests->sum('total_amt');
             $net[$project->id] = $totalCash[$project->id] - $disbursements[$project->id];
@@ -417,7 +419,7 @@ class CashflowSummaryController extends Controller
             //     }
             // }
 
-            $paymentRequestsx = $project->paymentRequests()
+            $preloadPaymentRequests = $project->paymentRequests()
                 ->with([
                     'checkVoucher',
                     'cashVoucher',
@@ -427,7 +429,7 @@ class CashflowSummaryController extends Controller
                 ->get();
 
             $paymentRequests = collect([]);
-            foreach ($paymentRequestsx as $key => $paymentRequest) {
+            foreach ($preloadPaymentRequests as $key => $paymentRequest) {
                 $voucher = $paymentRequest->relatedVoucher();
                 if ($voucher && $voucher->approved_date) {
                     if(in_array($voucher->approved_date->format('Y-m-d'), $dateRanges)){
@@ -471,48 +473,63 @@ class CashflowSummaryController extends Controller
             $otherInflows = collect();
             $vatReserves = collect();
 
+            $preloadPaymentRequests = $project->paymentRequests()
+                ->with([
+                    'checkVoucher',
+                    'cashVoucher',
+                    'pettyCashVoucher',
+                    'telexVoucher',
+                ])
+                ->get();
+            // Preload invoices with histories
+            $preloadInvoices = $project->invoices()
+                ->with(['histories','customer'])
+                ->whereHas('histories', function ($query) use ($validRanges) {
+                    foreach ($validRanges as $rng) {
+                        $query->orWhereBetween('date', [$rng['start_date'], $rng['end_date']]);
+                    }
+                })
+                ->get();
+
+            // Preload other inflows
+            $preloadOtherInflows = $project->otherInflows()
+                ->whereNotNull('received_date')
+                ->where(function ($query) use ($validRanges) {
+                    foreach ($validRanges as $rng) {
+                        $query->orWhereBetween('received_date', [$rng['start_date'], $rng['end_date']]);
+                    }
+                })
+                ->get();
+
             foreach ($validRanges as $rng) {
                 $paymentRequests = collect();
                 $timeStampStart = Carbon::createFromFormat('Y-m-d', $rng['start_date'])->startOfDay();
                 $timeStampEnd = Carbon::createFromFormat('Y-m-d', $rng['end_date'])->endOfDay();
                 array_push($endOfRanges, $rng['end_date']);
 
-                $invoicesForRange = $project->invoices()
-                    ->with(['histories'])
-                    ->whereHas('histories', function ($query) use ($rng) {
-                        $query->whereBetween('date', [$rng['start_date'], $rng['end_date']]);
-                    })
-                    ->get();
+                $invoicesForRange = $preloadInvoices->filter(function ($invoice) use ($rng) {
+                    return $invoice->histories->contains(function ($history) use ($rng) {
+                        return Carbon::parse($history->date)->between($rng['start_date'], $rng['end_date']);
+                    });
+                });
                 $invoices = $invoices->merge($invoicesForRange);
                 $ch[$rng['end_date']] = $invoicesForRange->sum(function ($invoice) {
                     return $invoice->histories->sum('pivot.amount');
                 });
 
-                $otherInflowsForRange = $project->otherInflows()
-                    ->whereNotNull('received_date')
-                    ->whereBetween('received_date', [$rng['start_date'], $rng['end_date']])
-                    ->get();
+                $otherInflowsForRange = $preloadOtherInflows->filter(function ($inflow) use ($rng) {
+                    return Carbon::parse($inflow->received_date)->between($rng['start_date'], $rng['end_date']);
+                });
                 $otherInflows = $otherInflows->merge($otherInflowsForRange);
                 $ot[$rng['end_date']] = $otherInflows->sum('total_expected_amt');
                 $totalCash[$rng['end_date']] = $ch[$rng['end_date']] + $ot[$rng['end_date']];
 
-                $paymentRequestsForRangex = $project->paymentRequests()
-                    ->with([
-                        'checkVoucher',
-                        'cashVoucher',
-                        'pettyCashVoucher',
-                        'telexVoucher',
-                    ])
-                    ->get();
-
                 $paymentRequestsForRange = collect([]);
-                foreach ($paymentRequestsForRangex as $key => $paymentRequest) {
+                foreach ($preloadPaymentRequests as $paymentRequest) {
                     $voucher = $paymentRequest->relatedVoucher();
-                    if($voucher){
-                        if($voucher->approved_date){
-                            if($voucher->approved_date->between($timeStampStart, $timeStampEnd)){
-                                $paymentRequestsForRange->push($voucher);
-                            }
+                    if ($voucher && $voucher->approved_date) {
+                        if($voucher->approved_date->between($rng['start_date'], $rng['end_date'])){
+                            $paymentRequestsForRange->push($voucher);
                         }
                     }
                 }
