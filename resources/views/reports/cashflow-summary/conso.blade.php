@@ -151,8 +151,8 @@
                       $currentNet = $net[$date];
                       $previousNet = $index > 0 ? $net[$dateRanges[$index - 1]] : null;
                       $isPositive = $currentNet > 0;
-                      $isIncrease = $index == 0 || ($index > 0 && $currentNet > $previousNet) || ($index > 0 && $currentNet == $previousNet);
-                      $textClass = $isPositive ? ($isIncrease ? 'text-green' : 'text-pink') : 'text-yellow';
+                      $isIncrease = $previousNet === null || $currentNet >= $previousNet;
+                      $textClass = $isPositive ? ($isIncrease ? 'text-green' : 'text-pink') : ($currentNet == 0 ? 'text-yellow' : 'text-pink');
                     @endphp
 
                     <td class="ar-total fw-bold">
@@ -245,8 +245,8 @@
                       $currentNet = $net[$date];
                       $previousNet = $index > 0 ? $net[$dateRanges[$index - 1]] : null;
                       $isPositive = $currentNet > 0;
-                      $isIncrease = $index == 0 || ($index > 0 && $currentNet > $previousNet) || ($index > 0 && $currentNet == $previousNet);
-                      $textClass = $isPositive ? ($isIncrease ? 'text-green' : 'text-pink') : 'text-yellow';
+                      $isIncrease = $previousNet === null || $currentNet >= $previousNet;
+                      $textClass = $isPositive ? ($isIncrease ? 'text-green' : 'text-pink') : ($currentNet == 0 ? 'text-yellow' : 'text-pink');
                     @endphp
 
                     <td class="ar-total fw-bold">
@@ -353,8 +353,8 @@
                       $currentNet = $net[$date];
                       $previousNet = $index > 0 ? $net[$dateRanges[$index - 1]] : null;
                       $isPositive = $currentNet > 0;
-                      $isIncrease = $index == 0 || ($index > 0 && $currentNet > $previousNet) || ($index > 0 && $currentNet == $previousNet);
-                      $textClass = $isPositive ? ($isIncrease ? 'text-green' : 'text-pink') : 'text-yellow';
+                      $isIncrease = $previousNet === null || $currentNet >= $previousNet;
+                      $textClass = $isPositive ? ($isIncrease ? 'text-green' : 'text-pink') : ($currentNet == 0 ? 'text-yellow' : 'text-pink');
                     @endphp
 
                     <td class="ar-total fw-bold">

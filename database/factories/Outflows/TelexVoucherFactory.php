@@ -84,15 +84,17 @@ class TelexVoucherFactory extends Factory
                 $media = MediaFile::factory()->generalFileUpload($path)->create();
                 $cv->attachments()->save($media);
 
-                $pr = PaymentRequest::factory()->create([
+                $pr = PaymentRequest::factory()->organization($cv->organization->id)->create([
                     'organization_id' => $cv->organization->id,
                     'mop' => 'txv'
                 ]);
                 $cv->updateQuietly(['payment_request_id' => $pr->id]);
                 if($pr){
+                    $date = $this->faker->dateTimeBetween('-30 days', '+30 days');
                     $cv->updateQuietly([
                         'status' => 'approved',
-                        'approved_date' => date('Y-m-d H:i:s'),
+                        'approved_date' => $date,
+                        
                     ]);
                     tracelog($cv, 'approved');
                 }
