@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Kyslik\ColumnSortable\Sortable;
+use stdClass;
 
 class OtherInflow extends Model
 {
@@ -96,6 +97,31 @@ class OtherInflow extends Model
     public function getFormattedReceivedDateAttribute($value)
     {
         return $this->received_date ? date('F, d Y', strtotime($this->received_date)) : null;
+    }
+
+    public function currentStatus()
+    {
+        $value = null;
+        switch($this->status) {
+            case 'draft':
+                $value = 'Draft';
+                break;
+            case 'active':
+                $value = 'Ongoing';
+                break;
+            case 'received':
+                $value = 'Uploaded';
+                if($this->received_date){
+                    $value = 'Completed';
+                }
+                break;
+            default:
+                'None';
+        }
+        $result = new stdClass();
+        $result->name = $value;
+
+        return $result;
     }
 
     public function getTotalAttribute()

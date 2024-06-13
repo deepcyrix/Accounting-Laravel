@@ -204,7 +204,7 @@ class OtherInflowFactory extends Factory
     public function storeInflows($request, $expectedDate, $startDate = null, $endDate = null)
     {
         $ot = new OtherInflow();
-        $ot->organization_id = 1;
+        $ot->organization_id = $request->organization_id;
         $ot->description = $request->description;
         $ot->total_expected_amt = $request->total_amt_breakdown_inp;
         $ot->frequency = $request->frequency;
@@ -225,13 +225,21 @@ class OtherInflowFactory extends Factory
         if ($count > 0) {
             foreach ($inflowItems as $oi) {
                 $oii = new OtherInflowItem();
-                $oii->organization_id = 1;
+                $oii->organization_id = $ot->organization->id;
                 $oii->other_inflow_id = $ot->id;
                 $oii->inflow_item = $oi->inflow_item;
                 $oii->expected_amt = $oi->expected_amt;
                 $oii->save();
                 tracelog($oii, 'created');
             }
+        }
+
+        if ($ot->status == 'received'){
+            $date = $this->faker->dateTimeBetween('-30 days', '+30 days');
+            $ot->updateQuietly([
+                'received_date' => $date,
+                
+            ]);
         }
     }
 }
