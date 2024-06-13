@@ -9,9 +9,9 @@ class HomeController extends Controller
 {
     public function index()
     {
-        $activities = Activity::query()
-            ->organizationWide()
-            ->get();
+        // $activities = Activity::query()
+        //     ->organizationWide()
+        //     ->get();
 
         return view('portal.home');
     }

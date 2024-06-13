@@ -5,6 +5,7 @@ namespace App\Widgets;
 use App\Models\Inflows\Invoice;
 use Arrilot\Widgets\AbstractWidget;
 use Carbon\Carbon;
+use DB;
 
 class HomeInvoiceInsights extends AbstractWidget
 {
@@ -21,74 +22,46 @@ class HomeInvoiceInsights extends AbstractWidget
      */
     public function run()
     {
-        $today = date('Y-m-d');
-        $invoices = Invoice::organizationWide()
-            ->sortable()
-            ->orderBy('due_date')
-            ->get();
-        $invoiceCount = $invoices->count();
-        $gross_amount = $invoices->sum('total');
-        $paid_amount = $invoices->sum('ptd');
-        $unpaid_amount = $gross_amount - $paid_amount;
+        $today = Carbon::today()->toDateString();
+        $oneDayAgo = Carbon::today()->subDays(1)->toDateString();
+        $thirtyDaysAgo = Carbon::today()->subDays(30)->toDateString();
+        $sixtyDaysAgo = Carbon::today()->subDays(60)->toDateString();
+        $ninetyDaysAgo = Carbon::today()->subDays(90)->toDateString();
 
-        $invoices = Invoice::organizationWide()
-            ->sortable()
-            ->whereIn('collection_status', ['unpaid', 'partial'])
-            ->orderBy('due_date')
-            ->get();
+        $invoiceData = Invoice::organizationWide()
+            ->select(
+                DB::raw('COUNT(*) as invoiceCount'),
+                DB::raw('SUM(total) as gross_amount'),
+                DB::raw('SUM(ptd) as paid_amount'),
+                DB::raw('SUM(CASE WHEN due_date >= ? THEN total - ptd ELSE 0 END) as current'),
+                DB::raw('SUM(CASE WHEN due_date <= ? AND due_date >= ? THEN total - ptd ELSE 0 END) as less_thirty'),
+                DB::raw('SUM(CASE WHEN due_date < ? AND due_date >= ? THEN total - ptd ELSE 0 END) as thirty_sixty'),
+                DB::raw('SUM(CASE WHEN due_date < ? AND due_date >= ? THEN total - ptd ELSE 0 END) as sixty_ninety'),
+                DB::raw('SUM(CASE WHEN due_date < ? THEN total - ptd ELSE 0 END) as more_ninety')
+            )
+            ->setBindings([
+                $today, 
+                $oneDayAgo, $thirtyDaysAgo, 
+                $thirtyDaysAgo, $sixtyDaysAgo, 
+                $sixtyDaysAgo, $ninetyDaysAgo, 
+                $ninetyDaysAgo
+            ], 'select')
+            ->first();
 
-        $reportDate = Carbon::parse($today);
-        $oneDayAgo = $reportDate->copy()->subDays(1);
-        $thirtyDaysAgo = $reportDate->copy()->subDays(30);
-        $sixtyDaysAgo = $reportDate->copy()->subDays(60);
-        $ninetyDaysAgo = $reportDate->copy()->subDays(90);
-
-        $current = $invoices
-            ->where('due_date', '>=', $reportDate->copy()->toDateString())
-            ->map(function ($item) {
-                return $item->total - $item->ptd;
-            })
-            ->sum();
-        $less_thirty = $invoices
-            ->where('due_date', '<=', $oneDayAgo->toDateString())
-            ->where('due_date', '>=', $thirtyDaysAgo->toDateString())
-            ->map(function ($item) {
-                return $item->total - $item->ptd;
-            })
-            ->sum();
-        $thirty_sixty = $invoices
-            ->where('due_date', '<', $thirtyDaysAgo->toDateString())
-            ->where('due_date', '>=', $sixtyDaysAgo->toDateString())
-            ->map(function ($item) {
-                return $item->total - $item->ptd;
-            })
-            ->sum();
-        $sixty_ninety = $invoices
-            ->where('due_date', '<', $sixtyDaysAgo->toDateString())
-            ->where('due_date', '>=', $ninetyDaysAgo->toDateString())
-            ->map(function ($item) {
-                return $item->total - $item->ptd;
-            })
-            ->sum();
-        $more_ninety = $invoices
-            ->where('due_date', '<', $ninetyDaysAgo->toDateString())
-            ->map(function ($item) {
-                return $item->total - $item->ptd;
-            })
-            ->sum();
+        $unpaid_amount = $invoiceData->gross_amount - $invoiceData->paid_amount;
         $unpaid_amount = $unpaid_amount > 0 ? max($unpaid_amount, 1) : 0;
 
         return view('widgets.home_invoice_insights', [
             'config' => $this->config,
-            'invoiceCount' => $invoiceCount,
-            'grossAmount' => $gross_amount,
-            'paidAmount' => $paid_amount,
+            'invoiceCount' => $invoiceData->invoiceCount,
+            'grossAmount' => $invoiceData->gross_amount,
+            'paidAmount' => $invoiceData->paid_amount,
             'unpaidAmount' => $unpaid_amount,
-            'current' => $current,
-            'less_thirty' => $less_thirty,
-            'thirty_sixty' => $thirty_sixty,
-            'sixty_ninety' => $sixty_ninety,
-            'more_ninety' => $more_ninety,
+            'current' => $invoiceData->current,
+            'less_thirty' => $invoiceData->less_thirty,
+            'thirty_sixty' => $invoiceData->thirty_sixty,
+            'sixty_ninety' => $invoiceData->sixty_ninety,
+            'more_ninety' => $invoiceData->more_ninety,
         ]);
     }
 }
