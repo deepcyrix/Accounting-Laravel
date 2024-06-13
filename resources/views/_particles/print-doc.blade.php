@@ -28,26 +28,26 @@
 @if(isset($tgi))
 <script>
   document.getElementById('btn-toggle-images').addEventListener('click', function () {
-      var items = document.querySelectorAll('.item');
+    var items = document.querySelectorAll('.item');
 
-      if (items) {
-          items.forEach(function(item) {
-              var imageLink = item.querySelector('.imageLink');
-              var image = item.querySelector('.image');
+    if (items) {
+      items.forEach(function(item) {
+        var imageLink = item.querySelector('.imageLink');
+        var image = item.querySelector('.image');
 
-              if (imageLink && image) {
-                  if (image.style.display === 'none') {
-                      image.style.display = 'inline';
-                      imageLink.style.display = 'none';
-                      document.getElementById('button-text').innerHTML = '<i class="ti ti-eye-off icon"></i> Hide Images';
-                  } else {
-                      image.style.display = 'none';
-                      imageLink.style.display = 'inline';
-                      document.getElementById('button-text').innerHTML = '<i class="ti ti-eye icon"></i> Show Images';
-                  }
-              }
-          });
-      }
+        if (imageLink && image) {
+          if (image.style.display === 'none') {
+            image.style.display = 'inline';
+            imageLink.style.display = 'none';
+            document.getElementById('button-text').innerHTML = '<i class="ti ti-eye-off icon"></i> Hide Images';
+          } else {
+            image.style.display = 'none';
+            imageLink.style.display = 'inline';
+            document.getElementById('button-text').innerHTML = '<i class="ti ti-eye icon"></i> Show Images';
+          }
+        }
+      });
+    }
   });
 </script>
 @endif

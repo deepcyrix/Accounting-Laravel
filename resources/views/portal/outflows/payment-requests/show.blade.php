@@ -148,8 +148,10 @@
                             <span for="pcvid" class="form-check-label">Petty Cash Voucher</span>
                           </label>
                           <label class="form-check">
+                            {{-- <input class="form-check-input" type="radio" id="wtid" name="mop" value="wt" {{ $pr->mop == 'wt'? 'checked':'disabled' }}>
+                            <span for="wtid" class="form-check-label">Bank/Wire Transfer</span> --}}
                             <input class="form-check-input" type="radio" id="wtid" name="mop" value="wt" {{ $pr->mop == 'wt'? 'checked':'disabled' }}>
-                            <span for="wtid" class="form-check-label">Bank/Wire Transfer</span>
+                            <span for="wtid" class="form-check-label">Generic Voucher</span>
                           </label>
                         </div>
                       </div>

@@ -144,7 +144,7 @@
                                     </td>
                                     <td class="ps-3">
                                       <input class="cb-custom me-1" type="radio" id="wtid" name="mop" value="wt" {{ $pr->mop == 'wt' ? 'checked' : '' }} required>
-                                      <label for="wtid">Bank/Wire Transfer</label>
+                                      <label for="wtid">Generic Voucher</label>
                                     </td>
                                   </tr>
                                   <tr>
