@@ -1,0 +1,170 @@
+<div class="card">
+  <div class="table-responsive">
+    <table class="table card-table table-vcenter text-nowrap datatable">
+      <thead>
+        <tr>
+          <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
+          <th class="dtheader">@sortablelink('code', 'DVCASH ID')</th>
+          <th class="dtheader">@sortablelink('status', 'Status')</th>
+          <th class="dtheader">Payee</th>
+          <th class="dtheader text-end">@sortablelink('currency')</th>
+          <th class="dtheader text-end">@sortablelink('total_amt', 'Total Amt')</th>
+          <th class="dtheader">@sortablelink('receiver', 'Receiver')</th>
+          <th class="dtheader">PRFID</th>
+          <th class="dtheader">@sortablelink('created_at', 'Created At')</th>
+          <th class="dtheader">Created By</th>
+          <th class="dtheader text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="entitybody">
+        @forelse ($vouchers as $item)
+        <tr>
+          <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $item->id }}">
+          </td>
+          <td class="text-primary">
+            @if($item->deleted_at)
+            {{ $item->code }}
+            @else
+            <a href="{{ route('portal.vouchers.show', encrypt($item->code)) }}">{{ $item->code }}</a>
+            @endif
+          </td>
+          <td>
+            @switch($item->status)
+              @case('draft')
+                <span class="badge badge-outline text-muted text-capitalize fw-normal fs-6">Draft</span>
+                @break
+              @case('submitted')
+                <span class="badge badge-outline text-yellow text-capitalize fw-normal fs-6">For Approval</span>
+                @break
+              @case('uploaded')
+                <span class="badge badge-outline text-lime text-capitalize fw-normal fs-6">Approved</span>
+                @break
+              @case('approved')
+                <span class="badge badge-outline text-teal text-capitalize fw-normal fs-6">Closed</span>
+                @break
+              @default
+                <span class="badge badge-outline text-info text-capitalize fw-normal fs-6">None</span>
+            @endswitch
+          </td>
+          <td>
+            {{ ucwords($item->payee?->entry) }}
+          </td>
+          <td style="max-width: 50px;" class="text-end">
+            {{ $item->moneyable?->iso_code ?? 'PHP' }}
+          </td>
+          <td class="text-end">
+            {{ accting_format($item->total_amt) }}
+          </td>
+          <td>
+            {{ ucwords($item->receiver) }}
+          </td>
+          <td>
+            @if($item->payment_request_id)
+            <strong>
+              <a href="{{ route('portal.payment-requests.show', encrypt($item->paymentRequest->code)) }}">{{ $item->paymentRequest->code }}</a>
+            </strong>
+            @else
+            -
+            @endif
+          </td>
+          <td>{{ date('M j, Y h:i A', strtotime($item->created_at)) }}</td>
+          <td>
+            {{ $item->creator?->full_name }}
+          </td>
+          <td class="text-end">
+            @if(!$item->deleted_at)
+              <span class="text-nowrap">
+                @if($item->status == 'draft')
+                  @can('update cash-vouchers')
+                  <a class="text-decoration-none cursor-pointer" href="{{ route('portal.vouchers.edit', [
+                      'cash_voucher'=>encrypt($item->code),
+                      'prid'=> $item->payment_request_id ? encrypt($item->paymentRequest->code) : null
+                    ]) }}" class="me-1">
+                    <i class="ti ti-edit"></i>
+                  </a>
+                  @endcan
+                  @cannot('update cash-vouchers')
+                  <a style="cursor:not-allowed;" class="me-1 disabled-tbl-action cursor-not-allowed cursor-not-allowed">
+                    <i class="ti ti-edit"></i>
+                  </a>
+                  @endcannot
+                @else
+                  <a class="me-1 disabled-tbl-action cursor-not-allowed">
+                    <i class="ti ti-edit"></i>
+                  </a>
+                @endif
+                @can('delete cash-vouchers')
+                <a class="text-hover text-decoration-none cursor-pointer" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.vouchers.destroy', $item->id) }}"><i class="ti ti-trash"></i>
+                </a>
+                @endcan
+                @cannot('delete cash-vouchers')
+                <a class="disabled-tbl-action cursor-not-allowed"><i class="ti ti-trash"></i>
+                </a>
+                @endcannot
+              </span>
+              @can('view cash-vouchers')
+              <a class="px-0 py-2 text-decoration-none cursor-pointer" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
+                <i class="ti ti-dots-vertical"></i>
+              </a>
+              <ul class="dropdown-menu dropdown-menu-end">
+                <li>
+                  <a class="dropdown-item text-decoration-none" href=" {{ route('portal.vouchers.show', encrypt($item->code)) }}">
+                    <i class="ti ti-eye me-1"></i>View Details
+                  </a>
+                </li>
+                <li>
+                  @include('_partials.copy-row')
+                </li>
+              </ul>
+              @endcan
+              @cannot('view cash-vouchers')
+                <a class="px-0 py-2 disabled-tbl-action cursor-not-allowed">
+                  <i class="ti ti-dots-vertical"></i>
+                </a>
+              @endcannot
+            @else
+              <span class="text-nowrap">
+                @can('restore cash-vouchers')
+                  <a class="me-1 restore-record text-decoration-none cursor-pointer"
+                    data-url="{{ route('portal.vouchers.restore', $item->id) }}"
+                    data-bs-toggle="modal" data-bs-target="#entity-restore"
+                    data-bs-toggle="tooltip" data-bs-placement="top" title="Restore Record">
+                    <i class="ti ti-repeat"></i>
+                  </a>
+                @endcan
+                @cannot('restore cash-vouchers')
+                  <a class="me-1 restore-record disabled-tbl-action cursor-not-allowed">
+                    <i class="ti ti-repeat"></i>
+                  </a>
+                @endcannot
+                @can('permanent-delete cash-vouchers')
+                  <a class="me-1 delete-record text-hover text-decoration-none cursor-pointer"
+                    data-url="{{ route('portal.vouchers.forceDelete', $item->id) }}"
+                    data-bs-toggle="modal" data-bs-target="#entity-delete"
+                    data-bs-toggle="tooltip" data-bs-placement="top" title="Permanent Delete">
+                    <i class="ti ti-trash"></i>
+                  </a>
+                @endcan
+                @cannot('permanent-delete cash-vouchers')
+                  <a class="me-1 delete-record disabled-tbl-action cursor-not-allowed">
+                    <i class="ti ti-trash"></i>
+                  </a>
+                @endcannot
+              </span>
+            @endif
+          </td>
+        </tr>
+        @empty
+        <tr>
+          <td colspan="11" class="text-center">
+            @include('_partials.empty-with-add')
+          </td>
+        </tr>
+        @endforelse
+      </tbody>
+    </table>
+    </div>
+    <div class="px-3">
+      {!! $vouchers->render() !!}
+    </div>
+</div>

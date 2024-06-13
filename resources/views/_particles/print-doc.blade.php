@@ -27,27 +27,26 @@
 @push('scripts')
 @if(isset($tgi))
 <script>
-  document.getElementById('btn-toggle-images').addEventListener('click', function () {
-      var items = document.querySelectorAll('.item');
+  $('#btn-toggle-images').on('click', function () {
+    console.log('1');
+    $('.item').each(function () {
+        var imageLink = $(this).find('.imageLink');
+        var image = $(this).find('.image');
 
-      if (items) {
-          items.forEach(function(item) {
-              var imageLink = item.querySelector('.imageLink');
-              var image = item.querySelector('.image');
-
-              if (imageLink && image) {
-                  if (image.style.display === 'none') {
-                      image.style.display = 'inline';
-                      imageLink.style.display = 'none';
-                      document.getElementById('button-text').innerHTML = '<i class="ti ti-eye-off icon"></i> Hide Images';
-                  } else {
-                      image.style.display = 'none';
-                      imageLink.style.display = 'inline';
-                      document.getElementById('button-text').innerHTML = '<i class="ti ti-eye icon"></i> Show Images';
-                  }
-              }
-          });
-      }
+        if (image.length && imageLink.length) {
+            if (image.css('display') === 'none') {
+                image.css('display', 'inline');
+                imageLink.css('display', 'none');
+                $('#button-text').html('<i class="ti ti-eye-off icon"></i> Hide Images');
+                console.log('to hide' + imageLink);
+            } else {
+                image.css('display', 'none');
+                imageLink.css('display', 'inline');
+                $('#button-text').html('<i class="ti ti-eye icon"></i> Show Images');
+                console.log('to show ' + imageLink);
+            }
+        }
+    });
   });
 </script>
 @endif

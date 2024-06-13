@@ -99,6 +99,7 @@ class PaymentRequest extends Model
         if ($this->cashVoucher ||
             $this->checkVoucher ||
             $this->pettyCashVoucher ||
+            $this->genericVoucher ||
             $this->hasWtFile()) {
             $voucherFlag = true;
         }
@@ -112,6 +113,7 @@ class PaymentRequest extends Model
             $this->checkVoucher?->status === 'approved' ||
             $this->pettyCashVoucher?->status === 'approved' ||
             $this->telexVoucher?->status === 'approved' ||
+            $this->genericVoucher?->status === 'approved' ||
             $this->hasWtFile();
     }
 
@@ -230,6 +232,11 @@ class PaymentRequest extends Model
         return $this->hasOne(PettyCashVoucher::class);
     }
 
+    public function genericVoucher()
+    {
+        return $this->hasOne(Voucher::class);
+    }
+
     public function telexVoucher()
     {
         return $this->hasOne(TelexVoucher::class);
@@ -321,6 +328,7 @@ class PaymentRequest extends Model
                 'pettyCashVoucher',
                 'projectCashAdvance',
                 'telexVoucher',
+                'genericVoucher',
                 // Add other child models here
             ];
 

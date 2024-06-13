@@ -123,7 +123,7 @@
                 <span class="text-capitalize">Telex Voucher</span>
                 @break
               @case('wt')
-                <span class="text-capitalize">Wire Transfer</span>
+                <span class="text-capitalize">Generic Voucher</span>
                 @break
               @default
                 <span class="text-capitalize">None</span>

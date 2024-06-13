@@ -339,6 +339,7 @@ class PaymentRequestController extends Controller
                     ->typeWide($this->kbModulePlural)->get()->sortBy('level');
             }
             $statuses = listStatuses('prf', $pr);
+            $currentStatus = $pr->currentStatus();
 
             //Preparing statuses for step progress display
             $steps = [];
@@ -388,6 +389,7 @@ class PaymentRequestController extends Controller
                 'organization',
                 'signatories',
                 'pr',
+                'currentStatus',
                 'cipher',
                 'statuses',
                 'activities',

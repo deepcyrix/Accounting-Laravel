@@ -1,0 +1,72 @@
+<?php
+
+namespace App\Http\Requests\Vouchers;
+
+use Illuminate\Foundation\Http\FormRequest;
+
+class VoucherStoreRequest extends FormRequest
+{
+    /**
+     * Determine if the user is authorized to make this request.
+     *
+     * @return bool
+     */
+    public function authorize()
+    {
+        return true;
+    }
+
+    /**
+     * Get the validation rules that apply to the request.
+     *
+     * @return array<string, mixed>
+     */
+    public function rules()
+    {
+        $rules = [
+            'prid' => 'nullable|exists:payment_requests,id',
+            'request_date' => 'required|date',
+            'vendor_id' => 'required|exists:vendors,id',
+            'status' => 'required|in:draft,submitted,reviewed,approved',
+            'address' => 'nullable|max:255|string',
+            'total_amt' => 'required|regex:/^\d+(\.\d{1,2})?$/|max:999999999999999.99',
+            'receiver' => 'required|max:255|string',
+            'tax_code_id' => 'nullable|exists:tax_codes,id',
+
+            'cv_item_group' => 'required|array|min:1',
+            'cv_item_group.*.particular_item' => 'required|string',
+            'cv_item_group.*.particular_amt' => 'required|regex:/^\d+(\.\d{1,2})?$/|max:999999999999999.99',
+        ];
+        $rules = array_merge($rules, getSignatoryRules());
+
+        return $rules;
+    }
+
+    public function messages()
+    {
+        $messages = [
+            'prid.exists' => 'Payment Request does not exists.',
+            'request_date.required' => 'Request Date is required.',
+            'request_date.date' => 'Request Date invalid format. (MM/DD/YYYY)',
+            'vendor_id.required' => 'Payee field is required.',
+            'vendor_id.exists' => 'Payee field does not exists.',
+            'address.required' => 'Address has reach maximum characters.',
+            'total_amt.required' => 'Total Amount field is required.',
+            'total_amt.regex' => 'Received payment format is not valid',
+            'total_amt.max' => 'Received payment must not exceed hundred trillion digits.',
+            'receiver.required' => 'Receiver is required.',
+            'receiver.max' => 'Receiver has reach maximum characters.',
+            'tax_code_id.exists' => 'Tax Code does not exists.',
+
+            'cv_item_group.required' => 'At least 1 breakdown item is required.',
+            'cv_item_group.min' => 'At least 1 breakdown item is required.',
+            'cv_item_group.*.particular_item.required' => 'All particular item field must be filled',
+            'cv_item_group.*.particular_amt.required' => 'All particular amount field must be filled',
+            'cv_item_group.*.particular_amt.regex' => 'Particular amount field is invalid. (use XX.XX format)',
+            'cv_item_group.*.particular_amt.max' => 'Particular amount field must not exceed hundred trillion digits.',
+        ];
+        $messages = array_merge($messages, getSignatoryMessages());
+
+        return $messages;
+    }
+}
