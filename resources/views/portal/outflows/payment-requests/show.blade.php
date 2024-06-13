@@ -689,12 +689,12 @@
             @break
         @endswitch
 
-        @if($pr->mop == 'wt' && $currentStatus->name == 'Approved' && !$pr->hasWtFile())
+        {{-- @if($pr->mop == 'wt' && $currentStatus->name == 'Approved' && !$pr->hasWtFile())
           @include('_partials.forms.file-upload', [
             'url' => route('portal.payment-requests.uploadwt', $cipher),
             'entity' => 'Bank/Wire Transfer Document'
           ])
-        @endif
+        @endif --}}
 
         @if($currentStatus->name == 'For Printing')
           @include('_partials.forms.file-upload', [
