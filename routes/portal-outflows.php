@@ -12,6 +12,7 @@ use App\Http\Controllers\Outflows\ProjectCashAdvanceController;
 use App\Http\Controllers\Outflows\ProjectLiquidationController;
 use App\Http\Controllers\Outflows\ReimbursementController;
 use App\Http\Controllers\Outflows\TelexVoucherController;
+use App\Http\Controllers\Outflows\VoucherController;
 use Illuminate\Support\Facades\Route;
 
 Route::group(['prefix'=>'portal/outflows', 'middleware'=> ['type:clientend',
@@ -127,6 +128,22 @@ Route::group(['prefix'=>'portal/outflows', 'middleware'=> ['type:clientend',
         Route::post('export','export')->name('export');
     });
     Route::resource('cash-vouchers', CashVoucherController::class);
+
+    Route::controller(VoucherController::class)->prefix('vouchers')
+    ->name('vouchers.')->group(function () {
+        Route::post('batch-delete', 'batchDelete')->name('batchDelete');
+        Route::post('{cipher}/upload', 'upload')->name('upload');
+        Route::post('{cipher}/approve', 'approve')->name('approve');
+        Route::post('{cipher}/submit', 'submit')->name('submit');
+
+        Route::get('archives', 'archives')->name('archives');
+        Route::delete('force-delete/{id}', 'forceDelete')->name('forceDelete');
+        Route::get('restore/{id}', 'restore')->name('restore');
+        Route::post('batch-force-delete', 'batchForceDelete')->name('batchForceDelete');
+        Route::post('batch-restore', 'batchRestore')->name('batchRestore');
+        Route::post('export','export')->name('export');
+    });
+    Route::resource('vouchers', VoucherController::class);
 
     Route::controller(TelexVoucherController::class)->prefix('telex-vouchers')
     ->name('telex-vouchers.')->group(function () {

@@ -1,0 +1,50 @@
+<?php
+
+namespace App\Models\Outflows;
+
+use App\Models\Money;
+use App\Models\Scopes\OrganizationTrait;
+use App\Models\Scopes\Searchable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+class VoucherItem extends Model
+{
+    use HasFactory;
+    use Searchable;
+    use SoftDeletes;
+    use OrganizationTrait;
+
+    protected $fillable = [
+        'voucher_id',
+        'name',
+        'amt',
+        'uuid',
+        'attachment',
+        'organization_id',
+    ];
+
+    protected $searchableFields = ['*'];
+
+    protected $table = 'generic_items';
+
+    public function moneyable()
+    {
+        return $this->morphOne(Money::class, 'moneyable');
+    }
+
+    public function genericVoucher()
+    {
+        return $this->belongsTo(Voucher::class);
+    }
+
+    public static function boot()
+    {
+        parent::boot();
+
+        static::created(function ($model) {
+            createMoneyable($model);
+        });
+    }
+}

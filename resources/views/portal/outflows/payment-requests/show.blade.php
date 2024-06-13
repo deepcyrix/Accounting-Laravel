@@ -348,37 +348,40 @@
               <div class="col-1"></div>
               <div class="col-10">
               @foreach($pr->paymentRequestItems as $pri)
-                @if(!is_null($pri->attachments))
+                @php
+                  $attachments = $pri->attachments;
+                @endphp
+                @if(count($attachments) > 0)
                   <h3>PRF No. {{ $pr->code }}.{{ $pri->code }}
                     <small class="no-print">
-                      <a class="me-1 repd-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-replacepd" data-uuid="{{ $pri->attachments()->first()?->uuid }}"><i class="ti ti-refresh text-danger" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Reupload"></i>
+                      <a class="me-1 repd-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-replacepd" data-uuid="{{ $attachments->first()?->uuid }}"><i class="ti ti-refresh text-danger" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Reupload"></i>
                       </a>
-                      <a class="me-1 rename-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#atmt-rename" data-url="{{ route('portal.media-files.rename', $pri->attachments()->first()?->uuid) }}" data-filename="{{ $pri->attachments()->first()?->name }}"><i class="ti ti-edit text-danger" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Rename Filename"></i>
+                      <a class="me-1 rename-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#atmt-rename" data-url="{{ route('portal.media-files.rename', $attachments->first()?->uuid) }}" data-filename="{{ $attachments->first()?->name }}"><i class="ti ti-edit text-danger" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Rename Filename"></i>
                       </a>
                     </small>
                   </h3>
                   @php
-                    $extension = pathinfo($pri->attachments()->first()->attachment, PATHINFO_EXTENSION);
+                    $extension = pathinfo($attachments->first()->attachment, PATHINFO_EXTENSION);
                     $isImage = in_array($extension, ['jpeg', 'jpg', 'png', 'gif']);
                     $isDocument = in_array($extension, ['pdf', 'doc', 'docx', 'txt']);
                   @endphp
-                  <form action="{{ route('portal.media-files.replacepd', $pri->attachments()->first()->uuid) }}" method="POST" enctype="multipart/form-data" id="replacementpd-form-{{ $pri->attachments()->first()->uuid }}" style="display:none;">
+                  <form action="{{ route('portal.media-files.replacepd', $attachments->first()->uuid) }}" method="POST" enctype="multipart/form-data" id="replacementpd-form-{{ $attachments->first()->uuid }}" style="display:none;">
                     @csrf
-                    <input type="file" name="replacementFile" accept=".docx, .pdf, .png, .jpg" id="file-inputpd-{{ $pri->attachments()->first()->uuid }}" style="display: none;" required>
+                    <input type="file" name="replacementFile" accept=".docx, .pdf, .png, .jpg" id="file-inputpd-{{ $attachments->first()->uuid }}" style="display: none;" required>
                     <input type="hidden" name="modelFolder" value="Outflows">
                     <input type="hidden" name="modelClass" value="{{ class_basename($pri) }}">
                     <input type="hidden" name="modelCode" value="{{ encrypt($pri->code) }}">
                   </form>
                   @if ($isImage)
                     <div class="item">
-                      <a href="{{ route('portal.media-files.retrieve', $pri->attachments()->first()->uuid) }}" class="imageLink">
-                        <i class="ti ti-external-link icon me-1"></i>View {{ $pri->attachments()->first()->name }}
+                      <a href="{{ route('portal.media-files.retrieve', $attachments->first()->uuid) }}" class="imageLink">
+                        <i class="ti ti-external-link icon me-1"></i>View {{ $attachments->first()->name }}
                       </a>
-                      <img class="image" src="{{ route('portal.media-files.retrieveImg', $pri->attachments()->first()->uuid) }}" style="display: none;" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="{{ $pri->attachments()->first()->name }}">
+                      <img class="image" src="{{ route('portal.media-files.retrieveImg', $attachments->first()->uuid) }}" style="display: none;" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="{{ $attachments->first()->name }}">
                   </div>
                   @elseif ($isDocument)
-                    <a href="{{ route('portal.media-files.retrieve', $pri->attachments()->first()->uuid) }}">
-                      <i class="ti ti-external-link icon me-1"></i>View {{ $pri->attachments()->first()->name }}
+                    <a href="{{ route('portal.media-files.retrieve', $attachments->first()->uuid) }}">
+                      <i class="ti ti-external-link icon me-1"></i>View {{ $attachments->first()->name }}
                     </a>
                   @endif
                   @if(!$loop->last)
@@ -478,7 +481,7 @@
       @include('_partials.info-alert')
     </div>
       <div class="col-md-6 col-lg-12">
-        @if($pr->currentStatus()->name == 'Draft')
+        @if($currentStatus->name == 'Draft')
           @include('_particles.cta-draft', [
             'edit_url' => route('portal.payment-requests.edit', $cipher),
             'submit_url' => route('portal.payment-requests.submit', $cipher),
@@ -486,7 +489,7 @@
             'entry' => $pr
           ])
         @endif
-        @if($pr->currentStatus()->name == 'Approved')
+        @if($currentStatus->name == 'Approved')
           <div class="card border-0 mb-3">
             <div class="card-body row m-1">
               <label class="form-label">For PRF Closing Requirements</label>
@@ -540,10 +543,21 @@
                     @endif
                     @break
                   @case('wt')
-                    @if($pr->hasWtFile())
+                    {{-- @if($pr->hasWtFile())
                       @include('_partials.displays.span-check', ['log' => 'Bank/Wire Transfer file exists'])
                     @else
                       @include('_partials.displays.span-x', ['log' => 'Bank/Wire Transfer file not found'])
+                    @endif
+                    @break --}}
+                    @if($pr->genericVoucher)
+                      @include('_partials.displays.span-check', ['log' => 'Related Voucher exists'])
+                      @if($pr->genericVoucher->status != 'approved')
+                        @include('_partials.displays.span-x', ['log' => 'Related Voucher is not closed'])
+                      @else
+                        @include('_partials.displays.span-check', ['log' => 'Related Voucher is closed'])
+                      @endif
+                    @else
+                      @include('_partials.displays.span-x', ['log' => 'Related Voucher does not exist'])
                     @endif
                     @break
                 @endswitch
@@ -551,7 +565,7 @@
           </div>
         @endif
 
-        @if($pr->currentStatus()->name == 'Approved' && $pr->hasApprovedVoucherFile())
+        @if($currentStatus->name == 'Approved' && $pr->hasApprovedVoucherFile())
           @include('_partials.forms.approve-entry', [
             'url' => route('portal.payment-requests.close', $cipher)
           ])
@@ -592,7 +606,7 @@
                 'voucher' => $pr->cashVoucher
               ])
             @else
-              @if($pr->currentStatus()->name == 'Approved')
+              @if($currentStatus->name == 'Approved')
                 @include('_partials.forms.voucher-create', [
                   'entity' => 'Cash Voucher',
                   'url' => route('portal.cash-vouchers.create'),
@@ -609,7 +623,7 @@
                 'voucher' => $pr->checkVoucher
               ])
             @else
-              @if($pr->currentStatus()->name == 'Approved')
+              @if($currentStatus->name == 'Approved')
                 @include('_partials.forms.voucher-create', [
                   'entity' => 'Check Voucher',
                   'url' => route('portal.check-vouchers.create'),
@@ -626,7 +640,7 @@
                 'voucher' => $pr->pettyCashVoucher
               ])
             @else
-              @if($pr->currentStatus()->name == 'Approved')
+              @if($currentStatus->name == 'Approved')
                 @include('_partials.forms.voucher-create', [
                   'entity' => 'Petty Cash Voucher',
                   'url' => route('portal.petty-cash-vouchers.create'),
@@ -643,7 +657,7 @@
                 'voucher' => $pr->telexVoucher
               ])
             @else
-              @if($pr->currentStatus()->name == 'Approved')
+              @if($currentStatus->name == 'Approved')
                 @include('_partials.forms.voucher-create', [
                   'entity' => 'Telex Voucher',
                   'url' => route('portal.telex-vouchers.create'),
@@ -653,33 +667,49 @@
             @endif
             @break
           @case('wt')
-            @if($pr->currentStatus()->name == 'WT File Uploaded' && $pr->hasWtFile())
+            {{-- @if($currentStatus->name == 'WT File Uploaded' && $pr->hasWtFile())
               @include('_partials.forms.approve-entry', ['url' => route('portal.payment-requests.close', $cipher)])
+            @endif
+            @break --}}
+            @if($pr->genericVoucher)
+              @include('_particles.related-voucher', [
+                'entity' => 'Generic Voucher',
+                'url' => route('portal.vouchers.show', encrypt($pr->genericVoucher?->code)),
+                'voucher' => $pr->genericVoucher
+              ])
+            @else
+              @if($currentStatus->name == 'Approved')
+                @include('_partials.forms.voucher-create', [
+                  'entity' => 'Generic Voucher',
+                  'url' => route('portal.vouchers.create'),
+                  'cipher' => $cipher
+                ])
+              @endif
             @endif
             @break
         @endswitch
 
-        @if($pr->mop == 'wt' && $pr->currentStatus()->name == 'Approved' && !$pr->hasWtFile())
+        @if($pr->mop == 'wt' && $currentStatus->name == 'Approved' && !$pr->hasWtFile())
           @include('_partials.forms.file-upload', [
             'url' => route('portal.payment-requests.uploadwt', $cipher),
             'entity' => 'Bank/Wire Transfer Document'
           ])
         @endif
 
-        @if($pr->currentStatus()->name == 'For Printing')
+        @if($currentStatus->name == 'For Printing')
           @include('_partials.forms.file-upload', [
             'url' => route('portal.payment-requests.upload', $cipher),
             'entity' => 'Payment Request'
           ])
         @endif
 
-        @if($pr->currentStatus()->name == 'Uploaded PDF')
+        @if($currentStatus->name == 'Uploaded PDF')
           @include('_partials.forms.approve-status', [
             'url' => route('portal.payment-requests.approve', $cipher)
           ])
         @endif
 
-        @if($pr->currentStatus()->name == 'Document Reviewed' && $pr->tax_code_id && $pr->paymentBreakdown?->ewt_status == 'pending')
+        @if($currentStatus->name == 'Document Reviewed' && $pr->tax_code_id && $pr->paymentBreakdown?->ewt_status == 'pending')
           <div class="card border-0 mb-3">
             <div class="card-body row m-1">
               <span><strong>Tax Code:</strong> {{ $pr->taxCode?->atc_entry }}</span>
@@ -699,7 +729,7 @@
           </div>
         @endif
 
-        @if($pr->currentStatus()->name == 'Closed' && auser()->type == 'deepend')
+        @if($currentStatus->name == 'Closed' && auser()->type == 'deepend')
           <div class="card border-0 mb-3">
             <div class="card-body row m-1">
               <label class="form-label">For Doc Review Requirements</label>
@@ -729,13 +759,13 @@
       </div>
     </div>
   </div>
-  @if($pr->currentStatus()->name == 'Closed')
+  @if($currentStatus->name == 'Closed')
     @include('portal.outflows.payment-requests.review')
   @endif
-  @if($pr->currentStatus()->name == 'Document Reviewed')
+  @if($currentStatus->name == 'Document Reviewed')
     @include('portal.outflows.payment-requests.review-details')
   @endif
-  @if($pr->currentStatus()->name == 'EWT File Uploaded')
+  @if($currentStatus->name == 'EWT File Uploaded')
   @endif
 </div>
 @endsection

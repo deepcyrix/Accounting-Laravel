@@ -2,10 +2,228 @@
 
 namespace App\Models\Outflows;
 
+use App\Models\MediaFile;
+use App\Models\Money;
+use App\Models\Organization;
+use App\Models\Scopes\OrganizationTrait;
+use App\Models\Scopes\Searchable;
+use App\Models\Scopes\StatusSortable;
+use App\Models\Signatory;
+use App\Models\User;
+use App\Models\Vendor;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Kyslik\ColumnSortable\Sortable;
+use stdClass;
 
 class Voucher extends Model
 {
     use HasFactory;
+    use Searchable;
+    use SoftDeletes;
+    use Sortable;
+    use StatusSortable;
+    use OrganizationTrait;
+
+    protected $fillable = [
+        'code',
+        'date',
+        'status',
+        'address',
+        'payment_request_id',
+        'organization_id',
+        'payee_id',
+        'total_amt',
+        'receiver',
+        'tax_code_id',
+        'creator_id',
+        'drafted_date',
+        'submitted_date',
+        'uploaded_date',
+        'approved_date',
+    ];
+
+    public $sortable = [
+        'code',
+        'date',
+        'status',
+        'address',
+        'payment_request_id',
+        'organization_id',
+        'payee_id',
+        'total_amt',
+        'receiver',
+        'tax_code_id',
+        'creator_id',
+        'drafted_date',
+        'submitted_date',
+        'uploaded_date',
+        'approved_date',
+        'created_at',
+    ];
+
+    protected $searchableFields = [
+        'code',
+        'status',
+        'payee.first_name',
+        'payee.middle_name',
+        'payee.last_name',
+        'total_amt',
+        'receiver',
+    ];
+
+    protected $table = 'vouchers';
+
+    protected $casts = [
+        'drafted_date' => 'datetime',
+        'submitted_date' => 'datetime',
+        'uploaded_date' => 'datetime',
+        'approved_date' => 'datetime',
+    ];
+
+    public function moneyable()
+    {
+        return $this->morphOne(Money::class, 'moneyable');
+    }
+
+    public function hasFormFile()
+    {
+        return $this->attachments()->whereType('ff')->exists();
+    }
+
+    public function getFfUuidAttribute()
+    {
+        return $this->attachments()->whereType('ff')->first()?->uuid;
+    }
+
+    public function getVoucherEntryAttribute()
+    {
+        return $this->code . '<' . $this->payee?->entry . '>: ' . monefy($this->total_amt);
+    }
+
+    public function getVoucherDetailAttribute()
+    {
+        return '<' . $this->payee?->entry . '>: ' . monefy($this->total_amt);
+    }
+
+    public function payee()
+    {
+        return $this->belongsTo(Vendor::class, 'payee_id');
+    }
+
+    public function currentStatus()
+    {
+        $value = null;
+        switch($this->status) {
+            case 'draft':
+                $value = 'Draft';
+                break;
+            case 'submitted':
+                $value = 'For Approval';
+                break;
+            case 'uploaded':
+                $value = 'Approved';
+                break;
+            case 'approved':
+                $value = 'Closed';
+                break;
+            default:
+                'None';
+        }
+        $result = new stdClass();
+        $result->name = $value;
+
+        return $result;
+    }
+
+    public function organization()
+    {
+        return $this->belongsTo(Organization::class);
+    }
+
+    public function signatories()
+    {
+        return $this->morphMany(Signatory::class, 'signatoryable');
+    }
+
+    public function creator()
+    {
+        return $this->belongsTo(User::class, 'creator_id');
+    }
+
+    public function genericItems()
+    {
+        return $this->hasMany(VoucherItem::class);
+    }
+
+    public function paymentRequest()
+    {
+        return $this->belongsTo(PaymentRequest::class);
+    }
+
+    public function attachments()
+    {
+        return $this->morphMany(MediaFile::class, 'mediable');
+    }
+
+    public function hasExistingRelatedToPaymentRequest()
+    {
+        $pr = 0;
+        if ($this->paymentRequest) {
+            $pr = $this->paymentRequest->genericVoucher()->count();
+        }
+
+        return $pr > 0 ? true : false;
+    }
+
+    public static function boot()
+    {
+        parent::boot();
+
+        static::deleting(function ($model) {
+            foreach ($model->genericItems as $entry) {
+                $entry->delete();
+            }
+
+            if ($model->paymentRequest) {
+                $paymentRequest = $model->paymentRequest;
+                $model->payment_request_id = null;
+                $model->save();
+
+                tracelog($paymentRequest, "unlinked to related generic voucher #$model->code");
+                tracelog($model, "unlinked to related Payment Request #$paymentRequest->code");
+            }
+        });
+
+        static::forceDeleted(function ($model) {
+            $model->attachments()->delete();
+
+            foreach ($model->genericItems()->withTrashed()->get() as $entry) {
+                $entry->forceDelete();
+            }
+        });
+
+        static::restoring(function ($model) {
+            foreach ($model->genericItems()->withTrashed()->get() as $entry) {
+                $entry->restore();
+            }
+        });
+
+        static::creating(function ($model) {
+            $baseCode = 'CV' . date('ymd');
+            $num = self::withTrashed()->whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
+            $code = $baseCode . str_pad($num, 6, '0', STR_PAD_LEFT);
+
+            while (self::where('code', $code)->exists()) {
+                $num++;
+                $code = $baseCode . str_pad($num, 6, '0', STR_PAD_LEFT);
+            }
+            $model->code = $code;
+        });
+
+        static::created(function ($model) {
+            createMoneyable($model);
+        });
+    }
 }
