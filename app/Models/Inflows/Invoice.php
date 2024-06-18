@@ -25,98 +25,37 @@ use Kyslik\ColumnSortable\Sortable;
 
 class Invoice extends Model
 {
-    use HasFactory;
-    use Searchable;
-    use SoftDeletes;
-    use Sortable;
-    use StatusSortable;
-    use OrganizationTrait;
+    use HasFactory, Searchable, SoftDeletes, Sortable, StatusSortable, OrganizationTrait;
 
     protected $fillable = [
-        'organization_id',
-        'customer_id',
-        'sales_order_id',
-        'code',
-        'inv_date',
-        'due_date',
-        'vatable',
-        'exvat',
-        'vat',
-        'vatz',
-        'vatx',
-        'wth',
-        'subtotal',
-        'subtotal_sales',
-        'total',
-        'ewt',
-        'partial_payment',
-        'ptd',
-        'balance',
-        'status',
-        'public_notes',
-        'private_notes',
-        'project_id',
-        'attachment',
-        'uploaded_date',
-        'uuid',
-        'category',
+        'organization_id', 'customer_id', 'sales_order_id', 'code', 'inv_date', 'due_date', 'vatable',
+        'exvat', 'vat', 'vatz', 'vatx', 'wth', 'subtotal', 'subtotal_sales', 'total', 'ewt', 
+        'partial_payment', 'ptd', 'balance', 'status', 'public_notes', 'private_notes', 'project_id',
+        'attachment', 'uploaded_date', 'uuid', 'category',
     ];
 
     protected $searchableFields = [
-        'code',
-        'total',
-        'created_at',
-        'inv_date',
-        'due_date',
-        'project.name',
-        'customer.first_name',
-        'customer.middle_name',
-        'customer.last_name',
-        'collection_status',
-        'statusFlags.name',
+        'code', 'total', 'created_at', 'inv_date', 'due_date', 'project.name', 'customer.first_name', 
+        'customer.middle_name', 'customer.last_name', 'collection_status', 'statusFlags.name',
     ];
+
     protected $sortable = [
-        'organization_id',
-        'customer_id',
-        'sales_order_id',
-        'code',
-        'inv_date',
-        'due_date',
-        'vatable',
-        'exvat',
-        'vat',
-        'vatz',
-        'vatx',
-        'wth',
-        'subtotal',
-        'subtotal_sales',
-        'total',
-        'ewt',
-        'partial_payment',
-        'ptd',
-        'balance',
-        'status',
-        'public_notes',
-        'private_notes',
-        'project_id',
-        'attachment',
-        'uploaded_date',
-        'uuid',
-        'created_at',
+        'organization_id', 'customer_id', 'sales_order_id', 'code', 'inv_date', 'due_date', 'vatable', 
+        'exvat', 'vat', 'vatz', 'vatx', 'wth', 'subtotal', 'subtotal_sales', 'total', 'ewt', 
+        'partial_payment', 'ptd', 'balance', 'status', 'public_notes', 'private_notes', 'project_id',
+        'attachment', 'uploaded_date', 'uuid', 'created_at',
     ];
 
     protected $casts = [
         'inv_date' => 'date',
-        // 'due_date' => 'date',
         'uploaded_date' => 'datetime',
     ];
 
-    // protected $observables = ['uploaded', 'submitted'];
     protected $appends = ['viewProject', 'viewCustomer'];
 
     public function getFirstDiscountAttribute()
     {
-        return $this->discounts[0] ?? null;
+        return $this->discounts->first();
     }
 
     public function getViewProjectAttribute()
@@ -131,19 +70,21 @@ class Invoice extends Model
 
     public function getExVatValueAttribute()
     {
-        $amount = $this->histories?->sum('amount');
-        $vat = $amount * (12 / 112);
-        $result = $amount - $vat;
-
-        return round($result, 2);
+        return round($this->calculateVat('exvat'), 2);
     }
 
     public function getVatValueAttribute()
     {
-        $amount = $this->histories?->sum('amount');
-        $result = $amount * (12 / 112);
+        return round($this->calculateVat('vat'), 2);
+    }
 
-        return round($result, 2);
+    private function calculateVat($type)
+    {
+        $amount = $this->histories?->sum('amount');
+        $vatRate = 12 / 112;
+        $vat = $amount * $vatRate;
+
+        return $type === 'exvat' ? $amount - $vat : $vat;
     }
 
     public function moneyable()
@@ -163,15 +104,12 @@ class Invoice extends Model
 
     public function hasEwtFile()
     {
-        return $this->attachments()
-            ->where('remarks', 'LIKE', '%Tax certificate%')->first() ? true : false;
+        return $this->attachments()->where('remarks', 'LIKE', '%Tax certificate%')->exists();
     }
 
     public function getEwtUuidAttribute()
     {
-        return $this->attachments()
-            ->where('remarks', 'LIKE', '%Tax certificate%')
-            ->first()?->uuid;
+        return $this->attachments()->where('remarks', 'LIKE', '%Tax certificate%')->first()?->uuid;
     }
 
     public function organization()
@@ -189,7 +127,7 @@ class Invoice extends Model
         return $this->belongsTo(SalesOrder::class);
     }
 
-    public function TaxCode()
+    public function taxCode()
     {
         return $this->belongsTo(TaxCode::class);
     }
@@ -209,10 +147,6 @@ class Invoice extends Model
         return $this->belongsTo(Customer::class);
     }
 
-    // public function histories()
-    // {
-    //     return $this->hasMany(CollectionHistory::class);
-    // }
     public function histories()
     {
         return $this->belongsToMany(CollectionHistory::class)->withPivot('amount');
@@ -263,7 +197,6 @@ class Invoice extends Model
         return $this->belongsTo(User::class);
     }
 
-    /**Start Custom Events here for observer*/
     protected $observables = ['received'];
 
     public function received()
@@ -271,7 +204,6 @@ class Invoice extends Model
         $this->fireModelEvent('received');
     }
 
-    /**End Custom Events here for observer*/
     public function getTableName()
     {
         return $this->category . '_' . $this->getTable();
@@ -279,18 +211,12 @@ class Invoice extends Model
 
     protected function getPolicyFor($ability)
     {
-        $category = $this->category;
-
-        switch ($category) {
-            case 'sales':
-                return SalesInvoicePolicy::class;
-            case 'service':
-                return ServiceInvoicePolicy::class;
-            case 'progress-billing':
-                return ProgressBillingInvoicePolicy::class;
-            default:
-                return InvoicePolicy::class;
-        }
+        return match ($this->category) {
+            'sales' => SalesInvoicePolicy::class,
+            'service' => ServiceInvoicePolicy::class,
+            'progress-billing' => ProgressBillingInvoicePolicy::class,
+            // default => InvoicePolicy::class,
+        };
     }
 
     public static function boot()
@@ -298,67 +224,91 @@ class Invoice extends Model
         parent::boot();
 
         static::creating(function ($model) {
-            $categoryMap = [
-                'sales' => 'SLI',
-                'service' => 'SVI',
-                'progress-billing' => 'PBI',
-            ];
-
-            $baseCode = $categoryMap[$model->category] . date('ymd');
-            $num = self::withTrashed()->whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
-            $code = $baseCode . str_pad($num, 6, '0', STR_PAD_LEFT);
-
-            while (self::where('code', $code)->exists()) {
-                $num++;
-                $code = $baseCode . str_pad($num, 6, '0', STR_PAD_LEFT);
-            }
-            $model->code = $code;
+            $model->generateCode();
         });
 
         static::created(function ($model) {
             createMoneyable($model);
         });
 
-        //observer for model after soft deleting will also delete the child related data
         static::deleting(function ($model) {
-            foreach ($model->invoiceItems as $entry) {
-                $entry->delete();
-            }
-
-            //Invoice will unrelated to Sales Order
-            if ($model->sales_order_id != null) {
-                $order = $model->salesOrder;
-                $status = new StatusFlag([
-                    'name' => 'Approved by client',
-                    'remarks' => 'Sales Order has been marked approved by client',
-                ]);
-                $order->statusFlags()->save($status);
-                $model->sales_order_id = null;
-                $model->save();
-                tracelog($model, "unlinked to related order #$order->code");
-                tracelog($order, "unlinked to related invoice #$model->code");
-            }
+            $model->handleDeleting();
         });
-        static::forceDeleting(function ($model) {
-            $model->attachments()->delete();
 
-            foreach ($model->invoiceItems()->withTrashed()->get() as $entry) {
-                $entry->forceDelete();
-            }
-
-            foreach ($model->signatories as $entry) {
-                $entry->forceDelete();
-            }
-
-            foreach ($model->statusFlags as $entry) {
-                $entry->delete();
-            }
+        static::forceDeleted(function ($model) {
+            $model->handleForceDeleting();
         });
-        //observer for model after restoring will also restore the child related data
+
         static::restoring(function ($model) {
-            foreach ($model->invoiceItems()->withTrashed()->get() as $entry) {
-                $entry->restore();
-            }
+            $model->handleRestoring();
         });
+    }
+
+    private function generateCode()
+    {
+        $categoryMap = [
+            'sales' => 'SLI',
+            'service' => 'SVI',
+            'progress-billing' => 'PBI',
+        ];
+
+        $baseCode = $categoryMap[$this->category] . date('ymd');
+        $num = self::withTrashed()->whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
+        $this->code = $this->generateUniqueCode($baseCode, $num);
+    }
+
+    private function generateUniqueCode($baseCode, $num)
+    {
+        do {
+            $code = $baseCode . str_pad($num, 6, '0', STR_PAD_LEFT);
+            $num++;
+        } while (self::where('code', $code)->exists());
+
+        return $code;
+    }
+
+    private function handleDeleting()
+    {
+        foreach ($this->invoiceItems as $entry) {
+            $entry->delete();
+        }
+
+        if ($this->sales_order_id !== null) {
+            $order = $this->salesOrder;
+            $status = new StatusFlag([
+                'name' => 'Approved by client',
+                'remarks' => 'Sales Order has been marked approved by client',
+            ]);
+            $order->statusFlags()->save($status);
+            $this->sales_order_id = null;
+            $this->save();
+
+            tracelog($this, "unlinked to related order #$order->code");
+            tracelog($order, "unlinked to related invoice #$this->code");
+        }
+    }
+
+    private function handleForceDeleting()
+    {
+        $this->attachments()->delete();
+
+        foreach ($this->invoiceItems()->withTrashed()->get() as $entry) {
+            $entry->forceDelete();
+        }
+
+        foreach ($this->signatories as $entry) {
+            $entry->forceDelete();
+        }
+
+        foreach ($this->statusFlags as $entry) {
+            $entry->delete();
+        }
+    }
+
+    private function handleRestoring()
+    {
+        foreach ($this->invoiceItems()->withTrashed()->get() as $entry) {
+            $entry->restore();
+        }
     }
 }

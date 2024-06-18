@@ -21,12 +21,7 @@ use Kyslik\ColumnSortable\Sortable;
 
 class SalesOrder extends Model
 {
-    use HasFactory;
-    use Searchable;
-    use SoftDeletes;
-    use Sortable;
-    use StatusSortable;
-    use OrganizationTrait;
+    use HasFactory, Searchable, SoftDeletes, Sortable, StatusSortable, OrganizationTrait;
 
     protected $connection = 'mysql';
 
@@ -53,6 +48,7 @@ class SalesOrder extends Model
         'amount',
         'date',
     ];
+
     protected $sortable = [
         'organization_id',
         'code',
@@ -96,7 +92,7 @@ class SalesOrder extends Model
         return $this->hasOne(Invoice::class)->latest();
     }
 
-    public function statusFlags() : MorphMany
+    public function statusFlags(): MorphMany
     {
         return $this->morphMany(StatusFlag::class, 'flaggable');
     }
@@ -148,98 +144,104 @@ class SalesOrder extends Model
 
     public function getTableName()
     {
-        if ($this->category == 'service') {
-            return 'job_orders';
-        }
-
-        return $this->getTable();
+        return $this->category == 'service' ? 'job_orders' : $this->getTable();
     }
-
-    /**Start Custom Events here */
-    // public function drafted()
-    // {
-    //     $this->fireModelEvent('drafted');
-    // }
-
-    // public function uploaded()
-    // {
-    //     $this->fill([
-    //         'inflow_status_id' => 2,
-    //         'uploaded_date' => date('Y-m-d H:i:s'),
-    //     ]);
-    //     $this->saveQuietly(); // Prevents model from events such as udpated or created
-    //     $this->fireModelEvent('uploaded');
-    // }
 
     public function submitted()
     {
         $this->fireModelEvent('submitted');
     }
-    /**End Custom Events here */
 
-    public static function boot()
+    protected static function boot()
     {
         parent::boot();
 
         static::creating(function ($model) {
-            $categoryMap = [
-                'sales' => 'SO',
-                'service' => 'JO',
-            ];
-
-            $baseCode = $categoryMap[$model->category] . date('ymd');
-            $num = self::withTrashed()->whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
-            $code = $baseCode . str_pad($num, 6, '0', STR_PAD_LEFT);
-
-            while (self::where('code', $code)->exists()) {
-                $num++;
-                $code = $baseCode . str_pad($num, 6, '0', STR_PAD_LEFT);
-            }
-            $model->code = $code;
+            $model->generateCode();
         });
 
         static::created(function ($model) {
             createMoneyable($model);
         });
 
-        //observer for model after soft deleting will also delete the child related data
         static::deleting(function ($model) {
-            foreach ($model->salesOrderItems as $entry) {
-                $entry->delete();
-            }
-
-            if ($model->invoice) {
-                $status = new StatusFlag([
-                    'name' => 'Approved by client',
-                    'remarks' => 'Sales Order has been marked approved by client',
-                ]);
-                $model->statusFlags()->save($status);
-                $invoice = $model->invoice;
-                $invoice->sales_order_id = null;
-                $invoice->save();
-                tracelog($model, "unlinked to related invoice #$invoice->code");
-                tracelog($invoice, "unlinked to related order #$model->code");
-            }
+            $model->handleDeleting();
         });
+
         static::forceDeleted(function ($model) {
-            $model->attachments()->delete();
-            foreach ($model->salesOrderItems()->withTrashed()->get() as $entry) {
-                $entry->forceDelete();
-            }
-
-            foreach ($model->signatories as $entry) {
-                $entry->forceDelete();
-            }
-
-            foreach ($model->statusFlags as $entry) {
-                $entry->delete();
-            }
+            $model->handleForceDeleting();
         });
-        //observer for model after restoring will also restore the child related data
+
         static::restoring(function ($model) {
-            foreach ($model->salesOrderItems()->withTrashed()->get() as $entry) {
-                $entry->restore();
-            }
+            $model->handleRestoring();
         });
+    }
+
+    private function generateCode()
+    {
+        $categoryMap = [
+            'sales' => 'SO',
+            'service' => 'JO',
+        ];
+
+        $baseCode = $categoryMap[$this->category] . date('ymd');
+        $num = self::withTrashed()->whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
+        $this->code = $this->generateUniqueCode($baseCode, $num);
+    }
+
+    private function generateUniqueCode($baseCode, $num)
+    {
+        do {
+            $code = $baseCode . str_pad($num, 6, '0', STR_PAD_LEFT);
+            $num++;
+        } while (self::where('code', $code)->exists());
+
+        return $code;
+    }
+
+    private function handleDeleting()
+    {
+        foreach ($this->salesOrderItems as $entry) {
+            $entry->delete();
+        }
+
+        if ($this->invoice) {
+            $status = new StatusFlag([
+                'name' => 'Approved by client',
+                'remarks' => 'Sales Order has been marked approved by client',
+            ]);
+            $this->statusFlags()->save($status);
+
+            $invoice = $this->invoice;
+            $invoice->sales_order_id = null;
+            $invoice->save();
+
+            tracelog($this, "unlinked to related invoice #$invoice->code");
+            tracelog($invoice, "unlinked to related order #$this->code");
+        }
+    }
+
+    private function handleForceDeleting()
+    {
+        $this->attachments()->delete();
+
+        foreach ($this->salesOrderItems()->withTrashed()->get() as $entry) {
+            $entry->forceDelete();
+        }
+
+        foreach ($this->signatories as $entry) {
+            $entry->forceDelete();
+        }
+
+        foreach ($this->statusFlags as $entry) {
+            $entry->delete();
+        }
+    }
+
+    private function handleRestoring()
+    {
+        foreach ($this->salesOrderItems()->withTrashed()->get() as $entry) {
+            $entry->restore();
+        }
     }
 }
