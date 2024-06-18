@@ -226,7 +226,7 @@ class CustomerImport implements
             'Last Name' => 'nullable|required_without:Company|required_with:First Name, Middle Name|string|max:50',
             'Email' => 'nullable|email',
             'TIN' => 'nullable|regex:/^[\-0-9]+$/|min:9|max:12',
-            'Contact Num' => 'nullable|regex:/^[\+\-]?\d{10,}$/|min:10',
+            'Contact Num' => 'nullable|regex:/^09\d{2}[\s-]?\d{3}[\s-]?\d{4}$/|min:10',
             'Address ID' => [
                 'nullable',
                 // 'exists:mysql.addresses,id'
