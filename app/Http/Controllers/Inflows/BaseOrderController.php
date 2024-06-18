@@ -27,7 +27,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
-use Rap2hpoutre\FastExcel\FastExcel;
 
 class BaseOrderController extends Controller
 {
@@ -441,120 +440,6 @@ class BaseOrderController extends Controller
             $this->getReturnPath('archives', 1),
             compact('breadcrumbs', 'orders')
         );
-    }
-
-    public function import(Request $request)
-    {
-        $request->validate([
-            'importfile' => 'required|file|mimes:xlsx',
-        ]);
-
-        if ($request->hasFile('importfile')) {
-            $file = $request->file('importfile');
-            $filePath = $file->path();
-            $headers = (new FastExcel)->sheet(1)->import($filePath)->first();
-            $requiredHeaders = [
-                'SOID', 'Organization', 'Status', 'Customer', 'Amount', 'Date',
-                'Item ID', 'Item', 'Description', 'Quantity', 'Unit Cost',
-                'SubTotal', 'Creator',
-            ];
-
-            $missingHeaders = array_diff($requiredHeaders, array_keys($headers));
-
-            if (count($missingHeaders) > 0) {
-                return redirect()->back()
-                    ->withDanger('Invalid file format. Missing headers: '
-                    . implode(', ', $missingHeaders));
-            }
-
-            $order = (new FastExcel())->sheet(1)->import($file, function ($line) {
-                $order = $this->moduleClass::where('code', '=', $line['SOID'])->first();
-                $organization = Organization::where('name', 'LIKE', "%{$line['Organization']}%")->first();
-                $project = Project::where('name', 'LIKE', "%{$line['Project']}%")->first();
-                $customer = Customer::where(function ($query) use ($line) {
-                    $query->where('company_name', 'LIKE', "%{$line['Customer']}%")
-                        ->orWhere(function ($subquery) use ($line) {
-                            $names = explode(' ', $line['Customer']);
-                            $firstName = $names[0];
-                            $lastName = count($names) > 1 ? $names[count($names) - 1] : null;
-                            $subquery->where('first_name', 'LIKE', "%{$firstName}%");
-
-                            if ($lastName) {
-                                $subquery->orWhere('last_name', 'LIKE', "%{$lastName}%");
-                            }
-                        });
-                })->first();
-                if ($order) {
-                    $order->code = $line['SOID'];
-                    $order->organization_id = $organization->id;
-                    $order->creator_id = auser()->id;
-                    $order->date = $line['Date'];
-                    $order->amount = $line['Amount'];
-                    $order->customer_id = $customer->id;
-                    $order->project_id = $project->id;
-                    $order->save();
-                } else {
-                    $order = new SalesOrder(
-                        [
-                            'code' => $line['SOID'] ?? '',
-                            'date' => $line['Date'],
-                            'amount' => $line['Amount'],
-                            'customer_id' => $customer->id,
-                            'project_id' => $project->id,
-                            'creator_id' => auser()->id,
-                            'organization_id' => $organization->id ?? '',
-                        ]
-                    );
-                    $order->saveQuietly();
-                }
-                if ($line['Item ID'] != null) {
-                    $item = SalesOrderItem::find($line['Item ID']);
-                    if ($item) {
-                        $item->sales_order_id = $order->id;
-                        $item->item = $line['Item'];
-                        $item->description = $line['Description'];
-                        $item->qty = $line['Quantity'];
-                        $item->unit_cost = $line['Unit Cost'];
-                        $item->amount = $line['Subtotal'];
-                        $item->save();
-                    } else {
-                        $item = SalesOrderItem::create(
-                            [
-                                'sales_order_id' => $order->id,
-                                'item' => $line['Item'],
-                                'description' => $line['Description'],
-                                'qty' => $line['Quantity'],
-                                'unit_cost' => $line['Unit Cost'],
-                                'amount' => $line['Subtotal'],
-                            ]
-                        );
-                    }
-                }
-                if ($line['Breakdown'] != null && $line['Breakdown Quantity' != null]) {
-                    $bri = OrderItemBreakdown::where('description', 'LIKE', "%{$line['Breakdown']}%")
-                                ->where('qty', 'LIKE', "%{$line['Breakdown Quantity']}%")
-                                ->first();
-                    if ($bri) {
-                        $bri->sales_order_item_id = $item->id;
-                        $bri->description = $line['Breakdown'];
-                        $bri->qty = $line['Breakdown Quantity'];
-                        $bri->save();
-                    } else {
-                        $bri = new OrderItemBreakdown();
-                        $bri->sales_order_item_id = $item->id;
-                        $bri->description = $line['Breakdown'];
-                        $bri->qty = $line['Breakdown Quantity'];
-                        $bri->save();
-                    }
-                }
-
-                return $order;
-            });
-        }
-
-        return redirect()
-            ->route($this->getReturnPath('index'))
-            ->withSuccess("$this->ucModuleSingle data has been imported! Existing entries were updated!");
     }
 
     protected function storeOrder($order, $request)

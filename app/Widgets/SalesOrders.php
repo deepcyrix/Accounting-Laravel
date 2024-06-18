@@ -119,7 +119,7 @@ class SalesOrders extends AbstractBaseWidget
                             ->whereColumn('flaggable_id', $this->model->getTable() . '.' . $this->model->getKeyName())
                             ->where('status_flags.flaggable_type', $this->model->getMorphClass());
                     });
-            })->get();
+            });
 
         return $salesOrders->sum('amount');
     }
