@@ -23,7 +23,7 @@ it('ensures all routes are accessible without errors', function () {
         }
 
         foreach ($methods as $method) { 
-            if (!in_array($method, ['GET'])) { //, 'POST', 'PUT', 'PATCH', 'DELETE'
+            if (!in_array($method, ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'])) {
                 continue;
             }
 
@@ -46,8 +46,8 @@ it('ensures all routes are accessible without errors', function () {
 
             } catch (Throwable $e) {
                 // If you want to handle certain exceptions gracefully, do so here
-                dump("Route '$method $uri' failed: " . $e->getMessage());
-                // $this->fail("Route '$method $uri' failed: " . $e->getMessage());
+                // dump("Route '$method $uri' failed: " . $e->getMessage());
+                $this->fail("Route '$method $uri' failed: " . $e->getMessage());
             }
         }
     }
