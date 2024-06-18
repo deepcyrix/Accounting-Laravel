@@ -57,7 +57,7 @@ class NotifyInDueDateCommand extends Command
 
         $targetDate = ($days == 0)
             ? $today->copy()
-            : $today->copy()->addDays($days);
+            : $today->copy()->addDays((int)$days);
 
         $models = [
             //Model => date column, [status column or statusFlags => array of name of the status]

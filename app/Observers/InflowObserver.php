@@ -16,11 +16,7 @@ class InflowObserver
      */
     public function created(Model $model)
     {
-        if ($model->status == 'draft') {
-            $log = 'drafted';
-        } else {
-            $log = 'submitted';
-        }
+        $log = 'created';
         tracelog($model, $log);
     }
 

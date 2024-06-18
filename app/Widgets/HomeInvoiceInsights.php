@@ -5,7 +5,7 @@ namespace App\Widgets;
 use App\Models\Inflows\Invoice;
 use Arrilot\Widgets\AbstractWidget;
 use Carbon\Carbon;
-use DB;
+use Illuminate\Support\Facades\DB;
 
 class HomeInvoiceInsights extends AbstractWidget
 {
@@ -28,6 +28,7 @@ class HomeInvoiceInsights extends AbstractWidget
         $sixtyDaysAgo = Carbon::today()->subDays(60)->toDateString();
         $ninetyDaysAgo = Carbon::today()->subDays(90)->toDateString();
 
+        /** @var \Illuminate\Database\Eloquent\Collection|\App\Models\Inflows\Invoice['gross_amount'] $invoiceData */
         $invoiceData = Invoice::organizationWide()
             ->select(
                 DB::raw('COUNT(*) as invoiceCount'),
