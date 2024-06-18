@@ -4,7 +4,7 @@
     <div class="ms-auto lh-1">
       <a href="#" class="fs-5"
       wire:click.prevent="markAllAsRead">
-        {{ $unread_notifications->empty() ?  'Mark all as read' : ''}}
+        {{ $unread_notifications > 0 ?  'Mark all as read' : ''}}
       </a>
     </div>
   </div>

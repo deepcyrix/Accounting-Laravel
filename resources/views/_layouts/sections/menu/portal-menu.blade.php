@@ -31,7 +31,7 @@
           'unread_notifications' => auser()->notificationsOver()
             ->organizationWide()
             ->where('read_at', null)
-            ->get()
+            ->count()
         ])
       </div>
       <div class="nav-item dropdown">
