@@ -13,13 +13,18 @@ trait StatusSortable
 {
     public function scopeStatusSort(Builder $query, string $status, array $listedStatus)
     {
-        // Don't query if the status is all
-        if ($status == 'all') {
+        // Don't query if the status is 'all'
+        if ($status === 'all') {
             return $query;
         }
 
-        // If the model has model
-        if (method_exists(static::class, 'statusFlags') && in_array($status, $listedStatus)) {
+        // Cache fillable attributes
+        $fillable = $this->getFillable();
+
+        // Check for statusFlags method existence
+        $hasStatusFlags = method_exists(static::class, 'statusFlags');
+
+        if ($hasStatusFlags && in_array($status, $listedStatus)) {
             return $query->whereHas('statusFlags', function ($q) use ($status) {
                 $q->where('name', $status)
                     ->where('id', function ($q) {
@@ -31,21 +36,23 @@ trait StatusSortable
             });
         }
 
-        // if the model has embedded status column and listed status is associative array
-        if (Arr::isAssoc($listedStatus) && array_key_exists($status, $listedStatus)) {
-            if (in_array('status', $this->getFillable())) {
-                return $query->where('status', $status);
-            }
+        // Check if listedStatus is associative and model has 'status' column
+        if (Arr::isAssoc($listedStatus) && array_key_exists($status, $listedStatus) &&
+            in_array('status', $fillable)) {
+            return $query->where('status', $status);
         }
 
-        // If the model has customize status
-        if (method_exists(static::class, 'setStatusColumn')) {
+        // Check for setStatusColumn method existence
+        $hasSetStatusColumn = method_exists(static::class, 'setStatusColumn');
+
+        if ($hasSetStatusColumn) {
             $column = app(static::class)->setStatusColumn();
+
             if (!is_string($column)) {
-                throw new \Exception('The \'setStatusColumn\' method must return string, type of ' . gettype($column) . ' was returned.');
+                throw new \Exception('The \'setStatusColumn\' method must return a string, type of ' . gettype($column) . ' was returned.');
             }
 
-            if (in_array($column, $this->getFillable()) && array_key_exists($status, $listedStatus)) {
+            if (in_array($column, $fillable) && array_key_exists($status, $listedStatus)) {
                 return $query->where($column, $status);
             }
         }

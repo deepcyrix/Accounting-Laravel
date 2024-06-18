@@ -2,54 +2,47 @@
 
 namespace App\Models\Scopes;
 
+use Illuminate\Database\Eloquent\Builder;
+
 trait Searchable
 {
     /**
-     * Search paginated items ordering by ID descending.
+     * Search paginated items ordering by updated_at descending.
      *
+     * @param Builder $query
      * @param string $search
-     * @param int $paginationQuantity
-     * @return \Illuminate\Database\Eloquent\Builder
+     * @param int $paginationQty
+     * @return Builder
      */
-    public function scopeSearchLatestPaginated(
-        $query,
-        string $search,
-        $paginationQuantity = 10
-    ) {
+    public function scopeSearchLatestPaginated(Builder $query, string $search, int $paginationQty = 10): Builder
+    {
         return $query
             ->search($search)
             ->orderBy('updated_at', 'desc')
-            ->paginate($paginationQuantity);
+            ->paginate($paginationQty);
     }
 
     /**
      * Adds a scope to search the table based on the
      * $searchableFields array inside the model.
      *
-     * @param $query
-     * @param $search
-     * @return \Illuminate\Database\Eloquent\Builder
+     * @param Builder $query
+     * @param string $search
+     * @return Builder
      */
-    public function scopeSearch($query, $search)
+    public function scopeSearch(Builder $query, string $search): Builder
     {
         $query->where(function ($query) use ($search) {
             foreach ($this->getSearchableFields() as $field) {
-                if ($field === 'id' || $field === 'created_at' || $field === 'updated_at' || $field === 'deleted_at') {
-                    continue; // Skip the current iteration if field has 'ambigous' for belongsToMany
+                if (in_array($field, ['id', 'created_at', 'updated_at', 'deleted_at'])) {
+                    continue; // Skip certain fields
                 }
                 if (str_contains($field, '.')) {
                     $relationArray = explode('.', $field);
-                    $query->orwhereHas($relationArray[0], function ($q) use ($relationArray, $search) {
+                    $query->orWhereHas($relationArray[0], function ($q) use ($relationArray, $search) {
                         $q->where($relationArray[1], 'like', "%{$search}%");
                     });
-                }
-                // else if(str_contains($field,',')){
-                //     $relationArray = explode(',', $field);
-                //     $query->orwhereHas($relationArray[0], function ($q) use ($relationArray, $search) {
-                //         $q->attribute($search);
-                //     })->get();
-                // }
-                else {
+                } else {
                     $query->orWhere($field, 'like', "%{$search}%");
                 }
             }
@@ -65,7 +58,7 @@ trait Searchable
      *
      * @return array
      */
-    protected function getSearchableFields()
+    protected function getSearchableFields(): array
     {
         if (isset($this->searchableFields) && count($this->searchableFields)) {
             return $this->searchableFields[0] === '*'
@@ -77,11 +70,11 @@ trait Searchable
     }
 
     /**
-     * Gets all fields from Model's table.
+     * Gets all fields from the model's table.
      *
      * @return array
      */
-    protected function getAllModelTableFields()
+    protected function getAllModelTableFields(): array
     {
         $tableName = $this->getTable();
 

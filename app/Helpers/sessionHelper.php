@@ -7,19 +7,19 @@ use Illuminate\Http\Request;
  * @param Request $request
  * @param int|string $key
  * @param \Illuminate\Database\Eloquent\Model|mixed $model
- * @param string $column_name
+ * @param string $columnName
  * @return \Illuminate\Pagination\LengthAwarePaginator|mixed
  */
-function setSessionDateRangePaginate(Request $request, $key, $model, $column_name)
+function setSessionDateRangePaginate(Request $request, $key, $model, $columnName)
 {
     $request->session()->forget([$key, 'startdate', 'enddate']);
     if ($request->daterange) {
         $ranges = explode(' - ', $request->daterange);
-        $startdate = Carbon::createFromFormat('m/d/Y', $ranges[0])->startOfDay();
-        $enddate = Carbon::createFromFormat('m/d/Y', $ranges[1])->endOfDay();
-        $request->session()->put('startdate', $startdate);
-        $request->session()->put('enddate', $enddate);
-        $model = $model->whereBetween($column_name, [$startdate, $enddate]);
+        $startDate = Carbon::createFromFormat('m/d/Y', $ranges[0])->startOfDay();
+        $endDate = Carbon::createFromFormat('m/d/Y', $ranges[1])->endOfDay();
+        $request->session()->put('startdate', $startDate);
+        $request->session()->put('enddate', $endDate);
+        $model = $model->whereBetween($columnName, [$startDate, $endDate]);
     }
 
     return $model->paginate(10)->withQueryString();
@@ -27,20 +27,20 @@ function setSessionDateRangePaginate(Request $request, $key, $model, $column_nam
 
 /**
  * @param \Illuminate\Database\Eloquent\Model|mixed $model
- * @param string $column_name
+ * @param string $column_columnNamename
  * @return \Illuminate\Database\Eloquent\Model|mixed
  */
-function dateRangeSession($model, $column_name)
+function dateRangeSession($model, $columnName)
 {
     $startdate = session('startdate');
     $enddate = session('enddate');
 
     if ($startdate && $enddate) {
-        $model = $model->whereBetween($column_name, [$startdate, $enddate]);
+        $model = $model->whereBetween($columnName, [$startdate, $enddate]);
     } else {
         $startdate = Carbon::now()->startOfMonth()->toDateString();
         $enddate = Carbon::now()->endOfMonth()->toDateString();
-        $model = $model->whereBetween($column_name, [$startdate, $enddate]);
+        $model = $model->whereBetween($columnName, [$startdate, $enddate]);
     }
 
     return $model;
