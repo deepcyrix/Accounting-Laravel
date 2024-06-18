@@ -16,8 +16,6 @@ use Infinitypaul\LaravelPasswordHistoryValidation\Traits\PasswordHistoryTrait;
 use Kyslik\ColumnSortable\Sortable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 use Laravel\Sanctum\HasApiTokens;
-use Spatie\Activitylog\LogOptions;
-use Spatie\Activitylog\Traits\LogsActivity;
 use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable implements MustVerifyEmail
@@ -96,7 +94,7 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public function isVerifiedClient()
     {
-        return $this->hasRole('Client') && $this->hasVerifiedEmail();
+        return $this->hasVerifiedEmail();
     }
 
     public function getFullNameLong()
@@ -132,11 +130,6 @@ class User extends Authenticatable implements MustVerifyEmail
     public function organization()
     {
         return $this->belongsTo(Organization::class, 'active_organization_id', 'id');
-    }
-
-    public function isAdministrator()
-    {
-        return $this->hasRole('Administrator');
     }
 
     public function timezones()
