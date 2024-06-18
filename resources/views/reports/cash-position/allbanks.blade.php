@@ -90,7 +90,7 @@
         </thead>
         <tbody>
           <tr>
-            <th data-column="bank-account">Beginning Balance</th>
+            <th data-column="bank-account" class="vertical-header-column fw-bold">Beginning Balance</th>
             @foreach ($dateRanges as $date)
               @php
                 $status = $beginBalances[$date]['status'];
@@ -103,7 +103,7 @@
             @endforeach
           </tr>
           <tr>
-            <th data-column="bank-account">Withdrawals</th>
+            <th data-column="bank-account" class="vertical-header-column fw-bold">Withdrawals</th>
             @foreach ($dateRanges as $date)
               @php
                 $status = $withdrawalBalances[$date]['status'];
@@ -116,7 +116,7 @@
             @endforeach
           </tr>
           <tr>
-            <th data-column="bank-account">Deposits</th>
+            <th data-column="bank-account" class="vertical-header-column fw-bold">Deposits</th>
             @foreach ($dateRanges as $date)
               @php
                 $status = $depositBalances[$date]['status'];
@@ -129,7 +129,7 @@
             @endforeach
           </tr>
           <tr class="tfooter">
-            <th data-column="bank-account" class="text-muted fw-bold">Ending Balance</th>
+            <th data-column="bank-account" class="vertical-header-column fw-bold">Ending Balance</th>
             @foreach ($dateRanges as $date)
               @php
                 $status = $dayBalances[$date]['status'];
