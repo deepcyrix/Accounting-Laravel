@@ -45,7 +45,7 @@
       <div class="dashboard-heading pb-3">
         <div class="d-flex justify-content-between">
           <div>
-            <h1 class="greeting mb-0">{{ greetings() }}, {{ auser()->first_name }}</h1>
+            <h1 class="greeting mb-0">{{ greetings() }}, Maxima</h1>
             <span class="date">{{ date('d F') }},</span> <span class="day">{{ date('l') }}</span>
           </div>
           <div class="time">
@@ -68,7 +68,7 @@
           @include('widgets.settings-onboarding')
           <div class="card mb-3">
             <div class="card-body py-4">
-              <h2 class="greeting mb-3">Welcome to {{ env('APP_NAME') }}, {{ auser()->first_name }}!</h2>
+              <h2 class="greeting mb-3">Welcome to {{ env('APP_NAME') }}, Maxima!</h2>
               <span class="verse">{{ quote()  }}</span>
             </div>
           </div>

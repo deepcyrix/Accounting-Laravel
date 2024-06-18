@@ -190,7 +190,8 @@ a.nav-link:hover > span.nav-link-title {
 }*/
 
 .dashboard-heading h1.greeting {
-  color: #2487c8;
+  /*color: #2487c8;*/
+  color: #2353b1;
 }
 .dashboard-heading span.date, 
 .dashboard-heading span.day {

@@ -16,36 +16,65 @@
 /* Final Logo 2 */
 #login-2-bg {
   height: 100vh;
-  background: url('/doi/images/backgrounds/maxima-login.png') no-repeat 0 0 / cover;
+  background: url('/doi/images/backgrounds/overflow-login.jpeg') no-repeat 0 0 / cover;
+  border-right: 1px solid #f3f6fa;
 }
 
-    #login-2-form {
-      height: 100vh;
-    }
-    .app-title {
-      padding: 2rem 5rem 7em 5em;
-      color: white;
-    }
-    .app-title > h1 {
-      font-size: 2.9rem;
-      text-shadow: 0px 4px 3px rgba(2,22,123,0.4),
-        0px 8px 13px rgba(2,22,123,0.1),
-        0px 18px 23px rgba(2,22,123,0.1);
-      margin-bottom: 0.7em;
-    }
-    .app-title > span {
-      padding-top: 10em;
-      color: #5cb5f1;
-    }
-    @media (max-width: 1199.98px) { 
-      .app-title > h1 {
-        font-size: 2.2rem;
-      }
-      .app-title > p {
-        font-size: 0.9rem;
-        margin-top: 0.5rem;
-      }
-    }
+#login-2-form {
+  height: 100vh;
+}
+.app-title {
+  padding: 2rem 5rem 7em 5em;
+  color: white;
+}
+.app-title > h1 {
+  font-size: 2.9rem;
+  text-shadow: 0px 4px 3px rgba(2,22,123,0.4),
+    0px 8px 13px rgba(2,22,123,0.1),
+    0px 18px 23px rgba(2,22,123,0.1);
+  margin-bottom: 0.7em;
+}
+.app-title > span {
+  padding-top: 10em;
+  color: #5cb5f1;
+}
+
+.app-title-2 {
+  padding-top: 8.5rem;
+  padding-left: 5rem;
+  color: white;
+}
+.app-title-2 h1 {
+  font-size: 1.9rem;
+  /*text-shadow: 0px 4px 3px rgba(2,22,123,0.4),
+    0px 8px 13px rgba(2,22,123,0.1),
+    0px 18px 23px rgba(2,22,123,0.1);*/
+ /* margin-bottom: 0.7em; */
+}
+div.app-desc {
+  padding-top: 1.3rem;
+  font-size: 1.2rem;
+}
+.shadow-right {
+  box-shadow: 10px 0 20px -5px rgba(0, 0, 0, 0.3);
+}
+@media (max-width: 1199.98px) { 
+  .app-title > h1 {
+    font-size: 2.2rem;
+  }
+  .app-title > p {
+    font-size: 0.9rem;
+    margin-top: 0.5rem;
+  }
+  .app-title-2 > h1 {
+    font-size: 2.2rem;
+  }
+  .app-title-2 > p {
+    font-size: 0.9rem;
+    margin-top: 0.5rem;
+  }
+}
+
 .bg-register{
   height: 100vh;
   width: 100%;
@@ -104,6 +133,9 @@
 
 @media only screen and (max-width: 1101px) {
   .app-title{
+    display: none;
+  }
+  .app-title-2 {
     display: none;
   }
 }

@@ -6,7 +6,7 @@
     </button>
     <h1 class="navbar-brand navbar-brand-autodark d-none-navbar-horizontal pe-0 pe-md-3">
       <a href="/">
-        <img src="{{ asset('doi/assets/branding/maxima.png') }}" height="30" alt="{{ env('APP_NAME') }}">
+        <img src="{{ asset('doi/assets/branding/deep-overflow.png') }}" height="30" alt="{{ env('APP_NAME') }}">
       </a>
     </h1>
     <div class="navbar-nav flex-row order-md-last">
