@@ -18,8 +18,8 @@
     <env name="BCRYPT_ROUNDS" value="4"/>
     <env name="CACHE_DRIVER" value="array"/>
     <!-- Update database configurations to use environment variables -->
-    <env name="DB_CONNECTION" value="mysql_testing"/>
-    <env name="DB_CONNECTION_2" value="mysql2_testing"/>
+    <env name="DB_CONNECTION" value="testing_maxima"/>
+    <env name="DB_CONNECTION_2" value="testing_primecc"/>
     <!-- Define environment variables for test databases -->
     <env name="DB_TEST_HOST" value="127.0.0.1"/>
     <env name="DB_TEST_PORT" value="3306"/>

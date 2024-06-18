@@ -109,7 +109,7 @@ return [
             ]) : [],
         ],
 
-        'mysql_testing' => [
+        'testing_maxima' => [
             'driver' => 'mysql',
             'host' => env('DB_TEST_HOST', '127.0.0.1'),
             'port' => env('DB_TEST_PORT', '3306'),
@@ -118,7 +118,7 @@ return [
             'password' => env('DB_TEST_PASSWORD', ''),
         ],
 
-        'mysql2_testing' => [
+        'testing_prime' => [
             'driver' => 'mysql',
             'host' => env('DB_TEST_HOST_2', '127.0.0.1'),
             'port' => env('DB_TEST_PORT_2', '3306'),
