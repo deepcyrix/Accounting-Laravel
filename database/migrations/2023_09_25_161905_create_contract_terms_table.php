@@ -14,7 +14,7 @@ return new class extends Migration {
     {
         Schema::create('contract_terms', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('project_id')->contrained('projects')
+            $table->foreignId('project_id')->constrained('projects')
                 ->onUpdate('cascade')->onDelete('cascade');
             $table->string('term')->nullable();
             $table->string('percentage');
