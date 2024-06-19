@@ -48,7 +48,7 @@
                 <div class="dropdown-menu dropdown-menu-end" style="">
                   <a class="dropdown-item me-1 update-record" data-id="{{ $address->id }}" data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>Edit
                   </a>
-                  <a class="dropdown-item" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('core.addresses.destroy', $address->id) }}"><i class="ti ti-trash"></i>Delete
+                  <a class="dropdown-item" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route(userSide().'.addresses.destroy', $address->id) }}"><i class="ti ti-trash"></i>Delete
                   </a>
                 </div>
               </div>
@@ -58,7 +58,7 @@
             <div class="row g-2 align-items-center">
               <div class="col">
                 <h4 class="card-title m-0">
-                  <form action="{{ route('core.addresses.setActive', [ 'model'=> class_basename($modelClass) ,'id'=> encrypt($modelClass->code)]) }}" method="POST">
+                  <form action="{{ route(userSide().'.addresses.setActive', [ 'model'=> class_basename($modelClass) ,'id'=> encrypt($modelClass->code)]) }}" method="POST">
                     @csrf
                     <input type="hidden" name="address_id" id="address_id" value="{{ $address->id }}">
                     @if( $address->is_active == true )
@@ -233,7 +233,7 @@
 </script>
 <script>
   $(document).on('click', '.store-record', function () {
-    var url = route('core.addresses.store');
+    var url = route('{{ userSide() }}'+'.addresses.store');
     var offcanvas = $('#offcanvas-form');
 
     $('#form-title').text('Add Address');
@@ -255,13 +255,13 @@
   $(document).on('click', '.update-record', function () {
     var mod_id = $(this).data('id');
     var offcanvas = $('#offcanvas-form');
-    var url = route('core.addresses.update', mod_id);
+    var url = route('{{ userSide() }}'+'.addresses.update', mod_id);
 
     $('#form-title').text('Edit Address');
     offcanvas.attr('action', url);
     offcanvas.find('input[name=_method]').val('PATCH');
 
-    $.get(route('core.addresses.edit', mod_id), function (data) {
+    $.get(route('{{ userSide() }}'+'.addresses.edit', mod_id), function (data) {
       offcanvas.find('#address-type').val(data.type).trigger('change');
       offcanvas.find('#line').val(data.line);
       offcanvas.find('#line2').val(data.line2);

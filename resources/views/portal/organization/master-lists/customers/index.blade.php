@@ -74,7 +74,7 @@
 
 
 @section('modals')
-@include('_partials.modals.batch-delete', ['url' => route('core.customers.batchDelete')])
+@include('_partials.modals.batch-delete', ['url' => route(userSide().'.customers.batchDelete')])
 @include('_partials.modals.delete', ['entity' => 'Customer'])
 @include('_partials.modals.export', ['url' => route('portal.master-lists.customers-xlsx')])
 @include('_partials.modals.customer-create-nullable')
@@ -89,7 +89,7 @@
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         <div class="modal-status bg-primary"></div>
         <div class="modal-body text-center py-3">
-          <h3 class="text-start mt-1">Import to Customer </h4>        
+          <h3 class="text-start mt-1">Import to Customer </h4>
           <div class="modal-body py-0 mt-3">
             <h4 class="text-start">Import Guidelines:</h4>
             <div class="d-flex guide-1 text-start mt-3">
@@ -150,7 +150,7 @@
 <script>
   // Modal related
   $(document).on('change', '#customer-type', function() {
-   
+
     const customerType = $(this).val();
     // Set 'required' property and toggle visibility based on customerType
     $('#first_name, #last_name').prop('required', customerType === 'ind');
@@ -181,8 +181,9 @@
     $('#tin-corp').toggle(customerType== 'corp')
   });
 
+
   $(document).on('click', '.store-customer', function () {
-    var url = route('core.customers.store');
+    var url = route('{{ userSide() }}' + '.customers.store');
     var modal = $('#modal-create');
     var form = $('#create-customer-form');
     form[0].reset();
@@ -206,7 +207,7 @@
 
   $(document).on('click', '.update-customerx', function () {
     var cust_id = $(this).data('id');
-    var url = route('core.customers.update',cust_id);
+    var url = route('{{ userSide() }}' + '.customers.update',cust_id);
     var form = $('#create-customer-form');
     form.find('input[name=_method]').val('PATCH');
     form[0].reset();

@@ -81,7 +81,7 @@
 
     });
     var country = $('#country');
-    $.get(route('api.world.countries'), function (data) {
+    $.get(route('countries.fetch'), function (data) {
       country
         .find('option')
         .remove()

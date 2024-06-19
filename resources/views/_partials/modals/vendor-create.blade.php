@@ -26,7 +26,7 @@ legend {
         <h5 class="modal-title">Create Payee with Address</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
-      <form id="create-vendor-form" class="needs-validation" novalidate data-ajax="true" method="POST" enctype="multipart/form-data" action="{{ route('core.vendors.ajaxStore') }}">
+      <form id="create-vendor-form" class="needs-validation" novalidate data-ajax="true" method="POST" enctype="multipart/form-data" action="{{ route(userSide(). '.vendors.ajaxStore') }}">
         @csrf
         @method('POST')
         <div class="modal-body pb-2">

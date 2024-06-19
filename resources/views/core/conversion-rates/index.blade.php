@@ -171,7 +171,7 @@
     offcanvas.attr('action', url);
     offcanvas.find('input[name=_method]').val('PATCH');
 
-    $.get(route('core.addresses.edit', mod_id), function (data) {
+    $.get(route('{{ userSide() }}'+'.addresses.edit', mod_id), function (data) {
       offcanvas.find('#line').val(data.line);
       offcanvas.find('#line2').val(data.line2);
       offcanvas.find('input[name="city"]').val(data.city);

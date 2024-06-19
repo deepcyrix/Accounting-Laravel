@@ -147,13 +147,13 @@
 @endsection
 
 @section('modals')
-@include('_partials.modals.batch-delete', ['url' => route('core.customers.batchDelete')])
+@include('_partials.modals.batch-delete', ['url' => route(userSide().'.customers.batchDelete')])
 @include('_partials.modals.delete', ['entity' => 'Customer'])
-@include('_partials.modals.export', ['url' => route('core.customers.export')])
+@include('_partials.modals.export', ['url' => route(userSide().'.customers.export')])
 
 <div class="modal modal-blur fade" id="entity-import" tabindex="-1" role="dialog" aria-hidden="true">
   <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
-    <form id="batch-approve-form" action="{{ route('core.customers.import') }}" method="POST" enctype="multipart/form-data">
+    <form id="batch-approve-form" action="{{ route('{{ userSide() }}' + '.customers.import') }}" method="POST" enctype="multipart/form-data">
     @csrf
       <div class="modal-content">
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -238,7 +238,7 @@
 
 <script>
   $(document).on('click', '.store-record', function () {
-    var url = route('core.customers.store');
+    var url = route('{{ userSide() }}' + '.customers.store');
     var offcanvas = $('#offcanvas-form');
 
     $('#form-title').text('Add Customer');
@@ -259,13 +259,13 @@
   $(document).on('click', '.update-record', function () {
     var mod_id = $(this).data('id');
     var offcanvas = $('#offcanvas-form');
-    var url = route('core.customers.update', mod_id);
+    var url = route('{{ userSide() }}' + '.customers.update', mod_id);
 
     $('#form-title').text('Edit Customer');
     offcanvas.attr('action', url);
     offcanvas.find('input[name=_method]').val('PATCH');
 
-    $.get(route('core.customers.edit', mod_id), function (data) {
+    $.get(route('{{ userSide() }}' + '.customers.edit', mod_id), function (data) {
       offcanvas.find('input[name="company_name"]').val(data.company_name);
       offcanvas.find('input[name="first_name"]').val(data.first_name);
       offcanvas.find('input[name="middle_name"]').val(data.middle_name);

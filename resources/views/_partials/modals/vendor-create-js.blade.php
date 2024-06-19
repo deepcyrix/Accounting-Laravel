@@ -281,7 +281,7 @@
   });
 
   $(document).on('click', '.store-vendor', function() {
-    var url = route('core.vendors.ajaxStore');
+    var url = route(userSide().'.vendors.ajaxStore');
     var modal = $('#modal-create');
     var form = $('#create-vendor-form');
     form[0].reset();
@@ -298,7 +298,7 @@
   });
 
   $(document).on('click', '.update-vendor', function() {
-    var url = route('core.vendors.ajaxUpdate');
+    var url = route('{{ userSide() }}' + '.vendors.ajaxUpdate');
     var vendor_id = $('#vendor-select').val();
     var form = $('#create-vendor-form');
     form[0].reset();
