@@ -68,9 +68,9 @@ class AddressController extends Controller
 
                 return redirect()
                     ->route(
-                        url()->previous() === route('core.addresses.index') ?
-                        'core.addresses.index' :
-                        'core.addresses.book',
+                        url()->previous() === route(userSide().'.addresses.index') ?
+                        userSide().'.addresses.index' :
+                        userSide().'.addresses.book',
                         ['model'=> class_basename($sentry), 'id'=> encrypt($sentry->code)]
                     )
                     ->withSuccess('Address added successfully!');
@@ -78,9 +78,9 @@ class AddressController extends Controller
                 if ($sentry) {
                     return redirect()
                         ->route(
-                            url()->previous() === route('core.addresses.index') ?
-                            'core.addresses.index' :
-                            'core.addresses.book',
+                            url()->previous() === route(userSide().'.addresses.index') ?
+                            userSide().'.addresses.index' :
+                            userSide().'.addresses.book',
                             ['model'=> class_basename($sentry), 'id'=> encrypt($sentry->code)]
                         )
                         ->withDanger('No addressable entries!');
@@ -92,9 +92,9 @@ class AddressController extends Controller
             if ($sentry) {
                 return redirect()
                 ->route(
-                    url()->previous() === route('core.addresses.index') ?
-                    'core.addresses.index' :
-                    'core.addresses.book',
+                    url()->previous() === route(userSide().'.addresses.index') ?
+                    userSide().'.addresses.index' :
+                    userSide().'.addresses.book',
                     ['model'=> class_basename($sentry), 'id'=> encrypt($sentry->code)]
                 )
                 ->withDanger('Module is not valid!');
@@ -126,9 +126,9 @@ class AddressController extends Controller
         $address->zip = $request->zip;
         $address->save();
 
-        if (url()->previous() === route('core.addresses.index')) {
+        if (url()->previous() === route(userSide().'.addresses.index')) {
             return redirect()
-                ->route('core.addresses.index')
+                ->route(userSide().'.addresses.index')
                 ->withSuccess('Address updated successfully!');
         } else {
             return redirect()
@@ -144,9 +144,9 @@ class AddressController extends Controller
 
         $address->delete();
 
-        if (url()->previous() === route('core.addresses.index')) {
+        if (url()->previous() === route(userSide().'.addresses.index')) {
             return redirect()
-                ->route('core.addresses.index')
+                ->route(userSide().'.addresses.index')
                 ->withSuccess('Address deleted successfully!');
         } else {
             return redirect()
@@ -160,7 +160,7 @@ class AddressController extends Controller
         $bulkids = explode(',', $request->bulkids);
         Address::whereIn('id', $bulkids)->delete();
 
-        return redirect()->route('core.addresses.index')
+        return redirect()->route(userSide().'.addresses.index')
             ->with('success', 'Selected entries have been deleted!');
     }
 
@@ -211,7 +211,7 @@ class AddressController extends Controller
         $address->is_active = true;
         $address->save();
 
-        return redirect()->route('core.addresses.book', ['model'=> class_basename($modelClass), 'id'=> encrypt($modelClass->code)])
+        return redirect()->route(userSide().'.addresses.book', ['model'=> class_basename($modelClass), 'id'=> encrypt($modelClass->code)])
             ->with('success', 'Address Successfully set to Default!');
     }
 }
