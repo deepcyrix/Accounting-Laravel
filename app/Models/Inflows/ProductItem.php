@@ -3,6 +3,7 @@
 namespace App\Models\Inflows;
 
 use App\Models\Money;
+use App\Models\Organization;
 use App\Models\Project;
 use App\Models\Scopes\OrganizationTrait;
 use App\Models\Scopes\Searchable;

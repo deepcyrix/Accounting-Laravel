@@ -29,7 +29,7 @@ class UserFactory extends Factory
             'suffix' => $this->faker->suffix,
             'email' => $this->faker->unique->email,
             'email_verified_at' => now(),
-            'password' => \Hash::make('password'),
+            'password' => bcrypt('password'),
             'password_changed_at' => $this->faker->dateTime,
             'remember_token' => Str::random(10),
             'avatar' => $this->faker->imageUrl(640, 480),

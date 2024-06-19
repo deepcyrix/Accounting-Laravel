@@ -43,7 +43,7 @@ class InvoiceFactory extends Factory
             else {
                 $project = Project::factory()->for($customer)->create(['organization_id' => $organization]);
             }
-            
+
             return [
                 'organization_id' => $organization,
                 'customer_id' => $customer->id,
@@ -201,7 +201,7 @@ class InvoiceFactory extends Factory
                     ]);
                     $inv->ptd += $collection->amount;
                     $inv->balance -= $collection->amount;
-    
+
                     $inv->histories()->attach($collection->id, ['amount' => $inv->total]);
                 }
             }

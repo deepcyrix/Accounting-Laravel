@@ -178,6 +178,7 @@ class BaseInvoiceController extends Controller
         $this->authorize('create', $this->getCategoryPolicy());
 
         if ($this->kbModulePlural == 'progress-billing-invoices') {
+
             $invoices = Invoice::categoryWide('progress-billing')
                 ->where('project_id', $request->project_id)->get();
             if ($invoices->count() > 0) {

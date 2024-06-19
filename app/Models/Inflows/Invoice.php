@@ -17,6 +17,7 @@ use App\Models\User;
 use App\Policies\ProgressBillingInvoicePolicy;
 use App\Policies\SalesInvoicePolicy;
 use App\Policies\ServiceInvoicePolicy;
+use Database\Factories\Inflows\InvoiceFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
@@ -29,19 +30,19 @@ class Invoice extends Model
 
     protected $fillable = [
         'organization_id', 'customer_id', 'sales_order_id', 'code', 'inv_date', 'due_date', 'vatable',
-        'exvat', 'vat', 'vatz', 'vatx', 'wth', 'subtotal', 'subtotal_sales', 'total', 'ewt', 
+        'exvat', 'vat', 'vatz', 'vatx', 'wth', 'subtotal', 'subtotal_sales', 'total', 'ewt',
         'partial_payment', 'ptd', 'balance', 'status', 'public_notes', 'private_notes', 'project_id',
         'attachment', 'uploaded_date', 'uuid', 'category',
     ];
 
     protected $searchableFields = [
-        'code', 'total', 'created_at', 'inv_date', 'due_date', 'project.name', 'customer.first_name', 
+        'code', 'total', 'created_at', 'inv_date', 'due_date', 'project.name', 'customer.first_name',
         'customer.middle_name', 'customer.last_name', 'collection_status', 'statusFlags.name',
     ];
 
     protected $sortable = [
-        'organization_id', 'customer_id', 'sales_order_id', 'code', 'inv_date', 'due_date', 'vatable', 
-        'exvat', 'vat', 'vatz', 'vatx', 'wth', 'subtotal', 'subtotal_sales', 'total', 'ewt', 
+        'organization_id', 'customer_id', 'sales_order_id', 'code', 'inv_date', 'due_date', 'vatable',
+        'exvat', 'vat', 'vatz', 'vatx', 'wth', 'subtotal', 'subtotal_sales', 'total', 'ewt',
         'partial_payment', 'ptd', 'balance', 'status', 'public_notes', 'private_notes', 'project_id',
         'attachment', 'uploaded_date', 'uuid', 'created_at',
     ];
@@ -197,6 +198,17 @@ class Invoice extends Model
         return $this->belongsTo(User::class);
     }
 
+    public static function newFactory(string $class = null)
+    {
+        if($class == null) {
+            return InvoiceFactory::new();
+        }
+
+        return $class::new();
+
+    }
+
+    /**Start Custom Events here for observer*/
     protected $observables = ['received'];
 
     public function received()
