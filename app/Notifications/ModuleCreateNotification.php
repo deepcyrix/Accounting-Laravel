@@ -11,8 +11,6 @@ class ModuleCreateNotification extends Notification
 {
     use Queueable;
 
-    private array $toNotify;
-
     /**
      * Create a new notification instance.
      *
@@ -51,7 +49,7 @@ class ModuleCreateNotification extends Notification
                 'group' => 'Funds', // Nullable
                 'namespace' => "App\Models\Funds\FundAccount", // Namespace e.g App\Models\Model
                 'side' => userside(), // first part of route e.g core,portal,deep,account
-                'method' => "show", // Method will be used
+                'method' => "index", // Method will be used
                 'parameters' => null,
                 'title' => 'New Bank Account Added',
                 'message' => 'A new bank account has been added to the system.',
@@ -68,13 +66,17 @@ class ModuleCreateNotification extends Notification
                 'group' => 'Funds', // Nullable
                 'namespace' => "App\Models\Funds\FundAccount", // Namespace e.g App\Models\Model
                 'side' => userside(), // first part of route e.g core,portal,deep,account
-                'method' => "show", // Method will be used
+                'method' => "index", // Method will be used
                 'parameters' => null,
                 'title' => 'New Fund Account Added',
                 'message' => "A new {$this->entity->category} fund account has been added to the system.",
                 'organization' => $user->active_organization_id,
                 'uuid' => $user->uuid,
             ];
+        }
+
+        else {
+            return [];
         }
     }
 }

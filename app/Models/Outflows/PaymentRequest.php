@@ -20,6 +20,13 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Kyslik\ColumnSortable\Sortable;
 
+/**
+ * @property \App\Models\Outflows\CashVoucher|null $cashVoucher
+ * @property \App\Models\Outflows\CheckVoucher|null $checkVoucher
+ * @property \App\Models\Outflows\PettyCashVoucher|null $pettyCashVoucher
+ * @property \App\Models\Outflows\TelexVoucher|null $telexVoucher
+ * @property \App\Models\Outflows\Voucher|null $genericVoucher
+ */
 class PaymentRequest extends Model
 {
     use HasFactory;

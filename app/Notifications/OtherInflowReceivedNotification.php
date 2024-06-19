@@ -22,7 +22,6 @@ class OtherInflowReceivedNotification extends Notification
     public function toArray($notifiable)
     {
         $user = auser();
-        $user_side = $this->entity->creator->type == 'deepend' ? 'deep' : 'portal';
         $amount = $this->entity->total_expected_amt;
 
         return [
