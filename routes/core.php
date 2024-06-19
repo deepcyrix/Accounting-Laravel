@@ -129,11 +129,6 @@ Route::group(['prefix'=>'core', 'middleware'=> ['type:deepend', 'auth', 'verifie
     Route::resource('/projects', ProjectController::class)->except(['create', 'show']);
     Route::post('/projects/batch-delete', [ProjectController::class, 'batchDelete'])->name('projects.batchDelete');
 
-    Route::post('/customers/import', [CustomerController::class, 'import'])->name('customers.import');
-    Route::post('/customers/export', [CustomerController::class, 'export'])->name('customers.export');
-    Route::post('/vendors/import', [VendorController::class, 'import'])->name('vendors.import');
-    Route::post('/vendors/export', [VendorController::class, 'export'])->name('vendors.export');
-
     Route::resource('/signatories', SignatoryController::class)->except(['create', 'show']);
     Route::post('/signatories/batch-delete', [SignatoryController::class, 'batchDelete'])->name('signatories.batchDelete');
 
@@ -147,30 +142,13 @@ Route::group(['prefix'=>'core', 'middleware'=> ['auth', 'verified'], 'as'=>'core
     Route::get('/media-files/{uuid}/attachment', [MediaController::class, 'retrieve'])->name('media-files.retrieve');
     Route::get('/media-files/{uuid}/attachment-img', [MediaController::class, 'retrieveImg'])->name('media-files.retrieveImg');
 
-    Route::resource('/vendors', VendorController::class)->except(['create', 'show']);
-    Route::post('/vendors/batch-delete', [VendorController::class, 'batchDelete'])->name('vendors.batchDelete');
-    Route::get('/vendors/fetch', [VendorController::class, 'fetch'])->name('vendors.fetch');
-    Route::post('/vendors/ajaxStore', [VendorController::class, 'ajaxStore'])->name('vendors.ajaxStore');
-    Route::post('/vendors/ajaxUpdate', [VendorController::class, 'ajaxUpdate'])->name('vendors.ajaxUpdate');
+    // Route::resource('/vendors', VendorController::class)->except(['create', 'show']);
 
-    Route::resource('/customers', CustomerController::class)->except(['create', 'show']);
-    Route::post('/customers/batch-delete', [CustomerController::class, 'batchDelete'])->name('customers.batchDelete');
-    Route::get('/customers/fetch', [CustomerController::class, 'fetch'])->name('customers.fetch');
-    Route::post('/customers/ajaxStore', [CustomerController::class, 'ajaxStore'])->name('customers.ajaxStore');
-    Route::post('/customers/ajaxUpdate', [CustomerController::class, 'ajaxUpdate'])->name('customers.ajaxUpdate');
+    // Route::resource('/customers', CustomerController::class)->except(['create', 'show']);
 
     Route::post('projects/ajaxStore', [ProjectController::class, 'ajaxStore'])->name('projects.ajaxStore');
     Route::post('projects/ajaxUpdate', [ProjectController::class, 'ajaxUpdate'])->name('projects.ajaxUpdate');
 
-    Route::resource('/addresses', AddressController::class)->except(['create', 'show']);
     Route::resource('/conversion-rates', ConversionRateController::class)->except(['create', 'show']);
     Route::post('/conversion-rates/batch-delete', [ConversionRateController::class, 'batchDelete'])->name('conversion-rates.batchDelete');
-
-    Route::controller(AddressController::class)->prefix('addresses')
-        ->name('addresses.')->group(function () {
-            Route::post('batch-delete', 'batchDelete')->name('batchDelete');
-            //Address book
-            Route::get('book/{model}/{id}', 'book')->name('book');
-            Route::post('book/active/{model}/{id}', 'setActive')->name('setActive');
-        });
 });

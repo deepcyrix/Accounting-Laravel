@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Core\AddressController;
 use App\Http\Controllers\Core\MediaController;
 use App\Http\Controllers\Portal\HomeController;
 use App\Http\Controllers\Portal\Organization\ApproverController;
@@ -23,6 +24,8 @@ use App\Http\Controllers\Portal\OrganizationLogController;
 use App\Http\Controllers\Portal\OrganizationRoleController;
 use App\Http\Controllers\Portal\OrganizationUserController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Core\VendorController as CoreVendorController;
+use App\Http\Controllers\Core\CustomerController as CoreCustomerController;
 
 Route::group(['prefix'=>'portal', 'middleware'=> ['type:clientend',
 'auth', 'verified'], 'as'=>'portal.'], function () {
@@ -143,6 +146,15 @@ Route::group(['prefix'=>'portal', 'middleware'=> ['type:clientend',
             Route::get('/vendors/{id}', 'show')->name('show');
         });
 
+    Route::post('/vendors/batch-delete', [CoreVendorController::class, 'batchDelete'])->name('vendors.batchDelete');
+    Route::get('/vendors/fetch', [CoreVendorController::class, 'fetch'])->name('vendors.fetch');
+    Route::post('/vendors/ajaxStore', [CoreVendorController::class, 'ajaxStore'])->name('vendors.ajaxStore');
+    Route::post('/vendors/ajaxUpdate', [CoreVendorController::class, 'ajaxUpdate'])->name('vendors.ajaxUpdate');
+    Route::post('/vendors/export', [CoreVendorController::class, 'export'])->name('vendors.export');
+    Route::post('/vendors/import', [CoreVendorController::class, 'import'])->name('vendors.import');
+
+    Route::resource('/vendors', CoreVendorController::class)->except(['create', 'show']);
+
     Route::controller(ProductItemController::class)->prefix('product-items')
         ->name('product-items.')->group(function () {
             Route::post('batch-delete', 'batchDelete')->name('batchDelete');
@@ -161,6 +173,16 @@ Route::group(['prefix'=>'portal', 'middleware'=> ['type:clientend',
     ->name('customers.')->group(function () {
         Route::post('batch-delete', 'batchDelete')->name('batchDelete');
     });
+
+    Route::post('/customers/batch-delete', [CoreCustomerController::class, 'batchDelete'])->name('customers.batchDelete');
+    Route::get('/customers/fetch', [CoreCustomerController::class, 'fetch'])->name('customers.fetch');
+    Route::post('/customers/ajaxStore', [CoreCustomerController::class, 'ajaxStore'])->name('customers.ajaxStore');
+    Route::post('/customers/ajaxUpdate', [CoreCustomerController::class, 'ajaxUpdate'])->name('customers.ajaxUpdate');
+
+    Route::post('/customers/import', [CoreCustomerController::class, 'import'])->name('customers.import');
+    Route::post('/customers/export', [CoreCustomerController::class, 'export'])->name('customers.export');
+    Route::resource('/customers', CoreCustomerController::class)->except(['show', 'create', 'destroy']);
+
     Route::resource('customers', CustomerController::class)->only(['show', 'destroy']);
 
     Route::controller(ProjectController::class)->prefix('projects')
@@ -181,4 +203,13 @@ Route::group(['prefix'=>'portal', 'middleware'=> ['type:clientend',
 
     Route::resource('conversion-rates', ConversionRateController::class)->except(['show', 'create']);
     Route::post('batch-delete', [ConversionRateController::class, 'batchDelete'])->name('conversion-rates.batchDelete');
+
+    Route::controller(AddressController::class)->prefix('addresses')
+        ->name('addresses.')->group(function () {
+            Route::post('batch-delete', 'batchDelete')->name('batchDelete');
+            //Address book
+            Route::get('book/{model}/{id}', 'book')->name('book');
+            Route::post('book/active/{model}/{id}', 'setActive')->name('setActive');
+        });
+    Route::resource('/addresses', AddressController::class)->except(['create', 'show']);
 });
