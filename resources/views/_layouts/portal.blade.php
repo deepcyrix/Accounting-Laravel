@@ -104,7 +104,8 @@
 
     @yield('offcanvas')
 
-    @routes
+    {{-- @routes --}}
+    @routes(['portal'])
     @include('_layouts.structure.scripts')
 
     @yield('vendor-scripts')
