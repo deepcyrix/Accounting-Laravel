@@ -46,7 +46,7 @@ class TelexVoucherFactory extends Factory
      */
     public function definition(): array
     {
-        $date = $this->faker->dateTimeBetween('-30 days', '+30 days');
+        $date = $this->faker->dateTimeBetween('-30 days', '+30 days')->format('Y-m-d');
         
         return [
             'organization_id' => 1,
@@ -90,7 +90,7 @@ class TelexVoucherFactory extends Factory
                 ]);
                 $cv->updateQuietly(['payment_request_id' => $pr->id]);
                 if($pr){
-                    $date = $this->faker->dateTimeBetween('-30 days', '+30 days');
+                    $date = $this->faker->dateTimeBetween('-30 days', '+30 days')->format('Y-m-d');
                     $cv->updateQuietly([
                         'status' => 'approved',
                         'approved_date' => $date,

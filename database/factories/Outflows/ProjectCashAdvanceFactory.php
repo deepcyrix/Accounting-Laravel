@@ -57,7 +57,7 @@ class ProjectCashAdvanceFactory extends Factory
      */
     public function definition(): array
     {
-        $date = $this->faker->dateTimeBetween('-30 days', '+30 days');
+        $date = $this->faker->dateTimeBetween('-30 days', '+30 days')->format('Y-m-d');
 
         return [
             'organization_id' => 1,

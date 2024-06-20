@@ -61,7 +61,7 @@ class SalesOrderFactory extends Factory
     public function definition()
     {
         return [
-            'date' => $this->faker->dateTimeBetween('-30 days'),
+            'date' => $this->faker->dateTimeBetween('-30 days')->format('Y-m-d'),
             'amount' => 0,
             'customer_id' => Customer::factory()->create(),
             'project_id' => Project::factory()->create(),

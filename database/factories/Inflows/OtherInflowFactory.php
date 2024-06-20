@@ -61,13 +61,13 @@ class OtherInflowFactory extends Factory
     public function definition()
     {
         $frequency = $this->faker->randomElement(['onetime', 'daily', 'weekly', 'monthly', 'quarterly', 'yearly']);
-        $randomDate = $this->faker->dateTimeBetween('2022-01-01', '2024-12-31')->format('Y-m-d H:i:s');
+        $randomDate = $this->faker->dateTimeBetween('2022-01-01', '2024-12-31')->format('Y-m-d');
         if ($frequency == 'onetime') {
             $startDate = null;
             $endDate = null;
         } else {
-            $startDate = $this->faker->dateTimeBetween(Carbon::parse($randomDate)->subMonth()->format('Y-m-d H:i:s'), $randomDate);
-            $endDate = $this->faker->dateTimeBetween($startDate->format('Y-m-d H:i:s'). '. +1 day', $startDate->format('Y-m-d H:i:s').' +1 month');
+            $startDate = $this->faker->dateTimeBetween(Carbon::parse($randomDate)->subMonth()->format('Y-m-d'), $randomDate)->format('Y-m-d');
+            $endDate = $this->faker->dateTimeBetween($startDate. '. +1 day', $startDate.' +1 month')->format('Y-m-d');
         }
 
         return [
@@ -235,7 +235,7 @@ class OtherInflowFactory extends Factory
         }
 
         if ($ot->status == 'received'){
-            $date = $this->faker->dateTimeBetween('-30 days', '+30 days');
+            $date = $this->faker->dateTimeBetween('-30 days', '+30 days')->format('Y-m-d');
             $ot->updateQuietly([
                 'received_date' => $date,
                 

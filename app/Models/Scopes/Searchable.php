@@ -30,7 +30,7 @@ trait Searchable
      * @param string $search
      * @return Builder
      */
-    public function scopeSearch(Builder $query, string $search): Builder
+    public function scopeSearch(Builder $query, ?string $search): Builder
     {
         $query->where(function ($query) use ($search) {
             foreach ($this->getSearchableFields() as $field) {

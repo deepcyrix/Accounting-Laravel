@@ -56,7 +56,7 @@ class PaymentRequestFactory extends Factory
     public function definition()
     {
         // $date = $this->faker->dateTimeBetween('-1 year', '+1 year');
-        $date = $this->faker->dateTimeBetween('-30 days', '+30 days');
+        $date = $this->faker->dateTimeBetween('-30 days', '+30 days')->format('Y-m-d');
 
         return [
             'organization_id' => 1,
