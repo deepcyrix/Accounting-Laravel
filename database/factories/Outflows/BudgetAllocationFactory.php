@@ -60,7 +60,7 @@ class BudgetAllocationFactory extends Factory
         $endDate = clone $startDate;
         $endDate->modify($this->faker->randomElement(['+1 week', '+3 days', '+1 month', '+3 months', '+1 year']));
         $status = $this->faker->randomElement(['active', 'processed']);
-        $processedDate = $status === 'processed' ? $this->faker->dateTime() : null;
+        $processedDate = $status === 'processed' ? $this->faker->dateTime()->format('Y-m-d') : null;
 
         return [
             'organization_id' => 1,
@@ -71,13 +71,13 @@ class BudgetAllocationFactory extends Factory
             'code' => date('ymd') . str_pad(mt_rand(1000, 9999), 6, '0', STR_PAD_LEFT),
             'requestor' => $this->faker->name(),
             'purpose' => $this->faker->sentence(),
-            'request_date' => $this->faker->dateTimeBetween('-1 year', '+1 year'),
+            'request_date' => $this->faker->dateTimeBetween('-1 year', '+1 year')->format('Y-m-d'),
 
             'total_amt' => 0,
             'status' => $status,
-            'approx_date' => $this->faker->dateTimeBetween(Carbon::parse($startDate), Carbon::parse($endDate)),
-            'start_date' => $startDate,
-            'end_date' => $endDate,
+            'approx_date' => $this->faker->dateTimeBetween(Carbon::parse($startDate), Carbon::parse($endDate))->format('Y-m-d'),
+            'start_date' => $startDate->format('Y-m-d'),
+            'end_date' => $endDate->format('Y-m-d'),
             'frequency' => $this->faker->randomElement(['onetime', 'daily', 'weekly', 'monthly', 'quarterly', 'yearly']),
 
             'processed_date' => $processedDate,
