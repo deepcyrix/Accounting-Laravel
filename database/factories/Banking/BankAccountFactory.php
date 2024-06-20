@@ -15,6 +15,15 @@ class BankAccountFactory extends Factory
      */
     protected $model = BankAccount::class;
 
+    public function organization($organization): Factory
+    {
+        return $this->state(function (array $attributes) use($organization) {
+            return [
+                'organization_id' => $organization,
+            ];
+        });
+    }
+
     /**
      * Define the model's default state.
      *
@@ -36,12 +45,9 @@ class BankAccountFactory extends Factory
     public function configure()
     {
         return $this->afterCreating(function (BankAccount $ba) {
-            $bb = BankBalance::create([
-                'organization_id' => $ba->organization_id,
-                'bank_account_id' => $ba->id,
-                'date' => date('Y-m-d'),
-                'balance' => 0,
-                'remarks' => 'beginning balance',
+            $bb = BankBalance::factory()->create([
+                'organization_id' => $ba->organization->id,
+                'bank_account_id' => $ba->organization->id
             ]);
         });
     }
