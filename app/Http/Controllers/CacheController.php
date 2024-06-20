@@ -11,7 +11,7 @@ class CacheController extends Controller
         Cache::flush();
 
         return redirect()
-            ->route(userSide() . '.home')
+            ->route(userSide().'.home')
             ->withSuccess('Cache has been reset.');
     }
 }

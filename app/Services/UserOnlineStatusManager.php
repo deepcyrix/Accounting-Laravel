@@ -8,7 +8,7 @@ class UserOnlineStatusManager
 {
     public static function setUserOnlineStatus($userId)
     {
-        $cacheKey = 'user-is-online-' . $userId;
+        $cacheKey = 'user-is-online-'.$userId;
         $expiresAt = now()->addMinutes(20); // Set an appropriate expiration time
 
         Cache::put($cacheKey, true, $expiresAt);
@@ -16,14 +16,14 @@ class UserOnlineStatusManager
 
     public static function setUserOfflineStatus($userId)
     {
-        $cacheKey = 'user-is-online-' . $userId;
+        $cacheKey = 'user-is-online-'.$userId;
 
         Cache::forget($cacheKey);
     }
 
     public static function isUserOnline($userId)
     {
-        $cacheKey = 'user-is-online-' . $userId;
+        $cacheKey = 'user-is-online-'.$userId;
 
         return Cache::has($cacheKey);
     }

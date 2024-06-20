@@ -17,4 +17,3 @@ it('handles invalid input gracefully', function () {
     expect(decimalToPercent(null))->toBe('0.00%');
     expect(decimalToPercent([]))->toBe('0.00%');
 });
-

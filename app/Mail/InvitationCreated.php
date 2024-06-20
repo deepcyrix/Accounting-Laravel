@@ -9,7 +9,8 @@ use romanzipp\QueueMonitor\Traits\IsMonitored;
 
 class InvitationCreated extends Mailable
 {
-    use Queueable, SerializesModels,IsMonitored;
+    use IsMonitored, Queueable,SerializesModels;
+
     public $details;
 
     /**

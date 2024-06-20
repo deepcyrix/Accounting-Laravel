@@ -1,7 +1,7 @@
 <?php
 
 /**
- * @param int|float $val
+ * @param  int|float  $val
  * @return bool
  */
 function is_decimal($val)
@@ -10,7 +10,7 @@ function is_decimal($val)
 }
 
 /**
- * @param int|float $val
+ * @param  int|float  $val
  * @return float|int
  */
 function format2Dec($val)
@@ -21,14 +21,14 @@ function format2Dec($val)
 function accting_format($amount)
 {
     if ($amount < 0) {
-        return '(' . decimy(abs($amount)) . ')';
+        return '('.decimy(abs($amount)).')';
     }
 
     return decimy($amount);
 }
 
 /**
- * @param int|float $number
+ * @param  int|float  $number
  * @return string|false
  */
 function numerify($number)
@@ -41,7 +41,7 @@ function numerify($number)
 }
 
 /**
- * @param int|float $number
+ * @param  int|float  $number
  * @return string|false
  */
 function remDec($number)
@@ -64,7 +64,7 @@ function numReport($val)
 }
 
 /**
- * @param int|float $val
+ * @param  int|float  $val
  * @return string
  */
 function decimy($val)
@@ -73,19 +73,19 @@ function decimy($val)
 }
 
 /**
- * @param int|float $value
+ * @param  int|float  $value
  * @return string
  */
-function monefy($value, $symbol = '₱')
+function monefy($value, $symbol = '&#x20B1')
 {
     //$thouSep = auser()->organization->currency?->thousands_separator ?? ',';
     //$deciMark = auser()->organization->currency?->decimal_mark ?? '.';
-    return $symbol . number_format((float) $value, 2, '.', ',');
+    return $symbol.number_format((float) $value, 2, '.', ',');
 }
 
 function getCurrencySymbol()
 {
-    return auser()->organization->currency?->symbol ?? '₱';
+    return auser()->organization->currency?->html_entity ?? '&#x20B1;';
 }
 
 function getCurrencyCode()
@@ -95,11 +95,11 @@ function getCurrencyCode()
 
 function getDocSymbol($model)
 {
-    return $model->moneyable?->symbol ?? '₱';
+    return $model->moneyable?->html_entity ?? '&#x20B1;';
 }
 
 /**
- * @param string $num
+ * @param  string  $num
  * @return string
  */
 function wordify($num)
@@ -118,11 +118,11 @@ function wordify($num)
     $integerText = ucwordsWithHyphens($integerText);
     $fractionText = ucwordsWithHyphens($fractionText);
 
-    return $integerText . ' Pesos' . ($fractionText ? ' and ' . $fractionText : '');
+    return $integerText.' Pesos'.($fractionText ? ' and '.$fractionText : '');
 }
 
 /**
- * @param string $str
+ * @param  string  $str
  * @return string
  */
 function ucwordsWithHyphens($str)
@@ -141,7 +141,7 @@ function ucwordsWithHyphens($str)
  *
  * @return float The converted balance in USD or the original balance if the currency is USD.
  */
-if (!function_exists('rateCheck')) {
+if (! function_exists('rateCheck')) {
     function rateCheck($currencyIsoCode, $balance, $date)
     {
         $balance = $balance ?? 0;

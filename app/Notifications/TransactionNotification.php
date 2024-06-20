@@ -10,7 +10,9 @@ class TransactionNotification extends Notification
     use Queueable;
 
     protected int $days;
+
     protected $logoUuid;
+
     protected $organizationId;
 
     public function __construct(int $days, $logoUuid, $organizationId)
@@ -38,8 +40,8 @@ class TransactionNotification extends Notification
             'side' => null, // first part of route e.g core,portal,deep,account
             'method' => null, // Method will be used
             'parameters' => null,
-            'title'=> "Friendly Reminder: Month Ending {$days} - Review Transactions for Monthly Reports",
-            'message'=> "Please review all transactions and ensure they are accurately recorded in preparation for the monthly reports. The month is ending in {$days}. Thank you",
+            'title' => "Friendly Reminder: Month Ending {$days} - Review Transactions for Monthly Reports",
+            'message' => "Please review all transactions and ensure they are accurately recorded in preparation for the monthly reports. The month is ending in {$days}. Thank you",
             'organization' => $this->organizationId,
             'uuid' => $this->logoUuid,
         ];

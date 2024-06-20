@@ -12,7 +12,6 @@ class NotifObserver
      * Handle the model "received" event.
      * This is a custom event set in model.
      *
-     * @param $model
      * @return void
      */
     public function received(Model $model)
@@ -29,7 +28,6 @@ class NotifObserver
      * Handle the model "uploaded" event.
      * This is a custom event set in model.
      *
-     * @param $model
      * @return void
      */
     public function uploaded(Model $model)
@@ -41,7 +39,6 @@ class NotifObserver
      * Handle the model "submitted" event.
      * This is a custom event set in model.
      *
-     * @param $model
      * @return void
      */
     public function submitted(Model $model)

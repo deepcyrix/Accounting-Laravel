@@ -10,6 +10,7 @@ class OrgProfile extends Model
     use HasFactory;
 
     protected $connection = 'mysql2';
+
     protected $fillable = [
         'organization_id',
         'tin',

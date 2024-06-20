@@ -12,7 +12,7 @@ use App\Http\Controllers\HomeController;
 use Illuminate\Support\Facades\Route;
 
 //ADMIN GROUP
-Route::group(['prefix'=>'deep', 'middleware'=> ['type:deepend', 'auth', 'verified'], 'as'=>'deep.'], function () {
+Route::group(['prefix' => 'deep', 'middleware' => ['type:deepend', 'auth', 'verified'], 'as' => 'deep.'], function () {
     Route::get('/', [HomeController::class, 'index'])->name('home');
     Route::get('/access-apps', [HomeController::class, 'access'])->name('access-apps');
 
@@ -37,7 +37,7 @@ Route::group(['prefix'=>'deep', 'middleware'=> ['type:deepend', 'auth', 'verifie
     Route::post('/invitations-resends', [InvitationController::class, 'resendAll'])->name('invitations.resendAll');
     Route::post('/invitations-bulk-resend', [InvitationController::class, 'bulkResend'])->name('invitations.bulkResend');
 
-    Route::group(['prefix'=>'settings', 'middleware'=> ['type:deepend', 'auth', 'verified'], 'as'=>'settings.'], function () {
+    Route::group(['prefix' => 'settings', 'middleware' => ['type:deepend', 'auth', 'verified'], 'as' => 'settings.'], function () {
         Route::resource('perspectives', PerspectiveController::class)->except(['show', 'destroy']);
     });
 

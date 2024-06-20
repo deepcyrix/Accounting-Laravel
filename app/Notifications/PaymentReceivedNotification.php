@@ -66,10 +66,10 @@ class PaymentReceivedNotification extends Notification
             'group' => null, // Nullable
             'namespace' => get_class($this->entity->getModel()), // Namespace e.g App\Models\Model
             'side' => $user_side, // first part of route e.g core,portal,deep,account
-            'method' => "show", // Method will be used
+            'method' => 'show', // Method will be used
             'parameters' => encrypt($this->entity->code),
             'title' => "Payment Collected for {$this->entity->code}",
-            'message'=> 'Payment of ' . monefy($amount->amount, getDocSymbol($this->entity)) . ' has been received for ' . $this->entity->code . ' by ' . $user->full_name,
+            'message' => 'Payment of '.monefy($amount->amount, getDocSymbol($this->entity)).' has been received for '.$this->entity->code.' by '.$user->full_name,
             'organization' => $user->active_organization_id,
             'uuid' => $user->uuid,
         ];

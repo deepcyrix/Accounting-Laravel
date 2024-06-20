@@ -14,7 +14,9 @@ class ItemBreakdown extends Model
     use SoftDeletes;
 
     protected $searchableFields = ['*'];
+
     protected $table = 'item_breakdowns';
+
     protected $fillable = ['invoice_item_id', 'description', 'qty'];
 
     public function invoiceItem()

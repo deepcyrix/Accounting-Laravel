@@ -6,12 +6,12 @@ use Illuminate\Contracts\Validation\InvokableRule;
 use Illuminate\Contracts\Validation\Rule;
 use Illuminate\Support\Facades\Validator;
 
-class AllocationItemJsonRule implements Rule, InvokableRule
+class AllocationItemJsonRule implements InvokableRule, Rule
 {
     public function __invoke($attribute, $value, $fail)
     {
         $datas = json_decode($value, true);
-        if (!is_array($datas) || empty($datas)) {
+        if (! is_array($datas) || empty($datas)) {
             $fail('At least 1 item is required');
         }
 

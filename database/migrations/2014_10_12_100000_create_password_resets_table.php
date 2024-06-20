@@ -13,7 +13,7 @@ class CreatePasswordResetsTable extends Migration
      */
     public function up()
     {
-        if (!Schema::connection('mysql2')->hasTable('password_resets')) {
+        if (! Schema::connection('mysql2')->hasTable('password_resets')) {
             Schema::connection('mysql2')->create('password_resets', function (Blueprint $table) {
                 $table->string('email')->index();
                 $table->string('token');

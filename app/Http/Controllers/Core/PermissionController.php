@@ -19,11 +19,11 @@ class PermissionController extends Controller
     {
         $this->authorize('view permissions');
         $breadcrumbs = [
-            ['link' => '/', 'name'=>'Home'],
+            ['link' => '/', 'name' => 'Home'],
             ['name' => 'Module Permissions'],
         ];
         $search = $request->get('search', '');
-        $permissions = Permission::where('name', 'LIKE', '%' . $search . '%')
+        $permissions = Permission::where('name', 'LIKE', '%'.$search.'%')
             ->orderBy('id', 'ASC')
             ->paginate(10)
             ->withQueryString();
@@ -148,15 +148,15 @@ class PermissionController extends Controller
         if (empty($search)) {
             $permissions = Permission::limit($limit)->get();
         } else {
-            $permissions = Permission::where('name', 'LIKE', '%' . $search . '%')
-                            ->orwhere('id', 'LIKE', '%' . $search . '%')
-                            ->offset($start)
-                            ->limit($limit)
-                            ->get();
+            $permissions = Permission::where('name', 'LIKE', '%'.$search.'%')
+                ->orwhere('id', 'LIKE', '%'.$search.'%')
+                ->offset($start)
+                ->limit($limit)
+                ->get();
         }
 
         $data = [];
-        if (!empty($permissions)) {
+        if (! empty($permissions)) {
             foreach ($permissions as $permission) {
                 $dataItem['id'] = $permission->id;
                 $dataItem['name'] = $permission->name;
@@ -166,10 +166,10 @@ class PermissionController extends Controller
         }
 
         $json_data = [
-            'draw'            => intval($request->input('draw')),
-            'recordsTotal'    => intval($recordTotal),
+            'draw' => intval($request->input('draw')),
+            'recordsTotal' => intval($recordTotal),
             'recordsFiltered' => intval($recordTotal),
-            'data'            => $data,
+            'data' => $data,
         ];
 
         echo json_encode($json_data);

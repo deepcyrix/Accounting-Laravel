@@ -17,6 +17,7 @@ class ZipExportedFiles implements ShouldQueue
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
     protected $excelFilePaths;
+
     protected $exportRequest;
 
     public function __construct(array $excelFilePaths, ExportRequest $exportRequest)
@@ -28,12 +29,12 @@ class ZipExportedFiles implements ShouldQueue
     public function handle()
     {
         try {
-            $zipFileName = 'exported_files_' . now()->format('YmdHis') . '.zip';
+            $zipFileName = 'exported_files_'.now()->format('YmdHis').'.zip';
             $zipDirectory = storage_path('exports');
-            $zipFilePath = $zipDirectory . '/' . $zipFileName;
+            $zipFilePath = $zipDirectory.'/'.$zipFileName;
 
             // Create the directory if it doesn't exist
-            if (!File::exists($zipDirectory)) {
+            if (! File::exists($zipDirectory)) {
                 File::makeDirectory($zipDirectory, 0755, true);
             }
 
@@ -43,7 +44,7 @@ class ZipExportedFiles implements ShouldQueue
             // Add all exported Excel files to the zip
             foreach ($this->excelFilePaths as $excelFilePath) {
                 $module = pathinfo($excelFilePath, PATHINFO_FILENAME);
-                $zip->addFile($excelFilePath, $module . '.xlsx');
+                $zip->addFile($excelFilePath, $module.'.xlsx');
             }
             $zip->close();
 
@@ -61,7 +62,7 @@ class ZipExportedFiles implements ShouldQueue
 
             $this->exportRequest->user->notify(new ExportCompletedNotification($this->exportRequest));
         } catch (\Exception $e) {
-            \Log::error('Error during zip export: ' . $e->getMessage());
+            \Log::error('Error during zip export: '.$e->getMessage());
             $this->exportRequest->end_time = now();
             $this->exportRequest->status = 'failed';
             $this->exportRequest->save();

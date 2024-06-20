@@ -49,7 +49,7 @@ test('stores the sales orders', function () {
             'category' => 'sales',
             'total_amount' => $amount,
             'so_lines' => json_encode($so_lines),
-            'status'=> $this->faker->randomElement(['draft', 'sent']),
+            'status' => $this->faker->randomElement(['draft', 'sent']),
         ])
         ->toArray();
 
@@ -58,7 +58,7 @@ test('stores the sales orders', function () {
     $order = SalesOrder::latest('id')->first();
 
     //assert that it gets the latest data first
-    $this->assertDatabaseHas('sales_orders', ['code'=> $order->code]);
+    $this->assertDatabaseHas('sales_orders', ['code' => $order->code]);
 });
 
 test('updates the sales order', function () {
@@ -80,14 +80,14 @@ test('updates the sales order', function () {
         'total_amount' => $amount,
         'customer_id' => $this->faker->numberBetween(1, 5),
         'so_lines' => json_encode($so_lines),
-        'status'=> $this->faker->randomElement(['draft', 'sent']),
+        'status' => $this->faker->randomElement(['draft', 'sent']),
     ];
 
     $response = $this->put(route('portal.sales-orders.update', $order), $data);
 
     $data['id'] = $order->id;
 
-    $this->assertDatabaseHas('sales_orders', ['id'=> $data['id']]);
+    $this->assertDatabaseHas('sales_orders', ['id' => $data['id']]);
 
     $response->assertRedirect(route('portal.sales-orders.index'));
 });
@@ -100,7 +100,7 @@ test('soft deletes the sales order', function () {
     $response->assertRedirect(route('portal.sales-orders.index'));
 
     //This is for soft delete
-    $this->assertSoftDeleted('sales_orders', ['id'=>$order->id]);
+    $this->assertSoftDeleted('sales_orders', ['id' => $order->id]);
 });
 
 test('restore the sales order', function () {
@@ -111,7 +111,7 @@ test('restore the sales order', function () {
     $response->assertRedirect(route('portal.sales-orders.index'));
 
     //This is for soft delete
-    $this->assertSoftDeleted('sales_orders', ['id'=>$order->id]);
+    $this->assertSoftDeleted('sales_orders', ['id' => $order->id]);
 
     //Check if it can view the archives first
     $response = $this->get(route('portal.sales-orders.archives'));
@@ -124,7 +124,7 @@ test('restore the sales order', function () {
     $response->assertRedirect(route('portal.sales-orders.archives'));
 
     //This is for normal delete
-    $this->assertDatabaseHas('sales_orders', ['id'=>$order->id, 'deleted_at'=>null]);
+    $this->assertDatabaseHas('sales_orders', ['id' => $order->id, 'deleted_at' => null]);
 });
 
 test('force deletes the sales order', function () {
@@ -135,7 +135,7 @@ test('force deletes the sales order', function () {
     $response->assertRedirect(route('portal.sales-orders.index'));
 
     //This is for soft delete
-    $this->assertSoftDeleted('sales_orders', ['id'=>$order->id]);
+    $this->assertSoftDeleted('sales_orders', ['id' => $order->id]);
 
     //Check if it can view the archives first
     $response = $this->get(route('portal.sales-orders.archives'));
@@ -168,6 +168,6 @@ test('upload main file on sales order', function () {
     ];
 
     $response = $this->post(route('portal.sales-orders.upload', encrypt($order->code)), $data);
-    expect(storage_path('app/sales-orders/' . $order->organization->code . '/' . $order->attachments()->first()->name))->toBeFile();
+    expect(storage_path('app/sales-orders/'.$order->organization->code.'/'.$order->attachments()->first()->name))->toBeFile();
     //$response->assertRedirect(route('portal.sales-orders.show',encrypt($order->code)));
 });

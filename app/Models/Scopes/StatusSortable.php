@@ -7,6 +7,7 @@ use Illuminate\Support\Arr;
 
 /**
  * @mixin \Illuminate\Database\Eloquent\Model
+ *
  * @method static \Illuminate\Database\Eloquent\Builder|\Illuminate\Database\Eloquent\Model|mixed statusSort(string $status, array $listedStatus)
  */
 trait StatusSortable
@@ -30,7 +31,7 @@ trait StatusSortable
                     ->where('id', function ($q) {
                         $q->selectRaw('MAX(id)')
                             ->from('status_flags')
-                            ->whereColumn('flaggable_id', $this->getTable() . '.' . $this->getKeyName())
+                            ->whereColumn('flaggable_id', $this->getTable().'.'.$this->getKeyName())
                             ->where('status_flags.flaggable_type', $this->getMorphClass());
                     });
             });
@@ -48,8 +49,8 @@ trait StatusSortable
         if ($hasSetStatusColumn) {
             $column = app(static::class)->setStatusColumn();
 
-            if (!is_string($column)) {
-                throw new \Exception('The \'setStatusColumn\' method must return a string, type of ' . gettype($column) . ' was returned.');
+            if (! is_string($column)) {
+                throw new \Exception('The \'setStatusColumn\' method must return a string, type of '.gettype($column).' was returned.');
             }
 
             if (in_array($column, $fillable) && array_key_exists($status, $listedStatus)) {

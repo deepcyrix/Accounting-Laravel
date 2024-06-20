@@ -23,7 +23,7 @@ class OrganizationRoleRequest extends FormRequest
     {
         return [
             'role' => ['required', 'max:255', 'string'],
-            'permissions' => ['required', 'min:1', 'array']
+            'permissions' => ['required', 'min:1', 'array'],
         ];
     }
 }

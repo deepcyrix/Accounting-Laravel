@@ -38,7 +38,7 @@ class EwtStatusWidget extends AbstractWidget
      * Treat this method as a controller action.
      * Return view() or other content to display.
      */
-    public function run() 
+    public function run()
     {
         $organizationId = auser()->active_organization_id;
         $allEwtStatuses = ['pending', 'received'];

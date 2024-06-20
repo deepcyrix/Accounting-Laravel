@@ -21,12 +21,12 @@ class BudgetAllocationFactory extends Factory
     protected $items = [];
 
     /**
-    * Indicate to set an organization.
-    */
+     * Indicate to set an organization.
+     */
     public function organization($organization): Factory
     {
-        return $this->state(function (array $attributes) use($organization) {
-            $vendors = Vendor::where('organization_id' , $organization)
+        return $this->state(function (array $attributes) use ($organization) {
+            $vendors = Vendor::where('organization_id', $organization)
                 ->with('projects')
                 ->get();
             if ($vendors->count() >= 10) { //upto 10 existing vendor
@@ -38,11 +38,10 @@ class BudgetAllocationFactory extends Factory
             $projects = $vendor->projects;
             if ($projects->count() >= 3) { // upto 10 existing project
                 $project = $projects->random();
-            }
-            else {
+            } else {
                 $project = Project::factory()->for($vendor)->create(['organization_id' => $organization]);
             }
-            
+
             return [
                 'organization_id' => $organization,
                 'payee_id' => $vendor->id,
@@ -68,7 +67,7 @@ class BudgetAllocationFactory extends Factory
             'project_id' => Project::factory(),
             'payee_id' => Vendor::factory(),
 
-            'code' => date('ymd') . str_pad(mt_rand(1000, 9999), 6, '0', STR_PAD_LEFT),
+            'code' => date('ymd').str_pad(mt_rand(1000, 9999), 6, '0', STR_PAD_LEFT),
             'requestor' => $this->faker->name(),
             'purpose' => $this->faker->sentence(),
             'request_date' => $this->faker->dateTimeBetween('-1 year', '+1 year')->format('Y-m-d'),

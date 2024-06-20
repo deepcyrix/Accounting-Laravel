@@ -25,8 +25,11 @@ use Illuminate\Support\Str;
 class BudgetAllocationController extends Controller
 {
     private $moduleClass = BudgetAllocation::class;
+
     private $kbModulePlural = 'budget-allocations';
+
     private $ucModulePlural;
+
     private $ucModuleSingle;
 
     public function __construct()
@@ -67,7 +70,7 @@ class BudgetAllocationController extends Controller
                 'moneyable.currency',
                 'payee',
                 'creator',
-                'project'
+                'project',
             ])
             ->sortable()
             ->statusSort($status, $listedStatus)
@@ -114,7 +117,7 @@ class BudgetAllocationController extends Controller
             'yearly' => 'create-yearly',
         ];
 
-        if (!array_key_exists($type, $frequencies)) {
+        if (! array_key_exists($type, $frequencies)) {
             abort(404); // or handle invalid types as needed
         }
         $frequency = ucfirst($type);
@@ -123,12 +126,12 @@ class BudgetAllocationController extends Controller
         $breadcrumbs = [
             ['link' => '/', 'name' => 'Home'],
             ['name' => 'Documents'],
-            ['link'=> route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
-            ['name'=> "Create $frequency $this->ucModuleSingle Entry for $organization->name"],
+            ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
+            ['name' => "Create $frequency $this->ucModuleSingle Entry for $organization->name"],
         ];
         $signatories = DefaultSignatory::organizationWide()
-                ->typeWide($this->kbModulePlural)
-                ->get()->sortBy('level');
+            ->typeWide($this->kbModulePlural)
+            ->get()->sortBy('level');
         // $projects = Project::organizationWide()->get();
 
         $viewPath = $frequencies[$type];
@@ -182,7 +185,7 @@ class BudgetAllocationController extends Controller
     {
         $this->authorize('create', $this->moduleClass);
         $isValidJson = Str::isJson($request->so_lines);
-        if (!$isValidJson) {
+        if (! $isValidJson) {
             return redirect()->back()
                 ->withDanger("$this->ucModuleSingle items contain invalid format");
         }
@@ -192,23 +195,23 @@ class BudgetAllocationController extends Controller
             // Check if approx_date is within range_date if provided
             $startDate = null;
             $endDate = null;
-            if (!empty($request->range_date)) {
+            if (! empty($request->range_date)) {
                 $rangeParts = getRangePeriod($request->range_date);
                 $startDate = Carbon::parse($rangeParts[0]);
                 $endDate = Carbon::parse($rangeParts[1]);
 
                 $approxDate = $startDate;
-                if (!empty($request->approx_date)) {
+                if (! empty($request->approx_date)) {
                     $approxDate = Carbon::parse($request->approx_date);
                 }
 
-                if (!$approxDate->between($startDate, $endDate)) {
+                if (! $approxDate->between($startDate, $endDate)) {
                     return redirect()->back()
                         ->withDanger('Expected date should be within the range date.');
                 }
             }
 
-            switch($request->frequency) {
+            switch ($request->frequency) {
                 case 'onetime':
                     $this->storeAllocation($request, $request->approx_date);
                     break;
@@ -274,7 +277,7 @@ class BudgetAllocationController extends Controller
 
             return redirect()
                 ->route($this->getReturnPath('index'))
-                ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
+                ->withDanger('Something went wrong. Please try again.'.$e->getMessage());
         }
     }
 
@@ -381,8 +384,8 @@ class BudgetAllocationController extends Controller
                         deleteSftpFile($baff->attachment);
                     }
                     $file = request()->file('entity_upload_file');
-                    $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
-                    $filename = $ba->organization->code . "/$this->kbModulePlural/$ba->code/ff/" . $basicName;
+                    $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
+                    $filename = $ba->organization->code."/$this->kbModulePlural/$ba->code/ff/".$basicName;
                     $path = $filename;
                     storeSftpFile($path, $file);
 
@@ -410,7 +413,7 @@ class BudgetAllocationController extends Controller
 
             return redirect()
                 ->route($this->getReturnPath('index'))
-                ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
+                ->withDanger('Something went wrong. Please try again.'.$e->getMessage());
         }
     }
 
@@ -438,7 +441,7 @@ class BudgetAllocationController extends Controller
             ['link' => '/', 'name' => 'Home'],
             ['name' => 'Documents'],
             [
-                'link' =>  route($this->getReturnPath('index')),
+                'link' => route($this->getReturnPath('index')),
                 'name' => $this->ucModulePlural,
             ],
             ['name' => "$this->ucModuleSingle Archives for $organization->name"],
@@ -528,7 +531,7 @@ class BudgetAllocationController extends Controller
             'yearly' => 'edit-yearly',
         ];
 
-        if (!array_key_exists($type, $frequencies)) {
+        if (! array_key_exists($type, $frequencies)) {
             abort(404); // or handle invalid types as needed
         }
         $frequency = ucfirst($type);
@@ -543,7 +546,7 @@ class BudgetAllocationController extends Controller
             ['link' => '/', 'name' => 'Home'],
             ['name' => 'Documents'],
             [
-                'link' =>  route($this->getReturnPath('index')),
+                'link' => route($this->getReturnPath('index')),
                 'name' => $this->ucModulePlural,
             ],
             ['name' => "Edit $this->ucModuleSingle Entry for $organization->name #$ba->code"],
@@ -560,7 +563,7 @@ class BudgetAllocationController extends Controller
     public function update(AllocationUpdateRequest $request, $cipher)
     {
         $isValidJson = Str::isJson($request->so_lines);
-        if (!$isValidJson) {
+        if (! $isValidJson) {
             return redirect()
                 ->back()
                 ->withDanger('Budget allocations items contain invalid format.');
@@ -643,7 +646,7 @@ class BudgetAllocationController extends Controller
 
             return redirect()
                 ->route($this->getReturnPath('index'))
-                ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
+                ->withDanger('Something went wrong. Please try again.'.$e->getMessage());
         }
     }
 
@@ -673,7 +676,7 @@ class BudgetAllocationController extends Controller
             ->onQueue('export');
 
         return redirect()
-                ->route($this->getReturnPath('index'))
-                ->withInfo('Your Export has begun and will processed in background.');
+            ->route($this->getReturnPath('index'))
+            ->withInfo('Your Export has begun and will processed in background.');
     }
 }

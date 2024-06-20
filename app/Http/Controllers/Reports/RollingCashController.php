@@ -24,9 +24,9 @@ class RollingCashController extends Controller
 
         $organization = auser()->organization;
         $breadcrumbs = [
-            ['link' => '/', 'name'=>'Home'],
+            ['link' => '/', 'name' => 'Home'],
             ['name' => 'Reports'],
-            ['name' => 'Rolling Cash Flow Forecast Report for ' . $organization->name],
+            ['name' => 'Rolling Cash Flow Forecast Report for '.$organization->name],
         ];
 
         $today = time();
@@ -37,8 +37,8 @@ class RollingCashController extends Controller
             $periodRange = $request->period_range;
             $dateRange = explode(' - ', $periodRange);
 
-            if (!$dateRange[1]) {
-                session()->flash('error', 'Invalid date range!' . json_encode($dateRange));
+            if (! $dateRange[1]) {
+                session()->flash('error', 'Invalid date range!'.json_encode($dateRange));
             } else {
                 $request->merge([
                     'start_date' => $dateRange[0],
@@ -56,7 +56,7 @@ class RollingCashController extends Controller
         $startDate = date('Y-m-d', strtotime($request->start_date ?? $currentWeekStart));
         $endDate = date('Y-m-d', strtotime($request->end_date ?? $currentWeekEnd));
         $reportDate = $endDate;
-        $bankStatus = $request->bank_options ? ($request->bank_options == 'onlyConfirmed' ? 'confirmed':'unconfirmed') : 'unconfirmed';
+        $bankStatus = $request->bank_options ? ($request->bank_options == 'onlyConfirmed' ? 'confirmed' : 'unconfirmed') : 'unconfirmed';
 
         $titleRange = $this->getTitleRange($reportDate, $period);
         $rangeBefore = $titleRange['rangeBefore'];
@@ -102,12 +102,12 @@ class RollingCashController extends Controller
         $invoiceTotals = $this->calculateTotalsByDueDate($invoicesByDueDate, $rangeFromNow, 'due_date', 'total');
 
         $otherInflows = OtherInflow::organizationWide()
-        ->where('status', 'active')
-        ->where(function ($query) use ($rangeFromNow) {
-            $query->where('expected_date', '<=', end($rangeFromNow));
-        })
-        ->orderBy('expected_date')
-        ->get();
+            ->where('status', 'active')
+            ->where(function ($query) use ($rangeFromNow) {
+                $query->where('expected_date', '<=', end($rangeFromNow));
+            })
+            ->orderBy('expected_date')
+            ->get();
         $otherInflowsByDueDate = $otherInflows;
         $otherInflowTotals = $this->calculateTotalsByDueDate($otherInflowsByDueDate, $rangeFromNow, 'expected_date', 'total_expected_amt');
 
@@ -141,7 +141,7 @@ class RollingCashController extends Controller
 
         $vatReserves = BankTransaction::organizationWide()
             ->where('vat_output', '>', 0)
-            ->where(function ($query) use ($reportDate, $rangeFromNow) {
+            ->where(function ($query) use ($rangeFromNow) {
                 $query->where('date', '<=', end($rangeFromNow));
             })
             ->orderBy('date')
@@ -219,7 +219,7 @@ class RollingCashController extends Controller
 
     public function getTitleRange($date, $type)
     {
-        switch($type) {
+        switch ($type) {
             case 'weekly':
                 $rangeBefore = weeksBefore(5, $date);
                 $rangeFromNow = weeksFromNow(5, $date);
@@ -283,9 +283,9 @@ class RollingCashController extends Controller
 
         $organization = auser()->organization;
         $breadcrumbs = [
-            ['link' => '/', 'name'=>'Home'],
+            ['link' => '/', 'name' => 'Home'],
             ['name' => 'Reports'],
-            ['name' => 'Rolling Cash Flow Forecast Report for ' . $organization->name],
+            ['name' => 'Rolling Cash Flow Forecast Report for '.$organization->name],
         ];
 
         $type = 'projects';
@@ -294,8 +294,8 @@ class RollingCashController extends Controller
             $periodRange = $request->period_range;
             $dateRange = explode(' - ', $periodRange);
 
-            if (!$dateRange[1]) {
-                session()->flash('error', 'Invalid date range!' . json_encode($dateRange));
+            if (! $dateRange[1]) {
+                session()->flash('error', 'Invalid date range!'.json_encode($dateRange));
             } else {
                 $request->merge([
                     'start_date' => $dateRange[0],
@@ -312,8 +312,8 @@ class RollingCashController extends Controller
             $forecastRange = $request->forecast_range;
             $forecastDateRange = explode(' - ', $forecastRange);
 
-            if (!$forecastDateRange[1]) {
-                session()->flash('error', 'Invalid date range!' . json_encode($forecastDateRange));
+            if (! $forecastDateRange[1]) {
+                session()->flash('error', 'Invalid date range!'.json_encode($forecastDateRange));
             } else {
                 $request->merge([
                     'forecast_start_date' => $forecastDateRange[0],
@@ -334,7 +334,7 @@ class RollingCashController extends Controller
         $forecastStartDate = date('Y-m-d', strtotime($request->forecast_start_date ?? 'now'));
         $forecastEndDate = date('Y-m-d', strtotime($request->forecast_end_date ?? '+7 days'));
         $forecastDateRanges = generateDateRange($forecastStartDate, $forecastEndDate);
-        
+
         $projects = Project::organizationWide()->get();
         $ch = [];
         $ot = [];
@@ -344,11 +344,11 @@ class RollingCashController extends Controller
         $totalCh = [];
         foreach ($projects as $project) {
             $invoices = $project->invoices()
-            ->with(['histories'])
-            ->whereHas('histories', function ($query) use ($dateRanges) {
-                $query->whereIn('date', $dateRanges);
-            })
-            ->get();
+                ->with(['histories'])
+                ->whereHas('histories', function ($query) use ($dateRanges) {
+                    $query->whereIn('date', $dateRanges);
+                })
+                ->get();
 
             $otherInflows = $project->otherInflows()
                 ->whereNotNull('received_date')
@@ -376,7 +376,7 @@ class RollingCashController extends Controller
                 ->get();
 
             foreach ($paymentRequests as $key => $paymentRequest) {
-                if (!$paymentRequest->hasApprovedVoucherFile()) {
+                if (! $paymentRequest->hasApprovedVoucherFile()) {
                     unset($paymentRequests[$key]);
                 }
             }
@@ -386,7 +386,7 @@ class RollingCashController extends Controller
                 ->get();
 
             foreach ($forecastPaymentRequests as $key => $paymentRequest) {
-                if (!$paymentRequest->hasApprovedVoucherFile()) {
+                if (! $paymentRequest->hasApprovedVoucherFile()) {
                     unset($paymentRequests[$key]);
                 }
             }
@@ -489,9 +489,9 @@ class RollingCashController extends Controller
 
         $organization = auser()->organization;
         $breadcrumbs = [
-            ['link' => '/', 'name'=>'Home'],
+            ['link' => '/', 'name' => 'Home'],
             ['name' => 'Reports'],
-            ['name' => 'Rolling Cash Flow Forecast Report for ' . $organization->name],
+            ['name' => 'Rolling Cash Flow Forecast Report for '.$organization->name],
         ];
 
         $projects = Project::organizationWide()->get();
@@ -506,8 +506,8 @@ class RollingCashController extends Controller
             $periodRange = $request->period_range;
             $dateRange = explode(' - ', $periodRange);
 
-            if (!$dateRange[1]) {
-                session()->flash('error', 'Invalid date range!' . json_encode($dateRange));
+            if (! $dateRange[1]) {
+                session()->flash('error', 'Invalid date range!'.json_encode($dateRange));
             } else {
                 $request->merge([
                     'start_date' => $dateRange[0],
@@ -525,7 +525,7 @@ class RollingCashController extends Controller
         $startDate = date('Y-m-d', strtotime($request->start_date ?? $currentWeekStart));
         $endDate = date('Y-m-d', strtotime($request->end_date ?? $currentWeekEnd));
         $reportDate = $endDate;
-        $bankStatus = $request->bank_options ? ($request->bank_options == 'onlyConfirmed' ? 'confirmed':'unconfirmed') : 'unconfirmed';
+        $bankStatus = $request->bank_options ? ($request->bank_options == 'onlyConfirmed' ? 'confirmed' : 'unconfirmed') : 'unconfirmed';
 
         $titleRange = $this->getTitleRange($reportDate, $period);
         $rangeBefore = $titleRange['rangeBefore'];
@@ -571,12 +571,12 @@ class RollingCashController extends Controller
         $invoiceTotals = $this->calculateTotalsByDueDate($invoicesByDueDate, $rangeFromNow, 'due_date', 'total');
 
         $otherInflows = $project->otherInflows()
-        ->where('status', 'active')
-        ->where(function ($query) use ($rangeFromNow) {
-            $query->where('expected_date', '<=', end($rangeFromNow));
-        })
-        ->orderBy('expected_date')
-        ->get();
+            ->where('status', 'active')
+            ->where(function ($query) use ($rangeFromNow) {
+                $query->where('expected_date', '<=', end($rangeFromNow));
+            })
+            ->orderBy('expected_date')
+            ->get();
         $otherInflowsByDueDate = $otherInflows;
         $otherInflowTotals = $this->calculateTotalsByDueDate($otherInflowsByDueDate, $rangeFromNow, 'expected_date', 'total_expected_amt');
 
@@ -611,7 +611,7 @@ class RollingCashController extends Controller
 
         $vatReserves = BankTransaction::organizationWide()
             ->where('vat_output', '>', 0)
-            ->where(function ($query) use ($reportDate, $rangeFromNow) {
+            ->where(function ($query) use ($rangeFromNow) {
                 $query->where('date', '<=', end($rangeFromNow));
             })
             ->orderBy('date')

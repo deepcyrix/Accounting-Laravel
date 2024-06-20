@@ -20,12 +20,12 @@ class PaymentRequestFactory extends Factory
     protected $model = PaymentRequest::class;
 
     /**
-    * Indicate to set an organization.
-    */
+     * Indicate to set an organization.
+     */
     public function organization($organization): Factory
     {
-        return $this->state(function (array $attributes) use($organization) {
-            $vendors = Vendor::where('organization_id' , $organization)
+        return $this->state(function (array $attributes) use ($organization) {
+            $vendors = Vendor::where('organization_id', $organization)
                 ->with('projects')
                 ->get();
             if ($vendors->count() >= 10) { //upto 10 existing vendor
@@ -37,11 +37,10 @@ class PaymentRequestFactory extends Factory
             $projects = $vendor->projects;
             if ($projects->count() >= 3) { // upto 10 existing project
                 $project = $projects->random();
-            }
-            else {
+            } else {
                 $project = Project::factory()->for($vendor)->create(['organization_id' => $organization]);
             }
-            
+
             return [
                 'organization_id' => $organization,
                 'payee_id' => $vendor->id,
@@ -65,7 +64,7 @@ class PaymentRequestFactory extends Factory
             'tax_code_id' => TaxCode::all('id')->random()->first()->id,
             'creator_id' => 1,
 
-            'code' => date('ymd') . str_pad(rand(100000, 999999), 6, '0', STR_PAD_LEFT),
+            'code' => date('ymd').str_pad(rand(100000, 999999), 6, '0', STR_PAD_LEFT),
             'requestor' => "{$this->faker->firstName()} {$this->faker->lastName()}",
             'type' => $this->faker->randomElement(['re', 'ip']),
             'mop' => 'wt',
@@ -85,7 +84,7 @@ class PaymentRequestFactory extends Factory
     public function configure()
     {
         return $this->afterCreating(function (PaymentRequest $pr) {
-            $status = $this->faker->randomElement(['draft', 'sent','uploaded','approved','closed']);
+            $status = $this->faker->randomElement(['draft', 'sent', 'uploaded', 'approved', 'closed']);
 
             if ($status == 'draft') {
                 $status = new StatusFlag([
@@ -94,15 +93,15 @@ class PaymentRequestFactory extends Factory
                 ]);
                 $pr->statusFlags()->save($status);
                 tracelog($pr, 'drafted');
-            } else if ($status == 'sent'){
+            } elseif ($status == 'sent') {
                 $status = new StatusFlag([
                     'name' => 'For Printing',
                     'remarks' => 'Payment Request form saved for printing',
                 ]);
                 $pr->statusFlags()->save($status);
                 tracelog($pr, 'saved for printing');
-            } else if ($status == 'uploaded'){
-                $path = $pr->organization->code . "/payment-requests/{$pr->code}/ff/";
+            } elseif ($status == 'uploaded') {
+                $path = $pr->organization->code."/payment-requests/{$pr->code}/ff/";
                 $media = MediaFile::factory()->generalFileUpload($path)->create();
                 $pr->attachments()->save($media);
                 $status = new StatusFlag([
@@ -110,9 +109,9 @@ class PaymentRequestFactory extends Factory
                 ]);
                 $pr->statusFlags()->save($status);
                 tracelog($pr, 'uploaded with form pdf');
-            } else if ($status == 'approved'){
+            } elseif ($status == 'approved') {
 
-                $path = $pr->organization->code . "/payment-requests/{$pr->code}/ff/";
+                $path = $pr->organization->code."/payment-requests/{$pr->code}/ff/";
                 $media = MediaFile::factory()->generalFileUpload($path)->create();
                 $pr->attachments()->save($media);
 
@@ -121,16 +120,14 @@ class PaymentRequestFactory extends Factory
                 ]);
                 $pr->statusFlags()->save($status);
                 tracelog($pr, 'approved', 1);
-            }
+            } elseif ($status == 'closed') {
 
-            else if ($status == 'closed'){
-
-                $path = $pr->organization->code . "/payment-requests/{$pr->code}/ff/";
+                $path = $pr->organization->code."/payment-requests/{$pr->code}/ff/";
                 $media = MediaFile::factory()->generalFileUpload($path)->create();
                 $pr->attachments()->save($media);
 
-                if($pr->mop == 'wt'){
-                    $path = $pr->organization->code . "/payment-requests/{$pr->code}/sf/";
+                if ($pr->mop == 'wt') {
+                    $path = $pr->organization->code."/payment-requests/{$pr->code}/sf/";
                     $mediax = MediaFile::factory()->generalFileUpload($path)->create();
                     $pr->attachments()->save($mediax);
                     $status = new StatusFlag([
@@ -154,8 +151,8 @@ class PaymentRequestFactory extends Factory
                 $pr->updateQuietly(['total_amt' => $pr->total_amt + $pri->amt]);
             });
 
-            if(($signatories = mt_rand(1, 10)) < 4) {
-                for($i = 0; $i < $signatories; $i++) {
+            if (($signatories = mt_rand(1, 10)) < 4) {
+                for ($i = 0; $i < $signatories; $i++) {
                     $pr->signatories()->save(Signatory::factory()->make(['level' => $i + 1]));
                 }
             }

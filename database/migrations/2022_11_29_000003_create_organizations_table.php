@@ -4,7 +4,8 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration {
+return new class extends Migration
+{
     /**
      * Run the migrations.
      *
@@ -12,7 +13,7 @@ return new class extends Migration {
      */
     public function up()
     {
-        if (!Schema::connection('mysql2')->hasTable('organizations')) {
+        if (! Schema::connection('mysql2')->hasTable('organizations')) {
             Schema::connection('mysql2')->create('organizations', function (Blueprint $table) {
                 $table->bigIncrements('id');
                 $table->string('code')->unique();

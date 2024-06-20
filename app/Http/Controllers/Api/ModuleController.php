@@ -13,7 +13,6 @@ use Illuminate\Http\Request;
 class ModuleController extends Controller
 {
     /**
-     * @param \Illuminate\Http\Request $request
      * @return \Illuminate\Http\Response
      */
     public function index(Request $request)
@@ -30,7 +29,6 @@ class ModuleController extends Controller
     }
 
     /**
-     * @param \App\Http\Requests\ModuleStoreRequest $request
      * @return \Illuminate\Http\Response
      */
     public function store(ModuleStoreRequest $request)
@@ -45,8 +43,6 @@ class ModuleController extends Controller
     }
 
     /**
-     * @param \Illuminate\Http\Request $request
-     * @param \App\Models\Module $module
      * @return \Illuminate\Http\Response
      */
     public function show(Request $request, Module $module)
@@ -57,8 +53,6 @@ class ModuleController extends Controller
     }
 
     /**
-     * @param \App\Http\Requests\ModuleUpdateRequest $request
-     * @param \App\Models\Module $module
      * @return \Illuminate\Http\Response
      */
     public function update(ModuleUpdateRequest $request, Module $module)
@@ -73,8 +67,6 @@ class ModuleController extends Controller
     }
 
     /**
-     * @param \Illuminate\Http\Request $request
-     * @param \App\Models\Module $module
      * @return \Illuminate\Http\Response
      */
     public function destroy(Request $request, Module $module)

@@ -40,7 +40,7 @@ test('stores the bank transaction deposit zero beginning balance', function () {
             //'txntype' => $this->faker->randomElement(['withdrawal','deposit']),
             'txntype' => 'deposit',
             'date' => \Carbon\Carbon::now(),
-            ])
+        ])
         ->toArray();
 
     $response = $this->post(route('deep.bank-transactions.store'), $data);
@@ -48,7 +48,7 @@ test('stores the bank transaction deposit zero beginning balance', function () {
     $ba = BankTransaction::latest('id')->first();
 
     //assert that it gets the latest data first
-    $this->assertDatabaseHas('bank_transactions', ['code'=> $ba->code]);
+    $this->assertDatabaseHas('bank_transactions', ['code' => $ba->code]);
 });
 
 test('stores the bank transaction withdraw zero beginning balance', function () {
@@ -57,7 +57,7 @@ test('stores the bank transaction withdraw zero beginning balance', function () 
             //'txntype' => $this->faker->randomElement(['withdrawal','deposit']),
             'txntype' => 'withdrawal',
             'date' => \Carbon\Carbon::now(),
-            ])
+        ])
         ->toArray();
 
     $response = $this->post(route('deep.bank-transactions.store'), $data);
@@ -70,14 +70,14 @@ test('stores the bank transaction withdraw zero beginning balance', function () 
 test('updates the bank transaction', function () {
     $ba = BankTransaction::factory()->create();
     $data = BankTransaction::factory()
-    ->make(['txntype' => $this->faker->randomElement(['withdrawal', 'deposit'])])
-    ->toArray();
+        ->make(['txntype' => $this->faker->randomElement(['withdrawal', 'deposit'])])
+        ->toArray();
 
     $response = $this->put(route('deep.bank-transactions.update', encrypt($ba->code)), $data);
 
     $data['id'] = $ba->id;
 
-    $this->assertDatabaseHas('bank_transactions', ['id'=>$data['id']]);
+    $this->assertDatabaseHas('bank_transactions', ['id' => $data['id']]);
 
     //cannot assert url due to enequal vaultin or encryption code
     //$response->assertRedirect(route('deep.acknowledgement-receipts.show', encrypt($receipt->code)));

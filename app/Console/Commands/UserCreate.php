@@ -30,7 +30,7 @@ class UserCreate extends Command
             'email' => $email,
             'avatar' => null,
             'uuid' => Str::uuid(),
-            'bio' => 'Test ' . $role,
+            'bio' => 'Test '.$role,
             'password' => bcrypt($password ?: '2023ClientMgrYarn?#$'),
             'type' => $type == 'deepend' ? $type : 'clientend',
         ];

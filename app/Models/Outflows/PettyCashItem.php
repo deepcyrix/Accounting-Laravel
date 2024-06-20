@@ -14,9 +14,9 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class PettyCashItem extends Model
 {
     use HasFactory;
+    use OrganizationTrait;
     use Searchable;
     use SoftDeletes;
-    use OrganizationTrait;
 
     protected $fillable = [
         'petty_cash_voucher_id',
@@ -60,13 +60,13 @@ class PettyCashItem extends Model
         });
 
         static::creating(function ($model) {
-            $baseCode = 'PCI' . $model->petty_cash_voucher_id;
+            $baseCode = 'PCI'.$model->petty_cash_voucher_id;
             $num = self::withTrashed()->where('petty_cash_voucher_id', $model->petty_cash_voucher_id)->whereDate('created_at', '=', date('Y-m-d'))->count() + 1;
-            $code = $baseCode . str_pad($num, 3, '0', STR_PAD_LEFT);
+            $code = $baseCode.str_pad($num, 3, '0', STR_PAD_LEFT);
 
             while (self::where('code', $code)->exists()) {
                 $num++;
-                $code = $baseCode . str_pad($num, 3, '0', STR_PAD_LEFT);
+                $code = $baseCode.str_pad($num, 3, '0', STR_PAD_LEFT);
             }
             $model->code = $code;
         });

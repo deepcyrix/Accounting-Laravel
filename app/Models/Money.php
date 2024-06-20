@@ -10,6 +10,7 @@ class Money extends Model
     use HasFactory;
 
     protected $table = 'moneyables';
+
     protected $fillable = [
         'moneyable_type',
         'moneyable_id',

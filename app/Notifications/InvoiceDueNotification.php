@@ -47,17 +47,17 @@ class InvoiceDueNotification extends Notification
         );
 
         $user = $this->entity->creator;
-        $link = route($this->getUserType() . '.' . $route . '.show', encrypt($this->entity->code));
+        $link = route($this->getUserType().'.'.$route.'.show', encrypt($this->entity->code));
 
         return [
             'type' => 'due',
             'code' => encrypt($this->entity->code), // Encrypted code or ID of the module
             'module' => $route, // Module Name
-            'group' => "Inflows", // Nullable
+            'group' => 'Inflows', // Nullable
             'namespace' => get_class($this->entity->getModel()), // Namespace e.g App\Models\Model
             'side' => $this->getUserType(), // first part of route e.g core,portal,deep,account
-            'method' => "show", // Method will be used
-            'parameters' => [str_replace('-', '_',Str::singular($route)) => encrypt($this->entity->code)],
+            'method' => 'show', // Method will be used
+            'parameters' => [str_replace('-', '_', Str::singular($route)) => encrypt($this->entity->code)],
             'title' => $title,
             'message' => $message,
             'organization' => $user->active_organization_id,

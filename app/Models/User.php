@@ -23,6 +23,7 @@ class User extends Authenticatable implements MustVerifyEmail
     use HasApiTokens;
     use HasFactory;
     use HasRoles;
+
     // use LogsActivity;
     use Notifiable;
     use PasswordHistoryTrait;
@@ -32,6 +33,7 @@ class User extends Authenticatable implements MustVerifyEmail
     use TwoFactorAuthenticatable;
 
     protected $connection = 'mysql2';
+
     protected $fillable = [
         'active_organization_id',
         'first_name',
@@ -63,6 +65,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'last_seen' => 'datetime',
         'is_active' => 'boolean',
     ];
+
     protected $dates = ['last_login_at', 'email_verified_at', 'deleted_at'];
 
     protected $appends = ['full_name', 'role'];
@@ -99,12 +102,12 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public function getFullNameLong()
     {
-        return $this->middle_name ? $this->first_name . ' ' . $this->middle_name . ' ' . $this->last_name : $this->getFullNameShort();
+        return $this->middle_name ? $this->first_name.' '.$this->middle_name.' '.$this->last_name : $this->getFullNameShort();
     }
 
     public function getFullNameShort()
     {
-        return $this->first_name . ' ' . $this->last_name;
+        return $this->first_name.' '.$this->last_name;
     }
 
     public function getActiveOrgIdAttribute()
@@ -179,7 +182,7 @@ class User extends Authenticatable implements MustVerifyEmail
         $first = substr($this->first_name, 0, 1);
         $last = substr($this->last_name, 0, 1);
 
-        return $first . '' . $last;
+        return $first.''.$last;
     }
 
     public function getLastSeenText()

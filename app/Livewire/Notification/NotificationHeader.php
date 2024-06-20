@@ -9,8 +9,11 @@ class NotificationHeader extends Component
     protected $listeners = [
         'switch-tab' => 'switchTab',
     ];
+
     public $unread_notifications;
+
     public $notifications;
+
     public $activeTab = 'all';
 
     public function markAllAsRead($id = null)
@@ -39,7 +42,7 @@ class NotificationHeader extends Component
     {
         return view('livewire.notification.notification-header', [
             'activeTab' => $this->activeTab,
-            'unread_notifications' => $this->unread_notifications
+            'unread_notifications' => $this->unread_notifications,
         ]);
     }
 }

@@ -62,7 +62,7 @@ class CustomVerifyEmailNotification extends Notification
     protected function buildMailMessage($url)
     {
         return (new MailMessage)->view('emails.simple-verify-email', ['url' => $url])
-            ->subject(Lang::get('Verify Email ' . env('APP_NAME', 'Laravel')));
+            ->subject(Lang::get('Verify Email '.env('APP_NAME', 'Laravel')));
         // return (new MailMessage)
         //     ->subject(Lang::get('Verify Email Address'))
         //     ->line(Lang::get('Please click the button below to verify your email address.'))

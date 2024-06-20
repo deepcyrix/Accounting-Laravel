@@ -12,8 +12,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class AllocationItem extends Model
 {
     use HasFactory;
-    use SoftDeletes;
     use OrganizationTrait;
+    use SoftDeletes;
 
     protected $fillable = [
         'organization_id',
@@ -44,13 +44,13 @@ class AllocationItem extends Model
         parent::boot();
 
         static::creating(function ($model) {
-            $baseCode = 'AI' . date('ymd');
+            $baseCode = 'AI'.date('ymd');
             $num = self::withTrashed()->whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
-            $code = $baseCode . str_pad($num, 3, '0', STR_PAD_LEFT);
+            $code = $baseCode.str_pad($num, 3, '0', STR_PAD_LEFT);
 
             while (self::where('code', $code)->exists()) {
                 $num++;
-                $code = $baseCode . str_pad($num, 3, '0', STR_PAD_LEFT);
+                $code = $baseCode.str_pad($num, 3, '0', STR_PAD_LEFT);
             }
             $model->code = $code;
         });

@@ -14,6 +14,7 @@ class Feedback extends Model
     use Searchable;
 
     protected $connection = 'mysql2';
+
     protected $table = 'feedbacks';
 
     protected $fillable = [
@@ -25,9 +26,13 @@ class Feedback extends Model
     ];
 
     const CRAZY = 1;
+
     const HAPPY = 2;
+
     const EMPTY = 3;
+
     const SAD = 4;
+
     const ANGRY = 5;
 
     protected function rating()

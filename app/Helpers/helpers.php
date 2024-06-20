@@ -18,7 +18,7 @@ function auser()
 
 function lastLoggedIn($user)
 {
-    if (!isset($user->last_seen) || empty($user->last_seen) || is_null($user->last_seen)) {
+    if (! isset($user->last_seen) || empty($user->last_seen) || is_null($user->last_seen)) {
         return '..';
     } else {
         return \Carbon\Carbon::parse($user->last_seen)->diffForHumans();
@@ -27,7 +27,7 @@ function lastLoggedIn($user)
 
 function decimalToPercent($decimal)
 {
-    if (!is_numeric($decimal)) {
+    if (! is_numeric($decimal)) {
         return '0.00%'; // Gracefully return zero percent
     }
 
@@ -35,7 +35,7 @@ function decimalToPercent($decimal)
         return '0.00%';
     }
 
-    return number_format($decimal * 100, 2) . '%';
+    return number_format($decimal * 100, 2).'%';
 }
 
 function repColor($value)
@@ -64,7 +64,7 @@ function userside()
 }
 
 /**
- * @param string $searchValue
+ * @param  string  $searchValue
  * @return bool
  */
 function permissionsCheck($searchValue)
@@ -82,7 +82,7 @@ function permissionsCheck($searchValue)
 
 //String Manipulation and Formatting:
 /**
- * @param \Illuminate\Database\Eloquent\Model $model
+ * @param  \Illuminate\Database\Eloquent\Model  $model
  * @return string
  */
 function getDocPrefix($model)
@@ -124,8 +124,8 @@ function getDocPrefix($model)
 /**
  * Format a given number of bytes into a human-readable string representation.
  *
- * @param int|float $bytes The number of bytes to format.
- * @param int $precision (Optional) The number of decimal places to round the result to. Default is 2.
+ * @param  int|float  $bytes  The number of bytes to format.
+ * @param  int  $precision  (Optional) The number of decimal places to round the result to. Default is 2.
  * @return string A string representing the formatted bytes with appropriate units (e.g., B, KB, MB, GB, TB).
  */
 function formatBytes($bytes, $precision = 2)
@@ -140,11 +140,11 @@ function formatBytes($bytes, $precision = 2)
 
     $bytes /= (1 << (10 * $pow));
 
-    return round($bytes, $precision) . ' ' . $units[$pow];
+    return round($bytes, $precision).' '.$units[$pow];
 }
 
 /**
- * @param string $str
+ * @param  string  $str
  * @return string
  */
 function chunkWord($str)
@@ -160,7 +160,7 @@ function chunkWord($str)
 }
 
 /**
- * @param string $str
+ * @param  string  $str
  * @return string
  */
 function pluralize($entity)
@@ -174,7 +174,7 @@ function kebize($entity)
 }
 
 /**
- * @param string $str
+ * @param  string  $str
  * @return string
  */
 function singularize($entity)
@@ -226,7 +226,7 @@ function decToWhole($decimal)
 }
 
 /**
- * @param string $val
+ * @param  string  $val
  * @return string
  */
 function prTypeStr($val)
@@ -255,7 +255,7 @@ function moduleCategory($module)
 }
 
 /**
- * @param string $str
+ * @param  string  $str
  * @return array
  */
 function getDocModules()
@@ -281,7 +281,7 @@ function getDocModules()
         'service-items',
         'product-items',
         'projects',
-        'approvers'
+        'approvers',
     ];
 
     return $modules;
@@ -292,12 +292,12 @@ function getSafePermissions()
     return [
         'list', 'view', 'create', 'update',
         'delete', 'import', 'export',
-        'print'
+        'print',
     ];
 }
 
 /**
- * @param string $val
+ * @param  string  $val
  * @return string
  */
 function projectBadge($val)
@@ -314,7 +314,7 @@ function projectBadge($val)
 }
 
 /**
- * @param string $val
+ * @param  string  $val
  * @return string
  */
 function vatBadge($val)
@@ -330,7 +330,7 @@ function vatBadge($val)
 
 //Data and File` handling
 /**
- * @param string|mixed $file
+ * @param  string|mixed  $file
  * @return \Illuminate\Contracts\Routing\UrlGenerator|string|void
  */
 function getDynamicFile($file)
@@ -349,8 +349,8 @@ function getDynamicFile($file)
             $fileUrl = Storage::disk('public')->url($file);
 
             // If the file doesn't exist in the 'storage' disk as well, use the fallback URL
-            if (!$fileUrl) {
-                $fileUrl = config('solarflow.primecc_url') . '/' . $file;
+            if (! $fileUrl) {
+                $fileUrl = config('solarflow.primecc_url').'/'.$file;
             }
         }
 
@@ -362,18 +362,18 @@ function getDynamicFile($file)
 }
 
 /**
- * @param string $url
+ * @param  string  $url
  * @return string
  */
 function getLocalFile($url)
 {
-    $pathToFile = url('/') . '/storage/' . $url;
+    $pathToFile = url('/').'/storage/'.$url;
 
     return $pathToFile;
 }
 
 /**
- * @param string $url
+ * @param  string  $url
  * @return bool
  */
 function deleteLocalFile($url)
@@ -382,7 +382,7 @@ function deleteLocalFile($url)
 }
 
 /**
- * @param string $url
+ * @param  string  $url
  * @return string
  *
  * @throws \RuntimeException
@@ -393,7 +393,7 @@ function getAwsFile($url)
 }
 
 /**
- * @param string $url
+ * @param  string  $url
  * @return string|null
  */
 function directAwsFile($url)
@@ -402,7 +402,7 @@ function directAwsFile($url)
 }
 
 /**
- * @param string $url
+ * @param  string  $url
  * @return bool
  */
 function deleteAwsFile($url)
@@ -413,26 +413,26 @@ function deleteAwsFile($url)
 /**
  * Converts a size in bytes to a human-readable format with appropriate units (GB, MB, KB, or Bytes).
  *
- * @param int $sizeInBytes The size in bytes to be formatted.
+ * @param  int  $sizeInBytes  The size in bytes to be formatted.
  * @return string A formatted string representing the size in a human-readable manner.
  */
 function formatFileSize($sizeInBytes)
 {
     if ($sizeInBytes >= 1073741824) {
-        return round($sizeInBytes / 1073741824, 2) . ' GB';
+        return round($sizeInBytes / 1073741824, 2).' GB';
     } elseif ($sizeInBytes >= 1048576) {
-        return round($sizeInBytes / 1048576, 2) . ' MB';
+        return round($sizeInBytes / 1048576, 2).' MB';
     } elseif ($sizeInBytes >= 1024) {
-        return round($sizeInBytes / 1024, 2) . ' KB';
+        return round($sizeInBytes / 1024, 2).' KB';
     } else {
-        return $sizeInBytes . ' Bytes';
+        return $sizeInBytes.' Bytes';
     }
 }
 
 /**
  * Get the size of a file at the specified path in a human-readable format (with appropriate units).
  *
- * @param string $path The path to the file whose size is to be determined.
+ * @param  string  $path  The path to the file whose size is to be determined.
  * @return string|mixed A formatted string representing the size in a human-readable manner, or 'File not found' if the file does not exist.
  */
 function getFileSize($path)
@@ -447,7 +447,7 @@ function getFileSize($path)
 }
 
 /**
- * @param string $path
+ * @param  string  $path
  * @return string
  */
 function getMime($path)
@@ -459,7 +459,7 @@ function getMime($path)
 }
 
 /**
- * @param string $val
+ * @param  string  $val
  * @return bool
  */
 function emptyFlag($val)
@@ -472,8 +472,8 @@ function emptyFlag($val)
 }
 
 /**
- * @param int $min
- * @param int $max
+ * @param  int  $min
+ * @param  int  $max
  * @return int
  */
 function random_float($min, $max)
@@ -482,8 +482,8 @@ function random_float($min, $max)
 }
 
 /**
- * @param int $max
- * @param int $count
+ * @param  int  $max
+ * @param  int  $count
  * @return array<int>
  */
 function generateRandomNumbers($max, $count)
@@ -494,7 +494,7 @@ function generateRandomNumbers($max, $count)
         if ($i > 0) {
             while (1) {
                 $this_random = random_float(0.1, $max);
-                if (!in_array($this_random, $randoms)) {
+                if (! in_array($this_random, $randoms)) {
                     $randoms[] = $this_random;
                     break;
                 }
@@ -515,8 +515,8 @@ function generateRandomNumbers($max, $count)
 }
 
 /**
- * @param string $path
- * @param string $href
+ * @param  string  $path
+ * @param  string  $href
  * @return string
  */
 function displayFile($path, $href)
@@ -526,23 +526,23 @@ function displayFile($path, $href)
 
     if (in_array($mime, $allowed)) {
         if ($mime == 'jpeg' || $mime == 'jpg' || $mime == 'png') {
-            return '<a href="' . $href . '">
-                <img class="round" src="' . $href . '" width="40" height="40">
+            return '<a href="'.$href.'">
+                <img class="round" src="'.$href.'" width="40" height="40">
               </a>';
         } else {
-            return '<a href="' . $href . '">
-                <img class="round" src="' . asset('/doi/icons/' . $mime . '.png') . '" width="40" height="40">
+            return '<a href="'.$href.'">
+                <img class="round" src="'.asset('/doi/icons/'.$mime.'.png').'" width="40" height="40">
               </a>';
         }
     } else {
-        return '<a href="' . $href . '">
-                <img class="round" src="' . asset('/doi/icons/doc.png') . '" width="40" height="40">
+        return '<a href="'.$href.'">
+                <img class="round" src="'.asset('/doi/icons/doc.png').'" width="40" height="40">
               </a>';
     }
 }
 
 /**
- * @param bool $bool
+ * @param  bool  $bool
  * @return string
  */
 function YesNo($bool)
@@ -556,8 +556,8 @@ function YesNo($bool)
 
 //Menu Management
 /**
- * @param string $route
- * @param string $group
+ * @param  string  $route
+ * @param  string  $group
  * @return string
  */
 function activeMenu($route, $group = null)
@@ -585,7 +585,7 @@ function activeSideMenu($route, $label = null)
 }
 
 /**
- * @param string $segment
+ * @param  string  $segment
  * @return string
  */
 function activeMenuByUrlSegment($segment)
@@ -637,7 +637,7 @@ function activeSettingsMenu()
 
 //security
 /**
- * @param mixed $string
+ * @param  mixed  $string
  * @return string
  */
 function vaultin($string)
@@ -650,7 +650,7 @@ function vaultin($string)
 }
 
 /**
- * @param string $string
+ * @param  string  $string
  * @return string
  */
 function cleanvaultin($string)
@@ -658,21 +658,21 @@ function cleanvaultin($string)
     $cipher_method = 'aes-128-ctr';
     $enc_key = openssl_digest(php_uname(), 'SHA256', true);
     $enc_iv = openssl_random_pseudo_bytes(openssl_cipher_iv_length($cipher_method));
-    $crypted_token = openssl_encrypt($string, $cipher_method, $enc_key, 0, $enc_iv) . '::' . bin2hex($enc_iv);
+    $crypted_token = openssl_encrypt($string, $cipher_method, $enc_key, 0, $enc_iv).'::'.bin2hex($enc_iv);
     unset($token, $cipher_method, $enc_key, $enc_iv);
 
     return $crypted_token;
 }
 
 /**
- * @param string $crypted_token
+ * @param  string  $crypted_token
  * @return string|false
  *
  * @throws \RuntimeException
  */
 function vaultout($crypted_token)
 {
-    list($crypted_token, $enc_iv) = explode('::', $crypted_token);
+    [$crypted_token, $enc_iv] = explode('::', $crypted_token);
     $cipher_method = 'aes-128-ctr';
     $enc_key = openssl_digest(php_uname(), 'SHA256', true);
     $token = openssl_decrypt($crypted_token, $cipher_method, $enc_key, 0, hex2bin($enc_iv));

@@ -12,14 +12,23 @@ class BTImport extends Component
     use WithFileUploads;
 
     public $batchId;
+
     public $importFile;
+
     public $importing = false;
+
     public $importFilePath;
+
     public $importFinished = false;
+
     public $importError = false;
+
     public $success = 0;
+
     public $failures;
+
     public $count = 0;
+
     public $progress = false;
 
     protected $rules = [

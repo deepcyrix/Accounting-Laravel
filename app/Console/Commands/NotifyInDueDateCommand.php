@@ -16,7 +16,9 @@ class NotifyInDueDateCommand extends Command
 {
     // Collection status
     const PARTIALLY_PAID = 'partial';
+
     const FULLY_PAID = 'paid';
+
     const UNPAID = 'unpaid';
 
     //Other Inflows Status
@@ -24,13 +26,18 @@ class NotifyInDueDateCommand extends Command
 
     //All Models
     const INVOICE = 'Invoice';
+
     const OTHERINFLOW = 'OtherInflow';
+
     const PAYMENTREQUEST = 'PaymentRequest';
+
     const BUDGETALLOCATION = 'BudgetAllocation';
 
     // All invoice types
     const SALES = 'sales';
+
     const SERVICE = 'service';
+
     const PROGRESS_BILLING = 'progress-billing';
 
     protected $signature = 'maxima:due-dates {days : Number of days in due} {--exclude=* : Models to exclude}';
@@ -40,12 +47,12 @@ class NotifyInDueDateCommand extends Command
     public function handle()
     {
         /* VALIDATION */
-        if (Command::FAILURE === $this->validateDayArgument()) {
+        if ($this->validateDayArgument() === Command::FAILURE) {
             return Command::FAILURE;
         }
 
         if ($this->option('exclude')) {
-            if (Command::FAILURE === $this->validateExcludeOption()) {
+            if ($this->validateExcludeOption() === Command::FAILURE) {
                 return Command::FAILURE;
             }
         }
@@ -57,7 +64,7 @@ class NotifyInDueDateCommand extends Command
 
         $targetDate = ($days == 0)
             ? $today->copy()
-            : $today->copy()->addDays((int)$days);
+            : $today->copy()->addDays((int) $days);
 
         $models = [
             //Model => date column, [status column or statusFlags => array of name of the status]
@@ -85,7 +92,7 @@ class NotifyInDueDateCommand extends Command
             return Command::FAILURE;
         }
 
-        if (!is_numeric($days)) {
+        if (! is_numeric($days)) {
             $this->error("Argument days must be an integer. {$days} given.");
 
             return Command::FAILURE;
@@ -109,7 +116,7 @@ class NotifyInDueDateCommand extends Command
 
         if (is_array($exclude)) {
             foreach ($exclude as $status) {
-                if (!in_array($status, $acceptedStatus, true)) {
+                if (! in_array($status, $acceptedStatus, true)) {
                     $sentence = sprintf(
                         "One of the values in exclude is invalid. Use '%s', '%s','%s','%s'",
                         self::INVOICE,
@@ -126,7 +133,7 @@ class NotifyInDueDateCommand extends Command
             return Command::SUCCESS;
         }
 
-        if (!in_array($exclude, $acceptedStatus)) {
+        if (! in_array($exclude, $acceptedStatus)) {
             $sentence = sprintf(
                 "Value in exclude is invalid. Use '%s', '%s','%s','%s'",
                 self::INVOICE,
@@ -144,7 +151,7 @@ class NotifyInDueDateCommand extends Command
     /**
      * @return Collection<int, App\Models\Inflows\Invoice>|null
      */
-    private function queryInvoice(Carbon $targetDate, string|array $exclude = null): ?Collection
+    private function queryInvoice(Carbon $targetDate, string|array|null $exclude = null): ?Collection
     {
         $invoice = Invoice::query()
             ->with('creator')
@@ -186,7 +193,7 @@ class NotifyInDueDateCommand extends Command
         return $query->get();
     }
 
-    private function sendNotifications(?Collection $data, int $days, string $message = null): void
+    private function sendNotifications(?Collection $data, int $days, ?string $message = null): void
     {
         if ($data == null || $data->isEmpty()) {
             $this->info("Sent 0 notification for the model with a due date in {$days} days");

@@ -37,20 +37,20 @@ test('stores the bank accounts', function () {
     $ba = BankAccount::latest('id')->first();
 
     //assert that it gets the latest data first
-    $this->assertDatabaseHas('bank_accounts', ['account_number'=> $ba->account_number]);
+    $this->assertDatabaseHas('bank_accounts', ['account_number' => $ba->account_number]);
 });
 
 test('updates the bank accounts', function () {
     $ba = BankAccount::factory()->create();
     $data = BankAccount::factory()
-    ->make(['account_number' => $this->faker->bankAccountNumber])
-    ->toArray();
+        ->make(['account_number' => $this->faker->bankAccountNumber])
+        ->toArray();
 
     $response = $this->put(route('deep.bank-accounts.update', $ba->id), $data);
 
     $data['id'] = $ba->id;
 
-    $this->assertDatabaseHas('bank_accounts', ['id'=>$data['id']]);
+    $this->assertDatabaseHas('bank_accounts', ['id' => $data['id']]);
 
     //cannot assert url due to enequal vaultin or encryption code
     //$response->assertRedirect(route('deep.acknowledgement-receipts.show', encrypt($receipt->code)));

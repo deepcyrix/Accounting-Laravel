@@ -21,15 +21,18 @@ use Illuminate\Http\Request;
 class MasterListController extends Controller
 {
     protected $moduleClass;
+
     protected $kbModulePlural;
+
     protected $ucModulePlural;
+
     protected $ucModuleSingle;
 
     protected function setModuleName($kbModulePlural)
     {
         $classPrefix = 'App\Models\\';
         $this->kbModulePlural = $kbModulePlural;
-        $this->moduleClass = $classPrefix . kebabToPascal($this->kbModulePlural);
+        $this->moduleClass = $classPrefix.kebabToPascal($this->kbModulePlural);
         $this->ucModulePlural = ucwords(kebabToWords($this->kbModulePlural));
         $this->ucModuleSingle = singularize($this->ucModulePlural);
     }
@@ -47,7 +50,7 @@ class MasterListController extends Controller
         $this->authorize('view-any', Approver::class);
         $organization = auser()->organization;
         $breadcrumbs = [
-            ['link' => '/', 'name'=>'Home'],
+            ['link' => '/', 'name' => 'Home'],
             ['name' => 'Master List'],
             ['name' => $organization->name],
         ];
@@ -78,7 +81,7 @@ class MasterListController extends Controller
         $this->authorize('view-any', Customer::class);
         $organization = auser()->organization;
         $breadcrumbs = [
-            ['link' => '/', 'name'=>'Home'],
+            ['link' => '/', 'name' => 'Home'],
             ['name' => 'Master List'],
             ['name' => $organization->name],
         ];
@@ -109,7 +112,7 @@ class MasterListController extends Controller
         $this->authorize('view-any', Project::class);
         $organization = auser()->organization;
         $breadcrumbs = [
-            ['link' => '/', 'name'=>'Home'],
+            ['link' => '/', 'name' => 'Home'],
             ['name' => 'Master List'],
             ['name' => $organization->name],
         ];
@@ -142,7 +145,7 @@ class MasterListController extends Controller
         $this->authorize('view-any', ProductItem::class);
         $organization = auser()->organization;
         $breadcrumbs = [
-            ['link' => '/', 'name'=>'Home'],
+            ['link' => '/', 'name' => 'Home'],
             ['name' => 'Master List'],
             ['name' => $organization->name],
         ];
@@ -174,7 +177,7 @@ class MasterListController extends Controller
         $this->authorize('view-any', ServiceItem::class);
         $organization = auser()->organization;
         $breadcrumbs = [
-            ['link' => '/', 'name'=>'Home'],
+            ['link' => '/', 'name' => 'Home'],
             ['name' => 'Master List'],
             ['name' => $organization->name],
         ];
@@ -206,7 +209,7 @@ class MasterListController extends Controller
         $this->authorize('view-any', Vendor::class);
         $organization = auser()->organization;
         $breadcrumbs = [
-            ['link' => '/', 'name'=>'Home'],
+            ['link' => '/', 'name' => 'Home'],
             ['name' => 'Master List'],
             ['name' => $organization->name],
         ];
@@ -311,8 +314,8 @@ class MasterListController extends Controller
             ->onQueue('export');
 
         return redirect()
-                ->route('portal.master-lists.customers')
-                ->withInfo('Your Export has begun and will processed in background.');
+            ->route('portal.master-lists.customers')
+            ->withInfo('Your Export has begun and will processed in background.');
     }
 
     public function generateVendors(ExportRequest $request)
@@ -324,7 +327,7 @@ class MasterListController extends Controller
             ->onQueue('export');
 
         return redirect()
-                ->route('portal.master-lists.vendors')
-                ->withInfo('Your Export has begun and will processed in background.');
+            ->route('portal.master-lists.vendors')
+            ->withInfo('Your Export has begun and will processed in background.');
     }
 }

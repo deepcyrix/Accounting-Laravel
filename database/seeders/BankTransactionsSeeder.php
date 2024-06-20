@@ -43,18 +43,18 @@ class BankTransactionsSeeder extends Seeder
                 for ($i = 1; $i <= rand(2, 5); $i++) {
                     if ($i == 1) {
                         $prevBalance[$bankAccountId] = DB::table('bank_transactions')
-                                            ->where('bank_account_id', $bankAccountId)
-                                            ->where('date', $prevDate->toDateString())
-                                            ->latest('date')
-                                            ->orderBy('id', 'desc')
-                                            ->first()?->balance ?? 0;
+                            ->where('bank_account_id', $bankAccountId)
+                            ->where('date', $prevDate->toDateString())
+                            ->latest('date')
+                            ->orderBy('id', 'desc')
+                            ->first()?->balance ?? 0;
                     } else {
                         $prevBalance[$bankAccountId] = DB::table('bank_transactions')
-                                            ->where('bank_account_id', $bankAccountId)
-                                            ->where('date', $date->toDateString())
-                                            ->latest('date')
-                                            ->orderBy('id', 'desc')
-                                            ->first()?->balance ?? 0;
+                            ->where('bank_account_id', $bankAccountId)
+                            ->where('date', $date->toDateString())
+                            ->latest('date')
+                            ->orderBy('id', 'desc')
+                            ->first()?->balance ?? 0;
                     }
 
                     $withdrawal = null;
@@ -97,7 +97,7 @@ class BankTransactionsSeeder extends Seeder
                         ->whereStatus('running')->latest()->first();
 
                     $balance3 = BankBalance::updateOrCreate(
-                        ['id'=> $runningEntry?->id ?? null], //Where clause conditions here
+                        ['id' => $runningEntry?->id ?? null], //Where clause conditions here
                         [
                             'organization_id' => 1,
                             'bank_account_id' => $bankAccountId,
@@ -112,7 +112,7 @@ class BankTransactionsSeeder extends Seeder
                     );
 
                     $balance3x = BankBalance::updateOrCreate(
-                        ['id'=> $confirmedEntry?->id ?? null], //Where clause conditions here
+                        ['id' => $confirmedEntry?->id ?? null], //Where clause conditions here
                         [
                             'organization_id' => 1,
                             'bank_account_id' => $bankAccountId,

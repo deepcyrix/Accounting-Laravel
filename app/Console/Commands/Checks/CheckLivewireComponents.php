@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\File;
 class CheckLivewireComponents extends Command
 {
     protected $signature = 'maxima:check:livewire-components';
+
     protected $description = 'Check for Livewire components in Blade files';
 
     public function __construct()
@@ -26,10 +27,10 @@ class CheckLivewireComponents extends Command
                 if (preg_match_all('/@livewire\(\'(.*?)\'\)/', $line, $matches)) {
                     foreach ($matches[1] as $component) {
                         // Convert kebab-case to CamelCase for the class name
-                        $componentClass = 'App\\Http\\Livewire\\' . str_replace(' ', '', ucwords(str_replace('-', ' ', $component)));
+                        $componentClass = 'App\\Http\\Livewire\\'.str_replace(' ', '', ucwords(str_replace('-', ' ', $component)));
 
-                        if (!class_exists($componentClass)) {
-                            $this->error("Component class for '{$component}' does not exist, referenced in file {$file->getRelativePathname()} on line " . ($lineNumber + 1));
+                        if (! class_exists($componentClass)) {
+                            $this->error("Component class for '{$component}' does not exist, referenced in file {$file->getRelativePathname()} on line ".($lineNumber + 1));
                         }
                     }
                 }

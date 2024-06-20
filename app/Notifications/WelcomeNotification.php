@@ -57,9 +57,9 @@ class WelcomeNotification extends Notification
     {
         return [
             'type' => 'announcement',
-            'title'=> 'Welcome to ' . env('APP_NAME', 'Laravel') . '!',
-            'message'=> 'Welcome ' . $this->user->first_name . ', Your account is activated',
-            'link'=> '#',
+            'title' => 'Welcome to '.env('APP_NAME', 'Laravel').'!',
+            'message' => 'Welcome '.$this->user->first_name.', Your account is activated',
+            'link' => '#',
             'name' => $this->user->full_name,
             'email' => $this->user->email,
             'organization' => $this->user->active_organization_id,

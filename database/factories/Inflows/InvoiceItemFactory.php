@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Factories\Factory;
 class InvoiceItemFactory extends Factory
 {
     protected $model = InvoiceItem::class;
+
     /**
      * Define the model's default state.
      *

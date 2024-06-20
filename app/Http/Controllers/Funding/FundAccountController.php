@@ -23,10 +23,10 @@ class FundAccountController extends Controller
 
         $organization = auser()->organization;
         $breadcrumbs = [
-            ['link' => '/', 'name'=>'Home'],
+            ['link' => '/', 'name' => 'Home'],
             ['name' => 'Company'],
             ['name' => $organization->name],
-            ['name'=> 'Fund Accounts'],
+            ['name' => 'Fund Accounts'],
         ];
 
         $listedStatus = listStatuses('fund-accounts', null);
@@ -90,7 +90,7 @@ class FundAccountController extends Controller
         $users = filterUsersByPermission(['list fund-accounts']);
         Notification::send($users, new ModuleCreateNotification($fa));
 
-        return redirect()->route(userside() . '.fund-transactions.index')
+        return redirect()->route(userside().'.fund-transactions.index')
             ->withSuccess('Successfully Created Fund Account');
     }
 
@@ -117,7 +117,7 @@ class FundAccountController extends Controller
         $fa->custodian_id = $request->custodian_id;
         $fa->save(); //saveQuietly() if want to disable update event
 
-        return redirect()->route(userside() . '.fund-accounts.index')
+        return redirect()->route(userside().'.fund-accounts.index')
             ->withSuccess('Successfully Updated Fund Account');
     }
 
@@ -127,7 +127,7 @@ class FundAccountController extends Controller
 
         FundAccount::findOrFail($id)->delete(); //deleteQuietly disable deleted event
 
-        return redirect()->route(userside() . '.fund-accounts.index')
+        return redirect()->route(userside().'.fund-accounts.index')
             ->withSuccess('Successfully Deleted Fund Account');
     }
 
@@ -148,7 +148,7 @@ class FundAccountController extends Controller
             $record->delete();
         }//deleteQuietly disable deleted event
 
-        return redirect()->route(userside() . '.fund-accounts.index')
+        return redirect()->route(userside().'.fund-accounts.index')
             ->withSuccess('Selected entries have been deleted!');
     }
 
@@ -179,7 +179,7 @@ class FundAccountController extends Controller
             ]);
         }
 
-        return response()->json(['msg' => 'fund Ending Balance for ' . $datex . ' has been confirmed with amount, ' . $fundAcct->currency->symbol . $balanceEntry->balance]);
+        return response()->json(['msg' => 'fund Ending Balance for '.$datex.' has been confirmed with amount, '.$fundAcct->currency->symbol.$balanceEntry->balance]);
     }
 
     public function unconfirm(Request $request)
@@ -206,7 +206,7 @@ class FundAccountController extends Controller
             $latestTransaction->status = 'running';
         }
 
-        return response()->json(['msg' => 'Fund Ending Balance for ' . $datex . ' has been unconfirmed..']);
+        return response()->json(['msg' => 'Fund Ending Balance for '.$datex.' has been unconfirmed..']);
     }
 
     public function fetchBalance($id)
@@ -237,10 +237,10 @@ class FundAccountController extends Controller
             $bb->save();
 
             return redirect()->back()
-            ->withSuccess('Beginning balance for ' . $bb->fundAccount->label . ' has been updated!');
+                ->withSuccess('Beginning balance for '.$bb->fundAccount->label.' has been updated!');
         } else {
             return redirect()->back()
-            ->withDanger('Something went wrong!');
+                ->withDanger('Something went wrong!');
         }
     }
 }

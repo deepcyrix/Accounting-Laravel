@@ -10,6 +10,7 @@ use Illuminate\Support\Str;
 class ValidRoutes extends Command
 {
     protected $signature = 'maxima:check:valid-routes';
+
     protected $description = 'Check route functions in controller and view files for valid routes';
 
     public function handle()
@@ -52,18 +53,18 @@ class ValidRoutes extends Command
 
                             // Create an array with routes to check
                             $routesToCheck = [
-                                'deep' . $routeContent,
-                                'portal' . $routeContent,
+                                'deep'.$routeContent,
+                                'portal'.$routeContent,
                             ];
 
                             // Check the route validity for each route
                             foreach ($routesToCheck as $routeToCheck) {
-                                if (!empty($routeToCheck) && Route::has($routeToCheck)) {
+                                if (! empty($routeToCheck) && Route::has($routeToCheck)) {
                                     $relativePath = Str::after($file->getPathname(), base_path());
-                                    $this->info("Valid route found in {$relativePath} (Line " . ($lineNumber + 1) . "): {$routeToCheck}");
+                                    $this->info("Valid route found in {$relativePath} (Line ".($lineNumber + 1)."): {$routeToCheck}");
                                 } else {
                                     $relativePath = Str::after($file->getPathname(), base_path());
-                                    $this->error("Invalid route found in {$relativePath} (Line " . ($lineNumber + 1) . "): {$routeToCheck}");
+                                    $this->error("Invalid route found in {$relativePath} (Line ".($lineNumber + 1)."): {$routeToCheck}");
                                 }
                             }
                         }

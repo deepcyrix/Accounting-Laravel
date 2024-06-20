@@ -30,11 +30,11 @@ use Kyslik\ColumnSortable\Sortable;
 class PaymentRequest extends Model
 {
     use HasFactory;
+    use OrganizationTrait;
     use Searchable;
     use SoftDeletes;
     use Sortable;
     use StatusSortable;
-    use OrganizationTrait;
 
     protected $fillable = [
         'organization_id',
@@ -84,6 +84,7 @@ class PaymentRequest extends Model
         'total_amt',
         'project.name',
     ];
+
     protected $table = 'payment_requests';
 
     protected $casts = [
@@ -194,7 +195,7 @@ class PaymentRequest extends Model
         return $this->hasOne(PaymentBreakdown::class);
     }
 
-    public function statusFlags() : MorphMany
+    public function statusFlags(): MorphMany
     {
         return $this->morphMany(StatusFlag::class, 'flaggable');
     }
@@ -274,7 +275,7 @@ class PaymentRequest extends Model
                 return $this->$relationship;
             }
         }
-    
+
         return null;
     }
 
@@ -351,13 +352,13 @@ class PaymentRequest extends Model
         });
 
         static::creating(function ($model) {
-            $baseCode = 'PR' . date('ymd');
+            $baseCode = 'PR'.date('ymd');
             $num = self::withTrashed()->whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
-            $code = $baseCode . str_pad($num, 6, '0', STR_PAD_LEFT);
+            $code = $baseCode.str_pad($num, 6, '0', STR_PAD_LEFT);
 
             while (self::where('code', $code)->exists()) {
                 $num++;
-                $code = $baseCode . str_pad($num, 6, '0', STR_PAD_LEFT);
+                $code = $baseCode.str_pad($num, 6, '0', STR_PAD_LEFT);
             }
             $model->code = $code;
         });

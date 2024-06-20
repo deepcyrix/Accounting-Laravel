@@ -11,14 +11,12 @@ use Illuminate\Http\Request;
 
 class ContractTermController extends Controller
 {
-    public function fetch()
-    {
-    }
+    public function fetch() {}
 
     public function store(ProjectTermStoreRequest $request)
     {
         $project = Project::whereCode(decrypt($request->project_cipher))->first();
-        if (!$project) {
+        if (! $project) {
             return redirect()
                 ->route('portal.projects.show', $request->project_cipher)
                 ->withDanger('Invalid Project');
@@ -35,13 +33,13 @@ class ContractTermController extends Controller
         if ($totalPercent > 100) {
             return redirect()
                 ->route('portal.projects.show', $request->project_cipher)
-                ->withDanger('Cannot add terms for this project...' . $totalPercent);
+                ->withDanger('Cannot add terms for this project...'.$totalPercent);
         }
 
         if ($totalAll > 100) {
             return redirect()
                 ->route('portal.projects.show', $request->project_cipher)
-                ->withDanger('Total Project Percentage should not exceed 100%..' . $totalAll);
+                ->withDanger('Total Project Percentage should not exceed 100%..'.$totalAll);
         }
 
         $term = ContractTerm::create([
@@ -68,7 +66,7 @@ class ContractTermController extends Controller
     public function update(ProjectTermUpdateRequest $request, $id)
     {
         $project = Project::whereCode(decrypt($request->project_cipher))->first();
-        if (!$project) {
+        if (! $project) {
             return redirect()
                 ->route('portal.projects.show', $request->project_cipher)
                 ->withDanger('Invalid Project');
@@ -85,13 +83,13 @@ class ContractTermController extends Controller
         if ($totalPercent > 100) {
             return redirect()
                 ->route('portal.projects.show', $request->project_cipher)
-                ->withDanger('Cannot add terms for this project...' . $totalPercent);
+                ->withDanger('Cannot add terms for this project...'.$totalPercent);
         }
 
         if ($totalAll > 100) {
             return redirect()
                 ->route('portal.projects.show', $request->project_cipher)
-                ->withDanger('Total Project Percentage should not exceed 100%..' . $totalAll);
+                ->withDanger('Total Project Percentage should not exceed 100%..'.$totalAll);
         }
 
         $term = ContractTerm::find($id);

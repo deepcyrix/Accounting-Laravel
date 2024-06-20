@@ -46,10 +46,10 @@ class CheckBladePartialsExist extends Command
         $optionValue = $this->option('eo') ?? 0;
         foreach ($this->partialDirectories as $directory) {
             // Construct the full path to the Blade partial
-            $fullPartialPath = resource_path('views/' . str_replace('.', '/', $partialPath));
+            $fullPartialPath = resource_path('views/'.str_replace('.', '/', $partialPath));
 
             // Check if the partial exists in the correct directory
-            if (File::exists($fullPartialPath . '.blade.php')) {
+            if (File::exists($fullPartialPath.'.blade.php')) {
                 if ($optionValue != 1) {
                     $this->info("Blade partial '$partialPath' in '$bladeFile' exists in '$directory'.");
                 }

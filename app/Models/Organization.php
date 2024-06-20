@@ -14,7 +14,9 @@ class Organization extends Model
     use SoftDeletes;
 
     protected $connection = 'mysql2';
+
     protected $fillable = ['uuid', 'logo', 'icon_logo', 'code', 'name', 'parent_id', 'industry_id'];
+
     protected $searchableFields = ['code', 'name', 'type', 'status', 'platforms.name', 'parent.name'];
 
     public function getPrimaryAddressAttribute()
@@ -123,11 +125,11 @@ class Organization extends Model
         static::creating(function ($model) {
             $baseCode = date('ymd');
             $num = self::withTrashed()->whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
-            $code = $baseCode . str_pad($num, 6, '0', STR_PAD_LEFT);
+            $code = $baseCode.str_pad($num, 6, '0', STR_PAD_LEFT);
 
             while (self::where('code', $code)->exists()) {
                 $num++;
-                $code = $baseCode . str_pad($num, 6, '0', STR_PAD_LEFT);
+                $code = $baseCode.str_pad($num, 6, '0', STR_PAD_LEFT);
             }
             $model->code = $code;
         });

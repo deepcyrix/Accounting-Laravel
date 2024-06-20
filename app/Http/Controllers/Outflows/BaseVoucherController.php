@@ -20,10 +20,15 @@ use Illuminate\Support\Str;
 class BaseVoucherController extends Controller
 {
     protected $moduleClass;
+
     protected $subModuleClass;
+
     protected $moduleRequestClass;
+
     protected $kbModulePlural;
+
     protected $ucModulePlural;
+
     protected $ucModuleSingle;
 
     protected function setModuleName($kbModulePlural)
@@ -31,10 +36,10 @@ class BaseVoucherController extends Controller
         $classPrefix = 'App\Models\Outflows\\';
         $requestClassPrefix = 'App\Http\Requests\Vouchers\\';
         $this->kbModulePlural = $kbModulePlural;
-        $this->moduleClass = $classPrefix . kebabToPascal($this->kbModulePlural);
-        $this->subModuleClass = $classPrefix . kebabToSubModule($this->kbModulePlural) . 'Item';
-        $this->moduleRequestClass = $requestClassPrefix .
-            kebabToPascal($this->kbModulePlural) . 'StoreRequest';
+        $this->moduleClass = $classPrefix.kebabToPascal($this->kbModulePlural);
+        $this->subModuleClass = $classPrefix.kebabToSubModule($this->kbModulePlural).'Item';
+        $this->moduleRequestClass = $requestClassPrefix.
+            kebabToPascal($this->kbModulePlural).'StoreRequest';
         $this->ucModulePlural = ucwords(kebabToWords($this->kbModulePlural));
         $this->ucModuleSingle = singularize($this->ucModulePlural);
     }
@@ -54,7 +59,7 @@ class BaseVoucherController extends Controller
 
     private function getVoucherField()
     {
-        return kebabToSnake($this->kbModulePlural) . '_id';
+        return kebabToSnake($this->kbModulePlural).'_id';
     }
 
     public function index(Request $request)
@@ -173,7 +178,7 @@ class BaseVoucherController extends Controller
                 $ci->save();
 
                 if ($this->kbModulePlural == 'petty-cash-vouchers') {
-                    $strFile = 'cv_item_group.' . $i . '.attachment';
+                    $strFile = 'cv_item_group.'.$i.'.attachment';
                     if ($request->has($strFile)) {
                         $uuid = Str::uuid();
                         if ($request->hasFile($strFile)) {
@@ -183,8 +188,8 @@ class BaseVoucherController extends Controller
                                 }
                             }
                             $file = $request->file($strFile);
-                            $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
-                            $filename = $organization->code . "/$this->kbModulePlural/$voucher->code/sf/" . $basicName;
+                            $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
+                            $filename = $organization->code."/$this->kbModulePlural/$voucher->code/sf/".$basicName;
                             $path = $filename;
                             storeSftpFile($path, $file);
 
@@ -224,7 +229,7 @@ class BaseVoucherController extends Controller
 
             return redirect()
                 ->route($this->getReturnPath('index'))
-                ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
+                ->withDanger('Something went wrong. Please try again.'.$e->getMessage());
         }
     }
 
@@ -329,7 +334,7 @@ class BaseVoucherController extends Controller
                     ]
                 );
                 if ($this->kbModulePlural == 'petty-cash-vouchers') {
-                    $strFile = 'cv_item_group.' . $i . '.attachment';
+                    $strFile = 'cv_item_group.'.$i.'.attachment';
                     if ($request->has($strFile)) {
                         $uuid = Str::uuid();
                         if ($request->hasFile($strFile)) {
@@ -339,8 +344,8 @@ class BaseVoucherController extends Controller
                                 }
                             }
                             $file = $request->file($strFile);
-                            $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
-                            $filename = $organization->code . "/$this->kbModulePlural/$voucher->code/sf/" . $basicName;
+                            $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
+                            $filename = $organization->code."/$this->kbModulePlural/$voucher->code/sf/".$basicName;
                             $path = $filename;
                             storeSftpFile($path, $file);
 
@@ -380,7 +385,7 @@ class BaseVoucherController extends Controller
 
             return redirect()
                 ->route($this->getReturnPath('index'))
-                ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
+                ->withDanger('Something went wrong. Please try again.'.$e->getMessage());
         }
     }
 
@@ -467,8 +472,8 @@ class BaseVoucherController extends Controller
                     deleteSftpFile($cvff->attachment);
                 }
                 $file = request()->file('entity_upload_file');
-                $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
-                $filename = $voucher->organization->code . "/$this->kbModulePlural/$voucher->code/ff/" . $basicName;
+                $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
+                $filename = $voucher->organization->code."/$this->kbModulePlural/$voucher->code/ff/".$basicName;
                 $path = $filename;
                 storeSftpFile($path, $file);
 

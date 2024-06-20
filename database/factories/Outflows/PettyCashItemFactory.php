@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Factories\Factory;
 class PettyCashItemFactory extends Factory
 {
     protected $model = PettyCashItem::class;
+
     /**
      * Define the model's default state.
      *
@@ -31,7 +32,7 @@ class PettyCashItemFactory extends Factory
     public function configure()
     {
         return $this->afterCreating(function (PettyCashItem $pri) {
-            $path = $pri->organization->code . "/petty-cash-items/{$pri->pettyCashVoucher->code}/sf/";
+            $path = $pri->organization->code."/petty-cash-items/{$pri->pettyCashVoucher->code}/sf/";
             $media = MediaFile::factory()->generalFileUpload($path)->create();
             $pri->attachments()->save($media);
         });

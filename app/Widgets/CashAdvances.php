@@ -37,7 +37,6 @@ class CashAdvances extends AbstractBaseWidget
         $approvedCount = CashAdvance::organizationWide()->whereStatus('approved')->count();
         $approvedAmt = CashAdvance::organizationWide()->whereStatus('approved')->sum('budget_amt');
 
-
         $this->setLayout([
             [
                 'icon' => 'ti-file-text',

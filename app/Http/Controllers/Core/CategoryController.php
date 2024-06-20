@@ -17,7 +17,7 @@ class CategoryController extends Controller
         $this->authorize('view-any', Category::class);
 
         $breadcrumbs = [
-            ['link' => '/', 'name'=>'Home'],
+            ['link' => '/', 'name' => 'Home'],
             ['name' => 'Categories'],
         ];
 
@@ -91,7 +91,7 @@ class CategoryController extends Controller
         }
         $category->save();
 
-        return response()->json(['data'=> $category]);
+        return response()->json(['data' => $category]);
     }
 
     public function ajaxUpdate(CategoryUpdateRequest $request, $id)

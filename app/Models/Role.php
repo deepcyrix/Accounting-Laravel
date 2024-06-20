@@ -9,9 +9,9 @@ use Spatie\Permission\Models\Role as SpatieRole;
 
 class Role extends SpatieRole
 {
-    use Searchable;
     use HasFactory;
     use OrganizationTrait;
+    use Searchable;
 
     protected $searchableFields = ['*'];
 

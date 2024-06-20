@@ -1,7 +1,6 @@
 <?php
 
 use App\Http\Controllers\ArtisanController;
-use App\Http\Controllers\Core\AddressController;
 use App\Http\Controllers\Core\CategoryController;
 use App\Http\Controllers\Core\CityController;
 use App\Http\Controllers\Core\ConversionRateController;
@@ -25,10 +24,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->name('countries.fetch');
 
     Route::get('/get-regions/{id}', [CityController::class, 'regions'])
-    ->name('regions.fetch');
+        ->name('regions.fetch');
 
     Route::get('/get-cities/{id}', [CityController::class, 'cities'])
-    ->name('cities.fetch');
+        ->name('cities.fetch');
 
     Route::get('/get-customers', [InterfaceController::class, 'getCustomers'])
         ->name('customers.fetch');
@@ -90,7 +89,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 });
 
 //ADMIN GROUP
-Route::group(['prefix'=>'core', 'middleware'=> ['type:deepend', 'auth', 'verified'], 'as'=>'core.'], function () {
+Route::group(['prefix' => 'core', 'middleware' => ['type:deepend', 'auth', 'verified'], 'as' => 'core.'], function () {
     Route::get('artisan-commands', [ArtisanController::class, 'index'])
         ->name('artisan-commands.index');
 
@@ -135,7 +134,7 @@ Route::group(['prefix'=>'core', 'middleware'=> ['type:deepend', 'auth', 'verifie
     Route::get('/feedbacks', [FeedbackController::class, 'index'])->name('feedbacks.index');
 });
 
-Route::group(['prefix'=>'core', 'middleware'=> ['auth', 'verified'], 'as'=>'core.'], function () {
+Route::group(['prefix' => 'core', 'middleware' => ['auth', 'verified'], 'as' => 'core.'], function () {
     //Multiple Upload
     Route::get('/media-files/{folder}/{model}/{id}', [MediaController::class, 'index'])->name('media-files.index');
     Route::post('/media-files/multiple/store/{folder}/{model}/{id}', [MediaController::class, 'multipleStore'])->name('media-files.multipleStore');

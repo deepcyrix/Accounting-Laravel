@@ -69,7 +69,7 @@
           <div class="card mb-3">
             <div class="card-body py-4">
               <h2 class="greeting mb-3">Welcome to {{ env('APP_NAME') }}, {{ auser()->first_name }}!</h2>
-              <span class="verse">{{ quote()  }}</span>
+              <span class="verse">{!! quote()  !!}</span>
             </div>
           </div>
         </div>

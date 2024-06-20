@@ -13,9 +13,9 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class ProjectLiquidation extends Model
 {
     use HasFactory;
+    use OrganizationTrait;
     use Searchable;
     use SoftDeletes;
-    use OrganizationTrait;
 
     protected $fillable = [
         'organization_id',
@@ -60,15 +60,15 @@ class ProjectLiquidation extends Model
         parent::boot();
 
         static::creating(function ($model) {
-            $baseCode = 'LQ' . $model->project_cash_advance_id;
+            $baseCode = 'LQ'.$model->project_cash_advance_id;
             $num = self::withTrashed()->where('project_cash_advance_id', $model->project_cash_advance_id)
                 ->whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
-            $code = $baseCode . str_pad($num, 3, '0', STR_PAD_LEFT);
+            $code = $baseCode.str_pad($num, 3, '0', STR_PAD_LEFT);
 
             // Check if the generated code already exists
             while (self::where('code', $code)->exists()) {
                 $num++;
-                $code = $baseCode . str_pad($num, 3, '0', STR_PAD_LEFT);
+                $code = $baseCode.str_pad($num, 3, '0', STR_PAD_LEFT);
             }
 
             $model->code = $code;

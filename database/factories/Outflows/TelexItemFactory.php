@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Factories\Factory;
 class TelexItemFactory extends Factory
 {
     protected $model = TelexItem::class;
+
     /**
      * Define the model's default state.
      *

@@ -21,10 +21,10 @@ use Kyslik\ColumnSortable\Sortable;
 class Project extends Model
 {
     use HasFactory;
+    use OrganizationTrait;
     use Searchable;
     use SoftDeletes;
     use Sortable;
-    use OrganizationTrait;
 
     protected $fillable = [
         'organization_id',
@@ -94,7 +94,7 @@ class Project extends Model
         return $this->hasOne(ProjectCollection::class);
     }
 
-    public function statusFlags() : MorphMany
+    public function statusFlags(): MorphMany
     {
         return $this->morphMany(StatusFlag::class, 'flaggable');
     }
@@ -200,13 +200,13 @@ class Project extends Model
 
         static::creating(function ($model) {
             $model->organization_id = auser() ? auser()->active_organization_id : 1;
-            $baseCode = 'PRJ' . date('ymd');
+            $baseCode = 'PRJ'.date('ymd');
             $num = self::withTrashed()->whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
-            $code = $baseCode . str_pad($num, 6, '0', STR_PAD_LEFT);
+            $code = $baseCode.str_pad($num, 6, '0', STR_PAD_LEFT);
 
             while (self::where('code', $code)->exists()) {
                 $num++;
-                $code = $baseCode . str_pad($num, 6, '0', STR_PAD_LEFT);
+                $code = $baseCode.str_pad($num, 6, '0', STR_PAD_LEFT);
             }
             $model->code = $code;
         });

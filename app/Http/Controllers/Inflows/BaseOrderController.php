@@ -16,7 +16,6 @@ use App\Models\Inflows\OrderItemBreakdown;
 use App\Models\Inflows\SalesOrder;
 use App\Models\Inflows\SalesOrderItem;
 use App\Models\MediaFile;
-use App\Models\Organization;
 use App\Models\Project;
 use App\Models\StatusFlag;
 use App\Notifications\StatusChangedNotification;
@@ -31,8 +30,11 @@ use Illuminate\Support\Str;
 class BaseOrderController extends Controller
 {
     protected $moduleClass = SalesOrder::class;
+
     protected $kbModulePlural;
+
     protected $ucModulePlural;
+
     protected $ucModuleSingle;
 
     protected function setModuleName($kbModulePlural)
@@ -134,7 +136,7 @@ class BaseOrderController extends Controller
                 'moneyable.currency',
                 'customer',
                 'statusFlags',
-                'creator'
+                'creator',
             ])
             ->whereCategory($category)
             ->search($search)
@@ -160,10 +162,10 @@ class BaseOrderController extends Controller
         $this->authorize('create', $this->getCategoryPolicy());
         $organization = $this->getOrganization();
         $breadcrumbs = [
-            ['link'=> '/', 'name' => 'Home'],
-            ['name'=> 'Documents'],
-            ['link'=> route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
-            ['name'=> "Create $this->ucModuleSingle Entry for $organization->name"],
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Documents'],
+            ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
+            ['name' => "Create $this->ucModuleSingle Entry for $organization->name"],
         ];
         $projects = Project::organizationWide()->get();
 
@@ -180,7 +182,7 @@ class BaseOrderController extends Controller
         $this->authorize('create', $this->getCategoryPolicy());
         $isValidJson = Str::isJson($request->so_lines);
 
-        if (!$isValidJson) {
+        if (! $isValidJson) {
             return redirect()
                 ->back()
                 ->withDanger("$this->ucModuleSingle items contain invalid format.");
@@ -201,7 +203,7 @@ class BaseOrderController extends Controller
 
             return redirect()
                 ->route($this->getReturnPath('index'))
-                ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
+                ->withDanger('Something went wrong. Please try again.'.$e->getMessage());
         }
     }
 
@@ -217,7 +219,7 @@ class BaseOrderController extends Controller
         tracelog($salesOrder, 'deleted');
 
         return redirect()->route($this->getReturnPath('index'))
-                ->withSuccess("$this->ucModuleSingle entry deleted!");
+            ->withSuccess("$this->ucModuleSingle entry deleted!");
     }
 
     public function edit($cipher)
@@ -228,10 +230,10 @@ class BaseOrderController extends Controller
             ->first();
         $this->authorize('update', $order, $this->getCategoryPolicy());
         $breadcrumbs = [
-            ['link'=> '/', 'name' => 'Home'],
-            ['name'=> 'Documents'],
-            ['link'=> route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
-            ['name'=> "Edit $this->ucModuleSingle Entry for $organization->name #$order->code"],
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Documents'],
+            ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
+            ['name' => "Edit $this->ucModuleSingle Entry for $organization->name #$order->code"],
         ];
 
         $customers = Customer::organizationWide()->get();
@@ -246,7 +248,7 @@ class BaseOrderController extends Controller
     public function update(SalesOrderUpdateRequest $request, $cipher)
     {
         $isValidJson = Str::isJson($request->so_lines);
-        if (!$isValidJson) {
+        if (! $isValidJson) {
             return redirect()
                 ->back()
                 ->withDanger("$this->ucModuleSingle items contain invalid format.");
@@ -270,7 +272,7 @@ class BaseOrderController extends Controller
 
             return redirect()
                 ->route($this->getReturnPath('index'))
-                ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
+                ->withDanger('Something went wrong. Please try again.'.$e->getMessage());
         }
     }
 
@@ -283,17 +285,17 @@ class BaseOrderController extends Controller
         $this->authorize('view', $order, $this->getCategoryPolicy());
         if ($order && $order->organization_id == auser()->active_organization_id) {
             $breadcrumbs = [
-                ['link'=> '/', 'name' => 'Home'],
-                ['name'=> 'Documents'],
-                ['link'=> route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
-                ['name'=>   "$this->ucModuleSingle Entry details"],
+                ['link' => '/', 'name' => 'Home'],
+                ['name' => 'Documents'],
+                ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
+                ['name' => "$this->ucModuleSingle Entry details"],
             ];
 
             if ($order->signatories->count() > 0) {
                 $signatories = $order->signatories->sortBy('level');
             } else {
                 $signatories = DefaultSignatory::organizationWide()
-                ->where('document_type', $this->kbModulePlural)->get()->sortBy('level');
+                    ->where('document_type', $this->kbModulePlural)->get()->sortBy('level');
             }
             $statuses = listStatuses($this->kbModulePlural, $order);
             $activities = Activity::where('subject_type', $this->moduleClass)
@@ -338,7 +340,7 @@ class BaseOrderController extends Controller
         $salesOrder->forceDelete();
 
         return redirect()->route($this->getReturnPath('archives'))
-                ->withSuccess("$this->ucModuleSingle entry deleted!");
+            ->withSuccess("$this->ucModuleSingle entry deleted!");
     }
 
     public function batchForceDelete(BulkActionsRequest $request)
@@ -460,7 +462,7 @@ class BaseOrderController extends Controller
         $breadcrumbs = [
             ['link' => '/', 'name' => 'Home'],
             ['name' => 'Documents'],
-            ['link'=> route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
+            ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
             ['name' => "$this->ucModulePlural Archives for $organization->name"],
         ];
         $search = $request->get('search', '');
@@ -577,15 +579,15 @@ class BaseOrderController extends Controller
             $existingIds = [];
             foreach ($orderItems as $si) {
                 $soi = SalesOrderItem::updateOrCreate(
-                    ['id'=> $si->id ?? ''], //Where clause conditions here
+                    ['id' => $si->id ?? ''], //Where clause conditions here
                     [
                         'sales_order_id' => $order->id,
-                        'item'=> $si->item,
-                        'description'=> $si->description ?? '',
-                        'qty'=>$si->quantity,
-                        'unit_cost'=> $si->unit_cost,
-                        'amount'=> $si->subtotal,
-                        'item_id' => $si->item_id
+                        'item' => $si->item,
+                        'description' => $si->description ?? '',
+                        'qty' => $si->quantity,
+                        'unit_cost' => $si->unit_cost,
+                        'amount' => $si->subtotal,
+                        'item_id' => $si->item_id,
                     ] // Columns that will be updated/created here
                 );
                 $existingIds[] = $soi->id;
@@ -606,8 +608,8 @@ class BaseOrderController extends Controller
                     ->delete();
             }
             SalesOrderItem::where('sales_order_id', $order->id)
-                    ->whereNotIn('id', $existingIds)
-                    ->delete();
+                ->whereNotIn('id', $existingIds)
+                ->delete();
         }
     }
 
@@ -618,8 +620,8 @@ class BaseOrderController extends Controller
             $uuid = Str::uuid();
             if (request()->hasFile('entity_upload_file')) {
                 $file = request()->file('entity_upload_file');
-                $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
-                $filename = $order->organization->code . "/$this->kbModulePlural/$order->code/ff/" . $basicName;
+                $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
+                $filename = $order->organization->code."/$this->kbModulePlural/$order->code/ff/".$basicName;
                 $path = $filename;
                 storeSftpFile($path, $file);
 
@@ -663,7 +665,7 @@ class BaseOrderController extends Controller
             ->onQueue('export');
 
         return redirect()
-                ->route($this->getReturnPath('index'))
-                ->withInfo('Your Export has begun and will processed in background.');
+            ->route($this->getReturnPath('index'))
+            ->withInfo('Your Export has begun and will processed in background.');
     }
 }

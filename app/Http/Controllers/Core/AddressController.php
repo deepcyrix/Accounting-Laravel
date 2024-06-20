@@ -21,7 +21,7 @@ class AddressController extends Controller
         $this->authorize('view-any', Address::class);
 
         $breadcrumbs = [
-            ['link' => '/', 'name'=>'Home'],
+            ['link' => '/', 'name' => 'Home'],
             ['name' => 'Addresss'],
         ];
 
@@ -48,7 +48,7 @@ class AddressController extends Controller
         $this->authorize('create', Address::class);
 
         $moduleName = $request->module;
-        $className = 'App\Models\\' . $moduleName;
+        $className = 'App\Models\\'.$moduleName;
         if (class_exists($className)) {
             if ($request->selentries && count($request->selentries) > 0) {
                 $moduleInstance = new $className();
@@ -71,7 +71,7 @@ class AddressController extends Controller
                         url()->previous() === route(userSide().'.addresses.index') ?
                         userSide().'.addresses.index' :
                         userSide().'.addresses.book',
-                        ['model'=> class_basename($sentry), 'id'=> encrypt($sentry->code)]
+                        ['model' => class_basename($sentry), 'id' => encrypt($sentry->code)]
                     )
                     ->withSuccess('Address added successfully!');
             } else {
@@ -81,7 +81,7 @@ class AddressController extends Controller
                             url()->previous() === route(userSide().'.addresses.index') ?
                             userSide().'.addresses.index' :
                             userSide().'.addresses.book',
-                            ['model'=> class_basename($sentry), 'id'=> encrypt($sentry->code)]
+                            ['model' => class_basename($sentry), 'id' => encrypt($sentry->code)]
                         )
                         ->withDanger('No addressable entries!');
                 } else {
@@ -91,13 +91,13 @@ class AddressController extends Controller
         } else {
             if ($sentry) {
                 return redirect()
-                ->route(
-                    url()->previous() === route(userSide().'.addresses.index') ?
-                    userSide().'.addresses.index' :
-                    userSide().'.addresses.book',
-                    ['model'=> class_basename($sentry), 'id'=> encrypt($sentry->code)]
-                )
-                ->withDanger('Module is not valid!');
+                    ->route(
+                        url()->previous() === route(userSide().'.addresses.index') ?
+                        userSide().'.addresses.index' :
+                        userSide().'.addresses.book',
+                        ['model' => class_basename($sentry), 'id' => encrypt($sentry->code)]
+                    )
+                    ->withDanger('Module is not valid!');
             } else {
                 return redirect()->back()->withDanger('Module is not valid!');
             }
@@ -167,9 +167,9 @@ class AddressController extends Controller
     public function book($model, $cipher)
     {
         $decipher = decrypt($cipher);
-        $modelClass = 'App\\Models\\' . ucfirst($model);
+        $modelClass = 'App\\Models\\'.ucfirst($model);
 
-        if (!class_exists($modelClass)) {
+        if (! class_exists($modelClass)) {
             abort(404);
         }
 
@@ -182,10 +182,10 @@ class AddressController extends Controller
         $modelClass = $modelClass::where('code', $decipher)->first();
 
         $breadcrumbs = [
-            ['link' => '/', 'name'=>'Home'],
+            ['link' => '/', 'name' => 'Home'],
             ['name' => 'Documents'],
-            ['link'=> $previous_url, 'name'=> snakeToWords(singularize(method_exists($modelClass, 'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()))],
-            ['name'=> 'Address Book'],
+            ['link' => $previous_url, 'name' => snakeToWords(singularize(method_exists($modelClass, 'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()))],
+            ['name' => 'Address Book'],
         ];
 
         return view('core.address-book', compact('breadcrumbs', 'modelClass'));
@@ -198,9 +198,9 @@ class AddressController extends Controller
     public function setActive(Request $request, $model, $cipher)
     {
         $decipher = decrypt($cipher);
-        $modelClass = 'App\\Models\\' . ucfirst($model);
+        $modelClass = 'App\\Models\\'.ucfirst($model);
 
-        if (!class_exists($modelClass)) {
+        if (! class_exists($modelClass)) {
             abort(404);
         }
 
@@ -211,7 +211,7 @@ class AddressController extends Controller
         $address->is_active = true;
         $address->save();
 
-        return redirect()->route(userSide().'.addresses.book', ['model'=> class_basename($modelClass), 'id'=> encrypt($modelClass->code)])
+        return redirect()->route(userSide().'.addresses.book', ['model' => class_basename($modelClass), 'id' => encrypt($modelClass->code)])
             ->with('success', 'Address Successfully set to Default!');
     }
 }

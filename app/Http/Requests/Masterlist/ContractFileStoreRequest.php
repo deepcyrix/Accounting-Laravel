@@ -28,7 +28,7 @@ class ContractFileStoreRequest extends FormRequest
             'doc_type' => 'required|string|in:agreement,amendment,addendum',
             'contract_date' => 'required|date',
             'is_active' => 'required|boolean',
-            'remarks'   => 'nullable|string',
+            'remarks' => 'nullable|string',
             'contract_file' => 'required|file|mimes:pdf,docx,doc',
         ];
     }

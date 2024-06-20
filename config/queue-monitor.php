@@ -28,7 +28,7 @@ return [
         // Accepts route group configuration
         'route' => [
             'prefix' => 'jobs',
-            'middleware' => ['web','role:Administrator', 'auth', 'verified']
+            'middleware' => ['web', 'role:Administrator', 'auth', 'verified'],
         ],
 
         // Set the monitored jobs count to be displayed per page.
@@ -55,6 +55,6 @@ return [
         'refresh_interval' => null,
 
         // Order the queued but not started jobs first
-        'order_queued_first' => false
+        'order_queued_first' => false,
     ],
 ];

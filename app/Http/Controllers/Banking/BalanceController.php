@@ -17,10 +17,10 @@ class BalanceController extends Controller
         $bankAccount = BankAccount::find(decrypt($cipher));
         $organization = auser()->organization;
         $breadcrumbs = [
-            ['link' => '/', 'name'=>'Home'],
+            ['link' => '/', 'name' => 'Home'],
             ['name' => 'Banking'],
-            ['link' => route(userside() . '.bank-accounts.index'), 'name' => 'Banks Accounts'],
-            ['name'=> $bankAccount->bank_filter],
+            ['link' => route(userside().'.bank-accounts.index'), 'name' => 'Banks Accounts'],
+            ['name' => $bankAccount->bank_filter],
         ];
 
         $search = $request->get('search', '');
@@ -61,9 +61,9 @@ class BalanceController extends Controller
                 ->latest('date')
                 ->orderBy('level', 'desc')
                 ->first();
-            if (!$latestTransaction) {
+            if (! $latestTransaction) {
                 $latestTransaction = $account->balances()->where('date', '<=', $latestDateFormatted)
-                ->latest('date')->first();
+                    ->latest('date')->first();
             }
             $latestDatebalanceEntry = BankBalance::accountWide($account->id)
                 ->dateWide($latestDateFormatted)->get();
@@ -87,7 +87,7 @@ class BalanceController extends Controller
         }
 
         return redirect()
-            ->route(userside() . '.bank-balances.index', $cipher)
+            ->route(userside().'.bank-balances.index', $cipher)
             ->withSuccess('Bank balance history synced to date..');
     }
 
@@ -99,6 +99,6 @@ class BalanceController extends Controller
 
         $cipher = encrypt($balance->bankAccount->id);
 
-        return redirect()->route(userside() . '.bank-balances.index', $cipher)->withSuccess('Bank Balance Updated Successfully');
+        return redirect()->route(userside().'.bank-balances.index', $cipher)->withSuccess('Bank Balance Updated Successfully');
     }
 }

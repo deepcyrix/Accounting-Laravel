@@ -36,7 +36,7 @@ class SolarFlowSeeder extends Seeder
         // Delete permissions based on module names
         Permission::where(function ($query) use ($modules) {
             foreach ($modules as $module) {
-                $query->orWhere('name', 'like', '%' . strtolower(Str::slug(Str::plural($module), '-')));
+                $query->orWhere('name', 'like', '%'.strtolower(Str::slug(Str::plural($module), '-')));
             }
         })->delete();
 
@@ -57,7 +57,7 @@ class SolarFlowSeeder extends Seeder
                 $mod->verbs()->sync($verbs);
 
                 foreach ($verbs as $verbId) {
-                    $pername = Verb::find($verbId)->name . ' ' . strtolower(Str::slug(Str::plural($moduleName), '-'));
+                    $pername = Verb::find($verbId)->name.' '.strtolower(Str::slug(Str::plural($moduleName), '-'));
                     $perm = Permission::firstOrCreate(['name' => $pername]);
                     $permissions[] = $perm;
                 }
@@ -80,7 +80,7 @@ class SolarFlowSeeder extends Seeder
         $adminacct->assignRole('Administrator');
         $user = User::find(2);
         // Check if the user is not already attached to the organization
-        if (!$user->organizations->contains($user->active_organization_id)) {
+        if (! $user->organizations->contains($user->active_organization_id)) {
             $user->organizations()->attach(1);
             $user->assignRole('Manager');
         }

@@ -21,7 +21,7 @@ test('displays index view with progress billing invoices', function () {
     $user = $this->signIn();
     $invoices = Invoice::factory()
         ->count(5)
-        ->create(['collection_status'=> 'unpaid', 'category' => 'progress-billing', 'creator_id'=>$user->id]);
+        ->create(['collection_status' => 'unpaid', 'category' => 'progress-billing', 'creator_id' => $user->id]);
 
     $response = $this->get(route('deep.progress-billing-invoices.index'));
 
@@ -58,7 +58,7 @@ test('stores the progress billing invoice draft', function () {
         ->make([
             'category' => 'progress-billing',
             // 'type' => 'ExVAT',
-            'invStatus'=> 'draft',
+            'invStatus' => 'draft',
             'invLines' => json_encode($invLines),
             'vat' => $vat,
             'totalDue' => $amount,
@@ -72,7 +72,7 @@ test('stores the progress billing invoice draft', function () {
     $inv = Invoice::latest('id')->first();
 
     //assert that it gets the latest data first
-    $this->assertDatabaseHas('invoices', ['code'=> $inv->code]);
+    $this->assertDatabaseHas('invoices', ['code' => $inv->code]);
 });
 
 test('updates the progress billing invoice draft', function () {
@@ -98,7 +98,7 @@ test('updates the progress billing invoice draft', function () {
         'dwn_amt' => 200,
         'dwn_percent' => 3,
     ]];
-    $inv = Invoice::factory()->create(['creator_id'=>$user->id]);
+    $inv = Invoice::factory()->create(['creator_id' => $user->id]);
     $data = [
         'inv_date' => $this->faker->date,
         'due_date' => $this->faker->date,
@@ -108,7 +108,7 @@ test('updates the progress billing invoice draft', function () {
         'customer_id' => $this->faker->numberBetween(1, 5),
         'category' => 'progress-billing',
         'type' => 'ExVAT',
-        'invStatus'=> 'draft',
+        'invStatus' => 'draft',
         'invLines' => json_encode($invLines),
         'vat' => $vat,
         'totalDue' => $amount,
@@ -121,7 +121,7 @@ test('updates the progress billing invoice draft', function () {
 
     $data['id'] = $inv->id;
 
-    $this->assertDatabaseHas('invoices', ['id'=>$data['id']]);
+    $this->assertDatabaseHas('invoices', ['id' => $data['id']]);
 
     $response->assertRedirect(route('deep.progress-billing-invoices.index'));
 });
@@ -152,7 +152,7 @@ test('stores the progress billing invoice submit', function () {
         ->make([
             'category' => 'progress-billing',
             // 'type' => 'IncVAT',
-            'invStatus'=> 'sent',
+            'invStatus' => 'sent',
             'invLines' => json_encode($invLines),
             'vat' => $vat,
             'totalDue' => $amount,
@@ -166,7 +166,7 @@ test('stores the progress billing invoice submit', function () {
     $inv = Invoice::latest('id')->first();
 
     //assert that it gets the latest data first
-    $this->assertDatabaseHas('invoices', ['code'=> $inv->code]);
+    $this->assertDatabaseHas('invoices', ['code' => $inv->code]);
 });
 
 test('updates the progress billing invoice submit', function () {
@@ -202,20 +202,20 @@ test('updates the progress billing invoice submit', function () {
         'customer_id' => $this->faker->numberBetween(1, 5),
         'category' => 'progress-billing',
         // 'type' => 'IncVAT',
-        'invStatus'=> 'sent',
+        'invStatus' => 'sent',
         'invLines' => json_encode($invLines),
         'vat' => $vat,
         'subtotal' => $amount,
         'total' => $amount,
         'totalDue' => $amount,
-            'downpayments' => json_encode($downpayments),
+        'downpayments' => json_encode($downpayments),
     ];
 
     $response = $this->patch(route('deep.progress-billing-invoices.update', $inv), $data);
 
     $data['id'] = $inv->id;
 
-    $this->assertDatabaseHas('invoices', ['id'=>$data['id']]);
+    $this->assertDatabaseHas('invoices', ['id' => $data['id']]);
 
     $response->assertRedirect(route('deep.progress-billing-invoices.index'));
 });
@@ -230,7 +230,7 @@ test('soft deletes the progress billing invoice', function () {
     $response->assertRedirect(route('deep.progress-billing-invoices.index'));
 
     //This is for soft delete
-    $this->assertSoftDeleted('invoices', ['id'=>$order->id]);
+    $this->assertSoftDeleted('invoices', ['id' => $order->id]);
 });
 
 test('restore the progress billing invoice', function () {
@@ -243,7 +243,7 @@ test('restore the progress billing invoice', function () {
     $response->assertRedirect(route('deep.progress-billing-invoices.index'));
 
     //This is for soft delete
-    $this->assertSoftDeleted('invoices', ['id'=>$order->id]);
+    $this->assertSoftDeleted('invoices', ['id' => $order->id]);
 
     //Check if it can view the archives first
     $response = $this->get(route('deep.progress-billing-invoices.archives'));
@@ -256,7 +256,7 @@ test('restore the progress billing invoice', function () {
     $response->assertRedirect(route('deep.progress-billing-invoices.archives'));
 
     //This is for normal delete
-    $this->assertDatabaseHas('invoices', ['id'=>$order->id, 'deleted_at'=>null]);
+    $this->assertDatabaseHas('invoices', ['id' => $order->id, 'deleted_at' => null]);
 });
 
 test('force deletes the progress billing invoice', function () {
@@ -269,7 +269,7 @@ test('force deletes the progress billing invoice', function () {
     $response->assertRedirect(route('deep.progress-billing-invoices.index'));
 
     //This is for soft delete
-    $this->assertSoftDeleted('invoices', ['id'=>$order->id]);
+    $this->assertSoftDeleted('invoices', ['id' => $order->id]);
 
     //Check if it can view the archives first
     $response = $this->get(route('deep.progress-billing-invoices.archives'));
@@ -303,6 +303,6 @@ test('upload main file on progress billing invoices', function () {
     ];
 
     $response = $this->post(route('deep.progress-billing-invoices.upload', encrypt($order->code)), $data);
-    expect(storage_path('app/invoices/' . $order->organization->code . '/' . $order->attachments()->first()->name))->toBeFile();
+    expect(storage_path('app/invoices/'.$order->organization->code.'/'.$order->attachments()->first()->name))->toBeFile();
     //$response->assertRedirect(route('deep.progress-billing-orders.show',encrypt($order->code)));
 });

@@ -36,10 +36,15 @@ use Illuminate\Support\Str;
 class BaseInvoiceController extends Controller
 {
     protected $moduleClass = Invoice::class;
+
     protected $kbModulePlural;
+
     protected $ucModulePlural;
+
     protected $ucModuleSingle;
+
     protected $lcModuleSingle;
+
     protected $projectPercents = 0;
 
     protected function setModuleName($kbModulePlural)
@@ -100,7 +105,7 @@ class BaseInvoiceController extends Controller
                 'moneyable.currency',
                 'customer',
                 'statusFlags',
-                'creator'
+                'creator',
             ])
             ->whereCategory($this->getCategory())
             ->statusSort($status, $listedStatus)
@@ -139,8 +144,8 @@ class BaseInvoiceController extends Controller
         if ($request->has('soid')) {
             $soid_cipher = $request->soid;
             $order = SalesOrder::with('salesOrderItems.itemBreakdowns')
-            ->whereCode(decrypt($soid_cipher))
-            ->first();
+                ->whereCode(decrypt($soid_cipher))
+                ->first();
             $invoice = $this->moduleClass::where('sales_order_id', $order->id)->first();
 
             if ($invoice) {
@@ -193,7 +198,7 @@ class BaseInvoiceController extends Controller
         }
 
         $isValidJson = Str::isJson($request->invLines);
-        if (!$isValidJson) {
+        if (! $isValidJson) {
             return redirect()
                 ->back()
                 ->withWarning("$this->ucModuleSingle items contain invalid format.");
@@ -204,10 +209,10 @@ class BaseInvoiceController extends Controller
             $invoice = new $this->moduleClass();
             $invoice->category = $this->getCategory();
             if ($this->getCategory() == 'progress-billing') {
-                if (!$request->project_id) {
+                if (! $request->project_id) {
                     return redirect()
-                    ->back()
-                    ->withDanger('Project is required..');
+                        ->back()
+                        ->withDanger('Project is required..');
                 }
             }
             $invoice->remarks = $request->remarks;
@@ -226,7 +231,7 @@ class BaseInvoiceController extends Controller
 
             return redirect()
                 ->route($this->getReturnPath('index'))
-                ->withDanger('Something went wrong. Please try again. ' . $e->getMessage());
+                ->withDanger('Something went wrong. Please try again. '.$e->getMessage());
         }
     }
 
@@ -275,7 +280,7 @@ class BaseInvoiceController extends Controller
         }
 
         $isValidJson = Str::isJson($request->invLines);
-        if (!$isValidJson) {
+        if (! $isValidJson) {
             return redirect()
                 ->back()
                 ->withWarning("$this->ucModuleSingle items contain invalid format.");
@@ -302,7 +307,7 @@ class BaseInvoiceController extends Controller
 
             return redirect()
                 ->route($this->getReturnPath('index'))
-                ->withDanger('Something went wrong. Please try again. ' . $e->getMessage());
+                ->withDanger('Something went wrong. Please try again. '.$e->getMessage());
         }
     }
 
@@ -336,8 +341,8 @@ class BaseInvoiceController extends Controller
                 $signatories = $invoice->signatories->sortBy('level');
             } else {
                 $signatories = DefaultSignatory::organizationWide()
-                ->typeWide($this->kbModulePlural)
-                ->get()->sortBy('level');
+                    ->typeWide($this->kbModulePlural)
+                    ->get()->sortBy('level');
             }
 
             $statuses = listStatuses($this->kbModulePlural, $invoice);
@@ -422,8 +427,8 @@ class BaseInvoiceController extends Controller
             if (request()->hasFile('entity_upload_file')) {
                 $ftype = $isForm ? 'ff' : 'sf';
                 $file = request()->file('entity_upload_file');
-                $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
-                $filename = $invoice->organization->code . "/$this->kbModulePlural/$invoice->code/$ftype/" . $basicName;
+                $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
+                $filename = $invoice->organization->code."/$this->kbModulePlural/$invoice->code/$ftype/".$basicName;
                 $path = $filename;
                 storeSftpFile($path, $file);
 
@@ -719,7 +724,7 @@ class BaseInvoiceController extends Controller
                         'unit_cost' => $invs->unit_cost,
                         'subtotal' => $invs->subtotal,
                         'vat_type' => $invs->vat_type,
-                        'item_id' => $invs->item_id
+                        'item_id' => $invs->item_id,
                     ]
                 );
                 $existingIds[] = $invi->id;
@@ -746,8 +751,8 @@ class BaseInvoiceController extends Controller
                     ->forceDelete();
             }
             $items = InvoiceItem::where('invoice_id', $invoice->id)
-                    ->whereNotIn('id', $existingIds)
-                    ->get();
+                ->whereNotIn('id', $existingIds)
+                ->get();
             //Forcedelete event is not being captured in model static observer
             foreach ($items as $item) {
                 if ($this->kbModulePlural == 'progress-billing-invoices') {
@@ -880,7 +885,7 @@ class BaseInvoiceController extends Controller
             ->onQueue('export');
 
         return redirect()
-                ->route($this->getReturnPath('index'))
-                ->withInfo('Your Export has begun and will processed in background.');
+            ->route($this->getReturnPath('index'))
+            ->withInfo('Your Export has begun and will processed in background.');
     }
 }

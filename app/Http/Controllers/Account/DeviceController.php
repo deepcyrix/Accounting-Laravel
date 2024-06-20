@@ -52,7 +52,7 @@ class DeviceController extends Controller
     {
         $request->validate(['password' => 'required']);
 
-        if (!Hash::check($request->input('password'), auth()->user()->getAuthPassword())) {
+        if (! Hash::check($request->input('password'), auth()->user()->getAuthPassword())) {
             return redirect()
                 ->route('account.devices.index')
                 ->withErrors('Password does not match');

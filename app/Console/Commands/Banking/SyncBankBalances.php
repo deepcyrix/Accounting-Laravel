@@ -47,7 +47,7 @@ class SyncBankBalances extends Command
                 ->orderBy('level', 'desc')
                 ->first();
 
-            if (!$latestTransaction) {
+            if (! $latestTransaction) {
                 $latestTransaction = $account->balances()->where('date', '<=', $latestDateFormatted)
                     ->latest('date')->first();
             }

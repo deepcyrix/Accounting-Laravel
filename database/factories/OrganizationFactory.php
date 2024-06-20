@@ -28,7 +28,7 @@ class OrganizationFactory extends Factory
 
         return [
             'name' => $this->faker->company,
-            'code' => $this->faker->unique->numerify(date('ymd') . '#####'),
+            'code' => $this->faker->unique->numerify(date('ymd').'#####'),
             // 'platform_id' => array_rand($platforms),
             'type' => $this->faker->randomElement(['local', 'foreign', 'deep']),
             'status' => $this->faker->randomElement(['onboarding', 'active', 'inactive', 'archived']),

@@ -21,8 +21,11 @@ use Illuminate\Support\Str;
 class AcknowledgementReceiptController extends Controller
 {
     private $moduleClass = AcknowledgementReceipt::class;
+
     private $kbModulePlural = 'acknowledgement-receipts'; //kebab-case
+
     private $ucModulePlural; //upper-case words plural form
+
     private $ucModuleSingle; //upper-case words singular form
 
     public function __construct()
@@ -49,9 +52,9 @@ class AcknowledgementReceiptController extends Controller
         $this->authorize('view-any', $this->moduleClass);
         $organization = $this->getOrganization();
         $breadcrumbs = [
-            ['link'=>'/', 'name' => 'Home'],
+            ['link' => '/', 'name' => 'Home'],
             ['name' => 'Documents'],
-            ['name' => $this->ucModulePlural . ' for ' . $organization->name],
+            ['name' => $this->ucModulePlural.' for '.$organization->name],
         ];
         $listedStatus = listStatuses('acknowledgement-receipts', '');
 
@@ -61,7 +64,7 @@ class AcknowledgementReceiptController extends Controller
             ->with([
                 'moneyable.currency',
                 'statusFlags',
-                'creator'
+                'creator',
             ])
             ->search($search)
             ->statusSort($status, $listedStatus)
@@ -87,7 +90,7 @@ class AcknowledgementReceiptController extends Controller
             ['link' => '/', 'name' => 'Home'],
             ['name' => 'Documents'],
             ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
-            ['name' => "Create $this->ucModuleSingle Entry for " . $organization->name],
+            ['name' => "Create $this->ucModuleSingle Entry for ".$organization->name],
         ];
         $banks = Bank::all();
 
@@ -143,8 +146,8 @@ class AcknowledgementReceiptController extends Controller
                 $signatories = $receipt->signatories->sortBy('level');
             } else {
                 $signatories = DefaultSignatory::organizationWide()
-                ->typeWide($this->kbModulePlural)
-                ->get()->sortBy('level');
+                    ->typeWide($this->kbModulePlural)
+                    ->get()->sortBy('level');
             }
             $activities = Activity::where('subject_type', $this->moduleClass)
                 ->where('subject_id', $receipt->id)
@@ -273,8 +276,8 @@ class AcknowledgementReceiptController extends Controller
             $receipt->uuid = $uuid;
             if (request()->hasFile('entity_upload_file')) {
                 $file = request()->file('entity_upload_file');
-                $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
-                $filename = $receipt->organization->code . "/$this->kbModulePlural/$receipt->code/ff/" . $basicName;
+                $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
+                $filename = $receipt->organization->code."/$this->kbModulePlural/$receipt->code/ff/".$basicName;
                 $path = $filename;
                 storeSftpFile($path, $file);
 
@@ -305,7 +308,7 @@ class AcknowledgementReceiptController extends Controller
         $this->authorize('archive', $this->moduleClass);
         $organization = $this->getOrganization();
         $breadcrumbs = [
-            ['link'=>'/', 'name' => 'Home'],
+            ['link' => '/', 'name' => 'Home'],
             ['name' => 'Documents'],
             ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
             ['name' => "$this->ucModulePlural Archives for $organization->name"],
@@ -403,7 +406,7 @@ class AcknowledgementReceiptController extends Controller
             ->onQueue('export');
 
         return redirect()
-                ->route($this->getReturnPath('index'))
-                ->withInfo('Your Export has begun and will processed in background.');
+            ->route($this->getReturnPath('index'))
+            ->withInfo('Your Export has begun and will processed in background.');
     }
 }

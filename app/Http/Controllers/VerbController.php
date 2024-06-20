@@ -11,7 +11,6 @@ use Illuminate\Http\Request;
 class VerbController extends Controller
 {
     /**
-     * @param \Illuminate\Http\Request $request
      * @return \Illuminate\Http\Response
      */
     public function index(Request $request)
@@ -29,7 +28,6 @@ class VerbController extends Controller
     }
 
     /**
-     * @param \Illuminate\Http\Request $request
      * @return \Illuminate\Http\Response
      */
     public function create(Request $request)
@@ -42,7 +40,6 @@ class VerbController extends Controller
     }
 
     /**
-     * @param \App\Http\Requests\VerbStoreRequest $request
      * @return \Illuminate\Http\Response
      */
     public function store(VerbStoreRequest $request)
@@ -59,8 +56,6 @@ class VerbController extends Controller
     }
 
     /**
-     * @param \Illuminate\Http\Request $request
-     * @param \App\Models\Verb $moduleVerb
      * @return \Illuminate\Http\Response
      */
     public function show(Request $request, Verb $moduleVerb)
@@ -71,8 +66,6 @@ class VerbController extends Controller
     }
 
     /**
-     * @param \Illuminate\Http\Request $request
-     * @param \App\Models\Verb $moduleVerb
      * @return \Illuminate\Http\Response
      */
     public function edit(Request $request, Verb $moduleVerb)
@@ -85,8 +78,6 @@ class VerbController extends Controller
     }
 
     /**
-     * @param \App\Http\Requests\VerbUpdateRequest $request
-     * @param \App\Models\Verb $moduleVerb
      * @return \Illuminate\Http\Response
      */
     public function update(
@@ -105,8 +96,6 @@ class VerbController extends Controller
     }
 
     /**
-     * @param \Illuminate\Http\Request $request
-     * @param \App\Models\Verb $moduleVerb
      * @return \Illuminate\Http\Response
      */
     public function destroy(Request $request, Verb $moduleVerb)

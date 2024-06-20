@@ -12,9 +12,9 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class TelexItem extends Model
 {
     use HasFactory;
+    use OrganizationTrait;
     use Searchable;
     use SoftDeletes;
-    use OrganizationTrait;
 
     protected $fillable = [
         'telex_voucher_id',

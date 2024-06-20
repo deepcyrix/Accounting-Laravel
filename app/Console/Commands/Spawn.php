@@ -33,7 +33,7 @@ class Spawn extends Command
         $this->model($name);
         $this->request($name);
 
-        File::append(base_path('routes/api.php'), 'Route::resource(\'' . str_plural(strtolower($name)) . "', '{$name}Controller');");
+        File::append(base_path('routes/api.php'), 'Route::resource(\''.str_plural(strtolower($name))."', '{$name}Controller');");
     }
 
     protected function getStub($type)
@@ -79,7 +79,7 @@ class Spawn extends Command
             $this->getStub('Request')
         );
 
-        if (!file_exists($path = app_path('/Http/Requests'))) {
+        if (! file_exists($path = app_path('/Http/Requests'))) {
             mkdir($path, 0777, true);
         }
 

@@ -81,10 +81,10 @@ class ProductItemController extends Controller
     {
         /** @var \App\Models\Inflows\ProductItem $productItem */
         $productItem = ProductItem::find($id);
-        if (!$productItem) {
+        if (! $productItem) {
             return redirect()
-            ->route('portal.master-lists.product-items')
-            ->withDanger('Product Item not found!');
+                ->route('portal.master-lists.product-items')
+                ->withDanger('Product Item not found!');
         }
 
         DB::beginTransaction();

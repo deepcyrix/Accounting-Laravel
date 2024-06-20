@@ -16,7 +16,9 @@ class BankTransactionExport implements FromView, ShouldAutoSize, WithColumnForma
     use Exportable;
 
     public $bank_account_id;
+
     public $organization_id;
+
     public $xyear;
 
     public function __construct(int $bank_account_id, $organization_id, $xyear = null)

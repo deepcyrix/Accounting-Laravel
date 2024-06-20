@@ -26,7 +26,7 @@ class RolesAndPermissionsSeeder extends Seeder
 
         foreach ($entities as $entity) {
             foreach ($verbs as $verb) {
-                Permission::create(['name' => $verb . ' ' . strtolower(Str::slug(Str::plural($entity), '-'))]);
+                Permission::create(['name' => $verb.' '.strtolower(Str::slug(Str::plural($entity), '-'))]);
             }
         }
 

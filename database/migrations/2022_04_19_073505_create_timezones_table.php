@@ -13,7 +13,7 @@ class CreateTimezonesTable extends Migration
      */
     public function up()
     {
-        if (!Schema::connection('mysql2')->hasTable('timezones')) {
+        if (! Schema::connection('mysql2')->hasTable('timezones')) {
             Schema::connection('mysql2')->create('timezones', function (Blueprint $table) {
                 $table->id();
                 $table->string('country');

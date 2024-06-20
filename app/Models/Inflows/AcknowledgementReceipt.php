@@ -21,11 +21,11 @@ use Kyslik\ColumnSortable\Sortable;
 class AcknowledgementReceipt extends Model
 {
     use HasFactory;
+    use OrganizationTrait;
     use Searchable;
     use SoftDeletes;
     use Sortable;
     use StatusSortable;
-    use OrganizationTrait;
 
     protected $fillable = [
         'code',
@@ -55,6 +55,7 @@ class AcknowledgementReceipt extends Model
         'purpose',
         'received_date',
     ];
+
     protected $sortable = [
         'code',
         'organization_id',
@@ -122,7 +123,7 @@ class AcknowledgementReceipt extends Model
         return $this->belongsTo(User::class, 'creator_id');
     }
 
-    public function statusFlags() : MorphMany
+    public function statusFlags(): MorphMany
     {
         return $this->morphMany(StatusFlag::class, 'flaggable');
     }
@@ -144,13 +145,13 @@ class AcknowledgementReceipt extends Model
         parent::boot();
 
         static::creating(function ($model) {
-            $baseCode = 'AR' . date('ymd');
+            $baseCode = 'AR'.date('ymd');
             $num = self::withTrashed()->whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
-            $code = $baseCode . str_pad($num, 6, '0', STR_PAD_LEFT);
+            $code = $baseCode.str_pad($num, 6, '0', STR_PAD_LEFT);
 
             while (self::where('code', $code)->exists()) {
                 $num++;
-                $code = $baseCode . str_pad($num, 6, '0', STR_PAD_LEFT);
+                $code = $baseCode.str_pad($num, 6, '0', STR_PAD_LEFT);
             }
             $model->code = $code;
         });
@@ -159,8 +160,7 @@ class AcknowledgementReceipt extends Model
             createMoneyable($model);
         });
 
-        static::deleting(function ($model) {
-        });
+        static::deleting(function ($model) {});
         static::forceDeleted(function ($model) {
             $model->attachments()->delete();
             foreach ($model->signatories as $entry) {
@@ -169,7 +169,6 @@ class AcknowledgementReceipt extends Model
         });
 
         //observer for model after restoring will also restore the child related data
-        static::restoring(function ($model) {
-        });
+        static::restoring(function ($model) {});
     }
 }

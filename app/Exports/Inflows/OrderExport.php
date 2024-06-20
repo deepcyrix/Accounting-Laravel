@@ -15,8 +15,11 @@ class OrderExport implements FromView, ShouldAutoSize, WithColumnFormatting
     use Exportable;
 
     public $organization_id;
+
     public $startDate;
+
     public $endDate;
+
     public string $category;
 
     public function __construct($organization_id, $startDate, $endDate, $category)

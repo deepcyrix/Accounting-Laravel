@@ -59,7 +59,7 @@ class ArtisanController extends Controller
         ];
 
         $filteredCommands = array_filter($commands, function ($command, $name) use ($excludedCommands) {
-            return !in_array($name, $excludedCommands);
+            return ! in_array($name, $excludedCommands);
         }, ARRAY_FILTER_USE_BOTH);
 
         $commandNames = array_keys($filteredCommands);

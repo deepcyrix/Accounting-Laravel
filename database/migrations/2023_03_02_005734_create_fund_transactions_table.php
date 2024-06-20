@@ -4,7 +4,8 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration {
+return new class extends Migration
+{
     /**
      * Run the migrations.
      *
@@ -28,8 +29,8 @@ return new class extends Migration {
             $table->string('remarks')->nullable();
             $table->string('source_doc')->nullable();
             $table->foreignId('fund_account_id')->constrained()
-                    ->onUpdate('cascade')
-                    ->onDelete('cascade');
+                ->onUpdate('cascade')
+                ->onDelete('cascade');
             $table->unsignedBigInteger('creator_id');
             $table->timestamps();
         });

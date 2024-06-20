@@ -1,18 +1,18 @@
 <?php
 
 return [
-  // 'except' => [
-  //   '_debugbar.*', '_testing.*', '_ignition.*', 'horizon.*',
-  //   'jobs.*', 'docs.*', 'api.*',
-  //   'log-viewer.*'
-  // ],
+    // 'except' => [
+    //   '_debugbar.*', '_testing.*', '_ignition.*', 'horizon.*',
+    //   'jobs.*', 'docs.*', 'api.*',
+    //   'log-viewer.*'
+    // ],
 
-  'groups' => [
-    'core' => ['core.*'],
-    'deep' => ['deep.*'],
-    'portal' => [
-        'portal.*', 'account.*',
+    'groups' => [
+        'core' => ['core.*'],
+        'deep' => ['deep.*'],
+        'portal' => [
+            'portal.*', 'account.*',
+        ],
     ],
-  ],
-  // 'only' => ['account.*'],
+    // 'only' => ['account.*'],
 ];

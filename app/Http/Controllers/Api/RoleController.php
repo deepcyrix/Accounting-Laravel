@@ -12,7 +12,6 @@ use Spatie\Permission\Models\Role;
 class RoleController extends Controller
 {
     /**
-     * @param \Illuminate\Http\Request $request
      * @return \Illuminate\Http\Response
      */
     public function index(Request $request)
@@ -26,7 +25,6 @@ class RoleController extends Controller
     }
 
     /**
-     * @param \Illuminate\Http\Request $request
      * @return \Illuminate\Http\Response
      */
     public function store(Request $request)
@@ -47,7 +45,6 @@ class RoleController extends Controller
     }
 
     /**
-     * @param  \Spatie\Permission\Models\Role  $role
      * @return \Illuminate\Http\Response
      */
     public function show(Role $role)
@@ -58,8 +55,6 @@ class RoleController extends Controller
     }
 
     /**
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \Spatie\Permission\Models\Role  $role
      * @return \Illuminate\Http\Response
      */
     public function update(Request $request, Role $role)
@@ -67,8 +62,8 @@ class RoleController extends Controller
         $this->authorize('update', $role);
 
         $validated = $this->validate($request, [
-            'name'=>'required|max:32|unique:mysql2.roles,name,' . $role->id,
-            'permissions' =>'array',
+            'name' => 'required|max:32|unique:mysql2.roles,name,'.$role->id,
+            'permissions' => 'array',
         ]);
 
         $role->update($validated);
@@ -80,7 +75,6 @@ class RoleController extends Controller
     }
 
     /**
-     * @param  \Spatie\Permission\Models\Role  $role
      * @return \Illuminate\Http\Response
      */
     public function destroy(Role $role)

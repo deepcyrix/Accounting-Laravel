@@ -288,7 +288,7 @@ class InterfaceController extends Controller
     public function getSignatories($type)
     {
         $signatories = DefaultSignatory::organizationWide()
-                ->typeWide($type)->get()->sortBy('level');
+            ->typeWide($type)->get()->sortBy('level');
         $approvers = Approver::organizationWide()
             ->get();
 
@@ -301,7 +301,7 @@ class InterfaceController extends Controller
     public function getApprovers()
     {
         $approvers = Approver::organizationWide()
-                ->get();
+            ->get();
 
         return response()->json($approvers);
     }
@@ -361,15 +361,15 @@ class InterfaceController extends Controller
             ->orderBy('level', 'desc')
             ->first();
         $type = true;
-        if (!$transaction) {
+        if (! $transaction) {
             $transaction = BankTransaction::accountWide($bank_account_id)
-            ->where('date', '<=', $date)
-            ->orderBy('date', 'desc')
-            ->orderBy('level', 'desc')
-            ->first();
+                ->where('date', '<=', $date)
+                ->orderBy('date', 'desc')
+                ->orderBy('level', 'desc')
+                ->first();
             $type = false;
         }
-        if (!$transaction) {
+        if (! $transaction) {
             $transaction = BankBalance::accountWide($bank_account_id)
                 ->whereStatus('beginning')
                 ->first();
@@ -394,15 +394,15 @@ class InterfaceController extends Controller
             ->orderBy('level', 'desc')
             ->first();
         $type = true;
-        if (!$transaction) {
+        if (! $transaction) {
             $transaction = FundTransaction::accountWide($fund_account_id)
-            ->where('date', '<=', $date)
-            ->orderBy('date', 'desc')
-            ->orderBy('level', 'desc')
-            ->first();
+                ->where('date', '<=', $date)
+                ->orderBy('date', 'desc')
+                ->orderBy('level', 'desc')
+                ->first();
             $type = false;
         }
-        if (!$transaction) {
+        if (! $transaction) {
             $transaction = FundBalance::accountWide($fund_account_id)
                 ->whereStatus('beginning')
                 ->first();
@@ -429,7 +429,7 @@ class InterfaceController extends Controller
             ->where('organization_id', auser()->active_organization_id)
             ->first();
 
-        abort_if(!$feedback, 404);
+        abort_if(! $feedback, 404);
 
         $this->authorize('view', $feedback);
 

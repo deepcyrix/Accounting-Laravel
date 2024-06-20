@@ -13,7 +13,6 @@ use Illuminate\Http\Request;
 class PlatformController extends Controller
 {
     /**
-     * @param \Illuminate\Http\Request $request
      * @return \Illuminate\Http\Response
      */
     public function index(Request $request)
@@ -30,7 +29,6 @@ class PlatformController extends Controller
     }
 
     /**
-     * @param \App\Http\Requests\PlatformStoreRequest $request
      * @return \Illuminate\Http\Response
      */
     public function store(PlatformStoreRequest $request)
@@ -45,8 +43,6 @@ class PlatformController extends Controller
     }
 
     /**
-     * @param \Illuminate\Http\Request $request
-     * @param \App\Models\Platform $platform
      * @return \Illuminate\Http\Response
      */
     public function show(Request $request, Platform $platform)
@@ -57,8 +53,6 @@ class PlatformController extends Controller
     }
 
     /**
-     * @param \App\Http\Requests\PlatformUpdateRequest $request
-     * @param \App\Models\Platform $platform
      * @return \Illuminate\Http\Response
      */
     public function update(PlatformUpdateRequest $request, Platform $platform)
@@ -73,8 +67,6 @@ class PlatformController extends Controller
     }
 
     /**
-     * @param \Illuminate\Http\Request $request
-     * @param \App\Models\Platform $platform
      * @return \Illuminate\Http\Response
      */
     public function destroy(Request $request, Platform $platform)

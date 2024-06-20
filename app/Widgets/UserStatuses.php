@@ -36,11 +36,11 @@ class UserStatuses extends AbstractWidget
     public function run()
     {
         $clientend = User::where('type', '=', 'clientend')
-                        ->orderBy('last_seen', 'DESC')
-                        ->get();
+            ->orderBy('last_seen', 'DESC')
+            ->get();
         $deepend = User::where('type', '=', 'deepend')
-                        ->orderBy('last_seen', 'DESC')
-                        ->get();
+            ->orderBy('last_seen', 'DESC')
+            ->get();
 
         return view('widgets.user_statuses', [
             'config' => $this->config,

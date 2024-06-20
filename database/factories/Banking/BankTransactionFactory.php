@@ -66,7 +66,7 @@ class BankTransactionFactory extends Factory
 
     private function createBalance(BankAccount $bankAccount, BankTransaction $bankTransaction)
     {
-        if (!$bankAccount->hasBeginningEntry()) {
+        if (! $bankAccount->hasBeginningEntry()) {
             $bankBalance = BankBalance::create([
                 'organization_id' => 1,
                 'bank_account_id' => $bankAccount->id,

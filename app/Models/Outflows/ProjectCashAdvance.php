@@ -20,11 +20,11 @@ use stdClass;
 class ProjectCashAdvance extends Model
 {
     use HasFactory;
+    use OrganizationTrait;
     use Searchable;
     use SoftDeletes;
     use Sortable;
     use StatusSortable;
-    use OrganizationTrait;
 
     protected $fillable = [
         'organization_id',
@@ -107,7 +107,7 @@ class ProjectCashAdvance extends Model
 
     public function getCashAdvanceEntryAttribute()
     {
-        return $this->code . '<' . $this->requestor . '>: ' . $this->purpose;
+        return $this->code.'<'.$this->requestor.'>: '.$this->purpose;
     }
 
     public function getFfUuidAttribute()
@@ -118,7 +118,7 @@ class ProjectCashAdvance extends Model
     public function currentStatus()
     {
         $value = null;
-        switch($this->status) {
+        switch ($this->status) {
             case 'draft':
                 $value = 'Draft';
                 break;
@@ -203,13 +203,13 @@ class ProjectCashAdvance extends Model
         parent::boot();
 
         static::creating(function ($model) {
-            $baseCode = 'PCA' . date('ymd');
+            $baseCode = 'PCA'.date('ymd');
             $num = self::withTrashed()->whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
-            $code = $baseCode . str_pad($num, 6, '0', STR_PAD_LEFT);
+            $code = $baseCode.str_pad($num, 6, '0', STR_PAD_LEFT);
 
             while (self::where('code', $code)->exists()) {
                 $num++;
-                $code = $baseCode . str_pad($num, 6, '0', STR_PAD_LEFT);
+                $code = $baseCode.str_pad($num, 6, '0', STR_PAD_LEFT);
             }
             $model->code = $code;
         });

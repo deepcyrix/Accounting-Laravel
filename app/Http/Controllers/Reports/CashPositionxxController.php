@@ -19,9 +19,9 @@ class CashPositionxxController extends Controller
         $this->authorize('view-any', CashPositionPolicy::class);
 
         $latestAcct = BankAccount::organizationWide()->active()->latest()->first();
-        if (!$latestAcct) {
-            return redirect()->route(userside() . '.bank-accounts.index')
-            ->with('info', 'Please create Bank Account first..');
+        if (! $latestAcct) {
+            return redirect()->route(userside().'.bank-accounts.index')
+                ->with('info', 'Please create Bank Account first..');
         }
 
         $organization = auser()->organization;
@@ -31,7 +31,7 @@ class CashPositionxxController extends Controller
         $breadcrumbs = [
             ['link' => '/', 'name' => 'Home'],
             ['name' => 'Reports'],
-            ['name' => 'Cash Position Report for ' . $organization->name],
+            ['name' => 'Cash Position Report for '.$organization->name],
         ];
 
         return view('reports.cash-position.index', compact('banks', 'bankAccounts', 'breadcrumbs'));
@@ -116,7 +116,7 @@ class CashPositionxxController extends Controller
                 $latestBalancerDate = $latestBalance ? $latestBalance->date : null;
                 $latestBalanceRated = rateCheck($ba->currency_code, $latestBalancer, $latestBalancerDate);
 
-                if (!isset($previousWeekBalances[$ba->id])) {
+                if (! isset($previousWeekBalances[$ba->id])) {
                     $previousWeekBalances[$ba->id] = $latestBalanceRated;
                 }
                 $totalBalances[$formattedWeekEnd] = ($totalBalances[$formattedWeekEnd] ?? 0) + ($latestBalance ? $latestBalanceRated : $previousWeekBalances[$ba->id]);
@@ -179,7 +179,7 @@ class CashPositionxxController extends Controller
                 $latestBalancerDate = $latestBalance ? $latestBalance->date : null;
                 $latestBalanceRated = rateCheck($ba->currency_code, $latestBalancer, $latestBalancerDate);
 
-                if (!isset($previousMonthBalances[$ba->id])) {
+                if (! isset($previousMonthBalances[$ba->id])) {
                     $previousMonthBalances[$ba->id] = $latestBalanceRated;
                 }
 
@@ -193,15 +193,15 @@ class CashPositionxxController extends Controller
         $yearCounts = collect($dateRange)->groupBy('year')->map->count();
 
         return response()->json([
-          'html' => view('reports.cash-position.summary.monthly')
-          ->with(compact(
-              'bankAccounts',
-              'dateRange',
-              'totalBalances',
-              'uniqueYears',
-              'yearCounts',
-              'monthBalances'
-          ))->render(),
+            'html' => view('reports.cash-position.summary.monthly')
+                ->with(compact(
+                    'bankAccounts',
+                    'dateRange',
+                    'totalBalances',
+                    'uniqueYears',
+                    'yearCounts',
+                    'monthBalances'
+                ))->render(),
         ]);
     }
 
@@ -243,7 +243,7 @@ class CashPositionxxController extends Controller
                 $latestBalancerDate = $latestBalance ? $latestBalance->date : null;
                 $latestBalanceRated = rateCheck($ba->currency_code, $latestBalancer, $latestBalancerDate);
 
-                if (!isset($previousQuarterBalances[$ba->id])) {
+                if (! isset($previousQuarterBalances[$ba->id])) {
                     $previousQuarterBalances[$ba->id] = $latestBalanceRated;
                 }
 
@@ -258,14 +258,14 @@ class CashPositionxxController extends Controller
 
         return response()->json([
             'html' => view('reports.cash-position.summary.quarterly')
-            ->with(compact(
-                'bankAccounts',
-                'dateRange',
-                'totalBalances',
-                'uniqueYears',
-                'yearCounts',
-                'quarterBalances'
-            ))->render(),
+                ->with(compact(
+                    'bankAccounts',
+                    'dateRange',
+                    'totalBalances',
+                    'uniqueYears',
+                    'yearCounts',
+                    'quarterBalances'
+                ))->render(),
         ]);
     }
 
@@ -307,7 +307,7 @@ class CashPositionxxController extends Controller
                 $latestBalancerDate = $latestBalance ? $latestBalance->date : null;
                 $latestBalanceRated = rateCheck($ba->currency_code, $latestBalancer, $latestBalancerDate);
 
-                if (!isset($previousYearBalances[$ba->id])) {
+                if (! isset($previousYearBalances[$ba->id])) {
                     $previousYearBalances[$ba->id] = $latestBalanceRated;
                 }
                 $totalBalances[$formattedYearEnd] = ($totalBalances[$formattedYearEnd] ?? 0) + ($latestBalance ? $latestBalanceRated : $previousYearBalances[$ba->id]);
@@ -317,13 +317,13 @@ class CashPositionxxController extends Controller
         }
 
         return response()->json([
-          'html' => view('reports.cash-position.summary.yearly')
-          ->with(compact(
-              'bankAccounts',
-              'dateRange',
-              'totalBalances',
-              'yearBalances'
-          ))->render(),
+            'html' => view('reports.cash-position.summary.yearly')
+                ->with(compact(
+                    'bankAccounts',
+                    'dateRange',
+                    'totalBalances',
+                    'yearBalances'
+                ))->render(),
         ]);
     }
 
@@ -341,14 +341,14 @@ class CashPositionxxController extends Controller
             )
             ->leftJoin('bank_transactions', function ($join) {
                 $join->on('bank_transactions.bank_account_id', '=', 'bank_balances.bank_account_id')
-                     ->on('bank_transactions.date', '=', 'bank_balances.date');
+                    ->on('bank_transactions.date', '=', 'bank_balances.date');
             })
             ->where('bank_balances.date', '>=', $date)
             ->groupBy('bank_balances.date')
             ->get();
 
         return response()->json([
-          'html' => view('reports.cash-position.consolidated.all-bank')->with(compact('allBankBalances'))->render(),
+            'html' => view('reports.cash-position.consolidated.all-bank')->with(compact('allBankBalances'))->render(),
         ]);
     }
 
@@ -367,7 +367,7 @@ class CashPositionxxController extends Controller
             )
             ->leftJoin('bank_transactions', function ($join) {
                 $join->on('bank_transactions.bank_account_id', '=', 'bank_balances.bank_account_id')
-                     ->on('bank_transactions.date', '=', 'bank_balances.date');
+                    ->on('bank_transactions.date', '=', 'bank_balances.date');
             })
             ->where('bank_balances.date', '>=', $date)
             ->groupBy('bank_balances.bank_account_id', 'bank_balances.date')
@@ -381,7 +381,7 @@ class CashPositionxxController extends Controller
         });
 
         return response()->json([
-          'html' => view('reports.cash-position.consolidated.php-bank')->with(compact('allBankBalancesPHP'))->render(),
+            'html' => view('reports.cash-position.consolidated.php-bank')->with(compact('allBankBalancesPHP'))->render(),
         ]);
     }
 
@@ -400,7 +400,7 @@ class CashPositionxxController extends Controller
             )
             ->leftJoin('bank_transactions', function ($join) {
                 $join->on('bank_transactions.bank_account_id', '=', 'bank_balances.bank_account_id')
-                     ->on('bank_transactions.date', '=', 'bank_balances.date');
+                    ->on('bank_transactions.date', '=', 'bank_balances.date');
             })
             ->where('bank_balances.date', '>=', $date)
             ->groupBy('bank_balances.bank_account_id', 'bank_balances.date')
@@ -414,7 +414,7 @@ class CashPositionxxController extends Controller
         });
 
         return response()->json([
-          'html' => view('reports.cash-position.consolidated.usd-bank')->with(compact('allBankBalancesUSD'))->render(),
+            'html' => view('reports.cash-position.consolidated.usd-bank')->with(compact('allBankBalancesUSD'))->render(),
         ]);
     }
 
@@ -432,9 +432,9 @@ class CashPositionxxController extends Controller
                     ->latest('date')
                     ->orderBy('level', 'desc')
                     ->first();
-                if (!$latestTransaction) {
+                if (! $latestTransaction) {
                     $latestTransaction = $account->balances()->where('date', '<=', $latestDateFormatted)
-                    ->latest('date')->first();
+                        ->latest('date')->first();
                 }
                 $latestDatebalanceEntry = BankBalance::accountWide($account->id)
                     ->dateWide($latestDateFormatted)->get();
@@ -459,7 +459,7 @@ class CashPositionxxController extends Controller
         }
 
         return redirect()
-            ->route(userside() . '.cash-positions.index')
+            ->route(userside().'.cash-positions.index')
             ->withSuccess('Bank balances history synced to date..');
     }
 }

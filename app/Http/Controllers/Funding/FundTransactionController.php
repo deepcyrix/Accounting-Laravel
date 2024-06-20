@@ -27,16 +27,16 @@ class FundTransactionController extends Controller
             $fundAcct = FundAccount::organizationWide()->latest()->first();
         }
 
-        if (!$fundAcct) {
+        if (! $fundAcct) {
             return redirect()
-                ->route(userside() . '.fund-accounts.index')
+                ->route(userside().'.fund-accounts.index')
                 ->withInfo('Please create Fund Account first..');
         }
 
         $breadcrumbs = [
-            ['link' => '/', 'name'=>'Home'],
+            ['link' => '/', 'name' => 'Home'],
             ['name' => $organization->name],
-            ['link' => route(userside() . '.fund-accounts.index'), 'name' => 'Funds Accounts'],
+            ['link' => route(userside().'.fund-accounts.index'), 'name' => 'Funds Accounts'],
             ['name' => $fundAcct?->code],
         ];
 
@@ -109,7 +109,7 @@ class FundTransactionController extends Controller
         if ($confirmedEntry) {
             //case: balance for date has been confirmed, abort new transaction entry for this date
             return redirect()->back()
-                    ->withDanger('Cannot create entry when entered date has confirmed balance already.');
+                ->withDanger('Cannot create entry when entered date has confirmed balance already.');
         }
 
         if ($beginningEntry) {
@@ -125,7 +125,7 @@ class FundTransactionController extends Controller
                     ->withDanger('Cannot create withdraw entry when beginning balance is 0.00');
             }
             //case: craete first running entry when there is none
-            if (!$runningEntry) {
+            if (! $runningEntry) {
                 FundBalance::create([
                     'organization_id' => $organization->id,
                     'fund_account_id' => $fundAcctId,
@@ -173,8 +173,8 @@ class FundTransactionController extends Controller
                 if ($btsd && sftpFileExists($btsd->attachment)) {
                     deleteSftpFile($btsd->attachment);
                 }
-                $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
-                $filename = $organization->code . '/fund-sources/ff/' . $basicName;
+                $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
+                $filename = $organization->code.'/fund-sources/ff/'.$basicName;
                 $path = $filename;
                 storeSftpFile($path, $file);
 
@@ -191,7 +191,7 @@ class FundTransactionController extends Controller
         }
 
         return redirect()->back()
-            ->withSuccess('Successfully Created Fund Transaction and updated fund balance for ' . date('F j, Y', strtotime($request->date)));
+            ->withSuccess('Successfully Created Fund Transaction and updated fund balance for '.date('F j, Y', strtotime($request->date)));
     }
 
     public function edit($cipher)
@@ -219,8 +219,8 @@ class FundTransactionController extends Controller
                 if ($btsd && sftpFileExists($btsd->attachment)) {
                     deleteSftpFile($btsd->attachment);
                 }
-                $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
-                $filename = $organization->code . '/fund-sources/ff/' . $basicName;
+                $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
+                $filename = $organization->code.'/fund-sources/ff/'.$basicName;
                 $path = $filename;
                 storeSftpFile($path, $file);
 
@@ -241,7 +241,7 @@ class FundTransactionController extends Controller
         $fb->balance = $request->balance;
         $fb->save();
 
-        return redirect()->route(userside() . '.fund-transactions.index')
+        return redirect()->route(userside().'.fund-transactions.index')
             ->withSuccess('Successfully Updated Fund Transaction');
     }
 
@@ -251,7 +251,7 @@ class FundTransactionController extends Controller
 
         FundTransaction::findOrFail($id)->delete();
 
-        return redirect()->route(userside() . '.fund-transactions.index')->with('success', 'Successfully Deleted Fund Transaction');
+        return redirect()->route(userside().'.fund-transactions.index')->with('success', 'Successfully Deleted Fund Transaction');
     }
 
     public function batchDelete(Request $request)
@@ -271,7 +271,7 @@ class FundTransactionController extends Controller
             $bt->delete();
         }
 
-        return redirect()->route(userside() . '.fund-transactions.index')
+        return redirect()->route(userside().'.fund-transactions.index')
             ->with('success', 'Selected entries have been deleted!');
     }
 
@@ -290,8 +290,8 @@ class FundTransactionController extends Controller
             $fundTrans->limit($limit);
         } else {
             $fundTrans->search($search)
-                      ->offset($start)
-                      ->limit($limit);
+                ->offset($start)
+                ->limit($limit);
         }
 
         $fundAccount = FundAccount::find($fund_account_id);
@@ -306,7 +306,7 @@ class FundTransactionController extends Controller
         $fundTrans = $fundTrans->get();
 
         $data = [];
-        if (!empty($fundTrans)) {
+        if (! empty($fundTrans)) {
             foreach ($fundTrans as $fundTran) {
                 $dataItem['id'] = $fundTran->id;
                 $dataItem['code'] = $fundTran->code;
@@ -332,19 +332,19 @@ class FundTransactionController extends Controller
 
         if ($data) {
             return response()->json([
-            'draw' => intval($request->input('draw')),
-            'recordsTotal' => intval($recordTotal),
-            'recordsFiltered' => intval($totalFiltered),
-            'code' => 200,
-            'data' => $data,
+                'draw' => intval($request->input('draw')),
+                'recordsTotal' => intval($recordTotal),
+                'recordsFiltered' => intval($totalFiltered),
+                'code' => 200,
+                'data' => $data,
             ]);
         } else {
             return response()->json([
-            'message' => 'Empty records received..',
-            'recordsTotal' => intval(0),
-            'recordsFiltered' => intval(0),
-            'code' => 500,
-            'data' => [],
+                'message' => 'Empty records received..',
+                'recordsTotal' => intval(0),
+                'recordsFiltered' => intval(0),
+                'code' => 500,
+                'data' => [],
             ]);
         }
     }
@@ -377,8 +377,8 @@ class FundTransactionController extends Controller
 
                 if (request()->hasFile('entity_upload_file')) {
                     $file = request()->file('entity_upload_file');
-                    $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
-                    $filename = $bt->organization->code . '/fund-statements/ff/' . $basicName;
+                    $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
+                    $filename = $bt->organization->code.'/fund-statements/ff/'.$basicName;
                     $path = $filename;
                     storeSftpFile($path, $file);
 
@@ -393,7 +393,7 @@ class FundTransactionController extends Controller
                 }
                 DB::commit();
 
-                return response()->json(['status'=>'success']);
+                return response()->json(['status' => 'success']);
             }
         } catch (\Exception $e) {
             DB::rollback();
@@ -439,8 +439,8 @@ class FundTransactionController extends Controller
                 $bs->save();
                 if (request()->hasFile('entity_upload_file')) {
                     $file = request()->file('entity_upload_file');
-                    $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
-                    $filename = $bt->organization->code . '/fund-statements/ff/' . $basicName;
+                    $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
+                    $filename = $bt->organization->code.'/fund-statements/ff/'.$basicName;
                     $path = $filename;
                     storeSftpFile($path, $file);
 
@@ -456,7 +456,7 @@ class FundTransactionController extends Controller
             }
             DB::commit();
 
-            return response()->json(['status'=>'success']);
+            return response()->json(['status' => 'success']);
         } catch (\Exception $e) {
             DB::rollback();
 
@@ -484,7 +484,7 @@ class FundTransactionController extends Controller
         }
         $grouped = collect($list);
 
-        return response()->json(['grouped'=>$grouped]);
+        return response()->json(['grouped' => $grouped]);
     }
 
     public function fetchFundStatement(Request $request)
@@ -512,6 +512,6 @@ class FundTransactionController extends Controller
         }
         $grouped = collect($list);
 
-        return response()->json(['grouped'=>$grouped]);
+        return response()->json(['grouped' => $grouped]);
     }
 }

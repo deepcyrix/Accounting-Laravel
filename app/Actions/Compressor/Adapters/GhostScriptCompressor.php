@@ -57,7 +57,7 @@ class GhostScriptCompressor implements Compressable
         $tempPath = sprintf(
             '%s/%s.%s',
             $path['dirname'],
-            $path['filename'] . '_temp',
+            $path['filename'].'_temp',
             $path['extension']
         );
 

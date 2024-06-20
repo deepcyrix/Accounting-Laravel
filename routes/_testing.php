@@ -83,18 +83,18 @@ Route::get('/policies', function () {
         foreach ($verbs as $verb) {
             $permission = "{$verb} {$module}";
 
-            if (!Permission::where('name', $permission)->exists()) {
+            if (! Permission::where('name', $permission)->exists()) {
                 dump("{$permission} permission does not exist");
                 $hasError = true;
             }
 
-            if (!method_exists($class, $listedMethods[$verb])) {
+            if (! method_exists($class, $listedMethods[$verb])) {
                 dump("{$class} does not have a method {$listedMethods[$verb]}");
             }
         }
     }
 
-    if (!$hasError) {
+    if (! $hasError) {
         dump('All listed permissions exists');
     }
 });
@@ -102,7 +102,7 @@ Route::get('/policies', function () {
 Route::get('compression', function () {
     $from = Storage::disk('attachments')->path('10mb.svg');
 
-    Compressor::compress($from, $from . '.png');
+    Compressor::compress($from, $from.'.png');
 
     dump('done');
 });

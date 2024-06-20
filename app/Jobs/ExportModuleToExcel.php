@@ -29,7 +29,9 @@ class ExportModuleToExcel implements ShouldQueue
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
     protected $exportRequest;
+
     protected $module;
+
     protected $excelFilePath;
 
     public function __construct(ExportRequest $exportRequest, $module)
@@ -92,19 +94,19 @@ class ExportModuleToExcel implements ShouldQueue
                     break;
             }
 
-            $excelFileName = $this->module . '_' . now()->format('YmdHis') . '.xlsx';
+            $excelFileName = $this->module.'_'.now()->format('YmdHis').'.xlsx';
 
             $directoryPath = storage_path('exports');
-            if (!File::exists($directoryPath)) {
+            if (! File::exists($directoryPath)) {
                 File::makeDirectory($directoryPath, 0755, true);
             }
 
-            $excelFilePath = storage_path('exports/' . $excelFileName);
+            $excelFilePath = storage_path('exports/'.$excelFileName);
 
             (new FastExcel($data))->export($excelFilePath);
             $this->excelFilePath = $excelFilePath;
         } catch (\Exception $e) {
-            \Log::error('Error during export: ' . $e->getMessage());
+            \Log::error('Error during export: '.$e->getMessage());
             $this->exportRequest->user->notify(new JobExceptionNotification($e, auser()));
         }
     }

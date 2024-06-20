@@ -13,7 +13,6 @@ class TaxCodePolicy
     /**
      * Determine whether the moduleTaxCode can view any models.
      *
-     * @param  \App\Models\User  $user
      * @return mixed
      */
     public function viewAny(User $user)
@@ -24,8 +23,6 @@ class TaxCodePolicy
     /**
      * Determine whether the moduleTaxCode can view the model.
      *
-     * @param  \App\Models\User  $user
-     * @param  \App\Models\TaxCode  $model
      * @return mixed
      */
     public function view(User $user, TaxCode $model)
@@ -36,7 +33,6 @@ class TaxCodePolicy
     /**
      * Determine whether the moduleTaxCode can create models.
      *
-     * @param  \App\Models\User  $user
      * @return mixed
      */
     public function create(User $user)
@@ -47,8 +43,6 @@ class TaxCodePolicy
     /**
      * Determine whether the moduleTaxCode can update the model.
      *
-     * @param  \App\Models\User  $user
-     * @param  \App\Models\TaxCode  $model
      * @return mixed
      */
     public function update(User $user, TaxCode $model)
@@ -59,8 +53,6 @@ class TaxCodePolicy
     /**
      * Determine whether the moduleTaxCode can delete the model.
      *
-     * @param  \App\Models\User  $user
-     * @param  \App\Models\TaxCode  $model
      * @return mixed
      */
     public function delete(User $user, TaxCode $model)
@@ -71,7 +63,6 @@ class TaxCodePolicy
     /**
      * Determine whether the user can delete multiple instances of the model.
      *
-     * @param  \App\Models\User  $user
      * @return mixed
      */
     public function deleteAny(User $user)
@@ -82,8 +73,6 @@ class TaxCodePolicy
     /**
      * Determine whether the moduleTaxCode can restore the model.
      *
-     * @param  \App\Models\User  $user
-     * @param  \App\Models\TaxCode  $model
      * @return mixed
      */
     public function restore(User $user, TaxCode $model)
@@ -94,8 +83,6 @@ class TaxCodePolicy
     /**
      * Determine whether the moduleTaxCode can permanently delete the model.
      *
-     * @param  \App\Models\User  $user
-     * @param  \App\Models\TaxCode  $model
      * @return mixed
      */
     public function forceDelete(User $user, TaxCode $model)

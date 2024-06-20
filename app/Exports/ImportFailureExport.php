@@ -8,7 +8,7 @@ use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 
-class ImportFailureExport implements FromCollection, WithHeadings, ShouldAutoSize
+class ImportFailureExport implements FromCollection, ShouldAutoSize, WithHeadings
 {
     use Exportable;
 

@@ -15,14 +15,14 @@ class InvitationController extends Controller
     public function index(Request $request)
     {
         $breadcrumbs = [
-            ['link' => '/', 'name'=>'Home'],
+            ['link' => '/', 'name' => 'Home'],
             ['link' => route('portal.organization.users'), 'name' => 'Users'],
             ['name' => 'Invitations'],
         ];
 
         $search = $request->get('search', '');
         $invitations = Invitation::search($search)
-            ->where('organizations', 'LIKE', '%' . auser()->active_organization_id . '%')
+            ->where('organizations', 'LIKE', '%'.auser()->active_organization_id.'%')
             ->latest()
             ->paginate(10)
             ->withQueryString();
@@ -59,7 +59,7 @@ class InvitationController extends Controller
         }
 
         return redirect()->route('portal.organization.invitations.index')
-                ->withSuccess('Resent all invitations!');
+            ->withSuccess('Resent all invitations!');
     }
 
     public function bulkResend(BulkActionsRequest $request)

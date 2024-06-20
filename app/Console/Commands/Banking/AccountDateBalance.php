@@ -54,7 +54,7 @@ class AccountDateBalance extends Command
                 ]);
                 $latestDate->addDay();
 
-                tracelog($bb, 'Bank balance history created for bank account ' . $bankAccount->bank_filter . ' on ' . $latestDate);
+                tracelog($bb, 'Bank balance history created for bank account '.$bankAccount->bank_filter.' on '.$latestDate);
             }
         } else {
             $this->info('No bank account found.');

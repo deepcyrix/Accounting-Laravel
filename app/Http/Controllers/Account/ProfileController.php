@@ -11,9 +11,9 @@ use App\Models\UserPosition;
 use App\Notifications\ChangeEmailNotification;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
-use Illuminate\Support\Facades\Notification;
 
 class ProfileController extends Controller
 {
@@ -190,8 +190,8 @@ class ProfileController extends Controller
                 deleteSftpFile($user->avatar);
             }
             $file = request()->file('avatar');
-            $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
-            $filename = 'avatars/' . $basicName;
+            $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
+            $filename = 'avatars/'.$basicName;
             $path = $filename;
             storeSftpFile($path, $file);
             $user->avatar = $path;

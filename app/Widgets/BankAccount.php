@@ -38,7 +38,7 @@ class BankAccount extends AbstractBaseWidget
                 'iconbg' => 'bg-blue-lt',
                 'header' => 'Total Accounts',
                 'content' => $this->formatNumber($totalAmt),
-                'subheader' => "$totalCount account" . ($totalCount > 1 ? 's' : ''),
+                'subheader' => "$totalCount account".($totalCount > 1 ? 's' : ''),
                 'url' => appendQueryParams(['status' => null]),
             ],
             [
@@ -46,7 +46,7 @@ class BankAccount extends AbstractBaseWidget
                 'iconbg' => 'bg-lime-lt',
                 'header' => 'Active',
                 'content' => $this->formatNumber($activeAmt),
-                'subheader' => "$activeCount account" . ($activeCount > 1 ? 's' : ''),
+                'subheader' => "$activeCount account".($activeCount > 1 ? 's' : ''),
                 'url' => appendQueryParams(['status' => 'active']),
             ],
             [
@@ -54,7 +54,7 @@ class BankAccount extends AbstractBaseWidget
                 'iconbg' => 'bg-muted-lt',
                 'header' => 'Inactive',
                 'content' => $this->formatNumber($inactiveAmt),
-                'subheader' => "$inactiveCount account" . ($inactiveCount > 1 ? 's' : ''),
+                'subheader' => "$inactiveCount account".($inactiveCount > 1 ? 's' : ''),
                 'url' => appendQueryParams(['status' => 'inactive']),
             ],
             [
@@ -62,7 +62,7 @@ class BankAccount extends AbstractBaseWidget
                 'iconbg' => 'bg-danger-lt',
                 'header' => 'Closed',
                 'content' => $this->formatNumber($closedAmt),
-                'subheader' => "$closedCount account" . ($closedCount > 1 ? 's' : ''),
+                'subheader' => "$closedCount account".($closedCount > 1 ? 's' : ''),
                 'url' => appendQueryParams(['status' => 'closed']),
             ],
         ]);

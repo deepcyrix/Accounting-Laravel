@@ -11,8 +11,10 @@ use romanzipp\QueueMonitor\Traits\IsMonitored;
 
 class EmailVerify extends Mailable
 {
-    use Queueable, SerializesModels,IsMonitored;
+    use IsMonitored, Queueable,SerializesModels;
+
     public $newEmail;
+
     public $name;
 
     /**

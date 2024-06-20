@@ -51,9 +51,8 @@ Route::group(['prefix' => 'policies', 'as' => 'policies.'], function () {
     Route::view('security-policy', 'pages.policies.security-policy')->name('security-policy');
 });
 
-
 //account settings for both deepend and clientend
-Route::group(['prefix'=>'account', 'as'=>'account.', 'middleware'=> ['auth', 'verified']], function () {
+Route::group(['prefix' => 'account', 'as' => 'account.', 'middleware' => ['auth', 'verified']], function () {
     Route::get('/settings/profile', [ProfileController::class, 'profile'])->name('profile');
     Route::get('/settings/password-change', [ProfileController::class, 'passwordChange'])->name('password-change');
     Route::get('/settings/2fa', [ProfileController::class, 'twoFactorAuth'])->name('2fa');
@@ -80,4 +79,4 @@ Route::group(['prefix'=>'account', 'as'=>'account.', 'middleware'=> ['auth', 've
 
 Route::prefix('_testing')
     ->middleware(['testing'])
-    ->group(__DIR__ . '/_testing.php');
+    ->group(__DIR__.'/_testing.php');

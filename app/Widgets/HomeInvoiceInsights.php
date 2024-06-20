@@ -41,11 +41,11 @@ class HomeInvoiceInsights extends AbstractWidget
                 DB::raw('SUM(CASE WHEN due_date < ? THEN total - ptd ELSE 0 END) as more_ninety')
             )
             ->setBindings([
-                $today, 
-                $oneDayAgo, $thirtyDaysAgo, 
-                $thirtyDaysAgo, $sixtyDaysAgo, 
-                $sixtyDaysAgo, $ninetyDaysAgo, 
-                $ninetyDaysAgo
+                $today,
+                $oneDayAgo, $thirtyDaysAgo,
+                $thirtyDaysAgo, $sixtyDaysAgo,
+                $sixtyDaysAgo, $ninetyDaysAgo,
+                $ninetyDaysAgo,
             ], 'select')
             ->first();
 

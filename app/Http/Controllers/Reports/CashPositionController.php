@@ -8,9 +8,7 @@ use App\Models\Banking\BankAccount;
 use App\Models\Banking\BankBalance;
 use App\Policies\CashPositionPolicy;
 use Carbon\Carbon;
-use Carbon\CarbonPeriod;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 
 class CashPositionController extends Controller
 {
@@ -19,9 +17,9 @@ class CashPositionController extends Controller
         $this->authorize('view-any', CashPositionPolicy::class);
 
         $latestAcct = BankAccount::organizationWide()->active()->latest()->first();
-        if (!$latestAcct) {
-            return redirect()->route(userside() . '.bank-accounts.index')
-            ->with('info', 'Please create Bank Account first..');
+        if (! $latestAcct) {
+            return redirect()->route(userside().'.bank-accounts.index')
+                ->with('info', 'Please create Bank Account first..');
         }
 
         $organization = auser()->organization;
@@ -31,15 +29,15 @@ class CashPositionController extends Controller
         $breadcrumbs = [
             ['link' => '/', 'name' => 'Home'],
             ['name' => 'Reports'],
-            ['name' => 'Cash Position Report for ' . $organization->name],
+            ['name' => 'Cash Position Report for '.$organization->name],
         ];
 
         if ($request->period_range) {
             $periodRange = $request->period_range;
             $dateRange = explode(' - ', $periodRange);
 
-            if (!$dateRange[1]) {
-                session()->flash('error', 'Invalid date range!' . json_encode($dateRange));
+            if (! $dateRange[1]) {
+                session()->flash('error', 'Invalid date range!'.json_encode($dateRange));
             } else {
                 $request->merge([
                     'start_date' => $dateRange[0],
@@ -56,7 +54,7 @@ class CashPositionController extends Controller
         $period = $request->period ? strtolower($request->period) : 'daily';
         $startDate = date('Y-m-d', strtotime($request->start_date ?? '-6 days'));
         $endDate = date('Y-m-d', strtotime($request->end_date ?? 'now'));
-        $balanceStatus = $request->bank_options == 'onlyConfirmed'? 'confirmed':'';
+        $balanceStatus = $request->bank_options == 'onlyConfirmed' ? 'confirmed' : '';
         $dateRanges = $this->getDateRange($period, $startDate, $endDate);
 
         $filter = function ($query) {
@@ -86,6 +84,7 @@ class CashPositionController extends Controller
                 ];
             }
         }
+
         return view('reports.cash-position.index', compact('organization', 'breadcrumbs', 'type', 'dateRanges', 'bankAccounts', 'period', 'dayBalances', 'totalBalances'));
     }
 
@@ -96,15 +95,15 @@ class CashPositionController extends Controller
         $breadcrumbs = [
             ['link' => '/', 'name' => 'Home'],
             ['name' => 'Reports'],
-            ['name' => 'Cash Position Report for ' . $organization->name],
+            ['name' => 'Cash Position Report for '.$organization->name],
         ];
 
         if ($request->period_range) {
             $periodRange = $request->period_range;
             $dateRange = explode(' - ', $periodRange);
 
-            if (!$dateRange[1]) {
-                session()->flash('error', 'Invalid date range!' . json_encode($dateRange));
+            if (! $dateRange[1]) {
+                session()->flash('error', 'Invalid date range!'.json_encode($dateRange));
             } else {
                 $request->merge([
                     'start_date' => $dateRange[0],
@@ -122,7 +121,7 @@ class CashPositionController extends Controller
         $period = $request->period ? strtolower($request->period) : 'daily';
         $startDate = date('Y-m-d', strtotime($request->start_date ?? '-6 days'));
         $endDate = date('Y-m-d', strtotime($request->end_date ?? 'now'));
-        $balanceStatus = $request->bank_options == 'onlyConfirmed'? 'confirmed':'';
+        $balanceStatus = $request->bank_options == 'onlyConfirmed' ? 'confirmed' : '';
         $dateRanges = $this->getDateRange($period, $startDate, $endDate);
 
         $currCode = $request->perspective;
@@ -133,18 +132,18 @@ class CashPositionController extends Controller
         $bankAccounts = BankAccount::organizationWide()
             ->when($currCode != 'all', $filterCurrency)
             ->get();
-        $balanceStatus = $request->bank_options == 'onlyConfirmed'? 'confirmed':'';
+        $balanceStatus = $request->bank_options == 'onlyConfirmed' ? 'confirmed' : '';
         $filter = function ($query) {
             return $query->where('status', 'confirmed');
         };
-        
+
         $dayBalances = [];
         $withdrawalBalances = [];
         $depositBalances = [];
         $beginBalances = [];
 
         foreach ($dateRanges as $date) {
-            $dateMinus = date('Y-m-d', strtotime($date . ' -1 day'));
+            $dateMinus = date('Y-m-d', strtotime($date.' -1 day'));
             $dayBalances[$date] = ['balance' => 0, 'status' => ''];
             $withdrawalBalances[$date] = ['balance' => 0, 'status' => ''];
             $depositBalances[$date] = ['balance' => 0, 'status' => ''];
@@ -193,15 +192,15 @@ class CashPositionController extends Controller
         $breadcrumbs = [
             ['link' => '/', 'name' => 'Home'],
             ['name' => 'Reports'],
-            ['name' => 'Cash Position Report for ' . $organization->name],
+            ['name' => 'Cash Position Report for '.$organization->name],
         ];
 
         if ($request->period_range) {
             $periodRange = $request->period_range;
             $dateRange = explode(' - ', $periodRange);
 
-            if (!$dateRange[1]) {
-                session()->flash('error', 'Invalid date range!' . json_encode($dateRange));
+            if (! $dateRange[1]) {
+                session()->flash('error', 'Invalid date range!'.json_encode($dateRange));
             } else {
                 $request->merge([
                     'start_date' => $dateRange[0],
@@ -219,13 +218,13 @@ class CashPositionController extends Controller
         $startDate = date('Y-m-d', strtotime($request->start_date ?? '-6 days'));
         $endDate = date('Y-m-d', strtotime($request->end_date ?? 'now'));
         $dateRanges = $this->getDateRange($period, $startDate, $endDate);
-        
+
         $bankAccounts = BankAccount::organizationWide()
             ->get();
         $requestBankAccount = BankAccount::find(deobfuscate($request->bank_account));
         $ba = $requestBankAccount ?? $bankAccounts[0];
 
-        $balanceStatus = $request->bank_options == 'onlyConfirmed'? 'confirmed':'';
+        $balanceStatus = $request->bank_options == 'onlyConfirmed' ? 'confirmed' : '';
         $filter = function ($query) {
             return $query->where('status', 'confirmed');
         };
@@ -235,7 +234,7 @@ class CashPositionController extends Controller
         $withdrawalBalances = [];
         $depositBalances = [];
         foreach ($dateRanges as $date) {
-            $dateMinus = date('Y-m-d', strtotime($date . ' -1 day'));
+            $dateMinus = date('Y-m-d', strtotime($date.' -1 day'));
 
             $currencyCode = $ba->currency_code;
             $balance = $ba->balances()
@@ -300,7 +299,7 @@ class CashPositionController extends Controller
 
             $validRanges = $rangeValidators[$period];
             $endOfRanges = [];
-           
+
             foreach ($validRanges as $rng) {
                 array_push($endOfRanges, $rng['end_date']);
             }
@@ -324,9 +323,9 @@ class CashPositionController extends Controller
                     ->latest('date')
                     ->orderBy('level', 'desc')
                     ->first();
-                if (!$latestTransaction) {
+                if (! $latestTransaction) {
                     $latestTransaction = $account->balances()->where('date', '<=', $latestDateFormatted)
-                    ->latest('date')->first();
+                        ->latest('date')->first();
                 }
                 $latestDatebalanceEntry = BankBalance::accountWide($account->id)
                     ->dateWide($latestDateFormatted)->get();

@@ -21,11 +21,11 @@ use stdClass;
 class OtherInflow extends Model
 {
     use HasFactory;
+    use OrganizationTrait;
     use Searchable;
     use SoftDeletes;
     use Sortable;
     use StatusSortable;
-    use OrganizationTrait;
 
     protected $fillable = [
         'organization_id',
@@ -86,7 +86,7 @@ class OtherInflow extends Model
 
     public function getFormattedRngDateAttribute()
     {
-        return date('m/d/Y', strtotime($this->start_date)) . ' - ' . date('m/d/Y', strtotime($this->end_date));
+        return date('m/d/Y', strtotime($this->start_date)).' - '.date('m/d/Y', strtotime($this->end_date));
     }
 
     public function getFormattedRecDateAttribute()
@@ -102,7 +102,7 @@ class OtherInflow extends Model
     public function currentStatus()
     {
         $value = null;
-        switch($this->status) {
+        switch ($this->status) {
             case 'draft':
                 $value = 'Draft';
                 break;
@@ -111,7 +111,7 @@ class OtherInflow extends Model
                 break;
             case 'received':
                 $value = 'Uploaded';
-                if($this->received_date){
+                if ($this->received_date) {
                     $value = 'Completed';
                 }
                 break;
@@ -206,13 +206,13 @@ class OtherInflow extends Model
         parent::boot();
 
         static::creating(function ($model) {
-            $baseCode = 'OI' . date('ymd');
+            $baseCode = 'OI'.date('ymd');
             $num = self::withTrashed()->whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
-            $code = $baseCode . str_pad($num, 6, '0', STR_PAD_LEFT);
+            $code = $baseCode.str_pad($num, 6, '0', STR_PAD_LEFT);
 
             while (self::where('code', $code)->exists()) {
                 $num++;
-                $code = $baseCode . str_pad($num, 6, '0', STR_PAD_LEFT);
+                $code = $baseCode.str_pad($num, 6, '0', STR_PAD_LEFT);
             }
             $model->code = $code;
         });

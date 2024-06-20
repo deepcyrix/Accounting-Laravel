@@ -14,9 +14,9 @@ class ArcReportController extends Controller
         $this->authorize('view-any', ArcReportPolicy::class);
         $organization = auser()->organization;
         $breadcrumbs = [
-            ['link' => '/', 'name'=>'Home'],
+            ['link' => '/', 'name' => 'Home'],
             ['name' => 'Reports'],
-            ['name' => 'ARC Report for ' . $organization->name],
+            ['name' => 'ARC Report for '.$organization->name],
         ];
 
         $reportDate = request()
@@ -65,7 +65,7 @@ class ArcReportController extends Controller
 
             $totalTcr = $project->invoices->filter(function ($invoice) {
                 return $invoice->tax_code_id !== null
-                    && !$invoice->statusFlags->contains('name', 'Tax certificate on-hand');
+                    && ! $invoice->statusFlags->contains('name', 'Tax certificate on-hand');
             })->sum('ewt');
             $projectTcr[$project->id] = $totalTcr;
 

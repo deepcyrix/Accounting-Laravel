@@ -2,7 +2,6 @@
 
 namespace Database\Factories\Inflows;
 
-use App\Models\Inflows\SalesOrder;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -29,7 +28,7 @@ class SalesOrderItemFactory extends Factory
             'qty' => $quantity,
             'unit_cost' => $price,
             'amount' => $amount,
-            'unit_type' => $unitType
+            'unit_type' => $unitType,
         ];
     }
 }

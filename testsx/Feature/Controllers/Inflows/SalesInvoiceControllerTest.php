@@ -101,9 +101,9 @@ test('it can store sales invoice draft', function () {
 
     $newRecord = Invoice::categoryWide('sales-invoices')->latest()->first();
     $createdId = $newRecord->id;
-    $response->assertRedirect('/portal/inflows/sales-invoices/' . $createdId);
+    $response->assertRedirect('/portal/inflows/sales-invoices/'.$createdId);
     $this->assertDatabaseHas('invoices', ['id' => $createdId]);
 
-    $showResponse = $this->get('/portal/inflows/sales-invoices/' . $createdId);
+    $showResponse = $this->get('/portal/inflows/sales-invoices/'.$createdId);
     $showResponse->assertStatus(200);
 });

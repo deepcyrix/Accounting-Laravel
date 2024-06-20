@@ -2,20 +2,22 @@
 
 namespace App\Livewire\Notification;
 
-use App\Models\Activity;
-use App\Models\User;
 use Livewire\Component;
 
 class LoadButton extends Component
 {
     public $page;
+
     public $perPage;
+
     public $loadSome;
+
     public $hasMore = true;
+
     public $type;
 
     protected $listeners = [
-        'mark-all-as-read'=> 'markAllAsRead',
+        'mark-all-as-read' => 'markAllAsRead',
         'tabChanged' => 'tabChanged',
     ];
 
@@ -37,10 +39,10 @@ class LoadButton extends Component
     public function markAsRead($id = null)
     {
         $notification = auser()->notificationsOver()
-        ->organizationWide()
-        ->when($id, function ($query) use ($id) {
-            return $query->where('id', $id);
-        })->get();
+            ->organizationWide()
+            ->when($id, function ($query) use ($id) {
+                return $query->where('id', $id);
+            })->get();
         $notification->markAsRead();
         $this->dispatch('counter-minus');
     }
@@ -48,17 +50,17 @@ class LoadButton extends Component
     public function markAsUnread($id)
     {
         $notification = auser()->notificationsOver()
-        ->organizationWide()
-        ->when($id, function ($query) use ($id) {
-            return $query->where('id', $id);
-        })->get();
+            ->organizationWide()
+            ->when($id, function ($query) use ($id) {
+                return $query->where('id', $id);
+            })->get();
         $notification->markAsUnread();
         $this->dispatch('counter-plus');
     }
 
     public function markAllAsRead()
     {
-        if(auser()->notificationsOver()->organizationWide()->count() > 0){
+        if (auser()->notificationsOver()->organizationWide()->count() > 0) {
             $this->markAsRead();
         }
     }
@@ -76,23 +78,22 @@ class LoadButton extends Component
                     ->organizationWide()
                     ->latest()
                     ->paginate($this->perPage, ['*'], null, $this->page);
-    
+
                 if ($notifications->count() < 10) {
                     $this->hasMore = false;
                 }
-            }
-            else{
+            } else {
                 $notifications = auser()->notificationsOver()
                     ->organizationWide()
                     ->latest()
                     ->where('read_at', null)
                     ->paginate($this->perPage, ['*'], null, $this->page);
-    
+
                 if ($notifications->count() < 10) {
                     $this->hasMore = false;
                 }
             }
-            
+
             return view('livewire.notification.notification', [
                 'notifications' => $notifications,
             ]);

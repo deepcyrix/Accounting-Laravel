@@ -11,6 +11,7 @@ class OrganizationLogs extends Component
     use WithPagination;
 
     public $page = 1;
+
     public $perPage = 10;
 
     protected $listeners = ['load-more'];

@@ -15,8 +15,8 @@ class LockScreenController extends Controller
             session()->put('url.intended', $url);
         }
 
-        if (!$url) {
-            $url = route(userside() . '.home');
+        if (! $url) {
+            $url = route(userside().'.home');
         }
 
         return view('auth.lock-screen', compact('url'));

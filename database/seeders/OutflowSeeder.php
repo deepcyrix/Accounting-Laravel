@@ -10,7 +10,6 @@ use App\Models\Outflows\PaymentRequest;
 use App\Models\Outflows\PettyCashVoucher;
 use App\Models\Outflows\ProjectCashAdvance;
 use App\Models\Outflows\TelexVoucher;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class OutflowSeeder extends Seeder

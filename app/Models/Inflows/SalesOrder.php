@@ -21,7 +21,7 @@ use Kyslik\ColumnSortable\Sortable;
 
 class SalesOrder extends Model
 {
-    use HasFactory, Searchable, SoftDeletes, Sortable, StatusSortable, OrganizationTrait;
+    use HasFactory, OrganizationTrait, Searchable, SoftDeletes, Sortable, StatusSortable;
 
     protected $connection = 'mysql';
 
@@ -184,7 +184,7 @@ class SalesOrder extends Model
             'service' => 'JO',
         ];
 
-        $baseCode = $categoryMap[$this->category] . date('ymd');
+        $baseCode = $categoryMap[$this->category].date('ymd');
         $num = self::withTrashed()->whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
         $this->code = $this->generateUniqueCode($baseCode, $num);
     }
@@ -192,7 +192,7 @@ class SalesOrder extends Model
     private function generateUniqueCode($baseCode, $num)
     {
         do {
-            $code = $baseCode . str_pad($num, 6, '0', STR_PAD_LEFT);
+            $code = $baseCode.str_pad($num, 6, '0', STR_PAD_LEFT);
             $num++;
         } while (self::where('code', $code)->exists());
 

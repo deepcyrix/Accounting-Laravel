@@ -18,8 +18,7 @@ class ChangeEmailNotification extends Notification
     public function __construct(
         public $oldEmail,
         public $newEmail,
-    ) {
-    }
+    ) {}
 
     /**
      * Get the notification's delivery channels.
@@ -61,8 +60,8 @@ class ChangeEmailNotification extends Notification
             'side' => 'account', // first part of route e.g core,portal,deep,account
             'method' => 'profile', // Method will be used
             'parameters' => null,
-            'title'=> 'Email Changed',
-            'message'=> 'Email address associated with your account has been successfully changed. ',
+            'title' => 'Email Changed',
+            'message' => 'Email address associated with your account has been successfully changed. ',
             'organization' => auser()->active_organization_id,
             'uuid' => auser()->uuid,
         ];

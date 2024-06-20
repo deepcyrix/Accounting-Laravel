@@ -47,7 +47,7 @@ test('stores the job orders', function () {
             'category' => 'service',
             'total_amount' => $amount,
             'so_lines' => json_encode($so_lines),
-            'status'=> $this->faker->randomElement(['draft', 'sent']),
+            'status' => $this->faker->randomElement(['draft', 'sent']),
         ])
         ->toArray();
 
@@ -56,7 +56,7 @@ test('stores the job orders', function () {
     $order = SalesOrder::latest('id')->first();
 
     //assert that it gets the latest data first
-    $this->assertDatabaseHas('sales_orders', ['code'=> $order->code]);
+    $this->assertDatabaseHas('sales_orders', ['code' => $order->code]);
 });
 
 test('updates the job order', function () {
@@ -78,14 +78,14 @@ test('updates the job order', function () {
         'total_amount' => $amount,
         'customer_id' => $this->faker->numberBetween(1, 5),
         'so_lines' => json_encode($so_lines),
-        'status'=> $this->faker->randomElement(['draft', 'sent']),
+        'status' => $this->faker->randomElement(['draft', 'sent']),
     ];
 
     $response = $this->put(route('deep.job-orders.update', encrypt($order->code)), $data);
 
     $data['id'] = $order->id;
 
-    $this->assertDatabaseHas('sales_orders', ['id'=> $data['id']]);
+    $this->assertDatabaseHas('sales_orders', ['id' => $data['id']]);
 
     //$response->assertRedirect(route('deep.job-orders.show',encrypt($order->code)));
     $response
@@ -101,7 +101,7 @@ test('soft deletes the job order', function () {
     $response->assertRedirect(route('deep.job-orders.index'));
 
     //This is for soft delete
-    $this->assertSoftDeleted('sales_orders', ['id'=>$order->id]);
+    $this->assertSoftDeleted('sales_orders', ['id' => $order->id]);
 });
 
 test('restore the job order', function () {
@@ -112,7 +112,7 @@ test('restore the job order', function () {
     $response->assertRedirect(route('deep.job-orders.index'));
 
     //This is for soft delete
-    $this->assertSoftDeleted('sales_orders', ['id'=>$order->id]);
+    $this->assertSoftDeleted('sales_orders', ['id' => $order->id]);
 
     //Check if it can view the archives first
     $response = $this->get(route('deep.job-orders.archives'));
@@ -125,7 +125,7 @@ test('restore the job order', function () {
     $response->assertRedirect(route('deep.job-orders.archives'));
 
     //This is for normal delete
-    $this->assertDatabaseHas('sales_orders', ['id'=>$order->id, 'deleted_at'=>null]);
+    $this->assertDatabaseHas('sales_orders', ['id' => $order->id, 'deleted_at' => null]);
 });
 
 test('force deletes the job order', function () {
@@ -136,7 +136,7 @@ test('force deletes the job order', function () {
     $response->assertRedirect(route('deep.job-orders.index'));
 
     //This is for soft delete
-    $this->assertSoftDeleted('sales_orders', ['id'=>$order->id]);
+    $this->assertSoftDeleted('sales_orders', ['id' => $order->id]);
 
     //Check if it can view the archives first
     $response = $this->get(route('deep.job-orders.archives'));
@@ -171,6 +171,6 @@ test('upload main file on job order', function () {
     $response = $this->post(route('deep.job-orders.upload', encrypt($order->code)), $data);
 
     //should be app/job-orders?
-    expect(storage_path('app/sales-orders/' . $order->organization->code . '/' . $order->attachments()->first()->name))->toBeFile();
+    expect(storage_path('app/sales-orders/'.$order->organization->code.'/'.$order->attachments()->first()->name))->toBeFile();
     //$response->assertRedirect(route('deep.sales-orders.show',encrypt($order->code)));
 });

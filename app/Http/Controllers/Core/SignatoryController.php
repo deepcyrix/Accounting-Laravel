@@ -17,7 +17,7 @@ class SignatoryController extends Controller
     public function index(Request $request)
     {
         $breadcrumbs = [
-            ['link' => '/', 'name'=>'Home'],
+            ['link' => '/', 'name' => 'Home'],
             ['name' => 'Signatory'],
         ];
 
@@ -71,7 +71,6 @@ class SignatoryController extends Controller
     /**
      * Store a newly created resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
     public function store(Request $request)
@@ -105,10 +104,10 @@ class SignatoryController extends Controller
                 }
 
                 return redirect()
-                        ->route(
-                            'core.signatories.index'
-                        )
-                        ->withSuccess('Signatory added successfully!');
+                    ->route(
+                        'core.signatories.index'
+                    )
+                    ->withSuccess('Signatory added successfully!');
             } else {
                 return redirect()
                     ->route(
@@ -152,7 +151,6 @@ class SignatoryController extends Controller
     /**
      * Update the specified resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */

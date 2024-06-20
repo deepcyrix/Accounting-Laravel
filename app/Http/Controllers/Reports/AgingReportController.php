@@ -16,7 +16,7 @@ class AgingReportController extends Controller
     {
         $this->authorize('view-any', AgingReportPolicy::class);
 
-        return redirect()->route(userside() . '.aging-reports.detailedReport');
+        return redirect()->route(userside().'.aging-reports.detailedReport');
     }
 
     public function detailedReport(Request $request)
@@ -24,9 +24,9 @@ class AgingReportController extends Controller
         $this->authorize('view-any', AgingReportPolicy::class);
         $organization = auser()->organization;
         $breadcrumbs = [
-            ['link' => '/', 'name'=>'Home'],
+            ['link' => '/', 'name' => 'Home'],
             ['name' => 'Reports'],
-            ['name' => 'Detailed Aging Report for ' . $organization->name],
+            ['name' => 'Detailed Aging Report for '.$organization->name],
         ];
 
         $reportDate = request()->reportDate ? date('Y-m-d', strtotime(request()->reportDate)) : date('Y-m-d');
@@ -121,9 +121,9 @@ class AgingReportController extends Controller
         $this->authorize('view-any', AgingReportPolicy::class);
         $organization = auser()->organization;
         $breadcrumbs = [
-            ['link' => '/', 'name'=>'Home'],
+            ['link' => '/', 'name' => 'Home'],
             ['name' => 'Reports'],
-            ['name' => 'Detailed Aging Report for ' . $organization->name],
+            ['name' => 'Detailed Aging Report for '.$organization->name],
         ];
 
         $search = $request->get('search', '');
@@ -132,13 +132,13 @@ class AgingReportController extends Controller
         $customers = Customer::organizationWide()
             ->search($search)
             ->with([
-                'invoices' => function ($query) use ($reportDate) {
+                'invoices' => function ($query) {
                     $query->organizationWide();
                     // $query->where('due_date', '<=', $reportDate);
                     $query->whereIn('collection_status', ['unpaid', 'partial']);
                 },
             ])
-            ->whereHas('invoices', function ($query) use ($reportDate) {
+            ->whereHas('invoices', function ($query) {
                 $query->organizationWide();
                 // $query->where('due_date', '<=', $reportDate);
                 $query->whereIn('collection_status', ['unpaid', 'partial']);
@@ -230,9 +230,9 @@ class AgingReportController extends Controller
         $this->authorize('view-any', AgingReportPolicy::class);
         $organization = auser()->organization;
         $breadcrumbs = [
-            ['link' => '/', 'name'=>'Home'],
+            ['link' => '/', 'name' => 'Home'],
             ['name' => 'Reports'],
-            ['name' => 'Detailed Aging Report for ' . $organization->name],
+            ['name' => 'Detailed Aging Report for '.$organization->name],
         ];
 
         $search = $request->get('search', '');
@@ -240,7 +240,7 @@ class AgingReportController extends Controller
         $customers = Customer::organizationWide()
             ->search($search)
             ->with([
-                'invoices' => function ($query) use ($reportDate) {
+                'invoices' => function ($query) {
                     // $query->where('due_date', '<=', $reportDate);
                     // $query->where('due_date', '<=', Carbon::now());
                     $query->whereIn('collection_status', ['unpaid', 'partial']);
@@ -262,7 +262,7 @@ class AgingReportController extends Controller
             if ($request->has('customer')) {
                 $person = Customer::where('id', $request->customer)
                     ->with([
-                        'invoices' => function ($query) use ($reportDate, $startdate, $enddate) {
+                        'invoices' => function ($query) use ($startdate, $enddate) {
                             // $query->where('due_date', '<=', $reportDate);
                             $query->whereIn('collection_status', ['unpaid', 'partial']);
                             $query->whereBetween('due_date', [$startdate->startOfDay(), $enddate->endOfDay()]);
@@ -278,9 +278,9 @@ class AgingReportController extends Controller
             //check if SOA identifier exists
             $periodStart = date('Ymd', strtotime($startdate));
             $periodEnd = date('Ymd', strtotime($enddate));
-            $identifier = $periodStart . '-' . $periodEnd;
+            $identifier = $periodStart.'-'.$periodEnd;
             $statement = AccountStatement::where('identifier', $identifier)->first();
-            if (!$statement) {
+            if (! $statement) {
                 AccountStatement::create([
                     'organization_id' => auser()->active_organization_id,
                     'period_start' => $startdate,

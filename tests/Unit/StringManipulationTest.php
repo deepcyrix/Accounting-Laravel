@@ -77,5 +77,3 @@ it('handles kebabToWords invalid input gracefully', function () {
     expect(kebabToWords(true))->toBe('1');      // Boolean (converted to "1")
     expect(kebabToWords(null))->toBe('');       // Null
 });
-
-

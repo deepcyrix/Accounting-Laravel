@@ -13,8 +13,11 @@ class Timezone extends Model
     use Searchable;
 
     protected $connection = 'mysql2';
+
     protected $fillable = ['country', 'city', 'timezone'];
+
     protected $searchableFields = ['country', 'city', 'timezone'];
+
     protected $casts = ['id' => 'integer'];
 
     public function users()

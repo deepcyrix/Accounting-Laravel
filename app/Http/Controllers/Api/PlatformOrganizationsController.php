@@ -11,8 +11,6 @@ use Illuminate\Http\Request;
 class PlatformOrganizationsController extends Controller
 {
     /**
-     * @param \Illuminate\Http\Request $request
-     * @param \App\Models\Platform $platform
      * @return \Illuminate\Http\Response
      */
     public function index(Request $request, Platform $platform)
@@ -31,8 +29,6 @@ class PlatformOrganizationsController extends Controller
     }
 
     /**
-     * @param \Illuminate\Http\Request $request
-     * @param \App\Models\Platform $platform
      * @return \Illuminate\Http\Response
      */
     public function store(Request $request, Platform $platform)

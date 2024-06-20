@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use App\Models\Scopes\Searchable;
-use CountryExample;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -13,7 +12,9 @@ class Address extends Model
     use Searchable;
 
     protected $connection = 'mysql';
+
     protected $searchableFields = ['*'];
+
     protected $fillable = [
         'addressable_type', 'addressable_id', 'type', 'line', 'line2', 'city', 'region', 'country', 'zip', 'is_active',
     ];
@@ -48,18 +49,18 @@ class Address extends Model
 
     public function getEntryDisplayAttribute()
     {
-        return $this->line . ', ' . $this->city . ', ' . $this->region . ', ' . $this->zip . ' ' . $this->country;
+        return $this->line.', '.$this->city.', '.$this->region.', '.$this->zip.' '.$this->country;
     }
 
     public function getEntryAttribute()
     {
-        return $this->line . '<br> ' . $this->city . ', ' . $this->region . ', ' . $this->zip . '<br>' . $this->country;
+        return $this->line.'<br> '.$this->city.', '.$this->region.', '.$this->zip.'<br>'.$this->country;
     }
 
     public function getFormAddressAttribute()
     {
-        return '<div>' . $this->line . '</div><div>' .
-            $this->city . ', ' . $this->region . ', ' . $this->zip . '</div><div>' .
-            $this->country . '</div>';
+        return '<div>'.$this->line.'</div><div>'.
+            $this->city.', '.$this->region.', '.$this->zip.'</div><div>'.
+            $this->country.'</div>';
     }
 }

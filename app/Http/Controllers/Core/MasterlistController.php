@@ -12,15 +12,18 @@ use Rap2hpoutre\FastExcel\FastExcel;
 class MasterlistController extends Controller
 {
     protected $moduleClass;
+
     protected $kbModulePlural;
+
     protected $ucModulePlural;
+
     protected $ucModuleSingle;
 
     protected function setModuleName($kbModulePlural)
     {
         $classPrefix = 'App\Models\\';
         $this->kbModulePlural = $kbModulePlural;
-        $this->moduleClass = $classPrefix . kebabToPascal($this->kbModulePlural);
+        $this->moduleClass = $classPrefix.kebabToPascal($this->kbModulePlural);
         $this->ucModulePlural = ucwords(kebabToWords($this->kbModulePlural));
         $this->ucModuleSingle = singularize($this->ucModulePlural);
     }
@@ -32,7 +35,7 @@ class MasterlistController extends Controller
 
     private function getEntryField()
     {
-        return kebabToSnake($this->kbModulePlural) . '_edit_id';
+        return kebabToSnake($this->kbModulePlural).'_edit_id';
     }
 
     public function index(Request $request)
@@ -62,8 +65,8 @@ class MasterlistController extends Controller
 
     public function store(Request $request)
     {
-        $storeRequestClass = 'App\Http\Requests\Masterlist\\' .
-            kebabToPascal($this->kbModulePlural) . 'AddressNullStoreRequest';
+        $storeRequestClass = 'App\Http\Requests\Masterlist\\'.
+            kebabToPascal($this->kbModulePlural).'AddressNullStoreRequest';
         $request->validate((new $storeRequestClass())->rules());
 
         $this->checkExist($request);
@@ -78,7 +81,7 @@ class MasterlistController extends Controller
         if ($request->company_name) {
             $entry->company_name = $request->company_name;
         }
-        if (!$request->company_name) {
+        if (! $request->company_name) {
             $entry->first_name = $request->first_name;
             $entry->middle_name = $request->middle_name;
             $entry->last_name = $request->last_name;
@@ -134,14 +137,13 @@ class MasterlistController extends Controller
     /**
      * Update the specified resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
     public function update(Request $request, $id)
     {
-        $storeRequestClass = 'App\Http\Requests\Masterlist\\' .
-            kebabToPascal($this->kbModulePlural) . 'AddressNullStoreRequest';
+        $storeRequestClass = 'App\Http\Requests\Masterlist\\'.
+            kebabToPascal($this->kbModulePlural).'AddressNullStoreRequest';
         $request->validate((new $storeRequestClass())->rules());
         $entry = $this->moduleClass::find($id);
 
@@ -156,7 +158,7 @@ class MasterlistController extends Controller
         if ($request->company_name) {
             $entry->company_name = $request->company_name;
         }
-        if (!$request->company_name) {
+        if (! $request->company_name) {
             $entry->first_name = $request->first_name;
             $entry->middle_name = $request->middle_name;
             $entry->last_name = $request->last_name;
@@ -210,8 +212,8 @@ class MasterlistController extends Controller
 
     public function ajaxStore(Request $request)
     {
-        $storeRequestClass = 'App\Http\Requests\Masterlist\\' .
-            kebabToPascal($this->kbModulePlural) . 'AddressNullStoreRequest';
+        $storeRequestClass = 'App\Http\Requests\Masterlist\\'.
+            kebabToPascal($this->kbModulePlural).'AddressNullStoreRequest';
         $request->validate((new $storeRequestClass())->rules());
 
         $this->checkExist($request);
@@ -226,7 +228,7 @@ class MasterlistController extends Controller
         if ($request->company_name) {
             $entry->company_name = $request->company_name;
         }
-        if (!$request->company_name) {
+        if (! $request->company_name) {
             $entry->first_name = $request->first_name;
             $entry->middle_name = $request->middle_name;
             $entry->last_name = $request->last_name;
@@ -268,8 +270,8 @@ class MasterlistController extends Controller
 
     public function ajaxUpdate(Request $request)
     {
-        $storeRequestClass = 'App\Http\Requests\Masterlist\\' .
-            kebabToPascal($this->kbModulePlural) . 'AddressNullStoreRequest';
+        $storeRequestClass = 'App\Http\Requests\Masterlist\\'.
+            kebabToPascal($this->kbModulePlural).'AddressNullStoreRequest';
         $request->validate((new $storeRequestClass())->rules());
         $field = $this->getEntryField();
         $entry = $this->moduleClass::find($request->$field);
@@ -286,7 +288,7 @@ class MasterlistController extends Controller
             if ($request->company_name) {
                 $entry->company_name = $request->company_name;
             }
-            if (!$request->company_name) {
+            if (! $request->company_name) {
                 $entry->first_name = $request->first_name;
                 $entry->middle_name = $request->middle_name;
                 $entry->last_name = $request->last_name;
@@ -311,7 +313,7 @@ class MasterlistController extends Controller
                 $address->zip = $request->zip;
                 $address->is_active = true;
                 $address->save();
-                if (!$entry->activeAddress()) {
+                if (! $entry->activeAddress()) {
                     $entry->addresses()->save($address);
                 }
             }
@@ -333,11 +335,11 @@ class MasterlistController extends Controller
         $existQuery = $this->moduleClass::query();
 
         if ($request->has('company_name')) {
-            $existQuery->where('company_name', 'like', '%' . $request->company_name . '%');
+            $existQuery->where('company_name', 'like', '%'.$request->company_name.'%');
         } elseif ($request->has('first_name') && $request->has('last_name') && $request->has('email')) {
-            $existQuery->where('first_name', 'like', '%' . $request->first_name . '%')
-                    ->where('last_name', 'like', '%' . $request->last_name . '%')
-                    ->where('email', $request->email);
+            $existQuery->where('first_name', 'like', '%'.$request->first_name.'%')
+                ->where('last_name', 'like', '%'.$request->last_name.'%')
+                ->where('email', $request->email);
         } elseif ($request->has('email')) {
             $existQuery->where('email', $request->email);
         } else {
@@ -347,7 +349,7 @@ class MasterlistController extends Controller
 
         $exist = $existQuery->first();
 
-        if ($exist && (!$entry || $exist->id != $entry->id)) {
+        if ($exist && (! $entry || $exist->id != $entry->id)) {
             return redirect()->back()->withDanger('Similar Entry already exists!');
         }
 
@@ -402,7 +404,7 @@ class MasterlistController extends Controller
             $headers = (new FastExcel)->sheet(1)->import($filePath)->first();
             //Add the validation header here
             $requiredHeaders = ['Code', 'Company', 'First Name', 'Middle Name', 'Last Name', 'Email',
-            'TIN', 'Organization', 'Address ID', 'Address Type', 'Line 1', 'Line 2', 'City', 'Region', 'Country', 'Zip', 'Default', ];
+                'TIN', 'Organization', 'Address ID', 'Address Type', 'Line 1', 'Line 2', 'City', 'Region', 'Country', 'Zip', 'Default', ];
 
             $missingHeaders = array_diff($requiredHeaders, array_keys($headers));
 
@@ -410,7 +412,7 @@ class MasterlistController extends Controller
                 return redirect()
                     ->back()
                     ->withDanger('Invalid file format. Missing headers: '
-                        . implode(', ', $missingHeaders));
+                        .implode(', ', $missingHeaders));
             }
             $entry = (new FastExcel())->sheet(1)->import($file, function ($line) {
                 $entry = $this->moduleClass::where('code', '=', $line['Code'])->first();
@@ -450,7 +452,7 @@ class MasterlistController extends Controller
                         $address->city = $line['City'];
                         $address->region = $line['Region'];
                         $address->country = $line['Country'];
-                        $address->zip = !empty($line['Zip']) ? $line['Zip'] : null;
+                        $address->zip = ! empty($line['Zip']) ? $line['Zip'] : null;
                         $address->is_active = $line['Default'] == 'yes' ? true : false;
                         $address->save();
                     } else {
@@ -462,8 +464,8 @@ class MasterlistController extends Controller
                                 'city' => $line['City'],
                                 'region' => $line['Region'],
                                 'country' => $line['Country'],
-                                'is_active'=> $line['Default'] == 'yes' ? true : false,
-                                'zip' => !empty($line['Zip']) ? $line['Zip'] : null,
+                                'is_active' => $line['Default'] == 'yes' ? true : false,
+                                'zip' => ! empty($line['Zip']) ? $line['Zip'] : null,
                             ]
                         );
                     }

@@ -52,7 +52,7 @@ class OtherInflowStoreRequest extends FormRequest
                         return;
                     }
 
-                    if (!preg_match('/^\d{2}\/\d{2}\/\d{4}\s*-\s*\d{2}\/\d{2}\/\d{4}$/', $value)) {
+                    if (! preg_match('/^\d{2}\/\d{2}\/\d{4}\s*-\s*\d{2}\/\d{2}\/\d{4}$/', $value)) {
                         $fail('Invalid date range format. Check the format MM/DD/YYYY - MM/DD/YYYY');
 
                         return;
@@ -68,17 +68,17 @@ class OtherInflowStoreRequest extends FormRequest
                     $startDate = trim($dateParts[0]);
                     $endDate = trim($dateParts[1]);
 
-                    if (!empty($this->input('range_date'))) {
+                    if (! empty($this->input('range_date'))) {
                         $parsedStartDate = Carbon::parse($startDate);
                         $parsedEndDate = Carbon::parse($endDate);
 
                         $expectedDate = $parsedStartDate;
 
-                        if (!empty($this->input('expected_date'))) {
+                        if (! empty($this->input('expected_date'))) {
                             $expectedDate = Carbon::parse($this->input('expected_date'));
                         }
 
-                        if (!$expectedDate->between($parsedStartDate, $parsedEndDate)) {
+                        if (! $expectedDate->between($parsedStartDate, $parsedEndDate)) {
                             $fail('Expected date should be within the range date.');
                         }
                     }
@@ -86,7 +86,7 @@ class OtherInflowStoreRequest extends FormRequest
                     $startDateObj = \DateTime::createFromFormat('m/d/Y', $startDate);
                     $endDateObj = \DateTime::createFromFormat('m/d/Y', $endDate);
 
-                    if (!$startDateObj || !$endDateObj) {
+                    if (! $startDateObj || ! $endDateObj) {
                         $fail('Invalid date range format. Not MM/DD/YYYY');
                     } elseif ($startDateObj > $endDateObj) {
                         $fail('Start date must be before the end date.');

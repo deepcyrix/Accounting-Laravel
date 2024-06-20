@@ -13,9 +13,9 @@ use Kyslik\ColumnSortable\Sortable;
 class Custodian extends Model
 {
     use HasFactory;
+    use OrganizationTrait;
     use Searchable;
     use Sortable;
-    use OrganizationTrait;
 
     protected $fillable = [
         'organization_id',
@@ -27,6 +27,7 @@ class Custodian extends Model
     ];
 
     protected $searchableFields = ['*'];
+
     public $sortable = [
         'organization_id',
         'name',
@@ -62,13 +63,13 @@ class Custodian extends Model
         });
 
         static::creating(function ($model) {
-            $baseCode = 'CSD' . date('ymd');
+            $baseCode = 'CSD'.date('ymd');
             $num = self::whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
-            $code = $baseCode . str_pad($num, 6, '0', STR_PAD_LEFT);
+            $code = $baseCode.str_pad($num, 6, '0', STR_PAD_LEFT);
 
             while (self::where('code', $code)->exists()) {
                 $num++;
-                $code = $baseCode . str_pad($num, 6, '0', STR_PAD_LEFT);
+                $code = $baseCode.str_pad($num, 6, '0', STR_PAD_LEFT);
             }
             $model->code = $code;
         });

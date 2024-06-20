@@ -13,7 +13,7 @@ class CreateTimezoneUserTable extends Migration
      */
     public function up()
     {
-        if (!Schema::connection('mysql2')->hasTable('timezone_user')) {
+        if (! Schema::connection('mysql2')->hasTable('timezone_user')) {
             Schema::connection('mysql2')->create('timezone_user', function (Blueprint $table) {
                 $table->foreignId('timezone_id')->constrained('timezones')
                     ->onUpdate('cascade')

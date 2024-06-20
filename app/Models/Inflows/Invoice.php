@@ -25,23 +25,23 @@ use Kyslik\ColumnSortable\Sortable;
 
 class Invoice extends Model
 {
-    use HasFactory, Searchable, SoftDeletes, Sortable, StatusSortable, OrganizationTrait;
+    use HasFactory, OrganizationTrait, Searchable, SoftDeletes, Sortable, StatusSortable;
 
     protected $fillable = [
         'organization_id', 'customer_id', 'sales_order_id', 'code', 'inv_date', 'due_date', 'vatable',
-        'exvat', 'vat', 'vatz', 'vatx', 'wth', 'subtotal', 'subtotal_sales', 'total', 'ewt', 
+        'exvat', 'vat', 'vatz', 'vatx', 'wth', 'subtotal', 'subtotal_sales', 'total', 'ewt',
         'partial_payment', 'ptd', 'balance', 'status', 'public_notes', 'private_notes', 'project_id',
         'attachment', 'uploaded_date', 'uuid', 'category',
     ];
 
     protected $searchableFields = [
-        'code', 'total', 'created_at', 'inv_date', 'due_date', 'project.name', 'customer.first_name', 
+        'code', 'total', 'created_at', 'inv_date', 'due_date', 'project.name', 'customer.first_name',
         'customer.middle_name', 'customer.last_name', 'collection_status', 'statusFlags.name',
     ];
 
     protected $sortable = [
-        'organization_id', 'customer_id', 'sales_order_id', 'code', 'inv_date', 'due_date', 'vatable', 
-        'exvat', 'vat', 'vatz', 'vatx', 'wth', 'subtotal', 'subtotal_sales', 'total', 'ewt', 
+        'organization_id', 'customer_id', 'sales_order_id', 'code', 'inv_date', 'due_date', 'vatable',
+        'exvat', 'vat', 'vatz', 'vatx', 'wth', 'subtotal', 'subtotal_sales', 'total', 'ewt',
         'partial_payment', 'ptd', 'balance', 'status', 'public_notes', 'private_notes', 'project_id',
         'attachment', 'uploaded_date', 'uuid', 'created_at',
     ];
@@ -132,7 +132,7 @@ class Invoice extends Model
         return $this->belongsTo(TaxCode::class);
     }
 
-    public function statusFlags() : MorphMany
+    public function statusFlags(): MorphMany
     {
         return $this->morphMany(StatusFlag::class, 'flaggable');
     }
@@ -206,7 +206,7 @@ class Invoice extends Model
 
     public function getTableName()
     {
-        return $this->category . '_' . $this->getTable();
+        return $this->category.'_'.$this->getTable();
     }
 
     protected function getPolicyFor($ability)
@@ -252,7 +252,7 @@ class Invoice extends Model
             'progress-billing' => 'PBI',
         ];
 
-        $baseCode = $categoryMap[$this->category] . date('ymd');
+        $baseCode = $categoryMap[$this->category].date('ymd');
         $num = self::withTrashed()->whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
         $this->code = $this->generateUniqueCode($baseCode, $num);
     }
@@ -260,7 +260,7 @@ class Invoice extends Model
     private function generateUniqueCode($baseCode, $num)
     {
         do {
-            $code = $baseCode . str_pad($num, 6, '0', STR_PAD_LEFT);
+            $code = $baseCode.str_pad($num, 6, '0', STR_PAD_LEFT);
             $num++;
         } while (self::where('code', $code)->exists());
 

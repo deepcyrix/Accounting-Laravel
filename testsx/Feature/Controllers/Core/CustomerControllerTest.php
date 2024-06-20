@@ -21,7 +21,7 @@ test('access index', function () {
 
 test('corporate customer store', function () {
     $randomNumber = $this->faker->numerify('##########');
-    $randomNumber = $this->faker->randomElement(['+', '-']) . $randomNumber;
+    $randomNumber = $this->faker->randomElement(['+', '-']).$randomNumber;
     $customerData = [
         'organization_id' => getOrganization()->id,
         'company_name' => $this->faker->company,
@@ -40,7 +40,7 @@ test('corporate customer store', function () {
 
 test('individual customer store', function () {
     $randomNumber = $this->faker->numerify('##########');
-    $randomNumber = $this->faker->randomElement(['+', '-']) . $randomNumber;
+    $randomNumber = $this->faker->randomElement(['+', '-']).$randomNumber;
     $customerData = [
         'organization_id' => getOrganization()->id,
         'company_name' => null,
@@ -59,7 +59,7 @@ test('individual customer store', function () {
 
 test('corporate customer update', function () {
     $randomNumber = $this->faker->numerify('##########');
-    $randomNumber = $this->faker->randomElement(['+', '-']) . $randomNumber;
+    $randomNumber = $this->faker->randomElement(['+', '-']).$randomNumber;
     $customerData = [
         'organization_id' => getOrganization()->id,
         'company_name' => null,

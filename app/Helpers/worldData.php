@@ -2,7 +2,7 @@
 
 use Illuminate\Support\Facades\File;
 
-if (!function_exists('world_get_json_data')) {
+if (! function_exists('world_get_json_data')) {
     /**
      * Parse the world data json file as associative array.
      *
@@ -17,7 +17,7 @@ if (!function_exists('world_get_json_data')) {
     }
 }
 
-if (!function_exists('world_get_countries')) {
+if (! function_exists('world_get_countries')) {
     /**
      * Get list of countries.
      *
@@ -32,11 +32,10 @@ if (!function_exists('world_get_countries')) {
     }
 }
 
-if (!function_exists('world_get_states_by_country')) {
+if (! function_exists('world_get_states_by_country')) {
     /**
      * Get state by country name.
      *
-     * @param string $country
      * @return array
      */
     function world_get_states_by_country(string $country)
@@ -49,12 +48,12 @@ if (!function_exists('world_get_states_by_country')) {
     }
 }
 
-if (!function_exists('world_get_city_by_states_and_country')) {
+if (! function_exists('world_get_city_by_states_and_country')) {
     /**
      * Get the city by state and country.
      *
-     * @param string $country
-     * @param string $state
+     * @param  string  $country
+     * @param  string  $state
      * @return array
      */
     function world_get_city_by_states_and_country($country, $state)

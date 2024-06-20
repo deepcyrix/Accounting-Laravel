@@ -26,24 +26,19 @@ use Maatwebsite\Excel\Events\AfterImport;
 use Maatwebsite\Excel\Events\ImportFailed;
 use Maatwebsite\Excel\Row;
 
-class CustomerImport implements
-    OnEachRow,
-    WithHeadingRow,
-    SkipsEmptyRows,
-    SkipsOnFailure,
-    WithValidation,
-    WithChunkReading,
-    WithMultipleSheets,
-    WithUpserts,
-    WithEvents
+class CustomerImport implements OnEachRow, SkipsEmptyRows, SkipsOnFailure, WithChunkReading, WithEvents, WithHeadingRow, WithMultipleSheets, WithUpserts, WithValidation
 {
     use ExcelSkipsFailures;
     use Importable;
 
     public $organization;
+
     public $creator_id;
+
     public $importedBy;
+
     public $success_rows = 0;
+
     public $skipped_rows = 0;
 
     public function __construct(Organization $organization, $creator_id)
@@ -55,7 +50,7 @@ class CustomerImport implements
 
     /**
      * @return array
-     * First Sheet only will be imported
+     *               First Sheet only will be imported
      */
     public function sheets(): array
     {
@@ -108,7 +103,6 @@ class CustomerImport implements
         ];
     }
 
-
     // public function registerEvents(): array
     // {
     //     return [
@@ -153,7 +147,7 @@ class CustomerImport implements
         $row = $row->toArray();
 
         $entry = Customer::where('code', '=', deobfuscate($row['Code']))->first();
-        if (!$entry) {
+        if (! $entry) {
             $entry = new Customer();
 
             //////////////////////////////////////
@@ -164,13 +158,13 @@ class CustomerImport implements
             //////////////////////////////////////
 
             $entry->organization_id = $this->organization->id;
-            $baseCode = 'CS' . date('ymd');
+            $baseCode = 'CS'.date('ymd');
             $num = Customer::withTrashed()->whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
-            $code = $baseCode . str_pad($num, 6, '0', STR_PAD_LEFT);
+            $code = $baseCode.str_pad($num, 6, '0', STR_PAD_LEFT);
 
             while (Customer::where('code', $code)->exists()) {
                 $num++;
-                $code = $baseCode . str_pad($num, 6, '0', STR_PAD_LEFT);
+                $code = $baseCode.str_pad($num, 6, '0', STR_PAD_LEFT);
             }
             $entry->code = $code;
         }
@@ -181,7 +175,7 @@ class CustomerImport implements
         if ($row['Company']) {
             $entry->company_name = $row['Company'];
         }
-        if (!$row['Company']) {
+        if (! $row['Company']) {
             $entry->first_name = $row['First Name'];
             $entry->middle_name = $row['Middle Name'];
             $entry->last_name = $row['Last Name'];
@@ -192,7 +186,7 @@ class CustomerImport implements
         $entry->contact_num = $row['Contact Num'];
         $entry->saveQuietly(); // won't trigger creating event observer
 
-        if (!empty($row['Address Type']) || !empty($row['Line 1']) || !empty($row['City']) || !empty($row['Region']) || !empty($row['Country']) || !empty($row['Zip'])) {
+        if (! empty($row['Address Type']) || ! empty($row['Line 1']) || ! empty($row['City']) || ! empty($row['Region']) || ! empty($row['Country']) || ! empty($row['Zip'])) {
             // At least one address-related field is present, so create or update the address
             $address = Address::updateOrCreate(
                 ['id' => deobfuscate($row['Address ID'])],
@@ -203,8 +197,8 @@ class CustomerImport implements
                     'city' => $row['City'],
                     'region' => $row['Region'],
                     'country' => $row['Country'],
-                    'is_active'=> $row['Set As Default Address(yes or no)'] == 'yes' ? true : false,
-                    'zip' => !empty($row['Zip']) ? $row['Zip'] : null,
+                    'is_active' => $row['Set As Default Address(yes or no)'] == 'yes' ? true : false,
+                    'zip' => ! empty($row['Zip']) ? $row['Zip'] : null,
                 ]
             );
             $entry->addresses()->save($address);
@@ -238,8 +232,8 @@ class CustomerImport implements
                 'string',
                 function ($attribute, $value, $fail) {
                     $allowedValues = ['primary', 'billing', 'others'];
-                    if (!in_array(strtolower($value), array_map('strtolower', $allowedValues))) {
-                        $fail($attribute . ' is invalid.');
+                    if (! in_array(strtolower($value), array_map('strtolower', $allowedValues))) {
+                        $fail($attribute.' is invalid.');
                     }
                 },
             ],
@@ -252,10 +246,7 @@ class CustomerImport implements
         ];
     }
 
-    /**
-     * @return array
-     */
-    public function customValidationMessages() : array
+    public function customValidationMessages(): array
     {
         return [
             'Code.exists' => 'Code Column does not exists.',

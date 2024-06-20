@@ -11,7 +11,7 @@ abstract class AbstractBaseWidget extends ArrilotAbstractWidget
 
     private string $defaulCurrencySymbol = '₱';
 
-    protected function setLayout(array $layouts) : void
+    protected function setLayout(array $layouts): void
     {
         $this->validateArrayStructure($layouts);
 
@@ -29,7 +29,7 @@ abstract class AbstractBaseWidget extends ArrilotAbstractWidget
         string $header,
         string $content,
         string $subheader
-    ) : void {
+    ): void {
         $this->layouts[] = compact('icon', 'iconbg', 'header', 'content', 'subheader');
     }
 
@@ -41,12 +41,12 @@ abstract class AbstractBaseWidget extends ArrilotAbstractWidget
         foreach ($layouts as $item) {
             $missing = array_diff($expectedKeys, array_keys($item));
 
-            if (!empty($missing)) {
+            if (! empty($missing)) {
                 $missingKeys[] = implode(', ', $missing);
             }
         }
 
-        if (!empty($missingKeys)) {
+        if (! empty($missingKeys)) {
             $keys = implode(', ', array_unique($missingKeys));
             throw new Exception("Invalid array format, missing keys: {$keys}");
         }

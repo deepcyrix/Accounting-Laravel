@@ -9,7 +9,9 @@ use Livewire\Component;
 class LoadButton extends Component
 {
     public $page;
+
     public $perPage;
+
     public $loadSome;
 
     public function mount($page = 1, $perPage = 1)

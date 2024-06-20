@@ -12,9 +12,9 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class CheckItem extends Model
 {
     use HasFactory;
+    use OrganizationTrait;
     use Searchable;
     use SoftDeletes;
-    use OrganizationTrait;
 
     protected $fillable = [
         'check_voucher_id',

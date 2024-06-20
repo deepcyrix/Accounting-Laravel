@@ -46,9 +46,9 @@ class FailedImportNotification extends Notification
     public function toMail($notifiable)
     {
         return (new MailMessage)
-                    ->line('The introduction to the notification.')
-                    ->action('Notification Action', url('/'))
-                    ->line('Thank you for using our application!');
+            ->line('The introduction to the notification.')
+            ->action('Notification Action', url('/'))
+            ->line('Thank you for using our application!');
     }
 
     /**
@@ -62,7 +62,7 @@ class FailedImportNotification extends Notification
         $user = User::findOrFail($this->user);
         $module = $this->module;
         if ($module != null) {
-            $module = 'in ' . $this->module;
+            $module = 'in '.$this->module;
         }
 
         return [
@@ -75,7 +75,7 @@ class FailedImportNotification extends Notification
             'method' => null, // Method will be used
             'parameters' => null,
             'title' => 'Import Failed',
-            'message'=> "There was a problem importing your data {$module}. Please try again.",
+            'message' => "There was a problem importing your data {$module}. Please try again.",
             'organization' => $user->active_organization_id,
             'uuid' => $user->uuid,
         ];

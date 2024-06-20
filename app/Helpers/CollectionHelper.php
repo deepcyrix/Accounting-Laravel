@@ -10,8 +10,7 @@ use Illuminate\Support\Collection;
 class CollectionHelper
 {
     /**
-     * @param Collection $results
-     * @param int $pageSize
+     * @param  int  $pageSize
      * @return \Illuminate\Pagination\LengthAwarePaginator
      */
     public static function paginate(Collection $results, $pageSize)

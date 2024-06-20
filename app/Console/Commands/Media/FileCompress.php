@@ -33,12 +33,12 @@ class FileCompress extends Command
         $directory = $this->option('directory');
 
         if ($directory) {
-            $directoryPath = storage_path('app/' . $directory);
+            $directoryPath = storage_path('app/'.$directory);
 
             // Check if the provided path points to a directory
             if (is_dir($directoryPath)) {
                 $directories = Storage::allDirectories($directory);
-                if (!empty($directories)) {
+                if (! empty($directories)) {
                     foreach ($directories as $subDirectory) {
                         $this->compressFilesInDirectory($subDirectory);
                     }
@@ -49,7 +49,7 @@ class FileCompress extends Command
                 // If the provided path points to a specific file
                 $this->compressFile($directory);
             } else {
-                $this->error('Invalid directory or file: ' . $directory);
+                $this->error('Invalid directory or file: '.$directory);
 
                 return Command::SUCCESS;
             }
@@ -84,12 +84,12 @@ class FileCompress extends Command
         $extension = pathinfo($file, PATHINFO_EXTENSION);
 
         if (in_array($extension, ['jpg', 'jpeg', 'png', 'pdf'])) {
-            $pathToFile = storage_path('app/' . $file);
+            $pathToFile = storage_path('app/'.$file);
             try {
                 if ($extension === 'pdf') {
                     $fileName = pathinfo($file, PATHINFO_BASENAME);
-                    $tempFileName = 'temp_' . Str::random(8) . '_' . $origFileName;
-                    $tempFile = dirname($pathToFile) . DIRECTORY_SEPARATOR . $tempFileName;
+                    $tempFileName = 'temp_'.Str::random(8).'_'.$origFileName;
+                    $tempFile = dirname($pathToFile).DIRECTORY_SEPARATOR.$tempFileName;
                     $command = "gs -sDEVICE=pdfwrite -dCompatibilityLevel=1.4 -dPDFSETTINGS=/ebook \
                             -dNOPAUSE -dQUIET -dBATCH -dNODOWNSAMPLE -sOutputFile={$tempFile} {$pathToFile}";
 
@@ -100,9 +100,9 @@ class FileCompress extends Command
                 } else {
                     $compressedFile = Compressor::compress($pathToFile);
                 }
-                $this->info('File compressed: ' . $file);
+                $this->info('File compressed: '.$file);
             } catch (\Exception $e) {
-                $this->error('Error compressing file: ' . $file);
+                $this->error('Error compressing file: '.$file);
                 $this->error($e->getMessage());
             }
         }

@@ -11,8 +11,6 @@ use Illuminate\Http\Request;
 class ModuleModuleVerbsController extends Controller
 {
     /**
-     * @param \Illuminate\Http\Request $request
-     * @param \App\Models\Module $module
      * @return \Illuminate\Http\Response
      */
     public function index(Request $request, Module $module)
@@ -31,8 +29,6 @@ class ModuleModuleVerbsController extends Controller
     }
 
     /**
-     * @param \Illuminate\Http\Request $request
-     * @param \App\Models\Module $module
      * @return \Illuminate\Http\Response
      */
     public function store(Request $request, Module $module)

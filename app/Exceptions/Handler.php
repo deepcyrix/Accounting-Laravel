@@ -48,7 +48,6 @@ class Handler extends ExceptionHandler
      * Convert an authentication exception into an unauthenticated response.
      *
      * @param  \Illuminate\Http\Request  $request
-     * @param  \Illuminate\Auth\AuthenticationException  $exception
      * @return \Illuminate\Http\Response|\Illuminate\Http\RedirectResponse
      */
     protected function unauthenticated($request, AuthenticationException $exception)
@@ -70,7 +69,6 @@ class Handler extends ExceptionHandler
      * Render an exception into an HTTP response.
      *
      * @param  \Illuminate\Http\Request  $request
-     * @param  \Throwable  $exception
      * @return \Illuminate\Http\Response|\Symfony\Component\HttpFoundation\Response
      *
      * @throws \Throwable
@@ -86,6 +84,7 @@ class Handler extends ExceptionHandler
         if ($exception instanceof HttpException && $exception->getStatusCode() === 419) {
             // Retrieve the intended URL from the session
             $intendedUrl = session('url.intended');
+
             // Redirect to the intended URL or a fallback route
             return redirect()->intended($intendedUrl)->fallback('/')->withDanger('Session expired. Please login again.');
         }

@@ -9,8 +9,11 @@ use Livewire\Component;
 class BTExport extends Component
 {
     public $file_name;
+
     public $batchId;
+
     public $exporting = false;
+
     public $exportFinished = false;
 
     protected $rules = [
@@ -36,7 +39,7 @@ class BTExport extends Component
 
     public function getExportBatchProperty()
     {
-        if (!$this->batchId) {
+        if (! $this->batchId) {
             return null;
         }
 
@@ -45,7 +48,7 @@ class BTExport extends Component
 
     public function downloadExport()
     {
-        return Storage::download('public/' . $this->file_name . '.xlsx');
+        return Storage::download('public/'.$this->file_name.'.xlsx');
     }
 
     public function updateExportProgress()

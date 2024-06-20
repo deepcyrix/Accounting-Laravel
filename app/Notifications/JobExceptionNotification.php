@@ -10,6 +10,7 @@ use Illuminate\Notifications\Notification;
 class JobExceptionNotification extends Notification
 {
     protected $exception;
+
     public $user;
 
     public function __construct(Exception $exception, User $user)
@@ -21,7 +22,7 @@ class JobExceptionNotification extends Notification
     /**
      * Get the notification's delivery channels.
      *
-     * @param mixed $notifiable
+     * @param  mixed  $notifiable
      * @return array
      */
     public function via($notifiable)
@@ -39,11 +40,11 @@ class JobExceptionNotification extends Notification
     {
         return [
             'type' => 'exception',
-            'title'=> 'Exception Thrown! ',
+            'title' => 'Exception Thrown! ',
             'message' => $this->exception->getMessage(),
             'exception_file' => $this->exception->getFile(),
             'exception_line' => $this->exception->getLine(),
-            'link'=> route('core.users.index'),
+            'link' => route('core.users.index'),
             'name' => $this->user->full_name,
             'email' => $this->user->email,
             'uuid' => $this->user->uuid,
@@ -55,7 +56,7 @@ class JobExceptionNotification extends Notification
         return (new MailMessage)
             ->line('An exception occurred in a job:')
             ->line($this->exception->getMessage())
-            ->line($this->exception->getFile() . ' at line ' . $this->exception->getLine())
+            ->line($this->exception->getFile().' at line '.$this->exception->getLine())
             ->line('Please review and resolve this issue.');
     }
 

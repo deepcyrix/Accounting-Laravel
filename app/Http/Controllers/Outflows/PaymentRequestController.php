@@ -35,8 +35,11 @@ use Illuminate\Support\Str;
 class PaymentRequestController extends Controller
 {
     private $moduleClass = PaymentRequest::class;
+
     private $kbModulePlural = 'payment-requests';
+
     private $ucModulePlural;
+
     private $ucModuleSingle;
 
     public function __construct()
@@ -77,7 +80,7 @@ class PaymentRequestController extends Controller
                 'payee',
                 'statusFlags',
                 'project',
-                'creator'
+                'creator',
             ])
             ->sortable()
             ->statusSort($status, $listedStatus)
@@ -173,7 +176,7 @@ class PaymentRequestController extends Controller
             $pr->save();
             createSignatories($pr, $request);
 
-            switch($request->request_type) {
+            switch ($request->request_type) {
                 case 'ca':
                     $advanceEntry = CashAdvance::find($request->cash_advance_id);
                     if ($advanceEntry->hasExistingRelatedToPaymentRequest()) {
@@ -263,11 +266,11 @@ class PaymentRequestController extends Controller
                         $pri->save();
 
                         $uuid = Str::uuid();
-                        $strFile = 'pr_item_group.' . $i . '.expense_item_file';
+                        $strFile = 'pr_item_group.'.$i.'.expense_item_file';
                         if (request()->hasFile($strFile)) {
                             $file = request()->file($strFile);
-                            $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
-                            $filename = $pr->organization->code . "/payment-request-items/$pr->code/sf/" . $basicName;
+                            $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
+                            $filename = $pr->organization->code."/payment-request-items/$pr->code/sf/".$basicName;
                             $path = $filename;
                             storeSftpFile($path, $file);
 
@@ -314,7 +317,7 @@ class PaymentRequestController extends Controller
 
             return redirect()
                 ->back()
-                ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
+                ->withDanger('Something went wrong. Please try again.'.$e->getMessage());
         }
     }
 
@@ -492,7 +495,7 @@ class PaymentRequestController extends Controller
             $pr->save();
             createSignatories($pr, $request);
 
-            switch($request->request_type) {
+            switch ($request->request_type) {
                 case 'ca':
                     $advanceEntry = CashAdvance::find($request->cash_advance_id);
                     $advanceEntry->payment_request_id = $pr->id;
@@ -555,13 +558,13 @@ class PaymentRequestController extends Controller
                             ]
                         );
 
-                        $strFile = 'pr_item_group.' . $i . '.expense_item_file';
+                        $strFile = 'pr_item_group.'.$i.'.expense_item_file';
                         $uuid = Str::uuid();
                         $pri->save();
                         if ($request->has($strFile)) {
                             $file = request()->file($strFile);
-                            $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
-                            $filename = $pr->organization->code . "/payment-request-items/$pr->code/sf/" . $basicName;
+                            $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
+                            $filename = $pr->organization->code."/payment-request-items/$pr->code/sf/".$basicName;
                             $path = $filename;
                             storeSftpFile($path, $file);
 
@@ -608,7 +611,7 @@ class PaymentRequestController extends Controller
 
             return redirect()
                 ->route($this->getReturnPath('index'))
-                ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
+                ->withDanger('Something went wrong. Please try again.'.$e->getMessage());
         }
     }
 
@@ -637,7 +640,7 @@ class PaymentRequestController extends Controller
             $pr->save();
             createSignatories($pr, $request);
 
-            switch($request->request_type) {
+            switch ($request->request_type) {
                 case 'ca':
                     $advanceEntry = CashAdvance::find($request->cash_advance_id);
                     $advanceEntry->payment_request_id = $pr->id;
@@ -700,13 +703,13 @@ class PaymentRequestController extends Controller
                             ]
                         );
 
-                        $strFile = 'pr_item_group.' . $i . '.expense_item_file';
+                        $strFile = 'pr_item_group.'.$i.'.expense_item_file';
                         $uuid = Str::uuid();
                         $pri->save();
                         if ($request->has($strFile)) {
                             $file = request()->file($strFile);
-                            $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
-                            $filename = $pr->organization->code . "/payment-request-items/$pr->code/sf/" . $basicName;
+                            $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
+                            $filename = $pr->organization->code."/payment-request-items/$pr->code/sf/".$basicName;
                             $path = $filename;
                             storeSftpFile($path, $file);
 
@@ -732,7 +735,7 @@ class PaymentRequestController extends Controller
 
             return redirect()
                 ->route($this->getReturnPath('index'))
-                ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
+                ->withDanger('Something went wrong. Please try again.'.$e->getMessage());
         }
     }
 
@@ -773,8 +776,8 @@ class PaymentRequestController extends Controller
                         deleteSftpFile($prff->attachment);
                     }
                     $file = request()->file('entity_upload_file');
-                    $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
-                    $filename = $pr->organization->code . "/payment-requests/$pr->code/ff/" . $basicName;
+                    $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
+                    $filename = $pr->organization->code."/payment-requests/$pr->code/ff/".$basicName;
                     $path = $filename;
                     storeSftpFile($path, $file);
 
@@ -806,7 +809,7 @@ class PaymentRequestController extends Controller
 
             return redirect()
                 ->route($this->getReturnPath('index'))
-                ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
+                ->withDanger('Something went wrong. Please try again.'.$e->getMessage());
         }
     }
 
@@ -828,8 +831,8 @@ class PaymentRequestController extends Controller
                         deleteSftpFile($prff->attachment);
                     }
                     $file = request()->file('entity_upload_file');
-                    $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
-                    $filename = $pr->organization->code . "/payment-requests/$pr->code/sf/" . $basicName;
+                    $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
+                    $filename = $pr->organization->code."/payment-requests/$pr->code/sf/".$basicName;
                     $path = $filename;
                     storeSftpFile($path, $file);
 
@@ -861,7 +864,7 @@ class PaymentRequestController extends Controller
 
             return redirect()
                 ->route($this->getReturnPath('index'))
-                ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
+                ->withDanger('Something went wrong. Please try again.'.$e->getMessage());
         }
     }
 
@@ -883,8 +886,8 @@ class PaymentRequestController extends Controller
                         deleteSftpFile($prff->attachment);
                     }
                     $file = request()->file('entity_upload_file');
-                    $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
-                    $filename = $pr->organization->code . "/payment-requests/$pr->code/sf/" . $basicName;
+                    $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
+                    $filename = $pr->organization->code."/payment-requests/$pr->code/sf/".$basicName;
                     $path = $filename;
                     storeSftpFile($path, $file);
 
@@ -915,7 +918,7 @@ class PaymentRequestController extends Controller
             DB::rollback();
 
             return redirect()->route($this->getReturnPath('index'))
-                ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
+                ->withDanger('Something went wrong. Please try again.'.$e->getMessage());
         }
     }
 
@@ -960,7 +963,7 @@ class PaymentRequestController extends Controller
         $pr = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
         if ($pr) {
             $count = count($request->exp_item_group);
-            switch($pr->type) {
+            switch ($pr->type) {
                 case 'ca':
                     for ($i = 0; $i < $count; $i++) {
                         $pri = Liquidation::find($request->exp_item_group[$i]['pri_id']);
@@ -1033,7 +1036,7 @@ class PaymentRequestController extends Controller
     public function destroy($id)
     {
         $pr = $this->moduleClass::organizationWide()
-                ->where('id', $id)->firstOrFail();
+            ->where('id', $id)->firstOrFail();
         $this->authorize('delete', $pr, $this->moduleClass);
         $pr->delete();
         tracelog($pr, 'deleted');
@@ -1178,7 +1181,7 @@ class PaymentRequestController extends Controller
             ->onQueue('export');
 
         return redirect()
-                ->route($this->getReturnPath('index'))
-                ->withInfo('Your Export has begun and will processed in background.');
+            ->route($this->getReturnPath('index'))
+            ->withInfo('Your Export has begun and will processed in background.');
     }
 }

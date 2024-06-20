@@ -32,7 +32,7 @@ class CheckVoucherController extends BaseVoucherController
             ->onQueue('export');
 
         return redirect()
-                ->route(userSide() . '.check-vouchers.index')
-                ->withInfo('Your Export has begun and will processed in background.');
+            ->route(userSide().'.check-vouchers.index')
+            ->withInfo('Your Export has begun and will processed in background.');
     }
 }

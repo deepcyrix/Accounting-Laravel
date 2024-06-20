@@ -17,10 +17,15 @@ class ProgressInvoiceController extends BaseInvoiceController
     }
 
     protected $moduleClass = Invoice::class;
+
     protected $kbModulePlural;
+
     protected $ucModulePlural;
+
     protected $ucModuleSingle;
+
     protected $lcModuleSingle;
+
     protected $projectPercents = 0;
 
     protected function setModuleName($kbModulePlural)

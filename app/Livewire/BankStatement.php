@@ -18,8 +18,7 @@ class BankStatement extends Component
 
     public function render()
     {
-        $bankStatements = BankingBankStatement::
-            accountWide($this->bankAccountId)
+        $bankStatements = BankingBankStatement::accountWide($this->bankAccountId)
             ->has('attachments')
             ->with('attachments')
             ->latest('date')

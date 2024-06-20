@@ -13,7 +13,7 @@ class ConversionRateController extends Controller
     {
         // $this->authorize('view-any', ConversionRate::class);
         $breadcrumbs = [
-            ['link' => '/', 'name'=>'Home'],
+            ['link' => '/', 'name' => 'Home'],
             ['name' => 'Conversion Rates'],
         ];
 

@@ -16,7 +16,9 @@ class PettyCashVoucherExport implements FromView, ShouldAutoSize, WithColumnForm
     use Exportable;
 
     public $organization_id;
+
     public $startDate;
+
     public $endDate;
 
     public function __construct($organization_id, $startDate, $endDate)

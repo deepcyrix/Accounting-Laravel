@@ -14,6 +14,7 @@ class Perspective extends Model
     use Searchable;
 
     protected $fillable = ['name', 'description'];
+
     protected $searchableFields = ['*'];
 
     public function modules()

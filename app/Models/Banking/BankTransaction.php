@@ -14,9 +14,9 @@ use Kyslik\ColumnSortable\Sortable;
 class BankTransaction extends Model
 {
     use HasFactory;
+    use OrganizationTrait;
     use Searchable;
     use Sortable;
-    use OrganizationTrait;
 
     protected $fillable = [
         'organization_id',
@@ -37,6 +37,7 @@ class BankTransaction extends Model
     ];
 
     protected $searchableFields = ['*'];
+
     protected $sortable = [
         'organization_id',
         'code',
@@ -52,7 +53,9 @@ class BankTransaction extends Model
         'bank_account_id',
         'source_doc',
     ];
+
     protected $table = 'bank_transactions';
+
     protected $casts = [
         'date' => 'date',
     ];
@@ -240,8 +243,7 @@ class BankTransaction extends Model
         });
 
         static::creating(function ($model) {
-            $lastTransaction = self::
-                whereDate('date', $model->date)
+            $lastTransaction = self::whereDate('date', $model->date)
                 ->where('bank_account_id', $model->bank_account_id)
                 ->orderByDesc('level')
                 ->first();
@@ -253,13 +255,13 @@ class BankTransaction extends Model
             }
             $model->organization_id = auser()->active_organization_id ?? 1;
 
-            $baseCode = $model->bankAccount?->bank?->alias . substr(decrypt($model->bankAccount?->account_number), -4) . $model->bankAccount?->currency_code;
+            $baseCode = $model->bankAccount?->bank?->alias.substr(decrypt($model->bankAccount?->account_number), -4).$model->bankAccount?->currency_code;
             $num = self::where('bank_account_id', $model->bank_account_id)->max('id') + 1;
-            $code = $baseCode . str_pad($num, 7, '0', STR_PAD_LEFT);
+            $code = $baseCode.str_pad($num, 7, '0', STR_PAD_LEFT);
 
             while (self::where('code', $code)->exists()) {
                 $num++;
-                $code = $baseCode . str_pad($num, 7, '0', STR_PAD_LEFT);
+                $code = $baseCode.str_pad($num, 7, '0', STR_PAD_LEFT);
             }
             $model->code = $code;
         });

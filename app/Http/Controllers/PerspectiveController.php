@@ -8,7 +8,7 @@ class PerspectiveController extends Controller
     {
         $client = auser()->client;
         $breadcrumbs = [
-            ['link' => '/', 'name'=>'Home'],
+            ['link' => '/', 'name' => 'Home'],
             ['name' => 'Settings'],
             ['name' => 'DIP List'],
         ];
@@ -16,29 +16,29 @@ class PerspectiveController extends Controller
         return view('portal.settings.dip.index', compact('client', 'breadcrumbs'));
     }
 
-     public function dip_create()
-     {
-         $client = auser()->client;
-         $breadcrumbs = [
-             ['link' => '/', 'name'=>'Home'],
-             ['name' => 'Settings'],
-             ['name' => 'DIP'],
-             ['name' => 'New'],
-         ];
+    public function dip_create()
+    {
+        $client = auser()->client;
+        $breadcrumbs = [
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Settings'],
+            ['name' => 'DIP'],
+            ['name' => 'New'],
+        ];
 
-         return view('portal.settings.dip.create', compact('client', 'breadcrumbs'));
-     }
+        return view('portal.settings.dip.create', compact('client', 'breadcrumbs'));
+    }
 
-     public function dip_edit()
-     {
-         $client = auser()->client;
-         $breadcrumbs = [
-             ['link' => '/', 'name'=>'Home'],
-             ['name' => 'Settings'],
-             ['name' => 'DIP'],
-             ['name' => 'edit'],
-         ];
+    public function dip_edit()
+    {
+        $client = auser()->client;
+        $breadcrumbs = [
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Settings'],
+            ['name' => 'DIP'],
+            ['name' => 'edit'],
+        ];
 
-         return view('portal.settings.dip.edit', compact('client', 'breadcrumbs'));
-     }
+        return view('portal.settings.dip.edit', compact('client', 'breadcrumbs'));
+    }
 }

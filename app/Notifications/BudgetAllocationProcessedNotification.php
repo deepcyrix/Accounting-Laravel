@@ -47,13 +47,13 @@ class BudgetAllocationProcessedNotification extends Notification
             'type' => 'success',
             'code' => encrypt($this->entity->code), // Encrypted code or ID of the module
             'module' => class_basename($this->entity->getModel()), // Module Name
-            'group' => "Outflows", // Nullable
+            'group' => 'Outflows', // Nullable
             'namespace' => get_class($this->entity->getModel()), // Namespace e.g App\Models\Model
             'side' => userSide(), // first part of route e.g core,portal,deep,account
             'method' => 'show', // Method will be used
             'parameters' => ['budget_allocation' => encrypt($this->entity->code)],
             'title' => "{$this->entity->code} has been Processed",
-            'message'=> "{$this->entity->code} has been processed by {$user->full_name}",
+            'message' => "{$this->entity->code} has been processed by {$user->full_name}",
             'organization' => $user->active_organization_id,
             'uuid' => $user->uuid,
         ];

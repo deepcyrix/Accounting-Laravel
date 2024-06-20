@@ -8,6 +8,7 @@ use Spatie\Activitylog\Models\Activity as SpatieActivity;
 class Activity extends SpatieActivity
 {
     use HasFactory;
+
     protected $connection = 'mysql';
 
     public function getGroupAttribute()

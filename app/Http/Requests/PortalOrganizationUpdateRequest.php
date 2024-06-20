@@ -42,7 +42,7 @@ class PortalOrganizationUpdateRequest extends FormRequest
         // Add the 'required' rule dynamically if any of the specified fields have values
         $fields = ['line_one', 'line_two', 'country', 'region', 'city', 'zip'];
         foreach ($fields as $field) {
-            if (!empty(request($field))) {
+            if (! empty(request($field))) {
                 $rules[$field][] = 'required';
             }
         }

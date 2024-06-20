@@ -11,7 +11,7 @@ class CompanyController extends Controller
     {
         $organization = auser()->organization;
         $breadcrumbs = [
-            ['link' => '/', 'name'=>'Home'],
+            ['link' => '/', 'name' => 'Home'],
             ['name' => 'Company'],
             ['name' => $organization->name],
         ];
@@ -36,7 +36,7 @@ class CompanyController extends Controller
         $user->save();
 
         return redirect()->route('deep.company')
-            ->withSuccess('Successfully switch active organization to ' . $organization->name);
+            ->withSuccess('Successfully switch active organization to '.$organization->name);
     }
 
     public function retrieve($uuid)
@@ -44,11 +44,11 @@ class CompanyController extends Controller
         $organization = Organization::whereUuid($uuid)->firstOrFail();
         if ($organization->logo) {
             // return directAwsFile($organization->logo);
-            $pathToFile = config('solarflow.primecc_url') . '/storage/' . $organization->logo;
+            $pathToFile = config('solarflow.primecc_url').'/storage/'.$organization->logo;
 
             return response()->download($pathToFile, null, [], null);
         } else {
-            $pathToFile = public_path() . '/doi/assets/branding/maxima-icon.png';
+            $pathToFile = public_path().'/doi/assets/branding/maxima-icon.png';
 
             return response()->download($pathToFile, null, [], null);
         }
@@ -59,11 +59,11 @@ class CompanyController extends Controller
         $organization = Organization::whereUuid($uuid)->firstOrFail();
         if ($organization->icon_logo) {
             // return directAwsFile($organization->icon_logo);
-            $pathToFile = config('solarflow.primecc_url') . '/storage/' . $organization->icon_logo;
+            $pathToFile = config('solarflow.primecc_url').'/storage/'.$organization->icon_logo;
 
             return response()->download($pathToFile, null, [], null);
         } else {
-            $pathToFile = public_path() . '/doi/assets/branding/maxima-icon.png';
+            $pathToFile = public_path().'/doi/assets/branding/maxima-icon.png';
 
             return response()->download($pathToFile, null, [], null);
         }

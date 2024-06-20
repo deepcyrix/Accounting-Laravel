@@ -9,4 +9,4 @@ test('toggle dark mode', function () {
     });
 });
 
-use \Tests\Browser\User;
+use Tests\Browser\User;

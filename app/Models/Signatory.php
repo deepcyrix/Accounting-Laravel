@@ -10,8 +10,8 @@ use Illuminate\Database\Eloquent\Model;
 class Signatory extends Model
 {
     use HasFactory;
-    use Searchable;
     use OrganizationTrait;
+    use Searchable;
 
     protected $fillable = [
         'organization_id', 'title', 'name', 'position',

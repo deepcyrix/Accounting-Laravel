@@ -7,15 +7,15 @@ use App\Models\Scopes\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\Activitylog\LogOptions;
-use Spatie\Activitylog\Traits\LogsActivity;
 
 class Invitation extends Model
 {
     use HasFactory;
-    use Searchable;
     use OrganizationTrait;
+    use Searchable;
 
     protected $connection = 'mysql2';
+
     protected $fillable = [
         'email', 'first_name', 'last_name', 'position', 'token', 'roles', 'organizations',
     ];
@@ -41,6 +41,6 @@ class Invitation extends Model
 
     public function getFullNameAttribute()
     {
-        return $this->first_name . ' ' . $this->last_name;
+        return $this->first_name.' '.$this->last_name;
     }
 }

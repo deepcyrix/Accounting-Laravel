@@ -17,8 +17,6 @@ class ExportCompletedNotification extends Notification
 
     /**
      * Create a new notification instance.
-     *
-     * @param ExportRequest $exportRequest
      */
     public function __construct(ExportRequest $exportRequest)
     {
@@ -28,7 +26,7 @@ class ExportCompletedNotification extends Notification
     /**
      * Get the notification's delivery channels.
      *
-     * @param mixed $notifiable
+     * @param  mixed  $notifiable
      * @return array
      */
     public function via($notifiable)
@@ -39,7 +37,7 @@ class ExportCompletedNotification extends Notification
     /**
      * Get the mail representation of the notification.
      *
-     * @param mixed $notifiable
+     * @param  mixed  $notifiable
      * @return MailMessage
      */
     public function toMail($notifiable)
@@ -53,7 +51,7 @@ class ExportCompletedNotification extends Notification
     /**
      * Get the array representation of the notification.
      *
-     * @param mixed $notifiable
+     * @param  mixed  $notifiable
      * @return array
      */
     public function toArray($notifiable)

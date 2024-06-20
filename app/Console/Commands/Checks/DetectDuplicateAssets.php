@@ -7,6 +7,7 @@ use Illuminate\Console\Command;
 class DetectDuplicateAssets extends Command
 {
     protected $signature = 'maxima:check:duplicate-assets';
+
     protected $description = 'Detect duplicate CSS and JS assets across all views, layouts, and partials';
 
     public function handle()

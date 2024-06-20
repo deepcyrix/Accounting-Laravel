@@ -12,6 +12,7 @@ class MediaFile extends Model
     use Searchable;
 
     protected $searchableFields = ['*'];
+
     protected $fillable = [
         'mediable_type',
         'mediable_id',

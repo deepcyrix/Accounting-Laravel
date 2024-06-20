@@ -18,7 +18,7 @@ class AcknowledgementReceiptFactory extends Factory
 
     public function organization($organization): Factory
     {
-        return $this->state(function (array $attributes) use($organization) {
+        return $this->state(function (array $attributes) use ($organization) {
             return [
                 'organization_id' => $organization,
             ];
@@ -33,11 +33,11 @@ class AcknowledgementReceiptFactory extends Factory
     public function definition()
     {
         return [
-            'code' => $this->faker->unique->numerify(date('ymd') . '#####'),
+            'code' => $this->faker->unique->numerify(date('ymd').'#####'),
             'received_from' => $this->faker->name(),
             'amount' => $this->faker->randomNumber(2),
             'branch' => $this->faker->company(),
-            'reference' => $this->faker->unique->numerify(date('ymd') . '#####'),
+            'reference' => $this->faker->unique->numerify(date('ymd').'#####'),
             'terms' => $this->faker->text(15),
             'purpose' => $this->faker->dictionaryDefinition(),
             'receiver' => $this->faker->name(),
@@ -58,12 +58,12 @@ class AcknowledgementReceiptFactory extends Factory
             ]);
             $receipt->statusFlags()->save($status);
 
-            if(($signatories = mt_rand(1, 10)) < 4) {
-                for($i = 0; $i < $signatories; $i++) {
+            if (($signatories = mt_rand(1, 10)) < 4) {
+                for ($i = 0; $i < $signatories; $i++) {
                     $receipt->signatories()->save(
                         Signatory::factory()->make([
                             'organization_id' => $receipt->organization->id,
-                            'level' => $i + 1
+                            'level' => $i + 1,
                         ])
                     );
                 }

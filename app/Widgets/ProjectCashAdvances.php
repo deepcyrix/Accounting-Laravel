@@ -37,7 +37,6 @@ class ProjectCashAdvances extends AbstractBaseWidget
         $approvedCount = ProjectCashAdvance::organizationWide()->whereStatus('approved')->count();
         $approvedAmt = ProjectCashAdvance::organizationWide()->whereStatus('approved')->sum('budget_amt');
 
-
         $this->setLayout([
             [
                 'icon' => 'ti-file-text',

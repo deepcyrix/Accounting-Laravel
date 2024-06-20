@@ -17,10 +17,10 @@ class CustodianController extends Controller
 
         $organization = auser()->organization;
         $breadcrumbs = [
-            ['link' => '/', 'name'=>'Home'],
+            ['link' => '/', 'name' => 'Home'],
             ['name' => 'Company'],
             ['name' => $organization->name],
-            ['name'=> 'Fund Accounts'],
+            ['name' => 'Fund Accounts'],
         ];
 
         $currencies = Currency::select('id', 'name')->get();
@@ -56,7 +56,7 @@ class CustodianController extends Controller
         $cd->creator_id = auser()->id;
         $cd->save();
 
-        return redirect()->route(userside() . '.custodians.index')
+        return redirect()->route(userside().'.custodians.index')
             ->withSuccess('Successfully Created Custodian');
     }
 
@@ -80,7 +80,7 @@ class CustodianController extends Controller
         $cd->contact_num = $request->contact_num;
         $cd->save(); //saveQuietly() if want to disable update event
 
-        return redirect()->route(userside() . '.custodians.index')
+        return redirect()->route(userside().'.custodians.index')
             ->withSuccess('Successfully Created Custodian');
     }
 
@@ -90,7 +90,7 @@ class CustodianController extends Controller
 
         Custodian::findOrFail($id)->delete(); //deleteQuietly disable deleted event
 
-        return redirect()->route(userside() . '.custodians.index')
+        return redirect()->route(userside().'.custodians.index')
             ->withSuccess('Successfully Deleted Custodian');
     }
 
@@ -111,7 +111,7 @@ class CustodianController extends Controller
             $record->delete();
         }//deleteQuietly disable deleted event
 
-        return redirect()->route(userside() . '.custodians.index')
+        return redirect()->route(userside().'.custodians.index')
             ->withSuccess('Selected entries have been deleted!');
     }
 }

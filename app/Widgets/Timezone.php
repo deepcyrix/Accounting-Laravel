@@ -13,6 +13,7 @@ class Timezone extends AbstractWidget
      * @var array
      */
     protected $config = [];
+
     /**
      * The number of seconds before each reload.
      *

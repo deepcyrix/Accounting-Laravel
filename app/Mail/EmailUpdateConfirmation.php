@@ -11,9 +11,12 @@ use romanzipp\QueueMonitor\Traits\IsMonitored;
 
 class EmailUpdateConfirmation extends Mailable
 {
-    use Queueable, SerializesModels,IsMonitored;
+    use IsMonitored, Queueable,SerializesModels;
+
     public $oldEmail;
+
     public $newEmail;
+
     public $name;
 
     /**

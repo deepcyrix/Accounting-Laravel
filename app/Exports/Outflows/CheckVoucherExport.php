@@ -16,7 +16,9 @@ class CheckVoucherExport implements FromView, ShouldAutoSize, WithColumnFormatti
     use Exportable;
 
     public $organization_id;
+
     public $startDate;
+
     public $endDate;
 
     public function __construct($organization_id, $startDate, $endDate)

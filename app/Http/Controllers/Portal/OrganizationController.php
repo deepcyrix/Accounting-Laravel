@@ -20,7 +20,7 @@ class OrganizationController extends Controller
         $organization = auser()->organization;
         $this->authorize('view', $organization, Organization::class);
         $breadcrumbs = [
-            ['link' => '/', 'name'=>'Home'],
+            ['link' => '/', 'name' => 'Home'],
             ['name' => 'Organization'],
             ['name' => $organization->name],
         ];
@@ -32,7 +32,7 @@ class OrganizationController extends Controller
         $currencies = Currency::all();
 
         $countries = Country::with('regions')
-        ->orderBy('name', 'asc')->get();
+            ->orderBy('name', 'asc')->get();
 
         // foreach($countries as $country){
         //     if($country->name == 'Philippines') {
@@ -48,7 +48,7 @@ class OrganizationController extends Controller
         $cities = [];
         if ($primaryAddress) {
             $country = Country::whereName($primaryAddress->country)->first();
-            if($country) {
+            if ($country) {
                 $regions = Region::where('country_id', $country->id)->get();
                 $regionsArray = $regions->pluck('id')->toArray();
                 $cities = City::whereIn('region_id', $regionsArray)->get();
@@ -86,7 +86,7 @@ class OrganizationController extends Controller
         $user->save();
 
         return redirect()->route('portal.home')
-            ->withSuccess('Successfully switch active organization to ' . $organization->name);
+            ->withSuccess('Successfully switch active organization to '.$organization->name);
     }
 
     public function update(PortalOrganizationUpdateRequest $request, $organizationId)
@@ -94,7 +94,7 @@ class OrganizationController extends Controller
         $organization = Organization::find(decrypt($organizationId));
         $this->authorize('update', $organization, Organization::class);
 
-        abort_if(!$organization, 404);
+        abort_if(! $organization, 404);
         $this->authorize('update', $organization);
 
         $address = $organization->addresses->where('type', 'primary')->first();
@@ -133,7 +133,7 @@ class OrganizationController extends Controller
             DB::rollBack();
             Log::error($exception->getMessage());
 
-            return redirect()->route('portal.organization.index')->with('danger', $exception->getMessage() . 'Something went wrong please try again');
+            return redirect()->route('portal.organization.index')->with('danger', $exception->getMessage().'Something went wrong please try again');
         }
 
         return redirect()->route('portal.organization.index')->withSuccess('Organization updated successfully');

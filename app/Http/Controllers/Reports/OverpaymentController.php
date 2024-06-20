@@ -14,9 +14,9 @@ class OverpaymentController extends Controller
         $this->authorize('view-any', OverpaymentPolicy::class);
         $organization = auser()->organization;
         $breadcrumbs = [
-            ['link' => '/', 'name'=>'Home'],
+            ['link' => '/', 'name' => 'Home'],
             ['name' => 'Reports'],
-            ['name' => 'Overpayments for ' . $organization->name],
+            ['name' => 'Overpayments for '.$organization->name],
         ];
 
         $invoices = Invoice::organizationWide()->whereHas('histories', function ($query) {

@@ -28,7 +28,7 @@ class CheckBladeViewsFromController extends Command
             // Use regular expressions to find method calls that return views
             preg_match_all('/return\s+view\s*\(\s*[\'"]([^\'"]+)[\'"]/', $fileContent, $matches);
 
-            if (!empty($matches[1])) {
+            if (! empty($matches[1])) {
                 foreach ($matches[1] as $view) {
                     $viewPath = str_replace('.', '/', $view);
 

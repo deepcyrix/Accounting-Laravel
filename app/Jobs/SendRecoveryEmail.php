@@ -13,9 +13,10 @@ use romanzipp\QueueMonitor\Traits\IsMonitored;
 
 class SendRecoveryEmail implements ShouldQueue
 {
-    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels,IsMonitored;
+    use Dispatchable, InteractsWithQueue, IsMonitored, Queueable,SerializesModels;
 
     protected $details;
+
     protected $sendmail;
 
     /**

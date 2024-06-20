@@ -14,10 +14,10 @@ class AccountTypeSeeder extends Seeder
      */
     public function run()
     {
-        AccountType::create(['name'=>'Savings Account']);
-        AccountType::create(['name'=>'Checking Account']);
-        AccountType::create(['name'=>'Time Deposit Account']);
-        AccountType::create(['name'=>'Foreign Currency Account']);
-        AccountType::create(['name'=>'Joint Account']);
+        AccountType::create(['name' => 'Savings Account']);
+        AccountType::create(['name' => 'Checking Account']);
+        AccountType::create(['name' => 'Time Deposit Account']);
+        AccountType::create(['name' => 'Foreign Currency Account']);
+        AccountType::create(['name' => 'Joint Account']);
     }
 }

@@ -23,7 +23,7 @@ class OrganizationUserController extends Controller
     {
         $organization = auser()->organization;
         $breadcrumbs = [
-            ['link' => '/', 'name'=>'Home'],
+            ['link' => '/', 'name' => 'Home'],
             ['name' => 'Organization'],
             ['name' => $organization->name],
         ];
@@ -76,7 +76,7 @@ class OrganizationUserController extends Controller
         SendInvitationEmail::dispatch($details->email, $details)->onConnection('redis')->onQueue('emails');
 
         return redirect()->route('portal.organization.users')
-        ->withSuccess('New user has been invited!');
+            ->withSuccess('New user has been invited!');
     }
 
     public function edit($id)
@@ -102,10 +102,10 @@ class OrganizationUserController extends Controller
             'first_name' => 'required|string|max:40',
             'middle_name' => 'nullable|string|max:50',
             'last_name' => 'required|string|max:50',
-            'email' => 'required|email|max:255|unique:mysql2.users,email,' . $user->id,
+            'email' => 'required|email|max:255|unique:mysql2.users,email,'.$user->id,
             'roles' => 'required|array|min:1',
             'bio' => 'nullable|string',
-            'phone' => 'nullable|max:255|string|unique:mysql2.users,phone,' . $user->id,
+            'phone' => 'nullable|max:255|string|unique:mysql2.users,phone,'.$user->id,
         ]);
 
         if ($user->email != $request->email) {
@@ -122,6 +122,7 @@ class OrganizationUserController extends Controller
         }
 
         session()->flash('success', 'Selected user has been updated!');
+
         return redirect()->route('portal.organization.users');
     }
 
@@ -129,7 +130,7 @@ class OrganizationUserController extends Controller
     {
         $user = User::find($id);
         $this->authorize('update', $user);
-        if (!$user->is_active) {
+        if (! $user->is_active) {
             $user->is_active = 1;
         }
         $user->save();
@@ -199,12 +200,13 @@ class OrganizationUserController extends Controller
             ->onConnection('redis')->onQueue('emails');
 
         session()->flash('success', 'User has been added to the organization!');
+
         return redirect()->route('portal.organization.users');
     }
 
     public function accept(Request $request, $organization, $roles, $details)
     {
-        if (!Auth::check()) {
+        if (! Auth::check()) {
             abort(404);
         }
 
@@ -212,13 +214,14 @@ class OrganizationUserController extends Controller
         $user = auser();
         $invitation = Invitation::where('token', $details)->first();
 
-        if (!$invitation) {
+        if (! $invitation) {
             abort(404);
         }
 
         //Validation if the user is already part of the organization
         if ($user->organizations->contains('id', $org->id)) {
             session()->flash('info', 'You are already a member of this organization.');
+
             return redirect()->route('portal.home');
         }
         //Validation the right auth user accepted the invite
@@ -240,6 +243,7 @@ class OrganizationUserController extends Controller
         }
         $invitation->delete();
         session()->flash('success', 'Successfully accepted the invitation!');
+
         return redirect()->route('portal.home');
     }
 }

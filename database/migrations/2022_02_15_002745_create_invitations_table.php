@@ -13,7 +13,7 @@ class CreateInvitationsTable extends Migration
      */
     public function up()
     {
-        if (!Schema::connection('mysql2')->hasTable('invitations')) {
+        if (! Schema::connection('mysql2')->hasTable('invitations')) {
             Schema::connection('mysql2')->create('invitations', function (Blueprint $table) {
                 $table->id();
                 $table->string('first_name')->nullable();

@@ -12,18 +12,22 @@ class TaxCode extends Model
     use Searchable;
 
     protected $connection = 'mysql2';
+
     protected $fillable = ['rate', 'code', 'description'];
+
     protected $searchableFields = ['*'];
+
     protected $table = 'tax_codes';
+
     protected $appends = ['atc_entry', 'atc_description'];
 
     public function getAtcEntryAttribute()
     {
-        return $this->code . ': ' . $this->rate;
+        return $this->code.': '.$this->rate;
     }
 
     public function getAtcDescriptionAttribute()
     {
-        return $this->code . ': ' . $this->rate . ' - ' . $this->description;
+        return $this->code.': '.$this->rate.' - '.$this->description;
     }
 }

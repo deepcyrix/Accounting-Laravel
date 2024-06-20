@@ -13,6 +13,6 @@ class DatabaseNotification extends IlluminateDatabaseNotification
         return $this->where(function ($query) {
             $query->whereNotNull('data')
                 ->whereJsonContains('data', ['organization' => auth()->user()->active_organization_id]);
-        })->where('notifiable_id','=', auser()->id);
+        })->where('notifiable_id', '=', auser()->id);
     }
 }

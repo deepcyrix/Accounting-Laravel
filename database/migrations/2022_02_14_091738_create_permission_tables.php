@@ -25,7 +25,7 @@ class CreatePermissionTables extends Migration
             throw new \Exception('Error: team_foreign_key on config/permission.php not loaded. Run [php artisan config:clear] and try again.');
         }
 
-        if (!Schema::connection('mysql')->hasTable($tableNames['permissions'])) {
+        if (! Schema::connection('mysql')->hasTable($tableNames['permissions'])) {
             Schema::connection('mysql')->create($tableNames['permissions'], function (Blueprint $table) {
                 $table->bigIncrements('id');
                 $table->string('name');       // For MySQL 8.0 use string('name', 125);
@@ -36,7 +36,7 @@ class CreatePermissionTables extends Migration
             });
         }
 
-        if (!Schema::connection('mysql')->hasTable($tableNames['roles'])) {
+        if (! Schema::connection('mysql')->hasTable($tableNames['roles'])) {
             Schema::connection('mysql')->create($tableNames['roles'], function (Blueprint $table) use ($teams, $columnNames) {
                 $table->bigIncrements('id');
                 if ($teams || config('permission.testing')) { // permission.testing is a fix for sqlite testing
@@ -54,7 +54,7 @@ class CreatePermissionTables extends Migration
             });
         }
 
-        if (!Schema::connection('mysql')->hasTable($tableNames['model_has_permissions'])) {
+        if (! Schema::connection('mysql')->hasTable($tableNames['model_has_permissions'])) {
             Schema::connection('mysql')->create($tableNames['model_has_permissions'], function (Blueprint $table) use ($tableNames, $columnNames, $teams) {
                 $table->unsignedBigInteger(PermissionRegistrar::$pivotPermission);
 
@@ -83,7 +83,7 @@ class CreatePermissionTables extends Migration
             });
         }
 
-        if (!Schema::connection('mysql')->hasTable($tableNames['model_has_roles'])) {
+        if (! Schema::connection('mysql')->hasTable($tableNames['model_has_roles'])) {
             Schema::connection('mysql')->create($tableNames['model_has_roles'], function (Blueprint $table) use ($tableNames, $columnNames, $teams) {
                 $table->unsignedBigInteger(PermissionRegistrar::$pivotRole);
 
@@ -112,7 +112,7 @@ class CreatePermissionTables extends Migration
             });
         }
 
-        if (!Schema::connection('mysql')->hasTable($tableNames['role_has_permissions'])) {
+        if (! Schema::connection('mysql')->hasTable($tableNames['role_has_permissions'])) {
             Schema::connection('mysql')->create($tableNames['role_has_permissions'], function (Blueprint $table) use ($tableNames) {
                 $table->unsignedBigInteger(PermissionRegistrar::$pivotPermission);
                 $table->unsignedBigInteger(PermissionRegistrar::$pivotRole);

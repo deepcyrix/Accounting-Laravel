@@ -20,6 +20,7 @@ class PaymentRequestItemFactory extends Factory
     public function definition()
     {
         [$word, $definition] = $this->faker->dictionary();
+
         return [
             'organization_id' => 1,
             // 'payment_request_id' => PaymentRequest::all('id')->random()->first()->id,

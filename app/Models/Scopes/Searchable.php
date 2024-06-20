@@ -8,11 +8,6 @@ trait Searchable
 {
     /**
      * Search paginated items ordering by updated_at descending.
-     *
-     * @param Builder $query
-     * @param string $search
-     * @param int $paginationQty
-     * @return Builder
      */
     public function scopeSearchLatestPaginated(Builder $query, string $search, int $paginationQty = 10): Builder
     {
@@ -25,10 +20,6 @@ trait Searchable
     /**
      * Adds a scope to search the table based on the
      * $searchableFields array inside the model.
-     *
-     * @param Builder $query
-     * @param string $search
-     * @return Builder
      */
     public function scopeSearch(Builder $query, ?string $search): Builder
     {
@@ -55,8 +46,6 @@ trait Searchable
      * Returns the searchable fields. If $searchableFields is undefined,
      * or is an empty array, or its first element is '*', it will search
      * in all table fields.
-     *
-     * @return array
      */
     protected function getSearchableFields(): array
     {
@@ -71,8 +60,6 @@ trait Searchable
 
     /**
      * Gets all fields from the model's table.
-     *
-     * @return array
      */
     protected function getAllModelTableFields(): array
     {

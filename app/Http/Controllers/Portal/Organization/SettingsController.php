@@ -16,7 +16,7 @@ class SettingsController extends Controller
     {
         $organization = auser()->organization;
         $breadcrumbs = [
-            ['link' => '/', 'name'=>'Home'],
+            ['link' => '/', 'name' => 'Home'],
             ['name' => 'Organization'],
             ['name' => $organization->name],
         ];
@@ -48,11 +48,11 @@ class SettingsController extends Controller
 
             return redirect()->route('portal.organization.document-settings.index')
                 ->withSuccess('Document settings saved successfully!');
-        } catch(Exception $e) {
+        } catch (Exception $e) {
             DB::rollBack();
 
             return redirect()->route('portal.organization.document-settings.index')
-                ->withDanger('Something went wrong. Please try again. ' . $e->getMessage());
+                ->withDanger('Something went wrong. Please try again. '.$e->getMessage());
         }
     }
 
@@ -115,11 +115,11 @@ class SettingsController extends Controller
 
             return redirect()->route('portal.organization.document-settings.index')
                 ->withSuccess('Document settings updated successfully!');
-        } catch(Exception $e) {
+        } catch (Exception $e) {
             DB::rollBack();
 
             return redirect()->route('portal.organization.document-settings.index')
-                ->withDanger('Something went wrong. Please try again. ' . $e->getMessage());
+                ->withDanger('Something went wrong. Please try again. '.$e->getMessage());
         }
     }
 
@@ -145,11 +145,11 @@ class SettingsController extends Controller
 
             return redirect()->route('portal.organization.document-settings.index')
                 ->withSuccess('Document settings saved successfully!');
-        } catch(Exception $e) {
+        } catch (Exception $e) {
             DB::rollBack();
 
             return redirect()->route('portal.organization.document-settings.index')
-                ->withDanger('Something went wrong. Please try again. ' . $e->getMessage());
+                ->withDanger('Something went wrong. Please try again. '.$e->getMessage());
         }
     }
 

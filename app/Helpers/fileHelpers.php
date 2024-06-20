@@ -7,11 +7,11 @@ function filesizeUrl($url)
     return ($data = @file_get_contents($url)) ? strlen($data) : false;
 }
 
-if (!function_exists('getRemoteFileSize')) {
+if (! function_exists('getRemoteFileSize')) {
     /**
      * Get the file size from a remote URL.
      *
-     * @param string $url
+     * @param  string  $url
      * @return int|false File size in bytes or false on failure
      */
     function getRemoteFileSize($url)
@@ -43,35 +43,36 @@ function storeSftpFile($path, $file)
     // Write the contents of the local file to the remote file on SFTP
     $result = $sftpDisk->put($path, $localStream);
     fclose($localStream);
+
     return $result;
 }
 
 /**
- * @param string $url
+ * @param  string  $url
  * @return string
  */
 function getSftpFile($file) //for mediafiles
 {
     $sftpServer = env('SFTP_URL');
     $path = Storage::disk($file->disk)->url($file->attachment);
-    $directoryPath = $sftpServer . '/maxima';
+    $directoryPath = $sftpServer.'/maxima';
 
-    return $directoryPath . '/' . $path;
+    return $directoryPath.'/'.$path;
 }
 
 function getSftpStaticFile($url) //for static files
 {
     $sftpServer = env('SFTP_URL');
     $path = Storage::disk('sftp')->url($url);
-    $directoryPath = $sftpServer . '/maxima';
+    $directoryPath = $sftpServer.'/maxima';
 
-    return $directoryPath . '/' . $path;
+    return $directoryPath.'/'.$path;
 }
 
 /**
  * Delete a file from the SFTP server.
  *
- * @param string $url The URL or path to the file on the SFTP server.
+ * @param  string  $url  The URL or path to the file on the SFTP server.
  * @return bool True if the file was deleted successfully, false otherwise.
  */
 // function deleteSftpFile($url)
@@ -91,16 +92,16 @@ function getSftpStaticFile($url) //for static files
 // }
 
 /**
- * @param string $uuid
+ * @param  string  $uuid
  * @return string
  */
 function filePrefix($uuid)
 {
-    return str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.';
+    return str_replace(' ', '_', $uuid).'_'.rand(10, 1000).'.';
 }
 
 /**
- * @param string $url
+ * @param  string  $url
  * @return bool
  */
 function sftpFileExists($url)
@@ -109,7 +110,7 @@ function sftpFileExists($url)
 }
 
 /**
- * @param string $url
+ * @param  string  $url
  * @return bool
  */
 function deleteSftpFile($url)
@@ -120,7 +121,7 @@ function deleteSftpFile($url)
 /**
  * Compresses a PDF file using Ghostscript (gs) library.
  *
- * @param string $filePath The file path of the PDF to be compressed.
+ * @param  string  $filePath  The file path of the PDF to be compressed.
  * @return bool Returns true if compression is successful, false otherwise.
  */
 function compressPDF($file)
@@ -129,8 +130,8 @@ function compressPDF($file)
 
     if ($extension === 'pdf') {
         try {
-            $tempFileName = 'temp_' . Str::random(8);
-            $tempFilePath = sys_get_temp_dir() . DIRECTORY_SEPARATOR . $tempFileName;
+            $tempFileName = 'temp_'.Str::random(8);
+            $tempFilePath = sys_get_temp_dir().DIRECTORY_SEPARATOR.$tempFileName;
 
             $command = "gs -sDEVICE=pdfwrite -dCompatibilityLevel=1.4 -dPDFSETTINGS=/ebook \
                             -dNOPAUSE -dQUIET -dBATCH -dNODOWNSAMPLE -sOutputFile={$tempFilePath} {$file->path()}";

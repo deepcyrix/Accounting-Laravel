@@ -9,7 +9,6 @@ class BankingObserver
     /**
      * Handle the model "updated" event.
      *
-     * @param $model
      * @return void
      */
     public function updated(Model $model)
@@ -20,7 +19,6 @@ class BankingObserver
     /**
      * Handle the model "created" event.
      *
-     * @param $model
      * @return void
      */
     public function created(Model $model)
@@ -32,7 +30,6 @@ class BankingObserver
     /**
      * Handle the model "deleted" event.
      *
-     * @param $model
      * @return void
      */
     public function deleted(Model $model)
@@ -43,7 +40,6 @@ class BankingObserver
     /**
      * Handle the model "restored" event.
      *
-     * @param $model
      * @return void
      */
     public function restored(Model $model)
@@ -55,7 +51,6 @@ class BankingObserver
      * Handle the model "uploaded" event.
      * This is a custom event set in model.
      *
-     * @param $model
      * @return void
      */
     public function uploaded(Model $model)
@@ -67,7 +62,6 @@ class BankingObserver
      * Handle the model "submitted" event.
      * This is a custom event set in model.
      *
-     * @param $model
      * @return void
      */
     public function submitted(Model $model)

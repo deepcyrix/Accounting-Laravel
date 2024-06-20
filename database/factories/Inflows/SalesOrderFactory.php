@@ -20,12 +20,12 @@ class SalesOrderFactory extends Factory
     protected $model = SalesOrder::class;
 
     /**
-    * Indicate to set an organization.
-    */
+     * Indicate to set an organization.
+     */
     public function organization($organization): Factory
     {
-        return $this->state(function (array $attributes) use($organization) {
-            $customers = Customer::where('organization_id' , $organization)
+        return $this->state(function (array $attributes) use ($organization) {
+            $customers = Customer::where('organization_id', $organization)
                 ->with('projects')
                 ->get();
             if ($customers->count() >= 10) { //upto 10 existing customer
@@ -37,11 +37,10 @@ class SalesOrderFactory extends Factory
             $projects = $customer->projects;
             if ($projects->count() >= 3) { // upto 10 existing project
                 $project = $projects->random();
-            }
-            else {
+            } else {
                 $project = Project::factory()->for($customer)->create(['organization_id' => $organization]);
             }
-            
+
             return [
                 'organization_id' => $organization,
                 'customer_id' => $customer->id,
@@ -84,16 +83,16 @@ class SalesOrderFactory extends Factory
                 ]);
                 $order->statusFlags()->save($status);
                 tracelog($order, 'drafted');
-            } else if($status == 'sent') {
+            } elseif ($status == 'sent') {
                 $status = new StatusFlag([
                     'name' => 'Sent to client',
                     'remarks' => 'Sales Order sent to client for review',
                 ]);
                 $order->statusFlags()->save($status);
                 tracelog($order, 'sent to client for review');
-            } else if($status == 'uploaded') {
+            } elseif ($status == 'uploaded') {
                 $kbModulePlural = $this->kbModulePlural($order->category);
-                $path = $order->organization->code . "/{$kbModulePlural}/{$order->code}/ff/";
+                $path = $order->organization->code."/{$kbModulePlural}/{$order->code}/ff/";
                 $media = MediaFile::factory()->generalFileUpload($path)->create();
                 $order->attachments()->save($media);
                 $status = new StatusFlag([
@@ -102,26 +101,26 @@ class SalesOrderFactory extends Factory
                 ]);
                 $order->statusFlags()->save($status);
                 tracelog($order, 'marked approved by client');
-            } else if($status == 'with invoice') {
+            } elseif ($status == 'with invoice') {
                 $kbModulePlural = $this->kbModulePlural($order->category);
-                $path = $order->organization->code . "/{$kbModulePlural}/{$order->code}/ff/";
+                $path = $order->organization->code."/{$kbModulePlural}/{$order->code}/ff/";
                 $media = MediaFile::factory()->generalFileUpload($path)->create();
                 $order->attachments()->save($media);
                 tracelog($order, 'marked approved by client');
                 $status = new StatusFlag([
                     'name' => "With {$order->category} invoice",
-                    'remarks' => "Sales Order has been marked with invoice",
+                    'remarks' => 'Sales Order has been marked with invoice',
                 ]);
                 $order->statusFlags()->save($status);
                 Invoice::factory()->create([
-                    'organization_id' => $order->organization->id, 
+                    'organization_id' => $order->organization->id,
                     'sales_order_id' => $order->id,
                     'category' => $order->category,
                 ]);
                 tracelog($order, "marked with {$order->category} created");
             } else {
                 $kbModulePlural = $this->kbModulePlural($order->category);
-                $path = $order->organization->code . "/{$kbModulePlural}/{$order->code}/ff/";
+                $path = $order->organization->code."/{$kbModulePlural}/{$order->code}/ff/";
                 $media = MediaFile::factory()->generalFileUpload($path)->create();
                 $order->attachments()->save($media);
                 tracelog($order, 'marked approved by client');
@@ -146,12 +145,12 @@ class SalesOrderFactory extends Factory
                 $order->updateQuietly(['amount' => $order->amount + $item->amount]);
             });
 
-            if(($signatories = mt_rand(1, 10)) < 4) {
-                for($i = 0; $i < $signatories; $i++) {
+            if (($signatories = mt_rand(1, 10)) < 4) {
+                for ($i = 0; $i < $signatories; $i++) {
                     $order->signatories()->save(
                         Signatory::factory()->make([
                             'organization_id' => $order->organization->id,
-                            'level' => $i + 1
+                            'level' => $i + 1,
                         ])
                     );
                 }
@@ -166,10 +165,9 @@ class SalesOrderFactory extends Factory
      */
     public function kbModulePlural($category)
     {
-        if($category == 'sales'){
+        if ($category == 'sales') {
             return 'sales-orders';
-        }
-        else{
+        } else {
             return 'service-orders';
         }
     }

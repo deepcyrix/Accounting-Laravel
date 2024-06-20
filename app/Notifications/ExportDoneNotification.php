@@ -12,7 +12,9 @@ class ExportDoneNotification extends Notification
     use Queueable;
 
     public object $user;
+
     public object $excelClass;
+
     public array $actions = [];
 
     /**
@@ -47,9 +49,9 @@ class ExportDoneNotification extends Notification
     public function toMail($notifiable)
     {
         return (new MailMessage)
-                    ->line('The introduction to the notification.')
-                    ->action('Notification Action', url('/'))
-                    ->line('Thank you for using our application!');
+            ->line('The introduction to the notification.')
+            ->action('Notification Action', url('/'))
+            ->line('Thank you for using our application!');
     }
 
     /**
@@ -73,7 +75,7 @@ class ExportDoneNotification extends Notification
             'method' => null, // Method will be used
             'parameters' => null,
             'title' => 'Export Completed',
-            'message'=> $message,
+            'message' => $message,
             'action' => $this->actions,
             'organization' => $this->user->active_organization_id,
             'uuid' => $this->user->uuid,

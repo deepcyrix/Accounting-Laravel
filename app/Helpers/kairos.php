@@ -8,7 +8,7 @@ use Spatie\Activitylog\Models\Activity;
 /**
  * Parses the provided date string using Carbon library or defaults to the current date if no date is given.
  *
- * @param string|null $date The date string to be parsed (nullable).
+ * @param  string|null  $date  The date string to be parsed (nullable).
  * @return Carbon\Carbon Returns a Carbon instance representing the parsed date.
  */
 function dateParse(?string $date = null)
@@ -17,7 +17,7 @@ function dateParse(?string $date = null)
 }
 
 /**
- * @param int|string|null $currentHour
+ * @param  int|string|null  $currentHour
  * @return string
  */
 function greetings($currentHour = null)
@@ -47,7 +47,7 @@ function greetings($currentHour = null)
 }
 
 /**
- * @param string $date
+ * @param  string  $date
  * @return string|false
  */
 function weekDay($date)
@@ -56,10 +56,10 @@ function weekDay($date)
 }
 
 /**
- * @param string $date
+ * @param  string  $date
  * @return string|false
  */
-function displayDate($date, String $fallback = null)
+function displayDate($date, ?string $fallback = null)
 {
     if ($date) {
         date('M d, Y', strtotime($date));
@@ -71,7 +71,7 @@ function displayDate($date, String $fallback = null)
 }
 
 /**
- * @param string $dateString
+ * @param  string  $dateString
  * @return bool
  */
 function ymdDateFormat($dateString)
@@ -83,7 +83,7 @@ function ymdDateFormat($dateString)
 }
 
 /**
- * @param string $string
+ * @param  string  $string
  * @return string[]
  */
 function getRangePeriod($string)
@@ -101,9 +101,9 @@ function getRangePeriod($string)
 }
 
 /**
- * @param string $start
- * @param string $end
- * @param string $dayOfWeek
+ * @param  string  $start
+ * @param  string  $end
+ * @param  string  $dayOfWeek
  * @return int
  */
 function countDayInPeriod($start, $end, $dayOfWeek)
@@ -125,9 +125,9 @@ function countDayInPeriod($start, $end, $dayOfWeek)
 }
 
 /**
- * @param string $startDate
- * @param string $endDate
- * @param string $expectedDate
+ * @param  string  $startDate
+ * @param  string  $endDate
+ * @param  string  $expectedDate
  * @return string[]
  */
 function getQuarterlyRecurrences($startDate, $endDate, $expectedDate)
@@ -148,9 +148,9 @@ function getQuarterlyRecurrences($startDate, $endDate, $expectedDate)
 }
 
 /**
- * @param string $startDate
- * @param string $endDate
- * @param string $cycleType
+ * @param  string  $startDate
+ * @param  string  $endDate
+ * @param  string  $cycleType
  * @return int
  */
 function getCycleCount($startDate, $endDate, $cycleType)
@@ -177,7 +177,7 @@ function getCycleCount($startDate, $endDate, $cycleType)
 }
 
 /**
- * @param string $quarter
+ * @param  string  $quarter
  * @return int[]
  */
 function getValidMonthsForQuarter($quarter)
@@ -202,7 +202,7 @@ function getValidMonthsForQuarter($quarter)
 }
 
 /**
- * @param int|string $monthNumber
+ * @param  int|string  $monthNumber
  * @return string
  */
 function getMonthName($monthNumber)
@@ -215,7 +215,7 @@ function getMonthName($monthNumber)
 }
 
 /**
- * @param \Carbon\Carbon|mixed $monthNumber
+ * @param  \Carbon\Carbon|mixed  $monthNumber
  * @return string
  */
 function humanify($date)
@@ -228,18 +228,18 @@ function humanify($date)
 }
 
 /**
- * @param string $date
- * @param string $periodType
+ * @param  string  $date
+ * @param  string  $periodType
  * @return string
  */
 function aesDate($date, $periodType = 'daily')
 {
-    switch($periodType) {
+    switch ($periodType) {
         case 'monthly':
             return date('M Y', strtotime($date));
             break;
         case 'quarterly':
-            return 'Q' . getQuarter($date) . ' ' . date('Y', strtotime($date));
+            return 'Q'.getQuarter($date).' '.date('Y', strtotime($date));
             break;
         case 'yearly':
             return date('Y', strtotime($date));
@@ -251,7 +251,7 @@ function aesDate($date, $periodType = 'daily')
 }
 
 /**
- * @param string|int $year
+ * @param  string|int  $year
  * @return string
  */
 function getQuarterEndDates($year)
@@ -266,7 +266,7 @@ function getQuarterEndDates($year)
 }
 
 /**
- * @param string $date
+ * @param  string  $date
  * @return int
  */
 function getQuarter($date)
@@ -277,7 +277,7 @@ function getQuarter($date)
 }
 
 /**
- * @param string $year
+ * @param  string  $year
  * @return string
  */
 function getYearEndDates($year)
@@ -291,8 +291,8 @@ function isPastDue($due, $date)
 }
 
 /**
- * @param string $due
- * @param string $date
+ * @param  string  $due
+ * @param  string  $date
  * @return int|float
  */
 function daysPastDue($due, $date)
@@ -321,8 +321,8 @@ function daysPastDue($due, $date)
 }
 
 /**
- * @param int $numDays
- * @param string|null $date
+ * @param  int  $numDays
+ * @param  string|null  $date
  * @return int[]
  */
 function daysBefore($numDays = 5, $date = null)
@@ -335,7 +335,7 @@ function daysBefore($numDays = 5, $date = null)
     $workingDays[] = $date;
     $daysCount = 0;
     while ($daysCount < $numDays - 1) { // subtract 1 to account for starting date
-        $nextDay = date('Y-m-d', strtotime($date . ' -1 day'));
+        $nextDay = date('Y-m-d', strtotime($date.' -1 day'));
         $dayOfWeek = date('N', strtotime($nextDay)); // Get day of the week (1 = Monday, 7 = Sunday)
         if ($dayOfWeek <= 7) { // Check if the day is a weekday (Monday to Friday)
             $workingDays[] = $nextDay;
@@ -348,8 +348,8 @@ function daysBefore($numDays = 5, $date = null)
 }
 
 /**
- * @param int $numDays
- * @param string|null $date
+ * @param  int  $numDays
+ * @param  string|null  $date
  * @return int[]
  */
 function daysFromNow($numDays = 5, $date = null)
@@ -362,7 +362,7 @@ function daysFromNow($numDays = 5, $date = null)
     $workingDays[] = $date;
     $daysCount = 0;
     while ($daysCount < $numDays - 1) { // subtract 1 to account for starting date
-        $nextDay = date('Y-m-d', strtotime($date . ' +1 day'));
+        $nextDay = date('Y-m-d', strtotime($date.' +1 day'));
         $dayOfWeek = date('N', strtotime($nextDay)); // Get day of the week (1 = Monday, 7 = Sunday)
         if ($dayOfWeek <= 7) { // Check if the day is a weekday (Monday to Friday)
             $workingDays[] = $nextDay;
@@ -375,8 +375,8 @@ function daysFromNow($numDays = 5, $date = null)
 }
 
 /**
- * @param int $numFridays
- * @param string|null $date
+ * @param  int  $numFridays
+ * @param  string|null  $date
  * @return array
  */
 function weeksBefore($numFridays = 5, $date = null)
@@ -407,8 +407,8 @@ function weeksBefore($numFridays = 5, $date = null)
 }
 
 /**
- * @param int $numFridays
- * @param string|null $date
+ * @param  int  $numFridays
+ * @param  string|null  $date
  * @return array
  */
 function weeksFromNow($numFridays = 5, $date = null)
@@ -428,15 +428,15 @@ function weeksFromNow($numFridays = 5, $date = null)
     while ($daysCount < $numFridays) {
         $fridays[] = $nextFriday;
         $daysCount++;
-        $nextFriday = date('Y-m-d', strtotime($nextFriday . ' +7 day')); // Move to the next Friday
+        $nextFriday = date('Y-m-d', strtotime($nextFriday.' +7 day')); // Move to the next Friday
     }
 
     return $fridays;
 }
 
 /**
- * @param int $numMonths
- * @param string|null $date
+ * @param  int  $numMonths
+ * @param  string|null  $date
  * @return array
  */
 function monthsBefore($numMonths = 4, $date = null)
@@ -471,8 +471,8 @@ function monthsBefore($numMonths = 4, $date = null)
 }
 
 /**
- * @param int $numMonths
- * @param string|null $date
+ * @param  int  $numMonths
+ * @param  string|null  $date
  * @return array
  */
 function monthsFromNow($numMonths = 5, $date = null)
@@ -504,8 +504,8 @@ function monthsFromNow($numMonths = 5, $date = null)
 }
 
 /**
- * @param int $numQuarters
- * @param string|null $date
+ * @param  int  $numQuarters
+ * @param  string|null  $date
  * @return array
  */
 function quartersBefore($numQuarters = 4, $date = null)
@@ -531,7 +531,7 @@ function quartersBefore($numQuarters = 4, $date = null)
             $quarter += 4;
             $year -= 1;
         }
-        $date = new DateTimeImmutable("$year-" . ($quarter * 3) . '-01 last day of');
+        $date = new DateTimeImmutable("$year-".($quarter * 3).'-01 last day of');
         while ($date->format('N') >= 6) {
             $date = $date->modify('-1 day');
         }
@@ -548,8 +548,8 @@ function quartersBefore($numQuarters = 4, $date = null)
 }
 
 /**
- * @param int $numQuarters
- * @param string|null $date
+ * @param  int  $numQuarters
+ * @param  string|null  $date
  * @return array
  */
 function quartersFromNow($numQuarters = 5, $date = null)
@@ -575,7 +575,7 @@ function quartersFromNow($numQuarters = 5, $date = null)
             $quarter -= 4;
             $year += 1;
         }
-        $date = new DateTimeImmutable("$year-" . ($quarter * 3) . '-01 last day of');
+        $date = new DateTimeImmutable("$year-".($quarter * 3).'-01 last day of');
         while ($date->format('N') >= 6) {
             $date = $date->modify('-1 day');
         }
@@ -589,8 +589,8 @@ function quartersFromNow($numQuarters = 5, $date = null)
 }
 
 /**
- * @param int $numYears
- * @param string|null $date
+ * @param  int  $numYears
+ * @param  string|null  $date
  * @return array
  */
 function yearsBefore($numYears = 4, $date = null)
@@ -625,8 +625,8 @@ function yearsBefore($numYears = 4, $date = null)
 }
 
 /**
- * @param int $numYears
- * @param string|null $date
+ * @param  int  $numYears
+ * @param  string|null  $date
  * @return array
  */
 function yearsFromNow($numYears = 5, $date = null)
@@ -744,10 +744,10 @@ function getValidYearsFromRange($startDate, $endDate)
 }
 
 /**
- * @param \Illuminate\Database\Eloquent\Model|mixed $model
- * @param string $log (format: 'start with verb past tense')
- * @param bool|false $approval
- * @param mixed|null $event
+ * @param  \Illuminate\Database\Eloquent\Model|mixed  $model
+ * @param  string  $log  (format: 'start with verb past tense')
+ * @param  bool|false  $approval
+ * @param  mixed|null  $event
  * @return array
  */
 function tracelog($model, $log, $approval = 0, $event = null)
@@ -780,11 +780,11 @@ function tracelog($model, $log, $approval = 0, $event = null)
     $approvalId = null;
     if ($approval) {
         if ($user) {
-            $prefix = substr($user->first_name, 0, 1) .
-                substr($user->last_name, 0, 3) .
+            $prefix = substr($user->first_name, 0, 1).
+                substr($user->last_name, 0, 3).
                 str_pad($user->id, 3, '0', STR_PAD_LEFT);
             $count = approvalCount($user->id);
-            $approvalId = strtoupper($prefix) . '-' . str_pad($count, 4, '0', STR_PAD_LEFT);
+            $approvalId = strtoupper($prefix).'-'.str_pad($count, 4, '0', STR_PAD_LEFT);
         }
     }
 

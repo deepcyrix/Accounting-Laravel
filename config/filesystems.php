@@ -38,14 +38,14 @@ return [
         'local_public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),
-            'url' => env('APP_URL') . '/storage',
+            'url' => env('APP_URL').'/storage',
             'visibility' => 'public',
         ],
 
         'logos' => [
             'driver' => 'sftp',
             'root' => storage_path('app/logos'),
-            'url' => env('APP_URL') . '/storage',
+            'url' => env('APP_URL').'/storage',
             'visibility' => 'private',
         ],
 
@@ -72,14 +72,14 @@ return [
         'attachments' => [
             'driver' => 'sftp',
             'root' => storage_path('app/attachments'),
-            'url' => env('APP_URL') . '/storage',
+            'url' => env('APP_URL').'/storage',
             'visibility' => 'private',
         ],
 
         'public' => [
             'driver' => 'sftp',
             'root' => storage_path('app/public'),
-            'url' => env('APP_URL') . '/storage',
+            'url' => env('APP_URL').'/storage',
             'visibility' => 'public',
         ],
 

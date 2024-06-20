@@ -16,7 +16,9 @@ class OtherInflowExport implements FromView, ShouldAutoSize, WithColumnFormattin
     use Exportable;
 
     public $organization_id;
+
     public $startDate;
+
     public $endDate;
     // public string $category;
 

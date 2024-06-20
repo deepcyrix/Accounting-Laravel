@@ -9,6 +9,7 @@ use Livewire\Component;
 class UserLogs extends Component
 {
     public $page = 1;
+
     public $perPage = 10;
 
     public function authorize($ability = null, $arguments = [])
@@ -28,5 +29,4 @@ class UserLogs extends Component
 
         return view('livewire.user-log.user-logs', compact('activities'));
     }
-
 }

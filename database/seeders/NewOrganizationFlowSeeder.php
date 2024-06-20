@@ -19,7 +19,7 @@ class NewOrganizationFlowSeeder extends Seeder
         //Fetch Organization or Create One
         $name = 'SolarNRG Philippines Inc';
         $organization = Organization->whereName($name)->first();
-        if (!$organization) {
+        if (! $organization) {
             $uuid = Str::uuid();
             $organization = Organization::create([
                 'name' => $name,

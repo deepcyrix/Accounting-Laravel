@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\App;
 class Compressor implements Compressable
 {
     private ?Compressable $compressor = null;
+
     private array $config;
 
     public function __construct(array $config)
@@ -22,7 +23,7 @@ class Compressor implements Compressable
 
         $ext = pathinfo($path, PATHINFO_EXTENSION);
 
-        if ($this->config['throw'] === true && !in_array(strtolower($ext), $fileTypes)) {
+        if ($this->config['throw'] === true && ! in_array(strtolower($ext), $fileTypes)) {
             throw new Exception('Invalid file types please check compression.php config to view allowed file types');
         }
 
@@ -65,8 +66,8 @@ class Compressor implements Compressable
 
         $compressor = $this->autoWire($files[$ext]);
 
-        if (!$compressor instanceof Compressable) {
-            throw new Exception('The ' . $compressor::class . ' is not a instance of Compressable interface');
+        if (! $compressor instanceof Compressable) {
+            throw new Exception('The '.$compressor::class.' is not a instance of Compressable interface');
         }
 
         return $compressor;
@@ -79,7 +80,7 @@ class Compressor implements Compressable
 
     public function compress($from, $to = null): bool
     {
-        if (!$this->isFileTypePassed($from)) {
+        if (! $this->isFileTypePassed($from)) {
             return false;
         }
 

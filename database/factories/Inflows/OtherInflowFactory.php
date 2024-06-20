@@ -2,7 +2,6 @@
 
 namespace Database\Factories\Inflows;
 
-use App\Http\Controllers\Inflows\OtherInflowController;
 use App\Http\Requests\OtherInflowStoreRequest;
 use App\Models\Customer;
 use App\Models\Inflows\OtherInflow;
@@ -10,22 +9,21 @@ use App\Models\Inflows\OtherInflowItem;
 use App\Models\Project;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Illuminate\Support\Facades\DB;
 
 /**
  * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Inflows\OtherInflow>
  */
 class OtherInflowFactory extends Factory
 {
-
     protected $model = OtherInflow::class;
+
     /**
-    * Indicate to set an organization.
-    */
+     * Indicate to set an organization.
+     */
     public function organization($organization): Factory
     {
-        return $this->state(function (array $attributes) use($organization) {
-            $customers = Customer::where('organization_id' , $organization)
+        return $this->state(function (array $attributes) use ($organization) {
+            $customers = Customer::where('organization_id', $organization)
                 ->with('projects')
                 ->get();
             if ($customers->count() >= 10) { //upto 10 existing customer
@@ -37,11 +35,10 @@ class OtherInflowFactory extends Factory
             $projects = $customer->projects;
             if ($projects->count() >= 3) { // upto 10 existing project
                 $project = $projects->random();
-            }
-            else {
+            } else {
                 $project = Project::factory()->for($customer)->create(['organization_id' => $organization]);
             }
-            
+
             return [
                 'organization_id' => $organization,
                 'customer_id' => $customer->id,
@@ -67,7 +64,7 @@ class OtherInflowFactory extends Factory
             $endDate = null;
         } else {
             $startDate = $this->faker->dateTimeBetween(Carbon::parse($randomDate)->subMonth()->format('Y-m-d'), $randomDate)->format('Y-m-d');
-            $endDate = $this->faker->dateTimeBetween($startDate. '. +1 day', $startDate.' +1 month')->format('Y-m-d');
+            $endDate = $this->faker->dateTimeBetween($startDate.'. +1 day', $startDate.' +1 month')->format('Y-m-d');
         }
 
         return [
@@ -107,7 +104,7 @@ class OtherInflowFactory extends Factory
                 'notes' => $this->faker->realText(),
                 'organization_id' => $otherInflow->organization_id,
                 'description' => $otherInflow->description,
-                'expected_date' => $otherInflow->expected_date
+                'expected_date' => $otherInflow->expected_date,
             ]);
 
             $otherInflow->forceDelete();
@@ -119,7 +116,7 @@ class OtherInflowFactory extends Factory
     public function generateRandomBrkLine()
     {
         $brkLines = [];
-        foreach(range(0, mt_rand(1, 15)) as $count) {
+        foreach (range(0, mt_rand(1, 15)) as $count) {
             $brkLines[$count]['inflow_item'] = $this->faker->dictionaryWord();
             $brkLines[$count]['expected_amt'] = mt_rand(1, 1000);
         }
@@ -132,18 +129,18 @@ class OtherInflowFactory extends Factory
         // Check if expected_date is within range_date if provided
         $startDate = null;
         $endDate = null;
-        if (!empty($request->range_date)) {
+        if (! empty($request->range_date)) {
             $rangeParts = getRangePeriod($request->range_date);
             $startDate = Carbon::parse($rangeParts[0]);
             $endDate = Carbon::parse($rangeParts[1]);
 
             $expectedDate = $startDate;
-            if (!empty($request->expected_date)) {
+            if (! empty($request->expected_date)) {
                 $expectedDate = Carbon::parse($request->expected_date);
             }
         }
 
-        switch($request->frequency) {
+        switch ($request->frequency) {
             case 'onetime':
                 $this->storeInflows($request, $request->expected_date);
                 break;
@@ -234,11 +231,11 @@ class OtherInflowFactory extends Factory
             }
         }
 
-        if ($ot->status == 'received'){
+        if ($ot->status == 'received') {
             $date = $this->faker->dateTimeBetween('-30 days', '+30 days')->format('Y-m-d');
             $ot->updateQuietly([
                 'received_date' => $date,
-                
+
             ]);
         }
     }

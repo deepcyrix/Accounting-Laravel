@@ -53,14 +53,14 @@ class ChangePasswordNotification extends Notification
         return [
             'type' => 'reminder',
             'code' => null, // Encrypted code or ID of the module
-            'module' => "devices", // Module Name
+            'module' => 'devices', // Module Name
             'group' => null, // Nullable
             'namespace' => null, // Namespace e.g App\Models\Model
-            'side' => "account", // first part of route e.g core,portal,deep,account
+            'side' => 'account', // first part of route e.g core,portal,deep,account
             'method' => 'index', // Method will be used
             'parameters' => null,
-            'title'=> 'Password Changed',
-            'message'=> 'Password associated with your account has been successfully changed.',
+            'title' => 'Password Changed',
+            'message' => 'Password associated with your account has been successfully changed.',
             'organization' => auser()->active_organization_id,
             'uuid' => auser()->uuid,
         ];

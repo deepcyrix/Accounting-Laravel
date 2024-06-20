@@ -9,6 +9,7 @@ use Illuminate\Queue\SerializesModels;
 class RecoveryEmail extends Mailable
 {
     use Queueable, SerializesModels;
+
     public $details;
 
     /**

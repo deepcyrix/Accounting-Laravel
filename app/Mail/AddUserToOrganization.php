@@ -11,8 +11,10 @@ use romanzipp\QueueMonitor\Traits\IsMonitored;
 
 class AddUserToOrganization extends Mailable
 {
-    use Queueable, SerializesModels, IsMonitored;
+    use IsMonitored, Queueable, SerializesModels;
+
     public $object;
+
     public $roles;
 
     /**

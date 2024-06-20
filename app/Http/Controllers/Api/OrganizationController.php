@@ -13,7 +13,6 @@ use Illuminate\Http\Request;
 class OrganizationController extends Controller
 {
     /**
-     * @param \Illuminate\Http\Request $request
      * @return \Illuminate\Http\Response
      */
     public function index(Request $request)
@@ -30,7 +29,6 @@ class OrganizationController extends Controller
     }
 
     /**
-     * @param \App\Http\Requests\OrganizationStoreRequest $request
      * @return \Illuminate\Http\Response
      */
     public function store(OrganizationStoreRequest $request)
@@ -45,8 +43,6 @@ class OrganizationController extends Controller
     }
 
     /**
-     * @param \Illuminate\Http\Request $request
-     * @param \App\Models\Organization $organization
      * @return \Illuminate\Http\Response
      */
     public function show(Request $request, Organization $organization)
@@ -57,8 +53,6 @@ class OrganizationController extends Controller
     }
 
     /**
-     * @param \App\Http\Requests\OrganizationUpdateRequest $request
-     * @param \App\Models\Organization $organization
      * @return \Illuminate\Http\Response
      */
     public function update(
@@ -75,8 +69,6 @@ class OrganizationController extends Controller
     }
 
     /**
-     * @param \Illuminate\Http\Request $request
-     * @param \App\Models\Organization $organization
      * @return \Illuminate\Http\Response
      */
     public function destroy(Request $request, Organization $organization)

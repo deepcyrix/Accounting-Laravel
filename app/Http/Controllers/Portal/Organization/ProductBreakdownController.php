@@ -38,10 +38,10 @@ class ProductBreakdownController extends Controller
     public function update(ProductItemUpdateRequest $request, $id)
     {
         $productItem = ProductItem::find($id);
-        if (!$productItem) {
+        if (! $productItem) {
             return redirect()
-            ->route('portal.master-lists.product-items')
-            ->withDanger('Product Item not found!');
+                ->route('portal.master-lists.product-items')
+                ->withDanger('Product Item not found!');
         }
 
         $productItem->organization_id = auser()->active_organization_id;

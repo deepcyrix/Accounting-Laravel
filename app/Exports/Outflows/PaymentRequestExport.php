@@ -16,7 +16,9 @@ class PaymentRequestExport implements FromView, ShouldAutoSize, WithColumnFormat
     use Exportable;
 
     public $organization_id;
+
     public $startDate;
+
     public $endDate;
 
     public function __construct($organization_id, $startDate, $endDate)

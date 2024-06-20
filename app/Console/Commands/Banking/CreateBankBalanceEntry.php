@@ -39,7 +39,7 @@ class CreateBankBalanceEntry extends Command
             while ($latestDate->lessThanOrEqualTo($currentDate)) {
                 $latestDateFormatted = $latestDate->format('Y-m-d');
                 $latestTransaction = $account->balances()->where('date', '<=', $latestDateFormatted)
-                ->latest('date')->first();
+                    ->latest('date')->first();
                 $latestDatebalanceEntry = BankBalance::accountWide($account->id)
                     ->dateWide($latestDateFormatted)->get();
                 if ($latestDatebalanceEntry->where('status', 'running')->count() > 1) {
@@ -55,7 +55,7 @@ class CreateBankBalanceEntry extends Command
                         'balance' => $latestTransaction->balance,
                         'status' => 'running',
                     ]);
-                    $this->info('Bank balance history created for bank account ' . $account->bank_filter . ' on ' . $latestDate . ' status is ' . $bb->status);
+                    $this->info('Bank balance history created for bank account '.$account->bank_filter.' on '.$latestDate.' status is '.$bb->status);
                 }
                 $latestDate->addDays(1);
             }

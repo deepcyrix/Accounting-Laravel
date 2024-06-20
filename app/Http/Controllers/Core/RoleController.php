@@ -25,12 +25,12 @@ class RoleController extends Controller
         $this->authorize('view roles');
 
         $breadcrumbs = [
-            ['link' => '/', 'name'=>'Home'],
+            ['link' => '/', 'name' => 'Home'],
             ['name' => 'Roles and Permissions'],
         ];
 
         $search = $request->get('search', '');
-        $roles = Role::where('name', 'LIKE', '%' . $search . '%')
+        $roles = Role::where('name', 'LIKE', '%'.$search.'%')
             ->orderBy('id', 'ASC')
             ->paginate(10)
             ->withQueryString();
@@ -65,7 +65,6 @@ class RoleController extends Controller
     /**
      * Store a newly created resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
     public function store(Request $request)

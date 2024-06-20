@@ -67,11 +67,11 @@ class StatusChangedNotification extends Notification
             'group' => null, // Nullable
             'namespace' => get_class($this->entity->getModel()), // Namespace e.g App\Models\Model
             'side' => $user_side, // first part of route e.g core,portal,deep,account
-            'method' => "show", // Method will be used
+            'method' => 'show', // Method will be used
             'parameters' => encrypt($this->entity->code),
             'title' => "Your {$this->entity->code} entry has changed status.",
-            'message'=> 'The entry #' . $this->entity->code . ' status has been changed into ' . $this->entity->currentStatus()->name . ' by ' . $user->full_name,
-            'link'=> route($user_side . '.' . underscoreToDash(method_exists($this->entity, 'getTableName') ? $this->entity->getTableName() : $this->entity->getTable()) . '.show', encrypt($this->entity->code)),
+            'message' => 'The entry #'.$this->entity->code.' status has been changed into '.$this->entity->currentStatus()->name.' by '.$user->full_name,
+            'link' => route($user_side.'.'.underscoreToDash(method_exists($this->entity, 'getTableName') ? $this->entity->getTableName() : $this->entity->getTable()).'.show', encrypt($this->entity->code)),
             'organization' => $user->active_organization_id,
             'uuid' => $user->uuid,
         ];

@@ -33,8 +33,8 @@ class ContractFileController extends Controller
             if (request()->hasFile('contract_file')) {
                 $cfff = $cf->attachments()->whereType('ff')->first();
                 $file = request()->file('contract_file');
-                $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
-                $filename = $organization->code . "/contract-files/$project->code/ff/" . $basicName;
+                $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
+                $filename = $organization->code."/contract-files/$project->code/ff/".$basicName;
                 $path = $filename;
                 storeSftpFile($path, $file);
 
@@ -50,14 +50,14 @@ class ContractFileController extends Controller
             DB::commit();
 
             return redirect()
-            ->route('portal.projects.show', $request->project_cipher)
-            ->withSuccess('Contract file added!');
+                ->route('portal.projects.show', $request->project_cipher)
+                ->withSuccess('Contract file added!');
         } catch (\Throwable $e) {
             DB::rollback();
 
             return redirect()
                 ->route('portal.projects.show', $request->project_cipher)
-                ->withDanger($e . 'Something went wrong. Please try again.');
+                ->withDanger($e.'Something went wrong. Please try again.');
         }
     }
 
@@ -93,8 +93,8 @@ class ContractFileController extends Controller
                 }
 
                 $file = request()->file('contract_file');
-                $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
-                $filename = $organization->code . "/contract-files/$project->code/ff/" . $basicName;
+                $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
+                $filename = $organization->code."/contract-files/$project->code/ff/".$basicName;
                 $path = $filename;
                 storeSftpFile($path, $file);
 
@@ -110,14 +110,14 @@ class ContractFileController extends Controller
             DB::commit();
 
             return redirect()
-            ->route('portal.projects.show', $request->project_cipher)
-            ->withSuccess('Contract file updated!');
+                ->route('portal.projects.show', $request->project_cipher)
+                ->withSuccess('Contract file updated!');
         } catch (\Throwable $e) {
             DB::rollback();
 
             return redirect()
                 ->route('portal.projects.show', $request->project_cipher)
-                ->withDanger($e . 'Something went wrong. Please try again.');
+                ->withDanger($e.'Something went wrong. Please try again.');
         }
     }
 
@@ -135,12 +135,12 @@ class ContractFileController extends Controller
             return redirect()
                 ->route('portal.projects.show', $projectCipher)
                 ->withSuccess('Contract File Deleted');
-        } catch(QueryException $e) {
+        } catch (QueryException $e) {
             DB::rollBack();
 
             return redirect()
                 ->route('portal.projects.show', $projectCipher)
-                ->withDanger($e . 'Something went wrong. Please try again.');
+                ->withDanger($e.'Something went wrong. Please try again.');
         }
     }
 }

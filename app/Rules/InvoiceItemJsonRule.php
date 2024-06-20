@@ -6,7 +6,7 @@ use Illuminate\Contracts\Validation\InvokableRule;
 use Illuminate\Contracts\Validation\Rule;
 use Illuminate\Support\Facades\Validator;
 
-class InvoiceItemJsonRule implements Rule, InvokableRule
+class InvoiceItemJsonRule implements InvokableRule, Rule
 {
     /**
      * Run the validation rule.
@@ -19,7 +19,7 @@ class InvoiceItemJsonRule implements Rule, InvokableRule
     public function __invoke($attribute, $value, $fail)
     {
         $datas = json_decode($value, true);
-        if (!is_array($datas) || empty($datas)) {
+        if (! is_array($datas) || empty($datas)) {
             $fail('At least 1 item is required');
         }
         foreach ($datas as $data) {

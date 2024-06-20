@@ -7,7 +7,7 @@ use Tests\TestCase;
 uses(TestCase::class);
 
 beforeEach(function () {
-  $user = $this->signIn();
+    $user = $this->signIn();
 });
 
 it('ensures all routes are accessible without errors', function () {
@@ -22,8 +22,8 @@ it('ensures all routes are accessible without errors', function () {
             continue;
         }
 
-        foreach ($methods as $method) { 
-            if (!in_array($method, ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'])) {
+        foreach ($methods as $method) {
+            if (! in_array($method, ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'])) {
                 continue;
             }
 
@@ -33,21 +33,21 @@ it('ensures all routes are accessible without errors', function () {
                 // Assert successful status code
                 // $response->assertStatus(Response::HTTP_OK);
                 if ($response->status() == Response::HTTP_FOUND) {
-                  // Handle redirect scenarios, perhaps assert for 302
-                  $response->assertStatus(Response::HTTP_FOUND);
+                    // Handle redirect scenarios, perhaps assert for 302
+                    $response->assertStatus(Response::HTTP_FOUND);
                 } else {
                     // Normal route access, assert for 200
                     $response->assertStatus(Response::HTTP_OK);
                 }
 
                 // Additional assertions (optional)
-                // $response->assertSee('Welcome'); 
+                // $response->assertSee('Welcome');
                 // $response->assertJsonStructure(['data']);
 
             } catch (Throwable $e) {
                 // If you want to handle certain exceptions gracefully, do so here
                 // dump("Route '$method $uri' failed: " . $e->getMessage());
-                $this->fail("Route '$method $uri' failed: " . $e->getMessage());
+                $this->fail("Route '$method $uri' failed: ".$e->getMessage());
             }
         }
     }

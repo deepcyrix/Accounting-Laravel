@@ -18,19 +18,21 @@ class WorldController extends Controller
     {
         $countries = Country::with('regions')
             ->orderBy('name', 'asc')->get();
-        
+
         return response()->json($countries);
     }
 
     public function stateByCountry($country)
     {
         $regions = Region::where('country_id', intval($country))->get();
+
         return response()->json($regions);
     }
 
     public function cityByStateAndCountry($country, $state)
     {
         $cities = City::where('region_id', $state)->get();
+
         return response()->json($cities);
     }
 }

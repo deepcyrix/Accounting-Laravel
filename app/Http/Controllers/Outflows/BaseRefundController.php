@@ -11,10 +11,15 @@ class BaseRefundController extends Controller
 {
     //cash advance types: cash-advances, project-cash-advances
     protected $moduleClass; //CashReturn, Reimbursement
+
     protected $subModuleClass; //ProjectCashReturn, ProjectReimbursement
+
     protected $moduleRequestClass; //CashReturnStoreRequest, ReimbursementStoreRequest
+
     protected $kbModulePlural;
+
     protected $ucModulePlural;
+
     protected $ucModuleSingle;
 
     protected function setModuleName($kbModulePlural)
@@ -22,10 +27,10 @@ class BaseRefundController extends Controller
         $classPrefix = 'App\Models\Outflows\\';
         $requestClassPrefix = 'App\Http\Requests\Advances\\';
         $this->kbModulePlural = $kbModulePlural;
-        $this->moduleClass = $classPrefix . kebabToPascal($this->kbModulePlural);
-        $this->subModuleClass = $classPrefix . 'Project' . kebabToSubModule($this->kbModulePlural);
-        $this->moduleRequestClass = $requestClassPrefix .
-            kebabToPascal($this->kbModulePlural) . 'StoreRequest';
+        $this->moduleClass = $classPrefix.kebabToPascal($this->kbModulePlural);
+        $this->subModuleClass = $classPrefix.'Project'.kebabToSubModule($this->kbModulePlural);
+        $this->moduleRequestClass = $requestClassPrefix.
+            kebabToPascal($this->kbModulePlural).'StoreRequest';
         $this->ucModulePlural = ucwords(kebabToWords($this->kbModulePlural));
         $this->ucModuleSingle = singularize($this->ucModulePlural);
     }
@@ -95,7 +100,7 @@ class BaseRefundController extends Controller
 
         return redirect()
             ->route(
-                userside() . '.' . $this->getModuleType($moduleType) . '.show',
+                userside().'.'.$this->getModuleType($moduleType).'.show',
                 encrypt($advanceEntry->code)
             )
             ->withSuccess("$this->ucModuleSingle entry saved!");

@@ -12,7 +12,7 @@ use Laravel\Passport\Passport;
 
 abstract class TestCase extends BaseTestCase
 {
-    use CreatesApplication, WithFaker, DatabaseTransactions;
+    use CreatesApplication, DatabaseTransactions, WithFaker;
 
     protected function setUp(): void
     {
@@ -48,17 +48,17 @@ abstract class TestCase extends BaseTestCase
     public function userRolePermit($entity)
     {
         $user = $this->signIn();
-        Permission::create(['name' => 'create ' . $entity]);
-        Permission::create(['name' => 'list ' . $entity]);
-        Permission::create(['name' => 'view ' . $entity]);
-        Permission::create(['name' => 'update ' . $entity]);
-        Permission::create(['name' => 'delete ' . $entity]);
+        Permission::create(['name' => 'create '.$entity]);
+        Permission::create(['name' => 'list '.$entity]);
+        Permission::create(['name' => 'view '.$entity]);
+        Permission::create(['name' => 'update '.$entity]);
+        Permission::create(['name' => 'delete '.$entity]);
         $user->givePermissionTo(
-            'create ' . $entity,
-            'list ' . $entity,
-            'view ' . $entity,
-            'update ' . $entity,
-            'delete ' . $entity
+            'create '.$entity,
+            'list '.$entity,
+            'view '.$entity,
+            'update '.$entity,
+            'delete '.$entity
         );
 
         return $user;
@@ -68,11 +68,11 @@ abstract class TestCase extends BaseTestCase
     {
         $user = $this->signIn();
         $user->givePermissionTo(
-            'create ' . $entity,
-            'list ' . $entity,
-            'view ' . $entity,
-            'update ' . $entity,
-            'delete ' . $entity
+            'create '.$entity,
+            'list '.$entity,
+            'view '.$entity,
+            'update '.$entity,
+            'delete '.$entity
         );
 
         return $user;

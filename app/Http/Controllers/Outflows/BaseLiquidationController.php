@@ -14,9 +14,13 @@ use Illuminate\Support\Str;
 class BaseLiquidationController extends Controller
 {
     protected $moduleClass;
+
     protected $subModuleClass;
+
     protected $kbModulePlural;
+
     protected $ucModulePlural;
+
     protected $ucModuleSingle;
 
     protected function setModuleName($kbModulePlural)
@@ -28,7 +32,7 @@ class BaseLiquidationController extends Controller
 
         $classPrefix = 'App\Models\Outflows\\';
         $this->kbModulePlural = $kbModulePlural;
-        $this->moduleClass = $classPrefix . kebabToPascal($this->kbModulePlural);
+        $this->moduleClass = $classPrefix.kebabToPascal($this->kbModulePlural);
         $this->subModuleClass = $subModuleMap[$this->kbModulePlural];
         $this->ucModulePlural = ucwords(kebabToWords($this->kbModulePlural));
         $this->ucModuleSingle = singularize($this->ucModulePlural);
@@ -49,7 +53,7 @@ class BaseLiquidationController extends Controller
 
     private function getCashAdvanceField()
     {
-        return kebabToSnake($this->kbModulePlural) . '_id';
+        return kebabToSnake($this->kbModulePlural).'_id';
     }
 
     public function index()
@@ -75,7 +79,7 @@ class BaseLiquidationController extends Controller
         $advanceField = $this->getCashAdvanceField();
         $count = count($request->lq_item_group);
         for ($i = 1; $i <= $count; $i++) {
-            if ($request->has('lq_item_group.' . $i . '.lq_id')) {
+            if ($request->has('lq_item_group.'.$i.'.lq_id')) {
                 $lq_id = $request->lq_item_group[$i]['lq_id'];
                 $lq = $this->subModuleClass::find($lq_id);
             } else {
@@ -103,7 +107,7 @@ class BaseLiquidationController extends Controller
             $lq->save();
 
             $uuid = Str::uuid();
-            $strFile = 'lq_item_group.' . $i . '.lq_attachment';
+            $strFile = 'lq_item_group.'.$i.'.lq_attachment';
             if ($request->has($strFile)) {
                 if ($request->hasFile($strFile)) {
                     foreach ($lq->attachments()->whereType('sf')->get() as $lqsf) {
@@ -114,8 +118,8 @@ class BaseLiquidationController extends Controller
                     }
 
                     $file = request()->file($strFile);
-                    $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
-                    $filename = $advanceEntry->organization->code . "/$this->kbModulePlural/$advanceEntry->code/sf/" . $basicName;
+                    $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
+                    $filename = $advanceEntry->organization->code."/$this->kbModulePlural/$advanceEntry->code/sf/".$basicName;
                     $path = $filename;
                     storeSftpFile($path, $file);
 
@@ -146,11 +150,11 @@ class BaseLiquidationController extends Controller
     {
         $lq = $this->moduleClass::whereUuid($uuid)->firstOrFail();
         if ($lq->attachment != null) {
-            $pathToFile = storage_path('app/attachments' . $lq->attachment);
+            $pathToFile = storage_path('app/attachments'.$lq->attachment);
 
             return response()->download($pathToFile, null, [], null);
         } else {
-            $pathToFile = public_path() . '/doi/assets/branding/maxima-icon.png';
+            $pathToFile = public_path().'/doi/assets/branding/maxima-icon.png';
 
             return response()->download($pathToFile, null, [], null);
         }

@@ -55,12 +55,12 @@ class ProjectController extends Controller
             $project->save();
 
             return redirect()
-            ->route('portal.master-lists.projects')
-            ->withSuccess("Project $request->name has been updated.");
+                ->route('portal.master-lists.projects')
+                ->withSuccess("Project $request->name has been updated.");
         } else {
             return redirect()
-            ->route('portal.master-lists.projects')
-            ->withDanger("Project $request->name has not been updated.");
+                ->route('portal.master-lists.projects')
+                ->withDanger("Project $request->name has not been updated.");
         }
     }
 
@@ -99,7 +99,7 @@ class ProjectController extends Controller
 
         $customers = Customer::organizationWide()->get();
         $breadcrumbs = [
-            ['link' => '/', 'name'=>'Home'],
+            ['link' => '/', 'name' => 'Home'],
             ['name' => 'Master List'],
             ['name' => $organization->name],
             ['link' => route('portal.master-lists.projects'), 'name' => 'Projects'],
@@ -219,8 +219,8 @@ class ProjectController extends Controller
             if (request()->hasFile('entity_upload_file')) {
                 $file = request()->file('entity_upload_file');
 
-                $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
-                $filename = $project->organization->code . '/project-contracts/sf/' . $basicName;
+                $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
+                $filename = $project->organization->code.'/project-contracts/sf/'.$basicName;
                 $path = $filename;
                 storeSftpFile($path, $file);
 

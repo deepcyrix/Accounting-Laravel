@@ -45,7 +45,7 @@ class TransactionNotifyCommand extends Command
             return Command::FAILURE;
         }
 
-        if (!is_numeric($days)) {
+        if (! is_numeric($days)) {
             $this->error("Argument days must be an integer. {$days} given.");
 
             return Command::FAILURE;

@@ -13,9 +13,12 @@ use romanzipp\QueueMonitor\Traits\IsMonitored;
 
 class SendAddUserJob implements ShouldQueue
 {
-    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels,IsMonitored;
+    use Dispatchable, InteractsWithQueue, IsMonitored, Queueable,SerializesModels;
+
     protected $object;
+
     protected $sendmail;
+
     protected $roles;
 
     /**

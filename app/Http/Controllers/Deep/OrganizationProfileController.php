@@ -17,14 +17,14 @@ class OrganizationProfileController extends Controller
 
         $profile = OrgProfile::create([
             'tin' => $request->tin,
-            'website'=> $request->website,
-            'email'=> $request->email,
-            'telephone'=> $request->telephone,
-            'organization_id'=> $organization->id,
+            'website' => $request->website,
+            'email' => $request->email,
+            'telephone' => $request->telephone,
+            'organization_id' => $organization->id,
         ]);
 
         return redirect()->route('deep.organizations.show', encrypt($organization->code))
-                ->with('success', 'Profile Completed successfully!');
+            ->with('success', 'Profile Completed successfully!');
     }
 
     public function edit($cipher, $id)
@@ -48,9 +48,9 @@ class OrganizationProfileController extends Controller
         $profile = OrgProfile::find($id)
             ->update([
                 'tin' => $request->tin,
-                'website'=> $request->website,
-                'email'=> $request->email,
-                'telephone'=> $request->telephone,
+                'website' => $request->website,
+                'email' => $request->email,
+                'telephone' => $request->telephone,
             ]);
 
         return redirect()->route('deep.organizations.show', encrypt($organization->code))

@@ -80,10 +80,10 @@ class ServiceItemController extends Controller
     public function update(ServiceItemUpdateRequest $request, $id)
     {
         $serviceItem = ServiceItem::find($id);
-        if (!$serviceItem) {
+        if (! $serviceItem) {
             return redirect()
-            ->route('portal.master-lists.service-items')
-            ->withDanger('Service Item not found!');
+                ->route('portal.master-lists.service-items')
+                ->withDanger('Service Item not found!');
         }
 
         DB::beginTransaction();

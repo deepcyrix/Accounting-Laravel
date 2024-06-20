@@ -17,11 +17,11 @@ use Kyslik\ColumnSortable\Sortable;
 class BankAccount extends Model
 {
     use HasFactory;
-    use Searchable;
-    use Sortable;
-    use SoftDeletes;
-    use StatusSortable;
     use OrganizationTrait;
+    use Searchable;
+    use SoftDeletes;
+    use Sortable;
+    use StatusSortable;
 
     protected $fillable = [
         'organization_id',
@@ -38,6 +38,7 @@ class BankAccount extends Model
     ];
 
     protected $searchableFields = ['*'];
+
     protected $sortable = [
         'organization_id',
         'bank_id',
@@ -55,12 +56,12 @@ class BankAccount extends Model
 
     public function getAccountCodeAttribute()
     {
-        return $this->bank ? $this->bank?->alias : '' . substr(decrypt($this->account_number), -4) . $this->iso_code . str_pad($this->id, 7, '0', STR_PAD_LEFT);
+        return $this->bank ? $this->bank?->alias : ''.substr(decrypt($this->account_number), -4).$this->iso_code.str_pad($this->id, 7, '0', STR_PAD_LEFT);
     }
 
     public function getBankFilterAttribute()
     {
-        return $this->bank?->alias . ' *****' . substr(decrypt($this->account_number), -4) . ' ' . $this->accountType?->name;
+        return $this->bank?->alias.' *****'.substr(decrypt($this->account_number), -4).' '.$this->accountType?->name;
     }
 
     public function isForeign()
@@ -167,8 +168,7 @@ class BankAccount extends Model
     {
         parent::boot();
 
-        static::deleting(function ($model) {
-        });
+        static::deleting(function ($model) {});
 
         static::forceDeleted(function ($model) {
             $model->balances()?->delete();

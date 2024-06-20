@@ -1,19 +1,23 @@
 <?php
+
 namespace App\Livewire;
 
 use App\Models\Inflows\ProductItem;
 use App\Models\Inflows\SalesOrder;
 use Livewire\Component;
-use Illuminate\Support\Arr; // Added for easier array manipulation
+
+// Added for easier array manipulation
 
 class OrderComponent extends Component
 {
     public array $itemArray = [];
+
     public $total = 0;
+
     public $orderId;
 
     protected $listeners = [
-        'remove-item'=> 'removeItem',
+        'remove-item' => 'removeItem',
         'product-item' => 'fetchDescription',
     ];
 
@@ -166,6 +170,7 @@ class OrderComponent extends Component
     {
         $options = ProductItem::organizationWide()->pluck('name', 'id');
         $this->dispatch('initselect');
+
         return view('livewire.order-component', compact('options'));
     }
 }

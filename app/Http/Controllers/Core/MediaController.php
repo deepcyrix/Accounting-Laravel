@@ -13,21 +13,21 @@ class MediaController extends Controller
     public function index($folder, $model, $cipher)
     {
         $decipher = decrypt($cipher);
-        $modelClass = 'App\\Models\\' . $folder . '\\' . ucfirst($model);
+        $modelClass = 'App\\Models\\'.$folder.'\\'.ucfirst($model);
 
-        if (!class_exists($modelClass)) {
+        if (! class_exists($modelClass)) {
             abort(404);
         }
 
         $modelClass = $modelClass::where('code', $decipher)->first();
         $breadcrumbs = [
-            ['link' => '/', 'name'=>'Home'],
+            ['link' => '/', 'name' => 'Home'],
             ['name' => 'Documents'],
-            ['link'=> route(userside() . '.' . underscoreToDash(method_exists($modelClass, 'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()) . '.index'), 'name'=> snakeToWords(singularize(method_exists($modelClass, 'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()))],
-            ['link' => route(userside() . '.' . underscoreToDash(method_exists($modelClass, 'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()) . '.show', encrypt($modelClass->code)), 'name' => snakeToWords(singularize(method_exists($modelClass, 'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()))
-            . ' Entry for ' . snakeToWords(singularize(method_exists($modelClass, 'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()))
-            . ' #' . $modelClass->code, ],
-            ['name'=> 'Media Upload'],
+            ['link' => route(userside().'.'.underscoreToDash(method_exists($modelClass, 'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()).'.index'), 'name' => snakeToWords(singularize(method_exists($modelClass, 'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()))],
+            ['link' => route(userside().'.'.underscoreToDash(method_exists($modelClass, 'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()).'.show', encrypt($modelClass->code)), 'name' => snakeToWords(singularize(method_exists($modelClass, 'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()))
+            .' Entry for '.snakeToWords(singularize(method_exists($modelClass, 'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()))
+            .' #'.$modelClass->code, ],
+            ['name' => 'Media Upload'],
         ];
 
         return view('core.uploader', compact('breadcrumbs', 'modelClass', 'folder'));
@@ -40,9 +40,9 @@ class MediaController extends Controller
             'attachment' => 'required|mimes:jpg,jpeg,png,pdf,doc,docx,txt',
         ]);
         $decipher = decrypt($cipher);
-        $modelClass = 'App\\Models\\' . $folder . '\\' . ucfirst($model);
+        $modelClass = 'App\\Models\\'.$folder.'\\'.ucfirst($model);
 
-        if (!class_exists($modelClass)) {
+        if (! class_exists($modelClass)) {
             abort(404);
         }
 
@@ -62,9 +62,9 @@ class MediaController extends Controller
                 }
             }
 
-            $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
-            $directoryPath = $organization->code . '/' . pascalToKebab($model) . '/' . $modelClass->code;
-            $path = $directoryPath . '/' . $basicName;
+            $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
+            $directoryPath = $organization->code.'/'.pascalToKebab($model).'/'.$modelClass->code;
+            $path = $directoryPath.'/'.$basicName;
             storeSftpFile($path, $file);
 
             $media = new MediaFile([
@@ -80,9 +80,9 @@ class MediaController extends Controller
 
             tracelog($modelClass, 'uploaded with supporting files');
 
-            return response()->json(['status'=>'success']);
+            return response()->json(['status' => 'success']);
         } else {
-            return response()->json(['status'=>'error']);
+            return response()->json(['status' => 'error']);
         }
     }
 
@@ -100,8 +100,8 @@ class MediaController extends Controller
                 $last_slash_position = strrpos($media->attachment, '/');
                 if ($last_slash_position !== false) {
                     $result_string = substr($media->attachment, 0, $last_slash_position);
-                    $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
-                    $path = $result_string . '/' . $basicName;
+                    $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
+                    $path = $result_string.'/'.$basicName;
                     storeSftpFile($path, $file);
 
                     $media->attachment = $path;
@@ -150,10 +150,10 @@ class MediaController extends Controller
     {
         $organization = auser()->organization;
         $decipher = decrypt(request()->modelCode);
-        $modelClass = 'App\\Models\\' . request()->modelFolder . '\\' . ucfirst(request()->modelClass);
+        $modelClass = 'App\\Models\\'.request()->modelFolder.'\\'.ucfirst(request()->modelClass);
         $modelName = ucwords(kebabToWords(request()->modelClass));
 
-        if (!class_exists($modelClass)) {
+        if (! class_exists($modelClass)) {
             abort(404);
         }
 
@@ -165,8 +165,8 @@ class MediaController extends Controller
             $media->delete();
             if (request()->hasFile('replacementFile')) {
                 $file = request()->file('replacementFile');
-                $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
-                $filename = $organization->code . "/$modelName/$decipher/sf/" . $basicName;
+                $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
+                $filename = $organization->code."/$modelName/$decipher/sf/".$basicName;
                 $path = $filename;
                 storeSftpFile($path, $file);
 
@@ -199,10 +199,10 @@ class MediaController extends Controller
     {
         $organization = auser()->organization;
         $decipher = decrypt(request()->modelCode);
-        $modelClass = 'App\\Models\\' . request()->modelFolder . '\\' . ucfirst(request()->modelClass);
+        $modelClass = 'App\\Models\\'.request()->modelFolder.'\\'.ucfirst(request()->modelClass);
         $modelName = ucwords(kebabToWords(request()->modelClass));
 
-        if (!class_exists($modelClass)) {
+        if (! class_exists($modelClass)) {
             abort(404);
         }
 
@@ -214,8 +214,8 @@ class MediaController extends Controller
             $media->delete();
             if (request()->hasFile('replacementFile')) {
                 $file = request()->file('replacementFile');
-                $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
-                $filename = $organization->code . "/$modelName/$decipher/ff/" . $basicName;
+                $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
+                $filename = $organization->code."/$modelName/$decipher/ff/".$basicName;
                 $path = $filename;
                 storeSftpFile($path, $file);
 
@@ -247,9 +247,11 @@ class MediaController extends Controller
         $file = MediaFile::whereUuid($uuid)->firstOrFail();
         if ($file->attachment != null && sftpFileExists($file->attachment)) {
             $pathToFile = getSftpFile($file);
+
             return redirect()->away($pathToFile);
         } else {
-            $pathToFile = public_path() . '/doi/assets/branding/maxima-icon.png';
+            $pathToFile = public_path().'/doi/assets/branding/maxima-icon.png';
+
             return response()->download($pathToFile, null, [], null);
         }
     }
@@ -259,9 +261,11 @@ class MediaController extends Controller
         $file = MediaFile::whereUuid($uuid)->firstOrFail();
         if ($file->attachment != null) {
             $pathToFile = getSftpFile($file);
+
             return redirect()->away($pathToFile);
         } else {
-            $pathToFile = public_path() . '/doi/assets/branding/maxima-icon.png';
+            $pathToFile = public_path().'/doi/assets/branding/maxima-icon.png';
+
             return response()->download($pathToFile, null, [], null);
         }
     }

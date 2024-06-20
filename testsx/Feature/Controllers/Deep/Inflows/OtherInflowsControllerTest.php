@@ -67,14 +67,14 @@ test('stores the other inflow', function () {
             'brk_lines' => json_encode($brk_lines),
             'total_amt_breakdown_inp' => $this->faker->randomNumber(3),
             'weekday' => $weekday ?? null,
-            ]) //needs improvement on other frequency
+        ]) //needs improvement on other frequency
         ->toArray();
     $response = $this->post(route('deep.other-inflows.store'), $data);
 
     $ot = OtherInflow::latest('id')->first();
 
     //assert that it gets the latest data first
-    $this->assertDatabaseHas('other_inflows', ['code'=> $ot->code]);
+    $this->assertDatabaseHas('other_inflows', ['code' => $ot->code]);
 });
 
 test('updates the other inflow', function () {
@@ -84,19 +84,19 @@ test('updates the other inflow', function () {
         'expected_amt' => $this->faker->randomNumber(3),
     ]];
     $data = OtherInflow::factory()
-    ->make([
-        'brk_lines' => json_encode($brk_lines),
-        'total_amt_breakdown_inp' => $this->faker->randomNumber(3),
-        'start_date' => null,
-        'end_date' => null,
-    ])
-    ->toArray();
+        ->make([
+            'brk_lines' => json_encode($brk_lines),
+            'total_amt_breakdown_inp' => $this->faker->randomNumber(3),
+            'start_date' => null,
+            'end_date' => null,
+        ])
+        ->toArray();
 
     $response = $this->put(route('deep.other-inflows.update', encrypt($ot->code)), $data);
 
     $data['id'] = $ot->id;
 
-    $this->assertDatabaseHas('other_inflows', ['id'=>$data['id']]);
+    $this->assertDatabaseHas('other_inflows', ['id' => $data['id']]);
 
     //cannot assert url due to enequal vaultin or encryption code
     //$response->assertRedirect(route('deep.acknowledgement-receipts.show', encrypt($receipt->code)));
@@ -110,7 +110,7 @@ test('soft deletes the other inflows', function () {
     $response->assertRedirect(route('deep.other-inflows.index'));
 
     //This is for soft delete
-    $this->assertSoftDeleted('other_inflows', ['id'=>$ot->id]);
+    $this->assertSoftDeleted('other_inflows', ['id' => $ot->id]);
 });
 
 test('restore the other inflow', function () {
@@ -121,7 +121,7 @@ test('restore the other inflow', function () {
     $response->assertRedirect(route('deep.other-inflows.index'));
 
     //This is for soft delete
-    $this->assertSoftDeleted('other_inflows', ['id'=>$ot->id]);
+    $this->assertSoftDeleted('other_inflows', ['id' => $ot->id]);
 
     //Check if it can view the archives first
     $response = $this->get(route('deep.other-inflows.archives'));
@@ -134,7 +134,7 @@ test('restore the other inflow', function () {
     $response->assertRedirect(route('deep.other-inflows.archives'));
 
     //This is for normal delete
-    $this->assertDatabaseHas('other_inflows', ['id'=>$ot->id, 'deleted_at'=>null]);
+    $this->assertDatabaseHas('other_inflows', ['id' => $ot->id, 'deleted_at' => null]);
 });
 
 test('force deletes the other inflow', function () {
@@ -145,7 +145,7 @@ test('force deletes the other inflow', function () {
     $response->assertRedirect(route('deep.other-inflows.index'));
 
     //This is for soft delete
-    $this->assertSoftDeleted('other_inflows', ['id'=>$ot->id]);
+    $this->assertSoftDeleted('other_inflows', ['id' => $ot->id]);
 
     //Check if it can view the archives first
     $response = $this->get(route('deep.other-inflows.archives'));

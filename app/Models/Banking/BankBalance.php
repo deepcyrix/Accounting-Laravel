@@ -11,9 +11,9 @@ use Kyslik\ColumnSortable\Sortable;
 class BankBalance extends Model
 {
     use HasFactory;
+    use OrganizationTrait;
     use Searchable;
     use Sortable;
-    use OrganizationTrait;
 
     protected $fillable = [
         'organization_id',
@@ -26,6 +26,7 @@ class BankBalance extends Model
     ];
 
     protected $searchableFields = ['*'];
+
     protected $table = 'bank_balances';
 
     public function bankAccount()
@@ -79,13 +80,13 @@ class BankBalance extends Model
         parent::boot();
 
         static::creating(function ($model) {
-            $baseCode = 'BB' . date('ymd');
+            $baseCode = 'BB'.date('ymd');
             $num = self::whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
-            $code = $baseCode . str_pad($num, 6, '0', STR_PAD_LEFT);
+            $code = $baseCode.str_pad($num, 6, '0', STR_PAD_LEFT);
 
             while (self::where('code', $code)->exists()) {
                 $num++;
-                $code = $baseCode . str_pad($num, 6, '0', STR_PAD_LEFT);
+                $code = $baseCode.str_pad($num, 6, '0', STR_PAD_LEFT);
             }
             $model->code = $code;
         });

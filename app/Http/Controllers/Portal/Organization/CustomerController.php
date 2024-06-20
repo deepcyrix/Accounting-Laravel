@@ -19,7 +19,7 @@ class CustomerController extends Controller
 
         $invoices->setCollection($invoices->groupBy('project'));
         $breadcrumbs = [
-            ['link' => '/', 'name'=>'Home'],
+            ['link' => '/', 'name' => 'Home'],
             ['name' => 'Master List'],
             ['name' => $organization->name],
             ['link' => route('portal.master-lists.customers'), 'name' => 'Customers'],

@@ -4,7 +4,6 @@ namespace Database\Factories\Inflows;
 
 use App\Models\Customer;
 use App\Models\Inflows\CollectionHistory;
-use App\Models\Inflows\Downpayment;
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\InvoiceItem;
 use App\Models\Project;
@@ -22,12 +21,12 @@ class InvoiceFactory extends Factory
     protected $model = Invoice::class;
 
     /**
-    * Indicate to set an organization.
-    */
+     * Indicate to set an organization.
+     */
     public function organization($organization): Factory
     {
-        return $this->state(function (array $attributes) use($organization) {
-            $customers = Customer::where('organization_id' , $organization)
+        return $this->state(function (array $attributes) use ($organization) {
+            $customers = Customer::where('organization_id', $organization)
                 ->with('projects')
                 ->get();
             if ($customers->count() >= 10) { //upto 10 existing customer
@@ -39,11 +38,10 @@ class InvoiceFactory extends Factory
             $projects = $customer->projects;
             if ($projects->count() >= 3) { // upto 10 existing project
                 $project = $projects->random();
-            }
-            else {
+            } else {
                 $project = Project::factory()->for($customer)->create(['organization_id' => $organization]);
             }
-            
+
             return [
                 'organization_id' => $organization,
                 'customer_id' => $customer->id,
@@ -87,7 +85,7 @@ class InvoiceFactory extends Factory
             'collection_status' => $this->faker->randomElement(['unpaid']),
             'category' => $this->faker->randomElement(['sales', 'service']),
             'subtotal_sales' => 0,
-            'creator_id' => 2
+            'creator_id' => 2,
         ];
     }
 
@@ -102,16 +100,16 @@ class InvoiceFactory extends Factory
                 $vatx = 0;
                 $vatz = 0;
 
-                if ($item->vat_type == 'VATable'){
-                    $inv->vatable += $item->subtotal * (100/112);
-                    $vatable = $item->subtotal * (100/112);
-                    $inv->vat += $item->subtotal * (12/112);
+                if ($item->vat_type == 'VATable') {
+                    $inv->vatable += $item->subtotal * (100 / 112);
+                    $vatable = $item->subtotal * (100 / 112);
+                    $inv->vat += $item->subtotal * (12 / 112);
                 }
-                if ($item->vat_type == 'VAT Exempt'){
+                if ($item->vat_type == 'VAT Exempt') {
                     $inv->vatx += $item->subtotal;
                     $vatx = $item->subtotal;
                 }
-                if ($item->vat_type == 'VAT Zero_Rated'){
+                if ($item->vat_type == 'VAT Zero_Rated') {
                     $inv->vatz += $item->subtotal;
                     $vatz = $item->subtotal;
                 }
@@ -121,18 +119,18 @@ class InvoiceFactory extends Factory
                 $inv->subtotal_sales += $vatz;
                 $inv->save();
                 $inv->updateQuietly([
-                    'total' => $inv->subtotal_sales + $inv->vat
+                    'total' => $inv->subtotal_sales + $inv->vat,
                 ]);
                 $inv->updateQuietly([
-                    'balance' => $inv->total
+                    'balance' => $inv->total,
                 ]);
             });
 
             $stats = $this->faker->randomElement(['draft', 'sent', 'partial', 'fully']);
 
-            if($inv->sales_order_id !== null) {
+            if ($inv->sales_order_id !== null) {
                 $currentStatus = $inv->salesOrder->currentStatus()->name;
-                if($currentStatus === 'Fulfilled' || $currentStatus === 'Served') {
+                if ($currentStatus === 'Fulfilled' || $currentStatus === 'Served') {
                     $stats = 'fully';
                 } else {
                     $stats = $this->faker->randomElement(['draft', 'sent', 'partial']);
@@ -147,7 +145,7 @@ class InvoiceFactory extends Factory
                 $inv->statusFlags()->save($status);
                 $inv->collection_status = 'unpaid';
                 tracelog($inv, 'draft');
-            } else if($stats == 'sent') {
+            } elseif ($stats == 'sent') {
                 $status = new StatusFlag([
                     'name' => 'Sent to client',
                     'remarks' => 'Invoice sent to client for review',
@@ -155,7 +153,7 @@ class InvoiceFactory extends Factory
                 $inv->statusFlags()->save($status);
                 $inv->collection_status = 'unpaid';
                 tracelog($inv, 'sent to client for review');
-            } else if ($stats == 'partial') {
+            } elseif ($stats == 'partial') {
                 $status = new StatusFlag([
                     'name' => 'Partially collected',
                     'remarks' => 'Invoice was set to partially collected with reference ID',
@@ -183,7 +181,7 @@ class InvoiceFactory extends Factory
                 $boolean = $this->faker->boolean(50);
                 $total = $inv->total;
                 //Simulate with overpayment
-                if($boolean){
+                if ($boolean) {
                     $total += mt_rand(1000, 99999);
                     $collection = CollectionHistory::factory()->create([
                         'customer_id' => $inv->customer_id ?? null,
@@ -193,26 +191,25 @@ class InvoiceFactory extends Factory
                     $inv->ptd += $inv->total;
                     $inv->balance -= $inv->total;
                     $inv->histories()->attach($collection->id, ['amount' => $inv->total]);
-                }
-                else{
+                } else {
                     $collection = CollectionHistory::factory()->create([
                         'customer_id' => $inv->customer_id ?? null,
                         'amount' => $inv->total,
                     ]);
                     $inv->ptd += $collection->amount;
                     $inv->balance -= $collection->amount;
-    
+
                     $inv->histories()->attach($collection->id, ['amount' => $inv->total]);
                 }
             }
             $inv->save();
 
-            if(($signatories = mt_rand(1, 10)) < 4) {
-                for($i = 0; $i < $signatories; $i++) {
+            if (($signatories = mt_rand(1, 10)) < 4) {
+                for ($i = 0; $i < $signatories; $i++) {
                     $inv->signatories()->save(
                         Signatory::factory()->make([
                             'organization_id' => $inv->organization->id,
-                            'level' => $i + 1
+                            'level' => $i + 1,
                         ])
                     );
                 }

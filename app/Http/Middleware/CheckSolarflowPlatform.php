@@ -12,7 +12,7 @@ class CheckSolarflowPlatform
         if (Auth::check()) {
             $user = $request->user();
 
-            if (!$user->organization) {
+            if (! $user->organization) {
                 abort(403, 'Unauthorized action.');
             }
 
@@ -46,9 +46,6 @@ class CheckSolarflowPlatform
 
     /**
      * Check if the given organization has access to Solarflow.
-     *
-     * @param $organization
-     * @return bool
      */
     private function organizationHasSolarflow($organization): bool
     {

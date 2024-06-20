@@ -28,7 +28,7 @@ class CheckBladeFormValidation extends Command
             $lines = explode(PHP_EOL, $content);
 
             // Check if the view file is not a partial (doesn't contain @section('page-scripts'))
-            if (!str_contains($content, '@section(\'page-scripts\')')) {
+            if (! str_contains($content, '@section(\'page-scripts\')')) {
                 continue; // Skip checking non-partial views
             }
 
@@ -47,7 +47,7 @@ class CheckBladeFormValidation extends Command
                 $this->error("Form tag in $relativePath (line $formLineNumber) is missing the 'class' and 'novalidate' attributes.");
             } else {
                 // Check for validation JavaScript inclusion only if there is a form
-                if (strpos($content, '<form') !== false && !str_contains($content, '@include(\'_partials.validation-js\')')) {
+                if (strpos($content, '<form') !== false && ! str_contains($content, '@include(\'_partials.validation-js\')')) {
                     $this->error("File $relativePath contains a form but is missing the required '@include('_partials.validation-js')'.");
                 }
             }

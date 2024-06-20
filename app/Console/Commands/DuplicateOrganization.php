@@ -85,10 +85,10 @@ class DuplicateOrganization extends Command
                 $cust = Customer::find($order->customer_id);
                 $repCust = $cust->replicate();
 
-                $this->info('Customer: ' . $newCustomer->id);
-                $this->info('Old Customer: ' . $order->customer->name);
-                $this->info('Ref Customer: ' . $cust->id);
-                $this->info('Rep Customer: ' . $repCust->id);
+                $this->info('Customer: '.$newCustomer->id);
+                $this->info('Old Customer: '.$order->customer->name);
+                $this->info('Ref Customer: '.$cust->id);
+                $this->info('Rep Customer: '.$repCust->id);
 
                 $newOrder = $order->replicate();
                 $newOrder->organization_id = $newOrganization->id;
@@ -142,7 +142,7 @@ class DuplicateOrganization extends Command
             DB::commit();
         } catch (\Exception $e) {
             DB::rollback();
-            $this->error('Something went wrong: ' . $e);
+            $this->error('Something went wrong: '.$e);
         }
     }
 }

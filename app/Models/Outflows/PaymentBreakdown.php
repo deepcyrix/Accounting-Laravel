@@ -41,7 +41,7 @@ class PaymentBreakdown extends Model
         return $query->selectRaw("SUM(CASE WHEN input_tax_type = '$taxType' THEN input_tax ELSE 0 END) as sum_$taxType");
     }
 
-    public function paymentRequest() : BelongsTo
+    public function paymentRequest(): BelongsTo
     {
         return $this->belongsTo(PaymentRequest::class);
     }

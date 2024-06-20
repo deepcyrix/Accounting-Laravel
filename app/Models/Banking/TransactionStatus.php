@@ -12,7 +12,9 @@ class TransactionStatus extends Model
     use Searchable;
 
     protected $fillable = ['name'];
+
     protected $searchableFields = ['*'];
+
     protected $table = 'transaction_statuses';
 
     public function transactions()

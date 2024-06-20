@@ -25,7 +25,9 @@ class FlushTempFiles extends Command implements PromptsForMissingInput
     protected $description = 'Deletes all the local files in storage that has temporary files';
 
     private string $disk;
+
     private string $diskName;
+
     private int $counter = 0;
 
     public function __construct()
@@ -50,8 +52,8 @@ class FlushTempFiles extends Command implements PromptsForMissingInput
 
         $directoriesWithTemp = [];
         foreach ($allDirectories as $directory) {
-            if ($disk->exists($directory . '/temp')) {
-                $directoriesWithTemp[] = $directory . '/temp';
+            if ($disk->exists($directory.'/temp')) {
+                $directoriesWithTemp[] = $directory.'/temp';
             }
         }
         foreach ($directoriesWithTemp as $tempFolder) {

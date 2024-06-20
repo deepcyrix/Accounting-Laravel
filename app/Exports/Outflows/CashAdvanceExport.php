@@ -15,8 +15,11 @@ class CashAdvanceExport implements FromView, ShouldAutoSize, WithColumnFormattin
     use Exportable;
 
     public $organization_id;
+
     public $startDate;
+
     public $endDate;
+
     public $moduleClass;
 
     public function __construct($organization_id, $startDate, $endDate, $moduleClass)

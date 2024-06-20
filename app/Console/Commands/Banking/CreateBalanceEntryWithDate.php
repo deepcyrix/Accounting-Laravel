@@ -46,7 +46,7 @@ class CreateBalanceEntryWithDate extends Command
                 ]);
 
                 if ($history->wasRecentlyCreated) {
-                    $this->info('Bank balance history created for bank account #' . $account->code . ' on ' . $history->date);
+                    $this->info('Bank balance history created for bank account #'.$account->code.' on '.$history->date);
                 }
             }
         }

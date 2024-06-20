@@ -31,29 +31,27 @@ use PhpOffice\PhpSpreadsheet\Cell\Cell;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Shared\Date;
 
-class BankTransactionImport extends DefaultValueBinder implements
-    ToModel,
-    WithHeadingRow,
-    SkipsEmptyRows,
-    WithUpserts,
-    WithValidation,
-    SkipsOnFailure,
-    WithCustomValueBinder,
-    WithChunkReading,
-    WithMultipleSheets,
-    WithEvents
+class BankTransactionImport extends DefaultValueBinder implements SkipsEmptyRows, SkipsOnFailure, ToModel, WithChunkReading, WithCustomValueBinder, WithEvents, WithHeadingRow, WithMultipleSheets, WithUpserts, WithValidation
 {
     use ExcelSkipsFailures;
     use Importable;
 
     public $bank_account_id;
+
     public BankAccount $bankAccount;
+
     public $organization_id;
+
     public $creator_id;
+
     public $decrypted_account_number;
+
     public $success_rows = 0;
+
     public $failed_rows = 0;
+
     public $skipped_rows = 0;
+
     public $importedBy;
 
     // set the preferred date format
@@ -71,13 +69,14 @@ class BankTransactionImport extends DefaultValueBinder implements
 
             return true;
         }
+
         // else return default behavior
         return parent::bindValue($cell, $value);
     }
 
     /**
      * @return array
-     * First Sheet only will be imported
+     *               First Sheet only will be imported
      */
     public function sheets(): array
     {
@@ -146,7 +145,7 @@ class BankTransactionImport extends DefaultValueBinder implements
             }],
             'Transaction Date' => ['required', 'date', function ($attribute, $value, $fail) {
                 $date = DateTime::createFromFormat('Y-m-d', $value);
-                if (!$date || $date->format('Y-m-d') !== $value) {
+                if (! $date || $date->format('Y-m-d') !== $value) {
                     $fail('The Transaction Date must be in the format YYYY-MM-DD.');
 
                     return;
@@ -230,7 +229,7 @@ class BankTransactionImport extends DefaultValueBinder implements
             ->dateWide($requestDate) //get runing entry by date
             ->whereStatus('running')->latest()->first();
 
-        if (!$runningEntry) {
+        if (! $runningEntry) {
             BankBalance::updateOrCreate(
                 [
                     'date' => $requestDate ?? '',
@@ -251,13 +250,12 @@ class BankTransactionImport extends DefaultValueBinder implements
             $runningEntry->save();
         }
 
-        if (!$bankTransaction) {
+        if (! $bankTransaction) {
             $bankTransaction = new BankTransaction();
             ////////////////////////////////////
             ///// generated Code from Model ////
             ////////////////////////////////////
-            $lastTransaction = BankTransaction::
-                whereDate('date', $requestDate)
+            $lastTransaction = BankTransaction::whereDate('date', $requestDate)
                 ->where('bank_account_id', $this->bankAccount->id)
                 ->orderByDesc('level')
                 ->first();
@@ -268,7 +266,7 @@ class BankTransactionImport extends DefaultValueBinder implements
                 $bankTransaction->level = 1;
             }
             $num = BankTransaction::where('bank_account_id', $this->bankAccount->id)->max('id') + 1;
-            $bankTransaction->code = $this->bankAccount?->bank?->alias . substr($this->decrypted_account_number, -4) . $this->bankAccount?->currency_code . str_pad($num, 7, '0', STR_PAD_LEFT);
+            $bankTransaction->code = $this->bankAccount?->bank?->alias.substr($this->decrypted_account_number, -4).$this->bankAccount?->currency_code.str_pad($num, 7, '0', STR_PAD_LEFT);
         }
         $bankTransaction->date = $requestDate;
         $bankTransaction->desc = $row['Description'];

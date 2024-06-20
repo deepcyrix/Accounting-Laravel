@@ -2,11 +2,9 @@
 
 use App\Models\Banking\BankBalance;
 use App\Models\Banking\BankStatement;
-use App\Models\Customer;
 use App\Models\Permission;
 use App\Models\Signatory;
 use App\Models\User;
-use App\Models\Vendor;
 use Illuminate\Database\Eloquent\Model;
 
 function createMoneyable($model)
@@ -19,8 +17,8 @@ function createMoneyable($model)
 /**
  * Create signatory records based on the request data and associate them with the given model.
  *
- * @param  \Illuminate\Database\Eloquent\Model  $model The model to associate signatories with.
- * @param  \Illuminate\Http\Request  $request The request containing signatory data.
+ * @param  \Illuminate\Database\Eloquent\Model  $model  The model to associate signatories with.
+ * @param  \Illuminate\Http\Request  $request  The request containing signatory data.
  * @return void
  */
 function createSignatories($model, $request)
@@ -77,7 +75,7 @@ function getSignatoryMessages()
 }
 
 /**
- * @param string $date
+ * @param  string  $date
  * @return bool
  */
 function hasBankBalance($date)
@@ -86,7 +84,7 @@ function hasBankBalance($date)
 }
 
 /**
- * @param string $date
+ * @param  string  $date
  * @return bool
  */
 function hasBankStatement($date)
@@ -95,7 +93,7 @@ function hasBankStatement($date)
 }
 
 /**
- * @param string $str
+ * @param  string  $str
  * @return int|null
  */
 function getPermissionId($str)
@@ -107,12 +105,12 @@ function getPermissionId($str)
 }
 
 /**
- * @param string $string
+ * @param  string  $string
  * @return string
  */
 function inputTaxType($string)
 {
-    switch($string) {
+    switch ($string) {
         case 'cgne': return 'Capital Goods not exceeding 1M';
             break;
         case 'cge': return 'Capital Goods exceeding 1M';
@@ -133,13 +131,13 @@ function inputTaxType($string)
 }
 
 /**
- * @param string $model
- * @param string|mixed|Model $entry
+ * @param  string  $model
+ * @param  string|mixed|Model  $entry
  * @return string[]
  */
 function listStatuses($model, $entry)
 {
-    switch($model) {
+    switch ($model) {
         case 'sales-orders':
             $statuses = [
                 'Draft',
@@ -249,7 +247,7 @@ function listStatuses($model, $entry)
 
 function listModuleStatuses($model)
 {
-    switch($model) {
+    switch ($model) {
         case 'sales-orders':
             $statuses = [
                 'Draft',
@@ -327,7 +325,7 @@ function docRoute()
     $organizationArray = ['organization'];
 
     if (isset($arrayUrl[3]) && in_array($arrayUrl[2], $moduleArray)) {
-        switch($arrayUrl[3]) {
+        switch ($arrayUrl[3]) {
             case 'custodians':
             case 'fund-accounts':
             case 'fund-transactions':
@@ -337,7 +335,7 @@ function docRoute()
                 $fileName = $arrayUrl[3];
         }
 
-        switch($arrayUrl[2]) {
+        switch ($arrayUrl[2]) {
             case 'master-lists':
                 $categoryName = 'masterlists';
                 break;
@@ -351,7 +349,7 @@ function docRoute()
     if (in_array($arrayUrl[2], $organizationArray)) {
         $categoryName = 'manage-org';
 
-        switch($arrayUrl[3] ?? null) {
+        switch ($arrayUrl[3] ?? null) {
             case null:
                 $fileName = 'billing-invoice';
                 break;
@@ -377,7 +375,7 @@ function docRoute()
 
     if (in_array($arrayUrl[1], ['account'])) {
         $categoryName = 'acc-settings';
-        switch(true) {
+        switch (true) {
             case (($arrayUrl[2] ?? '') === 'settings') && (($arrayUrl[3] ?? '') === 'profile'):
                 $fileName = 'account-profile';
                 break;
@@ -401,7 +399,7 @@ function docRoute()
     return $defaultReturn;
 }
 
-if (!function_exists('generateMaskedId')) {
+if (! function_exists('generateMaskedId')) {
     function generateMaskedId($name, $id)
     {
         // Get organization initials
@@ -411,13 +409,13 @@ if (!function_exists('generateMaskedId')) {
         $timestamp = now()->format('YmdHis');
 
         // Concatenate initials, timestamp, and ID
-        $maskedId = $initials . $timestamp + $id;
+        $maskedId = $initials.$timestamp + $id;
 
         return $maskedId;
     }
 }
 
-if (!function_exists('extractIdFromMaskedId')) {
+if (! function_exists('extractIdFromMaskedId')) {
     function extractIdFromMaskedId($maskedId)
     {
         // Find the position of the first digit in the masked ID
@@ -437,7 +435,7 @@ if (!function_exists('extractIdFromMaskedId')) {
     }
 }
 
-if (!function_exists('obfuscate')) {
+if (! function_exists('obfuscate')) {
     function obfuscate($code)
     {
         $cipher = base64_encode($code);
@@ -446,7 +444,7 @@ if (!function_exists('obfuscate')) {
     }
 }
 
-if (!function_exists('deobfuscate')) {
+if (! function_exists('deobfuscate')) {
     function deobfuscate($cipher)
     {
         $code = base64_decode($cipher);

@@ -12,6 +12,7 @@ class Currency extends Model
     use Searchable;
 
     protected $connection = 'mysql2';
+
     protected $fillable = [
         'priority',
         'iso_code',
@@ -35,7 +36,7 @@ class Currency extends Model
     public function getCountrySymbolAttribute()
     {
         return $this->name
-            ? $this->name . ' (' . $this->symbol . ')'
+            ? $this->name.' ('.$this->symbol.')'
             : $this->name;
     }
 }

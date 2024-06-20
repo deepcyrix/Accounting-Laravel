@@ -13,7 +13,6 @@ use Illuminate\Http\Request;
 class PerspectiveController extends Controller
 {
     /**
-     * @param \Illuminate\Http\Request $request
      * @return \Illuminate\Http\Response
      */
     public function index(Request $request)
@@ -30,7 +29,6 @@ class PerspectiveController extends Controller
     }
 
     /**
-     * @param \App\Http\Requests\PerspectiveStoreRequest $request
      * @return \Illuminate\Http\Response
      */
     public function store(PerspectiveStoreRequest $request)
@@ -45,8 +43,6 @@ class PerspectiveController extends Controller
     }
 
     /**
-     * @param \Illuminate\Http\Request $request
-     * @param \App\Models\Perspective $perspective
      * @return \Illuminate\Http\Response
      */
     public function show(Request $request, Perspective $perspective)
@@ -57,8 +53,6 @@ class PerspectiveController extends Controller
     }
 
     /**
-     * @param \App\Http\Requests\PerspectiveUpdateRequest $request
-     * @param \App\Models\Perspective $perspective
      * @return \Illuminate\Http\Response
      */
     public function update(
@@ -75,8 +69,6 @@ class PerspectiveController extends Controller
     }
 
     /**
-     * @param \Illuminate\Http\Request $request
-     * @param \App\Models\Perspective $perspective
      * @return \Illuminate\Http\Response
      */
     public function destroy(Request $request, Perspective $perspective)

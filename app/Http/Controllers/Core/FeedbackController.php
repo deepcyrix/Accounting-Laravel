@@ -11,7 +11,7 @@ class FeedbackController extends Controller
     public function index()
     {
         $breadcrumbs = [
-            ['link' => '/', 'name'=>'Home'],
+            ['link' => '/', 'name' => 'Home'],
             ['name' => 'Feedback'],
         ];
 

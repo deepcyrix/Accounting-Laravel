@@ -15,7 +15,7 @@ class OrganizationRoleController extends Controller
         $this->authorize('view', $organization);
 
         $search = $request->get('search', '');
-        $roles = Role::withCount('users')->where('name', 'LIKE', '%' . $search . '%')->where('active_organization_id', $organization->id)
+        $roles = Role::withCount('users')->where('name', 'LIKE', '%'.$search.'%')->where('active_organization_id', $organization->id)
             ->orderBy('id', 'ASC')
             ->paginate(10)
             ->withQueryString();
@@ -33,7 +33,7 @@ class OrganizationRoleController extends Controller
         $this->authorize('view', $organization);
 
         $search = $request->get('search', '');
-        $roles = Role::withCount('users')->where('name', 'LIKE', '%' . $search . '%')->where('active_organization_id', $organization->id)
+        $roles = Role::withCount('users')->where('name', 'LIKE', '%'.$search.'%')->where('active_organization_id', $organization->id)
             ->orderBy('id', 'ASC')
             ->paginate(10)
             ->withQueryString();

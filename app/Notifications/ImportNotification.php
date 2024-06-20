@@ -12,10 +12,15 @@ class ImportNotification extends Notification
     use Queueable;
 
     protected $user;
+
     protected $skipped_rows;
+
     protected $success_rows;
+
     protected $failed_rows;
+
     protected $failures;
+
     protected $action;
 
     /**
@@ -59,9 +64,9 @@ class ImportNotification extends Notification
     public function toMail($notifiable)
     {
         return (new MailMessage)
-                    ->line('The introduction to the notification.')
-                    ->action('Notification Action', url('/'))
-                    ->line('Thank you for using our application!');
+            ->line('The introduction to the notification.')
+            ->action('Notification Action', url('/'))
+            ->line('Thank you for using our application!');
     }
 
     /**
@@ -92,7 +97,7 @@ class ImportNotification extends Notification
             'method' => null, // Method will be used
             'parameters' => null,
             'title' => 'Import Completed',
-            'message'=> $message,
+            'message' => $message,
             'action' => $this->action,
             'organization' => $user->active_organization_id,
             'uuid' => $user->uuid,

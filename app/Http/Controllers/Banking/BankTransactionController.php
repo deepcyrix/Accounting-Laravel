@@ -33,16 +33,16 @@ class BankTransactionController extends Controller
             $bankAcct = BankAccount::organizationWide()->active()->latest()->first();
         }
 
-        if (!$bankAcct) {
+        if (! $bankAcct) {
             return redirect()
-                ->route(userside() . '.bank-accounts.index')
+                ->route(userside().'.bank-accounts.index')
                 ->withInfo('Please create Bank Account first..');
         }
 
         $breadcrumbs = [
-            ['link' => '/', 'name'=>'Home'],
+            ['link' => '/', 'name' => 'Home'],
             ['name' => $organization->name],
-            ['link' => route(userside() . '.bank-accounts.index'), 'name' => 'Banks Accounts'],
+            ['link' => route(userside().'.bank-accounts.index'), 'name' => 'Banks Accounts'],
             ['name' => $bankAcct?->bank_filter],
         ];
 
@@ -70,7 +70,7 @@ class BankTransactionController extends Controller
                 'balances',
                 'creator',
                 'accountType',
-                'bank'
+                'bank',
             ])
             ->active()
             ->get();
@@ -141,7 +141,7 @@ class BankTransactionController extends Controller
             }
             //case: transaction type is withdrawal
             if ($request->txntype == 'withdrawal') {
-                if (!$runningEntry) {
+                if (! $runningEntry) {
                     $latestEntry = BankBalance::accountWide($bankAcctId)
                         ->latestDateWide($request->date) //get runing entry by date
                         ->latest()->first();
@@ -160,7 +160,7 @@ class BankTransactionController extends Controller
                 }
             }
             //case: create first running entry when there is none
-            if (!$runningEntry) {
+            if (! $runningEntry) {
                 BankBalance::create([
                     'organization_id' => $organization->id,
                     'bank_account_id' => $bankAcctId,
@@ -210,8 +210,8 @@ class BankTransactionController extends Controller
                 if ($btsd && sftpFileExists($btsd->attachment)) {
                     deleteSftpFile($btsd->attachment);
                 }
-                $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
-                $filename = $organization->code . '/bank-sources/ff/' . $basicName;
+                $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
+                $filename = $organization->code.'/bank-sources/ff/'.$basicName;
                 $path = $filename;
                 storeSftpFile($path, $file);
 
@@ -236,7 +236,7 @@ class BankTransactionController extends Controller
         }
 
         return redirect()->back()
-            ->withSuccess('Successfully Created Bank Transaction and updated bank balance for ' . date('F j, Y', strtotime($request->date)));
+            ->withSuccess('Successfully Created Bank Transaction and updated bank balance for '.date('F j, Y', strtotime($request->date)));
     }
 
     public function edit($cipher)
@@ -272,8 +272,8 @@ class BankTransactionController extends Controller
                 if ($btsd && sftpFileExists($btsd->attachment)) {
                     deleteSftpFile($btsd->attachment);
                 }
-                $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
-                $filename = $organization->code . '/bank-sources/ff/' . $basicName;
+                $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
+                $filename = $organization->code.'/bank-sources/ff/'.$basicName;
                 $path = $filename;
                 storeSftpFile($path, $file);
 
@@ -317,7 +317,7 @@ class BankTransactionController extends Controller
             ->whereStatus('confirmed')->latest()->first();
         if ($confirmedEntry) {
             return redirect()
-                ->route(userside() . '.bank-transactions.index')
+                ->route(userside().'.bank-transactions.index')
                 ->withWarning('Cannot Delete Transaction when confirmed');
         }
         $bt->delete();
@@ -340,7 +340,7 @@ class BankTransactionController extends Controller
                 ->whereStatus('confirmed')->latest()->first();
             if ($confirmedEntry) {
                 return redirect()
-                    ->route(userside() . '.bank-transactions.index')
+                    ->route(userside().'.bank-transactions.index')
                     ->withWarning('Cannot Delete Transaction when confirmed');
             }
             $bt->delete();
@@ -360,7 +360,7 @@ class BankTransactionController extends Controller
             ->select(['bank_account_id', 'code', 'balance', 'date', 'level'])->get();
 
         return response()->json([
-            'transactions'=>$transactions,
+            'transactions' => $transactions,
             'currency' => $transactions[0]->bankAccount?->currency->symbol,
         ]);
     }
@@ -393,8 +393,8 @@ class BankTransactionController extends Controller
 
                 if (request()->hasFile('entity_upload_file')) {
                     $file = request()->file('entity_upload_file');
-                    $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
-                    $filename = $bt->organization->code . '/bank-statements/sf/' . $basicName;
+                    $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
+                    $filename = $bt->organization->code.'/bank-statements/sf/'.$basicName;
                     $path = $filename;
                     storeSftpFile($path, $file);
 
@@ -409,7 +409,7 @@ class BankTransactionController extends Controller
                 }
                 DB::commit();
 
-                return response()->json(['status'=>'success']);
+                return response()->json(['status' => 'success']);
             }
         } catch (\Exception $e) {
             DB::rollback();
@@ -454,8 +454,8 @@ class BankTransactionController extends Controller
                 $bs->save();
                 if (request()->hasFile('entity_upload_file')) {
                     $file = request()->file('entity_upload_file');
-                    $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
-                    $filename = $rows->first()->organization->code . '/bank-statements/sf/' . $basicName;
+                    $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
+                    $filename = $rows->first()->organization->code.'/bank-statements/sf/'.$basicName;
                     $path = $filename;
                     storeSftpFile($path, $file);
                     $media = new MediaFile([
@@ -470,7 +470,7 @@ class BankTransactionController extends Controller
             }
             DB::commit();
 
-            return response()->json(['status'=>'success']);
+            return response()->json(['status' => 'success']);
         } catch (\Exception $e) {
             DB::rollback();
 
@@ -499,7 +499,7 @@ class BankTransactionController extends Controller
         }
         $grouped = collect($list);
 
-        return response()->json(['grouped'=>$grouped]);
+        return response()->json(['grouped' => $grouped]);
     }
 
     public function fetchBankStatement(Request $request)
@@ -527,7 +527,7 @@ class BankTransactionController extends Controller
         }
         $grouped = collect($list);
 
-        return response()->json(['grouped'=>$grouped]);
+        return response()->json(['grouped' => $grouped]);
     }
 
     public function bankStatementDestroy($id)

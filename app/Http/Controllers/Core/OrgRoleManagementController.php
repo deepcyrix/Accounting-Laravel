@@ -18,7 +18,7 @@ class OrgRoleManagementController extends Controller
         $this->authorize('view roles');
 
         $breadcrumbs = [
-            ['link' => '/', 'name'=>'Home'],
+            ['link' => '/', 'name' => 'Home'],
             ['name' => 'Organization Roles Management'],
         ];
 
@@ -34,12 +34,12 @@ class OrgRoleManagementController extends Controller
 
         // roles-organizations mapping
         foreach ($roles as $role) {
-            if (!$role->active_organization_id) {
+            if (! $role->active_organization_id) {
                 $roleOrganizations[$role->id] = [
                     'id' => [$role->id, 0],
                     'name' => $role->name,
                     'organization_id' => 0,
-                    'organization_name' => "DeepEnd",
+                    'organization_name' => 'DeepEnd',
                 ];
             } else {
                 $organization = $organizations->firstWhere('id', $role->active_organization_id);

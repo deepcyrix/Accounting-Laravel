@@ -12,7 +12,9 @@ class Module extends Model
     use Searchable;
 
     protected $connection = 'mysql';
+
     protected $fillable = ['name', 'type'];
+
     protected $searchableFields = ['*'];
 
     public function verbs()

@@ -28,7 +28,7 @@ class InvitationController extends Controller
     {
         $this->authorize('view-any', Invitation::class);
         $breadcrumbs = [
-            ['link' => '/', 'name'=>'Home'],
+            ['link' => '/', 'name' => 'Home'],
             ['name' => 'User Invitations'],
         ];
 
@@ -79,7 +79,7 @@ class InvitationController extends Controller
             return redirect()->route('deep.organizations.users', encrypt($organization->code))->withSuccess('User has been invited to organization!');
         } else {
             return redirect()->route('deep.users.index')
-            ->withSuccess('New user has been invited!');
+                ->withSuccess('New user has been invited!');
         }
     }
 
@@ -107,7 +107,7 @@ class InvitationController extends Controller
         }
 
         return redirect()->route('deep.invitations.index')
-                ->with('success', 'Resent all invitations!');
+            ->with('success', 'Resent all invitations!');
     }
 
     public function bulkResend(Request $request)
@@ -130,7 +130,7 @@ class InvitationController extends Controller
 
     public function accept($token)
     {
-        if (!$invitation = Invitation::where('token', $token)->first()) {
+        if (! $invitation = Invitation::where('token', $token)->first()) {
             abort(404);
         }
 
@@ -202,7 +202,7 @@ class InvitationController extends Controller
                 DB::rollback();
 
                 return redirect()->route('login')
-                    ->withDanger($e . 'Something went wrong. Please try again.');
+                    ->withDanger($e.'Something went wrong. Please try again.');
             }
         }
     }

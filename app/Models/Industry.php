@@ -12,7 +12,9 @@ class Industry extends Model
     use Searchable;
 
     protected $connection = 'mysql2';
+
     protected $fillable = ['name', 'parent_id'];
+
     protected $searchableFields = ['name', 'parent.name'];
 
     public function organizations()

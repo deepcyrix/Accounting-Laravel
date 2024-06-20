@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Factories\Factory;
 class LiquidationFactory extends Factory
 {
     protected $model = Liquidation::class;
+
     /**
      * Define the model's default state.
      *
@@ -20,12 +21,13 @@ class LiquidationFactory extends Factory
     public function definition(): array
     {
         [$word, $definition] = $this->faker->dictionary();
+
         return [
             'organization_id' => 1,
             // 'cash_advance_id' => CashAdvance::select('id','organization_id')->where('organization_id',1)->get()->random()->first()->id,
             'budget_item' => $word,
             'budget_amt' => mt_rand(0, 50) * $this->faker->randomElement([5, 10]),
-            'purpose' => $definition
+            'purpose' => $definition,
         ];
     }
 }

@@ -20,7 +20,7 @@ test('displays index view with service invoices', function () {
     $user = $this->signInClient();
     $invoices = Invoice::factory()
         ->count(5)
-        ->create(['collection_status'=> 'unpaid', 'category' => 'service', 'creator_id'=>$user->id]);
+        ->create(['collection_status' => 'unpaid', 'category' => 'service', 'creator_id' => $user->id]);
 
     $response = $this->get(route('portal.service-invoices.index'));
 
@@ -58,7 +58,7 @@ test('stores the service invoice draft', function () {
         ->make([
             'category' => 'service',
             // 'type' => 'ExVAT',
-            'invStatus'=> 'draft',
+            'invStatus' => 'draft',
             'invLines' => json_encode($invLines),
             'vat' => $vat,
             'totalDue' => $amount,
@@ -72,7 +72,7 @@ test('stores the service invoice draft', function () {
     $inv = Invoice::latest('id')->first();
 
     //assert that it gets the latest data first
-    $this->assertDatabaseHas('invoices', ['code'=> $inv->code]);
+    $this->assertDatabaseHas('invoices', ['code' => $inv->code]);
 });
 
 test('updates the service invoice draft', function () {
@@ -109,7 +109,7 @@ test('updates the service invoice draft', function () {
         'customer_id' => $this->faker->numberBetween(1, 5),
         'category' => 'service',
         // 'type' => 'ExVAT',
-        'invStatus'=> 'draft',
+        'invStatus' => 'draft',
         'invLines' => json_encode($invLines),
         'vat' => $vat,
         'totalDue' => $amount,
@@ -122,7 +122,7 @@ test('updates the service invoice draft', function () {
 
     $data['id'] = $inv->id;
 
-    $this->assertDatabaseHas('invoices', ['id'=>$data['id']]);
+    $this->assertDatabaseHas('invoices', ['id' => $data['id']]);
 
     $response->assertRedirect(route('portal.service-invoices.index'));
 });
@@ -148,7 +148,7 @@ test('stores the service invoice submit', function () {
         ->make([
             'category' => 'service',
             // 'type' => 'IncVAT',
-            'invStatus'=> 'sent',
+            'invStatus' => 'sent',
             'invLines' => json_encode($invLines),
             'vat' => $vat,
             'totalDue' => $amount,
@@ -161,7 +161,7 @@ test('stores the service invoice submit', function () {
     $inv = Invoice::latest('id')->first();
 
     //assert that it gets the latest data first
-    $this->assertDatabaseHas('invoices', ['code'=> $inv->code]);
+    $this->assertDatabaseHas('invoices', ['code' => $inv->code]);
 });
 
 test('updates the service invoice submit', function () {
@@ -192,7 +192,7 @@ test('updates the service invoice submit', function () {
         'customer_id' => $this->faker->numberBetween(1, 5),
         'category' => 'service',
         // 'type' => 'IncVAT',
-        'invStatus'=> 'sent',
+        'invStatus' => 'sent',
         'invLines' => json_encode($invLines),
         'vat' => $vat,
         'subtotal' => $amount,
@@ -204,7 +204,7 @@ test('updates the service invoice submit', function () {
 
     $data['id'] = $inv->id;
 
-    $this->assertDatabaseHas('invoices', ['id'=>$data['id']]);
+    $this->assertDatabaseHas('invoices', ['id' => $data['id']]);
 
     $response->assertRedirect(route('portal.service-invoices.index'));
 });
@@ -219,7 +219,7 @@ test('soft deletes the service invoice', function () {
     $response->assertRedirect(route('portal.service-invoices.index'));
 
     //This is for soft delete
-    $this->assertSoftDeleted('invoices', ['id'=>$order->id]);
+    $this->assertSoftDeleted('invoices', ['id' => $order->id]);
 });
 
 test('restore the service invoice', function () {
@@ -232,7 +232,7 @@ test('restore the service invoice', function () {
     $response->assertRedirect(route('portal.service-invoices.index'));
 
     //This is for soft delete
-    $this->assertSoftDeleted('invoices', ['id'=>$order->id]);
+    $this->assertSoftDeleted('invoices', ['id' => $order->id]);
 
     //Check if it can view the archives first
     $response = $this->get(route('portal.service-invoices.archives'));
@@ -245,20 +245,20 @@ test('restore the service invoice', function () {
     $response->assertRedirect(route('portal.service-invoices.archives'));
 
     //This is for normal delete
-    $this->assertDatabaseHas('invoices', ['id'=>$order->id, 'deleted_at'=>null]);
+    $this->assertDatabaseHas('invoices', ['id' => $order->id, 'deleted_at' => null]);
 });
 
 test('force deletes the service invoice', function () {
     $user = $this->signInClient();
     $order = Invoice::factory()
-    ->create(['category' => 'service', 'creator_id' => $user->id]);
+        ->create(['category' => 'service', 'creator_id' => $user->id]);
 
     $response = $this->delete(route('portal.service-invoices.destroy', $order));
 
     $response->assertRedirect(route('portal.service-invoices.index'));
 
     //This is for soft delete
-    $this->assertSoftDeleted('invoices', ['id'=>$order->id]);
+    $this->assertSoftDeleted('invoices', ['id' => $order->id]);
 
     //Check if it can view the archives first
     $response = $this->get(route('portal.service-invoices.archives'));
@@ -292,6 +292,6 @@ test('upload main file on service invoices', function () {
     ];
 
     $response = $this->post(route('portal.service-invoices.upload', encrypt($order->code)), $data);
-    expect(storage_path('app/invoices/' . $order->organization->code . '/' . $order->attachments()->first()->name))->toBeFile();
+    expect(storage_path('app/invoices/'.$order->organization->code.'/'.$order->attachments()->first()->name))->toBeFile();
     //$response->assertRedirect(route('portal.service-orders.show',encrypt($order->code)));
 });

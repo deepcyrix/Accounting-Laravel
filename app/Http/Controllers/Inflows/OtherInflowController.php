@@ -26,8 +26,11 @@ use Illuminate\Support\Str;
 class OtherInflowController extends Controller
 {
     private $moduleClass = OtherInflow::class;
+
     private $kbModulePlural = 'other-inflows'; //kebab-case
+
     private $ucModulePlural; //upper-case words plural form
+
     private $ucModuleSingle; //upper-case words singular form
 
     public function __construct()
@@ -71,7 +74,7 @@ class OtherInflowController extends Controller
             ->with([
                 'moneyable.currency',
                 'project',
-                'creator'
+                'creator',
             ])
             ->search($search)
             ->sortable()
@@ -125,7 +128,7 @@ class OtherInflowController extends Controller
             'yearly' => 'create-yearly',
         ];
 
-        if (!array_key_exists($type, $frequencies)) {
+        if (! array_key_exists($type, $frequencies)) {
             abort(404); // or handle invalid types as needed
         }
         $frequency = ucfirst($type);
@@ -134,12 +137,12 @@ class OtherInflowController extends Controller
         $breadcrumbs = [
             ['link' => '/', 'name' => 'Home'],
             ['name' => 'Documents'],
-            ['link'=> route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
-            ['name'=> "Create $frequency $this->ucModulePlural Entry for $organization->name"],
+            ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
+            ['name' => "Create $frequency $this->ucModulePlural Entry for $organization->name"],
         ];
         $signatories = DefaultSignatory::organizationWide()
-                ->typeWide($this->kbModulePlural)
-                ->get()->sortBy('level');
+            ->typeWide($this->kbModulePlural)
+            ->get()->sortBy('level');
         $projects = Project::organizationWide()->get();
 
         $viewPath = $frequencies[$type];
@@ -194,7 +197,7 @@ class OtherInflowController extends Controller
     {
         $this->authorize('create', $this->moduleClass);
         $isValidJson = Str::isJson($request->brk_lines);
-        if (!$isValidJson) {
+        if (! $isValidJson) {
             return redirect()->back()
                 ->withDanger("$this->ucModuleSingle items contain invalid format.");
         }
@@ -204,18 +207,18 @@ class OtherInflowController extends Controller
             // Check if expected_date is within range_date if provided
             $startDate = null;
             $endDate = null;
-            if (!empty($request->range_date)) {
+            if (! empty($request->range_date)) {
                 $rangeParts = getRangePeriod($request->range_date);
                 $startDate = Carbon::parse($rangeParts[0]);
                 $endDate = Carbon::parse($rangeParts[1]);
 
                 $expectedDate = $startDate;
-                if (!empty($request->expected_date)) {
+                if (! empty($request->expected_date)) {
                     $expectedDate = Carbon::parse($request->expected_date);
                 }
             }
 
-            switch($request->frequency) {
+            switch ($request->frequency) {
                 case 'onetime':
                     $this->storeInflows($request, $request->expected_date);
                     break;
@@ -282,7 +285,7 @@ class OtherInflowController extends Controller
 
             return redirect()
                 ->route($this->getReturnPath('index'))
-                ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
+                ->withDanger('Something went wrong. Please try again.'.$e->getMessage());
         }
     }
 
@@ -301,10 +304,10 @@ class OtherInflowController extends Controller
 
         if ($ot && $ot->organization_id == auser()->active_organization_id) {
             $breadcrumbs = [
-                ['link'=> '/', 'name' => 'Home'],
-                ['name'=> 'Documents'],
-                ['link'=> route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
-                ['name'=> "$this->ucModuleSingle Entry details"],
+                ['link' => '/', 'name' => 'Home'],
+                ['name' => 'Documents'],
+                ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
+                ['name' => "$this->ucModuleSingle Entry details"],
             ];
             if ($ot->signatories->count() > 0) {
                 $signatories = $ot->signatories->sortBy('level');
@@ -346,7 +349,7 @@ class OtherInflowController extends Controller
             'yearly' => 'edit-yearly',
         ];
 
-        if (!array_key_exists($type, $frequencies)) {
+        if (! array_key_exists($type, $frequencies)) {
             abort(404); // or handle invalid types as needed
         }
         $frequency = ucfirst($type);
@@ -359,8 +362,8 @@ class OtherInflowController extends Controller
         $breadcrumbs = [
             ['link' => '/', 'name' => 'Home'],
             ['name' => 'Documents'],
-            ['link'=> route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
-            ['name'=> "Edit $this->ucModuleSingle Entry for $organization->name #$ot->code"],
+            ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
+            ['name' => "Edit $this->ucModuleSingle Entry for $organization->name #$ot->code"],
         ];
 
         $viewPath = $frequencies[$type];
@@ -384,7 +387,7 @@ class OtherInflowController extends Controller
     public function update(OtherInflowUpdateRequest $request, $cipher)
     {
         $isValidJson = Str::isJson($request->brk_lines);
-        if (!$isValidJson) {
+        if (! $isValidJson) {
             return redirect()->back()
                 ->withDanger("$this->ucModuleSingle items contain invalid format.");
         }
@@ -455,7 +458,7 @@ class OtherInflowController extends Controller
 
             return redirect()
                 ->route($this->getReturnPath('index'))
-                ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
+                ->withDanger('Something went wrong. Please try again.'.$e->getMessage());
         }
     }
 
@@ -488,8 +491,8 @@ class OtherInflowController extends Controller
             $uuid = Str::uuid();
             if (request()->hasFile('entity_upload_file')) {
                 $file = request()->file('entity_upload_file');
-                $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
-                $filename = $ot->organization->code . "/other-inflows/$ot->code/ff/" . $basicName;
+                $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
+                $filename = $ot->organization->code."/other-inflows/$ot->code/ff/".$basicName;
                 $path = $filename;
                 storeSftpFile($path, $file);
 
@@ -571,7 +574,7 @@ class OtherInflowController extends Controller
         $breadcrumbs = [
             ['link' => '/', 'name' => 'Home'],
             ['name' => 'Documents'],
-            ['link'=> route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
+            ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
             ['name' => "$this->ucModuleSingle Archives for $organization->name"],
         ];
         $search = $request->get('search', '');
@@ -604,7 +607,7 @@ class OtherInflowController extends Controller
 
         return redirect()
             ->route($this->getReturnPath('archives'))
-                ->withSuccess("$this->ucModuleSingle entry deleted!");
+            ->withSuccess("$this->ucModuleSingle entry deleted!");
     }
 
     public function batchForceDelete(BulkActionsRequest $request)
@@ -664,7 +667,7 @@ class OtherInflowController extends Controller
             ->onQueue('export');
 
         return redirect()
-                ->route($this->getReturnPath('index'))
-                ->withInfo('Your Export has begun and will processed in background.');
+            ->route($this->getReturnPath('index'))
+            ->withInfo('Your Export has begun and will processed in background.');
     }
 }

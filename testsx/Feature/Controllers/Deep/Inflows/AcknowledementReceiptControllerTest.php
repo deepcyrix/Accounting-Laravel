@@ -40,20 +40,20 @@ test('stores the acknowledgement receipt', function () {
     $receipt = AcknowledgementReceipt::latest('id')->first();
 
     //assert that it gets the latest data first
-    $this->assertDatabaseHas('acknowledgement_receipts', ['received_from'=> $receipt->received_from]);
+    $this->assertDatabaseHas('acknowledgement_receipts', ['received_from' => $receipt->received_from]);
 });
 
 test('updates the acknowledgement receipt', function () {
     $receipt = AcknowledgementReceipt::factory()->create();
     $data = AcknowledgementReceipt::factory()
-    ->make()
-    ->toArray();
+        ->make()
+        ->toArray();
 
     $response = $this->put(route('deep.acknowledgement-receipts.update', encrypt($receipt->code)), $data);
 
     $data['id'] = $receipt->id;
 
-    $this->assertDatabaseHas('acknowledgement_receipts', ['id'=>$data['id']]);
+    $this->assertDatabaseHas('acknowledgement_receipts', ['id' => $data['id']]);
 
     //cannot assert url due to enequal vaultin or encryption code
     //$response->assertRedirect(route('deep.acknowledgement-receipts.show', encrypt($receipt->code)));
@@ -67,7 +67,7 @@ test('soft deletes the acknowledgement receipt', function () {
     $response->assertRedirect(route('deep.acknowledgement-receipts.index'));
 
     //This is for soft delete
-    $this->assertSoftDeleted('acknowledgement_receipts', ['id'=>$receipt->id]);
+    $this->assertSoftDeleted('acknowledgement_receipts', ['id' => $receipt->id]);
 });
 
 test('restore the acknowledgement receipt', function () {
@@ -78,7 +78,7 @@ test('restore the acknowledgement receipt', function () {
     $response->assertRedirect(route('deep.acknowledgement-receipts.index'));
 
     //This is for soft delete
-    $this->assertSoftDeleted('acknowledgement_receipts', ['id'=>$receipt->id]);
+    $this->assertSoftDeleted('acknowledgement_receipts', ['id' => $receipt->id]);
 
     //Check if it can view the archives first
     $response = $this->get(route('deep.acknowledgement-receipts.archives'));
@@ -91,7 +91,7 @@ test('restore the acknowledgement receipt', function () {
     $response->assertRedirect(route('deep.acknowledgement-receipts.archives'));
 
     //This is for normal delete
-    $this->assertDatabaseHas('acknowledgement_receipts', ['id'=>$receipt->id, 'deleted_at'=>null]);
+    $this->assertDatabaseHas('acknowledgement_receipts', ['id' => $receipt->id, 'deleted_at' => null]);
 });
 
 test('force deletes the acknowledgement receipt', function () {
@@ -102,7 +102,7 @@ test('force deletes the acknowledgement receipt', function () {
     $response->assertRedirect(route('deep.acknowledgement-receipts.index'));
 
     //This is for soft delete
-    $this->assertSoftDeleted('acknowledgement_receipts', ['id'=>$receipt->id]);
+    $this->assertSoftDeleted('acknowledgement_receipts', ['id' => $receipt->id]);
 
     //Check if it can view the archives first
     $response = $this->get(route('deep.acknowledgement-receipts.archives'));

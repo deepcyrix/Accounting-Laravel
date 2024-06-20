@@ -14,9 +14,9 @@ use Kyslik\ColumnSortable\Sortable;
 class FundTransaction extends Model
 {
     use HasFactory;
+    use OrganizationTrait;
     use Searchable;
     use Sortable;
-    use OrganizationTrait;
 
     protected $fillable = [
         'organization_id',
@@ -37,6 +37,7 @@ class FundTransaction extends Model
     ];
 
     protected $searchableFields = ['*'];
+
     protected $sortable = [
         'organization_id',
         'code',
@@ -54,7 +55,9 @@ class FundTransaction extends Model
         'reference',
         'created_at',
     ];
+
     protected $table = 'fund_transactions';
+
     protected $casts = [
         'date' => 'date',
     ];
@@ -115,16 +118,16 @@ class FundTransaction extends Model
         $beginning = FundBalance::accountWide($fundAccountId)->where('status', 'beginning')->first();
         // Get the previous transaction for the same fund account and date
         $previousTransaction = self::where('fund_account_id', $fundAccountId)
-        ->where(function ($query) use ($date, $level) {
-            $query->where('date', '<', $date)
-                ->orWhere(function ($subQuery) use ($date, $level) {
-                    $subQuery->where('date', $date)
-                        ->where('level', '<', $level);
-                });
-        })
-        ->orderBy('date', 'desc')
-        ->orderBy('level', 'desc')
-        ->first();
+            ->where(function ($query) use ($date, $level) {
+                $query->where('date', '<', $date)
+                    ->orWhere(function ($subQuery) use ($date, $level) {
+                        $subQuery->where('date', $date)
+                            ->where('level', '<', $level);
+                    });
+            })
+            ->orderBy('date', 'desc')
+            ->orderBy('level', 'desc')
+            ->first();
 
         // If there is a previous transaction, return its balance; otherwise, return 0
         if ($previousTransaction) {
@@ -200,8 +203,7 @@ class FundTransaction extends Model
         });
 
         static::creating(function ($model) {
-            $lastTransaction = self::
-                whereDate('date', $model->date)
+            $lastTransaction = self::whereDate('date', $model->date)
                 ->where('fund_account_id', $model->fund_account_id)
                 ->orderByDesc('level')
                 ->first();
@@ -213,13 +215,13 @@ class FundTransaction extends Model
             }
             $model->organization_id = auser()->active_organization_id ?? 1;
 
-            $baseCode = 'FXN' . $model->fundAccount->code;
+            $baseCode = 'FXN'.$model->fundAccount->code;
             $num = self::whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
-            $code = $baseCode . str_pad($num, 7, '0', STR_PAD_LEFT);
+            $code = $baseCode.str_pad($num, 7, '0', STR_PAD_LEFT);
 
             while (self::where('code', $code)->exists()) {
                 $num++;
-                $code = $baseCode . str_pad($num, 7, '0', STR_PAD_LEFT);
+                $code = $baseCode.str_pad($num, 7, '0', STR_PAD_LEFT);
             }
             $model->code = $code;
         });

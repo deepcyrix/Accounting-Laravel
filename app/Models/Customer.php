@@ -14,10 +14,10 @@ use Kyslik\ColumnSortable\Sortable;
 class Customer extends Model
 {
     use HasFactory;
+    use OrganizationTrait;
     use Searchable;
     use SoftDeletes;
     use Sortable;
-    use OrganizationTrait;
 
     protected $fillable = [
         'organization_id',
@@ -47,10 +47,13 @@ class Customer extends Model
     ];
 
     protected $connection = 'mysql';
+
     protected $searchableFields = ['*'];
+
     protected $casts = [
         'is_active' => 'boolean',
     ];
+
     protected $appends = ['entry', 'address_id', 'line', 'city', 'region', 'country', 'zip'];
 
     // Add the following method to override the connection
@@ -152,13 +155,13 @@ class Customer extends Model
 
         static::creating(function ($model) {
             $model->organization_id = auser() ? auser()->active_organization_id : 1;
-            $baseCode = 'CS' . date('ymd');
+            $baseCode = 'CS'.date('ymd');
             $num = self::withTrashed()->whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
-            $code = $baseCode . str_pad($num, 6, '0', STR_PAD_LEFT);
+            $code = $baseCode.str_pad($num, 6, '0', STR_PAD_LEFT);
 
             while (self::where('code', $code)->exists()) {
                 $num++;
-                $code = $baseCode . str_pad($num, 6, '0', STR_PAD_LEFT);
+                $code = $baseCode.str_pad($num, 6, '0', STR_PAD_LEFT);
             }
             $model->code = $code;
         });

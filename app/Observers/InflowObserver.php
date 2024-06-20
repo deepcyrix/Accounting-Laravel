@@ -11,7 +11,6 @@ class InflowObserver
     /**
      * Handle the model "created" event.
      *
-     * @param $model
      * @return void
      */
     public function created(Model $model)
@@ -23,7 +22,6 @@ class InflowObserver
     /**
      * Handle the model "deleted" event.
      *
-     * @param $model
      * @return void
      */
     public function deleted(Model $model)
@@ -34,7 +32,6 @@ class InflowObserver
     /**
      * Handle the model "restored" event.
      *
-     * @param $model
      * @return void
      */
     public function restored(Model $model)
@@ -46,7 +43,6 @@ class InflowObserver
      * Handle the model "uploaded" event.
      * This is a custom event set in model.
      *
-     * @param $model
      * @return void
      */
     public function uploaded(Model $model)
@@ -65,7 +61,6 @@ class InflowObserver
      * Handle the model "uploaded" event.
      * This is a custom event set in model.
      *
-     * @param $model
      * @return void
      */
     public function received(Model $model)
@@ -83,7 +78,6 @@ class InflowObserver
      * Handle the model "submitted" event.
      * This is a custom event set in model.
      *
-     * @param $model
      * @return void
      */
     public function submitted(Model $model)

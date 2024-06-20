@@ -13,10 +13,12 @@ use romanzipp\QueueMonitor\Traits\IsMonitored;
 
 class SendEmailUpdateConfirmation implements ShouldQueue
 {
-    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels,IsMonitored;
+    use Dispatchable, InteractsWithQueue, IsMonitored, Queueable,SerializesModels;
 
     protected $newEmail;
+
     protected $oldEmail;
+
     protected $name;
 
     /**

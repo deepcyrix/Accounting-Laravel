@@ -17,9 +17,7 @@ class PasswordUpdate extends Mailable
      *
      * @return void
      */
-    public function __construct(public $timestamp)
-    {
-    }
+    public function __construct(public $timestamp) {}
 
     /**
      * Get the message envelope.

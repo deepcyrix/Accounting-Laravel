@@ -14,7 +14,9 @@ class OrderItemBreakdown extends Model
     use SoftDeletes;
 
     protected $searchableFields = ['*'];
+
     protected $table = 'order_item_breakdowns';
+
     protected $fillable = ['sales_order_item_id', 'description', 'qty'];
 
     public function salesOrderItem()

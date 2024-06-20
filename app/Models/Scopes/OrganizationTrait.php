@@ -8,10 +8,6 @@ trait OrganizationTrait
 {
     /**
      * Scope a query to the specified organization.
-     *
-     * @param Builder $query
-     * @param int|null $orgId
-     * @return Builder
      */
     public function scopeOrganizationWide(Builder $query, ?int $orgId = null): Builder
     {
@@ -26,10 +22,6 @@ trait OrganizationTrait
 
     /**
      * Scope a query to the active organization.
-     *
-     * @param Builder $query
-     * @param int|null $orgId
-     * @return Builder
      */
     public function scopeActiveOrganizationWide(Builder $query, ?int $orgId = null): Builder
     {

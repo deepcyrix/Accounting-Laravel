@@ -40,7 +40,7 @@ class Device extends Model
     public function getDeviceInfoAttribute()
     {
         $ad = new AgentDetector($this->name);
-        $name = $ad->deviceBrand() . '(' . $this->ip_address . ')' . $ad->deviceModel() . ' ' . $ad->platform() . ' ' . $ad->platformVersion() . ' ' . $ad->browser() . ' ' . $ad->browserVersion();
+        $name = $ad->deviceBrand().'('.$this->ip_address.')'.$ad->deviceModel().' '.$ad->platform().' '.$ad->platformVersion().' '.$ad->browser().' '.$ad->browserVersion();
 
         return $name;
     }

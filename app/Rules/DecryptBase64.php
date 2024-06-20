@@ -9,7 +9,9 @@ use Illuminate\Support\Facades\DB;
 class DecryptBase64 implements Rule
 {
     protected $table;
+
     protected $column;
+
     protected $customMessage;
 
     /**
@@ -36,7 +38,7 @@ class DecryptBase64 implements Rule
         // Decrypt the value
         try {
             $decryptedValue = deobfuscate($value);
-        } catch(Exception $e) {
+        } catch (Exception $e) {
             return false;
         }
 
@@ -51,6 +53,6 @@ class DecryptBase64 implements Rule
      */
     public function message()
     {
-        return $this->customMessage ?? 'The selected ' . $this->column . ' is invalid.';
+        return $this->customMessage ?? 'The selected '.$this->column.' is invalid.';
     }
 }

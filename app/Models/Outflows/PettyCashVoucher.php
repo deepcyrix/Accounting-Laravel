@@ -20,11 +20,11 @@ use stdClass;
 class PettyCashVoucher extends Model
 {
     use HasFactory;
+    use OrganizationTrait;
     use Searchable;
     use SoftDeletes;
     use Sortable;
     use StatusSortable;
-    use OrganizationTrait;
 
     protected $fillable = [
         'code',
@@ -78,18 +78,18 @@ class PettyCashVoucher extends Model
 
     public function getVoucherEntryAttribute()
     {
-        return $this->code . '<' . $this->payee?->entry . '>: ' . monefy($this->total_amt);
+        return $this->code.'<'.$this->payee?->entry.'>: '.monefy($this->total_amt);
     }
 
     public function getVoucherDetailAttribute()
     {
-        return '<' . $this->payee?->entry . '>: ' . monefy($this->total_amt);
+        return '<'.$this->payee?->entry.'>: '.monefy($this->total_amt);
     }
 
     public function currentStatus()
     {
         $value = null;
-        switch($this->status) {
+        switch ($this->status) {
             case 'draft':
                 $value = 'Draft';
                 break;
@@ -190,13 +190,13 @@ class PettyCashVoucher extends Model
         });
 
         static::creating(function ($model) {
-            $baseCode = 'PCV' . date('ymd');
+            $baseCode = 'PCV'.date('ymd');
             $num = self::withTrashed()->whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
-            $code = $baseCode . str_pad($num, 6, '0', STR_PAD_LEFT);
+            $code = $baseCode.str_pad($num, 6, '0', STR_PAD_LEFT);
 
             while (self::where('code', $code)->exists()) {
                 $num++;
-                $code = $baseCode . str_pad($num, 6, '0', STR_PAD_LEFT);
+                $code = $baseCode.str_pad($num, 6, '0', STR_PAD_LEFT);
             }
             $model->code = $code;
         });

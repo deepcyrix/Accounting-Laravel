@@ -28,10 +28,10 @@ class BankAccountController extends Controller
 
         $organization = auser()->organization;
         $breadcrumbs = [
-            ['link' => '/', 'name'=>'Home'],
+            ['link' => '/', 'name' => 'Home'],
             ['name' => 'Company'],
             ['name' => $organization->name],
-            ['name'=> 'Bank Accounts'],
+            ['name' => 'Bank Accounts'],
         ];
 
         $listedStatus = listStatuses('bank-accounts', null);
@@ -49,7 +49,7 @@ class BankAccountController extends Controller
                 'creator',
                 'currency',
                 'balances',
-                'accountType'
+                'accountType',
             ])
             ->search($search)
             ->sortable()
@@ -103,7 +103,7 @@ class BankAccountController extends Controller
         $users = filterUsersByPermission(['list bank-accounts']);
         Notification::send($users, new ModuleCreateNotification($ba));
 
-        return redirect()->route(userside() . '.bank-transactions.index')
+        return redirect()->route(userside().'.bank-transactions.index')
             ->withSuccess('Successfully Created Bank Account');
     }
 
@@ -132,7 +132,7 @@ class BankAccountController extends Controller
             $bb->save();
         }
 
-        return redirect()->route(userside() . '.bank-accounts.index')
+        return redirect()->route(userside().'.bank-accounts.index')
             ->withSuccess('Successfully Updated Bank Account');
     }
 
@@ -142,7 +142,7 @@ class BankAccountController extends Controller
 
         BankAccount::findOrFail($id)->delete();
 
-        return redirect()->route(userside() . '.bank-accounts.index')
+        return redirect()->route(userside().'.bank-accounts.index')
             ->withSuccess('Successfully Deleted Bank Account');
     }
 
@@ -165,7 +165,7 @@ class BankAccountController extends Controller
         ]);
 
         $requestDate = $request->beb_date;
-        if (!ymdDateFormat($requestDate)) {
+        if (! ymdDateFormat($requestDate)) {
             $requestDate = Carbon::createFromFormat('d-M-y', $requestDate)->format('Y-m-d');
         }
         $bankAccountId = $request->bank_account_id;
@@ -174,9 +174,9 @@ class BankAccountController extends Controller
         $balanceEntry = BankBalance::accountWide($bankAccountId)
             ->dateWide($requestDate)->whereStatus('running')->first();
         $latestTransaction = BankTransaction::where('code', $request->trans_code)->first();
-        if (!$latestTransaction) {
+        if (! $latestTransaction) {
             $latestTransaction = BankTransaction::accountWide($bankAccountId)
-            ->dateWide($requestDate)->latest()->first();
+                ->dateWide($requestDate)->latest()->first();
         }
 
         if ($balanceEntry) {
@@ -196,7 +196,7 @@ class BankAccountController extends Controller
 
         return response()->json([
             'type' => 'success',
-            'msg' => 'Bank Ending Balance for ' . $dateFormatted . ' has been confirmed with amount, ' . $bankAccount->currency->symbol . $balanceEntry->balance,
+            'msg' => 'Bank Ending Balance for '.$dateFormatted.' has been confirmed with amount, '.$bankAccount->currency->symbol.$balanceEntry->balance,
         ]);
     }
 
@@ -223,7 +223,7 @@ class BankAccountController extends Controller
 
         return response()->json([
             'type' => 'success',
-            'msg' => 'Bank Ending Balance for ' . $dateFormatted . ' with amount, ' . $bankAccount->currency->symbol . $balanceEntry->balance . ' has been unconfirmed.',
+            'msg' => 'Bank Ending Balance for '.$dateFormatted.' with amount, '.$bankAccount->currency->symbol.$balanceEntry->balance.' has been unconfirmed.',
         ]);
     }
 
@@ -271,7 +271,7 @@ class BankAccountController extends Controller
         $bulkids = explode(',', $request->bulkids);
         BankAccount::whereIn('id', $bulkids)->delete();
 
-        return redirect()->route(userside() . '.bank-accounts.index')
+        return redirect()->route(userside().'.bank-accounts.index')
             ->withSuccess('Selected entries have been deleted!');
     }
 
@@ -294,10 +294,10 @@ class BankAccountController extends Controller
             $bb->save();
 
             return redirect()->back()
-            ->withSuccess('Beginning balance for ' . $bb->bankAccount->bank_filter . ' has been updated!');
+                ->withSuccess('Beginning balance for '.$bb->bankAccount->bank_filter.' has been updated!');
         } else {
             return redirect()->back()
-            ->withDanger('Something went wrong!');
+                ->withDanger('Something went wrong!');
         }
     }
 
@@ -321,10 +321,10 @@ class BankAccountController extends Controller
             $bb->save();
 
             return redirect()->back()
-            ->withSuccess('Current balance for ' . $bb->bankAccount->bank_filter . ' has been updated!');
+                ->withSuccess('Current balance for '.$bb->bankAccount->bank_filter.' has been updated!');
         } else {
             return redirect()->back()
-            ->withDanger('Something went wrong!, No Balance is found..');
+                ->withDanger('Something went wrong!, No Balance is found..');
         }
     }
 
@@ -335,9 +335,9 @@ class BankAccountController extends Controller
         $ba->status = 'active';
         $ba->save();
 
-        $msg = 'Bank account ' . $ba->bank_filter . ' has been reactivated.';
+        $msg = 'Bank account '.$ba->bank_filter.' has been reactivated.';
 
-        return redirect()->route(userside() . '.bank-accounts.index')
+        return redirect()->route(userside().'.bank-accounts.index')
             ->withSuccess($msg);
     }
 
@@ -348,9 +348,9 @@ class BankAccountController extends Controller
         $ba->status = 'inactive';
         $ba->save();
 
-        $msg = 'Bank account ' . $ba->bank_filter . ' has been set to inactive.';
+        $msg = 'Bank account '.$ba->bank_filter.' has been set to inactive.';
 
-        return redirect()->route(userside() . '.bank-accounts.index')
+        return redirect()->route(userside().'.bank-accounts.index')
             ->withSuccess($msg);
     }
 
@@ -361,9 +361,9 @@ class BankAccountController extends Controller
         $ba->status = 'closed';
         $ba->save();
 
-        $msg = 'Bank account ' . $ba->bank_filter . ' has been set to closed.';
+        $msg = 'Bank account '.$ba->bank_filter.' has been set to closed.';
 
-        return redirect()->route(userside() . '.bank-accounts.index')
+        return redirect()->route(userside().'.bank-accounts.index')
             ->withSuccess($msg);
     }
 
@@ -377,7 +377,7 @@ class BankAccountController extends Controller
             ->onQueue('export');
 
         return redirect()
-                ->route(userside() . '.bank-accounts.index')
-                ->withInfo('Your Export has begun and will processed in background.');
+            ->route(userside().'.bank-accounts.index')
+            ->withInfo('Your Export has begun and will processed in background.');
     }
 }

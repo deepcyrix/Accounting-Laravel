@@ -14,6 +14,7 @@ class Platform extends Model
     use SoftDeletes;
 
     protected $connection = 'mysql2';
+
     protected $fillable = ['uuid', 'alias', 'name', 'description', 'url', 'logo'];
 
     protected $searchableFields = ['*'];

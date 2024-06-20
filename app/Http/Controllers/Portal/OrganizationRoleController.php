@@ -2,13 +2,10 @@
 
 namespace App\Http\Controllers\Portal;
 
-use App\Models\Module;
-use App\Models\Role;
-use App\Models\Verb;
-use App\Models\User;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\BulkActionsRequest;
 use App\Http\Requests\OrganizationRoleRequest;
+use App\Models\Role;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -85,7 +82,7 @@ class OrganizationRoleController extends Controller
             ['name' => 'Organization'],
             ['name' => $organization->name],
             ['link' => route('portal.organization.roles.index'), 'name' => 'Roles'],
-            ['name' => 'Edit Role']
+            ['name' => 'Edit Role'],
         ];
 
         $modules = getDocModules();

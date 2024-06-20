@@ -26,11 +26,17 @@ use Illuminate\Support\Str;
 class BaseCashAdvanceController extends Controller
 {
     protected $moduleClass;
+
     protected $subModuleClass;
+
     protected $moduleRequestClass;
+
     protected $quickRequestClass;
+
     protected $kbModulePlural;
+
     protected $ucModulePlural;
+
     protected $ucModuleSingle;
 
     protected function setModuleName($kbModulePlural)
@@ -48,11 +54,11 @@ class BaseCashAdvanceController extends Controller
         $classPrefix = 'App\Models\Outflows\\';
         $requestClassPrefix = 'App\Http\Requests\Advances\\';
         $this->kbModulePlural = $kbModulePlural;
-        $this->moduleClass = $classPrefix . kebabToPascal($this->kbModulePlural);
+        $this->moduleClass = $classPrefix.kebabToPascal($this->kbModulePlural);
         $this->subModuleClass = $subModuleMap[$this->kbModulePlural];
         $this->quickRequestClass = $quickModuleMap[$this->kbModulePlural];
-        $this->moduleRequestClass = $requestClassPrefix .
-            kebabToPascal($this->kbModulePlural) . 'StoreRequest';
+        $this->moduleRequestClass = $requestClassPrefix.
+            kebabToPascal($this->kbModulePlural).'StoreRequest';
         $this->ucModulePlural = ucwords(kebabToWords($this->kbModulePlural));
         $this->ucModuleSingle = singularize($this->ucModulePlural);
     }
@@ -72,7 +78,7 @@ class BaseCashAdvanceController extends Controller
 
     private function getCashAdvanceField()
     {
-        return kebabToSnake($this->kbModulePlural) . '_id';
+        return kebabToSnake($this->kbModulePlural).'_id';
     }
 
     public function index(Request $request)
@@ -155,7 +161,7 @@ class BaseCashAdvanceController extends Controller
         }
 
         $signatories = DefaultSignatory::organizationWide()
-                ->typeWide($this->kbModulePlural)->get()->sortBy('level');
+            ->typeWide($this->kbModulePlural)->get()->sortBy('level');
 
         return view(
             $this->getReturnPath('quick-create', 1),
@@ -208,7 +214,7 @@ class BaseCashAdvanceController extends Controller
 
             return redirect()
                 ->route($this->getReturnPath('index'))
-                ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
+                ->withDanger('Something went wrong. Please try again.'.$e->getMessage());
         }
     }
 
@@ -265,7 +271,7 @@ class BaseCashAdvanceController extends Controller
             DB::rollback();
 
             return redirect()->route($this->getReturnPath('index'))
-                ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
+                ->withDanger('Something went wrong. Please try again.'.$e->getMessage());
         }
     }
 
@@ -281,7 +287,7 @@ class BaseCashAdvanceController extends Controller
                 ['link' => '/', 'name' => 'Home'],
                 ['name' => 'Documents'],
                 ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
-                ['name' =>   "$this->ucModuleSingle Entry details"],
+                ['name' => "$this->ucModuleSingle Entry details"],
             ];
 
             $steps = [
@@ -418,7 +424,7 @@ class BaseCashAdvanceController extends Controller
 
             return redirect()
                 ->route($this->getReturnPath('index'))
-                ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
+                ->withDanger('Something went wrong. Please try again.'.$e->getMessage());
         }
     }
 
@@ -477,8 +483,8 @@ class BaseCashAdvanceController extends Controller
                         deleteSftpFile($caff->attachment);
                     }
                     $file = request()->file('entity_upload_file');
-                    $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
-                    $filename = $advanceEntry->organization->code . "/$this->kbModulePlural/$advanceEntry->code/ff/" . $basicName;
+                    $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
+                    $filename = $advanceEntry->organization->code."/$this->kbModulePlural/$advanceEntry->code/ff/".$basicName;
                     $path = $filename;
                     storeSftpFile($path, $file);
 
@@ -505,7 +511,7 @@ class BaseCashAdvanceController extends Controller
 
             return redirect()
                 ->route($this->getReturnPath('index'))
-                ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
+                ->withDanger('Something went wrong. Please try again.'.$e->getMessage());
         }
     }
 
@@ -566,8 +572,8 @@ class BaseCashAdvanceController extends Controller
 
         if ($advanceEntry->paymentRequest) {
             return redirect()
-            ->route($this->getReturnPath('index'))
-            ->withDanger("Cannot delete $this->ucModuleSingle entry linked to payment Request!");
+                ->route($this->getReturnPath('index'))
+                ->withDanger("Cannot delete $this->ucModuleSingle entry linked to payment Request!");
         }
         foreach ($advanceEntry->liquidations() as $lq) {
             $lq->delete();
@@ -602,13 +608,13 @@ class BaseCashAdvanceController extends Controller
     {
         $advanceEntry = $this->moduleClass::whereUuid($uuid)->firstOrFail();
         if ($advanceEntry->attachment != null) {
-            $pathToFile = storage_path('app/' . $advanceEntry->attachment);
+            $pathToFile = storage_path('app/'.$advanceEntry->attachment);
 
             return response()->file($pathToFile, [
                 'Content-Type' => 'application/pdf',
             ]);
         } else {
-            $pathToFile = public_path() . '/doi/assets/branding/maxima-icon.png';
+            $pathToFile = public_path().'/doi/assets/branding/maxima-icon.png';
 
             return response()->download($pathToFile, null, [], null);
         }
@@ -619,7 +625,7 @@ class BaseCashAdvanceController extends Controller
         $this->authorize('archive', $this->moduleClass);
         $organization = $this->getOrganization();
         $breadcrumbs = [
-            ['link'=>'/', 'name' => 'Home'],
+            ['link' => '/', 'name' => 'Home'],
             ['name' => 'Documents'],
             ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
             ['name' => "$this->ucModuleSingle Archives for $organization->name"],
@@ -701,7 +707,7 @@ class BaseCashAdvanceController extends Controller
             if ($lq->hasExistingRelatedToPaymentRequest()) {
                 return redirect()
                     ->route($this->getReturnPath('archives'))
-                    ->withWarning("$this->ucModuleSingle entry " . $lq->code . ' cannot be restored!');
+                    ->withWarning("$this->ucModuleSingle entry ".$lq->code.' cannot be restored!');
             }
             $lq->liquidations()->restore();
             $lq->restore();
@@ -731,7 +737,7 @@ class BaseCashAdvanceController extends Controller
             ->onQueue('export');
 
         return redirect()
-                ->route($this->getReturnPath('index'))
-                ->withInfo('Your Export has begun and will processed in background.');
+            ->route($this->getReturnPath('index'))
+            ->withInfo('Your Export has begun and will processed in background.');
     }
 }

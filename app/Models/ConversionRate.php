@@ -12,6 +12,7 @@ class ConversionRate extends Model
     use Searchable;
 
     protected $searchableFields = ['*'];
+
     protected $fillable = [
         'date', 'base_currency_id', 'amount', 'target_currency_id', 'remarks',
     ];

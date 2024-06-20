@@ -31,7 +31,7 @@ class CheckModelImports extends Command
                         $modelName = class_basename($model);
 
                         // Check if the model name is used without being imported
-                        if (!$this->isModelImported($model, $content)) {
+                        if (! $this->isModelImported($model, $content)) {
                             $this->warn("Model $modelName in file $file is not imported.");
                         }
                     }
@@ -59,7 +59,7 @@ class CheckModelImports extends Command
 
         foreach ($tokens as $token) {
             if ($token[0] == T_USE) {
-                $imports[] = $namespace . '\\' . $token[1][0];
+                $imports[] = $namespace.'\\'.$token[1][0];
             }
         }
 

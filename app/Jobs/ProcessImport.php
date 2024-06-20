@@ -17,7 +17,7 @@ use Throwable;
 
 class ProcessImport implements ShouldQueue
 {
-    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels, IsMonitored;
+    use Dispatchable, InteractsWithQueue, IsMonitored, Queueable, SerializesModels;
 
     public object $excelClass;
 

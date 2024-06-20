@@ -15,7 +15,6 @@ use Illuminate\Support\Facades\Storage;
 class UserController extends Controller
 {
     /**
-     * @param \Illuminate\Http\Request $request
      * @return \Illuminate\Http\Response
      */
     public function index(Request $request)
@@ -32,7 +31,6 @@ class UserController extends Controller
     }
 
     /**
-     * @param \App\Http\Requests\UserStoreRequest $request
      * @return \Illuminate\Http\Response
      */
     public function store(UserStoreRequest $request)
@@ -55,8 +53,6 @@ class UserController extends Controller
     }
 
     /**
-     * @param \Illuminate\Http\Request $request
-     * @param \App\Models\User $user
      * @return \Illuminate\Http\Response
      */
     public function show(Request $request, User $user)
@@ -67,8 +63,6 @@ class UserController extends Controller
     }
 
     /**
-     * @param \App\Http\Requests\UserUpdateRequest $request
-     * @param \App\Models\User $user
      * @return \Illuminate\Http\Response
      */
     public function update(UserUpdateRequest $request, User $user)
@@ -99,8 +93,6 @@ class UserController extends Controller
     }
 
     /**
-     * @param \Illuminate\Http\Request $request
-     * @param \App\Models\User $user
      * @return \Illuminate\Http\Response
      */
     public function destroy(Request $request, User $user)

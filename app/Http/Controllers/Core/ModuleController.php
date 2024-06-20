@@ -20,7 +20,7 @@ class ModuleController extends Controller
         $this->authorize('view-any', Module::class);
 
         $breadcrumbs = [
-            ['link' => '/', 'name'=>'Home'],
+            ['link' => '/', 'name' => 'Home'],
             ['name' => 'Modules'],
         ];
 
@@ -50,9 +50,9 @@ class ModuleController extends Controller
         $module->verbs()->attach($request->verbs);
         foreach ($request->verbs as $verb) {
             $verb = Verb::find($verb);
-            $pername = $verb->name . ' ' . kebize($module->name);
+            $pername = $verb->name.' '.kebize($module->name);
             $permission = Permission::where('name', $pername)->first();
-            if (!$permission) {
+            if (! $permission) {
                 Permission::create(['name' => $pername]);
             }
         }
@@ -83,7 +83,7 @@ class ModuleController extends Controller
         //$verbs = Verb::pluck('name');
         //$permissions = Permission::select('id')->where('name', 'LIKE', '%' . $module->name . '%')->get();
         $pluralized = Str::plural(Str::lower(Str::replace(' ', '', $module->name)));
-        $permissions = Permission::select('id')->where('name', 'LIKE', '%' . $pluralized . '%')->pluck('id');
+        $permissions = Permission::select('id')->where('name', 'LIKE', '%'.$pluralized.'%')->pluck('id');
         Permission::whereIn('id', $permissions)->delete();
         app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
 
@@ -92,9 +92,9 @@ class ModuleController extends Controller
 
         foreach ($request->verbs as $verb) {
             $verb = Verb::find($verb);
-            $pername = $verb->name . ' ' . kebize($request->name);
+            $pername = $verb->name.' '.kebize($request->name);
             $permission = Permission::where('name', $pername)->first();
-            if (!$permission) {
+            if (! $permission) {
                 Permission::create(['name' => $pername]);
             }
         }
@@ -116,7 +116,7 @@ class ModuleController extends Controller
         $module = Module::findOrFail($id);
         $this->authorize('delete', $module);
 
-        $permissions = Permission::select('id')->where('name', 'LIKE', '%' . $module->name . '%')->get();
+        $permissions = Permission::select('id')->where('name', 'LIKE', '%'.$module->name.'%')->get();
         Permission::whereIn('id', $permissions)->delete();
 
         $module->verbs()->detach();

@@ -13,8 +13,10 @@ use romanzipp\QueueMonitor\Traits\IsMonitored;
 
 class SendWelcomeEmail implements ShouldQueue
 {
-    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels,IsMonitored;
+    use Dispatchable, InteractsWithQueue, IsMonitored, Queueable,SerializesModels;
+
     protected $details;
+
     protected $sendmail;
 
     /**

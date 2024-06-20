@@ -11,7 +11,9 @@ use Exception;
 class GSPdfCompressor implements Compressable
 {
     const WINDOWS = 'WIN';
+
     const MAC = 'MAC';
+
     const LINUX = 'LIN';
 
     public function compress($from, $to = null): bool
@@ -57,7 +59,7 @@ class GSPdfCompressor implements Compressable
         }
         $resolution = 60;
 
-        $command = '"C:\Program Files\Git\bin\bash.exe" ' . __DIR__ . '/Scripts/windowsgs.sh -r ' . $resolution . ' -o ' . $to . ' ' . $from;
+        $command = '"C:\Program Files\Git\bin\bash.exe" '.__DIR__.'/Scripts/windowsgs.sh -r '.$resolution.' -o '.$to.' '.$from;
         $output = exec($command);
 
         return $output === '';

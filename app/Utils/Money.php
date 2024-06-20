@@ -10,9 +10,10 @@ use Illuminate\Support\Facades\Http;
 class Money
 {
     private $amount;
+
     private $currency;
 
-    public function __construct($amount, $currency = null, Organization $organization = null)
+    public function __construct($amount, $currency = null, ?Organization $organization = null)
     {
         $this->amount = $amount;
 
@@ -22,7 +23,7 @@ class Money
         }
 
         // Set currency based on parameter if not set by organization
-        if (!$this->currency && $currency) {
+        if (! $this->currency && $currency) {
             $this->currency = $currency;
         } else {
             throw new Exception('Currency is required');
@@ -110,7 +111,7 @@ class Money
         ]);
 
         $json = json_decode($response->body(), true);
-        if (!$response->ok()) {
+        if (! $response->ok()) {
             throw new Exception('Failed to get exchange rate');
         }
 
@@ -119,7 +120,7 @@ class Money
         ];
 
         $rates = $json['rates'];
-        if (!isset($rates[$toCurrency])) {
+        if (! isset($rates[$toCurrency])) {
             return $defaults[$toCurrency];
             // throw new Exception('Exchange rate not found');
         }
@@ -140,7 +141,7 @@ class Money
         ]);
 
         $json = json_decode($response->body(), true);
-        if (!$response->ok()) {
+        if (! $response->ok()) {
             throw new Exception('Failed to get exchange rate');
         }
 

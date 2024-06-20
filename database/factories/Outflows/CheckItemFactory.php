@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Factories\Factory;
 class CheckItemFactory extends Factory
 {
     protected $model = CheckItem::class;
+
     /**
      * Define the model's default state.
      *

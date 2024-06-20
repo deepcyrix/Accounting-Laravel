@@ -4,10 +4,9 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 
 /**
- * @param Request $request
- * @param int|string $key
- * @param \Illuminate\Database\Eloquent\Model|mixed $model
- * @param string $columnName
+ * @param  int|string  $key
+ * @param  \Illuminate\Database\Eloquent\Model|mixed  $model
+ * @param  string  $columnName
  * @return \Illuminate\Pagination\LengthAwarePaginator|mixed
  */
 function setSessionDateRangePaginate(Request $request, $key, $model, $columnName)
@@ -26,8 +25,8 @@ function setSessionDateRangePaginate(Request $request, $key, $model, $columnName
 }
 
 /**
- * @param \Illuminate\Database\Eloquent\Model|mixed $model
- * @param string $column_columnNamename
+ * @param  \Illuminate\Database\Eloquent\Model|mixed  $model
+ * @param  string  $column_columnNamename
  * @return \Illuminate\Database\Eloquent\Model|mixed
  */
 function dateRangeSession($model, $columnName)
@@ -47,9 +46,9 @@ function dateRangeSession($model, $columnName)
 }
 
 /**
- * @param \Illuminate\Database\Eloquent\Model|mixed $model
- * @param mixed $header
- * @param mixed $datas
+ * @param  \Illuminate\Database\Eloquent\Model|mixed  $model
+ * @param  mixed  $header
+ * @param  mixed  $datas
  * @return \Generator<int, mixed, mixed, void>
  */
 function generatorModel($model, $header, $datas)
@@ -62,7 +61,7 @@ function generatorModel($model, $header, $datas)
 }
 
 /**
- * @param mixed $sheets
+ * @param  mixed  $sheets
  * @return \Generator<mixed, \Closure(): \Generator<int, mixed, mixed, void>, mixed, void>
  */
 function generatorSheet($sheets)

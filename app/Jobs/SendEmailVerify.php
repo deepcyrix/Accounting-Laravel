@@ -13,9 +13,10 @@ use romanzipp\QueueMonitor\Traits\IsMonitored;
 
 class SendEmailVerify implements ShouldQueue
 {
-    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels,IsMonitored;
+    use Dispatchable, InteractsWithQueue, IsMonitored, Queueable,SerializesModels;
 
     protected $newEmail;
+
     protected $name;
 
     /**

@@ -56,7 +56,7 @@ class ApproverController extends MasterListController
         $this->authorize('view', $approver, Approver::class);
 
         $breadcrumbs = [
-            ['link' => '/', 'name'=>'Home'],
+            ['link' => '/', 'name' => 'Home'],
             ['name' => 'Master List'],
             ['name' => $organization->name],
             ['link' => route('portal.master-lists.approvers'), 'name' => 'Approvers'],

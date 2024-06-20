@@ -16,7 +16,9 @@ class ReceiptExport implements FromView, ShouldAutoSize, WithColumnFormatting
     use Exportable;
 
     public $organization_id;
+
     public $startDate;
+
     public $endDate;
     // public string $category;
 

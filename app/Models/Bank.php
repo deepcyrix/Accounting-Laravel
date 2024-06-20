@@ -12,6 +12,8 @@ class Bank extends Model
     use Searchable;
 
     protected $connection = 'mysql2';
+
     protected $fillable = ['name', 'alias'];
+
     protected $searchableFields = ['*'];
 }

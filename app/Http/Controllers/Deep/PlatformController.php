@@ -12,7 +12,6 @@ use Illuminate\Support\Str;
 class PlatformController extends Controller
 {
     /**
-     * @param \Illuminate\Http\Request $request
      * @return \Illuminate\Http\Response
      */
     public function index(Request $request)
@@ -20,7 +19,7 @@ class PlatformController extends Controller
         $this->authorize('view-any', Platform::class);
 
         $breadcrumbs = [
-            ['link' => '/', 'name'=>'Home'],
+            ['link' => '/', 'name' => 'Home'],
             ['name' => 'Applications'],
         ];
 
@@ -34,7 +33,6 @@ class PlatformController extends Controller
     }
 
     /**
-     * @param \App\Http\Requests\PlatformStoreRequest $request
      * @return \Illuminate\Http\Response
      */
     public function store(PlatformStoreRequest $request)
@@ -48,7 +46,7 @@ class PlatformController extends Controller
         $platform->uuid = $uuid;
         if (request()->hasFile('logo')) {
             $file = request()->file('logo');
-            $filename = str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+            $filename = str_replace(' ', '_', $uuid).'_'.rand(10, 1000).'.'.$file->getClientOriginalExtension();
             $path = $filename;
             request()->logo->storeAs('logos', $path);
             $platform->logo = $path;
@@ -60,8 +58,6 @@ class PlatformController extends Controller
     }
 
     /**
-     * @param \Illuminate\Http\Request $request
-     * @param \App\Models\Platform $platform
      * @return \Illuminate\Http\Response
      */
     public function show(Request $request, Platform $platform)
@@ -79,8 +75,6 @@ class PlatformController extends Controller
     }
 
     /**
-     * @param \App\Http\Requests\PlatformUpdateRequest $request
-     * @param \App\Models\Platform $platform
      * @return \Illuminate\Http\Response
      */
     public function update(PlatformUpdateRequest $request, Platform $platform)
@@ -97,7 +91,7 @@ class PlatformController extends Controller
             $uuid = Str::uuid();
             $platform->uuid = $uuid;
             $file = request()->file('logo');
-            $filename = str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+            $filename = str_replace(' ', '_', $uuid).'_'.rand(10, 1000).'.'.$file->getClientOriginalExtension();
             $path = $filename;
             request()->logo->storeAs('logos', $path);
             $platform->logo = $path;
@@ -110,8 +104,6 @@ class PlatformController extends Controller
     }
 
     /**
-     * @param \Illuminate\Http\Request $request
-     * @param \App\Models\Platform $platform
      * @return \Illuminate\Http\Response
      */
     public function destroy(Request $request, Platform $platform)
@@ -128,11 +120,11 @@ class PlatformController extends Controller
     {
         $platform = Platform::whereUuid($uuid)->firstOrFail();
         if ($platform->logo != null) {
-            $pathToFile = storage_path('app/logos/' . $platform->logo);
+            $pathToFile = storage_path('app/logos/'.$platform->logo);
 
             return response()->download($pathToFile, null, [], null);
         } else {
-            $pathToFile = public_path() . '/doi/assets/branding/maxima-icon.png';
+            $pathToFile = public_path().'/doi/assets/branding/maxima-icon.png';
 
             return response()->download($pathToFile, null, [], null);
         }

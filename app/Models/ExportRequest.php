@@ -11,9 +11,9 @@ use Kyslik\ColumnSortable\Sortable;
 class ExportRequest extends Model
 {
     use HasFactory;
+    use OrganizationTrait;
     use Searchable;
     use Sortable;
-    use OrganizationTrait;
 
     protected $fillable = [
         'code', 'organization_id', 'user_id',
@@ -40,7 +40,7 @@ class ExportRequest extends Model
 
         static::creating(function ($model) {
             $num = self::whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
-            $model->code = date('ymd') . str_pad($num, 6, '0', STR_PAD_LEFT);
+            $model->code = date('ymd').str_pad($num, 6, '0', STR_PAD_LEFT);
         });
     }
 }

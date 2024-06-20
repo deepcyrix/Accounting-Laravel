@@ -21,7 +21,7 @@ class PerBankCashController extends Controller
                     $query->whereBetween('bank_balances.date', [$startDate, $endDate]);
                     $query->leftJoin('bank_transactions', function ($join) {
                         $join->on('bank_transactions.bank_account_id', '=', 'bank_balances.bank_account_id')
-                        ->on('bank_transactions.date', '=', 'bank_balances.date');
+                            ->on('bank_transactions.date', '=', 'bank_balances.date');
                     });
                 },
             ])
@@ -77,15 +77,15 @@ class PerBankCashController extends Controller
         }
 
         return response()->json([
-          'html' => view('reports.cash-position.perbank.daily')
-          ->with(compact(
-              'bankAccounts',
-              'dateRange',
-              'dayBalances',
-              'withdrawalBalances',
-              'depositBalances',
-              'beginBalances'
-          ))->render(),
+            'html' => view('reports.cash-position.perbank.daily')
+                ->with(compact(
+                    'bankAccounts',
+                    'dateRange',
+                    'dayBalances',
+                    'withdrawalBalances',
+                    'depositBalances',
+                    'beginBalances'
+                ))->render(),
         ]);
     }
 

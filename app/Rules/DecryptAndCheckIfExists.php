@@ -9,7 +9,9 @@ use Illuminate\Support\Facades\DB;
 class DecryptAndCheckIfExists implements Rule
 {
     protected $table;
+
     protected $column;
+
     protected $customMessage;
 
     /**
@@ -36,7 +38,7 @@ class DecryptAndCheckIfExists implements Rule
         // Decrypt the value
         try {
             $decryptedValue = decrypt($value);
-        } catch(Exception $e) {
+        } catch (Exception $e) {
             return false;
         }
 
@@ -51,9 +53,9 @@ class DecryptAndCheckIfExists implements Rule
         // Check if the decrypted value exists in the specified table and column
         // return DB::table($this->table)->where($this->column, $decryptedValue)->exists();
         return DB::connection($connectionName)
-                ->table($tableName)
-                ->where($this->column, $decryptedValue)
-                ->exists();
+            ->table($tableName)
+            ->where($this->column, $decryptedValue)
+            ->exists();
     }
 
     /**
@@ -63,6 +65,6 @@ class DecryptAndCheckIfExists implements Rule
      */
     public function message()
     {
-        return $this->customMessage ?? 'The selected ' . $this->column . ' is invalid.';
+        return $this->customMessage ?? 'The selected '.$this->column.' is invalid.';
     }
 }
