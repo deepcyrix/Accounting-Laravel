@@ -19,6 +19,7 @@
     "arrilot/laravel-widgets": "^3.13",
     "askedio/laravel-soft-cascade": "^11.0",
     "barryvdh/laravel-dompdf": "*",
+    "binaryk/laravel-restify": "^9.1",
     "binarytorch/larecipe": "^2.6",
     "darkaonline/l5-swagger": "*",
     "hammerstone/fast-paginate": "^1.1",
