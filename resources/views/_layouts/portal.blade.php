@@ -94,7 +94,6 @@
             @include('_partials.danger-alert')
             @include('_partials.info-alert')
           </div> --}}
-          HELLLOOO
           @yield('content')
         </div>
        @include('_layouts.sections.footer.footer-fluid')
