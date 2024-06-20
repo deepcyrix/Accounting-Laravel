@@ -33,6 +33,7 @@ class AgingReportController extends Controller
 
         $search = $request->get('search', '');
         $invoices = Invoice::organizationWide()
+            ->with('customer')
             ->search($search)
             ->sortable()
             ->whereIn('collection_status', ['unpaid', 'partial'])
@@ -41,8 +42,7 @@ class AgingReportController extends Controller
             ->withQueryString();
 
         $invoiceRep = Invoice::organizationWide()
-            ->whereIn('collection_status', ['unpaid', 'partial'])
-            ->get();
+            ->whereIn('collection_status', ['unpaid', 'partial']);
 
         $reportDate = Carbon::parse($reportDate);
         $gross_amount = $invoiceRep->sum('total');
@@ -55,46 +55,34 @@ class AgingReportController extends Controller
         $sixtyDaysAgo = $reportDate->copy()->subDays(60);
         $ninetyDaysAgo = $reportDate->copy()->subDays(90);
 
-        $current = $invoiceRep
-            ->where('due_date', '>=', $reportDate->copy()->toDateString())
-            ->map(function ($item) {
-                return $item->total - $item->ptd;
-            })
-            ->sum();
-        $less_thirty = $invoiceRep
+        $current = Invoice::organizationWide()
+            ->whereIn('collection_status', ['unpaid', 'partial'])
+            ->where('due_date', '>=', $reportDate->toDateString())
+            ->selectRaw('SUM(total - ptd) as total_difference')
+            ->value('total_difference');
+        $less_thirty = Invoice::organizationWide()
+            ->whereIn('collection_status', ['unpaid', 'partial'])
             ->where('due_date', '<=', $oneDayAgo->toDateString())
             ->where('due_date', '>=', $thirtyDaysAgo->toDateString())
-            ->map(function ($item) {
-                $amount = $item->total - $item->ptd;
-
-                return $amount;
-            })
-            ->sum();
-        $thirty_sixty = $invoiceRep
+            ->selectRaw('SUM(total - ptd) as total_difference')
+            ->value('total_difference');
+        $thirty_sixty = Invoice::organizationWide()
+            ->whereIn('collection_status', ['unpaid', 'partial'])
             ->where('due_date', '<', $thirtyDaysAgo->toDateString())
             ->where('due_date', '>=', $sixtyDaysAgo->toDateString())
-            ->map(function ($item) {
-                $amount = $item->total - $item->ptd;
-
-                return $amount;
-            })
-            ->sum();
-        $sixty_ninety = $invoiceRep
+            ->selectRaw('SUM(total - ptd) as total_difference')
+            ->value('total_difference');
+        $sixty_ninety = Invoice::organizationWide()
+            ->whereIn('collection_status', ['unpaid', 'partial'])
             ->where('due_date', '<', $sixtyDaysAgo->toDateString())
             ->where('due_date', '>=', $ninetyDaysAgo->toDateString())
-            ->map(function ($item) {
-                $amount = $item->total - $item->ptd;
-
-                return $amount;
-            })
-            ->sum();
-        $more_ninety = $invoiceRep->where('due_date', '<', $ninetyDaysAgo->toDateString())
-            ->map(function ($item) {
-                $amount = $item->total - $item->ptd;
-
-                return $amount;
-            })
-            ->sum();
+            ->selectRaw('SUM(total - ptd) as total_difference')
+            ->value('total_difference');
+        $more_ninety = Invoice::organizationWide()
+            ->whereIn('collection_status', ['unpaid', 'partial'])
+            ->where('due_date', '<', $ninetyDaysAgo->toDateString())
+            ->selectRaw('SUM(total - ptd) as total_difference')
+            ->value('total_difference');
 
         if ($request->ajax()) {
             return view('reports.aging-report.detailed.table', compact('invoices'));
@@ -148,8 +136,7 @@ class AgingReportController extends Controller
         $reportDate = Carbon::parse($reportDate);
         $invoiceRep = Invoice::organizationWide()
             // ->where('due_date', '<=', $reportDate)
-            ->whereIn('collection_status', ['unpaid', 'partial'])
-            ->get();
+            ->whereIn('collection_status', ['unpaid', 'partial']);
         $gross_amount = $invoiceRep->sum('total');
         $unpaid_amount = $gross_amount - $invoiceRep->sum('ptd');
         $unpaid_amount = $unpaid_amount > 0 ? max($unpaid_amount, 1) : 0;
@@ -159,51 +146,39 @@ class AgingReportController extends Controller
         $sixtyDaysAgo = $reportDate->copy()->subDays(60);
         $ninetyDaysAgo = $reportDate->copy()->subDays(90);
 
-        $current = $invoiceRep
+        $current = Invoice::organizationWide()
+            ->whereIn('collection_status', ['unpaid', 'partial'])
             ->where('due_date', '>=', $reportDate->copy()->toDateString())
-            ->map(function ($item) {
-                return $item->total - $item->ptd;
-            })
-            ->sum();
-        $less_thirty = $invoiceRep
+            ->selectRaw('SUM(total - ptd) as total_difference')
+            ->value('total_difference');
+        $less_thirty = Invoice::organizationWide()
+            ->whereIn('collection_status', ['unpaid', 'partial'])
             ->where('due_date', '<=', $oneDayAgo->toDateString())
             ->where('due_date', '>=', $thirtyDaysAgo->toDateString())
-            ->map(function ($item) {
-                $amount = $item->total - $item->ptd;
-
-                return $amount;
-            })
-            ->sum();
-        $thirty_sixty = $invoiceRep
+            ->selectRaw('SUM(total - ptd) as total_difference')
+            ->value('total_difference');
+        $thirty_sixty = Invoice::organizationWide()
+        ->whereIn('collection_status', ['unpaid', 'partial'])
             ->where('due_date', '<', $thirtyDaysAgo->toDateString())
             ->where('due_date', '>=', $sixtyDaysAgo->toDateString())
-            ->map(function ($item) {
-                $amount = $item->total - $item->ptd;
-
-                return $amount;
-            })
-            ->sum();
-        $sixty_ninety = $invoiceRep
+            ->selectRaw('SUM(total - ptd) as total_difference')
+            ->value('total_difference');
+        $sixty_ninety = Invoice::organizationWide()
+        ->whereIn('collection_status', ['unpaid', 'partial'])
             ->where('due_date', '<', $sixtyDaysAgo->toDateString())
             ->where('due_date', '>=', $ninetyDaysAgo->toDateString())
-            ->map(function ($item) {
-                $amount = $item->total - $item->ptd;
+            ->selectRaw('SUM(total - ptd) as total_difference')
+            ->value('total_difference');
+        $more_ninety = Invoice::organizationWide()
+            ->whereIn('collection_status', ['unpaid', 'partial'])
+            ->where('due_date', '<', $ninetyDaysAgo->toDateString())
+            ->selectRaw('SUM(total - ptd) as total_difference')
+            ->value('total_difference');
 
-                return $amount;
-            })
-            ->sum();
-        $more_ninety = $invoiceRep->where('due_date', '<', $ninetyDaysAgo->toDateString())
-            ->map(function ($item) {
-                $amount = $item->total - $item->ptd;
-
-                return $amount;
-            })
-            ->sum();
-
-        $grand_total = $invoiceRep
-            ->map(function ($item) {
-                return $item->total - $item->ptd;
-            })->sum();
+        $grand_total = Invoice::organizationWide()
+            ->whereIn('collection_status', ['unpaid', 'partial'])
+            ->selectRaw('SUM(total - ptd) as total_difference')
+            ->value('total_difference');
         $grand_total = $grand_total > 0 ? max($grand_total, 1) : 0;
 
         if ($request->ajax()) {
