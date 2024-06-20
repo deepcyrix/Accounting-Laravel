@@ -1,11 +1,11 @@
 <?php
 
 return [
-  'except' => [
-    '_debugbar.*', '_testing.*', '_ignition.*', 'horizon.*',
-    'jobs.*', 'docs.*', 'api.*',
-    'log-viewer.*'
-  ],
+  // 'except' => [
+  //   '_debugbar.*', '_testing.*', '_ignition.*', 'horizon.*',
+  //   'jobs.*', 'docs.*', 'api.*',
+  //   'log-viewer.*'
+  // ],
 
   'groups' => [
     'core' => ['core.*'],
@@ -14,4 +14,5 @@ return [
         'portal.*', 'account.*',
     ],
   ],
+  // 'only' => ['account.*'],
 ];
