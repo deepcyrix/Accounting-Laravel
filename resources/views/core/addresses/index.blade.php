@@ -204,7 +204,7 @@
 @endsection
 
 @section('modals')
-@include('_partials.modals.batch-delete', ['url' => route('core.addresses.batchDelete')])
+@include('_partials.modals.batch-delete', ['url' => route(userSide().'.addresses.batchDelete')])
 @include('_partials.modals.delete', ['entity' => 'Address'])
 @endsection
 
@@ -274,7 +274,7 @@
 
 <script>
   $(document).on('click', '.store-record', function () {
-    var url = route('core.addresses.store');
+    var url = route('{{ userSide() }}'+'.addresses.store');
     var offcanvas = $('#offcanvas-form');
 
     $('#form-title').text('Add Address');
@@ -301,7 +301,7 @@
     offcanvas.attr('action', url);
     offcanvas.find('input[name=_method]').val('PATCH');
 
-    $.get(route('core.addresses.edit', mod_id), function (data) {
+    $.get(route('{{ userSide() }}'+'.addresses.edit', mod_id), function (data) {
       offcanvas.find('#line').val(data.line);
       offcanvas.find('#line2').val(data.line2);
       offcanvas.find('input[name="city"]').val(data.city);

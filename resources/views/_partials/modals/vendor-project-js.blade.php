@@ -273,7 +273,7 @@
   });
 
   $(document).on('click', '.store-payee', function() {
-    var url = route('core.vendors.ajaxStore');
+    var url = route('{{ userSide() }}' + '.vendors.ajaxStore');
     var modal = $('#modal-create');
     var form = $('#create-payee-form');
     form[0].reset();
@@ -290,7 +290,7 @@
   });
 
   $(document).on('click', '.update-payee', function() {
-    var url = route('core.vendors.ajaxUpdate');
+    var url = route('{{ userSide() }}' + '.vendors.ajaxUpdate');
     var payee_id = $('#vendor-select').val();
     var form = $('#create-payee-form');
     form[0].reset();

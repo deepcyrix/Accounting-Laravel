@@ -40,7 +40,7 @@
             @endif
 
             {!! $entry->activeAddress()->entry ?? '-' !!}
-            <a href="{{ route('core.addresses.book' , [ 'model'=> class_basename($entry) ,'id'=> encrypt($entry->code), 'storeurl' => true]) }}">
+            <a href="{{ route(userSide().'.addresses.book' , [ 'model'=> class_basename($entry) ,'id'=> encrypt($entry->code), 'storeurl' => true]) }}">
               <i class="ti ti-address-book"></i>
             </a>
           </td>
@@ -50,7 +50,7 @@
             <span class="text-nowrap">
               <a class="me-1 update-record" data-id="{{ $entry->id }}" data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
               </a>
-              <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('core.vendors.destroy', $entry->id) }}"><i class="ti ti-trash"></i>
+              <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route(userSide().'.vendors.destroy', $entry->id) }}"><i class="ti ti-trash"></i>
               </a>
             </span>
           </td>

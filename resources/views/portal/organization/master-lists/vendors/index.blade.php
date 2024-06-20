@@ -87,7 +87,7 @@
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         <div class="modal-status bg-primary"></div>
         <div class="modal-body text-center py-3">
-          <h3 class="text-start mt-1">Import to Vendor </h4>  
+          <h3 class="text-start mt-1">Import to Vendor </h4>
           <div class="modal-body py-0 mt-3">
             <h4 class="text-start">Import Guidelines:</h4>
             <div class="d-flex guide-1 text-start mt-3">
@@ -177,7 +177,7 @@
   });
 
   $(document).on('click', '.store-vendor', function() {
-    var url = route('core.vendors.store');
+    var url = route('{{ userSide() }}' + '.vendors.store');
     var modal = $('#modal-vendor-create');
     var form = $('#create-vendor-form');
     form[0].reset();
@@ -201,7 +201,7 @@
 
   $(document).on('click', '.update-vendorx', function() {
     var vendor_id = $(this).data('id');
-    var url = route('core.vendors.update',vendor_id);
+    var url = route('{{ userSide() }}' + '.vendors.update',vendor_id);
     var form = $('#create-vendor-form');
     form[0].reset();
     form.attr('action', url);

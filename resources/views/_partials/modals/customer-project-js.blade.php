@@ -62,7 +62,7 @@
     setDefaultCustomer({{ request()->get('customer_id') }})
     setDefaultProject({{ request()->get('project_id') }})
   @endif
-  
+
   @if(old('customer_id'))
     setDefaultCustomer({{ old('customer_id') }})
     getProjects({{ old('customer_id') }});
@@ -269,7 +269,7 @@
       var inputValue = $(this).val();
       if (!regexPattern.test(inputValue)) {
         $(this).val('');
-      } 
+      }
   });
 
   function validateInputx(event) {
@@ -300,7 +300,7 @@
   // });
 
   $(document).on('click', '.store-customer', function() {
-    var url = route('core.customers.ajaxStore');
+    var url = route('{{ userSide() }}' + '.customers.ajaxStore');
     var modal = $('#modal-create');
     var form = $('#create-customer-form');
     form[0].reset();
@@ -320,7 +320,7 @@
   });
 
   $(document).on('click', '.update-customer', function() {
-    var url = route('core.customers.ajaxUpdate');
+    var url = route('{{ userSide() }}' + '.customers.ajaxUpdate');
     var customer_id = $('#customer-select').val();
     var form = $('#create-customer-form');
     form[0].reset();

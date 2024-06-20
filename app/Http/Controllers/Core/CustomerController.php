@@ -22,6 +22,6 @@ class CustomerController extends MasterlistController
             ->onQueue('export');
 
         return redirect()
-            ->route('core.customers.index');
+            ->route(userSide().'.customers.index');
     }
 }
