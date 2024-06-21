@@ -27,5 +27,6 @@ class ModuleSeeder extends Seeder
         Module::create(['name' => 'User'])->verbs()->attach($verbs);
         Module::create(['name' => 'Perspective'])->verbs()->attach($verbs);
         Module::create(['name' => 'Default Signatory'])->verbs()->attach($verbs);
+        Module::create(['name' => 'Approver'])->verbs()->attach($verbs);
     }
 }
