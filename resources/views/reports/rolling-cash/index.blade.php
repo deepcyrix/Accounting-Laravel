@@ -43,7 +43,7 @@
     display: none;
   }*/
   .form-select-sm {
-    min-height: calc(1.4285714286em + 0.25rem + 2px);
+    height: calc(1.4285714286em + 0.25rem + 2px);
     border-radius: 5px;
   }
   .form-control-sm { border-radius: 5px !important; }

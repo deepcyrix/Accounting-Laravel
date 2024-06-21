@@ -1167,28 +1167,27 @@
     <h3 class="fw-normal">Schedule 1: Expected Invoice Collections</h3>
     <div class="card mb-3">
       <div class="border-bottom p-2 px-3">
-      <div class="d-flex">
-        <div class="text-muted">
-          Show
-          <div class="mx-2 d-inline-block">
-            {{-- <input type="text" class="form-control form-control-sm" value="8" size="3" aria-label="Invoices count"> --}}
-            <select name="n-entries" class="form-select form-select-sm" aria-label="Select number of entries to show" style="height:5px">
-              <option value="10">10</option>
-              <option value="25">25</option>
-              <option value="50">50</option>
-              <option value="100">100</option>
-            </select>
+        <div class="d-flex">
+          <div class="text-muted">
+            Show
+            <div class="mx-2 d-inline-block">
+              <select name="n-entries" class="form-select form-select-sm" aria-label="Select number of entries to show">
+                <option value="10">10</option>
+                <option value="25">25</option>
+                <option value="50">50</option>
+                <option value="75">75</option>
+              </select>
+            </div>
+            entries
           </div>
-          entries
-        </div>
-        <div class="ms-auto text-muted">
-          Search:
-          <div class="ms-2 d-inline-block">
-            <input type="text" class="form-control form-control-sm" aria-label="Search invoice">
+          <div class="ms-auto text-muted">
+            Search:
+            <div class="ms-2 d-inline-block">
+              <input type="text" class="form-control form-control-sm" aria-label="Search report">
+            </div>
           </div>
         </div>
       </div>
-    </div>
       <div class="table-responsive">
         <table id="tbl-expInf" class="table card-table table-vcenter">
           <thead>
@@ -1222,14 +1221,13 @@
             <tr>
               <td colspan="7" class="no-entries-print text-muted text-center">No entries to show</td>
             </tr>
-          @endforelse
-          
+          @endforelse      
           </tbody>
           <tfoot class="ar-totals-footer text-end">
             <tr>
               <td colspan="7">
-                <div class="d-flex align-items-center">
-                  <p class="ps-3 m-0 text-muted">Showing <span>1</span> to <span>8</span> of <span>16</span> entries</p>
+                <div class="d-flex align-items-center pe-2">
+                  <p class="ps-4 m-0 text-muted fs-5">Showing <span>1</span> to <span>8</span> of <span>16</span> entries</p>
                   <ul class="pagination m-0 ms-auto">
                     <li class="page-item disabled">
                       <a class="page-link" href="#" tabindex="-1" aria-disabled="true">
@@ -1313,6 +1311,28 @@
     <!-- Schedule 3: Anticipated Disbursements -->
     <h3 class="fw-normal">Schedule 3: Anticipated Disbursements</h3>
     <div class="card mb-3">
+      <div class="border-bottom p-2 px-3">
+        <div class="d-flex">
+          <div class="text-muted">
+            Show
+            <div class="mx-2 d-inline-block">
+              <select name="n-entries" class="form-select form-select-sm" aria-label="Select number of entries to show">
+                <option value="10">10</option>
+                <option value="25">25</option>
+                <option value="50">50</option>
+                <option value="75">75</option>
+              </select>
+            </div>
+            entries
+          </div>
+          <div class="ms-auto text-muted">
+            Search:
+            <div class="ms-2 d-inline-block">
+              <input type="text" class="form-control form-control-sm" aria-label="Search report">
+            </div>
+          </div>
+        </div>
+      </div>
       <div class="table-responsive">
         <table class="table card-table vcenter">
           <thead>
@@ -1347,6 +1367,30 @@
           @endforelse
           </tbody>
           <tfoot class="ar-totals-footer text-end">
+            <tr>
+              <td colspan="7">
+                <div class="d-flex align-items-center pe-2 fs-5">
+                  <p class="ps-4 m-0 text-muted">Showing <span>1</span> to <span>8</span> of <span>16</span> entries</p>
+                  <ul class="pagination m-0 ms-auto">
+                    <li class="page-item disabled">
+                      <a class="page-link" href="#" tabindex="-1" aria-disabled="true">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><polyline points="15 6 9 12 15 18" /></svg>
+                      </a>
+                    </li>
+                    <li class="page-item"><a class="page-link" href="#">1</a></li>
+                    <li class="page-item active"><a class="page-link" href="#">2</a></li>
+                    <li class="page-item"><a class="page-link" href="#">3</a></li>
+                    <li class="page-item"><a class="page-link" href="#">4</a></li>
+                    <li class="page-item"><a class="page-link" href="#">5</a></li>
+                    <li class="page-item">
+                      <a class="page-link" href="#">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><polyline points="9 6 15 12 9 18" /></svg>
+                      </a>
+                    </li>
+                  </ul>
+                </div>
+              </td>
+            </tr>
             <tr>
               <td colspan="4" class="subheader fs-5 text-end"><span class="pe-4">Total </span></td>
               <td colspan="2"class="ar-total ms-auto">{{ decimy($paymentRequests->sum('total_amt')) }}</td>
