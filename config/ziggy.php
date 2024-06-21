@@ -12,6 +12,7 @@ return [
         'deep' => ['deep.*'],
         'portal' => [
             'portal.*', 'account.*',
+            '*.fetch'
         ],
     ],
     // 'only' => ['account.*'],
