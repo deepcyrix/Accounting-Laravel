@@ -355,6 +355,7 @@ class InterfaceController extends Controller
             $decipher = decrypt($code);
         }
         $transaction = BankTransaction::accountWide($bank_account_id)
+            ->organizationWide()
             ->where('code', $decipher)
             ->where('date', '<=', $date)
             ->orderBy('date', 'desc')
@@ -363,6 +364,7 @@ class InterfaceController extends Controller
         $type = true;
         if (! $transaction) {
             $transaction = BankTransaction::accountWide($bank_account_id)
+                ->organizationWide()
                 ->where('date', '<=', $date)
                 ->orderBy('date', 'desc')
                 ->orderBy('level', 'desc')

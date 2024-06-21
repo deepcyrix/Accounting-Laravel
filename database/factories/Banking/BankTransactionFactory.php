@@ -13,11 +13,31 @@ class BankTransactionFactory extends Factory
 {
     protected $model = BankTransaction::class;
 
+    public function organization($organization): Factory
+    {
+        return $this->state(function (array $attributes) use($organization) {
+            $accounts = BankAccount::where('organization_id' , $organization)
+                ->get();
+            if ($accounts->count() >= 10) { //upto 10 existing bank account
+                $account = $accounts->random();
+            } else {
+                $account = BankAccount::factory()->create(['organization_id' => $organization]);
+            }
+            return [
+                'organization_id' => $organization,
+                'bank_account_id' => $account->id
+            ];
+        })->afterCreating(function (BankTransaction $bt) use ($organization) {
+            $bt->update(['organization_id' => $organization]);
+        });
+    }
+
     public function definition()
     {
+        $randomDate = $this->faker->dateTimeBetween('-3 months')->format('Y-m-d');
         $data = [
             'code' => $this->faker->unique->text(255),
-            'date' => $this->faker->dateTimeInInterval('-3 months', '+1 day'),
+            'date' => $randomDate,
             'desc' => $this->faker->words(mt_rand(2, 5), true),
             'vat_input' => $this->faker->randomNumber(4),
             'vat_output' => $this->faker->randomNumber(4),
@@ -48,29 +68,15 @@ class BankTransactionFactory extends Factory
             $balance = $this->createBalance($bankTransaction->bankAccount, $bankTransaction);
 
             $this->updateTransactionBalance($balance, $bankTransaction);
-
-            Lottery::odds(1, 10)
-                ->winner(function () use ($bankTransaction) {
-                    for ($i = 0; $i < mt_rand(3, 5); $i++) {
-                        // Create multiple transactions on same date
-                        $data = $this->definition();
-                        $data['date'] = $bankTransaction->date->toDateString();
-
-                        $bankTransaction = BankTransaction::create($data);
-                        $balance = $this->createBalance($bankTransaction->bankAccount, $bankTransaction);
-                        $this->updateTransactionBalance($balance, $bankTransaction);
-                    }
-                })->choose(1);
         });
     }
 
     private function createBalance(BankAccount $bankAccount, BankTransaction $bankTransaction)
     {
-        if (! $bankAccount->hasBeginningEntry()) {
-            $bankBalance = BankBalance::create([
-                'organization_id' => 1,
+        if (!$bankAccount->hasBeginningEntry()) {
+            $bankBalance = BankBalance::factory()->create([
+                'organization_id' => $bankAccount->organization->id,
                 'bank_account_id' => $bankAccount->id,
-                'date' => $bankTransaction->date->toDateString(),
                 'balance' => mt_rand(100000, 999999),
                 'status' => 'beginning',
                 'remarks' => 'Beginning Balance',
@@ -81,7 +87,7 @@ class BankTransactionFactory extends Factory
         $balance = $bankAccount->getLatestEntryAttribute();
         if ($bankTransaction->isDeposit()) {
             $bankBalance = BankBalance::create([
-                'organization_id' => 1,
+                'organization_id' => $bankAccount->organization->id,
                 'bank_account_id' => $bankAccount->id,
                 'date' => $bankTransaction->date->toDateString(),
                 'balance' => $balance->balance + (int) $bankTransaction->deposit,
@@ -94,7 +100,7 @@ class BankTransactionFactory extends Factory
 
         if ($bankTransaction->isWithdrawal()) {
             $bankBalance = BankBalance::create([
-                'organization_id' => 1,
+                'organization_id' => $bankAccount->organization->id,
                 'bank_account_id' => $bankAccount->id,
                 'date' => $bankTransaction->date->toDateString(),
                 'balance' => $balance->balance - (int) $bankTransaction->withdrawal,
