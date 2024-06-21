@@ -1226,8 +1226,8 @@
           <tfoot class="ar-totals-footer text-end">
             <tr>
               <td colspan="7">
-                <div class="d-flex align-items-center pe-2">
-                  <p class="ps-4 m-0 text-muted fs-5">Showing <span>1</span> to <span>8</span> of <span>16</span> entries</p>
+                <div class="px-3">
+                  {{-- <p class="ps-4 m-0 text-muted fs-5">Showing <span>1</span> to <span>8</span> of <span>16</span> entries</p>
                   <ul class="pagination m-0 ms-auto">
                     <li class="page-item disabled">
                       <a class="page-link" href="#" tabindex="-1" aria-disabled="true">
@@ -1244,13 +1244,14 @@
                         <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><polyline points="9 6 15 12 9 18" /></svg>
                       </a>
                     </li>
-                  </ul>
+                  </ul> --}}
+                  {!! $invoices->render() !!}
                 </div>
               </td>
             </tr>
             <tr>
               <td colspan="5" class="subheader fs-5 text-end"><span class="pe-4">Total </span></td>
-              <td colspan="2" class="ar-total">{{ decimy($invoices->sum('total')) }}</td>
+              <td colspan="2" class="ar-total">{{ decimy($invoicesQuery->sum('total')) }}</td>
             </tr>
           </tfoot>
         </table>
