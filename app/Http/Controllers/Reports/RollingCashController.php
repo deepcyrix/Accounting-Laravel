@@ -95,6 +95,10 @@ class RollingCashController extends Controller
 
         $lastBankBalanceTotal = $balanceSum;
         $invoices = Invoice::organizationWide()
+            ->with([
+                'customer',
+                'project'
+            ])
             ->where('due_date', '<=', end($rangeFromNow))
             ->whereIn('collection_status', ['unpaid', 'partial'])
             ->orderBy('due_date')
@@ -110,27 +114,50 @@ class RollingCashController extends Controller
         $invoiceTotals = $this->calculateTotalsByDueDate($invoicesByDueDate, $rangeFromNow, 'due_date', 'total');
 
         $otherInflows = OtherInflow::organizationWide()
+            ->with([
+                'customer',
+                'project'
+            ])
+            ->where('status', 'active')
+            ->where('expected_date', '<=', end($rangeFromNow))
+            ->orderBy('expected_date')
+            ->paginate(50);
+
+        $otherInflowsQuery = OtherInflow::organizationWide()
+            ->with([
+                'customer',
+                'project'
+            ])
             ->where('status', 'active')
             ->where(function ($query) use ($rangeFromNow) {
                 $query->where('expected_date', '<=', end($rangeFromNow));
             })
             ->orderBy('expected_date');
 
-        $otherInflowsByDueDate = $otherInflows;
+        $otherInflowsByDueDate = $otherInflowsQuery;
         $otherInflowTotals = $this->calculateTotalsByDueDate($otherInflowsByDueDate, $rangeFromNow, 'expected_date', 'total_expected_amt');
 
-        $paymentRequests = collect();
-        $eloPaymentRequests = PaymentRequest::organizationWide()
+        // $paymentRequests = collect();
+        $paymentRequests = PaymentRequest::organizationWide()
             ->where('req_payment_date', '<=', end($rangeFromNow))
             ->whereHas('statusFlags', function ($query) {
-                $query->whereIn('name', ['Approved/Uploaded PDF', 'Closed']);
+                $query->whereIn('name', ['Approved','Uploaded PDF']);
             })
-            ->orderBy('req_payment_date');
-        foreach ($eloPaymentRequests as $pr) {
-            if ($pr->currentStatus()->name != 'Closed') {
-                $paymentRequests->push($pr);
-            }
-        }
+            ->orderBy('req_payment_date')
+            ->paginate(50);
+
+        $eloPaymentRequests = PaymentRequest::organizationWide()
+        ->where('req_payment_date', '<=', end($rangeFromNow))
+        ->whereHas('statusFlags', function ($query) {
+            $query->whereIn('name', ['Approved','Uploaded PDF']);
+        })
+        ->orderBy('req_payment_date');
+        
+        // foreach ($eloPaymentRequests->get() as $pr) {
+        //     if ($pr->currentStatus()->name != 'Closed') {
+        //         $paymentRequests->push($pr);
+        //     }
+        // }
 
         $paymentRequestsByDueDate = $paymentRequests;
         $paymentRequestTotals = $this->calculateTotalsByDueDate($eloPaymentRequests, $rangeFromNow, 'req_payment_date', 'total_amt');
@@ -231,7 +258,8 @@ class RollingCashController extends Controller
             'invoices', 
             'invoiceTotals', 
             'invoicesQuery',
-            'otherInflows', 
+            'otherInflows',
+            'otherInflowsQuery', 
             'otherInflowTotals', 
             'paymentRequests', 
             'paymentRequestTotals', 
