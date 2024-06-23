@@ -242,7 +242,7 @@ class CustomerImport implements OnEachRow, SkipsEmptyRows, SkipsOnFailure, WithC
             'City' => 'nullable|string|max:255',
             'Region' => 'nullable|string|max:255',
             'Country' => 'nullable|required_with:Line 1,Line 2,Address ID,Address Type|string|max:255',
-            'Zip' => 'nullable|string|max:20',
+            'Zip' => 'nullable|numeric|max:20',
         ];
     }
 
@@ -282,7 +282,7 @@ class CustomerImport implements OnEachRow, SkipsEmptyRows, SkipsOnFailure, WithC
             'Country.string' => 'Country Column must be string',
             'Country.max' => 'Country Column has reach maximum characters.',
             // 'Zip.required_with' => 'Zip Column is required when any Address related columns are present.',
-            'Zip.string' => 'Zip Column must be string',
+            'Zip.numeric' => 'Zip Column must be a number',
             'Zip.max' => 'Zip Column has reach maximum characters.',
         ];
     }
