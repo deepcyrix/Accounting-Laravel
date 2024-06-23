@@ -111,7 +111,7 @@
                             <input type="hidden" name="prid" value="{{ $prid }}">
                           @endif
                           <input type="hidden" name="total_amt" id="total_amt" value="0.00">
-                          <span id="total_amt_breakdown" class="me-2">&#x20B1; 0.00</span>
+                          <span id="total_amt_breakdown" class="me-2">{{ getCurrencySymbol() }} 0.00</span>
                           <input type="hidden" name="status" value="draft" id="cv_status">
                         </td>
                         <th class="col"></th>

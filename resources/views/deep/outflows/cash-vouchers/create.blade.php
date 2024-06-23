@@ -106,7 +106,7 @@
                         <td class="py-2 ps-2">
                           <div class="input-group">
                             <span class="input-group-text" style="height: 36px; background-color: transparent;">
-                              &#x20B1;
+                              {{ getCurrencySymbol() }}
                             </span>
                             <input type="number" name="particular_amt" class="form-control particular_amt @error('particular_amt') is-invalid @enderror text-end input-right-radius" placeholder="Amount" value="0.00" step="0.01" style="padding-right:1.5em" required>
                             @include('_partials.validation', [
@@ -131,7 +131,7 @@
                             <input type="hidden" name="prid" value="{{ $prid }}">
                           @endif
                           <input type="hidden" name="total_amt" id="total_amt" value="0.00">
-                          <span id="total_amt_breakdown" class="me-2">&#x20B1; 0.00</span>
+                          <span id="total_amt_breakdown" class="me-2">{{ getCurrencySymbol() }} 0.00</span>
                           <input type="hidden" name="status" value="draft" id="cv_status">
                         </td>
                         <th class="col"></th>
