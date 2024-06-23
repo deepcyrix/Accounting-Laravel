@@ -49,18 +49,36 @@ class Address extends Model
 
     public function getEntryDisplayAttribute()
     {
-        return $this->line.', '.$this->city.', '.$this->region.', '.$this->zip.' '.$this->country;
+        $addressParts = array_filter([
+            $this->line,
+            $this->city,
+            $this->region,
+            $this->zip,
+            $this->country
+        ]);
+
+        return implode(', ', $addressParts);
     }
 
     public function getEntryAttribute()
     {
-        return $this->line.'<br> '.$this->city.', '.$this->region.', '.$this->zip.'<br>'.$this->country;
+        $addressParts = array_filter([
+            $this->line,
+            $this->city ? $this->city.', '.$this->region.', '.$this->zip : null,
+            $this->country
+        ]);
+
+        return implode('<br>', $addressParts);
     }
 
     public function getFormAddressAttribute()
     {
-        return '<div>'.$this->line.'</div><div>'.
-            $this->city.', '.$this->region.', '.$this->zip.'</div><div>'.
-            $this->country.'</div>';
+        $addressParts = array_filter([
+            $this->line ? '<div>'.$this->line.'</div>' : null,
+            $this->city || $this->region || $this->zip ? '<div>'.$this->city.', '.$this->region.', '.$this->zip.'</div>' : null,
+            $this->country ? '<div>'.$this->country.'</div>' : null
+        ]);
+
+        return implode('', $addressParts);
     }
 }
