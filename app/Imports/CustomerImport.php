@@ -228,7 +228,7 @@ class CustomerImport implements OnEachRow, SkipsEmptyRows, SkipsOnFailure, WithC
             ],
             'Address Type' => [
                 'nullable',
-                'required_with:Line 1,Line 2,City,Region,Country,Zip,Address ID',
+                'required_with:Line 1,Country,Address ID',
                 'string',
                 function ($attribute, $value, $fail) {
                     $allowedValues = ['primary', 'billing', 'others'];
@@ -237,12 +237,12 @@ class CustomerImport implements OnEachRow, SkipsEmptyRows, SkipsOnFailure, WithC
                     }
                 },
             ],
-            'Line 1' => 'nullable|required_with:Line 2,City,Region,Country,Zip,Address ID,Address Type|string|max:255',
+            'Line 1' => 'nullable|required_with:Country,Address ID,Address Type|string|max:255',
             'Line 2' => 'nullable|string|max:255',
-            'City' => 'nullable|required_with:Line 1,Line 2,Region,Country,Zip,Address ID,Address Type|string|max:255',
-            'Region' => 'nullable|required_with:Line 1,Line 2,City,Country,Zip,Address ID,Address Type|string|max:255',
-            'Country' => 'nullable|required_with:Line 1,Line 2,City,Region,Zip,Address ID,Address Type|string|max:255',
-            'Zip' => 'nullable|required_with:Line 1,Line 2,City,Region,Country,Address ID,Address Type|max:20',
+            'City' => 'nullable|string|max:255',
+            'Region' => 'nullable|string|max:255',
+            'Country' => 'nullable|required_with:Line 1,Line 2,Address ID,Address Type|string|max:255',
+            'Zip' => 'nullable|string|max:20',
         ];
     }
 
@@ -272,16 +272,16 @@ class CustomerImport implements OnEachRow, SkipsEmptyRows, SkipsOnFailure, WithC
             'Line 1.max' => 'Line 1 Column has reach maximum characters.',
             'Line 2.string' => 'Line 2 Column must be string',
             'Line 2.max' => 'Line 2 Column has reach maximum characters.',
-            'City.required_with' => 'City Column is required when any Address related columns are present.',
+            // 'City.required_with' => 'City Column is required when any Address related columns are present.',
             'City.string' => 'City Column must be string',
             'City.max' => 'City Column has reach maximum characters.',
-            'Region.required_with' => 'Region Column is required when any Address related columns are present.',
+            // 'Region.required_with' => 'Region Column is required when any Address related columns are present.',
             'Region.string' => 'Region Column must be string',
             'Region.max' => 'Region Column has reach maximum characters.',
             'Country.required_with' => 'Country Column is required when any Address related columns are present.',
             'Country.string' => 'Country Column must be string',
             'Country.max' => 'Country Column has reach maximum characters.',
-            'Zip.required_with' => 'Zip Column is required when any Address related columns are present.',
+            // 'Zip.required_with' => 'Zip Column is required when any Address related columns are present.',
             'Zip.string' => 'Zip Column must be string',
             'Zip.max' => 'Zip Column has reach maximum characters.',
         ];
