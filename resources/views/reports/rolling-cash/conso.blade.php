@@ -1424,6 +1424,13 @@
           </tbody>
           <tfoot class="ar-totals-footer text-end">
             <tr>
+              <td colspan="7">
+                <div class="px-3">
+                  {!! $budgetAllocations->render() !!}
+                </div>
+              </td>
+            </tr>
+            <tr>
               <td colspan="4" class="subheader fs-5 text-end"><span class="pe-4">Total</span></td>
               <td colspan="2" class="ar-total ms-auto">{{ decimy($budgetAllocations->sum('total_amt')) }}</td>
             </tr>

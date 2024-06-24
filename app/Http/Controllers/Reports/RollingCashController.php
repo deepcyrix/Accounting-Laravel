@@ -97,12 +97,22 @@ class RollingCashController extends Controller
         $invoices = Invoice::organizationWide()
             ->with([
                 'customer',
-                'project'
+                'project',
+                'invoiceItems' => function ($query) {
+                    $query->limit(1);
+                }
             ])
             ->where('due_date', '<=', end($rangeFromNow))
             ->whereIn('collection_status', ['unpaid', 'partial'])
             ->orderBy('due_date')
-            ->paginate(50);
+            ->paginate(50, ['*'], 'invoices')
+            ->appends([
+                'period_range' => $request->period_range,
+                'period' => $request->period,
+                'start_date' => $request->start_date,
+                'end_date' => $request->end_date,
+                'bank_options' => $request->bank_options
+            ]);
 
         $invoicesQuery = Invoice::organizationWide()
             ->where('due_date', '<=', end($rangeFromNow))
@@ -116,12 +126,20 @@ class RollingCashController extends Controller
         $otherInflows = OtherInflow::organizationWide()
             ->with([
                 'customer',
-                'project'
+                'project',
+                'items'
             ])
             ->where('status', 'active')
             ->where('expected_date', '<=', end($rangeFromNow))
             ->orderBy('expected_date')
-            ->paginate(50);
+            ->paginate(50, ['*'], 'otherInflows')
+            ->appends([
+                'period_range' => $request->period_range,
+                'period' => $request->period,
+                'start_date' => $request->start_date,
+                'end_date' => $request->end_date,
+                'bank_options' => $request->bank_options
+            ]);
 
         $otherInflowsQuery = OtherInflow::organizationWide()
             ->with([
@@ -139,12 +157,23 @@ class RollingCashController extends Controller
 
         // $paymentRequests = collect();
         $paymentRequests = PaymentRequest::organizationWide()
+            ->with([
+                'project',
+                'payee'
+            ])
             ->where('req_payment_date', '<=', end($rangeFromNow))
             ->whereHas('statusFlags', function ($query) {
                 $query->whereIn('name', ['Approved','Uploaded PDF']);
             })
             ->orderBy('req_payment_date')
-            ->paginate(50);
+            ->paginate(50, ['*'], 'paymentRequests')
+            ->appends([
+                'period_range' => $request->period_range,
+                'period' => $request->period,
+                'start_date' => $request->start_date,
+                'end_date' => $request->end_date,
+                'bank_options' => $request->bank_options
+            ]);
 
         $eloPaymentRequests = PaymentRequest::organizationWide()
         ->where('req_payment_date', '<=', end($rangeFromNow))
@@ -163,11 +192,24 @@ class RollingCashController extends Controller
         $paymentRequestTotals = $this->calculateTotalsByDueDate($eloPaymentRequests, $rangeFromNow, 'req_payment_date', 'total_amt');
 
         $budgetAllocations = BudgetAllocation::organizationWide()
+            ->with([
+                'project',
+                'payee',
+                'allocationItems'
+            ])
             ->whereIn('status', ['uploaded', 'submitted', 'processed', 'active'])
             ->where(function ($query) use ($rangeFromNow) {
                 $query->where('approx_date', '<=', end($rangeFromNow));
             })
-            ->orderBy('approx_date');
+            ->orderBy('approx_date')
+            ->paginate(50, ['*'], 'budgetAllocations')
+            ->appends([
+                'period_range' => $request->period_range,
+                'period' => $request->period,
+                'start_date' => $request->start_date,
+                'end_date' => $request->end_date,
+                'bank_options' => $request->bank_options
+            ]);
 
         $budgetAllocationsByDueDate = $budgetAllocations;
         $budgetAllocationTotals = $this->calculateTotalsByDueDate($budgetAllocationsByDueDate, $rangeFromNow, 'approx_date', 'total_amt');
