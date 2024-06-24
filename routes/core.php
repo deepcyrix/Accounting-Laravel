@@ -102,10 +102,10 @@ Route::group([
         ->name('artisan-commands.execute');
 
     Route::post('/modules/batch-delete', [ModuleController::class, 'batchDelete'])->name('modules.batchDelete');
-    Route::resource('modules', ModuleController::class)->except(['create', 'show'])->middleware(['auth', 'verified']);
+    Route::resource('modules', ModuleController::class)->except(['create', 'show']);
 
     Route::post('/verbs/batch-delete', [VerbController::class, 'batchDelete'])->name('verbs.batchDelete');
-    Route::resource('verbs', VerbController::class)->except(['create', 'show', 'edit'])->middleware(['auth', 'verified']);
+    Route::resource('verbs', VerbController::class)->except(['create', 'show', 'edit']);
 
     Route::post('/roles/batch-delete', [RoleController::class, 'batchDelete'])->name('roles.batchDelete');
     Route::resource('/roles', RoleController::class);
@@ -128,17 +128,17 @@ Route::group([
             Route::get('fetch/data', 'fetch')->name('fetch');
         });
 
-    Route::resource('/categories', CategoryController::class)->except(['create', 'show', 'edit']);
     Route::post('/categories/batch-delete', [CategoryController::class, 'batchDelete'])->name('categories.batchDelete');
+    Route::resource('/categories', CategoryController::class)->except(['create', 'show', 'edit']);
 
-    Route::resource('/perspectives', PerspectiveController::class)->except(['create', 'show', 'edit']);
     Route::post('/perspectives/batch-delete', [PerspectiveController::class, 'batchDelete'])->name('perspectives.batchDelete');
+    Route::resource('/perspectives', PerspectiveController::class)->except(['create', 'show', 'edit']);
 
-    Route::resource('/projects', ProjectController::class)->except(['create', 'show']);
     Route::post('/projects/batch-delete', [ProjectController::class, 'batchDelete'])->name('projects.batchDelete');
+    Route::resource('/projects', ProjectController::class)->except(['create', 'show']);
 
-    Route::resource('/signatories', SignatoryController::class)->except(['create', 'show']);
     Route::post('/signatories/batch-delete', [SignatoryController::class, 'batchDelete'])->name('signatories.batchDelete');
+    Route::resource('/signatories', SignatoryController::class)->except(['create', 'show']);
 
     Route::get('/feedbacks', [FeedbackController::class, 'index'])->name('feedbacks.index');
 });
