@@ -50,41 +50,52 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->name('approvers.fetch');
 
 
-
     Route::get('/get-projects/{customerId?}', [InterfaceController::class, 'getProjects'])
         ->name('customers.projects');
 
     Route::get('/get-productItems', [InterfaceController::class, 'getProductItems'])
         ->name('productItems.fetch');
+    Route::get('/get-product-details/{id}', [InterfaceController::class, 'getProductDetails'])
+        ->name('product.fetch');
+
     Route::get('/get-serviceItems', [InterfaceController::class, 'getServiceItems'])
         ->name('serviceItems.fetch');
+    Route::get('/get-service-details/{id}', [InterfaceController::class, 'getServiceDetails'])
+        ->name('service.fetch');
+
     Route::get('/get-projectServiceItems/{projectId?}', [InterfaceController::class, 'getProjectServiceItems'])
         ->name('projects.serviceItems');
     Route::get('/get-project-details/{id}', [InterfaceController::class, 'getProject'])
         ->name('project.fetch');
     Route::get('/get-project-terms/{id}', [InterfaceController::class, 'getProjectTerms'])
         ->name('project.terms');
+
     Route::get('/get-contract-terms/{id}', [InterfaceController::class, 'getContractTerms'])
         ->name('contract.terms');
-    Route::get('/get-product-details/{id}', [InterfaceController::class, 'getProductDetails'])
-        ->name('product.fetch');
-    Route::get('/get-service-details/{id}', [InterfaceController::class, 'getServiceDetails'])
-        ->name('service.fetch');
     Route::get('/get-term-amount/{id}', [InterfaceController::class, 'getTermAmount'])
         ->name('term.amount');
+
     Route::get('/get-previous-balance/{id}/{date}/{code?}', [InterfaceController::class, 'getPreviousBalance'])
         ->name('previousBalance.fetch');
+
     Route::get('/funding/get-previous-balance/{id}/{date}/{code?}', [InterfaceController::class, 'getFundingPreviousBalance'])
         ->name('funding.previousBalance.fetch');
+
     Route::get('/get-conversion-rate/{date}', [InterfaceController::class, 'getConvertionRate'])
         ->name('conversion.fetch');
+
     Route::get('/get-feedback/{id}', [InterfaceController::class, 'getFeedback'])
         ->name('feedback.fetch');
+
     Route::get('/get-organization-users/{id}', [InterfaceController::class, 'getOrganizationUsers'])
         ->name('org-users.fetch');
 });
 
-Route::group(['prefix' => 'core', 'middleware' => ['type:deepend', 'auth', 'verified'], 'as' => 'core.'], function () {
+Route::group([
+    'prefix' => 'core',
+    'middleware' => ['type:deepend', 'auth', 'verified'],
+    'as' => 'core.',
+], function () {
     Route::get('artisan-commands', [ArtisanController::class, 'index'])
         ->name('artisan-commands.index');
     Route::post('artisan-exec', [ArtisanController::class, 'execute'])

@@ -35,8 +35,10 @@ Route::group(['prefix' => 'portal/funds',
             Route::post('{cipher}/balance-sync', 'sync')->name('sync');
         });
 
-    Route::post('fund-transactions/fetch/balance-history', [FundTransactionController::class, 'fetchBalanceHistory'])->name('fund-transactions.fetchBalanceHistory');
-    Route::post('fund-transactions-upload/multiple/{id}', [FundTransactionController::class, 'multipleUpload'])->name('fund-transactions.multipleUpload');
+    Route::post('fund-transactions/fetch/balance-history', [FundTransactionController::class, 'fetchBalanceHistory'])
+        ->name('fund-transactions.fetchBalanceHistory');
+    Route::post('fund-transactions-upload/multiple/{id}', [FundTransactionController::class, 'multipleUpload'])
+        ->name('fund-transactions.multipleUpload');
 
     Route::controller(FundTransactionController::class)
         ->prefix('fund-transactions')
