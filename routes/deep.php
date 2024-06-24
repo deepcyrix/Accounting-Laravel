@@ -27,13 +27,12 @@ Route::group(['prefix' => 'deep', 'middleware' => ['type:deepend', 'auth', 'veri
 
     Route::resource('/organization/{uuid}/org-users', OrganizationUserController::class)->only(['index']);
     Route::resource('/organization/{uuid}/org-roles', OrganizationRoleController::class)->only(['index', 'create']);
-
     Route::resource('/organization/{uuid}/org-profile', OrganizationProfileController::class)->except(['index', 'create', 'show']);
 
     //Invitation System
     Route::resource('/invitations', InvitationController::class)->only(['index', 'destroy']);
     Route::post('/invitations/{token}', [InvitationController::class, 'resend'])->name('invitations.resend');
-    Route::post('process-invitation', [InvitationController::class, 'process'])->name('invitations.process');
+    Route::post('/process-invitation', [InvitationController::class, 'process'])->name('invitations.process');
     Route::post('/invitations-resends', [InvitationController::class, 'resendAll'])->name('invitations.resendAll');
     Route::post('/invitations-bulk-resend', [InvitationController::class, 'bulkResend'])->name('invitations.bulkResend');
 

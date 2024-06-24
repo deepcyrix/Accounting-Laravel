@@ -64,16 +64,17 @@ Route::group(['prefix' => 'portal/reports', 'middleware' => ['type:clientend',
 
         // Route::get('/rolling-cashflow-forecast', [RollingCashController::class, 'index'])->name('reports.rolling-forecast');
 
-        Route::get('/arc-reports', [ArcReportController::class, 'index'])
-            ->name('arc-reports.index');
+        Route::get('/arc-reports', [ArcReportController::class, 'index'])->name('arc-reports.index');
 
-        Route::controller(AgingReportController::class)->prefix('aging-reports')
-            ->name('aging-reports.')->group(function () {
+        Route::controller(AgingReportController::class)
+            ->prefix('aging-reports')
+            ->name('aging-reports.')
+            ->group(function () {
                 Route::get('detailed-report', 'detailedReport')->name('detailedReport');
                 Route::get('per-customer', 'perCustomer')->name('perCustomer');
                 Route::get('statement', 'statement')->name('statement');
             });
         Route::resource('/aging-reports', AgingReportController::class)->only(['index']);
-        Route::get('/overpayments', [OverpaymentController::class, 'index'])->name('overpayments.index');
 
+        Route::get('/overpayments', [OverpaymentController::class, 'index'])->name('overpayments.index');
     });

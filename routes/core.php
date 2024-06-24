@@ -22,47 +22,44 @@ use Illuminate\Support\Facades\Route;
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/get-countries', [CityController::class, 'countries'])
         ->name('countries.fetch');
-
     Route::get('/get-regions/{id}', [CityController::class, 'regions'])
         ->name('regions.fetch');
-
     Route::get('/get-cities/{id}', [CityController::class, 'cities'])
         ->name('cities.fetch');
 
     Route::get('/get-customers', [InterfaceController::class, 'getCustomers'])
         ->name('customers.fetch');
-
     Route::get('/get-customer-details/{id}', [InterfaceController::class, 'getCustomer'])
         ->name('customer.fetch');
 
     Route::get('/get-vendors', [InterfaceController::class, 'getVendors'])
         ->name('vendors.fetch');
-
     Route::get('/get-vendor-details/{id}', [InterfaceController::class, 'getVendor'])
         ->name('vendor.fetch');
+    Route::get('/vendor/get-projects/{vendorId?}', [InterfaceController::class, 'getVendorProjects'])
+        ->name('vendors.projects');
 
     Route::get('/get-signatories/{type}', [InterfaceController::class, 'getSignatories'])
         ->name('signatories.fetch');
+    Route::get('/get-module-signatories/{type}/{entry}', [InterfaceController::class, 'getEntrySignatories'])
+        ->name('modules.signatories');
+    Route::get('/save-signatories/{type}', [InterfaceController::class, 'saveSignatories'])
+        ->name('signatories.store');
 
     Route::get('/get-approvers', [InterfaceController::class, 'getApprovers'])
         ->name('approvers.fetch');
 
-    Route::get('/get-module-signatories/{type}/{entry}', [InterfaceController::class, 'getEntrySignatories'])->name('modules.signatories');
 
-    Route::get('/save-signatories/{type}', [InterfaceController::class, 'saveSignatories'])
-        ->name('signatories.store');
 
     Route::get('/get-projects/{customerId?}', [InterfaceController::class, 'getProjects'])
         ->name('customers.projects');
-    Route::get('/vendor/get-projects/{vendorId?}', [InterfaceController::class, 'getVendorProjects'])
-        ->name('vendors.projects');
+
     Route::get('/get-productItems', [InterfaceController::class, 'getProductItems'])
         ->name('productItems.fetch');
     Route::get('/get-serviceItems', [InterfaceController::class, 'getServiceItems'])
         ->name('serviceItems.fetch');
     Route::get('/get-projectServiceItems/{projectId?}', [InterfaceController::class, 'getProjectServiceItems'])
         ->name('projects.serviceItems');
-
     Route::get('/get-project-details/{id}', [InterfaceController::class, 'getProject'])
         ->name('project.fetch');
     Route::get('/get-project-terms/{id}', [InterfaceController::class, 'getProjectTerms'])
@@ -83,42 +80,43 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->name('conversion.fetch');
     Route::get('/get-feedback/{id}', [InterfaceController::class, 'getFeedback'])
         ->name('feedback.fetch');
-
     Route::get('/get-organization-users/{id}', [InterfaceController::class, 'getOrganizationUsers'])
         ->name('org-users.fetch');
 });
 
-//ADMIN GROUP
 Route::group(['prefix' => 'core', 'middleware' => ['type:deepend', 'auth', 'verified'], 'as' => 'core.'], function () {
     Route::get('artisan-commands', [ArtisanController::class, 'index'])
         ->name('artisan-commands.index');
-
     Route::post('artisan-exec', [ArtisanController::class, 'execute'])
         ->name('artisan-commands.execute');
 
     Route::post('/modules/batch-delete', [ModuleController::class, 'batchDelete'])->name('modules.batchDelete');
     Route::resource('modules', ModuleController::class)->except(['create', 'show'])->middleware(['auth', 'verified']);
+
     Route::post('/verbs/batch-delete', [VerbController::class, 'batchDelete'])->name('verbs.batchDelete');
     Route::resource('verbs', VerbController::class)->except(['create', 'show', 'edit'])->middleware(['auth', 'verified']);
 
-    //Permissions and Roles
-    Route::post('/permissions/refresh', [PermissionController::class, 'refresh'])->name('permissions.refresh');
-    Route::resource('/roles', RoleController::class);
     Route::post('/roles/batch-delete', [RoleController::class, 'batchDelete'])->name('roles.batchDelete');
-    Route::resource('/permissions', PermissionController::class);
+    Route::resource('/roles', RoleController::class);
+
+    Route::post('/permissions/refresh', [PermissionController::class, 'refresh'])->name('permissions.refresh');
     Route::post('/permissions/batch-delete', [PermissionController::class, 'batchDelete'])->name('permissions.batchDelete');
     Route::post('/permissions/fetch', [PermissionController::class, 'fetch'])->name('permissions.fetch');
+    Route::resource('/permissions', PermissionController::class);
 
-    Route::resource('/organization-roles', OrgRoleManagementController::class)->only(['index', 'edit', 'update']);
     Route::post('/organization-roles/invite', [OrgRoleManagementController::class, 'add'])->name('organization-roles.add');
+    Route::resource('/organization-roles', OrgRoleManagementController::class)->only(['index', 'edit', 'update']);
 
-    Route::controller(CategoryController::class)->prefix('categories')
-        ->name('categories.')->group(function () {
+    Route::controller(CategoryController::class)
+        ->prefix('categories')
+        ->name('categories.')
+        ->group(function () {
             Route::post('ajax/update/{id}', 'ajaxUpdate')->name('ajaxUpdate');
             Route::delete('ajax/destroy/{id}', 'ajaxDestroy')->name('ajaxDestroy');
             Route::post('ajax', 'ajaxStore')->name('ajaxStore');
             Route::get('fetch/data', 'fetch')->name('fetch');
         });
+
     Route::resource('/categories', CategoryController::class)->except(['create', 'show', 'edit']);
     Route::post('/categories/batch-delete', [CategoryController::class, 'batchDelete'])->name('categories.batchDelete');
 
@@ -136,18 +134,19 @@ Route::group(['prefix' => 'core', 'middleware' => ['type:deepend', 'auth', 'veri
 
 Route::group(['prefix' => 'core', 'middleware' => ['auth', 'verified'], 'as' => 'core.'], function () {
     //Multiple Upload
-    Route::get('/media-files/{folder}/{model}/{id}', [MediaController::class, 'index'])->name('media-files.index');
-    Route::post('/media-files/multiple/store/{folder}/{model}/{id}', [MediaController::class, 'multipleStore'])->name('media-files.multipleStore');
-    Route::get('/media-files/{uuid}/attachment', [MediaController::class, 'retrieve'])->name('media-files.retrieve');
-    Route::get('/media-files/{uuid}/attachment-img', [MediaController::class, 'retrieveImg'])->name('media-files.retrieveImg');
-
-    // Route::resource('/vendors', VendorController::class)->except(['create', 'show']);
-
-    // Route::resource('/customers', CustomerController::class)->except(['create', 'show']);
+    Route::controller(MediaController::class)
+        ->prefix('/media-files')
+        ->name('media-files.')
+        ->group(function () {
+            Route::get('/{folder}/{model}/{id}', 'index')->name('index');
+            Route::post('/multiple/store/{folder}/{model}/{id}', 'multipleStore')->name('multipleStore');
+            Route::get('/{uuid}/attachment', 'retrieve')->name('retrieve');
+            Route::get('/{uuid}/attachment-img', 'retrieveImg')->name('retrieveImg');
+        });
 
     Route::post('projects/ajaxStore', [ProjectController::class, 'ajaxStore'])->name('projects.ajaxStore');
     Route::post('projects/ajaxUpdate', [ProjectController::class, 'ajaxUpdate'])->name('projects.ajaxUpdate');
 
-    Route::resource('/conversion-rates', ConversionRateController::class)->except(['create', 'show']);
     Route::post('/conversion-rates/batch-delete', [ConversionRateController::class, 'batchDelete'])->name('conversion-rates.batchDelete');
+    Route::resource('/conversion-rates', ConversionRateController::class)->except(['create', 'show']);
 });
