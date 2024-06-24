@@ -78,8 +78,8 @@
                       <th class="dtheader">Status</th>
                       <th class="dtheader">Project</th>
                       <th class="dtheader">Customer</th>
-                      <th class="dtheader">Total Paid</th>
-                      <th class="dtheader">Total Gross</th>
+                      <th class="dtheader text-end">Total Paid</th>
+                      <th class="dtheader text-end">Total Gross</th>
                       <th class="dtheader text-center">Created At</th>
                     </tr>
                   </thead>
@@ -132,8 +132,8 @@
                         </td>
                         <td>{{ $record->project?->name }}</td>
                         <td>{{ $record->customer?->entry }}</td>
-                        <td>{{ $record->ptd }}</td>
-                        <td>{{ $record->total }}</td>
+                        <td class="text-end">{{ format2Dec($record->ptd) }}</td>
+                        <td class="text-end">{{ format2Dec($record->total) }}</td>
                         <td class="text-center">{{ $record->created_at?->diffForHumans() }}</td>
                       </tr>
                     @endforeach
