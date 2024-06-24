@@ -1174,7 +1174,7 @@
     <h3 class="fw-normal">Schedule 1: Expected Invoice Collections</h3>
     <div class="card mb-3">
       <div class="border-bottom p-2 px-3">
-        <div class="d-flex">
+        {{-- <div class="d-flex">
           <div class="text-muted">
             Show
             <div class="mx-2 d-inline-block">
@@ -1193,7 +1193,7 @@
               <input type="text" class="form-control form-control-sm" aria-label="Search report">
             </div>
           </div>
-        </div>
+        </div> --}}
       </div>
       <div class="table-responsive">
         <table id="tbl-expInf" class="table card-table table-vcenter">
@@ -1309,7 +1309,7 @@
     <h3 class="fw-normal">Schedule 3: Anticipated Disbursements</h3>
     <div class="card mb-3">
       <div class="border-bottom p-2 px-3">
-        <div class="d-flex">
+        {{-- <div class="d-flex">
           <div class="text-muted">
             Show
             <div class="mx-2 d-inline-block">
@@ -1328,7 +1328,7 @@
               <input type="text" class="form-control form-control-sm" aria-label="Search report">
             </div>
           </div>
-        </div>
+        </div> --}}
       </div>
       <div class="table-responsive">
         <table class="table card-table vcenter">
@@ -1373,7 +1373,7 @@
             </tr>
             <tr>
               <td colspan="4" class="subheader fs-5 text-end"><span class="pe-4">Total </span></td>
-              <td colspan="2"class="ar-total ms-auto">{{ decimy($paymentRequests->sum('total_amt')) }}</td>
+              <td colspan="2"class="ar-total ms-auto">{{ decimy($eloPaymentRequests->sum('total_amt')) }}</td>
             </tr>
           </tfoot>
         </table>
@@ -1432,7 +1432,7 @@
             </tr>
             <tr>
               <td colspan="4" class="subheader fs-5 text-end"><span class="pe-4">Total</span></td>
-              <td colspan="2" class="ar-total ms-auto">{{ decimy($budgetAllocations->sum('total_amt')) }}</td>
+              <td colspan="2" class="ar-total ms-auto">{{ decimy($budgetQuery->sum('total_amt')) }}</td>
             </tr>
           </tfoot>
         </table>
