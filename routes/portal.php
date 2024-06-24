@@ -102,6 +102,7 @@ Route::group(['prefix' => 'portal', 'middleware' => ['type:clientend',
         Route::post('/media-files-replace-pd/{uuid}', [MediaController::class, 'replacepd'])->name('media-files.replacepd');
         Route::post('/media-files-replace/{uuid}', [MediaController::class, 'replace'])->name('media-files.replace');
         Route::post('/media-files-replacewt/{uuid}', [MediaController::class, 'replacewt'])->name('media-files.replacewt');
+        Route::post('/media-files-replaceewt/{uuid}', [MediaController::class, 'replaceewt'])->name('media-files.replaceewt');
         Route::resource('media-files', MediaController::class)->only(['destroy']);
 
         Route::group(['prefix' => 'company', 'middleware' => ['type:clientend', 'auth', 'verified'], 'as' => '.'], function () {});

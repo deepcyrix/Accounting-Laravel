@@ -1,6 +1,7 @@
 @include('_partials.modals.delete', ['entity' => 'Media File'])
 @include('_partials.modals.replace', ['entity' => 'Media File'])
 @include('_partials.modals.replacewt', ['entity' => 'Bank Transfer File'])
+@include('_partials.modals.replaceewt', ['entity' => 'EWT File'])
 <div class="card border-0 mb-3">
   <div class="card-body row m-1">
     <div class="col-12">
@@ -39,8 +40,17 @@
           @if(isset($statuses))
             @if (in_array("Tax certificate on-hand", $statuses))
               @if($model->hasEwtFile())
+              <form action="{{ route('portal.media-files.replaceewt', $model->ewt_uuid) }}" method="POST" enctype="multipart/form-data" id="replacementewt-form">
+                @csrf
+                <input type="file" name="replacementFile" accept=".pdf" id="fileewt-input" style="display: none;" required>
+                <input type="hidden" name="modelFolder" value="{{ $folder }}">
+                <input type="hidden" name="modelClass" value="{{ class_basename($model) }}">
+                <input type="hidden" name="modelCode" value="{{ encrypt($model->code) }}">
+              </form>
               <div class="form-label mt-1 mb-0">EWT File</div>
                 <a href="{{ route(userside(). '.media-files.retrieve', $model->ewt_uuid) }}" target="_blank"><i class="ti ti-file-symlink me-1"></i>View uploaded EWT File</a>
+                <a class="me-1 delete-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-replaceewt"><i class="ti ti-refresh text-danger" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Reupload"></i>
+                </a>
               @endif
             @endif
           @endif
@@ -86,6 +96,17 @@
 
         $('#file-input').on('change', function () {
             $('#replacement-form').submit();
+        });
+    });
+  </script>
+  <script>
+    $(document).ready(function() {
+        $('#replaceewt-btn').on('click', function () {
+            $('#fileewt-input').click();
+        });
+
+        $('#fileewt-input').on('change', function () {
+            $('#replacementewt-form').submit();
         });
     });
   </script>
