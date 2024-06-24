@@ -28,16 +28,19 @@
                   selected: true
             }));
             $.each(response.terms, function(index, term) {
-              var prefix = 'PB';
-              if (index === 0) {
-                  prefix = 'DP';
-              } else if (index === response.terms.length - 1) {
-                  prefix = 'FB';
-              }
+              
+              // var prefix = 'PB';
+              // if (index === 0) {
+              //     prefix = 'DP';
+              // } else if (index === response.terms.length - 1) {
+              //     prefix = 'FB';
+              // }
 
-              if (prefix === 'PB') {
-                  prefix = 'PB' + (index + 1);
-              }
+              // if (prefix === 'PB') {
+              //     prefix = 'PB' + (index + 1);
+              // }
+
+              prefix = term.term;
 
               if(edit_form){
                 var disabled = true;

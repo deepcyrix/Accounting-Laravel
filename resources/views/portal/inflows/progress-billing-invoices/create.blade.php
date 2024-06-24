@@ -487,7 +487,6 @@ var ItemLine = function(rootViewModel, line) {
     required: {message:'Item Description is required '} ,
   });
   self.quantity = ko.observable(1);
-  self.percentage = ko.observable();
   self.unit_cost = ko.observable(0);
   self.unit_cost_dis = ko.observable(0);
   self.percentage = ko.observable();
