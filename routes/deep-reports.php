@@ -14,37 +14,52 @@ Route::group([
     'middleware' => ['type:deepend', 'auth', 'verified'],
     'as' => 'deep.',
 ], function () {
-    Route::get('cash-positions-daily', [CashPositionController::class, 'daily'])->name('cash-positions.daily');
-    Route::get('cash-positions-weekly', [CashPositionController::class, 'weekly'])->name('cash-positions.weekly');
-    Route::get('cash-positions-monthly', [CashPositionController::class, 'monthly'])->name('cash-positions.monthly');
-    Route::get('cash-positions-quarterly', [CashPositionController::class, 'quarterly'])->name('cash-positions.quarterly');
-    Route::get('cash-positions-yearly', [CashPositionController::class, 'yearly'])->name('cash-positions.yearly');
-    Route::get('cash-positions', [CashPositionController::class, 'index'])->name('cash-positions.index');
+    Route::controller(CashPositionController::class)
+        ->name('cash-positions.')
+        ->prefix('cash-positions')
+        ->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('daily', 'daily')->name('daily');
+            Route::get('weekly', 'weekly')->name('weekly');
+            Route::get('monthly', 'monthly')->name('monthly');
+            Route::get('quarterly', 'quarterly')->name('quarterly');
+            Route::get('yearly', 'yearly')->name('yearly');
+        });
 
-    Route::get('cash-positions-perbank', [PerBankCashController::class, 'perbank'])->name('cash-positions.perbank');
-    Route::get('cash-positions-perbank-daily', [PerBankCashController::class, 'perbankDaily'])->name('cash-positions.perbankDaily');
-    Route::get('cash-positions-perbank-weekly', [PerBankCashController::class, 'perbankWeekly'])->name('cash-positions.perbankWeekly');
-    Route::get('cash-positions-perbank-monthly', [PerBankCashController::class, 'perbankMonthly'])->name('cash-positions.perbankMonthly');
-    Route::get('cash-positions-perbank-quarterly', [PerBankCashController::class, 'perbankQuarterly'])->name('cash-positions.perbankQuarterly');
-    Route::get('cash-positions-perbank-yearly', [PerBankCashController::class, 'perbankYearly'])->name('cash-positions.perbankYearly');
+    Route::controller(PerBankCashController::class)
+        ->name('cash-positions.')
+        ->prefix('cash-positions')
+        ->group(function () {
+            Route::get('perbank', 'perbank')->name('perbank');
+            Route::get('perbank-daily', 'perbankDaily')->name('perbankDaily');
+            Route::get('perbank-weekly', 'perbankWeekly')->name('perbankWeekly');
+            Route::get('perbank-monthly', 'perbankMonthly')->name('perbankMonthly');
+            Route::get('perbank-quarterly', 'perbankQuarterly')->name('perbankQuarterly');
+            Route::get('perbank-yearly', 'perbankYearly')->name('perbankYearly');
+        });
 
-    Route::get('cash-positions-allbank-daily', [ConsolidatedCashController::class, 'allbankDaily'])->name('cash-positions.allbankDaily');
-    Route::get('cash-positions-allbank-weekly', [ConsolidatedCashController::class, 'allbankWeekly'])->name('cash-positions.allbankWeekly');
-    Route::get('cash-positions-allbank-monthly', [ConsolidatedCashController::class, 'allbankMonthly'])->name('cash-positions.allbankMonthly');
-    Route::get('cash-positions-allbank-quarterly', [ConsolidatedCashController::class, 'allbankQuarterly'])->name('cash-positions.allbankQuarterly');
-    Route::get('cash-positions-allbank-yearly', [ConsolidatedCashController::class, 'allbankYearly'])->name('cash-positions.allbankYearly');
+    Route::controller(ConsolidatedCashController::class)
+        ->name('cash-positions.')
+        ->prefix('cash-positions')
+        ->group(function () {
+            Route::get('allbank-daily', 'allbankDaily')->name('allbankDaily');
+            Route::get('allbank-weekly', 'allbankWeekly')->name('allbankWeekly');
+            Route::get('allbank-monthly', 'allbankMonthly')->name('allbankMonthly');
+            Route::get('allbank-quarterly', 'allbankQuarterly')->name('allbankQuarterly');
+            Route::get('allbank-yearly', 'allbankYearly')->name('allbankYearly');
 
-    Route::get('cash-positions-phpbank-daily', [ConsolidatedCashController::class, 'phpbankDaily'])->name('cash-positions.phpbankDaily');
-    Route::get('cash-positions-phpbank-weekly', [ConsolidatedCashController::class, 'phpbankWeekly'])->name('cash-positions.phpbankWeekly');
-    Route::get('cash-positions-phpbank-monthly', [ConsolidatedCashController::class, 'phpbankMonthly'])->name('cash-positions.phpbankMonthly');
-    Route::get('cash-positions-phpbank-quarterly', [ConsolidatedCashController::class, 'phpbankQuarterly'])->name('cash-positions.phpbankQuarterly');
-    Route::get('cash-positions-phpbank-yearly', [ConsolidatedCashController::class, 'phpbankYearly'])->name('cash-positions.phpbankYearly');
+            Route::get('phpbank-daily', 'phpbankDaily')->name('phpbankDaily');
+            Route::get('phpbank-weekly', 'phpbankWeekly')->name('phpbankWeekly');
+            Route::get('phpbank-monthly', 'phpbankMonthly')->name('phpbankMonthly');
+            Route::get('phpbank-quarterly', 'phpbankQuarterly')->name('phpbankQuarterly');
+            Route::get('phpbank-yearly', 'phpbankYearly')->name('phpbankYearly');
 
-    Route::get('cash-positions-usdbank-daily', [ConsolidatedCashController::class, 'usdbankDaily'])->name('cash-positions.usdbankDaily');
-    Route::get('cash-positions-usdbank-weekly', [ConsolidatedCashController::class, 'usdbankWeekly'])->name('cash-positions.usdbankWeekly');
-    Route::get('cash-positions-usdbank-monthly', [ConsolidatedCashController::class, 'usdbankMonthly'])->name('cash-positions.usdbankMonthly');
-    Route::get('cash-positions-usdbank-quarterly', [ConsolidatedCashController::class, 'usdbankQuarterly'])->name('cash-positions.usdbankQuarterly');
-    Route::get('cash-positions-usdbank-yearly', [ConsolidatedCashController::class, 'usdbankYearly'])->name('cash-positions.usdbankYearly');
+            Route::get('usdbank-daily', 'usdbankDaily')->name('usdbankDaily');
+            Route::get('usdbank-weekly', 'usdbankWeekly')->name('usdbankWeekly');
+            Route::get('usdbank-monthly', 'usdbankMonthly')->name('usdbankMonthly');
+            Route::get('usdbank-quarterly', 'usdbankQuarterly')->name('usdbankQuarterly');
+            Route::get('usdbank-yearly', 'usdbankYearly')->name('usdbankYearly');
+        });
 
     Route::get('cash-positions-allbank', [CashPositionController::class, 'allbank'])->name('cash-positions.allbank');
     Route::get('cash-positions-phpbank', [CashPositionController::class, 'phpbank'])->name('cash-positions.phpbank');

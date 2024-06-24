@@ -16,18 +16,32 @@ Route::group([
     'as' => 'portal.',
 ], function () {
     // Route::view('/cashflow-summary', 'reports.cashflow-summary.index')->name('cashflow-summary');
-    Route::get('/cashflow-summary', [CashflowSummaryController::class, 'index'])->name('cashflow-summary');
-    Route::get('/cashflow-projects', [CashflowSummaryController::class, 'projects'])->name('cashflow-projects');
-    Route::get('/cashflow-detailed', [CashflowSummaryController::class, 'detailed'])->name('cashflow-detailed');
+    Route::controller(CashflowSummaryController::class)
+        ->prefix('cashflow')
+        ->group(function () {
+            Route::get('/summary', 'index')->name('cashflow-summary');
+            Route::get('/projects', 'projects')->name('cashflow-projects');
+            Route::get('/detailed', 'detailed')->name('cashflow-detailed');
+        });
 
-    Route::get('/rolling-cashflow-forecast', [RollingCashController::class, 'index'])->name('reports.rolling-forecast');
-    Route::get('/rolling-cashflow-projects', [RollingCashController::class, 'projects'])->name('reports.rolling-projects');
-    Route::get('/rolling-cashflow-detailed', [RollingCashController::class, 'detailed'])->name('reports.rolling-detailed');
+    Route::controller(RollingCashController::class)
+        ->prefix('rolling-cashflow')
+        ->name('reports.')
+        ->group(function () {
+            Route::get('/forecast', 'index')->name('rolling-forecast');
+            Route::get('/projects', 'projects')->name('rolling-projects');
+            Route::get('/detailed', 'detailed')->name('rolling-detailed');
+        });
 
-    Route::get('cash-positions', [CashPositionController::class, 'index'])->name('cash-positions.index');
-    Route::get('cash-positions-allbanks', [CashPositionController::class, 'allbanks'])->name('cash-positions.allbanks');
-    Route::get('cash-positions-perbank', [CashPositionController::class, 'perbank'])->name('cash-positions.perbank');
-    Route::post('cash-positions-sync', [CashPositionController::class, 'sync'])->name('cash-positions.sync');
+    Route::controller(CashPositionController::class)
+        ->prefix('cash-positions')
+        ->name('cash-positions.')
+        ->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('allbanks', 'allbanks')->name('allbanks');
+            Route::get('perbank', 'perbank')->name('perbank');
+            Route::post('sync', 'sync')->name('sync');
+        });
     // Route::get('cash-positions-daily', [CashPositionController::class, 'daily'])->name('cash-positions.daily');
     // Route::get('cash-positions-weekly', [CashPositionController::class, 'weekly'])->name('cash-positions.weekly');
     // Route::get('cash-positions-monthly', [CashPositionController::class, 'monthly'])->name('cash-positions.monthly');

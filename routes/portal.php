@@ -43,7 +43,7 @@ Route::group([
         Route::get('activity-log', [OrganizationLogController::class, 'index'])->name('logs');
         Route::resource('document-settings', SettingsController::class);
 
-//        Route::patch('bank-settings/update', [BankSettingsController::class, 'update'])->name('bank-settings.update');
+        Route::patch('bank-settings/update', [BankSettingsController::class, 'update'])->name('bank-settings.update');
         Route::resource('bank-settings', BankSettingsController::class)->only(['index']);
 
         Route::resource('/data-management', DataController::class)
@@ -96,19 +96,21 @@ Route::group([
     });
 
     //Multiple Upload
-    Route::get('/media-files/{folder}/{model}/{id}', [MediaController::class, 'index'])->name('media-files.index');
-    Route::post('/media-files/multiple/store/{folder}/{model}/{id}', [MediaController::class, 'multipleStore'])->name('media-files.multipleStore');
-    Route::get('/media-files/{uuid}/attachment', [MediaController::class, 'retrieve'])->name('media-files.retrieve');
-    Route::get('/media-files/{uuid}/attachment-img', [MediaController::class, 'retrieveImg'])->name('media-files.retrieveImg');
+    Route::controller(MediaController::class)
+        ->prefix('media-files')
+        ->name('media-files.')
+        ->group(function () {
+            Route::get('{folder}/{model}/{id}', 'index')->name('index');
+            Route::post('multiple/store/{folder}/{model}/{id}', 'multipleStore')->name('multipleStore');
+            Route::get('{uuid}/attachment', 'retrieve')->name('retrieve');
+            Route::get('{uuid}/attachment-img', 'retrieveImg')->name('retrieveImg');
 
-    Route::patch('/media-files-rename/{uuid}', [MediaController::class, 'rename'])->name('media-files.rename');
-    Route::post('/media-files-replace-pd/{uuid}', [MediaController::class, 'replacepd'])->name('media-files.replacepd');
-    Route::post('/media-files-replace/{uuid}', [MediaController::class, 'replace'])->name('media-files.replace');
-    Route::post('/media-files-replacewt/{uuid}', [MediaController::class, 'replacewt'])->name('media-files.replacewt');
+            Route::patch('rename/{uuid}', 'rename')->name('rename');
+            Route::post('replace/{uuid}', 'replace')->name('replace');
+            Route::post('replace-pd/{uuid}', 'replacepd')->name('replacepd');
+            Route::post('replace-wt/{uuid}', 'replacewt')->name('replacewt');
+        });
     Route::resource('media-files', MediaController::class)->only(['destroy']);
-
-    Route::group(['prefix' => 'company', 'middleware' => ['type:clientend', 'auth', 'verified'], 'as' => '.'], function () {
-    });
 
     // Categories Tagging
     Route::view('category-tagging', 'deep.categories-tagging.category-tagging')->name('categ-tagging');
@@ -149,13 +151,17 @@ Route::group([
             Route::get('/vendors/{id}', 'show')->name('show');
         });
 
-    Route::post('/vendors/batch-delete', [CoreVendorController::class, 'batchDelete'])->name('vendors.batchDelete');
-    Route::get('/vendors/fetch', [CoreVendorController::class, 'fetch'])->name('vendors.fetch');
-    Route::post('/vendors/ajaxStore', [CoreVendorController::class, 'ajaxStore'])->name('vendors.ajaxStore');
-    Route::post('/vendors/ajaxUpdate', [CoreVendorController::class, 'ajaxUpdate'])->name('vendors.ajaxUpdate');
-    Route::post('/vendors/export', [CoreVendorController::class, 'export'])->name('vendors.export');
-    Route::post('/vendors/import', [CoreVendorController::class, 'import'])->name('vendors.import');
-
+    Route::controller(CoreVendorController::class)
+        ->prefix('vendors')
+        ->name('vendors.')
+        ->group(function () {
+            Route::post('/batch-delete', 'batchDelete')->name('batchDelete');
+            Route::get('/fetch', 'fetch')->name('fetch');
+            Route::post('/ajaxStore', 'ajaxStore')->name('ajaxStore');
+            Route::post('/ajaxUpdate', 'ajaxUpdate')->name('ajaxUpdate');
+            Route::post('/export', 'export')->name('export');
+            Route::post('/import', 'import')->name('import');
+        });
     Route::resource('/vendors', CoreVendorController::class)->except(['create', 'show']);
 
     Route::controller(ProductItemController::class)->prefix('product-items')
@@ -177,30 +183,40 @@ Route::group([
             Route::post('batch-delete', 'batchDelete')->name('batchDelete');
         });
 
-    Route::post('/customers/batch-delete', [CoreCustomerController::class, 'batchDelete'])->name('customers.batchDelete');
-    Route::get('/customers/fetch', [CoreCustomerController::class, 'fetch'])->name('customers.fetch');
-    Route::post('/customers/ajaxStore', [CoreCustomerController::class, 'ajaxStore'])->name('customers.ajaxStore');
-    Route::post('/customers/ajaxUpdate', [CoreCustomerController::class, 'ajaxUpdate'])->name('customers.ajaxUpdate');
-
-    Route::post('/customers/import', [CoreCustomerController::class, 'import'])->name('customers.import');
-    Route::post('/customers/export', [CoreCustomerController::class, 'export'])->name('customers.export');
+    Route::controller(CoreCustomerController::class)
+        ->prefix('customers')
+        ->name('customers.')
+        ->group(function () {
+            Route::post('/batch-delete', 'batchDelete')->name('batchDelete');
+            Route::get('/fetch', 'fetch')->name('fetch');
+            Route::post('/ajaxStore', 'ajaxStore')->name('ajaxStore');
+            Route::post('/ajaxUpdate', 'ajaxUpdate')->name('ajaxUpdate');
+            Route::post('/import', 'import')->name('import');
+            Route::post('/export', 'export')->name('export');
+        });
     Route::resource('/customers', CoreCustomerController::class)->except(['show', 'create', 'destroy']);
 
     Route::resource('customers', CustomerController::class)->only(['show', 'destroy']);
 
-    Route::controller(ProjectController::class)->prefix('projects')
-        ->name('projects.')->group(function () {
+    Route::controller(ProjectController::class)
+        ->prefix('projects')
+        ->name('projects.')
+        ->group(function () {
             Route::post('quick-create', 'quickCreate')->name('quickCreate');
             Route::post('quick-update/{cipher}', 'quickUpdate')->name('quickUpdate');
             Route::post('batch-delete', 'batchDelete')->name('batchDelete');
         });
     Route::resource('projects', ProjectController::class);
+
     Route::resource('contract-files', ContractFileController::class)
         ->except(['create', 'show']);
+
     Route::resource('contract-terms', ContractTermController::class)
         ->except(['create', 'show']);
+
     Route::resource('service-breakdowns', ServiceBreakdownController::class)
         ->except(['index', 'create', 'show']);
+
     Route::post('project-contract-upload/{cipher}', [ProjectController::class, 'upload'])
         ->name('projects.upload');
 

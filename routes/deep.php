@@ -34,11 +34,16 @@ Route::group([
     Route::resource('/organization/{uuid}/org-profile', OrganizationProfileController::class)->except(['index', 'create', 'show']);
 
     //Invitation System
+    Route::controller(InvitationController::class)
+        ->name('invitations.')
+        ->prefix('invitations')
+        ->group(function () {
+            Route::post('/process', 'process')->name('process');
+            Route::post('/resends', 'resendAll')->name('resendAll');
+            Route::post('/bulk-resend', 'bulkResend')->name('bulkResend');
+            Route::post('/{token}', 'resend')->name('resend');
+        });
     Route::resource('/invitations', InvitationController::class)->only(['index', 'destroy']);
-    Route::post('/invitations/{token}', [InvitationController::class, 'resend'])->name('invitations.resend');
-    Route::post('/process-invitation', [InvitationController::class, 'process'])->name('invitations.process');
-    Route::post('/invitations-resends', [InvitationController::class, 'resendAll'])->name('invitations.resendAll');
-    Route::post('/invitations-bulk-resend', [InvitationController::class, 'bulkResend'])->name('invitations.bulkResend');
 
     Route::group(['prefix' => 'settings', 'middleware' => ['type:deepend', 'auth', 'verified'], 'as' => 'settings.'], function () {
         Route::resource('perspectives', PerspectiveController::class)->except(['show', 'destroy']);

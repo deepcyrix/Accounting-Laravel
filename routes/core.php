@@ -110,9 +110,14 @@ Route::group([
     Route::post('/roles/batch-delete', [RoleController::class, 'batchDelete'])->name('roles.batchDelete');
     Route::resource('/roles', RoleController::class);
 
-    Route::post('/permissions/refresh', [PermissionController::class, 'refresh'])->name('permissions.refresh');
-    Route::post('/permissions/batch-delete', [PermissionController::class, 'batchDelete'])->name('permissions.batchDelete');
-    Route::post('/permissions/fetch', [PermissionController::class, 'fetch'])->name('permissions.fetch');
+    Route::controller(PermissionController::class)
+        ->prefix('permissions')
+        ->name('permissions.')
+        ->group(function () {
+            Route::post('/refresh', 'refresh')->name('refresh');
+            Route::post('/batch-delete', 'batchDelete')->name('batchDelete');
+            Route::post('/fetch', 'fetch')->name('fetch');
+        });
     Route::resource('/permissions', PermissionController::class);
 
     Route::post('/organization-roles/invite', [OrgRoleManagementController::class, 'add'])->name('organization-roles.add');
