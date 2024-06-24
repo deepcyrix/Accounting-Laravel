@@ -34,11 +34,14 @@ class ArcReportController extends Controller
             ->paginate(25)
             ->withQueryString();
 
-        $projectsx = Project::with(['invoices' => function ($query) {
-            $query->where('category', 'progress-billing');
-        },
+        $projectsx = Project::with([
+            'invoices' => function ($query) {
+                $query->where('category', 'progress-billing');
+            },
             'invoices.histories',
-            'invoices.statusFlags', ])
+            'invoices.statusFlags', 
+            ])
+            ->organizationWide()
             ->get();
         $projectCollection = [];
         $projectCwt = [];
@@ -76,9 +79,9 @@ class ArcReportController extends Controller
             }
             $projectPercent[$project->id] = $percentOfValue;
 
-            $invoicesWithoutHistory = $project->invoices()
-                ->whereDoesntHave('histories')
-                ->get();
+            $invoicesWithoutHistory = $project->invoices->filter(function ($invoice) {
+                return $invoice->histories->isEmpty();
+            });
             $projectBilled[$project->id] = $invoicesWithoutHistory->sum('total');
         }
 
