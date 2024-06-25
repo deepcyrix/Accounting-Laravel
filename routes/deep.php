@@ -12,7 +12,11 @@ use App\Http\Controllers\HomeController;
 use Illuminate\Support\Facades\Route;
 
 //ADMIN GROUP
-Route::group(['prefix' => 'deep', 'middleware' => ['type:deepend', 'auth', 'verified'], 'as' => 'deep.'], function () {
+Route::group([
+    'prefix' => 'deep',
+    'middleware' => ['type:deepend', 'auth', 'verified'],
+    'as' => 'deep.',
+], function () {
     Route::get('/', [HomeController::class, 'index'])->name('home');
     Route::get('/access-apps', [HomeController::class, 'access'])->name('access-apps');
 
@@ -27,15 +31,19 @@ Route::group(['prefix' => 'deep', 'middleware' => ['type:deepend', 'auth', 'veri
 
     Route::resource('/organization/{uuid}/org-users', OrganizationUserController::class)->only(['index']);
     Route::resource('/organization/{uuid}/org-roles', OrganizationRoleController::class)->only(['index', 'create']);
-
     Route::resource('/organization/{uuid}/org-profile', OrganizationProfileController::class)->except(['index', 'create', 'show']);
 
     //Invitation System
+    Route::controller(InvitationController::class)
+        ->name('invitations.')
+        ->prefix('invitations')
+        ->group(function () {
+            Route::post('/process', 'process')->name('process');
+            Route::post('/resends', 'resendAll')->name('resendAll');
+            Route::post('/bulk-resend', 'bulkResend')->name('bulkResend');
+            Route::post('/{token}', 'resend')->name('resend');
+        });
     Route::resource('/invitations', InvitationController::class)->only(['index', 'destroy']);
-    Route::post('/invitations/{token}', [InvitationController::class, 'resend'])->name('invitations.resend');
-    Route::post('process-invitation', [InvitationController::class, 'process'])->name('invitations.process');
-    Route::post('/invitations-resends', [InvitationController::class, 'resendAll'])->name('invitations.resendAll');
-    Route::post('/invitations-bulk-resend', [InvitationController::class, 'bulkResend'])->name('invitations.bulkResend');
 
     Route::group(['prefix' => 'settings', 'middleware' => ['type:deepend', 'auth', 'verified'], 'as' => 'settings.'], function () {
         Route::resource('perspectives', PerspectiveController::class)->except(['show', 'destroy']);
