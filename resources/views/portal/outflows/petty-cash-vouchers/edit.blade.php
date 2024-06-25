@@ -91,7 +91,7 @@
                         <td class="py-2 ps-2">
                           <div class="input-group">
                             <span class="input-group-text" style="height: 36px; background-color: transparent;">
-                              &#x20B1;
+                              {{ getCurrencySymbol() }}
                             </span>
                             <input class="maskedInput form-control particular_amt
                             @error('particular_amt') is-invalid @enderror text-end input-right-radius" placeholder="Amount" value="{{ $item->amt }}" step="0.01" style="padding-right:1.5em;" data-hidden-input="pcva" required oninput="checkZero(this)">
@@ -128,7 +128,7 @@
                             <input type="hidden" name="prid" value="{{ $prid }}">
                           @endif
                           <input type="hidden" name="total_amt" id="total_amt" value="{{ $voucher->total_amt }}">
-                          <span id="total_amt_breakdown" class="me-2">&#x20B1;{{ $voucher->total_amt }}</span>
+                          <span id="total_amt_breakdown" class="me-2">{{ getCurrencySymbol() }}{{ $voucher->total_amt }}</span>
                           <input type="hidden" name="status" value="draft" id="cv_status">
                         </td>
                         <th class="col"></th>

@@ -177,6 +177,59 @@ Route::group([
         });
     Route::resource('service-items', ServiceItemController::class)
         ->only(['store', 'edit', 'update', 'destroy']);
+        //Multiple Upload
+        Route::get('/media-files/{folder}/{model}/{id}', [MediaController::class, 'index'])->name('media-files.index');
+        Route::post('/media-files/multiple/store/{folder}/{model}/{id}', [MediaController::class, 'multipleStore'])->name('media-files.multipleStore');
+        Route::get('/media-files/{uuid}/attachment', [MediaController::class, 'retrieve'])->name('media-files.retrieve');
+        Route::get('/media-files/{uuid}/attachment-img', [MediaController::class, 'retrieveImg'])->name('media-files.retrieveImg');
+
+        Route::patch('/media-files-rename/{uuid}', [MediaController::class, 'rename'])->name('media-files.rename');
+        Route::post('/media-files-replace-pd/{uuid}', [MediaController::class, 'replacepd'])->name('media-files.replacepd');
+        Route::post('/media-files-replace/{uuid}', [MediaController::class, 'replace'])->name('media-files.replace');
+        Route::post('/media-files-replacewt/{uuid}', [MediaController::class, 'replacewt'])->name('media-files.replacewt');
+        Route::post('/media-files-replaceewt/{uuid}', [MediaController::class, 'replaceewt'])->name('media-files.replaceewt');
+        Route::resource('media-files', MediaController::class)->only(['destroy']);
+
+        Route::group(['prefix' => 'company', 'middleware' => ['type:clientend', 'auth', 'verified'], 'as' => '.'], function () {});
+
+        // Categories Tagging
+        Route::view('category-tagging', 'deep.categories-tagging.category-tagging')->name('categ-tagging');
+        Route::view('index/tagging', 'deep.categories-tagging.tagging')->name('index.tagging');
+        Route::view('tags-playground', 'deep.categories-tagging.tag-playground')->name('tag.playground');
+        Route::view('prf-print', 'portal.outflows.payment-requests.print')->name('prf.print');
+
+        //Lockscreen
+        // Route::view('lock-screen', 'auth.lock-screen')->name('lock-screen');
+        // Route::view('revamped-outflows', 'portal.outflows.revamped-outflows')->name('revamped-outflows');
+        // Route::view('signa', 'portal.signa')->name('signa');
+
+        Route::controller(MasterListController::class)->prefix('master-lists')
+            ->name('master-lists.')->group(function () {
+                Route::get('/approvers', 'approvers')->name('approvers');
+                Route::get('/customers', 'customers')->name('customers');
+                Route::get('/projects', 'projects')->name('projects');
+                Route::get('/product-items', 'productItems')->name('product-items');
+                Route::get('/service-items', 'serviceItems')->name('service-items');
+                Route::get('/vendors', 'vendors')->name('vendors');
+
+                Route::post('/import', 'import')->name('import');
+                Route::post('/import/vendors', 'importVendor')->name('import-vendor');
+
+                Route::post('/reports/customers-xlsx', 'generateCustomers')->name('customers-xlsx');
+                Route::post('/reports/vendors-xlsx', 'generateVendors')->name('vendors-xlsx');
+            });
+        Route::resource('approvers', ApproverController::class)
+            ->only(['store', 'edit', 'update', 'destroy']);
+        Route::controller(ApproverController::class)->prefix('approvers')
+            ->name('approvers.')->group(function () {
+                Route::post('/batch-delete', 'batchDelete')->name('batchDelete');
+            });
+        Route::controller(VendorController::class)->prefix('vendors')
+            ->name('vendors.')->group(function () {
+                Route::delete('/vendors/delete/{id}', 'destroy')->name('destroy-vendor');
+                Route::post('/batch-delete', 'batchDelete')->name('batchDelete');
+                Route::get('/vendors/{id}', 'show')->name('show');
+            });
 
     Route::controller(CustomerController::class)->prefix('customers')
         ->name('customers.')->group(function () {

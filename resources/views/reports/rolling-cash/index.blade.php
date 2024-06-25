@@ -42,6 +42,11 @@
   /*[section="cashpos"], #bank-view {
     display: none;
   }*/
+  .form-select-sm {
+    height: calc(1.4285714286em + 0.25rem + 2px);
+    border-radius: 5px;
+  }
+  .form-control-sm { border-radius: 5px !important; }
 	</style>
 @endsection
 

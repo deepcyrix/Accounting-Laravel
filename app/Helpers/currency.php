@@ -76,7 +76,7 @@ function decimy($val)
  * @param  int|float  $value
  * @return string
  */
-function monefy($value, $symbol = '&#x20B1')
+function monefy($value, $symbol = '₱')
 {
     //$thouSep = auser()->organization->currency?->thousands_separator ?? ',';
     //$deciMark = auser()->organization->currency?->decimal_mark ?? '.';
@@ -85,7 +85,7 @@ function monefy($value, $symbol = '&#x20B1')
 
 function getCurrencySymbol()
 {
-    return auser()->organization->currency?->html_entity ?? '&#x20B1;';
+    return auser()->organization->currency?->symbol ?? '₱';
 }
 
 function getCurrencyCode()
@@ -95,7 +95,7 @@ function getCurrencyCode()
 
 function getDocSymbol($model)
 {
-    return $model->moneyable?->html_entity ?? '&#x20B1;';
+    return $model->moneyable?->html_entity ?? '₱';
 }
 
 /**

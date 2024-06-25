@@ -96,10 +96,10 @@ class MasterlistController extends Controller
             // Validate the request data
             $request->validate([
                 'line' => 'required',
-                'city' => 'required',
-                'region' => 'required',
+                'city' => 'nullable',
+                'region' => 'nullable',
                 'country' => 'required',
-                'zip' => 'required',
+                'zip' => 'nullable',
                 // Add any other validation rules as needed
             ]);
 
@@ -243,10 +243,10 @@ class MasterlistController extends Controller
             // Validate the request data
             $request->validate([
                 'line' => 'required',
-                'city' => 'required',
-                'region' => 'required',
+                'city' => 'nullable',
+                'region' => 'nullable',
                 'country' => 'required',
-                'zip' => 'required',
+                'zip' => 'nullable',
                 // Add any other validation rules as needed
             ]);
 
