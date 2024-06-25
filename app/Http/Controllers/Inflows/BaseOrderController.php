@@ -9,6 +9,7 @@ use App\Http\Requests\Core\ExportRequest;
 use App\Http\Requests\Orders\SalesOrderStoreRequest;
 use App\Http\Requests\Orders\SalesOrderUpdateRequest;
 use App\Jobs\ProcessExport;
+use App\Jobs\SendToClient;
 use App\Models\Activity;
 use App\Models\Customer;
 use App\Models\DefaultSignatory;
@@ -194,6 +195,12 @@ class BaseOrderController extends Controller
             $order->category = $this->getCategory();
             $this->storeOrder($order, $request);
             DB::commit();
+
+            if($order){
+                if($order->currentStatus()->name = 'Sent to client'){
+                    dispatch(new SendToClient($order->customer->email,'SalesOrder',$order));
+                }
+            }
 
             return redirect()
                 ->route($this->getReturnPath('show'), encrypt($order->code))
