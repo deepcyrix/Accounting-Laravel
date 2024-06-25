@@ -41,7 +41,7 @@ Route::group([
             Route::post('/process', 'process')->name('process');
             Route::post('/resends', 'resendAll')->name('resendAll');
             Route::post('/bulk-resend', 'bulkResend')->name('bulkResend');
-            Route::post('/{token}', 'resend')->name('resend');
+            // Route::post('/{token}', 'resend')->name('resend');
         });
     Route::resource('/invitations', InvitationController::class)->only(['index', 'destroy']);
 

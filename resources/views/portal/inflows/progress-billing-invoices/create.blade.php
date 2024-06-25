@@ -108,7 +108,7 @@
                       <th style="background: #fff; color: #206bc4;">Item</th>
                       <th style="background: #fff; color: #206bc4;">Description</th>
                       <th style="background: #fff; color: #206bc4;">Project Contract Amount</th>
-                      <th style="background: #fff; color: #206bc4;">Percentage</th>
+                      <th style="background: #fff; color: #206bc4;">Contract Payment Terms</th>
                       <th style="background: #fff; color: #206bc4;" class="text-end">Subtotal</th>
                       <th class="text-center" style="background: #fff; color: #206bc4;" width='10%'>Actions</th>
                     </tr>

@@ -318,11 +318,13 @@ class BaseInvoiceController extends Controller
         $invoice = $this->moduleClass::where('code', $decipher)->with('histories')->firstOrFail();
         $project = $invoice->project;
         $for_unbilled = 0;
+        $contractTerm = null;
         if ($this->kbModulePlural == 'progress-billing-invoices') {
             if ($project) {
                 foreach ($project->invoices as $invoicex) {
                     $for_unbilled += $invoicex->invoiceItems->where('created_at', '<=', $invoice->created_at)->sum('subtotal');
                 }
+                $contractTerm = $project->terms->where('invoice_id', $invoice->id)->first();
             }
         }
 
@@ -352,7 +354,7 @@ class BaseInvoiceController extends Controller
 
             return view(
                 $this->getReturnPath('show', 1),
-                compact('breadcrumbs', 'organization', 'cipher', 'statuses', 'invoice', 'activities', 'signatories', 'project', 'for_unbilled')
+                compact('breadcrumbs', 'organization', 'cipher', 'statuses', 'invoice', 'activities', 'signatories', 'project', 'for_unbilled', 'contractTerm')
             );
         } else {
             return redirect()

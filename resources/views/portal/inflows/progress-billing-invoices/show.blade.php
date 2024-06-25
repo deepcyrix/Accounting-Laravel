@@ -67,7 +67,7 @@
                     <th class="dtheader">Description</th>
                     <th class="dtheader text-end">Qty</th>
                     <th class="dtheader text-end">PROJECT CONTRACT AMOUNT</th>
-                    <th class="text-center dtheader">Percentage</th>
+                    <th class="text-center dtheader">Contract Payment Terms</th>
                     {{-- <th class="text-center">Unit Price</th> --}}
                     <th class="text-end dtheader">Amount</th>
                   </tr>
@@ -97,7 +97,7 @@
                       <td class="text-end">
                         {{ monefy($invoice->project?->amount, getDocSymbol($invoice->project)) }}
                       </td>
-                      <td class="text-center">{{ $invi->qty }}%</td>
+                      <td class="text-center">{{ $contractTerm?->term }} {{ $invi->qty }}%</td>
                       <td class="text-end">{{ monefy($invi->subtotal, getDocSymbol($invi)) }}</td>
                     </tr>
                   @endforeach
