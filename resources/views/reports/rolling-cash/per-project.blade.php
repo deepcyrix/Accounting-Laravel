@@ -5,9 +5,14 @@
         <span class="input-group-text">
           <span class="subheader">Project:</span>
         </span>
-        <select class="sel-project tblr-input-round" name="select-proj">
+        <select class="sel-project tblr-input-round" name="project">
           @foreach($projects as $projectx)
-          <option value="{{ $projectx->id }}">{{ $projectx->name }}</option>
+            <option 
+              value="{{ $projectx->code }}"
+              {{ request()->project == $projectx->code ? 'selected' : '' }}
+            >
+              {{ $projectx->name }}
+            </option>
           @endforeach
         </select>
       </div>
@@ -191,8 +196,15 @@
         </tbody>
         <tfoot class="ar-totals-footer text-end">
           <tr>
+            <td colspan="7">
+              <div class="px-3">
+                {!! $invoices->render() !!}
+              </div>
+            </td>
+          </tr>
+          <tr>
             <td colspan="4" class="subheader fs-5 text-end"><span class="pe-4">Total </span></td>
-            <td colspan="2" class="ar-total">{{ decimy($invoices->sum('total')) }}</td>
+            <td colspan="2" class="ar-total">{{ decimy($invoicesQuery->sum('total')) }}</td>
           </tr>
         </tfoot>
       </table>
@@ -240,8 +252,15 @@
         </tbody>
         <tfoot class="ar-totals-footer text-end">
           <tr>
+            <td colspan="7">
+              <div class="px-3">
+                {!! $otherInflows->render() !!}
+              </div>
+            </td>
+          </tr>
+          <tr>
             <td colspan="2" class="subheader fs-5 text-end"><span class="pe-4">Total </span></td>
-            <td colspan="2" class="ar-total ms-auto">{{ decimy($otherInflows->sum('total_expected_amt')) }}</td>
+            <td colspan="2" class="ar-total ms-auto">{{ decimy($otherInflowsQuery->sum('total_expected_amt')) }}</td>
           </tr>
         </tfoot>
       </table>
@@ -284,8 +303,15 @@
         </tbody>
         <tfoot class="ar-totals-footer text-end">
           <tr>
+            <td colspan="7">
+              <div class="px-3">
+                {!! $paymentRequests->render() !!}
+              </div>
+            </td>
+          </tr>
+          <tr>
             <td colspan="3" class="subheader fs-5 text-end"><span class="pe-4">Total </span></td>
-            <td colspan="2"class="ar-total ms-auto">{{ decimy($paymentRequests->sum('total_amt')) }}</td>
+            <td colspan="2"class="ar-total ms-auto">{{ decimy($eloPaymentRequests->sum('total_amt')) }}</td>
           </tr>
         </tfoot>
       </table>
@@ -334,8 +360,15 @@
         </tbody>
         <tfoot class="ar-totals-footer text-end">
           <tr>
+            <td colspan="7">
+              <div class="px-3">
+                {!! $budgetAllocations->render() !!}
+              </div>
+            </td>
+          </tr>
+          <tr>
             <td colspan="2" class="subheader fs-5 text-end"><span class="pe-4">Total</span></td>
-            <td colspan="2" class="ar-total ms-auto">{{ decimy($budgetAllocations->sum('total_amt')) }}</td>
+            <td colspan="2" class="ar-total ms-auto">{{ decimy($budgetQuery->sum('total_amt')) }}</td>
           </tr>
         </tfoot>
       </table>

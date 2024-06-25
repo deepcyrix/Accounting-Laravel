@@ -431,9 +431,16 @@
             </tbody>
           </table>
           <div class="row ps-1 pe-2">
+            <tr>
+              <td colspan="7">
+                <div class="px-3">
+                  {!! $otherInflows->render() !!}
+                </div>
+              </td>
+            </tr>
             <div class="grand-total-print offset-8 col-4 d-flex">
               <div>Total</div>
-              <div class="ms-auto">{{ decimy($otherInflows->sum('total_expected_amt')) }}</div>
+              <div class="ms-auto">{{ decimy($otherInflowsQuery->sum('total_expected_amt')) }}</div>
             </div>
           </div>
           </section>
@@ -1167,7 +1174,7 @@
     <h3 class="fw-normal">Schedule 1: Expected Invoice Collections</h3>
     <div class="card mb-3">
       <div class="border-bottom p-2 px-3">
-        <div class="d-flex">
+        {{-- <div class="d-flex">
           <div class="text-muted">
             Show
             <div class="mx-2 d-inline-block">
@@ -1186,7 +1193,7 @@
               <input type="text" class="form-control form-control-sm" aria-label="Search report">
             </div>
           </div>
-        </div>
+        </div> --}}
       </div>
       <div class="table-responsive">
         <table id="tbl-expInf" class="table card-table table-vcenter">
@@ -1226,31 +1233,14 @@
           <tfoot class="ar-totals-footer text-end">
             <tr>
               <td colspan="7">
-                <div class="d-flex align-items-center pe-2">
-                  <p class="ps-4 m-0 text-muted fs-5">Showing <span>1</span> to <span>8</span> of <span>16</span> entries</p>
-                  <ul class="pagination m-0 ms-auto">
-                    <li class="page-item disabled">
-                      <a class="page-link" href="#" tabindex="-1" aria-disabled="true">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><polyline points="15 6 9 12 15 18" /></svg>
-                      </a>
-                    </li>
-                    <li class="page-item"><a class="page-link" href="#">1</a></li>
-                    <li class="page-item active"><a class="page-link" href="#">2</a></li>
-                    <li class="page-item"><a class="page-link" href="#">3</a></li>
-                    <li class="page-item"><a class="page-link" href="#">4</a></li>
-                    <li class="page-item"><a class="page-link" href="#">5</a></li>
-                    <li class="page-item">
-                      <a class="page-link" href="#">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><polyline points="9 6 15 12 9 18" /></svg>
-                      </a>
-                    </li>
-                  </ul>
+                <div class="px-3">
+                  {!! $invoices->render() !!}
                 </div>
               </td>
             </tr>
             <tr>
               <td colspan="5" class="subheader fs-5 text-end"><span class="pe-4">Total </span></td>
-              <td colspan="2" class="ar-total">{{ decimy($invoices->sum('total')) }}</td>
+              <td colspan="2" class="ar-total">{{ decimy($invoicesQuery->sum('total')) }}</td>
             </tr>
           </tfoot>
         </table>
@@ -1277,12 +1267,12 @@
               <td>{{ $othInflow->project?->name }}</td>
               <td>{{ $othInflow->customer?->entry }}</td>
               <td>
-        <ul style="list-style-type: circle;">
-          @foreach($othInflow->items as $ai)
-            <li>{{ $ai->inflow_item }}</li>
-          @endforeach
-        </ul>
-        </td>
+                <ul style="list-style-type: circle;">
+                  @foreach($othInflow->items as $ai)
+                    <li>{{ $ai->inflow_item }}</li>
+                  @endforeach
+                </ul>
+              </td>
               <td>{{ $othInflow->description }}</td>
               <td>
                 <span class="date">{{ date('M d, Y', strtotime($othInflow->expected_date)) }}</span>
@@ -1300,8 +1290,15 @@
           </tbody>
           <tfoot class="ar-totals-footer text-end">
             <tr>
+              <td colspan="7">
+                <div class="px-3">
+                  {!! $otherInflows->render() !!}
+                </div>
+              </td>
+            </tr>
+            <tr>
               <td colspan="4" class="subheader fs-5 text-end"><span class="pe-4">Total </span></td>
-              <td colspan="2" class="ar-total ms-auto">{{ decimy($otherInflows->sum('total_expected_amt')) }}</td>
+              <td colspan="2" class="ar-total ms-auto">{{ decimy($otherInflowsQuery->sum('total_expected_amt')) }}</td>
             </tr>
           </tfoot>
         </table>
@@ -1312,7 +1309,7 @@
     <h3 class="fw-normal">Schedule 3: Anticipated Disbursements</h3>
     <div class="card mb-3">
       <div class="border-bottom p-2 px-3">
-        <div class="d-flex">
+        {{-- <div class="d-flex">
           <div class="text-muted">
             Show
             <div class="mx-2 d-inline-block">
@@ -1331,7 +1328,7 @@
               <input type="text" class="form-control form-control-sm" aria-label="Search report">
             </div>
           </div>
-        </div>
+        </div> --}}
       </div>
       <div class="table-responsive">
         <table class="table card-table vcenter">
@@ -1369,31 +1366,14 @@
           <tfoot class="ar-totals-footer text-end">
             <tr>
               <td colspan="7">
-                <div class="d-flex align-items-center pe-2 fs-5">
-                  <p class="ps-4 m-0 text-muted">Showing <span>1</span> to <span>8</span> of <span>16</span> entries</p>
-                  <ul class="pagination m-0 ms-auto">
-                    <li class="page-item disabled">
-                      <a class="page-link" href="#" tabindex="-1" aria-disabled="true">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><polyline points="15 6 9 12 15 18" /></svg>
-                      </a>
-                    </li>
-                    <li class="page-item"><a class="page-link" href="#">1</a></li>
-                    <li class="page-item active"><a class="page-link" href="#">2</a></li>
-                    <li class="page-item"><a class="page-link" href="#">3</a></li>
-                    <li class="page-item"><a class="page-link" href="#">4</a></li>
-                    <li class="page-item"><a class="page-link" href="#">5</a></li>
-                    <li class="page-item">
-                      <a class="page-link" href="#">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><polyline points="9 6 15 12 9 18" /></svg>
-                      </a>
-                    </li>
-                  </ul>
+                <div class="px-3">
+                  {!! $paymentRequests->render() !!}
                 </div>
               </td>
             </tr>
             <tr>
               <td colspan="4" class="subheader fs-5 text-end"><span class="pe-4">Total </span></td>
-              <td colspan="2"class="ar-total ms-auto">{{ decimy($paymentRequests->sum('total_amt')) }}</td>
+              <td colspan="2"class="ar-total ms-auto">{{ decimy($eloPaymentRequests->sum('total_amt')) }}</td>
             </tr>
           </tfoot>
         </table>
@@ -1444,8 +1424,15 @@
           </tbody>
           <tfoot class="ar-totals-footer text-end">
             <tr>
+              <td colspan="7">
+                <div class="px-3">
+                  {!! $budgetAllocations->render() !!}
+                </div>
+              </td>
+            </tr>
+            <tr>
               <td colspan="4" class="subheader fs-5 text-end"><span class="pe-4">Total</span></td>
-              <td colspan="2" class="ar-total ms-auto">{{ decimy($budgetAllocations->sum('total_amt')) }}</td>
+              <td colspan="2" class="ar-total ms-auto">{{ decimy($budgetQuery->sum('total_amt')) }}</td>
             </tr>
           </tfoot>
         </table>
