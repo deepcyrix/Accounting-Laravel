@@ -51,6 +51,7 @@
                 <div class="mb-2">
                   <span class="me-1">Project:</span>
                   <span class="fw-semibold">{{ $invoice->project?->name }}</span>
+                  {{-- <span class="fw-semibold">{{ $invoice->project?->name }}</span> --}}
                 </div>
 
               </div>
@@ -64,6 +65,7 @@
                   <tr>
                     <th class="dtheader">Item</th>
                     <th class="dtheader">Description</th>
+                    <th class="dtheader text-end">Qty</th>
                     <th class="dtheader text-end">PROJECT CONTRACT AMOUNT</th>
                     <th class="text-center dtheader">Percentage</th>
                     {{-- <th class="text-center">Unit Price</th> --}}
@@ -73,7 +75,7 @@
                 <tbody>
                   @foreach($invoice->invoiceItems as $invi)
                     <tr>
-                      <td>{{ $invi->item }}</td>
+                      <td>{{ $invi->serviceItem?->name ?? $invi->item }}</td>
                       @if($invi->itemBreakdowns()->count() > 0)
                         <td>
                           <div class="main-item fw-bold">{{ $invi->description }}</div>
@@ -84,19 +86,18 @@
                       @else
                         <td>{{ $invi->description }}</td>
                       @endif
-                      <td class="text-end">
-                        {{ monefy($invoice->project?->amount, getDocSymbol($invoice->project)) }}
-                      </td>
                       @if($invi->itemBreakdowns()->count() > 0)
-                        <td class="text-center">
-                          <div class="main-item">{{ $invi->qty }} {{ $invi->unit_type }}</div>
+                        <td class="text-end">
+                          <div class="main-item">1</div>
                           @foreach($invi->itemBreakdowns as $sb)
                           <div class="sub-item">{{ $sb->qty }}</div>
                           @endforeach
                         </td>
-                      @else
-                        <td class="text-center">{{ $invi->qty }}%</td>
                       @endif
+                      <td class="text-end">
+                        {{ monefy($invoice->project?->amount, getDocSymbol($invoice->project)) }}
+                      </td>
+                      <td class="text-center">{{ $invi->qty }}%</td>
                       <td class="text-end">{{ monefy($invi->subtotal, getDocSymbol($invi)) }}</td>
                     </tr>
                   @endforeach

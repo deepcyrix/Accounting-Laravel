@@ -316,7 +316,7 @@
                         <div class="fs-5 mb-1">Payment Completion</div>
                         <div class="d-flex d-inline align-items-center">
                           <div class="progress progress-xs">
-                            <div class="progress-bar {{ $progressClass }}" style="width:{{ $percentOfValue }}%"></div>
+                            <div class="progress-bar {{ $progressClass }}" style="width:{{ format2Dec($percentOfValue) }}%"></div>
                           </div>
                           {{-- <div class="ms-2">30%</div> --}}
                           <div class="ms-2">{{ $percentOfValue }}%</div>
@@ -376,32 +376,32 @@
                           <tbody class="fs-5">
                             <tr>
                               <td class="py-1">Contract Price</td>
-                              <td class="text-end py-1">{{ $project->exvat ?? '0' }}</td>
-                              <td class="text-end py-1">{{ $project->vat ?? '0' }}</td>
-                              <td class="text-end py-1">{{ $project->amount ?? '0' }}</td>
+                              <td class="text-end py-1">{{ format2Dec($project->exvat) ?? '0' }}</td>
+                              <td class="text-end py-1">{{ format2Dec($project->vat) ?? '0' }}</td>
+                              <td class="text-end py-1">{{ format2Dec($project->amount) ?? '0' }}</td>
                             </tr>
                             <tr>
                               <td class="py-1">Billed</td>
                               <td class="text-end py-1">
-                                {{ $invoicesx->sum('subtotal_sales') }}
+                                {{ format2Dec($invoicesx->sum('subtotal_sales')) }}
                               </td>
                               <td class="text-end py-1">
-                                {{ $invoicesx->sum('vat') }}
+                                {{ format2Dec($invoicesx->sum('vat')) }}
                               </td>
                               <td class="text-end py-1">
-                                {{ $invoicesx->sum('total') }}
+                                {{ format2Dec($invoicesx->sum('total')) }}
                               </td>
                             </tr>
                             <tr>
                               <td class="py-1">Paid</td>
                               <td class="text-end py-1">
-                                {{ round($totalPaidEx,2) }}
+                                {{ format2Dec(round($totalPaidEx,2)) }}
                               </td>
                               <td class="text-end py-1">
-                                {{ round($totalPaidVat,2) }}
+                                {{ format2Dec(round($totalPaidVat,2)) }}
                               </td>
                               <td class="text-end py-1">
-                                {{ $invoicesx->sum('ptd') }}
+                                {{ format2Dec($invoicesx->sum('ptd')) }}
                               </td>
                             </tr>
                           </tbody>
