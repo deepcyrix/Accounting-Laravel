@@ -165,6 +165,7 @@
 <script>
 
   $(document).on('click', '.store-record', function () {
+    alert('trigger 1');
     var url = route('portal.projects.quickCreate');
     var modal = $('#project-create-modal');
     var form = $('#project-create-form');
@@ -184,18 +185,19 @@
     $('.customerselect').val('').trigger('change');
   });
 
-  $('.project-edit').on('click', function () {
+  $(document).on('click', '.project-edit', function () {
       var id = $(this).data('id');
       var cipher = $(this).data('cipher');
       $.get(route('project.fetch', id), function (data) {
         if(data.customer_id){
           $('#type').val('customer').trigger('change');
+          $('#customer_id').val(data.customer_id).trigger('change');
         }
 
         if(data.vendor_id){
           $('#type').val('vendor').trigger('change');
+          $('#vendor_id').val(data.vendor_id).trigger('change');
         }
-        $('#customer_id').val(data.customer_id).trigger('change');
         $('#project-name').val(data.name)
         $('#remarks').val(data.remarks)
       })
