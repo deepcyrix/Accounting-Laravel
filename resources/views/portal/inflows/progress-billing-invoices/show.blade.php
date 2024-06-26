@@ -10,7 +10,7 @@
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css')}}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
 <style>
-  .alert-container .alert{
+  .alert-container .alert{ 
     width: 100%;
   }
 </style>
@@ -212,10 +212,8 @@
                       @endphp
                       <td>{{ monefy($total) }}</td>
                     </tr> --}}
-
-                    <hr>
                     <tr>
-                      <td>Paid to Date:</td>
+                      <td class="border-top">Paid to Date:</td>
                       <td>{{ monefy($invoice->ptd ?? 0, getDocSymbol($invoice)) }}</td>
                     </tr>
                     <tr>
