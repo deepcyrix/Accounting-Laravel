@@ -18,6 +18,8 @@ class SendToClient implements ShouldQueue
 
     protected $sendmail;
 
+    protected $path;
+
     protected $module;
 
     protected $model;
@@ -30,9 +32,10 @@ class SendToClient implements ShouldQueue
      * @param \Illuminate\Database\Eloquent\Model $model
      * 
      */
-    public function __construct($sendmail, $module, $model)
+    public function __construct($sendmail, $path, $module, $model)
     {
         $this->sendmail = $sendmail;
+        $this->path = $path;
         $this->module = $module;
         $this->model = $model;
     }
@@ -42,6 +45,6 @@ class SendToClient implements ShouldQueue
      */
     public function handle(): void
     {
-        Mail::to($this->sendmail)->send(new SentToClient($this->module, $this->model));
+        Mail::to($this->sendmail)->send(new SentToClient($this->module, $this->path, $this->model));
     }
 }

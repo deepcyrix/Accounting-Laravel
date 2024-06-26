@@ -9,6 +9,7 @@ use App\Http\Requests\Core\ExportRequest;
 use App\Http\Requests\Invoices\InvoiceStoreRequest;
 use App\Http\Requests\Invoices\InvoiceUpdateRequest;
 use App\Jobs\ProcessExport;
+use App\Jobs\SendToClient;
 use App\Models\Activity;
 use App\Models\Customer;
 use App\Models\DefaultSignatory;
@@ -228,6 +229,19 @@ class BaseInvoiceController extends Controller
             $this->storeItemsAndBreakdowns($invoice, $request);
             $this->storeDownpayments($invoice, $request);
             DB::commit();
+
+            if($invoice){
+                if($invoice->currentStatus()->name = 'Sent to client'){
+                    dispatch(new SendToClient(
+                        $invoice->customer->email, 
+                        $this->kbModulePlural,
+                        $this->ucModuleSingle,
+                        $invoice
+                    ))
+                        ->onConnection('redis')
+                        ->onQueue('emails');
+                }
+            }
 
             return redirect()
                 ->route($this->getReturnPath('show'), encrypt($invoice->code))
@@ -896,5 +910,37 @@ class BaseInvoiceController extends Controller
         return redirect()
             ->route($this->getReturnPath('index'))
             ->withInfo('Your Export has begun and will processed in background.');
+    }
+
+    public function document($cipher)
+    {
+        $decipher = decrypt($cipher);
+        $invoice = $this->moduleClass::where('code', $decipher)->with('histories')->firstOrFail();
+        $organization = $invoice->organization;
+        $project = $invoice->project;
+        $for_unbilled = 0;
+        $contractTerm = null;
+
+        if ($this->kbModulePlural == 'progress-billing-invoices') {
+            if ($project) {
+                foreach ($project->invoices as $invoicex) {
+                    $for_unbilled += $invoicex->invoiceItems->where('created_at', '<=', $invoice->created_at)->sum('subtotal');
+                }
+                $contractTerm = $project->terms->where('invoice_id', $invoice->id)->first();
+            }
+        }
+
+        if ($invoice) {
+            $statuses = listStatuses($this->kbModulePlural, $invoice);
+
+            return view(
+                "pages.documents.inflows.{$this->kbModulePlural}",
+                compact('organization', 'cipher', 'statuses', 'invoice', 'project', 'for_unbilled', 'contractTerm')
+            );
+        } else {
+            return redirect()
+                ->route($this->getReturnPath('index'))
+                ->withDanger("Invalid $this->ucModuleSingle entry..");
+        }
     }
 }

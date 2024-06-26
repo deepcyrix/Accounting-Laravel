@@ -15,14 +15,17 @@ class SentToClient extends Mailable
     
     protected $model;
 
+    protected $path;
+
     protected $module;
 
     /**
      * Create a new message instance.
      */
-    public function __construct($model, $module)
+    public function __construct($model, $path, $module)
     {
         $this->model = $model;
+        $this->path = $path;
         $this->module = $module;
     }
 
@@ -45,6 +48,7 @@ class SentToClient extends Mailable
             view: 'emails.sent-to-client',
             with:[
                 'model' => $this->model,
+                'path' => $this->path,
                 'module' => $this->module
             ]
         );

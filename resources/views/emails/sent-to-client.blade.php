@@ -6,6 +6,6 @@
   Click the button below to view your _____.
 </p>
 
-<button class="btn btn-primary">
-  View ____
-</button>
+<a class="btn btn-primary" href="{{ route("portal.{$path}.document", encrypt($module?->code)) }}" target="_blank">
+  View {{ $model }}
+</a>

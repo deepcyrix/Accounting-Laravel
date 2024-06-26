@@ -198,7 +198,14 @@ class BaseOrderController extends Controller
 
             if($order){
                 if($order->currentStatus()->name = 'Sent to client'){
-                    dispatch(new SendToClient($order->customer->email,'SalesOrder',$order));
+                    dispatch(new SendToClient(
+                            $order->customer->email,
+                            $this->kbModulePlural,
+                            $this->ucModuleSingle,
+                            $order
+                        ))
+                        ->onConnection('redis')
+                        ->onQueue('emails');
                 }
             }
 
@@ -675,5 +682,26 @@ class BaseOrderController extends Controller
         return redirect()
             ->route($this->getReturnPath('index'))
             ->withInfo('Your Export has begun and will processed in background.');
+    }
+
+    public function document($cipher)
+    {
+        $decipher = decrypt($cipher);
+        $order = $this->moduleClass::whereCode($decipher)->with('statusFlags')->first();
+        $organization = $order->organization;
+
+        if ($order) {
+            $statuses = listStatuses($this->kbModulePlural, $order);
+
+            return view(
+                // $this->getReturnPath('document', 1),
+                "pages.documents.inflows.{$this->kbModulePlural}",
+                compact('organization', 'order', 'cipher', 'statuses')
+            );
+        } else {
+            return redirect()
+                ->route($this->getReturnPath('index'))
+                ->withDanger("Invalid $this->ucModuleSingle entry..");
+        }
     }
 }

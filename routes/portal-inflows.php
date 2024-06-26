@@ -45,6 +45,9 @@ Route::group([
             Route::post('batch-restore', 'batchRestore')->name('batchRestore');
             Route::post('/import', 'import')->name('import');
             Route::post('export', 'export')->name('export');
+            Route::get('/document/{id}', 'document')
+                ->withoutMiddleware(['web', 'type:clientend', 'auth', 'verified'])
+                ->name('document');
         });
     Route::resource('sales-orders', SalesOrderController::class);
 
@@ -64,6 +67,9 @@ Route::group([
             Route::post('batch-force-delete', 'batchForceDelete')->name('batchForceDelete');
             Route::post('batch-restore', 'batchRestore')->name('batchRestore');
             Route::post('export', 'export')->name('export');
+            Route::get('/document/{id}', 'document')
+                ->withoutMiddleware(['web', 'type:clientend', 'auth', 'verified'])
+                ->name('document');
         });
     Route::resource('job-orders', JobOrderController::class);
 
@@ -90,6 +96,9 @@ Route::group([
             Route::delete('/vat-exclusive/removeDown/{id}', [BaseInvoiceController::class, 'removeDown'])->name('removeDown');
             //on sales_invoice implemented yet for checking
             Route::get('/{code}/edit', 'edit')->name('edit')->middleware('check.status');
+            Route::get('/document/{id}', 'document')
+                ->withoutMiddleware(['web', 'type:clientend', 'auth', 'verified'])
+                ->name('document');
         });
     Route::resource('sales-invoices', SalesInvoiceController::class)->except('edit');
 
@@ -114,6 +123,9 @@ Route::group([
             Route::delete('/vat-exclusive/removeDown/{id}', [BaseInvoiceController::class, 'removeDown'])->name('removeDown');
 
             Route::get('/{code}/edit', 'edit')->name('edit')->middleware('check.status');
+            Route::get('/document/{id}', 'document')
+                ->withoutMiddleware(['web', 'type:clientend', 'auth', 'verified'])
+                ->name('document');
         });
     Route::resource('service-invoices', ServiceInvoiceController::class)->except('edit');
 
@@ -140,6 +152,9 @@ Route::group([
             Route::delete('/vat-exclusive/removeDown/{id}', [BaseInvoiceController::class, 'removeDown'])->name('removeDown');
 
             Route::get('/{code}/edit', 'edit')->name('edit')->middleware('check.status');
+            Route::get('/document/{id}', 'document')
+                ->withoutMiddleware(['web', 'type:clientend', 'auth', 'verified'])
+                ->name('document');
         });
     Route::resource('progress-billing-invoices', ProgressInvoiceController::class)->except('edit');
 
