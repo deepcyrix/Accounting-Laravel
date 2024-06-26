@@ -165,7 +165,6 @@
 <script>
 
   $(document).on('click', '.store-record', function () {
-    alert('trigger 1');
     var url = route('portal.projects.quickCreate');
     var modal = $('#project-create-modal');
     var form = $('#project-create-form');
