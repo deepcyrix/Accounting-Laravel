@@ -7,6 +7,7 @@
           <th class="dtheader">@sortablelink('code','INVID')</th>
           <th class="dtheader text-start">Status</th>
           <th class="dtheader">@sortablelink('project_id','Project')</th>
+          <th class="dtheader text-start">Contract Term</th>
           <th class="dtheader text-center">Percentage</th>
           <th class="dtheader">@sortablelink('customer_id','Customer')</th>
           <th class="dtheader text-end">@sortablelink('currency')</th>
@@ -53,6 +54,9 @@
           </td>
           <td>
             {{ ucwords($item?->project?->name) ?? '-' }}
+          </td>
+          <td class="text-start">
+            {{  $item->term?->term }}
           </td>
           <td class="text-center">
             {{  $item->invoiceItems()->withTrashed()->sum('qty') }}%
