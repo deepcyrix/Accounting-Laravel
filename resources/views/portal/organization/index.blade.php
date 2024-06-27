@@ -210,7 +210,7 @@
                 <div class="form-group mb-3">
                   <div class="form-label">Payment Details/Instructions: </div>
                   <small class="form-hint mb-2">Enter any additional payment details or instructions you want to show in the email content. This can include bank account information, payment terms, or any other specific instructions for your customers.</small>
-                  <textarea class="editor form-control border-0 " name="public_notes" id="payment-email-editor" placeholder="Invoice public notes.."></textarea>
+                  <textarea class="editor form-control border-0 " name="public_notes" id="payment-email-editor" placeholder="Payment Details/Instructions to show on the email content"></textarea>
                 </div>
               </div>
               <div class="col-12 justify-content-end px-3 pt-3">
