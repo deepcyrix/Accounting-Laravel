@@ -530,8 +530,16 @@
                               <a class="me-1 update-term text-decoration-none cursor-pointer" data-id="{{ $term->id }}" data-bs-toggle="modal" data-bs-target="#modal-edit-terms" role="button">
                                 <i class="ti ti-edit"></i>
                               </a>
-                              <a class="text-hover text-decoration-none cursor-pointer" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.contract-terms.destroy', $term->id) }}"><i class="ti ti-trash"></i>
-                              </a>
+                              @if($term->invoice)
+                                <a class="text-hover disabled-tbl-action cursor-not-allowed"
+                                data-bs-toggle="tooltip" data-bs-placement="top" 
+                                title="Unable to Delete: This item has associated invoices, preventing its removal.">
+                                  <i class="ti ti-trash"></i>
+                                </a>
+                              @else
+                                <a class="text-hover text-decoration-none cursor-pointer" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.contract-terms.destroy', $term->id) }}"><i class="ti ti-trash"></i>
+                                </a>
+                              @endif
                             </span>
                           </td>
                         </tr>
