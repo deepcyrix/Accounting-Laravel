@@ -24,6 +24,10 @@ class SendToClient implements ShouldQueue
 
     protected $model;
 
+    protected $organization;
+
+    protected $customer;
+
     /**
      * Create a new job instance.
      * 
@@ -32,12 +36,14 @@ class SendToClient implements ShouldQueue
      * @param \Illuminate\Database\Eloquent\Model $model
      * 
      */
-    public function __construct($sendmail, $path, $module, $model)
+    public function __construct($sendmail, $path, $module, $model, $organization, $customer)
     {
         $this->sendmail = $sendmail;
         $this->path = $path;
         $this->module = $module;
         $this->model = $model;
+        $this->organization = $organization;
+        $this->customer = $customer;
     }
 
     /**
@@ -45,6 +51,13 @@ class SendToClient implements ShouldQueue
      */
     public function handle(): void
     {
-        Mail::to($this->sendmail)->send(new SentToClient($this->module, $this->path, $this->model));
+        Mail::to($this->sendmail)
+            ->send(new SentToClient(
+                $this->module, 
+                $this->path, 
+                $this->model,
+                $this->organization,
+                $this->customer
+            ));
     }
 }

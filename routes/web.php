@@ -66,6 +66,10 @@ Route::group(['prefix' => 'account', 'as' => 'account.', 'middleware' => ['auth'
     Route::get('notifications', [NotificationController::class, 'index'])->name('notifications');
 });
 
+Route::get('sample-email',function(){
+    return view('emails.new-invoice');
+});
+
 Route::prefix('_testing')
     ->middleware(['testing'])
     ->group(__DIR__.'/_testing.php');

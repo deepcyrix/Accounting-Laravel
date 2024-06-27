@@ -19,14 +19,20 @@ class SentToClient extends Mailable
 
     protected $module;
 
+    protected $organization;
+
+    protected $customer;
+
     /**
      * Create a new message instance.
      */
-    public function __construct($model, $path, $module)
+    public function __construct($model, $path, $module, $organization, $customer)
     {
         $this->model = $model;
         $this->path = $path;
         $this->module = $module;
+        $this->organization = $organization;
+        $this->customer = $customer;
     }
 
     /**
@@ -45,11 +51,13 @@ class SentToClient extends Mailable
     public function content(): Content
     {
         return new Content(
-            view: 'emails.sent-to-client',
+            view: 'emails.new-invoice',
             with:[
                 'model' => $this->model,
                 'path' => $this->path,
-                'module' => $this->module
+                'module' => $this->module,
+                'organization' => $this->organization,
+                'customer' => $this->customer
             ]
         );
     }

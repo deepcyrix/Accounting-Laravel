@@ -202,7 +202,9 @@ class BaseOrderController extends Controller
                             $order->customer->email,
                             $this->kbModulePlural,
                             $this->ucModuleSingle,
-                            $order
+                            $order,
+                            $order->organization,
+                            $order->customer?->entry
                         ))
                         ->onConnection('redis')
                         ->onQueue('emails');

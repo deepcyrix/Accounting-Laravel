@@ -236,7 +236,9 @@ class BaseInvoiceController extends Controller
                         $invoice->customer->email, 
                         $this->kbModulePlural,
                         $this->ucModuleSingle,
-                        $invoice
+                        $invoice,
+                        $invoice->organization,
+                        $invoice->customer?->entry
                     ))
                         ->onConnection('redis')
                         ->onQueue('emails');
