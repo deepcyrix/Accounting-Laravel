@@ -77,9 +77,9 @@
                     <tr>
                       <td>
                         {{ $invi->serviceItem?->name ?? $invi->item }}
-                        @if($invi->vat_type == 'NVS')
+                        {{-- @if($invi->vat_type == 'NVS')
                           <br>(<i>{{ $invi->vat_type}}</i>)
-                        @endif
+                        @endif --}}
                       </td>
                       @if($invi->itemBreakdowns()->count() > 0)
                         <td>
@@ -150,7 +150,13 @@
                     </tr>
                     <tr>
                       <td>Subtotal Sales:</td>
-                      <td>{{ monefy($invoice->subtotal_sales, getDocSymbol($invoice)) }}</td>
+                      <td>
+                        @if($invi->vat_type == 'NVS')
+                        {{ monefy($invoice->total, getDocSymbol($invoice)) }}
+                        @else
+                        {{ monefy($invoice->subtotal_sales, getDocSymbol($invoice)) }}
+                        @endif
+                      </td>
                     </tr>
                     <tr>
                       <td>VAT:</td>
