@@ -678,7 +678,7 @@
                             </div>
                             <span class="text-primary truncate-toggle">read more</span>
                           </td>
-                          <td class="text-end">{{ $term['term']->amount }}</td>
+                          <td class="text-end">{{ format2Dec($term['term']->amount) }}</td>
                           <td><a href="{{ route(userside().'.progress-billing-invoices.show',encrypt($term['invoice']?->code)) }}" target="_blank">{{ $term['invoice']?->code }}</a></td>
                           <td class="text-center">{{ date('M d, Y', strtotime($term['invoice']?->inv_date)) }}</td>
                           <td class="text-center">{{ date('M d, Y', strtotime($term['invoice']?->due_date)) }}</td>
@@ -704,9 +704,9 @@
                             </span> --}}
                           </td>
                           <td class="text-end">
-                            {{ $term['invoice']?->ptd }}
+                            {{ format2Dec($term['invoice']?->ptd) }}
                           </td>
-                          <td class="text-end">{{ $term['invoice']?->balance }}</td>
+                          <td class="text-end">{{ format2Dec($term['invoice']?->balance) }}</td>
                           <td class="text-center">
                             @if ($term['status'] == 'Fully collected' || $term['status'] == 'Tax certificate on-hand')
                               <span class="badge badge-link bg-green-lt text-capitalize fw-normal fs-6">Fully Paid</span>
@@ -746,13 +746,13 @@
                       <tr>
                         <th></th>
                         <th class="{{ $textClass }} text-end">{{ $totalPercent }}%</th>
-                        <th class="{{ $textClass }} text-end">{{ $totalAmount }}</th>
+                        <th class="{{ $textClass }} text-end">{{ format2Dec($totalAmount) }}</th>
                         <th></th>
                         <th></th>
                         <th></th>
                         <th></th>
-                        <th class="text-muted text-end">{{ $totalPtd }}</th>
-                        <th class="text-muted text-end pe-2">{{ $totalOb }}</th>
+                        <th class="text-muted text-end">{{ format2Dec($totalPtd) }}</th>
+                        <th class="text-muted text-end pe-2">{{ format2Dec($totalOb) }}</th>
                         <th></th>
                       </tr>
                     </tbody>

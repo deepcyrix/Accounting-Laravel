@@ -47,14 +47,14 @@
             @if ($inv->currentStatus()?->name == 'Draft')
               <span class="badge badge-link bg-pink-lt text-capitalize fw-normal fs-6">Unbilled</span>
             @else
-              {{ $inv->ptd }}
+              {{ format2dec($inv->ptd) }}
             @endif
           </td>
           <td class="text-end">
             @if ($inv->currentStatus()?->name == 'Draft')
               <span class="badge badge-link bg-pink-lt text-capitalize fw-normal fs-6">Unbilled</span>
             @else
-              {{ $inv->balance }}
+              {{ format2dec($inv->balance) }}
             @endif
           </td>
           <td class="text-center">
