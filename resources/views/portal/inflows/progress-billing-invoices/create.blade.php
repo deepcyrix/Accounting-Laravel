@@ -204,6 +204,7 @@
               <div class="row">
                 <div class="col-12">
                   <button type="button" class="btn btn-primary me-1" data-bind='click: addLine'>Add Item</button>
+                  <button type="button" class="btn btn-outline-primary me-1" data-bind='click: addOtherLine'>Add Other Item</button>
                   <a id="service_anchor" class="d-none" href="{{ route('portal.master-lists.service-items') }}" target="_blank">
                     <i class="ti ti-external-link"></i> Manage Service Items
                   </a>
@@ -880,6 +881,22 @@ var ItemTotal = function(items) {
 
   self.removeBreakline = function(breakline) {
     $.each(self.lines(), function() { this.breakdowns.remove(breakline) })
+  };
+
+  self.addOtherLine = function() {
+    self.lines.push(new ItemLine(self))
+    setTimeout(function () {
+      $('.serviceselect').select2({
+        dropdownAutoWidth: true,
+        width: '100%',
+      });
+    }, 100);
+    var proj_id = $('#project-select').val();
+    // termPopulate(proj_id);
+    getServiceItems(proj_id);
+    // $.each(self.lines(), function() { this.unit_cost(0)});
+    // $.each(self.lines(), function() { this.unit_cost_dis(0)});
+    // $.each(self.lines(), function() { this.percentage(null)});
   };
 
   self.addLine = function() {
