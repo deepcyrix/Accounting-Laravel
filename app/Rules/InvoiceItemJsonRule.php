@@ -43,7 +43,7 @@ class InvoiceItemJsonRule implements InvokableRule, Rule
             $validator = Validator::make($data, [
                 'item' => 'required|max:255|string',
                 'description' => 'required|max:255',
-                'vat_type' => 'required|in:VATable,VAT Zero_Rated,VAT Exempt',
+                'vat_type' => 'required|in:VATable,VAT Zero_Rated,VAT Exempt,NVS',
                 'quantity' => 'required|numeric',
                 'unit_cost' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/|max:999999999999999.99',
                 'subtotal' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/|max:999999999999999.99',
