@@ -18,7 +18,7 @@
         <div class="modal-body pb-0">
           <div class="row">
             <div class="col-12 mb-3">
-              <label for="type" class="form-label ">Select Type</label>
+              <label for="type" class="form-label required">Select Type</label>
               <select name="type" class="form-select" id="fortype" required>
                 <option value="" selected disabled>Select ..</option>
                 <option value="vendor">For Vendor</option>
@@ -29,7 +29,7 @@
               ])
             </div>
             <div class="col-12 mb-3" id="for-vendor" style="display: none;">
-              <label for="vendor_id" class="form-label ">For Vendor</label>
+              <label for="vendor_id" class="form-label required">For Vendor</label>
               <select name="vendor_id" class="form-select pcustomerselect" id="vendorModal" required>
                 <option value="" selected disabled></option>
                 {{-- @foreach(auser()->organization?->vendors as $vendor)
@@ -41,7 +41,7 @@
               ])
             </div>
             <div class="col-12 mb-3" id="for-customer" style="display: none;">
-              <label for="customer_id" class="form-label ">For Customer</label>
+              <label for="customer_id" class="form-label required">For Customer</label>
               <select name="customer_id" class="form-select pcustomerselect" id="customerModal" required>
                 <option value="" selected disabled></option>
                 {{-- @foreach(auser()->organization?->customers as $customer)
