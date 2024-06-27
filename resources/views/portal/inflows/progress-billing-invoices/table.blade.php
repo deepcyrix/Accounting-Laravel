@@ -55,7 +55,7 @@
             {{ ucwords($item?->project?->name) ?? '-' }}
           </td>
           <td class="text-center">
-            {{  $item->invoiceItems()->sum('qty') }}%
+            {{  $item->invoiceItems()->withTrashed()->sum('qty') }}%
           </td>
           <td>
             {{  ucwords($item?->customer?->entry) ?? '-' }}

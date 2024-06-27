@@ -157,6 +157,11 @@ class Invoice extends Model
         return $this->hasOne(Overpayment::class);
     }
 
+    public function term()
+    {
+        return $this->hasOne(ContractTerm::class);
+    }
+
     public function discounts()
     {
         return $this->hasMany(Discount::class);
