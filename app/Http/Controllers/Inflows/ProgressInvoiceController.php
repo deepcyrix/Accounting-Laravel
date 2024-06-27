@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Inflows;
 
+use App\Http\Requests\BulkActionsRequest;
 use App\Models\Customer;
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\SalesOrder;
@@ -74,5 +75,52 @@ class ProgressInvoiceController extends BaseInvoiceController
             $this->getReturnPath('edit', 1),
             compact('breadcrumbs', 'organization', 'orders', 'taxcodes', 'customers', 'projects', 'invoice')
         );
+    }
+
+    public function forceDelete($id)
+    {
+        $invoice = $this->moduleClass::organizationWide()
+            ->with([
+                'invoiceItems' => function ($query) {
+                    $query->withTrashed();
+                }
+            ])
+            ->withTrashed()
+            ->where('id', $id)->firstOrFail();
+        $this->authorize('force-delete', [ProgressBillingInvoicePolicy::class, $invoice]);
+
+        foreach ($invoice->invoiceItems as $item){
+            if($item->contractTerm){
+                $item->contractTerm->invoice_id = null;
+                $item->contractTerm->invoice_item_id = null;
+                $item->contractTerm->save();
+            }
+        }
+        $invoice->forceDelete();
+
+        return redirect()
+            ->route($this->getReturnPath('archives'))
+            ->withSuccess("$this->ucModuleSingle entry deleted!");
+    }
+
+    public function batchForceDelete(BulkActionsRequest $request)
+    {
+        $this->authorize('force-delete-any', ProgressBillingInvoicePolicy::class);
+        $bulkids = explode(',', $request->bulkids);
+        $invoices = Invoice::withTrashed()->find($bulkids);
+        foreach ($invoices as $invoice) {
+            foreach ($invoice->invoiceItems as $item){
+                if($item->contractTerm){
+                    $item->contractTerm->invoice_id = null;
+                    $item->contractTerm->invoice_item_id = null;
+                    $item->contractTerm->save();
+                }
+            }
+            $invoice->forceDelete();
+        }
+
+        return redirect()
+            ->route($this->getReturnPath('archives'))
+            ->withSuccess('Selected entries have been deleted!');
     }
 }

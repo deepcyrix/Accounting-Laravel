@@ -507,7 +507,7 @@
     self.description = ko.observable(invItem ? invItem.description : '').extend({
       required: {message:'Item Description is required '} ,
     });
-    self.quantity = ko.observable(invItem ? invItem.contract_term.percentage : 1);
+    self.quantity = ko.observable(invItem ? (invItem.contract_term ? invItem.contract_term.percentage : 1) : 1);
     self.unit_cost = ko.observable(0);
     self.unit_cost_dis = ko.observable(0);
     self.percentage = ko.observable();

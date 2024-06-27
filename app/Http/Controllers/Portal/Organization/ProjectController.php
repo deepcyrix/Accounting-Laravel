@@ -8,7 +8,7 @@ use App\Models\Customer;
 use App\Models\MediaFile;
 use App\Models\Project;
 use Illuminate\Http\Request;
-use Str;
+use Illuminate\Support\Str;
 
 class ProjectController extends Controller
 {
@@ -108,7 +108,10 @@ class ProjectController extends Controller
 
         //Preloaded for Billing and Payment
         $termDrafts = collect([]);
-        foreach ($project->terms->where('invoice_id', '!=', null) as $term) {
+        $terms = $project->terms->filter(function($term) {
+            return $term->invoice()->exists();
+        });
+        foreach ($terms as $term) {
             $invoice = $term->invoice;
             $status = $invoice?->currentStatus()->name;
             $record = [
