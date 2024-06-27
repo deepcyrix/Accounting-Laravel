@@ -140,7 +140,7 @@
                                 <option value="VATable">VAT Sales</option>
                                 <option value="VAT Zero_Rated">Zero Rated</option>
                                 <option value="VAT Exempt">VAT Exempt</option>
-                                {{-- <option value="Non VAT">Non VAT</option> --}}
+                                <option value="NVS">NVS</option>
                               </select>
                               @include('_partials.validation', [
                                   'invalid' => 'Select VAT Type',

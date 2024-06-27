@@ -75,7 +75,12 @@
                 <tbody>
                   @foreach($invoice->invoiceItems as $invi)
                     <tr>
-                      <td>{{ $invi->serviceItem?->name ?? $invi->item }}</td>
+                      <td>
+                        {{ $invi->serviceItem?->name ?? $invi->item }}
+                        @if($invi->vat_type == 'NVS')
+                          <br>(<i>{{ $invi->vat_type}}</i>)
+                        @endif
+                      </td>
                       @if($invi->itemBreakdowns()->count() > 0)
                         <td>
                           <div class="main-item fw-bold">{{ $invi->description }}</div>
