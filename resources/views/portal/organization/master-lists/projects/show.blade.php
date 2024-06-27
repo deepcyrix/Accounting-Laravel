@@ -1131,7 +1131,7 @@
             </div>
             <div class="mb-3">
               <label class="form-label required">Percentage</label>
-              <input type="text" id="percentage_field" class="regexInput form-control" name="percentage" placeholder="Percentage" required>
+              <input type="text" id="percentage_field" class="form-control" name="percentage" placeholder="Percentage" required>
             </div>
             <div class="mb-3">
               <label class="form-label required">Amount</label>
