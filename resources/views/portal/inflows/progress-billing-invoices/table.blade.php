@@ -52,7 +52,7 @@
             @endswitch
           </td>
           <td>
-            {{ ucwords($item?->project->name) ?? '-' }}
+            {{ ucwords($item?->project?->name) ?? '-' }}
           </td>
           <td class="text-center">
             {{  $item->invoiceItems()->sum('qty') }}%
