@@ -23,4 +23,9 @@ class ItemBreakdown extends Model
     {
         return $this->belongsTo(InvoiceItem::class);
     }
+
+    public function miscInvoiceItem()
+    {
+        return $this->belongsTo(MiscInvoiceItem::class, 'invoice_item_id');
+    }
 }
