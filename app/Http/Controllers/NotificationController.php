@@ -8,15 +8,13 @@ class NotificationController extends Controller
 {
     public function index()
     {
-        $notifications = auth()->user()->notifications->filter(function ($notification) {
-            return isset($notification->data['organization']) && $notification->data['organization'] == auth()->user()->active_organization_id;
-        });
 
-        $unread_notifications = auth()->user()->unreadNotifications->filter(function ($notification) {
-            return isset($notification->data['organization']) && $notification->data['organization'] == auth()->user()->active_organization_id;
-        });
+        $unread_notifications = auser()->notificationsOver()
+            ->organizationWide()
+            ->where('read_at', null)
+            ->count();
 
-        return view('pages.notifications', compact('notifications', 'unread_notifications'));
+        return view('pages.notifications', compact('unread_notifications'));
     }
 
     public function markRead(Request $request)
