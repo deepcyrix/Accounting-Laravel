@@ -9,6 +9,9 @@
     width: 448px;
     margin-bottom: 0px;
   }
+  .ck-editor__main .ck-editor__editable{
+    height: 180px;
+  }
 </style>
 @endsection
 
@@ -81,10 +84,10 @@
                 @endif
               </div>
             </div>
-            <h3 class="card-title mt-4 text-primary">Billing Information</h3>
-            <form class="row g-3 mb-3 needs-validation" novalidate action="{{ route('portal.organization.update', encrypt($organization->id)) }}" method="POST">
+            <form class="row g-3 mt-4 mb-3 needs-validation" novalidate action="{{ route('portal.organization.update', encrypt($organization->id)) }}" method="POST">
               @csrf
               @method('PUT')
+              <h3 class="card-title text-primary mb-0">Billing Information</h3>
               <input type="hidden" name="org_id" value="{{ encrypt($organization->id) }}">
               <div class="col-12 col-md-6 px-3">
                 <div class="form-group mb-2">
@@ -182,6 +185,35 @@
                       'invalid' => 'Enter zip'
                     ])
                 </div>
+              </div>
+              <h3 class="card-title text-primary mt-3 mb-0">Invoice Email Settings</h3>
+              <div class="col-12 col-md-6 px-3">
+                <div class="form-group mb-3">
+                  <div class="form-label">Sender Email: </div>
+                  <small class="form-hint">Enter the email address that will appear as the sender of the invoice. This is the address your customers will see when they receive the invoice.</small>
+                  <input type="text" class="form-control" placeholder="Sender Email"
+                    value="" name="email"
+                    @cannot('update organizations') disabled @endcannot>
+                </div>
+                <div class="form-group mb-3">
+                  <div class="form-label">Sender Name:</div>
+                  <small class="form-hint mt-1">Enter the name that will appear as the sender of the invoice email. This could be your organization’s name or a specific person’s name, ensuring your customers recognize who the invoice is from.</small>
+                  <input type="text" class="form-control" placeholder="Sender Name" name="organization_name"
+                  value=""
+                  @cannot('update organizations') disabled @endcannot>
+                  @include('_partials.validation', [
+                    'invalid' => 'Enter Billing Name'
+                  ])
+                </div>
+              </div>
+              <div class="col-12 col-md-6 px-3">
+                <div class="form-group mb-3">
+                  <div class="form-label">Payment Details/Instructions: </div>
+                  <small class="form-hint mb-2">Enter any additional payment details or instructions you want to show in the email content. This can include bank account information, payment terms, or any other specific instructions for your customers.</small>
+                  <textarea class="editor form-control border-0 " name="public_notes" id="payment-email-editor" placeholder="Invoice public notes.."></textarea>
+                </div>
+              </div>
+              <div class="col-12 justify-content-end px-3 pt-3">
                 @can('update organizations')
                 <div class="bg-transparent mt-auto">
                   <div class="btn-list justify-content-end">
@@ -201,10 +233,24 @@
 
 @section('vendor-scripts')
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://cdn.ckeditor.com/ckeditor5/41.1.0/classic/ckeditor.js"></script>
 @include('_partials.validation-js')
 @endsection
 
 @section('page-scripts')
+{{-- ckeditor5 --}}
+<script>
+  ClassicEditor
+    .create( document.querySelector( '#payment-email-editor' ),{
+      toolbar: {
+        removeItems: [ 'imageUpload','uploadImage','mediaEmbed','insertTable','heading' ]
+      }
+    } )
+    .catch( error => {
+        console.error( error );
+    } 
+  );
+</script>
 <script type="text/javascript">
   $("#currency_id").select2({
     dropdownAutoWidth: true,
