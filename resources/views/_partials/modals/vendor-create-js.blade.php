@@ -139,12 +139,14 @@
 
   function setDefaultProject($id) {
     const project_id = $id;
+    if (project_id !== undefined && project_id !== null) {
       $.ajax({
         type: 'GET',
         url: route('project.fetch', project_id),
       }).then(function (data) {
         projElmt.val(data.project.id).trigger('change');
       });
+    }
   }
 
   function setDefaultVendor($id) {
