@@ -130,6 +130,7 @@
                         <option value="VATable">VAT Sales</option>
                         <option value="VAT Zero_Rated">Zero Rated</option>
                         <option value="VAT Exempt">VAT Exempt</option>
+                        <option value="NVS">NVS</option>
                       </select>
                       @include('_partials.validation', [
                         'invalid' => 'Select VAT Type'
@@ -384,6 +385,14 @@
     $('.serviceselect').select2({
       dropdownAutoWidth: true,
       width: '100%',
+    });
+  });
+  $(document).ready(function () {
+    $('#vat_type').change(function(){
+      var selectedValue = $(this).val();
+      if (selectedValue === 'NVS') {
+        $('#subtotalSalesSpan').text(formatCurrency($('#grandTotalAmt').val()));
+      }
     });
   });
 </script>
