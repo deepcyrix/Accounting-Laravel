@@ -263,7 +263,7 @@
                     <div class="d-flex justify-content-between mb-2">
                       <input type="hidden" name="subtotalSales" id="subtotalSales" data-bind='value: subtotalSales()'>
                       <span class="w-px-100">Subtotal Sales</span>
-                      <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(subtotalSales())'></span>
+                      <span class="fw-semibold ms-5 text-end" id="subtotalSalesSpan" data-bind='text: formatCurrency(subtotalSales())'></span>
                     </div>
                     <div class="d-flex justify-content-between mb-2">
                       <input type="hidden" name="vat" data-bind='value: grandVatTotal()'>
@@ -272,7 +272,7 @@
                     </div>
                     <hr class="mb-3 mt-3" />
                     <div class="d-flex justify-content-between mb-3">
-                      <input type="hidden" name="total" data-bind='value: grandTotal()'>
+                      <input type="hidden" name="total" id="grandTotalAmt" data-bind='value: grandTotal()'>
                       <span class="w-px-100"><strong>Total Amount Due for Non withholding Tax Agent</strong></span>
                       <span style="border-bottom-style: double;" class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(grandTotal())'></span>
                     </div>
@@ -403,6 +403,14 @@
     $('.serviceselect').select2({
       dropdownAutoWidth: true,
       width: '100%',
+    });
+  });
+  $(document).ready(function () {
+    $('#vat_type').change(function(){
+      var selectedValue = $(this).val();
+      if (selectedValue === 'NVS') {
+        $('#subtotalSalesSpan').text(formatCurrency($('#grandTotalAmt').val()));
+      }
     });
   });
 </script>
