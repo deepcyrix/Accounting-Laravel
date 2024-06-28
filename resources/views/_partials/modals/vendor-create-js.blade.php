@@ -143,7 +143,7 @@
         type: 'GET',
         url: route('project.fetch', project_id),
       }).then(function (data) {
-        projElmt.val(data.id).trigger('change');
+        projElmt.val(data.project.id).trigger('change');
       });
   }
 

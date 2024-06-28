@@ -70,7 +70,7 @@
           type: 'GET',
           url: route('project.fetch', project_id),
         }).then(function (data) {
-          select2Project.val(data.id).trigger('change');
+          select2Project.val(data.project.id).trigger('change');
         });
     }
 
@@ -85,7 +85,7 @@
       }).then(function (data) {
         var element = document.getElementById('project_amt');
         if (element !== null) {
-          $('#project_amt').val(data.amount);
+          $('#project_amt').val(data.project.amount);
           $('#project_amt').change();
         } else {
           // console.log("PB required Element does not exist.");
@@ -96,7 +96,7 @@
     $("#project-edit").on('click', function(){
       var id = select2Project.find(':selected').val();
       $.get(route('project.fetch', id), function (data) {
-        window.location.href = route('portal.projects.show',data.vaultCode)
+        window.location.href = route('portal.projects.show',data.cipher)
       });
     });
 

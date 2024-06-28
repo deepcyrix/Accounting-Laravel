@@ -227,7 +227,10 @@ class InterfaceController extends Controller
     {
         $project = Project::findOrFail($id);
 
-        return response()->json($project);
+        return response()->json([
+            'project' => $project,
+            'cipher' => encrypt($project->code)
+        ]);
     }
 
     public function getTermAmount($id)

@@ -161,7 +161,7 @@
         type: 'GET',
         url: route('project.fetch', project_id),
       }).then(function (data) {
-        projElmt.val(data.id).trigger('change');
+        projElmt.val(data.project.id).trigger('change');
       });
   }
   // End Page loading related
@@ -460,7 +460,7 @@
     $("#project-edit").on('click', function(){
       var id = projElmt.find(':selected').val();
       $.get(route('project.fetch', id), function (data) {
-        window.location.href = route('portal.projects.show',data.vaultCode)
+        window.location.href = route('portal.projects.show',data.cipher)
       });
     });
 

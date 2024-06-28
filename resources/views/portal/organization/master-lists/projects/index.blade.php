@@ -188,17 +188,17 @@
       var id = $(this).data('id');
       var cipher = $(this).data('cipher');
       $.get(route('project.fetch', id), function (data) {
-        if(data.customer_id){
+        if(data.project.customer_id){
           $('#type').val('customer').trigger('change');
-          $('#customer_id').val(data.customer_id).trigger('change');
+          $('#customer_id').val(data.project.customer_id).trigger('change');
         }
 
-        if(data.vendor_id){
+        if(data.project.vendor_id){
           $('#type').val('vendor').trigger('change');
-          $('#vendor_id').val(data.vendor_id).trigger('change');
+          $('#vendor_id').val(data.project.vendor_id).trigger('change');
         }
-        $('#project-name').val(data.name)
-        $('#remarks').val(data.remarks)
+        $('#project-name').val(data.project.name)
+        $('#remarks').val(data.project.remarks)
       })
       $('#project-submit-btn').html('Update Project')
       $('#project-title').html('Update Project')
