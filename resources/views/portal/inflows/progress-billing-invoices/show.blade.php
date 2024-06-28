@@ -98,6 +98,8 @@
                           <div class="sub-item">{{ $sb->qty }}</div>
                           @endforeach
                         </td>
+                      @else
+                      <td class="text-end">1</td>
                       @endif
                       <td class="text-end">
                         {{ monefy($invoice->project?->amount, getDocSymbol($invoice->project)) }}
