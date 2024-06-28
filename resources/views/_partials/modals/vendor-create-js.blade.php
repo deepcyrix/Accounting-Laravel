@@ -281,7 +281,7 @@
   });
 
   $(document).on('click', '.store-vendor', function() {
-    var url = route(userSide().'.vendors.ajaxStore');
+    var url = route('{{ userside() }}' + '.vendors.ajaxStore');
     var modal = $('#modal-create');
     var form = $('#create-vendor-form');
     form[0].reset();

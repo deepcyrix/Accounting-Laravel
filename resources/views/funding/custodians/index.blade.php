@@ -59,14 +59,14 @@
       <div class="row">
         <div class="mb-3">
           <label class="form-label required">Name</label>
-          <input type="text" class="form-control" maxlength="15" name="name" placeholder="Enter custodian name" id="custodian_name" required>
+          <input type="text" class="form-control" name="name" placeholder="Enter custodian name" id="custodian_name" required>
           @include('_partials.validation', [
             'invalid' => 'enter custodian name'
           ])
         </div>
         <div class="mb-3">
           <label class="form-label">Position</label>
-          <input type="text" class="form-control" maxlength="15" name="position" placeholder="Enter position.." id="custodian_position">
+          <input type="text" class="form-control" name="position" placeholder="Enter position.." id="custodian_position">
           @include('_partials.validation', [
             'invalid' => 'enter custodian position'
           ])
