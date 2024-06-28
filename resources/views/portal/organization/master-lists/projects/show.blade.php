@@ -1246,7 +1246,7 @@
                     <textarea type="text" id="description_field" class="form-control" name="breakdown_description" rows="1" placeholder="Write description.." required></textarea>
                   </div>
                   <div class="col-4 mb-2">
-                    <input type="text" class="regexInput form-control" name="qty" placeholder="enter quantity.." id="term_field" required>
+                    <input type="text" class="regexInput form-control" name="qty" placeholder="enter quantity.." id="term_field">
                   </div>
                   <div class="col-1 mb-2 pr-item-delete">
                     {{-- <button class="btn btn-icon btn-ghost-danger pr-item-delete" data-bs-toggle="modal" data-bs-target="#modal-repeater-delete" type="button" data-repeater-delete>
@@ -1441,7 +1441,7 @@
             <textarea type="text" class="form-control" name="service_breakdown_group[0][breakdown_description]" rows="1" placeholder="Write description.." required></textarea>
           </div>
           <div class="col-4 mb-2">
-            <input type="text" class="form-control" name="service_breakdown_group[0][qty]" placeholder="enter quantity.." required>
+            <input type="text" class="form-control" name="service_breakdown_group[0][qty]" placeholder="enter quantity..">
           </div>
           <div class="col-1 mb-2">
             <button class="btn btn-icon btn-ghost-danger pr-item-delete" type="button" data-repeater-delete>
@@ -1485,22 +1485,24 @@
       repeaterList.empty(); // Clear existing repeater items
 
       repeaterItems.forEach(function (item, index) {
-        var newItem = `
+      var qtyValue = item.qty == null ? '' : item.qty;
+      
+      var newItem = `
           <div class="row mb-1" data-repeater-item>
-            <div class="col-7 mb-2">
-              <textarea type="text" class="form-control" name="service_breakdown_group[${index}][breakdown_description]" rows="1" placeholder="Write description.." required>${item.description}</textarea>
-            </div>
-            <div class="col-4 mb-2">
-              <input type="text" class="form-control" name="service_breakdown_group[${index}][qty]" placeholder="enter quantity.." value="${item.qty}" required>
-            </div>
-            <div class="col-1 mb-2">
-              <button class="btn btn-icon btn-ghost-danger pr-item-delete" type="button" data-repeater-delete>
-                <i class="ti ti-trash icon"></i>
-              </button>
-            </div>
+              <div class="col-7 mb-2">
+                  <textarea type="text" class="form-control" name="service_breakdown_group[${index}][breakdown_description]" rows="1" placeholder="Write description.." required>${item.description}</textarea>
+              </div>
+              <div class="col-4 mb-2">
+                  <input type="text" class="form-control" name="service_breakdown_group[${index}][qty]" placeholder="enter quantity.." value="${qtyValue}">
+              </div>
+              <div class="col-1 mb-2">
+                  <button class="btn btn-icon btn-ghost-danger pr-item-delete" type="button" data-repeater-delete>
+                      <i class="ti ti-trash icon"></i>
+                  </button>
+              </div>
           </div>
-        `;
-        repeaterList.append(newItem);
+      `;
+      repeaterList.append(newItem);
       });
 
       var existingItems = repeaterList.find('[data-repeater-item]').length;
