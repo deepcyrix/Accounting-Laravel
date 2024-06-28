@@ -743,7 +743,7 @@ class BaseInvoiceController extends Controller
                         [
                             'invoice_item_id' => $invi->id,
                             'description' => $brk->brk_desc,
-                            'qty' => $brk->brk_qty,
+                            'qty' => $brk->brk_qty ?? null,
                         ]
                     );
                     $existingIdsBreak[] = $bri->id;

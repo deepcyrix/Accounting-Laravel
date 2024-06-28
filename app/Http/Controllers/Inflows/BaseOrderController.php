@@ -532,11 +532,11 @@ class BaseOrderController extends Controller
                 $countBrk = count($si->breakdowns);
                 if ($countBrk > 0) {
                     foreach ($si->breakdowns as $brk) {
-                        if (isset($brk->brk_desc, $brk->brk_qty)) {
+                        if (isset($brk->brk_desc)) {
                             $bri = new OrderItemBreakdown();
                             $bri->sales_order_item_id = $soi->id;
                             $bri->description = $brk->brk_desc;
-                            $bri->qty = $brk->brk_qty;
+                            $bri->qty = $brk->brk_qty ?? null;
                             $bri->save();
                         }
                     }
@@ -598,7 +598,7 @@ class BaseOrderController extends Controller
                         [
                             'sales_order_item_id' => $soi->id,
                             'description' => $brk->brk_desc,
-                            'qty' => $brk->brk_qty,
+                            'qty' => $brk->brk_qty ?? null,
                         ]
                     );
                     $existingIdsBreak[] = $bri->id;
