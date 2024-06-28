@@ -182,5 +182,8 @@
         </tr>
       </tfoot>
     </table>
+    <div class="px-3">
+      {!! $projects->render() !!}
+    </div>
     </div>
 </div>
