@@ -16,16 +16,8 @@ class BankTransactionFactory extends Factory
     public function organization($organization): Factory
     {
         return $this->state(function (array $attributes) use($organization) {
-            $accounts = BankAccount::where('organization_id' , $organization)
-                ->get();
-            if ($accounts->count() >= 10) { //upto 10 existing bank account
-                $account = $accounts->random();
-            } else {
-                $account = BankAccount::factory()->create(['organization_id' => $organization]);
-            }
             return [
                 'organization_id' => $organization,
-                'bank_account_id' => $account->id
             ];
         })->afterCreating(function (BankTransaction $bt) use ($organization) {
             $bt->update(['organization_id' => $organization]);
@@ -39,8 +31,8 @@ class BankTransactionFactory extends Factory
             'code' => $this->faker->unique->text(255),
             'date' => $randomDate,
             'desc' => $this->faker->words(mt_rand(2, 5), true),
-            'vat_input' => $this->faker->randomNumber(4),
-            'vat_output' => $this->faker->randomNumber(4),
+            'vat_input' => $this->faker->numberDivisibleBy100(max: 1000),
+            'vat_output' => $this->faker->numberDivisibleBy100(max: 1000),
             'remarks' => $this->faker->words(mt_rand(2, 5), true),
             'balance' => 0,
             'organization_id' => 1,
@@ -49,9 +41,9 @@ class BankTransactionFactory extends Factory
         ];
 
         if ((bool) mt_rand(0, 1)) {
-            $data['deposit'] = $this->faker->randomNumber(4);
+            $data['deposit'] = $this->faker->numberDivisibleBy100();
         } else {
-            $data['withdrawal'] = $this->faker->randomNumber(4);
+            $data['withdrawal'] = $this->faker->numberDivisibleBy100();
         }
 
         return $data;
@@ -73,24 +65,22 @@ class BankTransactionFactory extends Factory
 
     private function createBalance(BankAccount $bankAccount, BankTransaction $bankTransaction)
     {
-        if (!$bankAccount->hasBeginningEntry()) {
-            $bankBalance = BankBalance::factory()->create([
-                'organization_id' => $bankAccount->organization->id,
-                'bank_account_id' => $bankAccount->id,
-                'balance' => mt_rand(100000, 999999),
-                'status' => 'beginning',
-                'remarks' => 'Beginning Balance',
-            ]);
-        }
+        // if (!$bankAccount->hasBeginningEntry()) {
+        //     $bankBalance = BankBalance::factory()->create([
+        //         'organization_id' => $bankAccount->organization->id,
+        //         'bank_account_id' => $bankAccount->id,
+        //         'balance' => $this->faker->numberDivisibleBy1000(),
+        //         'status' => 'beginning',
+        //         'remarks' => 'Beginning Balance',
+        //     ]);
+        // }
 
-        /** @var \App\Models\Banking\BankBalance|null $balance */
-        $balance = $bankAccount->getLatestEntryAttribute();
         if ($bankTransaction->isDeposit()) {
             $bankBalance = BankBalance::create([
                 'organization_id' => $bankAccount->organization->id,
                 'bank_account_id' => $bankAccount->id,
                 'date' => $bankTransaction->date->toDateString(),
-                'balance' => $balance->balance + (int) $bankTransaction->deposit,
+                'balance' => (int) $bankTransaction->balance,
                 'status' => 'confirmed',
                 'remarks' => 'Confirmed balance',
                 'created_at' => Carbon::now(),
@@ -103,7 +93,7 @@ class BankTransactionFactory extends Factory
                 'organization_id' => $bankAccount->organization->id,
                 'bank_account_id' => $bankAccount->id,
                 'date' => $bankTransaction->date->toDateString(),
-                'balance' => $balance->balance - (int) $bankTransaction->withdrawal,
+                'balance' => (int) $bankTransaction->balance,
                 'status' => 'confirmed',
                 'remarks' => 'Confirmed balance',
                 'created_at' => Carbon::now(),

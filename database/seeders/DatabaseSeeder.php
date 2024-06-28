@@ -29,8 +29,8 @@ class DatabaseSeeder extends Seeder
         $this->call(AccountTypeSeeder::class);
         $this->call(CategorySeeder::class);
         $this->call(SolarFlowSeeder::class);
-        $this->call(BankAccountsTableSeeder::class);
-        $this->call(BankTransactionsSeeder::class);
+        // $this->call(BankAccountsTableSeeder::class);
+        // $this->call(BankTransactionsSeeder::class);
         $this->call(DefaultSignatoriesSeeder::class);
         $this->call(ServiceItemsSeeder::class);
         // $this->call(BankFlowSeeder::class);

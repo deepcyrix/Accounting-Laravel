@@ -7,6 +7,7 @@ use App\Models\Banking\BankBalance;
 use App\Models\Banking\BankTransaction;
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
+use Faker\Generator;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -135,56 +136,39 @@ class BankTransactionsSeeder extends Seeder
     {
         $organization = env('SEEDER_ORGANIZATION', 1);
 
-        
         BankAccount::factory()->count(10)->organization($organization)->create();
 
         $bankAccountIds = BankAccount::select('id')->where('organization_id', $organization)->pluck('id');
-        // BankTransaction::factory()->count(10)->organization($organization)->create();
-        dump('Done first 10 Bank Account entries');
-        
+
+        $this->command->info('Done first 10 Bank Account entries');
+
         $dates = CarbonPeriod::create(Carbon::now()->subDays(120), Carbon::now()->subDays(2));
-        foreach ($dates as $date) {
-            $prevBalance = [];
-            $prevDate = $date->copy()->subDays(1);
-            foreach ($bankAccountIds as $bankAccountId) {
-                for ($i = 1; $i <= rand(2, 5); $i++) {
-                    if ($i == 1) {
-                        $prevBalance[$bankAccountId] = DB::table('bank_transactions')
-                            ->where('bank_account_id', $bankAccountId)
-                            ->where('date', $prevDate->toDateString())
-                            ->latest('date')
-                            ->orderBy('id', 'desc')
-                            ->first()?->balance ?? 0;
-                    } else {
-                        $prevBalance[$bankAccountId] = DB::table('bank_transactions')
-                            ->where('bank_account_id', $bankAccountId)
-                            ->where('date', $date->toDateString())
-                            ->latest('date')
-                            ->orderBy('id', 'desc')
-                            ->first()?->balance ?? 0;
-                    }
+        foreach ($bankAccountIds as $bankAccountId) {
+            foreach ($dates as $date) {
+                for($i = 0; $i < mt_rand(2, 5); $i++) {
+                    $prevBalance = (new BankTransaction())->getPreviousBalance($date, $bankAccountId, 0, 0, $organization);
+
                     $withdrawal = null;
                     $deposit = null;
-                    // Generate a random number between 0 and the previous balance
-                    // to ensure that the withdrawal amount doesn't exceed the balance
-                    if ($prevBalance[$bankAccountId] > 0 && rand(0, 1) == 1) {
-                        $withdrawal = rand(1, $prevBalance[$bankAccountId]);
+                    if ($prevBalance > 0 && rand(0, 1) == 1) {
+                        $withdrawal = app(Generator::class)->numberDivisibleBy100(max: $prevBalance);
                     } else {
-                        $deposit = rand(1, 999999);
+                        $deposit = app(Generator::class)->numberDivisibleBy100();
                     }
-                    $balance = $prevBalance[$bankAccountId] - $withdrawal + $deposit;
 
-                    BankTransaction::factory()->count(1)->organization($organization)->create([
+                    $balance = $prevBalance - $withdrawal + $deposit;
+                    BankTransaction::factory()
+                    ->organization($organization)
+                    ->create([
+                        'bank_account_id' => $bankAccountId,
                         'date' => $date->toDateString(),
-                        'withdrawal' => $withdrawal,
-                        'deposit' => $deposit,
-                        'vat_input' => rand(1, 10000),
-                        'vat_output' => rand(1, 10000),
                         'balance' => $balance,
+                        'withdrawal' => $withdrawal,
+                        'deposit' => $deposit
                     ]);
                 }
             }
         }
-        dump('Done N entries');
+        $this->command->info('Done bank transaction entries');
     }
 }
