@@ -123,29 +123,29 @@
         @endforelse
       </tbody>
       @php
-        $totalSum = $projects->flatMap(function ($project) { return $project?->invoices->pluck('total'); })->sum();
-        $totalPtd = $projects->flatMap(function ($project) { return $project?->invoices->pluck('ptd'); })->sum();
-        $totalUnbilled = floatval($projects->sum('amount')) - floatval($projects->flatMap(function ($project) { return $project->invoices->pluck('total'); })->sum());
+        $totalSum = $projectQuery->flatMap(function ($project) { return $project?->invoices->pluck('total'); })->sum();
+        $totalPtd = $projectQuery->flatMap(function ($project) { return $project?->invoices->pluck('ptd'); })->sum();
+        $totalUnbilled = floatval($projectQuery->sum('amount')) - floatval($projectQuery->flatMap(function ($project) { return $project->invoices->pluck('total'); })->sum());
         $totalBilled = floatval($totalSum) - floatval($totalPtd);
       @endphp
       <tfoot id="ar-detailed" class="ar-totals-footer text-end">
         <tr>
           <td colspan="6" class="subheader fs-5 text-end"><span class="pe-4">T o t a l </span></td>
           <td class="ar-total">
-            <div class="ar-total-amt">{{ monefy($projects->sum('exvat'), $symbol) }}</div>
+            <div class="ar-total-amt">{{ monefy($projectQuery->sum('exvat'), $symbol) }}</div>
           </td>
-          <td class="ar-total"><div class="ar-total-amt">{{ monefy($projects->sum('vat'), $symbol) }}</div></td>
+          <td class="ar-total"><div class="ar-total-amt">{{ monefy($projectQuery->sum('vat'), $symbol) }}</div></td>
           <td class="ar-total">
-            <div class="ar-total-amt">{{ monefy($projects->sum('amount'), $symbol) }}</div>
+            <div class="ar-total-amt">{{ monefy($projectQuery->sum('amount'), $symbol) }}</div>
           </td>
           <td class="ar-total">
             <div class="ar-total-amt">
-              {{ monefy($projects->flatMap(function ($project) { return $project?->invoices->pluck('subtotal_sales'); })->sum(), $symbol) }}
+              {{ monefy($projectQuery->flatMap(function ($project) { return $project?->invoices->pluck('subtotal_sales'); })->sum(), $symbol) }}
             </div>
           </td>
           <td class="ar-total">
             <div class="ar-total-amt">
-              {{ monefy($projects->flatMap(function ($project) { return $project?->invoices->pluck('vat'); })->sum(), $symbol) }}
+              {{ monefy($projectQuery->flatMap(function ($project) { return $project?->invoices->pluck('vat'); })->sum(), $symbol) }}
             </div>
           </td>
           <td class="ar-total">

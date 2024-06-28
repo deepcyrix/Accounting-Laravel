@@ -34,6 +34,17 @@ class ArcReportController extends Controller
             ->paginate(25)
             ->withQueryString();
 
+        $projectQuery = Project::organizationWide()
+            ->with(['invoices' => function ($query) {
+                $query->where('category', 'progress-billing');
+            }])
+            ->whereHas('invoices', function ($query) {
+                $query->where('category', 'progress-billing');
+            })
+            ->search($search)
+            ->sortable()
+            ->get();
+
         $projectsx = Project::with([
             'invoices' => function ($query) {
                 $query->where('category', 'progress-billing');
@@ -90,6 +101,7 @@ class ArcReportController extends Controller
                 'reports.arc-report.table',
                 compact(
                     'projects',
+                    'projectQuery',
                     'projectCollection',
                     'projectCwt',
                     'projectCollected',
@@ -104,6 +116,7 @@ class ArcReportController extends Controller
             'organization',
             'breadcrumbs',
             'projects',
+            'projectQuery',
             'projectCollection',
             'projectCwt',
             'projectCollected',
