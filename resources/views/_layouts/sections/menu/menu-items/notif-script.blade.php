@@ -30,7 +30,6 @@
     // Redirects the notification to the url when clicked, except the '.download-link' and/or '.markAs' elements.
     document.querySelectorAll('.redirect-notif').forEach(function(notif) {
       notif.addEventListener('click', function(event) {
-        // console.log('Clicked');
         if (!event.target.closest('.download-link, .markAs')) {
           window.location.href = '{{ route('account.notifications') }}';
         }
