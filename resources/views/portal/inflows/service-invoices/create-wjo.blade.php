@@ -391,14 +391,6 @@
       width: '100%',
     });
   });
-  $(document).ready(function () {
-    $('#vat_type').change(function(){
-      var selectedValue = $(this).val();
-      if (selectedValue === 'NVS') {
-        $('#subtotalSalesSpan').text(formatCurrency($('#grandTotalAmt').val()));
-      }
-    });
-  });
 </script>
 <script type="text/javascript">
 function validateInput(event) {
@@ -629,6 +621,13 @@ var ItemLine = function(rootViewModel,orderItem) {
       }
       return rtn;
     });
+  self.NVSTotal = ko.computed(function(){
+    var rtn = 0;
+      if(self.vat_type() == 'NVS'){
+        rtn = self.unit_cost() * self.quantity();
+      }
+    return rtn;
+  });
 };
 var taxcodes = @json($taxcodes);
 
@@ -784,6 +783,12 @@ var ItemTotal = function() {
     return vat.toFixed(2);
   });
 
+  self.NVS = ko.pureComputed(function() {
+    var vat = 0;
+    $.each(self.lines(), function() { vat += this.NVSTotal()});
+    return vat.toFixed(2);
+  });
+
   //subtotal sales
   self.subtotalSales = ko.pureComputed(function() {
     var rtn = parseFloat(self.vaTable()) + parseFloat(self.zeroRated())
@@ -801,7 +806,7 @@ var ItemTotal = function() {
     }
   }
   self.lessEwt = ko.pureComputed(function (){
-    var rtn = self.subtotalSales();
+    var rtn = parseFloat(self.subtotalSales()) + parseFloat(self.NVS());
     num = self.atcPercent();
     var atc = $('.atcselect option:selected').data('rate');
     // const numx = parseInt(atc.split(": ")[1]);
