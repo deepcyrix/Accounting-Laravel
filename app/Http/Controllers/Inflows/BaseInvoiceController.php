@@ -678,11 +678,11 @@ class BaseInvoiceController extends Controller
                 $countBrk = count($invs->breakdowns);
                 if ($countBrk > 0) {
                     foreach ($invs->breakdowns as $brk) {
-                        if (isset($brk->brk_desc, $brk->brk_qty)) {
+                        if (isset($brk->brk_desc)) {
                             $bri = new ItemBreakdown();
                             $bri->invoice_item_id = $invi->id;
                             $bri->description = $brk->brk_desc;
-                            $bri->qty = $brk->brk_qty;
+                            $bri->qty = $brk->brk_qty ?? null;
                             $bri->save();
                         }
                     }

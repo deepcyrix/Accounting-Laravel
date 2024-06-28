@@ -138,7 +138,7 @@
                                     <td style="padding:0px;">
                                       <input type="text" placeholder="quantity" data-bind='value: brk_qty'
                                       class="form-control form-control-sm d-inline" style="width: 100%"
-                                      onkeypress="validateInput(event)" required/>
+                                      onkeypress="validateInput(event)"/>
                                       @include('_partials.validation', [
                                         'invalid' => 'enter quantity',
                                       ])
@@ -294,9 +294,10 @@ var ItemBreakdown = function(item){
   //Extend and validation belong to validation extension
   self.id = ko.observable(item ? item.id : '');
   self.brk_desc = ko.observable(item ? item.description : '').extend({ required: {message: 'Description Breakdown is required '} });
-  self.brk_qty = ko.observable(item ? item.qty : '').extend({
-    required: {message:'Quantity Breakdown is required '} ,
-  });
+  self.brk_qty = ko.observable(item ? item.qty : '');
+  // .extend({
+  //   required: {message:'Quantity Breakdown is required '} ,
+  // });
 
   self.errors = ko.validation.group(self);
 }

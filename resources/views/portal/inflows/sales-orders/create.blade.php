@@ -205,9 +205,10 @@ var ItemBreakdown = function(){
   var self = this;
   //Extend and validation belong to validation extension
   self.brk_desc = ko.observable().extend({ required: {message: 'Description Breakdown is required '} });
-  self.brk_qty = ko.observable().extend({
-    required: {message:'Quantity Breakdown is required '} ,
-  });
+  self.brk_qty = ko.observable();
+  // .extend({
+  //   required: {message:'Quantity Breakdown is required '} ,
+  // });
 
   self.errors = ko.validation.group(self);
 }

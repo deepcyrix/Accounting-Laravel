@@ -36,10 +36,10 @@ class ProductItemController extends Controller
 
             if ($request->hasProductBreakdownGroup()) {
                 collect($request->product_breakdown_group)->map(function ($item) use ($productItem) {
-                    if ($item['breakdown_description'] != null && $item['qty'] != null) {
+                    if ($item['breakdown_description'] != null) {
                         $productItem->breakdowns()->create([
                             'description' => $item['breakdown_description'],
-                            'qty' => $item['qty'],
+                            'qty' => $item['qty'] ?? null,
                         ]);
                     }
                 });
@@ -105,10 +105,10 @@ class ProductItemController extends Controller
 
             if ($request->hasProductBreakdownGroup()) {
                 collect($request->product_breakdown_group)->map(function ($item) use ($productItem) {
-                    if ($item['breakdown_description'] != null && $item['qty'] != null) {
+                    if ($item['breakdown_description'] != null) {
                         $productItem->breakdowns()->create([
                             'description' => $item['breakdown_description'],
-                            'qty' => $item['qty'],
+                            'qty' => $item['qty'] ?? null,
                         ]);
                     }
                 });

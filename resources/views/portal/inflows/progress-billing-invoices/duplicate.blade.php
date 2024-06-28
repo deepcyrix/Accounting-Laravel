@@ -482,7 +482,8 @@
 
     self.id = ko.observable(item ? item.id : '');
     self.brk_desc = ko.observable(item ? item.brk_desc : '').extend({ required: {message: 'Description Breakdown is required '} });
-    self.brk_qty = ko.observable(item ? item.brk_qty : '').extend({ required: {message:'Quantity Breakdown is required '} });
+    self.brk_qty = ko.observable(item ? item.brk_qty : '');
+    // .extend({ required: {message:'Quantity Breakdown is required '} });
     self.errors = ko.validation.group(self);
   }
 
