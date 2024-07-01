@@ -28,6 +28,9 @@
 integrity="sha384-W6Un9ta1JSOmCbK7YkdGGfyu+fDGY5e0II5CCyMKKXaYrpiJAt2q5YQH2ICQi4QA"
 crossorigin="anonymous"></script>
 <script src="{{ asset('doi/js/vendors/jQuery.print.min.js') }}"></script>
+
+<script src="{{ asset('doi/js/custom/helpers.js') }}"></script>
+
 <script type="text/javascript">
   toastr.options = {
     positionClass: 'toast-top-center',
