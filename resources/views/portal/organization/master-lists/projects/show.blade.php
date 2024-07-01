@@ -1076,7 +1076,8 @@
                   <div class="form-label required">Contract File</div>
                   <small class="d-none" id="current_contract">Current File: <b id="contract_file_exists"></b></small>
                   <input type="file" id="contract_file_field" name="contract_file" class="form-control" />
-                  <span>Please upload image less than 5MB.</span>
+                  {{-- <span>Please upload image less than 5MB.</span> --}}
+                  <span>Please upload file less than 5MB. Supported File Format: PDF, DOC, DOCX</span>
                 </div>
               </div>
             </div>
