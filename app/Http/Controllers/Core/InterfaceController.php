@@ -43,7 +43,7 @@ class InterfaceController extends Controller
         $formattedOptions = [];
         foreach ($options as $option) {
             $formattedOptions[] = [
-                'id' => $option->id,
+                'id' => obfuscate($option->id),
                 'text' => $option->entry,
             ];
         }
@@ -51,9 +51,25 @@ class InterfaceController extends Controller
         return response()->json($formattedOptions);
     }
 
+    public function getCustomerBasic($id)
+    {
+        $customer = Customer::find(deobfuscate($id));
+        $address = $customer->primaryAddress()?->entry_display;
+        
+        return response()
+            ->json([
+                'customerId' => obfuscate($customer->id),
+                'contactNum' => $customer->contact_num,
+                'email' => $customer->email,
+                'tin' => $customer->tin,
+                'address' => $address,
+                'entry' => $customer->entry
+            ]);
+    }
+
     public function getCustomer($id)
     {
-        $customer = Customer::find($id);
+        $customer = Customer::find(deobfuscate($id));
         $address = $customer->primaryAddress()?->entry_display;
 
         return response()->json([
@@ -68,7 +84,7 @@ class InterfaceController extends Controller
         $formattedOptions = [];
         foreach ($options as $option) {
             $formattedOptions[] = [
-                'id' => $option->id,
+                'id' => obfuscate($option->id),
                 'text' => $option->entry,
             ];
         }
@@ -78,7 +94,7 @@ class InterfaceController extends Controller
 
     public function getVendor($id)
     {
-        $vendor = Vendor::find($id);
+        $vendor = Vendor::find(deobfuscate($id));
         $address = $vendor->activeAddress()?->entry_display;
 
         return response()->json([
@@ -90,7 +106,7 @@ class InterfaceController extends Controller
     {
         if ($customerId != 'undefined') {
             $options = Project::organizationWide()
-                ->customerWide($customerId)->get();
+                ->customerWide(deobfuscate($customerId))->get();
         } else {
             $options = Project::organizationWide()->where('vendor_id', null)->get();
         }
@@ -98,7 +114,7 @@ class InterfaceController extends Controller
         $formattedOptions = [];
         foreach ($options as $option) {
             $formattedOptions[] = [
-                'id' => $option->id,
+                'id' => obfuscate($option->id),
                 'text' => $option->name,
             ];
         }
@@ -110,7 +126,7 @@ class InterfaceController extends Controller
     {
         if ($vendorId != null) {
             $options = Project::organizationWide()
-                ->vendorWide($vendorId)->get();
+                ->vendorWide(deobfuscate($vendorId))->get();
         } else {
             $options = Project::organizationWide()->where('customer_id', null)->get();
         }
@@ -118,7 +134,7 @@ class InterfaceController extends Controller
         $formattedOptions = [];
         foreach ($options as $option) {
             $formattedOptions[] = [
-                'id' => $option->id,
+                'id' => obfuscate($option->id),
                 'text' => $option->name,
             ];
         }
@@ -132,7 +148,7 @@ class InterfaceController extends Controller
         $formattedOptions = [];
         foreach ($options as $option) {
             $formattedOptions[] = [
-                'id' => $option->id,
+                'id' => obfuscate($option->id),
                 'text' => $option->name,
             ];
         }
@@ -146,7 +162,7 @@ class InterfaceController extends Controller
         $formattedOptions = [];
         foreach ($options as $option) {
             $formattedOptions[] = [
-                'id' => $option->id,
+                'id' => obfuscate($option->id),
                 'text' => $option->name,
             ];
         }
@@ -158,7 +174,7 @@ class InterfaceController extends Controller
     {
         if ($projectId != 'undefined') {
             $options = ServiceItem::organizationWide()
-                ->projectWide($projectId)->get();
+                ->projectWide(deobfuscate($projectId))->get();
         } else {
             $options = ServiceItem::organizationWide()->get();
         }
@@ -166,9 +182,9 @@ class InterfaceController extends Controller
         $formattedOptions = [];
         foreach ($options as $option) {
             $formattedOptions[] = [
-                'id' => $option->id,
+                'id' => obfuscate($option->id),
                 'text' => $option->name,
-                'project_id' => $option->project_id,
+                'project_id' => obfuscate($option->project_id),
             ];
         }
 
@@ -180,7 +196,7 @@ class InterfaceController extends Controller
         $product = ProductItem::findOrFail($id);
         if ($product) {
             $response = [
-                'itemId' => $product->id,
+                'itemId' => obfuscate($product->id),
                 'itemText' => $product->name,
                 'description' => $product->description,
                 'vat_type' => $product->vat_type,
@@ -196,36 +212,36 @@ class InterfaceController extends Controller
 
     public function getServiceDetails($id)
     {
-        $si = ServiceItem::findOrFail($id);
-        if ($si) {
-            $breakdowns = $si->breakdowns;
-            if ($breakdowns->count() > 0) {
-                return response()->json([
-                    'itemId' => $si->id,
-                    'itemText' => $si->name,
-                    'description' => $si->description,
-                    'vat_type' => $si->vat_type,
-                    'quantity' => $si->duration,
-                    'amount' => $si->amount,
-                    'breakdowns' => $breakdowns,
-                ]);
-            }
+        $si = ServiceItem::findOrFail(deobfuscate($id));
 
-            return response()->json([
-                'itemId' => $si->id,
-                'itemText' => $si->name,
-                'description' => $si->description,
-                'vat_type' => $si->vat_type,
-                'quantity' => $si->duration,
-                'amount' => $si->amount,
-                'breakdowns' => null,
-            ]);
-        }
+        $breakdowns = $si->breakdowns;
+        $response = [
+            'itemId' => obfuscate($si->id),
+            'itemText' => $si->name,
+            'description' => $si->description,
+            'vat_type' => $si->vat_type,
+            'quantity' => $si->duration,
+            'amount' => $si->amount,
+            'breakdowns' => $breakdowns->isNotEmpty() ? $breakdowns : null,
+        ];
+
+        return response()->json($response);
+    }
+
+    public function getProjectBasic($id)
+    {
+        $project = Project::findOrFail(deobfuscate($id));
+        return response()->json([
+            'projectId' => obfuscate($project->id),
+            'amount' => $project->amount,
+            'name' => $project->name,
+            'cipher' => encrypt($project->code)
+        ]);
     }
 
     public function getProject($id)
     {
-        $project = Project::findOrFail($id);
+        $project = Project::findOrFail(deobfuscate($id));
 
         return response()->json([
             'project' => $project,
@@ -235,14 +251,13 @@ class InterfaceController extends Controller
 
     public function getTermAmount($id)
     {
-        $term = ContractTerm::findOrFail($id);
-
+        $term = ContractTerm::findOrFail(deobfuscate($id));
         return response()->json($term);
     }
 
     public function getProjectTerms($id)
     {
-        $project = Project::findOrFail($id);
+        $project = Project::findOrFail(deobfuscate($id));
         $terms = $project?->terms()
             ->with('invoice')
             ->orderBy('created_at', 'asc')
@@ -279,7 +294,7 @@ class InterfaceController extends Controller
 
     public function getContractTerms($id)
     {
-        $project = Project::find($id);
+        $project = Project::find(deobfuscate($id));
         $terms = $project->terms;
 
         return response()->json([

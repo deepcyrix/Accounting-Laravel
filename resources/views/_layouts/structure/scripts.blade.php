@@ -11,13 +11,13 @@
 <script src="{{ asset('doi/js/core/config.js') }}"></script>
 
 <!-- AJAX CSRF Token -->
-<script>
+{{-- <script>
   $.ajaxSetup({
     headers: {
       'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
     }
   });
-</script>
+</script> --}}
 
 {{-- Fullscreen --}}
 <script src="{{ asset('doi/js/vendors/screenfull.min.js') }}"></script>
@@ -58,124 +58,7 @@ crossorigin="anonymous"></script>
 	</script>
 @endif
 
- {{-- @if (count($errors) > 0)
-	@foreach($errors->all() as $error)
-		<script type="text/javascript">
-			toastr.error('{{ $error }}', 'Something\'s wrong!', { "progressBar": true });
-
-      let alerts = document.querySelectorAll(".alert");
-      alerts.forEach(function(alert) {
-        alert.classList.remove("d-none");
-        alert.querySelector(".error-msg").innerHTML = '{{ $error }}';
-      });
-		</script>
-  @endforeach
-@endif --}}
-{{-- <script>
-@if (count($errors) > 0)
-    @foreach($errors->all() as $error)
-      var errorToast = `
-           <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" >
-                <div class="d-flex">
-                <div class="me-1">
-                    <i class="ti ti-alert-circle icon"></i>
-                </div>
-                <div id="error-msg" class="error-msg">
-                  {{ $error }}
-                </div>
-                </div>
-                <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
-            </div>
-          `;
-        $('#alert-con').append(errorToast);
-    @endforeach
-@endif
-</script> --}}
-
-
-{{--
-@if ($message = session('danger'))
-
-  <script type="text/javascript">
-     let alert = document.getElementById("alert")
-      alert.classList.remove("d-none");
-      document.getElementById("error-msg").innerHTML = '{{ $message }}'
-  </script>
-
-@endif --}}
-
-{{-- <script>
-@if ($message = session('danger'))
-    var errorToast = `
-      <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" >
-            <div class="d-flex">
-            <div class="me-1">
-                <i class="ti ti-alert-circle icon"></i>
-            </div>
-            <div id="error-msg" class="error-msg">
-              {{ $message }}
-            </div>
-            </div>
-            <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
-        </div>
-      `;
-      var autherrorToast = `
-      <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert">
-            <div class="d-flex">
-            <div class="me-1">
-                <i class="ti ti-alert-circle icon"></i>
-            </div>
-            <div id="error-msg" class="error-msg">
-              {{ $message }}
-            </div>
-            </div>
-            <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
-        </div>
-      `;
-    $('#alert-con').append(errorToast);
-    $('#auth-alert-con').append(autherrorToast);
-@endif
-</script> --}}
-
-
-{{-- @if ($message = session('info'))
-	<script type="text/javascript">
-    var infoAlert = `
-      <div class="alert alert-important bg-blue-lt alert-dismissible" role="alert">
-        <div class="d-flex">
-          <div class="me-1">
-            <i class="ti ti-info-circle"></i>
-          </div>
-          <div>
-            {{ $message }}
-          </div>
-        </div>
-        <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
-      </div>
-      `;
-    $('#alert-con').append(infoAlert);
-	</script>
-@endif --}}
-
-{{-- @if ($message = session('warning'))
-	<script type="text/javascript">
-    var warningAlert = `
-    <div class="alert alert-important bg-warning-lt alert-dismissible" role="alert">
-      <div class="d-flex">
-        <div class="me-1">
-          <i class="ti ti-alert-triangle icon"></i>
-        </div>
-        <div>
-          {{ $message }}
-        </div>
-      </div>
-      <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
-    </div>`;
-    $('#alert-con').append(warningAlert);
-	</script>
-@endif --}}
-
-@auth
+{{-- @auth --}}
 <!--
 ============================================================================
 Lock Screen Feature Backlog June 08, 2023
@@ -211,7 +94,7 @@ Lock Screen Feature Backlog June 08, 2023
     });
   });
 </script> --}}
-@endauth
+{{-- @endauth --}}
 
 <!--
 ============================================================================

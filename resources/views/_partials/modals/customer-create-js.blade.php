@@ -69,9 +69,9 @@
     const customer_id = $id;
     $.ajax({
       type: 'GET',
-      url: '/get-customer-details/' + customer_id,
+      url: route('customer-basic.fetch', customer_id),
     }).then(function(response) {
-      var selectedOption = new Option(response.customer.entry, response.customer.id, true, true);
+      var selectedOption = new Option(response.entry, response.customerId, true, true);
       custElmt.append(selectedOption).trigger('change');
       $('#customer-details').removeClass('d-none');
       var editLink = $('#edit-link');
@@ -108,7 +108,7 @@
 
   function getProjects(customerId) {
     $.ajax({
-      url: '/get-projects/' + customerId,
+      url: route('customers.projects', customerId),
       method: 'GET',
       dataType: 'json',
       success: function (data) {
@@ -129,9 +129,9 @@
     if (project_id !== undefined && project_id !== null) {
       $.ajax({
         type: 'GET',
-        url: route('project.fetch', project_id),
+        url: route('project-basic.fetch', project_id),
       }).then(function (data) {
-        projElmt.val(data.project.id).trigger('change');
+        projElmt.val(data.projectId).trigger('change');
       });
     }
   }
@@ -160,7 +160,7 @@
       editLink.toggle(true);
     }
     $.ajax({
-      url: '/get-customer-details/' + custId,
+      url: route('customer.fetch', custId),
       type: 'GET',
       success: function(response) {
         displayResponse(response);

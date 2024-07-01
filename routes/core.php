@@ -31,6 +31,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->name('customers.fetch');
     Route::get('/get-customer-details/{id}', [InterfaceController::class, 'getCustomer'])
         ->name('customer.fetch');
+    Route::get('/get-customer-basic/{id}', [InterfaceController::class, 'getCustomerBasic'])
+        ->name('customer-basic.fetch');
 
     Route::get('/get-vendors', [InterfaceController::class, 'getVendors'])
         ->name('vendors.fetch');
@@ -67,6 +69,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->name('projects.serviceItems');
     Route::get('/get-project-details/{id}', [InterfaceController::class, 'getProject'])
         ->name('project.fetch');
+    Route::get('/get-project-basic/{id}', [InterfaceController::class, 'getProjectBasic'])
+        ->name('project-basic.fetch');
     Route::get('/get-project-terms/{id}', [InterfaceController::class, 'getProjectTerms'])
         ->name('project.terms');
 

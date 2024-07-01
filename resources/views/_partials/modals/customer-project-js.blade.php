@@ -2,6 +2,8 @@
   // Page loading related
   var custElmt = $('#customer-select');
   var projElmt = $('#project-select');
+  var setCnt = 0;
+  console.log('set init.. ' + setCnt++);
   projElmt.select2({
     dropdownAutoWidth: true,
     width: '100%',
@@ -41,39 +43,41 @@
 
   loadInitialData();
   @if(isset($order))
-    setDefaultCustomer({{ $order->customer_id }})
-    getProjects({{ $order->customer_id }});
+    setDefaultCustomer('{{ $order->customer_id }}')
+    getProjects('{{ $order->customer_id }}');
     setProjectFromModel();
   @endif
 
   @if(isset($invoice))
-    setDefaultCustomer({{ $invoice->customer_id }})
-    getProjects({{ $invoice->customer_id }});
+    setDefaultCustomer('{{ $invoice->customer_id }}')
+    getProjects('{{ $invoice->customer_id }}');
     setProjectFromModel();
   @endif
 
   @if(isset($ot))
-    setDefaultCustomer({{ $ot->customer_id }})
-    getProjects({{ $ot->customer_id }});
+    setDefaultCustomer('{{ $ot->customer_id }})
+    getProjects('{{ $ot->customer_id }}');
     setProjectFromModel();
   @endif
 
   @if(request()->get('customer_id') && request()->get('project_id'))
-    setDefaultCustomer({{ request()->get('customer_id') }})
-    setDefaultProject({{ request()->get('project_id') }})
+    var custId = "{{ request()->get('customer_id') }}";
+    var projectId = "{{ request()->get('project_id') }}";
+    setDefaultCustomer(custId);
+    setDefaultProject(projectId);
   @endif
 
   @if(old('customer_id'))
-    setDefaultCustomer({{ old('customer_id') }})
-    getProjects({{ old('customer_id') }});
+    setDefaultCustomer("{{ old('customer_id') }}")
+    getProjects("{{ old('customer_id') }}");
     setProjectFromModel();
   @endif
 
   function displayCustomerResponse(response) {
-    toggleCustomerInfo('#span-tin', 'TIN', response.customer.tin);
-    toggleCustomerInfo('#span-email', 'Email', response.customer.email);
+    toggleCustomerInfo('#span-tin', 'TIN', response.tin);
+    toggleCustomerInfo('#span-email', 'Email', response.email);
     toggleCustomerInfo('#span-address', 'Address', response.address);
-    toggleCustomerInfo('#span-contact', 'Contact Number', response.customer.contact_num, 'yellow');
+    toggleCustomerInfo('#span-contact', 'Contact Number', response.contactNum, 'yellow');
   }
 
   function toggleCustomerInfo(elementId, type, value, color) {
@@ -94,9 +98,10 @@
     const customer_id = $id;
     $.ajax({
       type: 'GET',
-      url: route('customer.fetch', customer_id),
+      url: route('customer-basic.fetch', customer_id),
     }).then(function(response) {
-      custElmt.val(response.customer.id).trigger('change');
+      custElmt.val(response.customerId).trigger('change');
+
       $('#customer-details').removeClass('d-none');
       var editLink = $('#edit-link');
       if (!editLink.is(":visible")) {
@@ -109,40 +114,41 @@
   function setProjectFromModel()
   {
     @if(isset($advanceEntry))
-      setDefaultProject({{ $advanceEntry->project_id }});
+      setDefaultProject('{{ $advanceEntry->project_id }}');
     @endif
 
     @if(isset($order))
-      setDefaultProject({{ $order->project_id }});
+      setDefaultProject('{{ $order->project_id }}');
     @endif
 
     @if(isset($invoice))
-      setDefaultProject({{ $invoice->project_id }});
+      setDefaultProject('{{ $invoice->project_id }}');
     @endif
 
     @if(isset($ba))
-      setDefaultProject({{ $ba->project_id }});
+      setDefaultProject('{{ $ba->project_id }}');
     @endif
 
     @if(isset($pr))
-      setDefaultProject({{ $pr->project_id }});
+      setDefaultProject('{{ $pr->project_id }}');
     @endif
 
     @if(isset($ot))
-      setDefaultProject({{ $ot->project_id }});
+      setDefaultProject('{{ $ot->project_id }}');
     @endif
 
     @if(old('project_id'))
-      setDefaultProject({{ old('project_id') }});
+      setDefaultProject('{{ old('project_id') }}');
     @endif
   }
 
   function getProjects(customerId) {
     $.ajax({
-      url: '/get-projects/' + customerId,
+      url: route('customers.projects', customerId),
       method: 'GET',
       dataType: 'json',
       success: function (data) {
+        console.log(data);
         projElmt.empty();
         projElmt.append('<option value=""></option>');
         projElmt.select2({
@@ -160,9 +166,9 @@
     if (project_id !== undefined && project_id !== null) {
       $.ajax({
         type: 'GET',
-        url: route('project.fetch', project_id),
+        url: route('project-basic.fetch', project_id),
       }).then(function (data) {
-        projElmt.val(data.project.id).trigger('change');
+        projElmt.val(data.projectId).trigger('change');
       });
     }
   }
@@ -177,7 +183,7 @@
       editLink.toggle(true);
     }
     $.ajax({
-      url: '/get-customer-details/' + customer_id,
+      url: route('project-basic.fetch',customer_id ),
       type: 'GET',
       success: function(response) {
         displayCustomerResponse(response);
@@ -205,9 +211,11 @@
       if(customer_id != null || drop_customer_id != customer_id) {
         if(customer_id != null){
           setDefaultCustomer(customer_id);
+          console.log('set up cust.. ' + setCnt++);
         }
         else{
           $('#customer-select').val(null).trigger('change');
+          console.log('set up cust nulled.. ' + setCnt++);
         }
       }
       if ($('.serviceselect').length > 0) {
@@ -365,41 +373,6 @@
   });
 
   $(document).ready(function() {
-    // $('#create-customer-form').submit(function(event) {
-    //   event.preventDefault();
-    //   var form = $(this);
-    //   var formData = new FormData(form[0]);
-    //   var submitBtn = $('#form-submit-btn');
-    //   $.ajax({
-    //     url: form.attr('action'),
-    //     type: 'POST',
-    //     data: formData,
-    //     processData: false,
-    //     contentType: false,
-    //     success: function(response) {
-    //       $('#modal-create').modal('hide');
-    //       const customer_id = response.customer_edit_id;
-    //       custElmt.empty();
-    //       custElmt.append('<option value=""></option>');
-    //       loadInitialData();
-    //       if(customer_id){
-    //         setDefaultCustomer(customer_id);
-    //         getProjects(customer_id);
-    //         setProjectFromModel();
-    //       }
-
-    //       form[0].reset();
-    //       toastr.success('' + response.message, 'Success!', {
-    //         "progressBar": true
-    //       });
-    //     },
-    //     error: function(xhr, status, error) {
-    //       toastr.error('' + xhr.responseJSON.message, 'Error!', {
-    //         "progressBar": true
-    //       });
-    //     }
-    //   });
-    // });
     $('#create-customer-form').submit(function(event) {
       event.preventDefault();
       var form = $(this);
@@ -461,45 +434,10 @@
 
     $("#project-edit").on('click', function(){
       var id = projElmt.find(':selected').val();
-      $.get(route('project.fetch', id), function (data) {
+      $.get(route('project-basic.fetch', id), function (data) {
         window.location.href = route('portal.projects.show',data.cipher)
       });
     });
-
-    // $('#project-create-form').submit(function(event) {
-    //   event.preventDefault();
-    //   var form = $('#project-create-form');
-    //   var formData = new FormData(this);
-    //   $.ajax({
-    //     url: form.attr('action'),
-    //     type: 'POST',
-    //     data: formData,
-    //     processData: false,
-    //     contentType: false,
-    //     success: function(response) {
-    //       $('#project-create-modal').modal('hide');
-    //       $('#project-create-form')[0].reset();
-    //       toastr.success(''+response.message, 'Success!', { "progressBar": true });
-
-    //       const project_id = response.project.id;
-    //       const customer_id = response.project.customer_id;
-
-    //       projElmt.empty();
-    //       if(customer_id){
-    //         getProjects(customer_id);
-    //         setDefaultProject(project_id);
-    //       }
-    //     },
-    //     complete: function ()
-    //     {
-    //       $('#project-submit-btn').html('Create Project')
-    //       $('#project-title').html('Create Project')
-    //     },
-    //     error: function(xhr, status, error) {
-    //       toastr.error(''+xhr.responseText, 'Error!', { "progressBar": true });
-    //     }
-    //   });
-    // });
 
     $('#project-create-form').submit(function(event) {
       event.preventDefault();
