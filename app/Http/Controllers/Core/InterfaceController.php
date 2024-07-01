@@ -104,11 +104,12 @@ class InterfaceController extends Controller
 
     public function getProjects($customerId = null)
     {
-        if ($customerId != 'undefined') {
+        if ($customerId != 'undefined' || filled($customerId)) {
             $options = Project::organizationWide()
                 ->customerWide(deobfuscate($customerId))->get();
         } else {
-            $options = Project::organizationWide()->where('vendor_id', null)->get();
+            $options = Project::organizationWide()
+                ->where('vendor_id', null)->get();
         }
 
         $formattedOptions = [];
@@ -128,7 +129,8 @@ class InterfaceController extends Controller
             $options = Project::organizationWide()
                 ->vendorWide(deobfuscate($vendorId))->get();
         } else {
-            $options = Project::organizationWide()->where('customer_id', null)->get();
+            $options = Project::organizationWide()
+                ->where('customer_id', null)->get();
         }
 
         $formattedOptions = [];

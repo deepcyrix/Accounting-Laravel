@@ -2,8 +2,7 @@
   // Page loading related
   var custElmt = $('#customer-select');
   var projElmt = $('#project-select');
-  var setCnt = 0;
-  console.log('set init.. ' + setCnt++);
+
   projElmt.select2({
     dropdownAutoWidth: true,
     width: '100%',
@@ -98,9 +97,9 @@
     const customer_id = $id;
     $.ajax({
       type: 'GET',
-      url: route('customer-basic.fetch', customer_id),
+      url: route('customer.fetch', customer_id),
     }).then(function(response) {
-      custElmt.val(response.customerId).trigger('change');
+      custElmt.val(response.customer.id).trigger('change');
 
       $('#customer-details').removeClass('d-none');
       var editLink = $('#edit-link');
@@ -148,7 +147,6 @@
       method: 'GET',
       dataType: 'json',
       success: function (data) {
-        console.log(data);
         projElmt.empty();
         projElmt.append('<option value=""></option>');
         projElmt.select2({
@@ -177,6 +175,7 @@
   // Selection Changes
   custElmt.on('select2:select', function(e) {
     const customer_id = e.params.data.id;
+    console.log(customer_id);
     $('#customer-details').removeClass('d-none');
     var editLink = $('#edit-link');
     if (!editLink.is(":visible")) {
@@ -206,16 +205,15 @@
         type: 'GET',
         url: route('project.terms', id),
     }).then(function (response) {
+      console.log(response);
       var customer_id = response.project.customer_id;
       var drop_customer_id = $('#customer-select').val();
       if(customer_id != null || drop_customer_id != customer_id) {
         if(customer_id != null){
           setDefaultCustomer(customer_id);
-          console.log('set up cust.. ' + setCnt++);
         }
         else{
           $('#customer-select').val(null).trigger('change');
-          console.log('set up cust nulled.. ' + setCnt++);
         }
       }
       if ($('.serviceselect').length > 0) {
