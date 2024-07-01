@@ -489,10 +489,11 @@ class OtherInflowController extends Controller
             $ot->status = 'received';
 
             $uuid = Str::uuid();
+            $obfusedEntryCode = obfuscate($ot->code);
             if (request()->hasFile('entity_upload_file')) {
                 $file = request()->file('entity_upload_file');
                 $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
-                $filename = $ot->organization->code."/other-inflows/$ot->code/ff/".$basicName;
+                $filename = obfuscate($ot->organization->code)."/other-inflows/$obfusedEntryCode/ff/".$basicName;
                 $path = $filename;
                 storeSftpFile($path, $file);
 

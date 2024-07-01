@@ -64,8 +64,9 @@ class MediaFileFactory extends Factory
     {
         $file = UploadedFile::fake()->image('file1.png', 600, 600);
         $uuid = Str::uuid();
+        $obfusedEntryCode = obfuscate($pri->paymentRequest->code);
         $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
-        $filename = $pri->organization->code."/payment-request-items/{$pri->paymentRequest->code}/sf/".$basicName;
+        $filename = obfuscate($pri->organization->code)."/payment-request-items/$obfusedEntryCode/sf/".$basicName;
         $path = $filename;
         storeSftpFile($path, $file);
 

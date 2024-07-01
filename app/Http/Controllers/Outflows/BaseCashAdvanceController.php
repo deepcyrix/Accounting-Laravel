@@ -477,6 +477,7 @@ class BaseCashAdvanceController extends Controller
                 $advanceEntry->uploaded_date = date('Y-m-d H:i:s');
 
                 $uuid = Str::uuid();
+                $obfusedEntryCode = obfuscate($advanceEntry->code);
                 if (request()->hasFile('entity_upload_file')) {
                     $caff = $advanceEntry->attachments()->whereType('ff')->first();
                     if ($caff && sftpFileExists($caff->attachment)) {
@@ -484,7 +485,7 @@ class BaseCashAdvanceController extends Controller
                     }
                     $file = request()->file('entity_upload_file');
                     $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
-                    $filename = $advanceEntry->organization->code."/$this->kbModulePlural/$advanceEntry->code/ff/".$basicName;
+                    $filename = obfuscate($advanceEntry->organization->code)."/$this->kbModulePlural/$obfusedEntryCode/ff/".$basicName;
                     $path = $filename;
                     storeSftpFile($path, $file);
 

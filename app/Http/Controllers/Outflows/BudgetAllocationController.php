@@ -378,6 +378,7 @@ class BudgetAllocationController extends Controller
                 $ba->processed_date = date('Y-m-d H:i:s');
 
                 $uuid = Str::uuid();
+                $obfusedEntryCode = obfuscate($ba->code);
                 if (request()->hasFile('entity_upload_file')) {
                     $baff = $ba->attachments()->whereType('ff')->first();
                     if ($baff && sftpFileExists($baff->attachment)) {
@@ -385,7 +386,7 @@ class BudgetAllocationController extends Controller
                     }
                     $file = request()->file('entity_upload_file');
                     $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
-                    $filename = $ba->organization->code."/$this->kbModulePlural/$ba->code/ff/".$basicName;
+                    $filename = obfuscate($ba->organization->code)."/$this->kbModulePlural/$obfusedEntryCode/ff/".$basicName;
                     $path = $filename;
                     storeSftpFile($path, $file);
 

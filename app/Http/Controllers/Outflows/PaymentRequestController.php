@@ -266,11 +266,12 @@ class PaymentRequestController extends Controller
                         $pri->save();
 
                         $uuid = Str::uuid();
+                        $obfusedEntryCode = obfuscate($pr->code);
                         $strFile = 'pr_item_group.'.$i.'.expense_item_file';
                         if (request()->hasFile($strFile)) {
                             $file = request()->file($strFile);
                             $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
-                            $filename = $pr->organization->code."/payment-request-items/$pr->code/sf/".$basicName;
+                            $filename = obfuscate($pr->organization->code)."/payment-request-items/$obfusedEntryCode/sf/".$basicName;
                             $path = $filename;
                             storeSftpFile($path, $file);
 
@@ -560,11 +561,12 @@ class PaymentRequestController extends Controller
 
                         $strFile = 'pr_item_group.'.$i.'.expense_item_file';
                         $uuid = Str::uuid();
+                        $obfusedEntryCode = obfuscate($pr->code);
                         $pri->save();
                         if ($request->has($strFile)) {
                             $file = request()->file($strFile);
                             $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
-                            $filename = $pr->organization->code."/payment-request-items/$pr->code/sf/".$basicName;
+                            $filename = obfuscate($pr->organization->code)."/payment-request-items/$obfusedEntryCode/sf/".$basicName;
                             $path = $filename;
                             storeSftpFile($path, $file);
 
@@ -705,11 +707,12 @@ class PaymentRequestController extends Controller
 
                         $strFile = 'pr_item_group.'.$i.'.expense_item_file';
                         $uuid = Str::uuid();
+                        $obfusedEntryCode = obfuscate($pr->code);
                         $pri->save();
                         if ($request->has($strFile)) {
                             $file = request()->file($strFile);
                             $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
-                            $filename = $pr->organization->code."/payment-request-items/$pr->code/sf/".$basicName;
+                            $filename = obfuscate($pr->organization->code)."/payment-request-items/$obfusedEntryCode/sf/".$basicName;
                             $path = $filename;
                             storeSftpFile($path, $file);
 
@@ -770,6 +773,7 @@ class PaymentRequestController extends Controller
                 ->lockForUpdate()->firstOrFail();
             if ($pr) {
                 $uuid = Str::uuid();
+                $obfusedEntryCode = obfuscate($pr->code);
                 if (request()->hasFile('entity_upload_file')) {
                     $prff = $pr->attachments()->whereType('ff')->first();
                     if ($prff && sftpFileExists($prff->attachment)) {
@@ -777,7 +781,7 @@ class PaymentRequestController extends Controller
                     }
                     $file = request()->file('entity_upload_file');
                     $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
-                    $filename = $pr->organization->code."/payment-requests/$pr->code/ff/".$basicName;
+                    $filename = obfuscate($pr->organization->code)."/payment-requests/$obfusedEntryCode/ff/".$basicName;
                     $path = $filename;
                     storeSftpFile($path, $file);
 
@@ -825,6 +829,7 @@ class PaymentRequestController extends Controller
                 ->lockForUpdate()->firstOrFail();
             if ($pr) {
                 $uuid = Str::uuid();
+                $obfusedEntryCode = obfuscate($pr->code);
                 if (request()->hasFile('entity_upload_file')) {
                     $prff = $pr->getWtFile();
                     if ($prff && sftpFileExists($prff->attachment)) {
@@ -832,7 +837,7 @@ class PaymentRequestController extends Controller
                     }
                     $file = request()->file('entity_upload_file');
                     $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
-                    $filename = $pr->organization->code."/payment-requests/$pr->code/sf/".$basicName;
+                    $filename = obfuscate($pr->organization->code)."/payment-requests/$obfusedEntryCode/sf/".$basicName;
                     $path = $filename;
                     storeSftpFile($path, $file);
 
@@ -880,6 +885,7 @@ class PaymentRequestController extends Controller
                 ->lockForUpdate()->firstOrFail();
             if ($pr) {
                 $uuid = Str::uuid();
+                $obfusedEntryCode = obfuscate($pr->code);
                 if (request()->hasFile('entity_upload_file')) {
                     $prff = $pr->getEwtFile();
                     if ($prff && sftpFileExists($prff->attachment)) {
@@ -887,7 +893,7 @@ class PaymentRequestController extends Controller
                     }
                     $file = request()->file('entity_upload_file');
                     $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
-                    $filename = $pr->organization->code."/payment-requests/$pr->code/sf/".$basicName;
+                    $filename = obfuscate($pr->organization->code)."/payment-requests/$obfusedEntryCode/sf/".$basicName;
                     $path = $filename;
                     storeSftpFile($path, $file);
 

@@ -426,11 +426,12 @@ class BaseInvoiceController extends Controller
         $invoice = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
         if ($invoice) {
             $uuid = Str::uuid();
+            $obfusedEntryCode = obfuscate($invoice->code);
             if (request()->hasFile('entity_upload_file')) {
                 $ftype = $isForm ? 'ff' : 'sf';
                 $file = request()->file('entity_upload_file');
                 $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
-                $filename = $invoice->organization->code."/$this->kbModulePlural/$invoice->code/$ftype/".$basicName;
+                $filename = obfuscate($invoice->organization->code)."/$this->kbModulePlural/$obfusedEntryCode/$ftype/".$basicName;
                 $path = $filename;
                 storeSftpFile($path, $file);
 

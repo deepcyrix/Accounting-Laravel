@@ -618,10 +618,11 @@ class BaseOrderController extends Controller
         $order = SalesOrder::whereCode(decrypt($cipher))->firstOrFail();
         if ($order) {
             $uuid = Str::uuid();
+            $obfusedEntryCode = obfuscate($order->code);
             if (request()->hasFile('entity_upload_file')) {
                 $file = request()->file('entity_upload_file');
                 $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
-                $filename = $order->organization->code."/$this->kbModulePlural/$order->code/ff/".$basicName;
+                $filename = obfuscate($order->organization->code)."/$this->kbModulePlural/$obfusedEntryCode/ff/".$basicName;
                 $path = $filename;
                 storeSftpFile($path, $file);
 

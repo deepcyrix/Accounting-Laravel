@@ -181,6 +181,7 @@ class BaseVoucherController extends Controller
                     $strFile = 'cv_item_group.'.$i.'.attachment';
                     if ($request->has($strFile)) {
                         $uuid = Str::uuid();
+                        $obfusedEntryCode = obfuscate($voucher->code);
                         if ($request->hasFile($strFile)) {
                             foreach ($ci->attachments()->whereType('sf') as $cisf) {
                                 if ($cisf && sftpFileExists($cisf->attachment)) {
@@ -189,7 +190,7 @@ class BaseVoucherController extends Controller
                             }
                             $file = $request->file($strFile);
                             $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
-                            $filename = $organization->code."/$this->kbModulePlural/$voucher->code/sf/".$basicName;
+                            $filename = obfuscate($organization->code)."/$this->kbModulePlural/$obfusedEntryCode/sf/".$basicName;
                             $path = $filename;
                             storeSftpFile($path, $file);
 
@@ -337,6 +338,7 @@ class BaseVoucherController extends Controller
                     $strFile = 'cv_item_group.'.$i.'.attachment';
                     if ($request->has($strFile)) {
                         $uuid = Str::uuid();
+                        $obfusedEntryCode = obfuscate($voucher->code);
                         if ($request->hasFile($strFile)) {
                             foreach ($ci->attachments()->whereType('sf') as $cisf) {
                                 if ($cisf && sftpFileExists($cisf->attachment)) {
@@ -345,12 +347,12 @@ class BaseVoucherController extends Controller
                             }
                             $file = $request->file($strFile);
                             $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
-                            $filename = $organization->code."/$this->kbModulePlural/$voucher->code/sf/".$basicName;
+                            $filename = obfuscate($organization->code)."/$this->kbModulePlural/$obfusedEntryCode/sf/".$basicName;
                             $path = $filename;
                             storeSftpFile($path, $file);
 
                             $media = new MediaFile([
-                                'name' => $filename,
+                                'name' => $basicName,
                                 'uuid' => $uuid,
                                 'attachment' => $path,
                                 'type' => 'sf',
@@ -465,6 +467,7 @@ class BaseVoucherController extends Controller
         $voucher = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
         if ($voucher) {
             $uuid = Str::uuid();
+            $obfusedEntryCode = obfuscate($voucher->code);
             if (request()->hasFile('entity_upload_file')) {
                 $voucher->uploaded_date = date('Y-m-d H:i:s');
                 $cvff = $voucher->attachments()->whereType('ff')->first();
@@ -473,7 +476,7 @@ class BaseVoucherController extends Controller
                 }
                 $file = request()->file('entity_upload_file');
                 $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
-                $filename = $voucher->organization->code."/$this->kbModulePlural/$voucher->code/ff/".$basicName;
+                $filename = obfuscate($voucher->organization->code)."/$this->kbModulePlural/$obfusedEntryCode/ff/".$basicName;
                 $path = $filename;
                 storeSftpFile($path, $file);
 

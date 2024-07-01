@@ -63,7 +63,7 @@ class MediaController extends Controller
             }
 
             $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
-            $directoryPath = $organization->code.'/'.pascalToKebab($model).'/'.$modelClass->code;
+            $directoryPath = obfuscate($organization->code).'/'.pascalToKebab($model).'/'.obfuscate($modelClass->code);
             $path = $directoryPath.'/'.$basicName;
             storeSftpFile($path, $file);
 
@@ -185,6 +185,7 @@ class MediaController extends Controller
     {
         $organization = auser()->organization;
         $decipher = decrypt(request()->modelCode);
+        $obfusedEntryCode = obfuscate($decipher);
         $modelClass = 'App\\Models\\'.request()->modelFolder.'\\'.ucfirst(request()->modelClass);
         $modelName = ucwords(kebabToWords(request()->modelClass));
 
@@ -201,7 +202,7 @@ class MediaController extends Controller
             if (request()->hasFile('replacementFile')) {
                 $file = request()->file('replacementFile');
                 $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
-                $filename = $organization->code."/$modelName/$decipher/sf/".$basicName;
+                $filename = obfuscate($organization->code)."/$modelName/$obfusedEntryCode/sf/".$basicName;
                 $path = $filename;
                 storeSftpFile($path, $file);
 
@@ -234,6 +235,7 @@ class MediaController extends Controller
     {
         $organization = auser()->organization;
         $decipher = decrypt(request()->modelCode);
+        $obfusedEntryCode = obfuscate($decipher);
         $modelClass = 'App\\Models\\'.request()->modelFolder.'\\'.ucfirst(request()->modelClass);
         $modelName = ucwords(kebabToWords(request()->modelClass));
 
@@ -250,7 +252,7 @@ class MediaController extends Controller
             if (request()->hasFile('replacementFile')) {
                 $file = request()->file('replacementFile');
                 $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
-                $filename = $organization->code."/$modelName/$decipher/ff/".$basicName;
+                $filename = obfuscate($organization->code)."/$modelName/$obfusedEntryCode/ff/".$basicName;
                 $path = $filename;
                 storeSftpFile($path, $file);
 

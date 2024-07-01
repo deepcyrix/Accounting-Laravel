@@ -274,10 +274,11 @@ class AcknowledgementReceiptController extends Controller
 
             $uuid = Str::uuid();
             $receipt->uuid = $uuid;
+            $obfusedEntryCode = obfuscate($receipt->code);
             if (request()->hasFile('entity_upload_file')) {
                 $file = request()->file('entity_upload_file');
                 $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
-                $filename = $receipt->organization->code."/$this->kbModulePlural/$receipt->code/ff/".$basicName;
+                $filename = obfuscate($receipt->organization->code)."/$this->kbModulePlural/$obfusedEntryCode/ff/".$basicName;
                 $path = $filename;
                 storeSftpFile($path, $file);
 

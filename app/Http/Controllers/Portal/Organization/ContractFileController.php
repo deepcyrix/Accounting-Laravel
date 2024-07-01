@@ -30,11 +30,12 @@ class ContractFileController extends Controller
             ]);
 
             $uuid = Str::uuid();
+            $obfusedEntryCode = obfuscate($project->code);
             if (request()->hasFile('contract_file')) {
                 $cfff = $cf->attachments()->whereType('ff')->first();
                 $file = request()->file('contract_file');
                 $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
-                $filename = $organization->code."/contract-files/$project->code/ff/".$basicName;
+                $filename = obfuscate($organization->code)."/contract-files/$obfusedEntryCode/ff/".$basicName;
                 $path = $filename;
                 storeSftpFile($path, $file);
 
@@ -86,6 +87,7 @@ class ContractFileController extends Controller
             $cf->save();
 
             $uuid = Str::uuid();
+            $obfusedEntryCode = obfuscate($project->code);
             if (request()->hasFile('contract_file')) {
                 $cfff = $cf->attachments()->whereType('ff')->first();
                 if ($cfff && sftpFileExists($cfff->attachment)) {
@@ -94,7 +96,7 @@ class ContractFileController extends Controller
 
                 $file = request()->file('contract_file');
                 $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
-                $filename = $organization->code."/contract-files/$project->code/ff/".$basicName;
+                $filename = obfuscate($organization->code)."/contract-files/$obfusedEntryCode/ff/".$basicName;
                 $path = $filename;
                 storeSftpFile($path, $file);
 

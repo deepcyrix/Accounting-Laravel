@@ -223,7 +223,7 @@ class ProjectController extends Controller
                 $file = request()->file('entity_upload_file');
 
                 $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
-                $filename = $project->organization->code.'/project-contracts/sf/'.$basicName;
+                $filename = obfuscate($project->organization->code).'/project-contracts/sf/'.$basicName;
                 $path = $filename;
                 storeSftpFile($path, $file);
 

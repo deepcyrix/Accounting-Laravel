@@ -25,7 +25,7 @@ class ProfileController extends Controller
             }
             $file = request()->file('logo');
             $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
-            $filename = $organization->code.'/logos'.'/'.$basicName;
+            $filename = obfuscate($organization->code).'/logos'.'/'.$basicName;
             $path = $filename;
             storeSftpFile($path, $file);
             $organization->logo = $path;
@@ -57,7 +57,7 @@ class ProfileController extends Controller
             }
             $file = request()->file('icon');
             $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
-            $filename = $organization->code.'/iconlogos'.'/'.$basicName;
+            $filename = obfuscate($organization->code).'/iconlogos'.'/'.$basicName;
             $path = $filename;
             storeSftpFile($path, $file);
             $organization->icon_logo = $path;

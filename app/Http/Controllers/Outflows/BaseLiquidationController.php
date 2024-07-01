@@ -107,6 +107,7 @@ class BaseLiquidationController extends Controller
             $lq->save();
 
             $uuid = Str::uuid();
+            $obfusedEntryCode = obfuscate($advanceEntry->code);
             $strFile = 'lq_item_group.'.$i.'.lq_attachment';
             if ($request->has($strFile)) {
                 if ($request->hasFile($strFile)) {
@@ -119,7 +120,7 @@ class BaseLiquidationController extends Controller
 
                     $file = request()->file($strFile);
                     $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
-                    $filename = $advanceEntry->organization->code."/$this->kbModulePlural/$advanceEntry->code/sf/".$basicName;
+                    $filename = obfuscate($advanceEntry->organization->code)."/$this->kbModulePlural/$obfusedEntryCode/sf/".$basicName;
                     $path = $filename;
                     storeSftpFile($path, $file);
 
