@@ -6,11 +6,13 @@
           <div class="form-label">Print Options</div>
         </div>
         @if(isset($tgi))
-        <button id="btn-toggle-images" class="btn btn-outline-primary">
-          <span id="button-text">
-              <i class="ti ti-eye icon"></i> Toggle Images
-          </span>
-        </button>
+          @if ($tgi)
+            <button id="btn-toggle-images" class="btn btn-outline-primary">
+              <span id="button-text">
+                  <i class="ti ti-eye icon"></i> Toggle Images
+              </span>
+            </button>
+          @endif
         @endif
         <button id="btn-print" class="btn btn-outline-primary">
           <span id="button-text">

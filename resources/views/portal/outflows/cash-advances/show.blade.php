@@ -250,6 +250,9 @@
                           <input type="hidden" name="modelCode" value="{{ encrypt($lq->code) }}">
                         </form>
                         @if ($isImage)
+                          @php
+                            $hasImage = true;
+                          @endphp
                           <div class="item">
                             <a href="{{ route('portal.media-files.retrieve', $atmt->uuid) }}" class="imageLink">
                               <i class="ti ti-external-link icon me-1"></i>View {{ $atmt->name }}
@@ -376,7 +379,7 @@
         ])
 
         @can('print cash-advances')
-          @include('_particles.print-doc', ['tgi' => true])
+          @include('_particles.print-doc', ['tgi' => $hasImage ?? false])
         @endcan
         @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Cash Advance'])
       </div>
