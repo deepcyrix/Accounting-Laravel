@@ -14,8 +14,12 @@ class PaymentRequests extends AbstractBaseWidget
     public function run()
     {
         $this->model = new PaymentRequest();
-        $totalCount = PaymentRequest::organizationWide()->count();
-        $totalAmt = PaymentRequest::organizationWide()->sum('total_amt');
+        $totalCountBuilder = PaymentRequest::organizationWide();
+            // ->count();
+        $totalCount = $this->builderStatusCount($totalCountBuilder, ['Draft', 'For Printing', 'Uploaded PDF', 'Approved', 'Closed']);
+        $totalAmtBuilder = PaymentRequest::organizationWide();
+            // ->sum('total_amt');
+        $totalAmt = $this->builderStatusSum($totalAmtBuilder, ['Draft', 'For Printing', 'Uploaded PDF', 'Approved', 'Closed']);
 
         $draftCount = $this->queryStatusCount('Draft');
         $draftAmt = $this->queryStatusAmt('Draft');
@@ -23,8 +27,11 @@ class PaymentRequests extends AbstractBaseWidget
         $printingCount = $this->queryStatusCount('For Printing');
         $printingAmt = $this->queryStatusAmt('For Printing');
 
-        $approveCount = $this->queryStatusCount('Approved/Uploaded PDF');
-        $approveAmt = $this->queryStatusAmt('Approved/Uploaded PDF');
+        $uploadCount = $this->queryStatusCount('Uploaded PDF');
+        $uploadAmt = $this->queryStatusAmt('Uploaded PDF');
+
+        $approveCount = $this->queryStatusCount('Approved');
+        $approveAmt = $this->queryStatusAmt('Approved');
 
         $closedCount = $this->queryStatusCount('Closed');
         $closedAmt = $this->queryStatusAmt('Closed');
@@ -61,12 +68,20 @@ class PaymentRequests extends AbstractBaseWidget
                 'url' => appendQueryParams(['status' => 'For Printing']),
             ],
             [
+                'icon' => 'ti-file-upload',
+                'iconbg' => 'bg-primary-lt',
+                'header' => 'Uploaded PDF',
+                'content' => $this->formatNumber($uploadAmt),
+                'subheader' => "{$uploadCount} entries",
+                'url' => appendQueryParams(['status' => 'Uploaded PDF']),
+            ],
+            [
                 'icon' => 'ti-file-like',
                 'iconbg' => 'bg-lime-lt',
                 'header' => 'Approved',
                 'content' => $this->formatNumber($approveAmt),
                 'subheader' => "{$approveCount} entries",
-                'url' => appendQueryParams(['status' => 'Approved/Uploaded PDF']),
+                'url' => appendQueryParams(['status' => 'Approved']),
             ],
             [
                 'icon' => 'ti-file-check',
@@ -130,5 +145,31 @@ class PaymentRequests extends AbstractBaseWidget
                             ->where('status_flags.flaggable_type', $this->model->getMorphClass());
                     });
             })->sum('total_amt');
+    }
+
+    protected function builderStatusCount($builder, array $statusNames): int
+    {
+        return $builder->whereHas('statusFlags', function ($q) use ($statusNames) {
+            $q->whereIn('name', $statusNames)
+                ->where('id', function ($q) {
+                    $q->selectRaw('MAX(id)')
+                        ->from('status_flags')
+                        ->whereColumn('flaggable_id', $this->model->getTable().'.'.$this->model->getKeyName())
+                        ->where('status_flags.flaggable_type', $this->model->getMorphClass());
+                });
+        })->count();
+    }
+
+    protected function builderStatusSum($builder, array $statusNames): int
+    {
+        return $builder->whereHas('statusFlags', function ($q) use ($statusNames) {
+            $q->whereIn('name', $statusNames)
+                ->where('id', function ($q) {
+                    $q->selectRaw('MAX(id)')
+                        ->from('status_flags')
+                        ->whereColumn('flaggable_id', $this->model->getTable().'.'.$this->model->getKeyName())
+                        ->where('status_flags.flaggable_type', $this->model->getMorphClass());
+                });
+        })->sum('total_amt');
     }
 }
