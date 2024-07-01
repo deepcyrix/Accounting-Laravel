@@ -10,6 +10,15 @@
 <!-- Doi templates core -->
 <script src="{{ asset('doi/js/core/config.js') }}"></script>
 
+<!-- AJAX CSRF Token -->
+<script>
+  $.ajaxSetup({
+    headers: {
+      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+    }
+  });
+</script>
+
 {{-- Fullscreen --}}
 <script src="{{ asset('doi/js/vendors/screenfull.min.js') }}"></script>
 <script src="{{ asset('doi/js/scripts/functions/screenfull.js') }}"></script>
