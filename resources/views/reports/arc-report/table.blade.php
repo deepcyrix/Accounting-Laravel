@@ -49,7 +49,7 @@
           <th class="dtheader text-end">Invoice VAT</th>
           <th class="dtheader text-end">Invoice Amount</th>
           <th class="dtheader text-end">Collection</th>
-          <th class="dtheader text-end">CWT(2%)</th>
+          <th class="dtheader text-end">CWT(2307)</th>
           <th class="dtheader text-end">Amount Collected</th>
           <th class="dtheader text-end">Tax Credit Receivable</th>
           <th class="dtheader text-end">AR per Invoice <br />(billed, not yet collected)</th>

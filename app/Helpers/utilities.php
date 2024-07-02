@@ -160,7 +160,8 @@ function listStatuses($model, $entry)
             $statuses = [
                 'Draft',
                 'For Printing',
-                'Approved/Uploaded PDF',
+                'Approved',
+                'Uploaded PDF',
                 'Closed',
             ];
             if ($entry?->mop == 'wt') {
