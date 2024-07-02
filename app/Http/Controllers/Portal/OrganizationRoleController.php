@@ -22,8 +22,8 @@ class OrganizationRoleController extends Controller
         ];
 
         $search = $request->get('search', '');
-        $roles = Role::withCount('users')
-            ->activeOrganizationWide()
+        $roles = Role::
+            activeOrganizationWide()
             ->search($search)
             ->latest()
             ->paginate(10)

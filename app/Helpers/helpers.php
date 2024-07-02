@@ -282,6 +282,7 @@ function getDocModules()
         'product-items',
         'projects',
         'approvers',
+        'vouchers',
     ];
 
     return $modules;
