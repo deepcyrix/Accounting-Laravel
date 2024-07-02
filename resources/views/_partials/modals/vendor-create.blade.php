@@ -33,7 +33,7 @@ legend {
           <div class="row m-2">
             <div class="col-7 me-3 row">
               <fieldset class="col mb-4" id="type">
-                <legend class="text-muted">Customer Type:</legend>
+                <legend class="text-muted">Payee Type:</legend>
                 <div class="px-2">
                   <label class="form-label required">Type</label>
                   <select class="form-control mb-0" name="type" id="vendor-type" required>

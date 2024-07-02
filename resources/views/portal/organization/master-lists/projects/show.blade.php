@@ -1075,8 +1075,9 @@
                 <div class="flex-fill">
                   <div class="form-label required">Contract File</div>
                   <small class="d-none" id="current_contract">Current File: <b id="contract_file_exists"></b></small>
-                  <input type="file" id="contract_file_field" name="contract_file" class="form-control" />
-                  <span>Please upload image less than 5MB.</span>
+                  <input type="file" id="contract_file_field" name="contract_file" class="form-control" accept=".pdf, .doc, .docx" />
+                  {{-- <span>Please upload image less than 5MB.</span> --}}
+                  <span>Please upload file less than 5MB. Supported File Format: PDF, DOC, DOCX</span>
                 </div>
               </div>
             </div>
@@ -1086,7 +1087,7 @@
                 <span class="input-icon-addon">
                   <i class="ti ti-calendar icon"></i>
                 </span>
-                <input class="form-control" id="contract_date_field" name="contract_date" placeholder="Select a date" id="datepicker-icon-prepend" value="{{ date('Y-m-d') }}"/>
+                <input type="date" class="form-control" id="contract_date_field" name="contract_date" placeholder="Select a date" id="datepicker-icon-prepend" value="{{ date('Y-m-d') }}"/>
               </div>
             </div>
             <div class="mb-3">
@@ -1179,7 +1180,7 @@
               <div class="d-flex py-1 align-items-center">
                 <div class="flex-fill">
                   <div class="form-label required">Name</div>
-                  <input type="text" id="service-name" name="name" placeholder="enter name.." class="form-control" required/>
+                  <input type="text" id="service-name" name="name" placeholder="Enter name.." class="form-control" required/>
                 </div>
               </div>
             </div>
@@ -1197,7 +1198,7 @@
                   <div class="d-flex py-1 align-items-center">
                     <div class="flex-fill">
                       <div class="form-label">Unit</div>
-                      <input type="text" id="service-unit" name="unit" placeholder="enter unit.." class="form-control"/>
+                      <input type="text" id="service-unit" name="unit" placeholder="Enter unit.." class="form-control"/>
                     </div>
                   </div>
                 </div>
@@ -1205,7 +1206,7 @@
                   <div class="d-flex py-1 align-items-center">
                     <div class="flex-fill">
                       <div class="form-label">Duration</div>
-                      <input type="text" id="service-duration" name="duration" placeholder="enter duration.." class="form-control" />
+                      <input type="text" id="service-duration" name="duration" placeholder="Enter duration.." class="form-control" />
                     </div>
                   </div>
                 </div>

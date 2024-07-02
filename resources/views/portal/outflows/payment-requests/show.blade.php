@@ -373,6 +373,9 @@
                     <input type="hidden" name="modelCode" value="{{ encrypt($pri->code) }}">
                   </form>
                   @if ($isImage)
+                    @php
+                      $hasImage = true;
+                    @endphp
                     <div class="item">
                       <a href="{{ route('portal.media-files.retrieve', $attachments->first()->uuid) }}" class="imageLink">
                         <i class="ti ti-external-link icon me-1"></i>View {{ $attachments->first()->name }}
@@ -753,7 +756,7 @@
         ])
 
         @can('print payment-requests')
-        @include('_particles.print-doc', ['tgi' => true])
+        @include('_particles.print-doc', ['tgi' => $hasImage ?? false])
         @endcan
         @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Payment Request'])
       </div>

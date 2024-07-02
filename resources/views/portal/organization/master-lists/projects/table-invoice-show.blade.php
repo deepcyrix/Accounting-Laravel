@@ -16,7 +16,7 @@
       @forelse ($allInvoices as $inv)
         @php
           $route = 'sales-invoices';
-          if($inv['invoice']?->category == 'service'){
+          if($inv?->category == 'service'){
             $route = 'service-invoices';
           }
         @endphp
