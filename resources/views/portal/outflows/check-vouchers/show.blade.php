@@ -166,7 +166,7 @@
           @if($voucher->paymentRequest?->type == 'pca')
             @include('_particles.related-pca', [
               'side' => 'portal',
-              'ca' => $voucher->paymentRequest?->projectCashAdvance
+              'pca' => $voucher->paymentRequest?->projectCashAdvance
             ])
           @endif
           @include('_particles.related-prf', [
