@@ -6,7 +6,7 @@ use App\Models\User;
 beforeEach(function () {
     $this->signInClient();
     $this->seed(\Database\Seeders\CustodiansSeeder::class);
-    $this->seed(\Database\Seeders\FundAccountsSeeder::class);
+    $this->seed(\Database\Seeders\FundTransactionsSeeder::class);
 
     $this->withoutExceptionHandling();
 });

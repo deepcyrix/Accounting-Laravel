@@ -137,6 +137,16 @@ class FundTransaction extends Model
         }
     }
 
+    public function isWithdrawal()
+    {
+        return (bool) $this->withdrawal;
+    }
+
+    public function isDeposit()
+    {
+        return (bool) $this->deposit;
+    }
+
     public function getUuidAttribute()
     {
         return $this->attachments()->whereType('ff')->first()?->uuid;
