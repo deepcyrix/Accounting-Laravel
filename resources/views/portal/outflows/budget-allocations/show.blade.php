@@ -58,13 +58,15 @@
                     <td class="col-3"><label class="form-label mb-0">Frequency:</label></td>
                     <td class="col">{{ ucfirst($allocation->frequency) }}</td>
                   </tr>
-                  <tr class="row">
-                    <td class="col-3"><label class="form-label mb-0">Applicable Period:</label></td>
-                    <td class="col">
-                      {{ date('M d, Y', strtotime($allocation->start_date)) }} -
-                      {{ date('M d, Y', strtotime($allocation->end_date)) }}
-                    </td>
-                  </tr>
+                  @if ($allocation->frequency != 'onetime')
+                    <tr class="row">
+                      <td class="col-3"><label class="form-label mb-0">Applicable Period:</label></td>
+                      <td class="col">
+                        {{ date('M d, Y', strtotime($allocation->start_date ?? date('M d, Y'))) }} -
+                        {{ date('M d, Y', strtotime($allocation->end_date ?? date('M d, Y'))) }}
+                      </td>
+                    </tr>
+                  @endif
                   <tr class="row">
                     <td class="col-3"><label class="form-label mb-0">Purpose of Request:</label></td>
                     <td class="col">{{ $allocation->purpose }}</td>
