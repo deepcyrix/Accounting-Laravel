@@ -5,7 +5,7 @@
         <tr>
           <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
           <th class="dtheader">Role</th>
-          <th class="dtheader">Users</th>
+          {{-- <th class="dtheader">Users</th> --}}
           <th class="dtheader text-center">Created At</th>
           <th class="dtheader text-center">Actions</th>
         </tr>
@@ -19,9 +19,9 @@
           <td>
             <span class="text-primary">{{ $role->name }}</span>
           </td>
-          <td>
+          {{-- <td>
             <span class="text-primary">{{ $role->users_count }}</span>
-          </td>
+          </td> --}}
           <td class="text-center">{{ $role->created_at?->diffForHumans() }}</td>
           <td class="text-center">
             <a class="me-1 delete-record" href="{{ route('portal.organization.roles.edit', $role->id) }}"><i class="ti ti-edit"></i>
