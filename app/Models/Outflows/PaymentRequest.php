@@ -165,6 +165,11 @@ class PaymentRequest extends Model
         return $this->attachments()->whereRemarks('ewt_doc')->first()?->uuid;
     }
 
+    public function getRouteLinkAttribute()
+    {
+        return route(userSide().'.payment-requests.show', encrypt($this->code));
+    }
+
     public function payee()
     {
         return $this->belongsTo(Vendor::class, 'payee_id');

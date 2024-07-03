@@ -149,6 +149,11 @@ class OtherInflow extends Model
         return $this->attachments()->whereType('ff')->first()?->uuid;
     }
 
+    public function getRouteLinkAttribute()
+    {
+        return route(userSide().'.other-inflows.show', encrypt($this->code));
+    }
+
     public function items()
     {
         return $this->hasMany(OtherInflowItem::class);

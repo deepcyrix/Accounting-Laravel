@@ -7,7 +7,7 @@
         </span>
         <select class="sel-project tblr-input-round" name="project">
           @foreach($projects as $projectx)
-            <option 
+            <option
               value="{{ $projectx->code }}"
               {{ request()->project == $projectx->code ? 'selected' : '' }}
             >
@@ -177,7 +177,9 @@
         @forelse($invoices as $invoice)
           <tr>
             {{-- <td>{{ $invoice->customer?->entry }}</td> --}}
-            <td>{{ $invoice->code }}</td>
+            <td>
+              <a class="show-record" target="_blank" href="{{ $invoice->route_link }}">{{ $invoice->code }}</a>
+            </td>
             <td>{{ $invoice->invoiceItems->first()?->description }}</td>
             <td>{{ ucfirst($invoice->category) }}</td>
             <td class="py-0">
@@ -218,6 +220,7 @@
         <thead>
           <tr>
             {{-- <th class="dtheader">Customer</th> --}}
+            <th class="dtheader">Code</th>
             <th class="dtheader">Particulars</th>
             <th class="dtheader">Desc/Purpose</th>
             <th class="dtheader">Approximate Due Date</th>
@@ -228,6 +231,9 @@
         @forelse($otherInflows as $othInflow)
           <tr>
             {{-- <td>{{ $othInflow->customer?->entry }}</td> --}}
+            <td>
+              <a class="show-record" target="_blank" href="{{ $othInflow->route_link }}">{{ $othInflow->code }}</a>
+            </td>
             <td>
               <ul style="list-style-type: circle;">
                 @foreach($othInflow->items as $ai)
@@ -285,7 +291,9 @@
         @forelse($paymentRequests as $pr)
         <tr>
           {{-- <td>{{ $pr->payee?->entry }}</td> --}}
-          <td>{{ $pr->code }}</td>
+          <td>
+            <a class="show-record" target="_blank" href="{{ $pr->route_link }}">{{ $pr->code }}</a>
+          </td>
           <td>{{ $pr->purpose }}</td>
           <td class="py-0">
             <span class="date">{{ date('M d, Y', strtotime($pr->req_payment_date)) }}</span>

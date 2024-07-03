@@ -16,7 +16,7 @@
         @forelse($invoices as $invoice)
         <tr>
           <td>
-            <a class="show-record" href="{{ $invoice->route_link }}">{{ $invoice->code }}</a>
+            <a class="show-record" target="_blank" href="{{ $invoice->route_link }}">{{ $invoice->code }}</a>
           </td>
           <td>{{ $invoice->customer?->entry }}</td>
           <td>{{ date('M j, Y', strtotime($invoice->histories()->first()?->created_at)) }}</td>
