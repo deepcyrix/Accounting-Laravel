@@ -7,7 +7,7 @@
         </span>
         <select class="sel-project tblr-input-round" name="project">
           @foreach($projects as $projectx)
-            <option 
+            <option
               value="{{ $projectx->code }}"
               {{ request()->project == $projectx->code ? 'selected' : '' }}
             >
@@ -106,7 +106,7 @@
             @endforeach
           </tr>
           <tr>
-            <th class="text-primary text-start ps-4"><a href="#sched-3">Budget Allocations (Schedule 4)</a></th>
+            <th class="text-primary text-start ps-4"><a href="#sched-4">Budget Allocations (Schedule 4)</a></th>
             @foreach($budgetAllocationTotals as $budgetAllocationTotal)
             <td class="text-end">({{ decimy($budgetAllocationTotal) }})</td>
             @endforeach
@@ -159,7 +159,7 @@
 
 <div>
   <!-- Schedule 1: Expected Invoice Collections -->
-  <h3 class="fw-normal">Schedule 1: Expected Invoice Collections</h3>
+  <h3 class="fw-normal" id="sched-1">Schedule 1: Expected Invoice Collections</h3>
   <div class="card mb-3">
     <div class="table-responsive">
       <table id="tbl-expInf" class="table card-table table-vcenter">
@@ -211,7 +211,7 @@
     </div>
   </div>
   <!-- Schedule 2: Expected Other Inflows -->
-  <h3 class="fw-normal">Schedule 2: Expected Other Inflows</h3>
+  <h3 class="fw-normal" id="sched-2">Schedule 2: Expected Other Inflows</h3>
   <div class="card mb-3">
     <div class="table-responsive">
       <table id="tbl-exp-otherInf" class="table card-table vcenter">
@@ -268,7 +268,7 @@
   </div>
 
   <!-- Schedule 3: Anticipated Disbursements -->
-  <h3 class="fw-normal">Schedule 3: Anticipated Disbursements</h3>
+  <h3 class="fw-normal" id="sched-3">Schedule 3: Anticipated Disbursements</h3>
   <div class="card mb-3">
     <div class="table-responsive">
       <table class="table card-table vcenter">
@@ -319,7 +319,7 @@
   </div>
 
   <!-- Schedule 4: Anticipated Budget Allocations -->
-  <h3 class="fw-normal">Schedule 4: Anticipated Budget Allocations</h3>
+  <h3 class="fw-normal" id="sched-4">Schedule 4: Anticipated Budget Allocations</h3>
   <div class="card mb-3">
     <div class="table-responsive">
       <table class="table card-table vcenter">
