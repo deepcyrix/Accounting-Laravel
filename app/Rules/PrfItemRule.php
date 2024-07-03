@@ -36,14 +36,22 @@ class PrfItemRule implements ValidationRule
                 'expense_item_purpose.required_if' => 'Expense Purpose is required.',
                 'expense_item_purpose.string' => 'Expense Purpose must be a text.',
             ];
-
-            $validator = Validator::make($data, [
-                'expense_item' => 'required_if:request_type,re,ip|string',
-                'expense_item_amt' => 'required_if:request_type,re,ip|regex:/^\d+(\.\d{1,2})?$/|max:999999999999999.99',
-                'expense_item_file' => 'required_if:request_type,re,ip|file|mimes:jpg,jpeg,png,pdf,doc,docx',
-                'expense_item_purpose' => 'required_if:request_type,re,ip|string',
-            ], $messages);
-
+            if(isset($data['particular_id'])){
+                //This is for Edit feature
+                $validator = Validator::make($data, [
+                    'expense_item' => 'required_if:request_type,re,ip|string',
+                    'expense_item_amt' => 'required_if:request_type,re,ip|regex:/^\d+(\.\d{1,2})?$/|max:999999999999999.99',
+                    'expense_item_purpose' => 'required_if:request_type,re,ip|string',
+                ], $messages);
+            }
+            else{
+                $validator = Validator::make($data, [
+                    'expense_item' => 'required_if:request_type,re,ip|string',
+                    'expense_item_amt' => 'required_if:request_type,re,ip|regex:/^\d+(\.\d{1,2})?$/|max:999999999999999.99',
+                    'expense_item_file' => 'required_if:request_type,re,ip|file|mimes:jpg,jpeg,png,pdf,doc,docx',
+                    'expense_item_purpose' => 'required_if:request_type,re,ip|string',
+                ], $messages);
+            }
             $validator->validate();
 
             if ($validator->fails()) {
