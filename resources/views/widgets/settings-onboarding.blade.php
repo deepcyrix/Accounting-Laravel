@@ -141,7 +141,7 @@
         <!-- Download SVG icon from http://tabler-icons.io/i/alert-triangle -->
         <i class="ti ti-alert-triangle icon text-warning fs-1"></i>
         <h3>Are you sure?</h3>
-        <div class="text-muted">You have unfinished setup. Are you sure you want to skip this onboarding??</div>
+        <div class="text-muted">You have unfinished setup. Are you sure you want to skip this onboarding?</div>
       </div>
       <div class="modal-footer">
         <div class="w-100">
