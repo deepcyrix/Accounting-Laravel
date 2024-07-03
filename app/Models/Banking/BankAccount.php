@@ -61,7 +61,7 @@ class BankAccount extends Model
 
     public function getBankFilterAttribute()
     {
-        // return $this->bank?->alias.' *****'.substr(decrypt($this->account_number), -4).' '.$this->accountType?->name;
+        return $this->bank?->alias.' *****'.substr(decrypt($this->account_number), -4).' '.$this->accountType?->name;
         return '';
     }
 
