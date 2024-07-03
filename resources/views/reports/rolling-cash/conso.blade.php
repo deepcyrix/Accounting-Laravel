@@ -24,11 +24,13 @@
     </div>
     {{-- @if(request()->perspective != 'p1') --}}
     <div class="col-auto ps-2">
-      <div id="select-view bank-view" class="input-group mb-2">
+      <div id="select-view_bank-view" 
+        class="input-group mb-2 {{ request()->perspective == 'p3' ? '' : 'd-none' }}"
+      >
         <span class="input-group-text">
           <span class="subheader">Bank Balance:</span>
         </span>
-        <select class="sel-view tblr-input-round w-sel-bank" name="bank_options" id="form-bank-options" disabled>
+        <select class="sel-view tblr-input-round w-sel-bank " name="bank_options" id="form-bank-options" {{ request()->perspective == 'p3' ? '' : 'disabled' }}>
           @php
             $perspectives = [
               'includeUnconfirmed' => 'Include Unconfirmed Balance',
