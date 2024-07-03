@@ -318,7 +318,7 @@
                               <div class="mb-2">
                                 <input type="hidden" name="total_amt_breakdown_inp" id="total_amt_breakdown_inp" value="{{ $pr->total_amt ?? '0.00' }}">
                                   <strong>Total:</strong>
-                                  <strong id="total_amt_breakdown" style="border-bottom-style: double;">{{ $pr->total_amt ?? '0.00' }}</strong>
+                                  <strong id="total_amt_breakdown" style="border-bottom-style: double;">{{ number_format($pr->total_amt) ?? '0.00' }}</strong>
                                   <strong id="breakdown_cta"></strong>
                                 </div>
                             </td>
