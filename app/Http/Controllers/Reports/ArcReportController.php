@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers\Reports;
 
+use App\Exports\Reports\ArcExport;
 use App\Http\Controllers\Controller;
+use App\Jobs\ProcessExport;
 use App\Models\Project;
 use App\Policies\ArcReportPolicy;
 use Illuminate\Http\Request;
@@ -124,5 +126,22 @@ class ArcReportController extends Controller
             'projectBilled',
             'projectTcr'
         ));
+    }
+
+    public function export(Request $request)
+    {
+        $request->validate([
+            'file_name' => 'required|string|max:255', // Define the validation rule
+        ]);
+
+        $organization = auser()->organization;
+        $bank_account_id = session('bank_account_id');
+        $xyear = session('xyear');
+        ProcessExport::dispatch(new ArcExport($organization->id), $request->file_name, auth()->user(), 'local_public')
+            ->onConnection('redis')
+            ->onQueue('export');
+
+        return redirect()->route('portal.arc-reports.index')
+            ->withInfo('Your Export has begun and will processed in background.');
     }
 }

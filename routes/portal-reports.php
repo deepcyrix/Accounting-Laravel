@@ -81,6 +81,7 @@ Route::group([
     // Route::get('/rolling-cashflow-forecast', [RollingCashController::class, 'index'])->name('reports.rolling-forecast');
 
     Route::get('/arc-reports', [ArcReportController::class, 'index'])->name('arc-reports.index');
+    Route::post('/arc-reports/export', [ArcReportController::class, 'export'])->name('arc-reports.export');
 
     Route::controller(AgingReportController::class)
         ->prefix('aging-reports')

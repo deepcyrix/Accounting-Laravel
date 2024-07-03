@@ -150,7 +150,7 @@
           </td>
           <td class="ar-total">
             <div class="ar-total-amt">
-              {{ monefy($totalSum, $symbol) }}
+              {{ monefy($totalSum, $symbol) }}sum
             </div>
           </td>
           <td class="ar-total">
@@ -169,7 +169,7 @@
           </td>
           <td class="ar-total">
             <div class="ar-total-amt">
-              {{ monefy($totalBilled, $symbol) }}
+              {{ monefy($totalBilled, $symbol) }}bill
             </div>
           </td>
           <td class="ar-total">
