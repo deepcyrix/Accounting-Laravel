@@ -221,7 +221,7 @@
                         <th colspan="2" class="pb-0"><span class="small pb-0"><i>Expected Additions to Cash</i></span></th>
                       </tr>
                       <tr>
-                        <th>Invoice Collections (Schedule 1)</th>
+                        <th>Collections (Schedule 1)</th>
                         @foreach($invoiceTotals as $invoiceTotal)
                           <td>{{ decimy($invoiceTotal) }}</td>
                         @endforeach
@@ -571,13 +571,13 @@
             </thead>
             <tbody>
               <tr>
-                <th class="text-primary">Invoice Collections (Schedule 1)</th>
+                <th class="text-primary"><a href="#sched-1">Invoice Collections (Schedule 1)</a></th>
                 @foreach($invoiceTotals as $invoiceTotal)
                 <td class="text-end">{{ decimy($invoiceTotal) }}</td>
                 @endforeach
               </tr>
               <tr>
-                <th class="text-primary">Other Inflows (Schedule 2)</th>
+                <th class="text-primary"><a href="#sched-2">Other Inflows (Schedule 2)</a></th>
                 @foreach($otherInflowTotals as $otherInflowTotal)
                 <td class="text-end">{{ decimy($otherInflowTotal) }}</td>
                 @endforeach
@@ -594,13 +594,13 @@
                 <th colspan="12"><span class="fw-normal text-muted small pb-0"><i>Anticipated Subtractions from Cash</i></span></th>
               </tr>
               <tr>
-                <th class="text-primary">Disbursements (Schedule 3)</th>
+                <th class="text-primary"><a href="#sched-3">Disbursements (Schedule 3)</a></th>
                 @foreach($paymentRequestTotals as $paymentRequestTotal)
                 <td class="text-end">({{ decimy($paymentRequestTotal) }})</td>
                 @endforeach
               </tr>
               <tr>
-                <th class="text-primary">Budget Allocations (Schedule 4)</th>
+                <th class="text-primary"><a href="#sched-4">Budget Allocations (Schedule 4)</a></th>
                 @foreach($budgetAllocationTotals as $budgetAllocationTotal)
                 <td class="text-end">({{ decimy($budgetAllocationTotal) }})</td>
                 @endforeach
@@ -1171,7 +1171,7 @@
   </div>
   <div section="scheds">
     <!-- Schedule 1: Expected Invoice Collections -->
-    <h3 class="fw-normal">Schedule 1: Expected Invoice Collections</h3>
+    <h3 class="fw-normal" id="sched-1">Schedule 1: Expected Invoice Collections</h3>
     <div class="card mb-3">
       <div class="border-bottom p-2 px-3">
         {{-- <div class="d-flex">
@@ -1228,7 +1228,7 @@
             <tr>
               <td colspan="7" class="no-entries-print text-muted text-center">No entries to show</td>
             </tr>
-          @endforelse      
+          @endforelse
           </tbody>
           <tfoot class="ar-totals-footer text-end">
             <tr>
@@ -1247,7 +1247,7 @@
       </div>
     </div>
     <!-- Schedule 2: Expected Other Inflows -->
-    <h3 class="fw-normal">Schedule 2: Expected Other Inflows</h3>
+    <h3 class="fw-normal" id="sched-2">Schedule 2: Expected Other Inflows</h3>
     <div class="card mb-3">
       <div class="table-responsive">
         <table id="tbl-exp-otherInf" class="table card-table vcenter">
@@ -1306,7 +1306,7 @@
     </div>
 
     <!-- Schedule 3: Anticipated Disbursements -->
-    <h3 class="fw-normal">Schedule 3: Anticipated Disbursements</h3>
+    <h3 class="fw-normal" id="sched-3">Schedule 3: Anticipated Disbursements</h3>
     <div class="card mb-3">
       <div class="border-bottom p-2 px-3">
         {{-- <div class="d-flex">
@@ -1381,7 +1381,7 @@
     </div>
 
     <!-- Schedule 4: Anticipated Budget Allocations -->
-    <h3 class="fw-normal">Schedule 4: Anticipated Budget Allocations</h3>
+    <h3 class="fw-normal" id="sched-4">Schedule 4: Anticipated Budget Allocations</h3>
     <div class="card mb-3">
       <div class="table-responsive">
         <table class="table card-table vcenter">
