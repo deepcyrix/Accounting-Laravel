@@ -142,7 +142,13 @@ class InterfaceController extends Controller
 
     public function getServiceItems()
     {
-        $options = ServiceItem::organizationWide()->get();
+        $projectId = request('project_id');
+
+        if($projectId !== null) {
+            $options = ServiceItem::organizationWide()->where('project_id', $projectId)->get();
+        } else {
+            $options = ServiceItem::organizationWide()->whereNull('project_id')->get();
+        }
         $formattedOptions = [];
         foreach ($options as $option) {
             $formattedOptions[] = [
