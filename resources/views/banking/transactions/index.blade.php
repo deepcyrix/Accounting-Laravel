@@ -500,7 +500,9 @@
         </div>
         <div class="modal-footer">
           <div class="w-100">
-            <form id="modal-confirm-form" class="needs-validation" novalidate action="{{ route(userside(). '.bank-accounts.confirm') }}" method="POST">
+            <form id="modal-confirm-form" class="needs-validation" novalidate
+              action="{{ route(userside(). '.bank-accounts.confirm') }}"
+              method="POST">
               @csrf
               <input type="hidden" name="beb_date" id="beb_date">
               <input type="hidden" name="bank_account_id" id="bank_account_idx">
@@ -975,7 +977,7 @@
         url: $('#modal-confirm-form').attr('action'),
         type: 'POST',
         data: {
-          _token: $('meta[name="csrf-token"]').attr('content'),
+          _token: '{{ csrf_token() }}',
           beb_date: $('#beb_date').val(),
           bank_account_id: $('#bank_account_idx').val(),
           trans_code: $('#transactionDropdown').val()
@@ -1007,7 +1009,7 @@
         url: $('#modal-unconfirm-form').attr('action'),
         type: 'POST',
         data: {
-          _token: $('meta[name="csrf-token"]').attr('content'),
+          _token: '{{ csrf_token() }}',
           beb_date: $('#beb_datex').val(),
           bank_account_id: $('#bank_account_idxx').val()
         },
