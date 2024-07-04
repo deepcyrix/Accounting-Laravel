@@ -57,9 +57,11 @@
 			<button type="button" onclick="exportToExcel()" class="btn btn-outline-info" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Export table to excel">
 				<i class="ti ti-file-analytics icon"></i> Export
 			</button>
-			<button type="button" id="doc-printer-view-btn" class="btn btn-primary"><i class="ti ti-printer icon"></i><span>Print View</span></button>
-			<button type="button" id="doc-table-view-btn" class="btn btn-primary d-none"><i class="ti ti-table icon"></i><span>Table View</span></button>
-			<button type="button" id="doc-printer-btn" class="btn btn-primary d-none"><i class="ti ti-printer icon"></i><span>Print</span></button>
+      @if($type == 'conso')
+        <button type="button" id="doc-printer-view-btn" class="btn btn-primary"><i class="ti ti-printer icon"></i><span>Print View</span></button>
+        <button type="button" id="doc-table-view-btn" class="btn btn-primary d-none"><i class="ti ti-table icon"></i><span>Table View</span></button>
+        <button type="button" id="doc-printer-btn" class="btn btn-primary d-none"><i class="ti ti-printer icon"></i><span>Print</span></button>
+      @endif
 		</div>
   	</form>
   </div>
@@ -89,10 +91,12 @@
   $('.sel-project').select2();
 
   $('#form-perspective').on('change', function() {
-    if ($(this).val() === 'p1') {
-      $('#form-bank-options').prop('disabled', true);
-    } else {
+    if ($(this).val() === 'p3') {
       $('#form-bank-options').prop('disabled', false);
+      $('#select-view_bank-view').removeClass('d-none');
+    } else {
+      $('#form-bank-options').prop('disabled', true);
+      $('#select-view_bank-view').addClass('d-none');
     }
   });
 </script>
