@@ -724,7 +724,9 @@
             @break
         @endswitch
 
-        {{-- @if($pr->mop == 'wt' && $currentStatus->name == 'Approved' && !$pr->hasWtFile())
+        {{--
+        workaround: upload voucher pdf as image
+        @if($pr->mop == 'wt' && $currentStatus->name == 'Approved' && !$pr->hasWtFile())
           @include('_partials.forms.file-upload', [
             'url' => route('portal.payment-requests.uploadwt', $cipher),
             'entity' => 'Bank/Wire Transfer Document'
