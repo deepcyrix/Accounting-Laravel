@@ -56,7 +56,11 @@
                     <h1 class="doc-title">ACKNOWLEDGEMENT RECEIPT</h1>
                     <div id=""><strong>AR No. <u>{{ $receipt->code }}</u></strong></div>
                   </section>
-                  <p align="left" style="margin:0 50px; ">Received from <input type="text" name="received_from" value="{{ $receipt->received_from }}" placeholder="received from" class="form-control  d-inline" style="width: 40%" required>@include('_partials.validation', ['invalid' => 'enter where you received from',]) the total amount of <input type="number" step="0.01" min="0" name="amount" data-bind='value: amount' placeholder="amount" class="form-control  d-inline" style="width: 33%" required> ( <select class="form-control  d-inline" name="bank_id" style="width: 38%">
+                  <p align="left" style="margin:0 50px; ">Received from <input type="text" name="received_from" value="{{ $receipt->received_from }}" placeholder="received from" class="form-control  d-inline" style="width: 40%" required>@include('_partials.validation', ['invalid' => 'enter where you received from',])
+                    the total amount of
+                    <input type="text" class="maskedInput form-control d-inline" id="budget-amount" data-hidden-input="amount" min="1" placeholder="Amount" style="width: 33%" step="0.01" value="{{ $receipt->amount }}" required/>
+                    <input type="hidden" step="0.01" min="0" data-bind='value:amount' id="amount" name="amount" placeholder="amount" required>
+                    ( <select class="form-control  d-inline" name="bank_id" style="width: 38%">
                     <option selected disabled>Select..</option>
                     @foreach($banks as $bank)
                       <option value="{{ $bank->id }}" {{ $bank->id == $receipt->bank_id? 'selected':'' }}>{{ $bank->name }}</option>
@@ -139,6 +143,7 @@
 @section('page-scripts')
 @include('_partials.jshelpers.strings')
 @include('_partials.validation-js')
+@include('_partials.amount-masking-js')
 @include('_partials.signatories.edit-page-js', [
   'module' => 'acknowledgement-receipts',
   'entry' => $receipt->id,
