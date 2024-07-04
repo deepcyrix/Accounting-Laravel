@@ -139,7 +139,7 @@
                                       {{-- <input class="cb-custom me-1" type="radio" id="wtid" @checked(old('mop') == 'wt') name="mop" value="wt" required>
                                       <label for="wtid">Bank/Wire Transfer</label> --}}
                                       <input class="cb-custom me-1" type="radio" id="genid" @checked(old('mop') == 'wt') name="mop" value="wt" required>
-                                      <label for="genid">Generic Voucher</label>
+                                      <label for="genid">Disbursement Voucher</label>
                                     </td>
                                   </tr>
                                   <tr>
