@@ -472,8 +472,10 @@
     self.triggerSub = true;
     self.itemText = ko.observable(invItem ? invItem.item : '');
     self.availableItems = ko.observableArray([]);
+    var project = {{ $invoice->project->id }};
+    var projElmt = $('#project-select');
     $.ajax({
-      url: route('serviceItems.fetch'),
+      url: route('serviceItems.fetch', {project_id: project,is_all: projElmt.data('edit')}),
       success: function(data) {
         self.availableItems(data);
         var item = ko.utils.arrayFirst(self.availableItems(), function(item) {

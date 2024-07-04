@@ -994,6 +994,17 @@ ko.applyBindings(new ItemTotal(JSON.parse(items)))
 @else
 ko.applyBindings(new ItemTotal());
 @endif
+$(function () {
+  $('.serviceselect').each(function() {
+    if (!$(this).val()) { // Check if it doesn't have a selected value
+      $(this).empty();
+      $(this).select2({
+        placeholder: 'Select Item',
+        width: '100%'
+      })
+    }
+  });
+})
 </script>
 <script>
   function changeDiscountType(type) {
