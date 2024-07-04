@@ -78,6 +78,15 @@ class Invoice extends Model
         return round($this->calculateVat('vat'), 2);
     }
 
+    public function getRouteLinkAttribute()
+    {
+        return match($this->category) {
+            'sales' => route(userSide().'.sales-invoices.show', encrypt($this->code)),
+            'service' => route(userSide().'.service-invoices.show', encrypt($this->code)),
+            'progress-billing' => route(userSide().'.progress-billing-invoices.show', encrypt($this->code)),
+        };
+    }
+
     private function calculateVat($type)
     {
         $amount = $this->histories?->sum('amount');

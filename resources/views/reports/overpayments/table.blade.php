@@ -15,7 +15,9 @@
       <tbody>
         @forelse($invoices as $invoice)
         <tr>
-          <td>{{ $invoice->code }}</td>
+          <td>
+            <a class="show-record" target="_blank" href="{{ $invoice->route_link }}">{{ $invoice->code }}</a>
+          </td>
           <td>{{ $invoice->customer?->entry }}</td>
           <td>{{ date('M j, Y', strtotime($invoice->histories()->first()?->created_at)) }}</td>
           <td class="text-end">{{ numReport($invoice->histories->sum('credit')) }}</td>
