@@ -214,6 +214,7 @@
                                     <button class="btn btn-sm-new-variation btn-outline-primary" type="button" data-repeater-create><i class="ti ti-code-plus"></i>Add Expense Item</button>
                                   </div>
                                 </div>
+                                <!-- Items Input fields if they have an Attachment -->
                                 @foreach($pr->paymentRequestItems as $item)
                                   <div class="row mb-1" data-repeater-item>
                                     <input type="hidden" aria-label="Particular Item" name="particular_id" value="{{ $item->id }}">
@@ -238,18 +239,71 @@
                                           </div>
                                         </div>
                                         <div class="d-flex flex-row">
-                                          <div class="d-flex flex-column me-1">
-                                            <input size="1" type="file" name="expense_item_file" aria-label="Attachment" class="form-control mt-1 @error('expense_item_file') is-invalid @enderror" placeholder="Attachment" accept=".pdf, .jpeg, .jpg, .png" required>
+                                          <div class="d-flex flex-column me-1 d-none expense_file">
+                                            <input size="1" type="file" name="expense_item_file" aria-label="Attachment" class="form-control mt-1 expense_item_file @error('expense_item_file') is-invalid @enderror" placeholder="Attachment" accept=".pdf, .jpeg, .jpg, .png">
                                             @include('_partials.validation', [
                                               'invalid' => 'file upload is required',
                                             ])
                                           </div>
-                                          <div class="d-flex flex-column">
-                                            <input type="text" name="expense_item_purpose" value="{{ $item->purpose }}" aria-label="Purpose" class="form-control mt-1" placeholder="Purpose">
+                                          <div class="d-flex flex-column col-12 expense_purpose">
+                                            <input type="text" name="expense_item_purpose" value="{{ $item->purpose }}" aria-label="Purpose" class="form-control mt-1" placeholder="Purpose" required>
                                             @include('_partials.validation', [
                                               'invalid' => 'write the purpose of you request',
                                             ])
                                           </div>
+                                        </div>
+                                        <div class="d-flex flex-row with_attachments">
+                                          @php
+                                            $attachments = $item->attachments;
+                                          @endphp
+                                          @if(count($attachments) > 0)
+                                            <div class="d-flex flex-row">
+                                              <h3>PRF No. {{ $pr->code }}.{{ $item->code }}
+                                                <small class="no-print">
+                                                  {{-- <a class="me-1 repd-record" href="javascript:void(0);" data-bs-toggle="modal"
+                                                    data-bs-target="#entity-replacepd" data-uuid="{{ $attachments->first()?->uuid }}">
+                                                    <i class="ti ti-refresh text-danger" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Reupload"></i>
+                                                  </a> --}}
+                                                  <a class="me-1 rename-record" href="javascript:void(0);" data-bs-toggle="modal" 
+                                                    data-bs-target="#atmt-rename" data-url="{{ route('portal.media-files.rename', $attachments->first()?->uuid) }}" 
+                                                    data-filename="{{ $attachments->first()?->name }}">
+                                                    <i class="ti ti-edit text-danger" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Rename Filename"></i>
+                                                  </a>
+                                                  {{-- <form action="{{ route('portal.media-files.replacepd', $attachments->first()->uuid) }}" method="POST" enctype="multipart/form-data" id="replacementpd-form-{{ $attachments->first()->uuid }}" style="display:none;">
+                                                    @csrf
+                                                    <input type="file" name="replacementFile" accept=".docx, .pdf, .png, .jpg" id="file-inputpd-{{ $attachments->first()->uuid }}" style="display: none;" required>
+                                                    <input type="hidden" name="modelFolder" value="Outflows">
+                                                    <input type="hidden" name="modelClass" value="{{ class_basename($item) }}">
+                                                    <input type="hidden" name="modelCode" value="{{ encrypt($item->code) }}">
+                                                  </form> --}}
+                                                </small>
+                                              </h3>
+                                            </div>
+                                          @endif
+                                        </div>
+                                        <div class="d-flex flex-row mb-1 with_attachments">
+                                          @if(count($attachments) > 0)
+                                            @php
+                                              $extension = pathinfo($attachments->first()->attachment, PATHINFO_EXTENSION);
+                                              $isImage = in_array($extension, ['jpeg', 'jpg', 'png', 'gif']);
+                                              $isDocument = in_array($extension, ['pdf', 'doc', 'docx', 'txt']);
+                                            @endphp
+                                            
+                                            @if ($isImage)
+                                              @php
+                                                $hasImage = true;
+                                              @endphp
+                                              <div class="item">
+                                                <a href="{{ route('portal.media-files.retrieve', $attachments->first()->uuid) }}" class="imageLink">
+                                                  <i class="ti ti-external-link icon me-1"></i>View {{ $attachments->first()->name }}
+                                                </a>
+                                              </div>
+                                            @elseif ($isDocument)
+                                              <a href="{{ route('portal.media-files.retrieve', $attachments->first()->uuid) }}">
+                                                <i class="ti ti-external-link icon me-1"></i>View {{ $attachments->first()->name }}
+                                              </a>
+                                            @endif
+                                          @endif
                                         </div>
                                       </div>
                                     </div>
@@ -264,7 +318,7 @@
                               <div class="mb-2">
                                 <input type="hidden" name="total_amt_breakdown_inp" id="total_amt_breakdown_inp" value="{{ $pr->total_amt ?? '0.00' }}">
                                   <strong>Total:</strong>
-                                  <strong id="total_amt_breakdown" style="border-bottom-style: double;">{{ $pr->total_amt ?? '0.00' }}</strong>
+                                  <strong id="total_amt_breakdown" style="border-bottom-style: double;">{{ number_format($pr->total_amt) ?? '0.00' }}</strong>
                                   <strong id="breakdown_cta"></strong>
                                 </div>
                             </td>
@@ -368,6 +422,8 @@
   ])
   @include('_partials.modals.vendor-create')
   @include('_partials.modals.project-create')
+  @include('_partials.modals.replacepd', ['entity' => 'Media File'])
+  @include('_partials.modals.rename')
 @endsection
 
 @section('vendor-scripts')
@@ -556,6 +612,10 @@
         isFirstItemUndeletable: false,
         show: function () {
           $(this).slideDown();
+          $(this).find('.expense_file').removeClass('d-none');
+          $(this).find('.expense_item_file').prop('required',true);
+          $(this).find('.expense_purpose').removeClass('col-12');
+          $(this).find('.with_attachments').addClass('d-none');
           $('#expense-portion').show();
           $("#expense-portion").find("input, button, submit, textarea, select").removeAttr("disabled");
         },
@@ -652,5 +712,35 @@
       }
     }
   }
+</script>
+<script>
+  $(document).ready(function() {
+    $('#entity-replacepd').on('show.bs.modal', function(e) {
+      var link = $(e.relatedTarget),
+        uuid = link.data('uuid'),
+        modal = $(this);
+
+        $('#replacepd-btn').on('click', function () {
+          $('#file-inputpd-' + uuid).click();
+        });
+
+        $('#file-inputpd-' + uuid).on('change', function () {
+            $('#replacementpd-form-' + uuid).submit();
+        });
+    });
+  });
+</script>
+
+<script>
+  $(document).ready(function() {
+    $('#atmt-rename').on('show.bs.modal', function(e) {
+      var link = $(e.relatedTarget),
+        url = link.data('url'),
+        modal = $(this);
+
+        $('#rename-file-field').val(link.data('filename'));
+        $('#atmt-rename-form').attr('action', url);
+    });
+  });
 </script>
 @endsection
