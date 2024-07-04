@@ -220,7 +220,7 @@
       offcanvas.find('#purpose').val(data[0].purpose);
       offcanvas.find('#currency_id').val(data[0].currency_id).trigger('change');
       offcanvas.find('#bb_date').val(data[2]);
-      offcanvas.find('#bb_balance').val(data[1]);
+      offcanvas.find('#bb_balance').val(data[1]).trigger('input');
       offcanvas.find('#form-submit-btn').text('Update');
     });
   });
