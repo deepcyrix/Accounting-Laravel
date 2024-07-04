@@ -1177,10 +1177,11 @@
         // Parse input values to numbers or default to 0 if they are non-numeric or empty
         var withdrawalValue = parseFloat((this.withdrawal() || '0').replace(/,/g, ''));
         var depositValue = parseFloat((this.deposit() || '0').replace(/,/g, ''));
+        var type = $('#txntype').val();
 
         // Perform the arithmetic operation
         var balance = (self.previousBalance() - withdrawalValue + depositValue).toFixed(2);
-        if(balance < 0){
+        if(balance < 0 && type == 'withdrawal'){
           var errorToast = `
           <div class="alert alert-important bg-danger-lt alert-dismissible" role="alert" id="alert" >
                 <div class="d-flex">

@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Actions\Compressor\Compressor;
 use App\Utils\FakerDictionary;
+use App\Utils\FakerNumberDivisibleBy;
 use Faker\Generator;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\ServiceProvider;
@@ -21,6 +22,8 @@ class AppServiceProvider extends ServiceProvider
 
         if (! app()->isProduction()) {
             app()->make(Generator::class)->addProvider(new FakerDictionary);
+            app()->make(Generator::class)->addProvider(new FakerNumberDivisibleBy);
+
             // Uncomment the line below if you want to use the dictionary in your faker() helper
             // fake()->addProvider(new FakerDictionary);
         }

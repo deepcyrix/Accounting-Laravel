@@ -5,7 +5,7 @@ use App\Models\Funds\FundTransaction;
 beforeEach(function () {
     $this->signIn();
     $this->seed(\Database\Seeders\CustodiansSeeder::class);
-    $this->seed(\Database\Seeders\FundAccountsSeeder::class);
+    $this->seed(\Database\Seeders\FundTransactionsSeeder::class);
 
     $this->withoutExceptionHandling();
 });

@@ -47,7 +47,10 @@ class BankAccountFactory extends Factory
         return $this->afterCreating(function (BankAccount $ba) {
             $bb = BankBalance::factory()->create([
                 'organization_id' => $ba->organization->id,
-                'bank_account_id' => $ba->organization->id
+                'bank_account_id' => $ba->id,
+                'balance' => $this->faker->numberDivisibleBy1000(),
+                'status' => 'beginning',
+                'remarks' => 'Beginning Balance',
             ]);
         });
     }
