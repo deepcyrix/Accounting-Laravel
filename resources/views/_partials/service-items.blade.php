@@ -1,7 +1,8 @@
 <script type="text/javascript">
   function getServiceItems(projectId, itemId, onSuccess = null) {
+    var projElmt = $('#project-select');
     $.ajax({
-      url: route('serviceItems.fetch', {project_id: projectId}),
+      url: route('serviceItems.fetch', {project_id: projectId,is_all: projElmt.data('edit')}),
       method: 'GET',
       dataType: 'json',
       beforeSend: function(){
@@ -14,6 +15,7 @@
         var serviceElmts = $('.serviceselect');
         serviceElmts.each(function() {
           $(this).prop('disabled',false);
+          var value = $(this).val();
           if (!$(this).val()) { // Check if it doesn't have a selected value
             var serviceElmt = $(this);
             $(this).empty();
@@ -36,7 +38,7 @@
                 var option = $('<option>', {
                   value: item.id,
                   text: item.text,
-                  selected: itemId == item.id ? true : false
+                  selected: value == item.id ? true : false
                 });
                 serviceElmt.append(option);
               });

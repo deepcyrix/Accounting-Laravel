@@ -143,9 +143,13 @@ class InterfaceController extends Controller
     public function getServiceItems()
     {
         $projectId = request('project_id');
+        $is_all = request('is_all');
 
         if($projectId !== null) {
             $options = ServiceItem::organizationWide()->where('project_id', $projectId)->get();
+        }
+        else if ($is_all){
+            $options = ServiceItem::organizationWide()->get();
         } else {
             $options = ServiceItem::organizationWide()->whereNull('project_id')->get();
         }

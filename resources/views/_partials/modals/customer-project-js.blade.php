@@ -8,7 +8,8 @@
     placeholder: "Select Project",
   });
   if ($('.serviceselect').length > 0) {
-    getServiceItems();
+    var id = projElmt.find(':selected').val();
+    getServiceItems(id);
   }
   if ($('.orderservices').length > 0) {
     getServiceItems();

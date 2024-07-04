@@ -1,7 +1,8 @@
 <div class="row">
   <div class="col-12" id="project-dd">
     <select id="project-select" class="projectselect col-" name="project_id" required
-    data-progress='true'>
+    data-progress='true'
+    data-edit='true'>
       <option value="" disabled selected>--Select--</option>
     </select>
     @include('_partials.validation', [
