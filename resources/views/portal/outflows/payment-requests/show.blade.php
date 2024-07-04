@@ -151,7 +151,7 @@
                             {{-- <input class="form-check-input" type="radio" id="wtid" name="mop" value="wt" {{ $pr->mop == 'wt'? 'checked':'disabled' }}>
                             <span for="wtid" class="form-check-label">Bank/Wire Transfer</span> --}}
                             <input class="form-check-input" type="radio" id="wtid" name="mop" value="wt" {{ $pr->mop == 'wt'? 'checked':'disabled' }}>
-                            <span for="wtid" class="form-check-label">Generic Voucher</span>
+                            <span for="wtid" class="form-check-label">Disbursement Voucher</span>
                           </label>
                         </div>
                       </div>
@@ -676,14 +676,14 @@
             @break --}}
             @if($pr->genericVoucher)
               @include('_particles.related-voucher', [
-                'entity' => 'Generic Voucher',
+                'entity' => 'Disbursement Voucher',
                 'url' => route('portal.vouchers.show', encrypt($pr->genericVoucher?->code)),
                 'voucher' => $pr->genericVoucher
               ])
             @else
               @if($currentStatus->name == 'Approved')
                 @include('_partials.forms.voucher-create', [
-                  'entity' => 'Generic Voucher',
+                  'entity' => 'Disbursement Voucher',
                   'url' => route('portal.vouchers.create'),
                   'cipher' => $cipher
                 ])
