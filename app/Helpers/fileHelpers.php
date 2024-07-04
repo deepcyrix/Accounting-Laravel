@@ -166,3 +166,13 @@ function scanDirectory($directory = '')
 
     return $allFiles;
 }
+
+function isImage($extension)
+{
+    return in_array($extension, ['jpeg', 'jpg', 'png', 'gif']);
+}
+
+function isDocument($extension)
+{
+    return in_array($extension, ['pdf', 'doc', 'docx', 'txt']);
+}
