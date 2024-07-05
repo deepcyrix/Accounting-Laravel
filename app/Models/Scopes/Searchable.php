@@ -23,19 +23,22 @@ trait Searchable
      */
     public function scopeSearch(Builder $query, ?string $search): Builder
     {
-        $query->where(function ($query) use ($search) {
-            foreach ($this->getSearchableFields() as $field) {
-                if (in_array($field, ['id', 'created_at', 'updated_at', 'deleted_at'])) {
-                    continue; // Skip certain fields
-                }
-                if (str_contains($field, '.')) {
-                    $relationArray = explode('.', $field);
-                    $query->orWhereHas($relationArray[0], function ($q) use ($relationArray, $search) {
-                        $q->where($relationArray[1], 'like', "%{$search}%");
-                    });
-                } else {
-                    $query->orWhere($field, 'like', "%{$search}%");
-                }
+        $searchTerms = $this->getSearchTerms($search);
+
+        $query->where(function ($query) use ($searchTerms) {
+            foreach ($searchTerms as $term) {
+                $query->where(function ($query) use ($term) {
+                    foreach ($this->getSearchableFields() as $field) {
+                        if (str_contains($field, '.')) {
+                            $relationArray = explode('.', $field);
+                            $query->orWhereHas($relationArray[0], function ($q) use ($relationArray, $term) {
+                                $q->where($relationArray[1], 'like', "%{$term}%");
+                            });
+                        } else {
+                            $query->orWhere($field, 'like', "%{$term}%");
+                        }
+                    }
+                });
             }
         });
 
@@ -68,5 +71,13 @@ trait Searchable
         return $this->getConnection()
             ->getSchemaBuilder()
             ->getColumnListing($tableName);
+    }
+
+    /**
+     * Splits the search string into individual search terms.
+     */
+    protected function getSearchTerms(?string $search): array
+    {
+        return array_filter(array_map('trim', explode(' ', $search)));
     }
 }
