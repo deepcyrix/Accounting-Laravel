@@ -32,7 +32,7 @@
         <i class="ti ti-report icon"></i> Generate
       </button>
     </div>
-    <div class="ps-2">
+    {{-- <div class="ps-2">
       <button id="btn-print" class="btn btn-outline-primary">
         <span id="button-text">
           <i class="ti ti-printer icon"></i>
@@ -40,7 +40,7 @@
         </span>
         <div id="spinner" class="spinner-border text-white text-center" role="status" style="display: none;"></div>
       </button>
-    </div>
+    </div> --}}
   </form>
   <div class="ps-2">
     <button onclick="exportToExcel()" class="btn btn-outline-info" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Export table to excel">
@@ -79,6 +79,24 @@
     </ul>
   </div>
   <h3 class="fw-normal mb-2">Detailed Aging Report</h3>
+  <form>
+   {{--  @csrf --}}
+    <div class="d-flex my-3">
+      <div class="col-auto">
+        <div id="select-inv" class="input-group mb-2">
+          <span class="input-group-text">
+            <span class="subheader">Select Invoices to View:</span>
+          </span>
+           <select class="form-select" name="select-invoices">
+            <option value="1">All</option>
+            <option value="2">Sales Invoice</option>
+            <option value="3">Service Invoice</option>
+            <option value="4">Progress Billing Invoice</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </form>
   <div id="tag_container">
     @include('reports.aging-report.detailed.table')
   </div>
