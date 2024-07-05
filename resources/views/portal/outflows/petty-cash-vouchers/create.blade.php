@@ -253,8 +253,51 @@
        });
       totalAmt.val(total);
       totalText.html('<strong class="text-success">' + formatter.format(total) + '</strong>');
-      // compareMsg();
     });
+    @if($pr && $pr->paymentRequestItems)
+      var form = $('#cv-form').find('[data-repeater-list="cv_item_group"]');
+      form.find('[data-repeater-item]').remove();
+      var prItems = @json($pr->paymentRequestItems);
+      prItems.forEach(function(item, key) {
+        var fields = `
+        <tr data-repeater-item>
+          <td class="p-2">
+            <input type="text" aria-label="Particular Item" name="cv_item_group[${key}][particular_item]" value="${item.name}" class="form-control" placeholder="Particular Item" required>
+            @include('_partials.validation', [
+              'invalid' => 'enter item'
+            ])
+          </td>
+          <td class="py-2 ps-2">
+            <div class="input-group">
+              <span class="input-group-text" style="height: 36px; background-color: transparent;">
+                {{ getCurrencySymbol() }}
+              </span>
+              <input class="maskedInput form-control particular_amt @error('particular_amt') is-invalid @enderror text-end input-right-radius" data-hidden-input="pcva" value="${item.amt}" placeholder="Amount" step="0.01" style="padding-right:1.5em;" required oninput="checkZero(this)">
+              <input type="hidden" class="pcva" id="pcva" name="cv_item_group[${key}][particular_amt]" value="${item.amt}" required/>
+              @include('_partials.validation', [
+                'invalid' => 'enter amount'
+              ])
+            </div>
+          </td>
+          <td class="py-2 ps-2">
+            <div class="input-group custom-file-button">
+              <label class="input-group-text upload-btn" for="inputGroupFile4"><i class="ti ti-upload"></i></label>
+              <input type="file" class="form-control" id="inputGroupFile4" name="cv_item_group[${key}][attachment]" required accept="image/png, image/jpeg, .pdf">
+              @include('_partials.validation', [
+                'invalid' => 'upload supporting file'
+              ])
+            </div>
+          </td>
+          <td class="py-2">
+            <button class="btn btn-icon btn-ghost-danger cv-item-delete" type="button" data-bs-toggle="modal" data-bs-target="#modal-repeater-delete" data-repeater-delete>
+              <i class="ti ti-trash icon"></i>
+            </button>
+          </td>
+        </tr>`;
+        $('#data-items').append(fields);
+      });
+      $('.particular_amt').trigger('change');
+    @endif
   </script>
   <script type="text/javascript" defer>
     $('#reset-btn').click(function(event) {

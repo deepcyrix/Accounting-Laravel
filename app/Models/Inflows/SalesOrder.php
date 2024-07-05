@@ -44,6 +44,7 @@ class SalesOrder extends Model
         'customer.first_name',
         'customer.middle_name',
         'customer.last_name',
+        'customer.company_name',
         'code',
         'amount',
         'date',

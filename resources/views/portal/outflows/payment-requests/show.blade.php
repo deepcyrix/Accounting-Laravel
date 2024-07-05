@@ -484,23 +484,27 @@
           
           {{-- attachments --}}
           @if($pr->attachments()->count() > 0)
-          <div class="ms-8">
-            @foreach($pr->attachments as $prFile)
-              @if(isImage(pathinfo($prFile->attachment, PATHINFO_EXTENSION)))
-                @php
-                  $hasImage = true;
-                @endphp
-              <div class="item">
-                <a href="{{ route('portal.media-files.retrieve', $prFile->uuid) }}" class="imageLink">
-                  <i class="ti ti-external-link icon me-1"></i>View {{ $prFile->name }}
-                </a>
-                <img class="image" src="{{ route('portal.media-files.retrieveImg', $prFile->uuid) }}" style="display: none;" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="{{ $prFile->name }}">
+          <div class="row mb-3">
+            <div class="col-1"></div>
+            <div class="col-10">
+              @foreach($pr->attachments as $prFile)
+                @if(isImage(pathinfo($prFile->attachment, PATHINFO_EXTENSION)))
+                  @php
+                    $hasImage = true;
+                  @endphp
+                <div class="item">
+                  <a href="{{ route('portal.media-files.retrieve', $prFile->uuid) }}" class="imageLink">
+                    <i class="ti ti-external-link icon me-1"></i>View {{ $prFile->name }}
+                  </a>
+                  <img class="image" src="{{ route('portal.media-files.retrieveImg', $prFile->uuid) }}" style="display: none;" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="{{ $prFile->name }}">
+              </div>
+              @endif
+              @if(!$loop->last)
+                <br class="mb-3 mt-1">
+              @endif
+              @endforeach
             </div>
-            @endif
-            @if(!$loop->last)
-              <br class="mb-3 mt-1">
-            @endif
-            @endforeach
+            <div class="col-1"></div>
           </div>
           @endif
 
