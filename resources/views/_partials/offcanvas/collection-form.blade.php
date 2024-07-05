@@ -147,8 +147,9 @@
               <label class="form-label required">Collection Type</label>
               <select name="type" class="form-control" required>
                 <option value="" selected disabled>Select type</option>
-                <option value="cash">Cash</option>
-                <option value="others">Others</option>
+                @foreach (App\Models\Inflows\CollectionHistory::ALLOWED_COLLECTIBLE_TYPES as $type)
+                  <option value="{{ $type }}">{{ parseCollectibleType($type) }}</option>
+                @endforeach
               </select>
               @include('_partials.validation', [
                 'invalid' => 'select collection type'
@@ -210,14 +211,14 @@
     parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
     return parts.join('.');
   }
-    
+
   $(document).ready(function() {
-    
+
     $('#amount-entered').on('input', function() {
       var enteredValue = convertToFloat($(this).val());
       var maskedNumberValue = $(this).val();
 
-      
+
       var balanceLeft = parseFloat($('#balance').val());
       var ptd = parseFloat($('#ptd').val());
       var overall = enteredValue + ptd;
@@ -244,9 +245,9 @@
       }
 
       $('#amount-inp').val(amount);
-      
+
       $('#credit-inp').val(credit.toFixed(2));
-      
+
     });
   });
 </script>

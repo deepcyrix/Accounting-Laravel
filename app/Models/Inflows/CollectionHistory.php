@@ -19,6 +19,27 @@ class CollectionHistory extends Model
         'customer_id', 'credit',
     ];
 
+    public const ALLOWED_COLLECTIBLE_TYPES = [
+        'cash',
+        'credit_card',
+        'debit_card',
+        'bank_transfer',
+        'check',
+        'mobile_payment',
+        'online_payment',
+        'gift_card_/_voucher',
+        'direct_debit',
+        'cryptocurrency',
+        'wire_transfer',
+        'cash_on_delivery_(COD)',
+        'prepaid_card',
+        'e-check',
+        'automated_clearing_house_(ACH)_transfer',
+        'money_order',
+        'invoice_financing',
+        'others',
+    ];
+
     public function scopeTypeWide($query, $type)
     {
         return $query->where('type', $type);
