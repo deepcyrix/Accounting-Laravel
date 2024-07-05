@@ -255,6 +255,10 @@ class CashflowSummaryController extends Controller
 
         $type = 'projects';
 
+        $request->merge([
+            'date_view' => $request?->date_view ?? 1
+        ]);
+
         if ($request->period_range) {
             $periodRange = $request->period_range;
             $dateRange = explode(' - ', $periodRange);
@@ -272,8 +276,13 @@ class CashflowSummaryController extends Controller
                 ]);
             }
         }
+        if($request->report_date) {
+            $request->merge([
+                'end_date' => $request->report_date
+            ]);
+        }
 
-        $startDate = date('Y-m-d', strtotime($request->start_date ?? '-6 months'));
+        $startDate = date('Y-m-d', strtotime($request->start_date ?? '-12 months'));
         $endDate = date('Y-m-d', strtotime($request->end_date ?? 'now'));
         $dateRanges = generateDateRange($startDate, $endDate);
 
@@ -281,13 +290,15 @@ class CashflowSummaryController extends Controller
 
         $invoices = Invoice::whereHas('project', function ($query) {
             $query->organizationWide();
-        })->with(['histories'])->whereHas('histories', function ($query) use ($dateRanges) {
+        })->with(['histories'])->whereHas('histories', function ($query) use ($dateRanges,$startDate,$endDate) {
             $query->whereIn('date', $dateRanges);
         })->get();
 
         $otherInflows = OtherInflow::whereHas('project', function ($query) {
             $query->organizationWide();
-        })->whereNotNull('received_date')->whereIn('received_date', $dateRanges)->get();
+        })->whereNotNull('received_date')
+        ->whereIn('received_date', $dateRanges)
+        ->get();
 
         $preloadPaymentRequests = PaymentRequest::whereHas('project', function ($query) {
             $query->organizationWide();
@@ -296,7 +307,9 @@ class CashflowSummaryController extends Controller
             'cashVoucher',
             'pettyCashVoucher',
             'telexVoucher',
-        ])->get();
+        ])
+        ->whereIn('req_payment_date', $dateRanges)
+        ->get();
         $ch = [];
         $ot = [];
         $totalCash = [];
