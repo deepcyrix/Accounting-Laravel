@@ -24,7 +24,6 @@ trait Searchable
     public function scopeSearch(Builder $query, ?string $search): Builder
     {
         $query->where(function ($query) use ($search) {
-            // dd($this->getSearchableFields());
             foreach ($this->getSearchableFields() as $field) {
                 // if (in_array($field, ['id', 'created_at', 'updated_at', 'deleted_at'])) {
                 //     continue; // Skip certain fields
