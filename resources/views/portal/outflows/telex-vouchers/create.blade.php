@@ -246,22 +246,58 @@
     var totalText = $('#total_amt_breakdown');
 
     var repeater = $(".cvitem-repeater");
-    repeater.on("change", ".particular_amt", function () {
-      var total = 0;
-      var formatter = new Intl.NumberFormat('en-US', {
-        style: 'currency',
-        currency: 'PHP',
-      });
-      repeater.find(".tva").each(function () {
-          if (!isNaN(this.value) && this.value.length != 0) {
-            total += parseFloat(this.value);
-          }
-       });
-      totalAmt.val(total);
-      totalText.html('<strong class="text-success">' + formatter.format(total) + '</strong>');
-      // compareMsg();
+    repeater.on("input", ".particular_amt", function () {
+        var total = 0;
+        var formatter = new Intl.NumberFormat('en-US', {
+            style: 'currency',
+            currency: 'PHP',
+        });
+
+        repeater.find(".tva").each(function () {
+            var value = parseFloat(this.value);
+            if (!isNaN(value) && value > 0) {
+                total += value;
+            }
+        });
+
+        console.log(total);
+        console.log(totalAmt.val());
+
+        totalAmt.val(total.toFixed(2));
+        totalText.html('<strong class="text-success">' + formatter.format(total) + '</strong>');
     });
-  </script>
+
+    @if($pr && $pr->paymentRequestItems)
+      var form = $('#cv-form').find('[data-repeater-list="cv_item_group"]');
+      form.find('[data-repeater-item]').remove();
+      var prItems = @json($pr->paymentRequestItems);
+      prItems.forEach(function(item, key) {
+        var fields = `
+        <tr data-repeater-item>
+          <td class="p-2">
+            <input type="text" aria-label="Particular Item" name="cv_item_group[${key}][particular_item]" class="form-control" placeholder="Particular Item" required value="${item.name}">
+          </td>
+          <td class="py-2 ps-2">
+            <div class="input-group">
+              <span class="input-group-text" style="height: 36px; background-color: transparent;">
+                {{ getCurrencySymbol() }}
+              </span>
+              <input class="maskedInput form-control particular_amt text-end input-right-radius" value="${item.amt}" data-hidden-input="tva"  placeholder="Amount" step="0.01" style="padding-right:1.5em" required oninput="checkZero(this)">
+              <input type="hidden" class="tva" name="cv_item_group[${key}][particular_amt]" value="${item.amt}" required/>
+            </div>
+          </td>
+          <td class="py-2">
+            <button class="btn btn-icon btn-ghost-danger cv-item-delete" type="button" data-bs-toggle="modal" data-bs-target="#modal-repeater-delete" data-repeater-delete>
+              <i class="ti ti-trash icon"></i>
+            </button>
+          </td>
+        </tr>`;
+        $('#data-items').append(fields);
+      });
+      $('.particular_amt').trigger('input');
+    @endif
+</script>
+
   <script type="text/javascript" defer>
     $('#reset-btn').click(function(event) {
       event.preventDefault();
