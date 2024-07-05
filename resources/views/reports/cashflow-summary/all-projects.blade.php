@@ -8,27 +8,35 @@
           <span class="subheader">Date View:</span>
         </span>
         <select class="sel-view tblr-input-round w-sel-view-allp" name="date_view">
-          <option value="1">As of Date</option>
-          <option value="2">Custom Date Range</option>
+          <option value="1"
+          {{ request()->report_date !== null ? 'selected' : '' }}>
+            As of Date
+          </option>
+          <option value="2"
+          {{ request()->period_range !== null ? 'selected' : '' }}>
+            Custom Date Range
+          </option>
         </select>
       </div>
     </div>
     {{-- As of Date --}}
     <div class="col-auto ps-2">
-      <div id="as-of-date" class="input-icon range-date">
+      <div id="as-of-date" class="input-icon range-date" style="display: {{ request()->date_view != 1 ? 'none' : 'block' }};">
         <span class="input-icon-addon">
          <i class="ti ti-calendar"></i>
         </span>
-        <input type="text" name="report_date" class="form-control" value="{{ request()->report_date ?? date('m/d/Y') }}"/>
+        <input type="text" name="report_date" class="form-control" value="{{ request()->report_date ?? date('m/d/Y') }}"
+        {{ request()->date_view != 1 ? 'disabled' : '' }}/>
       </div>
     </div>
     {{-- Custom Date Range --}}
     <div class="col-auto">
-      <div id="custom-date-range" class="input-icon range-date" style="display: none;">
+      <div id="custom-date-range" class="input-icon range-date" style="display: {{ request()->date_view != 2 ? 'none' : 'block' }};">
         <span class="input-icon-addon">
          <i class="ti ti-calendar"></i>
         </span>
-        <input type="text" name="period_range" class="form-control" value="{{ request()->period_range }}" />
+        <input type="text" name="period_range" class="form-control" value="{{ request()->period_range }}" 
+        {{ request()->date_view != 2 ? 'disabled' : ''}}/>
       </div>
     </div>
   </div>
@@ -154,6 +162,18 @@
     });
     $('input[name="period_range"]').on('change', function(){
         $('#all-projects-form').submit();
+    });
+  });
+
+  $(document).ready(function() {
+    $('#sel-view-allp').trigger('change');
+    $('#sel-view-allp').on('change', function(e) {
+      var selectedValue = $(this).find(':selected').val();
+      $('#as-of-date').toggle(selectedValue == '1');
+      $('#custom-date-range').toggle(selectedValue == '2');
+      
+      $('input[name="report_date"]').prop('disabled', selectedValue != '1');
+      $('input[name="period_range"]').prop('disabled', selectedValue != '2');
     });
   });
 </script>
