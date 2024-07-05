@@ -154,7 +154,7 @@
                                     </td>
                                     <td class="ps-3">
                                       <input class="cb-custom me-1" type="radio" id="wtid" name="mop" @checked(old('mop') == 'wt') value="wt" disabled required>
-                                      <label for="wtid">Bank/Wire Transfer</label>
+                                      <label for="wtid">Disbursement Voucher</label>
                                     </td>
                                   </tr>
                                   <tr>

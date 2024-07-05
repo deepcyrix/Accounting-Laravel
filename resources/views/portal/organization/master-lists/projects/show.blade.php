@@ -219,8 +219,10 @@
                     </div>
                     <div class="mb-2">
                       <div id="proj-id" class="mb-1" data-bs-toggle="tooltip" data-bs-placement="top" title="Contract Date">
-                        <i class="ti ti-calendar icon text-muted me-3"></i>{{ displayDate($project->contract_date, 'Contract Date') }}
-                        <span class="text-muted fs-5">(Amended on {{ displayDate($project->amended_date, 'Amended Date') }})</span>
+                        <i class="ti ti-calendar icon text-muted me-3"></i>{{ date('M d, Y', strtotime($project->contract_date ?? '')) }}
+                        @if($project->amended_date)
+                        <span class="text-muted fs-5">(Amended on {{ date('M d, Y', strtotime($project->amended_date ?? '')) }})</span>
+                        @endif
                       </div>
                     </div>
                     <div class="mb-2">
@@ -506,7 +508,7 @@
                       <tr>
                         <th class="dtheader">Term</th>
                         <th class="dtheader text-end">Percentage</th>
-                        <th class="dtheader">Currency</th>
+                        {{-- <th class="dtheader">Currency</th> --}}
                         <th class="dtheader text-end">Amount</th>
                         <th class="dtheader text-center">Target Billing Date</th>
                         {{-- <th class="dtheader">Contract File</th> --}}
@@ -518,9 +520,9 @@
                         <tr>
                           <td class="td-term">{{ $term->term }}</td>
                           <td class="text-end">{{ $term->percentage }}%</td>
-                          <td style="max-width: 50px;" class="text-end">
+                          {{-- <td style="max-width: 50px;" class="text-end">
                             {{ $term->moneyable?->iso_code ?? 'PHP' }}
-                          </td>
+                          </td> --}}
                           <td style="max-width: 300px;" class="text-end">
                             {{ accting_format($term->amount) }}
                           </td>
@@ -583,7 +585,7 @@
                       <tr>
                         <th class="dtheader">Item</th>
                         <th class="dtheader">Description</th>
-                        <th class="dtheader">Currency</th>
+                        {{-- <th class="dtheader">Currency</th> --}}
                         <th class="dtheader text-end">Amt/Quantity</th>
                         <th class="dtheader text-center">Actions</th>
                       </tr>
@@ -600,9 +602,9 @@
                             @endforeach
                           </ul>
                         </td>
-                        <td style="max-width: 50px;" class="text-end">
+                        {{-- <td style="max-width: 50px;" class="text-end">
                           {{ $serviceItem->moneyable?->iso_code ?? 'PHP' }}
-                        </td>
+                        </td> --}}
                         <td style="max-width: 300px;" class="text-end">
                           <div class="text-end">
                             {{ accting_format($serviceItem->amount) }}
@@ -1023,7 +1025,7 @@
                     <span class="input-icon-addon">
                       <i class="ti ti-calendar icon"></i>
                     </span>
-                    <input class="form-control" type="date" name="amended_date" placeholder="Select a date" id="datepicker-icon-prepend" value="{{ $project->amended_date ?? date('Y-m-d') }}"/>
+                    <input class="form-control" type="date" name="amended_date" placeholder="Select a date" id="datepicker-icon-prepend" value=""/>
                   </div>
                 </div>
               </div>

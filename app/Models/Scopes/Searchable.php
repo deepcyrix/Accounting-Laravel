@@ -25,9 +25,9 @@ trait Searchable
     {
         $query->where(function ($query) use ($search) {
             foreach ($this->getSearchableFields() as $field) {
-                if (in_array($field, ['id', 'created_at', 'updated_at', 'deleted_at'])) {
-                    continue; // Skip certain fields
-                }
+                // if (in_array($field, ['id', 'created_at', 'updated_at', 'deleted_at'])) {
+                //     continue; // Skip certain fields
+                // }
                 if (str_contains($field, '.')) {
                     $relationArray = explode('.', $field);
                     $query->orWhereHas($relationArray[0], function ($q) use ($relationArray, $search) {
