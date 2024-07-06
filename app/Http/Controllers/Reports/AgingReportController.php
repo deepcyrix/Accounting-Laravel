@@ -32,8 +32,12 @@ class AgingReportController extends Controller
         $reportDate = request()->reportDate ? date('Y-m-d', strtotime(request()->reportDate)) : date('Y-m-d');
 
         $search = $request->get('search', '');
+        $category = $request->get('select_invoices', '');
         $invoices = Invoice::organizationWide()
             ->search($search)
+            ->when($category, function ($query, $category) {
+                return $query->where('category', $category);
+            })
             ->sortable()
             ->whereIn('collection_status', ['unpaid', 'partial'])
             ->orderBy('due_date')
@@ -42,6 +46,10 @@ class AgingReportController extends Controller
 
         $invoiceRep = Invoice::organizationWide()
             ->whereIn('collection_status', ['unpaid', 'partial'])
+            ->when($category, function ($query, $category) {
+                return $query->where('category', $category);
+            })
+            ->search($search)
             ->get();
 
         $reportDate = Carbon::parse($reportDate);
