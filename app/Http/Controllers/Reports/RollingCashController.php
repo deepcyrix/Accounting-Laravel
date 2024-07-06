@@ -34,29 +34,29 @@ class RollingCashController extends Controller
         $currentWeekStart = date('Y-m-d', strtotime('this week monday', $today)); // Monday
         $currentWeekEnd = date('Y-m-d', strtotime('this week friday', $today)); // Friday
 
-        if ($request->period_range) {
-            $periodRange = $request->period_range;
-            $dateRange = explode(' - ', $periodRange);
+        // if ($request->period_range) {
+        //     $periodRange = $request->period_range;
+        //     $dateRange = explode(' - ', $periodRange);
 
-            if (! $dateRange[1]) {
-                session()->flash('error', 'Invalid date range!'.json_encode($dateRange));
-            } else {
-                $request->merge([
-                    'start_date' => $dateRange[0],
-                    'end_date' => $dateRange[1],
-                ]);
-                $request->validate([
-                    'start_date' => 'required|date_format:m/d/Y|before_or_equal:end_date',
-                    'end_date' => 'required|date_format:m/d/Y|after_or_equal:start_date',
-                ]);
-            }
-        }
+        //     if (! $dateRange[1]) {
+        //         session()->flash('error', 'Invalid date range!'.json_encode($dateRange));
+        //     } else {
+        //         $request->merge([
+        //             'start_date' => $dateRange[0],
+        //             'end_date' => $dateRange[1],
+        //         ]);
+        //         $request->validate([
+        //             'start_date' => 'required|date_format:m/d/Y|before_or_equal:end_date',
+        //             'end_date' => 'required|date_format:m/d/Y|after_or_equal:start_date',
+        //         ]);
+        //     }
+        // }
 
         $type = 'conso';
         $period = $request->period ? strtolower($request->period) : 'daily';
-        $startDate = date('Y-m-d', strtotime($request->start_date ?? $currentWeekStart));
-        $endDate = date('Y-m-d', strtotime($request->end_date ?? $currentWeekEnd));
-        $reportDate = $endDate;
+        // $startDate = date('Y-m-d', strtotime($request->start_date ?? $currentWeekStart));
+        // $endDate = date('Y-m-d', strtotime($request->end_date ?? $currentWeekEnd));
+        $reportDate = request()->report_date ? date('Y-m-d', strtotime(request()->report_date)) : date('Y-m-d');
         $bankStatus = $request->bank_options ? ($request->bank_options == 'onlyConfirmed' ? 'confirmed' : 'unconfirmed') : 'unconfirmed';
 
         $titleRange = $this->getTitleRange($reportDate, $period);
@@ -121,7 +121,7 @@ class RollingCashController extends Controller
 
         $invoicesByDueDate = $invoicesQuery;
 
-        $invoiceTotals = $this->calculateTotalsByDueDate($invoicesByDueDate, $rangeFromNow, 'due_date', 'total');
+        $invoiceTotals = $this->calculateTotalsByDueDateInvoice($invoicesByDueDate, $rangeFromNow, 'due_date', 'total');
 
         $otherInflows = OtherInflow::organizationWide()
             ->with([
@@ -347,7 +347,7 @@ class RollingCashController extends Controller
                 $rangeFromNow = quartersFromNow(5, $date);
                 $title = 'Quarterly Rolling Cash Flow Forecast';
                 break;
-            case 'yearly':
+            case 'annually':
                 $rangeBefore = yearsBefore(4, $date);
                 $rangeFromNow = yearsFromNow(5, $date);
                 $title = 'Yearly Rolling Cash Flow Forecast';
@@ -375,11 +375,6 @@ class RollingCashController extends Controller
             if ($index != 0) {
                 $date = Carbon::parse($date)->addDay()->toDateString();
             }
-            // $filteredItems = $items->whereIn($dateField, generateDateRange($date, $dueDate));
-
-            // if ($index == 0) {
-            //     $filteredItems = $items->where($dateField, '<=', $dueDate);
-            // }
              // Clone the query builder to create a new query instance
             $filteredQuery = clone $items;
 
@@ -391,6 +386,32 @@ class RollingCashController extends Controller
             }
 
             $totals[$dueDate] = $filteredQuery->sum($totalField);
+            $date = $dueDate;
+        }
+
+        return $totals;
+    }
+
+    public function calculateTotalsByDueDateInvoice($items, array $rangeFromNow, string $dateField, string $totalField): array
+    {
+        $totals = [];
+        $date = $rangeFromNow[0];
+
+        foreach ($rangeFromNow as $index => $dueDate) {
+            if ($index != 0) {
+                $date = Carbon::parse($date)->addDay()->toDateString();
+            }
+             // Clone the query builder to create a new query instance
+            $filteredQuery = clone $items;
+
+            // Adjust the query for the date range
+            if ($index == 0) {
+                $filteredQuery = $filteredQuery->where($dateField, '<=', $dueDate);
+            } else {
+                $filteredQuery = $filteredQuery->whereBetween($dateField, [Carbon::parse($date)->toDateString(), $dueDate]);
+            }
+
+            $totals[$dueDate] = $filteredQuery->sum($totalField) - $filteredQuery->sum('ptd');
             $date = $dueDate;
         }
 
@@ -622,29 +643,29 @@ class RollingCashController extends Controller
         $currentWeekStart = date('Y-m-d', strtotime('this week monday', $today)); // Monday
         $currentWeekEnd = date('Y-m-d', strtotime('this week friday', $today)); // Friday
 
-        if ($request->period_range) {
-            $periodRange = $request->period_range;
-            $dateRange = explode(' - ', $periodRange);
+        // if ($request->period_range) {
+        //     $periodRange = $request->period_range;
+        //     $dateRange = explode(' - ', $periodRange);
 
-            if (! $dateRange[1]) {
-                session()->flash('error', 'Invalid date range!'.json_encode($dateRange));
-            } else {
-                $request->merge([
-                    'start_date' => $dateRange[0],
-                    'end_date' => $dateRange[1],
-                ]);
-                $request->validate([
-                    'start_date' => 'required|date_format:m/d/Y|before_or_equal:end_date',
-                    'end_date' => 'required|date_format:m/d/Y|after_or_equal:start_date',
-                ]);
-            }
-        }
+        //     if (! $dateRange[1]) {
+        //         session()->flash('error', 'Invalid date range!'.json_encode($dateRange));
+        //     } else {
+        //         $request->merge([
+        //             'start_date' => $dateRange[0],
+        //             'end_date' => $dateRange[1],
+        //         ]);
+        //         $request->validate([
+        //             'start_date' => 'required|date_format:m/d/Y|before_or_equal:end_date',
+        //             'end_date' => 'required|date_format:m/d/Y|after_or_equal:start_date',
+        //         ]);
+        //     }
+        // }
 
         $type = 'detailed';
         $period = $request->period ? strtolower($request->period) : 'daily';
-        $startDate = date('Y-m-d', strtotime($request->start_date ?? $currentWeekStart));
-        $endDate = date('Y-m-d', strtotime($request->end_date ?? $currentWeekEnd));
-        $reportDate = $endDate;
+        // $startDate = date('Y-m-d', strtotime($request->start_date ?? $currentWeekStart));
+        // $endDate = date('Y-m-d', strtotime($request->end_date ?? $currentWeekEnd));
+        $reportDate = request()->report_date ? date('Y-m-d', strtotime(request()->report_date)) : date('Y-m-d');
         $bankStatus = $request->bank_options ? ($request->bank_options == 'onlyConfirmed' ? 'confirmed' : 'unconfirmed') : 'unconfirmed';
 
         $titleRange = $this->getTitleRange($reportDate, $period);
@@ -709,7 +730,7 @@ class RollingCashController extends Controller
             ->orderBy('due_date');
 
         $invoicesByDueDate = $invoicesQuery;
-        $invoiceTotals = $this->calculateTotalsByDueDate($invoicesByDueDate, $rangeFromNow, 'due_date', 'total');
+        $invoiceTotals = $this->calculateTotalsByDueDateInvoice($invoicesByDueDate, $rangeFromNow, 'due_date', 'total');
 
         $otherInflows = $project->otherInflows()
             ->with([
