@@ -71,16 +71,34 @@
           <td class="text-start">{{ strtoupper($project?->name) }}</td>
           <td class="text-start">{{ strtoupper($project?->customer?->entry) }}</td>
           <td class="text-start">{{ $project?->customer?->code }}</td>
-          <td>{{ strtoupper($project?->tax_type ?? 'No info') }}</td>
+          {{-- <td>{{ strtoupper($project?->tax_type ?? 'No info') }}</td> --}}
+          <td>
+            @switch($project?->tax_type)
+              @case('vatz')
+                VAT-Zero Rated
+                @break
+              @case('vatx')
+                VAT-Exempt
+                @break
+              @case('vat')
+                VAT-Sales
+                @break
+              @case('non-vat')
+                Non-VAT
+                @break
+              @default
+                No Info
+            @endswitch
+          </td>
           <td>
             {{ $project?->contract_date? date('M d, Y', strtotime($project?->contract_date)):'-' }}
           </td>
           <td class="text-end">{{ numReport($project?->exvat) }}</td>
           <td class="text-end">{{ numReport($project?->vat) }}</td>
-          <td class="text-end">{{ numReport($project?->amount) }}</td>
+          <td class="text-end">{{ numReport($project?->amount) }}</td> <!-- Denominator -->
           <td class="text-end">{{ numReport($project?->invoices?->sum('subtotal_sales')) }}</td>
           <td class="text-end">{{ numReport($project?->invoices?->sum('vat')) }}</td>
-          <td class="text-end">{{ numReport($project?->invoices?->sum('total')) }}</td>
+          <td class="text-end">{{ numReport($project?->invoices?->sum('total')) }}</td> <!-- target -->
           <td class="text-end">
             {{ numReport($projectCollection[$project->id]) }}
           </td>
@@ -150,7 +168,7 @@
           </td>
           <td class="ar-total">
             <div class="ar-total-amt">
-              {{ monefy($totalSum, $symbol) }}sum
+              {{ monefy($totalSum, $symbol) }}
             </div>
           </td>
           <td class="ar-total">
@@ -169,7 +187,7 @@
           </td>
           <td class="ar-total">
             <div class="ar-total-amt">
-              {{ monefy($totalBilled, $symbol) }}bill
+              {{ monefy($totalBilled, $symbol) }}
             </div>
           </td>
           <td class="ar-total">

@@ -88,7 +88,7 @@ class ArcReportController extends Controller
             $percentOfValue = 0;
             $denominator = $project->amount ?? 1; // Set a default denominator if $project->amount is not set
             if ($project->invoices->isNotEmpty() && $denominator != 0) {
-                $percentOfValue = ($project->invoices->sum('ptd') / $denominator) * 100;
+                $percentOfValue = ($project->invoices->sum('total') / $denominator) * 100;
             }
             $projectPercent[$project->id] = $percentOfValue;
 
