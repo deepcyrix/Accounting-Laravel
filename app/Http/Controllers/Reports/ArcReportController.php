@@ -62,7 +62,24 @@ class ArcReportController extends Controller
         $projectCollected = [];
         $projectPercent = [];
         $projectBilled = [];
+        $projectAR = []; 
         foreach ($projectsx as $project) {
+            $totalFull = $project->invoices->filter(function ($invoice){
+                return $invoice->currentStatus()->name === 'Fully collected';
+                // return $invoice->statusFlags->sortBy('created_at')->first()->name === 'Fully collected';
+            })->sum('total');
+            $totalOnHand = $project->invoices->filter(function ($invoice){
+                return $invoice->currentStatus()->name === 'Tax certificate on-hand';
+                // return $invoice->statusFlags->sortBy('created_at')->first()->name === 'Tax certificate on-hand';
+            })->sum('total');
+
+            $totalPartial = $project->invoices->filter(function ($invoice){
+                return $invoice->currentStatus()->name === 'Partially collected';
+                // return $invoice->statusFlags->sortBy('created_at')->first()->name === 'Partially collected';
+            })->sum('ptd');
+
+            $projectAR[$project->id] = $totalFull + $totalOnHand + $totalPartial;
+
             $totalCash = $project->invoices->flatMap(function ($invoice) {
                 // return $invoice->histories->where('type', 'cash')->pluck('amount');
                 return $invoice->histories->pluck('amount');
@@ -109,7 +126,8 @@ class ArcReportController extends Controller
                     'projectCollected',
                     'projectPercent',
                     'projectBilled',
-                    'projectTcr'
+                    'projectTcr',
+                    'projectAR'
                 )
             );
         }
@@ -124,7 +142,8 @@ class ArcReportController extends Controller
             'projectCollected',
             'projectPercent',
             'projectBilled',
-            'projectTcr'
+            'projectTcr',
+            'projectAR'
         ));
     }
 
