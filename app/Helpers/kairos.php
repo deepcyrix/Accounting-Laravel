@@ -235,13 +235,13 @@ function humanify($date)
 function aesDate($date, $periodType = 'daily')
 {
     switch ($periodType) {
-        case 'monthly':
+        case 'Monthly':
             return date('M Y', strtotime($date));
             break;
-        case 'quarterly':
+        case 'Quarterly':
             return 'Q'.getQuarter($date).' '.date('Y', strtotime($date));
             break;
-        case 'yearly':
+        case 'Annually':
             return date('Y', strtotime($date));
             break;
         default:

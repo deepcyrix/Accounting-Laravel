@@ -62,12 +62,20 @@
         </select>
       </div>
     </div>
-    <div class="col-auto ps-2">
+    {{-- <div class="col-auto ps-2">
       <div class="input-icon range-date">
         <span class="input-icon-addon">
          <i class="ti ti-calendar"></i>
         </span>
         <input type="text" name="period_range" class="form-control" value="{{ request()->period_range }}" />
+      </div>
+    </div> --}}
+    <div class="col-auto ps-2">
+      <div class="input-icon range-date">
+        <span class="input-icon-addon">
+         <i class="ti ti-calendar"></i>
+        </span>
+        <input type="text" name="report_date" class="form-control" value="{{ request()->report_date ?? date('m/d/Y') }}"/>
       </div>
     </div>
     <div class="col-auto ps-2">
@@ -1224,7 +1232,7 @@
                 <div class="d-flex"><a href="#" class="badge badge-link bg-pink-lt text-capitalize fw-normal fs-6 mb-2">{{ daysPastDue($invoice->due_date, request()->reportDate ?? date('Y-m-d')) }} Days Past Due</a></div>
                 @endif
               </td>
-              <td class="text-end">{{ decimy($invoice->total) }}</td>
+              <td class="text-end">{{ decimy($invoice->total - $invoice->ptd) }}</td>
             </tr>
             @empty
             <tr>
@@ -1242,7 +1250,7 @@
             </tr>
             <tr>
               <td colspan="5" class="subheader fs-5 text-end"><span class="pe-4">Total </span></td>
-              <td colspan="2" class="ar-total">{{ decimy($invoicesQuery->sum('total')) }}</td>
+              <td colspan="2" class="ar-total">{{ decimy($invoicesQuery->sum('total') - $invoicesQuery->sum('ptd')) }}</td>
             </tr>
           </tfoot>
         </table>
