@@ -79,19 +79,31 @@
     </ul>
   </div>
   <h3 class="fw-normal mb-2">Detailed Aging Report</h3>
-  <form>
-   {{--  @csrf --}}
+  <form id="detailed-form">
+    @csrf
     <div class="d-flex my-3">
       <div class="col-auto">
         <div id="select-inv" class="input-group mb-2">
           <span class="input-group-text">
             <span class="subheader">Select Invoices to View:</span>
           </span>
-           <select class="form-select" name="select-invoices">
-            <option value="1">All</option>
-            <option value="2">Sales Invoice</option>
-            <option value="3">Service Invoice</option>
-            <option value="4">Progress Billing Invoice</option>
+          <select class="form-select" name="select_invoices" id="select_invoices">
+            <option value=""
+            {{ request()->select_invoices == '' ? 'selected' : '' }}>
+              All
+            </option>
+            <option value="sales"
+            {{ request()->select_invoices == 'sales' ? 'selected' : '' }}>
+              Sales Invoice
+            </option>
+            <option value="service"
+            {{ request()->select_invoices == 'service' ? 'selected' : '' }}>
+              Service Invoice
+            </option>
+            <option value="progress-billing"
+            {{ request()->select_invoices == 'progress-billing' ? 'selected' : '' }}>
+              Progress Billing Invoice
+            </option>
           </select>
         </div>
       </div>
@@ -101,6 +113,12 @@
     @include('reports.aging-report.detailed.table')
   </div>
 </div>
+
+<form id="main-form" method="GET" action="{{ url()->current() }}" style="display: none;">
+  <input type="hidden" name="select_invoices" id="hidden-select-invoices">
+  <input type="hidden" name="reportDate" id="hidden-report-date">
+  <input type="hidden" name="search" id="hidden-search">
+</form>
 @endsection
 
 @section('vendor-scripts')
@@ -118,6 +136,33 @@
     showDropdowns: true,
     locale: { format: 'MMM D, YYYY' }
   });
+</script>
+{{-- <script>
+  $('#select_invoices').on('change', function(){
+    $('#detailed-form').submit();
+  });
+</script> --}}
+<script>
+$(document).ready(function() {
+  $('#search-model').on('submit', function(e){
+    e.preventDefault();
+  });
+  $('#generate-btn').on('click', function(e) {
+    e.preventDefault(); // Prevent the default form submission
+
+    var category = $('#select_invoices').find(':selected').val();
+    var date = $('#report-date').val();
+    var search = $('#indexSearch').val();
+
+    // Populate the hidden form with the gathered values
+    $('#hidden-select-invoices').val(category);
+    $('#hidden-report-date').val(date);
+    $('#hidden-search').val(search);
+
+    // Submit the hidden form
+    $('#main-form').submit();
+  });
+});
 </script>
 <script>
   function exportToExcel() {

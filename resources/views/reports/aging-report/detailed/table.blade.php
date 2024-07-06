@@ -40,7 +40,7 @@
           <td style="max-width: 300px;" class="text-end">{{ numReport($item->total) }}</td>
           <td>{{ date('M d, Y', strtotime($item->due_date)) }}</td>
           <td class="text-end">{{ numReport($amount) }}</td>
-          <td class="text-center">{{ isPastDue($item->due_date, request()->reportDate ?? date('Y-m-d')) ? daysPastDue($item->due_date, request()->reportDate ?? date('Y-m-d')) : 0 }}</td>
+          <td class="text-center">{{ isPastDue($item->due_date, request()->reportDate ?? date('Y-m-d')) ? numReport(daysPastDue($item->due_date, request()->reportDate ?? date('Y-m-d'))) : 0 }}</td>
           <td class="ar-item text-end">{{ $currentDate->lessThanOrEqualTo($dueDate) ? numReport($amount) : '' }}</td>
           <td class="text-end">{{ $before30 ? numReport($amount) : '' }}</td>
           <td class="text-end">{{ $overdue30 ? numReport($amount) : '' }}</td>
