@@ -37,7 +37,7 @@ class OrganizationUserController extends Controller
             ->sortable()
             ->search($search)
             ->orderBy('last_seen', 'desc')
-            ->paginate(10);
+            ->paginate(50);
 
         $availableUsers = User::whereNotIn('id', $userIds)
             ->where('type', '!=', 'deepend')

@@ -80,7 +80,7 @@ class OtherInflowController extends Controller
             ->sortable()
             ->statusSort($status, $listedStatus)
             ->latest()
-            ->paginate(10)
+            ->paginate(50)
             ->withQueryString();
         $request->session()->forget('startdate');
         $request->session()->forget('enddate');
@@ -96,7 +96,7 @@ class OtherInflowController extends Controller
                 ->sortable()
                 ->whereBetween('expected_date', [$startdate, $enddate])
                 ->latest()
-                ->paginate(10)
+                ->paginate(50)
                 ->withQueryString();
         }
 
@@ -585,7 +585,7 @@ class OtherInflowController extends Controller
             ->search($search)
             ->sortable()
             ->latest()
-            ->paginate(10)
+            ->paginate(50)
             ->withQueryString();
 
         if ($request->ajax()) {

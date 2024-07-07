@@ -454,7 +454,7 @@ class BudgetAllocationController extends Controller
             ->sortable()
             ->search($search)
             ->latest()
-            ->paginate(10)
+            ->paginate(50)
             ->withQueryString();
 
         if ($request->ajax()) {

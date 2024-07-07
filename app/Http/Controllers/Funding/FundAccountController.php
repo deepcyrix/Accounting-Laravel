@@ -38,7 +38,7 @@ class FundAccountController extends Controller
             ->sortable()
             ->statusSort($status, $listedStatus)
             ->latest()
-            ->paginate(10)
+            ->paginate(50)
             ->withQueryString();
 
         $baseCurrency = $organization->currency_id ?? 111; //or PHP

@@ -55,7 +55,7 @@ class BankAccountController extends Controller
             ->sortable()
             ->statusSort($status, $listedStatus)
             ->latest()
-            ->paginate(10)
+            ->paginate(50)
             ->withQueryString();
 
         if ($request->ajax()) {
