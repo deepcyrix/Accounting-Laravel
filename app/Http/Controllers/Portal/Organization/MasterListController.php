@@ -59,7 +59,7 @@ class MasterListController extends Controller
         $approvers = Approver::organizationWide()
             ->sortable()
             ->search($search)
-            ->paginate(10);
+            ->paginate(50);
 
         setPermissionsTeamId($organization->id);
         if ($request->ajax()) {
@@ -90,7 +90,7 @@ class MasterListController extends Controller
         $customers = Customer::organizationWide()
             ->sortable()
             ->search($search)
-            ->paginate(10);
+            ->paginate(50);
 
         setPermissionsTeamId($organization->id);
         if ($request->ajax()) {
@@ -123,7 +123,7 @@ class MasterListController extends Controller
         $projects = Project::organizationWide()
             ->sortable()
             ->search($search)
-            ->paginate(10);
+            ->paginate(50);
 
         setPermissionsTeamId($organization->id);
         if ($request->ajax()) {
@@ -155,7 +155,7 @@ class MasterListController extends Controller
             ->sortable()
             ->whereNull('project_id')
             ->search($search)
-            ->paginate(10);
+            ->paginate(50);
 
         setPermissionsTeamId($organization->id);
         if ($request->ajax()) {
@@ -187,7 +187,7 @@ class MasterListController extends Controller
             ->sortable()
             ->whereNull('project_id')
             ->search($search)
-            ->paginate(10);
+            ->paginate(50);
 
         setPermissionsTeamId($organization->id);
         if ($request->ajax()) {
@@ -219,7 +219,7 @@ class MasterListController extends Controller
             ->sortable()
             // ->whereNull('project_id')
             ->search($search)
-            ->paginate(10);
+            ->paginate(50);
 
         setPermissionsTeamId($organization->id);
         if ($request->ajax()) {

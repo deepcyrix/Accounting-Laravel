@@ -26,7 +26,7 @@ class OrganizationRoleController extends Controller
             activeOrganizationWide()
             ->search($search)
             ->latest()
-            ->paginate(10)
+            ->paginate(50)
             ->withQueryString();
 
         if ($request->ajax()) {

@@ -321,7 +321,7 @@ class AcknowledgementReceiptController extends Controller
             ->search($search)
             ->sortable()
             ->latest()
-            ->paginate(10)
+            ->paginate(50)
             ->withQueryString();
 
         if ($request->ajax()) {

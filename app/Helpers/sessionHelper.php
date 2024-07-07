@@ -21,7 +21,7 @@ function setSessionDateRangePaginate(Request $request, $key, $model, $columnName
         $model = $model->whereBetween($columnName, [$startDate, $endDate]);
     }
 
-    return $model->paginate(10)->withQueryString();
+    return $model->paginate(50)->withQueryString();
 }
 
 /**
