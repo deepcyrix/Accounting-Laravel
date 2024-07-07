@@ -274,7 +274,23 @@
                     <div class="mb-2">
                       <div class="mb-1" data-bs-toggle="tooltip" data-bs-placement="top" title="Contract Tax Type">
                         <span class="badge badge-outline text-muted text-capitalize fs-6 me-3">Tax</span>
-                        {!! $project->tax_type ?? '<span class="disabled-tbl-action"><i>Tax Type</i></span>' !!}
+                        {{-- {!! $project->tax_type ?? '<span class="disabled-tbl-action"><i>Tax Type</i></span>' !!} --}}
+                        @switch($project?->tax_type)
+                          @case('vatz')
+                            VAT-Zero Rated
+                            @break
+                          @case('vatx')
+                            VAT-Exempt
+                            @break
+                          @case('vat')
+                            VAT-Sales
+                            @break
+                          @case('non-vat')
+                            Non-VAT
+                            @break
+                          @default
+                          <span class="disabled-tbl-action"><i>Tax Type</i></span>
+                        @endswitch
                       </div>
                     </div>
                   </div>
@@ -297,7 +313,7 @@
                       $denominator = $project->amount ?? 1; // Set a default denominator if $project->amount is not set
 
                       if ($project->invoices->isNotEmpty() && $denominator != 0) {
-                          $percentOfValue = ( $invoicesx->sum('ptd') / $denominator) * 100;
+                          $percentOfValue = ( $invoicesx->sum('total') / $denominator) * 100;
                       }
 
                       $progressClass = 'bg-muted';
@@ -315,13 +331,13 @@
 
                     <div class="row mb-3">
                       <div class="col pt-3">
-                        <div class="fs-5 mb-1">Payment Completion</div>
+                        <div class="fs-5 mb-1">Project Completion</div>
                         <div class="d-flex d-inline align-items-center">
                           <div class="progress progress-xs">
                             <div class="progress-bar {{ $progressClass }}" style="width:{{ format2Dec($percentOfValue) }}%"></div>
                           </div>
                           {{-- <div class="ms-2">30%</div> --}}
-                          <div class="ms-2">{{ $percentOfValue }}%</div>
+                          <div class="ms-2">{{ numReport($percentOfValue) }}%</div>
                         </div>
                       </div>
                       <div class="col-auto text-end pb-0 mb-0 pt-0 pe-2">
