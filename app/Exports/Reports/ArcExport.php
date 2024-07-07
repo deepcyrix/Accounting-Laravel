@@ -61,21 +61,36 @@ class ArcExport implements FromView, ShouldAutoSize, WithColumnFormatting
         $projectPercent = [];
         $projectBilled = [];
         foreach ($projectsx as $project) {
-            $totalCash = $project->invoices->flatMap(function ($invoice) {
-                // return $invoice->histories->where('type', 'cash')->pluck('amount');
-                return $invoice->histories->pluck('amount');
-            })->sum();
+            $totalFull = $project->invoices->filter(function ($invoice){
+                return $invoice->currentStatus()->name === 'Fully collected';
+            })->sum('total');
+            $totalOnHand = $project->invoices->filter(function ($invoice){
+                return $invoice->currentStatus()->name === 'Tax certificate on-hand';
+                // return $invoice->statusFlags->sortBy('created_at')->first()->name === 'Tax certificate on-hand';
+            })->sum('total');
+
+            $totalPartial = $project->invoices->filter(function ($invoice){
+                return $invoice->currentStatus()->name === 'Partially collected';
+                // return $invoice->statusFlags->sortBy('created_at')->first()->name === 'Partially collected';
+            })->sum('ptd');
+
+            $projectAR[$project->id] = $totalFull + $totalOnHand + $totalPartial;
+
+            // $totalCash = $project->invoices->flatMap(function ($invoice) {
+            //     return $invoice->histories->pluck('amount');
+            // })->sum();
+            $totalCash = $totalFull + $totalOnHand + $totalPartial;
             $totalCwt = $project->invoices->filter(function ($invoice) {
                 return $invoice->statusFlags->contains('name', 'Tax certificate on-hand');
             })->sum('ewt');
-            $totalCash -= $totalCwt;
-            $projectCollection[$project->id] = $totalCash;
+            // $totalCash -= $totalCwt;
+            $projectCollection[$project->id] = $totalFull + $totalOnHand + $totalPartial - $totalCwt;
 
             // $totalCwt = $project->invoices->flatMap(function ($invoice) {
             //     return $invoice->histories->where('type', 'others')->pluck('amount');
             // })->sum();
             $projectCwt[$project->id] = $totalCwt;
-            $projectCollected[$project->id] = floatval($totalCash) + floatval($totalCwt);
+            $projectCollected[$project->id] = floatval($totalCash);
 
             $totalTcr = $project->invoices->filter(function ($invoice) {
                 return $invoice->tax_code_id !== null
@@ -86,7 +101,7 @@ class ArcExport implements FromView, ShouldAutoSize, WithColumnFormatting
             $percentOfValue = 0;
             $denominator = $project->amount ?? 1; // Set a default denominator if $project->amount is not set
             if ($project->invoices->isNotEmpty() && $denominator != 0) {
-                $percentOfValue = ($project->invoices->sum('ptd') / $denominator) * 100;
+                $percentOfValue = ($project->invoices->sum('total') / $denominator) * 100;
             }
             $projectPercent[$project->id] = $percentOfValue;
 

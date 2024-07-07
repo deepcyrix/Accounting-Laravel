@@ -66,7 +66,6 @@ class ArcReportController extends Controller
         foreach ($projectsx as $project) {
             $totalFull = $project->invoices->filter(function ($invoice){
                 return $invoice->currentStatus()->name === 'Fully collected';
-                // return $invoice->statusFlags->sortBy('created_at')->first()->name === 'Fully collected';
             })->sum('total');
             $totalOnHand = $project->invoices->filter(function ($invoice){
                 return $invoice->currentStatus()->name === 'Tax certificate on-hand';
@@ -80,21 +79,21 @@ class ArcReportController extends Controller
 
             $projectAR[$project->id] = $totalFull + $totalOnHand + $totalPartial;
 
-            $totalCash = $project->invoices->flatMap(function ($invoice) {
-                // return $invoice->histories->where('type', 'cash')->pluck('amount');
-                return $invoice->histories->pluck('amount');
-            })->sum();
+            // $totalCash = $project->invoices->flatMap(function ($invoice) {
+            //     return $invoice->histories->pluck('amount');
+            // })->sum();
+            $totalCash = $totalFull + $totalOnHand + $totalPartial;
             $totalCwt = $project->invoices->filter(function ($invoice) {
                 return $invoice->statusFlags->contains('name', 'Tax certificate on-hand');
             })->sum('ewt');
-            $totalCash -= $totalCwt;
-            $projectCollection[$project->id] = $totalCash;
+            // $totalCash -= $totalCwt;
+            $projectCollection[$project->id] = $totalFull + $totalOnHand + $totalPartial - $totalCwt;
 
             // $totalCwt = $project->invoices->flatMap(function ($invoice) {
             //     return $invoice->histories->where('type', 'others')->pluck('amount');
             // })->sum();
             $projectCwt[$project->id] = $totalCwt;
-            $projectCollected[$project->id] = floatval($totalCash) + floatval($totalCwt);
+            $projectCollected[$project->id] = floatval($totalCash);
 
             $totalTcr = $project->invoices->filter(function ($invoice) {
                 return $invoice->tax_code_id !== null

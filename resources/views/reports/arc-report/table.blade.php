@@ -110,8 +110,8 @@
           </td>
           <td class="text-end">{{ numReport($projectTcr[$project->id]) }}</td>
           <td class="text-end">
-            {{-- {{ numReport(floatval($project?->invoices?->sum('total')) - (floatval($project?->invoices?->sum('ptd') + $projectCwt[$project->id]))) }} --}}
-            {{ numReport(floatval($project?->invoices?->sum('total')) - floatval($projectAR[$project->id])) }}
+            {{ numReport(floatval($project?->invoices?->sum('total')) - (floatval($project?->invoices?->sum('ptd') + $projectCwt[$project->id]))) }}
+            {{-- {{ numReport(floatval($project?->invoices?->sum('total')) - (floatval($projectAR[$project->id]))) }} --}}
           </td>
           <td class="text-end">
             {{ numReport($project->amount - $project?->invoices?->sum('total')) }}
@@ -146,8 +146,8 @@
         $totalPtd = $projectQuery->flatMap(function ($project) { return $project?->invoices->pluck('ptd'); })->sum();
         $totalUnbilled = floatval($projectQuery->sum('amount')) - floatval($projectQuery->flatMap(function ($project) { return $project->invoices->pluck('total'); })->sum());
 
-        // $totalBilled = floatval($totalSum) - (floatval($totalPtd) + floatval(array_sum($projectCwt)));
-        $totalBilled = floatval($totalSum) - array_sum($projectAR);
+        $totalBilled = floatval($totalSum) - array_sum($projectCollected);
+        // $totalBilled = floatval($totalSum) - array_sum($projectAR);
       @endphp
       <tfoot id="ar-detailed" class="ar-totals-footer text-end">
         <tr>
