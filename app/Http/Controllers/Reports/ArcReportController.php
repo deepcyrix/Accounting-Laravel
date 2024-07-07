@@ -175,6 +175,7 @@ class ArcReportController extends Controller
     function getProjectCollectionData($projectId)
     {
         $projectRaw = DB::table('invoices')
+            ->where('category', 'progress-billing')
             ->leftJoin('collection_history_invoice', 'collection_history_invoice.invoice_id', '=', 'invoices.id')
             ->select('invoices.id', 'invoices.project_id', 'invoices.total', 'invoices.ewt', 'invoices.ptd', 'invoices.balance', DB::raw('SUM(collection_history_invoice.amount) AS sum_collection_history_amount'))
             ->where('invoices.project_id', $projectId)
