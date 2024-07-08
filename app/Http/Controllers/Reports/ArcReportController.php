@@ -88,21 +88,13 @@ class ArcReportController extends Controller
                 return $invoice->statusFlags->contains('name', 'Tax certificate on-hand');
             })->sum('ewt');
             // $totalCash -= $totalCwt;
-            // $projectCollection[$project->id] = $totalFull + $totalOnHand + $totalPartial - $totalCwt;
-
-            // if ($project->code === 'PRJ240623000100') {
-                $projectData = $this->getProjectCollectionData($project->id);
-
-                $projectCollection[$project->id] = $projectData['total_collection_amount'];
-                $projectCwt[$project->id] = $projectData['total_ewt'];
-                $projectCollected[$project->id] = $projectCollection[$project->id] + $projectCwt[$project->id];
-            // }
+            $projectCollection[$project->id] = $totalFull + $totalOnHand + $totalPartial - $totalCwt;
 
             // $totalCwt = $project->invoices->flatMap(function ($invoice) {
             //     return $invoice->histories->where('type', 'others')->pluck('amount');
             // })->sum();
-            // $projectCwt[$project->id] = $totalCwt;
-            // $projectCollected[$project->id] = floatval($totalCash);
+            $projectCwt[$project->id] = $totalCwt;
+            $projectCollected[$project->id] = floatval($totalCash);
 
             $totalTcr = $project->invoices->filter(function ($invoice) {
                 return $invoice->tax_code_id !== null
@@ -170,24 +162,5 @@ class ArcReportController extends Controller
 
         return redirect()->route('portal.arc-reports.index')
             ->withInfo('Your Export has begun and will processed in background.');
-    }
-
-    function getProjectCollectionData($projectId)
-    {
-        $projectRaw = DB::table('invoices')
-            ->where('category', 'progress-billing')
-            ->leftJoin('collection_history_invoice', 'collection_history_invoice.invoice_id', '=', 'invoices.id')
-            ->select('invoices.id', 'invoices.project_id', 'invoices.total', 'invoices.ewt', 'invoices.ptd', 'invoices.balance', DB::raw('SUM(collection_history_invoice.amount) AS sum_collection_history_amount'))
-            ->where('invoices.project_id', $projectId)
-            ->groupBy('invoices.id', 'invoices.project_id', 'invoices.total', 'invoices.ewt', 'invoices.ptd', 'invoices.balance')
-            ->get();
-
-        $totalCollectionAmount = $projectRaw->sum('sum_collection_history_amount');
-        $totalEwt = $projectRaw->sum('ewt');
-
-        return [
-            'total_collection_amount' => $totalCollectionAmount,
-            'total_ewt' => $totalEwt,
-        ];
     }
 }
