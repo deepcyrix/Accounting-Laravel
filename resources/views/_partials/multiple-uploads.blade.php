@@ -54,15 +54,16 @@
               @endif
             @endif
           @endif
-
           <div class="form-label mt-1 mb-0">Supporting Files</div>
           @foreach($model->attachments as $file)
             @if(strpos($file->remarks, 'Tax certificate') !== false)
               @continue
             @endif
             @if($file->type == 'sf')
-              <a href="{{ route(userside(). '.media-files.retrieve', $file->uuid) }}"
-                target="_blank"><i class="ti ti-file-symlink me-1"></i>{{$file->name}}</a>
+              <a href="{{ route(userside(). '.media-files.retrieve', $file->uuid) }}" target="_blank">
+                <i class="ti ti-file-symlink me-1"></i>
+                <span id="file-name-{{ $file->id }}" class="file-name">{{ $file->name }}</span>
+              </a>
               @if($file->remarks == 'wt_doc')
                 <form class="d-none" action="{{ route('portal.media-files.replacewt', $file->uuid) }}" method="POST" enctype="multipart/form-data" id="replacementwt-form">
                   @csrf
@@ -71,12 +72,18 @@
                   <input type="hidden" name="modelClass" value="{{ class_basename($model) }}">
                   <input type="hidden" name="modelCode" value="{{ encrypt($model->code) }}">
                 </form>
-                <a class="me-1 delete-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-replacewt"><i class="ti ti-refresh text-danger" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Reupload"></i></a>
+                <a class="me-1 delete-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-replacewt">
+                  <i class="ti ti-refresh text-danger" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Reupload"></i>
+                </a>
               @else
-                <a class="me-1 delete-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.media-files.destroy', encrypt($file->id)) }}"><i class="ti ti-x text-danger" data-bs-toggle="tooltip" data-bs-placement="right" title="" data-bs-original-title="Delete"></i>
+                <a class="me-1 rename-record" href="javascript:void(0);" data-file-id="{{ $file->id }}" data-url="{{ route('portal.media-files.rename', encrypt($file->id)) }}">
+                  <i class="ti ti-edit text-danger" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Rename"></i>
+                </a>
+                <a class="me-1 delete-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.media-files.destroy', encrypt($file->id)) }}">
+                  <i class="ti ti-x text-danger" data-bs-toggle="tooltip" data-bs-placement="right" title="" data-bs-original-title="Delete"></i>
                 </a>
               @endif
-                <br>
+              <br>
             @endif
           @endforeach
         </span>
@@ -88,6 +95,7 @@
 
 @push('scripts')
   @include('_partials.modals.delete-js')
+  x`
   <script>
     $(document).ready(function() {
         $('#replace-btn').on('click', function () {
@@ -121,4 +129,33 @@
         });
     });
   </script>
+  <script>
+    $(document).ready(function() {
+      $('.rename-record').click(function() {
+        var fileId = $(this).data('file-id');
+        var newFileName = prompt('Enter new file name:', $('#file-name-' + fileId).text());
+
+        if (newFileName && newFileName.trim() !== '') {
+          $('#file-name-' + fileId).text(newFileName.trim());
+          // Additional code to send AJAX request to update the file name on the server
+          // You can use $.ajax or axios to send a request to update the file name
+          // Example AJAX request (using jQuery):
+          /*
+          $.ajax({
+            url: '{{ route("portal.media-files.rename", encrypt($file->id)) }}',
+            method: 'POST',
+            data: { newName: newFileName.trim() },
+            success: function(response) {
+              // Handle success
+            },
+            error: function(xhr, status, error) {
+              // Handle error
+            }
+          });
+          */
+        }
+      });
+    });
+  </script>
+
 @endpush

@@ -162,11 +162,14 @@ class MediaController extends Controller
             'rename' => 'required|string',
         ]);
         $media = MediaFile::where('uuid', $uuid)->first();
+        if (!$media) {
+            return redirect()->back()->withErrors('Media file not found.');
+        }
+
         $media->name = $request->rename;
         $media->save();
 
-        return redirect()->back()
-            ->withSuccess('Media File has been renamed.');
+        return redirect()->back()->withSuccess('Media File has been renamed.');
     }
 
     public function replacepd(Request $request, $uuid)
