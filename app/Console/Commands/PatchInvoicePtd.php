@@ -26,8 +26,7 @@ class PatchInvoicePtd extends Command
      */
     public function handle()
     {
-        $invoices = Invoice::categoryWide('progress-billing')
-            ->get();
+        $invoices = Invoice::all();
         foreach($invoices as $invoice){
             $collectionAmt = $invoice->histories?->sum('amount');
             if($invoice->tax_code_id){
