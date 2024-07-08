@@ -200,7 +200,7 @@
                   <a class="show-record" href="{{ route($invlink,encrypt($invoice->code)) }}">{{ $invoice->code }}</a>
                 </td>
                 <td>{{ $invoice->invoiceItems()->first()?->description }}</td>
-                <td>{{ ucfirst($invoice->category) }}</td>
+                <td>{{ kebabToWords($invoice->category) }}</td>
                 <td>{{ date('M d, Y', strtotime($coll->date)) }}</td>
                 <td class="text-end">{{ numReport($coll->amount) }}</td>
               </tr>
