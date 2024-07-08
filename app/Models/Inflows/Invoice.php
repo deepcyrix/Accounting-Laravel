@@ -36,7 +36,7 @@ class Invoice extends Model
 
     protected $searchableFields = [
         'code', 'total', 'created_at', 'inv_date', 'due_date', 'project.name', 'customer.first_name',
-        'customer.middle_name', 'customer.last_name', 'collection_status', 'statusFlags.name',
+        'customer.middle_name', 'customer.last_name', 'customer.company_name', 'collection_status', 'statusFlags.name',
     ];
 
     protected $sortable = [

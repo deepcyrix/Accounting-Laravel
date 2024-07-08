@@ -60,7 +60,23 @@ class Project extends Model
         'sig_contractors',
     ];
 
-    protected $searchableFields = ['*'];
+    protected $searchableFields = [
+        'code',
+        'name',
+        'remarks',
+        'amount',
+        'tax_type',
+        'customer.first_name',
+        'customer.middle_name',
+        'customer.last_name',
+        'customer.company_name',
+        'vendor.first_name',
+        'vendor.middle_name',
+        'vendor.last_name',
+        'vendor.company_name',
+        'statusFlags.name',
+        'terms.term'
+    ];
     // protected $appends = ['formattedStart', 'formattedDue', 'vaultId', 'vaultCode'];
 
     // public function getVaultIdAttribute()
