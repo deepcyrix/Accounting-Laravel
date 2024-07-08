@@ -242,8 +242,8 @@ To manage projects in Maxima, follow these steps:
 
     -   Click on the "+ New" button.
     -   Fill up the following fields for a Project:
-        -   **Select Type (Customer/Vendor)**: Choose the appropriate option. If this project is associated with a vendor for supply purposes, select "For Vendor". If it is related to a client project, choose "For Customer".
-        -   **For Vendor / For Customer**: Click on the dropdown menu and pick the vendor or customer the project is for. This links the project directly to the involved party.
+        -   **Select Type (Customer/Vendor)**: Choose the appropriate option. If this project is associated with a disbursement for expense purposes, select "For Disbursement". If it is related to a client project, choose "For Customer".
+        -   **For Disbursement / For Customer**: Click on the dropdown menu and pick the vendor or customer the project is for. This links the project directly to the involved party.
         - **Project Name**: Type in the name of the project. This should be a clear and concise title that reflects the purpose of the project, like "Steel Supply Replenishment".
         -   **Remarks** (Optional): This field is optional. Here you can add any additional notes or important details about the project. For instance, you could mention the urgency, specific delivery timelines, or key project objectives.
     -   Click "Create Project" to save the entry.

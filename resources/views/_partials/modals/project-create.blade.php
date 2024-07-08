@@ -21,7 +21,7 @@
               <label for="type" class="form-label required">Select Type</label>
               <select name="type" class="form-select" id="fortype" required>
                 <option value="" selected disabled>Select ..</option>
-                <option value="vendor">For Vendor</option>
+                <option value="vendor">For Disbursement</option>
                 <option value="customer">For Customer</option>
               </select>
               @include('_partials.validation', [
@@ -29,7 +29,7 @@
               ])
             </div>
             <div class="col-12 mb-3" id="for-vendor" style="display: none;">
-              <label for="vendor_id" class="form-label required">For Vendor</label>
+              <label for="vendor_id" class="form-label required">For Disbursement</label>
               <select name="vendor_id" class="form-select pcustomerselect" id="vendorModal" required>
                 <option value="" selected disabled></option>
                 {{-- @foreach(auser()->organization?->vendors as $vendor)
