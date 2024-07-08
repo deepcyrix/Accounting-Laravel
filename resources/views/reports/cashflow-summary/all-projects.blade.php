@@ -57,7 +57,11 @@
       <tbody class="text-end">
         @foreach($projects as $project)
         <tr>
-          <th class="text-primary text-start fw-normal">{{ $project->name }}</th>
+          <th class="text-primary text-start fw-normal">
+            <a href="{{ route('portal.projects.show', encrypt($project->code)) }}" target="_blank">
+              {{ $project->name }}
+            </a>
+          </th>
           <td data-value="{{ $ch[$project->id] }}">
             {{ numReport($ch[$project->id]) }}
             <div class="text-primary fs-6">
