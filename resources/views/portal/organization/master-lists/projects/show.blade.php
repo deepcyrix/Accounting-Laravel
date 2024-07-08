@@ -702,7 +702,7 @@
                             <div class="truncate">
                               {{$term['term']->term}} : {{$term['term']->percentage}}%
                             </div>
-                            <span class="text-primary truncate-toggle">read more</span>
+                            {{-- <span class="text-primary truncate-toggle">read more</span> --}}
                           </td>
                           <td class="text-end">{{ format2Dec($term['term']->amount) }}</td>
                           <td><a href="{{ route(userside().'.progress-billing-invoices.show',encrypt($term['invoice']?->code)) }}" target="_blank">{{ $term['invoice']?->code }}</a></td>
@@ -803,7 +803,7 @@
                             <div class="truncate">
                               {{$term['term']->term}} : {{$term['term']->percentage}}%
                             </div>
-                            <span class="text-primary truncate-toggle">read more</span>
+                            {{-- <span class="text-primary truncate-toggle">read more</span> --}}
                         </td>
                         <td class="text-muted text-end">{{ format2dec($term['term']->amount) }} </td>
                         <td><a href="{{ route(userside().'.progress-billing-invoices.show',encrypt($term['invoice']?->code)) }}" target="_blank">{{ $term['invoice']?->code }}</a></td>
