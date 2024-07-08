@@ -107,22 +107,31 @@ class BaseInvoiceController extends Controller
                 'statusFlags',
                 'creator',
             ])
-            ->whereCategory($this->getCategory())
+            ->categoryWide($this->getCategory())
             ->statusSort($status, $listedStatus)
             ->search($search)
             ->sortable()
             ->latest();
 
+        // $current_page_total = $invoices->sum('total');
+        // $current_page_balance = $invoices->sum('balance');
+        // $overall_total = Invoice::organizationWide()
+        //     ->categoryWide($this->getCategory())->sum('total');
+        // $overall_balance = Invoice::organizationWide()
+        //     ->categoryWide($this->getCategory())->sum('balance');
+
         $invoices = setSessionDateRangePaginate($request, 'invoices', $invoices, 'inv_date');
         $request->session()->put('category', $this->getCategory());
 
         if ($request->ajax()) {
-            return view($this->getReturnPath('table', 1), compact('invoices'));
+            return view($this->getReturnPath('table', 1), compact(
+                'invoices', 'current_page_total', 'current_page_balance', 'overall_total', 'overall_balance'
+            ));
         }
 
         return view(
             $this->getReturnPath('index', 1),
-            compact('breadcrumbs', 'organization', 'invoices', 'listedStatus')
+            compact('breadcrumbs', 'organization', 'invoices', 'current_page_total', 'current_page_balance', 'overall_total', 'overall_balance', 'listedStatus')
         );
     }
 

@@ -21,8 +21,7 @@
       <tbody id="entitybody">
         @forelse ($invoices as $item)
         <tr data-cy="sales-invoice-entries">
-          <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $item->id }}">
-          </td>
+          <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $item->id }}"></td>
           <td class="text-primary">
             @if($item->deleted_at)
             {{ $item->code }}
@@ -51,40 +50,23 @@
                 <span class="badge badge-outline text-info text-capitalize fw-normal fs-6">None</span>
             @endswitch
           </td>
-          <td>
-            {{ ucwords($item->customer?->entry) ?? '-' }}
-          </td>
-          <td style="max-width: 50px;" class="text-end">
-            {{ $item->moneyable?->iso_code ?? 'PHP' }}
-          </td>
-          <td style="max-width: 300px;" class="text-end">
-            {{ accting_format($item->total) }}
-          </td>
-          <td style="max-width: 300px;" class="text-end">
-            {{ accting_format($item->balance) }}
-          </td>
-          <td class="text-center">
-            {{ ucfirst($item->collection_status) }}
-          </td>
-          <td class="text-center">
-            {{ date('M d, Y', strtotime($item->inv_date)) }}
-          </td>
-          <td class="text-center">
-            {{ date('M d, Y', strtotime($item->due_date)) }}
-          </td>
+          <td>{{ ucwords($item->customer?->entry) ?? '-' }}</td>
+          <td style="max-width: 50px;" class="text-end">{{ $item->moneyable?->iso_code ?? 'PHP' }}</td>
+          <td style="max-width: 300px;" class="text-end">{{ accting_format($item->total) }}</td>
+          <td style="max-width: 300px;" class="text-end">{{ accting_format($item->balance) }}</td>
+          <td class="text-center">{{ ucfirst($item->collection_status) }}</td>
+          <td class="text-center">{{ date('M d, Y', strtotime($item->inv_date)) }}</td>
+          <td class="text-center">{{ date('M d, Y', strtotime($item->due_date)) }}</td>
           <td>{{ date('M j, Y h:i A', strtotime($item->created_at)) }}</td>
           <td>{{ $item->creator?->full_name }}</td>
           <td class="text-end">
             @if(!$item->deleted_at)
-            <!-- Start of Index Actions -->
             <span class="text-nowrap">
               @if($item->currentStatus()->name == 'Draft')
                 @can('update sales-invoices')
                 <a class="me-1 update-record text-decoration-none cursor-pointer" data-id="{{ $item->id }}"
                   data-cy="sales-invoice-update-btn"
-                  href="
-                  {{ route('portal.sales-invoices.edit',encrypt($item->code)) }}
-                  "
+                  href="{{ route('portal.sales-invoices.edit',encrypt($item->code)) }}"
                   role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
                 </a>
                 @endcan
@@ -126,9 +108,7 @@
               <i class="ti ti-dots-vertical"></i>
             </a>
             @endcannot
-            <!-- End of Index Actions -->
             @else
-              <!--Start of Archive Actions -->
               <span class="text-nowrap">
                 @can('permanent-delete sales-invoices')
                 <a class="me-1 delete-record text-hover text-decoration-none cursor-pointer"
@@ -159,7 +139,6 @@
                 </a>
                 @endcannot
               </span>
-              <!--End of Archive Actions -->
             @endif
           </td>
         </tr>
@@ -171,9 +150,25 @@
         </tr>
         @endforelse
       </tbody>
+      {{-- @if($invoices->count() > 0)
+      <tfoot>
+        <tr>
+          <th colspan="5" class="text-end">Current Page Totals:</th>
+          <th class="text-end">{{ accting_format($current_page_total) }}</th>
+          <th class="text-end">{{ accting_format($current_page_balance) }}</th>
+          <th colspan="6"></th>
+        </tr>
+        <tr>
+          <th colspan="5" class="text-end">Overall Totals:</th>
+          <th class="text-end">{{ accting_format($overall_total) }}</th>
+          <th class="text-end">{{ accting_format($overall_balance) }}</th>
+          <th colspan="6"></th>
+        </tr>
+      </tfoot>
+      @endif --}}
     </table>
-    </div>
-    <div class="px-3">
-      {!! $invoices->render() !!}
-    </div>
+  </div>
+  <div class="px-3">
+    {!! $invoices->render() !!}
+  </div>
 </div>
