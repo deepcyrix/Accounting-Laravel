@@ -454,22 +454,22 @@ class BaseInvoiceController extends Controller
         $request->validate([
             'entity_upload_file' => 'required|file|max:5120|mimes:pdf,jpg,jpeg,png',
         ]);
-        $this->uploadForm($cipher, 0, 'EWT 2307 Tax certificate file');
+        $this->uploadForm($cipher, 0, 'CWT 2307 Tax certificate file');
 
         $invoice = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
         if ($invoice) {
             $status = new StatusFlag([
                 'name' => 'Tax certificate on-hand',
-                'remarks' => 'EWT 2307 Tax certificate file has been uploaded to invoice',
+                'remarks' => 'CWT 2307 Tax certificate file has been uploaded to invoice',
             ]);
             $invoice->statusFlags()->save($status);
             Notification::send($invoice->creator, new StatusChangedNotification($invoice));
-            tracelog($invoice, 'uploaded EWT 2307 Tax certificate file');
+            tracelog($invoice, 'uploaded CWT 2307 Tax certificate file');
         }
 
         return redirect()
             ->route($this->getReturnPath('show'), $cipher)
-            ->withSuccess('EWT 2307 Tax certificate file has been uploaded.');
+            ->withSuccess('CWT 2307 Tax certificate file has been uploaded.');
     }
 
     public function archives(Request $request)
