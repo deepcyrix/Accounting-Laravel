@@ -28,10 +28,16 @@ class PatchInvoiceBalance extends Command
     {
         $invoices = Invoice::all();
         foreach($invoices as $invoice){
-            $invoice->balance = $invoice->total - $invoice->ptd;
-            $invoice->save();
-            $this->info("Invoice $invoice->code ptd updated!");
+            if($invoice->collection_status == 'paid'){
+                $invoice->balance = 0;
+                $invoice->save();
+                $this->info("Invoice $invoice->code balance updated!");
+            } else {
+                $invoice->balance = $invoice->total - $invoice->ptd;
+                $invoice->save();
+                $this->info("Invoice $invoice->code balance updated!");
+            }
         }
-        $this->info('Invoice Items patch completed!');
+        $this->info('Invoice balances patch completed!');
     }
 }
