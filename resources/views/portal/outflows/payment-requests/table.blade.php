@@ -81,7 +81,7 @@
                 <span class="badge badge-outline text-success text-capitalize fw-normal fs-6">Doc Reviewed</span>
                 @break
               @case('EWT File Uploaded')
-                <span class="badge badge-outline text-teal text-capitalize fw-normal fs-6">With EWT File</span>
+                <span class="badge badge-outline text-teal text-capitalize fw-normal fs-6">With CWT File</span>
                 @break
               @default
                 <span class="badge badge-outline text-info text-capitalize fw-normal fs-6">None</span>

@@ -1,7 +1,7 @@
 @include('_partials.modals.delete', ['entity' => 'Media File'])
 @include('_partials.modals.replace', ['entity' => 'Media File'])
 @include('_partials.modals.replacewt', ['entity' => 'Bank Transfer File'])
-@include('_partials.modals.replaceewt', ['entity' => 'EWT File'])
+@include('_partials.modals.replaceewt', ['entity' => 'CWT File'])
 <div class="card border-0 mb-3">
   <div class="card-body row m-1">
     <div class="col-12">
@@ -47,8 +47,8 @@
                 <input type="hidden" name="modelClass" value="{{ class_basename($model) }}">
                 <input type="hidden" name="modelCode" value="{{ encrypt($model->code) }}">
               </form>
-              <div class="form-label mt-1 mb-0">EWT File</div>
-                <a href="{{ route(userside(). '.media-files.retrieve', $model->ewt_uuid) }}" target="_blank"><i class="ti ti-file-symlink me-1"></i>View uploaded EWT File</a>
+              <div class="form-label mt-1 mb-0">CWT File</div>
+                <a href="{{ route(userside(). '.media-files.retrieve', $model->ewt_uuid) }}" target="_blank"><i class="ti ti-file-symlink me-1"></i>View uploaded CWT File</a>
                 <a class="me-1 delete-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-replaceewt"><i class="ti ti-refresh text-danger" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Reupload"></i>
                 </a>
               @endif

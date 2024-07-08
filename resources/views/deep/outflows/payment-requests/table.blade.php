@@ -47,7 +47,7 @@
                 <span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Document Reviewed</span>
                 @break
               @case('EWT File Uploaded')
-                <span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">EWT File Uploaded</span>
+                <span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">CWT File Uploaded</span>
                 @break
               @default
                 <span class="mt-2 badge badge-outline text-info text-capitalize fw-normal fs-6 mb-2">None</span>
