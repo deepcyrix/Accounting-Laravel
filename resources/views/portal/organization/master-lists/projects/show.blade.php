@@ -699,7 +699,7 @@
                         <tr>
                           <td></td>
                           <td class="text-end">
-                            <div class="truncate">
+                            <div>
                               {{$term['term']->term}} : {{$term['term']->percentage}}%
                             </div>
                             {{-- <span class="text-primary truncate-toggle">read more</span> --}}
@@ -800,7 +800,7 @@
                       <tr>
                         <td></td>
                         <td class="text-end">
-                            <div class="truncate">
+                            <div>
                               {{$term['term']->term}} : {{$term['term']->percentage}}%
                             </div>
                             {{-- <span class="text-primary truncate-toggle">read more</span> --}}
