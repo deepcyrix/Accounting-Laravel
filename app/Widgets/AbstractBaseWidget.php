@@ -60,7 +60,7 @@ abstract class AbstractBaseWidget extends ArrilotAbstractWidget
     protected function formatNumber($value)
     {
         $currencySymbol = $this->getCurrencySymbol();
-        $formattedValue = numReport($value);
+        $formattedValue = numWidget($value);
 
         return "{$currencySymbol} {$formattedValue}";
     }
