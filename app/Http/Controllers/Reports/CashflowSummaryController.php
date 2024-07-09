@@ -11,6 +11,7 @@ use App\Models\Outflows\PaymentRequest;
 use App\Models\Project;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use DB;
 
 class CashflowSummaryController extends Controller
 {
@@ -185,12 +186,13 @@ class CashflowSummaryController extends Controller
                     });
                 });
                 $invoices = $invoices->merge($invoicesForRange);
-                $ch[$rng['end_date']] = $invoicesForRange->sum(function ($invoice) {
-                    return $invoice->histories->sum('pivot.amount');
-                });
+                $ch[$rng['end_date']] = $invoices->flatMap(function ($invoice) {
+                    return $invoice->histories->pluck('amount');
+                })->sum();
 
                 $otherInflowsForRange = $otherInflows->filter(function ($inflow) use ($rng) {
-                    return Carbon::parse($inflow->received_date)->between($rng['start_date'], $rng['end_date']);
+                    return Carbon::parse($inflow->received_date)
+                        ->between($rng['start_date'], $rng['end_date']);
                 });
                 $otherInflows = $otherInflows->merge($otherInflowsForRange);
                 $ot[$rng['end_date']] = $otherInflows->sum('total_expected_amt');
@@ -205,7 +207,6 @@ class CashflowSummaryController extends Controller
                         }
                     }
                 }
-                // $vatReservesForRange = $bankTransactions->between($rng['start_date'], $rng['end_date'])->sum('vat_output');
                 $vatReservesForRange = $bankTransactions->filter(function ($transactions) use ($rng) {
                     return $transactions->contains(function ($transaction) use ($rng) {
                         return $transaction->date->between($rng['start_date'], $rng['end_date']);
@@ -318,11 +319,6 @@ class CashflowSummaryController extends Controller
         $totalCh = [];
 
         foreach ($projects as $project) {
-            // $totalCash = $project->invoices->flatMap(function ($invoice) {
-            //     return $invoice->histories->pluck('amount');
-            // })->sum();
-
-            // $projectInvoices = $invoices->where('project_id', $project->id);
             $projectOtherInflows = $otherInflows->where('project_id', $project->id);
             $projectPaymentRequests = $preloadPaymentRequests->where('project_id', $project->id);
 
@@ -336,9 +332,6 @@ class CashflowSummaryController extends Controller
                 }
             }
 
-            // $ch[$project->id] = $projectInvoices->sum(function ($invoice) {
-            //     return $invoice->histories->sum('pivot.amount');
-            // });
             $ch[$project->id] = $project->invoices->flatMap(function ($invoice) {
                 return $invoice->histories->pluck('amount');
             })->sum();
