@@ -52,7 +52,7 @@
           <th class="dtheader cursor-pointer">Actual Other Inflows <i class="ti ti-arrows-sort"></i> <br><span class="text-muted fw-normal fw-4 text-lowercase">b</span></th>
           <th class="dtheader cursor-pointer">Actual Cash Inflows <i class="ti ti-arrows-sort"></i> <br><span class="text-muted fw-normal fw-4 text-lowercase">c = a + b </span></th>
           <th class="dtheader cursor-pointer">Actual Disbursements <i class="ti ti-arrows-sort"></i> <br><span class="text-muted fw-normal fw-4 text-lowercase">d</span></th>
-          <th id="grand-totalx" class="dtheader cursor-pointer">Net Cash Flow <i class="ti ti-arrows-sort"></i><span class="ms-1 text-green">+</span>/<span class="text-pink">(-)</span><!--br><span class="text-green">Positive</span>/<span class="text-pink">(Negative)</span--><br><span class="text-muted fw-normal fw-4 text-lowercase">Net Cash Flow = c - d </span></th>
+          <th id="grand-totalx" class="dtheader sorter-1 cursor-pointer">Net Cash Flow <i class="ti ti-arrows-sort"></i><span class="ms-1 text-green">+</span>/<span class="text-pink">(-)</span><br><span class="text-muted fw-normal fw-4 text-lowercase">Net Cash Flow = c - d </span></th>
       </thead>
       <tbody class="text-end">
         @foreach($projects as $project)
@@ -158,6 +158,11 @@
 
 @push('scripts')
 <script src="{{ asset('doi/js/scripts/interface/plugins/sortable.min.js') }}"></script>
+<script defer>
+  $(document).ready(function() {
+    $('.sorter-1').trigger('click');
+  });
+</script>
 <script>
   $(document).ready(function(){
     $('#grand-total').click();

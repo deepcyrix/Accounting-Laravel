@@ -31,32 +31,6 @@
         <input type="text" name="period_range" class="form-control" value="{{ request()->period_range }}" />
       </div>
     </div>
-    <div class="col-auto ms-2">
-      <div id="sel-view-allpx" class="input-group mb-2">
-        <span class="input-group-text">
-          <span class="subheader">Forecast Range:</span>
-        </span>
-        {{-- <div id="reportrange" class="form-control pull-right" >
-          <i class="fa fa-calendar"></i>&nbsp;
-          <span></span> <i class="fa fa-caret-down"></i>
-        </div> --}}
-        <div id="reportrange" class="input-icon range-date">
-          <span class="input-icon-addon">
-           <i class="ti ti-calendar"></i>
-          </span>
-          <input type="text" name="forecast_range" class="form-control" value="{{ request()->forecast_range }}" />
-        </div>
-        {{-- <select class="sel-view tblr-input-round w-sel-view-allp" name="forecast_period">
-          <option value="1w" @selected(request()->forecast_period == '1w')>1 Week</option>
-          <option value="2w" @selected(request()->forecast_period == '2w')>2 Weeks</option>
-          <option value="3w" @selected(request()->forecast_period == '3w')>3 Weeks</option>
-          <option value="1m" @selected(request()->forecast_period == '1m')>1 Month</option>
-          <option value="2m" @selected(request()->forecast_period == '2m')>2 Months</option>
-          <option value="3m" @selected(request()->forecast_period == '3m')>3 Months</option>
-          <option value="6m" @selected(request()->forecast_period == '6m')>6 Months</option>
-        </select> --}}
-      </div>
-    </div>
     <div class="col-auto ps-2">
       <button type="submit" id="generate-btn" class="btn btn-outline-info mb-2">
         <i class="ti ti-report icon"></i> Generate
@@ -79,32 +53,35 @@
           <th id="grand-total" class="dtheader cursor-pointer">Net Cash Flow <i class="ti ti-arrows-sort"></i><span class="ms-1 text-green">+</span>/<span class="text-pink">(-)</span><br><span class="text-muted fw-normal fw-4 text-lowercase">Net Cash Flow (e) = c - d </span></th>
           <th class="dtheader">Expected Inflows <br><span class="text-muted fw-normal fw-4 text-lowercase">f</span></th>
           <th class="dtheader">Expected Outflows <br><span class="text-muted fw-normal fw-4 text-lowercase">g</span></th>
-          <th id="grand-total" class="dtheader cursor-pointer" data-sorted-direction="descending">Cash Flow Forecast <i class="ti ti-arrows-sort"></i><span class="ms-1 text-green">+</span>/<span class="text-pink">(-)</span><!--br><span class="text-green">Positive</span>/<span class="text-pink">(Negative)</span--><br><span class="text-muted fw-normal fw-4 text-lowercase">Cash Flow Forecast (h) = (e + f) - g </span></th>
-          {{-- <th id="grand-total" class="dtheader">Cash Flow Forecast<br><span class="text-green">Positive</span>/<span class="text-pink">(Negative)</span> </th> --}}
+          <th id="grand-total" class="dtheader sorter-1" data-sort-desc>Cash Flow Forecast <i class="ti ti-arrows-sort"></i><span class="ms-1 text-green">+</span>/<span class="text-pink">(-)</span><br><span class="text-muted fw-normal fw-4 text-lowercase">Cash Flow Forecast (h) = (e + f) - g </span></th>
       </thead>
       <tbody class="text-end">
         @foreach($projects as $project)
         <tr>
-          <th class="text-primary text-start fw-normal">{{ $project->name }}</th>
-          <td data-value="{{ $ch[$project->id] }}">
+          <th class="text-primary text-start fw-normal">
+            <a class="show-record" href="{{ route('portal.projects.show', encrypt($project?->code)) }}" target="_blank">
+              {{ $project?->code }}
+            </a>
+          </th>
+          <td>
             {{ numReport($ch[$project->id]) }}
             <div class="text-primary fs-6">
               {{ $sumColl > 0? decimalToPercent($ch[$project->id] / $sumColl) : decimalToPercent(0) }}
             </div>
           </td>
-          <td data-value="{{ $ot[$project->id] }}">
+          <td>
             {{ numReport($ot[$project->id]) }}
             <div class="text-primary fs-6">
               {{ $sumOth > 0 ? decimalToPercent($ot[$project->id] / $sumOth) : decimalToPercent(0) }}
             </div>
           </td>
-          <td data-value="{{ $totalCash[$project->id] }}">
+          <td>
             {{ numReport($totalCash[$project->id]) }}
             <div class="text-primary fs-6">
               {{ $sumCash > 0 ? decimalToPercent($totalCash[$project->id] / $sumCash) : decimalToPercent(0) }}
             </div>
           </td>
-          <td data-value="{{ $disbursements[$project->id] }}">
+          <td>
             @if($disbursements[$project->id] > 0)
               ({{ numReport($disbursements[$project->id]) }})
             @else
@@ -114,7 +91,7 @@
               {{ $sumDisb > 0 ? decimalToPercent($disbursements[$project->id] / $sumDisb) : decimalToPercent(0) }}
             </div>
           </td>
-          <td id="grand-total" class="text-end" data-value="{{ $net[$project->id] }}">
+          <td id="grand-total" data-value="{{ $net[$project->id] }}">
             <div class="ar-total-amt text-{{ repColor($net[$project->id]) }}">
               @if($net[$project->id] > 0)
                 {{ numReport($net[$project->id]) }}
@@ -164,159 +141,6 @@
           </td>
         </tr>
         @endforeach
-        {{-- <tr>
-          <th class="text-primary text-start fw-normal">Cavite-Makati Skyway</th>
-          <td>3,000,000<div class="text-primary fs-6">0.00%</div></td>
-          <td>2,000,000<div class="text-primary fs-6">0.00%</div></td>
-          <td>5,000,000<div class="text-primary fs-6">0.00%</div></td>
-          <td>(1,000,000)<div class="text-primary fs-6">0.00%</div></td>
-          <td id="grand-total" class="text-end">
-            <div class="ar-total-amt text-green">4,000,000</div>
-            <div class="text-primary fs-6 fw-bold">0.40%</div>
-          </td>
-          <td>13,000,000<div class="text-primary fs-6">0.00%</div></td>
-          <td>(7,000,000)<div class="text-primary fs-6">0.00%</div></td>
-          <td id="grand-total" class="text-end">
-            <div class="ar-total-amt text-green">8,000,000</div>
-            <div class="text-primary fs-6 fw-bold">0.60%</div>
-          </td>
-        </tr>
-        <tr>
-          <th class="text-primary text-start fw-normal">Cedar Ridge Estates</th>
-          <td>3,000,000<div class="text-primary fs-6">0.00%</div></td>
-          <td>2,000,000<div class="text-primary fs-6">0.00%</div></td>
-          <td>5,000,000<div class="text-primary fs-6">0.00%</div></td>
-          <td>(3,000,000)<div class="text-primary fs-6">0.00%</div></td>
-          <td id="grand-total" class="text-end">
-            <div class="ar-total-amt text-green">2,000,000</div>
-            <div class="text-primary fs-6 fw-bold">0.20%</div>
-          </td>
-          <td>13,000,000<div class="text-primary fs-6">0.00%</div></td>
-          <td>(7,000,000)<div class="text-primary fs-6">0.00%</div></td>
-          <td id="grand-total" class="text-end">
-            <div class="ar-total-amt text-green">8,000,000</div>
-            <div class="text-primary fs-6 fw-bold">0.60%</div>
-          </td>
-        </tr>
-        <tr>
-          <th class="text-primary text-start fw-normal">Equipment Deployment Program</th>
-          <td>3,000,000<div class="text-primary fs-6">0.00%</div></td>
-          <td>2,000,000<div class="text-primary fs-6">0.00%</div></td>
-          <td>5,000,000<div class="text-primary fs-6">0.00%</div></td>
-          <td>(5,000,000)<div class="text-primary fs-6">0.00%</div></td>
-          <td id="grand-total" class="text-end">
-            <div class="ar-total-amt text-yellow">0</div>
-            <div class="text-primary fs-6 fw-bold">0.00%</div>
-          </td>
-          <td>13,000,000<div class="text-primary fs-6">0.00%</div></td>
-          <td>(7,000,000)<div class="text-primary fs-6">0.00%</div></td>
-          <td id="grand-total" class="text-end">
-            <div class="ar-total-amt text-pink">(7,000,000)</div>
-            <div class="text-primary fs-6 fw-bold">0.60%</div>
-          </td>
-        </tr>
-        <tr>
-          <th class="text-primary text-start fw-normal">Harmony Hills</th>
-          <td>3,000,000<div class="text-primary fs-6">0.00%</div></td>
-          <td>2,000,000<div class="text-primary fs-6">0.00%</div></td>
-          <td>5,000,000<div class="text-primary fs-6">0.00%</div></td>
-          <td>(4,000,000)<div class="text-primary fs-6">0.00%</div></td>
-          <td id="grand-total" class="text-end">
-            <div class="ar-total-amt text-green">1,000,000</div>
-            <div class="text-primary fs-6 fw-bold">0.10%</div>
-          </td>
-          <td>13,000,000<div class="text-primary fs-6">0.00%</div></td>
-          <td>(7,000,000)<div class="text-primary fs-6">0.00%</div></td>
-          <td id="grand-total" class="text-end">
-            <div class="ar-total-amt text-pink">(7,000,000)</div>
-            <div class="text-primary fs-6 fw-bold">0.60%</div>
-          </td>
-        </tr>
-        <tr>
-          <th class="text-primary text-start fw-normal">Pinecrest Meadows</th>
-          <td>3,000,000<div class="text-primary fs-6">0.00%</div></td>
-          <td>2,000,000<div class="text-primary fs-6">0.00%</div></td>
-          <td>5,000,000<div class="text-primary fs-6">0.00%</div></td>
-          <td>(4,000,000)<div class="text-primary fs-6">0.00%</div></td>
-          <td id="grand-total" class="text-end">
-            <div class="ar-total-amt text-green">1,000,000</div>
-            <div class="text-primary fs-6 fw-bold">0.10%</div>
-          </td>
-          <td>13,000,000<div class="text-primary fs-6">0.00%</div></td>
-          <td>(7,000,000)<div class="text-primary fs-6">0.00%</div></td>
-          <td id="grand-total" class="text-end">
-            <div class="ar-total-amt text-green">2,000,000</div>
-            <div class="text-primary fs-6 fw-bold">0.10%</div>
-          </td>
-        </tr>
-        <tr>
-          <th class="text-primary text-start fw-normal">Resource Management and Distribution</th>
-          <td>3,000,000<div class="text-primary fs-6">0.00%</div></td>
-          <td>2,000,000<div class="text-primary fs-6">0.00%</div></td>
-          <td>5,000,000<div class="text-primary fs-6">0.00%</div></td>
-          <td>(7,000,000)<div class="text-primary fs-6">0.00%</div></td>
-          <td id="grand-total" class="text-end">
-            <div class="ar-total-amt text-pink">(2,000,000)</div>
-            <div class="text-primary fs-6 fw-bold">-2.00%</div>
-          </td>
-          <td>13,000,000<div class="text-primary fs-6">0.00%</div></td>
-          <td>(7,000,000)<div class="text-primary fs-6">0.00%</div></td>
-          <td id="grand-total" class="text-end">
-            <div class="ar-total-amt text-green">2,000,000</div>
-            <div class="text-primary fs-6 fw-bold">0.10%</div>
-          </td>
-        </tr>
-        <tr>
-          <th class="text-primary text-start fw-normal">Skyline Heights</th>
-          <td>3,000,000<div class="text-primary fs-6">0.00%</div></td>
-          <td>2,000,000<div class="text-primary fs-6">0.00%</div></td>
-          <td>5,000,000<div class="text-primary fs-6">0.00%</div></td>
-          <td>(3,000,000)<div class="text-primary fs-6">0.00%</div></td>
-          <td id="grand-total" class="text-end">
-            <div class="ar-total-amt text-green">2,000,000</div>
-            <div class="text-primary fs-6 fw-bold fw-bold">0.20%</div>
-          </td>
-          <td>13,000,000<div class="text-primary fs-6">0.00%</div></td>
-          <td>(7,000,000)<div class="text-primary fs-6">0.00%</div></td>
-          <td id="grand-total" class="text-end">
-            <div class="ar-total-amt text-pink">(3,000,000)</div>
-            <div class="text-primary fs-6 fw-bold">0.10%</div>
-          </td>
-        </tr>
-        <tr>
-          <th class="text-primary text-start fw-normal">Sunrise Meadows</th>
-          <td>3,000,000<div class="text-primary fs-6">0.00%</div></td>
-          <td>2,000,000<div class="text-primary fs-6">0.00%</div></td>
-          <td>5,000,000<div class="text-primary fs-6">0.00%</div></td>
-          <td>(4,000,000)<div class="text-primary fs-6">0.00%</div></td>
-          <td id="grand-total" class="text-end">
-            <div class="ar-total-amt text-green">1,000,000</div>
-            <div class="text-primary fs-6 fw-bold fw-bold">0.10%</div>
-          </td>
-          <td>13,000,000<div class="text-primary fs-6">0.00%</div></td>
-          <td>(7,000,000)<div class="text-primary fs-6">0.00%</div></td>
-          <td id="grand-total" class="text-end">
-            <div class="ar-total-amt text-pink">(3,000,000)</div>
-            <div class="text-primary fs-6 fw-bold">0.10%</div>
-          </td>
-        </tr>
-        <tr>
-          <th class="text-primary text-start fw-normal">Steel Supply Replenishments</th>
-          <td>8,000,000<div class="text-primary fs-6">0.00%</div></td>
-          <td>10,000,000<div class="text-primary fs-6">0.00%</div></td>
-          <td>18,000,000<div class="text-primary fs-6">0.00%</div></td>
-          <td>(20,000,000)<div class="text-primary fs-6">0.00%</div></td>
-          <td id="grand-total" class="text-end">
-            <div class="ar-total-amt text-pink">(2,000,000)</div>
-            <div class="text-primary fs-6 fw-bold">-2.00%</div>
-          </td>
-          <td>13,000,000<div class="text-primary fs-6">0.00%</div></td>
-          <td>(7,000,000)<div class="text-primary fs-6">0.00%</div></td>
-          <td id="grand-total" class="text-end">
-            <div class="ar-total-amt text-green">8,000,000</div>
-            <div class="text-primary fs-6 fw-bold">0.60%</div>
-          </td>
-        </tr> --}}
       </tbody>
       <tfoot class="ar-totals-footer text-end">
         <tr>
@@ -403,17 +227,11 @@
 
 @push('scripts')
 <script src="{{ asset('doi/js/scripts/interface/plugins/sortable.min.js') }}"></script>
-{{-- <script>
-  $(document).ready(function(){
-    $('#grand-total').click();
-    $('input[name="report_date"]').on('change', function(){
-        $('#all-projects-form').submit();
-    });
-    $('input[name="period_range"]').on('change', function(){
-        $('#all-projects-form').submit();
-    });
+<script defer>
+  $(document).ready(function() {
+    $('.sorter-1').trigger('click');
   });
-</script> --}}
+</script>
 
 <script>
   /* Shows and Hides the date fields based on selected option*/
