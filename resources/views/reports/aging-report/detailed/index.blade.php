@@ -137,11 +137,11 @@
     locale: { format: 'MMM D, YYYY' }
   });
 </script>
-{{-- <script>
+<script>
   $('#select_invoices').on('change', function(){
     $('#detailed-form').submit();
   });
-</script> --}}
+</script>
 <script>
 $(document).ready(function() {
   $('#search-model').on('submit', function(e){
