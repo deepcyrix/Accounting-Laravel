@@ -41,8 +41,12 @@
                 <span class="badge badge-outline text-yellow text-capitalize fw-normal fs-6">Partially collected</span>
                 @break
               @case('Fully collected')
+              @if ($item->tax_code_id)
+              <span class="badge badge-outline text-warning text-capitalize fw-normal fs-6">Tax certificate receivable</span>
+              @else
                 <span class="badge badge-outline text-green text-capitalize fw-normal fs-6">Fully collected</span>
-                @break
+              @endif
+              @break
               @case('Tax certificate on-hand')
                 <span class="badge badge-outline text-azure text-capitalize fw-normal fs-6">Tax cert on-hand</span>
                 @break

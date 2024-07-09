@@ -99,6 +99,7 @@ class BaseInvoiceController extends Controller
         $listedStatus = listModuleStatuses($this->kbModulePlural);
         $search = $request->get('search', '');
         $status = $request->get('status', '');
+        $is_tax_cert = $request->get('is_tax_cert', '');
 
         $invoices = $this->moduleClass::organizationWide()
             ->with([
@@ -112,6 +113,16 @@ class BaseInvoiceController extends Controller
             ->search($search)
             ->sortable()
             ->latest();
+
+        if ($is_tax_cert){
+            if ($is_tax_cert == 'yes'){
+                $invoices->whereNotNull('tax_code_id');
+                $invoices->statusSort('Fully collected', $listedStatus);
+            }
+            else{
+                $invoices->whereNull('tax_code_id');
+            }
+        }
 
         // $current_page_total = $invoices->sum('total');
         // $current_page_balance = $invoices->sum('balance');
