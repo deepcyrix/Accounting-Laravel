@@ -11,7 +11,6 @@ use App\Models\Outflows\PaymentRequest;
 use App\Models\Project;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
-use DB;
 
 class CashflowSummaryController extends Controller
 {
