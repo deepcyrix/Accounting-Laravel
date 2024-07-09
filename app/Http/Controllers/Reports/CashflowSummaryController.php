@@ -288,11 +288,16 @@ class CashflowSummaryController extends Controller
 
         $projects = Project::organizationWide()->get();
 
-        $invoices = Invoice::whereHas('project', function ($query) {
-            $query->organizationWide();
-        })->with(['histories'])->whereHas('histories', function ($query) use ($dateRanges,$startDate,$endDate) {
-            $query->whereIn('date', $dateRanges);
-        })->get();
+        // $invoices = Invoice::organizationWide()
+        //     ->whereBetween('due_date', [$startDate, $endDate])
+        //     ->whereIn('collection_status', ['unpaid', 'partial'])
+        //     ->get();
+
+        $invoices = Invoice::organizationWide()
+            ->with(['histories'])
+            ->whereHas('histories', function ($query) use ($dateRanges,$startDate,$endDate) {
+                $query->whereIn('date', $dateRanges);
+            })->get();
 
         $otherInflows = OtherInflow::whereHas('project', function ($query) {
             $query->organizationWide();
@@ -338,6 +343,7 @@ class CashflowSummaryController extends Controller
             $ch[$project->id] = $projectInvoices->sum(function ($invoice) {
                 return $invoice->histories->sum('pivot.amount');
             });
+            // $ch[$project->id] = $projectInvoices->sum('ptd');
             $ot[$project->id] = $projectOtherInflows->sum('total_expected_amt');
             $totalCash[$project->id] = $ch[$project->id] + $ot[$project->id];
             $disbursements[$project->id] = $paymentRequests->sum('total_amt');
