@@ -30,34 +30,12 @@ class RollingCashController extends Controller
             ['name' => 'Rolling Cash Flow Forecast Report for '.$organization->name],
         ];
 
-        $today = time();
-        $currentWeekStart = date('Y-m-d', strtotime('this week monday', $today)); // Monday
-        $currentWeekEnd = date('Y-m-d', strtotime('this week friday', $today)); // Friday
-
-        // if ($request->period_range) {
-        //     $periodRange = $request->period_range;
-        //     $dateRange = explode(' - ', $periodRange);
-
-        //     if (! $dateRange[1]) {
-        //         session()->flash('error', 'Invalid date range!'.json_encode($dateRange));
-        //     } else {
-        //         $request->merge([
-        //             'start_date' => $dateRange[0],
-        //             'end_date' => $dateRange[1],
-        //         ]);
-        //         $request->validate([
-        //             'start_date' => 'required|date_format:m/d/Y|before_or_equal:end_date',
-        //             'end_date' => 'required|date_format:m/d/Y|after_or_equal:start_date',
-        //         ]);
-        //     }
-        // }
-
-        $type = 'conso';
-        $period = $request->period ? strtolower($request->period) : 'daily';
-        // $startDate = date('Y-m-d', strtotime($request->start_date ?? $currentWeekStart));
-        // $endDate = date('Y-m-d', strtotime($request->end_date ?? $currentWeekEnd));
-        $reportDate = request()->report_date ? date('Y-m-d', strtotime(request()->report_date)) : date('Y-m-d');
-        $bankStatus = $request->bank_options ? ($request->bank_options == 'onlyConfirmed' ? 'confirmed' : 'unconfirmed') : 'unconfirmed';
+        // report parameters
+        $type = 'conso'; //default rolling cash report tab
+        $period = strtolower($request->period ?? 'daily');
+        $reportDate = request()->report_date ?
+            date('Y-m-d', strtotime(request()->report_date)) : date('Y-m-d');
+        $bankStatus = $request->bank_options === 'onlyConfirmed' ? 'confirmed' : 'unconfirmed';
 
         $titleRange = $this->getTitleRange($reportDate, $period);
         $rangeBefore = $titleRange['rangeBefore'];
@@ -66,7 +44,7 @@ class RollingCashController extends Controller
 
         $pivotDate = $reportDate;
         $latestBankDate = BankBalance::organizationWide()->max('date');
-        $latestDate = $latestBankDate > $pivotDate ? $latestBankDate : $pivotDate;
+        $latestDate = max($latestBankDate, $pivotDate);
 
         $bankAccounts = BankAccount::organizationWide()->get();
         $bankBalances = BankBalance::organizationWide()
