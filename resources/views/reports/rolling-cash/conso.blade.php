@@ -62,14 +62,6 @@
         </select>
       </div>
     </div>
-    {{-- <div class="col-auto ps-2">
-      <div class="input-icon range-date">
-        <span class="input-icon-addon">
-         <i class="ti ti-calendar"></i>
-        </span>
-        <input type="text" name="period_range" class="form-control" value="{{ request()->period_range }}" />
-      </div>
-    </div> --}}
     <div class="col-auto ps-2">
       <div class="input-icon range-date">
         <span class="input-icon-addon">

@@ -43,8 +43,13 @@
     </div> --}}
   </form>
   <div class="ps-2">
+    <button onclick="window.print()" class="btn btn-outline-info">
+      <i class="ti ti-printer icon"></i> Print
+    </button>
+  </div>
+  <div class="ps-2">
     <button onclick="exportToExcel()" class="btn btn-outline-info" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Export table to excel">
-      <i class="ti ti-file-analytics icon"></i> Export
+      <i class="ti ti-file-export icon"></i> Export
     </button>
   </div>
 </div>

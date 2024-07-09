@@ -1,0 +1,10 @@
+tr::last {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: legal landscape;
+    margin: 0.245in; /* Adjust the margins as needed */
+  }
+}

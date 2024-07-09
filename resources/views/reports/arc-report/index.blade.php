@@ -8,15 +8,12 @@
 <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/date-range-picker.css') }}" />
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/modals.css') }}">
+{{-- <link rel="stylesheet" href="{{ asset ('doi/css/styles/print/reports/arc.css') }}"> --}}
 @include('reports.aging-report.ar-layout')
 <style>
 .column-val-wrap {
   white-space: nowrap;
 }
-/*.desc-wrap {
-  max-width: 500px !important;
-  white-space: normal;
-}*/
 </style>
 @endsection
 
@@ -39,12 +36,14 @@
     </div>
   </form>
   <div class="ps-2">
-    {{-- <button onclick="exportToExcel()" class="btn btn-outline-info" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Export table to excel">
-      <i class="ti ti-file-analytics icon"></i> Export
-    </button> --}}
-    <a data-bs-toggle="modal" data-bs-target="#entity-export" class="btn btn-outline-primary mx-1">
-      <i class="ti ti-database-export me-1"></i> Export
-    </a>
+    <button onclick="window.print()" class="btn btn-outline-info">
+      <i class="ti ti-printer icon"></i> Print
+    </button>
+  </div>
+  <div class="ps-2">
+    <button data-bs-toggle="modal" data-bs-target="#entity-export" class="btn btn-outline-info">
+      <i class="ti ti-file-export icon"></i> Export
+    </button>
   </div>
 </div>
 @endsection
@@ -57,9 +56,11 @@
     @include('_partials.danger-alert')
     @include('_partials.info-alert')
   </div>
-  <h3 class="fw-normal mb-2">Detailed ARC Report</h3>
-  <div id="tag_container">
-    @include('reports.arc-report.table')
+  <div id="printable-arc">
+    <h3 class="fw-normal mb-2">Detailed ARC Report</h3>
+    <div id="tag_container">
+      @include('reports.arc-report.table')
+    </div>
   </div>
 </div>
 @endsection
