@@ -67,37 +67,25 @@ class ArcReportController extends Controller
         $projectAR = []; 
         foreach ($projectsx as $project) {
             $projectData = $this->getProjectCollectionData($project);
-            $totalFull = $project->invoices->filter(function ($invoice){
-                return $invoice->currentStatus()->name === 'Fully collected';
-            })->sum(function($invoice) {
-                return $invoice->total - $invoice->ewt;
-            });
-            $totalOnHand = $project->invoices->filter(function ($invoice){
-                return $invoice->currentStatus()->name === 'Tax certificate on-hand';
-            })->sum('total');
 
-            $totalPartial = $project->invoices->filter(function ($invoice){
-                return $invoice->currentStatus()->name === 'Partially collected';
-            })->sum('ptd');
+            // $projectAR[$project->id] = $projectData['total_collection_amount'];
 
-            $projectAR[$project->id] = $projectData['total_collection_amount'];
-
-            // $totalCash = $project->invoices->flatMap(function ($invoice) {
-            //     return $invoice->histories->pluck('amount');
-            // })->sum();
+            $totalCash = $project->invoices->flatMap(function ($invoice) {
+                return $invoice->histories->pluck('amount');
+            })->sum();
             // $totalCash = $projectData['total_actual_collected'];
-            $totalCash = $totalFull + $totalOnHand + $totalPartial;
+            // $totalCash = $totalFull + $totalOnHand + $totalPartial;
             $totalCwt = $project->invoices->filter(function ($invoice) {
                 return $invoice->statusFlags->contains('name', 'Tax certificate on-hand');
             })->sum('ewt');
-            $projectCollection[$project->id] = $totalFull + $totalOnHand + $totalPartial - $totalCwt;
+            $projectCollection[$project->id] = $totalCash;
             // $projectCollection[$project->id] = $projectData['total_collection_amount'];
             
             // $totalCwt = $project->invoices->flatMap(function ($invoice) {
             //     return $invoice->histories->where('type', 'others')->pluck('amount');
             // })->sum();
             $projectCwt[$project->id] = $totalCwt;
-            $projectCollected[$project->id] = floatval($totalCash);
+            $projectCollected[$project->id] = floatval($totalCash) + floatval($totalCwt);
 
             $totalTcr = $project->invoices->filter(function ($invoice) {
                 return $invoice->tax_code_id !== null
