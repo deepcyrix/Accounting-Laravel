@@ -80,7 +80,25 @@ class RollingCashController extends Controller
                 }
             ])
             ->where('due_date', '<=', end($rangeFromNow))
-            ->whereIn('collection_status', ['unpaid', 'partial'])
+            // ->whereIn('collection_status', ['unpaid', 'partial'])
+            ->whereHas('statusFlags', function ($q) {
+                $q->whereIn('name', ['Sent to client', 'Partially collected'])
+                    ->where('id', function ($q) {
+                        $q->selectRaw('MAX(id)')
+                            ->from('status_flags')
+                            ->whereColumn('flaggable_id', 'invoices.id')
+                            ->where('status_flags.flaggable_type', 'App\Models\Inflows\Invoice');
+                    });
+            })
+            ->where(function ($query) {
+                $query->whereHas('statusFlags', function ($q) {
+                    $q->where('name', 'Fully collected')
+                        ->whereNotNull('tax_code_id');
+                })
+                ->orWhereDoesntHave('statusFlags', function ($q) {
+                    $q->where('name', 'Fully collected');
+                });
+            })
             ->orderBy('due_date')
             ->paginate(50, ['*'], 'invoices')
             ->appends([
@@ -93,7 +111,25 @@ class RollingCashController extends Controller
 
         $invoicesQuery = Invoice::organizationWide()
             ->where('due_date', '<=', end($rangeFromNow))
-            ->whereIn('collection_status', ['unpaid', 'partial'])
+            // ->whereIn('collection_status', ['unpaid', 'partial'])
+            ->whereHas('statusFlags', function ($q) {
+                $q->whereIn('name', ['Sent to client', 'Partially collected'])
+                    ->where('id', function ($q) {
+                        $q->selectRaw('MAX(id)')
+                            ->from('status_flags')
+                            ->whereColumn('flaggable_id', 'invoices.id')
+                            ->where('status_flags.flaggable_type', 'App\Models\Inflows\Invoice');
+                    });
+            })
+            ->where(function ($query) {
+                $query->whereHas('statusFlags', function ($q) {
+                    $q->where('name', 'Fully collected')
+                        ->whereNotNull('tax_code_id');
+                })
+                ->orWhereDoesntHave('statusFlags', function ($q) {
+                    $q->where('name', 'Fully collected');
+                });
+            })
             ->orderBy('due_date');
 
         $invoicesByDueDate = $invoicesQuery;
@@ -383,7 +419,11 @@ class RollingCashController extends Controller
             }
 
             // $totals[$dueDate] = $filteredQuery->sum('total') - $filteredQuery->sum('ptd');
-            $totals[$dueDate] = $filteredQuery->sum('balance');
+            $actual_collected = $filteredQuery->get()->flatMap(function ($invoice){
+                return $invoice->histories->pluck('amount');
+            })->sum();
+            $ewt = $filteredQuery->sum('ewt');
+            $totals[$dueDate] = $filteredQuery->sum('total') - ($actual_collected + $ewt);
             $date = $dueDate;
         }
 

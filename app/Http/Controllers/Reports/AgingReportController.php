@@ -199,10 +199,32 @@ class AgingReportController extends Controller
         $reportDate = Carbon::parse($reportDate);
         $invoiceRep = Invoice::organizationWide()
             // ->where('due_date', '<=', $reportDate)
-            ->whereIn('collection_status', ['unpaid', 'partial'])
+            // ->whereIn('collection_status', ['unpaid', 'partial'])
+            ->whereHas('statusFlags', function ($q) {
+                $q->whereIn('name', ['Sent to client', 'Partially collected', 'Fully collected'])
+                    ->where('id', function ($q) {
+                        $q->selectRaw('MAX(id)')
+                            ->from('status_flags')
+                            ->whereColumn('flaggable_id', 'invoices.id')
+                            ->where('status_flags.flaggable_type', 'App\Models\Inflows\Invoice');
+                    });
+            })
+            ->where(function ($query) {
+                $query->whereHas('statusFlags', function ($q) {
+                    $q->where('name', 'Fully collected')
+                        ->whereNotNull('tax_code_id');
+                })
+                ->orWhereDoesntHave('statusFlags', function ($q) {
+                    $q->where('name', 'Fully collected');
+                });
+            })
             ->get();
+        $taxCred = $invoiceRep->sum('ewt');
         $gross_amount = $invoiceRep->sum('total');
-        $unpaid_amount = $gross_amount - $invoiceRep->sum('ptd');
+        // $unpaid_amount = $gross_amount - $invoiceRep->sum('ptd');
+        $unpaid_amount = $gross_amount - $invoiceRep->flatMap(function ($invoice){
+            return $invoice->histories->pluck('amount');
+        })->sum();
         $unpaid_amount = $unpaid_amount > 0 ? max($unpaid_amount, 1) : 0;
         // Clone the $reportDate to ensure it is not modified for each calculation
         $oneDayAgo = $reportDate->copy()->subDays(1);
