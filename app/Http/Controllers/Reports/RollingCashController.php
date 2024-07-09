@@ -97,8 +97,7 @@ class RollingCashController extends Controller
             ->orderBy('due_date');
 
         $invoicesByDueDate = $invoicesQuery;
-
-        $invoiceTotals = $this->calculateTotalsByDueDateInvoice($invoicesByDueDate, $rangeFromNow, 'due_date', 'total');
+        $invoiceTotals = $this->calculateTotalsByDueDateInvoice($invoicesByDueDate, $rangeFromNow);
 
         $otherInflows = OtherInflow::organizationWide()
             ->with([
@@ -153,17 +152,11 @@ class RollingCashController extends Controller
             ]);
 
         $eloPaymentRequests = PaymentRequest::organizationWide()
-        ->where('req_payment_date', '<=', end($rangeFromNow))
-        ->whereHas('statusFlags', function ($query) {
-            $query->whereIn('name', ['Approved','Uploaded PDF']);
-        })
-        ->orderBy('req_payment_date');
-
-        // foreach ($eloPaymentRequests->get() as $pr) {
-        //     if ($pr->currentStatus()->name != 'Closed') {
-        //         $paymentRequests->push($pr);
-        //     }
-        // }
+            ->where('req_payment_date', '<=', end($rangeFromNow))
+            ->whereHas('statusFlags', function ($query) {
+                $query->whereIn('name', ['Approved','Uploaded PDF']);
+            })
+            ->orderBy('req_payment_date');
 
         $paymentRequestsByDueDate = $eloPaymentRequests;
         $paymentRequestTotals = $this->calculateTotalsByDueDate($eloPaymentRequests, $rangeFromNow, 'req_payment_date', 'total_amt');
@@ -369,7 +362,7 @@ class RollingCashController extends Controller
         return $totals;
     }
 
-    public function calculateTotalsByDueDateInvoice($items, array $rangeFromNow, string $dateField, string $totalField): array
+    public function calculateTotalsByDueDateInvoice($items, array $rangeFromNow): array
     {
         $totals = [];
         $date = $rangeFromNow[0];
@@ -383,12 +376,14 @@ class RollingCashController extends Controller
 
             // Adjust the query for the date range
             if ($index == 0) {
-                $filteredQuery = $filteredQuery->where($dateField, '<=', $dueDate);
+                $filteredQuery = $filteredQuery->where('due_date', '<=', $dueDate);
             } else {
-                $filteredQuery = $filteredQuery->whereBetween($dateField, [Carbon::parse($date)->toDateString(), $dueDate]);
+                $filteredQuery = $filteredQuery
+                    ->whereBetween('due_date', [Carbon::parse($date)->toDateString(), $dueDate]);
             }
 
-            $totals[$dueDate] = $filteredQuery->sum($totalField) - $filteredQuery->sum('ptd');
+            // $totals[$dueDate] = $filteredQuery->sum('total') - $filteredQuery->sum('ptd');
+            $totals[$dueDate] = $filteredQuery->sum('balance');
             $date = $dueDate;
         }
 
@@ -620,7 +615,7 @@ class RollingCashController extends Controller
             ->orderBy('due_date');
 
         $invoicesByDueDate = $invoicesQuery;
-        $invoiceTotals = $this->calculateTotalsByDueDateInvoice($invoicesByDueDate, $rangeFromNow, 'due_date', 'total');
+        $invoiceTotals = $this->calculateTotalsByDueDateInvoice($invoicesByDueDate, $rangeFromNow);
 
         $otherInflows = $project->otherInflows()
             ->with([

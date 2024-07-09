@@ -91,7 +91,7 @@
               {{ $sumDisb > 0 ? decimalToPercent($disbursements[$project->id] / $sumDisb) : decimalToPercent(0) }}
             </div>
           </td>
-          <td id="grand-total">
+          <td id="grand-total" data-value="{{ $net[$project->id] }}">
             <div class="ar-total-amt text-{{ repColor($net[$project->id]) }}">
               @if($net[$project->id] > 0)
                 {{ numReport($net[$project->id]) }}
@@ -107,13 +107,13 @@
               {{ $sumNet > 0 ? decimalToPercent($net[$project->id] / $sumNet) : decimalToPercent(0) }}
             </div>
           </td>
-          <td>
+          <td data-value="{{ $fot[$project->id] }}">
             {{ numReport($fot[$project->id]) }}
             <div class="text-primary fs-6">
               {{ $sumFoth > 0 ? decimalToPercent($fot[$project->id] / $sumFoth) : decimalToPercent(0) }}
             </div>
           </td>
-          <td>
+          <td data-value="{{ $fba[$project->id] }}">
             @if($fba[$project->id] > 0)
               ({{ numReport($fba[$project->id]) }})
             @else
@@ -233,7 +233,7 @@
   });
 </script>
 
-{{-- <script>
+<script>
   /* Shows and Hides the date fields based on selected option*/
   $(document).ready(function() {
     $('#sel-view-allp').on('select2:select', function(e) {
@@ -243,5 +243,5 @@
     });
     $('#sel-view-allp').trigger('select2:select');
   });
-</script> --}}
+</script>
 @endpush
