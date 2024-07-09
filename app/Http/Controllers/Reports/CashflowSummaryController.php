@@ -110,7 +110,6 @@ class CashflowSummaryController extends Controller
                 $ot[$date] = $otherInflows->where('received_date', $date)->sum('total_expected_amt');
                 $totalCash[$date] = $ch[$date] + $ot[$date];
 
-                // $disbursements[$date] = $paymentRequests->where('req_payment_date', $date)->sum('total_amt');
                 $disbursements[$date] = $paymentRequests->whereBetween('approved_date', [$timeStampStart, $timeStampEnd])
                     ->sum('total_amt');
 
@@ -287,15 +286,9 @@ class CashflowSummaryController extends Controller
         $dateRanges = generateDateRange($startDate, $endDate);
 
         $projects = Project::organizationWide()->get();
-
-        // $invoices = Invoice::organizationWide()
-        //     ->whereBetween('due_date', [$startDate, $endDate])
-        //     ->whereIn('collection_status', ['unpaid', 'partial'])
-        //     ->get();
-
         $invoices = Invoice::organizationWide()
             ->with(['histories'])
-            ->whereHas('histories', function ($query) use ($dateRanges,$startDate,$endDate) {
+            ->whereHas('histories', function ($query) use ($dateRanges) {
                 $query->whereIn('date', $dateRanges);
             })->get();
 
@@ -343,7 +336,6 @@ class CashflowSummaryController extends Controller
             $ch[$project->id] = $projectInvoices->sum(function ($invoice) {
                 return $invoice->histories->sum('pivot.amount');
             });
-            // $ch[$project->id] = $projectInvoices->sum('ptd');
             $ot[$project->id] = $projectOtherInflows->sum('total_expected_amt');
             $totalCash[$project->id] = $ch[$project->id] + $ot[$project->id];
             $disbursements[$project->id] = $paymentRequests->sum('total_amt');
@@ -428,16 +420,6 @@ class CashflowSummaryController extends Controller
                 ->whereIn('received_date', $dateRanges)
                 ->get();
 
-            // $paymentRequests = $project->paymentRequests()
-            //     ->whereIn('req_payment_date', $dateRanges)
-            //     ->get();
-
-            // foreach ($paymentRequests as $key => $paymentRequest) {
-            //     if (!$paymentRequest->hasApprovedVoucherFile()) {
-            //         unset($paymentRequests[$key]);
-            //     }
-            // }
-
             $preloadPaymentRequests = $project->paymentRequests()
                 ->with([
                     'checkVoucher',
@@ -469,12 +451,6 @@ class CashflowSummaryController extends Controller
                 // $disbursements[$date] = $paymentRequests->where('req_payment_date', $date)->sum('total_amt');
                 $disbursements[$date] = $paymentRequests->whereBetween('approved_date', [$timeStampStart, $timeStampEnd])
                     ->sum('total_amt');
-
-                // $vr[$date] = BankTransaction::organizationWide()
-                //     ->whereIn('date', $dateRanges)
-                //     ->where('vat_output', '>', 0)
-                //     ->where('date', $date)
-                //     ->sum('vat_output');
 
                 $net[$date] = ($totalCash[$date] - $disbursements[$date]); // - ($vr[$date] ?? 0)
             }

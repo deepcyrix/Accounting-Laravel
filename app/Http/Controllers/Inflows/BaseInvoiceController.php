@@ -38,13 +38,9 @@ class BaseInvoiceController extends Controller
     protected $moduleClass = Invoice::class;
 
     protected $kbModulePlural;
-
     protected $ucModulePlural;
-
     protected $ucModuleSingle;
-
     protected $lcModuleSingle;
-
     protected $projectPercents = 0;
 
     protected function setModuleName($kbModulePlural)
@@ -124,13 +120,6 @@ class BaseInvoiceController extends Controller
             }
         }
 
-        // $current_page_total = $invoices->sum('total');
-        // $current_page_balance = $invoices->sum('balance');
-        // $overall_total = Invoice::organizationWide()
-        //     ->categoryWide($this->getCategory())->sum('total');
-        // $overall_balance = Invoice::organizationWide()
-        //     ->categoryWide($this->getCategory())->sum('balance');
-
         $invoices = setSessionDateRangePaginate($request, 'invoices', $invoices, 'inv_date');
         $request->session()->put('category', $this->getCategory());
 
@@ -197,7 +186,6 @@ class BaseInvoiceController extends Controller
 
     public function store(InvoiceStoreRequest $request)
     {
-        // dd($request->public_notes);
         $this->authorize('create', $this->getCategoryPolicy());
 
         if ($this->kbModulePlural == 'progress-billing-invoices') {

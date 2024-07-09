@@ -49,6 +49,7 @@
         <tr class="text-end">
           <th class="dtheader text-start cursor-pointer">Projects <i class="ti ti-arrows-sort"></i></th>
           <th class="dtheader cursor-pointer">Actual Invoice Collections <i class="ti ti-arrows-sort"></i> <br><span class="text-muted fw-normal fw-4 text-lowercase">a</span></th>
+          <th class="dtheader cursor-pointer">Actual Invoice CWT<i class="ti ti-arrows-sort"></i> <br><span class="text-muted fw-normal fw-4 text-lowercase">a</span></th>
           <th class="dtheader cursor-pointer">Actual Other Inflows <i class="ti ti-arrows-sort"></i> <br><span class="text-muted fw-normal fw-4 text-lowercase">b</span></th>
           <th class="dtheader cursor-pointer">Actual Cash Inflows <i class="ti ti-arrows-sort"></i> <br><span class="text-muted fw-normal fw-4 text-lowercase">c = a + b </span></th>
           <th class="dtheader cursor-pointer">Actual Disbursements <i class="ti ti-arrows-sort"></i> <br><span class="text-muted fw-normal fw-4 text-lowercase">d</span></th>
@@ -62,6 +63,12 @@
               {{ $project->name }}
             </a>
           </th>
+          <td data-value="{{ $ch[$project->id] }}">
+            {{ numReport($ch[$project->id]) }}
+            <div class="text-primary fs-6">
+              {{ $sumColl > 0? decimalToPercent($ch[$project->id] / $sumColl) : decimalToPercent(0) }}
+            </div>
+          </td>
           <td data-value="{{ $ch[$project->id] }}">
             {{ numReport($ch[$project->id]) }}
             <div class="text-primary fs-6">
