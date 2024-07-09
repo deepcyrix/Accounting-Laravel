@@ -62,7 +62,6 @@ class RollingCashController extends Controller
         foreach ($bankAccounts as $account) {
             $latestBalance = $account->balances()
                 ->where('date', '<=', $latestDate)
-                // ->where('status', 'confirmed')
                 ->latest('date')
                 ->first();
 
@@ -427,32 +426,9 @@ class RollingCashController extends Controller
             }
         }
 
-        if ($request->forecast_range) {
-            $forecastRange = $request->forecast_range;
-            $forecastDateRange = explode(' - ', $forecastRange);
-
-            if (! $forecastDateRange[1]) {
-                session()->flash('error', 'Invalid date range!'.json_encode($forecastDateRange));
-            } else {
-                $request->merge([
-                    'forecast_start_date' => $forecastDateRange[0],
-                    'forecast_end_date' => $forecastDateRange[1],
-                ]);
-                $request->validate([
-                    'forecast_start_date' => 'required|date_format:m/d/Y|before_or_equal:forecast_end_date',
-                    'forecast_end_date' => 'required|date_format:m/d/Y|after_or_equal:forecast_start_date',
-                ]);
-            }
-        }
-
-        $forecastPeriod = $request->forecast_period ?? '1w';
-        $startDate = date('Y-m-d', strtotime($request->start_date ?? '-6 months'));
+        $startDate = date('Y-m-d', strtotime($request->start_date ?? '-12 months'));
         $endDate = date('Y-m-d', strtotime($request->end_date ?? 'now'));
         $dateRanges = generateDateRange($startDate, $endDate);
-
-        $forecastStartDate = date('Y-m-d', strtotime($request->forecast_start_date ?? 'now'));
-        $forecastEndDate = date('Y-m-d', strtotime($request->forecast_end_date ?? '+7 days'));
-        $forecastDateRanges = generateDateRange($forecastStartDate, $forecastEndDate);
 
         $projects = Project::organizationWide()->get();
         $ch = [];
@@ -475,18 +451,15 @@ class RollingCashController extends Controller
                 ->get();
 
             $forecastInvoices = $project->invoices()
-                ->with(['histories'])
-                ->whereHas('histories', function ($query) use ($forecastDateRanges) {
-                    $query->whereIn('date', $forecastDateRanges);
-                })
+                ->whereIn('collection_status', ['unpaid', 'partial'])
                 ->get();
 
             $forecastOtherInflows = $project->otherInflows()
-                ->whereIn('expected_date', $forecastDateRanges)
+                ->where('expected_date', '<=', $endDate)
                 ->get();
 
             $forecastOutflows = $project->budgetAllocations()
-                ->whereIn('approx_date', $forecastDateRanges)
+                ->where('approx_date', '<=', $endDate)
                 ->get();
 
             //use voucher date
@@ -501,7 +474,7 @@ class RollingCashController extends Controller
             }
 
             $forecastPaymentRequests = $project->paymentRequests()
-                ->whereIn('req_payment_date', $forecastDateRanges)
+                ->where('req_payment_date', '<=', $endDate)
                 ->get();
 
             foreach ($forecastPaymentRequests as $key => $paymentRequest) {
@@ -520,9 +493,10 @@ class RollingCashController extends Controller
             });
             $ot[$project->id] = $otherInflows->sum('total_expected_amt');
             $fot[$project->id] = $forecastOtherInflows->sum('total_expected_amt')
-                + $forecastInvoices->sum(function ($invoice) {
-                    return $invoice->histories->sum('pivot.amount');
-                });
+                + $forecastInvoices->sum('balance');
+                // + $forecastInvoices->sum(function ($invoice) {
+                //     return $invoice->histories->sum('pivot.amount');
+                // });
             $fba[$project->id] = $forecastOutflows->sum('total_amt')
                 + $forecastPaymentRequests->sum('total_amt');
             $totalCash[$project->id] = $ch[$project->id] + $ot[$project->id];
@@ -564,44 +538,6 @@ class RollingCashController extends Controller
             'sumCffc'));
     }
 
-    // public function detailed(Request $request)
-    // {
-    //     $this->authorize('view-any', RollingCashPolicy::class);
-
-    //     $organization = auser()->organization;
-    //     $breadcrumbs = [
-    //         ['link' => '/', 'name'=>'Home'],
-    //         ['name' => 'Reports'],
-    //         ['name' => 'Rolling Cash Flow Forecast Report for ' . $organization->name],
-    //     ];
-
-    //     $type = 'detailed';
-    //     if ($request->period_range) {
-    //         $periodRange = $request->period_range;
-    //         $dateRange = explode(' - ', $periodRange);
-
-    //         if (!$dateRange[1]) {
-    //             session()->flash('error', 'Invalid date range!' . json_encode($dateRange));
-    //         } else {
-    //             $request->merge([
-    //                 'start_date' => $dateRange[0],
-    //                 'end_date' => $dateRange[1],
-    //             ]);
-    //             $request->validate([
-    //                 'start_date' => 'required|date_format:m/d/Y|before_or_equal:end_date',
-    //                 'end_date' => 'required|date_format:m/d/Y|after_or_equal:start_date',
-    //             ]);
-    //         }
-    //     }
-
-    //     $startDate = date('Y-m-d', strtotime($request->start_date ?? '-6 months'));
-    //     $endDate = date('Y-m-d', strtotime($request->end_date ?? 'now'));
-    //     $dateRanges = generateDateRange($startDate, $endDate);
-    //     $period = $request->period ? strtolower($request->period) : 'daily';
-
-    //     return view('reports.rolling-cash.index', compact('breadcrumbs', 'type', 'period'));
-    // }
-
     public function detailed(Request $request)
     {
         $this->authorize('view-any', RollingCashPolicy::class);
@@ -617,32 +553,8 @@ class RollingCashController extends Controller
         $requestProject = Project::whereCode($request->project)->first();
         $project = $requestProject ?? $projects[0];
 
-        $today = time();
-        $currentWeekStart = date('Y-m-d', strtotime('this week monday', $today)); // Monday
-        $currentWeekEnd = date('Y-m-d', strtotime('this week friday', $today)); // Friday
-
-        // if ($request->period_range) {
-        //     $periodRange = $request->period_range;
-        //     $dateRange = explode(' - ', $periodRange);
-
-        //     if (! $dateRange[1]) {
-        //         session()->flash('error', 'Invalid date range!'.json_encode($dateRange));
-        //     } else {
-        //         $request->merge([
-        //             'start_date' => $dateRange[0],
-        //             'end_date' => $dateRange[1],
-        //         ]);
-        //         $request->validate([
-        //             'start_date' => 'required|date_format:m/d/Y|before_or_equal:end_date',
-        //             'end_date' => 'required|date_format:m/d/Y|after_or_equal:start_date',
-        //         ]);
-        //     }
-        // }
-
         $type = 'detailed';
         $period = $request->period ? strtolower($request->period) : 'daily';
-        // $startDate = date('Y-m-d', strtotime($request->start_date ?? $currentWeekStart));
-        // $endDate = date('Y-m-d', strtotime($request->end_date ?? $currentWeekEnd));
         $reportDate = request()->report_date ? date('Y-m-d', strtotime(request()->report_date)) : date('Y-m-d');
         $bankStatus = $request->bank_options ? ($request->bank_options == 'onlyConfirmed' ? 'confirmed' : 'unconfirmed') : 'unconfirmed';
 
