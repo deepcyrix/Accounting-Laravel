@@ -146,8 +146,7 @@
         $totalPtd = $projectQuery->flatMap(function ($project) { return $project?->invoices->pluck('ptd'); })->sum();
         $totalUnbilled = floatval($projectQuery->sum('amount')) - floatval($projectQuery->flatMap(function ($project) { return $project->invoices->pluck('total'); })->sum());
 
-        $totalBilled = floatval($totalSum) - array_sum($projectCollected);
-        // $totalBilled = floatval($totalSum) - array_sum($projectAR);
+        $totalBilled = floatval($totalSum) - (array_sum($projectCollected));
       @endphp
       <tfoot id="ar-detailed" class="ar-totals-footer text-end">
         <tr>
