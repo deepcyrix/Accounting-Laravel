@@ -374,7 +374,7 @@
                   <td>{{ $invoice->customer?->entry }}</td>
                   <td>{{ $invoice->code }}</td>
                   <td>{{ $invoice->invoiceItems->first()?->description }}</td>
-                  <td>{{ ucfirst($invoice->category) }}</td>
+                  <td>{{ kebabToWords($invoice->category) }}</td>
                   <td class="py-0">
                   <span class="date">{{ date('M d, Y', strtotime($invoice->due_date)) }}</span>
                   @if(isPastDue($invoice->due_date, request()->reportDate ?? date('Y-m-d')))
@@ -1225,7 +1225,7 @@
               <td>{{ $invoice->customer?->entry }}</td>
               <td>{{ $invoice->code }}</td>
               <td>{{ $invoice->invoiceItems->first()?->description }}</td>
-              <td>{{ ucfirst($invoice->category) }}</td>
+              <td>{{ kebabToWords($invoice->category) }}</td>
               <td class="py-0">
                 <span class="date">{{ date('M d, Y', strtotime($invoice->due_date)) }}</span>
                 @if(isPastDue($invoice->due_date, request()->reportDate ?? date('Y-m-d')))

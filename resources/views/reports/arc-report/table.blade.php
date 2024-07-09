@@ -75,16 +75,16 @@
           <td>
             @switch($project?->tax_type)
               @case('vatz')
-                VAT-Zero Rated
+                VAT Zero Rated
                 @break
               @case('vatx')
-                VAT-Exempt
+                VAT Exempt
                 @break
               @case('vat')
-                VAT-Sales
+                VAT Sales
                 @break
               @case('non-vat')
-                Non-VAT
+                Non VAT
                 @break
               @default
                 No Info
