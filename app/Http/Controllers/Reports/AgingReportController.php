@@ -40,12 +40,30 @@ class AgingReportController extends Controller
             })
             ->sortable()
             ->whereIn('collection_status', ['unpaid', 'partial'])
+            // ->whereHas('statusFlags', function ($q) {
+            //     $q->whereIn('name', ['Sent to client', 'Partially collected', 'Fully collected'])
+            //         ->where('id', function ($q) {
+            //             $q->selectRaw('MAX(id)')
+            //                 ->from('status_flags')
+            //                 ->whereColumn('flaggable_id', 'invoices.id')
+            //                 ->where('status_flags.flaggable_type', 'App\Models\Inflows\Invoice');
+            //         });
+            // })
             ->orderBy('due_date')
-            ->paginate(25)
+            ->paginate(150)
             ->withQueryString();
 
         $invoiceRep = Invoice::organizationWide()
             ->whereIn('collection_status', ['unpaid', 'partial'])
+            // ->whereHas('statusFlags', function ($q) {
+            //     $q->whereIn('name', ['Sent to client', 'Partially collected', 'Fully collected'])
+            //         ->where('id', function ($q) {
+            //             $q->selectRaw('MAX(id)')
+            //                 ->from('status_flags')
+            //                 ->whereColumn('flaggable_id', 'invoices.id')
+            //                 ->where('status_flags.flaggable_type', 'App\Models\Inflows\Invoice');
+            //         });
+            // })
             ->when($category, function ($query, $category) {
                 return $query->where('category', $category);
             })
@@ -53,6 +71,7 @@ class AgingReportController extends Controller
             ->get();
 
         $reportDate = Carbon::parse($reportDate);
+        $taxCred = $invoiceRep->sum('ewt');
         $gross_amount = $invoiceRep->sum('total');
         $unpaid_amount = $gross_amount - $invoiceRep->sum('ptd');
         $unpaid_amount = $unpaid_amount > 0 ? max($unpaid_amount, 1) : 0;
@@ -120,7 +139,8 @@ class AgingReportController extends Controller
             'sixty_ninety',
             'more_ninety',
             'ninetyDaysAgo',
-            'reportDate'
+            'reportDate',
+            'taxCred'
         ));
     }
 
