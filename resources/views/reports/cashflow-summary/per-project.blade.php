@@ -118,7 +118,7 @@
               @if($disbursements[$date] > 0)
               <td>({{ numReport($disbursements[$date]) }})</td>
               @else
-              <td>0</td>
+              <td></td>
               @endif
             @endforeach
           </tr>

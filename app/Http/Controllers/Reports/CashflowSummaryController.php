@@ -411,6 +411,14 @@ class CashflowSummaryController extends Controller
         $startDate = date('Y-m-d', strtotime($request->start_date ?? '-6 days'));
         $endDate = date('Y-m-d', strtotime($request->end_date ?? 'now'));
 
+        $ch = [];
+        $cwt = [];
+        $ot = [];
+        $totalCash = [];
+        $totalCh = [];
+        $disbursements = [];
+        $net = [];
+
         if ($period == 'daily') {
             $dateRanges = generateDateRange($startDate, $endDate);
             $invoices = $project->invoices()
@@ -419,6 +427,8 @@ class CashflowSummaryController extends Controller
                     $query->whereIn('date', $dateRanges);
                 })
                 ->get();
+
+            // dd($invoices);
 
             $otherInflows = $project->otherInflows()
                 ->whereNotNull('received_date')
@@ -450,6 +460,7 @@ class CashflowSummaryController extends Controller
                 $ch[$date] = $invoices->sum(function ($invoice) use ($date) {
                     return $invoice->histories->where('date', $date)->sum('pivot.amount');
                 });
+
                 $ot[$date] = $otherInflows->where('received_date', $date)->sum('total_expected_amt');
                 $totalCash[$date] = $ch[$date] + $ot[$date];
 
@@ -500,9 +511,9 @@ class CashflowSummaryController extends Controller
                     }
                 })
                 ->get();
-
+            
+            $paymentRequests = collect();
             foreach ($validRanges as $rng) {
-                $paymentRequests = collect();
                 $timeStampStart = Carbon::createFromFormat('Y-m-d', $rng['start_date'])->startOfDay();
                 $timeStampEnd = Carbon::createFromFormat('Y-m-d', $rng['end_date'])->endOfDay();
                 array_push($endOfRanges, $rng['end_date']);
@@ -513,8 +524,11 @@ class CashflowSummaryController extends Controller
                     });
                 });
                 $invoices = $invoices->merge($invoicesForRange);
-                $ch[$rng['end_date']] = $invoicesForRange->sum(function ($invoice) {
-                    return $invoice->histories->sum('pivot.amount');
+
+                $ch[$rng['end_date']] = $invoices->sum(function ($invoice) use ($rng) {
+                    return $invoice->histories
+                        ->whereBetween('date', [$rng['start_date'], $rng['end_date']])
+                        ->sum('pivot.amount');
                 });
 
                 $otherInflowsForRange = $preloadOtherInflows->filter(function ($inflow) use ($rng) {
