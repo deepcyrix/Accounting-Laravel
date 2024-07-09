@@ -331,8 +331,10 @@ class CashflowSummaryController extends Controller
                 }
             }
 
-            $ch[$project->id] = $project->invoices->flatMap(function ($invoice) {
-                return $invoice->histories->pluck('amount');
+            $ch[$project->id] = $project->invoices->flatMap(function ($invoice) use ($startDate, $endDate) {
+                return $invoice->histories
+                    ->whereBetween('date', [$startDate, $endDate])
+                    ->pluck('amount');
             })->sum();
             $cwt[$project->id] = $project->invoices->filter(function ($invoice) {
                 return $invoice->statusFlags->contains('name', 'Tax certificate on-hand');
