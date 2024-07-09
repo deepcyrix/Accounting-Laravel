@@ -50,6 +50,7 @@ class TelexVoucher extends Model
         'payee.first_name',
         'payee.middle_name',
         'payee.last_name',
+        'payee.company_name',
         'total_amt',
         'receiver',
     ];
