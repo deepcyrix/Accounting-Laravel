@@ -62,6 +62,12 @@ function numReport($val)
     return ($rounded == 0) ? '' : number_format($rounded);
 }
 
+function numReportCashFlow($val)
+{
+    $rounded = round($val, 0, PHP_ROUND_HALF_UP);
+    return number_format($rounded);
+}
+
 function numWidget($val)
 {
     $rounded = round($val, 0, PHP_ROUND_HALF_UP);

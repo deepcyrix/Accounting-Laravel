@@ -299,16 +299,19 @@ class CashflowSummaryController extends Controller
         ->get();
 
         $preloadPaymentRequests = PaymentRequest::whereHas('project', function ($query) {
-            $query->organizationWide();
-        })->with([
-            'checkVoucher',
-            'cashVoucher',
-            'pettyCashVoucher',
-            'telexVoucher',
-        ])
-        ->whereIn('req_payment_date', $dateRanges)
-        ->get();
+                $query->organizationWide();
+            })
+            ->with([
+                'checkVoucher',
+                'cashVoucher',
+                'pettyCashVoucher',
+                'telexVoucher',
+            ])
+            ->whereIn('req_payment_date', $dateRanges)
+            ->get();
+        
         $ch = [];
+        $cwt = [];
         $ot = [];
         $totalCash = [];
         $totalCh = [];
@@ -328,14 +331,10 @@ class CashflowSummaryController extends Controller
                 }
             }
 
-            foreach ($dateRanges as $date) {
-                $ch[$project->id] = $projectInvoices->sum(function ($invoice) use ($date) {
-                    return $invoice->histories->where('date', $date)->sum('pivot.amount');
-                });
-            }
             $ch[$project->id] = $projectInvoices->sum(function ($invoice) {
                 return $invoice->histories->sum('pivot.amount');
             });
+            $cwt[$project->id] = $projectInvoices->sum('ewt');
             $ot[$project->id] = $projectOtherInflows->sum('total_expected_amt');
             $totalCash[$project->id] = $ch[$project->id] + $ot[$project->id];
             $disbursements[$project->id] = $paymentRequests->sum('total_amt');
@@ -343,6 +342,7 @@ class CashflowSummaryController extends Controller
         }
 
         $sumColl = array_sum($ch);
+        $sumCwt = array_sum($cwt);
         $sumOth = array_sum($ot);
         $sumCash = array_sum($totalCash);
         $sumDisb = array_sum($disbursements);
@@ -355,11 +355,13 @@ class CashflowSummaryController extends Controller
             'endDate',
             'projects',
             'ch',
+            'cwt',
             'ot',
             'totalCash',
             'disbursements',
             'net',
             'sumColl',
+            'sumCwt',
             'sumOth',
             'sumCash',
             'sumDisb',
