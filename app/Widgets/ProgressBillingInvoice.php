@@ -3,6 +3,7 @@
 namespace App\Widgets;
 
 use App\Models\Inflows\Invoice;
+use Illuminate\Contracts\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 class ProgressBillingInvoice extends AbstractBaseWidget
@@ -27,8 +28,14 @@ class ProgressBillingInvoice extends AbstractBaseWidget
         $partialCount = $this->queryStatusCount('Partially collected');
         $partialAmt = $this->queryStatusAmt('Partially collected');
 
-        $fullyCount = $this->queryStatusCount('Fully collected');
-        $fullyAmt = $this->queryStatusAmt('Fully collected');
+        $generalQuery = $this->generalQuery('Fully collected');
+        $generalQueryFull = $this->generalQuery('Fully collected');
+
+        $fullyCount = $generalQueryFull->where('tax_code_id', null)->count();
+        $fullyAmt = $generalQueryFull->where('tax_code_id', null)->sum('total');
+
+        $receiveCount = $generalQuery->where('tax_code_id', '!=', null)->count();
+        $receiveAmt = $generalQuery->where('tax_code_id', '!=', null)->sum('total');
 
         $taxOnHandCount = $this->queryStatusCount('Tax Certificate on-hand');
         $taxOnHandAmt = $this->queryStatusAmt('Tax Certificate on-hand');
@@ -40,7 +47,7 @@ class ProgressBillingInvoice extends AbstractBaseWidget
                 'header' => 'Total Entries',
                 'content' => $this->formatNumber($totalAmt),
                 'subheader' => "{$totalCount} entries",
-                'url' => appendQueryParams(['status' => null]),
+                'url' => appendQueryParams(['status' => null, 'is_tax_cert' => null]),
             ],
             [
                 'icon' => 'ti-file-description',
@@ -48,7 +55,7 @@ class ProgressBillingInvoice extends AbstractBaseWidget
                 'header' => 'Draft',
                 'content' => $this->formatNumber($draftAmt),
                 'subheader' => "{$draftCount} entries",
-                'url' => appendQueryParams(['status' => 'Draft']),
+                'url' => appendQueryParams(['status' => 'Draft', 'is_tax_cert' => null]),
             ],
             [
                 'icon' => 'ti-send',
@@ -56,7 +63,7 @@ class ProgressBillingInvoice extends AbstractBaseWidget
                 'header' => 'Sent to Client',
                 'content' => $this->formatNumber($sentAmt),
                 'subheader' => "{$sentCount} entries",
-                'url' => appendQueryParams(['status' => 'Sent to client']),
+                'url' => appendQueryParams(['status' => 'Sent to client', 'is_tax_cert' => null]),
             ],
             [
                 'icon' => 'ti-progress-check',
@@ -64,7 +71,7 @@ class ProgressBillingInvoice extends AbstractBaseWidget
                 'header' => 'Partially Collected',
                 'content' => $this->formatNumber($partialAmt),
                 'subheader' => "{$partialCount} entries",
-                'url' => appendQueryParams(['status' => 'Partially collected']),
+                'url' => appendQueryParams(['status' => 'Partially collected', 'is_tax_cert' => null]),
             ],
             [
                 'icon' => 'ti-circle-check',
@@ -72,7 +79,15 @@ class ProgressBillingInvoice extends AbstractBaseWidget
                 'header' => 'Fully Collected',
                 'content' => $this->formatNumber($fullyAmt),
                 'subheader' => "{$fullyCount} entries",
-                'url' => appendQueryParams(['status' => 'Fully collected']),
+                'url' => appendQueryParams(['status' => 'Fully collected', 'is_tax_cert' => 'no']),
+            ],
+            [
+                'icon' => 'ti-alert-circle',
+                'iconbg' => 'bg-warning-lt',
+                'header' => 'Tax Certificate Receivable',
+                'content' => $this->formatNumber($receiveAmt),
+                'subheader' => "{$receiveCount} entries",
+                'url' => appendQueryParams(['status' => 'Tax certificate receivable', 'is_tax_cert' => 'yes']),
             ],
             [
                 'icon' => 'ti-checkbox',
@@ -80,7 +95,7 @@ class ProgressBillingInvoice extends AbstractBaseWidget
                 'header' => 'Tax Cert On-Hand',
                 'content' => $this->formatNumber($taxOnHandAmt),
                 'subheader' => "{$taxOnHandCount} entries",
-                'url' => appendQueryParams(['status' => 'Tax certificate on-hand']),
+                'url' => appendQueryParams(['status' => 'Tax certificate on-hand', 'is_tax_cert' => null]),
             ],
         ]);
 
@@ -88,6 +103,20 @@ class ProgressBillingInvoice extends AbstractBaseWidget
             'config' => $this->config,
             'layouts' => $this->getLayout(),
         ]);
+    }
+
+    public function generalQuery(string $statusName): Builder
+    {
+        return Invoice::organizationWide()->whereCategory('progress-billing')
+            ->whereHas('statusFlags', function ($q) use ($statusName) {
+                $q->where('name', $statusName)
+                    ->where('id', function ($q) {
+                        $q->selectRaw('MAX(id)')
+                            ->from('status_flags')
+                            ->whereColumn('flaggable_id', $this->model->getTable().'.'.$this->model->getKeyName())
+                            ->where('status_flags.flaggable_type', $this->model->getMorphClass());
+                    });
+            });
     }
 
     public function queryStatusCount(string $statusName): int
