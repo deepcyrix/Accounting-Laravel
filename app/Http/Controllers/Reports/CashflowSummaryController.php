@@ -286,17 +286,18 @@ class CashflowSummaryController extends Controller
         $dateRanges = generateDateRange($startDate, $endDate);
 
         $projects = Project::organizationWide()->get();
-        $invoices = Invoice::organizationWide()
-            ->with(['histories'])
-            ->whereHas('histories', function ($query) use ($dateRanges) {
-                $query->whereIn('date', $dateRanges);
-            })->get();
+        // $invoices = Invoice::organizationWide()
+        //     ->with(['histories'])
+        //     ->whereHas('histories', function ($query) use ($dateRanges) {
+        //         $query->whereIn('date', $dateRanges);
+        //     })->get();
 
         $otherInflows = OtherInflow::whereHas('project', function ($query) {
             $query->organizationWide();
-        })->whereNotNull('received_date')
-        ->whereIn('received_date', $dateRanges)
-        ->get();
+            })
+            ->whereNotNull('received_date')
+            ->whereIn('received_date', $dateRanges)
+            ->get();
 
         $preloadPaymentRequests = PaymentRequest::whereHas('project', function ($query) {
                 $query->organizationWide();
@@ -317,7 +318,11 @@ class CashflowSummaryController extends Controller
         $totalCh = [];
 
         foreach ($projects as $project) {
-            $projectInvoices = $invoices->where('project_id', $project->id);
+            // $totalCash = $project->invoices->flatMap(function ($invoice) {
+            //     return $invoice->histories->pluck('amount');
+            // })->sum();
+
+            // $projectInvoices = $invoices->where('project_id', $project->id);
             $projectOtherInflows = $otherInflows->where('project_id', $project->id);
             $projectPaymentRequests = $preloadPaymentRequests->where('project_id', $project->id);
 
@@ -331,10 +336,16 @@ class CashflowSummaryController extends Controller
                 }
             }
 
-            $ch[$project->id] = $projectInvoices->sum(function ($invoice) {
-                return $invoice->histories->sum('pivot.amount');
-            });
-            $cwt[$project->id] = $projectInvoices->sum('ewt');
+            // $ch[$project->id] = $projectInvoices->sum(function ($invoice) {
+            //     return $invoice->histories->sum('pivot.amount');
+            // });
+            $ch[$project->id] = $project->invoices->flatMap(function ($invoice) {
+                return $invoice->histories->pluck('amount');
+            })->sum();
+            $cwt[$project->id] = $project->invoices->filter(function ($invoice) {
+                return $invoice->statusFlags->contains('name', 'Tax certificate on-hand');
+            })->sum('ewt');
+
             $ot[$project->id] = $projectOtherInflows->sum('total_expected_amt');
             $totalCash[$project->id] = $ch[$project->id] + $ot[$project->id];
             $disbursements[$project->id] = $paymentRequests->sum('total_amt');
