@@ -1232,7 +1232,10 @@
                 <div class="d-flex"><a href="#" class="badge badge-link bg-pink-lt text-capitalize fw-normal fs-6 mb-2">{{ daysPastDue($invoice->due_date, request()->reportDate ?? date('Y-m-d')) }} Days Past Due</a></div>
                 @endif
               </td>
-              <td class="text-end">{{ decimy($invoice->total - $invoice->ptd) }}</td>
+              @php
+                // dump($invoice->ewt);
+              @endphp
+              <td class="text-end">{{ decimy($invoice->total - ($invoice->histories->sum('amount')) - $invoice->ewt) }}</td>
             </tr>
             @empty
             <tr>
@@ -1250,7 +1253,15 @@
             </tr>
             <tr>
               <td colspan="5" class="subheader fs-5 text-end"><span class="pe-4">Total </span></td>
-              <td colspan="2" class="ar-total">{{ decimy($invoicesQuery->sum('total') - $invoicesQuery->sum('ptd')) }}</td>
+              @php
+                $actual_collected = $invoicesQuery->get()->flatMap(function ($invoice){
+                  return $invoice->histories->pluck('amount');
+                })->sum();
+                $ewt = $invoicesQuery->sum('ewt');
+                $totalInvoice = $invoicesQuery->sum('total') - ($actual_collected + $ewt)
+              @endphp
+              {{-- <td colspan="2" class="ar-total">{{ decimy($invoicesQuery->sum('total') - $invoicesQuery->sum('ptd')) }}</td> --}}
+              <td colspan="2" class="ar-total">{{ decimy($totalInvoice) }}</td>
             </tr>
           </tfoot>
         </table>
