@@ -111,7 +111,6 @@
           <td class="text-end">{{ numReport($projectTcr[$project->id]) }}</td>
           <td class="text-end">
             {{ numReport(floatval($project?->invoices?->sum('total')) - (floatval($project?->invoices?->sum('ptd') + $projectCwt[$project->id]))) }}
-            {{-- {{ numReport(floatval($project?->invoices?->sum('total')) - (floatval($projectAR[$project->id]))) }} --}}
           </td>
           <td class="text-end">
             {{ numReport($project->amount - $project?->invoices?->sum('total')) }}
