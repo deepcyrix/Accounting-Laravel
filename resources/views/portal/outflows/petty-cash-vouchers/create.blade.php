@@ -137,16 +137,16 @@
                   </div>
                   <div class="col-lg-4 col-sm-12">
                     <div class="mb-3">
-                      <label class="form-label">Paid By: </label>
+                      <label class="form-label">Released Payment By: </label>
                       <input type="text" name="payor" value="{{ old('payor') }}" class="form-control" required>
                       @include('_partials.validation', [
-                        'invalid' => 'enter paid by'
+                        'invalid' => 'enter release payment by'
                       ])
                     </div>
                   </div>
                   <div class="col-lg-4 col-sm-12">
                     <div class="mb-3">
-                      <label class="form-label">Received Payment: </label>
+                      <label class="form-label">Received Payment By: </label>
                       <input type="text" class="form-control" disabled>
                     </div>
                   </div>

@@ -122,7 +122,7 @@
                   <table>
                     <tr>
                       <td>
-                        <label class="form-label">Paid By: </label>
+                        <label class="form-label">Released Payment By: </label>
                         <strong>{{ $voucher->payor }}</strong>
                       </td>
                     </tr>
@@ -132,7 +132,7 @@
                   <table>
                     <tr>
                       <td class="text-end">
-                        <label class="form-label">Received Payment: </label>
+                        <label class="form-label">Received Payment By: </label>
                         <strong >{{ monefy($voucher->total_amt, getDocSymbol($voucher)) }}</strong>
                       </td>
                     </tr>
