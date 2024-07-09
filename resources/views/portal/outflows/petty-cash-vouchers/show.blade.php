@@ -110,7 +110,7 @@
                   <table>
                     <tr>
                       <td>
-                  <label class="form-label">Approved For Payment:</label>
+                  <label class="form-label">Approved For Payment By:</label>
                   @if($voucher->approved_date)
                     <strong>{{ $voucher->approved_by }}</strong>
                   @endif

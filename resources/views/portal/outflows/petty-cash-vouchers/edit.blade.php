@@ -140,7 +140,7 @@
                 <div class="row">
                   <div class="col-lg-4 col-sm-12">
                     <div class="mb-3">
-                      <label class="form-label">Approved For Payment:</label>
+                      <label class="form-label">Approved For Payment By:</label>
                       <input type="text" class="form-control" disabled>
                     </div>
                   </div>

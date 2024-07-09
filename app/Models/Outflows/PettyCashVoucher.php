@@ -2,6 +2,7 @@
 
 namespace App\Models\Outflows;
 
+use App\Models\Approver;
 use App\Models\MediaFile;
 use App\Models\Money;
 use App\Models\Organization;
@@ -11,6 +12,7 @@ use App\Models\Scopes\StatusSortable;
 use App\Models\Signatory;
 use App\Models\User;
 use App\Models\Vendor;
+use App\Models\Funds\Custodian;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -39,7 +41,13 @@ class PettyCashVoucher extends Model
         'submitted_date',
         'uploaded_date',
         'approved_date',
-    ];
+        'released_payment_by',
+        'approved_payment_by',
+        'received_payment_by',
+        'payment_releaser',
+        'payment_approver',
+        'payment_receiver',
+    ];      
 
     protected $searchableFields = [
         'code',
@@ -50,6 +58,9 @@ class PettyCashVoucher extends Model
         'payee.last_name',
         'payee.company_name',
         'payor',
+        'payment_releaser',
+        'payment_approver',
+        'payment_receiver',
     ];
 
     protected $table = 'petty_cash_vouchers';
@@ -120,6 +131,21 @@ class PettyCashVoucher extends Model
     public function signatories()
     {
         return $this->morphMany(Signatory::class, 'signatoryable');
+    }
+
+    public function releasedPaymentBy()
+    {
+        return $this->belongsTo(Custodian::class, 'released_payment_by');
+    }
+
+    public function approvedPaymentBy()
+    {
+        return $this->belongsTo(Approver::class, 'approved_payment_by');
+    }
+
+    public function recievedPaymentBy()
+    {
+        return $this->belongsTo(User::class, 'recieved_payment_by');
     }
 
     public function payee()

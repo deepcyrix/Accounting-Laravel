@@ -131,8 +131,14 @@
                 <div class="row">
                   <div class="col-lg-4 col-sm-12">
                     <div class="mb-3">
-                      <label class="form-label">Approved For Payment:</label>
-                      <input type="text" class="form-control" disabled>
+                      <label class="form-label">Approved For Payment By:</label>
+                      <select id="approver-select" class="selectDrop form-select" name="approved_payment_by" required>
+                        <option value="" disabled selected>--Select Approver--</option>
+                      </select>
+                        @include('_partials.validation', [
+                          'invalid' => 'Select approver',
+                        ])
+                      {{-- <input type="text" class="form-control" disabled> --}}
                     </div>
                   </div>
                   <div class="col-lg-4 col-sm-12">
