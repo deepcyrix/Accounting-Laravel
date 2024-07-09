@@ -24,7 +24,7 @@
         @php
           $currentDate = dateParse(request()->reportDate);
           $dueDate = Carbon\Carbon::parse($item->due_date);
-          $amount = $item->total - $item->ptd;
+          $amount = $item->total - $item->histories->sum('amount');
           $totalAmount = $item->total - $item->ptd;
           // $daysDifference = $dueDate->diffInDays($currentDate);
           $daysDifference = isPastDue($item->due_date, request()->reportDate ?? date('Y-m-d')) ? daysPastDue($item->due_date, request()->reportDate ?? date('Y-m-d')) : 0;
@@ -44,11 +44,11 @@
           <td class="text-end">{{ numReport($item->ewt) }}</td>
           <td class="text-end">{{ numReport($amount) }}</td>
           <td class="text-center">{{ isPastDue($item->due_date, request()->reportDate ?? date('Y-m-d')) ? numReport(daysPastDue($item->due_date, request()->reportDate ?? date('Y-m-d'))) : 0 }}</td>
-          <td class="ar-item text-end">{{ $currentDate->lessThanOrEqualTo($dueDate) ? numReport($totalAmount) : '' }}</td>
-          <td class="text-end">{{ $before30 ? numReport($totalAmount) : '' }}</td>
-          <td class="text-end">{{ $overdue30 ? numReport($totalAmount) : '' }}</td>
-          <td class="text-end">{{ $overdue60 ? numReport($totalAmount) : '' }}</td>
-          <td class="text-end">{{ $overdue90 ? numReport($totalAmount) : '' }}</td>
+          <td class="ar-item text-end">{{ $currentDate->lessThanOrEqualTo($dueDate) ? numReport($amount) : '' }}</td>
+          <td class="text-end">{{ $before30 ? numReport($amount) : '' }}</td>
+          <td class="text-end">{{ $overdue30 ? numReport($amount) : '' }}</td>
+          <td class="text-end">{{ $overdue60 ? numReport($amount) : '' }}</td>
+          <td class="text-end">{{ $overdue90 ? numReport($amount) : '' }}</td>
           <td id="grand-total" class="text-end">
             <div class="ar-total-amt">{{ monefy($amount, getCurrencySymbol()) }}</div>
             <div class="text-primary fs-6">{{ $amount > 0 ? number_format(($amount / $unpaid_amount) * 100, 2) : 0 }}%</div>
