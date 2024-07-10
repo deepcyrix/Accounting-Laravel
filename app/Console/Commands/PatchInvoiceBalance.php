@@ -31,11 +31,17 @@ class PatchInvoiceBalance extends Command
             if($invoice->collection_status == 'paid'){
                 $invoice->balance = 0;
                 $invoice->save();
-                $this->info("Invoice $invoice->code balance updated!");
+                $this->info("Invoice $invoice->code balance updated to zero!");
             } else {
-                $invoice->balance = $invoice->total - $invoice->ptd;
-                $invoice->save();
-                $this->info("Invoice $invoice->code balance updated!");
+                $oldValue = $invoice->balance;
+                if($invoice->tax_code_id){
+                    $invoice->balance = $invoice->total_lewt - $invoice->ptd;
+                    $invoice->save();
+                } else {
+                    $invoice->balance = $invoice->total - $invoice->ptd;
+                    $invoice->save();
+                }
+                $this->info("Invoice $invoice->code balance updated from $oldValue to $invoice->balance!");
             }
         }
         $this->info('Invoice balances patch completed!');
