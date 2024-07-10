@@ -486,7 +486,25 @@ class RollingCashController extends Controller
                 ->get();
 
             $forecastInvoices = $project->invoices()
-                ->whereIn('collection_status', ['unpaid', 'partial'])
+                // ->whereIn('collection_status', ['unpaid', 'partial'])
+                ->whereHas('statusFlags', function ($q) {
+                    $q->whereIn('name', ['Sent to client', 'Partially collected'])
+                        ->where('id', function ($q) {
+                            $q->selectRaw('MAX(id)')
+                                ->from('status_flags')
+                                ->whereColumn('flaggable_id', 'invoices.id')
+                                ->where('status_flags.flaggable_type', 'App\Models\Inflows\Invoice');
+                        });
+                })
+                ->where(function ($query) {
+                    $query->whereHas('statusFlags', function ($q) {
+                        $q->where('name', 'Fully collected')
+                            ->whereNotNull('tax_code_id');
+                    })
+                    ->orWhereDoesntHave('statusFlags', function ($q) {
+                        $q->where('name', 'Fully collected');
+                    });
+                })
                 ->get();
 
             $forecastOtherInflows = $project->otherInflows()
@@ -526,9 +544,19 @@ class RollingCashController extends Controller
             $ch[$project->id] = $invoices->sum(function ($invoice) {
                 return $invoice->histories->sum('pivot.amount');
             });
+
+            // Expected Invoice Computation
+            $actual_collected = $forecastInvoices->flatMap(function ($invoice){
+                return $invoice->histories->pluck('amount');
+            })->sum();
+            $cwt = $forecastInvoices->sum('ewt');
+
+            $outstanding_balance = $forecastInvoices->sum('total') - ($actual_collected + $cwt);
+
             $ot[$project->id] = $otherInflows->sum('total_expected_amt');
             $fot[$project->id] = $forecastOtherInflows->sum('total_expected_amt')
-                + $forecastInvoices->sum('balance');
+                + $outstanding_balance;
+                // + $forecastInvoices->sum('balance');
                 // + $forecastInvoices->sum(function ($invoice) {
                 //     return $invoice->histories->sum('pivot.amount');
                 // });
