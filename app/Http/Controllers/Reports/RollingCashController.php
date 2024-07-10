@@ -523,9 +523,14 @@ class RollingCashController extends Controller
                     return $invoice->histories->where('date', $date)->sum('pivot.amount');
                 });
             }
-            $ch[$project->id] = $invoices->sum(function ($invoice) {
-                return $invoice->histories->sum('pivot.amount');
-            });
+            // $ch[$project->id] = $invoices->sum(function ($invoice) {
+            //     return $invoice->histories->sum('pivot.amount');
+            // });
+            $ch[$project->id] = $project->invoices->flatMap(function ($invoice){
+                return $invoice->histories
+                    // ->whereBetween('date', [$startDate, $endDate])
+                    ->pluck('amount');
+            })->sum();
             $ot[$project->id] = $otherInflows->sum('total_expected_amt');
             $fot[$project->id] = $forecastOtherInflows->sum('total_expected_amt')
                 + $forecastInvoices->sum('balance');

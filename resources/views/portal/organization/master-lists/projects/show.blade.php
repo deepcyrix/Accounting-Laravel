@@ -141,7 +141,7 @@
                   <div class="pt-3 ps-3">
                     <h2 class="mb-0">{{ strtoupper($project->name) }}</h2>
                     <div class="badge badge-link bg-muted-lt text-capitalize label-secondary">
-                      #PRJ{{ $project->code }}
+                      #{{ $project->code }}
                     </div>
                   </div>
                   <div class="ms-auto text-end pt-1 pe-1">

@@ -312,7 +312,7 @@ class CashflowSummaryController extends Controller
             ->get();
         
         $ch = [];
-        $cwt = [];
+        // $cwt = [];
         $ot = [];
         $totalCash = [];
         $totalCh = [];
@@ -333,12 +333,12 @@ class CashflowSummaryController extends Controller
 
             $ch[$project->id] = $project->invoices->flatMap(function ($invoice) use ($startDate, $endDate) {
                 return $invoice->histories
-                    ->whereBetween('date', [$startDate, $endDate])
+                    // ->whereBetween('date', [$startDate, $endDate])
                     ->pluck('amount');
             })->sum();
-            $cwt[$project->id] = $project->invoices->filter(function ($invoice) {
-                return $invoice->statusFlags->contains('name', 'Tax certificate on-hand');
-            })->sum('ewt');
+            // $cwt[$project->id] = $project->invoices->filter(function ($invoice) {
+            //     return $invoice->statusFlags->contains('name', 'Tax certificate on-hand');
+            // })->sum('ewt');
 
             $ot[$project->id] = $projectOtherInflows->sum('total_expected_amt');
             $totalCash[$project->id] = $ch[$project->id] + $ot[$project->id];
@@ -347,7 +347,7 @@ class CashflowSummaryController extends Controller
         }
 
         $sumColl = array_sum($ch);
-        $sumCwt = array_sum($cwt);
+        // $sumCwt = array_sum($cwt);
         $sumOth = array_sum($ot);
         $sumCash = array_sum($totalCash);
         $sumDisb = array_sum($disbursements);
@@ -360,13 +360,13 @@ class CashflowSummaryController extends Controller
             'endDate',
             'projects',
             'ch',
-            'cwt',
+            // 'cwt',
             'ot',
             'totalCash',
             'disbursements',
             'net',
             'sumColl',
-            'sumCwt',
+            // 'sumCwt',
             'sumOth',
             'sumCash',
             'sumDisb',
