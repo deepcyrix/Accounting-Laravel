@@ -22,7 +22,7 @@
         </select>
       </div>
     </div>
-    <div class="col-auto ps-2">
+    <div class="col-auto ps-2" id="bank-options">
       <div id="select-view" class="input-group mb-2">
         <span class="input-group-text">
           <span class="subheader">Bank Balance:</span>
@@ -376,3 +376,24 @@
     @endswitch
   </div>
 </div>
+
+@push('scripts')
+<script>
+  $(document).ready(function() {
+    function toggleBankOptions() {
+      if ($('select[name="perspective"]').val() === 'p3') {
+        $('#bank-options').show();
+      } else {
+        $('#bank-options').hide();
+      }
+    }
+
+    // Initial check on page load
+    toggleBankOptions();
+
+    $('select[name="perspective"]').change(function() {
+      toggleBankOptions();
+    });
+  });
+</script>
+@endpush
