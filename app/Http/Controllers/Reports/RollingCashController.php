@@ -532,11 +532,17 @@ class RollingCashController extends Controller
                     ->pluck('amount');
             })->sum();
             $ot[$project->id] = $otherInflows->sum('total_expected_amt');
+            $actual_collected = $forecastInvoices->flatMap(function ($invoice){
+                return $invoice->histories->pluck('amount');
+            })->sum();
+            $cwt = $forecastInvoices->sum('ewt');
+
+            $outstanding_balance = $forecastInvoices->sum('total') - ($actual_collected + $cwt);
+
+            $ot[$project->id] = $otherInflows->sum('total_expected_amt');
             $fot[$project->id] = $forecastOtherInflows->sum('total_expected_amt')
-                + $forecastInvoices->sum('balance');
-                // + $forecastInvoices->sum(function ($invoice) {
-                //     return $invoice->histories->sum('pivot.amount');
-                // });
+                + $outstanding_balance;
+                // + $forecastInvoices->sum('balance');
             $fba[$project->id] = $forecastOutflows->sum('total_amt')
                 + $forecastPaymentRequests->sum('total_amt');
             $totalCash[$project->id] = $ch[$project->id] + $ot[$project->id];
