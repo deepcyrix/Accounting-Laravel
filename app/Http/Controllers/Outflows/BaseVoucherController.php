@@ -346,23 +346,29 @@ class BaseVoucherController extends Controller
             if ($this->kbModulePlural == 'petty-cash-vouchers') {
                 $voucher->payor = $request->payment_releaser;
 
-                $voucher->payment_releaser = $request->payment_releaser;
-                $voucher->released_payment_by = ($request->released_payment_by === 'custom'
-                    && !is_null($request->released_payment_by))
-                    ? null
-                    : deobfuscate($request->released_payment_by);
+                if($request->released_payment_by === 'custom') {
+                    $voucher->payment_releaser = $request->payment_releaser;
+                    $voucher->released_payment_by = null;
+                } else {
+                    $voucher->payment_releaser = null;
+                    $voucher->released_payment_by = (int) deobfuscate($request->released_payment_by);
+                }
 
-                $voucher->payment_approver = $request->payment_approver;
-                $voucher->approved_payment_by = ($request->approved_payment_by === 'custom'
-                    && !is_null($request->approved_payment_by))
-                    ? null 
-                    : deobfuscate($request->approved_payment_by);
+                if($request->approved_payment_by === 'custom') {
+                    $voucher->payment_approver = $request->payment_approver;
+                    $voucher->approved_payment_by = null;
+                } else {
+                    $voucher->payment_approver = null;
+                    $voucher->approved_payment_by = (int) deobfuscate($request->approved_payment_by);
+                }
 
-                $voucher->payment_receiver = $request->payment_receiver;
-                $voucher->received_payment_by = ($request->received_payment_by === 'custom'
-                    && !is_null($request->received_payment_by))
-                    ? null 
-                    : deobfuscate($request->received_payment_by);
+                if($request->received_payment_by === 'custom') {
+                    $voucher->payment_receiver = $request->payment_receiver;
+                    $voucher->received_payment_by = null;
+                } else {
+                    $voucher->payment_receiver = null;
+                    $voucher->received_payment_by = (int) deobfuscate($request->received_payment_by);
+                }
             }
 
             if (Schema::hasColumn($voucher->getTable(), 'receiver')) {

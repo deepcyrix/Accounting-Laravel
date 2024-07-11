@@ -144,9 +144,9 @@ class PettyCashVoucher extends Model
         return $this->belongsTo(Approver::class, 'approved_payment_by');
     }
 
-    public function recievedPaymentBy()
+    public function receivedPaymentBy()
     {
-        return $this->belongsTo(User::class, 'recieved_payment_by');
+        return $this->belongsTo(User::class, 'received_payment_by');
     }
 
     public function payee()

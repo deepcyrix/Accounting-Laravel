@@ -114,7 +114,9 @@
                     <tr>
                       <td>
                         <label class="form-label">Approved For Payment By:</label>
-                        <strong >{{ $voucher->payment_approver }}</strong>
+                        <strong>
+                          {{ $voucher->approvedPaymentBy?->name ?? $voucher->payment_approver }}
+                        </strong>
                       </td>
                     </tr>
                   </table>
@@ -124,7 +126,7 @@
                     <tr>
                       <td>
                         <label class="form-label">Released Payment By: </label>
-                        <strong>{{ $voucher->payment_releaser }}</strong>
+                        <strong>{{ $voucher->releasedPaymentBy?->name ?? $voucher->payment_releaser }}</strong>
                       </td>
                     </tr>
                   </table>
@@ -134,7 +136,7 @@
                     <tr>
                       <td class="text-end">
                         <label class="form-label">Received Payment By: </label>
-                        <strong >{{ $voucher->payment_receiver }}</strong>
+                        <strong>{{ $voucher->receivedPaymentBy?->full_name ?? $voucher->payment_receiver }}</strong>
                       </td>
                     </tr>
                   </table>
