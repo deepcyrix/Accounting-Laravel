@@ -26,52 +26,59 @@ class CollectionHistoryController extends Controller
 
         $invoice = Invoice::whereCode(decrypt($request->cipher))->firstOrFail();
         if ($invoice) {
-            $ch = CollectionHistory::create([
-                // 'invoice_id' => $invoice->id,
-                'customer_id' => $invoice->customer->id ?? null,
-                'date' => $request->date,
-                'type' => $request->type,
-                'amount' => $request->amount,
-                'reference' => $request->reference,
-                'remarks' => $request->remarks,
-                'credit' => $request->credit,
-            ]);
-            $invoice->histories()->attach($ch->id, ['amount' => $request->amount_paid]);
-            $balanceLeft = floatval($invoice->balance) - floatval($request->amount_paid);
-            $invoice->collection_status = 'partial';
-            $invoice->ptd = $invoice->histories->sum('pivot.amount');
-            $invoice->balance = $balanceLeft;
-            $invoice->save();
-
-            $status = new StatusFlag([
-                'name' => 'Partially collected',
-                'remarks' => "Invoice was set to partially collected with reference ID $ch->reference",
-            ]);
-            $invoice->statusFlags()->save($status);
-            tracelog($invoice, 'set to partially collected');
-            if ($invoice->statusFlags()->where('name', 'Partially collected')->count() == 1) {
-                Notification::send($invoice->creator, new StatusChangedNotification($invoice));
+            if ($invoice->currentStatus()->name == 'Fully collected') {
+                return redirect()
+                    ->route(userside().'.'.$request->inv_type.'.show', $request->cipher)
+                    ->withWarning("The collection process for invoice #$invoice->code has already been completed.");
             }
-
-            if ($balanceLeft <= 0) {
+            else{
+                $ch = CollectionHistory::create([
+                    // 'invoice_id' => $invoice->id,
+                    'customer_id' => $invoice->customer->id ?? null,
+                    'date' => $request->date,
+                    'type' => $request->type,
+                    'amount' => $request->amount,
+                    'reference' => $request->reference,
+                    'remarks' => $request->remarks,
+                    'credit' => $request->credit,
+                ]);
+                $invoice->histories()->attach($ch->id, ['amount' => $request->amount_paid]);
+                $balanceLeft = floatval($invoice->balance) - floatval($request->amount_paid);
+                $invoice->collection_status = 'partial';
                 $invoice->ptd = $invoice->histories->sum('pivot.amount');
-                $invoice->collection_status = 'paid';
-                $invoice->balance = 0;
+                $invoice->balance = $balanceLeft;
                 $invoice->save();
-
+    
                 $status = new StatusFlag([
-                    'name' => 'Fully collected',
-                    'remarks' => 'Invoice was set to fully collected',
+                    'name' => 'Partially collected',
+                    'remarks' => "Invoice was set to partially collected with reference ID $ch->reference",
                 ]);
                 $invoice->statusFlags()->save($status);
-                tracelog($invoice, 'set to fully collected');
-                Notification::send($invoice->creator, new StatusChangedNotification($invoice));
+                tracelog($invoice, 'set to partially collected');
+                if ($invoice->statusFlags()->where('name', 'Partially collected')->count() == 1) {
+                    Notification::send($invoice->creator, new StatusChangedNotification($invoice));
+                }
+    
+                if ($balanceLeft <= 0) {
+                    $invoice->ptd = $invoice->histories->sum('pivot.amount');
+                    $invoice->collection_status = 'paid';
+                    $invoice->balance = 0;
+                    $invoice->save();
+    
+                    $status = new StatusFlag([
+                        'name' => 'Fully collected',
+                        'remarks' => 'Invoice was set to fully collected',
+                    ]);
+                    $invoice->statusFlags()->save($status);
+                    tracelog($invoice, 'set to fully collected');
+                    Notification::send($invoice->creator, new StatusChangedNotification($invoice));
+                }
+                $invoice->received();
+    
+                return redirect()
+                    ->route(userside().'.'.$request->inv_type.'.show', $request->cipher)
+                    ->withSuccess("Collection history for invoice #$invoice->code was added successfully!");
             }
-            $invoice->received();
-
-            return redirect()
-                ->route(userside().'.'.$request->inv_type.'.show', $request->cipher)
-                ->withSuccess("Collection history for invoice #$invoice->code was added successfully!");
         }
     }
 
@@ -112,7 +119,7 @@ class CollectionHistoryController extends Controller
 
             // $invoice->histories()->save($ch);
             $invoice->histories()->attach($ch->id, ['amount' => $request->amount_paid]);
-            $balanceLeft = floatval($invoice->total) - floatval($invoice->histories->sum('pivot.amount'));
+            $balanceLeft = floatval($invoice->total - $invoice?->ewt) - floatval($invoice->histories->sum('pivot.amount'));
             $invoice->collection_status = 'partial';
             // $invoice->ptd = floatval($invoice->ptd) + floatval($ch->amount);
             $invoice->ptd = $invoice->histories->sum('pivot.amount');
