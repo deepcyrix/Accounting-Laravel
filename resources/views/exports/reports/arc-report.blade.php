@@ -17,9 +17,9 @@
       <th>Invoice VAT</th>
       <th>Invoice Amount</th>
       <th>Collection</th>
-      <th>CWT(2%)</th>
+      <th>CWT On-hand(2307)</th>
       <th>Amount Collected</th>
-      <th>Tax Credit Receivable</th>
+      <th>CWT Receivable(2307)</th>
       <th>AR per Invoice <br />(billed, not yet collected)</th>
       <th>Unbilled Amount Per Contract  <br />(for billing, not yet collected)</th>
       <th>Expected Date of Collection</th>
