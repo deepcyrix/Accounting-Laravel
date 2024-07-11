@@ -8,7 +8,7 @@
           <th class="dtheader">@sortablelink('customer_id','Customer')</th>
           <th class="dtheader text-end">Invoice Amount</th>
           <th class="dtheader text-end">@sortablelink('due_date', 'Due Date')</th>
-          <th class="dtheader text-end">Tax Credit Receivable</th>
+          <th class="dtheader text-end">CWT Receivable(2307)</th>
           <th class="dtheader text-end">Outstanding Amount</th>
           <th class="dtheader text-center">Days Outstanding</th>
           <th class="dtheader ar-item text-end">Current</th>
