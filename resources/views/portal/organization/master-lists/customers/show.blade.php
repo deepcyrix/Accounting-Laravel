@@ -1,6 +1,6 @@
 @extends('_layouts.portal')
 
-@section('title', $organization->name. ' MasterList Customers')
+@section('title', 'Customer Profile')
 
 @section('page-styles')
 <meta name="csrf-token" content="{{ csrf_token() }}">

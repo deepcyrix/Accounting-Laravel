@@ -19,9 +19,9 @@ class VendorController extends MasterListController
         $decipher = decrypt($cipher);
         $vendor = Vendor::where('code', $decipher)->first();
         $this->authorize('view', $vendor, Vendor::class);
-        // $invoices = $customer->invoices()->where('category', 'progress-billing')->paginate(10);
 
-        // $invoices->setCollection($invoices->groupBy('project'));
+        $paymentRequests = $vendor->paymentRequests()->paginate(10);
+
         $breadcrumbs = [
             ['link' => '/', 'name' => 'Home'],
             ['name' => 'Master List'],
@@ -35,7 +35,7 @@ class VendorController extends MasterListController
             'organization',
             'cipher',
             'vendor',
-            // 'invoices'
+            'paymentRequests'
         ));
     }
 

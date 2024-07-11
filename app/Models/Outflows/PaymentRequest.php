@@ -50,7 +50,6 @@ class PaymentRequest extends Model
         'instructions',
         'status',
         'creator_id',
-        'payee_id',
         'request_date',
     ];
 
@@ -66,7 +65,6 @@ class PaymentRequest extends Model
         'total_amt',
         'instructions',
         'status',
-        'payee_id',
         'request_date',
         'created_at',
         'paymentBreakdown',
@@ -107,6 +105,7 @@ class PaymentRequest extends Model
         if ($this->cashVoucher ||
             $this->checkVoucher ||
             $this->pettyCashVoucher ||
+            $this->telexVoucher ||
             $this->disbursementVoucher ||
             $this->hasWtFile()) {
             $voucherFlag = true;
@@ -272,6 +271,7 @@ class PaymentRequest extends Model
             'cashVoucher',
             'pettyCashVoucher',
             'telexVoucher',
+            'disbursementVoucher'
             // Add other child models here
         ];
 
@@ -301,6 +301,7 @@ class PaymentRequest extends Model
                 'pettyCashVoucher',
                 'projectCashAdvance',
                 'telexVoucher',
+                'disbursementVoucher',
                 // Add other child models here
             ];
 

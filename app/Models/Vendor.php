@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Outflows\PaymentRequest;
 use App\Models\Scopes\OrganizationTrait;
 use App\Models\Scopes\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -136,6 +137,11 @@ class Vendor extends Model
     public function projects()
     {
         return $this->hasMany(Project::class);
+    }
+
+    public function paymentRequests()
+    {
+        return $this->hasMany(PaymentRequest::class, 'payee_id');
     }
 
     public static function boot()
