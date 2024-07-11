@@ -62,7 +62,7 @@ class MediaController extends Controller
                 }
             }
 
-            $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
+            $basicName = filePrefix($request->name).$file->getClientOriginalExtension();
             $directoryPath = obfuscate($organization->code).'/'.pascalToKebab($model).'/'.obfuscate($modelClass->code);
             $path = $directoryPath.'/'.$basicName;
             storeSftpFile($path, $file);
@@ -164,6 +164,8 @@ class MediaController extends Controller
         $media = MediaFile::where('uuid', $uuid)->first();
         $media->name = $request->rename;
         $media->save();
+
+        $this->renameTheFile($uuid);
 
         return redirect()->back()
             ->withSuccess('Media File has been renamed.');
@@ -304,6 +306,25 @@ class MediaController extends Controller
             $pathToFile = public_path().'/doi/assets/branding/maxima-icon.png';
 
             return response()->download($pathToFile, null, [], null);
+        }
+    }
+
+    protected function renameTheFile ($uuid)
+    {
+        $file = MediaFile::whereUuid($uuid)->firstOrFail();
+    
+        if ($file->attachment != null && sftpFileExists($file->attachment)) {
+            $currentPath = $file->attachment;
+
+            // Generate the new file name (keeping the same folder structure)
+            $newFileName = request()->rename; // Change this as needed
+            $extension = pathinfo($file->attachment, PATHINFO_EXTENSION);
+            $newPath = dirname($currentPath) . '/' . $newFileName . '.' . $extension;
+
+            Storage::disk('sftp')->move($currentPath, $newPath);
+
+            $file->attachment = $newPath;
+            $file->save();
         }
     }
 }

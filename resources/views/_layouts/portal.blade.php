@@ -101,6 +101,7 @@
     </div>
 
     @yield('modals')
+    @stack('modals-push')
 
     @yield('offcanvas')
 
