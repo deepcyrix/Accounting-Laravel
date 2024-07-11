@@ -3,7 +3,7 @@
 @section('title', 'Edit Payment Request')
 
 @section('vendor-styles')
-<link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
+<link rel="stylesheet" href="{{ asset('doi/css/styles/forms/repeater.css') }}">
 @endsection
 
 @section('page-styles')
@@ -246,7 +246,7 @@
                                             ])
                                           </div>
                                           <div class="d-flex flex-column col-12 expense_purpose">
-                                            <input type="text" name="expense_item_purpose" value="{{ $item->purpose }}" aria-label="Purpose" class="form-control mt-1" placeholder="Purpose" required>
+                                            <input type="text" name="expense_item_purpose" value="{{ $item->purpose }}" aria-label="Purpose" class="form-control mt-1" placeholder="Purpose">
                                             @include('_partials.validation', [
                                               'invalid' => 'write the purpose of you request',
                                             ])
@@ -260,22 +260,11 @@
                                             <div class="d-flex flex-row">
                                               <h3>PRF No. {{ $pr->code }}.{{ $item->code }}
                                                 <small class="no-print">
-                                                  {{-- <a class="me-1 repd-record" href="javascript:void(0);" data-bs-toggle="modal"
-                                                    data-bs-target="#entity-replacepd" data-uuid="{{ $attachments->first()?->uuid }}">
-                                                    <i class="ti ti-refresh text-danger" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Reupload"></i>
-                                                  </a> --}}
                                                   <a class="me-1 rename-record" href="javascript:void(0);" data-bs-toggle="modal" 
                                                     data-bs-target="#atmt-rename" data-url="{{ route('portal.media-files.rename', $attachments->first()?->uuid) }}" 
                                                     data-filename="{{ $attachments->first()?->name }}">
                                                     <i class="ti ti-edit text-danger" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Rename Filename"></i>
                                                   </a>
-                                                  {{-- <form action="{{ route('portal.media-files.replacepd', $attachments->first()->uuid) }}" method="POST" enctype="multipart/form-data" id="replacementpd-form-{{ $attachments->first()->uuid }}" style="display:none;">
-                                                    @csrf
-                                                    <input type="file" name="replacementFile" accept=".docx, .pdf, .png, .jpg" id="file-inputpd-{{ $attachments->first()->uuid }}" style="display: none;" required>
-                                                    <input type="hidden" name="modelFolder" value="Outflows">
-                                                    <input type="hidden" name="modelClass" value="{{ class_basename($item) }}">
-                                                    <input type="hidden" name="modelCode" value="{{ encrypt($item->code) }}">
-                                                  </form> --}}
                                                 </small>
                                               </h3>
                                             </div>
@@ -482,9 +471,9 @@
 </script>
 @if(isset($pr->projectCashAdvance->id))
 <script>
-    $(document).ready(function() {
-        $('#pca-select').val({{ $pr->projectCashAdvance->id }}).trigger('change');
-    });
+  $(document).ready(function() {
+    $('#pca-select').val({{ $pr->projectCashAdvance->id }}).trigger('change');
+  });
 </script>
 @endif
 <script type="text/javascript">
@@ -550,8 +539,6 @@
       $('#taxcode-selector').trigger('change');
     }
   });
-  //$("#atc_conf input:radio:first").prop("checked", true).trigger("click");
-
 </script>
 <script type="text/javascript">
   $("#rtype_conf input:radio").click(() => {
@@ -604,7 +591,6 @@
       $("#expense-portion").find("input, button, submit, textarea, select").removeAttr("disabled");
     }
   });
-  //$("#rtype_conf input:radio:eq(1)").prop("checked", true).trigger("click")
 </script>
   <script type="text/javascript">
     if ($(".pritem-repeater").length) {
@@ -640,9 +626,9 @@
         currency: 'PHP',
       });
       repeater.find(".expenseItemAmt").each(function () {
-          if (!isNaN(this.value) && this.value.length != 0) {
-            total += parseFloat(this.value);
-          }
+        if (!isNaN(this.value) && this.value.length != 0) {
+          total += parseFloat(this.value);
+        }
        });
       totalinp.val(parseFloat(total));
       totalText.text(formatCurrency(total));
@@ -657,7 +643,7 @@
       setTimeout(function() {
         alert.classList.add('fade-out');
       }, 1100);
-      document.getElementById('prf-form').reset()
+      document.getElementById('prf-form').reset();
     });
     $('#draft-btn').click(function() {
       caFlag = $('#ca_selected').val();
@@ -717,29 +703,28 @@
   $(document).ready(function() {
     $('#entity-replacepd').on('show.bs.modal', function(e) {
       var link = $(e.relatedTarget),
-        uuid = link.data('uuid'),
-        modal = $(this);
+      uuid = link.data('uuid'),
+      modal = $(this);
 
-        $('#replacepd-btn').on('click', function () {
-          $('#file-inputpd-' + uuid).click();
-        });
+      $('#replacepd-btn').on('click', function () {
+        $('#file-inputpd-' + uuid).click();
+      });
 
-        $('#file-inputpd-' + uuid).on('change', function () {
-            $('#replacementpd-form-' + uuid).submit();
-        });
+      $('#file-inputpd-' + uuid).on('change', function () {
+        $('#replacementpd-form-' + uuid).submit();
+      });
     });
   });
 </script>
-
 <script>
   $(document).ready(function() {
     $('#atmt-rename').on('show.bs.modal', function(e) {
       var link = $(e.relatedTarget),
-        url = link.data('url'),
-        modal = $(this);
+      url = link.data('url'),
+      modal = $(this);
 
-        $('#rename-file-field').val(link.data('filename'));
-        $('#atmt-rename-form').attr('action', url);
+      $('#rename-file-field').val(link.data('filename'));
+      $('#atmt-rename-form').attr('action', url);
     });
   });
 </script>

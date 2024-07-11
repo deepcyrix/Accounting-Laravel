@@ -418,9 +418,9 @@
 </script>
 @if(isset($pr->projectCashAdvance->id))
 <script>
-    $(document).ready(function() {
-        $('#pca-select').val({{ $pr->projectCashAdvance->id }}).trigger('change');
-    });
+  $(document).ready(function() {
+    $('#pca-select').val({{ $pr->projectCashAdvance->id }}).trigger('change');
+  });
 </script>
 @endif
 <script type="text/javascript">

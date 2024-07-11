@@ -4,7 +4,7 @@
       <thead>
         <tr>
           <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
-          <th class="dtheader">@sortablelink('code', 'DVCASH ID')</th>
+          <th class="dtheader">@sortablelink('code', 'DVID')</th>
           <th class="dtheader">@sortablelink('status', 'Status')</th>
           <th class="dtheader">Payee</th>
           <th class="dtheader text-end">@sortablelink('currency')</th>
@@ -75,15 +75,15 @@
             @if(!$item->deleted_at)
               <span class="text-nowrap">
                 @if($item->status == 'draft')
-                  @can('update cash-vouchers')
+                  @can('update vouchers')
                   <a class="text-decoration-none cursor-pointer" href="{{ route('portal.vouchers.edit', [
-                      'cash_voucher'=>encrypt($item->code),
+                      'voucher'=>encrypt($item->code),
                       'prid'=> $item->payment_request_id ? encrypt($item->paymentRequest->code) : null
                     ]) }}" class="me-1">
                     <i class="ti ti-edit"></i>
                   </a>
                   @endcan
-                  @cannot('update cash-vouchers')
+                  @cannot('update vouchers')
                   <a style="cursor:not-allowed;" class="me-1 disabled-tbl-action cursor-not-allowed cursor-not-allowed">
                     <i class="ti ti-edit"></i>
                   </a>
@@ -93,16 +93,16 @@
                     <i class="ti ti-edit"></i>
                   </a>
                 @endif
-                @can('delete cash-vouchers')
+                @can('delete vouchers')
                 <a class="text-hover text-decoration-none cursor-pointer" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.vouchers.destroy', $item->id) }}"><i class="ti ti-trash"></i>
                 </a>
                 @endcan
-                @cannot('delete cash-vouchers')
+                @cannot('delete vouchers')
                 <a class="disabled-tbl-action cursor-not-allowed"><i class="ti ti-trash"></i>
                 </a>
                 @endcannot
               </span>
-              @can('view cash-vouchers')
+              @can('view vouchers')
               <a class="px-0 py-2 text-decoration-none cursor-pointer" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
                 <i class="ti ti-dots-vertical"></i>
               </a>
@@ -117,14 +117,14 @@
                 </li>
               </ul>
               @endcan
-              @cannot('view cash-vouchers')
+              @cannot('view vouchers')
                 <a class="px-0 py-2 disabled-tbl-action cursor-not-allowed">
                   <i class="ti ti-dots-vertical"></i>
                 </a>
               @endcannot
             @else
               <span class="text-nowrap">
-                @can('restore cash-vouchers')
+                @can('restore vouchers')
                   <a class="me-1 restore-record text-decoration-none cursor-pointer"
                     data-url="{{ route('portal.vouchers.restore', $item->id) }}"
                     data-bs-toggle="modal" data-bs-target="#entity-restore"
@@ -132,12 +132,12 @@
                     <i class="ti ti-repeat"></i>
                   </a>
                 @endcan
-                @cannot('restore cash-vouchers')
+                @cannot('restore vouchers')
                   <a class="me-1 restore-record disabled-tbl-action cursor-not-allowed">
                     <i class="ti ti-repeat"></i>
                   </a>
                 @endcannot
-                @can('permanent-delete cash-vouchers')
+                @can('permanent-delete vouchers')
                   <a class="me-1 delete-record text-hover text-decoration-none cursor-pointer"
                     data-url="{{ route('portal.vouchers.forceDelete', $item->id) }}"
                     data-bs-toggle="modal" data-bs-target="#entity-delete"
@@ -145,7 +145,7 @@
                     <i class="ti ti-trash"></i>
                   </a>
                 @endcan
-                @cannot('permanent-delete cash-vouchers')
+                @cannot('permanent-delete vouchers')
                   <a class="me-1 delete-record disabled-tbl-action cursor-not-allowed">
                     <i class="ti ti-trash"></i>
                   </a>

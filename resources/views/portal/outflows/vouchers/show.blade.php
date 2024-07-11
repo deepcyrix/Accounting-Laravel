@@ -1,6 +1,6 @@
 @extends('_layouts.portal')
 
-@section('title', 'Generic Voucher Details')
+@section('title', 'Disbursement Voucher Details')
 
 @section('vendor-styles')
 @endsection
@@ -55,7 +55,7 @@
             @include('_partials.displays.org-info', ['organization' => $organization])
             <div class="row d-flex justify-content-end">
               <div class="col-lg-4 col-md-4 col-sm-12 col-4">
-                <h1>Generic Voucher</h1>
+                <h1>Disbursement Voucher</h1>
               </div>
             </div>
             <div class="row d-flex justify-content-between mb-3">
@@ -92,10 +92,10 @@
                 </tr>
               </thead>
               <tbody>
-                @foreach($voucher->genericItems as $genericItem)
+                @foreach($voucher->voucherItems as $voucherItem)
                 <tr>
-                  <td class="p-2">{{ $genericItem->name }}</td>
-                  <td class="p-2"><span style="float:right;">{{ monefy($genericItem->amt, getDocSymbol($genericItem)) }}</span></td>
+                  <td class="p-2">{{ $voucherItem->name }}</td>
+                  <td class="p-2"><span style="float:right;">{{ monefy($voucherItem->amt, getDocSymbol($voucherItem)) }}</span></td>
                 </tr>
                 @endforeach
               </tbody>
@@ -152,7 +152,7 @@
         @if($voucher->status == 'submitted')
           @include('_partials.forms.file-upload', [
             'url' => (! $voucher->hasFormFile()) ? route(userside(). '.vouchers.upload', $cipher) : null,
-            'entity' => 'Generic Voucher',
+            'entity' => 'Disbursement Voucher',
             'approveUrl' => route(userSide().'.vouchers.upload', $cipher),
           ])
         @endif
@@ -181,7 +181,7 @@
             @include('_partials.forms.prf-create', [
               'side' => 'portal',
               'entry' => $voucher,
-              'model_type' => encrypt("CashVoucher")
+              'model_type' => encrypt("Voucher")
             ])
           @endif
         @endif
@@ -201,7 +201,7 @@
           @include('_particles.print-doc')
         @endcan
         @include('_partials.displays.activity-log', [
-          'activities' => $activities, 'entity' => 'Generic Voucher'
+          'activities' => $activities, 'entity' => 'Disbursement Voucher'
         ])
       </div>
     </div>

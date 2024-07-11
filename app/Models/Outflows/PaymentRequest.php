@@ -25,7 +25,7 @@ use Kyslik\ColumnSortable\Sortable;
  * @property \App\Models\Outflows\CheckVoucher|null $checkVoucher
  * @property \App\Models\Outflows\PettyCashVoucher|null $pettyCashVoucher
  * @property \App\Models\Outflows\TelexVoucher|null $telexVoucher
- * @property \App\Models\Outflows\Voucher|null $genericVoucher
+ * @property \App\Models\Outflows\Voucher|null $disbursementVoucher
  */
 class PaymentRequest extends Model
 {
@@ -107,7 +107,7 @@ class PaymentRequest extends Model
         if ($this->cashVoucher ||
             $this->checkVoucher ||
             $this->pettyCashVoucher ||
-            $this->genericVoucher ||
+            $this->disbursementVoucher ||
             $this->hasWtFile()) {
             $voucherFlag = true;
         }
@@ -121,7 +121,7 @@ class PaymentRequest extends Model
             $this->checkVoucher?->status === 'approved' ||
             $this->pettyCashVoucher?->status === 'approved' ||
             $this->telexVoucher?->status === 'approved' ||
-            $this->genericVoucher?->status === 'approved' ||
+            $this->disbursementVoucher?->status === 'approved' ||
             $this->hasWtFile();
     }
 
@@ -245,7 +245,7 @@ class PaymentRequest extends Model
         return $this->hasOne(PettyCashVoucher::class);
     }
 
-    public function genericVoucher()
+    public function disbursementVoucher()
     {
         return $this->hasOne(Voucher::class);
     }
@@ -341,7 +341,7 @@ class PaymentRequest extends Model
                 'pettyCashVoucher',
                 'projectCashAdvance',
                 'telexVoucher',
-                'genericVoucher',
+                'disbursementVoucher',
                 // Add other child models here
             ];
 

@@ -140,6 +140,11 @@
                 <span class="nav-link-title">Telex Vouchers</span>
               </a>
               @endcan
+              @can('list vouchers')
+              <a class="dropdown-item {{ activeMenu('portal.telex-vouchers.index') }}" href="{{ route('portal.vouchers.index') }}">
+                <span class="nav-link-title">Disbursement Vouchers</span>
+              </a>
+              @endcan
               @can('list budget-allocations')
               <a class="dropdown-item {{ activeMenu('portal.budget-allocations.index') }}" href="{{ route('portal.budget-allocations.index') }}">
                 <span class="nav-link-title">Budget Allocations</span>

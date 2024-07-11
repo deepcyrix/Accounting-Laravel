@@ -153,7 +153,7 @@ class Voucher extends Model
         return $this->belongsTo(User::class, 'creator_id');
     }
 
-    public function genericItems()
+    public function voucherItems()
     {
         return $this->hasMany(VoucherItem::class);
     }
@@ -172,7 +172,7 @@ class Voucher extends Model
     {
         $pr = 0;
         if ($this->paymentRequest) {
-            $pr = $this->paymentRequest->genericVoucher()->count();
+            $pr = $this->paymentRequest->disbursementVoucher()->count();
         }
 
         return $pr > 0 ? true : false;
@@ -183,7 +183,7 @@ class Voucher extends Model
         parent::boot();
 
         static::deleting(function ($model) {
-            foreach ($model->genericItems as $entry) {
+            foreach ($model->voucherItems as $entry) {
                 $entry->delete();
             }
 
@@ -200,19 +200,19 @@ class Voucher extends Model
         static::forceDeleted(function ($model) {
             $model->attachments()->delete();
 
-            foreach ($model->genericItems()->withTrashed()->get() as $entry) {
+            foreach ($model->voucherItems()->withTrashed()->get() as $entry) {
                 $entry->forceDelete();
             }
         });
 
         static::restoring(function ($model) {
-            foreach ($model->genericItems()->withTrashed()->get() as $entry) {
+            foreach ($model->voucherItems()->withTrashed()->get() as $entry) {
                 $entry->restore();
             }
         });
 
         static::creating(function ($model) {
-            $baseCode = 'CV'.date('ymd');
+            $baseCode = 'DV'.date('ymd');
             $num = self::withTrashed()->whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
             $code = $baseCode.str_pad($num, 6, '0', STR_PAD_LEFT);
 
