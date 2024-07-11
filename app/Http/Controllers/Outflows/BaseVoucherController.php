@@ -5,10 +5,13 @@ namespace App\Http\Controllers\Outflows;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\BulkActionsRequest;
 use App\Models\Activity;
+use App\Models\Approver;
 use App\Models\Bank;
 use App\Models\DefaultSignatory;
 use App\Models\MediaFile;
+use App\Models\Funds\Custodian;
 use App\Models\Outflows\PaymentRequest;
+use App\Models\User;
 use App\Models\Vendor;
 use App\Notifications\StatusChangedNotification;
 use Illuminate\Http\Request;
@@ -121,9 +124,21 @@ class BaseVoucherController extends Controller
             $banks = Bank::all();
         }
 
+        $approvers = null;
+        $custodians = null;
+        $receivers = null;
+        if ($this->kbModulePlural == 'petty-cash-vouchers') {
+            $approvers = Approver::organizationWide()
+                ->select(['id', 'name'])->get();
+            $custodians = Custodian::organizationWide()
+                ->select(['id', 'name'])->get();
+            $receivers = User::organizationWide()
+                ->select(['id', 'first_name', 'last_name'])->get();
+        }
+
         return view(
             $this->getReturnPath('create', 1),
-            compact('breadcrumbs', 'organization', 'payees', 'prid', 'pr', 'banks')
+            compact('breadcrumbs', 'organization', 'payees', 'prid', 'pr', 'banks', 'approvers', 'custodians', 'receivers')
         );
     }
 
@@ -144,6 +159,28 @@ class BaseVoucherController extends Controller
 
             if ($request->payor) {
                 $voucher->payor = $request->payor;
+            }
+
+            if ($this->kbModulePlural == 'petty-cash-vouchers') {
+                $voucher->payor = $request->payment_releaser;
+
+                $voucher->payment_releaser = $request->payment_releaser;
+                $voucher->released_payment_by = ($request->released_payment_by === 'custom'
+                    && !is_null($request->released_payment_by))
+                    ? null
+                    : deobfuscate($request->released_payment_by);
+
+                $voucher->payment_approver = $request->payment_approver;
+                $voucher->approved_payment_by = ($request->approved_payment_by === 'custom'
+                    && !is_null($request->approved_payment_by))
+                    ? null 
+                    : deobfuscate($request->approved_payment_by);
+
+                $voucher->payment_receiver = $request->payment_receiver;
+                $voucher->received_payment_by = ($request->received_payment_by === 'custom'
+                    && !is_null($request->received_payment_by))
+                    ? null 
+                    : deobfuscate($request->received_payment_by);
             }
 
             if (Schema::hasColumn($voucher->getTable(), 'receiver')) {
@@ -258,6 +295,18 @@ class BaseVoucherController extends Controller
             $banks = Bank::all();
         }
 
+        $approvers = null;
+        $custodians = null;
+        $receivers = null;
+        if ($this->kbModulePlural == 'petty-cash-vouchers') {
+            $approvers = Approver::organizationWide()
+                ->select(['id', 'name'])->get();
+            $custodians = Custodian::organizationWide()
+                ->select(['id', 'name'])->get();
+                //->select(['uuid', 'first_name', 'last_name'])
+            $receivers = $organization->users()->get();
+        }
+
         $voucher = $this->moduleClass::organizationWide()
             ->whereCode(decrypt($cipher))
             ->first();
@@ -266,7 +315,7 @@ class BaseVoucherController extends Controller
         if ($voucher && $voucher->status == 'draft' && $voucher->organization_id == auser()->active_organization_id) {
             return view(
                 $this->getReturnPath('edit', 1),
-                compact('breadcrumbs', 'organization', 'payees', 'prid', 'pr', 'banks', 'voucher')
+                compact('breadcrumbs', 'organization', 'payees', 'prid', 'pr', 'banks', 'voucher', 'approvers', 'custodians', 'receivers')
             );
         } else {
             return redirect()->back()
@@ -293,6 +342,29 @@ class BaseVoucherController extends Controller
             if ($request->payor) {
                 $voucher->payor = $request->payor;
             }
+
+            if ($this->kbModulePlural == 'petty-cash-vouchers') {
+                $voucher->payor = $request->payment_releaser;
+
+                $voucher->payment_releaser = $request->payment_releaser;
+                $voucher->released_payment_by = ($request->released_payment_by === 'custom'
+                    && !is_null($request->released_payment_by))
+                    ? null
+                    : deobfuscate($request->released_payment_by);
+
+                $voucher->payment_approver = $request->payment_approver;
+                $voucher->approved_payment_by = ($request->approved_payment_by === 'custom'
+                    && !is_null($request->approved_payment_by))
+                    ? null 
+                    : deobfuscate($request->approved_payment_by);
+
+                $voucher->payment_receiver = $request->payment_receiver;
+                $voucher->received_payment_by = ($request->received_payment_by === 'custom'
+                    && !is_null($request->received_payment_by))
+                    ? null 
+                    : deobfuscate($request->received_payment_by);
+            }
+
             if (Schema::hasColumn($voucher->getTable(), 'receiver')) {
                 $voucher->receiver = $request->receiver;
             }

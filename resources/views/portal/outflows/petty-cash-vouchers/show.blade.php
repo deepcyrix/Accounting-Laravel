@@ -66,6 +66,9 @@
                   <label class="form-label ms-2 me-3">To:</label>
                   <div class="col">
                     <strong>{{ strtoupper($voucher->payee?->entry) }}</strong>
+                    <label class="form-label">
+                      {{ $voucher->payee?->primaryAddress()->entry_display }}
+                    </label>
                   </div>
                 </div>
               </div>
@@ -110,10 +113,8 @@
                   <table>
                     <tr>
                       <td>
-                  <label class="form-label">Approved For Payment By:</label>
-                  @if($voucher->approved_date)
-                    <strong>{{ $voucher->approved_by }}</strong>
-                  @endif
+                        <label class="form-label">Approved For Payment By:</label>
+                        <strong >{{ $voucher->payment_approver }}</strong>
                       </td>
                     </tr>
                   </table>
@@ -123,7 +124,7 @@
                     <tr>
                       <td>
                         <label class="form-label">Released Payment By: </label>
-                        <strong>{{ $voucher->payor }}</strong>
+                        <strong>{{ $voucher->payment_releaser }}</strong>
                       </td>
                     </tr>
                   </table>
@@ -133,7 +134,7 @@
                     <tr>
                       <td class="text-end">
                         <label class="form-label">Received Payment By: </label>
-                        <strong >{{ monefy($voucher->total_amt, getDocSymbol($voucher)) }}</strong>
+                        <strong >{{ $voucher->payment_receiver }}</strong>
                       </td>
                     </tr>
                   </table>

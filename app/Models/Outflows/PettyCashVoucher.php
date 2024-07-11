@@ -58,6 +58,7 @@ class PettyCashVoucher extends Model
         'payee.last_name',
         'payee.company_name',
         'payor',
+        'approvedPaymentBy.name',
         'payment_releaser',
         'payment_approver',
         'payment_receiver',
