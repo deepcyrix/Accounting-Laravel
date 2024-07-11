@@ -36,7 +36,7 @@ The Cash Flow Summary report in Maxima provides a detailed view of your financia
 ### Consolidated Report
 
 This report gathers cash flow data across all projects, providing a comprehensive overview.
-![cfsummary consolidated](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1720580370/Maxima/Reports/Cash%20Flow%20Summary/Screenshot_2024-07-10_at_10.29.13_AM_djc9qo.png)
+![cfsummary consolidated](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1720598800/Maxima/Reports/Cash%20Flow%20Summary/Screenshot_2024-07-10_at_10.29.13_AM_rvkd7i.png)
 
 #### Views
 
@@ -66,7 +66,7 @@ This report gathers cash flow data across all projects, providing a comprehensiv
 ### All Projects View
 
 This view provides a detailed breakdown of cash flow for each project.
-![cfsummary all projects](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1720579432/Maxima/Reports/Cash%20Flow%20Summary/FireShot_Capture_208_-_Cash_Flow_Summary_-_Deep_Overflow_-_maxima.test_exx562.png)
+![cfsummary all projects](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1720598938/Maxima/Reports/Cash%20Flow%20Summary/FireShot_Capture_208_-_Cash_Flow_Summary_-_Deep_Overflow_-_maxima.test_kjhnqk.png)
 
 **Filters**:
 - **Date View**: Choose between As of Date or Custom Date Range.
@@ -82,7 +82,7 @@ This view provides a detailed breakdown of cash flow for each project.
 
 This view focuses on the cash flow of an individual project.
 
-![cfsummary per project](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1720579633/Maxima/Reports/Cash%20Flow%20Summary/FireShot_Capture_209_-_Cash_Flow_Summary_-_Deep_Overflow_-_maxima.test_ekizuy.png)
+![cfsummary per project](https://res.cloudinary.com/dtrlg0rzc/image/upload/v1720598972/Maxima/Reports/Cash%20Flow%20Summary/FireShot_Capture_209_-_Cash_Flow_Summary_-_Deep_Overflow_-_maxima.test_iow4p4.png)
 
 **Filters**:
 - **Project Selection**: Choose the specific project from the dropdown.
