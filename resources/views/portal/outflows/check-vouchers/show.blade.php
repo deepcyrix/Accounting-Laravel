@@ -58,8 +58,13 @@
                 <div class="form-group my-auto">
                   <div class="row mb-2">
                     <div class="d-flex">
-                     <label class="form-label my-auto text-uppercase me-3">Payee: </label>
-                      <strong>{{ strtoupper($voucher->payee?->entry) }}</strong>
+                      <label class="form-label ms-2 me-3">Payee:</label>
+                      <div class="col">
+                        <strong>{{ strtoupper($voucher->payee?->entry) }}</strong>
+                        <label class="form-label">
+                          {{ $voucher->payee?->primaryAddress()->entry_display }}
+                        </label>
+                      </div>
                     </div>
                   </div>
                 </div>

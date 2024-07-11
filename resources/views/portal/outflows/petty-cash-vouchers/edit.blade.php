@@ -140,23 +140,62 @@
                 <div class="row">
                   <div class="col-lg-4 col-sm-12">
                     <div class="mb-3">
-                      <label class="form-label">Approved For Payment:</label>
-                      <input type="text" class="form-control" disabled>
+                      <label class="form-label">Approved For Payment By:</label>
+                      <select id="approver-select" class="selectDrop form-select" name="approved_payment_by">
+                        <option value="" disabled>--Select Approver--</option>
+                        @foreach ($approvers as $approver)
+                        <option value="{{ obfuscate($approver->id) }}"
+                          {{ $approver->id == $voucher->approved_payment_by ? 'selected':''}}
+                        >
+                          {{ $approver->name }}
+                        </option>
+                        @endforeach
+                        <option value="custom">Enter a name..</option>
+                      </select>
+                        @include('_partials.validation', [
+                          'invalid' => 'Select approver',
+                        ])
+                      <input type="hidden" id="approved_payment_by_text" name="payment_approver" class="form-control mt-2">
                     </div>
                   </div>
                   <div class="col-lg-4 col-sm-12">
                     <div class="mb-3">
                       <label class="form-label">Released Payment By: </label>
-                      <input type="text" name="payor" class="form-control" value="{{ $voucher->payor }}" required>
+                      <select id="custodian-select" class="selectDrop form-select" name="released_payment_by">
+                        <option value="" disabled>--Select Custodian--</option>
+                        @foreach ($custodians as $custodian)
+                        <option value="{{ obfuscate($custodian->id) }}"
+                          {{ $custodian->id == $voucher->released_payment_by ? 'selected':''}}
+                        >
+                          {{ $custodian->name }}
+                        </option>
+                        @endforeach
+                        <option value="custom" selected>Enter a name..</option>
+                      </select>
                       @include('_partials.validation', [
-                        'invalid' => 'enter released payment by'
+                        'invalid' => 'Select released payment by'
                       ])
+                      <input type="text" id="released_payment_by_text" name="payment_releaser" class="form-control mt-2" required>
                     </div>
                   </div>
                   <div class="col-lg-4 col-sm-12">
                     <div class="mb-3">
                       <label class="form-label">Received Payment By: </label>
-                      <input type="text" class="form-control" disabled>
+                      <select id="receiver-select" class="selectDrop form-select" name="received_payment_by">
+                        <option value="" disabled>--Select Receiver--</option>
+                        @foreach ($receivers as $receiver)
+                        <option value="{{ obfuscate($receiver->id) }}"
+                          {{ $receiver->id == $voucher->received_payment_by ? 'selected':''}}
+                        >
+                          {{ $receiver->first_name }} {{ $receiver->last_name }}
+                        </option>
+                        @endforeach
+                        <option value="custom">Enter a name..</option>
+                      </select>
+                      @include('_partials.validation', [
+                          'invalid' => 'Select received payment by'
+                        ])
+                      <input type="text" id="received_payment_by_text" class="form-control mt-2" name="payment_receiver">
                     </div>
                   </div>
                 </div>
@@ -225,6 +264,58 @@
   'entry' => $voucher->id,
   'modelClass' => get_class($voucher)
 ])
+
+<script type="text/javascript" defer>
+  $('.selectDrop').select2({
+    dropdownAutoWidth: true,
+    width: '100%',
+  });
+</script>
+<script type="text/javascript" defer>
+  $(document).ready(function() {
+    function handleSelectChange(selectId, inputId) {
+        var selectedValue = $(selectId).val();
+        var $inputElement = $(inputId);
+
+        if (selectedValue === 'custom') {
+            $inputElement.val('');
+            $inputElement.attr('type', 'text');
+        } else if (selectedValue !== '') {
+            $inputElement.val($(selectId + ' option:selected').text().trim());
+            $inputElement.attr('type', 'hidden');
+        } else {
+            $inputElement.attr('type', 'hidden');
+        }
+    }
+
+    function initializeField(selectId, inputId, idField, textField) {
+        if (idField === '') {
+          $(selectId).val('custom');
+          $(inputId).attr('type', 'text');
+        } else {
+          $(selectId).val(obfuscate(idField)).trigger('change');
+          $(inputId).attr('type', 'hidden');
+        }
+        $(inputId).val(textField);
+    }
+
+    initializeField('#approver-select', '#approved_payment_by_text', '{{ $voucher->approved_payment_by }}', '{{ $voucher->payment_approver }}');
+    initializeField('#custodian-select', '#released_payment_by_text', '{{ $voucher->released_payment_by }}', '{{ $voucher->payment_releaser }}');
+    initializeField('#receiver-select', '#received_payment_by_text', '{{ $voucher->received_payment_by }}', '{{ $voucher->payment_receiver }}');
+
+    $('#custodian-select').change(function() {
+        handleSelectChange('#custodian-select', '#released_payment_by_text');
+    });
+
+    $('#approver-select').change(function() {
+        handleSelectChange('#approver-select', '#approved_payment_by_text');
+    });
+
+    $('#receiver-select').change(function() {
+        handleSelectChange('#receiver-select', '#received_payment_by_text');
+    });
+  });
+</script>
 
   <script type="text/javascript">
     if ($(".cvitem-repeater").length) {

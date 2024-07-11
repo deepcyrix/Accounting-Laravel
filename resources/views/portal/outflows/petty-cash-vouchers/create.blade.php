@@ -96,7 +96,7 @@
                         <td class="py-2 ps-2">
                           <div class="input-group custom-file-button">
                             <label class="input-group-text upload-btn" for="inputGroupFile4"><i class="ti ti-upload"></i></label>
-                            <input type="file" class="form-control" id="inputGroupFile4" name="attachment" required accept="image/png, image/jpeg, .pdf">
+                            <input type="file" class="form-control" id="inputGroupFile4" name="attachment" accept="image/png, image/jpeg, .pdf">
                             @include('_partials.validation', [
                               'invalid' => 'upload supporting file'
                             ])
@@ -131,23 +131,56 @@
                 <div class="row">
                   <div class="col-lg-4 col-sm-12">
                     <div class="mb-3">
-                      <label class="form-label">Approved For Payment:</label>
-                      <input type="text" class="form-control" disabled>
+                      <label class="form-label">Approved For Payment By:</label>
+                      <select id="approver-select" class="selectDrop form-select" name="approved_payment_by">
+                        <option value="" disabled selected>--Select Approver--</option>
+                        @foreach ($approvers as $approver)
+                        <option value="{{ obfuscate($approver->id) }}">
+                          {{ $approver->name }}
+                        </option>
+                        @endforeach
+                        <option value="custom">Enter a name..</option>
+                      </select>
+                        @include('_partials.validation', [
+                          'invalid' => 'Select approver',
+                        ])
+                      <input type="hidden" id="approved_payment_by_text" name="payment_approver" class="form-control mt-2">
                     </div>
                   </div>
                   <div class="col-lg-4 col-sm-12">
                     <div class="mb-3">
                       <label class="form-label">Released Payment By: </label>
-                      <input type="text" name="payor" value="{{ old('payor') }}" class="form-control" required>
+                      <select id="custodian-select" class="selectDrop form-select" name="released_payment_by">
+                        <option value="" disabled selected>--Select Custodian--</option>
+                        @foreach ($custodians as $custodian)
+                        <option value="{{ obfuscate($custodian->id) }}">
+                          {{ $custodian->name }}
+                        </option>
+                        @endforeach
+                        <option value="custom">Enter a name..</option>
+                      </select>
                       @include('_partials.validation', [
-                        'invalid' => 'enter release payment by'
+                        'invalid' => 'Select released payment by'
                       ])
+                      <input type="hidden" id="released_payment_by_text" name="payment_releaser" value="{{ old('payor') }}" class="form-control mt-2" required>
                     </div>
                   </div>
                   <div class="col-lg-4 col-sm-12">
                     <div class="mb-3">
                       <label class="form-label">Received Payment By: </label>
-                      <input type="text" class="form-control" disabled>
+                      <select id="receiver-select" class="selectDrop form-select" name="received_payment_by">
+                        <option value="" disabled selected>--Select Receiver--</option>
+                        @foreach ($receivers as $receiver)
+                        <option value="{{ obfuscate($receiver->id) }}">
+                          {{ $receiver->first_name }} {{ $receiver->last_name }}
+                        </option>
+                        @endforeach
+                        <option value="custom">Enter a name..</option>
+                      </select>
+                      @include('_partials.validation', [
+                          'invalid' => 'Select received payment by'
+                        ])
+                      <input type="hidden" id="received_payment_by_text" class="form-control mt-2" name="payment_receiver">
                     </div>
                   </div>
                 </div>
@@ -218,6 +251,44 @@
   'module' => 'petty-cash-vouchers'
 ])
 @include('_partials.jshelpers.currency-format-js')
+
+<script type="text/javascript" defer>
+  $('.selectDrop').select2({
+    dropdownAutoWidth: true,
+    width: '100%',
+  });
+</script>
+
+<script type="text/javascript">
+  $(document).ready(function() {
+    function handleSelectChange(selectId, inputId) {
+        var selectedValue = $(selectId).val();
+        var $inputElement = $(inputId);
+
+        if (selectedValue === 'custom') {
+            $inputElement.val('');
+            $inputElement.attr('type', 'text');
+        } else if (selectedValue !== '') {
+            $inputElement.val($(selectId + ' option:selected').text().trim());
+            $inputElement.attr('type', 'hidden');
+        } else {
+            $inputElement.attr('type', 'hidden');
+        }
+    }
+
+    $('#custodian-select').change(function() {
+        handleSelectChange('#custodian-select', '#released_payment_by_text');
+    });
+
+    $('#approver-select').change(function() {
+        handleSelectChange('#approver-select', '#approved_payment_by_text');
+    });
+
+    $('#receiver-select').change(function() {
+        handleSelectChange('#receiver-select', '#received_payment_by_text');
+    });
+  });
+</script>
 
   <script type="text/javascript">
     if ($(".cvitem-repeater").length) {
