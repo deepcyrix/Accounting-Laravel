@@ -1,6 +1,6 @@
 @extends('_layouts.portal')
 
-@section('title', 'Edit Generic Voucher')
+@section('title', 'Edit Disbursement Voucher')
 
 @section('vendor-styles')
 <link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
@@ -70,9 +70,9 @@
                   </div>
                 </div>
                 <div class="col-lg-4 col-sm-12 order-last">
-                  <h1 class="text-center">Generic Voucher</h1>
+                  <h1 class="text-center">Disbursement Voucher</h1>
                   <div class="form-group row">
-                    <label class="form-label col-3">CAV No.</label>
+                    <label class="form-label col-3">DV No.</label>
                     <div class="col">
                       <strong><u>{{ $voucher->code }}</u></strong>
                     </div>
@@ -102,7 +102,7 @@
                     </tr>
                   </thead>
                   <tbody>
-                    @foreach($voucher->genericItems as $item)
+                    @foreach($voucher->voucherItems as $item)
                     <tr data-repeater-item>
                       <input type="hidden" aria-label="Particular Item" name="particular_id" value="{{ $item->id }}">
                       <td class="p-2">

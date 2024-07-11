@@ -1,6 +1,6 @@
 @extends('_layouts.portal')
 
-@section('title', 'Vouchers')
+@section('title', 'Disbursement Vouchers')
 
 @section('vendor-styles')
 <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
@@ -19,18 +19,18 @@
   <div class="col-auto ms-auto">
     <div class="btn-list">
       @include('_partials.forms.search')
-      @can('create cash-vouchers')
+      @can('create vouchers')
       <a href="{{ route('portal.vouchers.create') }}" class="btn btn-primary store-record">
         <i class="ti ti-plus icon"></i>
         New
       </a>
       @endcan
-      @canany(['batch-delete cash-vouchers','export cash-vouchers'])
+      @canany(['batch-delete vouchers','export vouchers'])
       @include('_partials.drop-actions', ['xlxs' => '#entity-export'])
       @endcanany
       <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon mx-0"></i>
       </a>
-      @canany(['delete cash-vouchers','restore cash-vouchers','permanent-delete cash-vouchers'])
+      @canany(['delete vouchers','restore vouchers','permanent-delete vouchers'])
       <a href="{{ route('portal.vouchers.archives') }}" id="archive-btn" class="btn btn-outline-primary">
         <i class="ti ti-archive icon mx-0"></i>
       </a>
@@ -47,7 +47,7 @@
   @include('_partials.danger-alert')
   @include('_partials.info-alert')
 </div>
-  @widget('cash_voucher')
+  @widget('disbursement_voucher')
   @include('_partials.alert-filter', ['allowedQueryParams' => [
     ['display' => 'Status',      'paramName' => 'status'],
     ['display' => 'Date Range',  'paramName' => 'daterange']
@@ -60,7 +60,7 @@
 
 @section('modals')
 @include('_partials.modals.batch-delete', ['url' => route('portal.vouchers.batchDelete')])
-@include('_partials.modals.delete', ['entity' => 'Cash Voucher'])
+@include('_partials.modals.delete', ['entity' => 'Disbursement Voucher'])
 @include('_partials.modals.export', ['url' => route(userside(). '.vouchers.export')])
 @endsection
 

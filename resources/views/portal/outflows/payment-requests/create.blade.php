@@ -232,11 +232,11 @@
                                         <div class="d-flex flex-column me-1">
                                           <input type="file" name="expense_item_file" aria-label="Attachment" class="expense_item_file form-control mt-1 me-1 @error('expense_item_file') is-invalid @enderror" placeholder="Attachment" accept=".pdf, .jpeg, .jpg, .png" required>
                                           @include('_partials.validation', [
-                                            'invalid' => 'file upload is required',
+                                            'invalid' => 'upload expense file',
                                           ])
                                         </div>
                                         <div class="d-flex flex-column">
-                                          <input type="text" name="expense_item_purpose" value="{{ old('expense_item_purpose') }}" aria-label="Purpose" class="expense_item_purpose form-control mt-1" placeholder="Purpose" required>
+                                          <input type="text" name="expense_item_purpose" value="{{ old('expense_item_purpose') }}" aria-label="Purpose" class="expense_item_purpose form-control mt-1" placeholder="Purpose">
                                           @include('_partials.validation', [
                                             'invalid' => 'write the purpose of you request',
                                           ])
@@ -471,6 +471,7 @@
       $("#expense-portion").find("input, button, submit, textarea, select").attr("disabled", "disabled");
       $('#expense-portion').prop('disabled', true);
       $('#expense-portion').find('input[required], textarea[required], select[required]').removeAttr('required');
+
       $('#purpose-input').prop('required', false);
       $('#requestor-input').prop('required', false);
     } else if(document.getElementById('pcaid').checked) {
@@ -509,7 +510,11 @@
       $('#budget-portion').hide();
       $('#expense-portion').show();
       $("#expense-portion").find("input, button, submit, textarea, select").removeAttr("disabled");
-      $('#expense-portion').find('input, textarea, select').attr('required', 'required');
+      // $('#expense-portion').find('input, textarea, select').attr('required', 'required');
+      $('#expense-portion').find('input[required], textarea[required], select[required]').removeAttr('required');
+      $('#expense-portion').find('input[name="expense_item"]').attr('required', 'required');
+      $('#expense-portion').find('input[name="expense_item_amt"]').attr('required', 'required');
+      $('#expense-portion').find('input[name="expense_item_file"]').attr('required', 'required');
 
       $('#purpose-input').prop('required', true);
       $('#requestor-input').prop('required', true);
@@ -525,7 +530,11 @@
           $(this).slideDown();
           $('#expense-portion').show();
           $("#expense-portion").find("input, button, submit, textarea, select").removeAttr("disabled");
-          $('#expense-portion').find('input, textarea, select').attr('required', 'required');
+          // $('#expense-portion').find('input, textarea, select').attr('required', 'required');
+          $('#expense-portion').find('input[required], textarea[required], select[required]').removeAttr('required');
+          $('#expense-portion').find('input[name="expense_item"]').attr('required', 'required');
+          $('#expense-portion').find('input[name="expense_item_amt"]').attr('required', 'required');
+          $('#expense-portion').find('input[name="expense_item_file"]').attr('required', 'required');
         },
         hide: function(deleteElement) {
           document.getElementById('repeater-delete').addEventListener('click', function(){
@@ -540,7 +549,6 @@
     var totalText = $('#total_amt_breakdown');
     var totalinp = $('#total_amt_breakdown_inp');
     var repeater = $(".pritem-repeater");
-    //Iterate through each repeater Textbox and add change event handler
     repeater.on("change", ".expense_item_amt", function () {
       var total = 0;
 
@@ -588,7 +596,6 @@
         var total_amt = parseFloat($('#total_amt_breakdown_inp').val());
         if(total_amt > 0){
           $('#prf_status').val('submitted');
-          // $('.pritem-repeater [data-repeater-item]:first :input').prop('disabled', true);
           document.getElementById('prf-form').dispatchEvent(new Event('submit'));
         } else {
           flashAlert('Total expense amount must be greater than zero.');
@@ -653,11 +660,11 @@
             <div class="d-flex flex-column me-1">
               <input type="file" name="pr_item_group[{{ $index }}][expense_item_file]" aria-label="Attachment" class="expense_item_file form-control mt-1 me-1 @error('pr_item_group.*.expense_item_file') is-invalid @enderror" placeholder="Attachment" accept=".pdf, .jpeg, .jpg, .png" required>
               @include('_partials.validation', [
-                'invalid' => 'file upload is required',
+                'invalid' => 'upload expense file',
               ])
             </div>
             <div class="d-flex flex-column">
-              <input type="text" name="pr_item_group[{{ $index }}][expense_item_purpose]" value="{{ $group['expense_item_purpose'] }}" aria-label="Purpose" class="expense_item_purpose form-control mt-1" placeholder="Purpose" required>
+              <input type="text" name="pr_item_group[{{ $index }}][expense_item_purpose]" value="{{ $group['expense_item_purpose'] }}" aria-label="Purpose" class="expense_item_purpose form-control mt-1" placeholder="Purpose">
               @include('_partials.validation', [
                 'invalid' => 'write the purpose of you request',
               ])

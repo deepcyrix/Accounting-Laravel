@@ -32,7 +32,7 @@ class VoucherExport implements FromView, ShouldAutoSize, WithColumnFormatting
     {
         $advances = Voucher::query()
             ->where('organization_id', $this->organization_id)
-            ->with('genericItems');
+            ->with('voucherItems');
         if ($this->startDate && $this->endDate) {
             $advances = $advances->whereBetween('date', [$this->startDate, $this->endDate]);
         } else {
@@ -47,7 +47,7 @@ class VoucherExport implements FromView, ShouldAutoSize, WithColumnFormatting
             }
         });
 
-        return view('exports.outflows.cash-vouchers', compact('rows'));
+        return view('exports.outflows.vouchers', compact('rows'));
     }
 
     public function columnFormats(): array

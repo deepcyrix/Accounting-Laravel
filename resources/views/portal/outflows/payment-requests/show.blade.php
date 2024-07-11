@@ -588,9 +588,9 @@
                       @include('_partials.displays.span-x', ['log' => 'Bank/Wire Transfer file not found'])
                     @endif
                     @break --}}
-                    @if($pr->genericVoucher)
+                    @if($pr->disbursementVoucher)
                       @include('_partials.displays.span-check', ['log' => 'Related Voucher exists'])
-                      @if($pr->genericVoucher->status != 'approved')
+                      @if($pr->disbursementVoucher->status != 'approved')
                         @include('_partials.displays.span-x', ['log' => 'Related Voucher is not closed'])
                       @else
                         @include('_partials.displays.span-check', ['log' => 'Related Voucher is closed'])
@@ -710,11 +710,11 @@
               @include('_partials.forms.approve-entry', ['url' => route('portal.payment-requests.close', $cipher)])
             @endif
             @break --}}
-            @if($pr->genericVoucher)
+            @if($pr->disbursementVoucher)
               @include('_particles.related-voucher', [
                 'entity' => 'Disbursement Voucher',
-                'url' => route('portal.vouchers.show', encrypt($pr->genericVoucher?->code)),
-                'voucher' => $pr->genericVoucher
+                'url' => route('portal.vouchers.show', encrypt($pr->disbursementVoucher?->code)),
+                'voucher' => $pr->disbursementVoucher
               ])
             @else
               @if($currentStatus->name == 'Approved')

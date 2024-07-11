@@ -1,6 +1,6 @@
 @extends('_layouts.portal')
 
-@section('title', 'Archived Vouchers')
+@section('title', 'Archived Disbursement Vouchers')
 
 @section('vendor-styles')
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-second-style.css')}}">
@@ -20,7 +20,7 @@
   <div class="col-auto ms-auto">
     <div class="btn-list">
       @include('_partials.forms.search')
-      @canany('batch-permanent-delete cash-vouchers', 'batch-restore cash-vouchers')
+      @canany('batch-permanent-delete vouchers', 'batch-restore vouchers')
       @include('_partials.drop-actions-archives')
       @endcanany
     </div>
@@ -85,7 +85,7 @@ message="Do you really want to restore the selected entries?" button="Restore">
   <!--message variable optional message="message" -->
 </x-modal.restore>
 
-@include('_partials.modals.delete', ['entity' => 'Cash Voucher'])
+@include('_partials.modals.delete', ['entity' => 'Disbursement Voucher'])
 @endsection
 
 @section('offcanvas')

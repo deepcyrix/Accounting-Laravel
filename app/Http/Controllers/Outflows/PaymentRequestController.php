@@ -23,6 +23,7 @@ use App\Models\Outflows\PettyCashVoucher;
 use App\Models\Outflows\ProjectCashAdvance;
 use App\Models\Outflows\ProjectLiquidation;
 use App\Models\Outflows\TelexVoucher;
+use App\Models\Outflows\Voucher;
 use App\Models\StatusFlag;
 use App\Models\TaxCode;
 use App\Notifications\StatusChangedNotification;
@@ -129,6 +130,7 @@ class PaymentRequestController extends Controller
                 'CheckVoucher' => CheckVoucher::class,
                 'PettyCashVoucher' => PettyCashVoucher::class,
                 'TelexVoucher' => TelexVoucher::class,
+                'Voucher' => Voucher::class,
             ];
 
             if (array_key_exists($modelType, $modelTypeMapping)) {

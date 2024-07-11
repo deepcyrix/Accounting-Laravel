@@ -1,6 +1,6 @@
 @extends('_layouts.portal')
 
-@section('title', 'New Cash Voucher')
+@section('title', 'New Disbursement Voucher')
 
 @section('vendor-styles')
 <link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
@@ -70,7 +70,7 @@
                     </div>
                   </div>
                   <div class="col-lg-4 col-sm-12 order-last">
-                    <h1 class="text-center">CASH VOUCHER</h1>
+                    <h1 class="text-center">DISBURSEMENT VOUCHER</h1>
                     <div class="form-group row">
                       <label class="form-label col-3">CAV No.</label>
                       <div class="col">
@@ -223,7 +223,7 @@
 @include('_partials.jshelpers.strings')
 @include('_partials.validation-js')
 @include('_partials.signatories.create-page-js', [
-  'module' => 'cash-vouchers'
+  'module' => 'vouchers'
 ])
 @include('_partials.jshelpers.currency-format-js')
 

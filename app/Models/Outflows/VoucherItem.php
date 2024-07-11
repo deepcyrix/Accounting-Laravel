@@ -34,7 +34,7 @@ class VoucherItem extends Model
         return $this->morphOne(Money::class, 'moneyable');
     }
 
-    public function genericVoucher()
+    public function disbursementVoucher()
     {
         return $this->belongsTo(Voucher::class);
     }
