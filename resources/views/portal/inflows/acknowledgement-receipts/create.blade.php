@@ -58,9 +58,8 @@
               the total amount of <span>
                 <input class="maskedInput form-control d-inline" id="budget-amount" data-hidden-input="amount" min="1" placeholder="Amount" required oninput="checkZero(this)" style="width: 33%" step="0.01"/>
                 <input type="hidden" id="amount" data-bind='value: amount' name="amount" value="{{ old('amount') }}" />
-                ( <span><select class="form-control mb-2 d-inline" name="bank_id" style="width: 38%" required>
+                ( <span><select class="form-control mb-2 d-inline selectDrop" name="bank_id" style="width: 38%" required>
                 <option selected value="" disabled>Select Bank...</option>
-
                 @foreach($banks as $bank)
                   <option value="{{ $bank->id }}" @selected(old('bank_id') == $bank->id)>{{ $bank->name }}</option>
                 @endforeach
@@ -146,6 +145,12 @@
 @include('_partials.signatories.create-page-js', [
   'module' => 'acknowledgement-receipts'
 ])
+<script type="text/javascript" defer>
+  $('.selectDrop').select2({
+    dropdownAutoWidth: true,
+    width: '38%',
+  });
+</script>
 <script type="text/javascript">
 var AckModel = function(amount) {
     var self = this;

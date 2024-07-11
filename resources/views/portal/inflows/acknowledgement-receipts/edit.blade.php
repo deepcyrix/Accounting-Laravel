@@ -60,7 +60,7 @@
                     the total amount of
                     <input type="text" class="maskedInput form-control d-inline" id="budget-amount" data-hidden-input="amount" min="1" placeholder="Amount" style="width: 33%" step="0.01" value="{{ $receipt->amount }}" required/>
                     <input type="hidden" step="0.01" min="0" data-bind='value:amount' id="amount" name="amount" placeholder="amount" required>
-                    ( <select class="form-control  d-inline" name="bank_id" style="width: 38%">
+                    ( <select class="form-control d-inline selectDrop" name="bank_id" style="width: 38%">
                     <option selected disabled>Select..</option>
                     @foreach($banks as $bank)
                       <option value="{{ $bank->id }}" {{ $bank->id == $receipt->bank_id? 'selected':'' }}>{{ $bank->name }}</option>
@@ -149,6 +149,12 @@
   'entry' => $receipt->id,
   'modelClass' => get_class($receipt)
 ])
+<script type="text/javascript" defer>
+  $('.selectDrop').select2({
+    dropdownAutoWidth: true,
+    width: '38%',
+  });
+</script>
 <script type="text/javascript">
 var AckModel = function() {
     var self = this;
