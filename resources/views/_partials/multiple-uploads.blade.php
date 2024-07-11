@@ -103,6 +103,9 @@
             @method('PATCH')
             <label class="form-label required">New Filename:</label>
             <input type="text" name="rename" class="form-control" id="multiple-rename-file-field">
+            <input type="hidden" name="modelFolder" value="{{ $folder }}">
+            <input type="hidden" name="modelClass" value="{{ class_basename($model) }}">
+            <input type="hidden" name="modelCode" value="{{ encrypt($model->code) }}">
           </form>
         </div>
         <div class="modal-footer">
