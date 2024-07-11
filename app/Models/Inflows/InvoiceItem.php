@@ -42,11 +42,6 @@ class InvoiceItem extends Model
         return $this->morphOne(Money::class, 'moneyable');
     }
 
-    public function invoicePeriod()
-    {
-        return $this->belongsTo(InvoicePeriod::class);
-    }
-
     public function serviceItem()
     {
         return $this->belongsTo(ServiceItem::class);
