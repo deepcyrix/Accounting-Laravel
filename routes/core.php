@@ -89,6 +89,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::get('/get-organization-users/{id}', [InterfaceController::class, 'getOrganizationUsers'])
         ->name('org-users.fetch');
+
+    Route::get('/check-customer-duplicate', [InterfaceController::class, 'checkCustomerDuplicate'])
+        ->name('customer.duplicate-check');
 });
 
 Route::group([

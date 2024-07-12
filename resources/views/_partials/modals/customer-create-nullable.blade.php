@@ -157,7 +157,32 @@ legend {
 @push('scripts')
 <script>
   $(document).ready(function() {
-    $("#create-customer-form").submit(function(event) {
+    console.log(route('customer.duplicate-check', {name: '', middle_name: '', last_name: '', type: 'corporate'}));
+    $("#create-customer-form").one('submit', function(event) {
+      event.preventDefault();
+
+      let firstName = $('#first_name').val();
+      let middleName = $('#middle_name').val();
+      let lastName = $('#last_name').val();
+      let companyName = $('#company_name').val();
+      let type = $('#customer-type').val();
+
+      $.get(route('customer.duplicate-check', {
+          first_name: firstName,
+          middle_name: middleName,
+          last_name: lastName,
+          company_name: companyName,
+          type: type,
+        })).done(function (data) {
+          if(data?.duplicate == false) {
+            $('#create-customer-form').submit();
+          } else {
+            if(confirm('Duplicate data found, do you want to continue?')) {
+              $('#create-customer-form').submit();
+            }
+          }
+        })
+
       $("#form-submit-btn").prop("disabled", true);
       setTimeout(function() {
         $("#form-submit-btn").prop("disabled", false);
