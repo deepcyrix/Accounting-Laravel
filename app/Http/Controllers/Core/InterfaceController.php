@@ -530,4 +530,55 @@ class InterfaceController extends Controller
 
         throw ValidationException::withMessages(['type' => 'Type field only accepts, `individual` and `corporate`']);
     }
+
+    public function checkVendorDuplicate(Request $request)
+    {
+        $firstName = $request->get('first_name');
+        $middleName = $request->get('middle_name');
+        $lastName = $request->get('last_name');
+        $companyName = $request->get('company_name');
+        $type = $request->get('type');
+
+        if($type == 'ind') {
+            $data = Validator::validate([
+                'first_name' => $firstName,
+                'middle_name' => $middleName,
+                'last_name' => $lastName
+            ], [
+                'first_name' => 'required',
+                'middle_name' => 'nullable',
+                'last_name' => 'required'
+            ]);
+
+            $vendor = Vendor::organizationWide()
+                ->where('first_name', 'like', "%".$data['first_name']."%")
+                ->when($data['middle_name'] !== null, function ($q) use ($data) {
+                    $q->where('middle_name', 'like', "%".$data['middle_name']."%");
+                })
+                ->where('last_name','like', "%".$data['last_name']."%")
+                ->exists();
+
+            return response()->json([
+                'duplicate' => $vendor,
+            ]);
+        }
+
+        if($type == 'corp') {
+            $data = Validator::validate([
+                'company_name' => $companyName,
+            ], [
+                'company_name' => 'required',
+            ]);
+
+            $vendor = Vendor::organizationWide()
+                ->where('company_name', 'like', '%'.$data['company_name'].'%')
+                ->exists();
+
+            return response()->json([
+                'duplicate' => $vendor
+            ]);
+        }
+
+        throw ValidationException::withMessages(['type' => 'Type field only accepts, `individual` and `corporate`']);
+    }
 }
