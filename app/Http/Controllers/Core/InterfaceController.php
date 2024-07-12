@@ -33,6 +33,10 @@ use App\Models\Role;
 use App\Models\User;
 use App\Models\Vendor;
 use Carbon\Carbon;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\ValidationException;
 
 class InterfaceController extends Controller
 {
@@ -474,5 +478,56 @@ class InterfaceController extends Controller
             'users' => $users,
             'roles' => $roles,
         ]);
+    }
+
+    public function checkCustomerDuplicate(Request $request)
+    {
+        $firstName = $request->get('first_name');
+        $middleName = $request->get('middle_name');
+        $lastName = $request->get('last_name');
+        $companyName = $request->get('company_name');
+        $type = $request->get('type');
+
+        if($type == 'ind') {
+            $data = Validator::validate([
+                'first_name' => $firstName,
+                'middle_name' => $middleName,
+                'last_name' => $lastName
+            ], [
+                'first_name' => 'required',
+                'middle_name' => 'nullable',
+                'last_name' => 'required'
+            ]);
+
+            $customer = Customer::organizationWide()
+                ->where('first_name', 'like', "%".$data['first_name']."%")
+                ->when($data['middle_name'] !== null, function ($q) use ($data) {
+                    $q->where('middle_name', 'like', "%".$data['middle_name']."%");
+                })
+                ->where('last_name','like', "%".$data['last_name']."%")
+                ->exists();
+
+            return response()->json([
+                'duplicate' => $customer,
+            ]);
+        }
+
+        if($type == 'corp') {
+            $data = Validator::validate([
+                'company_name' => $companyName,
+            ], [
+                'company_name' => 'required',
+            ]);
+
+            $customer = Customer::organizationWide()
+                ->where('company_name', 'like', '%'.$data['company_name'].'%')
+                ->exists();
+
+            return response()->json([
+                'duplicate' => $customer
+            ]);
+        }
+
+        throw ValidationException::withMessages(['type' => 'Type field only accepts, `individual` and `corporate`']);
     }
 }
