@@ -67,7 +67,7 @@
             </div>
           </div>
           <div id="tag_container">
-            <h3>Payment Requests</h3>
+            <h3>Payment Requests and Vouchers</h3>
             <div class="card">
               <div class="table-responsive">
                 <table class="table card-table table-vcenter text-nowrap datatable">
@@ -78,6 +78,7 @@
                       <th class="dtheader">Status</th>
                       <th class="dtheader">Requestor</th>
                       <th class="dtheader">Type</th>
+                      <th class="dtheader">Voucher</th>
                       <th class="dtheader text-center">Created At</th>
                     </tr>
                   </thead>
@@ -147,6 +148,37 @@
                               @break
                             @default
                               <span class="text-capitalize">None</span>
+                          @endswitch
+                        </td>
+                        <td>
+                          @switch($record->mop)
+                            @case('cav')
+                              <a href="{{ route('portal.cash-vouchers.show', encrypt($record->cashVoucher?->code)) }}" target="_blank">
+                                {{ $record->cashVoucher?->code }}
+                              </a>
+                              @break
+                            @case('chv')
+                              <a href="{{ route('portal.check-vouchers.show', encrypt($record->checkVoucher?->code)) }}" target="_blank">
+                                {{ $record->checkVoucher?->code }}
+                              </a>
+                              @break
+                            @case('pcv')
+                              <a href="{{ route('portal.petty-cash-vouchers.show', encrypt($record->pettyCashVoucher?->code)) }}" target="_blank">
+                                {{ $record->pettyCashVoucher?->code }}
+                              </a>
+                              @break
+                            @case('txv')
+                              <a href="{{ route('portal.telex-vouchers.show', encrypt($record->telexVoucher?->code)) }}" target="_blank">
+                                {{ $record->telexVoucher?->code }}
+                              </a>
+                              @break
+                            @case('wt')
+                              <a href="{{ route('portal.vouchers.show', encrypt($record->disbursementVoucher?->code)) }}" target="_blank">
+                                {{ $record->disbursementVoucher?->code }}
+                              </a>
+                              @break
+                            @default
+                              -
                           @endswitch
                         </td>
                         <td class="text-center">{{ $record->created_at?->diffForHumans() }}</td>
