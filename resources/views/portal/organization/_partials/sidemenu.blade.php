@@ -20,6 +20,14 @@
     @endcan
     @can('view organizations')
       @include('_partials.sidemenu-item', [
+        'route' => 'portal.organization.payment-terms.index',
+        'label' => 'Payment Terms',
+        'description' => 'Payment Terms',
+        'icon' => 'receipt'
+      ])
+    @endcan
+    @can('view organizations')
+      @include('_partials.sidemenu-item', [
         'route' => 'portal.organization.document-settings.index',
         'label' => 'Signatories Settings',
         'description' => 'Setup signatories for documents',

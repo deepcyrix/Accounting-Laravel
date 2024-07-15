@@ -7,6 +7,7 @@
           <th class="dtheader">@sortablelink('code', 'ID')</th>
           <th class="dtheader">Type</th>
           <th class="dtheader">Entry</th>
+          <th class="dtheader">Term</th>
           <th class="dtheader">@sortablelink('email')</th>
           <th class="dtheader">@sortablelink('tin')</th>
           <th class="dtheader">@sortablelink('contact_num', 'Contact Num')</th>
@@ -27,6 +28,7 @@
           </td>
           <td>{{ $record->company_name? 'Corporate': 'Individual' }}</td>
           <td>{{ $record->entry }}</td>
+          <td>{{ $record->paymentTerm?->name }}</td>
           <td>{{ $record->email }}</td>
           <td>{{ $record->tin }}</td>
           <td>{{ $record->contact_num }}</td>
