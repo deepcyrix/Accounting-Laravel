@@ -153,7 +153,31 @@ legend {
 @push('scripts')
 <script>
   $(document).ready(function() {
-    $("#modal-vendor-create").submit(function(event) {
+    $("#create-vendor-form").one('submit', function(event) {
+      event.preventDefault();
+
+      let firstName = $('#first_name').val();
+      let middleName = $('#middle_name').val();
+      let lastName = $('#last_name').val();
+      let companyName = $('#company_name').val();
+      let type = $('#vendor-type').val();
+
+      $.get(route('vendor.duplicate-check', {
+          first_name: firstName,
+          middle_name: middleName,
+          last_name: lastName,
+          company_name: companyName,
+          type: type,
+        })).done(function (data) {
+          if(data?.duplicate == false) {
+            $('#create-vendor-form').submit();
+          } else {
+            if(confirm('Duplicate data found, do you want to continue?')) {
+              $('#create-vendor-form').submit();
+            }
+          }
+        })
+
       $("#form-submit-btn").prop("disabled", true);
       setTimeout(function() {
         $("#form-submit-btn").prop("disabled", false);
