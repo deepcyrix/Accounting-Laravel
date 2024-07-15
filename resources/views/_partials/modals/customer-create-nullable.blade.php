@@ -185,7 +185,7 @@ legend {
     $('#term-select').select2({
       dropdownAutoWidth: true,
       width: '100%',
-      dropdownParent: $('#modal-create').parent()
+      dropdownParent: $('#modal-create')
     });
   });
 </script>
