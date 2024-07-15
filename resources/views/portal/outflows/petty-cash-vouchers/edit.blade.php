@@ -105,6 +105,12 @@
                           <div class="input-group custom-file-button">
                             <label class="input-group-text upload-btn" for="inputGroupFile4"><i class="ti ti-upload"></i></label>
                             <input type="file" class="form-control" id="inputGroupFile4" name="attachment" accept="image/png, image/jpeg, .pdf">
+                            @if($item->attachments[0] != null)
+                            @php
+                              $arrFile = explode('/', $item->attachments[0]->attachment);
+                            @endphp
+                            <small class="text-muted">Existing File: {{ end($arrFile) }}. <b>Upload to replace existing.</b></small>
+                          @endif
                             @include('_partials.validation', [
                               'invalid' => 'upload supporting file'
                             ])
@@ -370,8 +376,17 @@ let alert = document.getElementById("alert-success")
     $('#draft-btn').click(function() {
       var total_amt = parseFloat($('#total_amt').val());
       if(total_amt > 0){
-        $('#cv_status').val('draft');
-        document.getElementById('cv-form').dispatchEvent(new Event('submit'));
+        var maxDisburseAmt = parseFloat({{ $maxDisbursementAmt }}) || 999999;
+        if(total_amt > maxDisburseAmt) {
+          var formattedDisbAmt = maxDisburseAmt.toLocaleString('en-US', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+          });
+          flashAlert('Invalid, amount must be less than or equal to the maximum disbursement amount: ' + formattedDisbAmt);
+        } else {
+          $('#cv_status').val('draft');
+          document.getElementById('cv-form').dispatchEvent(new Event('submit'));
+        }
       } else {
         flashAlert('Invalid, amount must be greater than zero.');
       }
@@ -380,8 +395,17 @@ let alert = document.getElementById("alert-success")
     $('#submit-btn').click(function() {
       var total_amt = parseFloat($('#total_amt').val());
       if(total_amt > 0){
-        $('#cv_status').val('submitted');
-        document.getElementById('cv-form').dispatchEvent(new Event('submit'));
+        var maxDisburseAmt = parseFloat({{ $maxDisbursementAmt }}) || 999999;
+        if(total_amt > maxDisburseAmt) {
+          var formattedDisbAmt = maxDisburseAmt.toLocaleString('en-US', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+          });
+          flashAlert('Invalid, amount must be less than or equal to the maximum disbursement amount: ' + formattedDisbAmt);
+        } else {
+          $('#cv_status').val('submitted');
+          document.getElementById('cv-form').dispatchEvent(new Event('submit'));
+        }
       } else {
         flashAlert('Invalid, amount must be greater than zero.');
       }

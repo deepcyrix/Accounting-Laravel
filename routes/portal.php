@@ -12,8 +12,10 @@ use App\Http\Controllers\Portal\Organization\ContractTermController;
 use App\Http\Controllers\Portal\Organization\ConversionRateController;
 use App\Http\Controllers\Portal\Organization\CustomerController;
 use App\Http\Controllers\Portal\Organization\DataController;
+use App\Http\Controllers\Portal\Organization\DisbursementSettingsController;
 use App\Http\Controllers\Portal\Organization\InvitationController;
 use App\Http\Controllers\Portal\Organization\MasterListController;
+use App\Http\Controllers\Portal\Organization\PaymentTermController;
 use App\Http\Controllers\Portal\Organization\ProductItemController;
 use App\Http\Controllers\Portal\Organization\ProfileController;
 use App\Http\Controllers\Portal\Organization\ProjectController;
@@ -45,6 +47,12 @@ Route::group([
 
         Route::patch('bank-settings/update', [BankSettingsController::class, 'update'])->name('bank-settings.update');
         Route::resource('bank-settings', BankSettingsController::class)->only(['index']);
+
+        Route::patch('disbursement-settings/update', [DisbursementSettingsController::class, 'update'])->name('disbursement-settings.update');
+        Route::resource('disbursement-settings', DisbursementSettingsController::class)->only(['index']);
+
+        Route::post('payment-terms/batch-delete', [PaymentTermController::class, 'batchDelete'])->name('payment-terms.batchDelete');
+        Route::resource('payment-terms', PaymentTermController::class)->except(['create', 'edit']);
 
         Route::resource('/data-management', DataController::class)
             ->only(['index', 'store', 'update', 'destroy']);

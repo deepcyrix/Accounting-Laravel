@@ -260,7 +260,6 @@
             }
         });
 
-
         totalAmt.val(total.toFixed(2));
         totalText.html('<strong class="text-success">' + formatter.format(total) + '</strong>');
     });
@@ -310,8 +309,17 @@
     $('#draft-btn').click(function() {
       var total_amt = parseFloat($('#total_amt').val());
       if(total_amt > 0){
-        $('#cv_status').val('draft');
-        document.getElementById('cv-form').dispatchEvent(new Event('submit'));
+        var maxDisburseAmt = parseFloat({{ $maxDisbursementAmt }}) || 999999;
+        if(total_amt > maxDisburseAmt) {
+          var formattedDisbAmt = maxDisburseAmt.toLocaleString('en-US', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+          });
+          flashAlert('Invalid, amount must be less than or equal to the maximum disbursement amount: ' + formattedDisbAmt);
+        } else {
+          $('#cv_status').val('draft');
+          document.getElementById('cv-form').dispatchEvent(new Event('submit'));
+        }
       } else {
         flashAlert('Invalid, amount must be greater than zero.');
       }
@@ -320,8 +328,17 @@
     $('#submit-btn').click(function() {
       var total_amt = parseFloat($('#total_amt').val());
       if(total_amt > 0){
-        $('#cv_status').val('submitted');
-        document.getElementById('cv-form').dispatchEvent(new Event('submit'));
+        var maxDisburseAmt = parseFloat({{ $maxDisbursementAmt }}) || 999999;
+        if(total_amt > maxDisburseAmt) {
+          var formattedDisbAmt = maxDisburseAmt.toLocaleString('en-US', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+          });
+          flashAlert('Invalid, amount must be less than or equal to the maximum disbursement amount: ' + formattedDisbAmt);
+        } else {
+          $('#cv_status').val('submitted');
+          document.getElementById('cv-form').dispatchEvent(new Event('submit'));
+        }
       } else {
         flashAlert('Invalid, amount must be greater than zero.');
       }

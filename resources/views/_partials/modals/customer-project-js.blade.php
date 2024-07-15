@@ -97,6 +97,9 @@
       type: 'GET',
       url: route('customer.fetch', customer_id),
     }).then(function(response) {
+      var termDays = response.term.number_in_days || 7;
+      calculateDueDate(termDays, 'inv_date_field', 'due_date_field');
+
       custElmt.val(response.customer.id).trigger('change');
       $('#customer-details').removeClass('d-none');
       var editLink = $('#edit-link');
@@ -178,9 +181,11 @@
       editLink.toggle(true);
     }
     $.ajax({
-      url: '/get-customer-details/' + customer_id,
+      url: route('customer.fetch', customer_id),
       type: 'GET',
       success: function(response) {
+        var termDays = response.term ? response.term.number_in_days : null;
+        calculateDueDate(termDays, 'inv_date_field', 'due_date_field');
         displayCustomerResponse(response);
       },
       error: function(error) {

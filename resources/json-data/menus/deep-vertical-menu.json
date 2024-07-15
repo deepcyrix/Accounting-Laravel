@@ -144,6 +144,14 @@
     },
     {
       "type": "",
+      "url": "core/payment-terms",
+      "name": "Payment Terms",
+      "slug": "core.payment-terms.index",
+      "icon": "receipt",
+      "permission": "list payment terms"
+    },
+    {
+      "type": "",
       "url": "core/signatories",
       "name": "Signatories",
       "slug": "core.signatories.index",

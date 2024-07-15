@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Vouchers;
 
+use App\Models\DisbursementSetting;
 use Illuminate\Foundation\Http\FormRequest;
 
 class CheckVoucherStoreRequest extends FormRequest
@@ -23,6 +24,21 @@ class CheckVoucherStoreRequest extends FormRequest
      */
     public function rules()
     {
+        $voucherType = session('voucherType');
+        $maxAmounts = [
+            'cash-vouchers' => DisbursementSetting::organizationWide()
+                ->where('type', 'cav')->first()?->amount,
+            'check-vouchers' => DisbursementSetting::organizationWide()
+                ->where('type', 'chv')->first()?->amount,
+            'petty-cash-vouchers' => DisbursementSetting::organizationWide()
+                ->where('type', 'pcv')->first()?->amount,
+            'telex-vouchers' => DisbursementSetting::organizationWide()
+                ->where('type', 'txv')->first()?->amount,
+            'vouchers' => DisbursementSetting::organizationWide()
+                ->where('type', 'dbv')->first()?->amount,
+        ];
+        $maxDisbursementAmt = $maxAmounts[$voucherType] ?? 999999999999999.99;
+        session()->forget('voucherType');
         $rules = [
             'prid' => 'nullable|exists:payment_requests,id',
             'request_date' => 'required|date',
@@ -31,7 +47,7 @@ class CheckVoucherStoreRequest extends FormRequest
             'check_num' => 'required|max:25|string',
             'check_date' => 'nullable|date',
             'receiver' => 'nullable|max:255|string',
-            'total_amt' => 'required|regex:/^\d+(\.\d{1,2})?$/|max:999999999999999.99',
+            'total_amt' => 'required|regex:/^\d+(\.\d{1,2})?$/|lte:' . $maxDisbursementAmt,
             // 'total_debit' => 'required|regex:/^\d+(\.\d{1,2})?$/',
             // 'total_credit' => 'required|regex:/^\d+(\.\d{1,2})?$/',
             'prep' => 'nullable|max:255|string',

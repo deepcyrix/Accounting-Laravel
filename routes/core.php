@@ -10,6 +10,7 @@ use App\Http\Controllers\Core\InterfaceController;
 use App\Http\Controllers\Core\MediaController;
 use App\Http\Controllers\Core\ModuleController;
 use App\Http\Controllers\Core\OrgRoleManagementController;
+use App\Http\Controllers\Core\PaymentTermController;
 use App\Http\Controllers\Core\PermissionController;
 use App\Http\Controllers\Core\PerspectiveController;
 use App\Http\Controllers\Core\ProjectController;
@@ -170,4 +171,7 @@ Route::group(['prefix' => 'core', 'middleware' => ['auth', 'verified'], 'as' => 
 
     Route::post('/conversion-rates/batch-delete', [ConversionRateController::class, 'batchDelete'])->name('conversion-rates.batchDelete');
     Route::resource('/conversion-rates', ConversionRateController::class)->except(['create', 'show']);
+
+    Route::post('/payment-terms/batch-delete', [PaymentTermController::class, 'batchDelete'])->name('payment-terms.batchDelete');
+    Route::resource('/payment-terms', PaymentTermController::class)->except(['create', 'show']);
 });

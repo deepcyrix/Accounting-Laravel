@@ -235,6 +235,7 @@
       modal.find('#email_address').val(data.customer.email);
       modal.find('#contact_num').val(data.customer.contact_num);
       modal.find('#line').val(data.customer.line);
+      modal.find('#term-select').val(data.customer.term_id);
 
       setTimeout(function() {
         modal.find('#country').val(data.customer.country).trigger('change');

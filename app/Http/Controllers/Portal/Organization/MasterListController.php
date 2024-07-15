@@ -14,6 +14,7 @@ use App\Models\Approver;
 use App\Models\Customer;
 use App\Models\Inflows\ProductItem;
 use App\Models\Inflows\ServiceItem;
+use App\Models\PaymentTerm;
 use App\Models\Project;
 use App\Models\Vendor;
 use Illuminate\Http\Request;
@@ -92,6 +93,8 @@ class MasterListController extends Controller
             ->search($search)
             ->paginate(50);
 
+        $terms = PaymentTerm::organizationWide()->get();
+
         setPermissionsTeamId($organization->id);
         if ($request->ajax()) {
             return view('portal.organization.master-lists.customers.table', compact('customers'));
@@ -102,7 +105,8 @@ class MasterListController extends Controller
             compact(
                 'breadcrumbs',
                 'organization',
-                'customers'
+                'customers',
+                'terms'
             )
         );
     }

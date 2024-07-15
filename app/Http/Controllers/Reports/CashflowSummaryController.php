@@ -78,6 +78,7 @@ class CashflowSummaryController extends Controller
                     'cashVoucher',
                     'pettyCashVoucher',
                     'telexVoucher',
+                    'disbursementVoucher'
                 ])
                 ->get();
 
@@ -141,6 +142,7 @@ class CashflowSummaryController extends Controller
                     'cashVoucher',
                     'pettyCashVoucher',
                     'telexVoucher',
+                    'disbursementVoucher'
                 ])
                 ->get();
             // Preload invoices with histories
@@ -307,6 +309,7 @@ class CashflowSummaryController extends Controller
                 'cashVoucher',
                 'pettyCashVoucher',
                 'telexVoucher',
+                'disbursementVoucher'
             ])
             ->whereIn('req_payment_date', $dateRanges)
             ->get();
@@ -443,6 +446,7 @@ class CashflowSummaryController extends Controller
                     'cashVoucher',
                     'pettyCashVoucher',
                     'telexVoucher',
+                    'disbursementVoucher'
                 ])
                 ->get();
 
@@ -492,6 +496,7 @@ class CashflowSummaryController extends Controller
                     'cashVoucher',
                     'pettyCashVoucher',
                     'telexVoucher',
+                    'disbursementVoucher'
                 ])
                 ->get();
             // Preload invoices with histories

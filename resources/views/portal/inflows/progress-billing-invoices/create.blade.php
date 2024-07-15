@@ -72,7 +72,7 @@
                     </dt>
                     <dd class="col-sm-6 d-flex justify-content-md-end">
                       <div class="w-100">
-                        <input type="date" name="inv_date" class="form-control" value="{{ old('inv_date', date('Y-m-d')) }}" required/>
+                        <input type="date" id="inv_date_field" name="inv_date" class="form-control" value="{{ old('inv_date', date('Y-m-d')) }}" required/>
                         @include('_partials.validation', [
                           'invalid' => 'Enter invoice date',
                         ])
@@ -83,7 +83,7 @@
                     </dt>
                     <dd class="col-sm-6 d-flex justify-content-md-end">
                       <div class="w-100">
-                        <input type="date" name="due_date" value="{{ old('due_date  ',date( 'Y-m-d', strtotime( '+5 days' ) )) }}" class="form-control" />
+                        <input type="date" id="due_date_field" name="due_date" value="{{ old('due_date  ',date( 'Y-m-d', strtotime( '+5 days' ) )) }}" class="form-control" />
                         @include('_partials.validation', [
                           'invalid' => 'Enter due date',
                         ])

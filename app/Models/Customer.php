@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\PaymentTerm;
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\SalesOrder;
 use App\Models\Scopes\OrganizationTrait;
@@ -127,6 +128,11 @@ class Customer extends Model
     public function activeAddress()
     {
         return $this->addresses()->where('is_active', true)->first();
+    }
+
+    public function paymentTerm()
+    {
+        return $this->belongsTo(PaymentTerm::class, 'term_id');
     }
 
     public function organization()
