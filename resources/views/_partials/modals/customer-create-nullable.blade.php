@@ -139,6 +139,31 @@ legend {
                   </div>
                 </fieldset>
               </div>
+              @if(isset($terms) && $terms->count() > 0)
+              <div class="col-7 me-3 mt-3 row">
+                <fieldset class="col-12">
+                  <legend class="text-muted">Payment Term:</legend>
+                  <div class="row mb-3">
+                    <div class="col-12">
+                      <div class="ps-2">
+                        <select class="form-select address-input" name="term_id" id="term-select">
+                          <option>--Select Payment term--</option>
+                          @foreach($terms as $term)
+                          <option value={{ $term->id }}>{{ $term->name }} : {{ $term->number_in_days }} days</option>
+                          @endforeach
+                        </select>
+                        <div class="valid-feedback">
+                          Looks good!
+                        </div>
+                        <div class="invalid-feedback">
+                          Please enter country name
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </fieldset>
+              </div>
+              @endif
             </div>
         </div>
         <div class="modal-footer px-4">
@@ -157,7 +182,16 @@ legend {
 @push('scripts')
 <script>
   $(document).ready(function() {
-    console.log(route('customer.duplicate-check', {name: '', middle_name: '', last_name: '', type: 'corporate'}));
+    $('#term-select').select2({
+      dropdownAutoWidth: true,
+      width: '100%',
+      dropdownParent: $('#modal-create').parent();
+    });
+  });
+</script>
+
+<script>
+  $(document).ready(function() {
     $("#create-customer-form").one('submit', function(event) {
       event.preventDefault();
 

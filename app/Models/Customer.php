@@ -132,7 +132,7 @@ class Customer extends Model
 
     public function paymentTerm()
     {
-        return $this->belongsTo(PaymentTerm::class);
+        return $this->belongsTo(PaymentTerm::class, 'term_id');
     }
 
     public function organization()

@@ -90,6 +90,11 @@ class MasterlistController extends Controller
         $entry->email = $request->email;
         $entry->tin = $request->tin;
         $entry->contact_num = $request->contact_num;
+
+        if($request->term_id && $request->term_id > 0){
+            $entry->term_id = $request->term_id;
+        }
+
         $entry->save();
 
         if ($request->line) {
@@ -167,6 +172,9 @@ class MasterlistController extends Controller
         $entry->email = $request->email;
         $entry->tin = $request->tin;
         $entry->contact_num = $request->contact_num;
+        if($request->term_id && $request->term_id > 0){
+            $entry->term_id = $request->term_id;
+        }
         $entry->save();
 
         if ($request->line) {
@@ -237,6 +245,9 @@ class MasterlistController extends Controller
         $entry->email = $request->email;
         $entry->tin = $request->tin;
         $entry->contact_num = $request->contact_num;
+        if($request->term_id && $request->term_id > 0){
+            $entry->term_id = $request->term_id;
+        }
         $entry->save();
 
         if ($request->line) {
@@ -297,6 +308,9 @@ class MasterlistController extends Controller
             $entry->email = $request->email;
             $entry->tin = $request->tin;
             $entry->contact_num = $request->contact_num;
+            if($request->term_id && $request->term_id > 0){
+                $entry->term_id = $request->term_id;
+            }
             $entry->save();
 
             if ($request->line) {
