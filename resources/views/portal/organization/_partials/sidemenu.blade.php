@@ -28,6 +28,14 @@
     @endcan
     @can('view organizations')
       @include('_partials.sidemenu-item', [
+        'route' => 'portal.organization.disbursement-settings.index',
+        'label' => 'Disbursement Settings',
+        'description' => 'Disbursement Settings',
+        'icon' => 'receipt'
+      ])
+    @endcan
+    @can('view organizations')
+      @include('_partials.sidemenu-item', [
         'route' => 'portal.organization.document-settings.index',
         'label' => 'Signatories Settings',
         'description' => 'Setup signatories for documents',

@@ -93,6 +93,11 @@ class Organization extends Model
         return $this->hasMany(PaymentTerm::class);
     }
 
+    public function disbursementSettings()
+    {
+        return $this->hasMany(DisbursementSetting::class);
+    }
+
     public function invoices()
     {
         return $this->hasMany(Inflows\Invoice::class);
