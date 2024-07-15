@@ -244,6 +244,13 @@ class PaymentRequestController extends Controller
                         tracelog($pr, 'created from telex voucher');
                         tracelog($cv, 'linked with payment request');
                     }
+                    if ($request->voucher_id) {
+                        $voucher = Voucher::find($request->voucher_id);
+                        $voucher->payment_request_id = $pr->id;
+                        $voucher->save();
+                        tracelog($pr, 'created from disbursement voucher');
+                        tracelog($voucher, 'linked with payment request');
+                    }
                     $pr->requestor = $request->requestor;
                     $pr->purpose = $request->purpose;
                     $pr->total_amt = $request->total_amt_breakdown_inp;
