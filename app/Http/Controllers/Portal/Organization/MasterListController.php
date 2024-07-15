@@ -235,7 +235,8 @@ class MasterListController extends Controller
             compact(
                 'breadcrumbs',
                 'organization',
-                'vendors'
+                'vendors',
+                'terms'
             )
         );
     }

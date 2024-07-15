@@ -20,14 +20,8 @@
           <td class="text-center">
             <span class="text-nowrap">
               <a class="me-1 update-record" data-id="{{ $paymentTerm->id }}" data-bs-toggle="offcanvas" href="#add-payment-term" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i></a>
-              <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('core.payment-terms.destroy', $paymentTerm->id) }}"><i class="ti ti-trash"></i></a>
+              <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.organization.payment-terms.destroy', $paymentTerm->id) }}"><i class="ti ti-trash"></i></a>
             </span>
-            <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
-              <i class="ti ti-dots-vertical"></i>
-            </a>
-            <ul class="dropdown-menu dropdown-menu-end">
-              <li><a class="dropdown-item" href="javascript:void(0);"><i class="ti ti-file-symlink me-1"></i>View Details</a></li>
-            </ul>
           </td>
         </tr>
         @empty
