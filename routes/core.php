@@ -93,6 +93,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::get('/check-customer-duplicate', [InterfaceController::class, 'checkCustomerDuplicate'])
         ->name('customer.duplicate-check');
+    Route::get('/check-vendor-duplicate', [InterfaceController::class, 'checkVendorDuplicate'])
+        ->name('vendor.duplicate-check');
 });
 
 Route::group([
