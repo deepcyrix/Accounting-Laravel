@@ -8,6 +8,7 @@ use App\Models\Activity;
 use App\Models\Approver;
 use App\Models\Bank;
 use App\Models\DefaultSignatory;
+use App\Models\DisbursementSetting;
 use App\Models\MediaFile;
 use App\Models\Funds\Custodian;
 use App\Models\Outflows\PaymentRequest;
@@ -124,6 +125,21 @@ class BaseVoucherController extends Controller
             $banks = Bank::all();
         }
 
+        $maxAmounts = [
+            'cash-vouchers' => DisbursementSetting::organizationWide()
+                ->where('type', 'cav')->first()?->amount,
+            'check-vouchers' => DisbursementSetting::organizationWide()
+                ->where('type', 'chv')->first()?->amount,
+            'petty-cash-vouchers' => DisbursementSetting::organizationWide()
+                ->where('type', 'pcv')->first()?->amount,
+            'telex-vouchers' => DisbursementSetting::organizationWide()
+                ->where('type', 'txv')->first()?->amount,
+            'vouchers' => DisbursementSetting::organizationWide()
+                ->where('type', 'dbv')->first()?->amount,
+        ];
+
+        $maxDisbursementAmt = $maxAmounts[$this->kbModulePlural] ?? 999999;
+
         $approvers = null;
         $custodians = null;
         $receivers = null;
@@ -138,12 +154,14 @@ class BaseVoucherController extends Controller
 
         return view(
             $this->getReturnPath('create', 1),
-            compact('breadcrumbs', 'organization', 'payees', 'prid', 'pr', 'banks', 'approvers', 'custodians', 'receivers')
+            compact('breadcrumbs', 'organization', 'payees', 'prid', 'pr', 'banks', 'approvers', 'custodians', 'receivers', 'maxDisbursementAmt')
         );
     }
 
     public function store(Request $request)
     {
+        session()->forget('voucherType');
+        session(['voucherType' => $this->kbModulePlural]);
         $request->validate((new $this->moduleRequestClass())->rules(), (new $this->moduleRequestClass())->messages());
         $this->authorize('create', $this->moduleClass);
         DB::beginTransaction();
@@ -295,6 +313,21 @@ class BaseVoucherController extends Controller
             $banks = Bank::all();
         }
 
+        $maxAmounts = [
+            'cash-vouchers' => DisbursementSetting::organizationWide()
+                ->where('type', 'cav')->first()?->amount,
+            'check-vouchers' => DisbursementSetting::organizationWide()
+                ->where('type', 'chv')->first()?->amount,
+            'petty-cash-vouchers' => DisbursementSetting::organizationWide()
+                ->where('type', 'pcv')->first()?->amount,
+            'telex-vouchers' => DisbursementSetting::organizationWide()
+                ->where('type', 'txv')->first()?->amount,
+            'vouchers' => DisbursementSetting::organizationWide()
+                ->where('type', 'dbv')->first()?->amount,
+        ];
+
+        $maxDisbursementAmt = $maxAmounts[$this->kbModulePlural] ?? 999999;
+
         $approvers = null;
         $custodians = null;
         $receivers = null;
@@ -315,7 +348,7 @@ class BaseVoucherController extends Controller
         if ($voucher && $voucher->status == 'draft' && $voucher->organization_id == auser()->active_organization_id) {
             return view(
                 $this->getReturnPath('edit', 1),
-                compact('breadcrumbs', 'organization', 'payees', 'prid', 'pr', 'banks', 'voucher', 'approvers', 'custodians', 'receivers')
+                compact('breadcrumbs', 'organization', 'payees', 'prid', 'pr', 'banks', 'voucher', 'approvers', 'custodians', 'receivers', 'maxDisbursementAmt')
             );
         } else {
             return redirect()->back()
