@@ -105,6 +105,12 @@
                           <div class="input-group custom-file-button">
                             <label class="input-group-text upload-btn" for="inputGroupFile4"><i class="ti ti-upload"></i></label>
                             <input type="file" class="form-control" id="inputGroupFile4" name="attachment" accept="image/png, image/jpeg, .pdf">
+                            @if($item->attachments[0] != null)
+                            @php
+                              $arrFile = explode('/', $item->attachments[0]->attachment);
+                            @endphp
+                            <small class="text-muted">Existing File: {{ end($arrFile) }}. <b>Upload to replace existing.</b></small>
+                          @endif
                             @include('_partials.validation', [
                               'invalid' => 'upload supporting file'
                             ])

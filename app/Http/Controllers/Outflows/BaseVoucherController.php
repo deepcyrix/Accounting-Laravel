@@ -148,8 +148,7 @@ class BaseVoucherController extends Controller
                 ->select(['id', 'name'])->get();
             $custodians = Custodian::organizationWide()
                 ->select(['id', 'name'])->get();
-            $receivers = User::organizationWide()
-                ->select(['id', 'first_name', 'last_name'])->get();
+            $receivers = $organization->users()->get();
         }
 
         return view(
@@ -336,7 +335,6 @@ class BaseVoucherController extends Controller
                 ->select(['id', 'name'])->get();
             $custodians = Custodian::organizationWide()
                 ->select(['id', 'name'])->get();
-                //->select(['uuid', 'first_name', 'last_name'])
             $receivers = $organization->users()->get();
         }
 

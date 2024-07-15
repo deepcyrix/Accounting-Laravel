@@ -91,17 +91,20 @@
             <table class="table table-bordered table-hover">
               <thead>
                 <tr>
-                  <th class="col-md-8">Particulars:</th>
+                  <th class="col-md-1">Item ID:</th>
+                  <th class="col-md-7">Particulars:</th>
                   <th class="col-md-4 text-end">Amount:</th>
                 </tr>
               </thead>
                 @foreach($voucher->pettyCashItems as $cashItem)
                 <tr>
+                  <td class="p-2">{{ $cashItem->code }}</td>
                   <td class="p-2">{{ $cashItem->name }}</td>
                   <td class="p-2"><span style="float:right;">{{ monefy($cashItem->amt, getDocSymbol($cashItem)) }}</span></td>
                 </tr>
                 @endforeach
                 <tr>
+                  <td class="p-2"></th>
                   <td class="text-end fw-bold p-2">TOTAL:</th>
                   <td class="p-2"><span style="float:right;"><strong>{{ monefy($voucher->total_amt, getDocSymbol($voucher)) }}</strong></span></td>
                 </tr>
@@ -143,6 +146,68 @@
                 </td>
               </tr>
             </table>
+            @if($voucher->pettyCashItems()->count() > 0)
+              <div class="row mt-4">
+                <div class="col-3">
+                </div>
+                <div class="col-6 text-center">
+                  <h1 style="font-weight:800">ATTACHMENTS</h1>
+                </div>
+                <div class="col-3">
+                </div>
+              </div>
+              <div class="row mt-3 mb-3">
+                <div class="col-1"></div>
+                <div class="col-10">
+                  @foreach($voucher->pettyCashItems as $pci)
+                    @php
+                      $attachments = $pci->attachments;
+                    @endphp
+                    @if(count($attachments) > 0)
+                      <h3>PCV No. {{ $voucher->code }}.{{ $pci->code }}
+                        <small class="no-print">
+                          <a class="me-1 repd-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-replacepd" data-uuid="{{ $attachments->first()?->uuid }}"><i class="ti ti-refresh text-danger" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Reupload"></i>
+                          </a>
+                          <a class="me-1 rename-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#atmt-rename" data-url="{{ route('portal.media-files.rename', $attachments->first()?->uuid) }}" data-filename="{{ $attachments->first()?->name }}"><i class="ti ti-edit text-danger" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Rename Filename"></i>
+                          </a>
+                        </small>
+                      </h3>
+                      @php
+                        $extension = pathinfo($attachments->first()->attachment, PATHINFO_EXTENSION);
+                        $isImage = isImage($extension);
+                        $isDocument = isDocument($extension);
+                      @endphp
+                      <form action="{{ route('portal.media-files.replacepd', $attachments->first()->uuid) }}" method="POST" enctype="multipart/form-data" id="replacementpd-form-{{ $attachments->first()->uuid }}" style="display:none;">
+                        @csrf
+                        <input type="file" name="replacementFile" accept=".docx, .pdf, .png, .jpg" id="file-inputpd-{{ $attachments->first()->uuid }}" style="display: none;" required>
+                        <input type="hidden" name="modelFolder" value="Outflows">
+                        <input type="hidden" name="modelClass" value="{{ class_basename($pci) }}">
+                        <input type="hidden" name="modelCode" value="{{ encrypt($pci->code) }}">
+                      </form>
+                      @if ($isImage)
+                        @php
+                          $hasImage = true;
+                        @endphp
+                        <div class="item">
+                          <a href="{{ route('portal.media-files.retrieve', $attachments->first()->uuid) }}" class="imageLink">
+                            <i class="ti ti-external-link icon me-1"></i>View {{ $attachments->first()->name }}
+                          </a>
+                          <img class="image" src="{{ route('portal.media-files.retrieveImg', $attachments->first()->uuid) }}" style="display: none;" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="{{ $attachments->first()->name }}">
+                      </div>
+                      @elseif ($isDocument)
+                        <a href="{{ route('portal.media-files.retrieve', $attachments->first()->uuid) }}">
+                          <i class="ti ti-external-link icon me-1"></i>View {{ $attachments->first()->name }}
+                        </a>
+                      @endif
+                      @if(!$loop->last)
+                      <hr class="mb-3 mt-1">
+                      @endif
+                    @endif
+                  @endforeach
+                </div>
+                <div class="col-1"></div>
+              </div>
+            @endif
             <div class="row d-flex justify-content-center">
               @include('_partials.signatories.show-page', ['entry' => $voucher])
             </div>
@@ -211,7 +276,7 @@
         ])
 
         @can('print petty-cash-vouchers')
-          @include('_particles.print-doc')
+          @include('_particles.print-doc', ['tgi' => $hasImage ?? false])
         @endcan
         @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Petty Cash Voucher'])
       </div>
