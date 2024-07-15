@@ -246,7 +246,7 @@
     var totalText = $('#total_amt_breakdown');
 
     var repeater = $(".cvitem-repeater");
-    repeater.on("input", ".particular_amt", function () {
+    repeater.on("change", ".particular_amt", function () {
         var total = 0;
         var formatter = new Intl.NumberFormat('en-US', {
             style: 'currency',
@@ -291,7 +291,7 @@
         </tr>`;
         $('#data-items').append(fields);
       });
-      $('.particular_amt').trigger('input');
+      $('.particular_amt').trigger('change');
     @endif
 </script>
 
