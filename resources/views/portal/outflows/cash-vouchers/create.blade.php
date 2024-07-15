@@ -260,7 +260,6 @@
           }
        });
       totalAmt.val(total);
-      console.log(totalAmt.val());
       totalText.html('<strong class="text-success">' + formatter.format(total) + '</strong>');
     });
     @if($pr && $pr->paymentRequestItems)

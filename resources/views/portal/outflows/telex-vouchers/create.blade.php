@@ -260,8 +260,6 @@
             }
         });
 
-        console.log(total);
-        console.log(totalAmt.val());
 
         totalAmt.val(total.toFixed(2));
         totalText.html('<strong class="text-success">' + formatter.format(total) + '</strong>');

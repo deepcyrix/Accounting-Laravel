@@ -460,6 +460,11 @@ class RollingCashController extends Controller
                 ]);
             }
         }
+        if($request->report_date) {
+            $request->merge([
+                'end_date' => $request->report_date
+            ]);
+        }
 
         $startDate = date('Y-m-d', strtotime($request->start_date ?? '-12 months'));
         $endDate = date('Y-m-d', strtotime($request->end_date ?? 'now'));
@@ -500,23 +505,32 @@ class RollingCashController extends Controller
             //use voucher date
             $paymentRequests = $project->paymentRequests()
                 ->whereIn('req_payment_date', $dateRanges)
+                ->whereHas('statusFlags', function ($q) {
+                    $q->whereIn('name', ['Closed'])
+                        ->where('id', function ($q) {
+                            $q->selectRaw('MAX(id)')
+                                ->from('status_flags')
+                                ->whereColumn('flaggable_id', 'payment_requests.id')
+                                ->where('status_flags.flaggable_type', 'App\Models\Outflows\PaymentRequest');
+                        });
+                })
                 ->get();
 
-            foreach ($paymentRequests as $key => $paymentRequest) {
-                if (! $paymentRequest->hasApprovedVoucherFile()) {
-                    unset($paymentRequests[$key]);
-                }
-            }
 
             $forecastPaymentRequests = $project->paymentRequests()
-                ->where('req_payment_date', '<=', $endDate)
+                // ->where('req_payment_date', '<=', $endDate)
+                // ->whereIn('req_payment_date', $dateRanges)
+                ->whereHas('statusFlags', function ($q) {
+                    $q->whereIn('name', ['Uploaded PDF', 'Approved'])
+                        ->where('id', function ($q) {
+                            $q->selectRaw('MAX(id)')
+                                ->from('status_flags')
+                                ->whereColumn('flaggable_id', 'payment_requests.id')
+                                ->where('status_flags.flaggable_type', 'App\Models\Outflows\PaymentRequest');
+                        });
+                })
                 ->get();
 
-            foreach ($forecastPaymentRequests as $key => $paymentRequest) {
-                if (! $paymentRequest->hasApprovedVoucherFile()) {
-                    unset($paymentRequests[$key]);
-                }
-            }
 
             foreach ($dateRanges as $date) {
                 $ch[$project->id] = $invoices->sum(function ($invoice) use ($date) {

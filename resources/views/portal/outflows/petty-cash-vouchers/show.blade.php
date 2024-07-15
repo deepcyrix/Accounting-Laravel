@@ -67,7 +67,7 @@
                   <div class="col">
                     <strong>{{ strtoupper($voucher->payee?->entry) }}</strong>
                     <label class="form-label">
-                      {{ $voucher->payee?->primaryAddress()->entry_display }}
+                      {{ $voucher->payee?->primaryAddress()?->entry_display }}
                     </label>
                   </div>
                 </div>
