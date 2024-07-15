@@ -157,7 +157,6 @@ legend {
 @push('scripts')
 <script>
   $(document).ready(function() {
-    console.log(route('customer.duplicate-check', {name: '', middle_name: '', last_name: '', type: 'corporate'}));
     $("#create-customer-form").one('submit', function(event) {
       event.preventDefault();
 
