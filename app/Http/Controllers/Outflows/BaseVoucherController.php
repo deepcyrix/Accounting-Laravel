@@ -358,6 +358,8 @@ class BaseVoucherController extends Controller
 
     public function update(Request $request, $cipher)
     {
+        session()->forget('voucherType');
+        session(['voucherType' => $this->kbModulePlural]);
         $request->validate((new $this->moduleRequestClass())->rules(), (new $this->moduleRequestClass())->messages());
         DB::beginTransaction();
         try {

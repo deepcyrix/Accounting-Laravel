@@ -259,7 +259,7 @@
             total += parseFloat(this.value);
           }
        });
-       totalAmt.val(total);
+      totalAmt.val(total);
       totalText.html('<strong class="text-success">' + formatter.format(total) + '</strong>');
     });
     @if($pr && $pr->paymentRequestItems)
