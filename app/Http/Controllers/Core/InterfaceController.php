@@ -59,9 +59,11 @@ class InterfaceController extends Controller
     {
         $customer = Customer::find($id);
         $address = $customer->primaryAddress()?->entry_display;
+        $term = $customer->paymentTerm;
 
         return response()->json([
             'customer' => $customer, 'address' => $address,
+            'term' => $term
         ]);
     }
 
