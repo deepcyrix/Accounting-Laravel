@@ -12,12 +12,24 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('petty_cash_vouchers', function (Blueprint $table) {
-            $table->unsignedBigInteger('released_payment_by')->nullable(); //custodian
-            $table->unsignedBigInteger('approved_payment_by')->nullable(); //approver
-            $table->unsignedBigInteger('received_payment_by')->nullable(); //approver
-            $table->string('payment_releaser')->nullable(); //if released_payment_by null
-            $table->string('payment_approver')->nullable(); //if approved_payment_by null
-            $table->string('payment_receiver')->nullable(); //if received_payment_by null
+            if (!Schema::hasColumn('petty_cash_vouchers', 'released_payment_by')) {
+                $table->unsignedBigInteger('released_payment_by')->nullable(); // custodian
+            }
+            if (!Schema::hasColumn('petty_cash_vouchers', 'approved_payment_by')) {
+                $table->unsignedBigInteger('approved_payment_by')->nullable(); // approver
+            }
+            if (!Schema::hasColumn('petty_cash_vouchers', 'received_payment_by')) {
+                $table->unsignedBigInteger('received_payment_by')->nullable(); // approver
+            }
+            if (!Schema::hasColumn('petty_cash_vouchers', 'payment_releaser')) {
+                $table->string('payment_releaser')->nullable(); // if released_payment_by null
+            }
+            if (!Schema::hasColumn('petty_cash_vouchers', 'payment_approver')) {
+                $table->string('payment_approver')->nullable(); // if approved_payment_by null
+            }
+            if (!Schema::hasColumn('petty_cash_vouchers', 'payment_receiver')) {
+                $table->string('payment_receiver')->nullable(); // if received_payment_by null
+            }
         });
     }
 
