@@ -19,7 +19,7 @@
           <td class="text-center">{{ date('M j, Y h:i A', strtotime($paymentTerm->created_at)) }}</td>
           <td class="text-center">
             <span class="text-nowrap">
-              <a class="me-1 update-record" data-id="{{ $paymentTerm->id }}" data-bs-toggle="offcanvas" href="#add-payment-term" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i></a>
+              <a class="me-1 update-record" data-id="{{ $paymentTerm->id }}" data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i></a>
               <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.organization.payment-terms.destroy', $paymentTerm->id) }}"><i class="ti ti-trash"></i></a>
             </span>
           </td>

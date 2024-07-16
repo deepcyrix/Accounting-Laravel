@@ -52,7 +52,7 @@ Route::group([
         Route::resource('disbursement-settings', DisbursementSettingsController::class)->only(['index']);
 
         Route::post('payment-terms/batch-delete', [PaymentTermController::class, 'batchDelete'])->name('payment-terms.batchDelete');
-        Route::resource('payment-terms', PaymentTermController::class)->except(['create', 'edit']);
+        Route::resource('payment-terms', PaymentTermController::class)->except(['create']);
 
         Route::resource('/data-management', DataController::class)
             ->only(['index', 'store', 'update', 'destroy']);

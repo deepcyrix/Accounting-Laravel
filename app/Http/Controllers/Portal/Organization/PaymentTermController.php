@@ -49,6 +49,31 @@ class PaymentTermController extends Controller
             ->withSuccess('Payment term added successfully!');
     }
 
+    public function edit($id)
+    {
+        $ba = PaymentTerm::find($id);
+
+        return response()->json($ba);
+    }
+
+    public function update(Request $request, $id)
+    {
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'number_in_days' => 'required|integer',
+        ]);
+
+        PaymentTerm::find($id)->update([
+            'organization_id' => auser()->active_organization_id,
+            'name' => $request->name,
+            'number_in_days' => $request->number_in_days,
+        ]);
+
+        return redirect()
+            ->route('portal.organization.payment-terms.index')
+            ->withSuccess('Payment term updated successfully!');
+    }
+
     public function batchDelete(BulkActionsRequest $request)
     {
         $bulkids = explode(',', $request->bulkids);
@@ -56,5 +81,20 @@ class PaymentTermController extends Controller
 
         return redirect()->route('portal.organization.payment-terms.index')
             ->with('success', 'Selected entries have been deleted!');
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function destroy($id)
+    {
+        PaymentTerm::find($id)->delete();
+
+        return redirect()
+            ->route('portal.organization.payment-terms.index')
+            ->withSuccess('Payment term deleted successfully!');
     }
 }
