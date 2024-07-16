@@ -179,6 +179,7 @@
                     <td>
                       <select id="termSelect" class="form-control termSelect"
                       data-bind='value: percentage, valueUpdate: "afterkeydown", attr: { "data-item_id": id }'
+                      required
                       >
                         <!-- dynamic elements -->
                         <option value="" disabled selected>Select %</option>
@@ -703,6 +704,7 @@
               subtotal: line.subtotal(),
               vat_type: line.vat_type(),
               breakdowns: brkdowns,
+              category: 'progress-billing',
               item_id: line.item(),
             }
           });
