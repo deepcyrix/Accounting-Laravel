@@ -188,14 +188,34 @@
     </div>
 
     <div class="col-md-12 col-lg-3">
-<div class="alert-container d-flex justify-content-end p-0 m-0" id="alert-con">
-    @include('_partials.error-alert')
-    @include('_partials.warning-alert')
-    @include('_partials.danger-alert')
-    @include('_partials.info-alert')
-  </div>
+      <div class="alert-container d-flex justify-content-end p-0 m-0" id="alert-con">
+        @include('_partials.error-alert')
+        @include('_partials.warning-alert')
+        @include('_partials.danger-alert')
+        @include('_partials.info-alert')
+      </div>
       <div class="row">
         <div class="col-md-6 col-lg-12">
+          <div class="card border-0 mb-3">
+            <div class="card-body row m-1">
+              <form action="" method="POST">
+                {{-- @csrf --}}
+                <div class="d-grid gap-2">
+                  <a href="#" class="btn" data-bs-toggle="modal" data-bs-target="#modal-large">
+                   Send to Client
+                  </a>
+                  <a href="#" class="btn" data-bs-toggle="modal" data-bs-target="#modal-large">
+                   Resend Email
+                  </a>
+                  <a href="#history-add" data-ptd="" class="btn btn-primary store-record" data-bs-toggle="modal" data-bs-target="#history-add">
+                    <i class="ti ti-file-plus icon"></i>
+                    Add Collection History
+                  </a>
+
+                </div>
+              </form>
+            </div>
+          </div>
           @php
             $ptd_new = $invoice->histories->sum('pivot.amount');
           @endphp
@@ -303,6 +323,75 @@
 ])
 @endsection
 
+@section('modals')
+ <div class="modal modal-blur fade" id="modal-large" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Send to Client</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <form>
+            <div class="form-group mb-3 row">
+              <label class="form-label col-1 col-form-label required">To:</label>
+              <div class="col">
+                <input type="email" class="form-control" aria-describedby="emailHelp" placeholder="Recipient email">
+                {{-- <small class="form-hint">We'll never share your email with anyone else.</small> --}}
+              </div>
+            </div>
+            <div class="form-group mb-3 row">
+              <label class="form-label col-1 col-form-label">Cc:</label>
+              <div class="col">
+                <input type="email" class="form-control" placeholder="Enter email">
+              </div>
+            </div>
+            <div class="form-group mb-3 row">
+              <label class="form-label col-1 col-form-label">Bcc:</label>
+              <div class="col">
+                <input type="email" class="form-control" placeholder="Enter email">
+              </div>
+            </div>
+            <div class="form-group mb-4 row">
+              <label class="form-label col-1 col-form-label">Subject:</label>
+              <div class="col">
+                <input type="text" class="form-control" aria-describedby="recipient" placeholder="Email Subject">
+              </div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Added Content <span class="form-label-description">56/100</span></label>
+              <textarea class="form-control" name="example-textarea-input" rows="6" placeholder="Content..">Oh! Come and see the violence inherent in the system! Help, help, I'm being repressed! We shall say 'Ni' again to you, if you do not appease us. I'm not a witch. I'm not a witch. Camelot!</textarea>
+            </div>
+            {{-- <div class="form-group row">
+              <label class="form-label col-3 col-form-label pt-0">Checkboxes</label>
+              <div class="col">
+                <label class="form-check">
+                  <input class="form-check-input" type="checkbox" checked="">
+                  <span class="form-check-label">Option 1</span>
+                </label>
+                <label class="form-check">
+                  <input class="form-check-input" type="checkbox">
+                  <span class="form-check-label">Option 2</span>
+                </label>
+                <label class="form-check">
+                  <input class="form-check-input" type="checkbox" disabled="">
+                  <span class="form-check-label">Option 3</span>
+                </label>
+              </div>
+            </div> --}}
+            {{-- <div class="form-footer">
+              <button type="submit" class="btn btn-primary">Submit</button>
+            </div> --}}
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn me-auto" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Send to Email</button>
+        </div>
+      </div>
+    </div>
+  </div>
+@endsection
 @section('vendor-scripts')
 @endsection
 
