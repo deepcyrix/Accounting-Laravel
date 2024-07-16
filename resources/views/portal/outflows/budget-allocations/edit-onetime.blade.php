@@ -277,8 +277,10 @@
 @section('page-scripts')
 @include('_partials.jshelpers.strings')
 @include('_partials.validation-js')
-@include('_partials.signatories.create-page-js', [
-  'module' => 'budget-allocations'
+@include('_partials.signatories.edit-page-js', [
+  'module' => 'budget-allocations',
+  'entry' => $ba->id,
+  'modelClass' => get_class($ba)
 ])
 @include('_partials.amount-masking-repeater-js')
 @include('_partials.amount-masking-js')
