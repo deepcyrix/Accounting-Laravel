@@ -28,6 +28,7 @@ use App\Models\Outflows\PaymentRequest;
 use App\Models\Outflows\PettyCashVoucher;
 use App\Models\Outflows\ProjectCashAdvance;
 use App\Models\Outflows\TelexVoucher;
+use App\Models\Outflows\Voucher;
 use App\Models\Project;
 use App\Models\Role;
 use App\Models\User;
@@ -342,6 +343,7 @@ class InterfaceController extends Controller
             'check-vouchers' => CheckVoucher::class,
             'petty-cash-vouchers' => PettyCashVoucher::class,
             'telex-vouchers' => TelexVoucher::class,
+            'vouchers' => Voucher::class,
             'budget-allocations' => BudgetAllocation::class,
         ];
 
