@@ -23,6 +23,7 @@ class InvoiceItemJsonRule implements InvokableRule, Rule
             $fail('At least 1 item is required');
         }
         foreach ($datas as $data) {
+            // $data = array_merge($data, ['category' => $this->category]);
             $messages = [
                 'item.required' => 'The Item field is required.',
                 'item.max' => 'The Item field has reached maximum character.',
@@ -39,8 +40,10 @@ class InvoiceItemJsonRule implements InvokableRule, Rule
                 'vat_type.required' => 'VAT Type is required.',
                 'vat_type.in' => 'VAT Type invalid selected type.',
                 'item_id.numeric' => 'Invalid item field selected.',
+                'percentage.required_if' => 'Select a contract payment term on the item',
             ];
             $validator = Validator::make($data, [
+                'category' => 'nullable|in:progress-billing,sales,service',
                 'item' => 'required|max:255|string',
                 'description' => 'required|max:255',
                 'vat_type' => 'required|in:VATable,VAT Zero_Rated,VAT Exempt,NVS',
@@ -48,6 +51,7 @@ class InvoiceItemJsonRule implements InvokableRule, Rule
                 'unit_cost' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/|max:999999999999999.99',
                 'subtotal' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/|max:999999999999999.99',
                 'item_id' => 'nullable|numeric',
+                'percentage' => 'required_if:category,progress-billing',
             ], $messages);
 
             $validator->validate();

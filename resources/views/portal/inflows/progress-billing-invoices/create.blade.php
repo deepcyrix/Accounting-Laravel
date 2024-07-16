@@ -717,6 +717,7 @@ var ItemTotal = function(items) {
             subtotal: line.subtotal(),
             vat_type: line.vat_type(),
             breakdowns: brkdowns,
+            category: 'progress-billing',
             item_id: line.item(),
           }
         });
