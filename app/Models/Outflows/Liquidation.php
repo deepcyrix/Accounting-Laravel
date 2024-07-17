@@ -62,7 +62,10 @@ class Liquidation extends Model
 
         static::creating(function ($model) {
             DB::transaction(function () use ($model) {
-                $model->code = generateModelCode($model, 'LQ'.$model->cash_advance_id, true);
+                $prefix = 'LQ'.$model->cash_advance_id;
+                $tableField = 'cash_advance_id';
+                $fieldId = $model->cash_advance_id;
+                $model->code = generateModelCode($model, $prefix, true, $tableField, $fieldId);
             });
         });
 
