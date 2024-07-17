@@ -550,7 +550,7 @@
                   @endforeach
                 </tr>
                 <tr class="sub-total-print" style="border-top: 2px solid #8cb3cc;">
-                  <th class="text-primary">Expected Available Cash</th>
+                  <th class="text-primary">Expected Income Cash</th>
                   <td class="text-end ar-total">{{ decimy($rollingCash1[1]) }}</td>
                   <td class="text-end ar-total">{{ decimy($rollingCash2[1]) }}</td>
                   <td class="text-end ar-total">{{ decimy($rollingCash3[1]) }}</td>
@@ -638,7 +638,7 @@
               </tr>
             </thead>
             <tbody>
-            @foreach($bankBalances->pluck('bank_account_id')->unique() as $bb)
+            @forelse($bankBalances->pluck('bank_account_id')->unique() as $bb)
               @php
                 $ba = App\Models\Banking\BankAccount::find($bb);
               @endphp
@@ -656,7 +656,11 @@
                   </td>
                 @endforeach
               </tr>
-            @endforeach
+            @empty
+              <tr>
+                <td colspan="7" class="no-entries-print text-muted text-center">No entries to show</td>
+              </tr>
+            @endforelse
             </tbody>
             <tfoot class="ar-totals-footer text-end">
               <tr class="">
