@@ -59,14 +59,16 @@ class RollingCashController extends Controller
             ->get();
 
         $balanceSum = 0;
-        foreach ($bankAccounts as $account) {
-            $latestBalance = $account->balances()
-                ->where('date', '<=', $latestDate)
-                ->latest('date')
-                ->first();
-
-            if ($latestBalance) {
-                $balanceSum += $latestBalance->balance;
+        if(request()->perspective !== 'p3'){
+            foreach ($bankAccounts as $account) {
+                $latestBalance = $account->balances()
+                    ->where('date', '<=', $latestDate)
+                    ->latest('date')
+                    ->first();
+    
+                if ($latestBalance) {
+                    $balanceSum += $latestBalance->balance;
+                }
             }
         }
 
@@ -174,8 +176,17 @@ class RollingCashController extends Controller
                 'payee'
             ])
             ->where('req_payment_date', '<=', end($rangeFromNow))
-            ->whereHas('statusFlags', function ($query) {
-                $query->whereIn('name', ['Approved','Uploaded PDF']);
+            // ->whereHas('statusFlags', function ($query) {
+            //     $query->whereIn('name', ['Approved','Uploaded PDF']);
+            // })
+            ->whereHas('statusFlags', function ($q) {
+                $q->whereIn('name', ['Approved','Uploaded PDF'])
+                    ->where('id', function ($q) {
+                        $q->selectRaw('MAX(id)')
+                            ->from('status_flags')
+                            ->whereColumn('flaggable_id', 'payment_requests.id')
+                            ->where('status_flags.flaggable_type', 'App\Models\Outflows\PaymentRequest');
+                    });
             })
             ->orderBy('req_payment_date')
             ->paginate(50, ['*'], 'paymentRequests')
@@ -189,8 +200,17 @@ class RollingCashController extends Controller
 
         $eloPaymentRequests = PaymentRequest::organizationWide()
             ->where('req_payment_date', '<=', end($rangeFromNow))
-            ->whereHas('statusFlags', function ($query) {
-                $query->whereIn('name', ['Approved','Uploaded PDF']);
+            // ->whereHas('statusFlags', function ($query) {
+            //     $query->whereIn('name', ['Approved','Uploaded PDF']);
+            // })
+            ->whereHas('statusFlags', function ($q) {
+                $q->whereIn('name', ['Approved','Uploaded PDF'])
+                    ->where('id', function ($q) {
+                        $q->selectRaw('MAX(id)')
+                            ->from('status_flags')
+                            ->whereColumn('flaggable_id', 'payment_requests.id')
+                            ->where('status_flags.flaggable_type', 'App\Models\Outflows\PaymentRequest');
+                    });
             })
             ->orderBy('req_payment_date');
 
@@ -203,7 +223,7 @@ class RollingCashController extends Controller
                 'payee',
                 'allocationItems'
             ])
-            ->whereIn('status', ['uploaded', 'submitted', 'processed', 'active'])
+            ->whereIn('status', ['active'])
             ->where(function ($query) use ($rangeFromNow) {
                 $query->where('approx_date', '<=', end($rangeFromNow));
             })
@@ -222,7 +242,7 @@ class RollingCashController extends Controller
                 'payee',
                 'allocationItems'
             ])
-            ->whereIn('status', ['uploaded', 'submitted', 'processed', 'active'])
+            ->whereIn('status', ['active'])
             ->where(function ($query) use ($rangeFromNow) {
                 $query->where('approx_date', '<=', end($rangeFromNow));
             })
