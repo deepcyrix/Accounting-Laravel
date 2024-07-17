@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Kyslik\ColumnSortable\Sortable;
+use Illuminate\Support\Facades\DB;
 
 class Vendor extends Model
 {
@@ -167,15 +168,9 @@ class Vendor extends Model
         parent::boot();
 
         static::creating(function ($model) {
-            $baseCode = 'VND'.date('ymd');
-            $num = self::withTrashed()->whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
-            $code = $baseCode.str_pad($num, 6, '0', STR_PAD_LEFT);
-
-            while (self::where('code', $code)->exists()) {
-                $num++;
-                $code = $baseCode.str_pad($num, 6, '0', STR_PAD_LEFT);
-            }
-            $model->code = $code;
+            DB::transaction(function () use ($model) {
+                $model->code = generateModelCode($model, 'VND', true);
+            });
         });
     }
 }

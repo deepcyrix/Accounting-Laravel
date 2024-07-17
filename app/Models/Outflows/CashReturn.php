@@ -6,6 +6,7 @@ use App\Models\Money;
 use App\Models\Scopes\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 
 class CashReturn extends Model
 {
@@ -41,15 +42,9 @@ class CashReturn extends Model
         parent::boot();
 
         static::creating(function ($model) {
-            $baseCode = 'CR'.date('ymd');
-            $num = self::whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
-            $code = $baseCode.str_pad($num, 6, '0', STR_PAD_LEFT);
-
-            while (self::where('code', $code)->exists()) {
-                $num++;
-                $code = $baseCode.str_pad($num, 6, '0', STR_PAD_LEFT);
-            }
-            $model->code = $code;
+            DB::transaction(function () use ($model) {
+                $model->code = generateModelCode($model, 'CR', true);
+            });
         });
 
         static::created(function ($model) {

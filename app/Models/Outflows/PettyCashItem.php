@@ -10,6 +10,7 @@ use App\Models\Scopes\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\DB;
 
 class PettyCashItem extends Model
 {
@@ -60,15 +61,12 @@ class PettyCashItem extends Model
         });
 
         static::creating(function ($model) {
-            $baseCode = 'PCI'.$model->petty_cash_voucher_id;
-            $num = self::withTrashed()->where('petty_cash_voucher_id', $model->petty_cash_voucher_id)->whereDate('created_at', '=', date('Y-m-d'))->count() + 1;
-            $code = $baseCode.str_pad($num, 3, '0', STR_PAD_LEFT);
-
-            while (self::where('code', $code)->exists()) {
-                $num++;
-                $code = $baseCode.str_pad($num, 3, '0', STR_PAD_LEFT);
-            }
-            $model->code = $code;
+            DB::transaction(function () use ($model) {
+                $prefix = 'PCI'.$model->petty_cash_voucher_id;
+                $tableField = 'petty_cash_voucher_id';
+                $fieldId = $model->petty_cash_voucher_id;
+                $model->code = generateModelCode($model, $prefix, true, $tableField, $fieldId);
+            });
         });
 
         static::created(function ($model) {

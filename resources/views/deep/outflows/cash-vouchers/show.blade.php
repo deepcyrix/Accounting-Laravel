@@ -80,7 +80,7 @@
                 <div class="form-group row">
                   <label class="form-label col-2 ms-2">No.</label>
                   <div class="col">
-                    <b>CAV{{ $voucher->code }}</b>
+                    <b>{{ $voucher->code }}</b>
                   </div>
                 </div>
                 <div class="form-group row">
