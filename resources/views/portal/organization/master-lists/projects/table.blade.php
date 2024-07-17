@@ -34,10 +34,10 @@
           <td>{{ $record->customer?->entry }}</td>
           <td>
             @foreach($record->vendors as $vendor)
-              {{ $vendor->entry }}@if(!$loop->last),@endif
+              <div class="badge bg-primary">{{ $vendor->entry }}</div>
+              {{-- @if(!$loop->last),@endif --}}
             @endforeach
           </td>
-          <td></td>
           <td>{{ kebabToWords($record->status) }}</td>
           <td>{{ $record->remarks }}</td>
           <td>{{ date('M j, Y h:i A', strtotime($record->created_at)) }}</td>
