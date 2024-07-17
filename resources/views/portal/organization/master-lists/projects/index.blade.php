@@ -80,30 +80,7 @@
         @csrf
         <div class="modal-body">
           <div class="row">
-            <div class="col-12 mb-3">
-              <label for="type" class="form-label required" required>Select Type</label>
-              <select name="type" class="form-select" id="type" required>
-                <option value="" selected disabled>Select ..</option>
-                <option value="vendor">For Disbursement</option>
-                <option value="customer">For Customer</option>
-              </select>
-              @include('_partials.validation', [
-                'invalid' => 'select Type'
-              ])
-            </div>
-            <div class="col-12 mb-3" id="for-vendor" style="display: none;">
-              <label for="vendor_id" class="form-label required">For Disbursement</label>
-              <select name="vendor_id" class="form-select customerselect" id="vendor_id"  required>
-                <option value=""></option>
-                @foreach(auser()->organization?->vendors as $vendor)
-                  <option value="{{ $vendor->id }}">{{ $vendor?->entry }}</option>
-                @endforeach
-              </select>
-              @include('_partials.validation', [
-                'invalid' => 'select Vendor'
-              ])
-            </div>
-            <div class="col-12 mb-3" id="for-customer" style="display: none;">
+            <div class="col-12 mb-3" id="for-customer">
               <label for="customer_id" class="form-label required">For Customer</label>
               <select name="customer_id" class="form-select customerselect" id="customer_id" required>
                 <option value=""></option>
@@ -113,6 +90,17 @@
               </select>
               @include('_partials.validation', [
                 'invalid' => 'select Customer'
+              ])
+            </div>
+            <div class="col-12 mb-3" id="for-vendor">
+              <label for="vendor_id" class="form-label required">For Disbursement</label>
+              <select name="vendors[]" class="form-select customerselect" multiple id="vendor_id"  required>
+                @foreach(auser()->organization?->vendors as $vendor)
+                  <option value="{{ $vendor->id }}">{{ $vendor?->entry }}</option>
+                @endforeach
+              </select>
+              @include('_partials.validation', [
+                'invalid' => 'select Vendor'
               ])
             </div>
             <div class="col-12 mb-3">

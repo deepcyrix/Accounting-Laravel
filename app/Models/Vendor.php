@@ -136,7 +136,25 @@ class Vendor extends Model
 
     public function projects()
     {
-        return $this->hasMany(Project::class);
+        return $this->belongsToMany(Project::class);
+    }
+
+    //for: passing only 1 project ID
+    //usage: Project::projectWide(1)->get();
+    public function scopeProjectWide($query, $projectId)
+    {
+        return $query->whereHas('projects', function ($query) use ($projectId) {
+            $query->where('project_id', $projectId);
+        });
+    }
+
+    //for: multiple project IDs
+    //usage: Project::projectsWide([1, 2, 3])->get();
+    public function scopeProjectsWide($query, array $projectIds)
+    {
+        return $query->whereHas('projects', function ($query) use ($projectIds) {
+            $query->whereIn('project_id', $projectIds);
+        });
     }
 
     public function paymentRequests()

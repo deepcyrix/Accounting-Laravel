@@ -27,9 +27,8 @@ class ProjectUpdateRequest extends FormRequest
             // 'start' => 'required|date',
             // 'due' => 'required|date',
             'name' => 'required|string',
-            'type' => 'required|string|in:vendor,customer',
-            'customer_id' => 'required_if:type,customer|nullable|numeric|exists:customers,id',
-            'vendor_id' => 'required_if:type,vendor|nullable|numeric|exists:vendors,id',
+            'customer_id' => 'nullable|numeric|exists:customers,id',
+            'vendor_id' => 'nullable|array|min:1',
             'remarks' => 'nullable|string',
         ];
 

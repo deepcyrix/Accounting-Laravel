@@ -130,9 +130,9 @@ class Project extends Model
         return $this->belongsTo(Customer::class);
     }
 
-    public function vendor()
+    public function vendors()
     {
-        return $this->belongsTo(Vendor::class);
+        return $this->belongsToMany(Vendor::class);
     }
 
     public function salesOrders()
@@ -205,9 +205,22 @@ class Project extends Model
         return $query->where('customer_id', $customerId);
     }
 
-    public function scopeVendorWide($query, $vendor_id)
+    //for: passing only 1 vendor ID
+    //usage: Project::vendorWide(1)->get();
+    public function scopeVendorWide($query, $vendorId)
     {
-        return $query->where('vendor_id', $vendor_id);
+        return $query->whereHas('vendors', function ($query) use ($vendorId) {
+            $query->where('vendor_id', $vendorId);
+        });
+    }
+
+    //for: multiple vendor IDs
+    //usage: Project::vendorsWide([1, 2, 3])->get();
+    public function scopeVendorsWide($query, array $vendorIds)
+    {
+        return $query->whereHas('vendors', function ($query) use ($vendorIds) {
+            $query->whereIn('vendor_id', $vendorIds);
+        });
     }
 
     public static function boot()
