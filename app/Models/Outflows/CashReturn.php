@@ -43,7 +43,7 @@ class CashReturn extends Model
 
         static::creating(function ($model) {
             DB::transaction(function () use ($model) {
-                $model->code = generateModelCode($model, 'CR', true);
+                $model->code = generateModelCode($model, 'CR');
             });
         });
 
