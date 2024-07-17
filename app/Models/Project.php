@@ -70,10 +70,10 @@ class Project extends Model
         'customer.middle_name',
         'customer.last_name',
         'customer.company_name',
-        'vendor.first_name',
-        'vendor.middle_name',
-        'vendor.last_name',
-        'vendor.company_name',
+        // 'vendor.first_name',
+        // 'vendor.middle_name',
+        // 'vendor.last_name',
+        // 'vendor.company_name',
         'statusFlags.name',
         'terms.term'
     ];
