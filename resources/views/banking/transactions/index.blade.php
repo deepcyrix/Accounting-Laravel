@@ -1099,9 +1099,9 @@
           $('#addBankTransLabel').text('Edit Deposit Transaction');
           $('#withdrawal-field').val('');
         }
-        if(data.transaction_type){
-          $('#related-select').val(data.transaction_type);
-          $('#related-code').val(data.transaction_code);
+        if(data.module_name){
+          $('#related-select').val(data.module_name).trigger('change');
+          $('#related-code').val(data.transactionable_code);
         } else {
           $('#related-select').val('');
           $('#related-code').val('');
