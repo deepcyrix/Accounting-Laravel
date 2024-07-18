@@ -10,6 +10,7 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Kyslik\ColumnSortable\Sortable;
+use Illuminate\Support\Facades\DB;
 
 class FundTransaction extends Model
 {
@@ -225,15 +226,9 @@ class FundTransaction extends Model
             }
             $model->organization_id = auser()->active_organization_id ?? 1;
 
-            $baseCode = 'FXN'.$model->fundAccount->code;
-            $num = self::whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
-            $code = $baseCode.str_pad($num, 7, '0', STR_PAD_LEFT);
-
-            while (self::where('code', $code)->exists()) {
-                $num++;
-                $code = $baseCode.str_pad($num, 7, '0', STR_PAD_LEFT);
-            }
-            $model->code = $code;
+            DB::transaction(function () use ($model) {
+                $model->code = generateModelCode($model, 'FXN');
+            });
         });
     }
 }

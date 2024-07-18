@@ -455,7 +455,7 @@
                   <tbody>
                     @forelse($project->files as $contract)
                     <tr>
-                      <td>CTR{{ $contract->code }}</td>
+                      <td>{{ $contract->code }}</td>
                       <td>
                         <span class="contract-stat-marker badge badge-pill bg-{{ $contract->is_active? 'primary':'secondary' }}">{{ $contract->is_active? 'Active': 'Inactive' }}</span>
                       </td>

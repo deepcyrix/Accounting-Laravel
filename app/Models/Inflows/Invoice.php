@@ -22,6 +22,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Kyslik\ColumnSortable\Sortable;
+use Illuminate\Support\Facades\DB;
 
 class Invoice extends Model
 {
@@ -238,7 +239,14 @@ class Invoice extends Model
         parent::boot();
 
         static::creating(function ($model) {
-            $model->generateCode();
+            DB::transaction(function () use ($model) {
+                $categoryMap = [
+                    'sales' => 'SLI',
+                    'service' => 'SVI',
+                    'progress-billing' => 'PBI',
+                ];
+                $model->code = generateModelCode($model, $categoryMap[$model->category], true);
+            });
         });
 
         static::created(function ($model) {
@@ -256,29 +264,6 @@ class Invoice extends Model
         static::restoring(function ($model) {
             $model->handleRestoring();
         });
-    }
-
-    private function generateCode()
-    {
-        $categoryMap = [
-            'sales' => 'SLI',
-            'service' => 'SVI',
-            'progress-billing' => 'PBI',
-        ];
-
-        $baseCode = $categoryMap[$this->category].date('ymd');
-        $num = self::withTrashed()->whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
-        $this->code = $this->generateUniqueCode($baseCode, $num);
-    }
-
-    private function generateUniqueCode($baseCode, $num)
-    {
-        do {
-            $code = $baseCode.str_pad($num, 6, '0', STR_PAD_LEFT);
-            $num++;
-        } while (self::where('code', $code)->exists());
-
-        return $code;
     }
 
     private function handleDeleting()

@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Kyslik\ColumnSortable\Sortable;
 use stdClass;
+use Illuminate\Support\Facades\DB;
 
 class TelexVoucher extends Model
 {
@@ -193,15 +194,9 @@ class TelexVoucher extends Model
         });
 
         static::creating(function ($model) {
-            $baseCode = 'TV'.date('ymd');
-            $num = self::withTrashed()->whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
-            $code = $baseCode.str_pad($num, 6, '0', STR_PAD_LEFT);
-
-            while (self::where('code', $code)->exists()) {
-                $num++;
-                $code = $baseCode.str_pad($num, 6, '0', STR_PAD_LEFT);
-            }
-            $model->code = $code;
+            DB::transaction(function () use ($model) {
+                $model->code = generateModelCode($model, 'TV', true);
+            });
         });
 
         static::created(function ($model) {
