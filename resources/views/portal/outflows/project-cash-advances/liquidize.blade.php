@@ -136,7 +136,7 @@
                       <tr>
                         <td class="col-4 trlabel ps-2">Request Date:</td>
                         <td class="col-8 p-1">
-                          {{ date('M d, Y', strtotime($advanceEntry->applied_date)) }}
+                          {{ date('M d, Y', strtotime($advanceEntry->request_date)) }}
                         </td>
                       </tr>
                       <tr>
