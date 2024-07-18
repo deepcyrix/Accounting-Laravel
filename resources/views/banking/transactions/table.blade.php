@@ -18,6 +18,7 @@
         <th style="background: #fff; color: #206bc4;">Source <br/ >Docs</th>
         <th style="background: #fff; color: #206bc4;" class="text-end">VAT Input</th>
         <th style="background: #fff; color: #206bc4;" class="text-end">VAT Output</th>
+        <th style="background: #fff; color: #206bc4;">Related Entry</th>
         <th style="background: #fff; color: #206bc4;">Created At</th>
         <th style="background: #fff; color: #206bc4;">Created By</th>
         <th style="background: #fff; color: #206bc4;" class="text-end">Action</th>
@@ -30,10 +31,10 @@
         </td>
         <td colspan="5"><span class="text-primary font-bold">Beginning Balance: </span></td>
         <td class="text-end">{{ numReport($bankAcct->balances()->beginning()->first()?->balance) }}</td>
-        <td colspan="7"></td>
+        <td colspan="8"></td>
       </tr>
       @forelse ($transactions as $date => $items)
-        <td colspan="16" style="background-color: rgb(217, 231, 243); left: 0px; position: sticky;" class="dtfc-fixed-left">
+        <td colspan="17" style="background-color: rgb(217, 231, 243); left: 0px; position: sticky;" class="dtfc-fixed-left">
           <div class="d-flex fw-bolder">
             <div>{{ $date }}</div>
             @if($items->first()->hasBankStatementFile())
@@ -90,6 +91,28 @@
           @endif
           <td class="text-end">{{ format2Dec($item->vat_input) }}</td>
           <td class="text-end">{{ format2Dec($item->vat_output) }}</td>
+          <td>
+            @if ($item->transactionable)
+              @if ($item->transactionable instanceof App\Models\Inflows\Invoice)
+                @php
+                  $invoiceType = App\Models\Inflows\Invoice::whereCode($item->transactionable->code)
+                    ->first()->category;
+                  $typeMap = [
+                    'sales' => 'portal.sales-invoices.show',
+                    'service' => 'portal.service-invoices.show',
+                    'progress-billing' => 'portal.progress-billing-invoices.show',
+                  ];
+                @endphp
+                <a href="{{ route($typeMap[$invoiceType], encrypt($item->transactionable->code)) }}" target="_blank">
+                  {{ $item->transactionable->code }}
+                </a>
+              @elseif ($item->transactionable instanceof App\Models\Outflows\PaymentRequest)
+                <a href="{{ route('portal.payment-requests.show', encrypt($item->transactionable->code)) }}" target="_blank">
+                  {{ $item->transactionable->code }}
+                </a>
+              @endif
+            @endif
+          </td>
           <td>{{ date('M j, Y h:i A', strtotime($item->created_at)) }}</td>
           <td>{{ $item->creator?->full_name }}</td>
           <td class="text-end">

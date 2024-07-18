@@ -6,6 +6,7 @@ use App\Models\MediaFile;
 use App\Models\Money;
 use App\Models\Organization;
 use App\Models\Project;
+use App\Models\Banking\BankTransaction;
 use App\Models\Scopes\OrganizationTrait;
 use App\Models\Scopes\Searchable;
 use App\Models\Scopes\StatusSortable;
@@ -81,6 +82,11 @@ class BudgetAllocation extends Model
     public function moneyable()
     {
         return $this->morphOne(Money::class, 'moneyable');
+    }
+
+    public function bankTransaction()
+    {
+        return $this->morphOne(BankTransaction::class, 'transactionable');
     }
 
     public function hasFormFile()
