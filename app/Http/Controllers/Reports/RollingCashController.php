@@ -440,7 +440,7 @@ class RollingCashController extends Controller
 
             // $totals[$dueDate] = $filteredQuery->sum('total') - $filteredQuery->sum('ptd');
             $actual_collected = $filteredQuery->get()->flatMap(function ($invoice){
-                return $invoice->histories->pluck('amount');
+                return $invoice->histories->pluck('pivot.amount');
             })->sum();
             $ewt = $filteredQuery->sum('ewt');
             $totals[$dueDate] = $filteredQuery->sum('total') - ($actual_collected + $ewt);
@@ -567,7 +567,7 @@ class RollingCashController extends Controller
             })->sum();
             $ot[$project->id] = $otherInflows->sum('total_expected_amt');
             $actual_collected = $forecastInvoices->flatMap(function ($invoice){
-                return $invoice->histories->pluck('amount');
+                return $invoice->histories->pluck('pivot.amount');
             })->sum();
             $cwt = $forecastInvoices->sum('ewt');
 
