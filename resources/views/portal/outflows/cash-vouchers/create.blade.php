@@ -262,97 +262,47 @@
         totalAmt.val(total);
         totalText.html('<strong class="text-success">' + formatter.format(total) + '</strong>');
     });
-
+  
     @if($pr)
-      @if($pr->type == 'ca')
-        var form = $('#cv-form').find('[data-repeater-list="cv_item_group"]');
-        form.find('[data-repeater-item]').remove();
-        var prItems = @json($pr->cashAdvance->liquidations);
-        prItems.forEach(function(item, key) {
-          var fields = `
-          <tr data-repeater-item>
-            <td class="p-2">
-              <input type="text" aria-label="Particular Item" name="cv_item_group[${key}][particular_item]" class="form-control" placeholder="Particular Item" required value="${item.buget_item}">
-            </td>
-            <td class="py-2 ps-2">
-              <div class="input-group">
-                <span class="input-group-text" style="height: 36px; background-color: transparent;">
-                  {{ getCurrencySymbol() }}
-                </span>
-                <input class="maskedInput form-control particular_amt text-end input-right-radius" value="${item.budget_amt}" data-hidden-input="cva" placeholder="Amount" step="0.01" style="padding-right:1.5em" required oninput="checkZero(this)">
-                <input type="hidden" class="cva" name="cv_item_group[${key}][particular_amt]}" value="${item.budget_amt}" required/>
-              </div>
-            </td>
-            <td class="py-2">
-              <button class="btn btn-icon btn-ghost-danger cv-item-delete" type="button" data-bs-toggle="modal" data-bs-target="#modal-repeater-delete" data-repeater-delete>
-                <i class="ti ti-trash icon"></i>
-              </button>
-            </td>
-          </tr>`;
-          $('#data-items').append(fields);
-        });
-        $('.particular_amt').trigger('change');
+      var form = $('#cv-form').find('[data-repeater-list="cv_item_group"]');
+      form.find('[data-repeater-item]').remove();
+      var prItems = [];
+      @if($pr->type == 'ca' && $pr->cashAdvance->liquidations->count() > 0)
+          prItems = @json($pr->cashAdvance->liquidations);
+      @elseif($pr->type == 'pca' && $pr->projectCashAdvance->liquidations->count() > 0)
+          prItems = @json($pr->projectCashAdvance->liquidations);
+      @else
+          prItems = @json($pr->paymentRequestItems);
       @endif
 
-      @if($pr->type == 'pca')
-        var form = $('#cv-form').find('[data-repeater-list="cv_item_group"]');
-        form.find('[data-repeater-item]').remove();
-        var prItems = @json($pr->projectCashAdvance->liquidations);
-        prItems.forEach(function(item, key) {
-          var fields = `
-          <tr data-repeater-item>
-            <td class="p-2">
-              <input type="text" aria-label="Particular Item" name="cv_item_group[${key}][particular_item]" class="form-control" placeholder="Particular Item" required value="${item.buget_item}">
-            </td>
-            <td class="py-2 ps-2">
-              <div class="input-group">
-                <span class="input-group-text" style="height: 36px; background-color: transparent;">
-                  {{ getCurrencySymbol() }}
-                </span>
-                <input class="maskedInput form-control particular_amt text-end input-right-radius" value="${item.budget_amt}" data-hidden-input="cva" placeholder="Amount" step="0.01" style="padding-right:1.5em" required oninput="checkZero(this)">
-                <input type="hidden" class="cva" name="cv_item_group[${key}][particular_amt]}" value="${item.budget_amt}" required/>
-              </div>
-            </td>
-            <td class="py-2">
-              <button class="btn btn-icon btn-ghost-danger cv-item-delete" type="button" data-bs-toggle="modal" data-bs-target="#modal-repeater-delete" data-repeater-delete>
-                <i class="ti ti-trash icon"></i>
-              </button>
-            </td>
-          </tr>`;
-          $('#data-items').append(fields);
-        });
-        $('.particular_amt').trigger('change');
-      @endif
+      prItems.forEach(function(item, key) {
+        var budgetItem = item.budget_item || item.name;
+        var budgetAmt = item.budget_amt || item.amt;
 
-      @if($pr->paymentRequestItems)
-        var form = $('#cv-form').find('[data-repeater-list="cv_item_group"]');
-        form.find('[data-repeater-item]').remove();
-        var prItems = @json($pr->paymentRequestItems);
-        prItems.forEach(function(item, key) {
-          var fields = `
-          <tr data-repeater-item>
-            <td class="p-2">
-              <input type="text" aria-label="Particular Item" name="cv_item_group[${key}][particular_item]" class="form-control" placeholder="Particular Item" required value="${item.name}">
-            </td>
-            <td class="py-2 ps-2">
-              <div class="input-group">
-                <span class="input-group-text" style="height: 36px; background-color: transparent;">
-                  {{ getCurrencySymbol() }}
-                </span>
-                <input class="maskedInput form-control particular_amt text-end input-right-radius" value="${item.amt}" data-hidden-input="cva" placeholder="Amount" step="0.01" style="padding-right:1.5em" required oninput="checkZero(this)">
-                <input type="hidden" class="cva" name="cv_item_group[${key}][particular_amt]}" value="${item.amt}" required/>
-              </div>
-            </td>
-            <td class="py-2">
-              <button class="btn btn-icon btn-ghost-danger cv-item-delete" type="button" data-bs-toggle="modal" data-bs-target="#modal-repeater-delete" data-repeater-delete>
-                <i class="ti ti-trash icon"></i>
-              </button>
-            </td>
-          </tr>`;
-          $('#data-items').append(fields);
-        });
-        $('.particular_amt').trigger('change');
-      @endif
+        var fields = `
+        <tr data-repeater-item>
+          <td class="p-2">
+            <input type="text" aria-label="Particular Item" name="cv_item_group[${key}][particular_item]" class="form-control" placeholder="Particular Item" required value="${budgetItem}">
+          </td>
+          <td class="py-2 ps-2">
+            <div class="input-group">
+              <span class="input-group-text" style="height: 36px; background-color: transparent;">
+                {{ getCurrencySymbol() }}
+              </span>
+              <input class="maskedInput form-control particular_amt text-end input-right-radius" value="${budgetAmt}" data-hidden-input="cva" placeholder="Amount" step="0.01" style="padding-right:1.5em" required oninput="checkZero(this)">
+              <input type="hidden" class="cva" name="cv_item_group[${key}][particular_amt]" value="${budgetAmt}" required/>
+            </div>
+          </td>
+          <td class="py-2">
+            <button class="btn btn-icon btn-ghost-danger cv-item-delete" type="button" data-bs-toggle="modal" data-bs-target="#modal-repeater-delete" data-repeater-delete>
+              <i class="ti ti-trash icon"></i>
+            </button>
+          </td>
+        </tr>`;
+        $('#data-items').append(fields);
+      });
+
+      $('.particular_amt').trigger('change');
     @endif
   </script>
 

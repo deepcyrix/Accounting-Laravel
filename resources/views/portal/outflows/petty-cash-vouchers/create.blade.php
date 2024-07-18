@@ -325,15 +325,25 @@
       totalAmt.val(total);
       totalText.html('<strong class="text-success">' + formatter.format(total) + '</strong>');
     });
-    @if($pr && $pr->paymentRequestItems)
+    @if($pr)
       var form = $('#cv-form').find('[data-repeater-list="cv_item_group"]');
       form.find('[data-repeater-item]').remove();
-      var prItems = @json($pr->paymentRequestItems);
+      var prItems = [];
+      @if($pr->type == 'ca' && $pr->cashAdvance->liquidations->count() > 0)
+          prItems = @json($pr->cashAdvance->liquidations);
+      @elseif($pr->type == 'pca' && $pr->projectCashAdvance->liquidations->count() > 0)
+          prItems = @json($pr->projectCashAdvance->liquidations);
+      @else
+          prItems = @json($pr->paymentRequestItems);
+      @endif
+
       prItems.forEach(function(item, key) {
+        var budgetItem = item.budget_item || item.name;
+        var budgetAmt = item.budget_amt || item.amt;
         var fields = `
         <tr data-repeater-item>
           <td class="p-2">
-            <input type="text" aria-label="Particular Item" name="cv_item_group[${key}][particular_item]" value="${item.name}" class="form-control" placeholder="Particular Item" required>
+            <input type="text" aria-label="Particular Item" name="cv_item_group[${key}][particular_item]" value="${budgetItem}" class="form-control" placeholder="Particular Item" required>
             @include('_partials.validation', [
               'invalid' => 'enter item'
             ])
@@ -343,8 +353,8 @@
               <span class="input-group-text" style="height: 36px; background-color: transparent;">
                 {{ getCurrencySymbol() }}
               </span>
-              <input class="maskedInput form-control particular_amt @error('particular_amt') is-invalid @enderror text-end input-right-radius" data-hidden-input="pcva" value="${item.amt}" placeholder="Amount" step="0.01" style="padding-right:1.5em;" required oninput="checkZero(this)">
-              <input type="hidden" class="pcva" id="pcva" name="cv_item_group[${key}][particular_amt]" value="${item.amt}" required/>
+              <input class="maskedInput form-control particular_amt @error('particular_amt') is-invalid @enderror text-end input-right-radius" data-hidden-input="pcva" value="${budgetAmt}" placeholder="Amount" step="0.01" style="padding-right:1.5em;" required oninput="checkZero(this)">
+              <input type="hidden" class="pcva" id="pcva" name="cv_item_group[${key}][particular_amt]" value="${budgetAmt}" required/>
               @include('_partials.validation', [
                 'invalid' => 'enter amount'
               ])
@@ -365,8 +375,8 @@
             </button>
           </td>
         </tr>`;
-        $('#data-items').append(fields);
       });
+
       $('.particular_amt').trigger('change');
     @endif
   </script>
