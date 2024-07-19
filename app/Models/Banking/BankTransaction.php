@@ -35,6 +35,8 @@ class BankTransaction extends Model
         'bank_account_id',
         'source_doc',
         'creator_id',
+        'transactionable_type',
+        'transactionable_id',
     ];
 
     protected $searchableFields = ['*'];
@@ -61,7 +63,10 @@ class BankTransaction extends Model
         'date' => 'date',
     ];
 
-    protected $appends = ['formattedDate', 'vaultInCode', 'viewDate', 'previousBalance'];
+    protected $appends = [
+        'formattedDate', 'vaultInCode', 'viewDate', 'previousBalance',
+        'transactionable_code', 'module_name'
+    ];
 
     public function getFormattedDateAttribute()
     {
@@ -76,6 +81,42 @@ class BankTransaction extends Model
     public function getVaultInCodeAttribute()
     {
         return encrypt($this->code);
+    }
+
+    public function transactionable()
+    {
+        return $this->morphTo();
+    }
+
+    public function getTransactionableCodeAttribute()
+    {
+        $modelClass = $this->transactionable_type;
+
+        if ($modelClass) {
+            $relatedModel = (new $modelClass)->find($this->transactionable_id);
+            if ($relatedModel) {
+                return $relatedModel->code;
+            }
+        }
+
+        return null;
+    }
+
+    public function getModuleNameAttribute()
+    {
+        $modelClass = $this->transactionable_type;
+
+        if ($modelClass) {
+            $classParts = explode('\\', $modelClass);
+            return end($classParts);
+        }
+
+        return null;
+    }
+
+    public function hasRelatedModel()
+    {
+        return $this->transactionable()->exists();
     }
 
     public function hasBankStatement()

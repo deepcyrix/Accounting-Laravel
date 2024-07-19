@@ -444,6 +444,26 @@
                   <input type="text" step="0.01" id="vat-out-dis" class="maskedInput form-control" placeholder="VAT Output" data-hidden-input="vat_output">
                   <input type="hidden" id="vat_output" name="vat_output" />
                 </div>
+                <div class="mb-3">
+                  <label class="form-label required">Related Document Type</label>
+                  <select class="form-select" id="related-select" name="transaction_type">
+                    <option value="">Choose...</option>
+                    <option value="Invoice">Invoice</option>
+                    <option value="OtherInflow">OtherInflow</option>
+                    <option value="PaymentRequest">Payment Request</option>
+                    <option value="BudgetAllocation">Budget Allocation</option>
+                  </select>
+                  @include('_partials.validation', [
+                    'invalid' => 'select related transaction type'
+                  ])
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Related Document No.</label>
+                  <input type="text" id="related-code" name="transaction_code" class="form-control" placeholder="MOD240717000001">
+                  @include('_partials.validation', [
+                    'invalid' => 'enter related transaction no.'
+                  ])
+                </div>
                 @if($acct->isForeign())
                 <div class="mb-5">
                   <label class="form-label">Conversion Rate</label>
@@ -863,6 +883,19 @@
   </script>
 
   <script>
+    $(document).ready(function() {
+        $('#related-select').change(function() {
+            var relatedCode = $('#related-code');
+            if ($(this).val()) {
+                relatedCode.attr('required', 'required');
+            } else {
+                relatedCode.removeAttr('required');
+            }
+        });
+    });
+  </script>
+
+  <script>
   $('#sel_bank_account').on('change', function (data) {
     var cipher = $('#sel_bank_account').find(":selected").val();
     $('#selform').attr('action', route('{{ userside() }}' + '.bank-transactions.index', cipher))
@@ -967,6 +1000,8 @@
       $('#vat-out-dis').val(null).trigger('input');
       $('#amount_deposit').val('');
       $('#amount_balance').val('');
+      $('#related-select').val('');
+      $('#related-code').val('');
       $('#conversion-rate-field').val('{{ $conversionRate }}').trigger('input');
     });
   </script>
@@ -1063,6 +1098,13 @@
           $('#deposit-field').val(data.deposit).trigger('input');
           $('#addBankTransLabel').text('Edit Deposit Transaction');
           $('#withdrawal-field').val('');
+        }
+        if(data.module_name){
+          $('#related-select').val(data.module_name).trigger('change');
+          $('#related-code').val(data.transactionable_code);
+        } else {
+          $('#related-select').val('');
+          $('#related-code').val('');
         }
       })
     });

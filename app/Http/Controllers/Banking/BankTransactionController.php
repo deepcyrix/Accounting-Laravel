@@ -81,6 +81,7 @@ class BankTransactionController extends Controller
             ->with([
                 'bankAccount.balances',
                 'creator',
+                'transactionable'
             ])
             ->organizationWide()
             ->whereBankAccountId($bankAcctId)
@@ -188,6 +189,30 @@ class BankTransactionController extends Controller
                 ->withDanger('Cannot create entry when beginning balance date is invalid.');
         }
 
+        if($request->transaction_type) {
+            $moduleMap = [
+                'Invoice' => 'App\\Models\\Inflows\\Invoice',
+                'OtherInflow' => 'App\\Models\\Inflows\\OtherInflow',
+                'PaymentRequest' => 'App\\Models\\Outflows\\PaymentRequest',
+                'BudgetAllocation' => 'App\\Models\\Outflows\\BudgetAllocation',
+            ];
+
+            if (!array_key_exists($request->transaction_type, $moduleMap)) {
+                return redirect()->back()->withErrors([
+                    'transaction_type' => 'Invalid module type selected.'
+                ]);
+            }
+
+            $modelClass = $moduleMap[$request->transaction_type];
+            $relatedModel = $modelClass::where('code', $request->transaction_code)->first();
+            if (!$relatedModel) {
+                return redirect()->back()
+                    ->withErrors([
+                        'transaction_code' => 'No such ID found in the selected module.'
+                    ]);
+            }
+        }
+
         $bt = new BankTransaction();
         $bt->organization_id = auser()->active_organization_id;
         $bt->bank_account_id = $bankAcctId;
@@ -201,8 +226,10 @@ class BankTransactionController extends Controller
         $bt->balance = $request->balance;
         $bt->reference = $request->reference;
         $bt->creator_id = auser()->id;
-
+        $bt->transactionable_type = $modelClass ?? null;
+        $bt->transactionable_id = $relatedModel?->id ?? null;
         $bt->save();
+
         if (request()->hasFile('source_doc')) {
             foreach ($request->file('source_doc') as $file) {
                 $uuid = Str::uuid();
@@ -265,6 +292,35 @@ class BankTransactionController extends Controller
         }
 
         $bt->update($validated);
+
+        if($request->transaction_type) {
+            $moduleMap = [
+                'Invoice' => 'App\\Models\\Inflows\\Invoice',
+                'OtherInflow' => 'App\\Models\\Inflows\\OtherInflow',
+                'PaymentRequest' => 'App\\Models\\Outflows\\PaymentRequest',
+                'BudgetAllocation' => 'App\\Models\\Outflows\\BudgetAllocation',
+            ];
+
+            if (!array_key_exists($request->transaction_type, $moduleMap)) {
+                return redirect()->back()->withErrors([
+                    'transaction_type' => 'Invalid module type selected.'
+                ]);
+            }
+
+            $modelClass = $moduleMap[$request->transaction_type];
+            $relatedModel = $modelClass::where('code', $request->transaction_code)->first();
+            if (!$relatedModel) {
+                return redirect()->back()
+                    ->withErrors([
+                        'transaction_code' => 'No such ID found in the selected module.'
+                    ]);
+            }
+
+            $bt->transactionable_type = $modelClass ?? null;
+            $bt->transactionable_id = $relatedModel?->id ?? null;
+            $bt->save();
+        }
+
         if (request()->hasFile('source_doc')) {
             foreach ($request->file('source_doc') as $file) {
                 $uuid = Str::uuid();
