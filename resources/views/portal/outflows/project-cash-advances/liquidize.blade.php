@@ -530,6 +530,7 @@
                             <div class="mt-1 mb-2">
                               <input type="hidden" name="ca_actual_amt" id="ca_actual_amt" value="{{ $advanceEntry->actual_amt ?? 0 }}">
                               <input type="hidden" name="ca_budget_amt" id="ca_budget_amt" value="{{ $advanceEntry->budget_amt ?? 0 }}">
+                              <input type="hidden" name="form_budget_amt" id="form_budget_amt" value="{{ $advanceEntry->budget_amt ?? 0 }}">
                               {{-- <input type="hidden" name="checker_budget" id="checker_budget" value="{{ $advanceEntry->budget_amt ?? 0 }}"> --}}
                               <strong>Total Budget Amount:</strong>
                               <strong id="ca_budget_breakdown"><span class="text-success me-1">&nbsp;{{ monefy($advanceEntry->liquidations()->count() > 0 ? $advanceEntry->budget_amt : 0, getDocSymbol($advanceEntry)) }}</span><i class="ti ti-checks text-success"></i></strong>
@@ -561,7 +562,7 @@
           <div class="card-body row m-1">
             <div class="col-12">
               <div class="d-grid gap-2">
-                <button id="lq-submit" class="btn btn-primary">
+                <button id="lq-submit" class="btn btn-primary" disabled>
                   <i class="ti ti-send icon"></i> Submit Liquidation</button>
               </div>
             </div>
@@ -622,6 +623,7 @@
     compareMsg();
   });
   repeater.on("change", ".lq_budget_amtx", function () {
+    var budgetForm_amt = {{ $advanceEntry->budget_amt }};
     var budgetTotal = 0;
     var formatter = new Intl.NumberFormat('en-US', {
       style: 'currency',
@@ -632,8 +634,24 @@
         budgetTotal += parseFloat(this.value);
       }
     });
-    $('#ca_budget_amt').val(budgetTotal);
-    $('#ca_budget_breakdown').html('<span class="text-success me-1">' + formatter.format(budgetTotal) + '</span><i class="ti ti-checks text-success"></i>');
+    if(budgetForm_amt < budgetTotal){
+      flashAlert('Invalid, Liquidation Breakdown of Budget amount must not exceed: ' + formatter.format(budgetForm_amt));
+      repeater.find(".lq_budget_amt").each(function () {
+        var input = $(this);
+        input.val(0);
+      });
+      repeater.find(".lq_budget_amtx").each(function () {
+        var input = $(this);
+        input.val(0);
+      });
+      $('#ca_budget_amt').val(budgetForm_amt);
+      $('#ca_budget_breakdown').html('<span class="text-success me-1">' + formatter.format(budgetForm_amt) + '</span><i class="ti ti-checks text-success"></i>');
+      $('#lq-submit').prop('disabled',true);
+    }else{
+      $('#ca_budget_amt').val(budgetTotal);
+      $('#ca_budget_breakdown').html('<span class="text-success me-1">' + formatter.format(budgetTotal) + '</span><i class="ti ti-checks text-success"></i>');
+      $('#lq-submit').prop('disabled',false);
+    }
   });
 </script>
   <script type="text/javascript" defer>
