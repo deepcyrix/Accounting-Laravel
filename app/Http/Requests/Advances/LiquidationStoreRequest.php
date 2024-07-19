@@ -26,14 +26,12 @@ class LiquidationStoreRequest extends FormRequest
         $rules = [
             'ca_code' => 'required|alpha_num',
             'ca_actual_amt' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/|max:999999999999999.99',
-            // 'ca_budget_amt' => ['required', 'numeric', function ($attribute, $value, $fail) {
-            //     if ($value > request()->checker_budget) {
-            //         $fail('The total budget amount exceeded the budget amount.');
-            //     } elseif ($value < request()->checker_budget) {
-            //         $fail('The total budget amount less than the budget amount.');
-            //     }
-            // }],
-            'ca_budget_amt' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/|max:999999999999999.99',
+            // 'ca_budget_amt' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/|max:999999999999999.99',
+            'ca_budget_amt' => ['required', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/', 'max:999999999999999.99', function($attribute, $value, $fail) {
+                if ($value > request()->form_budget_amt){
+                    $fail("Invalid, Liquidation Breakdown of Budget amount must not exceed: " . format2Dec(request()->form_budget_amt));
+                }
+            }],
             'lq_item_group' => 'required|array|min:1',
             'lq_item_group.*.lq_id' => 'nullable|numeric',
             'lq_item_group.*.lq_budget_item' => 'required|string',
