@@ -41,6 +41,70 @@ use Illuminate\Validation\ValidationException;
 
 class InterfaceController extends Controller
 {
+    public function pluckInvoices()
+    {
+        $invoices = Invoice::organizationWide()
+            ->with('customer')->get();
+
+        $formattedOptions = [];
+        foreach ($invoices as $invoice) {
+            $formattedOptions[] = [
+                'id' => $invoice->code,
+                'text' => $invoice->code . ' - ' . $invoice->customer?->entry . ': '. format2dec($invoice->total),
+            ];
+        }
+
+        return response()->json($formattedOptions);
+    }
+
+    public function pluckOtherInflows()
+    {
+        $otherInflows = OtherInflow::organizationWide()
+            ->with('customer')->get();
+
+        $formattedOptions = [];
+        foreach ($otherInflows as $inflow) {
+            $formattedOptions[] = [
+                'id' => $inflow->code,
+                'text' => $inflow->code . ' - ' . $inflow->customer?->entry . ': '. format2dec($inflow->total_expected_amt),
+            ];
+        }
+
+        return response()->json($formattedOptions);
+    }
+
+    public function pluckPaymentRequests()
+    {
+        $paymentRequests = PaymentRequest::organizationWide()
+            ->with('payee')->get();
+
+        $formattedOptions = [];
+        foreach ($paymentRequests as $prf) {
+            $formattedOptions[] = [
+                'id' => $prf->code,
+                'text' => $prf->code . ' - ' . $prf->payee?->entry . ': '. format2dec($prf->total_amt),
+            ];
+        }
+
+        return response()->json($formattedOptions);
+    }
+
+    public function pluckbudgetAllocations()
+    {
+        $allocations = BudgetAllocation::organizationWide()
+            ->with('payee')->get();
+
+        $formattedOptions = [];
+        foreach ($allocations as $alloc) {
+            $formattedOptions[] = [
+                'id' => $alloc->code,
+                'text' => $alloc->code . ' - ' . $alloc->payee?->entry . ': '. format2dec($alloc->total_amt),
+            ];
+        }
+
+        return response()->json($formattedOptions);
+    }
+
     public function getCustomers()
     {
         $options = Customer::organizationWide()
