@@ -393,7 +393,7 @@
                 </div>
                 <div class="mb-3">
                   <label class="form-label required">Description</label>
-                  <textarea class="form-control" name="desc" rows="2" placeholder="Description" required></textarea>
+                  <textarea class="form-control" id="description-field" name="desc" rows="2" placeholder="Description" required></textarea>
                   @include('_partials.validation', [
                     'invalid' => 'enter description'
                   ])
@@ -445,11 +445,11 @@
                 </div>
                 <div class="mb-3">
                   <label class="form-label">Remarks</label>
-                  <textarea class="form-control" name="remarks" rows="2" placeholder="Remarks"></textarea>
+                  <textarea class="form-control" id="remarks-field" name="remarks" rows="2" placeholder="Remarks"></textarea>
                 </div>
                 <div class="mb-3">
                   <label class="form-label">Reference ID</label>
-                  <input type="text" class="form-control" name="reference" placeholder="Reference ID">
+                  <input type="text" class="form-control" id="reference-field" name="reference" placeholder="Reference ID">
                 </div>
                 <div class="mb-3">
                   <label class="form-label">Source Document</label>
@@ -1107,6 +1107,10 @@
         .val('')
         .prop('checked', false)
         .prop('selected', false);
+
+      $("#description-field").val('');
+      $("#remarks-field").val('');
+      $("#reference-field").val('');
 
       $('#deposit-field').val('').trigger('input');
       $('#withdrawal-field').val('').trigger('input');
