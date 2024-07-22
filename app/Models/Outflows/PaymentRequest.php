@@ -319,10 +319,12 @@ class PaymentRequest extends Model
                     if ($relatedModel) {
                         $relatedModel->payment_request_id = null;
                         $relatedModel->save();
-                        $status = new StatusFlag([
-                            'name' => 'Approved/Uploaded PDF',
-                        ]);
-                        $model->statusFlags()->save($status);
+                        if($model->currentStatus()->name == "Closed"){
+                            $status = new StatusFlag([
+                                'name' => 'Approved',
+                            ]);
+                            $model->statusFlags()->save($status);
+                        }
                         tracelog($model, "unlinked to related $relationship #$relatedModel->code");
                         tracelog($relatedModel, "unlinked to related Payment Request #$model->code");
                     }
