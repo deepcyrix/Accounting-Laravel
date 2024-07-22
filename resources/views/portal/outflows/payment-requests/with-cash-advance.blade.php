@@ -111,7 +111,7 @@
                                       <label for="cpid">Check Payment</label>
                                     </td>
                                     <td class="ps-3">
-                                      <input class="cb-custom me-1" type="radio" id="cvid" @checked(old('mop') == 'cav') name="mop" value="cav" required>
+                                      <input class="cb-custom me-1" type="radio" id="cvid" @checked(old('mop') == 'cav') name="mop" value="cav" checked required>
                                       <label for="cvid">Cash Payment</label>
                                     </td>
                                   </tr>
