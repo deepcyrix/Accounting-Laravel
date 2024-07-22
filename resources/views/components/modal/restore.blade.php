@@ -12,7 +12,7 @@
           @if(isset($message))
             {{$message}}
           @else
-            Do you really want to restore the selected entry?.
+            Do you really want to restore the selected entry?
           @endif
         </div>
       </div>
