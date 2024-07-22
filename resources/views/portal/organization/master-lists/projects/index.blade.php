@@ -93,8 +93,8 @@
               ])
             </div>
             <div class="col-12 mb-3" id="for-vendor">
-              <label for="vendor_id" class="form-label required">For Disbursement</label>
-              <select name="vendors[]" class="form-select customerselect" multiple id="vendor_id"  required>
+              <label for="vendor_id" class="form-label">For Disbursement</label>
+              <select name="vendors[]" class="form-select customerselect" multiple id="vendor_id">
                 @foreach(auser()->organization?->vendors as $vendor)
                   <option value="{{ $vendor->id }}">{{ $vendor?->entry }}</option>
                 @endforeach
