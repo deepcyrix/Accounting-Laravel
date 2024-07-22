@@ -41,8 +41,8 @@
               ])
             </div>
             <div class="col-12 mb-3" id="for-vendor">
-              <label for="vendorModal" class="form-label required">For Disbursement</label>
-              <select name="vendors[]" class="form-select pcustomerselect" multiple id="vendorModal" required>
+              <label for="vendorModal" class="form-label">For Disbursement</label>
+              <select name="vendors[]" class="form-select pcustomerselect" multiple id="vendorModal">
                 {{-- <option value="" selected disabled></option> --}}
                 {{-- @foreach(auser()->organization?->vendors as $vendor)
                   <option value="{{ $vendor->id }}">{{ $vendor?->entry }}</option>
