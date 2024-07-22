@@ -2,6 +2,10 @@
 
 namespace App\Http\Controllers\Banking;
 
+use App\Models\Inflows\Invoice;
+use App\Models\Inflows\OtherInflow;
+use App\Models\Outflows\PaymentRequest;
+use App\Models\Outflows\BudgetAllocation;
 use App\Exports\Banking\BankTransactionExport;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\BankTransactionStoreRequest;
@@ -97,7 +101,6 @@ class BankTransactionController extends Controller
             ->paginate($perPage)
             ->withQueryString();
         $transactions->setCollection($transactions->groupBy('viewDate'));
-
         $conversionRate = ConversionRate::query()->where('date', '=', date('Y-m-d'))->first()?->amount;
 
         if ($request->ajax()) {
