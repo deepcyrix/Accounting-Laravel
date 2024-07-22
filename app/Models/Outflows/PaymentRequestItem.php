@@ -76,7 +76,7 @@ class PaymentRequestItem extends Model
 
         static::creating(function ($model) {
             DB::transaction(function () use ($model) {
-                $prefix = 'PRI'.$model->petty_cash_voucher_id;
+                $prefix = 'PRI'.$model->payment_request_id;
                 $tableField = 'payment_request_id';
                 $fieldId = $model->payment_request_id;
                 $model->code = generateModelCode($model, $prefix, true, $tableField, $fieldId);
