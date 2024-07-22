@@ -10,6 +10,7 @@ use App\Models\Scopes\OrganizationTrait;
 use App\Models\Scopes\Searchable;
 use App\Models\Scopes\StatusSortable;
 use App\Models\Signatory;
+use App\Models\StatusFlag;
 use App\Models\User;
 use App\Models\Vendor;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -206,6 +207,21 @@ class CheckVoucher extends Model
         static::deleting(function ($model) {
             foreach ($model->checkItems as $entry) {
                 $entry->delete();
+            }
+
+            if ($model->paymentRequest) {
+                $paymentRequest = $model->paymentRequest;
+                $model->payment_request_id = null;
+                $model->save();
+                if($paymentRequest->currentStatus()->name == "Closed"){
+                    $status = new StatusFlag([
+                        'name' => 'Approved',
+                    ]);
+                    $paymentRequest->statusFlags()->save($status);
+                }
+
+                tracelog($paymentRequest, "unlinked to related check voucher #$model->code");
+                tracelog($model, "unlinked to related Payment Request #$paymentRequest->code");
             }
         });
 

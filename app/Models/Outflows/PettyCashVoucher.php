@@ -13,6 +13,7 @@ use App\Models\Signatory;
 use App\Models\User;
 use App\Models\Vendor;
 use App\Models\Funds\Custodian;
+use App\Models\StatusFlag;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -198,6 +199,12 @@ class PettyCashVoucher extends Model
                 $paymentRequest = $model->paymentRequest;
                 $model->payment_request_id = null;
                 $model->save();
+                if($paymentRequest->currentStatus()->name == "Closed"){
+                    $status = new StatusFlag([
+                        'name' => 'Approved',
+                    ]);
+                    $paymentRequest->statusFlags()->save($status);
+                }
 
                 tracelog($paymentRequest, "unlinked to related petty cash voucher #$model->code");
                 tracelog($model, "unlinked to related Payment Request #$paymentRequest->code");
