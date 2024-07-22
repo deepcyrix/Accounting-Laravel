@@ -9,7 +9,12 @@ function deobfuscate(cipher) {
 function calculateDueDate(dynamicDays, invDateFieldId, dueDateFieldId) {
     dynamicDays = parseInt(dynamicDays) || 7;
     var invDate = $('#' + invDateFieldId).val(); // date in YYYY-MM-DD
-    var currentDate = new Date(invDate);
+    var currentDate;
+    if (invDate) {
+        currentDate = new Date(invDate);
+    } else {
+        currentDate = new Date();
+    }
     
     if (!isNaN(currentDate.getTime())) { // Check if the date is valid
         currentDate.setDate(currentDate.getDate() + dynamicDays);
