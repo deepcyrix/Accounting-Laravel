@@ -600,14 +600,26 @@
                     @endif
                     @break
                 @endswitch
+                @if ($pr->relatedVoucher() !== null)
+                  @if ($pr->relatedVoucher()->total_amt != $pr->total_amt)
+                    <span class="text-warning">
+                      <i class="ti ti-alert-triangle me-1"></i>
+                      Variance on the Total Amount Requested and the Voucher's Total Amount
+                    </span>
+                  @endif
+                @endif
             </div>
           </div>
         @endif
 
         @if($currentStatus->name == 'Approved' && $pr->hasApprovedVoucherFile())
-          @include('_partials.forms.approve-entry', [
-            'url' => route('portal.payment-requests.close', $cipher)
-          ])
+          @if ($pr->relatedVoucher() !== null)
+            @if ($pr->relatedVoucher()->total_amt === $pr->total_amt)
+              @include('_partials.forms.approve-entry', [
+                'url' => route('portal.payment-requests.close', $cipher)
+              ])
+            @endif
+          @endif
         @endif
         @if($pr->type == 'ca')
           @if($pr->cashAdvance)
