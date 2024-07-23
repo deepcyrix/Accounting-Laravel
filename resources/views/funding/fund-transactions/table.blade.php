@@ -80,7 +80,7 @@
             <td>{{ $item->reference }}</td>
             @if($item->attachments()->first())
             <td class="text-center">
-              <a href="{{ route(userside().'.media-files.retrieve', $item->attachments()->first()->uuid) }}" class="file-attach text-center " target="_blank">
+              <a href="{{ route(userside().'.media-files.retrieve', $item->attachments()->latest()->first()->uuid) }}" class="file-attach text-center " target="_blank">
                 <i class="ti ti-file" data-bs-toggle="tooltip" data-bs-placement="top" title="Download File"></i>
               </a>
             </td>
