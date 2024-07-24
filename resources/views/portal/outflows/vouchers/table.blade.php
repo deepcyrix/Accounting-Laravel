@@ -76,15 +76,15 @@
               <span class="text-nowrap">
                 @if($item->status == 'draft')
                   @can('update vouchers')
-                  <a class="text-decoration-none cursor-pointer" href="{{ route('portal.vouchers.edit', [
+                  <a class="me-1 text-decoration-none cursor-pointer" href="{{ route('portal.vouchers.edit', [
                       'voucher'=>encrypt($item->code),
                       'prid'=> $item->payment_request_id ? encrypt($item->paymentRequest->code) : null
-                    ]) }}" class="me-1">
+                    ]) }}">
                     <i class="ti ti-edit"></i>
                   </a>
                   @endcan
                   @cannot('update vouchers')
-                  <a style="cursor:not-allowed;" class="me-1 disabled-tbl-action cursor-not-allowed cursor-not-allowed">
+                  <a style="cursor:not-allowed;" class="me-1 disabled-tbl-action cursor-not-allowed">
                     <i class="ti ti-edit"></i>
                   </a>
                   @endcannot
@@ -94,8 +94,16 @@
                   </a>
                 @endif
                 @can('delete vouchers')
-                <a class="text-hover text-decoration-none cursor-pointer" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.vouchers.destroy', $item->id) }}"><i class="ti ti-trash"></i>
-                </a>
+                  @php
+                    $unsafeList = ['uploaded', 'approved']
+                  @endphp
+                  @if(in_array($item->status, $unsafeList))
+                  <a class="disabled-tbl-action cursor-not-allowed"><i class="ti ti-trash"></i>
+                  </a>
+                  @else
+                  <a class="text-hover text-decoration-none cursor-pointer" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.vouchers.destroy', $item->id) }}"><i class="ti ti-trash"></i>
+                  </a>
+                  @endif
                 @endcan
                 @cannot('delete vouchers')
                 <a class="disabled-tbl-action cursor-not-allowed"><i class="ti ti-trash"></i>

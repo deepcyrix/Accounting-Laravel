@@ -94,8 +94,16 @@
                   </a>
                 @endif
                 @can('delete cash-vouchers')
-                <a class="text-hover text-decoration-none cursor-pointer" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.cash-vouchers.destroy', $item->id) }}"><i class="ti ti-trash"></i>
-                </a>
+                  @php
+                    $unsafeList = ['uploaded', 'approved']
+                  @endphp
+                  @if(in_array($item->status, $unsafeList))
+                  <a class="disabled-tbl-action cursor-not-allowed"><i class="ti ti-trash"></i>
+                  </a>
+                  @else
+                  <a class="text-hover text-decoration-none cursor-pointer" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.cash-vouchers.destroy', $item->id) }}"><i class="ti ti-trash"></i>
+                  </a>
+                  @endif
                 @endcan
                 @cannot('delete cash-vouchers')
                 <a class="disabled-tbl-action cursor-not-allowed"><i class="ti ti-trash"></i>
