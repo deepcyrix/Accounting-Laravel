@@ -18,7 +18,7 @@
   <tbody>
   @foreach($rows as $row)
     <tr>
-      <td>{{ obfuscate($row->code) ?? '-' }}</td>
+      <td>{{ $row->code ?? '-' }}</td>
       <td>{{ $row->organization->name }}</td>
       <td>{{ $row->currentStatus()->name ?? '-' }}</td>
       <td>{{ $row->received_from ?? '-' }}</td>
@@ -32,5 +32,9 @@
       <td>{{ $row->creator->full_name }}</td>
     </tr>
   @endforeach
+  <tr>
+    <td colspan="6">Total Amount</td>
+    <td>{{ $rows->sum('amount') }}</td>
+  </tr>
   </tbody>
 </table>
