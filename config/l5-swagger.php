@@ -5,7 +5,7 @@ return [
     'documentations' => [
         'default' => [
             'api' => [
-                'title' => 'Overflow API',
+                'title' => 'Maxima API',
             ],
 
             'routes' => [
