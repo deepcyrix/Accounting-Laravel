@@ -83,8 +83,17 @@
                 <a class="me-1 update-record disabled-tbl-action cursor-not-allowed" disabled><i class="ti ti-edit"></i></a>
               @endif
               @can('delete sales-invoices')
-              <a class="me-1 delete-record text-hover text-decoration-none cursor-pointer" data-cy="sales-invoice-delete-btn" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.sales-invoices.destroy', $item->id) }}"><i class="ti ti-trash"></i>
-              </a>
+                @php
+                  $unsafeList = ['Partially collected', 'Fully collected', 'Tax certificate on-hand'];
+                @endphp
+                @if(in_array($item->currentStatus()->name, $unsafeList))
+                <a class="me-1 delete-record disabled-tbl-action cursor-not-allowed">
+                  <i class="ti ti-trash"></i>
+                </a>
+                @else
+                  <a class="me-1 delete-record text-hover text-decoration-none cursor-pointer" data-cy="sales-invoice-delete-btn" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.sales-invoices.destroy', $item->id) }}"><i class="ti ti-trash"></i>
+                  </a>
+                @endif
               @endcan
               @cannot('delete sales-invoices')
               <a class="me-1 delete-record disabled-tbl-action cursor-not-allowed">
