@@ -36,6 +36,10 @@ Route::group([
 ], function () {
     Route::get('/', [HomeController::class, 'index'])->name('home');
 
+    Route::view('/invoice-initial', 'emails.invoice-initial')->name('invoice-initial');
+    Route::view('/invoice-reminder', 'emails.invoice-reminder')->name('invoice-reminder');
+    Route::view('/invoice-taxcert', 'emails.invoice-taxcert')->name('invoice-taxcert');
+
     Route::post('/upload-logo', [ProfileController::class, 'uploadLogo'])->name('uploadLogo');
     Route::post('/upload-icon', [ProfileController::class, 'uploadIcon'])->name('uploadIcon');
 

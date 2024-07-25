@@ -27,7 +27,7 @@
             data-cy="submit-btn"
           >
             <i class="ti ti-{{ $submitIcon ?? 'send' }} icon"></i>
-            {{ $submitText ??  'Mark as Sent to Client' }}
+            {{ $submitText ??  'Mark as Sent to Client' }} 
           </button>
         @endif
         {{-- @if($removeReset ?? true)

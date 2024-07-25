@@ -173,7 +173,7 @@
                       <th>{{ $ba->bank_filter }}</th>
                       @foreach($rangeBefore as $date)
                         <td class="text-end">
-                         {{-- other currency start --}}
+                         <!-- other currency start -->
                           {{ decimy($ba->balances()->where('date','<=', $date)->latest('date')->first()? $ba->balances()->where('date','<=', $date)->latest('date')->first()->balance : 0) }}
                         </td>
                       @endforeach
@@ -305,7 +305,6 @@
                         </td>
                       </tr>
                     </tbody>
-                    {{-- <tbody><td class="pt-3 pb-1 bg-white">Less</td></tr></tbody> --}}
                     <tbody class="summary pt-3 mt-3">
                       <tr class="sublabel-print pb-0">
                         <th colspan="2" class="pb-0"><span class="small pb-0"><i>Less</i></span></th>
@@ -516,7 +515,7 @@
                 <tr>
                   <td>{{ $ba->project?->name }}</td>
                   <td>{{ $ba->payee?->entry }}</td>
-                  {{-- <td>{{ $ba->notes }}</td> --}}
+                  
                   <td>
                   <ul style="list-style-type: circle;">
                   @foreach($ba->allocationItems as $ai)
@@ -580,6 +579,9 @@
               </tr>
             </thead>
             <tbody>
+              <tr class="sublabel">
+                <th colspan="12"><span class="fw-normal text-muted small pb-0"><i>Expected Additions to Cash</i></span></th>
+              </tr>
               <tr>
                 <th class="text-primary"><a href="#sched-1">Invoice Collections (Schedule 1)</a></th>
                 @foreach($invoiceTotals as $invoiceTotal)

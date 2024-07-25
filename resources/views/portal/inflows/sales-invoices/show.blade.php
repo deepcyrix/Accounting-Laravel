@@ -9,6 +9,9 @@
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/timeline.css') }}">
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css')}}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
+<link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-first-style.css')}}">
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-second-style.css')}}">
 <style>
   .alert-container .alert{
     width: 100%;
@@ -196,26 +199,6 @@
       </div>
       <div class="row">
         <div class="col-md-6 col-lg-12">
-          <div class="card border-0 mb-3">
-            <div class="card-body row m-1">
-              <form action="" method="POST">
-                {{-- @csrf --}}
-                <div class="d-grid gap-2">
-                  <a href="#" class="btn" data-bs-toggle="modal" data-bs-target="#modal-large">
-                   Send to Client
-                  </a>
-                  <a href="#" class="btn" data-bs-toggle="modal" data-bs-target="#modal-large">
-                   Resend Email
-                  </a>
-                  <a href="#history-add" data-ptd="" class="btn btn-primary store-record" data-bs-toggle="modal" data-bs-target="#history-add">
-                    <i class="ti ti-file-plus icon"></i>
-                    Add Collection History
-                  </a>
-
-                </div>
-              </form>
-            </div>
-          </div>
           @php
             $ptd_new = $invoice->histories->sum('pivot.amount');
           @endphp
@@ -308,7 +291,12 @@
         @can('print sales-invoices')
           @include('_particles.print-doc')
         @endcan
+
+        {{-- !! This is the email-invoice feature component !! --}}
+        @include('_partials.components.email-invoice')
+
         @include('_partials.displays.collection-log', ['histories' => $invoice->histories])
+
         @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Sales Invoice'])
       </div>
     </div>
@@ -323,76 +311,8 @@
 ])
 @endsection
 
-@section('modals')
- <div class="modal modal-blur fade" id="modal-large" tabindex="-1" role="dialog" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title">Send to Client</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <div class="modal-body">
-          <form>
-            <div class="form-group mb-3 row">
-              <label class="form-label col-1 col-form-label required">To:</label>
-              <div class="col">
-                <input type="email" class="form-control" aria-describedby="emailHelp" placeholder="Recipient email">
-                {{-- <small class="form-hint">We'll never share your email with anyone else.</small> --}}
-              </div>
-            </div>
-            <div class="form-group mb-3 row">
-              <label class="form-label col-1 col-form-label">Cc:</label>
-              <div class="col">
-                <input type="email" class="form-control" placeholder="Enter email">
-              </div>
-            </div>
-            <div class="form-group mb-3 row">
-              <label class="form-label col-1 col-form-label">Bcc:</label>
-              <div class="col">
-                <input type="email" class="form-control" placeholder="Enter email">
-              </div>
-            </div>
-            <div class="form-group mb-4 row">
-              <label class="form-label col-1 col-form-label">Subject:</label>
-              <div class="col">
-                <input type="text" class="form-control" aria-describedby="recipient" placeholder="Email Subject">
-              </div>
-            </div>
-            <div class="mb-3">
-              <label class="form-label">Added Content <span class="form-label-description">56/100</span></label>
-              <textarea class="form-control" name="example-textarea-input" rows="6" placeholder="Content..">Oh! Come and see the violence inherent in the system! Help, help, I'm being repressed! We shall say 'Ni' again to you, if you do not appease us. I'm not a witch. I'm not a witch. Camelot!</textarea>
-            </div>
-            {{-- <div class="form-group row">
-              <label class="form-label col-3 col-form-label pt-0">Checkboxes</label>
-              <div class="col">
-                <label class="form-check">
-                  <input class="form-check-input" type="checkbox" checked="">
-                  <span class="form-check-label">Option 1</span>
-                </label>
-                <label class="form-check">
-                  <input class="form-check-input" type="checkbox">
-                  <span class="form-check-label">Option 2</span>
-                </label>
-                <label class="form-check">
-                  <input class="form-check-input" type="checkbox" disabled="">
-                  <span class="form-check-label">Option 3</span>
-                </label>
-              </div>
-            </div> --}}
-            {{-- <div class="form-footer">
-              <button type="submit" class="btn btn-primary">Submit</button>
-            </div> --}}
-          </form>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn me-auto" data-bs-dismiss="modal">Cancel</button>
-          <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Send to Email</button>
-        </div>
-      </div>
-    </div>
-  </div>
-@endsection
 @section('vendor-scripts')
+  <script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script>
 @endsection
 
 @section('page-scripts')
@@ -418,6 +338,63 @@
       .prop('selected', false);
   });
 </script>
+
+
+
+{{-- <script>
+  // Fuction to show and hide email preview 
+  $(document).ready(function() {
+      const $toggleButton = $('#btn-toggle-preview');
+      const $previewLabel = $('#preview-label');
+      const $emailPreviewIframe = $('.email-preview');
+
+      function togglePreview() {
+          if ($toggleButton.is(':checked')) {
+              $previewLabel.show();
+              $emailPreviewIframe.show();
+          } else {
+              $previewLabel.hide();
+              $emailPreviewIframe.hide();
+          }
+      }
+      // Initialize the preview state based on the default checked state
+      togglePreview();
+
+      // Add event listener to toggle the preview when the checkbox state changes
+      $toggleButton.on('change', function() {
+          togglePreview();
+      });
+  });
+</script>
+<script>
+$(document).ready(function() {
+    // Function to show the appropriate iframe based on the selected radio button
+    function showIframe() {
+        const selectedOption = $('input[name="template-option"]:checked').attr('id');
+
+        // Hide all iframes
+        $('.email-preview').hide();
+
+        // Show the selected iframe
+        if (selectedOption === 'temp-opt1') {
+            $('#iframe-preview1').show();
+        } else if (selectedOption === 'temp-opt2') {
+            $('#iframe-preview2').show();
+        } else if (selectedOption === 'temp-opt3') {
+            $('#iframe-preview3').show();
+        }
+    }
+
+    // Initialize by showing the correct iframe
+    showIframe();
+
+    // Attach change event listener to the radio buttons
+    $('input[name="template-option"]').on('change', function() {
+        showIframe();
+    });
+});
+</script> --}}
+
 @include('_partials.validation-js')
 
 @endsection
