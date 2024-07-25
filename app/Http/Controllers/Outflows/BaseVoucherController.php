@@ -366,7 +366,7 @@ class BaseVoucherController extends Controller
                 ->whereCode(decrypt($cipher))
                 ->lockForUpdate()->first();
             $this->authorize('update', $voucher, $this->moduleClass);
-            $voucher->payment_request_id = $request->prid ?? null;
+            // $voucher->payment_request_id = $request->prid ?? null;
 
             $voucher->organization_id = $organization->id;
             $voucher->creator_id = auser()->id;
