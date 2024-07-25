@@ -242,7 +242,7 @@ class CustomerImport implements OnEachRow, SkipsEmptyRows, SkipsOnFailure, WithC
             'City' => 'nullable|string|max:255',
             'Region' => 'nullable|string|max:255',
             'Country' => 'nullable|required_with:Line 1,Line 2,Address ID,Address Type|string|max:255',
-            'Zip' => 'nullable|numeric|max:20',
+            'Zip' => 'nullable|max:20',
         ];
     }
 
