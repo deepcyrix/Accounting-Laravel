@@ -33,7 +33,8 @@ if (! function_exists('getRemoteFileSize')) {
 
 function storeSftpFile($path, $file)
 {
-    $sftpDisk = Storage::disk('sftp');
+    $defaultDisk = config('filesystems.default'); //sftp
+    $sftpDisk = Storage::disk($defaultDisk);
     // Open a stream for the local file
     $localStream = fopen($file, 'r');
 
