@@ -1,8 +1,8 @@
 {
     "openapi": "3.0.0",
     "info": {
-        "title": "Overflow",
-        "description": "Your API description",
+        "title": "Maxima",
+        "description": "Cash Flow Management v1",
         "contact": {
             "name": "Syvtec",
             "email": "code.syvtec@gmail.com"
@@ -15,8 +15,8 @@
     },
     "servers": [
         {
-            "url": "http://cfm.deepofficehub.com",
-            "description": "Overflow"
+            "url": "http://maxima.deepofficehub.com",
+            "description": "Maxima"
         }
     ],
     "paths": {

@@ -11,9 +11,9 @@ use Illuminate\Routing\Controller as BaseController;
  * @OA\OpenApi(
  *
  *     @OA\Info(
- *         title="Overflow",
+ *         title="Maxima",
  *         version="1.0",
- *         description="Your API description",
+ *         description="Cash Flow Management v1",
  *
  *         @OA\Contact(
  *             name="Syvtec",
@@ -27,8 +27,8 @@ use Illuminate\Routing\Controller as BaseController;
  *     ),
  *
  *     @OA\Server(
- *         description="Overflow",
- *         url="http://cfm.deepofficehub.com"
+ *         description="Maxima",
+ *         url="http://maxima.deepofficehub.com"
  *     ),
  *
  *     @OA\PathItem(
