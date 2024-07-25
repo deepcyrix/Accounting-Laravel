@@ -73,7 +73,7 @@ class BankBalance extends Model
 
     public function scopeRunning($query)
     {
-        return $query->where('status', 'running')->latest();
+        return $query->where('status', 'running')->latest('date');
     }
 
     public static function boot()

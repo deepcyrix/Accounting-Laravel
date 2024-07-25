@@ -19,7 +19,7 @@
         <td>{{ $row->accountType->name }}</td>
         <td>{{ $row->label }}</td>
         <td>{{ $row->currency->country_symbol }}</td>
-        <td>{{ $row->current_balance }}</td>
+        <td>{{ $row->latest_entry?->balance }}</td>
       </tr>
   @endforeach
   </tbody>
