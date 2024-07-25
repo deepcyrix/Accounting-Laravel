@@ -31,7 +31,7 @@
           <td>{{ ucwords($row->customer->entry) }}</td>
           <td>{{ $row->amount }}</td>
           <td>{{ date('m/d/Y', strtotime($row->date)) }}</td>
-          <td>{{ $row->project->name }}</td>
+          <td>{{ $row->project?->name }}</td>
           <td>{{ obfuscate($item->id) ?? '' }}</td>
           <td>{{ $item->item ?? '' }}</td>
           <td>{{ $item->description ?? '' }}</td>
@@ -51,7 +51,7 @@
           <td>{{ ucwords($row->customer->entry) }}</td>
           <td>{{ $row->amount }}</td>
           <td>{{ date('m/d/Y', strtotime($row->date)) }}</td>
-          <td>{{ $row->project->name }}</td>
+          <td>{{ $row->project?->name }}</td>
           <td>{{ obfuscate($item->id) ?? '' }}</td>
           <td>{{ $item->item ?? '' }}</td>
           <td>{{ $item->description ?? '' }}</td>
