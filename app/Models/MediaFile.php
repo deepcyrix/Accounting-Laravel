@@ -43,5 +43,9 @@ class MediaFile extends Model
     public static function boot()
     {
         parent::boot();
+
+        static::creating(function ($model) {
+            $model->disk = config('filesystems.default'); //sftp
+        });
     }
 }
