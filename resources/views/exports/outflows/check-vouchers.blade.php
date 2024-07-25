@@ -65,5 +65,9 @@
         </tr>
       @endforeach
     @endforeach
+    <tr>
+      <td colspan="6">Overall Total Amount</td>
+      <td>{{ $rows->sum('total_amt') }}</td>
+    </tr>
   </tbody>
 </table>

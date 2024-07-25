@@ -34,7 +34,7 @@
         }
       @endphp
       <tr>
-        <td>{{ obfuscate($row->code) ?? '-' }}</td>
+        <td>{{ $row->code ?? '-' }}</td>
         <td>{{ $row->organization->name }}</td>
         <td>{{ $status ?? '-' }}</td>
         <td>{{ $row->project->name ?? '-' }}</td>
@@ -43,7 +43,7 @@
         <td>{{ date('m/d/Y', strtotime($row->expected_date)) ?? '-' }}</td>
         <td>{{ $row->frequency != 'onetime' ? date('M d, Y', strtotime($row->start_date)) . '-' . date('M d, Y', strtotime($row->end_date)) : '-' }}</td>
         <td>{{ $item->inflow_item }}</td>
-        <td>{{ obfuscate($item->code) }}</td>
+        <td>{{ $item->code }}</td>
         <td>{{ $item->expected_amt }}</td>
         <td>{{ $row->total_expected_amt ?? '-' }}</td>
         <td>{{ $row->received_date != null ? date('m/d/Y', strtotime($row->received_date)) : '-' }}</td>
@@ -52,5 +52,9 @@
       </tr>
     @endforeach
   @endforeach
+  <tr>
+    <td colspan="11">Overall Total Expected Amount</td>
+    <td>{{ $rows->sum('total_expected_amt') }}</td>
+  </tr>
   </tbody>
 </table>
