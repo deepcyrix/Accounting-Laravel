@@ -351,6 +351,7 @@
                                 <table cellpadding="0" cellspacing="0" style="font-family: Open Sans, -apple-system, BlinkMacSystemFont, Roboto, Helvetica Neue, Helvetica, Arial, sans-serif; border-collapse: collapse; width: 100%;">
                                     <tr>
                                         <td class="content" align="left" style="padding-top: 25px; padding-bottom: 0px;">
+                                            {{-- Client's Organization Logo img here --}}
                                             <img src="{{ asset('/doi/assets/branding/solarnrg-logo.jpg') }}" alt="org-logo" height="35px">
                                         </td>
                                     </tr>
@@ -359,8 +360,8 @@
                                             <table class="row" cellspacing="0" cellpadding="0">
                                             <tr>
                                                 <td class="col msg-2" align="left">
-                                                <h3>Dear PMR Holding Corp,</h3>
-                                                  <p>This is a friendly reminder to kindly provide the Tax Certificate (2307) File of Sales Invoice SLI240322000001 for compliance purposes. Please send the tax certificate at your earliest convenience. Thank you for your cooperation.</p>
+                                                <h3>Dear [[Customer Name/Business Name]],</h3>
+                                                  <p>This is a friendly reminder to kindly provide the Tax Certificate (2307) File of the related [[Invoice Type]] [[Invoice ID No.]] for compliance purposes. Please send the tax certificate at your earliest convenience. Thank you for your cooperation.</p>
 
                                                     <table class="row" align="center" cellspacing="0" cellpadding="0" style="padding-top:20px;padding-left:85px;padding-right:85px">
                                                         <tr>
@@ -412,7 +413,7 @@
                                             <table class="row" cellspacing="0" cellpadding="0" style="padding:45px 48px 20px 48px">
                                                 <tr>
                                                     <td><b>Regards,</b> <br />
-                                                        SolarNRG Philippines Inc.
+                                                        [[Client's Org Name]]
                                                     </td>
                                                     <td align="right" style="font-size:0.88em">Powered by: <br/>
                                                         <img style="margin-top: 3px;margin-left: 5px" height="26" src="{{ asset('doi/assets/branding/maxima.png') }} "alt="" srcset="">

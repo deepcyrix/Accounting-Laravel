@@ -13,7 +13,7 @@
 	  }
 	  #iframe-preview3 {
 	    width: 100%; 
-	    height: 860px; 
+	    height: 880px; 
 	  }
 	  /* Apply red border when invalid for select2 */
 	  .is-invalid-sel2 + .select2-container .select2-selection--multiple {
@@ -37,15 +37,16 @@
 	</style>
 @endpush
 
-
+{{-- ============= Email Invoice Card Component Start ============= --}}
 	<div class="card border-0 mb-3">
 	  <div class="card-body row m-1">
-	  {{-- @csrf --}}
 	    <div class="d-grid gap-2">
 	      <div class="mt-1">
 	        <div class="form-label">Email Invoice</div>
-	      </div>      
-	      {{-- Email error message --}}
+	      </div>  
+
+	      {{-- ~~~~~~~~ Email error message ~~~~~~~~ --}}
+
 	      {{-- <div class="alert alert-important bg-danger-lt mb-0" role="alert">
 	        <div class="d-flex">
 	          <div class="me-1">
@@ -62,7 +63,9 @@
 	          </div>
 	        </div>
 	      </div> --}}
-	      {{-- Warning message --}}
+
+	      {{-- ~~~~~~~~ Warning message ~~~~~~~~ --}}
+
 	      {{-- <div class="alert alert-important bg-warning-lt mb-0" role="alert">
 	        <div class="d-flex">
 	          <div class="me-1">
@@ -78,7 +81,9 @@
 	          </div>
 	        </div>
 	      </div> --}}
-	      {{-- Last sent email --}}
+
+	      {{-- ~~~~~~~~ Last sent email ~~~~~~~~ --}}
+
 	      <div class="alert alert-important bg-info-lt mb-0 p-2" role="alert">
 	        <div class="d-flex">
 	          <div class="me-1">
@@ -94,9 +99,9 @@
 	            <span class="text-primary fw-500 fs-5">23 hrs ago</span>
 	            </div>
 	          </div>
-	         
 	        </div>
 	      </div>  
+
 	      <button class="btn btn-primary mt-1 mb-1" data-bs-toggle="modal" data-bs-target="#modal-sendemail"><i class="ti ti-mail icon"></i> <span>Resend Email Invoice</span></button>
 	      <button id="btn-print" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#modal-emailhistory">
 	        <span id="button-text">
@@ -109,10 +114,11 @@
 	    </div>
 	  </div>
 	</div>
+{{-- ============= Email Invoice Card Component End ============= --}}
 
 @section('modals')
 {{-- Send Email Modal Start --}}
-  <div class="modal modal-blur fade scroll-out" id="modal-sendemail" tabindex="-1" role="dialog" aria-labelledby="sendtoemailpopup" aria-hidden="true">
+  <div class="modal modal-blur fade scroll-out" id="modal-sendemail" tabindex="-1" role="dialog" aria-labelledby="sendtoemailpopup" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
     <div class="modal-dialog modal-lg modal-dialog-scrollable modal-dialog-centered" role="document">
       <div class="modal-content">
         <div class="modal-header">
@@ -140,6 +146,7 @@
             </div>
             <!--{{-- ~~~~~~~~~~~~~~~~~~~~ sample error message only for select2 ~~~~~~~~~~~~~~~~~~~~ 
                   NOTE: add the "is-invalid" and "is-invalid-sel2" classes to the select2 field plus the invalid-feedback div for the validation message/s --}}
+
             <p class="text-muted mb-0">Sample validation error state: </p> {{-- !! Please delete after !! --}}
             <div id="to-field" class="form-group mb-3 row">
               <label class="form-label col-1 col-form-label required">To:</label>

@@ -349,6 +349,7 @@
                                 <table cellpadding="0" cellspacing="0" style="font-family: Open Sans, -apple-system, BlinkMacSystemFont, Roboto, Helvetica Neue, Helvetica, Arial, sans-serif; border-collapse: collapse; width: 100%;">
                                     <tr>
                                         <td class="content" align="left" style="padding-top: 25px; padding-bottom: 0px;">
+                                            {{-- Client's Organization Logo img here --}}
                                             <img src="{{ asset('/doi/assets/branding/solarnrg-logo.jpg') }}" alt="org-logo" height="35px">
                                         </td>
                                     </tr>
@@ -357,8 +358,8 @@
                                             <table class="row" cellspacing="0" cellpadding="0">
                                             <tr>
                                                 <td class="col msg-2" align="left">
-                                                <h3>Dear PMR Holding Corp,</h3>
-                                                  <p>This is a payment reminder for Sales Invoice SLI240322000001. Please click the button link below to view:</p>
+                                                <h3>Dear [[Customer Name/Business Name]],</h3>
+                                                  <p>This is a payment reminder for [[Invoice Type]] [[Invoice ID No.]]. Please click the button link below to view:</p>
 
                                                     <table class="row" align="center" cellspacing="0" cellpadding="0" style="padding-top:20px;padding-left:85px;padding-right:85px">
                                                         <tr>
@@ -386,11 +387,7 @@
                                                             <td><b>Outstanding Balance:</b></td>
                                                             <td align="right"><b>₱ 20,000,000.00</b></td>
                                                         </tr>
-
                                                     </table>
-
-
-                                                  
                                                 <p align="center" style="margin-top:20px; margin-bottom: 0px"><a href="#" class="email-link-btn">View Invoice</a></p>
                                                 </td>
                                             </tr>
@@ -402,7 +399,7 @@
                                             <table class="row" cellspacing="0" cellpadding="0" style="padding:45px 48px 20px 48px">
                                                 <tr>
                                                     <td><b>Regards,</b> <br />
-                                                        SolarNRG Philippines Inc.
+                                                        [[Client's Org Name]]
                                                     </td>
                                                     <td align="right" style="font-size:0.88em">Powered by: <br/>
                                                         <img style="margin-top: 3px;margin-left: 5px" height="26" src="{{ asset('doi/assets/branding/maxima.png') }} "alt="" srcset="">
