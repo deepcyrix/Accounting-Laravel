@@ -17,7 +17,7 @@
         @csrf
         <div class="modal-body pb-0">
           <div class="row">
-            <div class="col-12 mb-3">
+            {{-- <div class="col-12 mb-3">
               <label for="type" class="form-label required">Select Type</label>
               <select name="type" class="form-select" id="fortype" required>
                 <option value="" selected disabled>Select ..</option>
@@ -27,21 +27,9 @@
               @include('_partials.validation', [
                 'invalid' => 'select type'
               ])
-            </div>
-            <div class="col-12 mb-3" id="for-vendor" style="display: none;">
-              <label for="vendor_id" class="form-label required">For Disbursement</label>
-              <select name="vendor_id" class="form-select pcustomerselect" id="vendorModal" required>
-                <option value="" selected disabled></option>
-                {{-- @foreach(auser()->organization?->vendors as $vendor)
-                  <option value="{{ $vendor->id }}">{{ $vendor?->entry }}</option>
-                @endforeach --}}
-              </select>
-              @include('_partials.validation', [
-                'invalid' => 'select vendor name'
-              ])
-            </div>
-            <div class="col-12 mb-3" id="for-customer" style="display: none;">
-              <label for="customer_id" class="form-label required">For Customer</label>
+            </div> --}}
+            <div class="col-12 mb-3" id="for-customer">
+              <label for="customerModal" class="form-label required">Customer</label>
               <select name="customer_id" class="form-select pcustomerselect" id="customerModal" required>
                 <option value="" selected disabled></option>
                 {{-- @foreach(auser()->organization?->customers as $customer)
@@ -50,6 +38,18 @@
               </select>
               @include('_partials.validation', [
                 'invalid' => 'select customer '
+              ])
+            </div>
+            <div class="col-12 mb-3" id="for-vendor">
+              <label for="vendorModal" class="form-label">For Disbursement</label>
+              <select name="vendors[]" class="form-select pcustomerselect" multiple id="vendorModal">
+                {{-- <option value="" selected disabled></option> --}}
+                {{-- @foreach(auser()->organization?->vendors as $vendor)
+                  <option value="{{ $vendor->id }}">{{ $vendor?->entry }}</option>
+                @endforeach --}}
+              </select>
+              @include('_partials.validation', [
+                'invalid' => 'select vendor name'
               ])
             </div>
             <div class="col-12 mb-3">
@@ -127,7 +127,7 @@
           dropdownAutoWidth: true,
           width: '100%',
           placeholder: "Select Vendor",
-          // allowClear: true,
+          allowClear: true,
           dropdownParent: $('#project-create-modal')
         });
       }
@@ -142,23 +142,25 @@
           dropdownParent: $('#project-create-modal')
         });
       }
-      $('#fortype').change(function() {
-        var selectedOption = $(this).val();
-        $('.pcustomerselect').val('').trigger('change');
+      loadInitialDataVendor();
+      loadInitialDataCustomer();
+      // $('#fortype').change(function() {
+      //   var selectedOption = $(this).val();
+      //   $('.pcustomerselect').val('').trigger('change');
 
-        $('#for-vendor').toggle(selectedOption === 'vendor');
-        $('#for-customer').toggle(selectedOption === 'customer');
-        if(selectedOption == 'vendor'){
-          $('#vendorModal').prop('disabled',false)
-          $('#customerModal').prop('disabled',true)
-          loadInitialDataVendor();
-        }
-        if(selectedOption == 'customer'){
-          $('#customerModal').prop('disabled',false)
-          $('#vendorModal').prop('disabled',true)
-          loadInitialDataCustomer();
-        }
-      });
+      //   $('#for-vendor').toggle(selectedOption === 'vendor');
+      //   $('#for-customer').toggle(selectedOption === 'customer');
+      //   if(selectedOption == 'vendor'){
+      //     $('#vendorModal').prop('disabled',false)
+      //     $('#customerModal').prop('disabled',true)
+      //     loadInitialDataVendor();
+      //   }
+      //   if(selectedOption == 'customer'){
+      //     $('#customerModal').prop('disabled',false)
+      //     $('#vendorModal').prop('disabled',true)
+      //     loadInitialDataCustomer();
+      //   }
+      // });
     });
   </script>
   <script type="text/javascript">

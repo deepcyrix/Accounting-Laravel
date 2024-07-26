@@ -97,7 +97,8 @@
       type: 'GET',
       url: route('customer.fetch', customer_id),
     }).then(function(response) {
-      var termDays = response.term.number_in_days || 7;
+      var number_in_days = response.term ? response.term.number_in_days : null;
+      var termDays = number_in_days || 7;
       calculateDueDate(termDays, 'inv_date_field', 'due_date_field');
 
       custElmt.val(response.customer.id).trigger('change');

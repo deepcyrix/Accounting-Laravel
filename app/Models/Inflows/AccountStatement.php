@@ -7,6 +7,7 @@ use App\Models\Organization;
 use App\Models\Scopes\OrganizationTrait;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 
 class AccountStatement extends Model
 {
@@ -38,15 +39,9 @@ class AccountStatement extends Model
         parent::boot();
 
         static::creating(function ($model) {
-            $baseCode = 'SOA'.date('ymd');
-            $num = self::whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
-            $code = $baseCode.str_pad($num, 6, '0', STR_PAD_LEFT);
-
-            while (self::where('code', $code)->exists()) {
-                $num++;
-                $code = $baseCode.str_pad($num, 6, '0', STR_PAD_LEFT);
-            }
-            $model->code = $code;
+            DB::transaction(function () use ($model) {
+                $model->code = generateModelCode($model, 'SOA');
+            });
         });
     }
 }

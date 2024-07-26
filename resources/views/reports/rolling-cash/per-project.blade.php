@@ -85,6 +85,16 @@
         </thead>
         <tbody class="text-end">
           <tr>
+            <th class="text-start fw-normal ps-4 text-primary">Cash Position/Running Balance</th>
+            <td class="text-end ar-total">{{ decimy($rollingCash1[0]) }}</td>
+            <td class="text-end ar-total">{{ decimy($rollingCash2[0]) }}</td>
+            <td class="text-end ar-total">{{ decimy($rollingCash3[0]) }}</td>
+            <td class="text-end ar-total">{{ decimy($rollingCash4[0]) }}</td>
+            <td class="text-end ar-total">{{ decimy($rollingCash5[0]) }}</td>
+          </tr>
+          <tr class="sub-total-print" style="border-top: 2px solid #8cb3cc;">
+          </tr>
+          <tr>
             <th class="text-start fw-normal ps-4"><a href="#sched-1">Invoice Collections (Schedule 1)</a></th>
             @foreach($invoiceTotals as $invoiceTotal)
               <td class="text-end">{{ decimy($invoiceTotal) }}</td>

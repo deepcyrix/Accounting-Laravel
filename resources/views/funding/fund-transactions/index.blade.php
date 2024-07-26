@@ -1162,6 +1162,7 @@
         url: route('{{ userside() }}' + '.fund-transactions.fetchBalanceHistory'),
         type: "POST",
         data:{
+          _token: '{{ csrf_token() }}',
           fund_account_id: fund_account_id,
         },
         dataType:"json",
@@ -1201,6 +1202,7 @@
           $('#loader').hide();
         },
         error: function(data) {
+          console.error(data);
         }
       });
     });

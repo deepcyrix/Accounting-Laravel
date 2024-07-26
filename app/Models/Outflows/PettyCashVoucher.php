@@ -13,11 +13,13 @@ use App\Models\Signatory;
 use App\Models\User;
 use App\Models\Vendor;
 use App\Models\Funds\Custodian;
+use App\Models\StatusFlag;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Kyslik\ColumnSortable\Sortable;
 use stdClass;
+use Illuminate\Support\Facades\DB;
 
 class PettyCashVoucher extends Model
 {
@@ -197,6 +199,12 @@ class PettyCashVoucher extends Model
                 $paymentRequest = $model->paymentRequest;
                 $model->payment_request_id = null;
                 $model->save();
+                if($paymentRequest->currentStatus()->name == "Closed"){
+                    $status = new StatusFlag([
+                        'name' => 'Approved',
+                    ]);
+                    $paymentRequest->statusFlags()->save($status);
+                }
 
                 tracelog($paymentRequest, "unlinked to related petty cash voucher #$model->code");
                 tracelog($model, "unlinked to related Payment Request #$paymentRequest->code");
@@ -218,15 +226,9 @@ class PettyCashVoucher extends Model
         });
 
         static::creating(function ($model) {
-            $baseCode = 'PCV'.date('ymd');
-            $num = self::withTrashed()->whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
-            $code = $baseCode.str_pad($num, 6, '0', STR_PAD_LEFT);
-
-            while (self::where('code', $code)->exists()) {
-                $num++;
-                $code = $baseCode.str_pad($num, 6, '0', STR_PAD_LEFT);
-            }
-            $model->code = $code;
+            DB::transaction(function () use ($model) {
+                $model->code = generateModelCode($model, 'PCV', true);
+            });
         });
 
         static::created(function ($model) {

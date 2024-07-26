@@ -17,18 +17,18 @@ class ProjectController extends Controller
         $this->authorize('create', Project::class);
         $request->validate([
             'name' => 'required|string',
-            'type' => 'required|string|in:vendor,customer',
-            'customer_id' => 'required_if:type,customer|nullable|numeric|exists:customers,id',
-            'vendor_id' => 'required_if:type,vendor|nullable|numeric|exists:vendors,id',
+            'customer_id' => 'nullable|numeric|exists:customers,id',
+            'vendors' => 'nullable|array|min:1',
             'remarks' => 'nullable|string',
         ]);
 
         $project = Project::create([
             'name' => $request->name,
             'customer_id' => $request->customer_id,
-            'vendor_id' => $request->vendor_id,
+            // 'vendor_id' => $request->vendor_id,
             'remarks' => $request->remarks,
         ]);
+        $project->vendors()->attach($request->vendors);
 
         return redirect()
             ->route('portal.master-lists.projects')
@@ -39,9 +39,8 @@ class ProjectController extends Controller
     {
         $request->validate([
             'name' => 'required|string',
-            'type' => 'required|string|in:vendor,customer',
-            'customer_id' => 'required_if:type,customer|nullable|numeric|exists:customers,id',
-            'vendor_id' => 'required_if:type,vendor|nullable|numeric|exists:vendors,id',
+            'customer_id' => 'nullable|numeric|exists:customers,id',
+            'vendors' => 'nullable|array|min:1',
             'remarks' => 'nullable|string',
         ]);
 
@@ -50,9 +49,10 @@ class ProjectController extends Controller
         if ($project) {
             $project->name = $request->name;
             $project->customer_id = $request->customer_id;
-            $project->vendor_id = $request->vendor_id;
+            // $project->vendor_id = $request->vendor_id;
             $project->remarks = $request->remarks;
             $project->save();
+            $project->vendors()->attach($request->vendors);
 
             return redirect()
                 ->route('portal.master-lists.projects')

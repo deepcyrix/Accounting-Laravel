@@ -9,6 +9,7 @@ use App\Models\Scopes\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\DB;
 
 class Liquidation extends Model
 {
@@ -60,18 +61,12 @@ class Liquidation extends Model
         parent::boot();
 
         static::creating(function ($model) {
-            $baseCode = 'LQ'.$model->cash_advance_id;
-            $num = self::withTrashed()->where('cash_advance_id', $model->cash_advance_id)
-                ->whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
-            $code = $baseCode.str_pad($num, 3, '0', STR_PAD_LEFT);
-
-            // Check if the generated code already exists
-            while (self::where('code', $code)->exists()) {
-                $num++;
-                $code = $baseCode.str_pad($num, 3, '0', STR_PAD_LEFT);
-            }
-
-            $model->code = $code;
+            DB::transaction(function () use ($model) {
+                $prefix = 'LQ'.$model->cash_advance_id;
+                $tableField = 'cash_advance_id';
+                $fieldId = $model->cash_advance_id;
+                $model->code = generateModelCode($model, $prefix, true, $tableField, $fieldId);
+            });
         });
 
         static::created(function ($model) {

@@ -6,6 +6,7 @@ use App\Models\Permission;
 use App\Models\Signatory;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 
 function createMoneyable($model)
 {
@@ -72,6 +73,34 @@ function getSignatoryMessages()
         'signatories.*.sign_name.required_with' => 'Signatory name is missing.',
         'signatories.*.sign_position.required_with' => 'Signatory position is missing.',
     ];
+}
+
+function generateModelCode($model, string $prefix, bool $hasSoftDelete = false, $extraField = null, $extraFieldValue = null)
+{
+    $baseCode = $prefix.date('ymd');
+
+    $query = $model::whereDate('created_at', '=', date('Y-m-d'));
+    if ($hasSoftDelete) {
+        $query = $query->withTrashed();
+    }
+
+    if ($extraField && $extraFieldValue) {
+        $query = $query->where($extraField, $extraFieldValue);
+    }
+
+    // Acquire an exclusive lock on the table
+    $maxIdEntry = $query->lockForUpdate()->max('id');
+
+    // Calculate the next number for the code
+    $num = ($maxIdEntry !== null ? $maxIdEntry : 0) + 1;
+    $code = $baseCode.str_pad($num, 6, '0', STR_PAD_LEFT);
+
+    //generate code, ensure uniqueness
+    do {
+        $code = $baseCode.str_pad($num, 6, '0', STR_PAD_LEFT);
+        $num++;
+    } while ($model::where('code', $code)->exists());
+    return $code;
 }
 
 /**

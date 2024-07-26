@@ -37,6 +37,8 @@ class BankTransactionStoreRequest extends FormRequest
             'source_doc.*' => ['nullable', 'file', 'mimes:jpeg,png,gif,pdf,doc,docx'],
             'balance' => ['required', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/', 'max:999999999999999.99'],
             'bank_account_id' => ['required', 'exists:bank_accounts,id'],
+            'transaction_type' => 'nullable|in:Invoice,OtherInflow,PaymentRequest,BudgetAllocation',
+            'transaction_code' => 'required_with:transaction_type|string'
         ];
     }
 

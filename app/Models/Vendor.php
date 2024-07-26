@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Kyslik\ColumnSortable\Sortable;
+use Illuminate\Support\Facades\DB;
 
 class Vendor extends Model
 {
@@ -136,7 +137,25 @@ class Vendor extends Model
 
     public function projects()
     {
-        return $this->hasMany(Project::class);
+        return $this->belongsToMany(Project::class);
+    }
+
+    //for: passing only 1 project ID
+    //usage: Project::projectWide(1)->get();
+    public function scopeProjectWide($query, $projectId)
+    {
+        return $query->whereHas('projects', function ($query) use ($projectId) {
+            $query->where('project_id', $projectId);
+        });
+    }
+
+    //for: multiple project IDs
+    //usage: Project::projectsWide([1, 2, 3])->get();
+    public function scopeProjectsWide($query, array $projectIds)
+    {
+        return $query->whereHas('projects', function ($query) use ($projectIds) {
+            $query->whereIn('project_id', $projectIds);
+        });
     }
 
     public function paymentRequests()
@@ -149,15 +168,9 @@ class Vendor extends Model
         parent::boot();
 
         static::creating(function ($model) {
-            $baseCode = 'VND'.date('ymd');
-            $num = self::withTrashed()->whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
-            $code = $baseCode.str_pad($num, 6, '0', STR_PAD_LEFT);
-
-            while (self::where('code', $code)->exists()) {
-                $num++;
-                $code = $baseCode.str_pad($num, 6, '0', STR_PAD_LEFT);
-            }
-            $model->code = $code;
+            DB::transaction(function () use ($model) {
+                $model->code = generateModelCode($model, 'VND', true);
+            });
         });
     }
 }

@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Kyslik\ColumnSortable\Sortable;
+use Illuminate\Support\Facades\DB;
 
 class Project extends Model
 {
@@ -70,10 +71,10 @@ class Project extends Model
         'customer.middle_name',
         'customer.last_name',
         'customer.company_name',
-        'vendor.first_name',
-        'vendor.middle_name',
-        'vendor.last_name',
-        'vendor.company_name',
+        // 'vendor.first_name',
+        // 'vendor.middle_name',
+        // 'vendor.last_name',
+        // 'vendor.company_name',
         'statusFlags.name',
         'terms.term'
     ];
@@ -130,9 +131,9 @@ class Project extends Model
         return $this->belongsTo(Customer::class);
     }
 
-    public function vendor()
+    public function vendors()
     {
-        return $this->belongsTo(Vendor::class);
+        return $this->belongsToMany(Vendor::class);
     }
 
     public function salesOrders()
@@ -205,9 +206,22 @@ class Project extends Model
         return $query->where('customer_id', $customerId);
     }
 
-    public function scopeVendorWide($query, $vendor_id)
+    //for: passing only 1 vendor ID
+    //usage: Project::vendorWide(1)->get();
+    public function scopeVendorWide($query, $vendorId)
     {
-        return $query->where('vendor_id', $vendor_id);
+        return $query->whereHas('vendors', function ($query) use ($vendorId) {
+            $query->where('vendor_id', $vendorId);
+        });
+    }
+
+    //for: multiple vendor IDs
+    //usage: Project::vendorsWide([1, 2, 3])->get();
+    public function scopeVendorsWide($query, array $vendorIds)
+    {
+        return $query->whereHas('vendors', function ($query) use ($vendorIds) {
+            $query->whereIn('vendor_id', $vendorIds);
+        });
     }
 
     public static function boot()
@@ -216,15 +230,9 @@ class Project extends Model
 
         static::creating(function ($model) {
             $model->organization_id = auser() ? auser()->active_organization_id : 1;
-            $baseCode = 'PRJ'.date('ymd');
-            $num = self::withTrashed()->whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
-            $code = $baseCode.str_pad($num, 6, '0', STR_PAD_LEFT);
-
-            while (self::where('code', $code)->exists()) {
-                $num++;
-                $code = $baseCode.str_pad($num, 6, '0', STR_PAD_LEFT);
-            }
-            $model->code = $code;
+            DB::transaction(function () use ($model) {
+                $model->code = generateModelCode($model, 'PRJ', true);
+            });
         });
 
         static::created(function ($model) {

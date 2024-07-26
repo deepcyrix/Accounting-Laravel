@@ -70,7 +70,7 @@
                     </dt>
                     <dd class="col-sm-6 d-flex justify-content-md-end">
                       <div class="w-100">
-                        <input type="date" name="inv_date" class="form-control" value="{{ date('Y-m-d') }}" />
+                        <input type="date" id="inv_date_field" name="inv_date" class="form-control" value="{{ date('Y-m-d') }}" />
                       </div>
                     </dd>
                     <dt class="col-sm-6 mb-2 mb-sm-0 text-md-end">
@@ -78,7 +78,7 @@
                     </dt>
                     <dd class="col-sm-6 d-flex justify-content-md-end">
                       <div class="w-100{{-- w-px-150 --}}">
-                        <input type="date" name="due_date" value="{{ date( 'Y-m-d', strtotime( '+5 days' ) ) }}" class="form-control" />
+                        <input type="date" id="due_date_field" name="due_date" value="{{ date( 'Y-m-d', strtotime( '+5 days' ) ) }}" class="form-control" />
                       </div>
                     </dd>
                     <dt class="col-sm-6 mb-2 mb-sm-0 text-md-end">
@@ -187,7 +187,7 @@
                       </div>
                     </td>
                     <td>
-                      <select id="termSelect" class="form-control termSelect" data-bind='value: percentage, valueUpdate: "afterkeydown"' readonly>
+                      <select id="termSelect" class="form-control termSelect" data-bind='value: percentage, valueUpdate: "afterkeydown"' readonly required>
                         <!-- dynamic elements -->
                         <option value="" disabled selected>Select %</option>
                       </select>
@@ -240,7 +240,8 @@
                       <span class="w-px-100">Subtotal Amount</span>
                       <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(grandSubtotal())'></span>
                     </div>
-                    <div class="d-flex align-items-center mb-2">
+                    <input type="hidden" name="invDiscount" data-bind='value: invDiscount'>
+                    {{-- <div class="d-flex align-items-center mb-2">
                       <input type="hidden" name="invDiscount" data-bind='value: invDiscount'>
                       <span class="me-2">Discount</span>
                       <div class="input-group w-50">
@@ -257,7 +258,7 @@
                     <div class="d-flex justify-content-between mb-2">
                       <span class="w-px-100">Discounted Subtotal Amount</span>
                       <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(discGrandSubtotal())'></span>
-                    </div>
+                    </div> --}}
                     <hr class="mb-3 mt-3" />
                     <div class="d-flex justify-content-between mb-2">
                       <input type="hidden" name="vatable" data-bind='value: vaTable()'>
@@ -758,6 +759,7 @@
               subtotal: line.subtotal(),
               vat_type: line.vat_type(),
               breakdowns: brkdowns,
+              category: 'progress-billing',
               item_id: line.item(),
             }
           });
@@ -1059,7 +1061,7 @@ ko.applyBindings(new ItemTotal());
 @endif
 
 </script>
-<script>
+{{-- <script>
   function changeDiscountType(type) {
       document.querySelector('#btn-discount').innerText = type;
       dsctype = type == '%'? 'percent':'amount';
@@ -1067,5 +1069,5 @@ ko.applyBindings(new ItemTotal());
   }
   changeDiscountType('{{ old("discountType") == 'amount' ? 'Amount' : '%' }}');
 
-</script>
+</script> --}}
 @endsection

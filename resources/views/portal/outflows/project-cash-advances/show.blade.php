@@ -158,7 +158,7 @@
                           <strong>Budget Item:</strong> {{ $lq->budget_item }}<br>
                           <strong>Purpose:</strong> {{ $lq->purpose }}<br>
                           <strong>Supplier:</strong> {{ $lq->supplier }}<br>
-                          <strong>Date:</strong> {{ date('d-m-Y', strtotime($lq->date)) }}<br>
+                          <strong>Date:</strong> {{ date('M d Y', strtotime($lq->date)) }}<br>
                           <strong>Budget Amount:</strong> {{ monefy($lq->budget_amt, getDocSymbol($lq)) }}<br>
                           <strong>Actual Amount:</strong> {{ monefy($lq->actual_amt, getDocSymbol($lq)) }}<br>
                           <strong>(Over)/Under Budget:</strong>

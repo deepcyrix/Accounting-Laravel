@@ -91,7 +91,7 @@
   $('.sel-project').select2();
 
   $('#form-perspective').on('change', function() {
-    if ($(this).val() === 'p3') {
+    if ($(this).val() === 'p1') {
       $('#form-bank-options').prop('disabled', false);
       $('#select-view_bank-view').removeClass('d-none');
     } else {

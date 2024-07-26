@@ -350,9 +350,9 @@
           @forelse($paymentRequests as $prf)
           <tr>
             <td>{{ $prf->payee?->entry }}</td>
-            <td>{{ $prf->code }}</td>
-            <td>{{ $prf->purpose }}</td>
-            <td>{{ date('M d, Y', strtotime($prf->req_payment_date)) }}</td>
+            <td>{{ $prf->paymentRequest->code }}</td>
+            <td>{{ $prf->paymentRequest->purpose }}</td>
+            <td>{{ date('M d, Y', strtotime($prf->approved_date)) }}</td>
             <td class="text-end">{{ numReport($prf->total_amt) }}</td>
           </tr>
           @empty

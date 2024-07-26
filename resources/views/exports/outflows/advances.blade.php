@@ -119,5 +119,9 @@
       @endforelse
       
     @endforeach
+    <tr>
+      <td colspan="4">Total Budget Amount</td>
+      <td>{{ $rows->sum('budget_amt') }}</td>
+    </tr>
   </tbody>
 </table>

@@ -165,8 +165,16 @@
                   </a>
                 @endif
                 @can('delete payment-requests')
-                <a href="javascript:void(0);" class="text-hover text-decoration-none" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.payment-requests.destroy', $item->id) }}"><i class="ti ti-trash"></i>
-                </a>
+                  @php
+                    $unsafeList = ['Uploaded PDF', 'Approved', 'Closed', 'WT File Uploaded', 'Document Reviewed', 'EWT File Uploaded']
+                  @endphp
+                  @if(in_array($item->currentStatus()->name, $unsafeList))
+                  <a class="disabled-tbl-action cursor-not-allowed"><i class="ti ti-trash"></i>
+                  </a>
+                  @else
+                  <a href="javascript:void(0);" class="text-hover text-decoration-none" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.payment-requests.destroy', $item->id) }}"><i class="ti ti-trash"></i>
+                  </a>
+                  @endif
                 @endcan
                 @cannot('delete payment-requests')
                 <a class="disabled-tbl-action cursor-not-allowed"><i class="ti ti-trash"></i>

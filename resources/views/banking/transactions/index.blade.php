@@ -359,7 +359,7 @@
 @endsection
 
 @section('modals')
-  <div class="modal modal-right fade" id="addBankTrans" tabindex="-1" role="dialog" aria-hidden="true">
+  <div class="modal modal-right large fade" id="addBankTrans" tabindex="-1" role="dialog" aria-hidden="true">
       <div class="modal-dialog">
         <div class="modal-content">
           <div class="modal-header">
@@ -393,7 +393,7 @@
                 </div>
                 <div class="mb-3">
                   <label class="form-label required">Description</label>
-                  <textarea class="form-control" name="desc" rows="2" placeholder="Description" required></textarea>
+                  <textarea class="form-control" id="description-field" name="desc" rows="2" placeholder="Description" required></textarea>
                   @include('_partials.validation', [
                     'invalid' => 'enter description'
                   ])
@@ -423,12 +423,33 @@
                   ])
                 </div>
                 <div class="mb-3">
+                  <label class="form-label">Related Document Type</label>
+                  <select class="form-select" id="related-select" name="transaction_type">
+                    <option value="">Choose...</option>
+                    <option value="Invoice">Invoice</option>
+                    <option value="OtherInflow">OtherInflow</option>
+                    <option value="PaymentRequest">Payment Request</option>
+                    <option value="BudgetAllocation">Budget Allocation</option>
+                  </select>
+                  @include('_partials.validation', [
+                    'invalid' => 'select related module type'
+                  ])
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Related Document No.</label>
+                  <select class="form-select select-code" id="related-code" name="transaction_code">
+                  </select>
+                  @include('_partials.validation', [
+                    'invalid' => 'select related module no.'
+                  ])
+                </div>
+                <div class="mb-3">
                   <label class="form-label">Remarks</label>
-                  <textarea class="form-control" name="remarks" rows="2" placeholder="Remarks"></textarea>
+                  <textarea class="form-control" id="remarks-field" name="remarks" rows="2" placeholder="Remarks"></textarea>
                 </div>
                 <div class="mb-3">
                   <label class="form-label">Reference ID</label>
-                  <input type="text" class="form-control" name="reference" placeholder="Reference ID">
+                  <input type="text" class="form-control" id="reference-field" name="reference" placeholder="Reference ID">
                 </div>
                 <div class="mb-3">
                   <label class="form-label">Source Document</label>
@@ -848,17 +869,97 @@
   @include('_partials.forms.search-js')
   @include('_partials.amount-masking-js')
   <script>
-    $(".banksel").select2({
-      placeholder: "Select Bank",
-      dropdownAutoWidth: true,
-      allowClear: true,
-      width: '100%',
-      dropdownParent: $('#addBankTrans')
-    });
+    $(document).ready(function() {
+      $(".banksel").select2({
+        placeholder: "Select Bank",
+        dropdownAutoWidth: true,
+        allowClear: true,
+        width: '100%',
+        dropdownParent: $('#addBankTrans')
+      });
+  });
   </script>
   <script type="text/javascript">
     $(document).on('click', '#filter-btn', function () {
       $("#filter-zone").toggle();
+    });
+  </script>
+
+  <script>
+    $(document).ready(function() {
+      $('#related-code').select2({
+          placeholder: "Select a related document number",
+          dropdownAutoWidth: true,
+          allowClear: true,
+          width: '100%',
+          dropdownParent: $('#addBankTrans')
+      });
+
+      $('#related-select').on('change', function() {
+          var transactionType = $(this).val();
+          var url = '';
+
+          switch(transactionType) {
+            case 'Invoice':
+                url = '{{ route("invoices.pluck") }}';
+                break;
+            case 'OtherInflow':
+                url = '{{ route("other-inflows.pluck") }}';
+                break;
+            case 'PaymentRequest':
+                url = '{{ route("payment-requests.pluck") }}';
+                break;
+            case 'BudgetAllocation':
+                url = '{{ route("budget-allocations.pluck") }}';
+                break;
+            default:
+                url = '';
+          }
+
+          if (url !== '') {
+            $.ajax({
+                url: url,
+                type: 'GET',
+                success: function(data) {
+                  var $select = $('#related-code');
+                  $select.empty();
+                  $select.append('<option></option>'); // Add placeholder option
+                  $.each(data, function(key, value) {
+                      $select.append('<option value="' + value.id + '">' + value.text + '</option>');
+                  });
+                  // Trigger select2 to refresh options
+                  $select.trigger('change');
+
+                    // If editing, set the value of related-code
+                    if (window.editingData) {
+                      $('#related-code').val(window.editingData.transactionable_code).trigger('change');
+                      window.editingData = null; // Clear the data once used
+                  }
+                },
+                error: function(xhr, status, error) {
+                  console.error('AJAX Error: ', status, error);
+                }
+            });
+          } else {
+            var $select = $('#related-code');
+            $select.empty();
+            $select.append('<option></option>'); // Add placeholder option
+            $select.trigger('change'); // Refresh select2 options
+          }
+      });
+    });
+  </script>
+
+  <script>
+    $(document).ready(function() {
+        $('#related-select').change(function() {
+            var relatedCode = $('#related-code');
+            if ($(this).val()) {
+                relatedCode.attr('required', 'required');
+            } else {
+                relatedCode.removeAttr('required');
+            }
+        });
     });
   </script>
 
@@ -873,7 +974,6 @@
     var cipher = $('#sel_bank_account').find(":selected").val();
     var year = $('#sel_year').find(":selected").val();
     var actionUrl = route('{{ userside() }}' + '.bank-transactions.index', cipher) + '?year=' + year;
-
 
     if(year < moment().year()) {
       $('<input>').attr({
@@ -945,9 +1045,58 @@
     });
   </script>
 
+  <script type="text/javascript">
+    function toggleWithdrawal(){
+      $('#withdrawal-div').show();
+      $('#deposit-div').hide();
+      $('#addBankTransLabel').text('Add Withdrawal Transaction');
+      $('#txntype').val('withdrawal');
+      $("#withdrawal-field").prop('required',true);
+      $("#deposit-field").prop('required',false);
+
+      var optionsWithdraw = [
+        { value: '', text: 'Select Module' },
+        { value: 'PaymentRequest', text: 'Payment Request' },
+        { value: 'BudgetAllocation', text: 'Budget Allocation' },
+      ];
+
+      function populateSelect(options) {
+        var $select = $('#related-select');
+        $select.empty();
+        $.each(options, function(index, option) {
+            $select.append($('<option></option>').attr('value', option.value).text(option.text));
+        });
+      }
+      populateSelect(optionsWithdraw);
+    }
+
+    function toggleDeposit(){
+      $('#withdrawal-div').hide();
+      $('#deposit-div').show();
+      $('#addBankTransLabel').text('Add Deposit Transaction');
+      $('#txntype').val('deposit');
+      $("#withdrawal-field").prop('required',false);
+      $("#deposit-field").prop('required',true);
+
+      var optionsDeposit = [
+        { value: '', text: 'Select Module' },
+        { value: 'Invoice', text: 'Invoice' },
+        { value: 'OtherInflow', text: 'Other Inflow' },
+      ];
+
+      function populateSelect(options) {
+        var $select = $('#related-select');
+        $select.empty();
+        $.each(options, function(index, option) {
+            $select.append($('<option></option>').attr('value', option.value).text(option.text));
+        });
+      }
+      populateSelect(optionsDeposit);
+    }
+  </script>
   <script>
     $(document).on('click', '.store-record', function () {
-      var url = route('{{ userside() }}' + '.bank-transactions.store');
+      var url = route('portal.bank-transactions.store');
       $('input[name="_method"]').val('POST'); //Remove PATCH method
       $('#update-form').attr('action',url);
       $('#date').attr('readonly',false);
@@ -959,6 +1108,10 @@
         .prop('checked', false)
         .prop('selected', false);
 
+      $("#description-field").val('');
+      $("#remarks-field").val('');
+      $("#reference-field").val('');
+
       $('#deposit-field').val('').trigger('input');
       $('#withdrawal-field').val('').trigger('input');
       $('#amount_withdrawal').val('');
@@ -967,7 +1120,55 @@
       $('#vat-out-dis').val(null).trigger('input');
       $('#amount_deposit').val('');
       $('#amount_balance').val('');
+      $('#related-select').val('').trigger('change');
+      $('#related-code').val('').trigger('change');
       $('#conversion-rate-field').val('{{ $conversionRate }}').trigger('input');
+    });
+  </script>
+
+  <script>
+    var globalId;
+    $(document).on('click', '.edit-record', function () {
+      globalId = $(this).data('id');
+      var url = route('{{ userside() }}' + '.bank-transactions.update',globalId);
+      $('#update-form').attr('action',url);
+      $('#update-form').find('input[name=_method]').val('PATCH');
+      $('#date').attr('readonly',true);
+      //Fetch the json data
+      $.get(route('{{ userside() }}' + '.bank-transactions.edit', globalId), function (data) {
+        $('input[name="date"]').val(data.formattedDate).trigger('input');
+        $('textarea[name="desc"]').val(data.desc);
+
+        // $('#balance-field').val(data.balance);
+        // updateMaskedInput($('#balance-field'));
+        $('textarea[name="remarks"]').val(data.remarks);
+        $('#vat-in-dis').val(data.vat_input).trigger('input');
+        $('#vat-out-dis').val(data.vat_output).trigger('input');
+        $('input[name="reference"]').val(data.reference);
+        $.get(route('conversion.fetch', data.formattedDate), function (data) {
+            $('#conversion-rate-field').val(data.rate).trigger('input');
+        });
+        if(data.withdrawal){
+          toggleWithdrawal();
+          $('#withdrawal-field').val(data.withdrawal).trigger('input');
+          $('#addBankTransLabel').text('Edit Withdrawal Transaction');
+          $('#deposit-field').val('');
+        }
+        if(data.deposit){
+          toggleDeposit();
+          $('#deposit-field').val(data.deposit).trigger('input');
+          $('#addBankTransLabel').text('Edit Deposit Transaction');
+          $('#withdrawal-field').val('');
+        }
+        if(data.module_name){
+          window.editingData = data;
+          $('#related-select').val(data.module_name).trigger('change');
+          // $('#related-code').val(data.transactionable_code).trigger('change');
+        } else {
+          $('#related-select').val('');
+          $('#related-code').val('');
+        }
+      })
     });
   </script>
 
@@ -1028,63 +1229,6 @@
         }
       });
     });
-  </script>
-
-  <script>
-    var globalId;
-    $(document).on('click', '.edit-record', function () {
-      globalId = $(this).data('id');
-      var url = route('{{ userside() }}' + '.bank-transactions.update',globalId);
-      $('#update-form').attr('action',url);
-      $('#update-form').find('input[name=_method]').val('PATCH');
-      $('#date').attr('readonly',true);
-      //Fetch the json data
-      $.get(route('{{ userside() }}' + '.bank-transactions.edit', globalId), function (data) {
-        $('input[name="date"]').val(data.formattedDate).trigger('input');
-        $('textarea[name="desc"]').val(data.desc);
-
-        // $('#balance-field').val(data.balance);
-        // updateMaskedInput($('#balance-field'));
-        $('textarea[name="remarks"]').val(data.remarks);
-        $('#vat-in-dis').val(data.vat_input).trigger('input');
-        $('#vat-out-dis').val(data.vat_output).trigger('input');
-        $('input[name="reference"]').val(data.reference);
-        $.get(route('conversion.fetch', data.formattedDate), function (data) {
-            $('#conversion-rate-field').val(data.rate).trigger('input');
-        });
-        if(data.withdrawal){
-          toggleWithdrawal();
-          $('#withdrawal-field').val(data.withdrawal).trigger('input');
-          $('#addBankTransLabel').text('Edit Withdrawal Transaction');
-          $('#deposit-field').val('');
-        }
-        if(data.deposit){
-          toggleDeposit();
-          $('#deposit-field').val(data.deposit).trigger('input');
-          $('#addBankTransLabel').text('Edit Deposit Transaction');
-          $('#withdrawal-field').val('');
-        }
-      })
-    });
-  </script>
-  <script type="text/javascript">
-    function toggleWithdrawal(){
-      $('#withdrawal-div').show();
-      $('#deposit-div').hide();
-      $('#addBankTransLabel').text('Add Withdrawal Transaction');
-      $('#txntype').val('withdrawal');
-      $("#withdrawal-field").prop('required',true);
-      $("#deposit-field").prop('required',false);
-    }
-
-    function toggleDeposit(){
-      $('#withdrawal-div').hide();
-      $('#deposit-div').show();
-      $('#addBankTransLabel').text('Add Deposit Transaction');
-      $('#txntype').val('deposit');
-      $("#withdrawal-field").prop('required',false);
-      $("#deposit-field").prop('required',true);
-    }
   </script>
   <script>
     $(document).on('click','#uploadBank',function(e){

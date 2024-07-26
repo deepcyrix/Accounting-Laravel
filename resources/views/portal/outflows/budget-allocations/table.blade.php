@@ -133,8 +133,13 @@
                 @endcannot
               @endif
               @can('delete budget-allocations')
-              <a class="delete-record text-hover text-decoration-none cursor-pointer"data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.budget-allocations.destroy', $item->id) }}"><i class="ti ti-trash"></i>
-              </a>
+                @if($item->status == 'processed')
+                <a class="delete-record disabled-tbl-action cursor-not-allowed" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.budget-allocations.destroy', $item->id) }}"><i class="ti ti-trash"></i>
+                </a>
+                @else
+                  <a class="delete-record text-hover text-decoration-none cursor-pointer"data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.budget-allocations.destroy', $item->id) }}"><i class="ti ti-trash"></i>
+                  </a>
+                @endif
               @endcan
               @cannot('delete budget-allocations')
               <a class="delete-record disabled-tbl-action cursor-not-allowed" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.budget-allocations.destroy', $item->id) }}"><i class="ti ti-trash"></i>

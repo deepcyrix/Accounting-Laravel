@@ -455,7 +455,7 @@
                   <tbody>
                     @forelse($project->files as $contract)
                     <tr>
-                      <td>CTR{{ $contract->code }}</td>
+                      <td>{{ $contract->code }}</td>
                       <td>
                         <span class="contract-stat-marker badge badge-pill bg-{{ $contract->is_active? 'primary':'secondary' }}">{{ $contract->is_active? 'Active': 'Inactive' }}</span>
                       </td>
@@ -1125,7 +1125,7 @@
             </div>
             <div class="mb-3">
               <label class="form-label">Remarks</label>
-              <textarea type="text" id="remarks_field" class="form-control" name="remarks" rows="2" placeholder="Write remarks.."></textarea>
+              <textarea type="text" id="remarks_field" class="form-control" name="remarks" rows="2" placeholder="Remarks"></textarea>
             </div>
           </div>
           <div class="modal-footer">
@@ -1171,7 +1171,7 @@
             </div>
             <div class="mb-3">
               <label class="form-label">Remarks</label>
-              <textarea type="text" id="term_remarks_field" class="form-control" name="remarks" rows="2" placeholder="Write remarks.."></textarea>
+              <textarea type="text" id="term_remarks_field" class="form-control" name="remarks" rows="2" placeholder="Remarks"></textarea>
             </div>
           </div>
           <div class="modal-footer">
@@ -1198,7 +1198,7 @@
               <div class="d-flex py-1 align-items-center">
                 <div class="flex-fill">
                   <div class="form-label required">Name</div>
-                  <input type="text" id="service-name" name="name" placeholder="Enter name.." class="form-control" required/>
+                  <input type="text" id="service-name" name="name" placeholder="Name" class="form-control" required/>
                 </div>
               </div>
             </div>
@@ -1206,7 +1206,7 @@
               <div class="d-flex py-1 align-items-center">
                 <div class="flex-fill">
                   <div class="form-label required">Description</div>
-                  <textarea id="service-desc" class="form-control" name="description" rows="1" placeholder="Write description.." required></textarea>
+                  <textarea id="service-desc" class="form-control" name="description" rows="1" placeholder="Description" required></textarea>
                 </div>
               </div>
             </div>
@@ -1216,7 +1216,7 @@
                   <div class="d-flex py-1 align-items-center">
                     <div class="flex-fill">
                       <div class="form-label">Unit</div>
-                      <input type="text" id="service-unit" name="unit" placeholder="Enter unit.." class="form-control"/>
+                      <input type="text" id="service-unit" name="unit" placeholder="Unit" class="form-control"/>
                     </div>
                   </div>
                 </div>
@@ -1224,7 +1224,7 @@
                   <div class="d-flex py-1 align-items-center">
                     <div class="flex-fill">
                       <div class="form-label">Duration</div>
-                      <input type="text" id="service-duration" name="duration" placeholder="Enter duration.." class="form-control" />
+                      <input type="text" id="service-duration" name="duration" placeholder="Duration" class="form-control" />
                     </div>
                   </div>
                 </div>
@@ -1262,10 +1262,10 @@
               <div data-repeater-list="service_breakdown_group">
                 <div class="row mb-1" data-repeater-item>
                   <div class="col-7 mb-2">
-                    <textarea type="text" id="description_field" class="form-control" name="breakdown_description" rows="1" placeholder="Write description.." required></textarea>
+                    <textarea type="text" id="description_field" class="form-control" name="breakdown_description" rows="1" placeholder="Description" required></textarea>
                   </div>
                   <div class="col-4 mb-2">
-                    <input type="text" class="regexInput form-control" name="qty" placeholder="enter quantity.." id="term_field">
+                    <input type="text" class="regexInput form-control" name="qty" placeholder="Quantity" id="term_field">
                   </div>
                   <div class="col-1 mb-2 pr-item-delete">
                     {{-- <button class="btn btn-icon btn-ghost-danger pr-item-delete" data-bs-toggle="modal" data-bs-target="#modal-repeater-delete" type="button" data-repeater-delete>
@@ -1324,6 +1324,7 @@
     width: '100%'
   });
   $('#proj-type-tag').select2({
+    placeholder: 'Categories Tag',
     dropdownParent: $('#modal-edit-project'),
     width: '100%'
   });
@@ -1331,9 +1332,10 @@
     dropdownParent: $('#modal-edit-contract'),
     width: '100%',
     tags: true,
+    placeholder: 'Contractors',
     language: {
       noResults: function (params) {
-        return "Write contractors";
+        return "Type in Contractors then press enter";
       }
     }
   });
@@ -1457,10 +1459,10 @@
       var emptyItem = `
         <div class="row mb-1" data-repeater-item>
           <div class="col-7 mb-2">
-            <textarea type="text" class="form-control" name="service_breakdown_group[0][breakdown_description]" rows="1" placeholder="Write description.." required></textarea>
+            <textarea type="text" class="form-control" name="service_breakdown_group[0][breakdown_description]" rows="1" placeholder="Description" required></textarea>
           </div>
           <div class="col-4 mb-2">
-            <input type="text" class="form-control" name="service_breakdown_group[0][qty]" placeholder="enter quantity..">
+            <input type="text" class="form-control" name="service_breakdown_group[0][qty]" placeholder="Quantity">
           </div>
           <div class="col-1 mb-2">
             <button class="btn btn-icon btn-ghost-danger pr-item-delete" type="button" data-repeater-delete>
@@ -1509,10 +1511,10 @@
       var newItem = `
           <div class="row mb-1" data-repeater-item>
               <div class="col-7 mb-2">
-                  <textarea type="text" class="form-control" name="service_breakdown_group[${index}][breakdown_description]" rows="1" placeholder="Write description.." required>${item.description}</textarea>
+                  <textarea type="text" class="form-control" name="service_breakdown_group[${index}][breakdown_description]" rows="1" placeholder="Description" required>${item.description}</textarea>
               </div>
               <div class="col-4 mb-2">
-                  <input type="text" class="form-control" name="service_breakdown_group[${index}][qty]" placeholder="enter quantity.." value="${qtyValue}">
+                  <input type="text" class="form-control" name="service_breakdown_group[${index}][qty]" placeholder="Quantity" value="${qtyValue}">
               </div>
               <div class="col-1 mb-2">
                   <button class="btn btn-icon btn-ghost-danger pr-item-delete" type="button" data-repeater-delete>

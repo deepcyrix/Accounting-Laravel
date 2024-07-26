@@ -123,8 +123,13 @@ th:nth-child(1),
                 @endcannot
               @endif
               @can('delete other-inflows')
-              <a class="me-1 delete-record text-hover text-decoration-none cursor-pointer" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.other-inflows.destroy', $item->id) }}"><i class="ti ti-trash"></i>
-              </a>
+                  @if($item->status == 'received')
+                  <a class="me-1 delete-record disabled-tbl-action cursor-not-allowed"><i class="ti ti-trash"></i>
+                  </a>
+                  @else
+                    <a class="me-1 delete-record text-hover text-decoration-none cursor-pointer" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.other-inflows.destroy', $item->id) }}"><i class="ti ti-trash"></i>
+                    </a>
+                  @endif
               @endcan
               @cannot('delete other-inflows')
               <a class="me-1 delete-record disabled-tbl-action cursor-not-allowed"><i class="ti ti-trash"></i>

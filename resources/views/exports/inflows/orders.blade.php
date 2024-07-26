@@ -25,13 +25,13 @@
     @foreach ($row->salesOrderItems as $item)
       @forelse ($item->itemBreakdowns as $ib)
         <tr>
-          <td>{{ obfuscate($row->code) }}</td>
+          <td>{{ $row->code }}</td>
           <td>{{ $row->organization->name }}</td>
           <td>{{ $row->currentStatus()->name ?? '-' }}</td>
           <td>{{ ucwords($row->customer->entry) }}</td>
           <td>{{ $row->amount }}</td>
           <td>{{ date('m/d/Y', strtotime($row->date)) }}</td>
-          <td>{{ $row->project->name }}</td>
+          <td>{{ $row->project?->name }}</td>
           <td>{{ obfuscate($item->id) ?? '' }}</td>
           <td>{{ $item->item ?? '' }}</td>
           <td>{{ $item->description ?? '' }}</td>
@@ -45,13 +45,13 @@
         </tr>
       @empty
         <tr>
-          <td>{{ obfuscate($row->code) }}</td>
+          <td>{{ $row->code }}</td>
           <td>{{ $row->organization->name }}</td>
           <td>{{ $row->currentStatus()->name ?? '-' }}</td>
           <td>{{ ucwords($row->customer->entry) }}</td>
           <td>{{ $row->amount }}</td>
           <td>{{ date('m/d/Y', strtotime($row->date)) }}</td>
-          <td>{{ $row->project->name }}</td>
+          <td>{{ $row->project?->name }}</td>
           <td>{{ obfuscate($item->id) ?? '' }}</td>
           <td>{{ $item->item ?? '' }}</td>
           <td>{{ $item->description ?? '' }}</td>
@@ -66,5 +66,11 @@
       @endforelse
     @endforeach
   @endforeach
+  <tr>
+    <td colspan="4">Total Amount</td>
+    <td>
+      {{ $rows->sum('amount') }}
+    </td>
+  </tr>
   </tbody>
 </table>

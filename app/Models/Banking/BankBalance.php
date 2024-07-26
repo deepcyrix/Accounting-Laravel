@@ -7,6 +7,7 @@ use App\Models\Scopes\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Kyslik\ColumnSortable\Sortable;
+use Illuminate\Support\Facades\DB;
 
 class BankBalance extends Model
 {
@@ -72,7 +73,7 @@ class BankBalance extends Model
 
     public function scopeRunning($query)
     {
-        return $query->where('status', 'running')->latest();
+        return $query->where('status', 'running')->latest('date');
     }
 
     public static function boot()
@@ -80,15 +81,9 @@ class BankBalance extends Model
         parent::boot();
 
         static::creating(function ($model) {
-            $baseCode = 'BB'.date('ymd');
-            $num = self::whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
-            $code = $baseCode.str_pad($num, 6, '0', STR_PAD_LEFT);
-
-            while (self::where('code', $code)->exists()) {
-                $num++;
-                $code = $baseCode.str_pad($num, 6, '0', STR_PAD_LEFT);
-            }
-            $model->code = $code;
+            DB::transaction(function () use ($model) {
+                $model->code = generateModelCode($model, 'BB');
+            });
         });
     }
 }

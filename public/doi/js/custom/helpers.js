@@ -1,1 +1,35 @@
-function _0x111c(_0x4296f8,_0x187818){var _0x119c33=_0x119c();return _0x111c=function(_0x111cb9,_0x2e7ba0){_0x111cb9=_0x111cb9-0x131;var _0x5687bd=_0x119c33[_0x111cb9];return _0x5687bd;},_0x111c(_0x4296f8,_0x187818);}var _0x42f58c=_0x111c;(function(_0x4af95d,_0x448783){var _0xff8c44=_0x111c,_0x57bea7=_0x4af95d();while(!![]){try{var _0x5af406=-parseInt(_0xff8c44(0x13c))/0x1+parseInt(_0xff8c44(0x145))/0x2*(parseInt(_0xff8c44(0x139))/0x3)+parseInt(_0xff8c44(0x138))/0x4+-parseInt(_0xff8c44(0x13a))/0x5*(parseInt(_0xff8c44(0x133))/0x6)+-parseInt(_0xff8c44(0x13e))/0x7*(-parseInt(_0xff8c44(0x146))/0x8)+-parseInt(_0xff8c44(0x134))/0x9+parseInt(_0xff8c44(0x141))/0xa*(parseInt(_0xff8c44(0x143))/0xb);if(_0x5af406===_0x448783)break;else _0x57bea7['push'](_0x57bea7['shift']());}catch(_0x11616e){_0x57bea7['push'](_0x57bea7['shift']());}}}(_0x119c,0xb3916));function obfuscate(_0x1d14b6){return btoa(_0x1d14b6);}function deobfuscate(_0x572461){return atob(_0x572461);}function calculateDueDate(_0x41ec8d,_0x2833a0,_0x40a280){var _0x1dea9f=_0x111c;_0x41ec8d=parseInt(_0x41ec8d)||0x7;var _0x416109=$('#'+_0x2833a0)[_0x1dea9f(0x144)](),_0x3a7a4c=new Date(_0x416109);if(!isNaN(_0x3a7a4c['getTime']())){_0x3a7a4c[_0x1dea9f(0x132)](_0x3a7a4c[_0x1dea9f(0x140)]()+_0x41ec8d);var _0x579ee5=_0x3a7a4c['getFullYear'](),_0x49d4f0=(_0x3a7a4c[_0x1dea9f(0x131)]()+0x1)[_0x1dea9f(0x142)]()[_0x1dea9f(0x135)](0x2,'0'),_0x174d4b=_0x3a7a4c[_0x1dea9f(0x140)]()[_0x1dea9f(0x142)]()[_0x1dea9f(0x135)](0x2,'0'),_0x4dd002=_0x579ee5+'-'+_0x49d4f0+'-'+_0x174d4b;$('#'+_0x40a280)[_0x1dea9f(0x144)](_0x4dd002);}else console[_0x1dea9f(0x136)](_0x1dea9f(0x137));}window[_0x42f58c(0x13d)]=obfuscate,window[_0x42f58c(0x13f)]=deobfuscate,window[_0x42f58c(0x13b)]=calculateDueDate;function _0x119c(){var _0x229b22=['688538DzCGAH','obfuscate','7EfpVnR','deobfuscate','getDate','233930GZwqLU','toString','1023ZLTZMo','val','2766HUnOpB','7201400HUprXU','getMonth','setDate','3392436IbWTVC','12971502sbUqJs','padStart','error','Invalid\x20date\x20provided\x20in\x20the\x20invoice\x20date\x20field.','579168xlJgYj','456ltKAkd','5IAVCPk','calculateDueDate'];_0x119c=function(){return _0x229b22;};return _0x119c();}
+function obfuscate(code) {
+  return btoa(code);
+}
+
+function deobfuscate(cipher) {
+  return atob(cipher);
+}
+
+function calculateDueDate(dynamicDays, invDateFieldId, dueDateFieldId) {
+    dynamicDays = parseInt(dynamicDays) || 7;
+    var invDate = $('#' + invDateFieldId).val(); // date in YYYY-MM-DD
+    var currentDate;
+    if (invDate) {
+        currentDate = new Date(invDate);
+    } else {
+        currentDate = new Date();
+    }
+    
+    if (!isNaN(currentDate.getTime())) { // Check if the date is valid
+        currentDate.setDate(currentDate.getDate() + dynamicDays);
+
+        var year = currentDate.getFullYear();
+        var month = (currentDate.getMonth() + 1).toString().padStart(2, '0');
+        var day = currentDate.getDate().toString().padStart(2, '0');
+
+        var formattedDate = year + '-' + month + '-' + day;
+        $('#' + dueDateFieldId).val(formattedDate);
+    } else {
+        console.error("Invalid date provided in the invoice date field.");
+    }
+}
+
+window.obfuscate = obfuscate;
+window.deobfuscate = deobfuscate;
+window.calculateDueDate = calculateDueDate;

@@ -218,7 +218,7 @@
                   <div class="col-10">
                   @foreach($advanceEntry->liquidations as $lq)
                     @if(!is_null($lq->attachments()->count() > 0))
-                      <h3>CA{{ $advanceEntry->code }}.{{ $advanceEntry->liquidations()->count() > 0? 'LQ'.$advanceEntry->code:'' }}.SD{{ $lq->code }}</h3>
+                      <h3>{{ $advanceEntry->code }}.{{ $advanceEntry->liquidations()->count() > 0? 'LQ'.$advanceEntry->code:'' }}.SD{{ $lq->code }}</h3>
 
                       @foreach($lq->attachments as $atmt)
                         @php

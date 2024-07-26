@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Banking\BankBalance;
 use App\Models\Banking\BankTransaction;
 use App\Models\Inflows\Invoice;
+use App\Models\Inflows\CollectionHistory;
 use App\Models\Inflows\OtherInflow;
 use App\Models\Outflows\PaymentRequest;
 use App\Models\Project;
@@ -80,6 +81,15 @@ class CashflowSummaryController extends Controller
                     'telexVoucher',
                     'disbursementVoucher'
                 ])
+                ->whereHas('statusFlags', function ($q) {
+                    $q->whereIn('name', ['Closed'])
+                        ->where('id', function ($q) {
+                            $q->selectRaw('MAX(id)')
+                                ->from('status_flags')
+                                ->whereColumn('flaggable_id', 'payment_requests.id')
+                                ->where('status_flags.flaggable_type', 'App\Models\Outflows\PaymentRequest');
+                        });
+                })
                 ->get();
 
             $paymentRequests = collect([]);
@@ -144,19 +154,24 @@ class CashflowSummaryController extends Controller
                     'telexVoucher',
                     'disbursementVoucher'
                 ])
+                ->whereHas('statusFlags', function ($q) {
+                    $q->whereIn('name', ['Closed'])
+                        ->where('id', function ($q) {
+                            $q->selectRaw('MAX(id)')
+                                ->from('status_flags')
+                                ->whereColumn('flaggable_id', 'payment_requests.id')
+                                ->where('status_flags.flaggable_type', 'App\Models\Outflows\PaymentRequest');
+                        });
+                })
                 ->get();
             // Preload invoices with histories
-            $invoices = Invoice::organizationWide()
+            $invoicesQuery = Invoice::organizationWide()
                 ->with(['histories'])
-                ->whereHas('histories', function ($query) use ($validRanges) {
-                    foreach ($validRanges as $rng) {
-                        $query->orWhereBetween('date', [$rng['start_date'], $rng['end_date']]);
-                    }
-                })
+                ->whereHas('histories')
                 ->get();
 
             // Preload other inflows
-            $otherInflows = OtherInflow::organizationWide()
+            $otherInflowsQuery = OtherInflow::organizationWide()
                 ->whereNotNull('received_date')
                 ->where(function ($query) use ($validRanges) {
                     foreach ($validRanges as $rng) {
@@ -181,21 +196,24 @@ class CashflowSummaryController extends Controller
                 $paymentRequests = collect();
                 array_push($endOfRanges, $rng['end_date']);
 
-                $invoicesForRange = $invoices->filter(function ($invoice) use ($rng) {
+                $invoicesForRange = $invoicesQuery->filter(function ($invoice) use ($rng) {
                     return $invoice->histories->contains(function ($history) use ($rng) {
                         return Carbon::parse($history->date)->between($rng['start_date'], $rng['end_date']);
                     });
                 });
-                $invoices = $invoices->merge($invoicesForRange);
-                $ch[$rng['end_date']] = $invoices->flatMap(function ($invoice) {
-                    return $invoice->histories->pluck('amount');
+                $invoices = $invoicesForRange;
+                $ch[$rng['end_date']] = $invoices->flatMap(function ($invoice) use ($rng){
+                    return $invoice
+                        ->histories
+                        ->whereBetween('date', [$rng['start_date'], $rng['end_date']])
+                        ->pluck('pivot.amount');
                 })->sum();
 
-                $otherInflowsForRange = $otherInflows->filter(function ($inflow) use ($rng) {
+                $otherInflowsForRange = $otherInflowsQuery->filter(function ($inflow) use ($rng) {
                     return Carbon::parse($inflow->received_date)
                         ->between($rng['start_date'], $rng['end_date']);
                 });
-                $otherInflows = $otherInflows->merge($otherInflowsForRange);
+                $otherInflows = $otherInflowsForRange;
                 $ot[$rng['end_date']] = $otherInflows->sum('total_expected_amt');
                 $totalCash[$rng['end_date']] = $ch[$rng['end_date']] + $ot[$rng['end_date']];
 
@@ -204,7 +222,7 @@ class CashflowSummaryController extends Controller
                     $voucher = $paymentRequest->relatedVoucher();
                     if ($voucher && $voucher->approved_date) {
                         if ($voucher->approved_date->between($rng['start_date'], $rng['end_date'])) {
-                            $paymentRequestsForRange->push($voucher);
+                            $paymentRequestsForRange->push($paymentRequest);
                         }
                     }
                 }
@@ -311,6 +329,15 @@ class CashflowSummaryController extends Controller
                 'telexVoucher',
                 'disbursementVoucher'
             ])
+            ->whereHas('statusFlags', function ($q) {
+                $q->whereIn('name', ['Closed'])
+                    ->where('id', function ($q) {
+                        $q->selectRaw('MAX(id)')
+                            ->from('status_flags')
+                            ->whereColumn('flaggable_id', 'payment_requests.id')
+                            ->where('status_flags.flaggable_type', 'App\Models\Outflows\PaymentRequest');
+                    });
+            })
             ->whereIn('req_payment_date', $dateRanges)
             ->get();
         
@@ -448,6 +475,15 @@ class CashflowSummaryController extends Controller
                     'telexVoucher',
                     'disbursementVoucher'
                 ])
+                ->whereHas('statusFlags', function ($q) {
+                    $q->whereIn('name', ['Closed'])
+                        ->where('id', function ($q) {
+                            $q->selectRaw('MAX(id)')
+                                ->from('status_flags')
+                                ->whereColumn('flaggable_id', 'payment_requests.id')
+                                ->where('status_flags.flaggable_type', 'App\Models\Outflows\PaymentRequest');
+                        });
+                })
                 ->get();
 
             $paymentRequests = collect([]);
@@ -498,6 +534,15 @@ class CashflowSummaryController extends Controller
                     'telexVoucher',
                     'disbursementVoucher'
                 ])
+                ->whereHas('statusFlags', function ($q) {
+                    $q->whereIn('name', ['Closed'])
+                        ->where('id', function ($q) {
+                            $q->selectRaw('MAX(id)')
+                                ->from('status_flags')
+                                ->whereColumn('flaggable_id', 'payment_requests.id')
+                                ->where('status_flags.flaggable_type', 'App\Models\Outflows\PaymentRequest');
+                        });
+                })
                 ->get();
             // Preload invoices with histories
             $preloadInvoices = $project->invoices()
@@ -542,7 +587,7 @@ class CashflowSummaryController extends Controller
                     return Carbon::parse($inflow->received_date)->between($rng['start_date'], $rng['end_date']);
                 });
                 $otherInflows = $otherInflows->merge($otherInflowsForRange);
-                $ot[$rng['end_date']] = $otherInflows->sum('total_expected_amt');
+                $ot[$rng['end_date']] = $otherInflowsForRange->sum('total_expected_amt');
                 $totalCash[$rng['end_date']] = $ch[$rng['end_date']] + $ot[$rng['end_date']];
 
                 $paymentRequestsForRange = collect([]);
@@ -550,12 +595,12 @@ class CashflowSummaryController extends Controller
                     $voucher = $paymentRequest->relatedVoucher();
                     if ($voucher && $voucher->approved_date) {
                         if ($voucher->approved_date->between($rng['start_date'], $rng['end_date'])) {
-                            $paymentRequestsForRange->push($voucher);
+                            $paymentRequestsForRange->push($paymentRequest);
                         }
                     }
                 }
 
-                $paymentRequests = $paymentRequests->merge($paymentRequestsForRange);
+                $paymentRequests = $paymentRequestsForRange;
 
                 $disbursements[$rng['end_date']] = $paymentRequests->sum('total_amt');
 

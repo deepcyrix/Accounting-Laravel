@@ -28,6 +28,15 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/get-cities/{id}', [CityController::class, 'cities'])
         ->name('cities.fetch');
 
+    Route::get('/pluck-invoices', [InterfaceController::class, 'pluckInvoices'])
+        ->name('invoices.pluck');
+    Route::get('/pluck-other-inflows', [InterfaceController::class, 'pluckOtherInflows'])
+        ->name('other-inflows.pluck');
+    Route::get('/pluck-payment-requests', [InterfaceController::class, 'pluckPaymentRequests'])
+        ->name('payment-requests.pluck');
+    Route::get('/pluck-budget-allocations', [InterfaceController::class, 'pluckBudgetAllocations'])
+        ->name('budget-allocations.pluck');
+
     Route::get('/get-customers', [InterfaceController::class, 'getCustomers'])
         ->name('customers.fetch');
     Route::get('/get-customer-details/{id}', [InterfaceController::class, 'getCustomer'])

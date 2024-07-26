@@ -179,6 +179,7 @@
                     <td>
                       <select id="termSelect" class="form-control termSelect"
                       data-bind='value: percentage, valueUpdate: "afterkeydown", attr: { "data-item_id": id }'
+                      required
                       >
                         <!-- dynamic elements -->
                         <option value="" disabled selected>Select %</option>
@@ -230,8 +231,9 @@
                       <span class="w-px-100">Subtotal Amount</span>
                       <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(grandSubtotal())'></span>
                     </div>
+                    <input type="hidden" name="invDiscount" data-bind='value: invDiscount' value="">
                     {{-- @if($invoice->firstDiscount) --}}
-                      <div class="d-flex align-items-center mb-2">
+                      {{-- <div class="d-flex align-items-center mb-2">
                         <input type="hidden" name="invDiscount" data-bind='value: invDiscount' value="{{ $invoice->discount  }}">
                         <span class="me-2">Discount</span>
                         <div class="input-group w-50">
@@ -244,12 +246,12 @@
                           </div>
                         </div>
                         <span class="align-items-center fw-semibold ms-auto text-red text-end">- <span data-bind='text: formatCurrency(invDiscount())'>0.00</span></span>
-                      </div>
+                      </div> --}}
                     {{-- @endif --}}
-                    <div class="d-flex justify-content-between mb-2">
+                    {{-- <div class="d-flex justify-content-between mb-2">
                       <span class="w-px-100">Discounted Subtotal Amount</span>
                       <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(discGrandSubtotal())'></span>
-                    </div>
+                    </div> --}}
                     <hr class="mb-3 mt-3" />
                     <div class="d-flex justify-content-between mb-2">
                       <input type="hidden" name="vatable" data-bind='value: vaTable()'>
@@ -586,32 +588,32 @@
     .extend({validatable: true});
 
     self.errors = ko.validation.group(self);
-    function discountedValue(rtn){
-      const dscntType = rootViewModel.discountType();
-      let vamt = parseFloat(rootViewModel.discountAmt()) || 0;
-      let discountedValue = 0;
+    // function discountedValue(rtn){
+    //   const dscntType = rootViewModel.discountType();
+    //   let vamt = parseFloat(rootViewModel.discountAmt()) || 0;
+    //   let discountedValue = 0;
 
-      if (dscntType === 'percent') {
-        vamt = Math.min(100, Math.max(0, vamt));
-        rtn = parseFloat(rtn);
-        discountedValue = (vamt > 0 && vamt <= 100) ? (vamt / 100) * rtn.toFixed(2) : 0;
+    //   if (dscntType === 'percent') {
+    //     vamt = Math.min(100, Math.max(0, vamt));
+    //     rtn = parseFloat(rtn);
+    //     discountedValue = (vamt > 0 && vamt <= 100) ? (vamt / 100) * rtn.toFixed(2) : 0;
         
-      } else { // dscntType === 'amount'
-          // if(self.vat_type() == 'VATable'){
-          //   // if(vamt <= rootViewModel.grandSubtotal()){
-          //   //   discountedValue = Math.min(vamt,rtn);
-          //   // }
-          // }
-      }
-      return rtn -= discountedValue;
-    }
+    //   } else { // dscntType === 'amount'
+    //       // if(self.vat_type() == 'VATable'){
+    //       //   // if(vamt <= rootViewModel.grandSubtotal()){
+    //       //   //   discountedValue = Math.min(vamt,rtn);
+    //       //   // }
+    //       // }
+    //   }
+    //   return rtn -= discountedValue;
+    // }
 
     self.vat_type = ko.observable(invItem ? invItem.vat_type : '');
   self.vatableTotal = ko.computed(function(){
     var rtn = 0;
     if(self.vat_type() == 'VATable'){
       rtn = self.unit_cost();
-      rtn = discountedValue(rtn);
+      // rtn = discountedValue(rtn);
       rtn = rtn * (100/112);
     }
     return rtn;
@@ -629,7 +631,7 @@
     if(self.vat_type() == 'VAT Exempt'){
       rtn = self.unit_cost();
     }
-    rtn = discountedValue(rtn);
+    // rtn = discountedValue(rtn);
     return rtn;
   });
 
@@ -638,7 +640,7 @@
     if(self.vat_type() == 'VAT Zero_Rated'){
       rtn = self.unit_cost();
     }
-    rtn = discountedValue(rtn);
+    // rtn = discountedValue(rtn);
     return rtn;
   });
 
@@ -656,7 +658,7 @@
       if(self.vat_type() == 'VATable'){
         rtn = self.unit_cost();
       }
-      rtn = discountedValue(rtn);
+      // rtn = discountedValue(rtn);
       if(self.vat_type() == 'VATable'){
         rtn = rtn * (12/112);
       }
@@ -703,6 +705,7 @@
               subtotal: line.subtotal(),
               vat_type: line.vat_type(),
               breakdowns: brkdowns,
+              category: 'progress-billing',
               item_id: line.item(),
             }
           });
@@ -984,14 +987,14 @@
 
 ko.applyBindings(new ItemTotal());
 </script>
-<script>
-  @if($invoice->discount > 0)
-    changeDiscountType('{{ $invoice->firstDiscount?->type == 'percent'? '%' : ucfirst($invoice->firstDiscount?->type) }}');
-  @endif
-  function changeDiscountType(type) {
-      document.querySelector('#btn-discount').innerText = type;
-      dsctype = type == '%'? 'percent':'amount';
-      $('#discount-type').val(dsctype).trigger('change');
-  }
-</script>
+// <script>
+//   @if($invoice->discount > 0)
+//     changeDiscountType('{{ $invoice->firstDiscount?->type == 'percent'? '%' : ucfirst($invoice->firstDiscount?->type) }}');
+//   @endif
+//   function changeDiscountType(type) {
+//       document.querySelector('#btn-discount').innerText = type;
+//       dsctype = type == '%'? 'percent':'amount';
+//       $('#discount-type').val(dsctype).trigger('change');
+//   }
+// </script>
 @endsection

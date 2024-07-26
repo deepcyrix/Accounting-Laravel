@@ -28,6 +28,7 @@ use App\Models\Outflows\PaymentRequest;
 use App\Models\Outflows\PettyCashVoucher;
 use App\Models\Outflows\ProjectCashAdvance;
 use App\Models\Outflows\TelexVoucher;
+use App\Models\Outflows\Voucher;
 use App\Models\Project;
 use App\Models\Role;
 use App\Models\User;
@@ -40,6 +41,70 @@ use Illuminate\Validation\ValidationException;
 
 class InterfaceController extends Controller
 {
+    public function pluckInvoices()
+    {
+        $invoices = Invoice::organizationWide()
+            ->with('customer')->get();
+
+        $formattedOptions = [];
+        foreach ($invoices as $invoice) {
+            $formattedOptions[] = [
+                'id' => $invoice->code,
+                'text' => $invoice->code . ' - ' . $invoice->customer?->entry . ': '. format2dec($invoice->total),
+            ];
+        }
+
+        return response()->json($formattedOptions);
+    }
+
+    public function pluckOtherInflows()
+    {
+        $otherInflows = OtherInflow::organizationWide()
+            ->with('customer')->get();
+
+        $formattedOptions = [];
+        foreach ($otherInflows as $inflow) {
+            $formattedOptions[] = [
+                'id' => $inflow->code,
+                'text' => $inflow->code . ' - ' . $inflow->customer?->entry . ': '. format2dec($inflow->total_expected_amt),
+            ];
+        }
+
+        return response()->json($formattedOptions);
+    }
+
+    public function pluckPaymentRequests()
+    {
+        $paymentRequests = PaymentRequest::organizationWide()
+            ->with('payee')->get();
+
+        $formattedOptions = [];
+        foreach ($paymentRequests as $prf) {
+            $formattedOptions[] = [
+                'id' => $prf->code,
+                'text' => $prf->code . ' - ' . $prf->payee?->entry . ': '. format2dec($prf->total_amt),
+            ];
+        }
+
+        return response()->json($formattedOptions);
+    }
+
+    public function pluckbudgetAllocations()
+    {
+        $allocations = BudgetAllocation::organizationWide()
+            ->with('payee')->get();
+
+        $formattedOptions = [];
+        foreach ($allocations as $alloc) {
+            $formattedOptions[] = [
+                'id' => $alloc->code,
+                'text' => $alloc->code . ' - ' . $alloc->payee?->entry . ': '. format2dec($alloc->total_amt),
+            ];
+        }
+
+        return response()->json($formattedOptions);
+    }
+
     public function getCustomers()
     {
         $options = Customer::organizationWide()
@@ -98,7 +163,8 @@ class InterfaceController extends Controller
             $options = Project::organizationWide()
                 ->customerWide($customerId)->get();
         } else {
-            $options = Project::organizationWide()->where('vendor_id', null)->get();
+            //filter out vendors
+            $options = Project::organizationWide()->get();
         }
 
         $formattedOptions = [];
@@ -118,7 +184,9 @@ class InterfaceController extends Controller
             $options = Project::organizationWide()
                 ->vendorWide($vendorId)->get();
         } else {
-            $options = Project::organizationWide()->where('customer_id', null)->get();
+            //filter out customers
+            $options = Project::organizationWide()->get();
+                // ->where('customer_id', null)->get();
         }
 
         $formattedOptions = [];
@@ -342,6 +410,7 @@ class InterfaceController extends Controller
             'check-vouchers' => CheckVoucher::class,
             'petty-cash-vouchers' => PettyCashVoucher::class,
             'telex-vouchers' => TelexVoucher::class,
+            'vouchers' => Voucher::class,
             'budget-allocations' => BudgetAllocation::class,
         ];
 

@@ -40,8 +40,8 @@
         @if ($row->cashAdvance?->liquidations)
           @foreach ($row->cashAdvance->liquidations as $pri)
             <tr>
-              <td>{{ obfuscate($row->code) }}</td>
-              <td>{{ obfuscate($row->organization->code) }}</td>
+              <td>{{ $row->code }}</td>
+              <td>{{ $row->organization->code }}</td>
               <td>{{ $row->organization->name }}</td>
               <td>{{ $row->requestor }}</td>
               <td>{{ $row->status }}</td>
@@ -53,7 +53,7 @@
               <td>{{ $row->payee->entry }}</td>
               <td>{{ $row->total_amt }}</td>
               <td>{{ $row->instructions }}</td>
-              <td>{{ obfuscate($pri->code) }}</td>
+              <td>{{ $pri->code }}</td>
               <td>{{ $pri->budget_item }}</td>
               <td>{{ $pri->budget_amt }}</td>
               <td>{{ $pri->purpose }}</td>
@@ -73,8 +73,8 @@
           @endforeach
         @else
           <tr>
-            <td>{{ obfuscate($row->code) }}</td>
-            <td>{{ obfuscate($row->organization->code) }}</td>
+            <td>{{ $row->code }}</td>
+            <td>{{ $row->organization->code }}</td>
             <td>{{ $row->organization->name }}</td>
             <td>{{ $row->requestor }}</td>
             <td>{{ $row->status }}</td>
@@ -108,8 +108,8 @@
       @default
         @foreach ($row->paymentRequestItems as $pri)
         <tr>
-          <td>{{ obfuscate($row->code) }}</td>
-          <td>{{ obfuscate($row->organization->code) }}</td>
+          <td>{{ $row->code }}</td>
+          <td>{{ $row->organization->code }}</td>
           <td>{{ $row->organization->name }}</td>
           <td>{{ $row->requestor }}</td>
           <td>{{ $row->status }}</td>
@@ -121,7 +121,7 @@
           <td>{{ $row->payee->entry }}</td>
           <td>{{ $row->total_amt }}</td>
           <td>{{ $row->instructions }}</td>
-          <td>{{ obfuscate($pri->code) }}</td>
+          <td>{{ $pri->code }}</td>
           <td>{{ $pri->budget_item }}</td>
           <td>{{ $pri->budget_amt }}</td>
           <td>{{ $pri->purpose }}</td>
@@ -141,5 +141,9 @@
         @endforeach
     @endswitch
   @endforeach
+  <tr>
+    <td colspan="11">Overall Total Amount Requested</td>
+    <td>{{ $rows->sum('total_amt') }}</td>
+  </tr>
   </tbody>
 </table>
