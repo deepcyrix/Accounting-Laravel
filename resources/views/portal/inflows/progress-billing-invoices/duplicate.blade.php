@@ -87,7 +87,7 @@
                     <dd class="col-sm-6 d-flex justify-content-md-end">
                       <div class="row">
                         <div class="col-12" id="project-dd">
-                          <select id="project-select" class="projectselect col-" name="project_id" required readonly>
+                          <select id="project-select" class="projectselect col-" data-progress='true' name="project_id" required readonly>
                             <option value="" disabled selected>--Select--</option>
                           </select>
                         </div>
@@ -1059,7 +1059,17 @@ ko.applyBindings(new ItemTotal(JSON.parse(items)))
 @else
 ko.applyBindings(new ItemTotal());
 @endif
-
+$(function () {
+  $('.serviceselect').each(function() {
+    if (!$(this).val()) { // Check if it doesn't have a selected value
+      $(this).empty();
+      $(this).select2({
+        placeholder: 'Select Item',
+        width: '100%'
+      })
+    }
+  });
+})
 </script>
 {{-- <script>
   function changeDiscountType(type) {
