@@ -10,7 +10,7 @@
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css')}}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
 <style>
-  .alert-container .alert{ 
+  .alert-container .alert{
     width: 100%;
   }
 </style>
@@ -321,15 +321,15 @@
           @endswitch
         </div>
         @if ($project)
-        @foreach ($project?->invoices as $invoicex)
-          @foreach ($invoicex->invoiceItems as $item)
-            @php
-              $sum = $item->sum('qty');
-            @endphp
+          @foreach ($project?->invoices as $invoicex)
           @endforeach
-        @endforeach
+          @php
+            $totalPercent = $project->terms->filter(function($term) {
+              return $term->invoice()->exists();
+            })->sum('percentage');
+          @endphp
         @endif
-        @if(isset($sum) && $sum != 100)
+        @if(isset($totalPercent) && $totalPercent != 100)
           @if($invoicex->currentStatus()->name != 'Draft')
           <div class="col-md-6 col-lg-12">
             <div class="card border-0 mb-3">
