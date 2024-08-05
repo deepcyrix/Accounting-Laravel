@@ -5,7 +5,7 @@
         <tr>
           <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
           <th class="dtheader">@sortablelink('code')</th>
-          <th class="dtheader">@sortablelink('name')</th>
+          <th class="dtheader">@sortablelink('name', 'Project Name')</th>
           <th class="dtheader text-end">@sortablelink('currency')</th>
           <th class="dtheader text-end">@sortablelink('amount', 'Contract Price')</th>
           <th class="dtheader">Customer</th>
