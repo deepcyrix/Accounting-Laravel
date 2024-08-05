@@ -424,7 +424,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/knockout-validation/2.0.4/knockout.validation.js"></script>
 {{-- ckedito5 --}}
 <script src="https://cdn.ckeditor.com/ckeditor5/41.1.0/classic/ckeditor.js"></script>
-  <script src="{{ asset('doi/js/vendors/jquery.repeater.min.js') }}"></script>
+<script src="{{ asset('doi/js/vendors/jquery.repeater.min.js') }}"></script>
   @can('list product-items')
   @include('_partials.product-items')
   @endcan
@@ -444,10 +444,12 @@
         toolbar: {
           removeItems: [ 'imageUpload','uploadImage','mediaEmbed','insertTable','heading' ]
         }
-        } )
-      .catch( error => {
-          console.error( error );
-      } );
+      } 
+    )
+    .catch( error => {
+        console.error( error );
+    } 
+  );
 </script>
 @include('_partials.jshelpers.currency-format-js')
 <script type="text/javascript">
