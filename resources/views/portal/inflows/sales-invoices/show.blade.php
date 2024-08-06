@@ -9,6 +9,9 @@
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/timeline.css') }}">
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css')}}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
+<link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-first-style.css')}}">
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-second-style.css')}}">
 <style>
   .alert-container .alert{
     width: 100%;
@@ -188,12 +191,12 @@
     </div>
 
     <div class="col-md-12 col-lg-3">
-<div class="alert-container d-flex justify-content-end p-0 m-0" id="alert-con">
-    @include('_partials.error-alert')
-    @include('_partials.warning-alert')
-    @include('_partials.danger-alert')
-    @include('_partials.info-alert')
-  </div>
+      <div class="alert-container d-flex justify-content-end p-0 m-0" id="alert-con">
+        @include('_partials.error-alert')
+        @include('_partials.warning-alert')
+        @include('_partials.danger-alert')
+        @include('_partials.info-alert')
+      </div>
       <div class="row">
         <div class="col-md-6 col-lg-12">
           @php
@@ -288,7 +291,15 @@
         @can('print sales-invoices')
           @include('_particles.print-doc')
         @endcan
+
+        {{-- !! This is the payment instruction view output !! --}}
+        {{-- @include('_partials.components.payment-instruct') --}}
+
+        {{-- !! This is the email-invoice feature component !! --}}
+        {{-- @include('_partials.components.email-invoice') --}}
+
         @include('_partials.displays.collection-log', ['histories' => $invoice->histories])
+
         @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Sales Invoice'])
       </div>
     </div>
@@ -304,6 +315,7 @@
 @endsection
 
 @section('vendor-scripts')
+  <script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script>
 @endsection
 
 @section('page-scripts')
@@ -329,6 +341,63 @@
       .prop('selected', false);
   });
 </script>
+
+
+
+{{-- <script>
+  // Fuction to show and hide email preview 
+  $(document).ready(function() {
+      const $toggleButton = $('#btn-toggle-preview');
+      const $previewLabel = $('#preview-label');
+      const $emailPreviewIframe = $('.email-preview');
+
+      function togglePreview() {
+          if ($toggleButton.is(':checked')) {
+              $previewLabel.show();
+              $emailPreviewIframe.show();
+          } else {
+              $previewLabel.hide();
+              $emailPreviewIframe.hide();
+          }
+      }
+      // Initialize the preview state based on the default checked state
+      togglePreview();
+
+      // Add event listener to toggle the preview when the checkbox state changes
+      $toggleButton.on('change', function() {
+          togglePreview();
+      });
+  });
+</script>
+<script>
+$(document).ready(function() {
+    // Function to show the appropriate iframe based on the selected radio button
+    function showIframe() {
+        const selectedOption = $('input[name="template-option"]:checked').attr('id');
+
+        // Hide all iframes
+        $('.email-preview').hide();
+
+        // Show the selected iframe
+        if (selectedOption === 'temp-opt1') {
+            $('#iframe-preview1').show();
+        } else if (selectedOption === 'temp-opt2') {
+            $('#iframe-preview2').show();
+        } else if (selectedOption === 'temp-opt3') {
+            $('#iframe-preview3').show();
+        }
+    }
+
+    // Initialize by showing the correct iframe
+    showIframe();
+
+    // Attach change event listener to the radio buttons
+    $('input[name="template-option"]').on('change', function() {
+        showIframe();
+    });
+});
+</script> --}}
+
 @include('_partials.validation-js')
 
 @endsection

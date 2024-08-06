@@ -57,11 +57,11 @@
 			<button type="button" onclick="exportToExcel()" class="btn btn-outline-info" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Export table to excel">
 				<i class="ti ti-file-analytics icon"></i> Export
 			</button>
-      {{-- @if($type == 'conso')
+      @if($type == 'conso')
         <button type="button" id="doc-printer-view-btn" class="btn btn-primary"><i class="ti ti-printer icon"></i><span>Print View</span></button>
         <button type="button" id="doc-table-view-btn" class="btn btn-primary d-none"><i class="ti ti-table icon"></i><span>Table View</span></button>
         <button type="button" id="doc-printer-btn" class="btn btn-primary d-none"><i class="ti ti-printer icon"></i><span>Print</span></button>
-      @endif --}}
+      @endif
 		</div>
   	</form>
   </div>
