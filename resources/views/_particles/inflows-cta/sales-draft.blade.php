@@ -4,9 +4,9 @@
       'edit_url' => route(userside() .'.sales-invoices.edit', $cipher),
       'entity' => 'Invoice'
     ])
-    <div class="d-grid gap-2">
+    {{-- <div class="d-grid gap-2">
       <button class="btn btn-success mt-1 mb-2" data-bs-toggle="modal" data-bs-target="#modal-sendemail"><i class="ti ti-send icon"></i> <span>Send to Client</span></button>
-    </div>
+    </div> --}}
     {{-- <hr class="mt-0 mb-1"> --}}
     <form action="{{ route(userside() .'.sales-invoices.submit', $cipher) }}" method="POST">
       @csrf
