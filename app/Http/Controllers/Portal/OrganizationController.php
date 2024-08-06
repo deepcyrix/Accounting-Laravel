@@ -112,6 +112,19 @@ class OrganizationController extends Controller
             } else {
                 $organization->profile()->create($profileData);
             }
+            
+            $invoiceEmailData = [
+                'sender_email' => $request->sender_email,
+                'sender_name' => $request->sender_name,
+                'instruction' => $request->instruction,
+                'organization_id' => $organization->id
+            ];
+
+            if ($organization->invoiceEmailSetting) {
+                $organization->invoiceEmailSetting->update($invoiceEmailData);
+            } else {
+                $organization->invoiceEmailSetting()->create($invoiceEmailData);
+            }
 
             $organization->update(['name' => $request->organization_name]);
             $addressData = [

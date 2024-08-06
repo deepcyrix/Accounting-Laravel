@@ -51,6 +51,12 @@ class PortalOrganizationUpdateRequest extends FormRequest
             $rules['email'] = ['required', 'email', Rule::unique('mysql2.org_profiles', 'email')->ignore($organization->profile->id)];
         }
 
+        if ($this->sender_name || $this->sender_email || $this->instruction) {
+            $rules['sender_email'] = ['nullable','email', Rule::unique('mysql.invoice_email_settings', 'sender_email')->ignore($organization->invoiceEmailSetting?->id)];
+            $rules['sender_name'] = ['nullable','max:255'];
+            $rules['instruction'] = ['nullable','max:3000'];
+        }
+
         return $rules;
     }
 }
