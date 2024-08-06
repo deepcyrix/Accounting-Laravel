@@ -59,4 +59,24 @@ class PortalOrganizationUpdateRequest extends FormRequest
 
         return $rules;
     }
+    
+    public function messages()
+    {
+        return [
+            'organization_name.required' => "Organization name field is required.",
+            'organization_name.max' => "Organization name field has reached the maximum characters." ,
+            'tin.max' => "TIN field has reached maximum characters.",
+            'website.url' => "Website field invalid URL has been input.",
+            'contact_number.max' => "Contact Number field has reached maximum characters.",
+            'line_one.max' => "Line One field has reached maximum characters.",
+            'line_two.max' => "Line Two field has reached maximum characters.",
+            'email.requied' => "Billing Email field is required.",
+            'email.email' => "Billing Email field invalid format of email.",
+            'email.unique' => "Billing Email has already been taken.",
+            'sender_email.email' => 'Sender Email field invalid format of email.',
+            'sender_email.unique' => 'Sender Email field has already been taken.',
+            'sender_name.max' => 'Sender Name field has reached maximum characters.',
+            'instruction.max' => 'Instruction field has reached maximum characters.',
+        ];
+    }
 }
