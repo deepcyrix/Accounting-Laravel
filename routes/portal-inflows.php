@@ -97,6 +97,13 @@ Route::group([
             Route::get('/invoice-initial/{cipher}', 'invoiceInitial')->name('invoice-initial');
             Route::get('/invoice-reminder/{cipher}', 'invoiceReminder')->name('invoice-reminder');
             Route::get('/invoice-taxcert/{cipher}', 'invoiceTaxcert')->name('invoice-taxcert');
+            /**
+             * Email Trigger
+             */
+            Route::post('/invoice-sent-to-client/{cipher}', 'invoiceEmail')->name('invoice-email');
+            Route::get('/document/{id}', 'document')
+                ->withoutMiddleware(['web', 'type:clientend', 'auth', 'verified'])
+                ->name('document');
         });
     Route::resource('sales-invoices', SalesInvoiceController::class)->except('edit');
 

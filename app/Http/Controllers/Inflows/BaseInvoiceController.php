@@ -9,6 +9,7 @@ use App\Http\Requests\Core\ExportRequest;
 use App\Http\Requests\Invoices\InvoiceStoreRequest;
 use App\Http\Requests\Invoices\InvoiceUpdateRequest;
 use App\Jobs\ProcessExport;
+use App\Mail\InvoiceEmail;
 use App\Models\Activity;
 use App\Models\Customer;
 use App\Models\DefaultSignatory;
@@ -30,6 +31,7 @@ use App\Policies\ServiceInvoicePolicy;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 
@@ -897,14 +899,14 @@ class BaseInvoiceController extends Controller
             ->route($this->getReturnPath('index'))
             ->withInfo('Your Export has begun and will processed in background.');
     }
-    
+
     public function invoiceInitial(Request $request, $cipher)
     {
         $invoice = $this->moduleClass::with('invoiceItems.itemBreakdowns')
             ->whereCode(decrypt($cipher))
             ->first();
         $organization = $this->getOrganization();
-        
+
         return view(
             'emails.invoice-initial',
             compact(
@@ -920,7 +922,7 @@ class BaseInvoiceController extends Controller
             ->whereCode(decrypt($cipher))
             ->first();
         $organization = $this->getOrganization();
-        
+
         return view(
             'emails.invoice-reminder',
             compact(
@@ -936,7 +938,7 @@ class BaseInvoiceController extends Controller
             ->whereCode(decrypt($cipher))
             ->first();
         $organization = $this->getOrganization();
-        
+
         return view(
             'emails.invoice-taxcert',
             compact(
@@ -944,5 +946,94 @@ class BaseInvoiceController extends Controller
                 'organization'
             )
         );
+    }
+
+    public function invoiceEmail(Request $request, $cipher)
+    {
+        // $request->validate([
+        //     'entity_upload_file' => 'required|file|max:5120|mimes:pdf',
+        // ]);
+        DB::beginTransaction();
+        try{
+            $invoice = $this->moduleClass::with('invoiceItems.itemBreakdowns')
+            ->whereCode(decrypt($cipher))
+            ->first();
+        $organization = $this->getOrganization();
+
+        Mail::to($request->recipient_email)
+            ->cc($request->cc_email)
+            ->bcc($request->bcc_email)
+            ->queue((new InvoiceEmail(
+                $invoice,
+                $organization,
+                $request->template_option,
+                $request->subject
+            ))
+            ->onConnection('redis')
+            ->onQueue('emails'));
+
+            $status = new StatusFlag([
+                'name' => 'Sent to client',
+                'remarks' => "$this->ucModuleSingle sent to client for review",
+            ]);
+            $invoice->statusFlags()->save($status);
+            tracelog($invoice, 'sent to client for review');
+            DB::commit();
+
+            return redirect()
+                ->route($this->getReturnPath('show'), $cipher)
+                ->withSuccess('Successfully Sent to Client.');
+        } catch (\Exception $e) {
+            DB::rollBack();
+
+            return redirect()
+                ->route($this->getReturnPath('show'), $cipher)
+                ->withDanger('Something went wrong. Please try again. '.$e->getMessage());
+        }
+        
+    }
+
+    public function document(Request $request, $cipher)
+    {
+        $decipher = decrypt($cipher);
+        $invoice = $this->moduleClass::where('code', $decipher)->with('histories')->firstOrFail();
+        $organization = $invoice->organization;
+        $project = $invoice->project;
+        $for_unbilled = 0;
+        $contractTerm = null;
+        if ($this->kbModulePlural == 'progress-billing-invoices') {
+            if ($project) {
+                foreach ($project->invoices as $invoicex) {
+                    $for_unbilled += $invoicex->invoiceItems->where('created_at', '<=', $invoice->created_at)->sum('subtotal');
+                }
+                $contractTerm = $project->terms->where('invoice_id', $invoice->id)->first();
+            }
+        }
+
+        if ($invoice) {
+
+            $statuses = [
+                'Sent to client',
+                'Partially collected',
+                'Fully collected',
+                'Tax certificate on-hand',
+            ];
+
+            return view(
+                // $this->getReturnPath('document', 1),
+                "portal.inflows.{$this->kbModulePlural}.document",
+                compact(
+                    'organization',
+                    'cipher',
+                    'statuses',
+                    'invoice',
+                    'project',
+                    'for_unbilled',
+                    'contractTerm'
+                )
+            );
+        } else {
+            return abort(404);
+        }
     }
 }

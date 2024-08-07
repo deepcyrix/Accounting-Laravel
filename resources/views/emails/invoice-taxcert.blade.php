@@ -352,7 +352,11 @@
                                     <tr>
                                         <td class="content" align="left" style="padding-top: 25px; padding-bottom: 0px;">
                                             {{-- Client's Organization Logo img here --}}
-                                            <img src="{{ asset('/doi/assets/branding/solarnrg-logo.jpg') }}" alt="org-logo" height="35px">
+                                            @if($organization->logo)
+                                              <img src="{{ getSftpStaticFile($organization->logo) }}" alt="org-logo" height="35px">
+                                            @else
+                                              <h2 id="company-name">{{ $organization->name }}</h2>
+                                            @endif
                                         </td>
                                     </tr>
                                     <tr>
@@ -363,16 +367,20 @@
                                                   <h3>Dear {{ $invoice->customer->entry }},</h3>
                                                   @php
                                                     $type = 'Sales Invoice';
+                                                    $type_url = 'sales-invoices';
                                                     switch($invoice->category)
                                                     {
                                                       case 'service':
                                                         $type = 'Service Invoice';
+                                                        $type_url = 'service-invoices';
                                                         break;
                                                       case 'progress-billing':
                                                         $type = 'Progress Billing Invoice';
+                                                        $type_url = 'progress-billing-invoices';
                                                         break;
                                                       default:
                                                         $type = 'Sales Invoice';
+                                                        $type_url = 'sales-invoices';
                                                     }
                                                   @endphp
                                                   <p>This is a friendly reminder to kindly provide the Tax Certificate (2307) File of the related  <b>{{ $type }}</b> <b>{{ $invoice->code }}</b> for compliance purposes. Please send the tax certificate at your earliest convenience. Thank you for your cooperation.</p>
@@ -426,7 +434,10 @@
 
                                                     </table>
                                                   
-                                                <p align="center" style="margin-top:20px; margin-bottom: 0px"><a href="#" class="email-link-btn">View Invoice</a></p>
+                                                <p align="center" style="margin-top:20px; margin-bottom: 0px">
+                                                  {{-- <a href="#" class="email-link-btn">View Invoice</a> --}}
+                                                  <a href="{{ route("portal.{$type_url}.document", encrypt($invoice->code)) }}" class="email-link-btn">View Invoice</a>
+                                                </p>
                                                 </td>
                                             </tr>
                                             </table>
@@ -440,7 +451,7 @@
                                                       {{ $organization->name }}
                                                     </td>
                                                     <td align="right" style="font-size:0.88em">Powered by: <br/>
-                                                        <img style="margin-top: 3px;margin-left: 5px" height="26" src="{{ asset('doi/assets/branding/maxima.png') }} "alt="" srcset="">
+                                                        <img style="margin-top: 3px;margin-left: 5px" height="26" src="{{ asset('doi/assets/branding/maxima.png') }} "alt="maxima">
                                                     </td>
                                                 </tr>
                                                 <tr>

@@ -27,8 +27,10 @@
         </div>
         <div class="modal-body">
         	{{-- Output here the Payment Instructions from Invoice Settings --}}
-        		{{-- Sample content onlyyyy --}}
-        	<div>
+            <div>
+              {!! $organization->invoiceEmailSetting->instruction !!}
+            </div>
+        	{{-- <div>
 			      <p>Please follow the instructions below to complete your payment:</p>
 			      <ol>
 			        <li>
@@ -62,7 +64,7 @@
 			            </ul>
 			        </li>
 			      </ol>
-        	</div>
+        	</div> --}}
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">Close</button>

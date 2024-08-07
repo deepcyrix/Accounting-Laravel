@@ -36,7 +36,20 @@
 	  }
 	</style>
 @endpush
-
+@php
+  $type = 'sales-invoices';
+  switch($invoice->category)
+  {
+    case 'service':
+      $type = 'service-invoices';
+      break;
+    case 'progress-billing':
+      $type = 'progress-billing-invoices';
+      break;
+    default:
+      $type = 'sales-invoices';
+  }
+@endphp
 {{-- ============= Email Invoice Card Component Start ============= --}}
 	<div class="card border-0 mb-3">
 	  <div class="card-body row m-1">
@@ -128,12 +141,12 @@
         <div class="modal-body">
           <div class="scroll-track-visible">
   {{-- ================================== FORM START ================================== --}}
-      <form>
+      <form action="{{ route("portal.{$type}.invoice-email", $cipher) }}" method="POST">
         @csrf
             <div id="to-field" class="form-group mb-3 row">
               <label class="form-label col-1 col-form-label required">To:</label>
               <div class="send-to col ps-3 pe-1">
-                <select class="to-email tblr-input-round" name="recipient-email" multiple="multiple" required>
+                <select class="to-email tblr-input-round" name="recipient_email[]" multiple="multiple" required>
                 </select>
                 <small id="key-email" class="form-hint"></small>
               </div>
@@ -160,7 +173,7 @@
             <div id="cc-field" class="form-group mb-3 row" style="display:none">
               <label class="form-label col-1 col-form-label">Cc:</label>
               <div class="send-to col ps-3 pe-1">
-                <select class="to-email tblr-input-round" name="cc-email" multiple="multiple">
+                <select class="to-email tblr-input-round" name="cc_email[]" multiple="multiple">
                 </select>
                 <small id="key-email" class="form-hint"></small>
               </div>
@@ -168,7 +181,7 @@
             <div id="bcc-field" class="form-group mb-3 row" style="display:none">
               <label class="form-label col-1 col-form-label">Bcc:</label>
               <div class="send-to col ps-3 pe-1">
-                <select class="to-email tblr-input-round" name="bcc-email" multiple="multiple">
+                <select class="to-email tblr-input-round" name="bcc_email[]" multiple="multiple">
                 </select>
                 <small id="key-email" class="form-hint"></small>
               </div>
@@ -176,22 +189,22 @@
             <div class="form-group mb-4 row">
               <label class="form-label col-1 col-form-label required">Subject:</label>
               <div class="col ps-3">
-                <input id="email-subject" type="text" class="form-control" aria-describedby="recipient" placeholder="Email Subject" value="New Invoice: [Invoice ID] from [Client Name]" required>
+                <input id="email-subject" type="text" name="subject" class="form-control" aria-describedby="recipient" placeholder="Email Subject" value="New Invoice: [Invoice ID] from [Client Name]" required>
               </div>
             </div>
             <div class="mb-3">
               <div class="form-label">Email Template:</div>
               <div>
                 <label class="form-check form-check-inline">
-                  <input id="temp-opt1" class="form-check-input" type="radio" name="template-option" checked>
+                  <input id="temp-opt1" class="form-check-input" value="initial" type="radio" name="template_option" checked>
                   <span class="form-check-label">Initial Email</span>
                 </label>
                 <label class="form-check form-check-inline">
-                  <input id="temp-opt2" class="form-check-input" type="radio" name="template-option">
+                  <input id="temp-opt2" class="form-check-input" value="payment" type="radio" name="template_option">
                   <span class="form-check-label">Payment Reminder</span>
                 </label>
                 <label class="form-check form-check-inline">
-                  <input id="temp-opt3" class="form-check-input" type="radio" name="template-option">
+                  <input id="temp-opt3" class="form-check-input" value="taxcert" type="radio" name="template_option">
                   <span class="form-check-label">Tax-Cert Reminder</span>
                 </label>
               </div>
@@ -205,20 +218,7 @@
                 </label>
               </div>
 
-              @php
-                $type = 'sales-invoices';
-                switch($invoice->category)
-                {
-                  case 'service':
-                    $type = 'service-invoices';
-                    break;
-                  case 'progress-billing':
-                    $type = 'progress-billing-invoices';
-                    break;
-                  default:
-                    $type = 'sales-invoices';
-                }
-              @endphp
+              
               <div id="preview-container">
                 <div id="preview1" class="email-preview">
                     <p class="px-2 mb-1 text-muted"><span class="fw-500">Note:</span> This template is for informing clients about their new invoice.</p>
@@ -238,7 +238,7 @@
         </div>
         <div class="modal-footer border-top">
           <button id="btn-close-send" type="button" class="btn mt-3" data-bs-toggle="modal" data-bs-target="#modal-confirm">Cancel</button>
-          <button type="button" class="btn btn-primary px-4 mt-3" data-bs-dismiss="modal"><i class="ti ti-send icon"></i> Send to Client</button>
+          <button type="submit" class="btn btn-primary px-4 mt-3" data-bs-dismiss="modal"><i class="ti ti-send icon"></i> Send to Client</button>
         </div>
       </form>
   {{-- ================================== FORM END ================================== --}}
@@ -441,7 +441,7 @@
         }
 	      // Function to show the appropriate iframe based on the selected radio button
         function showIframe() {
-            const selectedOption = $('input[name="template-option"]:checked').attr('id');
+            const selectedOption = $('input[name="template_option"]:checked').attr('id');
 
             // Hide all iframes
             $emailPreviews.hide();
@@ -462,7 +462,7 @@
         }
 
         function updateEmailSubject() {
-            const selectedOption = $('input[name="template-option"]:checked').attr('id');
+            const selectedOption = $('input[name="template_option"]:checked').attr('id');
             let subject = '';
             var invoice_code = "{{ $invoice->code }}";
             var organization_name = "{{ $organization->name }}";
@@ -487,7 +487,7 @@
         });
 
         // Attach change event listener to the radio buttons
-        $('input[name="template-option"]').on('change', function() {
+        $('input[name="template_option"]').on('change', function() {
             showIframe();
         });
     });
