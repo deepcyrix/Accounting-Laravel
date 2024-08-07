@@ -28,6 +28,7 @@ use App\Notifications\StatusChangedNotification;
 use App\Policies\ProgressBillingInvoicePolicy;
 use App\Policies\SalesInvoicePolicy;
 use App\Policies\ServiceInvoicePolicy;
+use App\Rules\MultipleEmailArrayRule;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -950,9 +951,23 @@ class BaseInvoiceController extends Controller
 
     public function invoiceEmail(Request $request, $cipher)
     {
-        // $request->validate([
-        //     'entity_upload_file' => 'required|file|max:5120|mimes:pdf',
-        // ]);
+        $messages = [
+            'subject.required' => 'Subject field is required.',
+            'subject.string' => 'Subject field invalid format has been input.',
+            'subject.max' => 'Subject field has reached maximum characters.',
+            'template_option.required' => 'Please select one of the template option.',
+            'template_option.in' => 'Invalid type of template has been selected.',
+            'recipient_email.required' => 'At least 1 recipient is required.',
+            'recipient_email.min' => 'At least 1 recipient is required.',
+            'recipient_email.array'=> 'Invalid format of recipient.',
+        ];
+        $request->validate([
+            'subject' => ['required','string','max:255'],
+            'template_option' => ['required','in:initial,payment,taxcert'],
+            'recipient_email' => ['required','array','min:1',new MultipleEmailArrayRule('To')],
+            'cc_email' => ['nullable','array',new MultipleEmailArrayRule('CC')],
+            'bcc_email' => ['nullable','array',new MultipleEmailArrayRule('BCC')],
+        ],$messages);
         DB::beginTransaction();
         try{
             $invoice = $this->moduleClass::with('invoiceItems.itemBreakdowns')
@@ -1012,12 +1027,22 @@ class BaseInvoiceController extends Controller
 
         if ($invoice) {
 
-            $statuses = [
-                'Sent to client',
-                'Partially collected',
-                'Fully collected',
-                'Tax certificate on-hand',
-            ];
+            if($invoice->tax_code){
+                $statuses = [
+                    'Sent to client',
+                    'Partially collected',
+                    'Fully collected',
+                    'Tax certificate on-hand',
+                ];
+            }
+            else{
+                $statuses = [
+                    'Sent to client',
+                    'Partially collected',
+                    'Fully collected',
+                ];
+            }
+            
 
             return view(
                 // $this->getReturnPath('document', 1),

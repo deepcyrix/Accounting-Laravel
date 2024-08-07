@@ -146,9 +146,15 @@
             <div id="to-field" class="form-group mb-3 row">
               <label class="form-label col-1 col-form-label required">To:</label>
               <div class="send-to col ps-3 pe-1">
-                <select class="to-email tblr-input-round" name="recipient_email[]" multiple="multiple" required>
+                <select class="to-email tblr-input-round @error('recipient_email')
+                  'is-invalid is-invalid-sel2'
+                @enderror" 
+                name="recipient_email[]" multiple="multiple" required>
                 </select>
                 <small id="key-email" class="form-hint"></small>
+                @error('recipient_email')
+                  <div class="invalid-feedback">Please enter a valid email address. Ensure it includes an @ and a domain name like <b><i>"sample@email.com"</i></b>. Avoid spaces and special characters. </div>
+                @enderror
               </div>
               <div id="btn-cc" class="col-auto px-0">
                 <a href="#" class="btn btn-ghost-muted px-2">Cc</a>
@@ -238,7 +244,7 @@
         </div>
         <div class="modal-footer border-top">
           <button id="btn-close-send" type="button" class="btn mt-3" data-bs-toggle="modal" data-bs-target="#modal-confirm">Cancel</button>
-          <button type="submit" class="btn btn-primary px-4 mt-3" data-bs-dismiss="modal"><i class="ti ti-send icon"></i> Send to Client</button>
+          <button type="submit" class="btn btn-primary px-4 mt-3"><i class="ti ti-send icon"></i> Send to Client</button>
         </div>
       </form>
   {{-- ================================== FORM END ================================== --}}
