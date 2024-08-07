@@ -205,18 +205,32 @@
                 </label>
               </div>
 
+              @php
+                $type = 'sales-invoices';
+                switch($invoice->category)
+                {
+                  case 'service':
+                    $type = 'service-invoices';
+                    break;
+                  case 'progress-billing':
+                    $type = 'progress-billing-invoices';
+                    break;
+                  default:
+                    $type = 'sales-invoices';
+                }
+              @endphp
               <div id="preview-container">
                 <div id="preview1" class="email-preview">
                     <p class="px-2 mb-1 text-muted"><span class="fw-500">Note:</span> This template is for informing clients about their new invoice.</p>
-                    <iframe id="iframe-preview1" class="border rounded" src="{{ route('portal.invoice-initial') }}"></iframe>
+                    <iframe id="iframe-preview1" class="border rounded" src="{{ route("portal.{$type}.invoice-initial", encrypt($invoice->code)) }}"></iframe>
                 </div>
                 <div id="preview2" class="email-preview" style="display: none;">
                     <p class="px-2 mb-1 text-muted"><span class="fw-500">Note:</span> This template is for reminding clients about their pending payments. Use it to notify them of their due dates and outstanding balances.</p>
-                    <iframe id="iframe-preview2" class="border rounded" src="{{ route('portal.invoice-reminder') }}"></iframe>
+                    <iframe id="iframe-preview2" class="border rounded" src="{{ route("portal.{$type}.invoice-reminder", encrypt($invoice->code)) }}"></iframe>
                 </div>
                 <div id="preview3" class="email-preview" style="display: none;">
                     <p class="px-2 mb-1 text-muted"><span class="fw-500">Note:</span> This template is for following up the tax certificate (Form 2307) from clients. It's a friendly reminder to help them comply with tax regulations.</p>
-                    <iframe id="iframe-preview3" class="border rounded" src="{{ route('portal.invoice-taxcert') }}"></iframe>
+                    <iframe id="iframe-preview3" class="border rounded" src="{{ route("portal.{$type}.invoice-taxcert", encrypt($invoice->code)) }}"></iframe>
                 </div>
             </div>
             </div>
@@ -450,13 +464,15 @@
         function updateEmailSubject() {
             const selectedOption = $('input[name="template-option"]:checked').attr('id');
             let subject = '';
+            var invoice_code = "{{ $invoice->code }}";
+            var organization_name = "{{ $organization->name }}";
 
             if (selectedOption === 'temp-opt1') {
-                subject = 'New Invoice: [Invoice ID] from [Client Name]';
+                subject = 'New Invoice: '+ invoice_code +' from '+ organization_name +'';
             } else if (selectedOption === 'temp-opt2') {
-                subject = 'Payment Reminder: Invoice [Invoice ID] from [Client Org Name]';
+                subject = 'Payment Reminder: Invoice '+ invoice_code +' from '+ organization_name +'';
             } else if (selectedOption === 'temp-opt3') {
-                subject = 'Tax Certificate for Invoice [Invoice ID] from [Client Org Name]';
+                subject = 'Tax Certificate for Invoice '+ invoice_code +' from '+ organization_name +'';
             }
 
             $emailSubject.val(subject);

@@ -897,4 +897,52 @@ class BaseInvoiceController extends Controller
             ->route($this->getReturnPath('index'))
             ->withInfo('Your Export has begun and will processed in background.');
     }
+    
+    public function invoiceInitial(Request $request, $cipher)
+    {
+        $invoice = $this->moduleClass::with('invoiceItems.itemBreakdowns')
+            ->whereCode(decrypt($cipher))
+            ->first();
+        $organization = $this->getOrganization();
+        
+        return view(
+            'emails.invoice-initial',
+            compact(
+                'invoice',
+                'organization'
+            )
+        );
+    }
+
+    public function invoiceReminder(Request $request, $cipher)
+    {
+        $invoice = $this->moduleClass::with('invoiceItems.itemBreakdowns')
+            ->whereCode(decrypt($cipher))
+            ->first();
+        $organization = $this->getOrganization();
+        
+        return view(
+            'emails.invoice-reminder',
+            compact(
+                'invoice',
+                'organization'
+            )
+        );
+    }
+
+    public function invoiceTaxcert(Request $request, $cipher)
+    {
+        $invoice = $this->moduleClass::with('invoiceItems.itemBreakdowns')
+            ->whereCode(decrypt($cipher))
+            ->first();
+        $organization = $this->getOrganization();
+        
+        return view(
+            'emails.invoice-taxcert',
+            compact(
+                'invoice',
+                'organization'
+            )
+        );
+    }
 }

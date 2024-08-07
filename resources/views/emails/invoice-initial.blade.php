@@ -358,25 +358,43 @@
                                             <table class="row" cellspacing="0" cellpadding="0">
                                             <tr>
                                                 <td class="col msg-2" align="left">
-                                                <h3>Dear [[Customer Name/Business Name]],</h3>
-                                                  <p>You have a new [[Invoice Type e.g. Sales Invoice/Service Invoice/Progress Billing Invoice]] received. Thank you for continually giving us the opportunity to serve you. Kindly click the button link below to view your invoice:</p>
+                                                <h3>Dear {{ $invoice->customer->entry }},</h3>
+                                                @php
+                                                  $type = 'Sales Invoice';
+                                                  switch($invoice->category)
+                                                  {
+                                                    case 'service':
+                                                      $type = 'Service Invoice';
+                                                      break;
+                                                    case 'progress-billing':
+                                                      $type = 'Progress Billing Invoice';
+                                                      break;
+                                                    default:
+                                                      $type = 'Sales Invoice';
+                                                  }
+                                                @endphp
+                                                  <p>You have a new <b>{{ $type }}</b> received. Thank you for continually giving us the opportunity to serve you. Kindly click the button link below to view your invoice:</p>
 
                                                     <table class="row invoice-summary" cellspacing="0" cellpadding="0" style="padding-top:20px;padding-left:85px;padding-right:85px;">
                                                         <tr>
                                                             <td width="200">Invoice No:</td>
-                                                            <td>SLI240322000001</td>
+                                                            <td>{{ $invoice->code }}</td>
                                                         </tr>
                                                         <tr>
                                                             <td>Invoice Date:</td>
-                                                            <td>July 15, 2024</td>
+                                                            <td>{{ date('M d, Y', strtotime($invoice->inv_date)) }}</td>
                                                         </tr>
                                                         <tr>
                                                             <td>Payment Due Date:</td>
-                                                            <td>July 30, 2024</td>
+                                                            <td>{{ date('M d, Y', strtotime($invoice->due_date)) }}</td>
                                                         </tr>
                                                         <tr>
                                                             <td><b>Invoice Amount:</b></td>
-                                                            <td><b>₱ 120,000,000.00</b></td>
+                                                            @if($invoice->tax_code_id)
+                                                              <td><b>{{ monefy($invoice->total_lewt, getDocSymbol($invoice)) }}</b></td>
+                                                            @else
+                                                              <td><b>{{ monefy($invoice->total, getDocSymbol($invoice)) }}</b></td>
+                                                            @endif
                                                         </tr>
                                                     </table>
 
@@ -392,7 +410,8 @@
                                             <table class="row" cellspacing="0" cellpadding="0" style="padding:45px 48px 20px 48px">
                                                 <tr>
                                                     <td><b>Regards,</b> <br />
-                                                        [[Client's Org Name]]
+                                                        {{-- [[Client's Org Name]] --}}
+                                                      {{ $organization->name }}
                                                     </td>
                                                     <td align="right" style="font-size:0.88em">Powered by: <br/>
                                                         <img style="margin-top: 3px;margin-left: 5px" height="26" src="{{ asset('doi/assets/branding/maxima.png') }} "alt="" srcset="">

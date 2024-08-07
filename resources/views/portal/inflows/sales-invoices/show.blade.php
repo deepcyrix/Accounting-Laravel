@@ -296,7 +296,11 @@
         {{-- @include('_partials.components.payment-instruct') --}}
 
         {{-- !! This is the email-invoice feature component !! --}}
-        {{-- @include('_partials.components.email-invoice') --}}
+        @include('_partials.components.email-invoice', 
+          [
+            'invoice' => $invoice,
+            'organization' => $organization
+          ])
 
         @include('_partials.displays.collection-log', ['histories' => $invoice->histories])
 

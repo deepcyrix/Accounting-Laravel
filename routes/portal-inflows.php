@@ -90,6 +90,13 @@ Route::group([
             Route::delete('/vat-exclusive/removeDown/{id}', [BaseInvoiceController::class, 'removeDown'])->name('removeDown');
             //on sales_invoice implemented yet for checking
             Route::get('/{code}/edit', 'edit')->name('edit')->middleware('check.status');
+
+            /**
+             * Email preview templates iframe
+             */
+            Route::get('/invoice-initial/{cipher}', 'invoiceInitial')->name('invoice-initial');
+            Route::get('/invoice-reminder/{cipher}', 'invoiceReminder')->name('invoice-reminder');
+            Route::get('/invoice-taxcert/{cipher}', 'invoiceTaxcert')->name('invoice-taxcert');
         });
     Route::resource('sales-invoices', SalesInvoiceController::class)->except('edit');
 
