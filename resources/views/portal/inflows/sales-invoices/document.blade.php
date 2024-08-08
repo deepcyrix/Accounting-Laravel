@@ -205,7 +205,7 @@
         @include('_particles.print-doc')
 
         {{-- !! This is the payment instruction view output !! --}}
-        @if ($organization->invoiceEmailSetting->instruction)
+        @if (isset($organization->invoiceEmailSetting->instruction))
           @include('_partials.components.payment-instruct')
         @endif
 

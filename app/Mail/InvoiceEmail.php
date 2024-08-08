@@ -11,10 +11,10 @@ use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
 use romanzipp\QueueMonitor\Traits\IsMonitored;
 
-class InvoiceEmail extends Mailable implements ShouldQueue
+class InvoiceEmail extends Mailable
 {
     use Queueable, SerializesModels;
-    use IsMonitored;
+    // use IsMonitored;
 
     protected $invoice;
     protected $organization;

@@ -56,26 +56,49 @@
 	    <div class="d-grid gap-2">
 	      <div class="mt-1">
 	        <div class="form-label">Email Invoice</div>
-	      </div>  
+	      </div> 
+        @php
+          $latestEmailHistory = $invoice->emailHistories()->latest('date')->first();
+        @endphp
 
-	      {{-- ~~~~~~~~ Email error message ~~~~~~~~ --}}
-
-	      {{-- <div class="alert alert-important bg-danger-lt mb-0" role="alert">
-	        <div class="d-flex">
-	          <div class="me-1">
-	            <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-alert-circle" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-	              <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-	              <circle cx="12" cy="12" r="9"></circle>
-	              <line x1="12" y1="8" x2="12" y2="12"></line>
-	              <line x1="12" y1="16" x2="12.01" y2="16"></line>
-	            </svg>
-	          </div>
-	          <div>
-	          <div class="fs-5 mb-2"><span class="fw-500">Aug 21, 2024</span> 02:00PM</div>
-	            <b>Sending Failed:</b> An unexpected error occurred on the server. Please contact support for assistance.
-	          </div>
-	        </div>
-	      </div> --}}
+        {{-- ~~~~~~~~ Last sent email ~~~~~~~~ --}}
+        @if ($latestEmailHistory->status == 'success')
+          <div class="alert alert-important bg-info-lt mb-0 p-2" role="alert">
+            <div class="d-flex">
+              <div class="me-1">
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-check" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                  <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+                  <path d="M5 12l5 5l10 -10"></path>
+                </svg>
+              </div>
+              <div>
+                <b>Last email sent:</b>
+                <div class="text-muted">
+                  <span class="fw-500">{{ date('M d, Y', strtotime($latestEmailHistory->date)) }}</span> {{ date('h:i A', strtotime($latestEmailHistory->date)) }} 
+                <span class="text-primary fw-500 fs-5">{{ \Carbon\Carbon::parse($latestEmailHistory->date)->diffForHumans() }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        {{-- ~~~~~~~~ Email error message ~~~~~~~~ --}}
+        @elseif ($latestEmailHistory->status == 'failed')  
+          <div class="alert alert-important bg-danger-lt mb-0" role="alert">
+            <div class="d-flex">
+              <div class="me-1">
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-alert-circle" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                  <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+                  <circle cx="12" cy="12" r="9"></circle>
+                  <line x1="12" y1="8" x2="12" y2="12"></line>
+                  <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                </svg>
+              </div>
+              <div>
+              <div class="fs-5 mb-2"><span class="fw-500">{{ date('M d, Y', strtotime($latestEmailHistory->date)) }}</span> {{ date('h:i A', strtotime($latestEmailHistory->date)) }}</div>
+                <b>Sending Failed:</b> An unexpected error occurred on the server. Please contact support for assistance.
+              </div>
+            </div>
+          </div>
+        @endif
 
 	      {{-- ~~~~~~~~ Warning message ~~~~~~~~ --}}
 
@@ -94,26 +117,6 @@
 	          </div>
 	        </div>
 	      </div> --}}
-
-	      {{-- ~~~~~~~~ Last sent email ~~~~~~~~ --}}
-
-	      <div class="alert alert-important bg-info-lt mb-0 p-2" role="alert">
-	        <div class="d-flex">
-	          <div class="me-1">
-	            <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-check" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-	              <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-	              <path d="M5 12l5 5l10 -10"></path>
-	            </svg>
-	          </div>
-	          <div>
-	            <b>Last email sent:</b>
-	            <div class="text-muted">
-	              <span class="fw-500">Aug 21, 2024</span> 02:04PM 
-	            <span class="text-primary fw-500 fs-5">23 hrs ago</span>
-	            </div>
-	          </div>
-	        </div>
-	      </div>  
 
 	      <button class="btn btn-primary mt-1 mb-1" data-bs-toggle="modal" data-bs-target="#modal-sendemail"><i class="ti ti-mail icon"></i> <span>Resend Email Invoice</span></button>
 	      <button id="btn-print" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#modal-emailhistory">
@@ -287,14 +290,85 @@
                     <th class="dtheader">Template</th>
                     <th class="dtheader">Subject</th>
                     <th class="dtheader">Sent To</th>
+                    <th class="dtheader">CC</th>
+                    <th class="dtheader">BCC</th>
                     <th class="dtheader">Date</th>
                     <th class="dtheader">Status</th>
                   </tr>
                 </thead>
+                @forelse ($invoice->emailHistories as $history)
+                  <tr>
+                    <td class="text-muted">{{ $history->template }}</td>
+                    <td>{{ $history->subject }}</td>
+                    {{-- Sent To --}}
+                    <td>
+                      @if (isset($history->receiver))
+                        @foreach ($history->receiver as $receiver)
+                          <span class="badge bg-azure-lt me-2 mb-1">{{ $receiver }}</span>
+                        @endforeach
+                      @else
+                        <span class="badge bg-secondary-lt me-2 mb-1">No Entry</span>
+                      @endif
+                    </td>
+                    {{-- CC --}}
+                    <td> 
+                      @if (isset($history->cc_receiver))
+                        @foreach ($history->cc_receiver as $receiver)
+                          <span class="badge bg-azure-lt me-2 mb-1">{{ $receiver }}</span>
+                        @endforeach
+                      @else
+                        <span class="badge bg-secondary-lt me-2 mb-1">No Entry</span>
+                      @endif
+                    </td>
+                    {{-- BCC --}}
+                    <td>
+                      @if (isset($history->bcc_receiver))
+                        @foreach ($history->bcc_receiver as $receiver)
+                          <span class="badge bg-azure-lt me-2 mb-1">{{ $receiver }}</span>
+                        @endforeach
+                      @else
+                        <span class="badge bg-secondary-lt me-2 mb-1">No Entry</span>
+                      @endif
+                    </td>
+                    <td>
+                      {{ date('M d, Y', strtotime($history->date)) }}
+                      <span class="text-muted">
+                        {{ date('h:i A', strtotime($history->date)) }}
+                      </span>
+                    </td>
+                    <td>
+                      @switch($history->status)
+                        @case('success')
+                          <span class="badge bg-green-lt">
+                            {{ ucfirst($history->status) }}
+                          </span>
+                          @break
+                        @case('failed')
+                          <span class="badge bg-danger-lt">
+                            {{ ucfirst($history->status) }}
+                          </span>
+                          @break
+                        @default
+                          <span class="badge bg-primary-lt">
+                            {{ ucfirst($history->status) }}
+                          </span>
+                          @break
+                      @endswitch
+                    </td>
+                  </tr>
+                @empty
                 <tr>
+                  <td> NO RECORD</td>
+                </tr>
+                @endforelse
+                {{-- <tr>
                   <td class="text-muted">Initial Email</td>
                   <td>New Invoice: SLI240322000001 from SolarNRG Philippines Inc.</td>
-                  <td><span class="badge bg-azure-lt me-2 mb-1">code.syvtec@gmail.com</span><span class="badge bg-azure-lt me-2 mb-1">info@deepofficegroup.com</span><span class="badge bg-azure-lt me-1 mb-1">sample@email.com</span></td>
+                  <td>
+                    <span class="badge bg-azure-lt me-2 mb-1">code.syvtec@gmail.com</span>
+                    <span class="badge bg-azure-lt me-2 mb-1">info@deepofficegroup.com</span>
+                    <span class="badge bg-azure-lt me-1 mb-1">sample@email.com</span>
+                  </td>
                   <td>Jul 18, 2024 <span class="text-muted">10:46AM</span></td>
                   <td><span class="badge bg-green-lt">Delivered</span></td>
                 </tr>
@@ -318,7 +392,7 @@
                   <td><span class="badge bg-azure-lt me-2 mb-1">code.syvtec@gmail.com</span><span class="badge bg-azure-lt me-2 mb-1">info@deepofficegroup.com</span></td>
                   <td>Aug 21, 2024 <span class="text-muted">02:04PM</td>
                   <td><span class="badge bg-green-lt">Success</span></td>
-                </tr>
+                </tr> --}}
               </table>
             </div>
           </div>

@@ -9,6 +9,7 @@ use App\Http\Requests\Core\ExportRequest;
 use App\Http\Requests\Invoices\InvoiceStoreRequest;
 use App\Http\Requests\Invoices\InvoiceUpdateRequest;
 use App\Jobs\ProcessExport;
+use App\Jobs\SendToClient;
 use App\Mail\InvoiceEmail;
 use App\Models\Activity;
 use App\Models\Customer;
@@ -16,6 +17,7 @@ use App\Models\DefaultSignatory;
 use App\Models\Inflows\ContractTerm;
 use App\Models\Inflows\Discount;
 use App\Models\Inflows\Downpayment;
+use App\Models\Inflows\EmailHistory;
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\InvoiceItem;
 use App\Models\Inflows\ItemBreakdown;
@@ -30,11 +32,14 @@ use App\Policies\SalesInvoicePolicy;
 use App\Policies\ServiceInvoicePolicy;
 use App\Rules\MultipleEmailArrayRule;
 use Carbon\Carbon;
+use Illuminate\Bus\Batch;
+use Illuminate\Support\Facades\Bus;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
+use Throwable;
 
 class BaseInvoiceController extends Controller
 {
@@ -968,44 +973,83 @@ class BaseInvoiceController extends Controller
             'cc_email' => ['nullable','array',new MultipleEmailArrayRule('CC')],
             'bcc_email' => ['nullable','array',new MultipleEmailArrayRule('BCC')],
         ],$messages);
-        DB::beginTransaction();
-        try{
+        // DB::beginTransaction();
+        // try{
             $invoice = $this->moduleClass::with('invoiceItems.itemBreakdowns')
-            ->whereCode(decrypt($cipher))
-            ->first();
-        $organization = $this->getOrganization();
-
-        Mail::to($request->recipient_email)
-            ->cc($request->cc_email)
-            ->bcc($request->bcc_email)
-            ->queue((new InvoiceEmail(
-                $invoice,
-                $organization,
-                $request->template_option,
-                $request->subject
-            ))
+                ->whereCode(decrypt($cipher))
+                ->first();
+            $organization = $this->getOrganization();
+            $email_history = $this->storeEmailHistory($invoice, $organization, $request, 'sending');
+            $batch = Bus::batch([
+                new SendToClient(
+                    $invoice, 
+                    $organization, 
+                    $request->template_option, 
+                    $request->subject, 
+                    $request->recipient_email, 
+                    $request->cc_email, 
+                    $request->bcc_email
+                )
+            ])
+            ->then(function (Batch $batch) use ($email_history) {
+                $history = $email_history;
+                $history->status = 'success';
+                $history->save();
+            })
+            ->catch(function (Batch $batch, Throwable $e) use ($email_history) {
+                $history = $email_history;
+                $history->status = 'failed';
+                $history->save();
+            })
             ->onConnection('redis')
-            ->onQueue('emails'));
+            ->onQueue('emails')
+            ->dispatch();
 
-            $status = new StatusFlag([
-                'name' => 'Sent to client',
-                'remarks' => "$this->ucModuleSingle sent to client for review",
-            ]);
-            $invoice->statusFlags()->save($status);
-            tracelog($invoice, 'sent to client for review');
-            DB::commit();
+
+            // $status = new StatusFlag([
+            //     'name' => 'Sent to client',
+            //     'remarks' => "$this->ucModuleSingle sent to client for review",
+            // ]);
+            // $invoice->statusFlags()->save($status);
+            // tracelog($invoice, 'sent to client for review');
+            // DB::commit();
 
             return redirect()
                 ->route($this->getReturnPath('show'), $cipher)
                 ->withSuccess('Successfully Sent to Client.');
-        } catch (\Exception $e) {
-            DB::rollBack();
+        // } catch (\Exception $e) {
+        //     DB::rollBack();
 
-            return redirect()
-                ->route($this->getReturnPath('show'), $cipher)
-                ->withDanger('Something went wrong. Please try again. '.$e->getMessage());
-        }
+        //     return redirect()
+        //         ->route($this->getReturnPath('show'), $cipher)
+        //         ->withDanger('Something went wrong. Please try again. '.$e->getMessage());
+        // }
         
+    }
+
+    /**
+     * Summary of storeEmailHistory
+     * @param \App\Models\Inflows\Invoice $invoice
+     * @param \App\Models\Organization $organization
+     * @param mixed $request
+     * @param string $status
+     * @return object
+     */
+    private function storeEmailHistory($invoice, $organization, $request, $status = 'sending')
+    {
+        $email_history = EmailHistory::create([
+            'invoice_id' => $invoice->id,
+            'organization_id' => $organization->id,
+            'template' => $request->template_option,
+            'subject' => $request->subject,
+            'receiver' => $request->recipient_email,
+            'cc_receiver' => $request->cc_email,
+            'bcc_receiver' => $request->bcc_email,
+            'date' => Carbon::now()->format('Y-m-d H:i:s'),
+            'status' => $status,
+        ]); 
+
+        return $email_history;
     }
 
     public function document(Request $request, $cipher)
