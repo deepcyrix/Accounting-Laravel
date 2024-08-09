@@ -14,8 +14,8 @@ use romanzipp\QueueMonitor\Traits\IsMonitored;
 
 class SendToClient implements ShouldQueue
 {
-    use Queueable;
     use Batchable;
+    use Queueable;
     use Dispatchable;
     use InteractsWithQueue;
     use IsMonitored;
