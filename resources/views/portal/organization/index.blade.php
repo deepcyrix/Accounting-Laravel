@@ -186,20 +186,20 @@
                     ])
                 </div>
               </div>
-              {{-- <h3 class="card-title text-primary mt-3 mb-0">Invoice Email Settings</h3>
+              <h3 class="card-title text-primary mt-3 mb-0">Invoice Email Settings</h3>
               <div class="col-12 col-md-6 px-3">
                 <div class="form-group mb-3">
                   <div class="form-label">Sender Email: </div>
                   <small class="form-hint">Enter the email address that will appear as the sender of the invoice. This is the address your customers will see when they receive the invoice.</small>
                   <input type="text" class="form-control" placeholder="Sender Email"
-                    value="" name="email"
+                    value="{{ $organization->invoiceEmailSetting?->sender_email }}" name="sender_email"
                     @cannot('update organizations') disabled @endcannot>
                 </div>
                 <div class="form-group mb-3">
                   <div class="form-label">Sender Name:</div>
                   <small class="form-hint mt-1">Enter the name that will appear as the sender of the invoice email. This could be your organization’s name or a specific person’s name, ensuring your customers recognize who the invoice is from.</small>
-                  <input type="text" class="form-control" placeholder="Sender Name" name="organization_name"
-                  value=""
+                  <input type="text" class="form-control" placeholder="Sender Name" name="sender_name"
+                  value="{{ $organization->invoiceEmailSetting?->sender_name }}"
                   @cannot('update organizations') disabled @endcannot>
                   @include('_partials.validation', [
                     'invalid' => 'Enter Billing Name'
@@ -210,9 +210,9 @@
                 <div class="form-group mb-3">
                   <div class="form-label">Payment Details/Instructions: </div>
                   <small class="form-hint mb-2">Enter any additional payment details or instructions you want to show in the email content. This can include bank account information, payment terms, or any other specific instructions for your customers.</small>
-                  <textarea class="editor form-control border-0 " name="public_notes" id="payment-email-editor" placeholder="Payment Details/Instructions to show on the email content"></textarea>
+                  <textarea class="editor form-control border-0 " name="instruction" id="payment-email-editor" placeholder="Payment Details/Instructions to show on the email content">{!! $organization->invoiceEmailSetting?->instruction !!}</textarea>
                 </div>
-              </div> --}}
+              </div>
               <div class="col-12 justify-content-end px-3 pt-3">
                 @can('update organizations')
                 <div class="bg-transparent mt-auto">

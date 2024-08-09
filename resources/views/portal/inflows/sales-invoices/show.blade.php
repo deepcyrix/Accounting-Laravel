@@ -292,11 +292,12 @@
           @include('_particles.print-doc')
         @endcan
 
-        {{-- !! This is the payment instruction view output !! --}}
-        {{-- @include('_partials.components.payment-instruct') --}}
-
         {{-- !! This is the email-invoice feature component !! --}}
-        {{-- @include('_partials.components.email-invoice') --}}
+        @include('_partials.components.email-invoice', 
+          [
+            'invoice' => $invoice,
+            'organization' => $organization
+          ])
 
         @include('_partials.displays.collection-log', ['histories' => $invoice->histories])
 
