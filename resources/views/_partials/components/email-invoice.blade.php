@@ -50,6 +50,10 @@
       $type = 'sales-invoices';
   }
 @endphp
+@php
+  $latestEmailHistory = $invoice->emailHistories()->latest('date')->first();
+@endphp
+@if ($latestEmailHistory)
 {{-- ============= Email Invoice Card Component Start ============= --}}
 	<div class="card border-0 mb-3">
 	  <div class="card-body row m-1">
@@ -57,9 +61,7 @@
 	      <div class="mt-1">
 	        <div class="form-label">Email Invoice</div>
 	      </div> 
-        @php
-          $latestEmailHistory = $invoice->emailHistories()->latest('date')->first();
-        @endphp
+        
 
         {{-- ~~~~~~~~ Last sent email ~~~~~~~~ --}}
         @if ($latestEmailHistory->status == 'success')
@@ -131,6 +133,7 @@
 	  </div>
 	</div>
 {{-- ============= Email Invoice Card Component End ============= --}}
+@endif
 
 @section('modals')
 {{-- Send Email Modal Start --}}
@@ -298,7 +301,19 @@
                 </thead>
                 @forelse ($invoice->emailHistories as $history)
                   <tr>
-                    <td class="text-muted">{{ $history->template }}</td>
+                    @switch($history->template)
+                      @case('initial')
+                        <td class="text-muted">Initial Email</td>
+                        @break
+                      @case('payment')
+                        <td class="text-muted">Payment Reminder</td>
+                        @break
+                      @case('taxcert')
+                        <td class="text-muted">Tax-Cert Reminder</td>
+                        @break
+                      @default
+                        <td class="text-muted">No Template</td>
+                    @endswitch
                     <td>{{ $history->subject }}</td>
                     {{-- Sent To --}}
                     <td>
@@ -361,38 +376,6 @@
                   <td> NO RECORD</td>
                 </tr>
                 @endforelse
-                {{-- <tr>
-                  <td class="text-muted">Initial Email</td>
-                  <td>New Invoice: SLI240322000001 from SolarNRG Philippines Inc.</td>
-                  <td>
-                    <span class="badge bg-azure-lt me-2 mb-1">code.syvtec@gmail.com</span>
-                    <span class="badge bg-azure-lt me-2 mb-1">info@deepofficegroup.com</span>
-                    <span class="badge bg-azure-lt me-1 mb-1">sample@email.com</span>
-                  </td>
-                  <td>Jul 18, 2024 <span class="text-muted">10:46AM</span></td>
-                  <td><span class="badge bg-green-lt">Delivered</span></td>
-                </tr>
-                <tr>
-                  <td class="text-muted">Payment Reminder</td>
-                  <td>Payment Reminder: Invoice SLI240322000001 from SolarNRG Philippines Inc.</td>
-                  <td><span class="badge bg-azure-lt me-2 mb-1">code.syvtec@gmail.com</span><span class="badge bg-azure-lt me-2 mb-1">info@deepofficegroup.com</span></td>
-                  <td>Aug 08, 2024 <span class="text-muted">01:15PM</td>
-                  <td><span class="badge bg-green-lt">Success</span></td>
-                </tr>
-                <tr>
-                  <td class="text-muted">Tax-Cert Reminder</td>
-                  <td>Tax Certificate for Invoice SLI240322000001 from SolarNRG Philippines Inc.</td>
-                  <td><span class="badge bg-azure-lt me-2 mb-1">code.syvtec@gmail.com</span><span class="badge bg-azure-lt me-2 mb-1">info@deepofficegroup.com</span></td>
-                  <td>Aug 21, 2024 <span class="text-muted">02:00PM</td>
-                  <td><span class="badge bg-red-lt">Failed</span></td>
-                </tr>
-                <tr>
-                  <td class="text-muted">Tax-Cert Reminder</td>
-                  <td>Tax Certificate for Invoice SLI240322000001 from SolarNRG Philippines Inc.</td>
-                  <td><span class="badge bg-azure-lt me-2 mb-1">code.syvtec@gmail.com</span><span class="badge bg-azure-lt me-2 mb-1">info@deepofficegroup.com</span></td>
-                  <td>Aug 21, 2024 <span class="text-muted">02:04PM</td>
-                  <td><span class="badge bg-green-lt">Success</span></td>
-                </tr> --}}
               </table>
             </div>
           </div>

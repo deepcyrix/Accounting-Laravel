@@ -973,8 +973,8 @@ class BaseInvoiceController extends Controller
             'cc_email' => ['nullable','array',new MultipleEmailArrayRule('CC')],
             'bcc_email' => ['nullable','array',new MultipleEmailArrayRule('BCC')],
         ],$messages);
-        // DB::beginTransaction();
-        // try{
+        DB::beginTransaction();
+        try{
             $invoice = $this->moduleClass::with('invoiceItems.itemBreakdowns')
                 ->whereCode(decrypt($cipher))
                 ->first();
@@ -1006,24 +1006,24 @@ class BaseInvoiceController extends Controller
             ->dispatch();
 
 
-            // $status = new StatusFlag([
-            //     'name' => 'Sent to client',
-            //     'remarks' => "$this->ucModuleSingle sent to client for review",
-            // ]);
-            // $invoice->statusFlags()->save($status);
-            // tracelog($invoice, 'sent to client for review');
-            // DB::commit();
+            $status = new StatusFlag([
+                'name' => 'Sent to client',
+                'remarks' => "$this->ucModuleSingle sent to client for review",
+            ]);
+            $invoice->statusFlags()->save($status);
+            tracelog($invoice, 'sent to client for review');
+            DB::commit();
 
             return redirect()
                 ->route($this->getReturnPath('show'), $cipher)
                 ->withSuccess('Successfully Sent to Client.');
-        // } catch (\Exception $e) {
-        //     DB::rollBack();
+        } catch (\Exception $e) {
+            DB::rollBack();
 
-        //     return redirect()
-        //         ->route($this->getReturnPath('show'), $cipher)
-        //         ->withDanger('Something went wrong. Please try again. '.$e->getMessage());
-        // }
+            return redirect()
+                ->route($this->getReturnPath('show'), $cipher)
+                ->withDanger('Something went wrong. Please try again. '.$e->getMessage());
+        }
         
     }
 
