@@ -78,7 +78,7 @@
             <td class="ar-total">
               <div class="ar-total-amt">{{ monefy($amount, getCurrencySymbol()) }}</div>
               <div class="text-primary fs-6">
-                {{ $unpaid_amount > 0 ? number_format(($amount / $unpaid_amount) * 100, 2) : 0; }}%
+                {{ $unpaid_amount > 0 ? number_format(($amount / $unpaid_amount) * 100, 2) : 0 }}%
               </div>
             </td>
           @endforeach
