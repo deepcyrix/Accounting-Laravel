@@ -1006,12 +1006,15 @@ class BaseInvoiceController extends Controller
             ->dispatch();
 
 
-            $status = new StatusFlag([
-                'name' => 'Sent to client',
-                'remarks' => "$this->ucModuleSingle sent to client for review",
-            ]);
-            $invoice->statusFlags()->save($status);
-            tracelog($invoice, 'sent to client for review');
+            if ($invoice->currentStatus()->name == 'Draft'){
+                $status = new StatusFlag([
+                    'name' => 'Sent to client',
+                    'remarks' => "$this->ucModuleSingle sent to client for review",
+                ]);
+                $invoice->statusFlags()->save($status);
+                tracelog($invoice, 'sent to client for review');
+            }
+            
             DB::commit();
 
             return redirect()
