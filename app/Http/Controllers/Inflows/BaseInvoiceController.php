@@ -1108,4 +1108,69 @@ class BaseInvoiceController extends Controller
             return abort(404);
         }
     }
+
+    public function invoiceEmailUpload(Request $request, $cipher)
+    {
+        $messages = [
+            'subject.required' => 'Subject field is required.',
+            'subject.string' => 'Subject field invalid format has been input.',
+            'subject.max' => 'Subject field has reached maximum characters.',
+            // 'template_option.required' => 'Please select one of the template option.',
+            // 'template_option.in' => 'Invalid type of template has been selected.',
+            'recipient_email.required' => 'At least 1 recipient is required.',
+            'recipient_email.min' => 'At least 1 recipient is required.',
+            'recipient_email.array'=> 'Invalid format of recipient.',
+        ];
+        $request->validate([
+            'subject' => ['required','string','max:255'],
+            // 'template_option' => ['required','in:initial,payment,taxcert'],
+            'recipient_email' => ['required','array','min:1',new MultipleEmailArrayRule('To')],
+            'cc_email' => ['nullable','array',new MultipleEmailArrayRule('CC')],
+            'bcc_email' => ['nullable','array',new MultipleEmailArrayRule('BCC')],
+        ],$messages);
+        $request->merge(['template_option' => 'upload']);
+        DB::beginTransaction();
+        try{
+            $invoice = $this->moduleClass::with('invoiceItems.itemBreakdowns')
+                ->whereCode(decrypt($cipher))
+                ->first();
+            $organization = $this->getOrganization();
+            $email_history = $this->storeEmailHistory($invoice, $organization, $request, 'success');
+
+            if ($invoice) {
+                $uuid = Str::uuid();
+                $obfusedEntryCode = obfuscate($invoice->code);
+                if (request()->hasFile('entity_upload_file')) {
+                    $ftype = 'ff';
+                    $file = request()->file('entity_upload_file');
+                    $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
+                    $filename = obfuscate($invoice->organization->code)."/$this->kbModulePlural/$obfusedEntryCode/$ftype/".$basicName;
+                    $path = $filename;
+                    storeSftpFile($path, $file);
+    
+                    $media = new MediaFile([
+                        'name' => $basicName,
+                        'uuid' => $uuid,
+                        'attachment' => $path,
+                        'type' => $ftype,
+                        'creator_id' => auser()->id,
+                    ]);
+                    $email_history->attachments()->save($media);
+                }
+            }
+
+            DB::commit();
+
+            return redirect()
+                ->route($this->getReturnPath('show'), $cipher)
+                ->withSuccess('Successfully Sent to Client.');
+        } catch (\Exception $e) {
+            DB::rollBack();
+
+            return redirect()
+                ->route($this->getReturnPath('show'), $cipher)
+                ->withDanger('Something went wrong. Please try again. '.$e->getMessage());
+        }
+        
+    }
 }

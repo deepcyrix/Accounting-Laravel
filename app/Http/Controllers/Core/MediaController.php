@@ -33,6 +33,29 @@ class MediaController extends Controller
         return view('core.uploader', compact('breadcrumbs', 'modelClass', 'folder'));
     }
 
+    public function emailRecord($folder, $model, $cipher)
+    {
+        $decipher = decrypt($cipher);
+        $modelClass = 'App\\Models\\'.$folder.'\\'.ucfirst($model);
+
+        if (! class_exists($modelClass)) {
+            abort(404);
+        }
+
+        $modelClass = $modelClass::where('code', $decipher)->first();
+        $breadcrumbs = [
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Documents'],
+            ['link' => route(userside().'.'.underscoreToDash(method_exists($modelClass, 'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()).'.index'), 'name' => snakeToWords(singularize(method_exists($modelClass, 'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()))],
+            ['link' => route(userside().'.'.underscoreToDash(method_exists($modelClass, 'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()).'.show', encrypt($modelClass->code)), 'name' => snakeToWords(singularize(method_exists($modelClass, 'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()))
+            .' Entry for '.snakeToWords(singularize(method_exists($modelClass, 'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()))
+            .' #'.$modelClass->code, ],
+            ['name' => 'Media Upload'],
+        ];
+
+        return view('core.uploader', compact('breadcrumbs', 'modelClass', 'folder'));
+    }
+
     public function multipleStore(Request $request, $folder, $model, $cipher)
     {
         $organization = auser()->organization;
