@@ -101,7 +101,6 @@ Route::group([
              * Email Trigger
              */
             Route::post('/invoice-sent-to-client/{cipher}', 'invoiceEmail')->name('invoice-email');
-            Route::post('/invoice-upload-email/{cipher}', 'invoiceEmailUpload')->name('invoice-email-upload');
             Route::get('/document/{id}', 'document')
                 ->withoutMiddleware(['web', 'type:clientend', 'auth', 'verified'])
                 ->name('document');

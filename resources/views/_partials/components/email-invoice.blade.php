@@ -142,11 +142,27 @@
         <div class="mt-1">
           <div class="form-label">Email Invoice</div>
         </div> 
-        <button id="btn-print" class="btn btn-primary mt-1 mb-1" data-bs-toggle="modal" data-bs-target="#modal-emailupload"><i class="ti ti-mail icon"></i> <span>Upload Email Invoice</span></button>
-          {{-- <a href="{{ route(userside() .'.media-files.email-record', [
+        {{-- <button id="btn-print" class="btn btn-primary mt-1 mb-1" data-bs-toggle="modal" data-bs-target="#modal-emailupload"><i class="ti ti-mail icon"></i> <span>Upload Email Invoice</span></button> --}}
+          <a href="{{ route(userside() .'.media-files.email-record', [
             'folder'=> "Inflows", 'model'=> class_basename($invoice),'id' => encrypt($invoice->code)
           ]) }}"
-          class="btn btn-outline-primary">Upload</a> --}}
+          class="btn btn-outline-primary">Upload</a>
+
+          <div class="text-center">
+            <span class="text-center">
+              <div class="form-label mt-1 mb-0">Supporting Files</div>
+              @foreach($invoice->attachments as $file)
+                @if($file->type == 'ef')
+                  <a href="{{ route(userside(). '.media-files.retrieve', $file->uuid) }}"
+                  target="_blank"><i class="ti ti-file-symlink me-1"></i>{{$file->name}}</a>
+                  <a class="me-1 rename-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#multiple-rename" data-url="{{ route('portal.media-files.rename', $file->uuid) }}" data-filename="{{ $file->name }}"><i class="ti ti-edit text-danger" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Rename Filename"></i>
+                  </a>
+                  <a class="me-1 delete-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.media-files.destroy', encrypt($file->id)) }}"><i class="ti ti-x text-danger" data-bs-toggle="tooltip" data-bs-placement="right" title="" data-bs-original-title="Delete"></i>
+                  </a>
+                @endif
+              @endforeach
+            </span>
+          </div>
       </div>
     </div>
   </div>
@@ -278,77 +294,6 @@
   </div>
 {{-- Send Email Modal End --}}
 
-{{-- Upload Email Modal Start --}}
-<div class="modal modal-blur fade scroll-out" id="modal-emailupload" tabindex="-1" role="dialog" aria-labelledby="uploademailpopup" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
-  <div class="modal-dialog modal-lg modal-dialog-scrollable modal-dialog-centered" role="document">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title">Send to Client</h5>
-        <button type="button" class="btn-close" data-bs-toggle="modal" data-bs-target="#modal-confirm" aria-label="Close"></button>
-      </div>
-      <div class="modal-body">
-        <div class="scroll-track-visible">
-{{-- ================================== FORM START ================================== --}}
-    <form action="{{ route("portal.{$type}.invoice-email-upload", $cipher) }}" method="POST">
-      @csrf
-          <div id="to-field" class="form-group mb-3 row">
-            <label class="form-label col-1 col-form-label required">To:</label>
-            <div class="send-to col ps-3 pe-1">
-              <select class="to-email tblr-input-round @error('recipient_email')
-                'is-invalid is-invalid-sel2'
-              @enderror" 
-              name="recipient_email[]" multiple="multiple" required>
-              </select>
-              <small id="key-email" class="form-hint"></small>
-              @error('recipient_email')
-                <div class="invalid-feedback">Please enter a valid email address. Ensure it includes an @ and a domain name like <b><i>"sample@email.com"</i></b>. Avoid spaces and special characters. </div>
-              @enderror
-            </div>
-          </div>
-          <div class="form-group mb-3 row">
-            <label class="form-label col-1 col-form-label">Cc:</label>
-            <div class="send-to col ps-3 pe-1">
-              <select class="to-email tblr-input-round" name="cc_email[]" multiple="multiple">
-              </select>
-              <small id="key-email" class="form-hint"></small>
-            </div>
-          </div>
-          <div class="form-group mb-3 row">
-            <label class="form-label col-1 col-form-label">Bcc:</label>
-            <div class="send-to col ps-3 pe-1">
-              <select class="to-email tblr-input-round" name="bcc_email[]" multiple="multiple">
-              </select>
-              <small id="key-email" class="form-hint"></small>
-            </div>
-          </div>
-          <div class="form-group mb-4 row">
-            <label class="form-label col-1 col-form-label required">Subject:</label>
-            <div class="col ps-3">
-              <input id="email-subject" type="text" name="subject" class="form-control" aria-describedby="recipient" placeholder="Email Subject" required>
-            </div>
-          </div>
-          <div>
-            <div class="d-flex justify-content-between mb-1">
-              <h3 id="preview-label" class="form-label mb-0">Email File Upload:</h3>
-              <label class="ms-auto form-check form-switch mb-0">
-                <input id="btn-toggle-preview" class="form-check-input" type="checkbox" checked>
-                {{-- <span class="form-label">Show/Hide Email Preview</span> --}}
-              </label>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="modal-footer border-top">
-        <button id="btn-close-send" type="button" class="btn mt-3" data-bs-toggle="modal" data-bs-target="#modal-confirm">Cancel</button>
-        <button type="submit" class="btn btn-primary px-4 mt-3"><i class="ti ti-send icon"></i> Send to Client</button>
-      </div>
-    </form>
-{{-- ================================== FORM END ================================== --}}
-    </div>
-  </div>
-</div>
-
-{{-- Upload Email Modal End --}}
 
 {{-- Send Email Confirmation Modal Start --}}
   <div class="modal modal-blur fade" id="modal-confirm" tabindex="-1" role="dialog" aria-hidden="true">
