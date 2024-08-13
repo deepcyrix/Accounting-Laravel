@@ -150,7 +150,7 @@
 
           <div class="text-center">
             <span class="text-center">
-              <div class="form-label mt-1 mb-0">Supporting Files</div>
+              <div class="form-label mt-1 mb-0">Email Screenshots</div>
               @foreach($invoice->attachments as $file)
                 @if($file->type == 'ef')
                   <a href="{{ route(userside(). '.media-files.retrieve', $file->uuid) }}"
