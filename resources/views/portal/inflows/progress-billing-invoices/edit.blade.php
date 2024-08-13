@@ -664,6 +664,13 @@
       }
       return rtn;
     });
+  self.NVSTotal = ko.computed(function(){
+    var rtn = 0;
+      if(self.vat_type() == 'NVS'){
+        rtn = self.unit_cost();
+      }
+    return rtn;
+  });
   };
   var taxcodes = @json($taxcodes);
 
@@ -821,6 +828,11 @@
     return vat.toFixed(2);
   });
 
+  self.NVS = ko.pureComputed(function() {
+    var vat = 0;
+    $.each(self.lines(), function() { vat += parseFloat(this.NVSTotal())});
+    return vat.toFixed(2);
+  });
     //subtotal sales
     self.subtotalSales = ko.pureComputed(function() {
       var rtn = parseFloat(self.vaTable()) + parseFloat(self.zeroRated())
@@ -838,7 +850,7 @@
       }
     }
     self.lessEwt = ko.pureComputed(function (){
-      var rtn = self.subtotalSales();
+      var rtn = parseFloat(self.subtotalSales()) + parseFloat(self.NVS());
       num = self.atcPercent();
       var atc = $('.atcselect option:selected').data('rate');
       // const numx = parseInt(atc.split(": ")[1]);
@@ -987,14 +999,4 @@
 
 ko.applyBindings(new ItemTotal());
 </script>
-// <script>
-//   @if($invoice->discount > 0)
-//     changeDiscountType('{{ $invoice->firstDiscount?->type == 'percent'? '%' : ucfirst($invoice->firstDiscount?->type) }}');
-//   @endif
-//   function changeDiscountType(type) {
-//       document.querySelector('#btn-discount').innerText = type;
-//       dsctype = type == '%'? 'percent':'amount';
-//       $('#discount-type').val(dsctype).trigger('change');
-//   }
-// </script>
 @endsection
