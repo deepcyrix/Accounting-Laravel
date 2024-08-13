@@ -758,7 +758,7 @@ var ItemTotal = function(items) {
   self.vaTable = ko.pureComputed(function() {
     var vat = 0;
     if(self.discountType() === 'amount'){
-      $.each(self.lines(), function() { vat += this.vatableTotalNot()});
+      $.each(self.lines(), function() { vat += parseFloat(this.vatableTotalNot())});
       vat = parseFloat(vat);
       discount = parseFloat(self.invDiscount());
       if(discount <= self.grandSubtotal()){
@@ -768,7 +768,7 @@ var ItemTotal = function(items) {
       vat = vat * (100/112);
     }
     else{
-      $.each(self.lines(), function() { vat += this.vatableTotal()});
+      $.each(self.lines(), function() { vat += parseFloat(this.vatableTotal())});
       vat = parseFloat(vat);
     }
     return vat.toFixed(2);
@@ -776,13 +776,13 @@ var ItemTotal = function(items) {
   //Get VAT sales no discount & VAT breakdown
   self.vaTableNot = ko.pureComputed(function() {
     var vat = 0;
-    $.each(self.lines(), function() { vat += this.vatableTotalNot()});
+    $.each(self.lines(), function() { vat += parseFloat(this.vatableTotalNot())});
     vat = parseFloat(vat);
     return vat.toFixed(2);
   });
   self.zeroRated = ko.pureComputed(function() {
     var vat = 0;
-    $.each(self.lines(), function() { vat += this.zeroRated()});
+    $.each(self.lines(), function() { vat += parseFloat(this.zeroRated())});
     //Second Prio if vat sales totals is less than discount amount
     if(self.discountType() === 'amount' && parseFloat(self.vaTableNot()) < parseFloat(self.invDiscount())){
       vamt = parseFloat(self.invDiscount()) - parseFloat(self.vaTableNot());
@@ -793,13 +793,13 @@ var ItemTotal = function(items) {
   });
   self.zeroRatedNot = ko.pureComputed(function() {
     var vat = 0;
-    $.each(self.lines(), function() { vat += this.zeroRatedNot()});
+    $.each(self.lines(), function() { vat += parseFloat(this.zeroRatedNot())});
     vat = parseFloat(vat);
     return vat.toFixed(2);
   });
   self.vatExempt = ko.pureComputed(function() {
     var vat = 0;
-    $.each(self.lines(), function() { vat += this.vatExempt()});
+    $.each(self.lines(), function() { vat += parseFloat(this.vatExempt())});
     //Last Prio if vat sales & zero rated totals is less than discount amount
     if(self.discountType() === 'amount'){
       discount = parseFloat(self.invDiscount());
