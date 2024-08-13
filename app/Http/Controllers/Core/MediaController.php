@@ -33,6 +33,82 @@ class MediaController extends Controller
         return view('core.uploader', compact('breadcrumbs', 'modelClass', 'folder'));
     }
 
+    public function emailRecord($folder, $model, $cipher)
+    {
+        $decipher = decrypt($cipher);
+        $modelClass = 'App\\Models\\'.$folder.'\\'.ucfirst($model);
+
+        if (! class_exists($modelClass)) {
+            abort(404);
+        }
+
+        $modelClass = $modelClass::where('code', $decipher)->first();
+        $breadcrumbs = [
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Documents'],
+            ['link' => route(userside().'.'.underscoreToDash(method_exists($modelClass, 'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()).'.index'), 'name' => snakeToWords(singularize(method_exists($modelClass, 'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()))],
+            ['link' => route(userside().'.'.underscoreToDash(method_exists($modelClass, 'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()).'.show', encrypt($modelClass->code)), 'name' => snakeToWords(singularize(method_exists($modelClass, 'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()))
+            .' Entry for '.snakeToWords(singularize(method_exists($modelClass, 'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()))
+            .' #'.$modelClass->code, ],
+            ['name' => 'Email Upload'],
+        ];
+
+        return view('core.email-uploader', compact('breadcrumbs', 'modelClass', 'folder'));
+    }
+
+    public function multipleEmailStore(Request $request, $folder, $model, $cipher)
+    {
+        $organization = auser()->organization;
+        $request->validate([
+            'attachment' => 'required|mimes:jpg,jpeg,png,pdf,doc,docx,txt',
+        ]);
+        $decipher = decrypt($cipher);
+        $modelClass = 'App\\Models\\'.$folder.'\\'.ucfirst($model);
+
+        if (! class_exists($modelClass)) {
+            abort(404);
+        }
+
+        $modelClass = $modelClass::where('code', $decipher)->first();
+
+        if ($request->hasFile('attachment')) {
+            $uuid = Str::uuid();
+            $file = $request->file('attachment');
+            $extension = $file->getClientOriginalExtension();
+            if (in_array($extension, ['jpg', 'jpeg', 'png'])) {
+                try {
+                    $imageSize = getimagesize($file->path());
+                } catch (\Exception $e) {
+                    Storage::delete($file->path());
+
+                    return response()->json(['error' => 'Invalid image file.'], 400);
+                }
+            }
+
+            $basicName = filePrefix($request->name).$file->getClientOriginalExtension();
+            $directoryPath = obfuscate($organization->code).'/'.pascalToKebab($model).'/'.obfuscate($modelClass->code);
+            $path = $directoryPath.'/'.$basicName;
+            storeSftpFile($path, $file);
+
+            $media = new MediaFile([
+                'name' => $request->name,
+                'uuid' => $uuid,
+                'attachment' => $path,
+                'remarks' => $request->remarks ?? '',
+                'type' => 'ef',
+                'creator_id' => auser()->id,
+            ]);
+
+            $modelClass->attachments()->save($media);
+
+            tracelog($modelClass, 'uploaded with supporting files');
+
+            return response()->json(['status' => 'success']);
+        } else {
+            return response()->json(['status' => 'error']);
+        }
+    }
+
     public function multipleStore(Request $request, $folder, $model, $cipher)
     {
         $organization = auser()->organization;

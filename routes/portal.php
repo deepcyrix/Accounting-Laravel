@@ -109,6 +109,7 @@ Route::group([
         ->name('media-files.')
         ->group(function () {
             Route::get('{folder}/{model}/{id}', 'index')->name('index');
+            Route::get('{folder}/{model}/{id}/email', 'emailRecord')->name('email-record');
             Route::post('multiple/store/{folder}/{model}/{id}', 'multipleStore')->name('multipleStore');
             Route::get('{uuid}/attachment', 'retrieve')->name('retrieve');
             Route::get('{uuid}/attachment-img', 'retrieveImg')->name('retrieveImg');

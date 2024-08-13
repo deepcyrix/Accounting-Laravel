@@ -1108,4 +1108,5 @@ class BaseInvoiceController extends Controller
             return abort(404);
         }
     }
+
 }

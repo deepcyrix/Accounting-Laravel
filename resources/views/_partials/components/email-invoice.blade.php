@@ -133,6 +133,41 @@
 	  </div>
 	</div>
 {{-- ============= Email Invoice Card Component End ============= --}}
+@else
+{{-- ============= Upload Invoice Card Component Start ============= --}}
+@if ($invoice->currentStatus()->name !== 'Draft')
+  <div class="card border-0 mb-3">
+    <div class="card-body row m-1">
+      <div class="d-grid gap-2">
+        <div class="mt-1">
+          <div class="form-label">Email Invoice</div>
+        </div> 
+        {{-- <button id="btn-print" class="btn btn-primary mt-1 mb-1" data-bs-toggle="modal" data-bs-target="#modal-emailupload"><i class="ti ti-mail icon"></i> <span>Upload Email Invoice</span></button> --}}
+          <a href="{{ route(userside() .'.media-files.email-record', [
+            'folder'=> "Inflows", 'model'=> class_basename($invoice),'id' => encrypt($invoice->code)
+          ]) }}"
+          class="btn btn-outline-primary">Upload</a>
+
+          <div class="text-center">
+            <span class="text-center">
+              <div class="form-label mt-1 mb-0">Email Screenshots</div>
+              @foreach($invoice->attachments as $file)
+                @if($file->type == 'ef')
+                  <a href="{{ route(userside(). '.media-files.retrieve', $file->uuid) }}"
+                  target="_blank"><i class="ti ti-file-symlink me-1"></i>{{$file->name}}</a>
+                  <a class="me-1 rename-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#multiple-rename" data-url="{{ route('portal.media-files.rename', $file->uuid) }}" data-filename="{{ $file->name }}"><i class="ti ti-edit text-danger" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Rename Filename"></i>
+                  </a>
+                  <a class="me-1 delete-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.media-files.destroy', encrypt($file->id)) }}"><i class="ti ti-x text-danger" data-bs-toggle="tooltip" data-bs-placement="right" title="" data-bs-original-title="Delete"></i>
+                  </a>
+                @endif
+              @endforeach
+            </span>
+          </div>
+      </div>
+    </div>
+  </div>
+@endif
+{{-- ============= Upload Invoice Card Component End ============= --}}
 @endif
 
 @section('modals')
@@ -258,6 +293,7 @@
     </div>
   </div>
 {{-- Send Email Modal End --}}
+
 
 {{-- Send Email Confirmation Modal Start --}}
   <div class="modal modal-blur fade" id="modal-confirm" tabindex="-1" role="dialog" aria-hidden="true">
