@@ -95,7 +95,7 @@ class AgingReportController extends Controller
         $gross_amount = $invoiceRep->sum('total');
         // $unpaid_amount = $gross_amount - $invoiceRep->sum('ptd');
         $unpaid_amount = $gross_amount - $invoiceRep->flatMap(function ($invoice){
-            return $invoice->histories->pluck('amount');
+            return $invoice->histories->pluck('pivot.amount');
         })->sum();
         $unpaid_amount = $unpaid_amount > 0 ? max($unpaid_amount, 1) : 0;
 
@@ -223,7 +223,7 @@ class AgingReportController extends Controller
         $gross_amount = $invoiceRep->sum('total');
         // $unpaid_amount = $gross_amount - $invoiceRep->sum('ptd');
         $unpaid_amount = $gross_amount - $invoiceRep->flatMap(function ($invoice){
-            return $invoice->histories->pluck('amount');
+            return $invoice->histories->pluck('pivot.amount');
         })->sum();
         $unpaid_amount = $unpaid_amount > 0 ? max($unpaid_amount, 1) : 0;
         // Clone the $reportDate to ensure it is not modified for each calculation

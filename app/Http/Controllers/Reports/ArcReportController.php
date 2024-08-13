@@ -65,13 +65,14 @@ class ArcReportController extends Controller
         $projectPercent = [];
         $projectBilled = [];
         $projectAR = []; 
+        $projectTcr = [];
         foreach ($projectsx as $project) {
             $projectData = $this->getProjectCollectionData($project);
 
             // $projectAR[$project->id] = $projectData['total_collection_amount'];
 
             $totalCash = $project->invoices->flatMap(function ($invoice) {
-                return $invoice->histories->pluck('amount');
+                return $invoice->histories->pluck('pivot.amount');
             })->sum();
             // $totalCash = $projectData['total_actual_collected'];
             // $totalCash = $totalFull + $totalOnHand + $totalPartial;
