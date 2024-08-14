@@ -30,7 +30,7 @@
   </div>
   <div class="mb-1">
     <span class="me-1">Email:</span>
-    <span id="span-email" class="badge badge-outline text-pink text-capitalize fw-normal fs-6">No Email Address Found</span>
+    <span id="span-email" class="badge badge-outline text-pink fw-normal fs-6">No Email Address Found</span>
   </div>
   <div class="mb-1">
     <span class="me-1">Contact:</span>

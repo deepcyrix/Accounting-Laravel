@@ -200,6 +200,7 @@ legend {
       let lastName = $('#last_name').val();
       let companyName = $('#company_name').val();
       let type = $('#customer-type').val();
+      let customer_id = $('input[name="customer_edit_id"]').val();
 
       $.get(route('customer.duplicate-check', {
           first_name: firstName,
@@ -207,6 +208,7 @@ legend {
           last_name: lastName,
           company_name: companyName,
           type: type,
+          customer_id: customer_id,
         })).done(function (data) {
           if(data?.duplicate == false) {
             $('#create-customer-form').submit();
