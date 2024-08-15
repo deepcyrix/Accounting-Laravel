@@ -21,7 +21,7 @@ class Kernel extends ConsoleKernel
 
         $schedule->command('maxima:due-dates 7')->dailyAt('00:00'); // Schedule in 7 days due
         $schedule->command('maxima:due-dates 3')->dailyAt('00:00'); // Schedule in 2 days due
-        $schedule->command('maxima:due-dates 1')->dailyAt('00:00'); // Schedule in tommorow due
+        $schedule->command('maxima:due-dates 1')->dailyAt('00:00'); // Schedule in Tomorrow due
         $schedule->command('maxima:due-dates 0')->dailyAt('00:00'); // Schedule in today due
 
         $schedule->command('maxima:friendly-reminder 0')->monthly()->at('00:00');
