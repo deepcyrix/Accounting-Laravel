@@ -49,7 +49,7 @@
       <td>{{ $overdue90 ? numReport($amount) : '' }}</td>
       <td>
         <div>{{ monefy($amount, getCurrencySymbol()) }}</div>
-        <div> ({{ $amount > 0 ? number_format(($amount / $unpaid_amount) * 100, 2) : 0 }}%)</div>
+        <div> &nbsp;({{ $amount > 0 ? number_format(($amount / $unpaid_amount) * 100, 2) : 0 }}%)</div>
       </td>
     </tr>
     @empty
@@ -77,7 +77,7 @@
       <td>
         <div>{{ monefy($unpaid_amount, getCurrencySymbol()) }}</div>
         <div>
-           ({{ $percentage }}%)
+          &nbsp;({{ $percentage }}%)
         </div>
       </td>
       <td></td>
@@ -85,7 +85,7 @@
         <td>
           <div>{{ monefy($amount, getCurrencySymbol()) }}</div>
           <div>
-             ({{ $unpaid_amount > 0 ? number_format(($amount / $unpaid_amount) * 100, 2) : 0 }}%)
+            &nbsp;({{ $unpaid_amount > 0 ? number_format(($amount / $unpaid_amount) * 100, 2) : 0 }}%)
           </div>
         </td>
       @endforeach
@@ -94,7 +94,7 @@
           {{ monefy($unpaid_amount, getCurrencySymbol()) }}
         </div>
         <div>
-           ({{ $percentage }}%)
+          &nbsp;({{ $percentage }}%)
         </div>
       </td>
     </tr>

@@ -54,6 +54,7 @@ Route::group([
             Route::get('per-customer', 'perCustomer')->name('perCustomer');
             Route::get('statement', 'statement')->name('statement');
             Route::post('/export/detailed', 'exportDetailed')->name('export-detailed');
+            Route::post('/export/per-customer', 'exportPerCustomer')->name('export-per-customer');
         });
     Route::resource('/aging-reports', AgingReportController::class)->only(['index']);
 

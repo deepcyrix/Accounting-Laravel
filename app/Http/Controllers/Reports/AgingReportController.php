@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Reports;
 
 use App\Exports\Reports\Aging\Detailed;
+use App\Exports\Reports\Aging\PerCustomer;
 use App\Http\Controllers\Controller;
 use App\Jobs\ProcessExport;
 use App\Models\Customer;
@@ -395,5 +396,25 @@ class AgingReportController extends Controller
         ProcessExport::dispatch(new Detailed($organization->id, $category, $reportDate), $request->file_name, $user, 'local_public')
             ->onConnection('redis')
             ->onQueue('export');
+
+        return redirect()->route('portal.aging-reports.detailedReport')
+            ->withInfo('Your Export has begun and will processed in background.');
+    }
+
+    public function exportPerCustomer(Request $request)
+    {
+        $request->validate([
+            'file_name' => 'required|string|max:255', // Define the validation rule
+        ]);
+        $organization = auser()->organization;
+        $user = auser();
+        $reportDate = session()->get('reportDate');
+
+        ProcessExport::dispatch(new PerCustomer($organization->id, $reportDate), $request->file_name, $user, 'local_public')
+            ->onConnection('redis')
+            ->onQueue('export');
+
+        return redirect()->route('portal.aging-reports.perCustomer')
+            ->withInfo('Your Export has begun and will processed in background.');
     }
 }

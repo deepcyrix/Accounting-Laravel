@@ -43,9 +43,12 @@
     </div>
   </form>
   <div class="ps-2">
-    <button onclick="exportToExcel()" class="btn btn-outline-info" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Export table to excel">
+    {{-- <button onclick="exportToExcel()" class="btn btn-outline-info" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Export table to excel">
       <i class="ti ti-file-analytics icon"></i> Export
-    </button>
+    </button> --}}
+    <a data-bs-toggle="modal" data-bs-target="#entity-export" class="btn btn-outline-primary mx-1">
+      <i class="ti ti-database-export me-1"></i> Export
+    </a>
   </div>
 </div>
 @endsection
@@ -84,6 +87,10 @@
     @include('reports.aging-report.per-customer.table')
   </div>
 </div>
+@endsection
+
+@section('modals')
+  @include('_partials.modals.export', ['url' => route(userside(). '.aging-reports.export-per-customer')])
 @endsection
 
 @section('vendor-scripts')
