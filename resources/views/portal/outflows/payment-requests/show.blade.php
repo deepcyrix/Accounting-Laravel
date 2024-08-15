@@ -186,16 +186,18 @@
                                 </tr>
                               </thead>
                               <tbody>
-                                @forelse($pr->cashAdvance->liquidations as $lq)
-                                <tr>
-                                  <td>SD{{ $lq->code }}</td>
-                                  <td>{{ $lq->budget_item }}</td>
-                                  <td>{{ $lq->purpose }}</td>
-                                  <td class="text-end">{{ monefy($lq->budget_amt, getDocSymbol($lq)) }}</td>
-                                </tr>
-                                @empty
-                                <tr><td colspan="4" class="text-center">No expense breakdown</td></tr>
-                                @endforelse
+                                @isset($pr->cashAdvance)
+                                  @forelse($pr->cashAdvance->liquidations as $lq)
+                                  <tr>
+                                    <td>SD{{ $lq->code }}</td>
+                                    <td>{{ $lq->budget_item }}</td>
+                                    <td>{{ $lq->purpose }}</td>
+                                    <td class="text-end">{{ monefy($lq->budget_amt, getDocSymbol($lq)) }}</td>
+                                  </tr>
+                                  @empty
+                                  <tr><td colspan="4" class="text-center">No expense breakdown</td></tr>
+                                  @endforelse
+                                @endisset
                               </tbody>
                             </table>
                             <div class="total-amt-req col-auto ms-auto pe-0 py-1">
