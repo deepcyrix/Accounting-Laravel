@@ -559,6 +559,14 @@ class InterfaceController extends Controller
         $companyName = $request->get('company_name');
         $type = $request->get('type');
 
+        $customer = Customer::find($request->get('customer_id'));
+
+        if($customer) {
+            return response()->json([
+                'duplicate' => false
+            ]);
+        }
+
         if($type == 'ind') {
             $data = Validator::validate([
                 'first_name' => $firstName,
@@ -609,6 +617,14 @@ class InterfaceController extends Controller
         $lastName = $request->get('last_name');
         $companyName = $request->get('company_name');
         $type = $request->get('type');
+
+        $vendor = Vendor::find($request->get('vendor_id'));
+
+        if($vendor) {
+            return response()->json([
+                'duplicate' => false
+            ]);
+        }
 
         if($type == 'ind') {
             $data = Validator::validate([

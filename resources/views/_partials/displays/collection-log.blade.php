@@ -27,7 +27,7 @@
                   <a data-bs-toggle="modal" href="#history-add" role="button" aria-controls="offcanvasEnd" data-id="{{ encrypt($history->id) }}"
                   href="#" class="heading edit-record" id="collection-edit"
                   data-ptd="{{ $ptd }}">
-                    {{ $history->reference }} {{ $history->type ? '(' . $history->type .')' : ''}}
+                    {{ $history->reference }} {{ $history->type ? '(' . ucfirst($history->type) .')' : ''}}
                   </a>
                   <div class="text-alternate">{{ date('M j, Y', strtotime($history->date)) }}</div>
                   <div class="text-muted mt-1">
@@ -66,7 +66,7 @@
                   <a data-bs-toggle="modal" href="#history-add" role="button" aria-controls="offcanvasEnd" data-id="{{ encrypt($history->id) }}"
                     href="#" class="heading edit-record" id="collection-edit"
                     data-ptd="{{ $ptd }}">
-                      {{ $history->reference }} {{ $history->type ? '(' . $history->type .')' : ''}}
+                      {{ $history->reference }} {{ $history->type ? '(' . ucfirst($history->type) .')' : ''}}
                   </a>
                   <div class="text-alternate">{{ date('M j, Y', strtotime($history->date)) }}</div>
                   <div class="text-muted mt-1">
@@ -107,7 +107,7 @@
                   <a data-bs-toggle="modal" href="#history-add" role="button" aria-controls="offcanvasEnd" data-id="{{ encrypt($history->id) }}"
                     href="#" class="heading edit-record" id="collection-edit"
                     data-ptd="{{ $ptd }}">
-                      {{ $history->reference }} {{ $history->type ? '(' . $history->type .')' : ''}}
+                      {{ $history->reference }} {{ $history->type ? '(' . ucfirst($history->type) .')' : ''}}
                   </a>
                   <div class="text-alternate">{{ date('M j, Y', strtotime($history->date)) }}</div>
                   <div class="text-muted mt-1">
