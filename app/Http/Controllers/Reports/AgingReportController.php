@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers\Reports;
 
+use App\Exports\Reports\Aging\Detailed;
 use App\Http\Controllers\Controller;
+use App\Jobs\ProcessExport;
 use App\Models\Customer;
 use App\Models\Inflows\AccountStatement;
 use App\Models\Inflows\Invoice;
@@ -29,10 +31,14 @@ class AgingReportController extends Controller
             ['name' => 'Detailed Aging Report for '.$organization->name],
         ];
 
+        session()->forget('reportDate');
         $reportDate = request()->reportDate ? date('Y-m-d', strtotime(request()->reportDate)) : date('Y-m-d');
+        session()->put('reportDate', $reportDate);
 
         $search = $request->get('search', '');
+        session()->forget('category');
         $category = $request->get('select_invoices', '');
+        session()->put('category', $category);
         $invoices = Invoice::organizationWide()
             ->search($search)
             ->with('customer')
@@ -374,5 +380,20 @@ class AgingReportController extends Controller
             'enddate',
             'statement'
         ));
+    }
+
+    public function exportDetailed(Request $request)
+    {
+        $request->validate([
+            'file_name' => 'required|string|max:255', // Define the validation rule
+        ]);
+        $organization = auser()->organization;
+        $user = auser();
+        $category = session()->get('category');
+        $reportDate = session()->get('reportDate');
+
+        ProcessExport::dispatch(new Detailed($organization->id, $category, $reportDate), $request->file_name, $user, 'local_public')
+            ->onConnection('redis')
+            ->onQueue('export');
     }
 }
