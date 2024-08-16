@@ -987,8 +987,8 @@ class BaseInvoiceController extends Controller
                     $request->template_option, 
                     $request->subject, 
                     $request->recipient_email, 
-                    $request->cc_email, 
-                    $request->bcc_email
+                    $request->cc_email ?? [], 
+                    $request->bcc_email ?? [],
                 )
             ])
             ->then(function (Batch $batch) use ($email_history) {
