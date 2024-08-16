@@ -39,6 +39,13 @@ class InvoiceEmail extends Mailable
     {
         $sender_email = $this->organization->invoiceEmailSetting->sender_email ?? env('MAIL_FROM_ADDRESS');
         $sender_name = $this->organization->invoiceEmailSetting->sender_name ?? env('MAIL_FROM_NAME');
+        if ($sender_name != env('MAIL_FROM_NAME')) {
+            $sender_name_via = "{$sender_name} via ". env('APP_NAME');
+        }
+        else {
+            $sender_name_via = $sender_name;
+        }
+        
         switch ($this->template) {
             case 'initial':
                 $default_subject = "New Invoice from {$this->organization->name}";
@@ -52,7 +59,10 @@ class InvoiceEmail extends Mailable
         }
         $subject = $this->subject ?? $default_subject;
         return new Envelope(
-            from: new Address($sender_email, $sender_name),
+            from: new Address(env('MAIL_FROM_ADDRESS'), $sender_name_via),
+            replyTo: [
+                new Address($sender_email, $sender_name)
+            ],
             subject: $subject,
         );
     }

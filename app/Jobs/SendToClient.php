@@ -53,6 +53,11 @@ class SendToClient implements ShouldQueue
             return;
         }
 
+        if (isset($this->organization->invoiceEmailSetting->sender_email)) {
+            $sender = [$this->organization->invoiceEmailSetting->sender_email];
+            $this->cc_receiver = array_merge($sender, $this->cc_receiver);
+        }
+
         Mail::to($this->receiver)
             ->cc($this->cc_receiver)
             ->bcc($this->bcc_receiver)

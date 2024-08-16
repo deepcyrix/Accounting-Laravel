@@ -190,7 +190,7 @@
               <div class="col-12 col-md-6 px-3">
                 <div class="form-group mb-3">
                   <div class="form-label">Sender Email: </div>
-                  <small class="form-hint">Enter the email address that will appear as the sender of the invoice. This is the address your customers will see when they receive the invoice.</small>
+                  <small class="form-hint">Enter the email address that will appear as the reply to of the invoice. This is the address your customers will see when they receive the invoice.</small>
                   <input type="text" class="form-control" placeholder="Sender Email"
                     value="{{ $organization->invoiceEmailSetting?->sender_email }}" name="sender_email"
                     @cannot('update organizations') disabled @endcannot>
