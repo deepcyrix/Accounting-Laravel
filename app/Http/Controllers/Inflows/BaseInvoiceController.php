@@ -906,52 +906,94 @@ class BaseInvoiceController extends Controller
             ->withInfo('Your Export has begun and will processed in background.');
     }
 
-    public function invoiceInitial(Request $request, $cipher)
+    public function invoiceInitial(Request $request, $cipher = null)
     {
-        $invoice = $this->moduleClass::with('invoiceItems.itemBreakdowns')
-            ->whereCode(decrypt($cipher))
-            ->first();
-        $organization = $this->getOrganization();
+        $isForm = $request->isForm;
+        if ($isForm) {
+            $organization = $this->getOrganization();
+            $category = $this->getCategory();
 
-        return view(
-            'emails.invoice-initial',
-            compact(
-                'invoice',
-                'organization'
-            )
-        );
+            return view(
+                'emails.invoices.previews.invoice-initial',
+                compact(
+                    'organization',
+                    'category',
+                )
+            );
+        } else {
+            $invoice = $this->moduleClass::with('invoiceItems.itemBreakdowns')
+            ->whereCode(decrypt($cipher))
+            ->firstOrFail();
+            $organization = $this->getOrganization();
+
+            return view(
+                'emails.invoices.invoice-initial',
+                compact(
+                    'invoice',
+                    'organization'
+                )
+            );
+        }
     }
 
-    public function invoiceReminder(Request $request, $cipher)
+    public function invoiceReminder(Request $request, $cipher = null)
     {
-        $invoice = $this->moduleClass::with('invoiceItems.itemBreakdowns')
-            ->whereCode(decrypt($cipher))
-            ->first();
-        $organization = $this->getOrganization();
+        $isForm = $request->isForm;
+        if ($isForm) {
+            $organization = $this->getOrganization();
+            $category = $this->getCategory();
 
-        return view(
-            'emails.invoice-reminder',
-            compact(
-                'invoice',
-                'organization'
-            )
-        );
+            return view(
+                'emails.invoices.previews.invoice-reminder',
+                compact(
+                    'organization',
+                    'category',
+                )
+            );
+        } else {
+            $invoice = $this->moduleClass::with('invoiceItems.itemBreakdowns')
+                ->whereCode(decrypt($cipher))
+                ->first();
+            $organization = $this->getOrganization();
+
+            return view(
+                'emails.invoices.invoice-reminder',
+                compact(
+                    'invoice',
+                    'organization'
+                )
+            );
+        }
     }
 
-    public function invoiceTaxcert(Request $request, $cipher)
+    public function invoiceTaxcert(Request $request, $cipher = null)
     {
-        $invoice = $this->moduleClass::with('invoiceItems.itemBreakdowns')
+        $isForm = $request->isForm;
+        if ($isForm) {
+            $organization = $this->getOrganization();
+            $category = $this->getCategory();
+
+            return view(
+                'emails.invoices.previews.invoice-taxcert',
+                compact(
+                    'organization',
+                    'category',
+                )
+            );
+        } else {
+            $invoice = $this->moduleClass::with('invoiceItems.itemBreakdowns')
             ->whereCode(decrypt($cipher))
             ->first();
-        $organization = $this->getOrganization();
+            $organization = $this->getOrganization();
 
-        return view(
-            'emails.invoice-taxcert',
-            compact(
-                'invoice',
-                'organization'
-            )
-        );
+            return view(
+                'emails.invoices.invoice-taxcert',
+                compact(
+                    'invoice',
+                    'organization'
+                )
+            );
+        }
     }
 
     public function invoiceEmail(Request $request, $cipher)

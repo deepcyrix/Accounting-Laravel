@@ -309,7 +309,19 @@
         @include('_partials.danger-alert')
         @include('_partials.info-alert')
       </div>
-      @include('_partials.form-group-buttons', ['hasKnockout' => true])
+      @include('_partials.form-group-buttons', 
+        [
+          'hasKnockout' => true,
+          'hasDirectEmail' => true,
+        ]
+      )
+
+      {{-- !! This is the email-invoice feature component !! --}}
+      @include('_partials.components.email-invoice-form', 
+      [
+        'category' => 'service',
+        'organization' => $organization
+      ])
     </div>
   </div>
 </div>
