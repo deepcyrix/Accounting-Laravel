@@ -235,6 +235,16 @@ class BaseInvoiceController extends Controller
             $this->setFlags($invoice, $request, 'created');
             $this->storeItemsAndBreakdowns($invoice, $request);
             $this->storeDownpayments($invoice, $request);
+            // Triggers direct email invoice
+            if($request->invStatus == 'direct'){
+                $originalString = $request->subject;
+                $invoiceCode = $invoice->code;
+
+                // Replace [Invoice Code] with the actual value
+                $request->subject = str_replace('[Invoice Code]', $invoiceCode, $originalString);
+                $this->invoiceEmail($request, encrypt($invoice->code));
+            }
+
             DB::commit();
 
             return redirect()
@@ -311,6 +321,16 @@ class BaseInvoiceController extends Controller
             $this->setFlags($invoice, $request, 'updated');
             $this->updateItemsAndBreakdowns($invoice, $request);
             $this->updateDownpayments($invoice, $request);
+            // Triggers direct email invoice
+            if($request->invStatus == 'direct'){
+                $originalString = $request->subject;
+                $invoiceCode = $invoice->code;
+
+                // Replace [Invoice Code] with the actual value
+                $request->subject = str_replace('[Invoice Code]', $invoiceCode, $originalString);
+                $this->invoiceEmail($request, encrypt($invoice->code));
+            }
+            
             DB::commit();
 
             return redirect()

@@ -65,7 +65,7 @@
         <div class="modal-body">
           <div class="scroll-track-visible">
   {{-- ================================== FORM START ================================== --}}
-      <form method="POST">
+      <form method="POST" id="invoice-email-form">
         @csrf
             <div id="to-field" class="form-group mb-3 row">
               <label class="form-label col-1 col-form-label required">To:</label>
@@ -120,6 +120,7 @@
               <label class="form-label col-1 col-form-label required">Subject:</label>
               <div class="col ps-3">
                 <input id="email-subject" type="text" name="subject" class="form-control" aria-describedby="recipient" placeholder="Email Subject" value="New Invoice: [Invoice ID] from [Client Name]" required>
+                <p class="px-2 mb-1 text-muted"><span class="fw-500">Note:</span> [Invoice Code] is where the Invoice Code will be placed.</p>
               </div>
             </div>
             <div class="mb-3">
@@ -129,14 +130,14 @@
                   <input id="temp-opt1" class="form-check-input" value="initial" type="radio" name="template_option" checked>
                   <span class="form-check-label">Initial Email</span>
                 </label>
-                <label class="form-check form-check-inline">
+                {{-- <label class="form-check form-check-inline">
                   <input id="temp-opt2" class="form-check-input" value="payment" type="radio" name="template_option">
                   <span class="form-check-label">Payment Reminder</span>
                 </label>
                 <label class="form-check form-check-inline">
                   <input id="temp-opt3" class="form-check-input" value="taxcert" type="radio" name="template_option">
                   <span class="form-check-label">Tax-Cert Reminder</span>
-                </label>
+                </label> --}}
               </div>
             </div>
             <div>
@@ -168,7 +169,7 @@
         </div>
         <div class="modal-footer border-top">
           <button id="btn-close-send" type="button" class="btn mt-3" data-bs-toggle="modal" data-bs-target="#modal-confirm">Cancel</button>
-          <button type="submit" class="btn btn-primary px-4 mt-3"><i class="ti ti-send icon"></i> Send to Client</button>
+          <button data-bind='click: submitForm' id="submit-btn" type="button" class="btn btn-primary px-4 mt-3 submit-btnx"><i class="ti ti-send icon"></i> Send to Client</button>
         </div>
       </form>
   {{-- ================================== FORM END ================================== --}}
@@ -398,4 +399,50 @@
 	  });
 	});
 	</script>
+  <script>
+    $(document).ready(function () {
+      $('.submit-btnx').on('click',function(e){
+        e.preventDefault();
+        // $('#invoice-form').on('submit', function (e) {
+          // e.preventDefault();
+    
+          // Collect form data
+          var formDataArray = {
+            recipient_email: $('select[name="recipient_email[]"]').val(),
+            cc_email: $('select[name="cc_email[]"]').val(),
+            bcc_email: $('select[name="bcc_email[]"]').val(),
+          };
+
+          var formData = {
+            subject: $('input[name="subject"]').val(),
+            template_option: $('input[name="template_option"]:checked').val()
+          };
+    
+          // Create and append hidden inputs dynamically
+          $.each(formDataArray, function (name, values) {
+            $.each(values, function(index, value){
+              $('<input>')
+                .attr('type', 'hidden')
+                .attr('name', name + '[]')
+                .val(value)
+                .appendTo('#invoice-form');
+            });
+          });
+          $.each(formData, function (name, values) {
+            $('<input>')
+              .attr('type', 'hidden')
+              .attr('name', name)
+              .val(values)
+              .appendTo('#invoice-form');
+          });
+
+          $('input[name="invStatus"]').val('direct');
+
+          // Submit the form
+          $('#invoice-form').unbind('submit').submit();
+        // });
+      });
+    });
+  </script>
+  
 @endpush
