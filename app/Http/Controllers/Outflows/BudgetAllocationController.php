@@ -89,23 +89,6 @@ class BudgetAllocationController extends Controller
         );
     }
 
-    // public function create()
-    // {
-    //     $this->authorize('create', $this->moduleClass);
-    //     $organization = $this->getOrganization();
-    //     $breadcrumbs = [
-    //         ['link' => '/', 'name' => 'Home'],
-    //         ['name' => 'Documents'],
-    //         ['link' =>  route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
-    //         ['name' => "Create $this->ucModuleSingle Entry for $organization->name"],
-    //     ];
-
-    //     return view(
-    //         $this->getReturnPath('create', 1),
-    //         compact('breadcrumbs', 'organization')
-    //     );
-    // }
-
     public function create($type)
     {
         $frequencies = [

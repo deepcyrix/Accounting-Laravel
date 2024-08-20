@@ -460,7 +460,6 @@ class CashflowSummaryController extends Controller
                 })
                 ->get();
 
-            // dd($invoices);
 
             $otherInflows = $project->otherInflows()
                 ->whereNotNull('received_date')
@@ -603,13 +602,6 @@ class CashflowSummaryController extends Controller
                 $paymentRequests = $paymentRequestsForRange;
 
                 $disbursements[$rng['end_date']] = $paymentRequests->sum('total_amt');
-
-                // $vatReservesForRange = BankTransaction::organizationWide()
-                //     ->whereBetween('date', [$rng['start_date'], $rng['end_date']])
-                //     ->get();
-
-                // $vatReserves = $vatReserves->merge($vatReservesForRange);
-                // $vr[$rng['end_date']] = $vatReserves->sum('vat_output');
 
                 $net[$rng['end_date']] = ($totalCash[$rng['end_date']] - $disbursements[$rng['end_date']]); // - ($vr[$rng['end_date']] ?? 0)
             }

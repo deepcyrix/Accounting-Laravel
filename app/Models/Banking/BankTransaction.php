@@ -169,30 +169,6 @@ class BankTransaction extends Model
         );
     }
 
-    // public function getPreviousBalance($date, $bankAccountId, $level, $currentTransactionId)
-    // {
-    //     $beginning = BankBalance::accountWide($bankAccountId)->where('status', 'beginning')->first();
-    //     // Get the previous transaction for the same bank account and date
-    //     $previousTransaction = self::where('bank_account_id', $bankAccountId)
-    //     ->where(function ($query) use ($date, $level) {
-    //         $query->where('date', '<', $date)
-    //             ->orWhere(function ($subQuery) use ($date, $level) {
-    //                 $subQuery->where('date', $date)
-    //                     ->where('level', '<', $level);
-    //             });
-    //     })
-    //     ->orderBy('date', 'desc')
-    //     ->orderBy('level', 'desc')
-    //     ->first();
-
-    //     // If there is a previous transaction, return its balance; otherwise, return 0
-    //     if ($previousTransaction) {
-    //         return $previousTransaction ? $previousTransaction->balance : 0;
-    //     } else {
-    //         return $beginning->balance;
-    //     }
-    // }
-
     public function getPreviousBalance($date, $bankAccountId, $level, $currentTransactionId,$organization)
     {
         // Get the beginning balance for the bank account
