@@ -5,12 +5,9 @@ use App\Http\Controllers\Account\ProfileController;
 use App\Http\Controllers\CacheController;
 use App\Http\Controllers\Deep\InvitationController;
 use App\Http\Controllers\ForgotPasswordController;
-use App\Http\Controllers\LockScreenController;
 use App\Http\Controllers\NotificationController;
 use Illuminate\Support\Facades\Route;
 
-// Route::get('/lock-screen', [LockScreenController::class, 'lock'])->name('lock-screen')->middleware('auth', 'lock.bypass');
-// Route::post('/unlock-screen', [LockScreenController::class, 'unlock'])->name('unlock-screen');
 
 Route::redirect('/', 'login');
 

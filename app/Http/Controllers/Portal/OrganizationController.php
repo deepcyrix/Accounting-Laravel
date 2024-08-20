@@ -34,14 +34,6 @@ class OrganizationController extends Controller
         $countries = Country::with('regions')
             ->orderBy('name', 'asc')->get();
 
-        // foreach($countries as $country){
-        //     if($country->name == 'Philippines') {
-        //         dd($hasAddress, $primaryAddress?->country, $country->name, $primaryAddress?->country == $country->name);
-        //     }
-        // }
-
-        // $primaryAddress->country = "Philippines";
-        // $primaryAddress->save();
 
         $country = '';
         $regions = [];

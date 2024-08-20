@@ -106,7 +106,5 @@ class Kernel extends HttpKernel
         'type' => \App\Http\Middleware\CheckTypeUser::class,
         'testing' => \App\Http\Middleware\TestingRoutes::class,
         'check.status' => \App\Http\Middleware\CheckStatusMiddleware::class,
-        'lock' => \App\Http\Middleware\LockScreenCheck::class,
-        'lock.bypass' => \App\Http\Middleware\BypassAuthLockScreen::class,
     ];
 }

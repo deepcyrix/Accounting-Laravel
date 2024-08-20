@@ -74,47 +74,6 @@ class BaseOrderController extends Controller
         return $policyClass;
     }
 
-    // public function index(Request $request)
-    // {
-    //     $this->authorize('view-any', $this->getCategoryPolicy());
-    //     $organization = $this->getOrganization();
-    //     $breadcrumbs = [
-    //         ['link' => '/', 'name' => 'Home'],
-    //         ['name' => 'Documents'],
-    //         ['name' => "$this->ucModulePlural for $organization->name"],
-    //     ];
-
-    //     $listedStatus = listModuleStatuses($this->kbModulePlural);
-    //     $search = $request->get('search', '');
-    //     $status = $request->get('status', '');
-    //     $orders = $this->moduleClass::organizationWide()
-    //         ->with([
-    //             'moneyable.currency',
-    //             'customer',
-    //             'statusFlags',
-    //             'creator'
-    //         ])
-    //         ->whereCategory($this->getCategory())
-    //         ->search($search)
-    //         ->sortable()
-    //         ->statusSort($status, $listedStatus)
-    //         ->latest();
-
-    //     $orders = setSessionDateRangePaginate($request, 'orders', $orders, 'date');
-    //     $request->session()->put('category', $this->getCategory());
-
-    //     if ($request->ajax()) {
-    //         return view($this->getReturnPath('table', 1), compact('orders'));
-    //     }
-
-    //     // return view('portal.inflows.sales-orders.index')
-    //     // return view('portal.inflows.job-orders.index')
-    //     return view(
-    //         $this->getReturnPath('index', 1),
-    //         compact('breadcrumbs', 'orders', 'listedStatus')
-    //     );
-    // }
-
     public function index(Request $request)
     {
         $this->authorize('view-any', $this->getCategoryPolicy());

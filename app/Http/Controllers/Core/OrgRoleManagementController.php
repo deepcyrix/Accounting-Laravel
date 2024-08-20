@@ -32,25 +32,6 @@ class OrgRoleManagementController extends Controller
 
         $roleOrganizations = [];
 
-        // roles-organizations mapping
-        // foreach ($roles as $role) {
-        //     if (! $role->active_organization_id) {
-        //         $roleOrganizations[$role->id] = [
-        //             'id' => [$role->id, 0],
-        //             'name' => $role->name,
-        //             'organization_id' => 0,
-        //             'organization_name' => 'DeepEnd',
-        //         ];
-        //     } else {
-        //         $organization = $organizations->firstWhere('id', $role->active_organization_id);
-        //         $roleOrganizations[$role->id] = [
-        //             'id' => [$role->id, $organization->id],
-        //             'name' => $role->name,
-        //             'organization_id' => $organization->id,
-        //             'organization_name' => $organization->name,
-        //         ];
-        //     }
-        // }
         foreach ($roles as $role) {
             if (!$role->active_organization_id) {
                 $roleOrganizations[$role->id] = [
