@@ -161,6 +161,7 @@ legend {
       let lastName = $('#last_name').val();
       let companyName = $('#company_name').val();
       let type = $('#vendor-type').val();
+      let vendor_id = $('input[name="vendor_edit_id"]').val();
 
       $.get(route('vendor.duplicate-check', {
           first_name: firstName,
@@ -168,6 +169,7 @@ legend {
           last_name: lastName,
           company_name: companyName,
           type: type,
+          vendor_id: vendor_id,
         })).done(function (data) {
           if(data?.duplicate == false) {
             $('#create-vendor-form').submit();

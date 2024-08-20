@@ -350,7 +350,11 @@
                                     <tr>
                                         <td class="content" align="left" style="padding-top: 25px; padding-bottom: 0px;">
                                             {{-- Client's Organization Logo img here --}}
-                                            <img src="{{ asset('/doi/assets/branding/solarnrg-logo.jpg') }}" alt="org-logo" height="35px">
+                                            @if($organization->logo)
+                                              <img src="{{ getSftpStaticFile($organization->logo) }}" alt="org-logo" height="35px">
+                                            @else
+                                              <h2 id="company-name">{{ $organization->name }}</h2>
+                                            @endif
                                         </td>
                                     </tr>
                                     <tr>
@@ -358,37 +362,68 @@
                                             <table class="row" cellspacing="0" cellpadding="0">
                                             <tr>
                                                 <td class="col msg-2" align="left">
-                                                <h3>Dear [[Customer Name/Business Name]],</h3>
-                                                  <p>This is a payment reminder for [[Invoice Type]] [[Invoice ID No.]]. Please click the button link below to view:</p>
+                                                  <h3>Dear {{ $invoice->customer->entry }},</h3>
+                                                  @php
+                                                    $type = 'Sales Invoice';
+                                                    $type_url = 'sales-invoices';
+                                                    switch($invoice->category)
+                                                    {
+                                                      case 'service':
+                                                        $type = 'Service Invoice';
+                                                        $type_url = 'service-invoices';
+                                                        break;
+                                                      case 'progress-billing':
+                                                        $type = 'Progress Billing Invoice';
+                                                        $type_url = 'progress-billing-invoices';
+                                                        break;
+                                                      default:
+                                                        $type = 'Sales Invoice';
+                                                        $type_url = 'sales-invoices';
+                                                    }
+                                                  @endphp
+                                                  <p>This is a payment reminder for <b>{{ $type }}</b> <b>{{ $invoice->code }}</b>. Please click the button link below to view:</p>
 
                                                     <table class="row" align="center" cellspacing="0" cellpadding="0" style="padding-top:20px;padding-left:85px;padding-right:85px">
                                                         <tr>
                                                             <td width="200">Invoice No:</td>
-                                                            <td align="right">SLI240322000001</td>
+                                                            <td align="right">{{ $invoice->code }}</td>
                                                         </tr>
                                                         <tr>
                                                             <td>Invoice Date:</td>
-                                                            <td align="right">July 15, 2024</td>
+                                                            <td align="right">{{ date('M d, Y', strtotime($invoice->inv_date)) }}</td>
                                                         </tr>
                                                         <tr>
                                                             <td>Payment Due Date:</td>
-                                                            <td align="right">July 30, 2024</td>
+                                                            <td align="right">{{ date('M d, Y', strtotime($invoice->due_date)) }}</td>
                                                         </tr>
                                                         <tr>
                                                             <td>Invoice Amount:</td>
-                                                            <td align="right">₱ 120,000,000.00</td>
+                                                            <td align="right">
+                                                              @if($invoice->tax_code_id)
+                                                                <b>{{ monefy($invoice->total_lewt, getDocSymbol($invoice)) }}</b>
+                                                              @else
+                                                                <b>{{ monefy($invoice->total, getDocSymbol($invoice)) }}</b>
+                                                              @endif
+                                                            </td>
                                                         </tr>
                                                         <tr>
                                                             <td>Paid to Date:</td>
-                                                            <td align="right">₱ 100,000,000.00</td>
+                                                            <td align="right">
+                                                              <b>{{ monefy($invoice->ptd, getDocSymbol($invoice)) }}</b>
+                                                            </td>
                                                         </tr>
 
                                                         <tr>
                                                             <td><b>Outstanding Balance:</b></td>
-                                                            <td align="right"><b>₱ 20,000,000.00</b></td>
+                                                            <td align="right">
+                                                              <b>{{ monefy($invoice->balance, getDocSymbol($invoice)) }}</b>
+                                                            </td>
                                                         </tr>
                                                     </table>
-                                                <p align="center" style="margin-top:20px; margin-bottom: 0px"><a href="#" class="email-link-btn">View Invoice</a></p>
+                                                <p align="center" style="margin-top:20px; margin-bottom: 0px">
+                                                  {{-- <a href="#" class="email-link-btn">View Invoice</a> --}}
+                                                  <a href="{{ route("portal.{$type_url}.document", encrypt($invoice->code)) }}" class="email-link-btn">View Invoice</a>
+                                                </p>
                                                 </td>
                                             </tr>
                                             </table>
@@ -399,10 +434,10 @@
                                             <table class="row" cellspacing="0" cellpadding="0" style="padding:45px 48px 20px 48px">
                                                 <tr>
                                                     <td><b>Regards,</b> <br />
-                                                        [[Client's Org Name]]
+                                                      {{ $organization->name }}
                                                     </td>
                                                     <td align="right" style="font-size:0.88em">Powered by: <br/>
-                                                        <img style="margin-top: 3px;margin-left: 5px" height="26" src="{{ asset('doi/assets/branding/maxima.png') }} "alt="" srcset="">
+                                                        <img style="margin-top: 3px;margin-left: 5px" height="26" src="{{ asset('doi/assets/branding/maxima.png') }} "alt="maxima">
                                                     </td>
                                                 </tr>
                                                 <tr>

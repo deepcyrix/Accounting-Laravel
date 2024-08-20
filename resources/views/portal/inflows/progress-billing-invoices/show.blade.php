@@ -181,50 +181,6 @@
                     </tr>
                     @endif
                     <tr><td class="pt-5"></td></tr>
-                    {{-- <tr>
-                      <td>Total Project Amount</td>
-                      <td>{{ monefy($invoice->project->amount) }}</td>
-                    </tr> --}}
-                    {{-- <tr>
-                      <td class="border-top">
-                        @if($invoice->downpayments->count() > 0)
-                          @foreach($invoice->downpayments as $dp)
-                            <p class="mb-2">{{ $dp->description.': '.$dp->amt_percentage }}%</p>
-                          @endforeach
-                        @endif
-                      </td>
-                      <td class="border-top">
-                        @if($invoice->downpayments->count() > 0)
-                          @foreach($invoice->downpayments as $dp)
-                            <p class="fw-semibold mb-2">{{ monefy($dp->amount ?? 0) }}</p>
-                          @endforeach
-                        @endif
-                      </td>
-                    </tr> --}}
-                    {{-- <tr>
-                      <td class="border-top">
-                        @if($invoice->invoiceItems->count() > 0)
-                          @foreach($invoice->invoiceItems as $dp)
-                            <p class="mb-2">{{ $dp->item.': '.$dp->qty }}%</p>
-                          @endforeach
-                        @endif
-                      </td>
-                      <td class="border-top">
-                        @if($invoice->invoiceItems->count() > 0)
-                          @foreach($invoice->invoiceItems as $dp)
-                            <p class="fw-semibold mb-2">{{ monefy($dp->subtotal ?? 0) }}</p>
-                          @endforeach
-                        @endif
-                      </td>
-                    </tr>
-                    <tr>
-                      <td>Unbilled Balance</td>
-                      @php
-                        $total = $invoice->project->amount - $for_unbilled;
-                        //$invoice->invoiceItems->sum('subtotal');
-                      @endphp
-                      <td>{{ monefy($total) }}</td>
-                    </tr> --}}
                     <tr>
                       <td class="border-top">Paid to Date:</td>
                       <td>{{ monefy($invoice->ptd ?? 0, getDocSymbol($invoice)) }}</td>
@@ -355,6 +311,13 @@
           @can('print progress-billing-invoices')
             @include('_particles.print-doc')
           @endcan
+
+          {{-- !! This is the email-invoice feature component !! --}}
+          @include('_partials.components.email-invoice', 
+          [
+            'invoice' => $invoice,
+            'organization' => $organization
+          ])
           @include('_partials.displays.collection-log', ['histories' => $invoice->histories])
           @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Progress Billing Invoice'])
         </div>

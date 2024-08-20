@@ -90,6 +90,20 @@ Route::group([
             Route::delete('/vat-exclusive/removeDown/{id}', [BaseInvoiceController::class, 'removeDown'])->name('removeDown');
             //on sales_invoice implemented yet for checking
             Route::get('/{code}/edit', 'edit')->name('edit')->middleware('check.status');
+
+            /**
+             * Email preview templates iframe
+             */
+            Route::get('/invoice-initial/{cipher}', 'invoiceInitial')->name('invoice-initial');
+            Route::get('/invoice-reminder/{cipher}', 'invoiceReminder')->name('invoice-reminder');
+            Route::get('/invoice-taxcert/{cipher}', 'invoiceTaxcert')->name('invoice-taxcert');
+            /**
+             * Email Trigger
+             */
+            Route::post('/invoice-sent-to-client/{cipher}', 'invoiceEmail')->name('invoice-email');
+            Route::get('/document/{id}', 'document')
+                ->withoutMiddleware(['web', 'type:clientend', 'auth', 'verified'])
+                ->name('document');
         });
     Route::resource('sales-invoices', SalesInvoiceController::class)->except('edit');
 
@@ -114,6 +128,20 @@ Route::group([
             Route::delete('/vat-exclusive/removeDown/{id}', [BaseInvoiceController::class, 'removeDown'])->name('removeDown');
 
             Route::get('/{code}/edit', 'edit')->name('edit')->middleware('check.status');
+
+            /**
+             * Email preview templates iframe
+             */
+            Route::get('/invoice-initial/{cipher}', 'invoiceInitial')->name('invoice-initial');
+            Route::get('/invoice-reminder/{cipher}', 'invoiceReminder')->name('invoice-reminder');
+            Route::get('/invoice-taxcert/{cipher}', 'invoiceTaxcert')->name('invoice-taxcert');
+            /**
+             * Email Trigger
+             */
+            Route::post('/invoice-sent-to-client/{cipher}', 'invoiceEmail')->name('invoice-email');
+            Route::get('/document/{id}', 'document')
+                ->withoutMiddleware(['web', 'type:clientend', 'auth', 'verified'])
+                ->name('document');
         });
     Route::resource('service-invoices', ServiceInvoiceController::class)->except('edit');
 
@@ -140,6 +168,20 @@ Route::group([
             Route::delete('/vat-exclusive/removeDown/{id}', [BaseInvoiceController::class, 'removeDown'])->name('removeDown');
 
             Route::get('/{code}/edit', 'edit')->name('edit')->middleware('check.status');
+
+            /**
+             * Email preview templates iframe
+             */
+            Route::get('/invoice-initial/{cipher}', 'invoiceInitial')->name('invoice-initial');
+            Route::get('/invoice-reminder/{cipher}', 'invoiceReminder')->name('invoice-reminder');
+            Route::get('/invoice-taxcert/{cipher}', 'invoiceTaxcert')->name('invoice-taxcert');
+            /**
+             * Email Trigger
+             */
+            Route::post('/invoice-sent-to-client/{cipher}', 'invoiceEmail')->name('invoice-email');
+            Route::get('/document/{id}', 'document')
+                ->withoutMiddleware(['web', 'type:clientend', 'auth', 'verified'])
+                ->name('document');
         });
     Route::resource('progress-billing-invoices', ProgressInvoiceController::class)->except('edit');
 

@@ -9,12 +9,15 @@ use App\Http\Requests\Core\ExportRequest;
 use App\Http\Requests\Invoices\InvoiceStoreRequest;
 use App\Http\Requests\Invoices\InvoiceUpdateRequest;
 use App\Jobs\ProcessExport;
+use App\Jobs\SendToClient;
+use App\Mail\InvoiceEmail;
 use App\Models\Activity;
 use App\Models\Customer;
 use App\Models\DefaultSignatory;
 use App\Models\Inflows\ContractTerm;
 use App\Models\Inflows\Discount;
 use App\Models\Inflows\Downpayment;
+use App\Models\Inflows\EmailHistory;
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\InvoiceItem;
 use App\Models\Inflows\ItemBreakdown;
@@ -27,11 +30,16 @@ use App\Notifications\StatusChangedNotification;
 use App\Policies\ProgressBillingInvoicePolicy;
 use App\Policies\SalesInvoicePolicy;
 use App\Policies\ServiceInvoicePolicy;
+use App\Rules\MultipleEmailArrayRule;
 use Carbon\Carbon;
+use Illuminate\Bus\Batch;
+use Illuminate\Support\Facades\Bus;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
+use Throwable;
 
 class BaseInvoiceController extends Controller
 {
@@ -897,4 +905,208 @@ class BaseInvoiceController extends Controller
             ->route($this->getReturnPath('index'))
             ->withInfo('Your Export has begun and will processed in background.');
     }
+
+    public function invoiceInitial(Request $request, $cipher)
+    {
+        $invoice = $this->moduleClass::with('invoiceItems.itemBreakdowns')
+            ->whereCode(decrypt($cipher))
+            ->first();
+        $organization = $this->getOrganization();
+
+        return view(
+            'emails.invoice-initial',
+            compact(
+                'invoice',
+                'organization'
+            )
+        );
+    }
+
+    public function invoiceReminder(Request $request, $cipher)
+    {
+        $invoice = $this->moduleClass::with('invoiceItems.itemBreakdowns')
+            ->whereCode(decrypt($cipher))
+            ->first();
+        $organization = $this->getOrganization();
+
+        return view(
+            'emails.invoice-reminder',
+            compact(
+                'invoice',
+                'organization'
+            )
+        );
+    }
+
+    public function invoiceTaxcert(Request $request, $cipher)
+    {
+        $invoice = $this->moduleClass::with('invoiceItems.itemBreakdowns')
+            ->whereCode(decrypt($cipher))
+            ->first();
+        $organization = $this->getOrganization();
+
+        return view(
+            'emails.invoice-taxcert',
+            compact(
+                'invoice',
+                'organization'
+            )
+        );
+    }
+
+    public function invoiceEmail(Request $request, $cipher)
+    {
+        $messages = [
+            'subject.required' => 'Subject field is required.',
+            'subject.string' => 'Subject field invalid format has been input.',
+            'subject.max' => 'Subject field has reached maximum characters.',
+            'template_option.required' => 'Please select one of the template option.',
+            'template_option.in' => 'Invalid type of template has been selected.',
+            'recipient_email.required' => 'At least 1 recipient is required.',
+            'recipient_email.min' => 'At least 1 recipient is required.',
+            'recipient_email.array'=> 'Invalid format of recipient.',
+        ];
+        $request->validate([
+            'subject' => ['required','string','max:255'],
+            'template_option' => ['required','in:initial,payment,taxcert'],
+            'recipient_email' => ['required','array','min:1',new MultipleEmailArrayRule('To')],
+            'cc_email' => ['nullable','array',new MultipleEmailArrayRule('CC')],
+            'bcc_email' => ['nullable','array',new MultipleEmailArrayRule('BCC')],
+        ],$messages);
+        DB::beginTransaction();
+        try{
+            $invoice = $this->moduleClass::with('invoiceItems.itemBreakdowns')
+                ->whereCode(decrypt($cipher))
+                ->first();
+            $organization = $this->getOrganization();
+            $email_history = $this->storeEmailHistory($invoice, $organization, $request, 'sending');
+            $batch = Bus::batch([
+                new SendToClient(
+                    $invoice, 
+                    $organization, 
+                    $request->template_option, 
+                    $request->subject, 
+                    $request->recipient_email, 
+                    $request->cc_email ?? [], 
+                    $request->bcc_email ?? [],
+                )
+            ])
+            ->then(function (Batch $batch) use ($email_history) {
+                $history = $email_history;
+                $history->status = 'success';
+                $history->save();
+            })
+            ->catch(function (Batch $batch, Throwable $e) use ($email_history) {
+                $history = $email_history;
+                $history->status = 'failed';
+                $history->save();
+            })
+            ->onConnection('redis')
+            ->onQueue('emails')
+            ->dispatch();
+
+
+            if ($invoice->currentStatus()->name == 'Draft'){
+                $status = new StatusFlag([
+                    'name' => 'Sent to client',
+                    'remarks' => "$this->ucModuleSingle sent to client for review",
+                ]);
+                $invoice->statusFlags()->save($status);
+                tracelog($invoice, 'sent to client for review');
+            }
+            
+            DB::commit();
+
+            return redirect()
+                ->route($this->getReturnPath('show'), $cipher)
+                ->withSuccess('Successfully Sent to Client.');
+        } catch (\Exception $e) {
+            DB::rollBack();
+
+            return redirect()
+                ->route($this->getReturnPath('show'), $cipher)
+                ->withDanger('Something went wrong. Please try again. '.$e->getMessage());
+        }
+        
+    }
+
+    /**
+     * Summary of storeEmailHistory
+     * @param \App\Models\Inflows\Invoice $invoice
+     * @param \App\Models\Organization $organization
+     * @param mixed $request
+     * @param string $status
+     * @return object
+     */
+    private function storeEmailHistory($invoice, $organization, $request, $status = 'sending')
+    {
+        $email_history = EmailHistory::create([
+            'invoice_id' => $invoice->id,
+            'organization_id' => $organization->id,
+            'template' => $request->template_option,
+            'subject' => $request->subject,
+            'receiver' => $request->recipient_email,
+            'cc_receiver' => $request->cc_email,
+            'bcc_receiver' => $request->bcc_email,
+            'date' => Carbon::now()->format('Y-m-d H:i:s'),
+            'status' => $status,
+        ]); 
+
+        return $email_history;
+    }
+
+    public function document(Request $request, $cipher)
+    {
+        $decipher = decrypt($cipher);
+        $invoice = $this->moduleClass::where('code', $decipher)->with('histories')->firstOrFail();
+        $organization = $invoice->organization;
+        $project = $invoice->project;
+        $for_unbilled = 0;
+        $contractTerm = null;
+        if ($this->kbModulePlural == 'progress-billing-invoices') {
+            if ($project) {
+                foreach ($project->invoices as $invoicex) {
+                    $for_unbilled += $invoicex->invoiceItems->where('created_at', '<=', $invoice->created_at)->sum('subtotal');
+                }
+                $contractTerm = $project->terms->where('invoice_id', $invoice->id)->first();
+            }
+        }
+
+        if ($invoice) {
+
+            if($invoice->tax_code){
+                $statuses = [
+                    'Sent to client',
+                    'Partially collected',
+                    'Fully collected',
+                    'Tax certificate on-hand',
+                ];
+            }
+            else{
+                $statuses = [
+                    'Sent to client',
+                    'Partially collected',
+                    'Fully collected',
+                ];
+            }
+            
+
+            return view(
+                // $this->getReturnPath('document', 1),
+                "portal.inflows.{$this->kbModulePlural}.document",
+                compact(
+                    'organization',
+                    'cipher',
+                    'statuses',
+                    'invoice',
+                    'project',
+                    'for_unbilled',
+                    'contractTerm'
+                )
+            );
+        } else {
+            return abort(404);
+        }
+    }
+
 }

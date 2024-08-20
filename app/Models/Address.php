@@ -29,24 +29,6 @@ class Address extends Model
         return $query->where('type', $type);
     }
 
-    // public function getCityxAttribute()
-    // {
-    //     $city = City::find(intval($this->city));
-    //     return $city?->name;
-    // }
-
-    // public function getRegionxAttribute()
-    // {
-    //     $region = Region::find(intval($this->region));
-    //     return $region?->name;
-    // }
-
-    // public function getCountryxAttribute()
-    // {
-    //     $country = Country::find(intval($this->country));
-    //     return $country?->name;
-    // }
-
     public function getEntryDisplayAttribute()
     {
         $addressParts = array_filter([

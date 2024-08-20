@@ -664,6 +664,13 @@
       }
       return rtn;
     });
+  self.NVSTotal = ko.computed(function(){
+    var rtn = 0;
+      if(self.vat_type() == 'NVS'){
+        rtn = self.unit_cost();
+      }
+    return rtn;
+  });
   };
   var taxcodes = @json($taxcodes);
 
@@ -746,7 +753,7 @@
   self.vaTable = ko.pureComputed(function() {
     var vat = 0;
     if(self.discountType() === 'amount'){
-      $.each(self.lines(), function() { vat += this.vatableTotalNot()});
+      $.each(self.lines(), function() { vat += parseFloat(this.vatableTotalNot())});
       vat = parseFloat(vat);
       discount = parseFloat(self.invDiscount());
       if(discount <= self.grandSubtotal()){
@@ -756,7 +763,7 @@
       vat = vat * (100/112);
     }
     else{
-      $.each(self.lines(), function() { vat += this.vatableTotal()});
+      $.each(self.lines(), function() { vat += parseFloat(this.vatableTotal())});
       vat = parseFloat(vat);
     }
     return vat.toFixed(2);
@@ -764,13 +771,13 @@
   //Get VAT sales no discount & VAT breakdown
   self.vaTableNot = ko.pureComputed(function() {
     var vat = 0;
-    $.each(self.lines(), function() { vat += this.vatableTotalNot()});
+    $.each(self.lines(), function() { vat += parseFloat(this.vatableTotalNot())});
     vat = parseFloat(vat);
     return vat.toFixed(2);
   });
   self.zeroRated = ko.pureComputed(function() {
     var vat = 0;
-    $.each(self.lines(), function() { vat += this.zeroRated()});
+    $.each(self.lines(), function() { vat += parseFloat(this.zeroRated())});
     //Second Prio if vat sales totals is less than discount amount
     if(self.discountType() === 'amount' && parseFloat(self.vaTableNot()) < parseFloat(self.invDiscount())){
       vamt = parseFloat(self.invDiscount()) - parseFloat(self.vaTableNot());
@@ -781,13 +788,13 @@
   });
   self.zeroRatedNot = ko.pureComputed(function() {
     var vat = 0;
-    $.each(self.lines(), function() { vat += this.zeroRatedNot()});
+    $.each(self.lines(), function() { vat += parseFloat(this.zeroRatedNot())});
     vat = parseFloat(vat);
     return vat.toFixed(2);
   });
   self.vatExempt = ko.pureComputed(function() {
     var vat = 0;
-    $.each(self.lines(), function() { vat += this.vatExempt()});
+    $.each(self.lines(), function() { vat += parseFloat(this.vatExempt())});
     //Last Prio if vat sales & zero rated totals is less than discount amount
     if(self.discountType() === 'amount'){
       discount = parseFloat(self.invDiscount());
@@ -821,6 +828,11 @@
     return vat.toFixed(2);
   });
 
+  self.NVS = ko.pureComputed(function() {
+    var vat = 0;
+    $.each(self.lines(), function() { vat += parseFloat(this.NVSTotal())});
+    return vat.toFixed(2);
+  });
     //subtotal sales
     self.subtotalSales = ko.pureComputed(function() {
       var rtn = parseFloat(self.vaTable()) + parseFloat(self.zeroRated())
@@ -838,7 +850,7 @@
       }
     }
     self.lessEwt = ko.pureComputed(function (){
-      var rtn = self.subtotalSales();
+      var rtn = parseFloat(self.subtotalSales()) + parseFloat(self.NVS());
       num = self.atcPercent();
       var atc = $('.atcselect option:selected').data('rate');
       // const numx = parseInt(atc.split(": ")[1]);
@@ -987,14 +999,4 @@
 
 ko.applyBindings(new ItemTotal());
 </script>
-// <script>
-//   @if($invoice->discount > 0)
-//     changeDiscountType('{{ $invoice->firstDiscount?->type == 'percent'? '%' : ucfirst($invoice->firstDiscount?->type) }}');
-//   @endif
-//   function changeDiscountType(type) {
-//       document.querySelector('#btn-discount').innerText = type;
-//       dsctype = type == '%'? 'percent':'amount';
-//       $('#discount-type').val(dsctype).trigger('change');
-//   }
-// </script>
 @endsection

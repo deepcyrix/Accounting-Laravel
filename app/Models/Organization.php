@@ -119,6 +119,11 @@ class Organization extends Model
         return $this->hasOne(OrgProfile::class);
     }
 
+    public function invoiceEmailSetting()
+    {
+        return $this->hasOne(InvoiceEmailSetting::class);
+    }
+
     public function industry()
     {
         return $this->belongsTo(Industry::class);

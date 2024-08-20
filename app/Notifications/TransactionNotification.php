@@ -54,7 +54,7 @@ class TransactionNotification extends Notification
         }
 
         if ($days == 1) {
-            return 'Tommorow';
+            return 'Tomorrow';
         }
 
         return "{$days} days";

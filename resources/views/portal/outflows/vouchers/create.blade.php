@@ -287,8 +287,8 @@
               <span class="input-group-text" style="height: 36px; background-color: transparent;">
                 {{ getCurrencySymbol() }}
               </span>
-              <input class="maskedInput form-control particular_amt text-end input-right-radius" value="${budgetAmt}" data-hidden-input="tva" placeholder="Amount" step="0.01" style="padding-right:1.5em" required oninput="checkZero(this)">
-              <input type="hidden" class="tva" name="cv_item_group[${key}][particular_amt]" value="${budgetAmt}" required/>
+              <input class="maskedInput form-control particular_amt text-end input-right-radius" value="${budgetAmt}" data-hidden-input="cva" placeholder="Amount" step="0.01" style="padding-right:1.5em" required oninput="checkZero(this)">
+              <input type="hidden" class="cva" name="cv_item_group[${key}][particular_amt]" value="${budgetAmt}" required/>
             </div>
           </td>
           <td class="py-2">

@@ -348,13 +348,13 @@ class MasterlistController extends Controller
     {
         $existQuery = $this->moduleClass::query();
 
-        if ($request->has('company_name')) {
+        if ($request->filled('company_name')) {
             $existQuery->where('company_name', 'like', '%'.$request->company_name.'%');
-        } elseif ($request->has('first_name') && $request->has('last_name') && $request->has('email')) {
+        } elseif ($request->filled('first_name') && $request->filled('last_name') && $request->filled('email')) {
             $existQuery->where('first_name', 'like', '%'.$request->first_name.'%')
                 ->where('last_name', 'like', '%'.$request->last_name.'%')
                 ->where('email', $request->email);
-        } elseif ($request->has('email')) {
+        } elseif ($request->filled('email')) {
             $existQuery->where('email', $request->email);
         } else {
             // No specific criteria provided, return false
@@ -364,7 +364,7 @@ class MasterlistController extends Controller
         $exist = $existQuery->first();
 
         if ($exist && (! $entry || $exist->id != $entry->id)) {
-            return redirect()->back()->withDanger('Similar Entry already exists!');
+            return redirect()->back()->withWarning('Similar Entry already exists!');
         }
 
         return false;

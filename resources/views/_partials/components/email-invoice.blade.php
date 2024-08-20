@@ -36,33 +36,71 @@
 	  }
 	</style>
 @endpush
-
+@php
+  $type = 'sales-invoices';
+  switch($invoice->category)
+  {
+    case 'service':
+      $type = 'service-invoices';
+      break;
+    case 'progress-billing':
+      $type = 'progress-billing-invoices';
+      break;
+    default:
+      $type = 'sales-invoices';
+  }
+@endphp
+@php
+  $latestEmailHistory = $invoice->emailHistories()->latest('date')->first();
+@endphp
+@if ($latestEmailHistory)
 {{-- ============= Email Invoice Card Component Start ============= --}}
 	<div class="card border-0 mb-3">
 	  <div class="card-body row m-1">
 	    <div class="d-grid gap-2">
 	      <div class="mt-1">
 	        <div class="form-label">Email Invoice</div>
-	      </div>  
+	      </div> 
+        
 
-	      {{-- ~~~~~~~~ Email error message ~~~~~~~~ --}}
-
-	      {{-- <div class="alert alert-important bg-danger-lt mb-0" role="alert">
-	        <div class="d-flex">
-	          <div class="me-1">
-	            <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-alert-circle" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-	              <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-	              <circle cx="12" cy="12" r="9"></circle>
-	              <line x1="12" y1="8" x2="12" y2="12"></line>
-	              <line x1="12" y1="16" x2="12.01" y2="16"></line>
-	            </svg>
-	          </div>
-	          <div>
-	          <div class="fs-5 mb-2"><span class="fw-500">Aug 21, 2024</span> 02:00PM</div>
-	            <b>Sending Failed:</b> An unexpected error occurred on the server. Please contact support for assistance.
-	          </div>
-	        </div>
-	      </div> --}}
+        {{-- ~~~~~~~~ Last sent email ~~~~~~~~ --}}
+        @if ($latestEmailHistory->status == 'success')
+          <div class="alert alert-important bg-info-lt mb-0 p-2" role="alert">
+            <div class="d-flex">
+              <div class="me-1">
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-check" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                  <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+                  <path d="M5 12l5 5l10 -10"></path>
+                </svg>
+              </div>
+              <div>
+                <b>Last email sent:</b>
+                <div class="text-muted">
+                  <span class="fw-500">{{ date('M d, Y', strtotime($latestEmailHistory->date)) }}</span> {{ date('h:i A', strtotime($latestEmailHistory->date)) }} 
+                <span class="text-primary fw-500 fs-5">{{ \Carbon\Carbon::parse($latestEmailHistory->date)->diffForHumans() }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        {{-- ~~~~~~~~ Email error message ~~~~~~~~ --}}
+        @elseif ($latestEmailHistory->status == 'failed')  
+          <div class="alert alert-important bg-danger-lt mb-0" role="alert">
+            <div class="d-flex">
+              <div class="me-1">
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-alert-circle" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                  <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+                  <circle cx="12" cy="12" r="9"></circle>
+                  <line x1="12" y1="8" x2="12" y2="12"></line>
+                  <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                </svg>
+              </div>
+              <div>
+              <div class="fs-5 mb-2"><span class="fw-500">{{ date('M d, Y', strtotime($latestEmailHistory->date)) }}</span> {{ date('h:i A', strtotime($latestEmailHistory->date)) }}</div>
+                <b>Sending Failed:</b> An unexpected error occurred on the server. Please contact support for assistance.
+              </div>
+            </div>
+          </div>
+        @endif
 
 	      {{-- ~~~~~~~~ Warning message ~~~~~~~~ --}}
 
@@ -82,26 +120,6 @@
 	        </div>
 	      </div> --}}
 
-	      {{-- ~~~~~~~~ Last sent email ~~~~~~~~ --}}
-
-	      <div class="alert alert-important bg-info-lt mb-0 p-2" role="alert">
-	        <div class="d-flex">
-	          <div class="me-1">
-	            <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-check" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-	              <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-	              <path d="M5 12l5 5l10 -10"></path>
-	            </svg>
-	          </div>
-	          <div>
-	            <b>Last email sent:</b>
-	            <div class="text-muted">
-	              <span class="fw-500">Aug 21, 2024</span> 02:04PM 
-	            <span class="text-primary fw-500 fs-5">23 hrs ago</span>
-	            </div>
-	          </div>
-	        </div>
-	      </div>  
-
 	      <button class="btn btn-primary mt-1 mb-1" data-bs-toggle="modal" data-bs-target="#modal-sendemail"><i class="ti ti-mail icon"></i> <span>Resend Email Invoice</span></button>
 	      <button id="btn-print" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#modal-emailhistory">
 	        <span id="button-text">
@@ -115,6 +133,42 @@
 	  </div>
 	</div>
 {{-- ============= Email Invoice Card Component End ============= --}}
+@else
+{{-- ============= Upload Invoice Card Component Start ============= --}}
+@if ($invoice->currentStatus()->name !== 'Draft')
+  <div class="card border-0 mb-3">
+    <div class="card-body row m-1">
+      <div class="d-grid gap-2">
+        <div class="mt-1">
+          <div class="form-label">Email Invoice</div>
+        </div> 
+        {{-- <button id="btn-print" class="btn btn-primary mt-1 mb-1" data-bs-toggle="modal" data-bs-target="#modal-emailupload"><i class="ti ti-mail icon"></i> <span>Upload Email Invoice</span></button> --}}
+          <a href="{{ route(userside() .'.media-files.email-record', [
+            'folder'=> "Inflows", 'model'=> class_basename($invoice),'id' => encrypt($invoice->code)
+          ]) }}"
+          class="btn btn-outline-primary">Upload</a>
+
+          <div class="text-center">
+            <span class="text-center">
+              <div class="form-label mt-1 mb-0">Email Screenshots</div>
+              @foreach($invoice->attachments as $file)
+                @if($file->type == 'ef')
+                  <a href="{{ route(userside(). '.media-files.retrieve', $file->uuid) }}"
+                  target="_blank"><i class="ti ti-file-symlink me-1"></i>{{$file->name}}</a>
+                  <a class="me-1 rename-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#multiple-rename" data-url="{{ route('portal.media-files.rename', $file->uuid) }}" data-filename="{{ $file->name }}"><i class="ti ti-edit text-danger" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Rename Filename"></i>
+                  </a>
+                  <a class="me-1 delete-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.media-files.destroy', encrypt($file->id)) }}"><i class="ti ti-x text-danger" data-bs-toggle="tooltip" data-bs-placement="right" title="" data-bs-original-title="Delete"></i>
+                  </a>
+                @endif
+              @endforeach
+            </span>
+          </div>
+      </div>
+    </div>
+  </div>
+@endif
+{{-- ============= Upload Invoice Card Component End ============= --}}
+@endif
 
 @section('modals')
 {{-- Send Email Modal Start --}}
@@ -128,14 +182,20 @@
         <div class="modal-body">
           <div class="scroll-track-visible">
   {{-- ================================== FORM START ================================== --}}
-      <form>
+      <form action="{{ route("portal.{$type}.invoice-email", $cipher) }}" method="POST">
         @csrf
             <div id="to-field" class="form-group mb-3 row">
               <label class="form-label col-1 col-form-label required">To:</label>
               <div class="send-to col ps-3 pe-1">
-                <select class="to-email tblr-input-round" name="recipient-email" multiple="multiple" required>
+                <select class="to-email tblr-input-round @error('recipient_email')
+                  'is-invalid is-invalid-sel2'
+                @enderror" 
+                name="recipient_email[]" multiple="multiple" required>
                 </select>
                 <small id="key-email" class="form-hint"></small>
+                @error('recipient_email')
+                  <div class="invalid-feedback">Please enter a valid email address. Ensure it includes an @ and a domain name like <b><i>"sample@email.com"</i></b>. Avoid spaces and special characters. </div>
+                @enderror
               </div>
               <div id="btn-cc" class="col-auto px-0">
                 <a href="#" class="btn btn-ghost-muted px-2">Cc</a>
@@ -160,7 +220,7 @@
             <div id="cc-field" class="form-group mb-3 row" style="display:none">
               <label class="form-label col-1 col-form-label">Cc:</label>
               <div class="send-to col ps-3 pe-1">
-                <select class="to-email tblr-input-round" name="cc-email" multiple="multiple">
+                <select class="to-email tblr-input-round" name="cc_email[]" multiple="multiple">
                 </select>
                 <small id="key-email" class="form-hint"></small>
               </div>
@@ -168,7 +228,7 @@
             <div id="bcc-field" class="form-group mb-3 row" style="display:none">
               <label class="form-label col-1 col-form-label">Bcc:</label>
               <div class="send-to col ps-3 pe-1">
-                <select class="to-email tblr-input-round" name="bcc-email" multiple="multiple">
+                <select class="to-email tblr-input-round" name="bcc_email[]" multiple="multiple">
                 </select>
                 <small id="key-email" class="form-hint"></small>
               </div>
@@ -176,22 +236,22 @@
             <div class="form-group mb-4 row">
               <label class="form-label col-1 col-form-label required">Subject:</label>
               <div class="col ps-3">
-                <input id="email-subject" type="text" class="form-control" aria-describedby="recipient" placeholder="Email Subject" value="New Invoice: [Invoice ID] from [Client Name]" required>
+                <input id="email-subject" type="text" name="subject" class="form-control" aria-describedby="recipient" placeholder="Email Subject" value="New Invoice: [Invoice ID] from [Client Name]" required>
               </div>
             </div>
             <div class="mb-3">
               <div class="form-label">Email Template:</div>
               <div>
                 <label class="form-check form-check-inline">
-                  <input id="temp-opt1" class="form-check-input" type="radio" name="template-option" checked>
+                  <input id="temp-opt1" class="form-check-input" value="initial" type="radio" name="template_option" checked>
                   <span class="form-check-label">Initial Email</span>
                 </label>
                 <label class="form-check form-check-inline">
-                  <input id="temp-opt2" class="form-check-input" type="radio" name="template-option">
+                  <input id="temp-opt2" class="form-check-input" value="payment" type="radio" name="template_option">
                   <span class="form-check-label">Payment Reminder</span>
                 </label>
                 <label class="form-check form-check-inline">
-                  <input id="temp-opt3" class="form-check-input" type="radio" name="template-option">
+                  <input id="temp-opt3" class="form-check-input" value="taxcert" type="radio" name="template_option">
                   <span class="form-check-label">Tax-Cert Reminder</span>
                 </label>
               </div>
@@ -205,18 +265,19 @@
                 </label>
               </div>
 
+              
               <div id="preview-container">
                 <div id="preview1" class="email-preview">
                     <p class="px-2 mb-1 text-muted"><span class="fw-500">Note:</span> This template is for informing clients about their new invoice.</p>
-                    <iframe id="iframe-preview1" class="border rounded" src="{{ route('portal.invoice-initial') }}"></iframe>
+                    <iframe id="iframe-preview1" class="border rounded" src="{{ route("portal.{$type}.invoice-initial", encrypt($invoice->code)) }}"></iframe>
                 </div>
                 <div id="preview2" class="email-preview" style="display: none;">
                     <p class="px-2 mb-1 text-muted"><span class="fw-500">Note:</span> This template is for reminding clients about their pending payments. Use it to notify them of their due dates and outstanding balances.</p>
-                    <iframe id="iframe-preview2" class="border rounded" src="{{ route('portal.invoice-reminder') }}"></iframe>
+                    <iframe id="iframe-preview2" class="border rounded" src="{{ route("portal.{$type}.invoice-reminder", encrypt($invoice->code)) }}"></iframe>
                 </div>
                 <div id="preview3" class="email-preview" style="display: none;">
                     <p class="px-2 mb-1 text-muted"><span class="fw-500">Note:</span> This template is for following up the tax certificate (Form 2307) from clients. It's a friendly reminder to help them comply with tax regulations.</p>
-                    <iframe id="iframe-preview3" class="border rounded" src="{{ route('portal.invoice-taxcert') }}"></iframe>
+                    <iframe id="iframe-preview3" class="border rounded" src="{{ route("portal.{$type}.invoice-taxcert", encrypt($invoice->code)) }}"></iframe>
                 </div>
             </div>
             </div>
@@ -224,7 +285,7 @@
         </div>
         <div class="modal-footer border-top">
           <button id="btn-close-send" type="button" class="btn mt-3" data-bs-toggle="modal" data-bs-target="#modal-confirm">Cancel</button>
-          <button type="button" class="btn btn-primary px-4 mt-3" data-bs-dismiss="modal"><i class="ti ti-send icon"></i> Send to Client</button>
+          <button type="submit" class="btn btn-primary px-4 mt-3"><i class="ti ti-send icon"></i> Send to Client</button>
         </div>
       </form>
   {{-- ================================== FORM END ================================== --}}
@@ -232,6 +293,7 @@
     </div>
   </div>
 {{-- Send Email Modal End --}}
+
 
 {{-- Send Email Confirmation Modal Start --}}
   <div class="modal modal-blur fade" id="modal-confirm" tabindex="-1" role="dialog" aria-hidden="true">
@@ -267,38 +329,89 @@
                     <th class="dtheader">Template</th>
                     <th class="dtheader">Subject</th>
                     <th class="dtheader">Sent To</th>
+                    <th class="dtheader">CC</th>
+                    <th class="dtheader">BCC</th>
                     <th class="dtheader">Date</th>
                     <th class="dtheader">Status</th>
                   </tr>
                 </thead>
+                @forelse ($invoice->emailHistories as $history)
+                  <tr>
+                    @switch($history->template)
+                      @case('initial')
+                        <td class="text-muted">Initial Email</td>
+                        @break
+                      @case('payment')
+                        <td class="text-muted">Payment Reminder</td>
+                        @break
+                      @case('taxcert')
+                        <td class="text-muted">Tax-Cert Reminder</td>
+                        @break
+                      @default
+                        <td class="text-muted">No Template</td>
+                    @endswitch
+                    <td>{{ $history->subject }}</td>
+                    {{-- Sent To --}}
+                    <td>
+                      @if (isset($history->receiver))
+                        @foreach ($history->receiver as $receiver)
+                          <span class="badge bg-azure-lt me-2 mb-1">{{ $receiver }}</span>
+                        @endforeach
+                      @else
+                        <span class="badge bg-secondary-lt me-2 mb-1">No Entry</span>
+                      @endif
+                    </td>
+                    {{-- CC --}}
+                    <td> 
+                      @if (isset($history->cc_receiver))
+                        @foreach ($history->cc_receiver as $receiver)
+                          <span class="badge bg-azure-lt me-2 mb-1">{{ $receiver }}</span>
+                        @endforeach
+                      @else
+                        <span class="badge bg-secondary-lt me-2 mb-1">No Entry</span>
+                      @endif
+                    </td>
+                    {{-- BCC --}}
+                    <td>
+                      @if (isset($history->bcc_receiver))
+                        @foreach ($history->bcc_receiver as $receiver)
+                          <span class="badge bg-azure-lt me-2 mb-1">{{ $receiver }}</span>
+                        @endforeach
+                      @else
+                        <span class="badge bg-secondary-lt me-2 mb-1">No Entry</span>
+                      @endif
+                    </td>
+                    <td>
+                      {{ date('M d, Y', strtotime($history->date)) }}
+                      <span class="text-muted">
+                        {{ date('h:i A', strtotime($history->date)) }}
+                      </span>
+                    </td>
+                    <td>
+                      @switch($history->status)
+                        @case('success')
+                          <span class="badge bg-green-lt">
+                            {{ ucfirst($history->status) }}
+                          </span>
+                          @break
+                        @case('failed')
+                          <span class="badge bg-danger-lt">
+                            {{ ucfirst($history->status) }}
+                          </span>
+                          @break
+                        @default
+                          <span class="badge bg-primary-lt">
+                            {{ ucfirst($history->status) }}
+                          </span>
+                          @break
+                      @endswitch
+                    </td>
+                  </tr>
+                @empty
                 <tr>
-                  <td class="text-muted">Initial Email</td>
-                  <td>New Invoice: SLI240322000001 from SolarNRG Philippines Inc.</td>
-                  <td><span class="badge bg-azure-lt me-2 mb-1">code.syvtec@gmail.com</span><span class="badge bg-azure-lt me-2 mb-1">info@deepofficegroup.com</span><span class="badge bg-azure-lt me-1 mb-1">sample@email.com</span></td>
-                  <td>Jul 18, 2024 <span class="text-muted">10:46AM</span></td>
-                  <td><span class="badge bg-green-lt">Delivered</span></td>
+                  <td> NO RECORD</td>
                 </tr>
-                <tr>
-                  <td class="text-muted">Payment Reminder</td>
-                  <td>Payment Reminder: Invoice SLI240322000001 from SolarNRG Philippines Inc.</td>
-                  <td><span class="badge bg-azure-lt me-2 mb-1">code.syvtec@gmail.com</span><span class="badge bg-azure-lt me-2 mb-1">info@deepofficegroup.com</span></td>
-                  <td>Aug 08, 2024 <span class="text-muted">01:15PM</td>
-                  <td><span class="badge bg-green-lt">Success</span></td>
-                </tr>
-                <tr>
-                  <td class="text-muted">Tax-Cert Reminder</td>
-                  <td>Tax Certificate for Invoice SLI240322000001 from SolarNRG Philippines Inc.</td>
-                  <td><span class="badge bg-azure-lt me-2 mb-1">code.syvtec@gmail.com</span><span class="badge bg-azure-lt me-2 mb-1">info@deepofficegroup.com</span></td>
-                  <td>Aug 21, 2024 <span class="text-muted">02:00PM</td>
-                  <td><span class="badge bg-red-lt">Failed</span></td>
-                </tr>
-                <tr>
-                  <td class="text-muted">Tax-Cert Reminder</td>
-                  <td>Tax Certificate for Invoice SLI240322000001 from SolarNRG Philippines Inc.</td>
-                  <td><span class="badge bg-azure-lt me-2 mb-1">code.syvtec@gmail.com</span><span class="badge bg-azure-lt me-2 mb-1">info@deepofficegroup.com</span></td>
-                  <td>Aug 21, 2024 <span class="text-muted">02:04PM</td>
-                  <td><span class="badge bg-green-lt">Success</span></td>
-                </tr>
+                @endforelse
               </table>
             </div>
           </div>
@@ -427,7 +540,7 @@
         }
 	      // Function to show the appropriate iframe based on the selected radio button
         function showIframe() {
-            const selectedOption = $('input[name="template-option"]:checked').attr('id');
+            const selectedOption = $('input[name="template_option"]:checked').attr('id');
 
             // Hide all iframes
             $emailPreviews.hide();
@@ -448,15 +561,17 @@
         }
 
         function updateEmailSubject() {
-            const selectedOption = $('input[name="template-option"]:checked').attr('id');
+            const selectedOption = $('input[name="template_option"]:checked').attr('id');
             let subject = '';
+            var invoice_code = "{{ $invoice->code }}";
+            var organization_name = "{{ $organization->name }}";
 
             if (selectedOption === 'temp-opt1') {
-                subject = 'New Invoice: [Invoice ID] from [Client Name]';
+                subject = 'New Invoice: '+ invoice_code +' from '+ organization_name +'';
             } else if (selectedOption === 'temp-opt2') {
-                subject = 'Payment Reminder: Invoice [Invoice ID] from [Client Org Name]';
+                subject = 'Payment Reminder: Invoice '+ invoice_code +' from '+ organization_name +'';
             } else if (selectedOption === 'temp-opt3') {
-                subject = 'Tax Certificate for Invoice [Invoice ID] from [Client Org Name]';
+                subject = 'Tax Certificate for Invoice '+ invoice_code +' from '+ organization_name +'';
             }
 
             $emailSubject.val(subject);
@@ -471,7 +586,7 @@
         });
 
         // Attach change event listener to the radio buttons
-        $('input[name="template-option"]').on('change', function() {
+        $('input[name="template_option"]').on('change', function() {
             showIframe();
         });
     });

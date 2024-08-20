@@ -26,7 +26,7 @@
                     {{ $activity->created_at?->diffForHumans() }}
                     <p class="text-muted mt-1">
                       {{ $entity }} has been {{ $activity->description }} by <strong>
-                          {{ $activity->causer && $activity->causer_type == 'App\\Models\\User'? $activity->causer?->first_name:'the system' }}
+                          {{ $activity->causer && $activity->causer_type == 'App\\Models\\User'? $activity->causer?->full_name:'the system' }}
                         </strong>
                       @if(!empty($activity->properties['approval_id']))
                         <br>
@@ -60,7 +60,7 @@
                     {{ $activity->created_at?->diffForHumans() }}
                     <p class="text-muted mt-1">
                       {{ $entity }} has been {{ $activity->description }} by <strong>
-                        {{ $activity->causer && $activity->causer_type == 'App\\Models\\User'? $activity->causer?->first_name:'the system' }}
+                        {{ $activity->causer && $activity->causer_type == 'App\\Models\\User'? $activity->causer?->full_name:'the system' }}
                       </strong>
                       @if(!empty($activity->properties['approval_id']))
                         <br>
@@ -96,7 +96,7 @@
                     {{ $activity->created_at?->diffForHumans() }}
                     <p class="text-muted mt-1">
                       {{ $entity }} has been {{ $activity->description }} by <strong>
-                        {{ $activity->causer && $activity->causer_type == 'App\\Models\\User'? $activity->causer?->first_name:'the system' }}
+                        {{ $activity->causer && $activity->causer_type == 'App\\Models\\User'? $activity->causer?->full_name:'the system' }}
                       </strong>
                       @if(!empty($activity->properties['approval_id']))
                         <br>

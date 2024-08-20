@@ -34,14 +34,6 @@ class OrganizationController extends Controller
         $countries = Country::with('regions')
             ->orderBy('name', 'asc')->get();
 
-        // foreach($countries as $country){
-        //     if($country->name == 'Philippines') {
-        //         dd($hasAddress, $primaryAddress?->country, $country->name, $primaryAddress?->country == $country->name);
-        //     }
-        // }
-
-        // $primaryAddress->country = "Philippines";
-        // $primaryAddress->save();
 
         $country = '';
         $regions = [];
@@ -111,6 +103,19 @@ class OrganizationController extends Controller
                 $organization->profile->update($profileData);
             } else {
                 $organization->profile()->create($profileData);
+            }
+            
+            $invoiceEmailData = [
+                'sender_email' => $request->sender_email,
+                'sender_name' => $request->sender_name,
+                'instruction' => $request->instruction,
+                'organization_id' => $organization->id
+            ];
+
+            if ($organization->invoiceEmailSetting) {
+                $organization->invoiceEmailSetting->update($invoiceEmailData);
+            } else {
+                $organization->invoiceEmailSetting()->create($invoiceEmailData);
             }
 
             $organization->update(['name' => $request->organization_name]);

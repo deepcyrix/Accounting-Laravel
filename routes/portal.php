@@ -36,10 +36,6 @@ Route::group([
 ], function () {
     Route::get('/', [HomeController::class, 'index'])->name('home');
 
-    Route::view('/invoice-initial', 'emails.invoice-initial')->name('invoice-initial');
-    Route::view('/invoice-reminder', 'emails.invoice-reminder')->name('invoice-reminder');
-    Route::view('/invoice-taxcert', 'emails.invoice-taxcert')->name('invoice-taxcert');
-
     Route::post('/upload-logo', [ProfileController::class, 'uploadLogo'])->name('uploadLogo');
     Route::post('/upload-icon', [ProfileController::class, 'uploadIcon'])->name('uploadIcon');
 
@@ -113,6 +109,7 @@ Route::group([
         ->name('media-files.')
         ->group(function () {
             Route::get('{folder}/{model}/{id}', 'index')->name('index');
+            Route::get('{folder}/{model}/{id}/email', 'emailRecord')->name('email-record');
             Route::post('multiple/store/{folder}/{model}/{id}', 'multipleStore')->name('multipleStore');
             Route::get('{uuid}/attachment', 'retrieve')->name('retrieve');
             Route::get('{uuid}/attachment-img', 'retrieveImg')->name('retrieveImg');
@@ -130,10 +127,6 @@ Route::group([
     Route::view('tags-playground', 'deep.categories-tagging.tag-playground')->name('tag.playground');
     Route::view('prf-print', 'portal.outflows.payment-requests.print')->name('prf.print');
 
-    //Lockscreen
-    // Route::view('lock-screen', 'auth.lock-screen')->name('lock-screen');
-    // Route::view('revamped-outflows', 'portal.outflows.revamped-outflows')->name('revamped-outflows');
-    // Route::view('signa', 'portal.signa')->name('signa');
 
     Route::controller(MasterListController::class)->prefix('master-lists')
         ->name('master-lists.')->group(function () {
@@ -210,10 +203,6 @@ Route::group([
         Route::view('tags-playground', 'deep.categories-tagging.tag-playground')->name('tag.playground');
         Route::view('prf-print', 'portal.outflows.payment-requests.print')->name('prf.print');
 
-        //Lockscreen
-        // Route::view('lock-screen', 'auth.lock-screen')->name('lock-screen');
-        // Route::view('revamped-outflows', 'portal.outflows.revamped-outflows')->name('revamped-outflows');
-        // Route::view('signa', 'portal.signa')->name('signa');
 
         Route::controller(MasterListController::class)->prefix('master-lists')
             ->name('master-lists.')->group(function () {

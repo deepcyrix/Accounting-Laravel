@@ -173,6 +173,7 @@ Route::group(['prefix' => 'core', 'middleware' => ['auth', 'verified'], 'as' => 
             Route::post('/multiple/store/{folder}/{model}/{id}', 'multipleStore')->name('multipleStore');
             Route::get('/{uuid}/attachment', 'retrieve')->name('retrieve');
             Route::get('/{uuid}/attachment-img', 'retrieveImg')->name('retrieveImg');
+            Route::post('multiple/email/store/{folder}/{model}/{id}', 'multipleEmailStore')->name('multipleEmailStore');
         });
 
     Route::post('projects/ajaxStore', [ProjectController::class, 'ajaxStore'])->name('projects.ajaxStore');
