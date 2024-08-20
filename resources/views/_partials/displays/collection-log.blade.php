@@ -1,4 +1,16 @@
+@push('styles')
+  <style>
+    .text-wrap-lg {
+      min-width: 300px; 
+      max-width: 500px; 
+      word-wrap: break-word; 
+      white-space: normal; 
+    }
+    #view-receipts .accordion-button::after { display: none; }
+  </style>
+@endpush
 <h3>Collection History</h3>
+
 <div class="card mb-3">
   <div class="card-body">
     @if($histories->count() < 1)
@@ -14,7 +26,8 @@
           <div class="col-auto sw-1 d-flex flex-column justify-content-center align-items-center position-relative me-3">
             <div class="w-100 d-flex sh-1"></div>
             <div class="rounded-xl shadow d-flex flex-shrink-0 justify-content-center align-items-center">
-              <div class="bg-blue sw-1 sh-1 rounded-xl position-relative"></div>
+              {{-- <div class="bg-primary verified-stat rounded-xl"><i class="ti ti-hourglass-high"></i></div> --}}              
+              <div class="bg-primary sw-1 sh-1 rounded-xl position-relative"></div>
             </div>
             <div class="w-100 d-flex h-100 justify-content-center position-relative">
               <div class="line-w-1 bg-separator h-100 position-absolute"></div>
@@ -24,17 +37,41 @@
             <div class="h-100">
               <div class="d-flex flex-column justify-content-start">
                 <div class="d-flex flex-column">
-                  <a data-bs-toggle="modal" href="#history-add" role="button" aria-controls="offcanvasEnd" data-id="{{ encrypt($history->id) }}"
-                  href="#" class="heading edit-record" id="collection-edit"
+                  <a data-bs-toggle="modal" href="#history-add" role="button" aria-controls="offcanvasEnd" data-id="{{ encrypt($history->id) }}" class="heading edit-record text-decoration-none" id="collection-edit"
                   data-ptd="{{ $ptd }}">
-                    {{ $history->reference }} {{ $history->type ? '(' . $history->type .')' : ''}}
+                    <div class="badge bg-primary-lt mb-1" data-bs-toggle="tooltip" data-bs-placement="right" title="" data-bs-original-title="Mode of Payment">Credit Card </div><br />
+                    <div class="d-flex justify-content-between">
+                      <div data-bs-toggle="tooltip" data-bs-placement="right" title="" data-bs-original-title="Reference No.">{{ $history->reference }}</div>
+                    </div>
                   </a>
-                  <div class="text-alternate">{{ date('M j, Y', strtotime($history->date)) }}</div>
+                  <div class="text-alternate mb-1"><span data-bs-toggle="tooltip" data-bs-placement="left" title="" data-bs-original-title="Payment Date">{{ date('M j, Y h:i A', strtotime($history->date)) }}</span><span class="badge badge-link bg-green-lt text-capitalize fw-normal fs-6 ms-1" data-bs-toggle="tooltip" data-bs-placement="right" title="" data-bs-original-title="Payment Status">Early Payment</span>
+                  </div>
                   <div class="text-muted mt-1">
-                    <small>Recorded {{ $history->created_at?->diffForHumans() }}</small>
-                    <p class="text-muted mt-1">
-                      {{ monefy($history->pivot?->amount, getDocSymbol($history->pivot)) }} : {{ $history->remarks ?? 'No remarks..' }}
+                    <p class="mb-3" data-bs-toggle="tooltip" data-bs-placement="right" title="" data-bs-original-title="Amount Paid & Remarks">
+                      {{ monefy($history->pivot?->amount, getDocSymbol($history->pivot)) }}: {{ $history->remarks ?? 'No remarks..' }}
                     </p>
+                  {{-- !!! Note: Please use this if there is only one uploaded file for proof of payment !!!  --}}
+                    <a href="#"><i class="ti ti-file me-1"></i>View Receipt</a>
+                  {{-- !!! Multiple Files Start ============================================================================
+                     NOTE: Please use this if there are multiple uploaded files for one collection etry 
+                     ========================================================================== --}}
+                    <div class="accordion border-0" id="view-receipts">
+                      <div class="accordion-item border-0">
+                          <a class="accordion-button p-0 text-primary fw-normal cursor-pointer" data-bs-toggle="collapse" data-bs-target="#collapse-1" aria-expanded="true">
+                            <i class="ti ti-files me-1"></i>View Receipts
+                          </a>
+                        <div id="collapse-1" class="accordion-collapse collapse mt-1" data-bs-parent="#view-receipts">
+                          <div class="accordion-body pt-0">
+                            <div class="mb-1"><a href="#"><i class="ti ti-file me-1"></i> OR#11000221(1).jpg</a></div>
+                            <div class="mb-1"><a href="#"><i class="ti ti-file me-1"></i> OR#11000221(2).jpg</a></div>
+                            <div class="mb-1"><a href="#"><i class="ti ti-file me-1"></i> OR#11000221(3).jpg</a></div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  {{-- Multiple Files End --}}
+
+                    <p><small>Recorded on {{ date('M j, Y h:i A', strtotime($history->created_at)) }} by Mira Reyes</small></p>
                     @if ($history->credit != 0)
                       <p class="text-muted">
                         <b>Overpayment:</b>
@@ -54,7 +91,7 @@
               <div class="line-w-1 bg-separator h-100 position-absolute"></div>
             </div>
             <div class="rounded-xl shadow d-flex flex-shrink-0 justify-content-center align-items-center">
-              <div class="bg-green sw-1 sh-1 rounded-xl position-relative"></div>
+              <div class="bg-primary sw-1 sh-1 rounded-xl position-relative"></div>
             </div>
             <div class="w-100 d-flex h-100 justify-content-center position-relative"></div>
           </div>
@@ -62,18 +99,21 @@
             <div class="h-100">
               <div class="d-flex flex-column justify-content-start">
                 <div class="d-flex flex-column">
-                  {{-- <a href="#" class="heading stretched-link pt-0">{{ $history->reference }}</a> --}}
-                  <a data-bs-toggle="modal" href="#history-add" role="button" aria-controls="offcanvasEnd" data-id="{{ encrypt($history->id) }}"
-                    href="#" class="heading edit-record" id="collection-edit"
+                  <div class="d-inline-flex">
+                    <a data-bs-toggle="modal" href="#history-add" role="button" aria-controls="offcanvasEnd" data-id="{{ encrypt($history->id) }}" class="heading edit-record text-decoration-none" id="collection-edit"
                     data-ptd="{{ $ptd }}">
-                      {{ $history->reference }} {{ $history->type ? '(' . $history->type .')' : ''}}
-                  </a>
-                  <div class="text-alternate">{{ date('M j, Y', strtotime($history->date)) }}</div>
+                      <div class="badge bg-primary-lt mb-1">Cash on Delivery (COD)</div><br />
+                      {{ $history->reference }}
+                    </a>
+                  </div>
+                  <div class="text-alternate mb-1">{{ date('M j, Y h:i A', strtotime($history->date)) }} <span class="badge badge-link bg-pink-lt text-capitalize fw-normal fs-6 ms-1">Overdue</span>
+                  </div>
                   <div class="text-muted mt-1">
-                    <small>Recorded {{ $history->created_at?->diffForHumans() }}</small>
-                    <p class="text-muted mt-1">
+                    <p class="mb-3">
                       {{ monefy($history->pivot?->amount, getDocSymbol($history->pivot)) }} : {{ $history->remarks ?? 'No remarks..' }}
                     </p>
+                    <a href="#"><i class="ti ti-file me-1"></i>View Receipt</a>
+                    <p><small>Recorded on {{ date('M j, Y h:i A', strtotime($history->created_at)) }} by Mira Reyes</small></p>
                     @if ($history->credit != 0)
                       <p class="text-muted">
                         <b>Overpayment:</b>
@@ -93,7 +133,7 @@
               <div class="line-w-1 bg-separator h-100 position-absolute"></div>
             </div>
             <div class="rounded-xl shadow d-flex flex-shrink-0 justify-content-center align-items-center">
-              <div class="bg-red sw-1 sh-1 rounded-xl position-relative"></div>
+              <div class="bg-primary sw-1 sh-1 rounded-xl position-relative"></div>
             </div>
             <div class="w-100 d-flex h-100 justify-content-center position-relative">
               <div class="line-w-1 bg-separator h-100 position-absolute"></div>
@@ -103,18 +143,21 @@
             <div class="h-100">
               <div class="d-flex flex-column justify-content-start">
                 <div class="d-flex flex-column">
-                  {{-- <a href="#" class="heading stretched-link">{{ $history->reference }}</a> --}}
-                  <a data-bs-toggle="modal" href="#history-add" role="button" aria-controls="offcanvasEnd" data-id="{{ encrypt($history->id) }}"
-                    href="#" class="heading edit-record" id="collection-edit"
+                  <div class="d-inline-flex">
+                    <a data-bs-toggle="modal" href="#history-add" role="button" aria-controls="offcanvasEnd" data-id="{{ encrypt($history->id) }}" class="heading edit-record text-decoration-none" id="collection-edit"
                     data-ptd="{{ $ptd }}">
-                      {{ $history->reference }} {{ $history->type ? '(' . $history->type .')' : ''}}
-                  </a>
-                  <div class="text-alternate">{{ date('M j, Y', strtotime($history->date)) }}</div>
+                      <div class="badge bg-primary-lt mb-1">Bank Transfer</div><br />
+                      {{ $history->reference }} 
+                    </a>
+                  </div>
+                  <div class="text-alternate mb-1">{{ date('M j, Y h:i A', strtotime($history->date)) }} <span class="badge badge-link bg-cyan-lt text-capitalize fw-normal fs-6 ms-1">On-Time Payment</span>
+                  </div>
                   <div class="text-muted mt-1">
-                    <small>Recorded {{ $history->created_at?->diffForHumans() }}</small>
-                    <p class="text-muted mt-1">
+                    <p class="mb-3">
                       {{ monefy($history->pivot?->amount, getDocSymbol($history->pivot)) }} : {{ $history->remarks ?? 'No remarks..' }}
                     </p>
+                    <a href="#"><i class="ti ti-file me-1"></i>View Receipt</a>
+                    <p><small>Recorded on {{ date('M j, Y h:i A', strtotime($history->created_at)) }} by Mira Reyes</small></p>
                     @if ($history->credit != 0)
                       <p class="text-muted">
                         <b>Overpayment:</b>
@@ -129,8 +172,150 @@
         </div>
       @endif
     @endforeach
+
+    <div class="d-flex justify-content-center my-1">
+      <button id="btn-print" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#modal-collecthistory">
+        <span id="button-text">
+          <i class="ti ti-eye icon"></i>
+          Show Detailed Collection History
+        </span>
+        <div id="spinner" class="spinner-border text-white text-center" role="status" style="display: none;"></div>
+      </button>
+    </div>
   </div>
 </div>
+
+@section('modals')
+
+{{-- Detailed Collection History Modal Start --}}
+  <div class="modal modal-blur fade scroll-out mt-3" id="modal-collecthistory" tabindex="-1" role="dialog" aria-labelledby="emailcollectpopup" aria-hidden="true">
+    <div class="modal-dialog modal-full-width modal-dialog-scrollable" role="document">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Detailed Collection History</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-0">
+          <div class="scroll-track-visible">
+            <div class="card-table table-responsive">
+              <table id="tbl-collect-hist" class="table table-vcenter text-nowrap">
+                <thead>
+                  <tr>
+                    <th class="dtheader">Due Date</th>
+                    <th class="dtheader">Collection Date</th>
+                    <th class="dtheader">Payment Status</th>
+                    <th class="dtheader">Mode of Payment</th>
+                    <th class="dtheader">Reference No.</th>
+                    <th class="dtheader text-end">Amount Paid</th>
+                    <th class="dtheader text-wrap text-wrap-lg">Remarks (Visible to Clients)</th>
+                    <th class="dtheader">Proof of Payment File</th>
+                    <th class="dtheader text-wrap-lg">Other Notes</th>
+                    <th class="dtheader">Recorded Date</th>
+                    <th class="dtheader">Recorded By</th>
+                    <th class="dtheader">Last Updated By</th>
+                    <th class="dtheader text-end">Actions</th>
+                  </tr>
+                </thead>
+                <tbody class="bg-white">
+                  <tr>
+                    <td class="text-muted">{{ date('M d, Y', strtotime($invoice->due_date)) }}</td>
+                    <td>Feb 29, 2024 12:00 AM</td>
+                    <td><div class="badge bg-green-lt mb-1"><i class="ti ti-clock-hour-3 me-1"></i> Early Payment</div></td>
+                    <td>Credit Card</td>
+                    <td>
+                      <span class="badge bg-primary-lt me-1">BPI#TN24312212</span>
+                      <a href="#" class="text-decoration-none fs-3" data-bs-toggle="tooltip" data-bs-placement="top" title="" data-bs-original-title="Copy"><i class="ti ti-copy"></i></a>
+                    </td>
+                    <td class="text-end">₱5,000,000.00</td>
+                    <td class="text-wrap text-wrap-lg">No remarks..</td>
+                    <td>
+                      <div><a href="#"><i class="ti ti-file me-1"></i> BPI#TN24312212(1).jpg</a></div>
+                      <div><a href="#"><i class="ti ti-file me-1"></i> BPI#TN24312212(2).jpg</a></div>
+                      <div><a href="#"><i class="ti ti-file me-1"></i> BPI#PNN11400.png</a></div>
+                    </td>
+                    <td class="text-wrap text-wrap-lg"></td>
+                    <td>Aug 7, 2024 05:34 PM</td>
+                    <td>Mira Reyes</td>
+                    <td></td>
+                    <td class="text-end text-nowrap">
+                      <a href="" class="me-1 text-decoration-none cursor-pointer">
+                        <i class="ti ti-edit"></i>
+                      </a>
+                      <a class="text-decoration-none text-hover cursor-pointer" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url=""><i class="ti ti-trash"></i>
+                      </a>                    
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="text-muted">{{ date('M d, Y', strtotime($invoice->due_date)) }}</td>
+                    <td>Feb 29, 2024 12:00 AM</td>
+                    <td><div class="badge bg-cyan-lt mb-1"><i class="ti ti-clock-hour-3 me-1"></i> On-Time Payment</div></td>
+                    <td>Bank Transfer</td>
+                    <td>
+                      <span class="badge bg-primary-lt me-2 mb-1">BDO#PNE100002938932</span>
+                      <a href="#" class="text-decoration-none fs-3" data-bs-toggle="tooltip" data-bs-placement="top" title="" data-bs-original-title="Copy"><i class="ti ti-copy"></i></a>
+                    </td>
+                    <td class="text-end">₱2,000,000.00</td>
+                    <td class="text-wrap text-wrap-lg">This is just a sample remark <br>for this payment entry.</td>
+                    <td class="text-nowrap">
+                      <div><a href="#"><i class="ti ti-file me-1"></i> BDO#PNE100002938932.jpg</a></div>
+                    </td>
+                    <td class="text-wrap-lg"></td>
+                    <td>Aug 7, 2024 05:34 PM</td>
+                    <td>Mira Reyes</td>
+                    <td>Cyrix Corpuz</td>
+                    <td class="text-end text-nowrap">
+                      <a href="" class="me-1 text-decoration-none cursor-pointer">
+                        <i class="ti ti-edit"></i>
+                      </a>
+                      <a class="text-decoration-none text-hover cursor-pointer" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url=""><i class="ti ti-trash"></i>
+                      </a>                    
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="text-muted">{{ date('M d, Y', strtotime($invoice->due_date)) }}</td>
+                    <td>Feb 29, 2024 12:00 AM</td>
+                    <td><div class="badge bg-pink-lt mb-1"><i class="ti ti-clock-exclamation me-1"></i> Overdue</div></td>
+                    <td>Check</td>
+                    <td>
+                      <span class="badge bg-primary-lt me-2 mb-1">Depo#1230000</span>
+                      <a href="#" class="text-decoration-none fs-3" data-bs-toggle="tooltip" data-bs-placement="top" title="" data-bs-original-title="Copy"><i class="ti ti-copy"></i></a>
+                    </td>
+                    <td class="text-end">₱2,000,000.00</td>
+                    <td class="text-wrap text-wrap-lg">This is yet another sample remark only</td>
+                    <td class="text-nowrap">
+                      <div><a href="#"><i class="ti ti-file me-1"></i> Depo#1230000.png</a></div>
+                    </td>
+                    <td class="text-wrap text-wrap-lg"></td>
+                    <td>Aug 7, 2024 05:34 PM</td>
+                    <td>Mira Reyes</td>
+                    <td>Mira Reyes</td>
+                    <td class="text-end text-nowrap">
+                      <a href="" class="me-1 text-decoration-none cursor-pointer">
+                        <i class="ti ti-edit"></i>
+                      </a>
+                      <a class="text-decoration-none text-hover cursor-pointer" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url=""><i class="ti ti-trash"></i>
+                      </a>                    
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer border-top">
+          <button type="button" class="btn btn-primary px-4 mt-3" data-bs-toggle="modal" data-bs-target="#history-add"><i class="ti ti-plus icon"></i> Add Collection Entry</button>
+          <button type="button" class="btn mt-3 px-4" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+{{-- Detailed Collection History Modal End --}}
+
+{{-- New Entry Modal for Collection History --}}
+  <!-- in case we want to transfer the collection-form.blade here ? -->
+{{-- New Entry Modal for Collection History --}}
+
+@endsection
 
 @push('scripts')
 <script>
