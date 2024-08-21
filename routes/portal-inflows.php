@@ -94,9 +94,9 @@ Route::group([
             /**
              * Email preview templates iframe
              */
-            Route::get('/invoice-initial/{cipher}', 'invoiceInitial')->name('invoice-initial');
-            Route::get('/invoice-reminder/{cipher}', 'invoiceReminder')->name('invoice-reminder');
-            Route::get('/invoice-taxcert/{cipher}', 'invoiceTaxcert')->name('invoice-taxcert');
+            Route::get('/invoice-initial/{cipher?}', 'invoiceInitial')->name('invoice-initial');
+            Route::get('/invoice-reminder/{cipher?}', 'invoiceReminder')->name('invoice-reminder');
+            Route::get('/invoice-taxcert/{cipher?}', 'invoiceTaxcert')->name('invoice-taxcert');
             /**
              * Email Trigger
              */
@@ -132,9 +132,9 @@ Route::group([
             /**
              * Email preview templates iframe
              */
-            Route::get('/invoice-initial/{cipher}', 'invoiceInitial')->name('invoice-initial');
-            Route::get('/invoice-reminder/{cipher}', 'invoiceReminder')->name('invoice-reminder');
-            Route::get('/invoice-taxcert/{cipher}', 'invoiceTaxcert')->name('invoice-taxcert');
+            Route::get('/invoice-initial/{cipher?}', 'invoiceInitial')->name('invoice-initial');
+            Route::get('/invoice-reminder/{cipher?}', 'invoiceReminder')->name('invoice-reminder');
+            Route::get('/invoice-taxcert/{cipher?}', 'invoiceTaxcert')->name('invoice-taxcert');
             /**
              * Email Trigger
              */
@@ -172,9 +172,9 @@ Route::group([
             /**
              * Email preview templates iframe
              */
-            Route::get('/invoice-initial/{cipher}', 'invoiceInitial')->name('invoice-initial');
-            Route::get('/invoice-reminder/{cipher}', 'invoiceReminder')->name('invoice-reminder');
-            Route::get('/invoice-taxcert/{cipher}', 'invoiceTaxcert')->name('invoice-taxcert');
+            Route::get('/invoice-initial/{cipher?}', 'invoiceInitial')->name('invoice-initial');
+            Route::get('/invoice-reminder/{cipher?}', 'invoiceReminder')->name('invoice-reminder');
+            Route::get('/invoice-taxcert/{cipher?}', 'invoiceTaxcert')->name('invoice-taxcert');
             /**
              * Email Trigger
              */

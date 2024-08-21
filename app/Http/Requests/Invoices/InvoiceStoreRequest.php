@@ -33,7 +33,7 @@ class InvoiceStoreRequest extends FormRequest
             'project_id' => 'nullable|exists:projects,id',
             'private_notes' => 'nullable|min:3|max:3000',
             'public_notes' => 'nullable|min:3|max:3000',
-            'invStatus' => 'required|string|in:draft,sent',
+            'invStatus' => 'required|string|in:draft,sent,direct',
             'invLines' => ['required', new InvoiceItemJsonRule],
             'downpayments' => 'nullable|json',
             'subtotal' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/|max:999999999999999.99',

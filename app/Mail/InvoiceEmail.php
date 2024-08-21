@@ -74,13 +74,13 @@ class InvoiceEmail extends Mailable
     {
         switch ($this->template) {
             case 'taxcert':
-                $view_blade = "emails.invoice-taxcert";
+                $view_blade = "emails.invoices.invoice-taxcert";
                 break;
             case 'payment':
-                $view_blade = "emails.invoice-reminder";
+                $view_blade = "emails.invoices.invoice-reminder";
                 break;
             default:
-                $view_blade = "emails.invoice-initial";
+                $view_blade = "emails.invoices.invoice-initial";
 
         }
         return new Content(

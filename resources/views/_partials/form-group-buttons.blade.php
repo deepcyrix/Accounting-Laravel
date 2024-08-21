@@ -16,6 +16,11 @@
             {{ $draftText ?? 'Save as Draft' }}
           </button>
         @endif
+        @if($hasDirectEmail ?? false)
+          <div class="d-grid gap-2">
+            <button class="btn btn-outline-success mt-1 mb-2" data-bs-toggle="modal" data-bs-target="#modal-sendemail"><i class="ti ti-send icon"></i> <span>Send to Client</span></button>
+          </div>
+        @endif
         @if($removeSubmit ?? true)
           <button
             id="{{ $submitId ?? 'submit-btn' }}"
