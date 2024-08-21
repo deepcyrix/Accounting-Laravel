@@ -263,4 +263,32 @@ class ProjectController extends Controller
         return redirect()->route('portal.master-lists.projects')
             ->with('success', 'Selected entries have been deleted!');
     }
+
+    public function deactivate(Request $request, $cipher)
+    {
+        $entity = Project::findOrFail(decrypt($cipher));
+        $this->authorize('delete', $entity, Project::class);
+        if ($entity->is_active) {
+            $entity->is_active = 0;
+        }
+        $entity->save();
+
+        return redirect()
+            ->route('portal.master-lists.projects')
+            ->withSuccess("Successfully deactivated Project");
+    }
+
+    public function activate(Request $request, $cipher)
+    {
+        $entity = Project::findOrFail(decrypt($cipher));
+        $this->authorize('delete', $entity, Project::class);
+        if (! $entity->is_active) {
+            $entity->is_active = 1;
+        }
+        $entity->save();
+
+        return redirect()
+            ->route('portal.master-lists.projects')
+            ->withSuccess("Successfully activated Project");
+    }
 }

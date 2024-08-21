@@ -7,8 +7,13 @@ use App\Http\Requests\BulkActionsRequest;
 use App\Models\Customer;
 use Illuminate\Http\Request;
 
-class CustomerController extends Controller
+class CustomerController extends MasterListController
 {
+    public function __construct()
+    {
+        $this->setModuleName('customers');
+    }
+
     public function show(Request $request, $cipher)
     {
         $organization = auser()->organization;

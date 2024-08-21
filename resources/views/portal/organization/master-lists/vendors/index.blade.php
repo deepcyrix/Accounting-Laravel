@@ -128,6 +128,86 @@
     </form>
   </div>
 </div>
+
+<div class="modal modal-blur fade" id="entity-deactivate" tabindex="-1" role="dialog" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+    <form id="entity-deactivate-form" method="POST" enctype="multipart/form-data">
+    @csrf
+      <div class="modal-content">
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <div class="modal-status bg-danger"></div>
+        <div class="modal-body text-center py-3">
+          <h3 class="text-start mt-1">Deactivate Vendor </h4>
+          <div class="modal-body py-0 mt-3">
+            <div class="alert alert-important bg-warning-lt mt-3">
+              <div class="d-flex">
+                <div class="me-1">
+                <i class="ti ti-alert-triangle icon text-yellow"></i>
+
+                </div>
+                <div class="text-start text-muted">
+                  Note: This entry has associated transactions in Inflows. Deactivating it will prevent it from appearing in select options, but it will still be included in the <b>reports</b>.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <div class="w-100">
+            <div class="row">
+              <div class="col"><a href="#" class="btn w-100" data-bs-dismiss="modal">
+                  Cancel
+                </a></div>
+              <div class="col"><button type="submit" class="btn btn-danger w-100" data-bs-dismiss="modal">
+                  <i class="ti ti-plug-off me-1"></i> Deactivate
+                </button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal modal-blur fade" id="entity-activate" tabindex="-1" role="dialog" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+    <form id="entity-activate-form" method="POST" enctype="multipart/form-data">
+    @csrf
+      <div class="modal-content">
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <div class="modal-status bg-success"></div>
+        <div class="modal-body text-center py-3">
+          <h3 class="text-start mt-1">Activate Vendor </h4>
+          <div class="modal-body py-0 mt-3">
+            <div class="alert alert-important bg-warning-lt mt-3">
+              <div class="d-flex">
+                <div class="me-1">
+                <i class="ti ti-info-circle icon text-primary"></i>
+
+                </div>
+                <div class="text-start text-muted">
+                  Note: Re-activating it will make it visible in select options again.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <div class="w-100">
+            <div class="row">
+              <div class="col"><a href="#" class="btn w-100" data-bs-dismiss="modal">
+                  Cancel
+                </a></div>
+              <div class="col"><button type="submit" class="btn btn-success w-100" data-bs-dismiss="modal">
+                  <i class="ti ti-plug me-1"></i> Activate
+                </button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
 @endsection
 
 @section('vendor-scripts')
@@ -251,6 +331,23 @@
   // $(document).on('click','#form-submit-btn', function(){
   //   window.location.reload();
   // });
+</script>
+
+<script type="text/javascript">
+  $('#entity-deactivate').on('show.bs.modal', function(e) {
+    var link = $(e.relatedTarget),
+      url = link.data('url'),
+      modal = $(this);
+    $('#entity-deactivate-form').attr('action', url);
+  });
+</script>
+<script type="text/javascript">
+  $('#entity-activate').on('show.bs.modal', function(e) {
+    var link = $(e.relatedTarget),
+      url = link.data('url'),
+      modal = $(this);
+    $('#entity-activate-form').attr('action', url);
+  });
 </script>
 
 @endsection

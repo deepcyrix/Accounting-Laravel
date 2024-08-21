@@ -12,6 +12,7 @@
           <th class="dtheader">Vendors</th>
           <th class="dtheader">@sortablelink('status')</th>
           <th class="dtheader">@sortablelink('remarks')</th>
+          <th class="dtheader">Active Status</th>
           <th class="dtheader">@sortablelink('created_at', 'Created At')</th>
           <th class="dtheader text-end">Actions</th>
         </tr>
@@ -40,6 +41,13 @@
           </td>
           <td>{{ kebabToWords($record->status) }}</td>
           <td>{{ $record->remarks }}</td>
+          <td>
+            <div class="text-center">
+              <span class="badge badge-outline text-nowrap text-{{ $record->is_active? 'green':'muted' }} text-capitalize fw-normal fs-6">
+                {{ $record->is_active? 'Active':'Deactivated' }}
+              </span>
+            </div>
+          </td>
           <td>{{ date('M j, Y h:i A', strtotime($record->created_at)) }}</td>
           <td class="text-end">
             <span class="text-nowrap">
@@ -52,8 +60,45 @@
                 </a>
               @endcannot
               @can('delete projects')
-                <a class="text-decoration-none text-hover cursor-pointer" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.projects.destroy', $record->id) }}"><i class="ti ti-trash"></i>
-                </a>
+              @if(
+                    ($record->salesOrders && $record->salesOrders->isNotEmpty()) ||
+                    ($record->invoices && $record->invoices->isNotEmpty()) ||
+                    ($record->projects && $record->projects->isNotEmpty()) ||
+                    ($record->vendors && $record->vendors->isNotEmpty()) ||
+                    ($record->serviceItems && $record->serviceItems->isNotEmpty()) ||
+                    ($record->terms && $record->terms->isNotEmpty()) ||
+                    ($record->files && $record->files->isNotEmpty()) ||
+                    ($record->paymentRequests && $record->paymentRequests->isNotEmpty()) ||
+                    ($record->otherInflows && $record->otherInflows->isNotEmpty()) ||
+                    ($record->budgetAllocations && $record->budgetAllocations->isNotEmpty()) ||
+                    $record->arc !== null || 
+                    $record->hasFormFile()
+                )
+                  @if($record->is_active)
+                    <span data-bs-toggle="tooltip" data-bs-placement="top" title="Deactivate this record.">
+                      <a class="text-decoration-none text-hover cursor-pointer text-danger" 
+                          data-bs-toggle="modal" 
+                          data-bs-target="#entity-deactivate"
+                          data-url="{{ route('portal.projects.deactivate', encrypt($record->id)) }}"
+                          >
+                          <i class="ti ti-plug-off"></i>
+                      </a>
+                    </span>
+                  @else
+                  <span data-bs-toggle="tooltip" data-bs-placement="top" title="Activate this record.">
+                    <a class="text-decoration-none text-hover cursor-pointer text-success" 
+                        data-bs-toggle="modal" 
+                        data-bs-target="#entity-activate"
+                        data-url="{{ route('portal.projects.activate', encrypt($record->id)) }}"
+                        >
+                        <i class="ti ti-plug"></i>
+                    </a>
+                  </span>
+                  @endif
+                @else
+                  <a class="text-decoration-none text-hover cursor-pointer" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.projects.destroy', $record->id) }}"><i class="ti ti-trash"></i>
+                  </a>
+                @endif
               @endcan
               @cannot('delete projects')
                 <a class="disabled-tbl-action cursor-not-allowed"><i class="ti ti-trash"></i>

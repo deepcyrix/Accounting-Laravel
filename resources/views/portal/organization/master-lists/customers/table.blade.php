@@ -12,6 +12,7 @@
           <th class="dtheader">@sortablelink('tin')</th>
           <th class="dtheader">@sortablelink('contact_num', 'Contact Num')</th>
           <th class="dtheader">Address</th>
+          <th class="dtheader">Status</th>
           <th class="dtheader">@sortablelink('created_at', 'Created At')</th>
           <th class="dtheader text-end">Actions</th>
         </tr>
@@ -45,6 +46,13 @@
               <i class="ti ti-address-book"></i>
             </a>
           </td>
+          <td>
+            <div class="text-center">
+              <span class="badge badge-outline text-nowrap text-{{ $record->is_active? 'green':'muted' }} text-capitalize fw-normal fs-6">
+                {{ $record->is_active? 'Active':'Deactivated' }}
+              </span>
+            </div>
+          </td>
           <td>{{ date('M j, Y h:i A', strtotime($record->created_at)) }}</td>
           <td class="text-end">
             <span class="text-nowrap">
@@ -57,8 +65,32 @@
                 </a>
               @endcannot
               @can('delete customers')
-                <a class="text-decoration-none text-hover cursor-pointer" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.customers.destroy', $record->id) }}"><i class="ti ti-trash"></i>
-                </a>
+                @if($record->salesOrders->count() > 0 || $record->invoices->count() > 0 || $record->projects->count() > 0)
+                  @if($record->is_active)
+                    <span data-bs-toggle="tooltip" data-bs-placement="top" title="Deactivate this record.">
+                      <a class="text-decoration-none text-hover cursor-pointer text-danger" 
+                          data-bs-toggle="modal" 
+                          data-bs-target="#entity-deactivate"
+                          data-url="{{ route('portal.customers.deactivate', encrypt($record->id)) }}"
+                          >
+                          <i class="ti ti-plug-off"></i>
+                      </a>
+                    </span>
+                  @else
+                  <span data-bs-toggle="tooltip" data-bs-placement="top" title="Activate this record.">
+                    <a class="text-decoration-none text-hover cursor-pointer text-success" 
+                        data-bs-toggle="modal" 
+                        data-bs-target="#entity-activate"
+                        data-url="{{ route('portal.customers.activate', encrypt($record->id)) }}"
+                        >
+                        <i class="ti ti-plug"></i>
+                    </a>
+                  </span>
+                  @endif
+                @else
+                  <a class="text-decoration-none text-hover cursor-pointer" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.customers.destroy', $record->id) }}"><i class="ti ti-trash"></i>
+                  </a>
+                @endif
               @endcan
               @cannot('delete customers')
                 <a class="disabled-tbl-action cursor-not-allowed"><i class="ti ti-trash"></i>
