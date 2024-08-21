@@ -263,6 +263,8 @@ Route::group([
             Route::post('quick-create', 'quickCreate')->name('quickCreate');
             Route::post('quick-update/{cipher}', 'quickUpdate')->name('quickUpdate');
             Route::post('batch-delete', 'batchDelete')->name('batchDelete');
+            Route::post('/deactivate/{cipher}', 'deactivate')->name('deactivate');
+            Route::post('/activate/{cipher}', 'activate')->name('activate');
         });
     Route::resource('projects', ProjectController::class);
 
