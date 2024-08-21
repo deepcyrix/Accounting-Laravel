@@ -334,4 +334,32 @@ class MasterListController extends Controller
             ->route('portal.master-lists.vendors')
             ->withInfo('Your Export has begun and will processed in background.');
     }
+
+    public function deactivate(Request $request, $cipher)
+    {
+        $entity = $this->moduleClass::findOrFail(decrypt($cipher));
+        $this->authorize('delete', $entity, $this->moduleClass);
+        if ($entity->is_active) {
+            $entity->is_active = 0;
+        }
+        $entity->save();
+
+        return redirect()
+            ->route($this->getReturnPath($this->kbModulePlural, 1))
+            ->withSuccess("Successfully deactivated $this->ucModuleSingle");
+    }
+
+    public function activate(Request $request, $cipher)
+    {
+        $entity = $this->moduleClass::findOrFail(decrypt($cipher));
+        $this->authorize('delete', $entity, $this->moduleClass);
+        if (! $entity->is_active) {
+            $entity->is_active = 1;
+        }
+        $entity->save();
+
+        return redirect()
+            ->route($this->getReturnPath($this->kbModulePlural, 1))
+            ->withSuccess("Successfully activated $this->ucModuleSingle");
+    }
 }

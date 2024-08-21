@@ -154,6 +154,8 @@ Route::group([
             Route::delete('/vendors/delete/{id}', 'destroy')->name('destroy-vendor');
             Route::post('/batch-delete', 'batchDelete')->name('batchDelete');
             Route::get('/vendors/{id}', 'show')->name('show');
+            Route::post('/deactivate/{cipher}', 'deactivate')->name('deactivate');
+            Route::post('/activate/{cipher}', 'activate')->name('activate');
         });
 
     Route::controller(CoreVendorController::class)
@@ -235,6 +237,8 @@ Route::group([
     Route::controller(CustomerController::class)->prefix('customers')
         ->name('customers.')->group(function () {
             Route::post('batch-delete', 'batchDelete')->name('batchDelete');
+            Route::post('/deactivate/{cipher}', 'deactivate')->name('deactivate');
+            Route::post('/activate/{cipher}', 'activate')->name('activate');
         });
 
     Route::controller(CoreCustomerController::class)
