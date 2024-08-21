@@ -108,6 +108,7 @@ class InterfaceController extends Controller
     public function getCustomers()
     {
         $options = Customer::organizationWide()
+            ->where('is_active', true)
             ->get();
         $formattedOptions = [];
         foreach ($options as $option) {
@@ -135,6 +136,7 @@ class InterfaceController extends Controller
     public function getVendors()
     {
         $options = Vendor::organizationWide()
+            ->where('is_active', true)
             ->get();
         $formattedOptions = [];
         foreach ($options as $option) {
@@ -161,10 +163,11 @@ class InterfaceController extends Controller
     {
         if ($customerId != 'undefined') {
             $options = Project::organizationWide()
+                ->where('is_active', true)
                 ->customerWide($customerId)->get();
         } else {
             //filter out vendors
-            $options = Project::organizationWide()->get();
+            $options = Project::organizationWide()->where('is_active', true)->get();
         }
 
         $formattedOptions = [];

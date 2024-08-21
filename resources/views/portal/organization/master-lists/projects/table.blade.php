@@ -12,6 +12,7 @@
           <th class="dtheader">Vendors</th>
           <th class="dtheader">@sortablelink('status')</th>
           <th class="dtheader">@sortablelink('remarks')</th>
+          <th class="dtheader">Active Status</th>
           <th class="dtheader">@sortablelink('created_at', 'Created At')</th>
           <th class="dtheader text-end">Actions</th>
         </tr>
@@ -40,6 +41,13 @@
           </td>
           <td>{{ kebabToWords($record->status) }}</td>
           <td>{{ $record->remarks }}</td>
+          <td>
+            <div class="text-center">
+              <span class="badge badge-outline text-nowrap text-{{ $record->is_active? 'green':'muted' }} text-capitalize fw-normal fs-6">
+                {{ $record->is_active? 'Active':'Deactivated' }}
+              </span>
+            </div>
+          </td>
           <td>{{ date('M j, Y h:i A', strtotime($record->created_at)) }}</td>
           <td class="text-end">
             <span class="text-nowrap">

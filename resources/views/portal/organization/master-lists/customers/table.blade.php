@@ -12,6 +12,7 @@
           <th class="dtheader">@sortablelink('tin')</th>
           <th class="dtheader">@sortablelink('contact_num', 'Contact Num')</th>
           <th class="dtheader">Address</th>
+          <th class="dtheader">Status</th>
           <th class="dtheader">@sortablelink('created_at', 'Created At')</th>
           <th class="dtheader text-end">Actions</th>
         </tr>
@@ -44,6 +45,13 @@
             <a class="text-decoration-none" href="{{ route(userSide().'.addresses.book' , [ 'model'=> class_basename($record) ,'id'=> encrypt($record->code), 'storeurl' => true]) }}">
               <i class="ti ti-address-book"></i>
             </a>
+          </td>
+          <td>
+            <div class="text-center">
+              <span class="badge badge-outline text-nowrap text-{{ $record->is_active? 'green':'muted' }} text-capitalize fw-normal fs-6">
+                {{ $record->is_active? 'Active':'Deactivated' }}
+              </span>
+            </div>
           </td>
           <td>{{ date('M j, Y h:i A', strtotime($record->created_at)) }}</td>
           <td class="text-end">
