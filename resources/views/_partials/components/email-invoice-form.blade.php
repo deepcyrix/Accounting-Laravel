@@ -53,14 +53,14 @@
   }
 @endphp
 
-@section('modals')
+@push('modals-push')
 {{-- Send Email Modal Start --}}
   <div class="modal modal-blur fade scroll-out" id="modal-sendemail" tabindex="-1" role="dialog" aria-labelledby="sendtoemailpopup" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
     <div class="modal-dialog modal-lg modal-dialog-scrollable modal-dialog-centered" role="document">
       <div class="modal-content">
         <div class="modal-header">
           <h5 class="modal-title">Send to Client</h5>
-          <button type="button" class="btn-close" data-bs-toggle="modal" data-bs-target="#modal-confirm" aria-label="Close"></button>
+          <button type="button" class="btn-close" data-bs-toggle="modal" data-bs-target="#modal-cancel" aria-label="Close"></button>
         </div>
         <div class="modal-body">
           <div class="scroll-track-visible">
@@ -155,20 +155,20 @@
                     <p class="px-2 mb-1 text-muted"><span class="fw-500">Note:</span> This template is for informing clients about their new invoice.</p>
                     <iframe id="iframe-preview1" class="border rounded" src="{{ route("portal.{$type}.invoice-initial", ['isForm' => true]) }}"></iframe>
                 </div>
-                <div id="preview2" class="email-preview" style="display: none;">
+                {{-- <div id="preview2" class="email-preview" style="display: none;">
                     <p class="px-2 mb-1 text-muted"><span class="fw-500">Note:</span> This template is for reminding clients about their pending payments. Use it to notify them of their due dates and outstanding balances.</p>
                     <iframe id="iframe-preview2" class="border rounded" src="{{ route("portal.{$type}.invoice-reminder", ['isForm' => true]) }}"></iframe>
                 </div>
                 <div id="preview3" class="email-preview" style="display: none;">
                     <p class="px-2 mb-1 text-muted"><span class="fw-500">Note:</span> This template is for following up the tax certificate (Form 2307) from clients. It's a friendly reminder to help them comply with tax regulations.</p>
                     <iframe id="iframe-preview3" class="border rounded" src="{{ route("portal.{$type}.invoice-taxcert", ['isForm' => true]) }}"></iframe>
-                </div>
+                </div> --}}
             </div>
             </div>
           </div>
         </div>
         <div class="modal-footer border-top">
-          <button id="btn-close-send" type="button" class="btn mt-3" data-bs-toggle="modal" data-bs-target="#modal-confirm">Cancel</button>
+          <button id="btn-close-send" type="button" class="btn mt-3" data-bs-toggle="modal" data-bs-target="#modal-cancel">Cancel</button>
           <button data-bind='click: submitForm' id="submit-btn" type="button" class="btn btn-primary px-4 mt-3 submit-btnx"><i class="ti ti-send icon"></i> Send to Client</button>
         </div>
       </form>
@@ -180,7 +180,7 @@
 
 
 {{-- Send Email Confirmation Modal Start --}}
-  <div class="modal modal-blur fade" id="modal-confirm" tabindex="-1" role="dialog" aria-hidden="true">
+  <div class="modal modal-blur fade" id="modal-cancel" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
       <div class="modal-content">
         <div class="modal-body">
@@ -196,7 +196,7 @@
   </div>
 {{-- Send Email Confirmation Modal End --}}
 
-@endsection
+@endpush
 
 @push('scripts')
 	<script>
@@ -372,24 +372,24 @@
 	    if (!isConfirming) {
 	      e.preventDefault();
 	      $('#modal-sendemail').modal('hide');
-	      $('#modal-confirm').modal('show');
+	      $('#modal-cancel').modal('show');
 	    }
 	  });
 
 	  // Handle the confirmation button click
 	  $('#btn-cancel-send').on('click', function() {
 	    isConfirming = true;
-	    $('#modal-confirm').modal('hide');
+	    $('#modal-cancel').modal('hide');
 	  });
 
 	  // Handle the cancel button click on the confirmation modal
 	  $('#btn-go-back').on('click', function() {
-	    $('#modal-confirm').modal('hide');
+	    $('#modal-cancel').modal('hide');
 	    $('#modal-sendemail').modal('show');
 	  });
 
 	  // Handle modal hidden events to maintain state
-	  $('#modal-confirm').on('hidden.bs.modal', function() {
+	  $('#modal-cancel').on('hidden.bs.modal', function() {
 	    if (isConfirming) {
 	      // Do nothing, keep both modals closed
 	      isConfirming = false;
