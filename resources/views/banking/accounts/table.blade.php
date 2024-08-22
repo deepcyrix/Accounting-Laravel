@@ -108,6 +108,16 @@
               <li><a class="dropdown-item disabled-tbl-action cursor-not-allowed" href="{{ route(userside(). '.bank-balances.index', encrypt($bankAccount->id)) }}"><i class="ti ti-file-report me-1"></i>Balance History</a></li>
               @endcannot
               <li>
+                @php
+                  $modelClass = addslashes(get_class($bankAccount->getModel()));
+                @endphp
+                <a class="dropdown-item" data-bs-toggle="modal" data-bs-target="#entity-activity-logs"
+                onclick='handleActivityLog("{{ $modelClass }}", {{ $bankAccount->id }})'>
+                  <i class="ti ti-notebook me-1"></i>
+                  View Activity Log
+                </a>
+              </li>
+              <li>
                 <hr class="dropdown-divider">
               </li>
               @can('update bank-accounts')
@@ -145,3 +155,17 @@
       {!! $bankAccounts->render() !!}
     </div>
 </div>
+
+@push('scripts')
+<script>
+  // document.addEventListener('livewire:init', function () {
+    function handleActivityLog(model, modelId) {
+        if (typeof Livewire !== 'undefined') {
+            Livewire.dispatch('showActivityLog', [model, modelId]);
+        } else {
+            console.error('Livewire is not loaded.');
+        }
+    }
+  // });
+</script>
+@endpush

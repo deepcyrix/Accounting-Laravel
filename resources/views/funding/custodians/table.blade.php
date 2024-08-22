@@ -44,6 +44,21 @@
               <a class="disabled-tbl-action cursor-not-allowed"><i class="ti ti-trash"></i>
               </a>
               @endcannot
+              <a class="px-0 py-2 text-decoration-none cursor-pointer" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
+                <i class="ti ti-dots-vertical"></i>
+              </a>
+              <ul class="dropdown-menu dropdown-menu-end">
+                <li>
+                  @php
+                    $modelClass = addslashes(get_class($custodian->getModel()));
+                  @endphp
+                  <a class="dropdown-item" data-bs-toggle="modal" data-bs-target="#entity-activity-logs"
+                  onclick='handleActivityLog("{{ $modelClass }}", {{ $custodian->id }})'>
+                    <i class="ti ti-notebook me-1"></i>
+                    View Activity Log
+                  </a>
+                </li>
+              </ul>
             </span>
           </td>
         </tr>
@@ -61,3 +76,17 @@
       {!! $custodians->render() !!}
     </div>
 </div>
+
+@push('scripts')
+  <script>
+    // document.addEventListener('livewire:init', function () {
+      function handleActivityLog(model, modelId) {
+          if (typeof Livewire !== 'undefined') {
+              Livewire.dispatch('showActivityLog', [model, modelId]);
+          } else {
+              console.error('Livewire is not loaded.');
+          }
+      }
+    // });
+  </script>
+@endpush

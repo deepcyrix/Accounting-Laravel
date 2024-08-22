@@ -69,8 +69,7 @@ class ProjectController extends Controller
                     'updated_at',
                     // Add Columns not to be recorded
                 ]);
-            // dd($addedVendors,$initialVendors, $updatedVendors,$request->vendors);
-            if ($changes->isNotEmpty() || !empty($addedVendors)) {
+            if ($changes->isNotEmpty()) {
                 activity()
                     ->performedOn($project)
                     ->useLog($project->getTable())

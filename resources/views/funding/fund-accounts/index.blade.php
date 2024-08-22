@@ -154,6 +154,21 @@
 @section('modals')
 @include('_partials.modals.batch-delete', ['url' => route(userside().'.fund-accounts.batchDelete')])
 @include('_partials.modals.delete', ['entity' => 'Fund'])
+<div class="modal modal-blur fade" id="entity-activity-logs" tabindex="-1" role="dialog" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" role="entity-activity-logs">
+    <div class="modal-content">
+      <div class="modal-header">
+          <h5 class="modal-title">Activity Log</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="scroll-track-visible ms-3">
+          @livewire('activity-log.activity-logs')
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 @endsection
 
 @section('vendor-scripts')
