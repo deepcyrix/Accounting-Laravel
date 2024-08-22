@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Portal\Organization;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\BulkActionsRequest;
+use App\Models\Activity;
 use App\Models\Customer;
 use Illuminate\Http\Request;
 
@@ -31,12 +32,17 @@ class CustomerController extends MasterListController
             ['name' => $customer->entry],
         ];
 
+        $activities = Activity::where('subject_type', 'App\Models\Customer')
+                ->where('subject_id', $customer->id)
+                ->get();
+
         return view('portal.organization.master-lists.customers.show', compact(
             'breadcrumbs',
             'organization',
             'cipher',
             'customer',
-            'invoices'
+            'invoices',
+            'activities'
         ));
     }
 

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Portal\Organization;
 
 use App\Http\Requests\BulkActionsRequest;
+use App\Models\Activity;
 use App\Models\Vendor;
 use Illuminate\Http\Request;
 
@@ -30,12 +31,17 @@ class VendorController extends MasterListController
             ['name' => $vendor->entry],
         ];
 
+        $activities = Activity::where('subject_type', 'App\Models\Vendor')
+                ->where('subject_id', $vendor->id)
+                ->get();
+
         return view('portal.organization.master-lists.vendors.show', compact(
             'breadcrumbs',
             'organization',
             'cipher',
             'vendor',
-            'paymentRequests'
+            'paymentRequests',
+            'activities'
         ));
     }
 

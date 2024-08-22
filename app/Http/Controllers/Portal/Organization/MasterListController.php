@@ -343,6 +343,12 @@ class MasterListController extends Controller
             $entity->is_active = 0;
         }
         $entity->save();
+        activity()
+            ->performedOn($entity)
+            ->useLog($entity->getTable())
+            ->causedBy(auser())
+            ->event('deactivated')
+            ->log("deactivated");
 
         return redirect()
             ->route($this->getReturnPath($this->kbModulePlural, 1))
@@ -357,6 +363,12 @@ class MasterListController extends Controller
             $entity->is_active = 1;
         }
         $entity->save();
+        activity()
+            ->performedOn($entity)
+            ->useLog($entity->getTable())
+            ->causedBy(auser())
+            ->event('activated')
+            ->log("activated");
 
         return redirect()
             ->route($this->getReturnPath($this->kbModulePlural, 1))

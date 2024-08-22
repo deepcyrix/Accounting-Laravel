@@ -7,7 +7,6 @@ use App\Http\Requests\BulkActionsRequest;
 use App\Models\Address;
 use App\Models\Organization;
 use Illuminate\Http\Request;
-use Rap2hpoutre\FastExcel\FastExcel;
 
 class MasterlistController extends Controller
 {
@@ -119,6 +118,15 @@ class MasterlistController extends Controller
             $address->save();
             $entry->addresses()->save($address);
         }
+        activity()
+            ->performedOn($entry)
+            ->useLog($entry->getTable())
+            ->causedBy(auser())
+            ->withProperties([
+                'organization_id' => $entry->organization->id,
+            ])
+            ->event('created')
+            ->log("created");
 
         return redirect()
             ->back()
@@ -154,6 +162,7 @@ class MasterlistController extends Controller
 
         $this->checkExist($request, $entry);
 
+        $original = $entry->getOriginal(); // For Activity log old property
         $entry->organization_id = auser()->active_organization_id;
 
         $entry->company_name = null;
@@ -210,6 +219,27 @@ class MasterlistController extends Controller
                 $address->save();
                 $entry->addresses()->save($address);
             }
+        }
+
+        // Activity Log
+        $changes = collect($entry->getChanges())
+            ->except([
+                'created_at', 
+                'updated_at',
+                // Add Columns not to be recorded
+            ]);
+        if ($changes->isNotEmpty()) {
+            activity()
+                ->performedOn($entry)
+                ->useLog($entry->getTable())
+                ->causedBy(auser())
+                ->withProperties([
+                    'organization_id' => $entry->organization->id,
+                    'old' => collect($original)->only(array_keys($changes->toArray())), // Capture old values for changed attributes
+                    'new' => $changes, // Get only the changed attributes
+                ])
+                ->event('updated')
+                ->log("updated customer information");
         }
 
         return redirect()
@@ -273,6 +303,16 @@ class MasterlistController extends Controller
             $entry->addresses()->save($address);
         }
 
+        activity()
+            ->performedOn($entry)
+            ->useLog($entry->getTable())
+            ->causedBy(auser())
+            ->withProperties([
+                'organization_id' => $entry->organization->id,
+            ])
+            ->event('created')
+            ->log("created");
+
         return response()
             ->json([
                 'message' => "$this->ucModuleSingle created successfully",
@@ -288,6 +328,7 @@ class MasterlistController extends Controller
         $entry = $this->moduleClass::find($request->$field);
 
         $this->checkExist($request, $entry);
+        $original = $entry->getOriginal(); // For Activity log old property
 
         if ($entry) {
             $entry->organization_id = auser()->active_organization_id;
@@ -330,6 +371,27 @@ class MasterlistController extends Controller
                 if (! $entry->activeAddress()) {
                     $entry->addresses()->save($address);
                 }
+            }
+
+            // Activity Log
+            $changes = collect($entry->getChanges())
+                ->except([
+                    'created_at', 
+                    'updated_at',
+                    // Add Columns not to be recorded
+                ]);
+            if ($changes->isNotEmpty()) {
+                activity()
+                    ->performedOn($entry)
+                    ->useLog($entry->getTable())
+                    ->causedBy(auser())
+                    ->withProperties([
+                        'organization_id' => $entry->organization->id,
+                        'old' => collect($original)->only(array_keys($changes->toArray())), // Capture old values for changed attributes
+                        'new' => $changes, // Get only the changed attributes
+                    ])
+                    ->event('updated')
+                    ->log("updated customer information");
             }
 
             return response()
@@ -406,92 +468,4 @@ class MasterlistController extends Controller
             ->withSuccess('Selected entries have been deleted!');
     }
 
-    public function import(Request $request)
-    {
-        $request->validate([
-            'importfile' => 'required|file|mimes:xlsx,xls',
-        ]);
-
-        if ($request->hasFile('importfile')) {
-            $file = $request->file('importfile');
-            $filePath = $file->path();
-            $headers = (new FastExcel)->sheet(1)->import($filePath)->first();
-            //Add the validation header here
-            $requiredHeaders = ['Code', 'Company', 'First Name', 'Middle Name', 'Last Name', 'Email',
-                'TIN', 'Organization', 'Address ID', 'Address Type', 'Line 1', 'Line 2', 'City', 'Region', 'Country', 'Zip', 'Default', ];
-
-            $missingHeaders = array_diff($requiredHeaders, array_keys($headers));
-
-            if (count($missingHeaders) > 0) {
-                return redirect()
-                    ->back()
-                    ->withDanger('Invalid file format. Missing headers: '
-                        .implode(', ', $missingHeaders));
-            }
-            $entry = (new FastExcel())->sheet(1)->import($file, function ($line) {
-                $entry = $this->moduleClass::where('code', '=', $line['Code'])->first();
-                $organization = Organization::where('name', 'LIKE', "%{$line['Organization']}%")->first();
-                if ($entry) {
-                    $entry->code = $line['Code'];
-                    $entry->company_name = ucwords($line['Company']);
-                    $entry->first_name = ucfirst($line['First Name']);
-                    $entry->middle_name = ucfirst($line['Middle Name']);
-                    $entry->last_name = ucfirst($line['Last Name']);
-                    $entry->email = $line['Email'];
-                    $entry->tin = $line['TIN'];
-                    $entry->organization_id = $organization->id ?? '';
-                    $entry->contact_num = $line['Contact Num'];
-                    $entry->save();
-                } else {
-                    $entry = $this->moduleClass::create(
-                        [
-                            'code' => $line['Code'] ?? '',
-                            'company_name' => ucwords($line['Company']),
-                            'first_name' => ucfirst($line['First Name']),
-                            'middle_name' => ucfirst($line['Middle Name']),
-                            'last_name' => ucfirst($line['Last Name']),
-                            'email' => $line['Email'],
-                            'tin' => $line['TIN'],
-                            'contact_num' => $line['Contact Num'],
-                            'organization_id' => $organization->id ?? '',
-                        ]
-                    );
-                }
-                if ($line['Address ID'] != null) {
-                    $address = Address::find($line['Address ID']);
-                    if ($address) {
-                        $address->type = $line['Address Type'];
-                        $address->line = $line['Line 1'];
-                        $address->line2 = $line['Line 2'];
-                        $address->city = $line['City'];
-                        $address->region = $line['Region'];
-                        $address->country = $line['Country'];
-                        $address->zip = ! empty($line['Zip']) ? $line['Zip'] : null;
-                        $address->is_active = $line['Default'] == 'yes' ? true : false;
-                        $address->save();
-                    } else {
-                        $address = Address::create(
-                            [
-                                'type' => $line['Address Type'],
-                                'line' => $line['Line 1'],
-                                'line2' => $line['Line 2'],
-                                'city' => $line['City'],
-                                'region' => $line['Region'],
-                                'country' => $line['Country'],
-                                'is_active' => $line['Default'] == 'yes' ? true : false,
-                                'zip' => ! empty($line['Zip']) ? $line['Zip'] : null,
-                            ]
-                        );
-                    }
-                    $entry->addresses()->save($address);
-                }
-
-                return $entry;
-            });
-        }
-
-        return redirect()
-            ->route($this->getReturnPath('index'))
-            ->withSuccess("$this->ucModuleSingle data has been imported! Existing entries were updated!");
-    }
 }
