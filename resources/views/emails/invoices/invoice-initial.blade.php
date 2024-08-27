@@ -362,7 +362,7 @@
                                             <table class="row" cellspacing="0" cellpadding="0">
                                             <tr>
                                                 <td class="col msg-2" align="left">
-                                                <h3>Dear {{ $invoice->customer->entry }},</h3>
+                                                  <h3>Dear {{ $invoice->customer?->entry ?? 'Valued Customer' }},</h3>
                                                 @php
                                                   $type = 'Sales Invoice';
                                                   $type_url = 'sales-invoices';
