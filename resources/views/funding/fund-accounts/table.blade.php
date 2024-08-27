@@ -101,6 +101,16 @@
               @cannot('view fund-transactions')
               <li><a class="dropdown-item disabled-tbl-action cursor-not-allowed"><i class="ti ti-file-report me-1"></i>View Transactions</a></li>
               @endcannot
+              <li>
+                @php
+                  $modelClass = addslashes(get_class($record->getModel()));
+                @endphp
+                <a class="dropdown-item" data-bs-toggle="modal" data-bs-target="#entity-activity-logs"
+                onclick='handleActivityLog("{{ $modelClass }}", {{ $record->id }})'>
+                  <i class="ti ti-notebook me-1"></i>
+                  View Activity Log
+                </a>
+              </li>
             </ul>
             <!-- End of Index Actions -->
             @else
@@ -141,3 +151,17 @@
       {!! $fundAccounts->render() !!}
     </div>
 </div>
+
+@push('scripts')
+  <script>
+    // document.addEventListener('livewire:init', function () {
+      function handleActivityLog(model, modelId) {
+          if (typeof Livewire !== 'undefined') {
+              Livewire.dispatch('showActivityLog', [model, modelId]);
+          } else {
+              console.error('Livewire is not loaded.');
+          }
+      }
+    // });
+  </script>
+@endpush

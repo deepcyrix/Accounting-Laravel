@@ -852,6 +852,9 @@
               </div>
             </div>
             @endif
+            <div class="col-lg-12 mb-3">
+              @include('_partials.displays.activity-log-detailed', ['activities' => $activities, 'entity' => 'Project'])
+            </div>
         </div>
       </div>
     </div>

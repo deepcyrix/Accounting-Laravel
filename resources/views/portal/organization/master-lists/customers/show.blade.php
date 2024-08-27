@@ -152,6 +152,9 @@
                 </div>
             </div>
           </div>
+          <div class="col-lg-12 mt-3">
+            @include('_partials.displays.activity-log-detailed', ['activities' => $activities, 'entity' => 'Customer'])
+          </div>
         </div>
       </div>
     </div>
