@@ -21,6 +21,8 @@ class BankingObserver
             'account_number',
             'created_at', 
             'updated_at',
+            'transactionable_type',
+            'transactionable_id',
             // Add Columns not to be recorded
         ]);
         if ($changes->isNotEmpty()) {

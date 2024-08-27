@@ -1182,7 +1182,7 @@
           // $('#related-code').val(data.transactionable_code).trigger('change');
         } else {
           $('#related-select').val('');
-          $('#related-code').val('');
+          $('#related-code').val('').trigger('change');
         }
       })
     });

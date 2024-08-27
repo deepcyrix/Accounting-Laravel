@@ -35,6 +35,8 @@ class BankTransactionUpdateRequest extends FormRequest
             'reference' => ['nullable', 'max:255', 'string'],
             'balance' => ['required', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/', 'max:999999999999999.99'],
             'bank_account_id' => ['required', 'exists:bank_accounts,id'],
+            'transaction_type' => 'nullable|in:Invoice,OtherInflow,PaymentRequest,BudgetAllocation',
+            'transaction_code' => 'required_with:transaction_type|string'
         ];
     }
 
@@ -58,6 +60,9 @@ class BankTransactionUpdateRequest extends FormRequest
             'remarks.max' => 'Remarks has reach the maximum characters.',
             'bank_account_id.required' => 'Bank account is required.',
             'bank_account_id.exists' => 'Bank account does not exists.',
+            'transaction_type.in' => 'Related Document Type Invalid type is selected.',
+            'transaction_code.required_with' => 'Related Document No. is required when Related Document Type is present.',
+            'transaction_code.string' => 'Related Document No. must be a string',
         ];
     }
 }
