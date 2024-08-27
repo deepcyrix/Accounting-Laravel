@@ -110,6 +110,14 @@
                 <a href="{{ route('portal.payment-requests.show', encrypt($item->transactionable->code)) }}" target="_blank">
                   {{ $item->transactionable->code }}
                 </a>
+              @elseif ($item->transactionable instanceof App\Models\Outflows\BudgetAllocation)
+                <a href="{{ route('portal.budget-allocations.show', encrypt($item->transactionable->code)) }}" target="_blank">
+                  {{ $item->transactionable->code }}
+                </a>
+              @elseif ($item->transactionable instanceof App\Models\Inflows\OtherInflow)
+                <a href="{{ route('portal.other-inflows.show', encrypt($item->transactionable->code)) }}" target="_blank">
+                  {{ $item->transactionable->code }}
+                </a>
               @endif
             @endif
           </td>

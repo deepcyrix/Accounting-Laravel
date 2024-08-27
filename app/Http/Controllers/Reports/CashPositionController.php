@@ -67,7 +67,10 @@ class CashPositionController extends Controller
             $totalBalances[$date] = $bankAccounts->sum(function ($ba) use ($date, $balanceStatus, $filter) {
                 $balance = $ba->balances
                     ->when($balanceStatus == 'confirmed', $filter)
-                    ->where('date', $date)->sortBy('status')->first();
+                    ->where('date', $date)->sortBy(function ($balance) {
+                        //'confirmed' status to make it come first
+                        return $balance->status === 'confirmed' ? 0 : 1;
+                    })->first();
 
                 return rateCheck($ba->currency_code, $balance->balance ?? 0, $date);
             });
@@ -75,7 +78,10 @@ class CashPositionController extends Controller
             foreach ($bankAccounts as $ba) {
                 $balance = $ba->balances->where('date', $date)
                     ->when($balanceStatus == 'confirmed', $filter)
-                    ->sortBy('status')->first();
+                    ->sortBy(function ($balance) {
+                        //'confirmed' status to make it come first
+                        return $balance->status === 'confirmed' ? 0 : 1;
+                    })->first();
                 $dayBalances[$date][$ba->id] = [
                     'balance' => $balance ?
                         rateCheck($ba->currency_code, $balance->balance ?? 0, $date) : null,
