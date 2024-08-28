@@ -314,7 +314,7 @@
 
 {{-- Email History Modal Start --}}
   <div class="modal modal-blur fade scroll-out" id="modal-emailhistory" tabindex="-1" role="dialog" aria-labelledby="emailhistorypopup" aria-hidden="true">
-    <div class="modal-dialog modal-xl modal-dialog-scrollable modal-dialog-centered" role="document">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable pt-5" role="document">
       <div class="modal-content">
         <div class="modal-header">
           <h5 class="modal-title">Email History</h5>
@@ -335,6 +335,7 @@
                     <th class="dtheader">Status</th>
                   </tr>
                 </thead>
+                <tbody class="bg-white">
                 @forelse ($invoice->emailHistories as $history)
                   <tr>
                     @switch($history->template)
@@ -407,6 +408,7 @@
                       @endswitch
                     </td>
                   </tr>
+                </tbody>
                 @empty
                 <tr>
                   <td> NO RECORD</td>
