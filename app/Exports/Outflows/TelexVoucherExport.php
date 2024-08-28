@@ -53,6 +53,7 @@ class TelexVoucherExport implements FromView, ShouldAutoSize, WithColumnFormatti
     public function columnFormats(): array
     {
         return [
+            'B' => NumberFormat::FORMAT_NUMBER, // Prevent E+11 Value
             'I' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Total Amount Column e.g 12,000.00
             'L' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // TV Item Amount Column e.g 12,000.00
         ];

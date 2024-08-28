@@ -59,6 +59,7 @@ class CashAdvanceExport implements FromView, ShouldAutoSize, WithColumnFormattin
     public function columnFormats(): array
     {
         return [
+            'B' => NumberFormat::FORMAT_NUMBER, // Prevent E+11 Value
             'E' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // CA Budget Amount Column e.g 12,000.00
             'F' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // CA Actual Amount Column e.g 12,000.00
             'K' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Variance Value Column e.g 12,000.00

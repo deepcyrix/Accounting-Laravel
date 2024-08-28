@@ -103,7 +103,7 @@
           <td>{{ $row->paymentRequest ? $row->paymentRequest->code : '-' }}</td>
           <td>{{ $row->hasFormFile() ? route('portal.media-files.retrieve', $row->ff_uuid) : '' }}</td>
           <td>{{ $row->creator->full_name }}</td>
-          <td>{{ $row->created_at ? date('m/d/Y H:i A', strtotime($lq->created_at)) : '-' }}</td>
+          <td>{{ $row->created_at ? date('m/d/Y H:i A', strtotime($row->created_at)) : '-' }}</td>
           <td></td>
           <td></td>
           <td></td>

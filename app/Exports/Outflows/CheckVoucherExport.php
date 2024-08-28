@@ -53,6 +53,7 @@ class CheckVoucherExport implements FromView, ShouldAutoSize, WithColumnFormatti
     public function columnFormats(): array
     {
         return [
+            'B' => NumberFormat::FORMAT_NUMBER, // Prevent E+11 Value
             'H' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Total Amount Column e.g 12,000.00
             'N' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // CHV Item Amount Column e.g 12,000.00
         ];
