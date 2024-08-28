@@ -14,7 +14,16 @@ class CustomerSeeder extends Seeder
      */
     public function run()
     {
-        Customer::factory(5)->create();
-        Customer::factory()->create(['first_name' => 'Test', 'last_name' => 'Customer']);
+        Customer::factory(5)->create(['organization_id' => 1]);
+        Customer::factory()->create(['first_name' => 'Test', 'last_name' => 'Customer', 'organization_id' => 1]);
+
+        Customer::factory(5)->create(['organization_id' => 2]);
+        Customer::factory()->create(['first_name' => 'Test', 'last_name' => 'Customer', 'organization_id' => 2]);
+
+        Customer::factory(5)->create(['organization_id' => 3]);
+        Customer::factory()->create(['first_name' => 'Test', 'last_name' => 'Customer', 'organization_id' => 3]);
+
+        Customer::factory(5)->create(['organization_id' => 7]);
+        Customer::factory()->create(['first_name' => 'Test', 'last_name' => 'Customer', 'organization_id' => 7]);
     }
 }

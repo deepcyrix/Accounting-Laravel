@@ -21,13 +21,13 @@ class SolarFlowSeeder extends Seeder
     public function run()
     {
         $inflows = ['Sales Order', 'Job Order', 'Sales Invoice', 'Service Invoice', 'Progress Billing Invoice', 'Acknowledgment Receipt', 'Other Inflow'];
-        $outflows = ['Payment Request', 'Cash Advance', 'Project Cash Advance', 'Cash Voucher', 'Check Voucher', 'Petty Cash Voucher', 'Budget Allocation', 'Telex Voucher'];
+        $outflows = ['Payment Request', 'Cash Advance', 'Project Cash Advance', 'Cash Voucher', 'Check Voucher', 'Petty Cash Voucher', 'Budget Allocation', 'Telex Voucher', 'Voucher'];
 
         $banking = ['Bank Account', 'Bank Transaction'];
         $funds = ['Custodian', 'Fund Account', 'Fund Transaction'];
         $reports = ['Cash Position', 'Rolling Cash Forecast', 'Aging Report', 'Arc Report', 'Overpayment'];
         $management = ['Masterlist', 'Organization', 'Project', 'Customer', 'Vendor', 'Service Item'];
-        $others = ['User', 'Module', 'Role', 'Permission', 'Address'];
+        $others = ['User', 'Module', 'Role', 'Permission', 'Address', 'Product Item', 'Approver'];
 
         // Refresh related entries on primecc
         $modules = array_merge($inflows, $outflows, $banking, $funds, $reports, $management, $others);
@@ -73,16 +73,24 @@ class SolarFlowSeeder extends Seeder
         $mgr->syncPermissions($permissions);
         $createModulePermissions($others, 'others');
 
-        $organization = Organization::find(1);
-        $organization->platforms()->attach(5);
+        // $organization = Organization::find(1);
+        // $organization->platforms()->attach(5);
 
         $adminacct = User::find(1);
         $adminacct->assignRole('Administrator');
         $user = User::find(2);
+        $second_user = User::find(3);
         // Check if the user is not already attached to the organization
         if (! $user->organizations->contains($user->active_organization_id)) {
             $user->organizations()->attach(1);
             $user->assignRole('Manager');
         }
+
+        // Check if the user is not already attached to the organization
+        if (! $second_user->organizations->contains($second_user->active_organization_id)) {
+            $second_user->organizations()->attach(1);
+            $second_user->assignRole('Manager');
+        }
+
     }
 }
