@@ -53,6 +53,7 @@ class BudgetAllocationExport implements FromView, ShouldAutoSize, WithColumnForm
     public function columnFormats(): array
     {
         return [
+            'B' => NumberFormat::FORMAT_NUMBER, // Prevent E+11 Value
             'J' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Total Amount Column e.g 12,000.00
             'M' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // BAID Item Amount Column e.g 12,000.00
         ];

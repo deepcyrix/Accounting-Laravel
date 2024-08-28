@@ -53,6 +53,7 @@ class VoucherExport implements FromView, ShouldAutoSize, WithColumnFormatting
     public function columnFormats(): array
     {
         return [
+            'B' => NumberFormat::FORMAT_NUMBER, // Prevent E+11 Value
             'I' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Total Amount Requested Column e.g 12,000.00
             'L' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // CAV Item Amount Column e.g 12,000.00
         ];
