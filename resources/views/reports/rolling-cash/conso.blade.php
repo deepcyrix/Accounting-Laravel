@@ -651,7 +651,16 @@
                 </th>
                 @foreach($rangeBefore as $date)
                   <td class="text-end">
-                  {{ decimy($ba->balances()->where('date','<=', $date)->latest('date')->first()? $ba->balances()->where('date','<=', $date)->latest('date')->first()->balance : 0) }}
+                  @php
+                    $bankStatus = request('bank_options') === 'onlyConfirmed' ? 'confirmed' : 'unconfirmed';
+                    $value = decimy($ba->balances()->when($bankStatus === 'confirmed', function ($query) use ($bankStatus) {
+                      $query->where('status', $bankStatus);
+                    })->where('date','<=', $date)
+                    ->latest('date')->first() ? $ba->balances()->when($bankStatus === 'confirmed', function ($query) use ($bankStatus) {
+                      $query->where('status', $bankStatus);
+                    })->where('date','<=', $date)->where('date','<=', $date)->latest('date')->first()->balance : 0)
+                  @endphp
+                  {{ $value }}
                   </td>
                 @endforeach
               </tr>
@@ -668,9 +677,12 @@
                 </td>
                 @foreach($rangeBefore as $date)
                   @php
+                    $bankStatus = request('bank_options') === 'onlyConfirmed' ? 'confirmed' : 'unconfirmed';
                     $balanceSum = 0;
                     foreach ($bankAccounts as $account){
-                      $balanceSum += $account->balances()->where('date','<=', $date)->latest('date')->first()?->balance;
+                      $balanceSum += $account->balances()->where('date','<=', $date)->when($bankStatus === 'confirmed', function ($query) use ($bankStatus) {
+                        $query->where('status', $bankStatus);
+                      })->latest('date')->first()?->balance;
                     }
                   @endphp
                   <td class="text-end ar-total">

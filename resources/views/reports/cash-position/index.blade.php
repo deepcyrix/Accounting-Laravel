@@ -172,7 +172,10 @@
 
   $('input[name="period_range"]').daterangepicker({
     startDate: startDate,
-    endDate: endDate
+    endDate: endDate,
+    maxSpan: {
+        "days": 730
+    },
   });
   $('input[name="report_date"]').daterangepicker({
     singleDatePicker: true,
