@@ -1,4 +1,4 @@
-@extends('_layouts.no-access')
+@extends('_layouts.guest-user')
 
 @section('title', 'View Sales Invoice')
 
