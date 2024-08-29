@@ -418,8 +418,8 @@
   @can('list product-items')
   $(document).ready(function () {
     $('.productselect').select2({
-      dropdownAutoWidth: true,
-      width: '100%',
+      // dropdownAutoWidth: true,
+      // width: '100%',
     });
   });
   @endcan

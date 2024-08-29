@@ -208,8 +208,8 @@
 <script>
   $(document).ready(function() {
     $('.productselect').select2({
-      dropdownAutoWidth: true,
-      width: '100%',
+      // dropdownAutoWidth: true,
+      // width: '100%',
     });
     @can('list product-items')
       $(document).on('change', '.productselect', function(){

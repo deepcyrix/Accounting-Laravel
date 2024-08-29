@@ -395,8 +395,8 @@
   });
   $(document).ready(function () {
     $('.serviceselect').select2({
-      dropdownAutoWidth: true,
-      width: '100%',
+      // dropdownAutoWidth: true,
+      // width: '100%',
     });
   });
 </script>
@@ -909,8 +909,8 @@ var ItemTotal = function() {
     self.lines.push(new ItemLine(self));
     setTimeout(function () {
       $('.serviceselect').select2({
-        dropdownAutoWidth: true,
-        width: '100%',
+        // dropdownAutoWidth: true,
+        // width: '100%',
       });
     }, 100);
     getServiceItems();

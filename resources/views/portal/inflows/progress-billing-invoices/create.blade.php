@@ -414,8 +414,8 @@
   });
   $(document).ready(function () {
     $('.serviceselect').select2({
-      dropdownAutoWidth: true,
-      width: '100%',
+      // dropdownAutoWidth: true,
+      // width: '100%',
     });
   });
   $(document).ready(function () {
@@ -925,8 +925,8 @@ var ItemTotal = function(items) {
       self.lines.push(new ItemLine(self))
       setTimeout(function () {
         $('.serviceselect').select2({
-          dropdownAutoWidth: true,
-          width: '100%',
+          // dropdownAutoWidth: true,
+          // width: '100%',
         });
       }, 100);
       var proj_id = $('#project-select').val();
@@ -1027,7 +1027,7 @@ $(function () {
       $(this).empty();
       $(this).select2({
         placeholder: 'Select Item',
-        width: '100%'
+        // width: '100%'
       })
     }
   });
