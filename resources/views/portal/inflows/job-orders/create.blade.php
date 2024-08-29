@@ -259,8 +259,8 @@
 <script type="text/javascript">
   $(document).ready(function () {
     $('.orderservices').select2({
-      dropdownAutoWidth: true,
-      width: '100%',
+      // dropdownAutoWidth: true,
+      // width: '100%'
     });
   });
 </script>
