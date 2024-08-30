@@ -32,7 +32,17 @@ The Cash Flow Management System is designed to efficiently manage and monitor ca
 - php artisan migrate:fresh --seed
 
   **Notes**: Make sure to add values to env settings for SFTP Server, PrimeCC, Email Credentials, DB Credentials
-  
+
+## Running Module Seeder
+**Notes**: Run this seeders seperately as they may take time to seed.
+
+Add SEEDER_ORGANIZATION in the .env file this serve as the argument for the `InflowSeeder` and `OutflowSeeder` class
+In Terminal.
+
+```bash
+SEEDER_ORGANIZATION=<id of Organization> php artisan db:seed --class=InflowSeeder
+```
+
 ## Running Tests
 
 To run tests, run the following command
