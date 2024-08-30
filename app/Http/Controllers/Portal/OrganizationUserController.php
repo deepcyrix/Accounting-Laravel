@@ -47,7 +47,7 @@ class OrganizationUserController extends Controller
         setPermissionsTeamId($organization->id);
         $roles = Role::where('active_organization_id', $organization->id)->get();
         if ($request->ajax()) {
-            return view('portal.organization.users.table', compact('users'));
+            return view('portal.organization.users.table', compact('users','organization'));
         }
 
         return view('portal.organization.users.index', compact('breadcrumbs', 'organization', 'users', 'search', 'roles', 'modules', 'verbs', 'availableUsers'));
@@ -148,6 +148,19 @@ class OrganizationUserController extends Controller
         }
         $user->save();
         session()->flash('success', 'User has been updated!');
+
+        return redirect()->route('portal.organization.users');
+    }
+
+    public function removeOrganization($user_id, $organization_id)
+    {
+        $user = User::find($user_id);
+        $this->authorize('update', $user);
+        if ($user->is_active) {
+            $user->organizations()->detach($organization_id);
+        }
+        $user->save();
+        session()->flash('success', 'User has been remove to the Organization!');
 
         return redirect()->route('portal.organization.users');
     }
