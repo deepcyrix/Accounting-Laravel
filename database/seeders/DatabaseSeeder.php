@@ -16,9 +16,9 @@ class DatabaseSeeder extends Seeder
      */
     public function run()
     {
-        setPermissionsTeamId(1);
-        $mgr = Role::whereName('Manager')->whereActiveOrganizationId(1)->first();
-        $user = Role::whereName('User')->whereActiveOrganizationId(1)->first();
+        // setPermissionsTeamId(1);
+        // $mgr = Role::whereName('Manager')->whereActiveOrganizationId(1)->first();
+        // $user = Role::whereName('User')->whereActiveOrganizationId(1)->first();
 
         // $this->call(VerbSeeder::class);
         // $this->call(ModuleSeeder::class);
@@ -29,8 +29,9 @@ class DatabaseSeeder extends Seeder
         // $this->call(ProjectSeeder::class);
         $this->call(AccountTypeSeeder::class);
         // $this->call(CategorySeeder::class);
-        $this->call(RolesAndPermissionsSeeder::class);
+        
         $this->call(SolarFlowSeeder::class);
+        $this->call(RolesAndPermissionsSeeder::class);
         
 
         // $this->call(BankAccountsTableSeeder::class);

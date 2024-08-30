@@ -22,11 +22,12 @@ class RolesAndPermissionsSeeder extends Seeder
     {
         // Reset cached roles and permissions
         $targetOrganizationIds = [2, 3, 7];
+        setPermissionsTeamId(1);
         $user = User::find(2);
         $second_user = User::find(3);
         $user->organizations()->detach();
-        $user->organizations()->attach(1); // DeepOffice Test
         $second_user->organizations()->detach();
+        $user->organizations()->attach(1); // DeepOffice Test
         $second_user->organizations()->attach(1); // DeepOffice Test
         foreach ($targetOrganizationIds as $id) {
             $organization = Organization::find($id);
@@ -45,7 +46,7 @@ class RolesAndPermissionsSeeder extends Seeder
                 $funds = ['Custodian', 'Fund Account', 'Fund Transaction'];
                 $reports = ['Cash Position', 'Rolling Cash Forecast', 'Aging Report', 'Arc Report', 'Overpayment'];
                 $management = ['Masterlist', 'Organization', 'Project', 'Customer', 'Vendor', 'Service Item'];
-                $others = ['User', 'Module', 'Role', 'Permission', 'Address', 'Product Item', 'Approver'];
+                $others = ['User', 'Address', 'Product Item', 'Approver'];
                 $verbs = Verb::pluck('id');
 
                 
@@ -67,6 +68,7 @@ class RolesAndPermissionsSeeder extends Seeder
                 $createModulePermissions($funds, 'funds');
                 $createModulePermissions($reports, 'reports');
                 $createModulePermissions($management, 'management');
+                $createModulePermissions($others, 'others');
                 $mgr->syncPermissions($permissions);
 
                 
@@ -78,11 +80,11 @@ class RolesAndPermissionsSeeder extends Seeder
                 // }
 
                 // Check if the user is not already attached to the organization
-                if (! $second_user->organizations->contains($second_user->active_organization_id)) {
+                // if (! $second_user->organizations->contains($second_user->active_organization_id)) {
                     
-                    $second_user->organizations()->attach($organization->id);
-                    $second_user->assignRole('User');
-                }
+                $second_user->organizations()->attach($organization->id);
+                $second_user->assignRole('User');
+                // }
             }
         }
     }

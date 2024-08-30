@@ -79,17 +79,10 @@ class SolarFlowSeeder extends Seeder
         $adminacct = User::find(1);
         $adminacct->assignRole('Administrator');
         $user = User::find(2);
-        $second_user = User::find(3);
         // Check if the user is not already attached to the organization
         if (! $user->organizations->contains($user->active_organization_id)) {
             $user->organizations()->attach(1);
             $user->assignRole('Manager');
-        }
-
-        // Check if the user is not already attached to the organization
-        if (! $second_user->organizations->contains($second_user->active_organization_id)) {
-            $second_user->organizations()->attach(1);
-            $second_user->assignRole('Manager');
         }
 
     }
