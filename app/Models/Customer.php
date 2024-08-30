@@ -161,7 +161,6 @@ class Customer extends Model
         parent::boot();
 
         static::creating(function ($model) {
-            $model->organization_id = auser() ? auser()->active_organization_id : 1;
             DB::transaction(function () use ($model) {
                 $model->code = generateModelCode($model, 'CS', true);
             });
