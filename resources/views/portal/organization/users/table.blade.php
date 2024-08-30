@@ -81,10 +81,18 @@
             </li>
             <li>
               @if($user->is_active)
-                <a class="dropdown-item status-change" href="#" data-bs-toggle="modal" data-bs-target="#modal-danger"
-                data-url="{{ route('portal.organization.users.deactivate', $user->id) }}" style="color:#d63939!important">
-                  <i class="ti ti-user-x me-2"></i> Disable User
-                </a>
+                @if($user->organizations->count() > 1)
+                  <a class="dropdown-item status-change" href="#" data-bs-toggle="modal" data-bs-target="#modal-remove"
+                  data-url="{{ route('portal.organization.users.remove.organization', ['user' => $user->id, 'organization' => $organization->id]) }}" style="color:#d63939!important">
+                    <i class="ti ti-user-x me-2"></i> Remove User
+                  </a>
+                @else
+                  <a class="dropdown-item status-change" href="#" data-bs-toggle="modal" data-bs-target="#modal-danger"
+                  data-url="{{ route('portal.organization.users.deactivate', $user->id) }}" style="color:#d63939!important">
+                    <i class="ti ti-user-x me-2"></i> Disable User
+                  </a>
+                @endif
+                
               @else
                 <a class="dropdown-item status-change" href="#" data-bs-toggle="modal" data-bs-target="#modal-primary"
                 data-url="{{ route('portal.organization.users.activate', $user->id) }}" style="color:#2fb344!important">

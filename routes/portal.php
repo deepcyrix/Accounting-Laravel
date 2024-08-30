@@ -85,6 +85,7 @@ Route::group([
                 Route::patch('{user}', 'update')->name('update');
                 Route::post('{user}/activate', 'activate')->name('activate');
                 Route::post('{user}/deactivate', 'deactivate')->name('deactivate');
+                Route::post('{user}/{organization}/remove-in-organization', 'removeOrganization')->name('remove.organization');
 
                 Route::post('add', 'add')->name('add');
                 Route::get('accept/{organization}/{roles}/{details}', 'accept')->name('accept');
