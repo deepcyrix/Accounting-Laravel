@@ -311,6 +311,7 @@
 
 @section('offcanvas')
 @include('_partials.offcanvas.collection-form', [
+  'entity' => $invoice,
   'module' => 'sales-invoices'
 ])
 @endsection
@@ -342,62 +343,6 @@
       .prop('selected', false);
   });
 </script>
-
-
-
-{{-- <script>
-  // Fuction to show and hide email preview 
-  $(document).ready(function() {
-      const $toggleButton = $('#btn-toggle-preview');
-      const $previewLabel = $('#preview-label');
-      const $emailPreviewIframe = $('.email-preview');
-
-      function togglePreview() {
-          if ($toggleButton.is(':checked')) {
-              $previewLabel.show();
-              $emailPreviewIframe.show();
-          } else {
-              $previewLabel.hide();
-              $emailPreviewIframe.hide();
-          }
-      }
-      // Initialize the preview state based on the default checked state
-      togglePreview();
-
-      // Add event listener to toggle the preview when the checkbox state changes
-      $toggleButton.on('change', function() {
-          togglePreview();
-      });
-  });
-</script>
-<script>
-$(document).ready(function() {
-    // Function to show the appropriate iframe based on the selected radio button
-    function showIframe() {
-        const selectedOption = $('input[name="template-option"]:checked').attr('id');
-
-        // Hide all iframes
-        $('.email-preview').hide();
-
-        // Show the selected iframe
-        if (selectedOption === 'temp-opt1') {
-            $('#iframe-preview1').show();
-        } else if (selectedOption === 'temp-opt2') {
-            $('#iframe-preview2').show();
-        } else if (selectedOption === 'temp-opt3') {
-            $('#iframe-preview3').show();
-        }
-    }
-
-    // Initialize by showing the correct iframe
-    showIframe();
-
-    // Attach change event listener to the radio buttons
-    $('input[name="template-option"]').on('change', function() {
-        showIframe();
-    });
-});
-</script> --}}
 
 @include('_partials.validation-js')
 

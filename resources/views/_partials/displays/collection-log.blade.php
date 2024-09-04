@@ -39,7 +39,7 @@
                 <div class="d-flex flex-column">
                   <a data-bs-toggle="modal" href="#history-add" role="button" aria-controls="offcanvasEnd" data-id="{{ encrypt($history->id) }}" class="heading edit-record text-decoration-none" id="collection-edit"
                   data-ptd="{{ $ptd }}">
-                    <div class="badge bg-primary-lt mb-1" data-bs-toggle="tooltip" data-bs-placement="right" title="" data-bs-original-title="Mode of Payment">Credit Card </div><br />
+                    <div class="badge bg-primary-lt mb-1" data-bs-toggle="tooltip" data-bs-placement="right" title="" data-bs-original-title="Mode of Payment">{{ $history->type ? parseCollectibleType($history->type) : ''}} </div><br />
                     <div class="d-flex justify-content-between">
                       <div data-bs-toggle="tooltip" data-bs-placement="right" title="" data-bs-original-title="Reference No.">{{ $history->reference }}</div>
                     </div>
@@ -185,7 +185,7 @@
   </div>
 </div>
 
-@section('modals')
+@push('modals-push')
 
 {{-- Detailed Collection History Modal Start --}}
   <div class="modal modal-blur fade scroll-out mt-3" id="modal-collecthistory" tabindex="-1" role="dialog" aria-labelledby="emailcollectpopup" aria-hidden="true">
@@ -315,7 +315,7 @@
   <!-- in case we want to transfer the collection-form.blade here ? -->
 {{-- New Entry Modal for Collection History --}}
 
-@endsection
+@endpush
 
 @push('scripts')
 <script>
@@ -331,9 +331,9 @@
     offcanvas.find('input[name=_method]').val('PATCH');
 
     $.get(route('portal.collection-histories.edit', id), function (data) {
-      $('input[name="date"]').val(data.date);
+      $('input[name="date"]').val(data.date).trigger('change');
       $('.maskedInput').val(data.amount).trigger('input');
-      $('select[name="type"]').val(data.type);
+      $('select[name="type"]').val(data.type).trigger('change');
       $('input[name="reference"]').val(data.reference);
       $('textarea[name="remarks"]').val(data.remarks);
     });

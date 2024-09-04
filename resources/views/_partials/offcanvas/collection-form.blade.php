@@ -153,23 +153,10 @@
             </div>
             <div class="mb-3">
               <label class="form-label required">Mode of Payment</label>
-              <select class="mop form-control {{-- tblr-input-round --}}" name="mode_pay">
-                  <option value="1">Credit Card</option>
-                  <option value="2">Debit Card</option>
-                  <option value="3">Bank Transfer</option>
-                  <option value="4">Check</option>
-                  <option value="5">Mobile Payment</option>
-                  <option value="6">Online Payment</option>
-                  <option value="7">Gift Card/Voucher</option>
-                  <option value="8">Direct Debit</option>
-                  <option value="9">Cryptocurrency</option>
-                  <option value="10">Wire Transfer</option>
-                  <option value="11">Cash on Delivery (COD)</option>
-                  <option value="12">Prepaid Card</option>
-                  <option value="13">E-Check</option>
-                  <option value="14">Automated Clearing House (ACH) Transfer</option>
-                  <option value="15">Money Order</option>
-                  <option value="16">Invoice Financing</option>
+              <select class="mop form-control {{-- tblr-input-round --}}" name="type">
+                  @foreach (App\Models\Inflows\CollectionHistory::ALLOWED_COLLECTIBLE_TYPES as $type)
+                    <option value="{{ $type }}">{{ parseCollectibleType($type) }}</option>
+                  @endforeach
                 </select>
               @include('_partials.validation', [
                 'invalid' => 'select collection type'
@@ -193,7 +180,7 @@
             <div class="mb-3">
               <label class="form-label">Proof of Payment</label>
               <small class="form-hint mt-0 pt-0">Upload files:</small>
-              <input type="file" class="form-control" multiple />
+              <input type="file" class="form-control" multiple max="5" accept="image/png, image/jpeg, .pdf"/>
 
               <small class="form-hint mt-3 pt-0 mb-1">Existing files:</small>
               <div class="d-flex mb-1">
@@ -305,7 +292,29 @@
 <script>
   {{-- Script for the Dynamic change of Payment Status on Create/Edit modal (For Prototyping Purposes Only) --}}
   $(document).ready(function() {
-    var dueDate = new Date(); // Let's set today's date as the due date for example only.
+    var model = "{{ $module }}";
+    var userSide = "{{ userSide() }}";
+    var cipher = "{{ encrypt($entity->code) }}";
+    // Declare the variable in a global scope
+    var dueDate = null;
+    $.ajax({
+      url: route(userSide +"."+ model +".fetch-due-date", {cipher: cipher}),
+      method: 'GET',
+      dataType: 'json',
+      success: function (data) {
+        if(data.due_date){
+          dueDate = data.due_date;
+        }
+        else{
+          dueDate = new Date();
+        }
+      },
+      error: function (error) {
+        console.error(error);
+        dueDate = new Date();
+      }
+    });
+    // var dueDate = new Date(); // Let's set today's date as the due date for example only.
 
     // Function to format a date as YYYY-MM-DD
     function formatDate(date) {
