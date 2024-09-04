@@ -299,7 +299,11 @@
             'organization' => $organization
           ])
 
-        @include('_partials.displays.collection-log', ['histories' => $invoice->histories])
+        @include('_partials.displays.collection-log', [
+          'histories' => $invoice->histories,
+          'entity' => $invoice,
+          'module' => 'sales-invoices'
+        ])
 
         @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Sales Invoice'])
       </div>
@@ -309,11 +313,6 @@
 </div>
 @endsection
 
-@section('offcanvas')
-@include('_partials.offcanvas.collection-form', [
-  'module' => 'sales-invoices'
-])
-@endsection
 
 @section('vendor-scripts')
   <script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script>
@@ -324,80 +323,6 @@
 @include('_partials.amount-masking-js')
 <script src="{{ asset('doi/js/scripts/functions/doc-loadprint.js') }}"></script>
 <script src="{{ asset('doi/js/scripts/functions/doc-dynamic-text.js') }}"></script>
-<script>
-  $(document).on('click', '.store-record', function () {
-    var url = route('portal.collection-histories.store');
-    var offcanvas = $('#offcanvas-form');
-
-    $('#form-title').text('New Collection History');
-
-    offcanvas.attr('action', url);
-    offcanvas.find('input[id=ptd]').val($(this).data('ptd'));
-    offcanvas.find('input[name=_method]').val('POST');``
-
-    $(':input','#offcanvas-form')
-      .not(':button, :submit, :reset, :hidden')
-      .val('')
-      .prop('checked', false)
-      .prop('selected', false);
-  });
-</script>
-
-
-
-{{-- <script>
-  // Fuction to show and hide email preview 
-  $(document).ready(function() {
-      const $toggleButton = $('#btn-toggle-preview');
-      const $previewLabel = $('#preview-label');
-      const $emailPreviewIframe = $('.email-preview');
-
-      function togglePreview() {
-          if ($toggleButton.is(':checked')) {
-              $previewLabel.show();
-              $emailPreviewIframe.show();
-          } else {
-              $previewLabel.hide();
-              $emailPreviewIframe.hide();
-          }
-      }
-      // Initialize the preview state based on the default checked state
-      togglePreview();
-
-      // Add event listener to toggle the preview when the checkbox state changes
-      $toggleButton.on('change', function() {
-          togglePreview();
-      });
-  });
-</script>
-<script>
-$(document).ready(function() {
-    // Function to show the appropriate iframe based on the selected radio button
-    function showIframe() {
-        const selectedOption = $('input[name="template-option"]:checked').attr('id');
-
-        // Hide all iframes
-        $('.email-preview').hide();
-
-        // Show the selected iframe
-        if (selectedOption === 'temp-opt1') {
-            $('#iframe-preview1').show();
-        } else if (selectedOption === 'temp-opt2') {
-            $('#iframe-preview2').show();
-        } else if (selectedOption === 'temp-opt3') {
-            $('#iframe-preview3').show();
-        }
-    }
-
-    // Initialize by showing the correct iframe
-    showIframe();
-
-    // Attach change event listener to the radio buttons
-    $('input[name="template-option"]').on('change', function() {
-        showIframe();
-    });
-});
-</script> --}}
 
 @include('_partials.validation-js')
 

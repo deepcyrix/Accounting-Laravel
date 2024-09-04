@@ -104,6 +104,11 @@ Route::group([
             Route::get('/document/{id}', 'document')
                 ->withoutMiddleware(['web', 'type:clientend', 'auth', 'verified'])
                 ->name('document');
+
+            /**
+             * Fetch Data
+             */
+            Route::get('/{cipher}/due_date', 'fetchDueDate')->name('fetch-due-date');
         });
     Route::resource('sales-invoices', SalesInvoiceController::class)->except('edit');
 
@@ -142,6 +147,11 @@ Route::group([
             Route::get('/document/{id}', 'document')
                 ->withoutMiddleware(['web', 'type:clientend', 'auth', 'verified'])
                 ->name('document');
+
+            /**
+             * Fetch Data
+             */
+            Route::get('/{cipher}/due_date', 'fetchDueDate')->name('fetch-due-date');
         });
     Route::resource('service-invoices', ServiceInvoiceController::class)->except('edit');
 
@@ -182,6 +192,11 @@ Route::group([
             Route::get('/document/{id}', 'document')
                 ->withoutMiddleware(['web', 'type:clientend', 'auth', 'verified'])
                 ->name('document');
+
+            /**
+             * Fetch Data
+             */
+            Route::get('/{cipher}/due_date', 'fetchDueDate')->name('fetch-due-date');
         });
     Route::resource('progress-billing-invoices', ProgressInvoiceController::class)->except('edit');
 
