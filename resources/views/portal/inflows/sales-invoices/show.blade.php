@@ -299,7 +299,11 @@
             'organization' => $organization
           ])
 
-        @include('_partials.displays.collection-log', ['histories' => $invoice->histories])
+        @include('_partials.displays.collection-log', [
+          'histories' => $invoice->histories,
+          'entity' => $invoice,
+          'module' => 'sales-invoices'
+        ])
 
         @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Sales Invoice'])
       </div>
@@ -309,12 +313,6 @@
 </div>
 @endsection
 
-@section('offcanvas')
-@include('_partials.offcanvas.collection-form', [
-  'entity' => $invoice,
-  'module' => 'sales-invoices'
-])
-@endsection
 
 @section('vendor-scripts')
   <script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script>

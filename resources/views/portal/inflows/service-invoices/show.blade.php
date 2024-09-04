@@ -284,7 +284,11 @@
             'organization' => $organization
           ])
 
-          @include('_partials.displays.collection-log', ['histories' => $invoice->histories])
+          @include('_partials.displays.collection-log', [
+            'histories' => $invoice->histories,
+            'entity' => $invoice,
+            'module' => 'service-invoices'
+          ])
           @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Service Invoice'])
         </div>
       </div>
@@ -293,11 +297,6 @@
 </div>
 @endsection
 
-@section('offcanvas')
-@include('_partials.offcanvas.collection-form', [
-  'module' => 'service-invoices'
-])
-@endsection
 
 @section('vendor-scripts')
 @endsection

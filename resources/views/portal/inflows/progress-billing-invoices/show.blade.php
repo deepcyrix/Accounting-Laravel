@@ -318,7 +318,11 @@
             'invoice' => $invoice,
             'organization' => $organization
           ])
-          @include('_partials.displays.collection-log', ['histories' => $invoice->histories])
+          @include('_partials.displays.collection-log', [
+            'histories' => $invoice->histories,
+            'entity' => $invoice,
+            'module' => 'progress-billing-invoices'
+          ])
           @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Progress Billing Invoice'])
         </div>
       </div>
@@ -327,11 +331,6 @@
 </div>
 @endsection
 
-@section('offcanvas')
-@include('_partials.offcanvas.collection-form', [
-  'module' => 'progress-billing-invoices'
-])
-@endsection
 
 @section('vendor-scripts')
 @endsection
