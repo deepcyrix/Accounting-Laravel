@@ -142,6 +142,13 @@ class CollectionHistoryController extends Controller
         if ($invoice) {
             $decipher = decrypt($cipher);
             $ch = CollectionHistory::find($decipher);
+
+            if($ch->attachments->count() >= 5){
+                return redirect()
+                    ->route(userside().'.'.$request->inv_type.'.show', $request->cipher)
+                    ->withDanger("Maximum of uploaded files has been reached!");
+            }
+
             $invoice->histories()->detach($ch);
             // $ch->invoice_id = $invoice->id;
             $ch->customer_id = $invoice->customer->id ?? null;
@@ -162,6 +169,10 @@ class CollectionHistoryController extends Controller
             $invoice->ptd = $invoice->histories->sum('pivot.amount');
             $invoice->balance = $balanceLeft;
             $invoice->save();
+
+            if($ch->attachments->count() < 5){
+                $this->uploadFiles(encrypt($invoice->code), $request, $ch);
+            }
 
             if ($invoice->ptd > $balanceLeft) {
                 $invoice->ptd = floatval($invoice->histories->sum('amount')) - floatval($invoice->histories->sum('credit'));

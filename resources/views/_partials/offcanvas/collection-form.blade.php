@@ -184,23 +184,7 @@
               <div class="collection-files">
                 <small class="form-hint mt-3 pt-0 mb-1">Existing files:</small>
                 <div class="actual-collection-file">
-
-                </div>
-                <div class="d-flex mb-1">
-                  <a href="#"><i class="ti ti-file me-1"></i> OR#11000221.jpg</a>
-                  <a class="text-decoration-none text-red cursor-pointer ms-3" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url=""><i class="ti ti-trash"></i></a>
-                </div>
-                <div class="d-flex mb-1">
-                  <a href="#"><i class="ti ti-file me-1"></i> OR#11000221.jpg</a>
-                  <a class="text-decoration-none text-red cursor-pointer ms-3" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url=""><i class="ti ti-trash"></i></a>
-                </div>
-                <div class="d-flex mb-1">
-                  <a href="#"><i class="ti ti-file me-1"></i> OR#11000221.jpg</a>
-                  <a class="text-decoration-none text-red cursor-pointer ms-3" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url=""><i class="ti ti-trash"></i></a>
-                </div>
-                <div class="d-flex mb-1">
-                  <a href="#"><i class="ti ti-file me-1"></i> OR#11000221.jpg</a>
-                  <a class="text-decoration-none text-red cursor-pointer ms-3" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url=""><i class="ti ti-trash"></i></a>
+                  {{-- Generate via append --}}
                 </div>
               </div>
             </div>

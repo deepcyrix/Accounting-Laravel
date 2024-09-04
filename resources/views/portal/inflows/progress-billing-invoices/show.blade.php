@@ -350,23 +350,5 @@
     $('#subtotal').val(value);
   });
 </script>
-<script>
-  $(document).on('click', '.store-record', function () {
-    var url = route('portal.collection-histories.store');
-    var offcanvas = $('#offcanvas-form');
-
-    $('#form-title').text('New Collection History');
-
-    offcanvas.attr('action', url);
-    offcanvas.find('input[id=ptd]').val($(this).data('ptd'));
-    offcanvas.find('input[name=_method]').val('POST');
-
-    $(':input','#offcanvas-form')
-      .not(':button, :submit, :reset, :hidden')
-      .val('')
-      .prop('checked', false)
-      .prop('selected', false);
-  });
-</script>
 
 @endsection

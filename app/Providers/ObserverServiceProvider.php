@@ -3,10 +3,12 @@
 namespace App\Providers;
 
 use App\Models\Inflows\AcknowledgementReceipt;
+use App\Models\Inflows\CollectionHistory;
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\OtherInflow;
 use App\Models\Inflows\SalesOrder;
 use App\Observers\BankingObserver;
+use App\Observers\CollectionHistoryObserver;
 use App\Observers\FundObserver;
 use App\Observers\InflowObserver;
 use App\Observers\NotifObserver;
@@ -49,8 +51,16 @@ class ObserverServiceProvider extends ServiceProvider
             // ...... more models here
         ];
 
+        $subModels = [
+            CollectionHistory::class,
+        ];
+
         foreach ($models as $model) {
             $model::observe(InflowObserver::class);
+        }
+
+        foreach ($subModels as $subModel) {
+            $subModel::observe(CollectionHistoryObserver::class);
         }
     }
 

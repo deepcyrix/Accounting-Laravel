@@ -16,7 +16,6 @@
     @if($histories->count() < 1)
       No histories found..
     @endif
-    {{-- {{ dd($histories) }} --}}
     @foreach($histories as $history)
       @php
         $ptd = $invoice->histories->where('id','!=',$history->id)->sum('pivot.amount');
@@ -320,93 +319,79 @@
                   </tr>
                 </thead>
                 <tbody class="bg-white">
-                  <tr>
-                    <td class="text-muted">{{ date('M d, Y', strtotime($invoice->due_date)) }}</td>
-                    <td>Feb 29, 2024 12:00 AM</td>
-                    <td><div class="badge bg-green-lt mb-1"><i class="ti ti-clock-hour-3 me-1"></i> Early Payment</div></td>
-                    <td>Credit Card</td>
-                    <td>
-                      <span class="badge bg-primary-lt me-1">BPI#TN24312212</span>
-                      <a href="#" class="text-decoration-none fs-3" data-bs-toggle="tooltip" data-bs-placement="top" title="" data-bs-original-title="Copy"><i class="ti ti-copy"></i></a>
-                    </td>
-                    <td class="text-end">₱5,000,000.00</td>
-                    <td class="text-wrap text-wrap-lg">No remarks..</td>
-                    <td>
-                      <div><a href="#"><i class="ti ti-file me-1"></i> BPI#TN24312212(1).jpg</a></div>
-                      <div><a href="#"><i class="ti ti-file me-1"></i> BPI#TN24312212(2).jpg</a></div>
-                      <div><a href="#"><i class="ti ti-file me-1"></i> BPI#PNN11400.png</a></div>
-                    </td>
-                    <td class="text-wrap text-wrap-lg"></td>
-                    <td>Aug 7, 2024 05:34 PM</td>
-                    <td>Mira Reyes</td>
-                    <td></td>
-                    <td class="text-end text-nowrap">
-                      <a href="" class="me-1 text-decoration-none cursor-pointer">
-                        <i class="ti ti-edit"></i>
-                      </a>
-                      <a class="text-decoration-none text-hover cursor-pointer" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url=""><i class="ti ti-trash"></i>
-                      </a>                    
-                    </td>
-                  </tr>
-                  <tr>
-                    <td class="text-muted">{{ date('M d, Y', strtotime($invoice->due_date)) }}</td>
-                    <td>Feb 29, 2024 12:00 AM</td>
-                    <td><div class="badge bg-cyan-lt mb-1"><i class="ti ti-clock-hour-3 me-1"></i> On-Time Payment</div></td>
-                    <td>Bank Transfer</td>
-                    <td>
-                      <span class="badge bg-primary-lt me-2 mb-1">BDO#PNE100002938932</span>
-                      <a href="#" class="text-decoration-none fs-3" data-bs-toggle="tooltip" data-bs-placement="top" title="" data-bs-original-title="Copy"><i class="ti ti-copy"></i></a>
-                    </td>
-                    <td class="text-end">₱2,000,000.00</td>
-                    <td class="text-wrap text-wrap-lg">This is just a sample remark <br>for this payment entry.</td>
-                    <td class="text-nowrap">
-                      <div><a href="#"><i class="ti ti-file me-1"></i> BDO#PNE100002938932.jpg</a></div>
-                    </td>
-                    <td class="text-wrap-lg"></td>
-                    <td>Aug 7, 2024 05:34 PM</td>
-                    <td>Mira Reyes</td>
-                    <td>Cyrix Corpuz</td>
-                    <td class="text-end text-nowrap">
-                      <a href="" class="me-1 text-decoration-none cursor-pointer">
-                        <i class="ti ti-edit"></i>
-                      </a>
-                      <a class="text-decoration-none text-hover cursor-pointer" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url=""><i class="ti ti-trash"></i>
-                      </a>                    
-                    </td>
-                  </tr>
-                  <tr>
-                    <td class="text-muted">{{ date('M d, Y', strtotime($invoice->due_date)) }}</td>
-                    <td>Feb 29, 2024 12:00 AM</td>
-                    <td><div class="badge bg-pink-lt mb-1"><i class="ti ti-clock-exclamation me-1"></i> Overdue</div></td>
-                    <td>Check</td>
-                    <td>
-                      <span class="badge bg-primary-lt me-2 mb-1">Depo#1230000</span>
-                      <a href="#" class="text-decoration-none fs-3" data-bs-toggle="tooltip" data-bs-placement="top" title="" data-bs-original-title="Copy"><i class="ti ti-copy"></i></a>
-                    </td>
-                    <td class="text-end">₱2,000,000.00</td>
-                    <td class="text-wrap text-wrap-lg">This is yet another sample remark only</td>
-                    <td class="text-nowrap">
-                      <div><a href="#"><i class="ti ti-file me-1"></i> Depo#1230000.png</a></div>
-                    </td>
-                    <td class="text-wrap text-wrap-lg"></td>
-                    <td>Aug 7, 2024 05:34 PM</td>
-                    <td>Mira Reyes</td>
-                    <td>Mira Reyes</td>
-                    <td class="text-end text-nowrap">
-                      <a href="" class="me-1 text-decoration-none cursor-pointer">
-                        <i class="ti ti-edit"></i>
-                      </a>
-                      <a class="text-decoration-none text-hover cursor-pointer" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url=""><i class="ti ti-trash"></i>
-                      </a>                    
-                    </td>
-                  </tr>
+                  @forelse($histories as $history)
+                    @php
+                      $forhistoryDate = \Carbon\Carbon::parse($history->date);
+                    @endphp
+                    <tr>
+                      <td class="text-muted">{{ date('M d, Y', strtotime($invoice->due_date)) }}</td>
+                      <td>{{ date('M d, Y', strtotime($history->date)) }}</td>
+                      <td>
+                        @if ($forhistoryDate->lt($dueDate))
+                          <!-- Early Payment -->
+                          <div class="badge bg-green-lt mb-1"><i class="ti ti-clock-hour-3 me-1"></i>Early Payment</div>
+                        @elseif ($forhistoryDate->eq($dueDate))
+                          <!-- On-Time Payment -->
+                          <div class="badge bg-cyan-lt mb-1"><i class="ti ti-clock-hour-3 me-1"></i> On-Time Payment</div>
+                        @else
+                          <!-- Late Payment -->
+                          <div class="badge bg-pink-lt mb-1"><i class="ti ti-clock-exclamation me-1"></i> Overdue</div>
+                        @endif
+                      </td>
+                      <td>{{ $history->type ? parseCollectibleType($history->type) : ''}}</td>
+                      <td>
+                        <span class="badge bg-primary-lt me-1">{{ $history->reference }}</span>
+                        <a href="#" class="text-decoration-none fs-3" data-bs-toggle="tooltip" data-bs-placement="top" title="" data-bs-original-title="Copy"><i class="ti ti-copy"></i></a>
+                      </td>
+                      <td class="text-end">{{ monefy($history->pivot?->amount, getDocSymbol($history->pivot)) }}</td>
+                      <td>{{ $history->remarks ?? 'No remarks..' }}</td>
+                      <td>
+                        @if ($history->attachments->count() > 0)
+                          @foreach ($history->attachments as $attachment)
+                            <div>
+                              <a href="{{ route(userSide().".media-files.retrieve", $attachment->uuid) }}" target="_blank"><i class="ti ti-file me-1"></i> 
+                                {{ $attachment->name }}
+                              </a>
+                            </div>
+                          @endforeach
+                        @endif
+                        {{-- Files --}}
+                      </td>
+                      <td class="text-wrap text-wrap-lg">{{ $history->other_notes }}</td>
+                      <td>{{ date('M d, Y h:i A', strtotime($history->created_at)) }}</td>
+                      <td>{{ $history->creator->full_name ?? 'System Account' }}</td>
+                      <td> 
+                        @php
+                          $activity = \Spatie\Activitylog\Models\Activity::where('subject_type', get_class($history))
+                              ->where('subject_id', $history->id)
+                              ->first();
+                          $updated_by = $activity ? $activity->causer : null;
+                        @endphp
+                        {{ $updated_by->full_name ?? '' }}
+                        {{-- Updated By --}}
+                      </td>
+                      <td class="text-end text-nowrap">
+                        <a href="" class="me-1 text-decoration-none cursor-pointer">
+                          <i class="ti ti-edit"></i>
+                        </a>
+                        <a class="text-decoration-none text-hover cursor-pointer" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url=""><i class="ti ti-trash"></i>
+                        </a>                    
+                      </td>
+                    </tr>
+                    @empty
+                    <tr>
+                      <td colspan="13" class="text-center">
+                        @include('_partials.empty-with-add')
+                      </td>
+                    </tr>
+                  @endforelse
                 </tbody>
               </table>
             </div>
           </div>
         </div>
         <div class="modal-footer border-top">
-          <button type="button" class="btn btn-primary px-4 mt-3" data-bs-toggle="modal" data-bs-target="#history-add"><i class="ti ti-plus icon"></i> Add Collection Entry</button>
+          <button type="button" class="btn btn-primary px-4 mt-3 store-record" data-bs-toggle="modal" data-bs-target="#history-add"><i class="ti ti-plus icon"></i> Add Collection Entry</button>
           <button type="button" class="btn mt-3 px-4" data-bs-dismiss="modal">Close</button>
         </div>
       </div>
@@ -421,6 +406,26 @@
 @endpush
 
 @push('scripts')
+<script>
+  $(document).on('click', '.store-record', function () {
+    var url = route('portal.collection-histories.store');
+    var offcanvas = $('#offcanvas-form');
+
+    $('#form-title').text('New Collection History');
+
+    offcanvas.attr('action', url);
+    offcanvas.find('input[id=ptd]').val($(this).data('ptd'));
+    offcanvas.find('input[name=_method]').val('POST');
+
+    $('.collection-files').hide();
+
+    $(':input','#offcanvas-form')
+      .not(':button, :submit, :reset, :hidden')
+      .val('')
+      .prop('checked', false)
+      .prop('selected', false);
+  });
+</script>
 <script>
   $(document).on('click', '.edit-record', function () {
     var id = $(this).data('id');
@@ -441,6 +446,18 @@
       $('input[name="reference"]').val(data.history.reference);
       $('textarea[name="remarks"]').val(data.history.remarks);
       $('textarea[name="other_notes"]').val(data.history.other_notes);
+
+      //Attachment
+      $('.actual-collection-file').html('');
+      $.each(data.attachment, function(index, attachment){
+        console.log(attachment);
+        $('.actual-collection-file').append(`
+          <div class="d-flex mb-1">
+            <a href="#"><i class="ti ti-file me-1"></i> `+ attachment.name +`</a>
+            <a class="text-decoration-none text-red cursor-pointer ms-3" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url=""><i class="ti ti-trash"></i></a>
+          </div>
+        `);
+      })
     });
   });
 </script>
