@@ -5,10 +5,12 @@ namespace App\Http\Controllers\Inflows;
 use App\Http\Controllers\Controller;
 use App\Models\Inflows\CollectionHistory;
 use App\Models\Inflows\Invoice;
+use App\Models\MediaFile;
 use App\Models\StatusFlag;
 use App\Notifications\StatusChangedNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Str;
 
 class CollectionHistoryController extends Controller
 {
@@ -19,9 +21,10 @@ class CollectionHistoryController extends Controller
             'date' => 'required|date',
             'amount' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/',
             'type' => 'required|string|in:'.implode(",", CollectionHistory::ALLOWED_COLLECTIBLE_TYPES),
-            'reference' => 'required|string',
-            'remarks' => 'nullable|string',
+            'reference' => 'required|string|max:255',
+            'remarks' => 'nullable|string|max:255',
             'inv_type' => 'string|in:sales-invoices,service-invoices,progress-billing-invoices',
+            'other_notes' => 'nullable|string|max:255'
         ]);
 
         $invoice = Invoice::whereCode(decrypt($request->cipher))->firstOrFail();
@@ -41,6 +44,8 @@ class CollectionHistoryController extends Controller
                     'reference' => $request->reference,
                     'remarks' => $request->remarks,
                     'credit' => $request->credit,
+                    'other_notes' => $request->other_notes,
+                    'creator_id' => auser()->id ?? null,
                 ]);
                 $invoice->histories()->attach($ch->id, ['amount' => $request->amount_paid]);
                 $balanceLeft = floatval($invoice->balance) - floatval($request->amount_paid);
@@ -48,6 +53,7 @@ class CollectionHistoryController extends Controller
                 $invoice->ptd = $invoice->histories->sum('pivot.amount');
                 $invoice->balance = $balanceLeft;
                 $invoice->save();
+                $this->uploadFiles(encrypt($invoice->code), $request, $ch);
     
                 $status = new StatusFlag([
                     'name' => 'Partially collected',
@@ -82,12 +88,41 @@ class CollectionHistoryController extends Controller
         }
     }
 
+    protected function uploadFiles($cipher, $request, $collection, $isForm = false, $remarks = null)
+    {
+        $invoice = Invoice::whereCode(decrypt($cipher))->firstOrFail();
+        if (request()->hasFile('attachments')) {
+            $obfusedEntryCode = obfuscate($invoice->code);
+            foreach ($request->file('attachments') as $file) {
+                $uuid = Str::uuid();
+                $ftype = $isForm ? 'ff' : 'sf';
+                $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
+                $filename = obfuscate($invoice->organization->code)."/$request->inv_type/$obfusedEntryCode/collection-histories/$collection->reference/$ftype/".$basicName;
+                $path = $filename;
+                storeSftpFile($path, $file);
+                $media = new MediaFile([
+                    'name' => $basicName,
+                    'uuid' => $uuid,
+                    'attachment' => $path,
+                    'type' => $ftype,
+                    'remarks' => $remarks,
+                    'creator_id' => auser()->id,
+                ]);
+                $collection->attachments()->save($media);
+                $collection->save();
+            }
+        }
+    }
+
     public function edit($cipher)
     {
         $decipher = decrypt($cipher);
         $history = CollectionHistory::find($decipher);
 
-        return response()->json($history);
+        return response()->json([
+            'history' => $history,
+            'attachment' => $history->attachments
+        ]);
     }
 
     public function update(Request $request, $cipher)
@@ -98,8 +133,9 @@ class CollectionHistoryController extends Controller
             'amount' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/',
             'type' => 'required|string|in:'.implode(",", CollectionHistory::ALLOWED_COLLECTIBLE_TYPES),
             'reference' => 'required|string',
-            'remarks' => 'nullable|string',
+            'remarks' => 'nullable|string|max:255',
             'inv_type' => 'string|in:sales-invoices,service-invoices,progress-billing-invoices',
+            'other_notes' => 'nullable|string|max:255'
         ]);
         $invoice = Invoice::whereCode(decrypt($request->cipher))->firstOrFail();
 
@@ -115,6 +151,7 @@ class CollectionHistoryController extends Controller
             $ch->reference = $request->reference;
             $ch->remarks = $request->remarks;
             $ch->credit = $request->credit;
+            $ch->other_notes = $request->other_notes;
             $ch->save();
 
             // $invoice->histories()->save($ch);

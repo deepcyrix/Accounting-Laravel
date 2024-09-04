@@ -20,6 +20,8 @@
     @foreach($histories as $history)
       @php
         $ptd = $invoice->histories->where('id','!=',$history->id)->sum('pivot.amount');
+        $historyDate = \Carbon\Carbon::parse($history->date);
+        $dueDate = \Carbon\Carbon::parse($invoice->due_date);
       @endphp
       @if($loop->first)
         <div class="row g-0">
@@ -44,34 +46,55 @@
                       <div data-bs-toggle="tooltip" data-bs-placement="right" title="" data-bs-original-title="Reference No.">{{ $history->reference }}</div>
                     </div>
                   </a>
-                  <div class="text-alternate mb-1"><span data-bs-toggle="tooltip" data-bs-placement="left" title="" data-bs-original-title="Payment Date">{{ date('M j, Y h:i A', strtotime($history->date)) }}</span><span class="badge badge-link bg-green-lt text-capitalize fw-normal fs-6 ms-1" data-bs-toggle="tooltip" data-bs-placement="right" title="" data-bs-original-title="Payment Status">Early Payment</span>
+                  <div class="text-alternate mb-1">
+                    <span data-bs-toggle="tooltip" data-bs-placement="left" title="" data-bs-original-title="Payment Date">
+                      {{ date('M j, Y h:i A', strtotime($history->date)) }}
+                    </span>
+                    @if ($historyDate->lt($dueDate))
+                      <!-- Early Payment -->
+                      <span class="badge badge-link bg-green-lt text-capitalize fw-normal fs-6 ms-1" data-bs-toggle="tooltip" data-bs-placement="right" title="Payment Status">Early Payment</span>
+                    @elseif ($historyDate->eq($dueDate))
+                      <!-- On-Time Payment -->
+                      <span class="badge badge-link bg-cyan-lt text-capitalize fw-normal fs-6 ms-1" data-bs-toggle="tooltip" data-bs-placement="right" title="Payment Status">On-Time Payment</span>
+                    @else
+                      <!-- Late Payment -->
+                      <span class="badge badge-link bg-pink-lt text-capitalize fw-normal fs-6 ms-1" data-bs-toggle="tooltip" data-bs-placement="right" title="Payment Status">Overdue</span>
+                    @endif
                   </div>
                   <div class="text-muted mt-1">
                     <p class="mb-3" data-bs-toggle="tooltip" data-bs-placement="right" title="" data-bs-original-title="Amount Paid & Remarks">
                       {{ monefy($history->pivot?->amount, getDocSymbol($history->pivot)) }}: {{ $history->remarks ?? 'No remarks..' }}
                     </p>
-                  {{-- !!! Note: Please use this if there is only one uploaded file for proof of payment !!!  --}}
-                    <a href="#"><i class="ti ti-file me-1"></i>View Receipt</a>
-                  {{-- !!! Multiple Files Start ============================================================================
-                     NOTE: Please use this if there are multiple uploaded files for one collection etry 
-                     ========================================================================== --}}
-                    <div class="accordion border-0" id="view-receipts">
-                      <div class="accordion-item border-0">
-                          <a class="accordion-button p-0 text-primary fw-normal cursor-pointer" data-bs-toggle="collapse" data-bs-target="#collapse-1" aria-expanded="true">
-                            <i class="ti ti-files me-1"></i>View Receipts
-                          </a>
-                        <div id="collapse-1" class="accordion-collapse collapse mt-1" data-bs-parent="#view-receipts">
-                          <div class="accordion-body pt-0">
-                            <div class="mb-1"><a href="#"><i class="ti ti-file me-1"></i> OR#11000221(1).jpg</a></div>
-                            <div class="mb-1"><a href="#"><i class="ti ti-file me-1"></i> OR#11000221(2).jpg</a></div>
-                            <div class="mb-1"><a href="#"><i class="ti ti-file me-1"></i> OR#11000221(3).jpg</a></div>
+                    @if ($history->attachments->count() > 0)
+                      @if ($history->attachments->count() > 1)
+                        <div class="accordion border-0" id="view-receipts">
+                          <div class="accordion-item border-0">
+                              <a class="accordion-button p-0 text-primary fw-normal cursor-pointer" data-bs-toggle="collapse" data-bs-target="#collapse-{{ $history->id }}" aria-expanded="true">
+                                <i class="ti ti-files me-1"></i>View Receipts
+                              </a>
+                            <div id="collapse-{{ $history->id }}" class="accordion-collapse collapse mt-1" data-bs-parent="#view-receipts">
+                              <div class="accordion-body pt-0">
+                                @foreach ($history->attachments as $attachment)
+                                  <div class="mb-1">
+                                    <a href="{{ route(userSide().".media-files.retrieve", $attachment->uuid) }}" target="_blank">
+                                      <i class="ti ti-file me-1"></i>
+                                      {{ $attachment->name }}
+                                    </a>
+                                  </div>
+                                @endforeach
+                              </div>
+                            </div>
                           </div>
                         </div>
-                      </div>
-                    </div>
-                  {{-- Multiple Files End --}}
+                      @else
+                        <a href="{{ route(userSide().".media-files.retrieve", $history->attachments->first()->uuid) }}"
+                          target="_blank">
+                          <i class="ti ti-file me-1"></i>View Receipt
+                        </a>
+                      @endif
+                    @endif
 
-                    <p><small>Recorded on {{ date('M j, Y h:i A', strtotime($history->created_at)) }} by Mira Reyes</small></p>
+                    <p><small>Recorded on {{ date('M j, Y h:i A', strtotime($history->created_at)) }} by {{ $history->creator->full_name ?? "System Account" }}</small></p>
                     @if ($history->credit != 0)
                       <p class="text-muted">
                         <b>Overpayment:</b>
@@ -102,18 +125,58 @@
                   <div class="d-inline-flex">
                     <a data-bs-toggle="modal" href="#history-add" role="button" aria-controls="offcanvasEnd" data-id="{{ encrypt($history->id) }}" class="heading edit-record text-decoration-none" id="collection-edit"
                     data-ptd="{{ $ptd }}">
-                      <div class="badge bg-primary-lt mb-1">Cash on Delivery (COD)</div><br />
+                    <div class="badge bg-primary-lt mb-1" data-bs-toggle="tooltip" data-bs-placement="right" title="" data-bs-original-title="Mode of Payment">{{ $history->type ? parseCollectibleType($history->type) : ''}} </div> <br>
                       {{ $history->reference }}
                     </a>
                   </div>
-                  <div class="text-alternate mb-1">{{ date('M j, Y h:i A', strtotime($history->date)) }} <span class="badge badge-link bg-pink-lt text-capitalize fw-normal fs-6 ms-1">Overdue</span>
+                  <div class="text-alternate mb-1">
+                    <span data-bs-toggle="tooltip" data-bs-placement="left" title="" data-bs-original-title="Payment Date">
+                      {{ date('M j, Y h:i A', strtotime($history->date)) }}
+                    </span>
+                    @if ($historyDate->lt($dueDate))
+                      <!-- Early Payment -->
+                      <span class="badge badge-link bg-green-lt text-capitalize fw-normal fs-6 ms-1" data-bs-toggle="tooltip" data-bs-placement="right" title="Payment Status">Early Payment</span>
+                    @elseif ($historyDate->eq($dueDate))
+                      <!-- On-Time Payment -->
+                      <span class="badge badge-link bg-cyan-lt text-capitalize fw-normal fs-6 ms-1" data-bs-toggle="tooltip" data-bs-placement="right" title="Payment Status">On-Time Payment</span>
+                    @else
+                      <!-- Late Payment -->
+                      <span class="badge badge-link bg-pink-lt text-capitalize fw-normal fs-6 ms-1" data-bs-toggle="tooltip" data-bs-placement="right" title="Payment Status">Overdue</span>
+                    @endif
                   </div>
                   <div class="text-muted mt-1">
                     <p class="mb-3">
                       {{ monefy($history->pivot?->amount, getDocSymbol($history->pivot)) }} : {{ $history->remarks ?? 'No remarks..' }}
                     </p>
-                    <a href="#"><i class="ti ti-file me-1"></i>View Receipt</a>
-                    <p><small>Recorded on {{ date('M j, Y h:i A', strtotime($history->created_at)) }} by Mira Reyes</small></p>
+                    @if ($history->attachments->count() > 0)
+                      @if ($history->attachments->count() > 1)
+                        <div class="accordion border-0" id="view-receipts">
+                          <div class="accordion-item border-0">
+                              <a class="accordion-button p-0 text-primary fw-normal cursor-pointer" data-bs-toggle="collapse" data-bs-target="#collapse-{{ $history->id }}" aria-expanded="true">
+                                <i class="ti ti-files me-1"></i>View Receipts
+                              </a>
+                            <div id="collapse-{{ $history->id }}" class="accordion-collapse collapse mt-1" data-bs-parent="#view-receipts">
+                              <div class="accordion-body pt-0">
+                                @foreach ($history->attachments as $attachment)
+                                  <div class="mb-1">
+                                    <a href="{{ route(userSide().".media-files.retrieve", $attachment->uuid) }}" target="_blank">
+                                      <i class="ti ti-file me-1"></i>
+                                      {{ $attachment->name }}
+                                    </a>
+                                  </div>
+                                @endforeach
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      @else
+                        <a href="{{ route(userSide().".media-files.retrieve", $history->attachments->first()->uuid) }}"
+                          target="_blank">
+                          <i class="ti ti-file me-1"></i>View Receipt
+                        </a>
+                      @endif
+                    @endif
+                    <p><small>Recorded on {{ date('M j, Y h:i A', strtotime($history->created_at)) }} by {{ $history->creator->full_name ?? "System Account" }}</small></p>
                     @if ($history->credit != 0)
                       <p class="text-muted">
                         <b>Overpayment:</b>
@@ -146,18 +209,58 @@
                   <div class="d-inline-flex">
                     <a data-bs-toggle="modal" href="#history-add" role="button" aria-controls="offcanvasEnd" data-id="{{ encrypt($history->id) }}" class="heading edit-record text-decoration-none" id="collection-edit"
                     data-ptd="{{ $ptd }}">
-                      <div class="badge bg-primary-lt mb-1">Bank Transfer</div><br />
+                      <div class="badge bg-primary-lt mb-1" data-bs-toggle="tooltip" data-bs-placement="right" title="" data-bs-original-title="Mode of Payment">{{ $history->type ? parseCollectibleType($history->type) : ''}} </div> <br>
                       {{ $history->reference }} 
                     </a>
                   </div>
-                  <div class="text-alternate mb-1">{{ date('M j, Y h:i A', strtotime($history->date)) }} <span class="badge badge-link bg-cyan-lt text-capitalize fw-normal fs-6 ms-1">On-Time Payment</span>
+                  <div class="text-alternate mb-1">
+                    <span data-bs-toggle="tooltip" data-bs-placement="left" title="" data-bs-original-title="Payment Date">
+                      {{ date('M j, Y h:i A', strtotime($history->date)) }} 
+                    </span>
+                    @if ($historyDate->lt($dueDate))
+                      <!-- Early Payment -->
+                      <span class="badge badge-link bg-green-lt text-capitalize fw-normal fs-6 ms-1" data-bs-toggle="tooltip" data-bs-placement="right" title="Payment Status">Early Payment</span>
+                    @elseif ($historyDate->eq($dueDate))
+                      <!-- On-Time Payment -->
+                      <span class="badge badge-link bg-cyan-lt text-capitalize fw-normal fs-6 ms-1" data-bs-toggle="tooltip" data-bs-placement="right" title="Payment Status">On-Time Payment</span>
+                    @else
+                      <!-- Late Payment -->
+                      <span class="badge badge-link bg-pink-lt text-capitalize fw-normal fs-6 ms-1" data-bs-toggle="tooltip" data-bs-placement="right" title="Payment Status">Overdue</span>
+                    @endif
                   </div>
                   <div class="text-muted mt-1">
                     <p class="mb-3">
                       {{ monefy($history->pivot?->amount, getDocSymbol($history->pivot)) }} : {{ $history->remarks ?? 'No remarks..' }}
                     </p>
-                    <a href="#"><i class="ti ti-file me-1"></i>View Receipt</a>
-                    <p><small>Recorded on {{ date('M j, Y h:i A', strtotime($history->created_at)) }} by Mira Reyes</small></p>
+                    @if ($history->attachments->count() > 0)
+                      @if ($history->attachments->count() > 1)
+                        <div class="accordion border-0" id="view-receipts">
+                          <div class="accordion-item border-0">
+                              <a class="accordion-button p-0 text-primary fw-normal cursor-pointer" data-bs-toggle="collapse" data-bs-target="#collapse-{{ $history->id }}" aria-expanded="true">
+                                <i class="ti ti-files me-1"></i>View Receipts
+                              </a>
+                            <div id="collapse-{{ $history->id }}" class="accordion-collapse collapse mt-1" data-bs-parent="#view-receipts">
+                              <div class="accordion-body pt-0">
+                                @foreach ($history->attachments as $attachment)
+                                  <div class="mb-1">
+                                    <a href="{{ route(userSide().".media-files.retrieve", $attachment->uuid) }}" target="_blank">
+                                      <i class="ti ti-file me-1"></i>
+                                      {{ $attachment->name }}
+                                    </a>
+                                  </div>
+                                @endforeach
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      @else
+                        <a href="{{ route(userSide().".media-files.retrieve", $history->attachments->first()->uuid) }}"
+                          target="_blank">
+                          <i class="ti ti-file me-1"></i>View Receipt
+                        </a>
+                      @endif
+                    @endif
+                    <p><small>Recorded on {{ date('M j, Y h:i A', strtotime($history->created_at)) }} by {{ $history->creator->full_name ?? "System Account" }}</small></p>
                     @if ($history->credit != 0)
                       <p class="text-muted">
                         <b>Overpayment:</b>
@@ -329,13 +432,15 @@
     offcanvas.attr('action', url);
     offcanvas.find('input[id=ptd]').val($(this).data('ptd'));
     offcanvas.find('input[name=_method]').val('PATCH');
+    $('.collection-files').show();
 
     $.get(route('portal.collection-histories.edit', id), function (data) {
-      $('input[name="date"]').val(data.date).trigger('change');
-      $('.maskedInput').val(data.amount).trigger('input');
-      $('select[name="type"]').val(data.type).trigger('change');
-      $('input[name="reference"]').val(data.reference);
-      $('textarea[name="remarks"]').val(data.remarks);
+      $('input[name="date"]').val(data.history.date).trigger('change');
+      $('.maskedInput').val(data.history.amount).trigger('input');
+      $('select[name="type"]').val(data.history.type).trigger('change');
+      $('input[name="reference"]').val(data.history.reference);
+      $('textarea[name="remarks"]').val(data.history.remarks);
+      $('textarea[name="other_notes"]').val(data.history.other_notes);
     });
   });
 </script>

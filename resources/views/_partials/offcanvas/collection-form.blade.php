@@ -180,24 +180,28 @@
             <div class="mb-3">
               <label class="form-label">Proof of Payment</label>
               <small class="form-hint mt-0 pt-0">Upload files:</small>
-              <input type="file" class="form-control" multiple max="5" accept="image/png, image/jpeg, .pdf"/>
+              <input type="file" class="form-control" multiple max="5" name="attachments[]" accept="image/png, image/jpeg, .pdf, .xls, .xlsx, .doc, .docx"/>
+              <div class="collection-files">
+                <small class="form-hint mt-3 pt-0 mb-1">Existing files:</small>
+                <div class="actual-collection-file">
 
-              <small class="form-hint mt-3 pt-0 mb-1">Existing files:</small>
-              <div class="d-flex mb-1">
-                <a href="#"><i class="ti ti-file me-1"></i> OR#11000221.jpg</a>
-                <a class="text-decoration-none text-red cursor-pointer ms-3" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url=""><i class="ti ti-trash"></i></a>
-              </div>
-              <div class="d-flex mb-1">
-                <a href="#"><i class="ti ti-file me-1"></i> OR#11000221.jpg</a>
-                <a class="text-decoration-none text-red cursor-pointer ms-3" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url=""><i class="ti ti-trash"></i></a>
-              </div>
-              <div class="d-flex mb-1">
-                <a href="#"><i class="ti ti-file me-1"></i> OR#11000221.jpg</a>
-                <a class="text-decoration-none text-red cursor-pointer ms-3" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url=""><i class="ti ti-trash"></i></a>
-              </div>
-              <div class="d-flex mb-1">
-                <a href="#"><i class="ti ti-file me-1"></i> OR#11000221.jpg</a>
-                <a class="text-decoration-none text-red cursor-pointer ms-3" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url=""><i class="ti ti-trash"></i></a>
+                </div>
+                <div class="d-flex mb-1">
+                  <a href="#"><i class="ti ti-file me-1"></i> OR#11000221.jpg</a>
+                  <a class="text-decoration-none text-red cursor-pointer ms-3" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url=""><i class="ti ti-trash"></i></a>
+                </div>
+                <div class="d-flex mb-1">
+                  <a href="#"><i class="ti ti-file me-1"></i> OR#11000221.jpg</a>
+                  <a class="text-decoration-none text-red cursor-pointer ms-3" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url=""><i class="ti ti-trash"></i></a>
+                </div>
+                <div class="d-flex mb-1">
+                  <a href="#"><i class="ti ti-file me-1"></i> OR#11000221.jpg</a>
+                  <a class="text-decoration-none text-red cursor-pointer ms-3" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url=""><i class="ti ti-trash"></i></a>
+                </div>
+                <div class="d-flex mb-1">
+                  <a href="#"><i class="ti ti-file me-1"></i> OR#11000221.jpg</a>
+                  <a class="text-decoration-none text-red cursor-pointer ms-3" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url=""><i class="ti ti-trash"></i></a>
+                </div>
               </div>
             </div>
             <div class="mb-3">

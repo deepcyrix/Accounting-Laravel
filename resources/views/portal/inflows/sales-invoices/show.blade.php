@@ -334,7 +334,9 @@
 
     offcanvas.attr('action', url);
     offcanvas.find('input[id=ptd]').val($(this).data('ptd'));
-    offcanvas.find('input[name=_method]').val('POST');``
+    offcanvas.find('input[name=_method]').val('POST');
+
+    $('.collection-files').hide();
 
     $(':input','#offcanvas-form')
       .not(':button, :submit, :reset, :hidden')
