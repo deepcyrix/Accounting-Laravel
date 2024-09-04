@@ -158,14 +158,12 @@
 
 @push('scripts')
 <script>
-  // document.addEventListener('livewire:init', function () {
-    function handleActivityLog(model, modelId) {
-        if (typeof Livewire !== 'undefined') {
-            Livewire.dispatch('showActivityLog', [model, modelId]);
-        } else {
-            console.error('Livewire is not loaded.');
-        }
-    }
-  // });
+  function handleActivityLog(model, modelId) {
+      if (typeof Livewire !== 'undefined') {
+          Livewire.dispatch('showActivityLog', [model, modelId]);
+      } else {
+          console.error('Livewire is not loaded.');
+      }
+  }
 </script>
 @endpush

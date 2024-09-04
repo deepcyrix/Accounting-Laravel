@@ -1,13 +1,11 @@
 <?php
 
-use App\Http\Controllers\Deep\CompanyController;
 use App\Http\Controllers\Deep\InvitationController;
 use App\Http\Controllers\Deep\MediaController as DeepMediaController;
 use App\Http\Controllers\Deep\OrganizationProfileController;
 use App\Http\Controllers\Deep\OrganizationRoleController;
 use App\Http\Controllers\Deep\OrganizationUserController;
 use App\Http\Controllers\Deep\PerspectiveController;
-use App\Http\Controllers\Deep\PlatformController;
 use App\Http\Controllers\HomeController;
 use Illuminate\Support\Facades\Route;
 
@@ -19,13 +17,6 @@ Route::group([
 ], function () {
     Route::get('/', [HomeController::class, 'index'])->name('home');
     Route::get('/access-apps', [HomeController::class, 'access'])->name('access-apps');
-
-    Route::get('/company', [CompanyController::class, 'index'])->name('company');
-    Route::post('/company/refresh-permissions-cache', [CompanyController::class, 'refresh'])->name('company.refresh');
-    Route::get('/company/{cipher}/activate', [CompanyController::class, 'activate'])->name('company.activate');
-
-    Route::resource('platforms', PlatformController::class)->except(['create'])->middleware(['auth', 'verified']);
-    Route::get('/platform/{uuid}/logo', [PlatformController::class, 'retrieve'])->name('platforms.retrieve');
 
     Route::resource('media-files', DeepMediaController::class)->except(['create', 'edit']);
 
