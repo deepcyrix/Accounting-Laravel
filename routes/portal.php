@@ -11,7 +11,6 @@ use App\Http\Controllers\Portal\Organization\ContractFileController;
 use App\Http\Controllers\Portal\Organization\ContractTermController;
 use App\Http\Controllers\Portal\Organization\ConversionRateController;
 use App\Http\Controllers\Portal\Organization\CustomerController;
-use App\Http\Controllers\Portal\Organization\DataController;
 use App\Http\Controllers\Portal\Organization\DisbursementSettingsController;
 use App\Http\Controllers\Portal\Organization\InvitationController;
 use App\Http\Controllers\Portal\Organization\MasterListController;
@@ -54,11 +53,6 @@ Route::group([
         Route::post('payment-terms/batch-delete', [PaymentTermController::class, 'batchDelete'])->name('payment-terms.batchDelete');
         Route::resource('payment-terms', PaymentTermController::class)->except(['create']);
 
-        Route::resource('/data-management', DataController::class)
-            ->only(['index', 'store', 'update', 'destroy']);
-
-        Route::get('/data-management/download-export/{id}', [DataController::class, 'download'])
-            ->name('data-management.download');
         /*
          * Organization User Management
          */
@@ -94,7 +88,6 @@ Route::group([
         Route::get('/users', [OrganizationUserController::class, 'index'])->name('users');
     });
 
-    Route::post('/company/refresh-permissions-cache', [OrganizationController::class, 'refresh'])->name('company.refresh');
     Route::get('/company/{cipher}/activate', [OrganizationController::class, 'activate'])->name('company.activate');
 
     Route::prefix('organization-settings')->group(function () {

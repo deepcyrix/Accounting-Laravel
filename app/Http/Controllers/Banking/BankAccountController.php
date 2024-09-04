@@ -275,59 +275,6 @@ class BankAccountController extends Controller
             ->withSuccess('Selected entries have been deleted!');
     }
 
-    public function updateBeginning(Request $request)
-    {
-        $this->authorize('update', BankAccount::class);
-
-        $request->validate([
-            'bank_account_id' => 'required',
-            'balance' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/',
-            'date' => 'required|date',
-        ]);
-
-        $bb = BankBalance::accountWide(decrypt($request->bank_account_id))
-            ->whereStatus('beginning')->first();
-
-        if ($bb) {
-            $bb->balance = $request->balance;
-            $bb->date = $request->date;
-            $bb->save();
-
-            return redirect()->back()
-                ->withSuccess('Beginning balance for '.$bb->bankAccount->bank_filter.' has been updated!');
-        } else {
-            return redirect()->back()
-                ->withDanger('Something went wrong!');
-        }
-    }
-
-    public function updateCurrent(Request $request)
-    {
-        $this->authorize('update', BankAccount::class);
-
-        $request->validate([
-            'bank_account_id' => 'required',
-            'balance' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/',
-            'date' => 'required|date',
-        ]);
-
-        $bb = BankBalance::accountWide(decrypt($request->bank_account_id))
-            ->where('date', $request->date)
-            ->orderBy('status', 'desc')->first();
-
-        if ($bb) {
-            $bb->balance = $request->balance;
-            $bb->date = $request->date;
-            $bb->save();
-
-            return redirect()->back()
-                ->withSuccess('Current balance for '.$bb->bankAccount->bank_filter.' has been updated!');
-        } else {
-            return redirect()->back()
-                ->withDanger('Something went wrong!, No Balance is found..');
-        }
-    }
-
     public function activate($cipher)
     {
         $this->authorize('update', BankAccount::class);

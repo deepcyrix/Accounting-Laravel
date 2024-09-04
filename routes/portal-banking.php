@@ -15,8 +15,6 @@ Route::group([
         ->name('bank-accounts.')
         ->group(function () {
             Route::post('batch-delete', 'batchDelete')->name('batchDelete');
-            Route::post('update-beginning', 'updateBeginning')->name('updateBeginning');
-            Route::post('update-current', 'updateCurrent')->name('updateCurrent');
             Route::post('confirm', 'confirm')->name('confirm');
             Route::post('unconfirm', 'unconfirm')->name('unconfirm');
             Route::get('{id}/balance/{day}', 'fetchDateBalance')->name('fetchDateBalance');
@@ -44,7 +42,6 @@ Route::group([
         ->name('bank-transactions.')
         ->group(function () {
             Route::get('/{cipher?}', 'index')->name('index');
-            Route::post('fetch/balance-history', 'fetchBalanceHistory')->name('fetchBalanceHistory');
             Route::get('confirm/{account}/fetch/{date}/daytransactions', 'fetchDayTransactions')->name('fetchDayTransactions');
             Route::post('import', 'import')->name('import');
             Route::post('exports', 'export')->name('export');

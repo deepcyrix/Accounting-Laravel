@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Controllers\ArtisanController;
 use App\Http\Controllers\Core\CategoryController;
 use App\Http\Controllers\Core\CityController;
 use App\Http\Controllers\Core\ConversionRateController;
@@ -111,10 +110,6 @@ Route::group([
     'middleware' => ['type:deepend', 'auth', 'verified'],
     'as' => 'core.',
 ], function () {
-    Route::get('artisan-commands', [ArtisanController::class, 'index'])
-        ->name('artisan-commands.index');
-    Route::post('artisan-exec', [ArtisanController::class, 'execute'])
-        ->name('artisan-commands.execute');
 
     Route::post('/modules/batch-delete', [ModuleController::class, 'batchDelete'])->name('modules.batchDelete');
     Route::resource('modules', ModuleController::class)->except(['create', 'show']);

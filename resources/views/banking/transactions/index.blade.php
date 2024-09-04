@@ -217,15 +217,6 @@
               <span id="current_bal">{{ format2dec($acctBalance) }}
               </span>
             </div>
-            {{-- @if($bankAcct->beginning_entry)
-              <a class="fs-3 me-1 edit-bal" href="" data-bs-toggle="modal" data-bs-target="{{ $bankAcct->balances()->count() > 1? '#modal-editcb' : '#modal-editbb'}}">
-                <i class="ti ti-edit" data-bs-toggle="tooltip" data-bs-placement="top" title="" data-bs-original-title="Edit Latest Running Balance"></i>
-              </a>
-            @else
-              <a class="fs-3 me-1 edit-bal" href="" data-bs-toggle="modal" data-bs-target="#modal-editbb">
-                <i class="ti ti-edit" data-bs-toggle="tooltip" data-bs-placement="top" title="" data-bs-original-title="Edit Beginning Balance"></i>
-              </a>
-            @endif --}}
           </div>
         </div>
       </div>
@@ -596,27 +587,6 @@
     </div>
   </div>
 
-  {{-- <div class="modal modal-blur fade" id="balance-history" tabindex="-1" role="dialog" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-scrollable" role="balance-history">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title">Balance History</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <div class="modal-body">
-          <div class="text-center none" id="loader">
-            <div class="spinner-grow text-blue" role="status"></div>
-          </div>
-          <div class="scroll-track-visible ms-3" id="balance-history-list">
-          </div>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn" data-bs-dismiss="modal">Close</button>
-        </div>
-      </div>
-    </div>
-  </div> --}}
-
   <div class="modal modal-blur fade" id="balance-history" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-dialog-scrollable" role="balance-history">
       @livewire('bank-balance', ['bankAccountId' => $bankAcct->id])
@@ -626,80 +596,6 @@
   <div class="modal modal-blur fade" id="bs-files-list" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" role="bs-files-list">
       @livewire('bank-statement', ['bankAccountId' => $bankAcct->id])
-    </div>
-  </div>
-
-  <div class="modal modal-blur fade" id="modal-editbb" tabindex="-1" role="dialog" aria-hidden="true">
-    <div class="modal-dialog modal-dialog" role="document">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title">Set Beginning Balance</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <form action="{{ route(userside(). '.bank-accounts.updateBeginning') }}" method="POST">
-          @csrf
-          <div class="modal-body">
-            <div class="mb-3">
-              <label class="form-label">Bank Code</label>
-              <input type="hidden" name="bank_account_id" value="{{ encrypt($bankAcct->id) }}">
-              <h4 class="bank_filter">{{ $bankAcct->bank_filter }}</h4>
-            </div>
-            <div class="mb-3">
-              <label class="form-label required">Balance Date</label>
-              <div class="row mx-1">
-                  <input type="date" class="form-control
-                  @error('date') is-invalid @enderror"
-                  name="date" required value="{{ $acctDate }}">
-              </div>
-            </div>
-            <div class="mb-3">
-              <label class="form-label required">Balance ({{ $bankAcct->currency->iso_code }})</label>
-              <input type="number" id="modal-bb-balance" step="0.01" class="form-control" name="balance" placeholder="Balance" value="{{ $acctBalance }}">
-            </div>
-          </div>
-          <div class="modal-footer">
-            <button type="button" class="btn me-auto" data-bs-dismiss="modal">Close</button>
-            <button type="submit" class="btn btn-primary">Update</button>
-          </div>
-        </form>
-      </div>
-    </div>
-  </div>
-
-  <div class="modal modal-blur fade" id="modal-editcb" tabindex="-1" role="dialog" aria-hidden="true">
-    <div class="modal-dialog modal-dialog" role="document">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title">Set Current Balance</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <form action="{{ route(userside(). '.bank-accounts.updateCurrent') }}" method="POST">
-          @csrf
-          <div class="modal-body">
-            <div class="mb-3">
-              <label class="form-label">Bank Code</label>
-              <input type="hidden" name="bank_account_id" value="{{ encrypt($bankAcct->id) }}">
-              <h4 class="bank_filter">{{ $bankAcct->bank_filter }}</h4>
-            </div>
-            <div class="mb-3">
-              <label class="form-label required">Balance Date</label>
-              <div class="row mx-1">
-                  <input type="date" class="form-control
-                  @error('date') is-invalid @enderror"
-                  name="date" required value="{{ $acctDate }}">
-              </div>
-            </div>
-            <div class="mb-3">
-              <label class="form-label required">Balance ({{ $bankAcct->currency->iso_code }})</label>
-              <input type="number" id="modal-bb-balance" step="0.01" class="form-control" name="balance" placeholder="Balance" value="{{ $acctBalance }}">
-            </div>
-          </div>
-          <div class="modal-footer">
-            <button type="button" class="btn me-auto" data-bs-dismiss="modal">Close</button>
-            <button type="submit" class="btn btn-primary">Update</button>
-          </div>
-        </form>
-      </div>
     </div>
   </div>
 
