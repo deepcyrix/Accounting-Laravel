@@ -118,10 +118,18 @@ class CollectionHistoryController extends Controller
     {
         $decipher = decrypt($cipher);
         $history = CollectionHistory::find($decipher);
+        $formattedOptions = [];
+        foreach ($history->attachments as $attachment) {
+            $formattedOptions[] = [
+                'uuid' => $attachment->uuid,
+                'name' => $attachment->name,
+                'id' => encrypt($attachment->id),
+            ];
+        }
 
         return response()->json([
             'history' => $history,
-            'attachment' => $history->attachments
+            'attachment' => $formattedOptions
         ]);
     }
 

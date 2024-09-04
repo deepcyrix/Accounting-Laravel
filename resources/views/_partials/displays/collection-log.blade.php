@@ -449,12 +449,12 @@
 
       //Attachment
       $('.actual-collection-file').html('');
+      var userSide = "{{ userSide() }}";
       $.each(data.attachment, function(index, attachment){
-        console.log(attachment);
         $('.actual-collection-file').append(`
           <div class="d-flex mb-1">
-            <a href="#"><i class="ti ti-file me-1"></i> `+ attachment.name +`</a>
-            <a class="text-decoration-none text-red cursor-pointer ms-3" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url=""><i class="ti ti-trash"></i></a>
+            <a href="`+ route(userSide + '.media-files.retrieve', {uuid: attachment.uuid}) +`" target="_blank"><i class="ti ti-file me-1"></i> `+ attachment.name +`</a>
+            <a class="text-decoration-none text-red cursor-pointer ms-3" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="`+ route(userSide +'.media-files.destroy', {media_file: attachment.id}) +`"><i class="ti ti-trash"></i></a>
           </div>
         `);
       })
