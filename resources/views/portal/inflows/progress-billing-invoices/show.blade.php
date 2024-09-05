@@ -319,7 +319,7 @@
             'organization' => $organization
           ])
           @include('_partials.displays.collection-log', [
-            'histories' => $invoice->histories,
+            'histories' => $invoice->histories->sortBy('date'),
             'entity' => $invoice,
             'module' => 'progress-billing-invoices'
           ])

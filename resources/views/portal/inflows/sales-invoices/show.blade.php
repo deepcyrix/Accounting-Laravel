@@ -300,7 +300,7 @@
           ])
 
         @include('_partials.displays.collection-log', [
-          'histories' => $invoice->histories,
+          'histories' => $invoice->histories->sortBy('date'),
           'entity' => $invoice,
           'module' => 'sales-invoices'
         ])

@@ -168,7 +168,7 @@
                     <a data-bs-toggle="modal" href="#history-add" role="button" aria-controls="offcanvasEnd" data-id="{{ encrypt($history->id) }}" class="heading edit-record text-decoration-none" id="collection-edit"
                     data-ptd="{{ $ptd }}">
                     <div class="badge bg-primary-lt mb-1" data-bs-toggle="tooltip" data-bs-placement="right" title="" data-bs-original-title="Mode of Payment">{{ $history->type ? parseCollectibleType($history->type) : ''}} </div> <br>
-                      {{ $history->reference }}
+                      <div data-bs-toggle="tooltip" data-bs-placement="right" title="" data-bs-original-title="Reference No.">{{ $history->reference }} </div>
                     </a>
                   </div>
                   <div class="text-alternate mb-1">
@@ -187,7 +187,7 @@
                     @endif
                   </div>
                   <div class="text-muted mt-1">
-                    <p class="mb-3">
+                    <p class="mb-3" data-bs-toggle="tooltip" data-bs-placement="right" title="" data-bs-original-title="Amount Paid & Remarks">
                       {{ monefy($history->pivot?->amount, getDocSymbol($history->pivot)) }} : {{ $history->remarks ?? 'No remarks..' }}
                     </p>
                     @if ($history->attachments->count() > 0)
@@ -252,7 +252,7 @@
                     <a data-bs-toggle="modal" href="#history-add" role="button" aria-controls="offcanvasEnd" data-id="{{ encrypt($history->id) }}" class="heading edit-record text-decoration-none" id="collection-edit"
                     data-ptd="{{ $ptd }}">
                       <div class="badge bg-primary-lt mb-1" data-bs-toggle="tooltip" data-bs-placement="right" title="" data-bs-original-title="Mode of Payment">{{ $history->type ? parseCollectibleType($history->type) : ''}} </div> <br>
-                      {{ $history->reference }} 
+                      <div data-bs-toggle="tooltip" data-bs-placement="right" title="" data-bs-original-title="Reference No.">{{ $history->reference }}</div>
                     </a>
                   </div>
                   <div class="text-alternate mb-1">
@@ -271,7 +271,7 @@
                     @endif
                   </div>
                   <div class="text-muted mt-1">
-                    <p class="mb-3">
+                    <p class="mb-3" data-bs-toggle="tooltip" data-bs-placement="right" title="" data-bs-original-title="Amount Paid & Remarks">
                       {{ monefy($history->pivot?->amount, getDocSymbol($history->pivot)) }} : {{ $history->remarks ?? 'No remarks..' }}
                     </p>
                     @if ($history->attachments->count() > 0)
@@ -383,8 +383,11 @@
                       </td>
                       <td>{{ $history->type ? parseCollectibleType($history->type) : ''}}</td>
                       <td>
-                        <span class="badge bg-primary-lt me-1">{{ $history->reference }}</span>
-                        <a href="#" class="text-decoration-none fs-3" data-bs-toggle="tooltip" data-bs-placement="top" title="" data-bs-original-title="Copy"><i class="ti ti-copy"></i></a>
+                        <span class="badge bg-primary-lt me-1 reference-text">{{ $history->reference }}</span>
+                        <a href="#" class="text-decoration-none fs-3 copy-btn" data-bs-toggle="tooltip" data-bs-placement="top" title="" data-bs-original-title="Copy"
+                          data-copy="{{ $history->reference }}">
+                          <i class="ti ti-copy"></i>
+                        </a>
                       </td>
                       <td class="text-end">{{ monefy($history->pivot?->amount, getDocSymbol($history->pivot)) }}</td>
                       <td>{{ $history->remarks ?? 'No remarks..' }}</td>
@@ -414,10 +417,11 @@
                         {{-- Updated By --}}
                       </td>
                       <td class="text-end text-nowrap">
-                        <a href="" class="me-1 text-decoration-none cursor-pointer">
+                        <a data-bs-toggle="modal" href="#history-add" role="button" aria-controls="offcanvasEnd" class="me-1 text-decoration-none cursor-pointer edit-record" data-id="{{ encrypt($history->id) }}">
                           <i class="ti ti-edit"></i>
                         </a>
-                        <a class="text-decoration-none text-hover cursor-pointer" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url=""><i class="ti ti-trash"></i>
+                        <a class="text-decoration-none text-hover cursor-pointer" data-bs-toggle="modal" data-bs-target="#collection-delete" 
+                          data-url="{{ route(userSide().'.collection-histories.destroy', encrypt($history->id)) }}"><i class="ti ti-trash"></i>
                         </a>                    
                       </td>
                     </tr>
@@ -544,6 +548,46 @@
     </div>
   </div>
 {{-- New Entry Modal for Collection History --}}
+
+
+{{-- Delete Modal for Collection History --}}
+<div class="modal modal-blur fade" id="collection-delete" tabindex="-1" role="dialog" aria-hidden="true">
+  <div class="modal-dialog modal-sm" role="document">
+    <div class="modal-content">
+      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      <div class="modal-status bg-danger"></div>
+      <div class="modal-body text-center py-4">
+        <!-- Download SVG icon from http://tabler-icons.io/i/alert-triangle -->
+        <svg xmlns="http://www.w3.org/2000/svg" class="icon mb-2 text-danger icon-lg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 9v2m0 4v.01" /><path d="M5 19h14a2 2 0 0 0 1.84 -2.75l-7.1 -12.25a2 2 0 0 0 -3.5 0l-7.1 12.25a2 2 0 0 0 1.75 2.75" /></svg>
+        <h3>Are you sure?</h3>
+        <div class="text-muted">Do you really want to remove this <b>Collection</b>? All related data will also be deleted.</div>
+      </div>
+      <div class="modal-footer">
+        <div class="w-100">
+          <div class="row">
+            <div class="col">
+              <a href="#" class="btn w-100" data-bs-dismiss="modal">
+                Cancel
+              </a>
+            </div>
+            <div class="col">
+              <form id="collection-delete-form" method="POST">
+                @csrf
+                @method('DELETE')
+                <input type="hidden" name="cipher" value="{{ $cipher }}">
+                <input type="hidden" name="inv_type" value="{{ $module }}">
+                <button type="submit" id="delete-collection-btn" class="btn btn-danger w-100">
+                  Delete
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{{-- Delete Modal for Collection History --}}
 
 @endpush
 
@@ -726,5 +770,30 @@
     updatePaymentStatus();
   });
 
+</script>
+
+<script type="text/javascript">
+  $('#delete-collection-btn').on('click',function(e){
+    $('#delete-collection-btn').prop('disabled', true);
+    $("#collection-delete-form").trigger( "submit" );
+  })
+  $('#collection-delete').on('show.bs.modal', function(e) {
+    var link = $(e.relatedTarget),
+      url = link.data('url'),
+      modal = $(this);
+    $('#collection-delete-form').attr('action', url);
+  });
+</script>
+
+
+<script>
+  $(document).ready(function() {
+    // Add click event on copy button
+    $('.copy-btn').click(function(e) {
+      var copy = $(this).data('copy');
+      navigator.clipboard.writeText(copy);
+      flashAlert('Reference copied to clipboard', 'success');
+    });
+  });
 </script>
 @endpush
