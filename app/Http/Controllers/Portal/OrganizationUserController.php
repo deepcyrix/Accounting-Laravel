@@ -14,6 +14,7 @@ use App\Models\User;
 use App\Models\Verb;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 use stdClass;
 
@@ -258,5 +259,20 @@ class OrganizationUserController extends Controller
         session()->flash('success', 'Successfully accepted the invitation!');
 
         return redirect()->route('portal.home');
+    }
+
+    public function sendReset(Request $request, $id)
+    {
+        $user = User::findOrFail($id);
+        if ($user) {
+            $status = Password::sendResetLink(['email' => $user->email]);
+        
+            if ($status === Password::RESET_LINK_SENT) {
+                session()->flash('success', 'Reset password has been sent!');
+                return redirect()->route('portal.organization.users');
+            } else {
+                return redirect()->route('portal.organization.users');
+            }
+        }
     }
 }
