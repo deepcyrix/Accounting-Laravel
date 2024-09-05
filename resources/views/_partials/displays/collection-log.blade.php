@@ -81,7 +81,7 @@
             <div class="h-100">
               <div class="d-flex flex-column justify-content-start">
                 <div class="d-flex flex-column">
-                  <a data-bs-toggle="modal" href="#history-add" role="button" aria-controls="offcanvasEnd" data-id="{{ encrypt($history->id) }}" class="heading edit-record text-decoration-none" id="collection-edit"
+                  <a @auth data-bs-toggle="modal" href="#history-add" role="button" aria-controls="offcanvasEnd" data-id="{{ encrypt($history->id) }}" @endauth class="heading edit-record text-decoration-none" id="collection-edit"
                   data-ptd="{{ $ptd }}">
                     <div class="badge bg-primary-lt mb-1" data-bs-toggle="tooltip" data-bs-placement="right" title="" data-bs-original-title="Mode of Payment">{{ $history->type ? parseCollectibleType($history->type) : ''}} </div><br />
                     <div class="d-flex justify-content-between">
@@ -165,7 +165,7 @@
               <div class="d-flex flex-column justify-content-start">
                 <div class="d-flex flex-column">
                   <div class="d-inline-flex">
-                    <a data-bs-toggle="modal" href="#history-add" role="button" aria-controls="offcanvasEnd" data-id="{{ encrypt($history->id) }}" class="heading edit-record text-decoration-none" id="collection-edit"
+                    <a @auth data-bs-toggle="modal" href="#history-add" role="button" aria-controls="offcanvasEnd" data-id="{{ encrypt($history->id) }}" @endauth class="heading edit-record text-decoration-none" id="collection-edit"
                     data-ptd="{{ $ptd }}">
                     <div class="badge bg-primary-lt mb-1" data-bs-toggle="tooltip" data-bs-placement="right" title="" data-bs-original-title="Mode of Payment">{{ $history->type ? parseCollectibleType($history->type) : ''}} </div> <br>
                       <div data-bs-toggle="tooltip" data-bs-placement="right" title="" data-bs-original-title="Reference No.">{{ $history->reference }} </div>
@@ -249,7 +249,7 @@
               <div class="d-flex flex-column justify-content-start">
                 <div class="d-flex flex-column">
                   <div class="d-inline-flex">
-                    <a data-bs-toggle="modal" href="#history-add" role="button" aria-controls="offcanvasEnd" data-id="{{ encrypt($history->id) }}" class="heading edit-record text-decoration-none" id="collection-edit"
+                    <a @auth data-bs-toggle="modal" href="#history-add" role="button" aria-controls="offcanvasEnd" data-id="{{ encrypt($history->id) }}" @endauth class="heading edit-record text-decoration-none" id="collection-edit"
                     data-ptd="{{ $ptd }}">
                       <div class="badge bg-primary-lt mb-1" data-bs-toggle="tooltip" data-bs-placement="right" title="" data-bs-original-title="Mode of Payment">{{ $history->type ? parseCollectibleType($history->type) : ''}} </div> <br>
                       <div data-bs-toggle="tooltip" data-bs-placement="right" title="" data-bs-original-title="Reference No.">{{ $history->reference }}</div>
@@ -335,6 +335,7 @@
 
 @push('modals-push')
 
+@auth
 {{-- Detailed Collection History Modal Start --}}
   <div class="modal modal-blur fade scroll-out mt-3" id="modal-collecthistory" tabindex="-1" role="dialog" aria-labelledby="emailcollectpopup" aria-hidden="true">
     <div class="modal-dialog modal-full-width modal-dialog-scrollable" role="document">
@@ -448,6 +449,7 @@
     </div>
   </div>
 {{-- Detailed Collection History Modal End --}}
+@endauth
 
 {{-- New Entry Modal for Collection History --}}
   <div class="modal modal-right fade" id="history-add" tabindex="-1" role="dialog" aria-hidden="true">
