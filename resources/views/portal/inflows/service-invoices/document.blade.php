@@ -192,7 +192,11 @@
         @include('_partials.components.payment-instruct')
       @endif
 
-      @include('_partials.displays.collection-log', ['histories' => $invoice->histories])
+      @include('_partials.displays.collection-log', [
+        'histories' => $invoice->histories,
+        'entity' => $invoice,
+        'module' => 'service-invoices'
+      ])
     </div>
   </div>
 </div>
