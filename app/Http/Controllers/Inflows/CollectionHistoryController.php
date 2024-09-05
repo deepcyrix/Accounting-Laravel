@@ -217,4 +217,21 @@ class CollectionHistoryController extends Controller
                 ->withSuccess("Collection history for invoice #$invoice->code was updated successfully!");
         }
     }
+
+    public function destroy(Request $request, $id)
+    {
+        $invoice = Invoice::whereCode(decrypt($request->cipher))->firstOrFail();
+        if($invoice->currentStatus()->name == 'Fully collected'){
+            return redirect()
+                ->route(userside().'.'.$request->inv_type.'.show', $request->cipher)
+                ->withWarning("Collection history for invoice #$invoice->code was unable to be deleted if status is Fully Collected!");
+        }
+        $history = CollectionHistory::findOrFail(decrypt($id));
+        $invoice->histories()->detach($history);
+        $history->delete();
+
+        return redirect()
+                ->route(userside().'.'.$request->inv_type.'.show', $request->cipher)
+                ->withSuccess("Collection history for invoice #$invoice->code was deleted successfully!");
+    }
 }
