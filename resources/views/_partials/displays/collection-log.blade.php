@@ -317,16 +317,19 @@
         </div>
       @endif
     @endforeach
-
-    <div class="d-flex justify-content-center my-1">
-      <button id="btn-print" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#modal-collecthistory">
-        <span id="button-text">
-          <i class="ti ti-eye icon"></i>
-          Show Detailed Collection History
-        </span>
-        <div id="spinner" class="spinner-border text-white text-center" role="status" style="display: none;"></div>
-      </button>
-    </div>
+    
+    @auth
+      <div class="d-flex justify-content-center my-1">
+        <button id="btn-print" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#modal-collecthistory">
+          <span id="button-text">
+            <i class="ti ti-eye icon"></i>
+            Show Detailed Collection History
+          </span>
+          <div id="spinner" class="spinner-border text-white text-center" role="status" style="display: none;"></div>
+        </button>
+      </div>
+    @endauth
+    
   </div>
 </div>
 
@@ -465,7 +468,7 @@
             <input type="hidden" id="ptd" value="0.00">
             <div class="mb-3">
               <label class="form-label required">Collection Date</label>
-              <input type="date" id="idate" class="form-control @error('date') is-invalid @enderror" name="date" value="{{ date('Y-m-d') }}" required>
+              <input type="date" id="idate" class="form-control" name="date" value="{{ date('Y-m-d') }}" required>
               @include('_partials.validation', [
                 'invalid' => 'enter start date'
               ])
@@ -612,6 +615,7 @@
       .prop('selected', false);
   });
 </script>
+@auth
 <script>
   $(document).on('click', '.edit-record', function () {
     var id = $(this).data('id');
@@ -646,7 +650,9 @@
       })
     });
   });
-</script>
+</script>  
+@endauth
+
 
 <script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script>
 <script>
@@ -705,6 +711,7 @@
     });
   });
 </script>
+@auth
 <script>
   {{-- Script for the Dynamic change of Payment Status on Create/Edit modal (For Prototyping Purposes Only) --}}
   $(document).ready(function() {
@@ -795,5 +802,7 @@
       flashAlert('Reference copied to clipboard', 'success');
     });
   });
-</script>
+</script>  
+@endauth
+
 @endpush
