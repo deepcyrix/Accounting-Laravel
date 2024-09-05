@@ -94,10 +94,11 @@ class CollectionHistoryController extends Controller
         if (request()->hasFile('attachments')) {
             $obfusedEntryCode = obfuscate($invoice->code);
             foreach ($request->file('attachments') as $file) {
+                $obfusedId = obfuscate($collection->id);
                 $uuid = Str::uuid();
                 $ftype = $isForm ? 'ff' : 'sf';
-                $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
-                $filename = obfuscate($invoice->organization->code)."/$request->inv_type/$obfusedEntryCode/collection-histories/$collection->reference/$ftype/".$basicName;
+                $basicName = filePrefix($uuid).$file->extension();
+                $filename = obfuscate($invoice->organization->code)."/$request->inv_type/$obfusedEntryCode/collection-histories/$obfusedId/$ftype/".$basicName;
                 $path = $filename;
                 storeSftpFile($path, $file);
                 $media = new MediaFile([
