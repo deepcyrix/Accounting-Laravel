@@ -80,6 +80,12 @@
               </a>
             </li>
             <li>
+              <a class="dropdown-item reset-btn" data-bs-toggle="modal" data-url="{{ route('portal.organization.users.send-reset', $user->id) }}" data-bs-target="#reset-modal" href="#">
+                <i class="ti ti-lock"></i>
+                Send Reset Password
+              </a>
+            </li>
+            <li>
               @if($user->is_active)
                 @if($user->organizations->count() > 1)
                   <a class="dropdown-item status-change" href="#" data-bs-toggle="modal" data-bs-target="#modal-remove"
