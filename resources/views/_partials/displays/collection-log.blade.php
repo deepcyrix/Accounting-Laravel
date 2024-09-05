@@ -118,7 +118,7 @@
                               <div class="accordion-body pt-0">
                                 @foreach ($history->attachments as $attachment)
                                   <div class="mb-1">
-                                    <a href="{{ route(userSide().".media-files.retrieve", $attachment->uuid) }}" target="_blank">
+                                    <a href="{{ route("core.media-files.retrieve", $attachment->uuid) }}" target="_blank">
                                       <i class="ti ti-file me-1"></i>
                                       {{ $attachment->name }}
                                     </a>
@@ -129,7 +129,7 @@
                           </div>
                         </div>
                       @else
-                        <a href="{{ route(userSide().".media-files.retrieve", $history->attachments->first()->uuid) }}"
+                        <a href="{{ route("core.media-files.retrieve", $history->attachments->first()->uuid) }}"
                           target="_blank">
                           <i class="ti ti-file me-1"></i>View Receipt
                         </a>
@@ -201,7 +201,7 @@
                               <div class="accordion-body pt-0">
                                 @foreach ($history->attachments as $attachment)
                                   <div class="mb-1">
-                                    <a href="{{ route(userSide().".media-files.retrieve", $attachment->uuid) }}" target="_blank">
+                                    <a href="{{ route("core.media-files.retrieve", $attachment->uuid) }}" target="_blank">
                                       <i class="ti ti-file me-1"></i>
                                       {{ $attachment->name }}
                                     </a>
@@ -212,7 +212,7 @@
                           </div>
                         </div>
                       @else
-                        <a href="{{ route(userSide().".media-files.retrieve", $history->attachments->first()->uuid) }}"
+                        <a href="{{ route("core.media-files.retrieve", $history->attachments->first()->uuid) }}"
                           target="_blank">
                           <i class="ti ti-file me-1"></i>View Receipt
                         </a>
@@ -285,7 +285,7 @@
                               <div class="accordion-body pt-0">
                                 @foreach ($history->attachments as $attachment)
                                   <div class="mb-1">
-                                    <a href="{{ route(userSide().".media-files.retrieve", $attachment->uuid) }}" target="_blank">
+                                    <a href="{{ route("core.media-files.retrieve", $attachment->uuid) }}" target="_blank">
                                       <i class="ti ti-file me-1"></i>
                                       {{ $attachment->name }}
                                     </a>
@@ -296,7 +296,7 @@
                           </div>
                         </div>
                       @else
-                        <a href="{{ route(userSide().".media-files.retrieve", $history->attachments->first()->uuid) }}"
+                        <a href="{{ route("core.media-files.retrieve", $history->attachments->first()->uuid) }}"
                           target="_blank">
                           <i class="ti ti-file me-1"></i>View Receipt
                         </a>
