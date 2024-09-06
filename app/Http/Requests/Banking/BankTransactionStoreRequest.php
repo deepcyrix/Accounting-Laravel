@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Http\Requests;
+namespace App\Http\Requests\Banking;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-class FundTransactionStoreRequest extends FormRequest
+class BankTransactionStoreRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
@@ -19,7 +19,7 @@ class FundTransactionStoreRequest extends FormRequest
     /**
      * Get the validation rules that apply to the request.
      *
-     * @return array<string, mixed>
+     * @return array
      */
     public function rules()
     {
@@ -32,10 +32,13 @@ class FundTransactionStoreRequest extends FormRequest
             'vat_output' => ['nullable', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/', 'max:999999999999999.99'],
             'vat_input' => ['nullable', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/', 'max:999999999999999.99'],
             'remarks' => ['nullable', 'max:255', 'string'],
+            'reference' => ['nullable', 'max:255', 'string'],
             'source_doc' => ['array', 'max:5'],
-            'source_doc.*' => ['nullable', 'file'],
+            'source_doc.*' => ['nullable', 'file', 'mimes:jpeg,png,gif,pdf,doc,docx'],
             'balance' => ['required', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/', 'max:999999999999999.99'],
-            'fund_account_id' => ['required', 'exists:fund_accounts,id'],
+            'bank_account_id' => ['required', 'exists:bank_accounts,id'],
+            'transaction_type' => 'nullable|in:Invoice,OtherInflow,PaymentRequest,BudgetAllocation',
+            'transaction_code' => 'nullable|required_with:transaction_type|string'
         ];
     }
 
@@ -59,6 +62,9 @@ class FundTransactionStoreRequest extends FormRequest
             'remarks.max' => 'Remarks has reach the maximum characters.',
             'bank_account_id.required' => 'Bank account is required.',
             'bank_account_id.exists' => 'Bank account does not exists.',
+            'transaction_type.in' => 'Related Document Type Invalid type is selected.',
+            'transaction_code.required_with' => 'Related Document No. is required when Related Document Type is present.',
+            'transaction_code.string' => 'Related Document No. must be a string',
         ];
     }
 }
