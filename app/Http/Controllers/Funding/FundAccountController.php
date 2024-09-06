@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Funding;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\FundAccountStoreRequest;
-use App\Http\Requests\FundAccountUpdateRequest;
+use App\Http\Requests\Funding\FundAccountStoreRequest;
+use App\Http\Requests\Funding\FundAccountUpdateRequest;
 use App\Models\Currency;
 use App\Models\Funds\Custodian;
 use App\Models\Funds\FundAccount;

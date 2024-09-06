@@ -4,8 +4,8 @@ namespace App\Http\Controllers\Banking;
 
 use App\Exports\Banking\BankAccountExport;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\BankAccountStoreRequest;
-use App\Http\Requests\BankAccountUpdateRequest;
+use App\Http\Requests\Banking\BankAccountStoreRequest;
+use App\Http\Requests\Banking\BankAccountUpdateRequest;
 use App\Http\Requests\Core\ExportRequest;
 use App\Jobs\ProcessExport;
 use App\Models\Bank;
