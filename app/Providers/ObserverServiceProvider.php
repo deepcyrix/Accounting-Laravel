@@ -7,10 +7,12 @@ use App\Models\Inflows\CollectionHistory;
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\OtherInflow;
 use App\Models\Inflows\SalesOrder;
+use App\Models\Outflows\PaymentRequest;
 use App\Observers\BankingObserver;
 use App\Observers\CollectionHistoryObserver;
 use App\Observers\FundObserver;
 use App\Observers\InflowObserver;
+use App\Observers\MorphObserver;
 use App\Observers\NotifObserver;
 use Illuminate\Support\ServiceProvider;
 
@@ -34,6 +36,7 @@ class ObserverServiceProvider extends ServiceProvider
     public function boot()
     {
         self::registerInflowObserver();
+        self::registerOutflowObserver();
         self::registerFundObserver();
         self::registerBankingObserver();
         self::notifPaymentReceived();
@@ -53,6 +56,7 @@ class ObserverServiceProvider extends ServiceProvider
 
         $subModels = [
             CollectionHistory::class,
+            // ...... more models here
         ];
 
         foreach ($models as $model) {
@@ -61,6 +65,19 @@ class ObserverServiceProvider extends ServiceProvider
 
         foreach ($subModels as $subModel) {
             $subModel::observe(CollectionHistoryObserver::class);
+        }
+    }
+
+    private static function registerOutflowObserver()
+    {
+        // Not General for CRUD
+        $modelsCustom = [
+            PaymentRequest::class,
+            // ...... more models here
+        ];
+
+        foreach ($modelsCustom as $model) {
+            $model::observe(MorphObserver::class);
         }
     }
 

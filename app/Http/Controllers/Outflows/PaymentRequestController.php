@@ -946,7 +946,7 @@ class PaymentRequestController extends Controller
                 'name' => ucfirst($verb),
             ]);
             $pr->statusFlags()->save($status);
-            tracelog($pr, $verb, 1);
+            $pr->approved(); // Fire event approved for Observer class
             Notification::send($pr->creator, new StatusChangedNotification($pr));
         }
 
