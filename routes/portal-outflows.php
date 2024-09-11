@@ -136,6 +136,7 @@ Route::group([
             Route::post('batch-delete', 'batchDelete')->name('batchDelete');
             Route::post('{cipher}/upload', 'upload')->name('upload');
             Route::post('{cipher}/approve', 'approve')->name('approve');
+            Route::post('{cipher}/close', 'close')->name('close');
             Route::post('{cipher}/submit', 'submit')->name('submit');
 
             Route::get('archives', 'archives')->name('archives');
@@ -154,6 +155,7 @@ Route::group([
             Route::post('batch-delete', 'batchDelete')->name('batchDelete');
             Route::post('{cipher}/upload', 'upload')->name('upload');
             Route::post('{cipher}/approve', 'approve')->name('approve');
+            Route::post('{cipher}/close', 'close')->name('close');
             Route::post('{cipher}/submit', 'submit')->name('submit');
 
             Route::get('archives', 'archives')->name('archives');
@@ -172,6 +174,7 @@ Route::group([
             Route::post('batch-delete', 'batchDelete')->name('batchDelete');
             Route::post('{cipher}/upload', 'upload')->name('upload');
             Route::post('{cipher}/approve', 'approve')->name('approve');
+            Route::post('{cipher}/close', 'close')->name('close');
             Route::post('{cipher}/submit', 'submit')->name('submit');
 
             Route::get('archives', 'archives')->name('archives');
@@ -190,6 +193,7 @@ Route::group([
             Route::post('batch-delete', 'batchDelete')->name('batchDelete');
             Route::post('{cipher}/upload', 'upload')->name('upload');
             Route::post('{cipher}/approve', 'approve')->name('approve');
+            Route::post('{cipher}/close', 'close')->name('close');
             Route::post('{cipher}/submit', 'submit')->name('submit');
 
             Route::get('archives', 'archives')->name('archives');
@@ -208,6 +212,7 @@ Route::group([
             Route::post('batch-delete', 'batchDelete')->name('batchDelete');
             Route::post('{cipher}/upload', 'upload')->name('upload');
             Route::post('{cipher}/approve', 'approve')->name('approve');
+            Route::post('{cipher}/close', 'close')->name('close');
             Route::post('{cipher}/submit', 'submit')->name('submit');
 
             Route::get('archives', 'archives')->name('archives');

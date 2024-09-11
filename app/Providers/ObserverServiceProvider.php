@@ -8,8 +8,13 @@ use App\Models\Inflows\Invoice;
 use App\Models\Inflows\OtherInflow;
 use App\Models\Inflows\SalesOrder;
 use App\Models\Outflows\CashAdvance;
+use App\Models\Outflows\CashVoucher;
+use App\Models\Outflows\CheckVoucher;
 use App\Models\Outflows\PaymentRequest;
+use App\Models\Outflows\PettyCashVoucher;
 use App\Models\Outflows\ProjectCashAdvance;
+use App\Models\Outflows\TelexVoucher;
+use App\Models\Outflows\Voucher;
 use App\Observers\BankingObserver;
 use App\Observers\CollectionHistoryObserver;
 use App\Observers\FundObserver;
@@ -77,6 +82,11 @@ class ObserverServiceProvider extends ServiceProvider
             PaymentRequest::class,
             CashAdvance::class,
             ProjectCashAdvance::class,
+            CashVoucher::class,
+            CheckVoucher::class,
+            PettyCashVoucher::class,
+            TelexVoucher::class,
+            Voucher::class,
             // ...... more models here
         ];
 

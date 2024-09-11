@@ -130,6 +130,12 @@
                 </div>
               </tr>
             </table>
+            <!--DOCUMENT STAMP COMPONENT -->
+            @if($voucher->approvers)
+              @include('_partials.displays.document-stamp', [
+                'entity' => $voucher
+              ])
+            @endif
             <div class="row d-flex justify-content-center">
               @include('_partials.signatories.show-page', ['entry' => $voucher])
             </div>
@@ -156,7 +162,7 @@
           @include('_partials.forms.file-upload', [
             'url' => (! $voucher->hasFormFile()) ? route(userside(). '.check-vouchers.upload', $cipher) : null,
             'entity' => 'Check Voucher',
-            'approveUrl' => route(userSide().'.check-vouchers.upload', $cipher),
+            'approveUrl' => route(userSide().'.check-vouchers.approve', $cipher),
           ])
         @endif
 
@@ -190,7 +196,7 @@
 
         @if($voucher->status == 'uploaded' && $voucher->paymentRequest)
             @include('_partials.forms.approve-entry',[
-              'url' => route('portal.check-vouchers.approve', $cipher)
+              'url' => route('portal.check-vouchers.close', $cipher)
             ])
         @endif
 
