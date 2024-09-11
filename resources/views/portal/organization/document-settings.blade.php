@@ -5,6 +5,8 @@
 @section('page-styles')
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/outflows.css')}}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
+<link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/timeline.css') }}">
+
 <style>
   .alert-container .alert{
     width: 448px;
@@ -44,9 +46,14 @@
       </div>
       <div class="col d-flex flex-column">
         <div class="card-body">
-          <div class="mb-4">
-            <h2 class="mt-1">Signatories Setting</h2>
-            <p>All information here will be shown in your Organization's Document footer</p>
+          <div class="d-flex mb-4">
+            <div>
+              <h2 class="mt-1">Signatories Setting</h2>
+              <p>All information here will be shown in your Organization's Document footer</p>
+            </div>
+            <div class="ms-auto">
+              <a href="" class="btn btn-outline-primary mb-1" data-bs-toggle="modal" data-bs-target="#mdl-activityLog"><i class="ti ti-list-details icon"></i> <span>Show Logs</span></a>
+            </div>
           </div>
           <div class="px-3">
             @forelse($defaultSignatories->groupBy('document_type') as $documentType => $signatoryGroup)
@@ -97,7 +104,7 @@
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h2 class="modal-title" id="offcanvasEndLabel"><i class="ti ti-battery-automotive me-1"></i><span id="form-title">Add Signatory For </span><span id="doc_model">model</span></h2>
+        <h2 class="modal-title" id="offcanvasEndLabel"><span id="form-title">Add Signatory For </span><span id="doc_model">model</span></h2>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <form action="#" class="needs-validation" novalidate id="offcanvas-form" method="POST" enctype="multipart/form-data">
@@ -219,6 +226,154 @@
   </div>
 </div>
 @endcan
+
+{{-- Activity Log Modal Start --}}
+  <div class="modal modal-right fade" id="mdl-activityLog" tabindex="-1" role="dialog" aria-labelledby="activityLog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header d-flex align-items-center">
+          <h5 class="modal-title" id="staticBackdropLabel">Signatories Logs</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="row g-0">
+            <div class="col-auto sw-1 d-flex flex-column justify-content-center align-items-center position-relative me-4">
+              <div class="w-100 d-flex sh-1"></div>
+              <div class="rounded-xl shadow d-flex flex-shrink-0 justify-content-center align-items-center">
+                <div class="bg-green sw-1 sh-1 rounded-xl position-relative"></div>
+              </div>
+              <div class="w-100 d-flex h-100 justify-content-center position-relative">
+                <div class="line-w-1 bg-separator h-100 position-absolute"></div>
+              </div>
+            </div>
+            <div class="col mb-4">
+              <div class="h-100">
+                <div class="d-flex flex-column justify-content-start">
+                  <div class="d-flex flex-column">
+                    <div class="text-primary">Added New Approver</div>
+                    <div class="text-alternate">Aug 7, 2024 05:36 PM</div>
+                    <div class="text-muted-sub fs-5 pt-1">6 days ago</div>
+                    <div class="text-muted mt-1"> 
+                      Cyrix Joshua Corpuz added the entry: 
+                    </div>
+                    <ul class="mt-2 ul-circle">
+                      <li><span class="text-muted">Name*: </span>Megan Simmons</li>
+                      <li><span class="text-muted">Position*: </span>Senior Engineer</li>
+                      <li><span class="text-muted">Remarks: </span></li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="row g-0">
+            <div class="col-auto sw-1 d-flex flex-column justify-content-center align-items-center position-relative me-4">
+              <div class="w-100 d-flex sh-1 position-relative justify-content-center">
+                <div class="line-w-1 bg-separator h-100 position-absolute"></div>
+              </div>
+              <div class="rounded-xl shadow d-flex flex-shrink-0 justify-content-center align-items-center">
+                <div class="bg-green sw-1 sh-1 rounded-xl position-relative"></div>
+              </div>
+              <div class="w-100 d-flex h-100 justify-content-center position-relative">
+                <div class="line-w-1 bg-separator h-100 position-absolute"></div>
+              </div>
+            </div>
+            <div class="col mb-4">
+              <div class="h-100">
+                <div class="d-flex flex-column justify-content-start">
+                  <div class="d-flex flex-column">
+                    <div class="text-primary">Added New Signatory</div>
+                    <div class="text-alternate">Aug 17, 2024 02:18 PM</div>
+                    <div class="text-muted-sub fs-5 pt-1">6 days ago</div>
+                    <div class="text-muted mt-1">
+                      Cyrix Joshua Corpuz added the entry: 
+                    </div>
+                    <ul class="mt-2 ul-circle">
+                      <li><span class="text-muted">Apply to*: </span>Payment Request</li>
+                      <li><span class="text-muted">Signatory Role Title*: </span>Prepared By</li>
+                      <li><span class="text-muted">Name*: </span>Megan Simmons</li>
+                      <li><span class="text-muted">Position*: </span>Senior Engineer</li>
+                      <li><span class="text-muted">Level: </span></li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="row g-0">
+            <div class="col-auto sw-1 d-flex flex-column justify-content-center align-items-center position-relative me-4">
+              <div class="w-100 d-flex sh-1 position-relative justify-content-center">
+                <div class="line-w-1 bg-separator h-100 position-absolute"></div>
+              </div>
+              <div class="rounded-xl shadow d-flex flex-shrink-0 justify-content-center align-items-center">
+                <div class="bg-primary sw-1 sh-1 rounded-xl position-relative"></div>
+              </div>
+              <div class="w-100 d-flex h-100 justify-content-center position-relative">
+                <div class="line-w-1 bg-separator h-100 position-absolute"></div>
+              </div>
+            </div>
+            <div class="col mb-4">
+              <div class="h-100">
+                <div class="d-flex flex-column justify-content-start">
+                  <div class="d-flex flex-column">
+                    <div class="text-primary">Updated Signatory</div>
+                    <div class="text-alternate">Aug 17, 2024 02:18 PM</div>
+                    <div class="text-muted-sub fs-5 pt-1">6 days ago</div>
+                    <div class="text-muted mt-1">
+                      Cyrix Joshua Corpuz updated the entry: 
+                    </div>
+                    <ul class="mt-2 ul-circle">
+                      <li><span class="text-muted">Apply to*: </span>Payment Request</li>
+                      <li><span class="text-yellow">Signatory Role Title*: </span> changed from Prepared By to <b>Approved By</b></li>
+                      <li><span class="text-muted">Name*: </span>Megan Simmons</li>
+                      <li><span class="text-muted">Position*: </span>Senior Engineer</li>
+                      <li><span class="text-muted">Level: </span></li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="row g-0">
+            <div class="col-auto sw-1 d-flex flex-column justify-content-center align-items-center position-relative me-4">
+              <div class="w-100 d-flex sh-1 position-relative justify-content-center">
+                <div class="line-w-1 bg-separator h-100 position-absolute"></div>
+              </div>
+              <div class="rounded-xl shadow d-flex flex-shrink-0 justify-content-center align-items-center">
+                <div class="bg-red sw-1 sh-1 rounded-xl position-relative"></div>
+              </div>
+              <div class="w-100 d-flex h-100 justify-content-center position-relative"></div>
+            </div>
+            <div class="col mb-4">
+              <div class="h-100">
+                <div class="d-flex flex-column justify-content-start">
+                  <div class="d-flex flex-column">
+                    <div class="text-primary">Deleted Signatory</div>
+                    <div class="text-alternate">Aug 17, 2024 02:18 PM</div>
+                    <div class="text-muted-sub fs-5 pt-1">6 days ago</div>
+                    <div class="text-muted mt-1">
+                      Cyrix Joshua Corpuz deleted the entry: 
+                    </div>
+                    <ul class="mt-2 ul-circle">
+                      <li><span class="text-muted">Apply to*: </span>Payment Request</li>
+                      <li><span class="text-muted">Signatory Role Title*: </span>Prepared By</li>
+                      <li><span class="text-muted">Name*: </span>Megan Simmons</li>
+                      <li><span class="text-muted">Position*: </span>Senior Engineer</li>
+                      <li><span class="text-muted">Level: </span></li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer border-top pt-2">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close Activity Logs</button>
+        </div>
+      </div>
+    </div>
+  </div> 
+{{-- Activity Log Modal End --}}
 @endsection
 
 @section('vendor-scripts')

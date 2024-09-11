@@ -4,6 +4,7 @@
 
 @section('page-styles')
 <meta name="csrf-token" content="{{ csrf_token() }}">
+<link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/timeline.css') }}">
 <style>
   .alert-container .alert{
     width: 448px;
@@ -12,6 +13,9 @@
   .ck-editor__main .ck-editor__editable{
     height: 180px;
   }
+  .text-muted-sub { color: #7e8592; }
+
+  .logs-datetime { font-size: 0.865em; }
 </style>
 @endsection
 
@@ -35,9 +39,14 @@
       </div>
       <div class="col d-flex flex-column">
         <div class="card-body">
-          <div class="mb-4">
-            <h2 class="mt-1">Billing Invoice Setting</h2>
-            <p>All information here will be shown in your Organization's Invoice as headings</p>
+          <div class="d-flex mb-4">
+            <div>
+              <h2 class="mt-1">Billing Invoice Settings</h2>
+              <p>All information here will be shown in your Organization's Invoice as headings</p>
+            </div>
+            <div class="ms-auto">
+              <a href="" class="btn btn-outline-primary mb-1" data-bs-toggle="modal" data-bs-target="#mdl-activityLog"><i class="ti ti-list-details icon"></i> <span>Show Logs</span></a>
+            </div>
           </div>
           <div class="px-3">
             <div class="d-flex py-1 align-items-center mb-3">
@@ -229,6 +238,325 @@
     </div>
   </div>
 </div>
+@endsection
+
+@section('modals')
+{{-- Activity Log Modal Start --}}
+  <div class="modal modal-right fade" id="mdl-activityLog" tabindex="-1" role="dialog" aria-labelledby="activityLog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header d-flex align-items-center">
+          <h5 class="modal-title" id="staticBackdropLabel">Billing Invoice Logs</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="row g-0">
+            <div class="col-auto sw-1 d-flex flex-column justify-content-center align-items-center position-relative me-4">
+              <div class="w-100 d-flex sh-1"></div>
+              <div class="rounded-xl shadow d-flex flex-shrink-0 justify-content-center align-items-center">
+                <div class="bg-primary sw-1 sh-1 rounded-xl position-relative"></div>
+              </div>
+              <div class="w-100 d-flex h-100 justify-content-center position-relative">
+                <div class="line-w-1 bg-separator h-100 position-absolute"></div>
+              </div>
+            </div>
+            <div class="col mb-4">
+              <div class="h-100">
+                <div class="d-flex flex-column justify-content-start">
+                  <div class="d-flex flex-column">
+                    <div class="text-primary">Updated Sender Name</div>
+                    <div class="text-alternate">Aug 7, 2024 05:36 PM</div>
+                    <div class="text-muted-sub fs-5 pt-1">6 days ago</div>
+                    <div class="text-muted mt-1">
+                      Cyrix Joshua Corpuz updated the Sender Name to <b>Alpha Corporation</b>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="row g-0">
+            <div class="col-auto sw-1 d-flex flex-column justify-content-center align-items-center position-relative me-4">
+              <div class="w-100 d-flex sh-1 position-relative justify-content-center">
+                <div class="line-w-1 bg-separator h-100 position-absolute"></div>
+              </div>
+              <div class="rounded-xl shadow d-flex flex-shrink-0 justify-content-center align-items-center">
+                <div class="bg-red sw-1 sh-1 rounded-xl position-relative"></div>
+              </div>
+              <div class="w-100 d-flex h-100 justify-content-center position-relative">
+                <div class="line-w-1 bg-separator h-100 position-absolute"></div>
+              </div>
+            </div>
+            <div class="col mb-4">
+              <div class="h-100">
+                <div class="d-flex flex-column justify-content-start">
+                  <div class="d-flex flex-column">
+                    <div class="text-primary">Cleared Sender Email</div>
+                    <div class="text-alternate">Aug 17, 2024 02:18 PM</div>
+                    <div class="text-muted-sub fs-5 pt-1">6 days ago</div>
+                    <div class="text-muted mt-1">
+                      Cyrix Joshua Corpuz cleared the <b>Sender Email</b>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="row g-0">
+            <div class="col-auto sw-1 d-flex flex-column justify-content-center align-items-center position-relative me-4">
+              <div class="w-100 d-flex sh-1 position-relative justify-content-center">
+                <div class="line-w-1 bg-separator h-100 position-absolute"></div>
+              </div>
+              <div class="rounded-xl shadow d-flex flex-shrink-0 justify-content-center align-items-center">
+                <div class="bg-primary sw-1 sh-1 rounded-xl position-relative"></div>
+              </div>
+              <div class="w-100 d-flex h-100 justify-content-center position-relative">
+                <div class="line-w-1 bg-separator h-100 position-absolute"></div>
+              </div>
+            </div>
+            <div class="col mb-4">
+              <div class="h-100">
+                <div class="d-flex flex-column justify-content-start">
+                  <div class="d-flex flex-column">
+                    <div class="text-primary">Updated Company Name</div>
+                    <div class="text-alternate">Aug 17, 2024 02:18 PM</div>
+                    <div class="text-muted-sub fs-5 pt-1">6 days ago</div>
+                    <div class="text-muted mt-1">
+                      Cyrix Joshua Corpuz updated the Company Name from <b>DeepOffice, Inc.</b> to <b>Alpha Corporation</b>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="row g-0">
+            <div class="col-auto sw-1 d-flex flex-column justify-content-center align-items-center position-relative me-4">
+              <div class="w-100 d-flex sh-1 position-relative justify-content-center">
+                <div class="line-w-1 bg-separator h-100 position-absolute"></div>
+              </div>
+              <div class="rounded-xl shadow d-flex flex-shrink-0 justify-content-center align-items-center">
+                <div class="bg-primary sw-1 sh-1 rounded-xl position-relative"></div>
+              </div>
+              <div class="w-100 d-flex h-100 justify-content-center position-relative">
+                <div class="line-w-1 bg-separator h-100 position-absolute"></div>
+              </div>
+            </div>
+            <div class="col mb-4">
+              <div class="h-100">
+                <div class="d-flex flex-column justify-content-start">
+                  <div class="d-flex flex-column">
+                    <div class="text-primary">Updated Country</div>
+                    <div class="text-alternate">Aug 17, 2024 02:18 PM</div>
+                    <div class="text-muted-sub fs-5 pt-1">6 days ago</div>
+                    <div class="text-muted mt-1">
+                      Cyrix Joshua Corpuz updated the Country from <b>Afghanistan</b> to <b>Philippines</b>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="row g-0">
+            <div class="col-auto sw-1 d-flex flex-column justify-content-center align-items-center position-relative me-4">
+              <div class="w-100 d-flex sh-1 position-relative justify-content-center">
+                <div class="line-w-1 bg-separator h-100 position-absolute"></div>
+              </div>
+              <div class="rounded-xl shadow d-flex flex-shrink-0 justify-content-center align-items-center">
+                <div class="bg-primary sw-1 sh-1 rounded-xl position-relative"></div>
+              </div>
+              <div class="w-100 d-flex h-100 justify-content-center position-relative">
+                <div class="line-w-1 bg-separator h-100 position-absolute"></div>
+              </div>
+            </div>
+            <div class="col mb-4">
+              <div class="h-100">
+                <div class="d-flex flex-column justify-content-start">
+                  <div class="d-flex flex-column">
+                    <div class="text-primary">Updated Website</div>
+                    <div class="text-alternate">Aug 17, 2024 02:18 PM</div>
+                    <div class="text-muted-sub fs-5 pt-1">6 days ago</div>
+                    <div class="text-muted mt-1">
+                      Cyrix Joshua Corpuz updated the Website to <b>https://deepofficegroup.com/</b>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="row g-0">
+            <div class="col-auto sw-1 d-flex flex-column justify-content-center align-items-center position-relative me-4">
+              <div class="w-100 d-flex sh-1 position-relative justify-content-center">
+                <div class="line-w-1 bg-separator h-100 position-absolute"></div>
+              </div>
+              <div class="rounded-xl shadow d-flex flex-shrink-0 justify-content-center align-items-center">
+                <div class="bg-primary sw-1 sh-1 rounded-xl position-relative"></div>
+              </div>
+              <div class="w-100 d-flex h-100 justify-content-center position-relative">
+                <div class="line-w-1 bg-separator h-100 position-absolute"></div>
+              </div>
+            </div>
+            <div class="col mb-4">
+              <div class="h-100">
+                <div class="d-flex flex-column justify-content-start">
+                  <div class="d-flex flex-column">
+                    <div class="text-primary">Updated TIN No</div>
+                    <div class="text-alternate">Aug 17, 2024 02:18 PM</div>
+                    <div class="text-muted-sub fs-5 pt-1">6 days ago</div>
+                    <div class="text-muted mt-1">
+                      Cyrix Joshua Corpuz updated the TIN No. to <b>143-341-413</b>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="row g-0">
+            <div class="col-auto sw-1 d-flex flex-column justify-content-center align-items-center position-relative me-4">
+              <div class="w-100 d-flex sh-1 position-relative justify-content-center">
+                <div class="line-w-1 bg-separator h-100 position-absolute"></div>
+              </div>
+              <div class="rounded-xl shadow d-flex flex-shrink-0 justify-content-center align-items-center">
+                <div class="bg-primary sw-1 sh-1 rounded-xl position-relative"></div>
+              </div>
+              <div class="w-100 d-flex h-100 justify-content-center position-relative">
+                <div class="line-w-1 bg-separator h-100 position-absolute"></div>
+              </div>
+            </div>
+            <div class="col mb-4">
+              <div class="h-100">
+                <div class="d-flex flex-column justify-content-start">
+                  <div class="d-flex flex-column">
+                    <div class="text-primary">Updated Billing Name</div>
+                    <div class="text-alternate">Aug 17, 2024 02:18 PM</div>
+                    <div class="text-muted-sub fs-5 pt-1">6 days ago</div>
+                    <div class="text-muted mt-1">
+                      Cyrix Joshua Corpuz updated the Billing Name to <b>DeepOffice, Inc.</b>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="row g-0">
+            <div class="col-auto sw-1 d-flex flex-column justify-content-center align-items-center position-relative me-4">
+              <div class="w-100 d-flex sh-1 position-relative justify-content-center">
+                <div class="line-w-1 bg-separator h-100 position-absolute"></div>
+              </div>
+              <div class="rounded-xl shadow d-flex flex-shrink-0 justify-content-center align-items-center">
+                <div class="bg-primary sw-1 sh-1 rounded-xl position-relative"></div>
+              </div>
+              <div class="w-100 d-flex h-100 justify-content-center position-relative">
+                <div class="line-w-1 bg-separator h-100 position-absolute"></div>
+              </div>
+            </div>
+            <div class="col mb-4">
+              <div class="h-100">
+                <div class="d-flex flex-column justify-content-start">
+                  <div class="d-flex flex-column">
+                    <div class="text-primary">Updated Business Icon</div>
+                    <div class="text-alternate">Aug 17, 2024 02:18 PM</div>
+                    <div class="text-muted-sub fs-5 pt-1">6 days ago</div>
+                    <div class="text-muted mt-1">
+                      Cyrix Joshua Corpuz updated the business icon from
+                      <span class="px-1"><img src="{{ asset('doi/assets/branding/doi-icon.png') }}" height="14"/></span> to 
+                      <span class="px-1"><img src="{{ asset('doi/assets/branding/maxima-icon.png') }}" height="14"/></span> 
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="row g-0">
+            <div class="col-auto sw-1 d-flex flex-column justify-content-center align-items-center position-relative me-4">
+              <div class="w-100 d-flex sh-1 position-relative justify-content-center">
+                <div class="line-w-1 bg-separator h-100 position-absolute"></div>
+              </div>
+              <div class="rounded-xl shadow d-flex flex-shrink-0 justify-content-center align-items-center">
+                <div class="bg-primary sw-1 sh-1 rounded-xl position-relative"></div>
+              </div>
+              <div class="w-100 d-flex h-100 justify-content-center position-relative">
+                <div class="line-w-1 bg-separator h-100 position-absolute"></div>
+              </div>
+            </div>
+            <div class="col mb-4">
+              <div class="h-100">
+                <div class="d-flex flex-column justify-content-start">
+                  <div class="d-flex flex-column">
+                    <div class="text-primary">Updated Business Logo</div>
+                    <div class="text-alternate">Aug 17, 2024 02:18 PM</div>
+                    <div class="text-muted-sub fs-5 pt-1">6 days ago</div>
+                    <div class="text-muted mt-1">
+                      Cyrix Joshua Corpuz updated the business logo from
+                      <span class="px-1"><img src="{{ asset('doi/assets/branding/doi-logo.png') }}" height="14"/></span> to 
+                      <span class="px-1"><img src="{{ asset('doi/assets/branding/maxima.png') }}" height="14"/></span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="row g-0">
+            <div class="col-auto sw-1 d-flex flex-column justify-content-center align-items-center position-relative me-4">
+              <div class="w-100 d-flex sh-1 position-relative justify-content-center">
+                <div class="line-w-1 bg-separator h-100 position-absolute"></div>
+              </div>
+              <div class="rounded-xl shadow d-flex flex-shrink-0 justify-content-center align-items-center">
+                <div class="bg-green sw-1 sh-1 rounded-xl position-relative"></div>
+              </div>
+              <div class="w-100 d-flex h-100 justify-content-center position-relative">
+                <div class="line-w-1 bg-separator h-100 position-absolute"></div>
+              </div>
+            </div>
+            <div class="col mb-4">
+              <div class="h-100">
+                <div class="d-flex flex-column justify-content-start">
+                  <div class="d-flex flex-column">
+                    <div class="text-primary">Uploaded Business Icon</div>
+                    <div class="text-alternate">Aug 7, 2024 05:36 PM</div>
+                    <div class="text-muted-sub fs-5 pt-1">6 days ago</div>
+                    <div class="text-muted mt-1">
+                      Cyrix Joshua Corpuz uploaded a new business icon:
+                      <span class="px-1"><img src="{{ asset('doi/assets/branding/doi-icon.png') }}" height="14"/></span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="row g-0">
+            <div class="col-auto sw-1 d-flex flex-column justify-content-center align-items-center position-relative me-4">
+              <div class="w-100 d-flex sh-1 position-relative justify-content-center">
+                <div class="line-w-1 bg-separator h-100 position-absolute"></div>
+              </div>
+              <div class="rounded-xl shadow d-flex flex-shrink-0 justify-content-center align-items-center">
+                <div class="bg-green sw-1 sh-1 rounded-xl position-relative"></div>
+              </div>
+              <div class="w-100 d-flex h-100 justify-content-center position-relative"></div>
+            </div>
+            <div class="col">
+              <div class="h-100">
+                <div class="d-flex flex-column justify-content-start">
+                  <div class="d-flex flex-column">
+                    <div class="text-primary">Uploaded Business Logo</div>
+                    <div class="text-alternate">Aug 7, 2024 05:36 PM</div>
+                    <div class="text-muted-sub fs-5 pt-1">6 days ago</div>
+                    <div class="text-muted mt-1">
+                      Cyrix Joshua Corpuz uploaded a new business logo:
+                      <span class="px-1"><img src="{{ asset('doi/assets/branding/doi-logo.png') }}" height="14"/></span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer border-top pt-2">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close Activity Logs</button>
+        </div>
+      </div>
+    </div>
+  </div> 
+{{-- Activity Log Modal End --}}
 @endsection
 
 @section('vendor-scripts')
