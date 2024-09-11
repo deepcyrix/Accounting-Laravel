@@ -57,7 +57,6 @@
         </div>
         <div class="col d-flex flex-column mb-4">
           <div class="card-body">
-            {{-- <h2 class="mt-1 mb-4">Users</h2> --}}
             <div class="row mb-3">
               <div class="col-4">
                 @include('_partials.forms.search')
@@ -67,6 +66,7 @@
                   <a href="{{ route('portal.organization.roles.create') }}" class="btn btn-primary">
                     <i class="ti ti-plus me-2"></i>New
                   </a>
+                  <a href="" class="btn btn-outline-primary mb-1" data-bs-toggle="modal" data-bs-target="#mdl-roleLog"><i class="ti ti-list-details icon"></i> <span>Show Logs</span></a>
                 </div>
               </div>
             </div>
@@ -83,6 +83,104 @@
 @section('modals')
 @include('_partials.modals.batch-delete', ['url' => route('portal.organization.roles.batchDelete')])
 @include('_partials.modals.delete', ['entity' => 'Role'])
+{{-- Activity Log Modal Start --}}
+  <div class="modal modal-blur fade scroll-out" id="mdl-roleLog" tabindex="-1" role="dialog" aria-labelledby="emailhistorypopup" aria-hidden="true">
+    <div class="modal-dialog modal-full-width modal-dialog-scrollable pt-5" role="document">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Role Logs</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-0">
+          <div class="scroll-track-visible">
+            <div class="card-table table-responsive">
+              <table id="tbl-email-hist" class="table table-vcenter">
+                <thead>
+                  <tr>
+                    <th class="dtheader">Timestamp</th>
+                    <th class="dtheader">Action</th>
+                    <th class="dtheader">Role Name</th>
+                    <th class="dtheader">Change</th>
+                    <th class="dtheader">Module & Permissions</th>
+                    <th class="dtheader">User</th>
+                  </tr>
+                </thead>
+                <tbody class="bg-white">
+                  <tr>
+                    <td>
+                      <div>Sep 10, 2024 10:35 PM</div>
+                      <div class="text-muted-sub fs-5">6 days ago</div>
+                    </td>
+                    <td><span class="badge badge-link bg-green-lt">Added</span></td>
+                    <td>User Demo</td>
+                    <td>New role created</td>
+                    <td>
+                      <ul class="ul-circle">
+                        <li><b>Acknowledgement Receipts:</b> List, View, Create, Import, Export, Print</li>
+                        <li><b>Sales Orders:</b> List, View, Create, Import, Export, Print</li>
+                        <li><b>Cash Vouchers:</b> View</li>
+                        <li><b>Sales Invoices:</b> List, View, Create, Import, Export, Print</li>
+                        <li><b>Customers:</b> List, View, Import</li>
+                      </ul>
+                    </td>
+                    <td>Cyrix Joshua Corpuz</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div>Sep 10, 2024 10:35 PM</div>
+                      <div class="text-muted-sub fs-5">6 days ago</div>
+                    </td>
+                    <td><span class="badge badge-link bg-blue-lt">Updated</span></td>
+                    <td>Deep Demo</td>
+                    <td>Role name changed from "Manager" to <b>"Deep Demo Mgr"</b></td>
+                    <td><span class="badge badge-outline text-muted">N/A</span></td>
+                    <td>Cyrix Joshua Corpuz</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div>Sep 10, 2024 10:35 PM</div>
+                      <div class="text-muted-sub fs-5">6 days ago</div>
+                    </td>
+                    <td><span class="badge badge-link bg-blue-lt">Updated</span></td>
+                    <td>Deep Demo Mgr</td>
+                    <td>Permissions updated</td>
+                    <td>
+                      <div>Added:
+                        <ul class="ul-circle"> 
+                          <li><b>Progress Billing Invoices:</b> Create, Import</li>
+                        </ul>
+                      </div>
+                      <div>Revoked:
+                        <ul class="ul-circle"> 
+                          <li><b>Cash Advances:</b> List, View</li>
+                        </ul>
+                      </div>
+                    </td>
+                    <td>Cyrix Joshua Corpuz</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div>Sep 10, 2024 10:35 PM</div>
+                      <div class="text-muted-sub fs-5">6 days ago</div>
+                    </td>
+                    <td><span class="badge badge-link bg-red-lt">Deleted</span></td>
+                    <td>Deep Demo Mgr</td>
+                    <td>Role deleted</td>
+                    <td><span class="badge badge-outline text-muted">N/A</span></td>
+                    <td>Cyrix Joshua Corpuz</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer border-top">
+          <button type="button" class="btn mt-3 px-4" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+{{-- Activity Log Modal End --}}
 @endsection
 
 @section('vendor-scripts')
