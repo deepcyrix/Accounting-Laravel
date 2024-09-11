@@ -403,18 +403,19 @@ class BudgetAllocationController extends Controller
 
     public function approve($cipher)
     {
+        $verb = 'approved';
         $ba = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
         if ($ba) {
-            $ba->status = 'approved';
-            $ba->approved_date = date('Y-m-d H:i:s');
+            $ba->status = 'processed';
+            $ba->processed_date = date('Y-m-d H:i:s');
             $ba->save();
-            tracelog($ba, 'locked and closed for modification');
+            $ba->approved(); // Fire event approved for Observer class
             Notification::send($ba->creator, new StatusChangedNotification($ba));
         }
 
         return redirect()
             ->route($this->getReturnPath('show'), $cipher)
-            ->withSuccess("$this->ucModuleSingle Entry has been locked and closed for modification.");
+            ->withSuccess("$this->ucModuleSingle entry has been $verb.");
     }
 
     public function archives(Request $request)

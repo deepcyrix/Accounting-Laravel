@@ -7,6 +7,7 @@ use App\Models\Inflows\CollectionHistory;
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\OtherInflow;
 use App\Models\Inflows\SalesOrder;
+use App\Models\Outflows\BudgetAllocation;
 use App\Models\Outflows\CashAdvance;
 use App\Models\Outflows\CashVoucher;
 use App\Models\Outflows\CheckVoucher;
@@ -87,6 +88,7 @@ class ObserverServiceProvider extends ServiceProvider
             PettyCashVoucher::class,
             TelexVoucher::class,
             Voucher::class,
+            BudgetAllocation::class
             // ...... more models here
         ];
 
