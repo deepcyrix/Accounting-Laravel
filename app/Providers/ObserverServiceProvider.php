@@ -7,7 +7,9 @@ use App\Models\Inflows\CollectionHistory;
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\OtherInflow;
 use App\Models\Inflows\SalesOrder;
+use App\Models\Outflows\CashAdvance;
 use App\Models\Outflows\PaymentRequest;
+use App\Models\Outflows\ProjectCashAdvance;
 use App\Observers\BankingObserver;
 use App\Observers\CollectionHistoryObserver;
 use App\Observers\FundObserver;
@@ -73,6 +75,8 @@ class ObserverServiceProvider extends ServiceProvider
         // Not General for CRUD
         $modelsCustom = [
             PaymentRequest::class,
+            CashAdvance::class,
+            ProjectCashAdvance::class,
             // ...... more models here
         ];
 

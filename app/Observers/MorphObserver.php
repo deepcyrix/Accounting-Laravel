@@ -25,7 +25,7 @@ class MorphObserver
 
         $model->approvers()->save($approver);
 
-        $creator = $model->creator ?? 1; // 1 is the ID of admin
+        $creator = $approver->creator ?? 1; // 1 is the ID of admin
 
         activity()
         ->performedOn($model)

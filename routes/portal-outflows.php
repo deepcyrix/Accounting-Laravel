@@ -55,6 +55,7 @@ Route::group([
             Route::post('{cipher}/submit', 'submit')->name('submit');
             Route::post('{cipher}/upload', 'upload')->name('upload');
             Route::post('{cipher}/approve', 'approve')->name('approve');
+            Route::post('{cipher}/close', 'close')->name('close');
             Route::get('{uuid}/attachment', 'retrieve')->name('retrieve');
             Route::get('{cipher}/attach-liquidation', 'liquidize')->name('liquidize');
             Route::get('archives', 'archives')->name('archives');
@@ -85,6 +86,7 @@ Route::group([
             Route::post('{cipher}/submit', 'submit')->name('submit');
             Route::post('{cipher}/upload', 'upload')->name('upload');
             Route::post('{cipher}/approve', 'approve')->name('approve');
+            Route::post('{cipher}/close', 'close')->name('close');
             // Route::get('{uuid}/attachment', [ProjectCashAdvanceController::class, 'retrieve'])->name('retrieve');
             Route::get('{cipher}/attach-liquidation', 'liquidize')->name('liquidize');
             Route::get('archives', 'archives')->name('archives');
