@@ -208,6 +208,12 @@
                 <div class="col-1"></div>
               </div>
             @endif
+            <!--DOCUMENT STAMP COMPONENT -->
+            @if($voucher->approvers)
+              @include('_partials.displays.document-stamp', [
+                'entity' => $voucher
+              ])
+            @endif
             <div class="row d-flex justify-content-center">
               @include('_partials.signatories.show-page', ['entry' => $voucher])
             </div>
@@ -234,7 +240,7 @@
           @include('_partials.forms.file-upload', [
             'url' => (! $voucher->hasFormFile()) ? route(userside(). '.petty-cash-vouchers.upload', $cipher) : null,
             'entity' => 'Petty Cash Voucher',
-            'approveUrl' => route(userSide().'.petty-cash-vouchers.upload', $cipher),
+            'approveUrl' => route(userSide().'.petty-cash-vouchers.approve', $cipher),
           ])
         @endif
 
@@ -267,7 +273,7 @@
         @endif
 
         @if($voucher->status == 'uploaded' && $voucher->paymentRequest)
-            @include('_partials.forms.approve-entry', ['url' => route('portal.petty-cash-vouchers.approve', $cipher)])
+            @include('_partials.forms.approve-entry', ['url' => route('portal.petty-cash-vouchers.close', $cipher)])
         @endif
 
         @include('_partials.multiple-uploads', [

@@ -2,6 +2,7 @@
 
 namespace App\Models\Outflows;
 
+use App\Models\Approvable;
 use App\Models\MediaFile;
 use App\Models\Money;
 use App\Models\Organization;
@@ -80,6 +81,8 @@ class BudgetAllocation extends Model
         'notes',
     ];
 
+    protected $observables = ['approved'];
+
     public function moneyable()
     {
         return $this->morphOne(Money::class, 'moneyable');
@@ -155,6 +158,16 @@ class BudgetAllocation extends Model
     public function project()
     {
         return $this->belongsTo(Project::class);
+    }
+
+    public function approvers()
+    {
+        return $this->morphMany(Approvable::class, 'approvable');
+    }
+
+    public function approved()
+    {
+        $this->fireModelEvent('approved');
     }
 
     public static function boot()

@@ -120,6 +120,12 @@
               </table>
             </div>
           </section>
+          <!--DOCUMENT STAMP COMPONENT -->
+          @if($allocation->approvers)
+            @include('_partials.displays.document-stamp', [
+              'entity' => $allocation
+            ])
+          @endif
           <div class="row d-flex justify-content-center">
             @include('_partials.signatories.show-page', ['entry' => $allocation])
           </div>
@@ -138,7 +144,8 @@
         @if($allocation->status == 'active')
           @include('_partials.forms.file-upload', [
             'url' => route('portal.budget-allocations.upload', $cipher),
-            'entity' => 'Budget Allocation'
+            'entity' => 'Budget Allocation',
+            'approveUrl' => route(userSide().'.budget-allocations.approve', $cipher),
           ])
         @endif
         @if($allocation->status == 'draft')

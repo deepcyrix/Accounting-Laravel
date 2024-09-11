@@ -549,7 +549,7 @@ class BaseCashAdvanceController extends Controller
         }
     }
 
-    public function approve($cipher)
+    public function close($cipher)
     {
         $advanceEntry = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
         if ($advanceEntry) {
@@ -563,6 +563,22 @@ class BaseCashAdvanceController extends Controller
         return redirect()
             ->route($this->getReturnPath('show'), $cipher)
             ->withSuccess("$this->ucModuleSingle Entry has been locked and closed for modification.");
+    }
+
+    public function approve($cipher)
+    {
+        $verb = 'approved';
+        $advanceEntry = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
+        if ($advanceEntry) {
+            $advanceEntry->status = 'uploaded';
+            $advanceEntry->save();
+            $advanceEntry->approved(); // Fire event approved for Observer class
+            Notification::send($advanceEntry->creator, new StatusChangedNotification($advanceEntry));
+        }
+
+        return redirect()
+            ->route($this->getReturnPath('show'), $cipher)
+            ->withSuccess("$this->ucModuleSingle entry has been $verb.");
     }
 
     public function destroy($id)

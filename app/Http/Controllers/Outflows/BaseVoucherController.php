@@ -617,12 +617,28 @@ class BaseVoucherController extends Controller
 
     public function approve($cipher)
     {
+        $verb = 'approved';
+        $voucher = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
+        if ($voucher) {
+            $voucher->status = 'uploaded';
+            $voucher->save();
+            $voucher->approved(); // Fire event approved for Observer class
+            Notification::send($voucher->creator, new StatusChangedNotification($voucher));
+        }
+
+        return redirect()
+            ->route($this->getReturnPath('show'), $cipher)
+            ->withSuccess("$this->ucModuleSingle entry has been $verb.");
+    }
+
+    public function close($cipher)
+    {
         $voucher = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
         if ($voucher) {
             $voucher->status = 'approved';
             $voucher->approved_date = date('Y-m-d H:i:s');
             $voucher->save();
-            tracelog($voucher, 'approved');
+            tracelog($voucher, 'closed');
             Notification::send($voucher->creator, new StatusChangedNotification($voucher));
         }
 
