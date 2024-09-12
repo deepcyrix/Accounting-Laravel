@@ -89,15 +89,23 @@
                   <a class="me-1 disabled-tbl-action cursor-not-allowed">
                     <i class="ti ti-edit"></i>
                   </a>
-                  @can('delete telex-vouchers')
-                  <a href="javascript:void(0);" class="text-decoration-none text-hover" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.telex-vouchers.destroy', $item->id) }}"><i class="ti ti-trash"></i>
-                  </a>
-                  @endcan
-                  @cannot('delete telex-vouchers')
-                  <a class="disabled-tbl-action cursor-not-allowed"><i class="ti ti-trash"></i>
-                  </a>
-                  @endcannot
                 @endif
+                @can('delete telex-vouchers')
+                  @php
+                    $unsafeList = ['uploaded', 'approved']
+                  @endphp
+                  @if(in_array($item->status, $unsafeList))
+                    <a class="disabled-tbl-action cursor-not-allowed"><i class="ti ti-trash"></i>
+                    </a>
+                  @else
+                    <a href="javascript:void(0);" class="text-decoration-none text-hover" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.telex-vouchers.destroy', $item->id) }}"><i class="ti ti-trash"></i>
+                    </a>
+                  @endif
+                @endcan
+                @cannot('delete telex-vouchers')
+                <a class="disabled-tbl-action cursor-not-allowed"><i class="ti ti-trash"></i>
+                </a>
+                @endcannot
               </span>
               @can('view telex-vouchers')
                 <a class="px-0 py-2 text-decoration-none cursor-pointer" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
