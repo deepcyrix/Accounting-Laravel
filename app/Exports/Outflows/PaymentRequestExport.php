@@ -40,6 +40,9 @@ class PaymentRequestExport implements FromView, ShouldAutoSize, WithColumnFormat
             $enddate = Carbon::now()->endOfMonth()->toDateString();
             $paymentRequests = $paymentRequests->whereBetween('req_payment_date', [$startdate, $enddate]);
         }
+        $startDate = $this->startDate;
+        $endDate = $this->endDate;
+
         $rows = collect();
         $paymentRequests->chunk(1000, function ($results) use ($rows) {
             foreach ($results as $row) {
@@ -58,11 +61,17 @@ class PaymentRequestExport implements FromView, ShouldAutoSize, WithColumnFormat
             'cav' => 'Cash Voucher',
             'chv' => 'Check Voucher',
             'pcv' => 'Petty Cash Voucher',
-            'wt' => 'Wire Transfer',
+            'wt' => 'Disbursement Voucher',
             'txv' => 'Telex Voucher',
         ];
 
-        return view('exports.outflows.payment-request', compact('rows', 'prTypes', 'mops'));
+        return view('exports.outflows.payment-request', compact(
+            'rows', 
+            'prTypes', 
+            'mops',
+            'startDate',
+            'endDate'
+        ));
     }
 
     public function columnFormats(): array
