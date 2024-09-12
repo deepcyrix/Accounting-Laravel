@@ -556,8 +556,9 @@
           <div class="card-body row m-1">
             <div class="col-12">
               <div class="d-grid gap-2">
-                <button id="lq-submit" class="btn btn-primary" disabled>
-                  <i class="ti ti-send icon"></i> Submit Liquidation</button>
+                <button id="lq-submit" class="btn btn-primary">
+                  <i class="ti ti-send icon"></i> Submit Liquidation
+                </button>
               </div>
             </div>
           </div>
