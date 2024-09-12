@@ -40,6 +40,8 @@ class BudgetAllocationExport implements FromView, ShouldAutoSize, WithColumnForm
             $enddate = Carbon::now()->endOfMonth()->toDateString();
             $advances = $advances->whereBetween('request_date', [$startdate, $enddate]);
         }
+        $startDate = $this->startDate;
+        $endDate = $this->endDate;
         $rows = collect();
         $advances->chunk(1000, function ($results) use ($rows) {
             foreach ($results as $row) {
@@ -47,7 +49,11 @@ class BudgetAllocationExport implements FromView, ShouldAutoSize, WithColumnForm
             }
         });
 
-        return view('exports.outflows.budget-allocations', compact('rows'));
+        return view('exports.outflows.budget-allocations', compact(
+            'rows',
+            'startDate',
+            'endDate',
+        ));
     }
 
     public function columnFormats(): array
