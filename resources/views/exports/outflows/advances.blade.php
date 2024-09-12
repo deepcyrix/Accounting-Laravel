@@ -17,6 +17,9 @@
         <th>Variance Value</th>
         <th>Payment Request</th>
         <th>Form File</th>
+        <th>Approved By</th>
+        <th>Approved On</th>
+        <th>Approval ID</th>
         <th>Creator</th>
         <th>Created At</th>
         <th>SD ID</th>
@@ -70,6 +73,19 @@
           <td>{{ $row->variance_value ?? '-' }}</td>
           <td>{{ $row->paymentRequest ? $row->paymentRequest->code : '-' }}</td>
           <td>{{ $row->hasFormFile() ? route('portal.media-files.retrieve', $row->ff_uuid) : '' }}</td>
+          {{-- Approver --}}
+          @php
+            $approver = $row->approvers->first();
+          @endphp
+          @if($approver)
+            <td>{{ $approver->creator->full_name }}</td>
+            <td>{{ date('m/d/Y H:i:s', strtotime($approver->date_approved)) }}</td>
+            <td>{{ $approver->code }}</td>
+          @else
+            <td></td>
+            <td></td>
+            <td></td>
+          @endif
           <td>{{ $row->creator->full_name }}</td>
           <td>{{ $row->created_at ? date('m/d/Y H:i A', strtotime($lq->created_at)) : '-' }}</td>
           <td>{{ $lq->code ?? '-' }}</td>
@@ -102,6 +118,19 @@
           <td>{{ $row->variance_value ?? '-' }}</td>
           <td>{{ $row->paymentRequest ? $row->paymentRequest->code : '-' }}</td>
           <td>{{ $row->hasFormFile() ? route('portal.media-files.retrieve', $row->ff_uuid) : '' }}</td>
+          {{-- Approver --}}
+          @php
+            $approver = $row->approvers->first();
+          @endphp
+          @if($approver)
+            <td>{{ $approver->creator->full_name }}</td>
+            <td>{{ date('m/d/Y H:i:s', strtotime($approver->date_approved)) }}</td>
+            <td>{{ $approver->code }}</td>
+          @else
+            <td></td>
+            <td></td>
+            <td></td>
+          @endif
           <td>{{ $row->creator->full_name }}</td>
           <td>{{ $row->created_at ? date('m/d/Y H:i A', strtotime($row->created_at)) : '-' }}</td>
           <td></td>
@@ -122,6 +151,13 @@
     <tr>
       <td colspan="4">Total Budget Amount</td>
       <td>{{ $rows->sum('budget_amt') }}</td>
+    </tr>
+    <tr>
+      <td>
+        <strong>Period</strong>
+      </td>
+      <td>{{ date('M-d-Y', strtotime($startDate)) ?? '' }}</td>
+      <td>{{ date('M-d-Y', strtotime($endDate)) ?? '' }}</td>
     </tr>
   </tbody>
 </table>

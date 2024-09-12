@@ -42,6 +42,8 @@ class CashAdvanceExport implements FromView, ShouldAutoSize, WithColumnFormattin
             $enddate = Carbon::now()->endOfMonth()->toDateString();
             $advances = $advances->whereBetween('request_date', [$startdate, $enddate]);
         }
+        $startDate = $this->startDate;
+        $endDate = $this->endDate;
         $rows = collect();
         $advances->chunk(1000, function ($results) use ($rows) {
             foreach ($results as $row) {
@@ -53,7 +55,12 @@ class CashAdvanceExport implements FromView, ShouldAutoSize, WithColumnFormattin
             $project = true;
         }
 
-        return view('exports.outflows.advances', compact('rows', 'project'));
+        return view('exports.outflows.advances', compact(
+            'rows', 
+            'project',
+            'startDate',
+            'endDate',
+        ));
     }
 
     public function columnFormats(): array
