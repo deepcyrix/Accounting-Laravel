@@ -40,6 +40,8 @@ class CheckVoucherExport implements FromView, ShouldAutoSize, WithColumnFormatti
             $enddate = Carbon::now()->endOfMonth()->toDateString();
             $advances = $advances->whereBetween('date', [$startdate, $enddate]);
         }
+        $startDate = $this->startDate;
+        $endDate = $this->endDate;
         $rows = collect();
         $advances->chunk(1000, function ($results) use ($rows) {
             foreach ($results as $row) {
@@ -47,7 +49,11 @@ class CheckVoucherExport implements FromView, ShouldAutoSize, WithColumnFormatti
             }
         });
 
-        return view('exports.outflows.check-vouchers', compact('rows'));
+        return view('exports.outflows.check-vouchers', compact(
+            'rows',
+            'startDate',
+            'endDate',
+        ));
     }
 
     public function columnFormats(): array
@@ -55,6 +61,7 @@ class CheckVoucherExport implements FromView, ShouldAutoSize, WithColumnFormatti
         return [
             'B' => NumberFormat::FORMAT_NUMBER, // Prevent E+11 Value
             'H' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Total Amount Column e.g 12,000.00
+            'I' => NumberFormat::FORMAT_NUMBER, // Prevent E+11 Value
             'N' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // CHV Item Amount Column e.g 12,000.00
         ];
     }
