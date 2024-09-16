@@ -526,7 +526,7 @@
                       <li><span class="text-muted">Email*: </span>m.simmons@gmail.com</li>
                       <li><span class="text-muted">Contact No.: </span></li>
                       <li><span class="text-muted">Position: </span>Senior Engineer</li>
-                      <li><span class="text-blue"><i>Role*: </span> from User Demo to <b>Deep Demo Mgr</b></i></li>
+                      <li><i><mark class="mark-primary">Role*: from User Demo to <b>Deep Demo Mgr</b></mark></i></li>
                     </ul>
                   </div>
                 </div>

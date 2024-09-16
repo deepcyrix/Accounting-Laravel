@@ -250,38 +250,6 @@
               <div class="h-100">
                 <div class="d-flex flex-column justify-content-start">
                   <div class="d-flex flex-column">
-                    <div class="text-primary">Added New Approver</div>
-                    <div class="text-alternate">Aug 7, 2024 05:36 PM</div>
-                    <div class="text-muted-sub fs-5 pt-1">6 days ago</div>
-                    <div class="text-muted mt-1"> 
-                      Cyrix Joshua Corpuz added the entry: 
-                    </div>
-                    <ul class="mt-2 ul-circle">
-                      <li><span class="text-muted">Name*: </span>Megan Simmons</li>
-                      <li><span class="text-muted">Position*: </span>Senior Engineer</li>
-                      <li><span class="text-muted">Remarks: </span></li>
-                    </ul>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="row g-0">
-            <div class="col-auto sw-1 d-flex flex-column justify-content-center align-items-center position-relative me-4">
-              <div class="w-100 d-flex sh-1 position-relative justify-content-center">
-                <div class="line-w-1 bg-separator h-100 position-absolute"></div>
-              </div>
-              <div class="rounded-xl shadow d-flex flex-shrink-0 justify-content-center align-items-center">
-                <div class="bg-green sw-1 sh-1 rounded-xl position-relative"></div>
-              </div>
-              <div class="w-100 d-flex h-100 justify-content-center position-relative">
-                <div class="line-w-1 bg-separator h-100 position-absolute"></div>
-              </div>
-            </div>
-            <div class="col mb-4">
-              <div class="h-100">
-                <div class="d-flex flex-column justify-content-start">
-                  <div class="d-flex flex-column">
                     <div class="text-primary">Added New Signatory</div>
                     <div class="text-alternate">Aug 17, 2024 02:18 PM</div>
                     <div class="text-muted-sub fs-5 pt-1">6 days ago</div>
