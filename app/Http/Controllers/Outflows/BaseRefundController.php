@@ -91,6 +91,7 @@ class BaseRefundController extends Controller
                     abs(floatval($request->cash_reimbursed));
             }
 
+            $entry->organization_id = $advanceEntry->organization_id;
             $entry->save();
             $advanceEntry->status = 'liquidated';
             $advanceEntry->save();
