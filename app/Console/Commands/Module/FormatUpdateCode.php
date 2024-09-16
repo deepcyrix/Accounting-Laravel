@@ -17,7 +17,7 @@ class FormatUpdateCode extends Command implements PromptsForMissingInput
         {model : Input the name of the Model class Ex. SalesOrder} 
         {prefix : Input the Prefix of the model Ex. SLI} 
         {organization : Organization ID} 
-        {softdelete : boolean true or false} 
+        {--softdelete= : boolean true or false} 
         {--extraField= : column name} 
         {--extraFieldValue= : column value}';
         // {--category= : Category (required if model is App\Models\Inflows\SalesOrder or App\Models\Inflows\Invoice)}';
@@ -38,7 +38,7 @@ class FormatUpdateCode extends Command implements PromptsForMissingInput
         $model = $this->argument('model');
         $prefix = $this->argument('prefix') ?? 'UNK';
         $organization = $this->argument('organization');
-        $hasSoftDelete = $this->argument('softdelete') ?? true;
+        $hasSoftDelete = $this->option('softdelete') ?? false;
         
         // Retrieve options
         $extraField = $this->option('extraField');
@@ -100,6 +100,7 @@ class FormatUpdateCode extends Command implements PromptsForMissingInput
         $baseCode = $prefix.$model->created_at->format('ymd');
         $query = $model::whereDate('created_at', '=', $model->created_at->format('Y-m-d'))
             ->where('created_at', '<=', $model->created_at)
+            ->where('id', '<=', $model->id)
             ->where('organization_id', $organization);
 
         if ($hasSoftDelete) {
