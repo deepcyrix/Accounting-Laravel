@@ -164,7 +164,13 @@ class SalesOrder extends Model
                     'sales' => 'SO',
                     'service' => 'JO',
                 ];
-                $model->code = generateModelCode($model, $categoryMap[$model->category], true);
+                $model->code = generateModelCode(
+                    $model, 
+                    $categoryMap[$model->category], 
+                    true,
+                    'category',
+                    $model->category
+                );
             });
         });
 

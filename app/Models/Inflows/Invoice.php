@@ -256,7 +256,13 @@ class Invoice extends Model
                     'service' => 'SVI',
                     'progress-billing' => 'PBI',
                 ];
-                $model->code = generateModelCode($model, $categoryMap[$model->category], true);
+                $model->code = generateModelCode(
+                    $model, 
+                    $categoryMap[$model->category], 
+                    true,
+                    'category',
+                    $model->category
+                );
             });
         });
 

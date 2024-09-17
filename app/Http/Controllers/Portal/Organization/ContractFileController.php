@@ -8,9 +8,9 @@ use App\Http\Requests\Masterlist\ContractFileUpdateRequest;
 use App\Models\ContractFile;
 use App\Models\MediaFile;
 use App\Models\Project;
-use DB;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Database\QueryException;
-use Str;
+use Illuminate\Support\Str;
 
 class ContractFileController extends Controller
 {
@@ -27,6 +27,7 @@ class ContractFileController extends Controller
                 'contract_date' => $request->contract_date,
                 'is_active' => $request->is_active,
                 'remarks' => $request->remarks,
+                'organization_id' => $project->organization_id,
             ]);
 
             $uuid = Str::uuid();
@@ -141,7 +142,7 @@ class ContractFileController extends Controller
             DB::rollBack();
 
             return redirect()
-                ->route('portal.projects.show', $projectCipher)
+                ->back()
                 ->withDanger($e.'Something went wrong. Please try again.');
         }
     }

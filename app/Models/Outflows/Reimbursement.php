@@ -19,6 +19,7 @@ class Reimbursement extends Model
         'cash_reimbursed',
         'reimbursed_by',
         'reimbursed_date',
+        'organization_id',
     ];
 
     protected $searchableFields = ['*'];

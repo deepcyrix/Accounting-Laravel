@@ -10,7 +10,7 @@ class ContractFile extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['project_id', 'code', 'contract_date', 'is_active', 'type', 'remarks'];
+    protected $fillable = ['project_id', 'code', 'contract_date', 'is_active', 'type', 'remarks', 'organization_id'];
 
     public function filepath()
     {
