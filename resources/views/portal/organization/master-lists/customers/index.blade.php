@@ -62,6 +62,78 @@
               </div>
             </div>
           </div>
+          <!--div id="masterlist-stats" class="row mb-1">
+            <div class="col-sm-6 col-lg-2 mb-2">
+              <a href="#" class="card card-sm p-0">
+                <div class="card-body p-2">
+                  <div class="row align-items-center">
+                    <div class="col-auto ps-2">
+                      <span class="avatar avatar-xs fs-3 bg-primary-lt"><i class="ti ti-users"></i></span>
+                    </div>
+                    <div class="col">
+                      <div class="fw-bold fs-4">120 <span class="subheader">Customers</span></div>
+                    </div>
+                  </div>
+                </div>
+              </a>
+            </div>
+            <div class="col-sm-6 col-lg-2 mb-2">
+              <a href="#" class="card card-sm p-0">
+                <div class="card-body p-2">
+                  <div class="row align-items-center">
+                    <div class="col-auto ps-2">
+                      <span class="avatar avatar-xs fs-3 bg-green-lt"><i class="ti ti-check"></i></span>
+                    </div>
+                    <div class="col">
+                      <div class="fw-bold fs-4">80 <span class="subheader">Active</span></div>
+                    </div>
+                  </div>
+                </div>
+              </a>
+            </div>
+            <div class="col-sm-6 col-lg-2 mb-2">
+              <a href="#" class="card card-sm p-0">
+                <div class="card-body p-2">
+                  <div class="row align-items-center">
+                    <div class="col-auto ps-2">
+                      <span class="avatar avatar-xs fs-3 bg-pink-lt"><i class="ti ti-plug-off"></i></span>
+                    </div>
+                    <div class="col">
+                      <div class="fw-bold fs-4">40 <span class="subheader">Deactivated</span></div>
+                    </div>
+                  </div>
+                </div>
+              </a>
+            </div>
+            <div class="col-sm-6 col-lg-2 mb-2">
+              <a href="#" class="card card-sm p-0">
+                <div class="card-body p-2">
+                  <div class="row align-items-center">
+                    <div class="col-auto ps-2">
+                      <span class="avatar avatar-xs fs-3 bg-blue-lt"><i class="ti ti-building-skyscraper"></i></span>
+                    </div>
+                    <div class="col">
+                      <div class="fw-bold fs-4">102 <span class="subheader">Corporate</span></div>
+                    </div>
+                  </div>
+                </div>
+              </a>
+            </div>
+            <div class="col-sm-6 col-lg-2 mb-2">
+              <a href="#" class="card card-sm p-0">
+                <div class="card-body p-2">
+                  <div class="row align-items-center">
+                    <div class="col-auto ps-2">
+                      <span class="avatar avatar-xs fs-3 bg-cyan-lt"><i class="ti ti-user"></i></span>
+                    </div>
+                    <div class="col">
+                      <div class="fw-bold fs-4">18 <span class="subheader">Individual</span></div>
+                    </div>
+                  </div>
+                </div>
+              </a>
+            </div>
+          </div-->
           <div id="tag_container">
             @include('portal.organization.master-lists.customers.table')
           </div>

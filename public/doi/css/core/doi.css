@@ -161,6 +161,7 @@ Changed #1ea1f1 to #196cc5
 .text-muted-sub { color: #7e8592; }
 .text-muted-300 { color: #a9aeb7; }
 
+.mark-primary { background:#b7d6eb96 }
 .ul-circle { list-style-type: circle; }
 .ul-square { list-style-type: square; }
 .ul-upper-roman { list-style-type: upper-roman; }
