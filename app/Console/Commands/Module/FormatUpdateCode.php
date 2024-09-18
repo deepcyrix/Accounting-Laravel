@@ -98,7 +98,7 @@ class FormatUpdateCode extends Command implements PromptsForMissingInput
     )
     {
         $baseCode = $prefix.$model->created_at->format('ymd');
-        $query = $model::whereDate('created_at', '=', $model->created_at->format('Y-m-d'))
+        $query = $model::whereYear('created_at', '=', $model->created_at->format('Y'))
             ->where('created_at', '<=', $model->created_at)
             ->where('id', '<=', $model->id)
             ->where('organization_id', $organization);

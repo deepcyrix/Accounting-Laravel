@@ -75,12 +75,12 @@ function getSignatoryMessages()
     ];
 }
 
-function generateModelCode($model, string $prefix, bool $hasSoftDelete = false, $extraField = null, $extraFieldValue = null)
+function generateModelCode($model, string $prefix, bool $hasSoftDelete = false, $extraField = null, $extraFieldValue = null, int $organization_id = null)
 {
     $baseCode = $prefix.date('ymd');
     
-    $organization = auser()->organization->id;
-    $query = $model::whereDate('created_at', '=', date('Y-m-d'))->where('organization_id', $organization)->lockForUpdate();
+    $organization = $organization_id ?? auser()->organization->id;
+    $query = $model::whereYear('created_at', '=', date('Y'))->where('organization_id', $organization)->lockForUpdate();
 
     if ($hasSoftDelete) {
         $query = $query->withTrashed();

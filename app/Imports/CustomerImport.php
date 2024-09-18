@@ -118,16 +118,16 @@ class CustomerImport implements OnEachRow, SkipsEmptyRows, SkipsOnFailure, WithC
             ///// event.                      ////
             //////////////////////////////////////
 
-            $entry->organization_id = $this->organization->id;
-            $baseCode = 'CS'.date('ymd');
-            $num = Customer::withTrashed()->whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
-            $code = $baseCode.str_pad($num, 6, '0', STR_PAD_LEFT);
-
-            while (Customer::where('code', $code)->exists()) {
-                $num++;
-                $code = $baseCode.str_pad($num, 6, '0', STR_PAD_LEFT);
-            }
+            $code = generateModelCode(
+                $entry, 
+                'CS', 
+                true, 
+                null, 
+                null, 
+                $this->organization->id
+            );
             $entry->code = $code;
+            $entry->organization_id = $this->organization->id;
         }
         $entry->company_name = null;
         $entry->first_name = null;
