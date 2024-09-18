@@ -119,16 +119,16 @@ class VendorImport implements OnEachRow, SkipsEmptyRows, SkipsOnFailure, WithChu
             ///// event.                      ////
             //////////////////////////////////////
 
-            $entry->organization_id = $this->organization->id;
-            $baseCode = 'CS'.date('ymd');
-            $num = Vendor::withTrashed()->whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
-            $code = $baseCode.str_pad($num, 6, '0', STR_PAD_LEFT);
-
-            while (Vendor::where('code', $code)->exists()) {
-                $num++;
-                $code = $baseCode.str_pad($num, 6, '0', STR_PAD_LEFT);
-            }
+            $code = generateModelCode(
+                $entry, 
+                'VS', 
+                true, 
+                null, 
+                null, 
+                $this->organization->id
+            );
             $entry->code = $code;
+            $entry->organization_id = $this->organization->id;
         }
         $entry->company_name = null;
         $entry->first_name = null;

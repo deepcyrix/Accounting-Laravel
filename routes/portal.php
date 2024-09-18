@@ -83,6 +83,8 @@ Route::group([
 
                 Route::post('add', 'add')->name('add');
                 Route::get('accept/{organization}/{roles}/{details}', 'accept')->name('accept');
+
+                Route::post('{user}/send-reset/password', 'sendReset')->name('send-reset');
             });
 
         Route::get('/users', [OrganizationUserController::class, 'index'])->name('users');

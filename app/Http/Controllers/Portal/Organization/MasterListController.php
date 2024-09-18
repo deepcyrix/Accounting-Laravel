@@ -91,6 +91,7 @@ class MasterListController extends Controller
         $customers = Customer::organizationWide()
             ->sortable()
             ->search($search)
+            ->orderBy('id','desc')
             ->paginate(50);
 
         $terms = PaymentTerm::organizationWide()->get();

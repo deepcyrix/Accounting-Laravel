@@ -127,6 +127,12 @@
                 </p>
               </div>
             </div>
+            <!--DOCUMENT STAMP COMPONENT -->
+            @if($voucher->approvers)
+              @include('_partials.displays.document-stamp', [
+                'entity' => $voucher
+              ])
+            @endif
             <div class="row d-flex justify-content-center">
               @include('_partials.signatories.show-page', ['entry' => $voucher])
             </div>
@@ -153,7 +159,7 @@
           @include('_partials.forms.file-upload', [
             'url' => (! $voucher->hasFormFile()) ? route(userside(). '.telex-vouchers.upload', $cipher) : null,
             'entity' => 'Telex Voucher',
-            'approveUrl' => route(userSide().'.telex-vouchers.upload', $cipher),
+            'approveUrl' => route(userSide().'.telex-vouchers.approve', $cipher),
           ])
         @endif
 
@@ -187,7 +193,7 @@
 
         @if($voucher->status == 'uploaded' && $voucher->paymentRequest)
             @include('_partials.forms.approve-entry', [
-              'url' => route('portal.telex-vouchers.approve', $cipher)
+              'url' => route('portal.telex-vouchers.close', $cipher)
             ])
         @endif
 

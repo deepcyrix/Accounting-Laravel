@@ -75,11 +75,13 @@ function getSignatoryMessages()
     ];
 }
 
-function generateModelCode($model, string $prefix, bool $hasSoftDelete = false, $extraField = null, $extraFieldValue = null)
+function generateModelCode($model, string $prefix, bool $hasSoftDelete = false, $extraField = null, $extraFieldValue = null, int $organization_id = null)
 {
     $baseCode = $prefix.date('ymd');
+    
+    $organization = $organization_id ?? auser()->organization->id;
+    $query = $model::whereYear('created_at', '=', date('Y'))->where('organization_id', $organization)->lockForUpdate();
 
-    $query = $model::whereDate('created_at', '=', date('Y-m-d'));
     if ($hasSoftDelete) {
         $query = $query->withTrashed();
     }
@@ -88,18 +90,11 @@ function generateModelCode($model, string $prefix, bool $hasSoftDelete = false, 
         $query = $query->where($extraField, $extraFieldValue);
     }
 
-    // Acquire an exclusive lock on the table
-    $maxIdEntry = $query->lockForUpdate()->max('id');
+    $maxIdEntry = $query->count();
 
     // Calculate the next number for the code
     $num = ($maxIdEntry !== null ? $maxIdEntry : 0) + 1;
-    $code = $baseCode.str_pad($num, 6, '0', STR_PAD_LEFT);
-
-    //generate code, ensure uniqueness
-    do {
-        $code = $baseCode.str_pad($num, 6, '0', STR_PAD_LEFT);
-        $num++;
-    } while ($model::where('code', $code)->exists());
+    $code = $baseCode.generateShortUUID().str_pad($num, 5, '0', STR_PAD_LEFT);
     return $code;
 }
 

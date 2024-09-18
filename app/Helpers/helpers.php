@@ -687,6 +687,16 @@ function appendQueryParams(array $query)
     return request()->fullUrlWithQuery($query);
 }
 
+/**
+ * Parse the database collectible type into readable string.
+ *
+ * @return string
+ */
+function parseCollectibleType(string $type)
+{
+    return ucwords(str($type)->replace('_', ' ')->toString());
+}
+
 function quote()
 {
     return Collection::make([

@@ -10,6 +10,7 @@ use App\Http\Requests\Orders\SalesOrderStoreRequest;
 use App\Http\Requests\Orders\SalesOrderUpdateRequest;
 use App\Jobs\ProcessExport;
 use App\Models\Activity;
+use App\Models\Approvable;
 use App\Models\Customer;
 use App\Models\DefaultSignatory;
 use App\Models\Inflows\OrderItemBreakdown;

@@ -19,6 +19,7 @@ class CashReturn extends Model
         'cash_returned',
         'received_by',
         'returned_date',
+        'organization_id'
     ];
 
     protected $searchableFields = ['*'];

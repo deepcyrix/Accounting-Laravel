@@ -1,5 +1,7 @@
 <?php
 
-test('true is true', function () {
-    expect(true)->toBeTrue();
+test('the application returns a successful response', function () {
+    $response = $this->get('/');
+
+    $response->assertStatus(200);
 });

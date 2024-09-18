@@ -88,7 +88,7 @@ class PaymentRequestController extends Controller
             ->search($search)
             ->latest();
 
-        $paymentRequests = setSessionDateRangePaginate($request, 'paymentRequests', $paymentRequests, 'request_date');
+        $paymentRequests = setSessionDateRangePaginate($request, 'paymentRequests', $paymentRequests, 'req_payment_date');
 
         if ($request->ajax()) {
             return view($this->getReturnPath('table', 1), compact('paymentRequests'));
@@ -946,7 +946,7 @@ class PaymentRequestController extends Controller
                 'name' => ucfirst($verb),
             ]);
             $pr->statusFlags()->save($status);
-            tracelog($pr, $verb, 1);
+            $pr->approved(); // Fire event approved for Observer class
             Notification::send($pr->creator, new StatusChangedNotification($pr));
         }
 

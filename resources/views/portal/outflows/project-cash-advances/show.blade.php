@@ -280,6 +280,13 @@
                 </div>
               @endif
             </section>
+            <!--DOCUMENT STAMP COMPONENT -->
+            @if($advanceEntry->approvers)
+              @include('_partials.displays.document-stamp', [
+                'entity' => $advanceEntry
+              ])
+            @endif
+
             @include('_partials.signatories.show-page', ['entry' => $advanceEntry])
             </div>
           </div>
@@ -313,7 +320,7 @@
           @if($advanceEntry->status == 'liquidated' && $advanceEntry->paymentRequest && $advanceEntry->paymentRequest->status == 'Closed' && $advanceEntry->liquidations->whereNotNull('actual_amt')->count() > 0)
             @if($advanceEntry->reimbursement || $advanceEntry->cashReturn || $advanceEntry->variance_value == 0)
               @include('_partials.forms.approve-entry', [
-              'url' => route('portal.project-cash-advances.approve', $cipher)
+              'url' => route('portal.project-cash-advances.close', $cipher)
                 ])
               @endif
             @else
@@ -356,7 +363,8 @@
             @if($advanceEntry->status == 'submitted')
               @include('_partials.forms.file-upload', [
                 'url' => route('portal.project-cash-advances.upload', $cipher),
-                'entity' => 'Project Cash Advance'
+                'entity' => 'Project Cash Advance',
+                'approveUrl' => route('portal.project-cash-advances.approve', $cipher),
               ])
             @endif
 

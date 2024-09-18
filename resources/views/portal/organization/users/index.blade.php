@@ -351,6 +351,39 @@
     </div>
   </div>
 
+  <!-- RESET PASSWORD MODAL -->
+  <div class="modal modal-blur fade" id="reset-modal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
+      <div class="modal-content">
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <div class="modal-status bg-primary"></div>
+        <div class="modal-body text-center py-4">
+          <!-- Download SVG icon from http://tabler-icons.io/i/alert-triangle -->
+          <svg xmlns="http://www.w3.org/2000/svg" class="icon mb-2 text-primary icon-lg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 9v2m0 4v.01" /><path d="M5 19h14a2 2 0 0 0 1.84 -2.75l-7.1 -12.25a2 2 0 0 0 -3.5 0l-7.1 12.25a2 2 0 0 0 1.75 2.75" /></svg>
+          <h3>Are you sure you want to reset this user's password?</h3>
+          <div class="text-muted">A password reset link will be sent to this user's email address, allowing them to reset their password.</div>
+        </div>
+        <div class="modal-footer">
+          <div class="w-100">
+            <div class="row">
+              <div class="col"><a href="#" class="btn w-100" data-bs-dismiss="modal">
+                  Cancel
+                </a></div>
+              <div class="col">
+                <form class="entity-reset-form" method="POST">
+                  @csrf
+                  <button class="btn btn-primary w-100 reset-btn" data-bs-dismiss="modal">
+                    Yes, Send Reset Link
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="modal fade scroll-out" id="modal-permissions" tabindex="-1" role="dialog" aria-labelledby="modal-permissions" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-scrollable short modal-dialog-centered">
       <div class="modal-content">
@@ -660,6 +693,14 @@
   $(document).on('click', '.status-change', function () {
     var url = $(this).data('url');
     var offcanvas = $('.entity-status-form');
+
+    offcanvas.attr('action', url);
+  });
+</script>
+<script>
+  $(document).on('click', '.reset-btn', function () {
+    var url = $(this).data('url');
+    var offcanvas = $('.entity-reset-form');
 
     offcanvas.attr('action', url);
   });

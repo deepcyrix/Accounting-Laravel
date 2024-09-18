@@ -1171,4 +1171,13 @@ class BaseInvoiceController extends Controller
         }
     }
 
+    public function fetchDueDate(Request $request, $cipher)
+    {
+        $decipher = decrypt($cipher);
+        $due_date = $this->moduleClass::where('code', $decipher)->pluck('due_date')->first();
+
+        return response()->json([
+            'due_date' => $due_date
+        ]);
+    }
 }

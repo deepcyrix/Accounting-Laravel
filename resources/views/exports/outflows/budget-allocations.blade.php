@@ -15,6 +15,9 @@
         <th>BAID Item Name</th>
         <th>BAID Item Amount</th>
         <th>Form File</th>
+        <th>Approved By</th>
+        <th>Approved On</th>
+        <th>Approval ID</th>
         <th>Creator</th>
         <th>Created At</th>
         <th>Last Udpate</th>
@@ -50,6 +53,19 @@
           <td>{{ $item->allocation_item }}</td>
           <td>{{ $item->approx_amt }}</td>
           <td>{{ $row->hasFormFile() ? route('portal.media-files.retrieve', $row->ff_uuid) : '' }}</td>
+          {{-- Approver --}}
+          @php
+            $approver = $row->approvers->first();
+          @endphp
+          @if($approver)
+            <td>{{ $approver->creator->full_name }}</td>
+            <td>{{ date('m/d/Y H:i:s', strtotime($approver->date_approved)) }}</td>
+            <td>{{ $approver->code }}</td>
+          @else
+            <td></td>
+            <td></td>
+            <td></td>
+          @endif
           <td>{{ $row->creator->full_name }}</td>
           <td>{{ date('m/d/Y H:i A', strtotime($item->created_at)) }}</td>
           <td>{{ date('m/d/Y H:i A', strtotime($item->updated_at)) }}</td>
@@ -59,6 +75,13 @@
     <tr>
       <td colspan="9">Overall Total Amount</td>
       <td>{{ $rows->sum('total_amt') }}</td>
+    </tr>
+    <tr>
+      <td>
+        <strong>Period</strong>
+      </td>
+      <td>{{ date('M-d-Y', strtotime($startDate)) ?? '' }}</td>
+      <td>{{ date('M-d-Y', strtotime($endDate)) ?? '' }}</td>
     </tr>
   </tbody>
 </table>

@@ -2,6 +2,7 @@
 
 namespace App\Models\Outflows;
 
+use App\Models\Approvable;
 use App\Models\Bank;
 use App\Models\MediaFile;
 use App\Models\Money;
@@ -100,6 +101,8 @@ class CheckVoucher extends Model
         'approved_date' => 'datetime',
     ];
 
+    protected $observables = ['approved'];
+
     public function moneyable()
     {
         return $this->morphOne(Money::class, 'moneyable');
@@ -188,6 +191,16 @@ class CheckVoucher extends Model
     public function attachments()
     {
         return $this->morphMany(MediaFile::class, 'mediable');
+    }
+
+    public function approvers()
+    {
+        return $this->morphMany(Approvable::class, 'approvable');
+    }
+
+    public function approved()
+    {
+        $this->fireModelEvent('approved');
     }
 
     public function hasExistingRelatedToPaymentRequest()

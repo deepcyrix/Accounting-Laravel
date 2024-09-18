@@ -1,0 +1,64 @@
+<?php
+
+namespace App\Http\Requests\Funding;
+
+use Illuminate\Foundation\Http\FormRequest;
+
+class FundTransactionUpdateRequest extends FormRequest
+{
+    /**
+     * Determine if the user is authorized to make this request.
+     *
+     * @return bool
+     */
+    public function authorize()
+    {
+        return true;
+    }
+
+    /**
+     * Get the validation rules that apply to the request.
+     *
+     * @return array<string, mixed>
+     */
+    public function rules()
+    {
+        return [
+            'txntype' => ['required', 'in:withdrawal,deposit'],
+            'date' => ['required', 'date'],
+            'desc' => ['required', 'max:255', 'string'],
+            'withdrawal' => ['nullable', 'required_if:txntype,withdrawal', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/', 'max:999999999999999.99'],
+            'deposit' => ['nullable', 'required_if:txntype,deposit', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/', 'max:999999999999999.99'],
+            'vat_output' => ['nullable', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/', 'max:999999999999999.99'],
+            'vat_input' => ['nullable', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/', 'max:999999999999999.99'],
+            'remarks' => ['nullable', 'max:255', 'string'],
+            'source_doc' => ['array', 'max:5'],
+            'source_doc.*' => ['nullable', 'file'],
+            'balance' => ['required', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/', 'max:999999999999999.99'],
+            'fund_account_id' => ['required', 'exists:fund_accounts,id'],
+        ];
+    }
+
+    public function messages()
+    {
+        return [
+            'desc.required' => 'Description is required.',
+            'desc.max' => 'Description has reach the maximum characters.',
+            'withdrawal.required_if' => 'Withdrawal field is required',
+            'withdrawal.regex' => 'Withdrawal invalid format. (use XX.XX format)',
+            'withdrawal.max' => 'Withdrawal must not exceed hundred trillion digits.',
+            'deposit.regex' => 'Deposit invalid format. (use XX.XX format)',
+            'deposit.max' => 'Deposit must not exceed hundred trillion digits.',
+            'deposit.required_if' => 'Deposit field is required',
+            'vat_output.regex' => 'Vat output invalid format. (use XX.XX format)',
+            'vat_output.max' => 'Vat outpu must not exceed hundred trillion digits.',
+            'vat_input.regex' => 'Vat input invalid format. (use XX.XX format)',
+            'vat_input.max' => 'Vat input must not exceed hundred trillion digits.',
+            'balance.regex' => 'Balance invalid format. (use XX.XX format)',
+            'balance.max' => 'Balance must not exceed hundred trillion digits.',
+            'remarks.max' => 'Remarks has reach the maximum characters.',
+            'bank_account_id.required' => 'Bank account is required.',
+            'bank_account_id.exists' => 'Bank account does not exists.',
+        ];
+    }
+}

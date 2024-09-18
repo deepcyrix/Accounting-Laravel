@@ -25,9 +25,12 @@
         <th>Breakdown Amount</th>
         <th>Breakdown File</th>
         <th>Form File</th>
+        <th>Approved By</th>
+        <th>Approved On</th>
+        <th>Approval ID</th>
         <th>Creator</th>
-        <th>Date Drafted</th>
-        <th>Date Submitted</th>
+        {{-- <th>Date Drafted</th>
+        <th>Date Submitted</th> --}}
         <th>Created At</th>
         <th>Last Update</th>
     </tr>
@@ -63,10 +66,24 @@
               <td>{{ 'SD' . $pri->purpose }}</td>
               <td>{{ $pri->budget_amt }}</td>
               <td>{{ $pri->attachments()?->first()?->uuid ? route('portal.media-files.retrieve', $pri->attachments()->first()->uuid) : '-' }}</td>
+              {{-- Main File --}}
               <td>{{ $row->hasFormFile() ? route('portal.media-files.retrieve', $row->ff_uuid) : '' }}</td>
+              {{-- Approver --}}
+              @php
+                $approver = $row->approvers->first();
+              @endphp
+              @if($approver)
+                <td>{{ $approver->creator->full_name }}</td>
+                <td>{{ date('m/d/Y H:i:s', strtotime($approver->date_approved)) }}</td>
+                <td>{{ $approver->code }}</td>
+              @else
+                <td></td>
+                <td></td>
+                <td></td>
+              @endif
               <td>{{ $row->creator->full_name }}</td>
-              <td>{{ $row->drafted_date ? date('m/d/Y H:i:s', strtotime($row->drafted_date)) : null }}</td>
-              <td>{{ $row->submitted_date ? date('m/d/Y H:i:s', strtotime($row->submitted_date)) : null }}</td>
+              {{-- <td>{{ $row->drafted_date ? date('m/d/Y H:i:s', strtotime($row->drafted_date)) : null }}</td>
+              <td>{{ $row->submitted_date ? date('m/d/Y H:i:s', strtotime($row->submitted_date)) : null }}</td> --}}
               <td>{{ date('m/d/Y H:i A', strtotime($row->created_at)) }}</td>
               <td>{{ date('m/d/Y H:i A', strtotime($row->updated_at)) }}</td>
             </tr>
@@ -97,9 +114,22 @@
             <td></td> {{-- Breakdown Amount --}}
             <td></td> {{-- Breakdown File --}}
             <td>{{ $row->hasFormFile() ? route('portal.media-files.retrieve', $row->ff_uuid) : '' }}</td>
+             {{-- Approver --}}
+             @php
+              $approver = $row->approvers->first();
+            @endphp
+            @if($approver)
+              <td>{{ $approver->creator->full_name }}</td>
+              <td>{{ date('m/d/Y H:i:s', strtotime($approver->date_approved)) }}</td>
+              <td>{{ $approver->code }}</td>
+            @else
+              <td></td>
+              <td></td>
+              <td></td>
+            @endif
             <td>{{ $row->creator->full_name }}</td>
-            <td>{{ $row->drafted_date ? date('m/d/Y H:i:s', strtotime($row->drafted_date)) : null }}</td>
-            <td>{{ $row->submitted_date ? date('m/d/Y H:i:s', strtotime($row->submitted_date)) : null }}</td>
+            {{-- <td>{{ $row->drafted_date ? date('m/d/Y H:i:s', strtotime($row->drafted_date)) : null }}</td>
+            <td>{{ $row->submitted_date ? date('m/d/Y H:i:s', strtotime($row->submitted_date)) : null }}</td> --}}
             <td>{{ date('m/d/Y H:i A', strtotime($row->created_at)) }}</td>
             <td>{{ date('m/d/Y H:i A', strtotime($row->updated_at)) }}</td>
           </tr>
@@ -132,9 +162,22 @@
           <td></td> {{-- Breakdown Amount --}}
           <td>{{ $pri->attachments()->first()->uuid ? route('portal.media-files.retrieve', $pri->attachments()->first()->uuid) : '-' }}</td>
           <td>{{ $row->hasFormFile() ? route('portal.media-files.retrieve', $row->ff_uuid) : '' }}</td>
+           {{-- Approver --}}
+           @php
+            $approver = $row->approvers->first();
+          @endphp
+          @if($approver)
+            <td>{{ $approver->creator->full_name }}</td>
+            <td>{{ date('m/d/Y H:i A', strtotime($approver->date_approved)) }}</td>
+            <td>{{ $approver->code }}</td>
+          @else
+            <td></td>
+            <td></td>
+            <td></td>
+          @endif
           <td>{{ $row->creator->full_name }}</td>
-          <td>{{ $row->drafted_date ? date('m/d/Y H:i:s', strtotime($row->drafted_date)) : null }}</td>
-          <td>{{ $row->submitted_date ? date('m/d/Y H:i:s', strtotime($row->submitted_date)) : null }}</td>
+          {{-- <td>{{ $row->drafted_date ? date('m/d/Y H:i:s', strtotime($row->drafted_date)) : null }}</td>
+          <td>{{ $row->submitted_date ? date('m/d/Y H:i:s', strtotime($row->submitted_date)) : null }}</td> --}}
           <td>{{ date('m/d/Y H:i A', strtotime($row->created_at)) }}</td>
           <td>{{ date('m/d/Y H:i A', strtotime($row->updated_at)) }}</td>
         </tr>
@@ -144,6 +187,13 @@
   <tr>
     <td colspan="11">Overall Total Amount Requested</td>
     <td>{{ $rows->sum('total_amt') }}</td>
+  </tr>
+  <tr>
+    <td>
+      <strong>Period</strong>
+    </td>
+    <td>{{ date('M-d-Y', strtotime($startDate)) ?? '' }}</td>
+    <td>{{ date('M-d-Y', strtotime($endDate)) ?? '' }}</td>
   </tr>
   </tbody>
 </table>

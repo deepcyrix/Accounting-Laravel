@@ -510,6 +510,13 @@
           </div>
           @endif
 
+          <!--DOCUMENT STAMP COMPONENT -->
+          @if($pr->approvers)
+            @include('_partials.displays.document-stamp', [
+              'entity' => $pr
+            ])
+          @endif
+
           @include('_partials.signatories.show-page', ['entry' => $pr])
         </div>
       </div>
@@ -742,19 +749,11 @@
             @break
         @endswitch
 
-        {{--
-        workaround: upload voucher pdf as image
-        @if($pr->mop == 'wt' && $currentStatus->name == 'Approved' && !$pr->hasWtFile())
-          @include('_partials.forms.file-upload', [
-            'url' => route('portal.payment-requests.uploadwt', $cipher),
-            'entity' => 'Bank/Wire Transfer Document'
-          ])
-        @endif --}}
-
         @if($currentStatus->name == 'For Printing')
           @include('_partials.forms.file-upload', [
             'url' => route('portal.payment-requests.upload', $cipher),
-            'entity' => 'Payment Request'
+            'entity' => 'Payment Request',
+            'approveUrl' => route('portal.payment-requests.approve', $cipher),
           ])
         @endif
 

@@ -40,6 +40,8 @@ class PettyCashVoucherExport implements FromView, ShouldAutoSize, WithColumnForm
             $enddate = Carbon::now()->endOfMonth()->toDateString();
             $advances = $advances->whereBetween('date', [$startdate, $enddate]);
         }
+        $startDate = $this->startDate;
+        $endDate = $this->endDate;
         $rows = collect();
         $advances->chunk(1000, function ($results) use ($rows) {
             foreach ($results as $row) {
@@ -47,7 +49,11 @@ class PettyCashVoucherExport implements FromView, ShouldAutoSize, WithColumnForm
             }
         });
 
-        return view('exports.outflows.petty-cash-vouchers', compact('rows'));
+        return view('exports.outflows.petty-cash-vouchers', compact(
+            'rows',
+            'startDate',
+            'endDate',
+        ));
     }
 
     public function columnFormats(): array

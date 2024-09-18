@@ -318,7 +318,11 @@
             'invoice' => $invoice,
             'organization' => $organization
           ])
-          @include('_partials.displays.collection-log', ['histories' => $invoice->histories])
+          @include('_partials.displays.collection-log', [
+            'histories' => $invoice->histories->sortBy('date'),
+            'entity' => $invoice,
+            'module' => 'progress-billing-invoices'
+          ])
           @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Progress Billing Invoice'])
         </div>
       </div>
@@ -327,11 +331,6 @@
 </div>
 @endsection
 
-@section('offcanvas')
-@include('_partials.offcanvas.collection-form', [
-  'module' => 'progress-billing-invoices'
-])
-@endsection
 
 @section('vendor-scripts')
 @endsection
@@ -348,24 +347,6 @@
     var value = project_amount * term /100;
 
     $('#subtotal').val(value);
-  });
-</script>
-<script>
-  $(document).on('click', '.store-record', function () {
-    var url = route('portal.collection-histories.store');
-    var offcanvas = $('#offcanvas-form');
-
-    $('#form-title').text('New Collection History');
-
-    offcanvas.attr('action', url);
-    offcanvas.find('input[id=ptd]').val($(this).data('ptd'));
-    offcanvas.find('input[name=_method]').val('POST');
-
-    $(':input','#offcanvas-form')
-      .not(':button, :submit, :reset, :hidden')
-      .val('')
-      .prop('checked', false)
-      .prop('selected', false);
   });
 </script>
 

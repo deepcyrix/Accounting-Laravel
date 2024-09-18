@@ -284,7 +284,11 @@
             'organization' => $organization
           ])
 
-          @include('_partials.displays.collection-log', ['histories' => $invoice->histories])
+          @include('_partials.displays.collection-log', [
+            'histories' => $invoice->histories->sortBy('date'),
+            'entity' => $invoice,
+            'module' => 'service-invoices'
+          ])
           @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Service Invoice'])
         </div>
       </div>
@@ -293,11 +297,6 @@
 </div>
 @endsection
 
-@section('offcanvas')
-@include('_partials.offcanvas.collection-form', [
-  'module' => 'service-invoices'
-])
-@endsection
 
 @section('vendor-scripts')
 @endsection
@@ -307,24 +306,6 @@
 @include('_partials.amount-masking-js')
 <script src="{{ asset('doi/js/scripts/functions/doc-loadprint.js') }}"></script>
 <script src="{{ asset('doi/js/scripts/functions/doc-dynamic-text.js') }}"></script>
-<script>
-  $(document).on('click', '.store-record', function () {
-    var url = route('portal.collection-histories.store');
-    var offcanvas = $('#offcanvas-form');
-
-    $('#form-title').text('New Collection History');
-
-    offcanvas.attr('action', url);
-    offcanvas.find('input[id=ptd]').val($(this).data('ptd'));
-    offcanvas.find('input[name=_method]').val('POST');``
-
-    $(':input','#offcanvas-form')
-      .not(':button, :submit, :reset, :hidden')
-      .val('')
-      .prop('checked', false)
-      .prop('selected', false);
-  });
-</script>
 @include('_partials.validation-js')
 
 @endsection
