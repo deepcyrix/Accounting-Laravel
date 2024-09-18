@@ -161,6 +161,11 @@ Changed #1ea1f1 to #196cc5
 .text-muted-sub { color: #7e8592; }
 .text-muted-300 { color: #a9aeb7; }
 
+.ul-circle { list-style-type: circle; }
+.ul-square { list-style-type: square; }
+.ul-upper-roman { list-style-type: upper-roman; }
+.ul-lower-alpha { list-style-type: lower-alpha; }
+
 .topnavheader {
   padding: 10px 0 0 12px;
   color: var(--tblr-primary);
