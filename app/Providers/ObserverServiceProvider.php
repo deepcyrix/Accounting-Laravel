@@ -7,6 +7,8 @@ use App\Models\Inflows\CollectionHistory;
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\OtherInflow;
 use App\Models\Inflows\SalesOrder;
+use App\Models\InvoiceEmailSetting;
+use App\Models\OrgProfile;
 use App\Models\Outflows\BudgetAllocation;
 use App\Models\Outflows\CashAdvance;
 use App\Models\Outflows\CashVoucher;
@@ -22,6 +24,7 @@ use App\Observers\FundObserver;
 use App\Observers\InflowObserver;
 use App\Observers\MorphObserver;
 use App\Observers\NotifObserver;
+use App\Observers\SettingLogObserver;
 use Illuminate\Support\ServiceProvider;
 
 class ObserverServiceProvider extends ServiceProvider
@@ -48,6 +51,7 @@ class ObserverServiceProvider extends ServiceProvider
         self::registerFundObserver();
         self::registerBankingObserver();
         self::notifPaymentReceived();
+        self::manageOrganization();
         //More Observers here
     }
 
@@ -140,6 +144,24 @@ class ObserverServiceProvider extends ServiceProvider
 
         foreach ($models as $model) {
             $model::observe(NotifObserver::class);
+        }
+    }
+
+    /////////////////////////////////////////////
+    /// Observer for manage Organization      ///
+    /////////////////////////////////////////////
+
+    private static function manageOrganization()
+    {
+        /** @var \Illuminate\Database\Eloquent\Model[] $models */
+        $models = [
+            OrgProfile::class,
+            InvoiceEmailSetting::class,
+            // ...... more models here
+        ];
+
+        foreach ($models as $model) {
+            $model::observe(SettingLogObserver::class);
         }
     }
 }

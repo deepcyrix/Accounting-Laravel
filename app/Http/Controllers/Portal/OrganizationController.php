@@ -4,10 +4,12 @@ namespace App\Http\Controllers\Portal;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\PortalOrganizationUpdateRequest;
+use App\Models\Activity;
 use App\Models\City;
 use App\Models\Country;
 use App\Models\Currency;
 use App\Models\Organization;
+use App\Models\OrgProfile;
 use App\Models\Region;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
@@ -34,6 +36,11 @@ class OrganizationController extends Controller
         $countries = Country::with('regions')
             ->orderBy('name', 'asc')->get();
 
+        $activities = Activity::where('subject_type', OrgProfile::class)
+                ->where('subject_id', $profile->id)
+                ->orderBy('created_at','desc')
+                ->get();
+        
 
         $country = '';
         $regions = [];
@@ -57,7 +64,8 @@ class OrganizationController extends Controller
             'countries',
             'country',
             'regions',
-            'cities'
+            'cities',
+            'activities'
         ));
     }
 
@@ -101,8 +109,10 @@ class OrganizationController extends Controller
 
             if ($organization->profile) {
                 $organization->profile->update($profileData);
+                // $organization->profile->updateColumns();
             } else {
                 $organization->profile()->create($profileData);
+                // $organization->profile->storeColumns();
             }
             
             $invoiceEmailData = [

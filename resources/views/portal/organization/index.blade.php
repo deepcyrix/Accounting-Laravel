@@ -250,194 +250,93 @@
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <div class="modal-body">
-          <div class="row g-0">
-            <div class="col-auto sw-1 d-flex flex-column justify-content-center align-items-center position-relative me-4">
-              <div class="w-100 d-flex sh-1"></div>
-              <div class="rounded-xl shadow d-flex flex-shrink-0 justify-content-center align-items-center">
-                <div class="bg-primary sw-1 sh-1 rounded-xl position-relative"></div>
-              </div>
-              <div class="w-100 d-flex h-100 justify-content-center position-relative">
-                <div class="line-w-1 bg-separator h-100 position-absolute"></div>
-              </div>
-            </div>
-            <div class="col mb-4">
-              <div class="h-100">
-                <div class="d-flex flex-column justify-content-start">
-                  <div class="d-flex flex-column">
-                    <div class="text-primary">Updated Sender Name</div>
-                    <div class="text-alternate">Aug 7, 2024 05:36 PM</div>
-                    <div class="text-muted-sub fs-5 pt-1">6 days ago</div>
-                    <div class="text-muted mt-1">
-                      Cyrix Joshua Corpuz updated the Sender Name to <b>Alpha Corporation</b>
+          @foreach ($activities as $activity)
+            @php
+              $round_color = 'bg-primary';
+              if ($activity->event == 'updated') {
+                if ($activity->description == 'cleared') {
+                  $round_color = 'bg-red';
+                }
+                else{
+                  $round_color = 'bg-primary';
+                }
+              }
+              else if ($activity->event == 'added') {
+                $round_color = 'bg-success';
+              }
+            @endphp
+            <div class="row g-0">
+              @if($loop->first)
+                <div class="col-auto sw-1 d-flex flex-column justify-content-center align-items-center position-relative me-4">
+                  <div class="w-100 d-flex sh-1"></div>
+                  <div class="rounded-xl shadow d-flex flex-shrink-0 justify-content-center align-items-center">
+                    <div class="{{ $round_color }} sw-1 sh-1 rounded-xl position-relative"></div>
+                  </div>
+                  <div class="w-100 d-flex h-100 justify-content-center position-relative">
+                    <div class="line-w-1 bg-separator h-100 position-absolute"></div>
+                  </div>
+                </div>
+              @elseif($loop->last)
+                <div class="col-auto sw-1 d-flex flex-column justify-content-center align-items-center position-relative me-4">
+                  <div class="w-100 d-flex sh-1 position-relative justify-content-center">
+                    <div class="line-w-1 bg-separator h-100 position-absolute"></div>
+                  </div>
+                  <div class="rounded-xl shadow d-flex flex-shrink-0 justify-content-center align-items-center">
+                    <div class="{{ $round_color }} sw-1 sh-1 rounded-xl position-relative"></div>
+                  </div>
+                  <div class="w-100 d-flex h-100 justify-content-center position-relative"></div>
+                </div>
+              @else
+                <div class="col-auto sw-1 d-flex flex-column justify-content-center align-items-center position-relative me-4">
+                  <div class="w-100 d-flex sh-1 position-relative justify-content-center">
+                    <div class="line-w-1 bg-separator h-100 position-absolute"></div>
+                  </div>
+                  <div class="rounded-xl shadow d-flex flex-shrink-0 justify-content-center align-items-center">
+                    <div class="{{ $round_color }} sw-1 sh-1 rounded-xl position-relative"></div>
+                  </div>
+                  <div class="w-100 d-flex h-100 justify-content-center position-relative">
+                    <div class="line-w-1 bg-separator h-100 position-absolute"></div>
+                  </div>
+                </div>
+              @endif
+              <div class="col mb-4">
+                <div class="h-100">
+                  <div class="d-flex flex-column justify-content-start">
+                    <div class="d-flex flex-column">
+                      <div class="text-primary">
+                        {{ ucfirst($activity->event) }} {{ ucwords(str_replace('_', ' ', $activity->properties['column'])) }}
+                      </div>
+                      <div class="text-alternate">
+                        {{-- Aug 7, 2024 05:36 PM --}}
+                        {{ date('M d, Y h:i A', strtotime($activity->created_at)) }}
+                      </div>
+                      <div class="text-muted-sub fs-5 pt-1">
+                        {{-- 6 days ago --}}
+                        {{ $activity->created_at->diffForHumans() }}
+                      </div>
+                      <div class="text-muted mt-1">
+                        @if($activity->event == 'updated')
+                          @if ($activity->description == 'updated')
+                            {{-- Cyrix Joshua Corpuz updated the Sender Name From DeepOffice Inc. to <b>Alpha Corporation</b> --}}
+                            {{ $activity->causer->full_name }} {{ $activity->description }} the 
+                            {{ ucwords(str_replace('_', ' ', $activity->properties['column'])) }} from 
+                            <b>{{ $activity->properties['old'] ?? 'No Entry' }}</b>
+                            to <b>{{ $activity->properties['new'] }} </b>
+                          @else
+                            {{-- Cyrix Joshua Corpuz cleared the <b> Sender Email </b> --}}
+                            {{ $activity->causer->full_name }} {{ $activity->description }} the 
+                            <b>{{ ucwords(str_replace('_', ' ', $activity->properties['column'])) }} </b>
+                          @endif
+                          
+                        @endif
+                      </div>
                     </div>
                   </div>
                 </div>
               </div>
             </div>
-          </div>
-          <div class="row g-0">
-            <div class="col-auto sw-1 d-flex flex-column justify-content-center align-items-center position-relative me-4">
-              <div class="w-100 d-flex sh-1 position-relative justify-content-center">
-                <div class="line-w-1 bg-separator h-100 position-absolute"></div>
-              </div>
-              <div class="rounded-xl shadow d-flex flex-shrink-0 justify-content-center align-items-center">
-                <div class="bg-red sw-1 sh-1 rounded-xl position-relative"></div>
-              </div>
-              <div class="w-100 d-flex h-100 justify-content-center position-relative">
-                <div class="line-w-1 bg-separator h-100 position-absolute"></div>
-              </div>
-            </div>
-            <div class="col mb-4">
-              <div class="h-100">
-                <div class="d-flex flex-column justify-content-start">
-                  <div class="d-flex flex-column">
-                    <div class="text-primary">Cleared Sender Email</div>
-                    <div class="text-alternate">Aug 17, 2024 02:18 PM</div>
-                    <div class="text-muted-sub fs-5 pt-1">6 days ago</div>
-                    <div class="text-muted mt-1">
-                      Cyrix Joshua Corpuz cleared the <b>Sender Email</b>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="row g-0">
-            <div class="col-auto sw-1 d-flex flex-column justify-content-center align-items-center position-relative me-4">
-              <div class="w-100 d-flex sh-1 position-relative justify-content-center">
-                <div class="line-w-1 bg-separator h-100 position-absolute"></div>
-              </div>
-              <div class="rounded-xl shadow d-flex flex-shrink-0 justify-content-center align-items-center">
-                <div class="bg-primary sw-1 sh-1 rounded-xl position-relative"></div>
-              </div>
-              <div class="w-100 d-flex h-100 justify-content-center position-relative">
-                <div class="line-w-1 bg-separator h-100 position-absolute"></div>
-              </div>
-            </div>
-            <div class="col mb-4">
-              <div class="h-100">
-                <div class="d-flex flex-column justify-content-start">
-                  <div class="d-flex flex-column">
-                    <div class="text-primary">Updated Company Name</div>
-                    <div class="text-alternate">Aug 17, 2024 02:18 PM</div>
-                    <div class="text-muted-sub fs-5 pt-1">6 days ago</div>
-                    <div class="text-muted mt-1">
-                      Cyrix Joshua Corpuz updated the Company Name from <b>DeepOffice, Inc.</b> to <b>Alpha Corporation</b>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="row g-0">
-            <div class="col-auto sw-1 d-flex flex-column justify-content-center align-items-center position-relative me-4">
-              <div class="w-100 d-flex sh-1 position-relative justify-content-center">
-                <div class="line-w-1 bg-separator h-100 position-absolute"></div>
-              </div>
-              <div class="rounded-xl shadow d-flex flex-shrink-0 justify-content-center align-items-center">
-                <div class="bg-primary sw-1 sh-1 rounded-xl position-relative"></div>
-              </div>
-              <div class="w-100 d-flex h-100 justify-content-center position-relative">
-                <div class="line-w-1 bg-separator h-100 position-absolute"></div>
-              </div>
-            </div>
-            <div class="col mb-4">
-              <div class="h-100">
-                <div class="d-flex flex-column justify-content-start">
-                  <div class="d-flex flex-column">
-                    <div class="text-primary">Updated Country</div>
-                    <div class="text-alternate">Aug 17, 2024 02:18 PM</div>
-                    <div class="text-muted-sub fs-5 pt-1">6 days ago</div>
-                    <div class="text-muted mt-1">
-                      Cyrix Joshua Corpuz updated the Country from <b>Afghanistan</b> to <b>Philippines</b>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="row g-0">
-            <div class="col-auto sw-1 d-flex flex-column justify-content-center align-items-center position-relative me-4">
-              <div class="w-100 d-flex sh-1 position-relative justify-content-center">
-                <div class="line-w-1 bg-separator h-100 position-absolute"></div>
-              </div>
-              <div class="rounded-xl shadow d-flex flex-shrink-0 justify-content-center align-items-center">
-                <div class="bg-primary sw-1 sh-1 rounded-xl position-relative"></div>
-              </div>
-              <div class="w-100 d-flex h-100 justify-content-center position-relative">
-                <div class="line-w-1 bg-separator h-100 position-absolute"></div>
-              </div>
-            </div>
-            <div class="col mb-4">
-              <div class="h-100">
-                <div class="d-flex flex-column justify-content-start">
-                  <div class="d-flex flex-column">
-                    <div class="text-primary">Updated Website</div>
-                    <div class="text-alternate">Aug 17, 2024 02:18 PM</div>
-                    <div class="text-muted-sub fs-5 pt-1">6 days ago</div>
-                    <div class="text-muted mt-1">
-                      Cyrix Joshua Corpuz updated the Website to <b>https://deepofficegroup.com/</b>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="row g-0">
-            <div class="col-auto sw-1 d-flex flex-column justify-content-center align-items-center position-relative me-4">
-              <div class="w-100 d-flex sh-1 position-relative justify-content-center">
-                <div class="line-w-1 bg-separator h-100 position-absolute"></div>
-              </div>
-              <div class="rounded-xl shadow d-flex flex-shrink-0 justify-content-center align-items-center">
-                <div class="bg-primary sw-1 sh-1 rounded-xl position-relative"></div>
-              </div>
-              <div class="w-100 d-flex h-100 justify-content-center position-relative">
-                <div class="line-w-1 bg-separator h-100 position-absolute"></div>
-              </div>
-            </div>
-            <div class="col mb-4">
-              <div class="h-100">
-                <div class="d-flex flex-column justify-content-start">
-                  <div class="d-flex flex-column">
-                    <div class="text-primary">Updated TIN No</div>
-                    <div class="text-alternate">Aug 17, 2024 02:18 PM</div>
-                    <div class="text-muted-sub fs-5 pt-1">6 days ago</div>
-                    <div class="text-muted mt-1">
-                      Cyrix Joshua Corpuz updated the TIN No. to <b>143-341-413</b>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="row g-0">
-            <div class="col-auto sw-1 d-flex flex-column justify-content-center align-items-center position-relative me-4">
-              <div class="w-100 d-flex sh-1 position-relative justify-content-center">
-                <div class="line-w-1 bg-separator h-100 position-absolute"></div>
-              </div>
-              <div class="rounded-xl shadow d-flex flex-shrink-0 justify-content-center align-items-center">
-                <div class="bg-primary sw-1 sh-1 rounded-xl position-relative"></div>
-              </div>
-              <div class="w-100 d-flex h-100 justify-content-center position-relative">
-                <div class="line-w-1 bg-separator h-100 position-absolute"></div>
-              </div>
-            </div>
-            <div class="col mb-4">
-              <div class="h-100">
-                <div class="d-flex flex-column justify-content-start">
-                  <div class="d-flex flex-column">
-                    <div class="text-primary">Updated Billing Name</div>
-                    <div class="text-alternate">Aug 17, 2024 02:18 PM</div>
-                    <div class="text-muted-sub fs-5 pt-1">6 days ago</div>
-                    <div class="text-muted mt-1">
-                      Cyrix Joshua Corpuz updated the Billing Name to <b>DeepOffice, Inc.</b>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="row g-0">
+          @endforeach
+          {{-- <div class="row g-0">
             <div class="col-auto sw-1 d-flex flex-column justify-content-center align-items-center position-relative me-4">
               <div class="w-100 d-flex sh-1 position-relative justify-content-center">
                 <div class="line-w-1 bg-separator h-100 position-absolute"></div>
@@ -465,8 +364,8 @@
                 </div>
               </div>
             </div>
-          </div>
-          <div class="row g-0">
+          </div> --}}
+          {{-- <div class="row g-0">
             <div class="col-auto sw-1 d-flex flex-column justify-content-center align-items-center position-relative me-4">
               <div class="w-100 d-flex sh-1 position-relative justify-content-center">
                 <div class="line-w-1 bg-separator h-100 position-absolute"></div>
@@ -494,8 +393,8 @@
                 </div>
               </div>
             </div>
-          </div>
-          <div class="row g-0">
+          </div> --}}
+          {{-- <div class="row g-0">
             <div class="col-auto sw-1 d-flex flex-column justify-content-center align-items-center position-relative me-4">
               <div class="w-100 d-flex sh-1 position-relative justify-content-center">
                 <div class="line-w-1 bg-separator h-100 position-absolute"></div>
@@ -522,34 +421,7 @@
                 </div>
               </div>
             </div>
-          </div>
-          <div class="row g-0">
-            <div class="col-auto sw-1 d-flex flex-column justify-content-center align-items-center position-relative me-4">
-              <div class="w-100 d-flex sh-1 position-relative justify-content-center">
-                <div class="line-w-1 bg-separator h-100 position-absolute"></div>
-              </div>
-              <div class="rounded-xl shadow d-flex flex-shrink-0 justify-content-center align-items-center">
-                <div class="bg-green sw-1 sh-1 rounded-xl position-relative"></div>
-              </div>
-              <div class="w-100 d-flex h-100 justify-content-center position-relative"></div>
-            </div>
-            <div class="col">
-              <div class="h-100">
-                <div class="d-flex flex-column justify-content-start">
-                  <div class="d-flex flex-column">
-                    <div class="text-primary">Uploaded Business Logo</div>
-                    <div class="text-alternate">Aug 7, 2024 05:36 PM</div>
-                    <div class="text-muted-sub fs-5 pt-1">6 days ago</div>
-                    <div class="text-muted mt-1">
-                      Cyrix Joshua Corpuz uploaded a new business logo:
-                      <span class="px-1"><img src="{{ asset('doi/assets/branding/doi-logo.png') }}" height="14"/></span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+          </div> --}}
         <div class="modal-footer border-top pt-2">
           <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close Activity Logs</button>
         </div>
