@@ -17,7 +17,7 @@ class InvoiceEmailSetting extends Model
         'sender_name',
     ];
 
-    public function parent()
+    public function organization()
     {
         return $this->belongsTo(Organization::class, 'organization_id');
     }

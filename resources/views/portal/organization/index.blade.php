@@ -44,9 +44,11 @@
               <h2 class="mt-1">Billing Invoice Settings</h2>
               <p>All information here will be shown in your Organization's Invoice as headings</p>
             </div>
-            <div class="ms-auto">
-              <a href="" class="btn btn-outline-primary mb-1" data-bs-toggle="modal" data-bs-target="#mdl-activityLog"><i class="ti ti-list-details icon"></i> <span>Show Logs</span></a>
-            </div>
+            @if ($activities->count() > 0)
+              <div class="ms-auto">
+                <a href="" class="btn btn-outline-primary mb-1" data-bs-toggle="modal" data-bs-target="#mdl-activityLog"><i class="ti ti-list-details icon"></i> <span>Show Logs</span></a>
+              </div>
+            @endif
           </div>
           <div class="px-3">
             <div class="d-flex py-1 align-items-center mb-3">
@@ -242,6 +244,7 @@
 
 @section('modals')
 {{-- Activity Log Modal Start --}}
+@if ($activities->count() > 0)
   <div class="modal modal-right fade" id="mdl-activityLog" tabindex="-1" role="dialog" aria-labelledby="activityLog" aria-hidden="true">
     <div class="modal-dialog modal-dialog-scrollable">
       <div class="modal-content">
@@ -261,7 +264,7 @@
                   $round_color = 'bg-primary';
                 }
               }
-              else if ($activity->event == 'added') {
+              else if ($activity->event == 'added' || $activity->event == 'created') {
                 $round_color = 'bg-success';
               }
             @endphp
@@ -328,6 +331,14 @@
                             <b>{{ ucwords(str_replace('_', ' ', $activity->properties['column'])) }} </b>
                           @endif
                           
+                        @endif
+                        @if ($activity->description == 'added')
+                          {{-- Jane Doe added the <b> Email </b> --}}
+                          {{ $activity->causer->full_name }} {{ $activity->description }} the 
+                          <b>
+                            {{ ucwords(str_replace('_', ' ', $activity->properties['column'])) }} 
+                            : {{ $activity->properties['new'] }}
+                          </b>
                         @endif
                       </div>
                     </div>
@@ -428,6 +439,7 @@
       </div>
     </div>
   </div> 
+@endif
 {{-- Activity Log Modal End --}}
 @endsection
 

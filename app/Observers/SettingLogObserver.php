@@ -6,9 +6,34 @@ use Illuminate\Database\Eloquent\Model;
 
 class SettingLogObserver
 {
-    public function storeColumns(Model $model)
+    public function created(Model $model)
     {
+        $attributes = collect($model->getDirty())
+            ->except([
+                'id',
+                'organization_id',
+                'instruction',
+                'created_at',
+                'updated_at',
+                // Add Columns not to be recorded
+            ]);
 
+        foreach ($attributes as $key => $value) {
+            if ($value !== null) {
+                activity()
+                    ->performedOn($model)
+                    ->useLog($model->getTable())
+                    ->causedBy(auser())
+                    ->event('created')
+                    ->withProperties([
+                        'organization_id' => $model->organization->id,
+                        'column' => $key,
+                        'old' => null,
+                        'new' => $value
+                    ])
+                    ->log("added");
+            }
+        }
     }
 
     /**
@@ -21,6 +46,7 @@ class SettingLogObserver
         $original = $model->getOriginal();
         $changes = collect($model->getChanges())
             ->except([
+                'instruction',
                 'created_at',
                 'updated_at',
                 // Add Columns not to be recorded
