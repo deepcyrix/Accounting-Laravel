@@ -18,12 +18,14 @@ use App\Models\Outflows\PettyCashVoucher;
 use App\Models\Outflows\ProjectCashAdvance;
 use App\Models\Outflows\TelexVoucher;
 use App\Models\Outflows\Voucher;
+use App\Models\PaymentTerm;
 use App\Observers\BankingObserver;
 use App\Observers\CollectionHistoryObserver;
 use App\Observers\FundObserver;
 use App\Observers\InflowObserver;
 use App\Observers\MorphObserver;
 use App\Observers\NotifObserver;
+use App\Observers\OrgSettingObserver;
 use App\Observers\SettingLogObserver;
 use Illuminate\Support\ServiceProvider;
 
@@ -160,8 +162,20 @@ class ObserverServiceProvider extends ServiceProvider
             // ...... more models here
         ];
 
+        // Log each column
         foreach ($models as $model) {
             $model::observe(SettingLogObserver::class);
+        }
+
+        // Setting Related Model
+        $modelSettings = [
+            PaymentTerm::class,
+            // ...... more models here
+        ];
+
+        // Log per Entry
+        foreach ($modelSettings as $model) {
+            $model::observe(OrgSettingObserver::class);
         }
     }
 }

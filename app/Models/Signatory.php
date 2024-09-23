@@ -14,6 +14,7 @@ class Signatory extends Model
     use Searchable;
 
     protected $fillable = [
+        'code',
         'organization_id', 'title', 'name', 'position',
         'signatoryable_id', 'signatoryable_type', 'level',
     ];

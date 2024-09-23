@@ -4,6 +4,7 @@
       <thead>
         <tr>
           <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
+          <th class="dtheader">Code</th>
           <th class="dtheader">Name</th>
           <th class="dtheader">Number in Days</th>
           <th class="dtheader text-center">Created At</th>
@@ -14,6 +15,7 @@
         @forelse ($paymentTerms as $paymentTerm)
         <tr>
           <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $paymentTerm->id }}"></td>
+          <td>{{ $paymentTerm->code }}</td>
           <td>{{ $paymentTerm->name }}</td>
           <td>{{ $paymentTerm->number_in_days }}</td>
           <td class="text-center">{{ date('M j, Y h:i A', strtotime($paymentTerm->created_at)) }}</td>

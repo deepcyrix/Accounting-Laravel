@@ -144,7 +144,7 @@ class OrganizationController extends Controller
 
             $organization->update(['name' => $request->organization_name]);
 
-            if ($request->filled(['line_one', 'line_two', 'city', 'region', 'country', 'zip'])) {
+            if ($request->filled(['line_one', 'city', 'region', 'country', 'zip'])) {
                 $addressData = [
                     'line' => $request->line_one,
                     'line2' => $request->line_two,
