@@ -3,10 +3,11 @@
 namespace App\Http\Controllers\Portal\Organization;
 
 use App\Http\Controllers\Controller;
+use App\Models\Activity;
 use App\Models\Approver;
 use App\Models\DefaultSignatory;
 use App\Models\Signatory;
-use DB;
+use Illuminate\Support\Facades\DB;
 use Exception;
 use Illuminate\Http\Request;
 
@@ -25,7 +26,20 @@ class SettingsController extends Controller
         $defaultSignatories = DefaultSignatory::organizationWide()->get()->sortBy('level');
         $approvers = Approver::organizationWide()->get();
 
-        return view('portal.organization.document-settings', compact('breadcrumbs', 'defaultSignatories', 'organization', 'modules', 'approvers'));
+        $activities = Activity::organizationWide()
+            ->where('subject_type', DefaultSignatory::class)
+            ->orWhere('subject_type', Approver::class)
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        return view('portal.organization.document-settings', 
+            compact('breadcrumbs',
+            'defaultSignatories', 
+            'organization', 
+            'modules', 
+            'approvers',
+            'activities'
+        ));
     }
 
     public function store(Request $request)

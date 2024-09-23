@@ -6,6 +6,7 @@ use App\Models\Scopes\OrganizationTrait;
 use App\Models\Scopes\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 
 class Signatory extends Model
 {
@@ -32,5 +33,12 @@ class Signatory extends Model
     public static function boot()
     {
         parent::boot();
+
+        static::creating(function ($model) {
+            $model->organization_id = auser() ? auser()->active_organization_id : 1;
+            DB::transaction(function () use ($model) {
+                $model->code = generateModelCode($model, 'SIG', true);
+            });
+        });
     }
 }

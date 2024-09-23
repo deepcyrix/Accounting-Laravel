@@ -19,6 +19,11 @@ return new class extends Migration
         Schema::table('signatories', function (Blueprint $table) {
             $table->string('code');
         });
+
+        Schema::table('default_signatories', function (Blueprint $table) {
+            $table->string('code');
+            $table->softDeletes();
+        });
     }
 
     /**
@@ -32,6 +37,11 @@ return new class extends Migration
         });
 
         Schema::table('signatories', function (Blueprint $table) {
+            $table->dropColumn('code');
+            $table->dropSoftDeletes();
+        });
+
+        Schema::table('default_signatories', function (Blueprint $table) {
             $table->dropColumn('code');
             $table->dropSoftDeletes();
         });

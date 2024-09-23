@@ -25,7 +25,7 @@ class OrgSettingObserver
                 ->event('created')
                 ->withProperties([
                     'organization_id' => $model->organization->id,
-                    'column' => null,
+                    'column' => class_basename($model),
                     'old' => null,
                     'new' => $attributes
                 ])
@@ -66,7 +66,7 @@ class OrgSettingObserver
                 ->causedBy(auser())
                 ->withProperties([
                     'organization_id' => $model->organization->id,
-                    'column' => null,
+                    'column' => class_basename($model),
                     'old' => $oldValues, // Capture old values for changed attributes
                     'new' => $changes, // Get only the changed attributes
                 ])
@@ -96,7 +96,7 @@ class OrgSettingObserver
                 ->event('deleted')
                 ->withProperties([
                     'organization_id' => $model->organization->id,
-                    'column' => null,
+                    'column' => class_basename($model),
                     'old' => $attributes,
                     'new' => null
                 ])

@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Models\Approver;
+use App\Models\DefaultSignatory;
 use App\Models\Inflows\AcknowledgementReceipt;
 use App\Models\Inflows\CollectionHistory;
 use App\Models\Inflows\Invoice;
@@ -170,6 +172,8 @@ class ObserverServiceProvider extends ServiceProvider
         // Setting Related Model
         $modelSettings = [
             PaymentTerm::class,
+            DefaultSignatory::class,
+            Approver::class,
             // ...... more models here
         ];
 
