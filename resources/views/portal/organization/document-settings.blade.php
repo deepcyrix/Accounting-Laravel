@@ -52,7 +52,9 @@
               <p>All information here will be shown in your Organization's Document footer</p>
             </div>
             <div class="ms-auto">
-              <a href="" class="btn btn-outline-primary mb-1" data-bs-toggle="modal" data-bs-target="#mdl-activityLog"><i class="ti ti-list-details icon"></i> <span>Show Logs</span></a>
+              @if ($activities->count() > 0)
+                <a href="" class="btn btn-outline-primary mb-1" data-bs-toggle="modal" data-bs-target="#mdl-activityLog"><i class="ti ti-list-details icon"></i> <span>Show Logs</span></a>
+              @endif
             </div>
           </div>
           <div class="px-3">

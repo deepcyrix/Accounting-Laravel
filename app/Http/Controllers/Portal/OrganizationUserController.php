@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\User\InvitationProcessRequest;
 use App\Jobs\SendAddUserJob;
 use App\Jobs\SendInvitationEmail;
+use App\Models\Activity;
 use App\Models\Invitation;
 use App\Models\Module;
 use App\Models\Organization;
@@ -51,7 +52,23 @@ class OrganizationUserController extends Controller
             return view('portal.organization.users.table', compact('users','organization'));
         }
 
-        return view('portal.organization.users.index', compact('breadcrumbs', 'organization', 'users', 'search', 'roles', 'modules', 'verbs', 'availableUsers'));
+        $activities = Activity::organizationWide()
+            ->where('subject_type', User::class)
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        return view('portal.organization.users.index', 
+        compact(
+            'breadcrumbs', 
+            'organization', 
+            'users', 
+            'search', 
+            'roles', 
+            'modules', 
+            'verbs', 
+            'availableUsers',
+            'activities'
+        ));
     }
 
     public function process(InvitationProcessRequest $request)

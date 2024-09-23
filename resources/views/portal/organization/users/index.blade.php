@@ -86,7 +86,9 @@
                       </a>
                     </div>
                   </div>
-                  <a href="" class="btn btn-outline-primary mb-1" data-bs-toggle="modal" data-bs-target="#mdl-activityLog"><i class="ti ti-list-details icon"></i> <span>Show Logs</span></a>
+                  @if ($activities->count() > 0)
+                    <a href="" class="btn btn-outline-primary mb-1" data-bs-toggle="modal" data-bs-target="#mdl-activityLog"><i class="ti ti-list-details icon"></i> <span>Show Logs</span></a>
+                  @endif
                 </div>
               </div>
             </div>
@@ -488,6 +490,7 @@
 
 
 {{-- Activity Log Modal Start --}}
+@if ($activities->count() > 0)
   <div class="modal modal-right fade" id="mdl-activityLog" tabindex="-1" role="dialog" aria-labelledby="activityLog" aria-hidden="true">
     <div class="modal-dialog modal-dialog-scrollable">
       <div class="modal-content">
@@ -607,6 +610,7 @@
       </div>
     </div>
   </div> 
+@endif
 {{-- Activity Log Modal End --}}
 @endsection
 
