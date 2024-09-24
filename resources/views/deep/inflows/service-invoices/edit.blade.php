@@ -665,7 +665,7 @@ var ItemTotal = function() {
       if(downline.id()){
         Swal.fire({
           title: "Are you sure to delete this item?",
-          text: "This can never be undone..",
+          text: "This can never be undone.",
           icon: "question",
           showCancelButton: true,
           confirmButtonText: "Yes!",
@@ -730,7 +730,7 @@ var ItemTotal = function() {
     if(line.id()){
         Swal.fire({
         title: "Are you sure to delete this item?",
-        text: "This can never be undone..",
+        text: "This can never be undone.",
         icon: "question",
         showCancelButton: true,
         confirmButtonText: "Yes!",
