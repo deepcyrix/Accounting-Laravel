@@ -31,7 +31,9 @@
                       <i class="ti ti-plus me-2"></i>
                     New
                   </a>
-                  <a href="" class="btn btn-outline-primary mb-1" data-bs-toggle="modal" data-bs-target="#mdl-activityLog"><i class="ti ti-list-details icon"></i> <span>Show Logs</span></a>
+                  @if ($activities->count() > 0)
+                    <a href="" class="btn btn-outline-primary mb-1" data-bs-toggle="modal" data-bs-target="#mdl-activityLog"><i class="ti ti-list-details icon"></i> <span>Show Logs</span></a>
+                  @endif
                 </div>
               </div>
             </div>
@@ -50,6 +52,7 @@
 @include('_partials.modals.delete', ['entity' => 'Payment term'])
 
 {{-- Activity Log Modal Start --}}
+@if ($activities->count() > 0)
   <div class="modal modal-right fade" id="mdl-activityLog" tabindex="-1" role="dialog" aria-labelledby="activityLog" aria-hidden="true">
     <div class="modal-dialog modal-dialog-scrollable">
       <div class="modal-content">
@@ -58,102 +61,137 @@
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <div class="modal-body">
-          <div class="row g-0">
-            <div class="col-auto sw-1 d-flex flex-column justify-content-center align-items-center position-relative me-4">
-              <div class="w-100 d-flex sh-1"></div>
-              <div class="rounded-xl shadow d-flex flex-shrink-0 justify-content-center align-items-center">
-                <div class="bg-green sw-1 sh-1 rounded-xl position-relative"></div>
-              </div>
-              <div class="w-100 d-flex h-100 justify-content-center position-relative">
-                <div class="line-w-1 bg-separator h-100 position-absolute"></div>
-              </div>
-            </div>
-            <div class="col mb-4">
-              <div class="h-100">
-                <div class="d-flex flex-column justify-content-start">
-                  <div class="d-flex flex-column">
-                    <div class="text-primary">Added Payment Term</div>
-                    <div class="text-alternate">Aug 7, 2024 05:36 PM</div>
-                    <div class="text-muted-sub fs-5 pt-1">6 days ago</div>
-                    <div class="text-muted mt-1"> 
-                      Cyrix Joshua Corpuz updated the entry: 
+          @foreach ($activities as $activity)
+            @php
+              $round_color = 'bg-primary';
+              if ($activity->event == 'updated') {
+                if ($activity->description == 'cleared') {
+                  $round_color = 'bg-red';
+                }
+                else{
+                  $round_color = 'bg-primary';
+                }
+              }
+              else if ($activity->event == 'added' || $activity->event == 'created') {
+                $round_color = 'bg-success';
+              }
+              else if ($activity->event == 'deleted') {
+                $round_color = 'bg-red';
+              }
+            @endphp
+            <div class="row g-0">
+              @if($loop->first)
+                <div class="col-auto sw-1 d-flex flex-column justify-content-center align-items-center position-relative me-4">
+                  <div class="w-100 d-flex sh-1"></div>
+                  <div class="rounded-xl shadow d-flex flex-shrink-0 justify-content-center align-items-center">
+                    <div class="{{ $round_color }} sw-1 sh-1 rounded-xl position-relative"></div>
+                  </div>
+                  <div class="w-100 d-flex h-100 justify-content-center position-relative">
+                    <div class="line-w-1 bg-separator h-100 position-absolute"></div>
+                  </div>
+                </div>
+              @elseif($loop->last)
+                <div class="col-auto sw-1 d-flex flex-column justify-content-center align-items-center position-relative me-4">
+                  <div class="w-100 d-flex sh-1 position-relative justify-content-center">
+                    <div class="line-w-1 bg-separator h-100 position-absolute"></div>
+                  </div>
+                  <div class="rounded-xl shadow d-flex flex-shrink-0 justify-content-center align-items-center">
+                    <div class="{{ $round_color }} sw-1 sh-1 rounded-xl position-relative"></div>
+                  </div>
+                  <div class="w-100 d-flex h-100 justify-content-center position-relative"></div>
+                </div>
+              @else
+                <div class="col-auto sw-1 d-flex flex-column justify-content-center align-items-center position-relative me-4">
+                  <div class="w-100 d-flex sh-1 position-relative justify-content-center">
+                    <div class="line-w-1 bg-separator h-100 position-absolute"></div>
+                  </div>
+                  <div class="rounded-xl shadow d-flex flex-shrink-0 justify-content-center align-items-center">
+                    <div class="{{ $round_color }} sw-1 sh-1 rounded-xl position-relative"></div>
+                  </div>
+                  <div class="w-100 d-flex h-100 justify-content-center position-relative">
+                    <div class="line-w-1 bg-separator h-100 position-absolute"></div>
+                  </div>
+                </div>
+              @endif
+              <div class="col mb-4">
+                <div class="h-100">
+                  <div class="d-flex flex-column justify-content-start">
+                    <div class="d-flex flex-column">
+                      <div class="text-primary">{{ ucfirst($activity->event) }} Payment Term</div>
+                      <div class="text-alternate">
+                        {{-- Aug 7, 2024 05:36 PM --}}
+                        {{ date('M d, Y h:i A', strtotime($activity->created_at)) }}
+                      </div>
+                      <div class="text-muted-sub fs-5 pt-1">
+                        {{-- 6 days ago --}}
+                        {{ $activity->created_at->diffForHumans() }}
+                      </div>
+                      @if($activity->event == 'updated')
+                        <div class="text-muted mt-1">
+                          {{-- Cyrix Joshua Corpuz updated the entry:  --}}
+                          {{ $activity->causer->full_name }} updated the entry:
+                        </div>
+                        <ul class="mt-2 ul-circle">
+                          @foreach ($activity->properties['old'] as $key => $oldValue)
+                            @php
+                              $newValue = $activity->properties['new'][$key] ?? null;
+                            @endphp
+                            @if ($newValue)
+                              <li>
+                                <span class="text-yellow">{{ ucfirst(str_replace('_', ' ', $key)) }}:</span>
+                                from {{ $oldValue ?? 'No Entry' }} to <b>{{ $newValue ?? 'No Entry' }}</b>
+                              </li>
+                            @else
+                              <li>
+                                <span class="text-muted">{{ ucfirst(str_replace('_', ' ', $key)) }}:</span>
+                                {{ $oldValue }}
+                              </li>
+                            @endif
+                          @endforeach
+                        </ul>
+                      @endif
+                      @if ($activity->description == 'created')
+                        <div class="text-muted mt-1">
+                          {{-- Cyrix Joshua Corpuz created the entry:  --}}
+                          {{ $activity->causer->full_name }} created the entry:
+                        </div>
+                        <ul class="mt-2 ul-circle">
+                          @foreach ($activity->properties['new'] as $key => $value)
+                            <li>
+                              <span class="text-muted">{{ ucfirst(str_replace('_', ' ', $key)) }}:</span>
+                              {{ $value }}
+                            </li>
+                          @endforeach
+                        </ul>
+                      @endif
+                      @if ($activity->description == 'deleted')
+                        <div class="text-muted mt-1">
+                          {{-- Cyrix Joshua Corpuz created the entry:  --}}
+                          {{ $activity->causer->full_name }} deleted the entry:
+                        </div>
+                        <ul class="mt-2 ul-circle">
+                          @foreach ($activity->properties['old'] as $key => $value)
+                            <li>
+                              <span class="text-muted">{{ ucfirst(str_replace('_', ' ', $key)) }}:</span>
+                              {{ $value }}
+                            </li>
+                          @endforeach
+                        </ul>
+                      @endif
                     </div>
-                    <ul class="mt-2 ul-circle">
-                      <li><span class="text-muted">Name:</span> NET 30</li>
-                      <li><span class="text-muted">Number in Days:</span> 30</li>
-                    </ul>
                   </div>
                 </div>
               </div>
             </div>
-          </div>
-          <div class="row g-0">
-            <div class="col-auto sw-1 d-flex flex-column justify-content-center align-items-center position-relative me-4">
-              <div class="w-100 d-flex sh-1 position-relative justify-content-center">
-                <div class="line-w-1 bg-separator h-100 position-absolute"></div>
-              </div>
-              <div class="rounded-xl shadow d-flex flex-shrink-0 justify-content-center align-items-center">
-                <div class="bg-primary sw-1 sh-1 rounded-xl position-relative"></div>
-              </div>
-              <div class="w-100 d-flex h-100 justify-content-center position-relative">
-                <div class="line-w-1 bg-separator h-100 position-absolute"></div>
-              </div>
-            </div>
-            <div class="col mb-4">
-              <div class="h-100">
-                <div class="d-flex flex-column justify-content-start">
-                  <div class="d-flex flex-column">
-                    <div class="text-primary">Updated Payment Term</div>
-                    <div class="text-alternate">Aug 17, 2024 02:18 PM</div>
-                    <div class="text-muted-sub fs-5 pt-1">6 days ago</div>
-                    <div class="text-muted mt-1">
-                      Cyrix Joshua Corpuz updated the entry: 
-                    </div>
-                    <ul class="mt-2 ul-circle">
-                      <li><span class="text-yellow">Name:</span> from NET 3 to <b>NET 30</b></li>
-                      <li><span class="text-muted">Number in Days:</span> 30</li>
-                    </ul>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="row g-0">
-            <div class="col-auto sw-1 d-flex flex-column justify-content-center align-items-center position-relative me-4">
-              <div class="w-100 d-flex sh-1 position-relative justify-content-center">
-                <div class="line-w-1 bg-separator h-100 position-absolute"></div>
-              </div>
-              <div class="rounded-xl shadow d-flex flex-shrink-0 justify-content-center align-items-center">
-                <div class="bg-red sw-1 sh-1 rounded-xl position-relative"></div>
-              </div>
-              <div class="w-100 d-flex h-100 justify-content-center position-relative"></div>
-            </div>
-            <div class="col mb-4">
-              <div class="h-100">
-                <div class="d-flex flex-column justify-content-start">
-                  <div class="d-flex flex-column">
-                    <div class="text-primary">Deleted Payment Term</div>
-                    <div class="text-alternate">Aug 17, 2024 02:18 PM</div>
-                    <div class="text-muted-sub fs-5 pt-1">6 days ago</div>
-                    <div class="text-muted mt-1">
-                      Cyrix Joshua Corpuz deleted the entry: 
-                    </div>
-                    <ul class="mt-2 ul-circle">
-                      <li><span class="text-muted">Name:</span> NET 30</li>
-                      <li><span class="text-muted">Number in Days:</span> 30</li>
-                    </ul>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
+          @endforeach
         </div>
         <div class="modal-footer border-top pt-2">
           <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close Activity Logs</button>
         </div>
       </div>
     </div>
-  </div> 
+  </div>
+@endif
 {{-- Activity Log Modal End --}}
 @endsection
 

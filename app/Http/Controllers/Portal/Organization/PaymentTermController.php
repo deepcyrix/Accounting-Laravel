@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Portal\Organization;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\BulkActionsRequest;
+use App\Models\Activity;
 use App\Models\PaymentTerm;
 use Illuminate\Http\Request;
 
@@ -24,11 +25,16 @@ class PaymentTermController extends Controller
             ->paginate(20)
             ->withQueryString();
 
+        $activities = Activity::organizationWide()
+            ->where('subject_type', PaymentTerm::class)
+            ->orderBy('created_at', 'desc')
+            ->get();
+
         if ($request->ajax()) {
             return view('portal.organization.payment-terms.table', compact('paymentTerms'));
         }
 
-        return view('portal.organization.payment-terms.index', compact('breadcrumbs', 'paymentTerms'));
+        return view('portal.organization.payment-terms.index', compact('breadcrumbs', 'paymentTerms', 'activities'));
     }
 
     public function store(Request $request)

@@ -63,4 +63,41 @@ class Address extends Model
 
         return implode('', $addressParts);
     }
+
+    /**
+     * Custom Activity Log for each Columns
+     * 
+     * @param array $original
+     * @param int $organization
+     */ 
+    public function updateColumns($original, $organization)
+    {
+        $changes = collect($this->getChanges())
+            ->except([
+                'is_active',
+                'created_at',
+                'updated_at',
+                // Add Columns not to be recorded
+            ]);
+
+        if ($changes->isNotEmpty()) {
+            foreach ($changes as $key => $value) {
+                $description = $value === null ? "cleared" : "updated";
+                $oldValue = $original[$key] ?? null;
+
+                activity()
+                    ->performedOn($this)
+                    ->useLog($this->getTable())
+                    ->causedBy(auser())
+                    ->withProperties([
+                        'organization_id' => $this->organization,
+                        'column' => $key,
+                        'old' => $oldValue,
+                        'new' => $value,
+                    ])
+                    ->event('updated')
+                    ->log($description);
+            }
+        }
+    }
 }

@@ -4,10 +4,14 @@ namespace App\Http\Controllers\Portal;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\PortalOrganizationUpdateRequest;
+use App\Models\Activity;
+use App\Models\Address;
 use App\Models\City;
 use App\Models\Country;
 use App\Models\Currency;
+use App\Models\InvoiceEmailSetting;
 use App\Models\Organization;
+use App\Models\OrgProfile;
 use App\Models\Region;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
@@ -34,6 +38,24 @@ class OrganizationController extends Controller
         $countries = Country::with('regions')
             ->orderBy('name', 'asc')->get();
 
+        $activities = Activity::when($profile, function ($query) use ($profile) {
+                $query->where(function ($query) use ($profile) {
+                    $query->where('subject_type', OrgProfile::class)
+                        ->where('subject_id', $profile->id);
+                });
+            })
+            ->when($primaryAddress, function ($query) use ($primaryAddress) {
+                $query->orWhere(function ($query) use ($primaryAddress) {
+                    $query->where('subject_type', Address::class)
+                        ->where('subject_id', $primaryAddress->id);
+                });
+            })
+            ->orWhere(function ($query) use ($organization) {
+                $query->where('subject_type', InvoiceEmailSetting::class)
+                    ->where('subject_id', $organization->invoiceEmailSetting?->id);
+            })
+            ->orderBy('created_at', 'desc')
+            ->get();
 
         $country = '';
         $regions = [];
@@ -57,7 +79,8 @@ class OrganizationController extends Controller
             'countries',
             'country',
             'regions',
-            'cities'
+            'cities',
+            'activities'
         ));
     }
 
@@ -103,6 +126,7 @@ class OrganizationController extends Controller
                 $organization->profile->update($profileData);
             } else {
                 $organization->profile()->create($profileData);
+                // $organization->profile->storeColumns();
             }
             
             $invoiceEmailData = [
@@ -119,18 +143,23 @@ class OrganizationController extends Controller
             }
 
             $organization->update(['name' => $request->organization_name]);
-            $addressData = [
-                'line' => $request->line_one,
-                'line2' => $request->line_two,
-                'city' => $request->city,
-                'region' => $request->region,
-                'country' => $request->country,
-                'zip' => $request->zip,
-            ];
-            if ($address) {
-                $address->update($addressData);
-            } else {
-                $organization->addresses()->create($addressData);
+
+            if ($request->filled(['line_one', 'city', 'region', 'country', 'zip'])) {
+                $addressData = [
+                    'line' => $request->line_one,
+                    'line2' => $request->line_two,
+                    'city' => $request->city,
+                    'region' => $request->region,
+                    'country' => $request->country,
+                    'zip' => $request->zip,
+                ];
+                if ($address) {
+                    $original = $address->getOriginal();
+                    $address->update($addressData);
+                    $address->updateColumns($original, $organization->id);
+                } else {
+                    $organization->addresses()->create($addressData);
+                }
             }
 
             DB::commit();

@@ -1,6 +1,6 @@
 @extends('_layouts.portal')
 
-@section('title', $organization->name. ' Users')
+@section('title', $organization->name. ' Roles')
 
 @section('vendor-styles')
 <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
@@ -66,7 +66,9 @@
                   <a href="{{ route('portal.organization.roles.create') }}" class="btn btn-primary">
                     <i class="ti ti-plus me-2"></i>New
                   </a>
-                  <a href="" class="btn btn-outline-primary mb-1" data-bs-toggle="modal" data-bs-target="#mdl-roleLog"><i class="ti ti-list-details icon"></i> <span>Show Logs</span></a>
+                  @if ($activities->count() > 0)
+                    <a href="" class="btn btn-outline-primary mb-1" data-bs-toggle="modal" data-bs-target="#mdl-roleLog"><i class="ti ti-list-details icon"></i> <span>Show Logs</span></a>
+                  @endif
                 </div>
               </div>
             </div>
@@ -84,6 +86,7 @@
 @include('_partials.modals.batch-delete', ['url' => route('portal.organization.roles.batchDelete')])
 @include('_partials.modals.delete', ['entity' => 'Role'])
 {{-- Activity Log Modal Start --}}
+@if ($activities->count() > 0)
   <div class="modal modal-blur fade scroll-out" id="mdl-roleLog" tabindex="-1" role="dialog" aria-labelledby="emailhistorypopup" aria-hidden="true">
     <div class="modal-dialog modal-full-width modal-dialog-scrollable pt-5" role="document">
       <div class="modal-content">
@@ -106,69 +109,150 @@
                   </tr>
                 </thead>
                 <tbody class="bg-white">
-                  <tr>
-                    <td>
-                      <div>Sep 10, 2024 10:35 PM</div>
-                      <div class="text-muted-sub fs-5">6 days ago</div>
-                    </td>
-                    <td><span class="badge badge-link bg-green-lt">Added</span></td>
-                    <td>User Demo</td>
-                    <td>New role created</td>
-                    <td>
-                      <ul class="ul-circle">
-                        <li><b>Acknowledgement Receipts:</b> List, View, Create, Import, Export, Print</li>
-                        <li><b>Sales Orders:</b> List, View, Create, Import, Export, Print</li>
-                        <li><b>Cash Vouchers:</b> View</li>
-                        <li><b>Sales Invoices:</b> List, View, Create, Import, Export, Print</li>
-                        <li><b>Customers:</b> List, View, Import</li>
-                      </ul>
-                    </td>
-                    <td>Cyrix Joshua Corpuz</td>
-                  </tr>
-                  <tr>
-                    <td>
-                      <div>Sep 10, 2024 10:35 PM</div>
-                      <div class="text-muted-sub fs-5">6 days ago</div>
-                    </td>
-                    <td><span class="badge badge-link bg-blue-lt">Updated</span></td>
-                    <td>Deep Demo</td>
-                    <td>Role name changed from "Manager" to <b>"Deep Demo Mgr"</b></td>
-                    <td><span class="badge badge-outline text-muted">N/A</span></td>
-                    <td>Cyrix Joshua Corpuz</td>
-                  </tr>
-                  <tr>
-                    <td>
-                      <div>Sep 10, 2024 10:35 PM</div>
-                      <div class="text-muted-sub fs-5">6 days ago</div>
-                    </td>
-                    <td><span class="badge badge-link bg-blue-lt">Updated</span></td>
-                    <td>Deep Demo Mgr</td>
-                    <td>Permissions updated</td>
-                    <td>
-                      <div>Added:
-                        <ul class="ul-circle"> 
-                          <li><b>Progress Billing Invoices:</b> Create, Import</li>
-                        </ul>
-                      </div>
-                      <div>Revoked:
-                        <ul class="ul-circle"> 
-                          <li><b>Cash Advances:</b> List, View</li>
-                        </ul>
-                      </div>
-                    </td>
-                    <td>Cyrix Joshua Corpuz</td>
-                  </tr>
-                  <tr>
-                    <td>
-                      <div>Sep 10, 2024 10:35 PM</div>
-                      <div class="text-muted-sub fs-5">6 days ago</div>
-                    </td>
-                    <td><span class="badge badge-link bg-red-lt">Deleted</span></td>
-                    <td>Deep Demo Mgr</td>
-                    <td>Role deleted</td>
-                    <td><span class="badge badge-outline text-muted">N/A</span></td>
-                    <td>Cyrix Joshua Corpuz</td>
-                  </tr>
+                  @foreach($activities as $activity)
+                    <tr>
+                      <td>
+                        <div>
+                          {{-- Sep 10, 2024 10:35 PM --}}
+                          {{ date('M d, Y h:i A', strtotime($activity->created_at)) }}
+                        </div>
+                        <div class="text-muted-sub fs-5">
+                          {{-- 6 days ago --}}
+                          {{ $activity->created_at->diffForHumans() }}
+                        </div>
+                      </td>
+                      <td>
+                        @switch($activity->event)
+                          @case('created')
+                            <span class="badge badge-link bg-green-lt">Added</span>
+                            @break
+                          @case('deleted')
+                            <span class="badge badge-link bg-red-lt">Deleted</span>
+                            @break
+                          @case('updated')
+                            <span class="badge badge-link bg-blue-lt">Updated</span>
+                            @break
+                          @default
+                          <span class="badge badge-link bg-primary-lt">None</span>
+                        @endswitch
+                      </td>
+                      <td>
+                        {{-- User Demo --}}
+                        {{ $activity->properties['new']['role_name'] }}
+                      </td>
+                      <td>
+                        @if ($activity->event == 'created')
+                          New role created
+                        @endif
+                        @if ($activity->event == 'updated')
+                          <ul class="ul-circle">
+                            @if ($activity->properties['added_permissions'] || $activity->properties['revoked_permissions'])
+                              <li>Permissions Updated</li>
+                            @endif
+                            @if ($activity->properties['new']['role_name'] !== $activity->properties['old']['old_role_name'])
+                              @php
+                                $oldValue = $activity->properties['old']['old_role_name'];
+                                $newValue = $activity->properties['new']['role_name']
+                              @endphp
+                              {{-- Role name changed from "Manager" to <b>"Deep Demo Mgr"</b> --}}
+                              <li>
+                                Role name changed
+                                from {{ $oldValue ?? 'No Entry' }} to <b>{{ $newValue ?? 'No Entry' }}</b>
+                              </li>
+                            @endif
+                          </ul>
+                        @endif
+                        @if ($activity->event == 'deleted')
+                          Role Deleted
+                        @endif
+                      </td>
+                      <td>
+                        @if ($activity->event == 'created' || $activity->event == 'deleted')
+                          @php
+                            // Initialize an empty array to store permissions grouped by modules
+                            $groupedPermissions = [];
+                            // Iterate over each permission
+                            foreach ($activity->properties['new']['permissions'] as $permission) {
+                                $permissionParts = explode(' ', $permission);
+
+                                $verb = $permissionParts[0];  // e.g., list, view, create
+                                $module = $permissionParts[1]; // e.g., Acknowledgement Receipts, Sales Orders
+
+                                // Add the verb to the correct module in the groupedPermissions array
+                                $groupedPermissions[$module][] = ucfirst($verb);
+                            }
+                          @endphp
+                          <ul class="ul-circle">
+                            @forelse ($groupedPermissions as $module => $verbs)
+                              <li>
+                                <b>{{ ucfirst(str_replace('-', ' ', $module)) }}:</b>
+                                {{ implode(', ', $verbs) }}
+                              </li>
+                            @empty
+                            <span class="badge badge-outline text-muted">N/A</span>
+                            @endforelse
+                          </ul>
+                        @endif
+                        @if ($activity->event == 'updated')
+                          @php
+                              // Group added permissions
+                              $groupedAddedPermissions = [];
+                              if (!empty($activity->properties['added_permissions'])) {
+                                foreach ($activity->properties['added_permissions'] as $permission) {
+                                  if ($permission) {
+                                    $permissionParts = explode(' ', $permission);
+                                    $verb = $permissionParts[0];
+                                    $module = $permissionParts[1];
+                                    $groupedAddedPermissions[$module][] = ucfirst($verb);
+                                  }
+                                }
+                              }
+                      
+                              // Group revoked permissions
+                              $groupedRevokedPermissions = [];
+                              if (!empty($activity->properties['revoked_permissions'])) {
+                                foreach ($activity->properties['revoked_permissions'] as $permission) {
+                                  if ($permission) {
+                                    $permissionParts = explode(' ', $permission);
+                                    $verb = $permissionParts[0];
+                                    $module = $permissionParts[1];
+                                    $groupedRevokedPermissions[$module][] = ucfirst($verb);
+                                  }
+                                }
+                              }
+                          @endphp
+                      
+                          <strong>Added:</strong>
+                          <ul class="ul-circle">
+                              @forelse ($groupedAddedPermissions as $module => $verbs)
+                                  <li>
+                                      <b>{{ ucfirst(str_replace('-', ' ', $module)) }}:</b>
+                                      {{ implode(', ', $verbs) }}
+                                  </li>
+                              @empty
+                                  <span class="badge badge-outline text-muted">N/A</span>
+                              @endforelse
+                          </ul>
+                      
+                          <strong>Revoked:</strong>
+                          <ul class="ul-circle">
+                              @forelse ($groupedRevokedPermissions as $module => $verbs)
+                                  <li>
+                                      <b>{{ ucfirst(str_replace('-', ' ', $module)) }}:</b>
+                                      {{ implode(', ', $verbs) }}
+                                  </li>
+                              @empty
+                                  <span class="badge badge-outline text-muted">N/A</span>
+                              @endforelse
+                          </ul>
+                        @endif
+                      </td>
+                      <td>
+                        {{-- Cyrix Joshua Corpuz --}}
+                        {{ $activity->causer->full_name }}
+                      </td>
+                    </tr>
+                  @endforeach
                 </tbody>
               </table>
             </div>
@@ -180,6 +264,7 @@
       </div>
     </div>
   </div>
+@endif
 {{-- Activity Log Modal End --}}
 @endsection
 

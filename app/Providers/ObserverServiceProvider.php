@@ -2,11 +2,15 @@
 
 namespace App\Providers;
 
+use App\Models\Approver;
+use App\Models\DefaultSignatory;
 use App\Models\Inflows\AcknowledgementReceipt;
 use App\Models\Inflows\CollectionHistory;
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\OtherInflow;
 use App\Models\Inflows\SalesOrder;
+use App\Models\InvoiceEmailSetting;
+use App\Models\OrgProfile;
 use App\Models\Outflows\BudgetAllocation;
 use App\Models\Outflows\CashAdvance;
 use App\Models\Outflows\CashVoucher;
@@ -16,12 +20,15 @@ use App\Models\Outflows\PettyCashVoucher;
 use App\Models\Outflows\ProjectCashAdvance;
 use App\Models\Outflows\TelexVoucher;
 use App\Models\Outflows\Voucher;
+use App\Models\PaymentTerm;
 use App\Observers\BankingObserver;
 use App\Observers\CollectionHistoryObserver;
 use App\Observers\FundObserver;
 use App\Observers\InflowObserver;
 use App\Observers\MorphObserver;
 use App\Observers\NotifObserver;
+use App\Observers\OrgSettingObserver;
+use App\Observers\SettingLogObserver;
 use Illuminate\Support\ServiceProvider;
 
 class ObserverServiceProvider extends ServiceProvider
@@ -48,6 +55,7 @@ class ObserverServiceProvider extends ServiceProvider
         self::registerFundObserver();
         self::registerBankingObserver();
         self::notifPaymentReceived();
+        self::manageOrganization();
         //More Observers here
     }
 
@@ -140,6 +148,38 @@ class ObserverServiceProvider extends ServiceProvider
 
         foreach ($models as $model) {
             $model::observe(NotifObserver::class);
+        }
+    }
+
+    /////////////////////////////////////////////
+    /// Observer for manage Organization      ///
+    /////////////////////////////////////////////
+
+    private static function manageOrganization()
+    {
+        /** @var \Illuminate\Database\Eloquent\Model[] $models */
+        $models = [
+            OrgProfile::class,
+            InvoiceEmailSetting::class,
+            // ...... more models here
+        ];
+
+        // Log each column
+        foreach ($models as $model) {
+            $model::observe(SettingLogObserver::class);
+        }
+
+        // Setting Related Model
+        $modelSettings = [
+            PaymentTerm::class,
+            DefaultSignatory::class,
+            Approver::class,
+            // ...... more models here
+        ];
+
+        // Log per Entry
+        foreach ($modelSettings as $model) {
+            $model::observe(OrgSettingObserver::class);
         }
     }
 }

@@ -52,7 +52,9 @@
               <p>All information here will be shown in your Organization's Document footer</p>
             </div>
             <div class="ms-auto">
-              <a href="" class="btn btn-outline-primary mb-1" data-bs-toggle="modal" data-bs-target="#mdl-activityLog"><i class="ti ti-list-details icon"></i> <span>Show Logs</span></a>
+              @if ($activities->count() > 0)
+                <a href="" class="btn btn-outline-primary mb-1" data-bs-toggle="modal" data-bs-target="#mdl-activityLog"><i class="ti ti-list-details icon"></i> <span>Show Logs</span></a>
+              @endif
             </div>
           </div>
           <div class="px-3">
@@ -228,6 +230,7 @@
 @endcan
 
 {{-- Activity Log Modal Start --}}
+@if ($activities->count() > 0)
   <div class="modal modal-right fade" id="mdl-activityLog" tabindex="-1" role="dialog" aria-labelledby="activityLog" aria-hidden="true">
     <div class="modal-dialog modal-dialog-scrollable">
       <div class="modal-content">
@@ -236,136 +239,179 @@
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <div class="modal-body">
-          <div class="row g-0">
-            <div class="col-auto sw-1 d-flex flex-column justify-content-center align-items-center position-relative me-4">
-              <div class="w-100 d-flex sh-1"></div>
-              <div class="rounded-xl shadow d-flex flex-shrink-0 justify-content-center align-items-center">
-                <div class="bg-green sw-1 sh-1 rounded-xl position-relative"></div>
-              </div>
-              <div class="w-100 d-flex h-100 justify-content-center position-relative">
-                <div class="line-w-1 bg-separator h-100 position-absolute"></div>
-              </div>
-            </div>
-            <div class="col mb-4">
-              <div class="h-100">
-                <div class="d-flex flex-column justify-content-start">
-                  <div class="d-flex flex-column">
-                    <div class="text-primary">Added New Approver</div>
-                    <div class="text-alternate">Aug 7, 2024 05:36 PM</div>
-                    <div class="text-muted-sub fs-5 pt-1">6 days ago</div>
-                    <div class="text-muted mt-1"> 
-                      Cyrix Joshua Corpuz added the entry: 
+          @foreach ($activities as $activity)
+            @php
+              $round_color = 'bg-primary';
+              if ($activity->event == 'updated') {
+                if ($activity->description == 'cleared') {
+                  $round_color = 'bg-red';
+                }
+                else{
+                  $round_color = 'bg-primary';
+                }
+              }
+              else if ($activity->event == 'added' || $activity->event == 'created') {
+                $round_color = 'bg-success';
+              }
+              else if ($activity->event == 'deleted') {
+                $round_color = 'bg-red';
+              }
+            @endphp
+            <div class="row g-0">
+              @if($loop->first)
+                <div class="col-auto sw-1 d-flex flex-column justify-content-center align-items-center position-relative me-4">
+                  <div class="w-100 d-flex sh-1"></div>
+                  <div class="rounded-xl shadow d-flex flex-shrink-0 justify-content-center align-items-center">
+                    <div class="{{ $round_color }} sw-1 sh-1 rounded-xl position-relative"></div>
+                  </div>
+                  <div class="w-100 d-flex h-100 justify-content-center position-relative">
+                    <div class="line-w-1 bg-separator h-100 position-absolute"></div>
+                  </div>
+                </div>
+              @elseif($loop->last)
+                <div class="col-auto sw-1 d-flex flex-column justify-content-center align-items-center position-relative me-4">
+                  <div class="w-100 d-flex sh-1 position-relative justify-content-center">
+                    <div class="line-w-1 bg-separator h-100 position-absolute"></div>
+                  </div>
+                  <div class="rounded-xl shadow d-flex flex-shrink-0 justify-content-center align-items-center">
+                    <div class="{{ $round_color }} sw-1 sh-1 rounded-xl position-relative"></div>
+                  </div>
+                  <div class="w-100 d-flex h-100 justify-content-center position-relative"></div>
+                </div>
+              @else
+                <div class="col-auto sw-1 d-flex flex-column justify-content-center align-items-center position-relative me-4">
+                  <div class="w-100 d-flex sh-1 position-relative justify-content-center">
+                    <div class="line-w-1 bg-separator h-100 position-absolute"></div>
+                  </div>
+                  <div class="rounded-xl shadow d-flex flex-shrink-0 justify-content-center align-items-center">
+                    <div class="{{ $round_color }} sw-1 sh-1 rounded-xl position-relative"></div>
+                  </div>
+                  <div class="w-100 d-flex h-100 justify-content-center position-relative">
+                    <div class="line-w-1 bg-separator h-100 position-absolute"></div>
+                  </div>
+                </div>
+              @endif
+              <div class="col mb-4">
+                <div class="h-100">
+                  <div class="d-flex flex-column justify-content-start">
+                    <div class="d-flex flex-column">
+                      <div class="text-primary">
+                        @php
+                          if ($activity->event == 'created') {
+                            $event = "Added";
+                          }
+                          else{
+                            $event = ucfirst($activity->event);
+                          }
+                          $column = $activity->properties['column'] == 'DefaultSignatory' ? 'Signatory' : $activity->properties['column'];
+                        @endphp
+                        {{ ucfirst($event) ." ". ucwords(preg_replace('/(?<!^)[A-Z]/', ' $0', $column)) }}
+                      </div>
+                      <div class="text-alternate">
+                        {{-- Aug 7, 2024 05:36 PM --}}
+                        {{ date('M d, Y h:i A', strtotime($activity->created_at)) }}
+                      </div>
+                      <div class="text-muted-sub fs-5 pt-1">
+                        {{-- 6 days ago --}}
+                        {{ $activity->created_at->diffForHumans() }}
+                      </div>
+                      @if($activity->event == 'updated')
+                        <div class="text-muted mt-1">
+                          {{-- Cyrix Joshua Corpuz updated the entry:  --}}
+                          {{ $activity->causer->full_name }} updated the entry:
+                        </div>
+                        <ul class="mt-2 ul-circle">
+                          @php
+                            $code = $activity->properties['old']['code'] ?? $activity->properties['new']['code'] ?? null;
+                            $old = collect($activity->properties['old'])->except('code');
+                            $new = collect($activity->properties['new'])->except('code');
+                          @endphp
+                          @if ($code)
+                            <li>
+                              <span class="text-muted">Code:</span>
+                              {{ $code }}
+                            </li>
+                          @endif
+                          @foreach ($old->merge($new) as $key => $value)
+                            @php
+                              $oldValue = $old->get($key);
+                              $newValue = $new->get($key);
+                              $label = $key === 'document_type' ? 'Apply To' : ($key === 'title' ? 'Signatory Role Title' : ucfirst(str_replace('_', ' ', $key)));
+                            @endphp
+                            @if ($newValue)
+                              <li>
+                                <span class="text-yellow">{{ $label }}:</span>
+                                from {{ $oldValue ?? 'No Entry' }} to <b>{{ $newValue ?? 'No Entry' }}</b>
+                              </li>
+                            @else
+                              <li>
+                                <span class="text-muted">{{ $label }}:</span>
+                                {{ $oldValue }}
+                              </li>
+                            @endif
+                          @endforeach
+                        </ul>
+                      @endif
+                      @if ($activity->description == 'created')
+                        <div class="text-muted mt-1">
+                          {{-- Cyrix Joshua Corpuz added the entry:  --}}
+                          {{ $activity->causer->full_name }} added the entry:
+                        </div>
+                        <ul class="mt-2 ul-circle">
+                          @php
+                            $code = $activity->properties['new']['code'] ?? null;
+                            $new = collect($activity->properties['new'])->except('code');
+                          @endphp
+                          @if ($code)
+                            <li>
+                              <span class="text-muted">Code:</span>
+                              {{ $code }}
+                            </li>
+                          @endif
+                          @foreach ($new as $key => $value)
+                            @php
+                              $label = $key === 'document_type' ? 'Apply To' : ($key === 'title' ? 'Signatory Role Title' : ucfirst(str_replace('_', ' ', $key)));
+                            @endphp
+                            <li>
+                              <span class="text-muted">{{ $label }}:</span>
+                              {{ $value }}
+                            </li>
+                          @endforeach
+                        </ul>
+                      @endif
+                      @if ($activity->description == 'deleted')
+                        <div class="text-muted mt-1">
+                          {{-- Cyrix Joshua Corpuz created the entry:  --}}
+                          {{ $activity->causer->full_name }} deleted the entry:
+                        </div>
+                        <ul class="mt-2 ul-circle">
+                          @php
+                            $code = $activity->properties['old']['code'] ?? null;
+                            $old = collect($activity->properties['old'])->except('code');
+                          @endphp
+                          @if ($code)
+                            <li>
+                              <span class="text-muted">Code:</span>
+                              {{ $code }}
+                            </li>
+                          @endif
+                          @foreach ($old as $key => $value)
+                            @php
+                              $label = $key === 'document_type' ? 'Apply To' : ($key === 'title' ? 'Signatory Role Title' : ucfirst(str_replace('_', ' ', $key)));
+                            @endphp
+                            <li>
+                              <span class="text-muted">{{ $label }}:</span>
+                              {{ $value }}
+                            </li>
+                          @endforeach
+                        </ul>
+                      @endif
                     </div>
-                    <ul class="mt-2 ul-circle">
-                      <li><span class="text-muted">Name*: </span>Megan Simmons</li>
-                      <li><span class="text-muted">Position*: </span>Senior Engineer</li>
-                      <li><span class="text-muted">Remarks: </span></li>
-                    </ul>
                   </div>
                 </div>
               </div>
             </div>
-          </div>
-          <div class="row g-0">
-            <div class="col-auto sw-1 d-flex flex-column justify-content-center align-items-center position-relative me-4">
-              <div class="w-100 d-flex sh-1 position-relative justify-content-center">
-                <div class="line-w-1 bg-separator h-100 position-absolute"></div>
-              </div>
-              <div class="rounded-xl shadow d-flex flex-shrink-0 justify-content-center align-items-center">
-                <div class="bg-green sw-1 sh-1 rounded-xl position-relative"></div>
-              </div>
-              <div class="w-100 d-flex h-100 justify-content-center position-relative">
-                <div class="line-w-1 bg-separator h-100 position-absolute"></div>
-              </div>
-            </div>
-            <div class="col mb-4">
-              <div class="h-100">
-                <div class="d-flex flex-column justify-content-start">
-                  <div class="d-flex flex-column">
-                    <div class="text-primary">Added New Signatory</div>
-                    <div class="text-alternate">Aug 17, 2024 02:18 PM</div>
-                    <div class="text-muted-sub fs-5 pt-1">6 days ago</div>
-                    <div class="text-muted mt-1">
-                      Cyrix Joshua Corpuz added the entry: 
-                    </div>
-                    <ul class="mt-2 ul-circle">
-                      <li><span class="text-muted">Apply to*: </span>Payment Request</li>
-                      <li><span class="text-muted">Signatory Role Title*: </span>Prepared By</li>
-                      <li><span class="text-muted">Name*: </span>Megan Simmons</li>
-                      <li><span class="text-muted">Position*: </span>Senior Engineer</li>
-                      <li><span class="text-muted">Level: </span></li>
-                    </ul>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="row g-0">
-            <div class="col-auto sw-1 d-flex flex-column justify-content-center align-items-center position-relative me-4">
-              <div class="w-100 d-flex sh-1 position-relative justify-content-center">
-                <div class="line-w-1 bg-separator h-100 position-absolute"></div>
-              </div>
-              <div class="rounded-xl shadow d-flex flex-shrink-0 justify-content-center align-items-center">
-                <div class="bg-primary sw-1 sh-1 rounded-xl position-relative"></div>
-              </div>
-              <div class="w-100 d-flex h-100 justify-content-center position-relative">
-                <div class="line-w-1 bg-separator h-100 position-absolute"></div>
-              </div>
-            </div>
-            <div class="col mb-4">
-              <div class="h-100">
-                <div class="d-flex flex-column justify-content-start">
-                  <div class="d-flex flex-column">
-                    <div class="text-primary">Updated Signatory</div>
-                    <div class="text-alternate">Aug 17, 2024 02:18 PM</div>
-                    <div class="text-muted-sub fs-5 pt-1">6 days ago</div>
-                    <div class="text-muted mt-1">
-                      Cyrix Joshua Corpuz updated the entry: 
-                    </div>
-                    <ul class="mt-2 ul-circle">
-                      <li><span class="text-muted">Apply to*: </span>Payment Request</li>
-                      <li><span class="text-yellow">Signatory Role Title*: </span> changed from Prepared By to <b>Approved By</b></li>
-                      <li><span class="text-muted">Name*: </span>Megan Simmons</li>
-                      <li><span class="text-muted">Position*: </span>Senior Engineer</li>
-                      <li><span class="text-muted">Level: </span></li>
-                    </ul>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="row g-0">
-            <div class="col-auto sw-1 d-flex flex-column justify-content-center align-items-center position-relative me-4">
-              <div class="w-100 d-flex sh-1 position-relative justify-content-center">
-                <div class="line-w-1 bg-separator h-100 position-absolute"></div>
-              </div>
-              <div class="rounded-xl shadow d-flex flex-shrink-0 justify-content-center align-items-center">
-                <div class="bg-red sw-1 sh-1 rounded-xl position-relative"></div>
-              </div>
-              <div class="w-100 d-flex h-100 justify-content-center position-relative"></div>
-            </div>
-            <div class="col mb-4">
-              <div class="h-100">
-                <div class="d-flex flex-column justify-content-start">
-                  <div class="d-flex flex-column">
-                    <div class="text-primary">Deleted Signatory</div>
-                    <div class="text-alternate">Aug 17, 2024 02:18 PM</div>
-                    <div class="text-muted-sub fs-5 pt-1">6 days ago</div>
-                    <div class="text-muted mt-1">
-                      Cyrix Joshua Corpuz deleted the entry: 
-                    </div>
-                    <ul class="mt-2 ul-circle">
-                      <li><span class="text-muted">Apply to*: </span>Payment Request</li>
-                      <li><span class="text-muted">Signatory Role Title*: </span>Prepared By</li>
-                      <li><span class="text-muted">Name*: </span>Megan Simmons</li>
-                      <li><span class="text-muted">Position*: </span>Senior Engineer</li>
-                      <li><span class="text-muted">Level: </span></li>
-                    </ul>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
+          @endforeach
         </div>
         <div class="modal-footer border-top pt-2">
           <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close Activity Logs</button>
@@ -373,6 +419,7 @@
       </div>
     </div>
   </div> 
+@endif
 {{-- Activity Log Modal End --}}
 @endsection
 

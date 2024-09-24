@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Portal;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\BulkActionsRequest;
 use App\Http\Requests\OrganizationRoleRequest;
+use App\Models\Activity;
 use App\Models\Role;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -33,10 +34,16 @@ class OrganizationRoleController extends Controller
             return view('portal.organization.roles.table', compact('roles'));
         }
 
+        $activities = Activity::organizationWide()
+            ->where('subject_type', Role::class)
+            ->orderBy('created_at', 'desc')
+            ->get();
+
         return view('portal.organization.roles.index', compact(
             'breadcrumbs',
             'organization',
             'roles',
+            'activities'
         ));
     }
 
@@ -66,6 +73,7 @@ class OrganizationRoleController extends Controller
 
         $role->syncPermissions($request->permissions);
         app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
+        $role->createColumns();
 
         return redirect()
             ->route('portal.organization.roles.index')
@@ -107,11 +115,17 @@ class OrganizationRoleController extends Controller
         $this->authorize('view', $organization);
 
         $role = Role::find($id);
+        //For Activity Log
+        $original = $role->getOriginal();
+        $originalPermissions = $role->permissions->pluck('name')->toArray();
+
+
         $role->name = $request->role;
         $role->save();
 
         $role->syncPermissions($request->permissions);
         app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
+        $role->updateColumns($original, $originalPermissions);
 
         return redirect()
             ->route('portal.organization.roles.index')
@@ -121,7 +135,9 @@ class OrganizationRoleController extends Controller
     public function destroy($id)
     {
         $this->authorize('delete roles');
-        DB::table('roles')->where('id', $id)->delete();
+        $role = Role::find($id);
+        $role->delete();
+        // DB::table('roles')->where('id', $id)->delete();
         session()->flash('success', 'Role deleted successfully!');
 
         return redirect()->route('portal.organization.roles.index');

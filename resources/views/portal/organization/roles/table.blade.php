@@ -1,5 +1,5 @@
 <div class="">
-  <div class="table-responsive">
+  <div class="table-responsive border">
     <table class="table card-table table-vcenter text-nowrap datatable">
       <thead>
         <tr>

@@ -231,4 +231,122 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return $this->hasMany(Feedback::class);
     }
+
+
+    /**
+     * Custom Activity Log for each Columns
+     * 
+     * @param array $original
+     * @param int $organization
+     * @param array $originalRoles
+     */ 
+    public function updateColumns($original, $organization, $originalRoles)
+    {
+        $changes = collect($this->getChanges())
+            ->only([
+                'first_name',
+                'middle_name',
+                'last_name',
+                'email',
+                'phone',
+                'bio',
+                'birthday',
+                // Add Columns not to be recorded
+            ]);
+        
+        $oldValues = collect($original)->only([
+            'first_name',
+            'middle_name',
+            'last_name',
+            'email',
+            'phone',
+            'bio',
+            'birthday',
+        ]);
+
+        // Retrieve the updated permissions
+        $updatedRoles = $this->roles->pluck('name')->toArray();
+
+        $addedRoles = array_diff($updatedRoles, $originalRoles);  // New permissions not in old
+        $revokedRoles = array_diff($originalRoles, $updatedRoles); // Old permissions no longer in new
+
+        if ($changes->isNotEmpty() || !empty($addedRoles) || !empty($revokedRoles)) {
+            activity()
+                ->performedOn($this)
+                ->useLog($this->getTable())
+                ->causedBy(auser())
+                ->withProperties([
+                    'organization_id' => $organization,
+                    'column' => class_basename($this),
+                    'old' => $oldValues, // Capture old values for changed attributes
+                    'new' => $changes, // Get only the changed attributes
+                    'added_permissions' => $addedRoles,  // Only added permissions
+                    'revoked_permissions' => $revokedRoles,  // Only revoked permissions
+                ])
+                ->event('updated')
+                ->log('updated');
+        }
+    }
+
+    /**
+     * Custom Activity Log for Role Model "remove" event in organization
+     * 
+     */ 
+    public function removeLog($organization)
+    {
+        $attributes = collect($this->getAttributes())
+            ->only([
+                'first_name',
+                'middle_name',
+                'last_name',
+                'email',
+                'phone',
+                'bio',
+                'birthday',
+                // Add Columns not to be recorded
+            ]);
+        activity('removed')
+            ->performedOn($this)
+            ->useLog($this->getTable())
+            ->causedBy(auser())
+            ->event('removed')
+            ->withProperties([
+                'organization_id' => $organization,
+                'column' => class_basename( $this),
+                'new' => null,
+                'old' => $attributes,
+            ])
+            ->log('removed');
+    }
+
+    /**
+     * Custom Activity Log for Role Model "deactivate" event in organization
+     * 
+     */ 
+    public function deactivateLog($organization)
+    {
+        $attributes = collect($this->getAttributes())
+            ->only([
+                'first_name',
+                'middle_name',
+                'last_name',
+                'email',
+                'phone',
+                'bio',
+                'birthday',
+                // Add Columns not to be recorded
+            ]);
+        activity('deactivate')
+            ->performedOn($this)
+            ->useLog($this->getTable())
+            ->causedBy(auser())
+            ->event('removed')
+            ->withProperties([
+                'organization_id' => $organization,
+                'column' => class_basename( $this),
+                'new' => null,
+                'old' => $attributes,
+            ])
+            ->log('deactivate');
+    }
 }

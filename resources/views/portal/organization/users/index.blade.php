@@ -86,7 +86,9 @@
                       </a>
                     </div>
                   </div>
-                  <a href="" class="btn btn-outline-primary mb-1" data-bs-toggle="modal" data-bs-target="#mdl-activityLog"><i class="ti ti-list-details icon"></i> <span>Show Logs</span></a>
+                  @if ($activities->count() > 0)
+                    <a href="" class="btn btn-outline-primary mb-1" data-bs-toggle="modal" data-bs-target="#mdl-activityLog"><i class="ti ti-list-details icon"></i> <span>Show Logs</span></a>
+                  @endif
                 </div>
               </div>
             </div>
@@ -488,6 +490,7 @@
 
 
 {{-- Activity Log Modal Start --}}
+@if ($activities->count() > 0)
   <div class="modal modal-right fade" id="mdl-activityLog" tabindex="-1" role="dialog" aria-labelledby="activityLog" aria-hidden="true">
     <div class="modal-dialog modal-dialog-scrollable">
       <div class="modal-content">
@@ -496,110 +499,158 @@
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <div class="modal-body">
-          <div class="row g-0">
-            <div class="col-auto sw-1 d-flex flex-column justify-content-center align-items-center position-relative me-4">
-              <div class="w-100 d-flex sh-1"></div>
-              <div class="rounded-xl shadow d-flex flex-shrink-0 justify-content-center align-items-center">
-                <div class="bg-green sw-1 sh-1 rounded-xl position-relative"></div>
-              </div>
-              <div class="w-100 d-flex h-100 justify-content-center position-relative">
-                <div class="line-w-1 bg-separator h-100 position-absolute"></div>
-              </div>
-            </div>
-            <div class="col mb-4">
-              <div class="h-100">
-                <div class="d-flex flex-column justify-content-start">
+          @foreach ($activities as $activity)
+            @php
+              $round_color = 'bg-primary';
+              if ($activity->event == 'updated') {
+                if ($activity->description == 'cleared') {
+                  $round_color = 'bg-red';
+                }
+                else{
+                  $round_color = 'bg-primary';
+                }
+              }
+              else if ($activity->event == 'added' || $activity->event == 'created') {
+                $round_color = 'bg-success';
+              }
+              else if ($activity->event == 'deleted' || $activity->event == 'removed') {
+                $round_color = 'bg-red';
+              }
+            @endphp
+            <div class="row g-0">
+              @if($loop->first)
+                <div class="col-auto sw-1 d-flex flex-column justify-content-center align-items-center position-relative me-4">
+                  <div class="w-100 d-flex sh-1"></div>
+                  <div class="rounded-xl shadow d-flex flex-shrink-0 justify-content-center align-items-center">
+                    <div class="{{ $round_color }} sw-1 sh-1 rounded-xl position-relative"></div>
+                  </div>
+                  <div class="w-100 d-flex h-100 justify-content-center position-relative">
+                    <div class="line-w-1 bg-separator h-100 position-absolute"></div>
+                  </div>
+                </div>
+              @elseif($loop->last)
+                <div class="col-auto sw-1 d-flex flex-column justify-content-center align-items-center position-relative me-4">
+                  <div class="w-100 d-flex sh-1 position-relative justify-content-center">
+                    <div class="line-w-1 bg-separator h-100 position-absolute"></div>
+                  </div>
+                  <div class="rounded-xl shadow d-flex flex-shrink-0 justify-content-center align-items-center">
+                    <div class="{{ $round_color }} sw-1 sh-1 rounded-xl position-relative"></div>
+                  </div>
+                  <div class="w-100 d-flex h-100 justify-content-center position-relative"></div>
+                </div>
+              @else
+                <div class="col-auto sw-1 d-flex flex-column justify-content-center align-items-center position-relative me-4">
+                  <div class="w-100 d-flex sh-1 position-relative justify-content-center">
+                    <div class="line-w-1 bg-separator h-100 position-absolute"></div>
+                  </div>
+                  <div class="rounded-xl shadow d-flex flex-shrink-0 justify-content-center align-items-center">
+                    <div class="{{ $round_color }} sw-1 sh-1 rounded-xl position-relative"></div>
+                  </div>
+                  <div class="w-100 d-flex h-100 justify-content-center position-relative">
+                    <div class="line-w-1 bg-separator h-100 position-absolute"></div>
+                  </div>
+                </div>
+              @endif
+              <div class="col mb-4">
+                <div class="h-100">
                   <div class="d-flex flex-column">
-                    <div class="text-primary">Added New Role</div>
-                    <div class="text-alternate">Aug 7, 2024 05:36 PM</div>
-                    <div class="text-muted-sub fs-5 pt-1">6 days ago</div>
-                    <div class="text-muted mt-1"> 
-                      Cyrix Joshua Corpuz added the entry: 
+                    <div class="text-primary">
+                      @php
+                        if ($activity->event == 'created') {
+                          $event = "Added";
+                        }
+                        else if ($activity->event == 'removed') {
+                          $event = "Removed";
+                          if ($activity->description == 'deactivate') {
+                            $event = 'Deactivated';
+                          }
+                        }
+                        else{
+                          $event = ucfirst($activity->event);
+                        }
+                      @endphp
+                      {{ ucfirst($event) }} User
                     </div>
-                    <ul class="mt-2 ul-circle">
-                      <li><span class="text-muted">Role Name: </span>Sales Manager</li>
-                      <li><span class="text-muted">Middle Name: </span></li>
-                      <li><span class="text-muted">Last Name: </span>Simmons</li>
-                      <li><span class="text-muted">Email*: </span>m.simmons@gmail.com</li>
-                      <li><span class="text-muted">Contact No.: </span></li>
-                      <li><span class="text-muted">Position: </span>Senior Engineer</li>
-                      <li><span class="text-muted">Role*: </span>User Demo</li>
-                    </ul>
+                    <div class="text-alternate">
+                      {{-- Aug 7, 2024 05:36 PM --}}
+                      {{ date('M d, Y h:i A', strtotime($activity->created_at)) }}
+                    </div>
+                    <div class="text-muted-sub fs-5 pt-1">
+                      {{-- 6 days ago --}}
+                      {{ $activity->created_at->diffForHumans() }}
+                    </div>
+                    @if($activity->event == 'updated')
+                      <div class="text-muted mt-1">
+                        {{-- Cyrix Joshua Corpuz updated the entry:  --}}
+                        {{ $activity->causer->full_name }} updated the entry:
+                      </div>
+                      <ul class="mt-2 ul-circle">
+                        @foreach ($activity->properties['old'] as $key => $oldValue)
+                          @if ($key == 'birthday')
+                            @continue
+                          @endif
+                          @php
+                            $newValue = $activity->properties['new'][$key] ?? null;
+                            $label = $key === 'bio' ? 'Position' : ($key === 'phone' ? 'Contact No.' : ucfirst(str_replace('_', ' ', $key)));
+                          @endphp
+                          @if ($newValue)
+                            <li>
+                              {{-- <i><mark class="mark-primary">Role*: from User Demo to <b>Deep Demo Mgr</b></mark></i>< --}}
+                              <i>
+                                <mark class="mark-primary">
+                                  {{ $label }}: 
+                                  from {{ $oldValue ?? 'No Entry' }} to <b>{{ $newValue ?? 'No Entry' }}</b>
+                                </mark>
+                              </i>
+                            </li>
+                          @else
+                            <li>
+                              <span class="text-muted">{{ $label }}:</span>
+                              {{ $oldValue }}
+                            </li>
+                          @endif
+                        @endforeach
+                        {{-- <li>
+                          Roles:
+                          <ul class="mt-2 ul-circle">
+                            <li>Sample 1</li>
+                            <li>Sample 2</li>
+                          </ul>
+                        </li> --}}
+                      </ul>
+                    @endif
+                    @if ($activity->event == 'removed')
+                      <div class="text-muted mt-1">
+                        {{-- Cyrix Joshua Corpuz removed(or set to inactive) the entry:  --}}
+                        {{ $activity->causer->full_name }} 
+                        @if ($activity->description == 'removed')
+                          removed
+                        @endif
+                        @if ($activity->description == 'deactivate')
+                          deactivated
+                        @endif
+                        the entry to the organization:
+                      </div>
+                      <ul class="mt-2 ul-circle">
+                        @foreach ($activity->properties['old'] as $key => $oldValue)
+                          @if ($key == 'birthday')
+                            @continue
+                          @endif
+                          @php
+                            $label = $key === 'bio' ? 'Position' : ($key === 'phone' ? 'Contact No.' : ucfirst(str_replace('_', ' ', $key)));
+                          @endphp
+                          <li>
+                            <span class="text-muted">{{ $label }}:</span>
+                            {{ $oldValue }}
+                          </li>
+                        @endforeach
+                      </ul>
+                    @endif
                   </div>
                 </div>
               </div>
             </div>
-          </div>
-          <div class="row g-0">
-            <div class="col-auto sw-1 d-flex flex-column justify-content-center align-items-center position-relative me-4">
-              <div class="w-100 d-flex sh-1 position-relative justify-content-center">
-                <div class="line-w-1 bg-separator h-100 position-absolute"></div>
-              </div>
-              <div class="rounded-xl shadow d-flex flex-shrink-0 justify-content-center align-items-center">
-                <div class="bg-primary sw-1 sh-1 rounded-xl position-relative"></div>
-              </div>
-              <div class="w-100 d-flex h-100 justify-content-center position-relative">
-                <div class="line-w-1 bg-separator h-100 position-absolute"></div>
-              </div>
-            </div>
-            <div class="col mb-4">
-              <div class="h-100">
-                <div class="d-flex flex-column justify-content-start">
-                  <div class="d-flex flex-column">
-                    <div class="text-primary">Updated User</div>
-                    <div class="text-alternate">Aug 17, 2024 02:18 PM</div>
-                    <div class="text-muted-sub fs-5 pt-1">6 days ago</div>
-                    <div class="text-muted mt-1">
-                      Cyrix Joshua Corpuz updated the entry: 
-                    </div>
-                    <ul class="mt-2 ul-circle">
-                      <li><span class="text-muted">First Name: </span>Megan</li>
-                      <li><span class="text-muted">Middle Name: </span></li>
-                      <li><span class="text-muted">Last Name: </span>Simmons</li>
-                      <li><span class="text-muted">Email*: </span>m.simmons@gmail.com</li>
-                      <li><span class="text-muted">Contact No.: </span></li>
-                      <li><span class="text-muted">Position: </span>Senior Engineer</li>
-                      <li><i><mark class="mark-primary">Role*: from User Demo to <b>Deep Demo Mgr</b></mark></i></li>
-                    </ul>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="row g-0">
-            <div class="col-auto sw-1 d-flex flex-column justify-content-center align-items-center position-relative me-4">
-              <div class="w-100 d-flex sh-1 position-relative justify-content-center">
-                <div class="line-w-1 bg-separator h-100 position-absolute"></div>
-              </div>
-              <div class="rounded-xl shadow d-flex flex-shrink-0 justify-content-center align-items-center">
-                <div class="bg-red sw-1 sh-1 rounded-xl position-relative"></div>
-              </div>
-              <div class="w-100 d-flex h-100 justify-content-center position-relative"></div>
-            </div>
-            <div class="col mb-4">
-              <div class="h-100">
-                <div class="d-flex flex-column justify-content-start">
-                  <div class="d-flex flex-column">
-                    <div class="text-primary">Deleted User</div>
-                    <div class="text-alternate">Aug 17, 2024 02:18 PM</div>
-                    <div class="text-muted-sub fs-5 pt-1">6 days ago</div>
-                    <div class="text-muted mt-1">
-                      Cyrix Joshua Corpuz deleted the entry: 
-                    </div>
-                    <ul class="mt-2 ul-circle">
-                      <li><span class="text-muted">First Name: </span>Megan</li>
-                      <li><span class="text-muted">Middle Name: </span></li>
-                      <li><span class="text-muted">Last Name: </span>Simmons</li>
-                      <li><span class="text-muted">Email*: </span>m.simmons@gmail.com</li>
-                      <li><span class="text-muted">Contact No.: </span></li>
-                      <li><span class="text-muted">Position: </span>Senior Engineer</li>
-                      <li><span class="text-muted">Role*: </span>User Demo</li>
-                    </ul>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
+          @endforeach
         </div>
         <div class="modal-footer border-top pt-2">
           <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close Activity Logs</button>
@@ -607,6 +658,7 @@
       </div>
     </div>
   </div> 
+@endif
 {{-- Activity Log Modal End --}}
 @endsection
 

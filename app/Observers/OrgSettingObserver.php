@@ -1,0 +1,106 @@
+<?php
+
+namespace App\Observers;
+
+use Illuminate\Database\Eloquent\Model;
+
+class OrgSettingObserver
+{
+    public function created(Model $model)
+    {
+        $attributes = collect($model->getDirty())
+            ->except([
+                'id',
+                'organization_id',
+                'created_at',
+                'updated_at',
+                'deleted_at',
+                // Add Columns not to be recorded
+            ]);
+
+            activity()
+                ->performedOn($model)
+                ->useLog($model->getTable())
+                ->causedBy(auser())
+                ->event('created')
+                ->withProperties([
+                    'organization_id' => $model->organization->id,
+                    'column' => class_basename($model),
+                    'old' => null,
+                    'new' => $attributes
+                ])
+                ->log("created");
+    }
+
+    /**
+     * Handle the model "update" event.
+     *
+     * @return void
+     */
+    public function updated(Model $model)
+    {
+        $original = $model->getOriginal();
+        $changes = collect($model->getChanges())
+            ->except([
+                'id',
+                'organization_id',
+                'created_at',
+                'updated_at',
+                'deleted_at'
+                // Add Columns not to be recorded
+            ]);
+        
+        $oldValues = collect($original)->except([
+            'id',
+            'organization_id',
+            'created_at',
+            'updated_at',
+            'deleted_at'
+        ]);
+
+        if ($changes->isNotEmpty()) {
+
+            activity()
+                ->performedOn($model)
+                ->useLog($model->getTable())
+                ->causedBy(auser())
+                ->withProperties([
+                    'organization_id' => $model->organization->id,
+                    'column' => class_basename($model),
+                    'old' => $oldValues, // Capture old values for changed attributes
+                    'new' => $changes, // Get only the changed attributes
+                ])
+                ->event('updated')
+                ->log('updated');
+            
+        }
+    }
+
+
+    public function deleting (Model $model)
+    {
+        $attributes = collect($model->getAttributes())
+            ->except([
+                'id',
+                'organization_id',
+                'created_at',
+                'updated_at',
+                'deleted_at'
+                // Add Columns not to be recorded
+            ]);
+
+            activity()
+                ->performedOn($model)
+                ->useLog($model->getTable())
+                ->causedBy(auser())
+                ->event('deleted')
+                ->withProperties([
+                    'organization_id' => $model->organization->id,
+                    'column' => class_basename($model),
+                    'old' => $attributes,
+                    'new' => null
+                ])
+                ->log("deleted");
+    }
+
+}
