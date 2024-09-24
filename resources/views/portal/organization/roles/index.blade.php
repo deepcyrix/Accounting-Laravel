@@ -1,6 +1,6 @@
 @extends('_layouts.portal')
 
-@section('title', $organization->name. ' Users')
+@section('title', $organization->name. ' Roles')
 
 @section('vendor-styles')
 <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />

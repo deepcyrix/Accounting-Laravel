@@ -125,6 +125,9 @@ class OrganizationUserController extends Controller
             'bio' => 'nullable|string',
             'phone' => 'nullable|max:255|string|unique:mysql2.users,phone,'.$user->id,
         ]);
+        //For Activity Log
+        $original = $user->getOriginal();
+        $originalRoles = $user->roles->pluck('name')->toArray();
 
         if ($user->email != $request->email) {
             $user->email_verified_at = null;
@@ -138,6 +141,7 @@ class OrganizationUserController extends Controller
             $roles = Role::findMany($request->roles);
             $user->syncRoles($roles);
         }
+        $user->updateColumns($original, auser()->organization->id, $originalRoles);
 
         session()->flash('success', 'Selected user has been updated!');
 
@@ -165,6 +169,7 @@ class OrganizationUserController extends Controller
             $user->is_active = 0;
         }
         $user->save();
+        $user->deactivateLog(auser()->organization->id);
         session()->flash('success', 'User has been updated!');
 
         return redirect()->route('portal.organization.users');
@@ -178,6 +183,7 @@ class OrganizationUserController extends Controller
             $user->organizations()->detach($organization_id);
         }
         $user->save();
+        $user->removeLog(auser()->organization->id);
         session()->flash('success', 'User has been remove to the Organization!');
 
         return redirect()->route('portal.organization.users');
