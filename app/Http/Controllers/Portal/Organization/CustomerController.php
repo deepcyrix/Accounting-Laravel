@@ -34,6 +34,7 @@ class CustomerController extends MasterListController
 
         $activities = Activity::where('subject_type', 'App\Models\Customer')
                 ->where('subject_id', $customer->id)
+                ->orderBy('created_at','desc')
                 ->get();
 
         return view('portal.organization.master-lists.customers.show', compact(
