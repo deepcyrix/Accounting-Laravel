@@ -19,6 +19,11 @@ class MasterlistObserver
                 'is_active',
                 'address_id',
                 'amount', // Project Model
+                'modified_by',
+                'created_by',
+                'category',
+                'project_id',
+                'availability',
                 // Add Columns not to be recorded
             ]);
 
@@ -55,6 +60,11 @@ class MasterlistObserver
                 'is_active',
                 'address_id',
                 'amount', // Project Model
+                'modified_by',
+                'created_by',
+                'category',
+                'project_id',
+                'availability',
                 // Add Columns not to be recorded
             ]);
         
@@ -68,6 +78,11 @@ class MasterlistObserver
             'is_active',
             'address_id',
             'amount', // Project Model
+            'modified_by',
+            'created_by',
+            'category',
+            'project_id',
+            'availability',
         ]);
 
         if ($changes->isNotEmpty()) {
@@ -102,6 +117,11 @@ class MasterlistObserver
                 'is_active',
                 'address_id',
                 'amount', // Project Model
+                'modified_by',
+                'created_by',
+                'category',
+                'project_id',
+                'availability',
                 // Add Columns not to be recorded
             ]);
 

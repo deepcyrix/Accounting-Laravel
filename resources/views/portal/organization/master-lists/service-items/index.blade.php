@@ -3,6 +3,8 @@
 @section('title','Service Item')
 
 @section('page-styles')
+<link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/badge.css') }}">
+<link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/timeline.css') }}">
 <link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
 <meta name="csrf-token" content="{{ csrf_token() }}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
@@ -58,6 +60,11 @@
                   ])
                 @endcanany
               </div>
+            </div>
+            <div class="col-auto">
+              @if ($activities->count() > 0)
+                <a href="" class="btn btn-outline-primary mb-1" data-bs-toggle="modal" data-bs-target="#mdl-activityLog"><i class="ti ti-list-details icon"></i> <span>Show Logs</span></a>
+              @endif
             </div>
           </div>
           <div id="tag_container">
@@ -186,6 +193,187 @@
     </div>
   </div>
 </div>
+
+{{-- Activity Log Modal Start --}}
+@if ($activities->count() > 0)
+  <div class="modal modal-right fade" id="mdl-activityLog" tabindex="-1" role="dialog" aria-labelledby="activityLog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header d-flex align-items-center">
+          <h5 class="modal-title" id="staticBackdropLabel">Product Item Logs</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          @foreach ($activities as $activity)
+            @php
+              $round_color = 'bg-primary';
+              if ($activity->event == 'updated') {
+                if ($activity->description == 'cleared') {
+                  $round_color = 'bg-red';
+                }
+                else{
+                  $round_color = 'bg-primary';
+                }
+              }
+              else if ($activity->event == 'added' || $activity->event == 'created') {
+                $round_color = 'bg-success';
+              }
+              else if ($activity->event == 'deleted') {
+                $round_color = 'bg-red';
+              }
+            @endphp
+            <div class="row g-0">
+              @if($loop->first)
+                <div class="col-auto sw-1 d-flex flex-column justify-content-center align-items-center position-relative me-4">
+                  <div class="w-100 d-flex sh-1"></div>
+                  <div class="rounded-xl shadow d-flex flex-shrink-0 justify-content-center align-items-center">
+                    <div class="{{ $round_color }} sw-1 sh-1 rounded-xl position-relative"></div>
+                  </div>
+                  <div class="w-100 d-flex h-100 justify-content-center position-relative">
+                    <div class="line-w-1 bg-separator h-100 position-absolute"></div>
+                  </div>
+                </div>
+              @elseif($loop->last)
+                <div class="col-auto sw-1 d-flex flex-column justify-content-center align-items-center position-relative me-4">
+                  <div class="w-100 d-flex sh-1 position-relative justify-content-center">
+                    <div class="line-w-1 bg-separator h-100 position-absolute"></div>
+                  </div>
+                  <div class="rounded-xl shadow d-flex flex-shrink-0 justify-content-center align-items-center">
+                    <div class="{{ $round_color }} sw-1 sh-1 rounded-xl position-relative"></div>
+                  </div>
+                  <div class="w-100 d-flex h-100 justify-content-center position-relative"></div>
+                </div>
+              @else
+                <div class="col-auto sw-1 d-flex flex-column justify-content-center align-items-center position-relative me-4">
+                  <div class="w-100 d-flex sh-1 position-relative justify-content-center">
+                    <div class="line-w-1 bg-separator h-100 position-absolute"></div>
+                  </div>
+                  <div class="rounded-xl shadow d-flex flex-shrink-0 justify-content-center align-items-center">
+                    <div class="{{ $round_color }} sw-1 sh-1 rounded-xl position-relative"></div>
+                  </div>
+                  <div class="w-100 d-flex h-100 justify-content-center position-relative">
+                    <div class="line-w-1 bg-separator h-100 position-absolute"></div>
+                  </div>
+                </div>
+              @endif
+              <div class="col mb-4">
+                <div class="h-100">
+                  <div class="d-flex flex-column justify-content-start">
+                    <div class="d-flex flex-column">
+                      <div class="text-primary">{{ ucfirst($activity->event) }} Product Item</div>
+                      <div class="text-alternate">
+                        {{-- Aug 7, 2024 05:36 PM --}}
+                        {{ date('M d, Y h:i A', strtotime($activity->created_at)) }}
+                      </div>
+                      <div class="text-muted-sub fs-5 pt-1">
+                        {{-- 6 days ago --}}
+                        {{ $activity->created_at->diffForHumans() }}
+                      </div>
+                      @if($activity->event == 'updated')
+                        <div class="text-muted mt-1">
+                          {{-- Cyrix Joshua Corpuz updated the entry:  --}}
+                          {{ $activity->causer->full_name }} updated the entry:
+                        </div>
+                        <ul class="mt-2 ul-circle">
+                          @foreach ($activity->properties['old'] as $key => $oldValue)
+                            @php
+                              $newValue = $activity->properties['new'][$key] ?? null;
+                              $label = ucfirst(str_replace('_', ' ', $key));
+                              if ($key == 'kind') {
+                                if ($oldValue == 'exvat' || $newValue == 'exvat') {
+                                  $value = 'Ex VAT';
+                                  $oldValue = $oldValue == 'exvat' ? "Ex VAT" : $oldValue;
+                                  $newValue = $newValue == 'exvat' ? "Ex VAT" : $newValue;
+                                }
+                                if ($oldValue == 'incvat' || $newValue == 'incvat') {
+                                  $value = 'Inc VAT';
+                                  $oldValue = $oldValue == 'incvat' ? "Inc VAT" : $oldValue;
+                                  $newValue = $newValue == 'incvat' ? "Inc VAT" : $newValue;
+                                }
+                              }
+                              if ($key == 'vat_type') {
+                                $label = "VAT Type";
+                                if ($oldValue == 'VAT Zero_Rated' || $newValue == 'VAT Zero_Rated') {
+                                  $value = "VAT Zero Rated";
+                                  $oldValue = $oldValue == 'VAT Zero_Rated' ? "VAT Zero Rated" : $oldValue;
+                                  $newValue = $newValue == 'VAT Zero_Rated' ? "VAT Zero Rated" : $newValue;
+                                }
+                              }
+                            @endphp
+                            @if ($newValue)
+                              <li>
+                                <span class="text-yellow">{{ $label }}:</span>
+                                from {{ $oldValue ?? 'No Entry' }} to <b>{{ $newValue ?? 'No Entry' }}</b>
+                              </li>
+                            @else
+                              <li>
+                                <span class="text-muted">{{ $label }}:</span>
+                                {{ $oldValue }}
+                              </li>
+                            @endif
+                          @endforeach
+                        </ul>
+                      @endif
+                      @if ($activity->description == 'created')
+                        <div class="text-muted mt-1">
+                          {{-- Cyrix Joshua Corpuz created the entry:  --}}
+                          {{ $activity->causer->full_name }} created the entry:
+                        </div>
+                        <ul class="mt-2 ul-circle">
+                          @foreach ($activity->properties['new'] as $key => $value)
+                            @php
+                              $label = ucfirst(str_replace('_', ' ', $key));
+                              if ($key == 'kind') {
+                                if ($value == 'exvat') {
+                                  $value = 'Ex VAT';
+                                }
+                                if ($value == 'incvat') {
+                                  $value = 'Inc VAT';
+                                }
+                              }
+                              if ($key == 'vat_type') {
+                                $label = "VAT Type";
+                                if ($value == 'VAT Zero_Rated') {
+                                  $value = "VAT Zero Rated";
+                                }
+                              }
+                            @endphp
+                            <li>
+                              <span class="text-muted">{{ $label }}:</span>
+                              {{ $value }}
+                            </li>
+                          @endforeach
+                        </ul>
+                      @endif
+                      @if ($activity->description == 'deleted')
+                        <div class="text-muted mt-1">
+                          {{-- Cyrix Joshua Corpuz created the entry:  --}}
+                          {{ $activity->causer->full_name }} deleted the entry:
+                        </div>
+                        <ul class="mt-2 ul-circle">
+                          @foreach ($activity->properties['old'] as $key => $value)
+                            <li>
+                              <span class="text-muted">{{ ucfirst(str_replace('_', ' ', $key)) }}:</span>
+                              {{ $value }}
+                            </li>
+                          @endforeach
+                        </ul>
+                      @endif
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          @endforeach
+        </div>
+        <div class="modal-footer border-top pt-2">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close Activity Logs</button>
+        </div>
+      </div>
+    </div>
+  </div>
+@endif
+{{-- Activity Log Modal End --}}
 @endsection
 
 @section('vendor-scripts')
