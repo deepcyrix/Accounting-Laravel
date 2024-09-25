@@ -197,7 +197,7 @@
             <div class="card border-0 mb-3">
               <div class="card-body row m-1">
                 <div class="col-12">
-                  <div class="fs-3">Related Sales Invoice No.:</div>
+                  <div class="fs-3">Related Service Invoice No.:</div>
                   <div class="fs-3"><a id="related-inv-link" href="{{ route(userside(). '.service-invoices.show', encrypt($order->invoice->code)) }}"><i class="ti ti-external-link me-1"></i>{{ $order->invoice->code }}</a><br>
                     < {{ $order->invoice?->customer?->entry ?? '-' }} >: {{ monefy($order->invoice?->balance, getDocSymbol($order->invoice)) }}
                   </div>

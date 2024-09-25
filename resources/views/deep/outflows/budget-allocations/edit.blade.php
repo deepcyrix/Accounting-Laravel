@@ -426,7 +426,7 @@
       if(line.id()){
         Swal.fire({
         title: "Are you sure to delete this item?",
-        text: "This can never be undone..",
+        text: "This can never be undone.",
         icon: "question",
         showCancelButton: true,
         confirmButtonText: "Yes!",

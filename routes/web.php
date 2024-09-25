@@ -3,6 +3,7 @@
 use App\Http\Controllers\Account\DeviceController;
 use App\Http\Controllers\Account\ProfileController;
 use App\Http\Controllers\CacheController;
+use App\Http\Controllers\Core\MediaController;
 use App\Http\Controllers\Deep\InvitationController;
 use App\Http\Controllers\ForgotPasswordController;
 use App\Http\Controllers\NotificationController;
@@ -61,6 +62,17 @@ Route::group(['prefix' => 'account', 'as' => 'account.', 'middleware' => ['auth'
     // Notifications
     Route::post('/mark-read', [NotificationController::class, 'markRead'])->name('notifications.read');
     Route::get('notifications', [NotificationController::class, 'index'])->name('notifications');
+});
+
+//Public link of the Media
+Route::group(['prefix' => 'public', 'as' => 'public.'], function () {
+    Route::controller(MediaController::class)
+        ->prefix('/media-files')
+        ->name('media-files.')
+        ->group(function () {
+            Route::get('/{uuid}/attachment', 'retrieve')->name('retrieve');
+            Route::get('/{uuid}/attachment-img', 'retrieveImg')->name('retrieveImg');
+        });
 });
 
 Route::prefix('_testing')

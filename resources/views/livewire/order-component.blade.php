@@ -166,7 +166,7 @@
                         @if(isset($msg))
                         <div class="text-muted">{{ $msg }}</div>
                         @else
-                        <div class="text-muted">This can never be undone..</div>
+                        <div class="text-muted">This can never be undone.</div>
 
                         @endif
                     </div>
