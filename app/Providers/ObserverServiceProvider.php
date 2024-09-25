@@ -22,6 +22,7 @@ use App\Models\Outflows\ProjectCashAdvance;
 use App\Models\Outflows\TelexVoucher;
 use App\Models\Outflows\Voucher;
 use App\Models\PaymentTerm;
+use App\Models\Project;
 use App\Models\Vendor;
 use App\Observers\BankingObserver;
 use App\Observers\CollectionHistoryObserver;
@@ -189,6 +190,7 @@ class ObserverServiceProvider extends ServiceProvider
         $modelMasterlists = [
             Customer::class,
             Vendor::class,
+            Project::class,
             // ...... more models here
         ]; 
         // Log per Entry

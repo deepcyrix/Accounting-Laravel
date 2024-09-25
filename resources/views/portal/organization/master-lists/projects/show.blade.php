@@ -7,6 +7,8 @@
 @endsection
 
 @section('page-styles')
+<link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/badge.css') }}">
+<link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/timeline.css') }}">
 <meta name="csrf-token" content="{{ csrf_token() }}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/modals.css') }}">
@@ -134,6 +136,11 @@
       </div>
       <div class="col d-flex flex-column mb-5">
         <div class="card-body">
+          <div class="btn-list d-flex justify-content-end pb-2">
+            @if ($activities->count() > 0)
+              <a href="" class="btn btn-outline-primary mb-1" data-bs-toggle="modal" data-bs-target="#mdl-activityLog"><i class="ti ti-list-details icon"></i> <span>Show Logs</span></a>
+            @endif
+          </div>
           <div class="row mb-3">
             <div class="col-lg-3 mb-4">
               <div id="proj-info" class="card">
@@ -852,9 +859,9 @@
               </div>
             </div>
             @endif
-            <div class="col-lg-12 mb-3">
+            {{-- <div class="col-lg-12 mb-3">
               @include('_partials.displays.activity-log-detailed', ['activities' => $activities, 'entity' => 'Project'])
-            </div>
+            </div> --}}
         </div>
       </div>
     </div>
@@ -1044,7 +1051,7 @@
                     <span class="input-icon-addon">
                       <i class="ti ti-calendar icon"></i>
                     </span>
-                    <input class="form-control" type="date" name="amended_date" placeholder="Select a date" id="datepicker-icon-prepend" value=""/>
+                    <input class="form-control" type="date" name="amended_date" placeholder="Select a date" id="datepicker-icon-prepend" value="{{ $project->amended_date ?? '' }}"/>
                   </div>
                 </div>
               </div>
@@ -1290,6 +1297,208 @@
       </div>
     </div>
   </div>
+
+{{-- Activity Log Modal Start --}}
+@if ($activities->count() > 0)
+  <div class="modal modal-right fade" id="mdl-activityLog" tabindex="-1" role="dialog" aria-labelledby="activityLog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header d-flex align-items-center">
+          <h5 class="modal-title" id="staticBackdropLabel">Project Logs</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          @foreach ($activities as $activity)
+            @php
+              $round_color = 'bg-primary';
+              if ($activity->event == 'updated') {
+                if ($activity->description == 'cleared') {
+                  $round_color = 'bg-red';
+                }
+                else{
+                  $round_color = 'bg-primary';
+                }
+              }
+              else if ($activity->event == 'added' || $activity->event == 'created') {
+                $round_color = 'bg-success';
+              }
+              else if ($activity->event == 'deleted' || $activity->event == 'deactivated') {
+                $round_color = 'bg-red';
+              }
+            @endphp
+            <div class="row g-0">
+              @if($loop->first)
+                <div class="col-auto sw-1 d-flex flex-column justify-content-center align-items-center position-relative me-4">
+                  <div class="w-100 d-flex sh-1"></div>
+                  <div class="rounded-xl shadow d-flex flex-shrink-0 justify-content-center align-items-center">
+                    <div class="{{ $round_color }} sw-1 sh-1 rounded-xl position-relative"></div>
+                  </div>
+                  <div class="w-100 d-flex h-100 justify-content-center position-relative">
+                    <div class="line-w-1 bg-separator h-100 position-absolute"></div>
+                  </div>
+                </div>
+              @elseif($loop->last)
+                <div class="col-auto sw-1 d-flex flex-column justify-content-center align-items-center position-relative me-4">
+                  <div class="w-100 d-flex sh-1 position-relative justify-content-center">
+                    <div class="line-w-1 bg-separator h-100 position-absolute"></div>
+                  </div>
+                  <div class="rounded-xl shadow d-flex flex-shrink-0 justify-content-center align-items-center">
+                    <div class="{{ $round_color }} sw-1 sh-1 rounded-xl position-relative"></div>
+                  </div>
+                  <div class="w-100 d-flex h-100 justify-content-center position-relative"></div>
+                </div>
+              @else
+                <div class="col-auto sw-1 d-flex flex-column justify-content-center align-items-center position-relative me-4">
+                  <div class="w-100 d-flex sh-1 position-relative justify-content-center">
+                    <div class="line-w-1 bg-separator h-100 position-absolute"></div>
+                  </div>
+                  <div class="rounded-xl shadow d-flex flex-shrink-0 justify-content-center align-items-center">
+                    <div class="{{ $round_color }} sw-1 sh-1 rounded-xl position-relative"></div>
+                  </div>
+                  <div class="w-100 d-flex h-100 justify-content-center position-relative">
+                    <div class="line-w-1 bg-separator h-100 position-absolute"></div>
+                  </div>
+                </div>
+              @endif
+              <div class="col mb-4">
+                <div class="h-100">
+                  <div class="d-flex flex-column">
+                    <div class="text-primary">
+                      @php
+                        if ($activity->event == 'created') {
+                          $event = "Added";
+                        }
+                        else if ($activity->event == 'removed') {
+                          $event = "Removed";
+                          if ($activity->description == 'deactivate') {
+                            $event = 'Deactivated';
+                          }
+                        }
+                        else{
+                          $event = ucfirst($activity->event);
+                        }
+                      @endphp
+                      {{ ucfirst($event) }} Project
+                    </div>
+                    <div class="text-alternate">
+                      {{-- Aug 7, 2024 05:36 PM --}}
+                      {{ date('M d, Y h:i A', strtotime($activity->created_at)) }}
+                    </div>
+                    <div class="text-muted-sub fs-5 pt-1">
+                      {{-- 6 days ago --}}
+                      {{ $activity->created_at->diffForHumans() }}
+                    </div>
+                    @php
+                      $causer = $activity->causer && $activity->causer_type == 'App\\Models\\User'? $activity->causer?->full_name:'the system';
+                    @endphp
+                    
+                    @if ($activity->event == 'created')
+                      <div class="text-muted mt-1">
+                        Project has been created by <b>{{ $causer }}</b>
+                      </div>
+                    @endif
+
+                    @if($activity->event == 'updated')
+                      <div class="text-muted mt-1">
+                        {{-- Cyrix Joshua Corpuz updated the entry:  --}}
+                        {{ $causer }} updated the entry:
+                      </div>
+                      <ul class="mt-2 ul-circle">
+                        @foreach ($activity->properties['new'] as $key => $newValue)
+                          @php
+                            $oldValue = $activity->properties['old'][$key] ?? null;
+                            $label = ucfirst(str_replace('_', ' ', $key));
+                            // Label and Value formatting
+                            if ($key == 'tax_type') {
+                              if ($oldValue == 'non-vat' || $newValue == 'non-vat') {
+                                $oldValue = $oldValue == 'non-vat' ? "Non-VAT" : $oldValue;
+                                $newValue = $newValue == 'non-vat' ? "Non-VAT" : $newValue;
+                              }
+                              if ($oldValue == 'vat' || $newValue == 'vat') {
+                                $oldValue = $oldValue == 'vat' ? "VAT-Sales" : $oldValue;
+                                $newValue = $newValue == 'vat' ? "VAT-Sales" : $newValue;
+                              }
+                              if ($oldValue == 'vatz' || $newValue == 'vatz') {
+                                $oldValue = $oldValue == 'vatz' ? "VAT-Zero Rated" : $oldValue;
+                                $newValue = $newValue == 'vatz' ? "VAT-Zero Rated" : $newValue;
+                              }
+                              if ($oldValue == 'vatx' || $newValue == 'vatx') {
+                                $oldValue = $oldValue == 'vatx' ? "VAT-Exempt" : $oldValue;
+                                $newValue = $newValue == 'vatx' ? "VAT-Exempt" : $newValue;
+                              }
+                            }
+                            if ($key == 'exvat') {
+                              $label = "Total Contract Price";
+                              $oldValue = format2Dec($oldValue);
+                              $newValue = format2Dec($newValue);
+                            }
+                            if ($key == 'vat') {
+                              $label = "VAT";
+                              $oldValue = format2Dec($oldValue);
+                              $newValue = format2Dec($newValue);
+                            }
+                            if ($key == 'amended_date') {
+                              $oldValue = $oldValue !== null ? date('M d, Y', strtotime($oldValue)) : 'No Entry';
+                              $newValue = $newValue !== null ? date('M d, Y', strtotime($newValue)) : 'No Entry';
+                            }
+                            if ($key == 'contract_date') {
+                              $oldValue = $oldValue !== null ? date('M d, Y', strtotime($oldValue)) : 'No Entry';
+                              $newValue = $newValue !== null ? date('M d, Y', strtotime($newValue)) : 'No Entry';
+                            }
+                            if ($key == 'start_date') {
+                              $oldValue = $oldValue !== null ? date('M d, Y', strtotime($oldValue)) : 'No Entry';
+                              $newValue = $newValue !== null ? date('M d, Y', strtotime($newValue)) : 'No Entry';
+                            }
+                            if ($key == 'completion_date') {
+                              $oldValue = $oldValue !== null ? date('M d, Y', strtotime($oldValue)) : 'No Entry';
+                              $newValue = $newValue !== null ? date('M d, Y', strtotime($newValue)) : 'No Entry';
+                            }
+                          @endphp
+                          <li>
+                            <span class="text-yellow"> {{ $label }} </span> 
+                            from {{ $oldValue ?? 'No Entry' }} to <b>{{ $newValue ?? 'No Entry' }}</b>
+                          </li>
+                        @endforeach
+                      </ul>
+                    @endif
+
+                    @if ($activity->event == 'deactivated' || $activity->event == 'activated')
+                      Project has been {{ $activity->event }} by <b>{{ $causer }}</b>
+                    @endif
+
+                    @if ($activity->event == 'deleted')
+                      <div class="text-muted mt-1">
+                        {{-- Cyrix Joshua Corpuz removed the entry:  --}}
+                        {{ $causer }} deleted
+                        the entry:
+                      </div>
+                      <ul class="mt-2 ul-circle">
+                        @foreach ($activity->properties['old'] as $key => $oldValue)
+                          @php
+                            $label = ucfirst(str_replace('_', ' ', $key));
+                          @endphp
+                          <li>
+                            <span class="text-muted">{{ $label }}:</span>
+                            {{ $oldValue }}
+                          </li>
+                        @endforeach
+                      </ul>
+                    @endif
+
+                  </div>
+                </div>
+              </div>
+            </div>
+          @endforeach
+        </div>
+        <div class="modal-footer border-top pt-2">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close Activity Logs</button>
+        </div>
+      </div>
+    </div>
+  </div> 
+@endif
+{{-- Activity Log Modal End --}}
 @endsection
 
 @section('vendor-scripts')

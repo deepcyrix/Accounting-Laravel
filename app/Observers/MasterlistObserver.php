@@ -18,6 +18,7 @@ class MasterlistObserver
                 'deleted_at',
                 'is_active',
                 'address_id',
+                'amount', // Project Model
                 // Add Columns not to be recorded
             ]);
 
@@ -53,6 +54,7 @@ class MasterlistObserver
                 'deleted_at',
                 'is_active',
                 'address_id',
+                'amount', // Project Model
                 // Add Columns not to be recorded
             ]);
         
@@ -65,6 +67,7 @@ class MasterlistObserver
             'deleted_at',
             'is_active',
             'address_id',
+            'amount', // Project Model
         ]);
 
         if ($changes->isNotEmpty()) {
@@ -98,6 +101,7 @@ class MasterlistObserver
                 'deleted_at',
                 'is_active',
                 'address_id',
+                'amount', // Project Model
                 // Add Columns not to be recorded
             ]);
 

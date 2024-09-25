@@ -30,13 +30,6 @@ class ProjectController extends Controller
             'remarks' => $request->remarks,
         ]);
         $project->vendors()->attach($request->vendors);
-        activity()
-            ->performedOn($project)
-            ->useLog($project->getTable())
-            ->causedBy(auser())
-            ->event('created')
-            ->log("created project");
-
         return redirect()
             ->route('portal.master-lists.projects')
             ->withSuccess("Project $request->name has been added.");
@@ -62,26 +55,6 @@ class ProjectController extends Controller
             $project->remarks = $request->remarks;
             $project->save();
             $project->vendors()->attach($request->vendors);
-            // Activity Log
-            $changes = collect($project->getChanges())
-                ->except([
-                    'created_at', 
-                    'updated_at',
-                    // Add Columns not to be recorded
-                ]);
-            if ($changes->isNotEmpty()) {
-                activity()
-                    ->performedOn($project)
-                    ->useLog($project->getTable())
-                    ->causedBy(auser())
-                    ->withProperties([
-                        'organization_id' => $project->organization->id,
-                        'old' => collect($original)->only(array_keys($changes->toArray())), // Capture old values for changed attributes
-                        'new' => $changes, // Get only the changed attributes
-                    ])
-                    ->event('updated')
-                    ->log("updated project information");
-            }
 
             return redirect()
                 ->route('portal.master-lists.projects')
@@ -151,8 +124,9 @@ class ProjectController extends Controller
             $termDrafts->push($record);
         }
 
-        $activities = Activity::where('subject_type', 'App\Models\Project')
+        $activities = Activity::where('subject_type', Project::class)
                 ->where('subject_id', $project->id)
+                ->orderBy('created_at', 'desc')
                 ->get();
 
         $allInvoices = $project
@@ -231,27 +205,6 @@ class ProjectController extends Controller
             }
         }
         $project->save();
-        // Activity Log
-        $changes = collect($project->getChanges())
-            ->except([
-                'created_at', 
-                'updated_at',
-                // Add Columns not to be recorded
-            ]);
-        if ($changes->isNotEmpty()) {
-            activity()
-                ->performedOn($project)
-                ->useLog($project->getTable())
-                ->causedBy(auser())
-                ->withProperties([
-                    'organization_id' => $project->organization->id,
-                    'old' => collect($original)->only(array_keys($changes->toArray())), // Capture old values for changed attributes
-                    'new' => $changes, // Get only the changed attributes
-                ])
-                ->event('updated')
-                ->log("updated project information");
-        }
-
         return redirect()
             ->route('portal.projects.show', $cipher)
             ->withSuccess("Project $request->source has been uploaded.");
@@ -301,12 +254,6 @@ class ProjectController extends Controller
         $project = Project::findOrFail($id);
         $this->authorize('delete', $project, Project::class);
         $project->delete();
-        activity()
-            ->performedOn($project)
-            ->useLog($project->getTable())
-            ->causedBy(auser())
-            ->event('deleted')
-            ->log("deleted project");
 
         return redirect()->route('portal.master-lists.projects')->with('success', 'Successfully Deleted Project');
     }
@@ -319,12 +266,6 @@ class ProjectController extends Controller
 
         foreach ($projects as $project) {
             $project->delete();
-            activity()
-                ->performedOn($project)
-                ->useLog($project->getTable())
-                ->causedBy(auser())
-                ->event('deleted')
-                ->log("deleted project");
         }
 
         return redirect()->route('portal.master-lists.projects')
