@@ -22,7 +22,7 @@
     @php
       $currentDate = dateParse($reportDate);
       $dueDate = Carbon\Carbon::parse($item->due_date);
-      $amount = $item->total - $item->histories->sum('amount');
+      $amount = $item->total - $item->histories->where('date', '<=', $reportDate->copy()->toDateString())->sum('amount');
       $totalAmount = $item->total - $item->ptd;
       // $daysDifference = $dueDate->diffInDays($currentDate);
       $daysDifference = isPastDue($item->due_date, $reportDate ?? date('Y-m-d')) ? daysPastDue($item->due_date, $reportDate ?? date('Y-m-d')) : 0;

@@ -34,23 +34,60 @@ class PerCustomer implements FromView, ShouldAutoSize, WithColumnFormatting
         $organization = $this->organization_id;
 
         $reportDate = $this->reportDate ? date('Y-m-d', strtotime($this->reportDate)) : date('Y-m-d');
+        $reportDate = Carbon::parse($reportDate);
 
         $customers = Customer::where('organization_id', $this->organization_id)
             // ->search($search)
             ->with([
-                'invoices' => function ($query) {
+                'invoices' => function ($query) use ($reportDate){
                     $query->where('organization_id', $this->organization_id);
-                    // $query->where('due_date', '<=', $reportDate);
-                    $query->whereIn('collection_status', ['unpaid', 'partial']);
+                    $query->whereHas('statusFlags', function ($q) {
+                        $q->whereIn('name', ['Sent to client', 'Partially collected', 'Fully collected'])
+                            ->where('id', function ($q) {
+                                $q->selectRaw('MAX(id)')
+                                    ->from('status_flags')
+                                    ->whereColumn('flaggable_id', 'invoices.id')
+                                    ->where('status_flags.flaggable_type', 'App\Models\Inflows\Invoice');
+                            });
+                    });
+                    $query->where(function ($query) {
+                        $query->whereHas('statusFlags', function ($q) {
+                            $q->where('name', 'Fully collected')
+                                ->whereNotNull('tax_code_id');
+                        })
+                        ->orWhereDoesntHave('statusFlags', function ($q) {
+                            $q->where('name', 'Fully collected');
+                        });
+                    });
+                    $query->where('inv_date', '<=', $reportDate->copy()->toDateString());
+                    $query->orderBy('due_date');
                 },
             ])
-            ->whereHas('invoices', function ($query) {
+            ->whereHas('invoices', function ($query) use ($reportDate) {
                 $query->where('organization_id', $this->organization_id);
-                // $query->where('due_date', '<=', $reportDate);
-                $query->whereIn('collection_status', ['unpaid', 'partial']);
+                $query->whereHas('statusFlags', function ($q) {
+                    $q->whereIn('name', ['Sent to client', 'Partially collected', 'Fully collected'])
+                        ->where('id', function ($q) {
+                            $q->selectRaw('MAX(id)')
+                                ->from('status_flags')
+                                ->whereColumn('flaggable_id', 'invoices.id')
+                                ->where('status_flags.flaggable_type', 'App\Models\Inflows\Invoice');
+                        });
+                });
+                $query->where(function ($query) {
+                    $query->whereHas('statusFlags', function ($q) {
+                        $q->where('name', 'Fully collected')
+                            ->whereNotNull('tax_code_id');
+                    })
+                    ->orWhereDoesntHave('statusFlags', function ($q) {
+                        $q->where('name', 'Fully collected');
+                    });
+                });
+                $query->where('inv_date', '<=', $reportDate->copy()->toDateString());
+                $query->orderBy('due_date');
             })
             ->get();
-        $reportDate = Carbon::parse($reportDate);
+
         $invoiceRep = Invoice::where('organization_id', $this->organization_id)
             // ->where('due_date', '<=', $reportDate)
             // ->whereIn('collection_status', ['unpaid', 'partial'])
@@ -87,49 +124,58 @@ class PerCustomer implements FromView, ShouldAutoSize, WithColumnFormatting
         $ninetyDaysAgo = $reportDate->copy()->subDays(90);
 
         $current = $invoiceRep
+            ->where('inv_date', '<=', $reportDate->copy()->toDateString())
             ->where('due_date', '>=', $reportDate->copy()->toDateString())
             ->map(function ($item) {
-                return $item->total - $item->ptd;
+                return $item->total - $item->histories->pluck('pivot.amount')->sum();
             })
             ->sum();
         $less_thirty = $invoiceRep
+            ->where('inv_date', '<=', $reportDate->copy()->toDateString())
             ->where('due_date', '<=', $oneDayAgo->toDateString())
             ->where('due_date', '>=', $thirtyDaysAgo->toDateString())
             ->map(function ($item) {
-                $amount = $item->total - $item->ptd;
+                $amount = $item->total - $item->histories->pluck('pivot.amount')->sum();
 
                 return $amount;
             })
             ->sum();
         $thirty_sixty = $invoiceRep
+            ->where('inv_date', '<=', $reportDate->copy()->toDateString())
             ->where('due_date', '<', $thirtyDaysAgo->toDateString())
             ->where('due_date', '>=', $sixtyDaysAgo->toDateString())
             ->map(function ($item) {
-                $amount = $item->total - $item->ptd;
+                $amount = $item->total - $item->histories->pluck('pivot.amount')->sum();
 
                 return $amount;
             })
             ->sum();
         $sixty_ninety = $invoiceRep
+            ->where('inv_date', '<=', $reportDate->copy()->toDateString())
             ->where('due_date', '<', $sixtyDaysAgo->toDateString())
             ->where('due_date', '>=', $ninetyDaysAgo->toDateString())
             ->map(function ($item) {
-                $amount = $item->total - $item->ptd;
+                $amount = $item->total - $item->histories->pluck('pivot.amount')->sum();
 
                 return $amount;
             })
             ->sum();
-        $more_ninety = $invoiceRep->where('due_date', '<', $ninetyDaysAgo->toDateString())
+        $more_ninety = $invoiceRep
+            ->where('inv_date', '<=', $reportDate->copy()->toDateString())
+            ->where('due_date', '<', $ninetyDaysAgo->toDateString())
             ->map(function ($item) {
-                $amount = $item->total - $item->ptd;
+                $amount = $item->total - $item->histories->pluck('pivot.amount')->sum();
 
                 return $amount;
             })
             ->sum();
 
         $grand_total = $invoiceRep
+            ->where('inv_date', '<=', $reportDate->copy()->toDateString())
             ->map(function ($item) {
-                return $item->total - $item->ptd;
+                $amount = $item->total - $item->histories->pluck('pivot.amount')->sum();
+
+                return $amount;
             })->sum();
         $grand_total = $grand_total > 0 ? max($grand_total, 1) : 0;
 
