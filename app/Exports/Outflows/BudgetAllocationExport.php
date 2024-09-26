@@ -21,17 +21,22 @@ class BudgetAllocationExport implements FromView, ShouldAutoSize, WithColumnForm
 
     public $endDate;
 
-    public function __construct($organization_id, $startDate, $endDate)
+    public $status;
+
+    public function __construct($organization_id, $startDate, $endDate, $status = null)
     {
         $this->organization_id = $organization_id;
         $this->startDate = $startDate;
         $this->endDate = $endDate;
+        $this->status = $status;
     }
 
     public function view(): View
     {
+        $listedStatus = listStatuses('budget-allocations', null);
         $advances = BudgetAllocation::query()
             ->where('organization_id', $this->organization_id)
+            ->statusSort($this->status, $listedStatus)
             ->with('allocationItems');
         if ($this->startDate && $this->endDate) {
             $advances = $advances->whereBetween('request_date', [$this->startDate, $this->endDate]);

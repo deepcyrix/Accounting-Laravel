@@ -22,18 +22,23 @@ class CashAdvanceExport implements FromView, ShouldAutoSize, WithColumnFormattin
 
     public $moduleClass;
 
-    public function __construct($organization_id, $startDate, $endDate, $moduleClass)
+    public $status;
+
+    public function __construct($organization_id, $startDate, $endDate, $moduleClass, $status = null)
     {
         $this->organization_id = $organization_id;
         $this->startDate = $startDate;
         $this->endDate = $endDate;
         $this->moduleClass = $moduleClass;
+        $this->status = $status;
     }
 
     public function view(): View
     {
+        $listedStatus = listStatuses('cash-advances', null);
         $advances = $this->moduleClass::query()
             ->where('organization_id', $this->organization_id)
+            ->statusSort($this->status, $listedStatus)
             ->with('liquidations');
         if ($this->startDate && $this->endDate) {
             $advances = $advances->whereBetween('request_date', [$this->startDate, $this->endDate]);
