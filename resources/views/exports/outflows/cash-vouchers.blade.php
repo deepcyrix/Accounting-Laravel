@@ -35,12 +35,12 @@
           <td>{{ $row->date ? date('m/d/Y', strtotime($row->date)) : null }}</td>
           <td>{{ $row->address }}</td>
           <td>{{ $row->paymentRequest ? $row->paymentRequest->code : null }}</td>
-          <td>{{ $row->payee->entry }}</td>
+          <td>{{ $row->payee?->entry ?? '-' }}</td>
           <td>{{ $row->total_amt }}</td>
           <td>{{ $row->receiver ?? null }}</td>
           <td>{{ $cvi->name }}</td>
           <td>{{ $cvi->amt }}</td>
-          <td>{{ $row->creator->full_name }}</td>
+          <td>{{ $row->creator?->full_name }}</td>
           <td>{{ $row->drafted_date ? date('m/d/Y H:i:s', strtotime($row->drafted_date)) : null }}</td>
           <td>{{ $row->submitted_date ? date('m/d/Y H:i:s', strtotime($row->submitted_date)) : null }}</td>
           <td>{{ $row->hasFormFile() ? route('portal.media-files.retrieve', $row->ff_uuid) : '' }}</td>
@@ -49,7 +49,7 @@
             $approver = $row->approvers->first();
           @endphp
           @if($approver)
-            <td>{{ $approver->creator->full_name }}</td>
+            <td>{{ $approver->creator?->full_name }}</td>
             <td>{{ date('m/d/Y H:i:s', strtotime($approver->date_approved)) }}</td>
             <td>{{ $approver->code }}</td>
           @else

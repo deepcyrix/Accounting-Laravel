@@ -29,7 +29,7 @@
       <td>{{ $row->purpose ?? '-' }}</td>
       <td>{{ date('m/d/Y', strtotime($row->received_date)) }}</td>
       <td>{{ $row->hasFormFile() ? route('portal.media-files.retrieve', $row->ff_uuid) : '' }}</td>
-      <td>{{ $row->creator->full_name }}</td>
+      <td>{{ $row->creator?->full_name }}</td>
     </tr>
   @endforeach
   <tr>

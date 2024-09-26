@@ -18,7 +18,7 @@
   <tbody>
   @foreach($rows as $row)
       <tr>
-          <td>{{ $row->bankAccount->bank_filter }}</td>
+          <td>{{ $row->bankAccount?->bank_filter }}</td>
           <td>{{ $row->code }}</td>
           <td>{{ date('m/d/Y', strtotime($row->date)) }}</td>
           <td>{{ $row->desc ?? null }}</td>

@@ -33,7 +33,7 @@
           <td>{{ $row->code }}</td>
           <td>{{ $row->organization->name }}</td>
           <td>{{ $row->currentStatus()->name ?? '-' }}</td>
-          <td>{{ ucwords($row->customer->entry) }}</td>
+          <td>{{ ucwords($row->customer?->entry ?? '-') }}</td>
           <td>{{ date('m/d/Y', strtotime($row->inv_date)) }}</td>
           <td>{{ date('m/d/Y', strtotime($row->due_date)) }}</td>
           <td>{{ $item->item ?? $item->serviceItem->name }}</td>
@@ -51,14 +51,14 @@
           <td>{{ $ib->description }}</td>
           <td>{{ $ib->qty }}</td>
           <td>{{ $row->hasFormFile() ? route('portal.media-files.retrieve', $row->ff_uuid) : '' }}</td>
-          <td>{{ $row->creator->full_name }}</td>
+          <td>{{ $row->creator?->full_name }}</td>
         </tr>
       @empty
         <tr>
           <td>{{ $row->code }}</td>
           <td>{{ $row->organization->name }}</td>
           <td>{{ $row->currentStatus()->name ?? '-' }}</td>
-          <td>{{ ucwords($row->customer->entry) }}</td>
+          <td>{{ ucwords($row->customer?->entry ?? '-') }}</td>
           <td>{{ date('m/d/Y', strtotime($row->inv_date)) }}</td>
           <td>{{ date('m/d/Y', strtotime($row->due_date)) }}</td>
           <td>{{ $item->item ?? $item->serviceItem->name }}</td>
@@ -76,7 +76,7 @@
           <td></td> {{-- Breakdown --}}
           <td></td> {{-- Breakdown Quantity --}}
           <td>{{ $row->hasFormFile() ? route('portal.media-files.retrieve', $row->ff_uuid) : '' }}</td>
-          <td>{{ $row->creator->full_name }}</td>
+          <td>{{ $row->creator?->full_name }}</td>
         </tr>
       @endforelse
     @endforeach
