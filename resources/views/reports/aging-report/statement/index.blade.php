@@ -164,6 +164,7 @@
                       <th>INV ID</th>
                       <th>Invoice Date</th>
                       <th>Due Date</th>
+                      <th class="text-end">CWT Receivable(2307)</th>
                       <th class="text-end">Invoice Amount</th>
                       <th class="text-end">Payment Received</th>
                       <th class="text-end">Outstanding</th>
@@ -172,36 +173,44 @@
                   </thead>
                   <tbody>
                     @foreach($person->invoices as $invoice)
-                      @foreach ($invoice->invoiceItems as $item)
+                      @php
+                        $collected = $invoice->histories->pluck('pivot.amount')->sum();
+                        $outstanding = $invoice->total - $collected;
+                      @endphp
                       <tr>
                         <td>{{ $invoice->code }}</td>
                         <td>{{ date('M d, Y', strtotime($invoice->inv_date)) }}</td>
                         <td>{{ date('M d, Y', strtotime($invoice->due_date)) }}</td>
                         <td class="text-end">
+                          {{ numReport($invoice->ewt) }}
+                        </td>
+                        <td class="text-end">
                           {{-- {{ numerify($item->qty) }} {{ $invoice->category == 'progress-billing' ? '%':'Qty' }} --}}
                           {{ numReport($invoice->total) }}
                         </td>
-                        <td class="text-end">{{ numReport($invoice->ptd) }}</td>
-                        <td class="text-end">{{ numReport($invoice->balance) }}</td>
+                        <td class="text-end">{{ numReport($collected) }}</td>
+                        <td class="text-end">{{ numReport($outstanding) }}</td>
                         <td class="text-center">
                           {{ isPastDue($invoice->due_date, request()->reportDate?? date('Y-m-d')) ? daysPastDue($invoice->due_date, request()->reportDate?? date('Y-m-d')) : 0 }}
                         </td>
                       </tr>
-                      @endforeach
                     @endforeach
                   </tbody>
                   <tfooter>
                     <tr id="total-1">
                       <td class="text-end py-2" colspan="3">TOTAL</td>
                       <td class="text-end py-2">
+                        {{ numReport($taxCred) }}
+                      </td>
+                      <td class="text-end py-2">
                         {{-- {{ getCurrencySymbol() }} 2,400,000 --}}
-                        {{ numReport($person->invoices->sum('total')) }}
+                        {{ numReport($gross_amount) }}
                       </td>
                       <td class="text-end py-2">
-                        {{ numReport($person->invoices->sum('ptd')) }}
+                        {{ numReport($collected_amount) }}
                       </td>
                       <td class="text-end py-2">
-                        {{ numReport($person->invoices->sum('balance')) }}
+                        {{ numReport($unpaid_amount) }}
                       </td>
                       <td></td>
                     </tr>
@@ -227,15 +236,19 @@
                       <tr class="bg-muted-lt"><td class="text-center subheader fs-5" colspan="2">Billing Summary:</td></tr>
                       <tr>
                         <td>Invoice Amount:</td>
-                        <td>{{ numReport($person->invoices->sum('total')) }}</td>
+                        <td>{{ numReport($gross_amount) }}</td>
+                      </tr>
+                      <tr>
+                        <td>CWT Receivable(2307)</td>
+                        <td>{{ numReport($taxCred) }}</td>
                       </tr>
                       <tr>
                         <td>Payment Received:</td>
-                        <td>{{ numReport($person->invoices->sum('ptd')) }}</td>
+                        <td>{{ numReport($collected_amount) }}</td>
                       </tr>
                       <tr id="total-1">
                         <td>Outstanding:</td>
-                        <td>{{ numReport($person->invoices->sum('balance')) }}</td>
+                        <td>{{ numReport($unpaid_amount) }}</td>
                       </tr>
                     </tbody>
                   </table>
