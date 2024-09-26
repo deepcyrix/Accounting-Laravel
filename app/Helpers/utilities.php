@@ -6,6 +6,7 @@ use App\Models\Permission;
 use App\Models\Signatory;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
 function createMoneyable($model)
@@ -191,12 +192,15 @@ function listStatuses($model, $entry)
             if ($entry?->mop == 'wt') {
                 array_splice($statuses, 3, 0, 'WT File Uploaded');
             }
-            if (auser()->type == 'deepend') {
-                array_push($statuses, 'Document Reviewed');
-                if ($entry?->tax_code_id) {
-                    array_push($statuses, 'EWT File Uploaded');
+            if (Auth::check()){
+                if (auser()->type == 'deepend') {
+                    array_push($statuses, 'Document Reviewed');
+                    if ($entry?->tax_code_id) {
+                        array_push($statuses, 'EWT File Uploaded');
+                    }
                 }
             }
+            
             break;
         case 'acknowledgement-receipts':
             $statuses = [

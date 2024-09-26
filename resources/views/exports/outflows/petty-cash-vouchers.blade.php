@@ -61,7 +61,7 @@
             $approver = $row->approvers->first();
           @endphp
           @if($approver)
-            <td>{{ $approver->creator->full_name }}</td>
+            <td>{{ $approver->creator?->full_name }}</td>
             <td>{{ date('m/d/Y H:i:s', strtotime($approver->date_approved)) }}</td>
             <td>{{ $approver->code }}</td>
           @else
@@ -69,7 +69,7 @@
             <td></td>
             <td></td>
           @endif
-          <td>{{ $row->creator->full_name }}</td>
+          <td>{{ $row->creator?->full_name }}</td>
           <td>{{ $row->drafted_date ? date('m/d/Y H:i:s', strtotime($row->drafted_date)) : null }}</td>
           <td>{{ $row->submitted_date ? date('m/d/Y H:i:s', strtotime($row->submitted_date)) : null }}</td>
           <td>{{ date('m/d/Y H:i A', strtotime($cvi->created_at)) }}</td>

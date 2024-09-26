@@ -21,17 +21,22 @@ class PaymentRequestExport implements FromView, ShouldAutoSize, WithColumnFormat
 
     public $endDate;
 
-    public function __construct($organization_id, $startDate, $endDate)
+    public $status;
+
+    public function __construct($organization_id, $startDate, $endDate, $status = null)
     {
         $this->organization_id = $organization_id;
         $this->startDate = $startDate;
         $this->endDate = $endDate;
+        $this->status = $status;
     }
 
     public function view(): View
     {
+        $listedStatus = listStatuses('prf', null);
         $paymentRequests = PaymentRequest::query()
             ->where('organization_id', $this->organization_id)
+            ->statusSort($this->status, $listedStatus)
             ->with('paymentRequestItems', 'cashAdvance');
         if ($this->startDate && $this->endDate) {
             $paymentRequests = $paymentRequests->whereBetween('req_payment_date', [$this->startDate, $this->endDate]);

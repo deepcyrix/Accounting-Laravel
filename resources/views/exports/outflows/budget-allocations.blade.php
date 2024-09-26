@@ -46,7 +46,7 @@
           <td>{{ $row->request_date ? date('m/d/Y', strtotime($row->request_date)) : null }}</td>
           <td>{{ $row->requestor }}</td>
           <td>{{ $row->purpose }}</td>
-          <td>{{ $row->payee->entry }}</td>
+          <td>{{ $row->payee?->entry ?? '-' }}</td>
           <td>{{ $row->project?->name }}</td>
           <td>{{ $row->total_amt }}</td>
           <td>{{ $row->notes }}</td>
@@ -58,7 +58,7 @@
             $approver = $row->approvers->first();
           @endphp
           @if($approver)
-            <td>{{ $approver->creator->full_name }}</td>
+            <td>{{ $approver->creator?->full_name }}</td>
             <td>{{ date('m/d/Y H:i:s', strtotime($approver->date_approved)) }}</td>
             <td>{{ $approver->code }}</td>
           @else
@@ -66,7 +66,7 @@
             <td></td>
             <td></td>
           @endif
-          <td>{{ $row->creator->full_name }}</td>
+          <td>{{ $row->creator?->full_name }}</td>
           <td>{{ date('m/d/Y H:i A', strtotime($item->created_at)) }}</td>
           <td>{{ date('m/d/Y H:i A', strtotime($item->updated_at)) }}</td>
         </tr>
