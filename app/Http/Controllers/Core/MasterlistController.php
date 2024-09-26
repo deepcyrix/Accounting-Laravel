@@ -118,15 +118,6 @@ class MasterlistController extends Controller
             $address->save();
             $entry->addresses()->save($address);
         }
-        activity()
-            ->performedOn($entry)
-            ->useLog($entry->getTable())
-            ->causedBy(auser())
-            ->withProperties([
-                'organization_id' => $entry->organization->id,
-            ])
-            ->event('created')
-            ->log("created");
 
         return redirect()
             ->back()
@@ -221,27 +212,6 @@ class MasterlistController extends Controller
             }
         }
 
-        // Activity Log
-        $changes = collect($entry->getChanges())
-            ->except([
-                'created_at', 
-                'updated_at',
-                // Add Columns not to be recorded
-            ]);
-        if ($changes->isNotEmpty()) {
-            activity()
-                ->performedOn($entry)
-                ->useLog($entry->getTable())
-                ->causedBy(auser())
-                ->withProperties([
-                    'organization_id' => $entry->organization->id,
-                    'old' => collect($original)->only(array_keys($changes->toArray())), // Capture old values for changed attributes
-                    'new' => $changes, // Get only the changed attributes
-                ])
-                ->event('updated')
-                ->log("updated customer information");
-        }
-
         return redirect()
             ->back()
             // ->route($this->getReturnPath('index'))
@@ -303,16 +273,6 @@ class MasterlistController extends Controller
             $entry->addresses()->save($address);
         }
 
-        activity()
-            ->performedOn($entry)
-            ->useLog($entry->getTable())
-            ->causedBy(auser())
-            ->withProperties([
-                'organization_id' => $entry->organization->id,
-            ])
-            ->event('created')
-            ->log("created");
-
         return response()
             ->json([
                 'message' => "$this->ucModuleSingle created successfully",
@@ -371,27 +331,6 @@ class MasterlistController extends Controller
                 if (! $entry->activeAddress()) {
                     $entry->addresses()->save($address);
                 }
-            }
-
-            // Activity Log
-            $changes = collect($entry->getChanges())
-                ->except([
-                    'created_at', 
-                    'updated_at',
-                    // Add Columns not to be recorded
-                ]);
-            if ($changes->isNotEmpty()) {
-                activity()
-                    ->performedOn($entry)
-                    ->useLog($entry->getTable())
-                    ->causedBy(auser())
-                    ->withProperties([
-                        'organization_id' => $entry->organization->id,
-                        'old' => collect($original)->only(array_keys($changes->toArray())), // Capture old values for changed attributes
-                        'new' => $changes, // Get only the changed attributes
-                    ])
-                    ->event('updated')
-                    ->log("updated customer information");
             }
 
             return response()

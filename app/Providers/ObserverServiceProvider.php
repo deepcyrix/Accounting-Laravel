@@ -3,12 +3,15 @@
 namespace App\Providers;
 
 use App\Models\Approver;
+use App\Models\Customer;
 use App\Models\DefaultSignatory;
 use App\Models\Inflows\AcknowledgementReceipt;
 use App\Models\Inflows\CollectionHistory;
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\OtherInflow;
+use App\Models\Inflows\ProductItem;
 use App\Models\Inflows\SalesOrder;
+use App\Models\Inflows\ServiceItem;
 use App\Models\InvoiceEmailSetting;
 use App\Models\OrgProfile;
 use App\Models\Outflows\BudgetAllocation;
@@ -21,10 +24,13 @@ use App\Models\Outflows\ProjectCashAdvance;
 use App\Models\Outflows\TelexVoucher;
 use App\Models\Outflows\Voucher;
 use App\Models\PaymentTerm;
+use App\Models\Project;
+use App\Models\Vendor;
 use App\Observers\BankingObserver;
 use App\Observers\CollectionHistoryObserver;
 use App\Observers\FundObserver;
 use App\Observers\InflowObserver;
+use App\Observers\MasterlistObserver;
 use App\Observers\MorphObserver;
 use App\Observers\NotifObserver;
 use App\Observers\OrgSettingObserver;
@@ -181,5 +187,20 @@ class ObserverServiceProvider extends ServiceProvider
         foreach ($modelSettings as $model) {
             $model::observe(OrgSettingObserver::class);
         }
+
+        // Masterlist Related models
+        $modelMasterlists = [
+            Customer::class,
+            Vendor::class,
+            Project::class,
+            ProductItem::class,
+            ServiceItem::class,
+            // ...... more models here
+        ]; 
+        // Log per Entry
+        foreach ($modelMasterlists as $model) {
+            $model::observe(MasterlistObserver::class);
+        }
+
     }
 }

@@ -10,6 +10,7 @@ use App\Imports\CustomerImport;
 use App\Imports\VendorImport;
 use App\Jobs\ProcessExport;
 use App\Jobs\ProcessImport;
+use App\Models\Activity;
 use App\Models\Approver;
 use App\Models\Customer;
 use App\Models\Inflows\ProductItem;
@@ -167,12 +168,18 @@ class MasterListController extends Controller
             return view('portal.organization.master-lists.product-items.table', compact('productItems'));
         }
 
+        $activities = Activity::organizationWide()
+            ->where('subject_type', ProductItem::class)
+            ->orderBy('created_at', 'desc')
+            ->get();
+
         return view(
             'portal.organization.master-lists.product-items.index',
             compact(
                 'breadcrumbs',
                 'organization',
-                'productItems'
+                'productItems',
+                'activities'
             )
         );
     }
@@ -199,12 +206,18 @@ class MasterListController extends Controller
             return view('portal.organization.master-lists.service-items.table', compact('serviceItems'));
         }
 
+        $activities = Activity::organizationWide()
+            ->where('subject_type', ServiceItem::class)
+            ->orderBy('created_at', 'desc')
+            ->get();
+
         return view(
             'portal.organization.master-lists.service-items.index',
             compact(
                 'breadcrumbs',
                 'organization',
-                'serviceItems'
+                'serviceItems',
+                'activities',
             )
         );
     }

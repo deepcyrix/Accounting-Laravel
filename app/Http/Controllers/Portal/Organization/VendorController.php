@@ -33,6 +33,7 @@ class VendorController extends MasterListController
 
         $activities = Activity::where('subject_type', 'App\Models\Vendor')
                 ->where('subject_id', $vendor->id)
+                ->orderBy('created_at','desc')
                 ->get();
 
         return view('portal.organization.master-lists.vendors.show', compact(
