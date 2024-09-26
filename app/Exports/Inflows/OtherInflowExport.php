@@ -22,17 +22,27 @@ class OtherInflowExport implements FromView, ShouldAutoSize, WithColumnFormattin
     public $endDate;
     // public string $category;
 
-    public function __construct($organization_id, $startDate, $endDate)
+    public $status;
+
+    public function __construct(
+        $organization_id, 
+        $startDate, 
+        $endDate, 
+        $status = null,
+    )
     {
         $this->organization_id = $organization_id;
         $this->startDate = $startDate;
         $this->endDate = $endDate;
+        $this->status = $status;
     }
 
     public function view(): View
     {
+        $listedStatus = listStatuses('other-inflows', null);
         $others = OtherInflow::query()
             ->where('organization_id', $this->organization_id)
+            ->statusSort($this->status, $listedStatus)
             ->with('items');
         if ($this->startDate && $this->endDate) {
             $others = $others->whereBetween('expected_date', [$this->startDate, $this->endDate]);

@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
  */
 function setSessionDateRangePaginate(Request $request, $key, $model, $columnName)
 {
+    $request->session()->forget('status');
     $request->session()->forget([$key, 'startdate', 'enddate']);
     if ($request->daterange) {
         $ranges = explode(' - ', $request->daterange);
@@ -19,6 +20,10 @@ function setSessionDateRangePaginate(Request $request, $key, $model, $columnName
         $request->session()->put('startdate', $startDate);
         $request->session()->put('enddate', $endDate);
         $model = $model->whereBetween($columnName, [$startDate, $endDate]);
+    }
+
+    if ($request->status) {
+        $request->session()->put('status', $request->get('status', ''));
     }
 
     return $model->paginate(50)->withQueryString();

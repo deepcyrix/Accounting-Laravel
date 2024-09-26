@@ -23,19 +23,37 @@ class OrderExport implements FromView, ShouldAutoSize, WithColumnFormatting
 
     public string $category;
 
-    public function __construct($organization_id, $startDate, $endDate, $category)
+    public $status;
+
+    public function __construct(
+        $organization_id, 
+        $startDate, 
+        $endDate, 
+        $category,
+        $status = null,
+    )
     {
         $this->organization_id = $organization_id;
         $this->startDate = $startDate;
         $this->endDate = $endDate;
         $this->category = $category;
+        $this->status = $status;
     }
 
     public function view(): View
     {
+        if ($this->category == 'sales'){
+            $module = 'sales-orders';
+        }
+        else{
+            $module = 'job-orders';
+        }
+
+        $listedStatus = listModuleStatuses($module);
         $orders = SalesOrder::query()
             ->where('organization_id', $this->organization_id)
             ->with('salesOrderItems')
+            ->statusSort($this->status, $listedStatus)
             ->where('category', $this->category);
         if ($this->startDate && $this->endDate) {
             $orders = $orders->whereBetween('date', [$this->startDate, $this->endDate]);
