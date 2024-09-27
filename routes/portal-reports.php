@@ -25,7 +25,7 @@ Route::group([
         });
 
     Route::controller(RollingCashController::class)
-        ->middleware('comingsoon')
+        // ->middleware('comingsoon')
         ->prefix('rolling-cashflow')
         ->name('reports.')
         ->group(function () {
@@ -35,7 +35,7 @@ Route::group([
         });
 
     Route::controller(CashPositionController::class)
-        ->middleware('comingsoon')
+        // ->middleware('comingsoon')
         ->prefix('cash-positions')
         ->name('cash-positions.')
         ->group(function () {
