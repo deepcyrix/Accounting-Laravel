@@ -78,6 +78,7 @@ class Kernel extends HttpKernel
         \App\Http\Middleware\SetActiveOrganizationPermission::class,
         \App\Http\Middleware\StatusMiddleware::class,
         \App\Http\Middleware\CheckSolarflowPlatform::class,
+        \App\Http\Middleware\ComingSoonMiddleware::class,
         \Illuminate\Auth\Middleware\Authorize::class,
 
         \Spatie\Permission\Middleware\RoleMiddleware::class,
@@ -106,5 +107,6 @@ class Kernel extends HttpKernel
         'type' => \App\Http\Middleware\CheckTypeUser::class,
         'testing' => \App\Http\Middleware\TestingRoutes::class,
         'check.status' => \App\Http\Middleware\CheckStatusMiddleware::class,
+        'comingsoon' => \App\Http\Middleware\ComingSoonMiddleware::class,
     ];
 }
