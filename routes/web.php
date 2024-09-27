@@ -75,6 +75,8 @@ Route::group(['prefix' => 'public', 'as' => 'public.'], function () {
         });
 });
 
+Route::view('/coming-soon', 'pages.coming-soon')->middleware('auth','verified')->name('coming-soon');
+
 Route::prefix('_testing')
     ->middleware(['testing'])
     ->group(__DIR__.'/_testing.php');
