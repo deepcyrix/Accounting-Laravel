@@ -392,6 +392,10 @@ class AgingReportController extends Controller
         $startdate = Carbon::now()->subMonths(2);
         $enddate = Carbon::now()->addDays(5);
         $statement = null;
+        $taxCred = null;
+        $gross_amount = null;
+        $unpaid_amount = null;
+        $collected_amount = null;
 
         if ($request->has('datesx')) {
             $ranges = explode(' - ', $request->datesx);
@@ -402,13 +406,41 @@ class AgingReportController extends Controller
                 $person = Customer::where('id', $request->customer)
                     ->with([
                         'invoices' => function ($query) use ($startdate, $enddate) {
-                            // $query->where('due_date', '<=', $reportDate);
-                            $query->whereIn('collection_status', ['unpaid', 'partial']);
-                            $query->whereBetween('due_date', [$startdate->startOfDay(), $enddate->endOfDay()]);
+                            // $query->whereIn('collection_status', ['unpaid', 'partial']);
+                            $query->whereHas('statusFlags', function ($q) {
+                                $q->whereIn('name', ['Sent to client', 'Partially collected', 'Fully collected'])
+                                    ->where('id', function ($q) {
+                                        $q->selectRaw('MAX(id)')
+                                            ->from('status_flags')
+                                            ->whereColumn('flaggable_id', 'invoices.id')
+                                            ->where('status_flags.flaggable_type', 'App\Models\Inflows\Invoice');
+                                    });
+                            });
+                            $query->where(function ($query) {
+                                $query->whereHas('statusFlags', function ($q) {
+                                    $q->where('name', 'Fully collected')
+                                        ->whereNotNull('tax_code_id');
+                                })
+                                ->orWhereDoesntHave('statusFlags', function ($q) {
+                                    $q->where('name', 'Fully collected');
+                                });
+                            });   
+                            $query->whereBetween('inv_date', [$startdate->startOfDay(), $enddate->endOfDay()]);
                         },
                     ])
                     ->first();
                 $request->session()->put('customer', $person->id);
+
+                $taxCred = $person->invoices->sum('ewt');
+                $gross_amount = $person->invoices->sum('total');
+                $unpaid_amount = $gross_amount - $person->invoices
+                    ->flatMap(function ($invoice) use($reportDate){
+                        return $invoice->histories->pluck('pivot.amount');
+                    })->sum();
+                $collected_amount = $person->invoices
+                    ->flatMap(function ($invoice) use($reportDate){
+                        return $invoice->histories->pluck('pivot.amount');
+                    })->sum();
             } else {
                 return redirect()->back()
                     ->withDanger('No customer selected..');
@@ -417,7 +449,7 @@ class AgingReportController extends Controller
             //check if SOA identifier exists
             $periodStart = date('Ymd', strtotime($startdate));
             $periodEnd = date('Ymd', strtotime($enddate));
-            $identifier = $periodStart.'-'.$periodEnd;
+            $identifier = $person->code.''.$periodStart.'-'.$periodEnd;
             $statement = AccountStatement::where('identifier', $identifier)->first();
             if (! $statement) {
                 AccountStatement::create([
@@ -438,7 +470,11 @@ class AgingReportController extends Controller
             'person',
             'startdate',
             'enddate',
-            'statement'
+            'statement',
+            'taxCred',
+            'unpaid_amount',
+            'gross_amount',
+            'collected_amount',
         ));
     }
 
