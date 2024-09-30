@@ -85,5 +85,12 @@
     <td colspan="17">Total Amount</td>
     <td>{{ $rows->sum('total') }}</td>
   </tr>
+  <tr>
+    <td>
+      <strong>Period</strong>
+    </td>
+    <td>{{ date('M-d-Y', strtotime($startdate)) ?? '' }}</td>
+    <td>{{ date('M-d-Y', strtotime($enddate)) ?? '' }}</td>
+  </tr>
   </tbody>
 </table>
