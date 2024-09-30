@@ -6,6 +6,7 @@ use App\Models\Scopes\OrganizationTrait;
 use App\Models\Scopes\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\DB;
 
 class Signatory extends Model
@@ -13,6 +14,7 @@ class Signatory extends Model
     use HasFactory;
     use OrganizationTrait;
     use Searchable;
+    use SoftDeletes;
 
     protected $fillable = [
         'code',
@@ -37,7 +39,7 @@ class Signatory extends Model
         static::creating(function ($model) {
             $model->organization_id = auser() ? auser()->active_organization_id : 1;
             DB::transaction(function () use ($model) {
-                $model->code = generateModelCode($model, 'SIG', false);
+                $model->code = generateModelCode($model, 'SIG', true);
             });
         });
     }
