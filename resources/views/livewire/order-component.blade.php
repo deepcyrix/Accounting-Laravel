@@ -126,15 +126,20 @@
                       {{-- <input class="form-control input-right-radius"
                              placeholder="0.00" required
                              wire:model="itemArray.{{ $itemIndex }}.unit_cost"/> --}}
-
-                      <input class="maskedInput form-control input-right-radius"
+                      <input x-mask:dynamic="$money($input)"
+                        class="form-control input-right-radius"
+                        placeholder="0.00" required
+                        wire:model.blur="itemArray.{{ $itemIndex }}.unit_cost_display" value="{{ $item['unit_cost'] }}"
+                        id="unit_cost_display{{ $itemIndex }}"
+                      >
+                      {{-- <input class="maskedInput form-control input-right-radius"
                       data-hidden-input="unit_cost" placeholder="0.00" required
                       wire:model.blur="itemArray.{{ $itemIndex }}.unit_cost_display" value="{{ $item['unit_cost'] }}"
                       id="unit_cost_display{{ $itemIndex }}"
-                      />
-                      <input type="hidden" id="unit_cost" name="unit_cost"
+                      /> --}}
+                      {{-- <input type="hidden" id="unit_cost" name="unit_cost"
                       wire:model.blur="itemArray.{{ $itemIndex }}.unit_cost"
-                      value="{{ $item['unit_cost'] }}" />
+                      value="{{ $item['unit_cost'] }}" /> --}}
                       @include('_partials.validation', [
                         'invalid' => 'Enter Unit Cost',
                       ])
