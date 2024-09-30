@@ -37,7 +37,7 @@ class Signatory extends Model
         static::creating(function ($model) {
             $model->organization_id = auser() ? auser()->active_organization_id : 1;
             DB::transaction(function () use ($model) {
-                $model->code = generateModelCode($model, 'SIG', true);
+                $model->code = generateModelCode($model, 'SIG', false);
             });
         });
     }

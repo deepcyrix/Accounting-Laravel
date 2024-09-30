@@ -25,7 +25,7 @@ class OrderComponent extends Component
         'itemArray.*.item_id' => 'required_if:list product-items,true|nullable',
         'itemArray.*.quantity' => 'required|numeric|min:1',
         'itemArray.*.unit_cost' => 'required|numeric|min:0',
-        'itemArray.*.unit_cost_display' => 'required|numeric|min:0',
+        'itemArray.*.unit_cost_display' => 'required|min:0',
     ];
 
     public function mount($orderId = null)
@@ -128,7 +128,7 @@ class OrderComponent extends Component
             'description' => $product->description,
             'quantity' => $product->duration,
             'unit_cost' => $product->amount,
-            'unit_cost_display' => $product->amount,
+            'unit_cost_display' => number_format($product->amount, 2, '.', ','),
             'subtotal' => $product->duration * $product->amount,
             'breakdowns' => $product->breakdowns->count() > 0 ?
                 $product->breakdowns->map(function ($breakdown) {
