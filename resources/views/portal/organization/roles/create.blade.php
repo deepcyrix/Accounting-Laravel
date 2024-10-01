@@ -44,19 +44,23 @@
                       <li class="list-group-item">
                         <div class="checkbox">
                           <input type="checkbox" id="module" class="form-check-input module-chk">
-                          <a data-bs-toggle="collapse" href=".verbs{{ kebize($module) }}">
-                            <label>{{ kebabToWords($module) }}</label>
+                          <a data-bs-toggle="collapse" href=".verbs{{ kebize($module->name) }}">
+                            <label>{{ kebabToWords($module->name) }}</label>
                           </a>
                         </div>
+                        @php
+                          $safePermissions = getSafePermissions($module);
+                          $permissionChunks = array_chunk($safePermissions, 3);
+                        @endphp
                         @foreach($permissionChunks as $chunk)
                         <div class="row">
                           @foreach($chunk as $permission)
                           <div class="col-md-4">
-                            <ul class="list-group-flush collapse verbs{{ kebize($module) }}">
+                            <ul class="list-group-flush collapse verbs{{ kebize($module->name) }}">
                               <li class="list-group-item">
                                 <div class="checkbox">
-                                  <input type="checkbox" id="{{ $module . '.' .$permission }}" name="permissions[]" value="{{ $permission . ' ' . kebize($module) }}" class="form-check-input">
-                                  <label for="{{ $module . '.' .$permission }}">{{ $permission }}</label>
+                                  <input type="checkbox" id="{{ $module->name . '.' .$permission }}" name="permissions[]" value="{{ $permission . ' ' . kebize($module->name) }}" class="form-check-input">
+                                  <label for="{{ $module->name . '.' .$permission }}">{{ $permission }}</label>
                                 </div>
                               </li>
                             </ul>
@@ -74,19 +78,23 @@
                       <li class="list-group-item">
                         <div class="checkbox">
                           <input type="checkbox" id="module" class="form-check-input module-chk">
-                          <a data-bs-toggle="collapse" href=".verbs{{ kebize($module) }}">
-                            <label>{{ kebabToWords($module) }}</label>
+                          <a data-bs-toggle="collapse" href=".verbs{{ kebize($module->name) }}">
+                            <label>{{ kebabToWords($module->name) }}</label>
                           </a>
                         </div>
+                        @php
+                          $safePermissions = getSafePermissions($module);
+                          $permissionChunks = array_chunk($safePermissions, 3);
+                        @endphp
                         @foreach($permissionChunks as $chunk)
                         <div class="row">
                           @foreach($chunk as $permission)
                           <div class="col-md-4">
-                            <ul class="list-group-flush collapse verbs{{ kebize($module) }}">
+                            <ul class="list-group-flush collapse verbs{{ kebize($module->name) }}">
                               <li class="list-group-item">
                                 <div class="checkbox">
-                                  <input type="checkbox" id="{{ $module . '.' .$permission }}" name="permissions[]" value="{{ $permission . ' ' . kebize($module) }}" class="form-check-input">
-                                  <label for="{{ $module . '.' .$permission }}">{{ $permission }}</label>
+                                  <input type="checkbox" id="{{ $module->name . '.' .$permission }}" name="permissions[]" value="{{ $permission . ' ' . kebize($module->name) }}" class="form-check-input">
+                                  <label for="{{ $module->name . '.' .$permission }}">{{ $permission }}</label>
                                 </div>
                               </li>
                             </ul>

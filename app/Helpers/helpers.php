@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Module;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
@@ -256,45 +257,59 @@ function moduleCategory($module)
 
 /**
  * @param  string  $str
- * @return array
+ * @return object
  */
 function getDocModules()
 {
-    $modules = [
-        'acknowledgment-receipts',
-        'sales-orders',
-        'job-orders',
-        'sales-invoices',
-        'service-invoices',
-        'progress-billing-invoices',
-        'other-inflows',
-        'payment-requests',
-        'budget-allocations',
-        'cash-advances',
-        'project-cash-advances',
-        'cash-vouchers',
-        'check-vouchers',
-        'petty-cash-vouchers',
-        'telex-vouchers',
-        'customers',
-        'vendors',
-        'service-items',
-        'product-items',
-        'projects',
-        'approvers',
-        'vouchers',
-    ];
+    // $modules = Module::pluck('name')->toArray();
+    $modules = collect(Module::with('verbs')->get())
+        ->filter(function ($value) {
+            return in_array($value['name'], [
+                'Acknowledgment Receipt',
+                'Sales Order',
+                'Job Order',
+                'Sales Invoice',
+                'Service Invoice',
+                'Progress Billing Invoice',
+                'Other Inflow',
+                'Payment Request',
+                'Budget Allocation',
+                'Cash Advance',
+                'Project Cash Advance',
+                'Cash Voucher',
+                'Check Voucher',
+                'Petty Cash Voucher',
+                'Telex Voucher',
+                'Customer',
+                'Vendor',
+                'Service Item',
+                'Product Item',
+                'Project',
+                'Approver',
+                'Voucher',
+                'Role',
+            ]);
+        });
 
     return $modules;
 }
 
-function getSafePermissions()
+function getSafePermissions($module)
 {
-    return [
-        'list', 'view', 'create', 'update',
-        'delete', 'import', 'export',
-        'print',
-    ];
+    $verbs = collect($module->verbs->pluck('name')->toArray())
+        ->filter(function($value)use($module){
+            return in_array($value, [
+                'list', 
+                'view', 
+                'create', 
+                'update',
+                'delete', 
+                'import', 
+                'export',
+                'print'
+            ]);
+        })->toArray();
+    return $verbs;
 }
 
 /**
