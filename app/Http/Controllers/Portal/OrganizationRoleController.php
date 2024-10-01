@@ -53,14 +53,14 @@ class OrganizationRoleController extends Controller
         $this->authorize('view', $organization);
 
         $modules = getDocModules();
-        $safePermissions = getSafePermissions();
+        // $safePermissions = getSafePermissions();
 
-        $firstHalfModules = array_slice($modules, 0, floor(count($modules) / 2));
-        $secondHalfModules = array_slice($modules, floor(count($modules) / 2));
-        $permissionChunks = array_chunk($safePermissions, 3);
+        // $firstHalfModules = array_slice($modules, 0, floor(count($modules) / 2));
+        $firstHalfModules = $modules->take($modules->count()/2);
+        $secondHalfModules = $modules->skip($modules->count()/2);
 
         return view('portal.organization.roles.create',
-            compact('firstHalfModules', 'secondHalfModules', 'safePermissions', 'permissionChunks'));
+            compact('firstHalfModules', 'secondHalfModules'));
     }
 
     public function store(OrganizationRoleRequest $request)
@@ -94,11 +94,10 @@ class OrganizationRoleController extends Controller
         ];
 
         $modules = getDocModules();
-        $safePermissions = getSafePermissions();
+        // $safePermissions = getSafePermissions();
 
-        $firstHalfModules = array_slice($modules, 0, floor(count($modules) / 2));
-        $secondHalfModules = array_slice($modules, floor(count($modules) / 2));
-        $permissionChunks = array_chunk($safePermissions, 3);
+        $firstHalfModules = $modules->take($modules->count()/2);
+        $secondHalfModules = $modules->skip($modules->count()/2);
 
         $rolePermissions = DB::table('role_has_permissions')
             ->where('role_has_permissions.role_id', $role->id)
@@ -106,7 +105,7 @@ class OrganizationRoleController extends Controller
             ->all();
 
         return view('portal.organization.roles.edit',
-            compact('role', 'breadcrumbs', 'firstHalfModules', 'secondHalfModules', 'safePermissions', 'rolePermissions', 'permissionChunks'));
+            compact('role', 'breadcrumbs', 'firstHalfModules', 'secondHalfModules', 'rolePermissions'));
     }
 
     public function update(OrganizationRoleRequest $request, $id)
