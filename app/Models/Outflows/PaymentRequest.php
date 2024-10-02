@@ -132,7 +132,8 @@ class PaymentRequest extends Model
             $this->checkVouchers->isNotEmpty() && $this->checkVouchers->every(fn($checkVoucher) => $checkVoucher->status == 'approved') ||
             $this->pettyCashVouchers->isNotEmpty() && $this->pettyCashVouchers->every(fn($pettyCashVoucher) => $pettyCashVoucher->status == 'approved') ||
             $this->telexVouchers->isNotEmpty() && $this->telexVouchers->every(fn($telexVoucher) => $telexVoucher->status === 'approved') ||
-            $this->disbursementVoucher?->status === 'approved' ||
+            $this->disbursementVouchers->isNotEmpty() && $this->disbursementVouchers->every(fn($disbursementVoucher) => $disbursementVoucher->status === 'approved') ||
+            // $this->disbursementVouchers->status === 'approved' ||
             $this->hasWtFile();
     }
 
@@ -256,9 +257,9 @@ class PaymentRequest extends Model
         return $this->belongsToMany(PettyCashVoucher::class)->withPivot('amount');
     }
 
-    public function disbursementVoucher()
+    public function disbursementVouchers()
     {
-        return $this->hasOne(Voucher::class);
+        return $this->belongsToMany(Voucher::class)->withPivot('amount');
     }
 
     public function telexVouchers()
@@ -293,7 +294,7 @@ class PaymentRequest extends Model
             'cashVouchers',
             'pettyCashVouchers',
             'telexVouchers',
-            'disbursementVoucher'
+            'disbursementVouchers'
             // Add other child models here
         ];
 

@@ -601,9 +601,10 @@
                       @include('_partials.displays.span-x', ['log' => 'Bank/Wire Transfer file not found'])
                     @endif
                     @break --}}
-                    @if($pr->disbursementVoucher)
+                    @if(!empty($pr->disbursementVouchers->count()))
                       @include('_partials.displays.span-check', ['log' => 'Related Voucher exists'])
-                      @if($pr->disbursementVoucher->status != 'approved')
+                      {{-- Check if every related voucher has a status of 'closed' --}}
+                      @if($pr->disbursementVouchers->contains(fn($disbursementVoucher) => $disbursementVoucher->status != 'approved'))
                         @include('_partials.displays.span-x', ['log' => 'Related Voucher is not closed'])
                       @else
                         @include('_partials.displays.span-check', ['log' => 'Related Voucher is closed'])
@@ -762,12 +763,19 @@
               @include('_partials.forms.approve-entry', ['url' => route('portal.payment-requests.close', $cipher)])
             @endif
             @break --}}
-            @if($pr->disbursementVoucher)
+            @if(!empty($pr->disbursementVouchers->count()))
               @include('_particles.related-voucher', [
                 'entity' => 'Disbursement Voucher',
-                'url' => route('portal.vouchers.show', encrypt($pr->disbursementVoucher?->code)),
-                'voucher' => $pr->disbursementVoucher
+                // 'url' => route('portal.vouchers.show', encrypt($pr->disbursementVoucher?->code)),
+                'vouchers' => $pr->disbursementVouchers
               ])
+              @if ($pr->disbursementVouchers->sum('pivot.amount') !== floatval($pr->total_amt))
+                @include('_partials.forms.voucher-create', [
+                  'entity' => 'Disbursement Voucher',
+                  'url' => route('portal.vouchers.create'),
+                  'cipher' => $cipher
+                ])
+              @endif
             @else
               @if($currentStatus->name == 'Approved')
                 @include('_partials.forms.voucher-create', [
