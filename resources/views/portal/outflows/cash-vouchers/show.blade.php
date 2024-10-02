@@ -163,7 +163,8 @@
           ])
         @endif
 
-        @if($voucher->payment_request_id)
+        {{-- @if($voucher->payment_request_id) --}}
+        @if (!empty($voucher->paymentRequests()))
           @if($voucher->paymentRequest?->type == 'ca')
             @include('_particles.related-ca', [
               'side' => 'portal',
@@ -177,10 +178,9 @@
               'pca' => $voucher->paymentRequest?->projectCashAdvance
             ])
           @endif
-
           @include('_particles.related-prf', [
             'side' => 'portal',
-            'pr' => $voucher->paymentRequest
+            'prs' => $voucher->paymentRequests
           ])
         @else
           @if($voucher->status == 'uploaded' || $voucher->status == 'approved')
@@ -192,7 +192,7 @@
           @endif
         @endif
 
-        @if($voucher->status == 'uploaded' && $voucher->paymentRequest)
+        @if($voucher->status == 'uploaded' && $voucher->paymentRequests)
             @include('_partials.forms.approve-entry', [
               'url' => route('portal.cash-vouchers.close', $cipher)
             ])

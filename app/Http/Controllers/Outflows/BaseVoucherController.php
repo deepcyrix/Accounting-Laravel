@@ -161,14 +161,14 @@ class BaseVoucherController extends Controller
     {
         session()->forget('voucherType');
         session(['voucherType' => $this->kbModulePlural]);
-        $request->validate((new $this->moduleRequestClass())->rules(), (new $this->moduleRequestClass())->messages());
+        $request->validate((new $this->moduleRequestClass())->rules($request), (new $this->moduleRequestClass())->messages());
         $this->authorize('create', $this->moduleClass);
         DB::beginTransaction();
         try {
             $organization = $this->getOrganization();
             $voucher = new $this->moduleClass();
 
-            $voucher->payment_request_id = $request->prid ?? null;
+            // $voucher->payment_request_id = $request->prid ?? null;
 
             $voucher->organization_id = $organization->id;
             $voucher->creator_id = auser()->id;
@@ -220,6 +220,10 @@ class BaseVoucherController extends Controller
             $voucher->status = $request->status;
             $voucher->save();
             createSignatories($voucher, $request);
+
+            if ($request->prid) {
+                $voucher->paymentRequests()->attach($request->prid, ['amount' => $voucher->total_amt]);
+            }
 
             $voucherField = $this->getVoucherField();
             $count = count($request->cv_item_group);

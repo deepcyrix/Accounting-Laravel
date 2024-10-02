@@ -1,0 +1,63 @@
+<?php
+
+namespace App\Rules;
+
+use App\Models\Outflows\PaymentRequest;
+use Illuminate\Contracts\Validation\Rule;
+use Illuminate\Http\Request;
+
+class TotalAmountExceedsBalance implements Rule
+{
+    protected $request;
+    protected $balance;
+
+    /**
+     * Create a new rule instance.
+     *
+     * @param  mixed  $prid
+     */
+    public function __construct(Request $request)
+    {
+        $this->request = $request; // Store the entire request
+    }
+
+    /**
+     * Determine if the validation rule passes.
+     *
+     * @param  string  $attribute
+     * @param  mixed  $value
+     * @return bool
+     */
+    public function passes($attribute, $value)
+    {
+        $prid = $this->request->input('prid');
+        if ($prid) {
+            $pr = PaymentRequest::with([
+                'cashVouchers', 'checkVoucher', 'pettyCashVoucher', 'telexVoucher', 'disbursementVoucher'
+            ])->find($prid);
+
+            if ($pr) {
+                $this->balance = $pr->total_amt;
+
+                if ($pr->relatedVoucher() !== null) {
+                    $this->balance -= $pr->relatedVoucher()?->sum('pivot.amount');
+                }
+
+                return $value <= $this->balance;
+            }
+        }
+
+        // If there is no payment request, no validation error
+        return true;
+    }
+
+    /**
+     * Get the validation error message.
+     *
+     * @return string
+     */
+    public function message()
+    {
+        return "Voucher's total amount exceeds the requested amount.";
+    }
+}

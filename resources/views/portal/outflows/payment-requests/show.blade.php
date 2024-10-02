@@ -543,9 +543,10 @@
               <label class="form-label">For PRF Closing Requirements</label>
                 @switch($pr->mop)
                   @case('cav')
-                    @if($pr->cashVoucher)
+                    @if(!empty($pr->cashVouchers->count()))
                       @include('_partials.displays.span-check', ['log' => 'Related Cash Voucher exists'])
-                      @if($pr->cashVoucher?->status != 'uploaded')
+                      {{-- Check if every related cash voucher has a status of 'closed' --}}
+                      @if($pr->cashVouchers->every(fn($cashVoucher) => $cashVoucher->status == 'approved'))
                         @include('_partials.displays.span-check', ['log' => 'Related Cash Voucher is closed'])
                       @else
                         @include('_partials.displays.span-x', ['log' => 'Related Cash Voucher is not closed'])
@@ -609,8 +610,8 @@
                     @endif
                     @break
                 @endswitch
-                @if ($pr->relatedVoucher() !== null)
-                  @if ($pr->relatedVoucher()->total_amt != $pr->total_amt)
+                @if (!empty($pr->relatedVoucher()->count()))
+                  @if ($pr->relatedVoucher()->sum('pivot.amount') != $pr->total_amt)
                     <span class="text-warning">
                       <i class="ti ti-alert-triangle me-1"></i>
                       Variance on the Total Amount Requested and the Voucher's Total Amount
@@ -622,12 +623,12 @@
         @endif
 
         @if($currentStatus->name == 'Approved' && $pr->hasApprovedVoucherFile())
-          @if ($pr->relatedVoucher() !== null)
-            @if ($pr->relatedVoucher()->total_amt === $pr->total_amt)
+          @if (!empty($pr->relatedVoucher()->count()))
+            {{-- @if ($pr->relatedVoucher()->total_amt === $pr->total_amt) --}}
               @include('_partials.forms.approve-entry', [
                 'url' => route('portal.payment-requests.close', $cipher)
               ])
-            @endif
+            {{-- @endif --}}
           @endif
         @endif
         @if($pr->type == 'ca')
@@ -659,12 +660,19 @@
         @endif
         @switch($pr->mop)
           @case('cav')
-            @if($pr->cashVoucher)
+            @if(!empty($pr->cashVouchers->count()))
               @include('_particles.related-voucher', [
                 'entity' => 'Cash Voucher',
-                'url' => route('portal.cash-vouchers.show', encrypt($pr->cashVoucher->code)),
-                'voucher' => $pr->cashVoucher
+                // 'url' => route('portal.cash-vouchers.show', encrypt($pr->cashVoucher->code)),
+                'vouchers' => $pr->cashVouchers
               ])
+              @if ($pr->cashVouchers->sum('pivot.amount') !== floatval($pr->total_amt))
+                @include('_partials.forms.voucher-create', [
+                  'entity' => 'Cash Voucher',
+                  'url' => route('portal.cash-vouchers.create'),
+                  'cipher' => $cipher
+                ])
+              @endif
             @else
               @if($currentStatus->name == 'Approved')
                 @include('_partials.forms.voucher-create', [

@@ -344,7 +344,7 @@
         @if($advanceEntry->payment_request_id)
           @include('_particles.related-prf', [
             'side' => 'portal',
-            'pr' => $advanceEntry->paymentRequest
+            'prs' => collect([$advanceEntry->paymentRequest])
           ])
         @else
           @if($advanceEntry->status == 'uploaded')
