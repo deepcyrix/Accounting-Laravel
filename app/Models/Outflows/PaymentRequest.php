@@ -130,7 +130,7 @@ class PaymentRequest extends Model
             $this->cashVouchers->isNotEmpty() && $this->cashVouchers->every(fn($cashVoucher) => $cashVoucher->status == 'approved') ||
             // $this->cashVoucher?->status === 'approved' ||
             $this->checkVouchers->isNotEmpty() && $this->checkVouchers->every(fn($checkVoucher) => $checkVoucher->status == 'approved') ||
-            $this->pettyCashVoucher?->status === 'approved' ||
+            $this->pettyCashVouchers->isNotEmpty() && $this->pettyCashVouchers->every(fn($pettyCashVoucher) => $pettyCashVoucher->status == 'approved') ||
             $this->telexVoucher?->status === 'approved' ||
             $this->disbursementVoucher?->status === 'approved' ||
             $this->hasWtFile();
@@ -251,9 +251,9 @@ class PaymentRequest extends Model
         return $this->belongsToMany(CheckVoucher::class)->withPivot('amount');
     }
 
-    public function pettyCashVoucher()
+    public function pettyCashVouchers()
     {
-        return $this->hasOne(PettyCashVoucher::class);
+        return $this->belongsToMany(PettyCashVoucher::class)->withPivot('amount');
     }
 
     public function disbursementVoucher()
@@ -291,14 +291,14 @@ class PaymentRequest extends Model
         $relationships = [
             'checkVouchers',
             'cashVouchers',
-            'pettyCashVoucher',
+            'pettyCashVouchers',
             'telexVoucher',
             'disbursementVoucher'
             // Add other child models here
         ];
 
         foreach ($relationships as $relationship) {
-            if ($this->relationLoaded($relationship) && $this->$relationship) {
+            if ($this->relationLoaded($relationship) && $this->$relationship && $this->$relationship->isNotEmpty()) {
                 return $this->$relationship;
             }
         }

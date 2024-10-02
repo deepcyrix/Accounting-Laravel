@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Vouchers;
 
 use App\Models\DisbursementSetting;
+use App\Rules\TotalAmountExceedsBalance;
 use Illuminate\Foundation\Http\FormRequest;
 
 class PettyCashVoucherStoreRequest extends FormRequest
@@ -22,7 +23,7 @@ class PettyCashVoucherStoreRequest extends FormRequest
      *
      * @return array<string, mixed>
      */
-    public function rules()
+    public function rules($request)
     {
         $voucherType = session('voucherType');
         $maxAmounts = [
@@ -45,7 +46,12 @@ class PettyCashVoucherStoreRequest extends FormRequest
             'vendor_id' => 'required|exists:vendors,id',
             // 'payor' => 'required|max:255|string',
             'status' => 'required|in:draft,submitted,reviewed,approved',
-            'total_amt' => 'required|regex:/^\d+(\.\d{1,2})?$/|lte:' . $maxDisbursementAmt,
+            'total_amt' => [
+                'required',
+                'regex:/^\d+(\.\d{1,2})?$/',
+                'lte:' . $maxDisbursementAmt,
+                new TotalAmountExceedsBalance($request) // Custom rule added here
+            ],
             'cv_item_group' => 'required|array|min:1',
             'cv_item_group.*.particular_item' => 'required|string',
             'cv_item_group.*.particular_amt' => 'required|regex:/^\d+(\.\d{1,2})?$/|max:999999999999999.99',

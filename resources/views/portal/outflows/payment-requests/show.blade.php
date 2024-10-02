@@ -559,7 +559,7 @@
                     @if(!empty($pr->checkVouchers->count()))
                       @include('_partials.displays.span-check', ['log' => 'Related Check Voucher exists'])
                       {{-- Check if every related cash voucher has a status of 'closed' --}}
-                      @if($pr->cashVouchers->every(fn($cashVoucher) => $cashVoucher->status == 'approved'))
+                      @if($pr->checkVouchers->every(fn($checkVoucher) => $checkVoucher->status != 'approved'))
                         @include('_partials.displays.span-x', ['log' => 'Related Check Voucher is not closed'])
                       @else
                         @include('_partials.displays.span-check', ['log' => 'Related Check Voucher is closed'])
@@ -569,9 +569,10 @@
                     @endif
                     @break
                   @case('pcv')
-                    @if($pr->pettyCashVoucher)
+                    @if(!empty($pr->pettyCashVouchers->count()))
                       @include('_partials.displays.span-check', ['log' => 'Related Petty Cash Voucher exists'])
-                      @if($pr->pettyCashVoucher?->status != 'approved')
+                      {{-- Check if every related cash voucher has a status of 'closed' --}}
+                      @if($pr->pettyCashVouchers->contains(fn($pettyCashVoucher) => $pettyCashVoucher->status != 'approved'))
                         @include('_partials.displays.span-x', ['log' => 'Related Petty Cash Voucher is not closed'])
                       @else
                         @include('_partials.displays.span-check', ['log' => 'Related Petty Cash Voucher is closed'])
@@ -622,12 +623,8 @@
             </div>
           </div>
         @endif
-
         @if($currentStatus->name == 'Approved' && $pr->hasApprovedVoucherFile())
-          @php
-            dump($pr->hasApprovedVoucherFile());
-          @endphp
-          @if (!empty($pr->relatedVoucher()->count()))
+          @if (!empty($pr->relatedVoucher()))
             {{-- @if ($pr->relatedVoucher()->total_amt === $pr->total_amt) --}}
               @include('_partials.forms.approve-entry', [
                 'url' => route('portal.payment-requests.close', $cipher)
@@ -712,12 +709,19 @@
             @endif
             @break
           @case('pcv')
-            @if($pr->pettyCashVoucher)
+            @if(!empty($pr->pettyCashVouchers->count()))
               @include('_particles.related-voucher', [
                 'entity' => 'Petty Cash Voucher',
-                'url' => route('portal.petty-cash-vouchers.show', encrypt($pr->pettyCashVoucher?->code)),
-                'voucher' => $pr->pettyCashVoucher
+                // 'url' => route('portal.petty-cash-vouchers.show', encrypt($pr->pettyCashVoucher?->code)),
+                'vouchers' => $pr->pettyCashVouchers
               ])
+              @if ($pr->pettyCashVouchers->sum('pivot.amount') !== floatval($pr->total_amt))
+                @include('_partials.forms.voucher-create', [
+                  'entity' => 'Petty Cash Voucher',
+                  'url' => route('portal.petty-cash-vouchers.create'),
+                  'cipher' => $cipher
+                ])
+              @endif
             @else
               @if($currentStatus->name == 'Approved')
                 @include('_partials.forms.voucher-create', [

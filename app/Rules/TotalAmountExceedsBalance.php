@@ -14,7 +14,7 @@ class TotalAmountExceedsBalance implements Rule
     /**
      * Create a new rule instance.
      *
-     * @param  mixed  $prid
+     * @param  mixed  $request
      */
     public function __construct(Request $request)
     {
@@ -33,7 +33,7 @@ class TotalAmountExceedsBalance implements Rule
         $prid = $this->request->input('prid');
         if ($prid) {
             $pr = PaymentRequest::with([
-                'cashVouchers', 'checkVouchers', 'pettyCashVoucher', 'telexVoucher', 'disbursementVoucher'
+                'cashVouchers', 'checkVouchers', 'pettyCashVouchers', 'telexVoucher', 'disbursementVoucher'
             ])->find($prid);
 
             if ($pr) {

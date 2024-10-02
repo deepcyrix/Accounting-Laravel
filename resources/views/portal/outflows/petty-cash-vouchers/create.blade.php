@@ -201,7 +201,7 @@
         @if($pr)
           @include('_particles.related-prf', [
             'side' => 'portal',
-            'pr' => $pr
+            'prs' => collect([$pr])
           ])
         @endif
         @include('_partials.form-group-buttons', [
@@ -375,6 +375,7 @@
             </button>
           </td>
         </tr>`;
+        $('#data-items').append(fields);
       });
 
       $('.particular_amt').trigger('change');
