@@ -556,9 +556,10 @@
                     @endif
                     @break
                   @case('chv')
-                    @if($pr->checkVoucher)
+                    @if(!empty($pr->checkVouchers->count()))
                       @include('_partials.displays.span-check', ['log' => 'Related Check Voucher exists'])
-                      @if($pr->checkVoucher->status != 'approved')
+                      {{-- Check if every related cash voucher has a status of 'closed' --}}
+                      @if($pr->cashVouchers->every(fn($cashVoucher) => $cashVoucher->status == 'approved'))
                         @include('_partials.displays.span-x', ['log' => 'Related Check Voucher is not closed'])
                       @else
                         @include('_partials.displays.span-check', ['log' => 'Related Check Voucher is closed'])
@@ -623,6 +624,9 @@
         @endif
 
         @if($currentStatus->name == 'Approved' && $pr->hasApprovedVoucherFile())
+          @php
+            dump($pr->hasApprovedVoucherFile());
+          @endphp
           @if (!empty($pr->relatedVoucher()->count()))
             {{-- @if ($pr->relatedVoucher()->total_amt === $pr->total_amt) --}}
               @include('_partials.forms.approve-entry', [
@@ -684,12 +688,19 @@
             @endif
             @break
           @case('chv')
-            @if($pr->checkVoucher)
+            @if(!empty($pr->checkVouchers->count()))
               @include('_particles.related-voucher', [
                 'entity' => 'Check Voucher',
-                'url' => route('portal.check-vouchers.show', encrypt($pr->checkVoucher->code)),
-                'voucher' => $pr->checkVoucher
+                // 'url' => route('portal.check-vouchers.show', encrypt($pr->checkVoucher->code)),
+                'vouchers' => $pr->checkVouchers
               ])
+              @if ($pr->checkVouchers->sum('pivot.amount') !== floatval($pr->total_amt))
+                @include('_partials.forms.voucher-create', [
+                  'entity' => 'Check Voucher',
+                  'url' => route('portal.check-vouchers.create'),
+                  'cipher' => $cipher
+                ])
+              @endif
             @else
               @if($currentStatus->name == 'Approved')
                 @include('_partials.forms.voucher-create', [

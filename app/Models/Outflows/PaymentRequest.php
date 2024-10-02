@@ -127,9 +127,9 @@ class PaymentRequest extends Model
     public function hasApprovedVoucherFile()
     {
         return
-            $this->cashVouchers->every(fn($cashVoucher) => $cashVoucher->status == 'approved') ||
+            $this->cashVouchers->isNotEmpty() && $this->cashVouchers->every(fn($cashVoucher) => $cashVoucher->status == 'approved') ||
             // $this->cashVoucher?->status === 'approved' ||
-            $this->checkVoucher?->status === 'approved' ||
+            $this->checkVouchers->isNotEmpty() && $this->checkVouchers->every(fn($checkVoucher) => $checkVoucher->status == 'approved') ||
             $this->pettyCashVoucher?->status === 'approved' ||
             $this->telexVoucher?->status === 'approved' ||
             $this->disbursementVoucher?->status === 'approved' ||
@@ -246,9 +246,9 @@ class PaymentRequest extends Model
         return $this->belongsToMany(CashVoucher::class)->withPivot('amount');
     }
 
-    public function checkVoucher()
+    public function checkVouchers()
     {
-        return $this->hasOne(CheckVoucher::class);
+        return $this->belongsToMany(CheckVoucher::class)->withPivot('amount');
     }
 
     public function pettyCashVoucher()
@@ -289,7 +289,7 @@ class PaymentRequest extends Model
     public function relatedVoucher()
     {
         $relationships = [
-            'checkVoucher',
+            'checkVouchers',
             'cashVouchers',
             'pettyCashVoucher',
             'telexVoucher',

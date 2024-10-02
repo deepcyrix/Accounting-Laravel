@@ -33,7 +33,7 @@ class TotalAmountExceedsBalance implements Rule
         $prid = $this->request->input('prid');
         if ($prid) {
             $pr = PaymentRequest::with([
-                'cashVouchers', 'checkVoucher', 'pettyCashVoucher', 'telexVoucher', 'disbursementVoucher'
+                'cashVouchers', 'checkVouchers', 'pettyCashVoucher', 'telexVoucher', 'disbursementVoucher'
             ])->find($prid);
 
             if ($pr) {

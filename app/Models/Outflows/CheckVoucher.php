@@ -163,9 +163,9 @@ class CheckVoucher extends Model
         return $this->morphMany(Signatory::class, 'signatoryable');
     }
 
-    public function paymentRequest()
+    public function paymentRequests()
     {
-        return $this->belongsTo(PaymentRequest::class);
+        return $this->belongsToMany(PaymentRequest::class)->withPivot('amount');
     }
 
     public function payee()

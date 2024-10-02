@@ -249,7 +249,6 @@
     var repeater = $(".cvitem-repeater");
 
     repeater.on("change", ".particular_amt", function () {
-        console.log('trigger');
         var total = 0;
         var formatter = new Intl.NumberFormat('en-US', {
             style: 'currency',
