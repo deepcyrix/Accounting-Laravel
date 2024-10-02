@@ -131,7 +131,7 @@ class PaymentRequest extends Model
             // $this->cashVoucher?->status === 'approved' ||
             $this->checkVouchers->isNotEmpty() && $this->checkVouchers->every(fn($checkVoucher) => $checkVoucher->status == 'approved') ||
             $this->pettyCashVouchers->isNotEmpty() && $this->pettyCashVouchers->every(fn($pettyCashVoucher) => $pettyCashVoucher->status == 'approved') ||
-            $this->telexVoucher?->status === 'approved' ||
+            $this->telexVouchers->isNotEmpty() && $this->telexVouchers->every(fn($telexVoucher) => $telexVoucher->status === 'approved') ||
             $this->disbursementVoucher?->status === 'approved' ||
             $this->hasWtFile();
     }
@@ -261,9 +261,9 @@ class PaymentRequest extends Model
         return $this->hasOne(Voucher::class);
     }
 
-    public function telexVoucher()
+    public function telexVouchers()
     {
-        return $this->hasOne(TelexVoucher::class);
+        return $this->belongsToMany(TelexVoucher::class)->withPivot('amount');
     }
 
     public function project()
@@ -292,7 +292,7 @@ class PaymentRequest extends Model
             'checkVouchers',
             'cashVouchers',
             'pettyCashVouchers',
-            'telexVoucher',
+            'telexVouchers',
             'disbursementVoucher'
             // Add other child models here
         ];
@@ -303,7 +303,7 @@ class PaymentRequest extends Model
             }
         }
 
-        return null;
+        return collect([]);
     }
 
     public static function boot()

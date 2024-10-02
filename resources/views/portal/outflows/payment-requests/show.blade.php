@@ -582,9 +582,10 @@
                     @endif
                     @break
                   @case('txv')
-                    @if($pr->telexVoucher)
+                    @if(!empty($pr->telexVouchers->count()))
                       @include('_partials.displays.span-check', ['log' => 'Related Telex Voucher exists'])
-                      @if($pr->telexVoucher->status != 'approved')
+                      {{-- Check if every related cash voucher has a status of 'closed' --}}
+                      @if($pr->telexVouchers->contains(fn($telexVoucher) => $telexVoucher->status != 'approved'))
                         @include('_partials.displays.span-x', ['log' => 'Related Telex Voucher is not closed'])
                       @else
                         @include('_partials.displays.span-check', ['log' => 'Related TelexVoucher is closed'])
@@ -733,12 +734,19 @@
             @endif
             @break
           @case('txv')
-            @if($pr->telexVoucher)
+            @if(!empty($pr->telexVouchers->count()))
               @include('_particles.related-voucher', [
                 'entity' => 'Telex Voucher',
-                'url' => route('portal.telex-vouchers.show', encrypt($pr->telexVoucher?->code)),
-                'voucher' => $pr->telexVoucher
+                // 'url' => route('portal.telex-vouchers.show', encrypt($pr->telexVoucher?->code)),
+                'vouchers' => $pr->telexVouchers
               ])
+              @if ($pr->telexVouchers->sum('pivot.amount') !== floatval($pr->total_amt))
+                @include('_partials.forms.voucher-create', [
+                  'entity' => 'Telex Voucher',
+                  'url' => route('portal.telex-vouchers.create'),
+                  'cipher' => $cipher
+                ])
+              @endif
             @else
               @if($currentStatus->name == 'Approved')
                 @include('_partials.forms.voucher-create', [
