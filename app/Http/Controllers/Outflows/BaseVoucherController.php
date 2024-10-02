@@ -362,7 +362,7 @@ class BaseVoucherController extends Controller
     {
         session()->forget('voucherType');
         session(['voucherType' => $this->kbModulePlural]);
-        $request->validate((new $this->moduleRequestClass())->rules(), (new $this->moduleRequestClass())->messages());
+        $request->validate((new $this->moduleRequestClass())->rules($request), (new $this->moduleRequestClass())->messages());
         DB::beginTransaction();
         try {
             $organization = $this->getOrganization();

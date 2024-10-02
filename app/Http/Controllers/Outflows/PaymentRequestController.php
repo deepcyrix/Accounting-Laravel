@@ -960,9 +960,16 @@ class PaymentRequestController extends Controller
         $verb = 'closed';
         $pr = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
         if ($pr) {
+            $remarks = null;
+            if ($pr->relatedVoucher()->sum('pivot.amount') !== $pr->total_amt){
+                $remarks = "Closed Variance";
+            }
             $status = new StatusFlag([
                 'name' => ucfirst($verb),
+                'remarks' => $remarks
             ]);
+            $pr->review_notes = $remarks;
+            $pr->save();
             $pr->statusFlags()->save($status);
             tracelog($pr, $verb);
             Notification::send($pr->creator, new StatusChangedNotification($pr));
