@@ -244,7 +244,7 @@
           ])
         @endif
 
-        @if (!empty($voucher->paymentRequests()))
+        @if ($voucher->paymentRequests->count() > 0)
           @if($voucher->paymentRequest?->type == 'ca')
             @include('_particles.related-ca', [
               'side' => 'portal',
@@ -264,15 +264,17 @@
           ])
         @else
           @if($voucher->status == 'uploaded' || $voucher->status == 'approved')
-            @include('_partials.forms.prf-create', [
+            @include('_partials.forms.prf-attach', [
               'side' => 'portal',
               'entry' => $voucher,
-              'model_type' => encrypt("PettyCashVoucher")
+              'mop' => 'Petty Cash Voucher',
+              'model_type' => encrypt("PettyCashVoucher"),
+              'paymentRequests' => $paymentRequests,
             ])
           @endif
         @endif
 
-        @if($voucher->status == 'uploaded' && $voucher->paymentRequests)
+        @if($voucher->status == 'uploaded' && $voucher->paymentRequests->count() > 0)
             @include('_partials.forms.approve-entry', ['url' => route('portal.petty-cash-vouchers.close', $cipher)])
         @endif
 

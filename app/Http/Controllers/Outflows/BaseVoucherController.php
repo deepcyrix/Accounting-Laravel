@@ -15,6 +15,7 @@ use App\Models\Outflows\PaymentRequest;
 use App\Models\User;
 use App\Models\Vendor;
 use App\Notifications\StatusChangedNotification;
+use App\Rules\DecryptAndCheckIfExists;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
@@ -35,6 +36,8 @@ class BaseVoucherController extends Controller
 
     protected $ucModuleSingle;
 
+    protected $mop; // Mode Of Payment
+
     protected function setModuleName($kbModulePlural)
     {
         $classPrefix = 'App\Models\Outflows\\';
@@ -46,6 +49,23 @@ class BaseVoucherController extends Controller
             kebabToPascal($this->kbModulePlural).'StoreRequest';
         $this->ucModulePlural = ucwords(kebabToWords($this->kbModulePlural));
         $this->ucModuleSingle = singularize($this->ucModulePlural);
+        
+        switch ($this->ucModuleSingle) {
+            case "Check Voucher":
+                $this->mop = 'chv';
+                break;
+            case "Petty Cash Voucher":
+                $this->mop = "pcv";
+                break;
+            case "Telex Voucher":
+                $this->mop = "txv";
+                break;
+            case "Voucher":
+                $this->mop = "wt";
+                break;
+            default:
+                $this->mop = "cav";
+        }
     }
 
     private function getReturnPath($redirect, $isView = false)
@@ -521,7 +541,19 @@ class BaseVoucherController extends Controller
                 ['name' => "$this->ucModuleSingle Entry details"],
             ];
 
-            $paymentRequests = PaymentRequest::organizationWide()->get();
+            $paymentRequests = PaymentRequest::organizationWide()
+                ->where('mop', $this->mop)
+                ->whereHas('statusFlags', function ($q) {
+                    $q->whereIn('name', ['Approved'])
+                        ->where('id', function ($q) {
+                            $q->selectRaw('MAX(id)')
+                                ->from('status_flags')
+                                ->whereColumn('flaggable_id', 'payment_requests.id')
+                                ->where('status_flags.flaggable_type', 'App\Models\Outflows\PaymentRequest');
+                        });
+                })
+                ->orderBy('created_at','desc')
+                ->get();
             if ($voucher->signatories->count() > 0) {
                 $signatories = $voucher->signatories->sortBy('level');
             } else {
@@ -731,5 +763,33 @@ class BaseVoucherController extends Controller
         return redirect()
             ->route($this->getReturnPath('archives'))
             ->withSuccess('Selected entries have been restored!');
+    }
+
+    public function attachPrf(Request $request, $cipher) 
+    {
+        $request->validate([
+            'payment_request' => [
+                'required',
+                new DecryptAndCheckIfExists('payment_requests', 'code', 'Payment request not found.')
+            ]
+        ]);
+        
+        $voucher = $this->moduleClass::organizationWide()
+                ->whereCode(decrypt($cipher))
+                ->lockForUpdate()->firstOrFail();
+
+        $paymentRequest = PaymentRequest::whereCode(decrypt($request->payment_request))->firstOrFail();
+
+        $remaining_balance = $paymentRequest->total_amt - $paymentRequest->relatedVoucher()->sum('pivot.amount');
+        if ($voucher->total_amt > $remaining_balance) {
+            return redirect()
+                ->route($this->getReturnPath('show'), $cipher)
+                ->withWarning("$this->ucModuleSingle amount exceeded the Remaining amount to be vouchered.");
+        }
+        $voucher->paymentRequests()->attach($paymentRequest->id, ['amount' => $voucher->total_amt]);
+
+        return redirect()
+            ->route($this->getReturnPath('show'), $cipher)
+            ->withSuccess("$this->ucModuleSingle entry has been attached to a Payment Request.");
     }
 }
