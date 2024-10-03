@@ -160,7 +160,7 @@
 
         @if($voucher->status == 'submitted')
           @include('_partials.forms.file-upload', [
-            'url' => (! $voucher->hasFormFile()) ? route(userside(). '.check-vouchers.upload', $cipher) : null,
+            // 'url' => (! $voucher->hasFormFile()) ? route(userside(). '.check-vouchers.upload', $cipher) : null,
             'entity' => 'Check Voucher',
             'approveUrl' => route(userSide().'.check-vouchers.approve', $cipher),
           ])

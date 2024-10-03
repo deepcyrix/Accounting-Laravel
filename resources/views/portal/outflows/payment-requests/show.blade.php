@@ -815,17 +815,12 @@
 
         @if($currentStatus->name == 'For Printing')
           @include('_partials.forms.file-upload', [
-            'url' => route('portal.payment-requests.upload', $cipher),
+            // 'url' => route('portal.payment-requests.upload', $cipher),
             'entity' => 'Payment Request',
             'approveUrl' => route('portal.payment-requests.approve', $cipher),
           ])
         @endif
 
-        @if($currentStatus->name == 'Uploaded PDF')
-          @include('_partials.forms.approve-status', [
-            'url' => route('portal.payment-requests.approve', $cipher)
-          ])
-        @endif
 
         @if($currentStatus->name == 'Document Reviewed' && $pr->tax_code_id && $pr->paymentBreakdown?->ewt_status == 'pending')
           <div class="card border-0 mb-3">

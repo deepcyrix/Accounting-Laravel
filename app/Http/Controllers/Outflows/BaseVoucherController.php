@@ -573,52 +573,6 @@ class BaseVoucherController extends Controller
             ->withSuccess("$this->ucModuleSingle entry deleted!");
     }
 
-    public function upload(Request $request, $cipher)
-    {
-        $request->validate([
-            'entity_upload_file' => 'sometimes|required|file|max:5120|mimes:pdf',
-        ]);
-
-        $voucher = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
-        if ($voucher) {
-            $uuid = Str::uuid();
-            $obfusedEntryCode = obfuscate($voucher->code);
-            if (request()->hasFile('entity_upload_file')) {
-                $voucher->uploaded_date = date('Y-m-d H:i:s');
-                $cvff = $voucher->attachments()->whereType('ff')->first();
-                if ($cvff && sftpFileExists($cvff->attachment)) {
-                    deleteSftpFile($cvff->attachment);
-                }
-                $file = request()->file('entity_upload_file');
-                $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
-                $filename = obfuscate($voucher->organization->code)."/$this->kbModulePlural/$obfusedEntryCode/ff/".$basicName;
-                $path = $filename;
-                storeSftpFile($path, $file);
-
-                $media = new MediaFile([
-                    'name' => $basicName,
-                    'uuid' => $uuid,
-                    'attachment' => $path,
-                    'type' => 'ff',
-                    'creator_id' => auser()->id,
-                ]);
-                $voucher->attachments()->save($media);
-                tracelog($voucher, 'uploaded');
-            } else {
-                // If the request doesn't have a file only update the status
-                $voucher->status = 'uploaded';
-                tracelog($voucher, 'mark as approved', 1);
-            }
-            $voucher->save();
-
-            Notification::send($voucher->creator, new StatusChangedNotification($voucher));
-        }
-
-        return redirect()
-            ->route($this->getReturnPath('show'), $cipher)
-            ->withSuccess("$this->ucModuleSingle form file has been uploaded.");
-    }
-
     public function approve($cipher)
     {
         $verb = 'approved';

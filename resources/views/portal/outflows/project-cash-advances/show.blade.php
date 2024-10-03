@@ -362,7 +362,7 @@
 
             @if($advanceEntry->status == 'submitted')
               @include('_partials.forms.file-upload', [
-                'url' => route('portal.project-cash-advances.upload', $cipher),
+                // 'url' => route('portal.project-cash-advances.upload', $cipher),
                 'entity' => 'Project Cash Advance',
                 'approveUrl' => route('portal.project-cash-advances.approve', $cipher),
               ])

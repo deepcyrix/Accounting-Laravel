@@ -65,9 +65,6 @@
               @case('For Printing')
                 <span class="badge badge-outline text-yellow text-capitalize fw-normal fs-6">For Approval</span>
                 @break
-              @case('Uploaded PDF')
-                <span class="mt-2 badge badge-outline text-primary text-capitalize fw-normal fs-6 mb-2">Uploaded PDF</span>
-                @break
               @case('Approved')
                 <span class="badge badge-outline text-lime text-capitalize fw-normal fs-6">Approved</span>
                 @break
