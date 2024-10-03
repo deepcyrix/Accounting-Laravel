@@ -299,8 +299,10 @@ class PaymentRequest extends Model
         ];
 
         foreach ($relationships as $relationship) {
-            if ($this->relationLoaded($relationship) && $this->$relationship && $this->$relationship->isNotEmpty()) {
-                return $this->$relationship;
+            $relationshipData = $this->$relationship;  // This will trigger lazy loading if not eager-loaded
+        
+            if ($relationshipData && $relationshipData->isNotEmpty()) {
+                return $relationshipData;
             }
         }
 
