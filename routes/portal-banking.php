@@ -52,4 +52,6 @@ Route::group([
             Route::delete('statements/{id}', 'bankStatementDestroy')->name('bankStatementDestroy');
         });
     Route::resource('bank-transactions', BankTransactionController::class)->except(['index', 'create']);
+    Route::view('new-bank', 'banking.transactions.new')->name('new-bank');
+        
 });

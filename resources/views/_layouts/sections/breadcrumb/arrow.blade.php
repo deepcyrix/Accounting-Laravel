@@ -1,7 +1,7 @@
 <div class="container-fluid">
     <!-- Page title -->
     <div class="page-header d-print-none" style="padding-top: 55px">
-      <div class="row align-items-center">
+      <div class="row align-items-center mb-0 pb-0">
         <div class="{{-- col-sm --}} col-auto">
           <h2 class="page-title mb-0" data-cy="page-title">
             @yield('title')

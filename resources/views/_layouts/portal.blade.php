@@ -81,12 +81,13 @@
         @include('_partials.alert-overlay')
 
         @include('_layouts.sections.menu.portal-menu')
+        @include('_layouts.sections.breadcrumb.arrow')
 
-        @if(!empty($breadcrumbs))
+        {{-- @if(!empty($breadcrumbs))
           @include('_layouts.sections.breadcrumb.arrow')
         @else
           @include('_layouts.sections.page-title.container-fluid-header')
-        @endif
+        @endif --}}
         <div class="page-body">
           {{-- <div class="alert-container" id="alert-con">
             @include('_partials.error-alert')
