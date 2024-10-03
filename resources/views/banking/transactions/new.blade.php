@@ -29,20 +29,9 @@
 		font-size:1.3em;
 		font-weight: 200 !important;
 	}
-	/*.match-multiple*/ .list-group-item {
+	#mdl-banktrans-info .list-group-item {
 		background: transparent !important;
 	}
-	/*.match-multiple .list-group-item:hover {
-		background: #eff3f9 !important;
-	}*/
-	.modal-backdrop {
-    opacity: 0.5 !important; /* Slightly transparent background */
-}
-
-.modal-open {
-    overflow: hidden; /* Prevent scrolling of the background */
-}
-
 
 </style>
 @endsection
@@ -58,11 +47,11 @@
         <div class="dropdown-menu dropdown-menu-end">
           <a href="#" class="dropdown-item store-record" data-bs-toggle="modal" data-bs-target="#addBankTrans" onclick="toggleDeposit()">
             <i class="ti ti-code-plus fs-2 me-2"></i> Deposit
-            {{-- Add here deposit modal --}}
+            {{-- Old #addBankTrans modal is included in the modal section of this page but commented out. Kindly watch out for the notes indicated in that modal --}}
           </a>
           <a href="#" class="dropdown-item store-record" data-bs-toggle="modal" data-bs-target="#addBankTrans" onclick="toggleWithdrawal()">
             <i class="ti ti-code-minus fs-2 me-2"></i> Withdrawal
-            {{-- Add here withdrawal modal --}}
+            {{-- Old #addBankTrans modal is included in the modal section of this page but commented out. Kindly watch out for the notes indicated in that modal --}}
           </a>
         </div>
       </div>
@@ -498,7 +487,7 @@
 				</div>
 
 				{{-- Empty Table with Record Opening Balance Start --}}
-	      <!--div class="card mb-3">
+	      <div class="card mb-3">
 					<div class="table-responsive">
 				    <table class="table table-vcenter card-table text-nowrap">
 				      <thead>
@@ -547,7 +536,7 @@
 					    </tbody>
 				    </table>
 				  </div>
-				</div-->
+				</div>
 				{{-- Empty Table with Record Opening Balance End --}}
 			</div>
 			<div class="tab-pane" id="tab-unrecon-tranx">		
@@ -768,39 +757,180 @@
 
 @section('modals')
 
+{{-- Record Opening Balance Modal Start  --}}
+	<div class="modal fade" id="mdl-openbal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Record Opening Balance</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
 
-{{-- Alert Mismatch Modal: Modal for alerting users for Mismatch Balances in Reconciliation --}}
-	<div class="modal modal-blur fade" id="mdl-recon-mismatch" tabindex="-1" role="dialog" aria-hidden="true">
-	  <div class="modal-dialog {{-- modal-sm --}} modal-dialog-centered" role="document">
-	    <div class="modal-content">
-	      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-	      <div class="modal-status bg-danger"></div>
-	      <div class="modal-body text-center py-4">
-	        <svg xmlns="http://www.w3.org/2000/svg" class="icon mb-2 text-danger icon-lg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 9v2m0 4v.01" /><path d="M5 19h14a2 2 0 0 0 1.84 -2.75l-7.1 -12.25a2 2 0 0 0 -3.5 0l-7.1 12.25a2 2 0 0 0 1.75 2.75" /></svg>
-	        <h3>Warning: The amounts you are trying to reconcile do not match.</h3>
-	        <div class="text-muted">
-						<p>Please review the discrepancy and ensure the transactions are correctly matched before proceeding.</p>
-						<p><b>Note:</b> Reconciliation cannot be completed until the discrepancies are resolved.</p>
-					</div>
-	      </div>
-	      <div class="modal-footer">
-	        <div class="w-100">
-	          <div class="row">
-	            <div class="col"><a href="#" class="btn w-100" data-bs-toggle="modal" data-bs-target="#mdl-banktrans-info">
-                Go Back
-              </a>
-	            </div>
-	            <div class="col"><a id="btn-confirmed-cancelrecon" href="#" class="btn btn-danger w-100" data-bs-dismiss="modal">Cancel Reconciliation</a>
-	            </div>
-	          </div>
+    	{{--=================== FORM START ===================--}}
+      	<form>
+		        	<div class="mb-3">
+	              <label class="form-label required">Opening Balance Date</label>
+	              <input type="text" class="form-control" name="openbal_date" id="openbal-date" required>
+							</div>
+		        	<div class="mb-3">
+	              <label class="form-label required">Opening Balance Amount</label>
+	              <input type="text" class="form-control" name="openbal_amt" id="openbal-amt" required>
+							</div>
 	        </div>
-	      </div>
-	    </div>
-	  </div>
-	</div>
-{{-- Alert Mismatch Modal End --}}
+	        <div class="modal-footer">
+	          <button type="button" class="btn" data-bs-dismiss="modal">Cancel</button>
+	          <button type="submit" class="btn btn-primary">Save</button>
+	        </div>
+      	</form>
+    	{{--=================== FORM END ===================--}}
+      </div>
+    </div>
+  </div>
+{{-- Record Opening Balance Modal End --}}
 
-	<div class="modal modal-right large fade" id="mdl-banktrans-info"{{--  data-bs-backdrop="static" data-bs-keyboard="false" --}} tabindex="-1" role="dialog" aria-hidden="true">
+{{-- Import Modal Start  --}}
+ 	<div class="modal modal-blur fade" id="entity-import" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+      <div>
+		  <form action="{{ route(userside(). '.bank-transactions.import') }}" method="POST" enctype="multipart/form-data">
+		    @csrf
+		    <div class="modal-content">
+		      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+		      <div class="modal-status bg-primary"></div>
+		      <div class="modal-body text-center py-3">
+		      <h3 class="text-start mt-1">Import to Bank : <span class="text-blue">BPI *****3849 Savings Account</span></h4>
+		        <div class="modal-body py-0 mt-3">
+		          <!-- import guides -->
+		          <h4 class="text-start">Import Guidelines:</h4>
+		          <div class="d-flex flex-column">
+		          <div class="d-flex guide-1 text-start">
+		              <span class="me-1">1.</span>
+		              <span>Please ensure that the bank account specified for the import is accurate. Confirm the details before initiating the import process to avoid any discrepancies.</span>
+		            </div>
+		            <div class="d-flex guide-1 text-start mt-3">
+		              <span class="me-1">2.</span>
+		              <span>Ensure that your import file adheres to the correct format. To assist you, you may download our sample import file for comparison or directly input your data into the provided template.</span>
+		            </div>
+		          </div>
+		          <!-- download template -->
+		          <a class="btn btn-primary w-50 my-3" href="{{ asset('doi/import-templates/Sample-Bank-Transaction-Template.xlsx') }}" download="Sample-Bank-Transaction-Template.xlsx">Download Template</a>
+		          <!-- <button class="btn btn-primary w-50 my-3"></button> -->
+		          <div class="alert alert-important bg-warning-lt">
+		            <div class="d-flex">
+		              <div class="me-1">
+		              <i class="ti ti-alert-triangle icon text-yellow"></i>
+
+		              </div>
+		              <div class="text-start text-muted">
+		                Note: If the import file is in incorrect format, it may result in data corruption or processing errors, leading to inaccurate information in your account.
+		              </div>
+		            </div>
+		          </div>
+		          <!-- input fileupload -->
+		          <div class="input-group custom-file-button  py-3 px-5">
+		            <label class="input-group-text" for="inputGroupFile"><i class="ti ti-cloud-upload icon"></i></label>
+		            <input type="file" name="importFile" class="form-control rounded-end" accept=".xls, .xlsx">
+		            <input type="hidden" name="bank_account_id" value="">
+		            <small class="text-muted form-text text-center w-100">Please upload a file less than 30 MB. Supported File Formats: XLS, XLSX</small>
+		          </div>
+
+		          <div class="alert alert-important bg-blue-lt">
+		            <div class="d-flex flex-column mt-1">
+		              <div class="d-flex guide-1 text-start text-muted">
+		                <div class="d-flex me-1">
+		                  <i class="ti ti-info-circle icon text-blue"></i>
+		                </div>
+		                <div class="d-flex flex-column">
+		                  <span class="alert-title">Tips:</span>
+		                  <div class="d-flex mt-2">
+		                    <span class="me-2 fw-500">1.</span>
+		                    <span class="fw-500">File Format Conversion:</span>
+		                  </div>
+		                  <div class="d-flex">
+		                    <span class="ms-3">If your files are in different formats, consider using online or offline converters to convert them into the accepted file format.</span>
+		                  </div>
+		                  <div class="d-flex mt-1">
+		                    <span class="me-1 fw-500">2.</span>
+		                    <span class="fw-500">Data Consistency:</span>
+		                  </div>
+		                  <div class="d-flex">
+		                    <span class="ms-3">Ensure that the data in your import file is consistent and follows the required conventions. Inconsistent or improperly formatted data may lead to import errors.</span>
+		                  </div>
+		                  <div class="d-flex mt-1">
+		                    <span class="me-1 fw-500">3.</span>
+		                    <span class="fw-500">Column Headings Accuracy:</span>
+		                  </div>
+		                  <div class="d-flex">
+		                    <span class="ms-3">Double-check the accuracy of column headings in your file. Accurate column headings help in seamless mapping and prevent misinterpretation of data during the import process.</span>
+		                  </div>
+		                  <div class="d-flex mt-1">
+		                    <span class="me-1 fw-500">4.</span>
+		                    <span class="fw-500">Remove Unnecessary Information:</span>
+		                  </div>
+		                  <div class="d-flex">
+		                    <span class="ms-3">Prior to uploading, remove any unnecessary or redundant information from your file. This streamlines the import process and reduces the risk of errors.</span>
+		                  </div>
+		                  <div class="d-flex mt-1">
+		                    <span class="me-1 fw-500">5.</span>
+		                    <span class="fw-500">Backup Your Data:</span>
+		                  </div>
+		                  <div class="d-flex">
+		                    <span class="ms-3">Before initiating the import, consider creating a backup of your data. This precautionary step ensures that you can revert to the previous state in case of unexpected issues.</span>
+		                  </div>
+		                </div>
+		              </div>
+		            </div>
+		          </div>
+		        </div>
+		      </div>
+		      <div class="modal-footer">
+		        <div class="w-100">
+		          <div class="row">
+		            <div class="col"><a href="#" class="btn w-100" data-bs-dismiss="modal">
+		                Cancel
+		              </a></div>
+		            <div class="col">
+		              <button type="submit" class="btn btn-primary w-100">
+		                <i class="ti ti-file-import me-1"></i> Import
+		              </button>
+		            </div>
+		            {{-- <div class="col">
+		              <button type="submit" class="btn btn-primary w-100"
+		              @if($importError || $importFinished || $importing) disabled @endif>
+		                <i class="ti ti-file-import me-1"></i> Import
+		              </button>
+		              @if($importing && !$importFinished && !$importError)
+		                <div class="text-info" wire:poll="importStatus">Importing...please wait.</div>
+		              @endif
+		              @if ($importError)
+		                <div class="text-warning">
+		                  Finished importing.
+		                </div>
+		              @endif
+		              @if($importFinished)
+		                <div class="text-success">
+		                  Finished importing.All rows successfully imported
+		                </div>
+		              @endif
+		            </div> --}}
+		          </div>
+		        </div>
+		      </div>
+		    </div>
+		  </form>
+
+		</div>
+    </div>
+  </div>
+{{-- Import Modal End --}}
+
+{{-- Manual Entry Modal Start  --}}
+  {{-- @include('banking.transactions.addBankTransModal') --}}
+{{-- Manual Entry Modal End  --}}
+
+{{-- Bank Transaction Info Modal Start  --}}
+	<div class="modal modal-right large fade" id="mdl-banktrans-info" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header">
@@ -840,6 +970,8 @@
 		                </button>
 		              </div>
 		            </div>
+
+    			{{--=================== FORM START ===================--}}
 			          <form>
 			            <div class="form-group mb-3 row d-flex align-items-center">
 			              <label class="form-label col-5 col-form-label">Bank Transaction Code</label>
@@ -1004,7 +1136,7 @@
 										{{-- Attachment file entry start --}}
 										<div class="row d-flex align-items-center mb-3">
 										  <div id="view-file-section" class="col-9 ms-3 p-0">
-										  	<a id="source-doc" href="#" class="card-link card card-sm">
+										  	<a id="source-doc" href="#" target="_blank" class="card-link card card-sm">
 											    <div class="card-body bg-primary-lt p-2">
 											      <div class="row align-items-center">
 											        <div class="col-auto">
@@ -1088,10 +1220,11 @@
 				            <button id="form-submit-btn" class="btn btn-primary flex-grow-1 me-auto" type="submit">Save</button>
 		          		</div>
 			          </form>
+    			{{--=================== FORM END ===================--}}
 							</div>
 							<div class="tab-pane" id="tab-recon">
 								<div id="view-recon-section" class="px-3 m-1">
-									<div class="d-flex align-item-center pt-2 {{-- px-3 m-1 --}}">
+									<div class="d-flex align-item-center pt-2">
 										<h4 class="card-title">Reconciled Transactions</h4>
 										<div class="ms-auto">
 			              	<button id="btn-edit-bankrecon" class="btn btn-sm-new-variation btn-outline-primary px-2" type="button">
@@ -1167,24 +1300,6 @@
 					            	<div><u>Match</u> or <u>Select</u> from the items below to reconcile this transaction.</div>
 					            </div>
 					          </div>
-					        	<!--div class="list-group-item bg-teal-lt">
-					            <div class="row">
-					            	<div id="recon-check-marker" class="col-auto d-flex align-items-center">
-					            		<span class="checked-recon"><i class="ti ti-check"></i></span>
-					            	</div>
-					            	<div class="col text-truncate">
-					                <span href="#" class="text-body d-block fw-500 fs-3"><a href="#" class="text-teal">PR240322000001</a> - ₱10,000.00</span>
-					                <div class="text-muted text-truncate mt-n1">Project: Truxton Property Management</div>
-					                <div class="text-muted text-truncate mt-n1">Customer: Scarlet Reyes</div>
-					                <div class="text-muted text-truncate mt-n1">Purpose: Scaffolding</div>
-					              </div>
-					              <div class="col-auto align-self-center">
-					              	<button class="btn btn-sm-new-variation btn-muted" type="button">
-					                  Remove
-					                </button>
-					              </div>
-					            </div>
-					          </div-->
 					        </div>
 					        <div id="possible-exact-section" class="border-bottom border-primary border-1">
 					        	<div class="accordion bg-primary-lt">
@@ -1316,9 +1431,12 @@
         <div id="edit-recon-buttons" class="modal-footer border-top pt-2 d-none">
           <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Confirm Recon</button>
           <button type="button" class="btn btn-red btn-cancel-bankrecon">Cancel</button>
+          {{-- Use this class if the amount is 0.00 meaning entries completely matched the transaction amount being reconciled --}}
           <div class="ms-auto fs-3">
           	Pending: <span class="text-green fw-bold">₱ 0.00</span>
           </div>
+
+          {{-- Used this class if there is still pending amount --}}
           <!--div class="ms-auto fs-3">
           	Pending: <span class="text-orange fw-bold">₱ 10,000.00</span>
           </div-->
@@ -1326,63 +1444,38 @@
       </div>
     </div>
   </div>
+{{-- Bank Transaction Info Modal End  --}}
 
-{{-- Record Opening Balance Modal Start  --}}
-	<div class="modal fade" id="mdl-openbal" tabindex="-1" role="dialog" aria-hidden="true">
-    <div class="modal-dialog">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title">Record Opening Balance</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <div class="modal-body">
-        	<form>
-	        	<div class="mb-3">
-              <label class="form-label required">Opening Balance Date</label>
-              <input type="text" class="form-control" name="openbal_date" id="openbal-date" required>
-						</div>
-	        	<div class="mb-3">
-              <label class="form-label required">Opening Balance Amount</label>
-              <input type="text" class="form-control" name="openbal_amt" id="openbal-amt" required>
-						</div>
-					</form>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn" data-bs-dismiss="modal">Cancel</button>
-          <button type="button" class="btn btn-primary">Save</button>
-        </div>
-      </div>
-    </div>
-  </div>
-	<div class="modal modal-blur fade" id="mdl-openbalx" tabindex="-1" role="dialog" aria-hidden="true">
+{{-- Alert Mismatch Modal: Modal for alerting users for Mismatch Balances in Reconciliation --}}
+	<div class="modal modal-blur fade" id="mdl-recon-mismatch" tabindex="-1" role="dialog" aria-hidden="true">
 	  <div class="modal-dialog modal-dialog-centered" role="document">
 	    <div class="modal-content">
 	      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-	      <div class="modal-body">
-	      	<form>
-	        	<div class="mb-3">
-              <label class="form-label required">Opening Balance Date</label>
-              <input type="text" class="form-control" name="openbal_date" id="openbal-date" required>
-						</div>
-					</form>
+	      <div class="modal-status bg-danger"></div>
+	      <div class="modal-body text-center py-4">
+	        <svg xmlns="http://www.w3.org/2000/svg" class="icon mb-2 text-danger icon-lg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 9v2m0 4v.01" /><path d="M5 19h14a2 2 0 0 0 1.84 -2.75l-7.1 -12.25a2 2 0 0 0 -3.5 0l-7.1 12.25a2 2 0 0 0 1.75 2.75" /></svg>
+	        <h3>Warning: The amounts you are trying to reconcile do not match.</h3>
+	        <div class="text-muted">
+						<p>Please review the discrepancy and ensure the transactions are correctly matched before proceeding.</p>
+						<p><b>Note:</b> Reconciliation cannot be completed until the discrepancies are resolved.</p>
+					</div>
 	      </div>
 	      <div class="modal-footer">
 	        <div class="w-100">
 	          <div class="row">
-	            <div class="col"><a href="#" class="btn w-100" data-bs-dismiss="modal">
-	                Go Back
-	              </a>
+	            <div class="col"><a href="#" class="btn w-100" data-bs-toggle="modal" data-bs-target="#mdl-banktrans-info">
+                Go Back
+              </a>
 	            </div>
-	            <div class="col"><a href="#" class="btn btn-danger w-100" data-bs-dismiss="modal">
-	                Cancel Reconciliation
-	              </a></div>
+	            <div class="col"><a id="btn-confirmed-cancelrecon" href="#" class="btn btn-danger w-100" data-bs-dismiss="modal">Cancel Reconciliation</a>
+	            </div>
 	          </div>
 	        </div>
 	      </div>
 	    </div>
 	  </div>
 	</div>
-{{-- Record Opening Balance Modal End --}}
+{{-- Alert Mismatch Modal End --}}
 
 {{-- Bank Statement Files Modal Start --}}
   <div class="modal fade scroll-out" id="mdl-bs-files" tabindex="-1" role="dialog" aria-labelledby="bankStatementFilesModal" aria-hidden="true">
@@ -1414,27 +1507,7 @@
 							    </div>
 							  </a>
 							</div>
-	        	{{-- One file entry code block start --}}
-	        	{{-- One file entry code block start --}}
-						  <div id="bs-item" class="col-9 ms-3 mb-2 p-0">
-						  	<a id="bs-file" href="#" target="_blank" class="card-link card card-sm">
-							    <div class="card-body p-2">
-							      <div class="row align-items-center">
-							        <div class="col-auto">
-							          <span class="avatar avatar-sm bg-primary-lt"><i class="ti ti-paperclip icon"></i></span>
-							        </div>
-							        <div class="d-flex col ps-1">
-							          <div class="">
-								          <div class="fw-bold text-muted fs-4">Sep 25, 2024</div>
-								          <div class="text-primary fs-5">some_sample_filename.pdf</div>
-								          <div class="text-muted fs-6 mt-1">This is a sample description</div>
-								        </div>
-							        </div>
-							      </div>
-							    </div>
-							  </a>
-							</div>
-	        	{{-- One file entry code block start --}}
+	        	{{-- One file entry code block end --}}
 	        	{{-- One file entry code block start --}}
 						  <div id="bs-item" class="col-9 ms-3 mb-2 p-0">
 						  	<a id="bs-file" href="#" target="_blank" class="card-link card card-sm">
@@ -1454,7 +1527,27 @@
 							    </div>
 							  </a>
 							</div>
+	        	{{-- One file entry code block end --}}
 	        	{{-- One file entry code block start --}}
+						  <div id="bs-item" class="col-9 ms-3 mb-2 p-0">
+						  	<a id="bs-file" href="#" target="_blank" class="card-link card card-sm">
+							    <div class="card-body p-2">
+							      <div class="row align-items-center">
+							        <div class="col-auto">
+							          <span class="avatar avatar-sm bg-primary-lt"><i class="ti ti-paperclip icon"></i></span>
+							        </div>
+							        <div class="d-flex col ps-1">
+							          <div class="">
+								          <div class="fw-bold text-muted fs-4">Sep 25, 2024</div>
+								          <div class="text-primary fs-5">some_sample_filename.pdf</div>
+								          <div class="text-muted fs-6 mt-1">This is a sample description</div>
+								        </div>
+							        </div>
+							      </div>
+							    </div>
+							  </a>
+							</div>
+	        	{{-- One file entry code block end --}}
 						</div>
           </div>
         </div>
@@ -1466,98 +1559,6 @@
   </div>
 {{-- Bank Statement File Modal End --}}
 
-	<div class="modal fade" id="mdl-bs-filesX" tabindex="-1" role="dialog" aria-hidden="true">
-    <div class="modal-dialog">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title">Bank Statement Attachments</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <div class="modal-body">
-        	<div class="row d-flex align-items-center mb-3">
-					  <div id="bs-item" class="col-9 ms-3 mb-2 p-0">
-					  	<a id="bs-file" href="#" class="card-link card card-sm">
-						    <div class="card-body p-2">
-						      <div class="row align-items-center">
-						        <div class="col-auto">
-						          <span class="avatar avatar-sm bg-primary-lt"><i class="ti ti-paperclip icon"></i></span>
-						        </div>
-						        <div class="d-flex col ps-1">
-						          <div class="">
-							          <div class="fw-bold text-muted fs-4">Sep 25, 2024</div>
-							          <div class="text-primary fs-5">some_sample_filename.pdf</div>
-							          <div class="text-muted fs-6 mt-1">This is a sample description</div>
-							        </div>
-						        </div>
-						      </div>
-						    </div>
-						  </a>
-						</div>
-					  <div id="bs-item" class="col-9 ms-3 mb-2 p-0">
-					  	<a id="bs-file" href="#" class="card-link card card-sm">
-						    <div class="card-body p-2">
-						      <div class="row align-items-center">
-						        <div class="col-auto">
-						          <span class="avatar avatar-sm bg-primary-lt"><i class="ti ti-paperclip icon"></i></span>
-						        </div>
-						        <div class="d-flex col ps-1">
-						          <div class="">
-							          <div class="fw-bold text-muted fs-4">Sep 25, 2024</div>
-							          <div class="text-primary fs-5">some_sample_filename.pdf</div>
-							          <div class="text-muted fs-6 mt-1">This is a sample description</div>
-							        </div>
-						        </div>
-						      </div>
-						    </div>
-						  </a>
-						</div>
-					  <div id="bs-item" class="col-9 ms-3 mb-2 p-0">
-					  	<a id="bs-file" href="#" class="card-link card card-sm">
-						    <div class="card-body p-2">
-						      <div class="row align-items-center">
-						        <div class="col-auto">
-						          <span class="avatar avatar-sm bg-primary-lt"><i class="ti ti-paperclip icon"></i></span>
-						        </div>
-						        <div class="d-flex col ps-1">
-						          <div class="">
-							          <div class="fw-bold text-muted fs-4">Sep 25, 2024</div>
-							          <div class="text-primary fs-5">some_sample_filename.pdf</div>
-							          <div class="text-muted fs-6 mt-1">This is a sample description</div>
-							        </div>
-						        </div>
-						      </div>
-						    </div>
-						  </a>
-						</div>
-					  <div id="bs-item" class="col-9 ms-3 mb-2 p-0">
-					  	<a id="bs-file" href="#" class="card-link card card-sm">
-						    <div class="card-body p-2">
-						      <div class="row align-items-center">
-						        <div class="col-auto">
-						          <span class="avatar avatar-sm bg-primary-lt"><i class="ti ti-paperclip icon"></i></span>
-						        </div>
-						        <div class="d-flex col ps-1">
-						          <div class="">
-							          <div class="fw-bold text-muted fs-4">Sep 25, 2024</div>
-							          <div class="text-primary fs-5">some_sample_filename.pdf</div>
-							          <div class="text-muted fs-6 mt-1">This is a sample description</div>
-							        </div>
-						        </div>
-						      </div>
-						    </div>
-						  </a>
-						</div>
-					</div>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn{{--  btn-secondary --}}" data-bs-dismiss="modal">Close</button>
-          {{-- <button type="button" class="btn btn-primary">Understood</button> --}}
-        </div>
-      </div>
-    </div>
-  </div>
-
-
 @endsection
 
 @section('offcanvas')
@@ -1567,31 +1568,31 @@
       <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
   </div>
   <div class="offcanvas-body">
-  	<form action="{{-- {{ $route }} --}}" method="GET">
+{{--=================== FORM START ===================--}}
+  <form action="{{-- {{ $route }} --}}" method="GET">
   	@csrf
-  	<div class="alert alert-important bg-warning-lt alert-dismissible" role="alert">
-      <div class="d-flex">
-        <div class="text-warning me-2">
-          <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-alert-triangle" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-            <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-            <path d="M12 9v2m0 4v.01"></path>
-            <path d="M5 19h14a2 2 0 0 0 1.84 -2.75l-7.1 -12.25a2 2 0 0 0 -3.5 0l-7.1 12.25a2 2 0 0 0 1.75 2.75"></path>
-          </svg>
-        </div>
-        <div>
-          {{-- <h4 class="alert-title">Uh oh, something went wrong</h4> --}}
-          <div class="text-muted"><b>Note:</b> Running balance displayed may be inaccurate due to filters. View unfiltered entries for accuracy.</div>
-          <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
-        </div>
-      </div>
-    </div>
+	  	<div class="alert alert-important bg-warning-lt alert-dismissible" role="alert">
+	      <div class="d-flex">
+	        <div class="text-warning me-2">
+	          <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-alert-triangle" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+	            <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+	            <path d="M12 9v2m0 4v.01"></path>
+	            <path d="M5 19h14a2 2 0 0 0 1.84 -2.75l-7.1 -12.25a2 2 0 0 0 -3.5 0l-7.1 12.25a2 2 0 0 0 1.75 2.75"></path>
+	          </svg>
+	        </div>
+	        <div>
+	          <div class="text-muted"><b>Note:</b> Running balance displayed may be inaccurate due to filters. View unfiltered entries for accuracy.</div>
+	          <a class="btn-close btn-close-gray" data-bs-dismiss="alert" aria-label="close"></a>
+	        </div>
+	      </div>
+	    </div>
 	    <div class="form-floating mb-3">
 	      <input type="text" name="daterange" class="form-control floating-daterange" id="floating-input" autocomplete="off">
 	      <label for="floating-input">Date Range</label>
 	    </div>
 	    <div class="mb-3">
-	      <label for="statusSort" class="form-label">Transaction Type</label>
-	      <select name="status" class="form-select" id="statusSort">
+	      <label class="form-label">Transaction Type</label>
+	      <select id="" name="trans_type" class="form-select">
 	        <option value="all">All</option>
 	        <option value="deposit">Deposit</option>
 	        <option value="withdrawal">Withdrawal</option>
@@ -1616,23 +1617,23 @@
 	  	</div>
 	    <div class="mb-3">
 	      <label class="form-label">Reference ID</label>
-	  		<input id="" type="text" name="bank_desc" class="form-control">
+	  		<input id="" type="text" name="bank_ref" class="form-control">
 	  	</div>
 	    <div class="mb-3">
 	      <label class="form-label">Remarks</label>
 	  		<input id="" type="text" name="bank_remarks" class="form-control">
 	  	</div>
 	    <div class="mb-3">
-	      <label for="statusSort" class="form-label">Data Source</label>
-	      <select name="status" class="form-select" id="statusSort">
+	      <label class="form-label">Data Source</label>
+	      <select id="" name="data_source" class="form-select">
 	        <option value="all">All</option>
 	        <option value="deposit">Import</option>
 	        <option value="withdrawal">Manual Input</option>
 	      </select>
 	    </div>
 	    <div class="mb-3">
-	      <label for="statusSort" class="form-label">Recon Status</label>
-	      <select name="status" class="form-select" id="statusSort">
+	      <label class="form-label">Recon Status</label>
+	      <select id="" name="status" class="form-select">
 	        <option value="all">All</option>
 	        <option value="deposit">Reconciled</option>
 	        <option value="withdrawal">Unreconciled</option>
@@ -1656,11 +1657,11 @@
 	      <div class="form-label">With VAT Input</div>
 	      <div class="ps-3">
 	        <label class="form-check form-check-inline">
-	          <input class="form-check-input" type="radio" name="with_remarks">
+	          <input class="form-check-input" type="radio" name="with_vatIn">
 	          <span class="form-check-label">Yes</span>
 	        </label>
 	        <label class="form-check form-check-inline">
-	          <input class="form-check-input" type="radio" name="with_remarks">
+	          <input class="form-check-input" type="radio" name="with_vatIn">
 	          <span class="form-check-label">None</span>
 	        </label>
 	      </div>
@@ -1669,11 +1670,11 @@
 	      <div class="form-label">With VAT Output</div>
 	      <div class="ps-3">
 	        <label class="form-check form-check-inline">
-	          <input class="form-check-input" type="radio" name="with_remarks">
+	          <input class="form-check-input" type="radio" name="with_vatOut">
 	          <span class="form-check-label">Yes</span>
 	        </label>
 	        <label class="form-check form-check-inline">
-	          <input class="form-check-input" type="radio" name="with_remarks">
+	          <input class="form-check-input" type="radio" name="with_vatOut">
 	          <span class="form-check-label">None</span>
 	        </label>
 	      </div>
@@ -1682,11 +1683,11 @@
 	      <div class="form-label">With Conversion Rate</div>
 	      <div class="ps-3">
 	        <label class="form-check form-check-inline">
-	          <input class="form-check-input" type="radio" name="with_remarks">
+	          <input class="form-check-input" type="radio" name="with_conversion">
 	          <span class="form-check-label">Yes</span>
 	        </label>
 	        <label class="form-check form-check-inline">
-	          <input class="form-check-input" type="radio" name="with_remarks">
+	          <input class="form-check-input" type="radio" name="with_conversion">
 	          <span class="form-check-label">None</span>
 	        </label>
 	      </div>
@@ -1696,29 +1697,30 @@
 	      <div class="ps-3">
 	        </label>
 	        <label class="form-check form-check-inline">
-	          <input class="form-check-input" type="radio" name="with_remarks">
+	          <input class="form-check-input" type="radio" name="with_sourceDoc">
 	          <span class="form-check-label">Yes</span>
 	        </label>
 	        <label class="form-check form-check-inline">
-	          <input class="form-check-input" type="radio" name="with_remarks">
+	          <input class="form-check-input" type="radio" name="with_sourceDocs">
 	          <span class="form-check-label">None</span>
 	        </label>
 	      </div>
 	    </div>
-  </div>
-  <div class="offcanvas-footer border-top">
-  	<div>
-      <button class="btn btn-outline-pink" type="reset" data-bs-dismiss="offcanvas">
-          Dismiss
-      </button>
-      <button class="btn btn-outline-muted" type="reset">
-        <i class="ti ti-reload me-1"></i> Reset
-      </button>
-      <button class="btn btn-primary float-end" type="submit" data-bs-dismiss="offcanvas">
-          Generate
-      </button>
-    </div>
-		</form>
+  	</div>
+	  <div class="offcanvas-footer border-top">
+	  	<div>
+	      <button class="btn btn-outline-pink" type="reset" data-bs-dismiss="offcanvas">
+	          Dismiss
+	      </button>
+	      <button class="btn btn-outline-muted" type="reset">
+	        <i class="ti ti-reload me-1"></i> Reset
+	      </button>
+	      <button class="btn btn-primary float-end" type="submit" data-bs-dismiss="offcanvas">
+	          Generate
+	      </button>
+	    </div>
+	</form>	
+{{--=================== FORM END ===================--}}
   </div>
 
 </div>
@@ -1732,13 +1734,15 @@
 
 @section('page-scripts')
 	<script>
+		{{-- These scripts help with coding with modals, just change the ids name to the modal id you are working on so it will automatically open on page reload :) kindly delete once done developing --}}
 	  $(document).ready(function() {
 	      // $('#mdl-banktrans-info').modal('show');
-      	// $('a[href="#tab-recon"]').tab('show');
+      	// $('a[href="#tab-recon"]').tab('show'); //this targets and automatically opens the nav-tab you are working on
 	      // $('#filtercanvas').offcanvas('show');
 	  });
 	</script>
 	<script>
+		// Select2 Bank Account dropdown initialization
     $("#select-bank-acc").select2({
   		dropdownAutoWidth: true,
     	width: '100%'
@@ -1769,20 +1773,19 @@
 		  $('#edit-bank-entry').on('click', function() {
 		    // Toggle Transaction Date Input (from readonly to editable)
 		    $('.editable-field').prop('readonly', false); // Make input editable
-
 		    // Hide the Copy Button in Edit Mode
 		    $('.copy-button').addClass('d-none');
-
 		    // Show the Remove File Button (Initially Hidden)
 		    $('#btn-remove-file').removeClass('d-none');
-
 		    // Show the Save/Cancel Buttons
 		    $('#edit-buttons').removeClass('d-none');
-
 		    // Hide the Edit Button itself
 		    $(this).addClass('d-none');
+		    // Show the Cancel Edit Button
 		    $('.cancel-edit').removeClass('d-none');
+		    // Hide the Delete Button
 		    $('#btn-delete-bankentry').addClass('d-none');
+		    // Show the Save Button
 		    $('#btn-save-bankentry').removeClass('d-none');
 		  });
 
@@ -1790,26 +1793,23 @@
 		  $('.cancel-edit').on('click', function() {
 		    // Revert Transaction Date to Readonly
 		    $('.editable-field').prop('readonly', true); // Make input readonly again
-
 		    // Show the Copy Button in View Mode
 		    $('.copy-button').removeClass('d-none');
-
 		    // Hide the Remove File Button
 		    $('#btn-remove-file').addClass('d-none');
-
 		    // Show the Source Document Section
 		    $('#view-file-section').removeClass('d-none');
-
 		    // Hide the File Upload Section
 		    $('#file-upload-section').addClass('d-none');
-
 		    // Hide the Save/Cancel Buttons
 		    $('#edit-buttons').addClass('d-none');
-
 		    // Show the Edit Button again
 		    $('#edit-bank-entry').removeClass('d-none');
+		    // Hide the Cancel Edit Button
 		    $('.cancel-edit').addClass('d-none');
+		    // Show the Delete Button
 		    $('#btn-delete-bankentry').removeClass('d-none');
+		    // Hide the Save Button
 		    $('#btn-save-bankentry').addClass('d-none');
 		  });
 
@@ -1818,10 +1818,9 @@
 		    e.preventDefault();
 		    // Hide the Source Document Section
 		    $('#view-file-section').addClass('d-none');
-
 		    // Show the File Upload Section
 		    $('#file-upload-section').removeClass('d-none');
-
+		    // Show the Remove File button
 		    $('#btn-remove-file').addClass('d-none');
 		  });
 		});
@@ -1831,43 +1830,27 @@
 		$(document).ready(function() {
 		  // Handle the Edit Button click
 		  $('#btn-edit-bankrecon').on('click', function() {
-		    // Hide the Edit Button itself
-		    // $(this).addClass('d-none');
-		    // $('.btn-cancel-bankrecon').removeClass('d-none');
-		    // $('.btn-submit-bankrecon').removeClass('d-none');
-		    // $('#edit-recon-section').removeClass('d-none');
-		    // $('#recon-editbtn-section').removeClass('d-none');
-		    // $('#done-recon-section').addClass('d-none');
-		    $('#edit-recon-section').removeClass('d-none');
 		    $('#view-recon-section').addClass('d-none');
 		    $('#edit-recon-buttons').removeClass('d-none');
 
 		  });
-
 		  // Handle the Cancel Button click
 		  $('.btn-cancel-bankrecon').on('click', function() {
-
         $('#mdl-recon-mismatch').modal('show');
         $('#mdl-banktrans-info').modal('hide');
-		    // Show the Edit Button again
-		    // $('#btn-edit-bankrecon').removeClass('d-none');
-		    // $('.btn-cancel-bankrecon').addClass('d-none');
-		    // $('.btn-submit-bankrecon').addClass('d-none');
-		    // $('#edit-recon-section').addClass('d-none');
-		    // $('#done-recon-section').removeClass('d-none');
 		  });
-
+		  // Reloads the page to refresh the modal once edit recon is cancelled
 		  $('#btn-confirmed-cancelrecon').on('click', function() {
 		  	location.reload(); 
 		  });
-
+		  // Handle the Unreconciled Links from the main table Recon Status Column
 		  $('.unrecon-entry-link').on('click', function() {
         $('#mdl-banktrans-info').modal('show');
 		    $('#edit-recon-section').removeClass('d-none');
 		    $('#view-recon-section').addClass('d-none');
       	$('a[href="#tab-recon"]').tab('show');
       });
-
+		  // Handle the Reconciled Links from the main table Recon Status Column
 		  $('.recon-entry-link').on('click', function() {
         $('#mdl-banktrans-info').modal('show');
 		    $('#edit-recon-section').addClass('d-none');
@@ -1876,275 +1859,9 @@
       });
 		});
 	</script>
-<!--script>
-	$(document).ready(function () {
-    // When the "Match" or "Select" button is clicked
-    $('.btn-primary, .btn-outline-primary').on('click', function () {
-        // Find the closest list-group-item (this contains the entry details)
-        var entry = $(this).closest('.list-group-item');
-
-        // Clone the entry and find the specific button to change it to "Remove"
-        var clonedEntry = entry.clone();
-        clonedEntry.find('button').removeClass('btn-primary btn-outline-primary').addClass('btn-muted').text('Remove');
-
-        // Move the cloned entry to the "Reconciled Entries" section
-        $('.reconciled-section .list-group-item:last').after(clonedEntry);
-
-        // Remove the entry from the current section
-        entry.remove();
-    });
-
-    // When the "Remove" button is clicked
-    $(document).on('click', '.btn-muted', function () {
-        // Find the closest list-group-item (this contains the entry details)
-        var entry = $(this).closest('.list-group-item');
-
-        // Clone the entry and find the specific button to change it back to "Match" or "Select"
-        var clonedEntry = entry.clone();
-        clonedEntry.find('button').removeClass('btn-muted').addClass('btn-outline-primary').text('Select');
-
-        // Append the cloned entry back to the "Match Multiple Transactions" or "Possible Exact Matches"
-        if (clonedEntry.find('a').text().startsWith('PR')) {
-            $('.match-multiple .list-group-item:last').after(clonedEntry);
-        } else {
-            $('.possible-match .list-group-item:last').after(clonedEntry);
-        }
-
-        // Remove the entry from the "Reconciled Entries" section
-        entry.remove();
-    });
-	});
-
-</script-->
-<!--script>
-  $(document).ready(function () {
-    // When the Match or Select button is clicked
-    $('.btn-primary, .btn-outline-primary').click(function () {
-      // Get the parent list item (the entry to be moved)
-      var entry = $(this).closest('.list-group-item');
-
-      // Add the check icon and change the text to 'text-teal'
-      if (!entry.find('.checked-recon').length) {
-        entry.find('.col-auto').first().prepend('<span class="checked-recon"><i class="ti ti-check"></i></span>');
-      }
-      entry.find('#doc-id').addClass('text-teal');
-
-      // Move it to the Reconciled Entries section
-      entry.find('.btn-primary, .btn-outline-primary').replaceWith('<button class="btn btn-sm-new-variation btn-muted" type="button">Remove</button>'); // Change button to "Remove"
-      
-      $('#reconciled-section').append(entry); // Append the entry to Reconciled Entries
-
-      // Re-bind the Remove button functionality for newly appended item
-      rebindRemoveButton();
-    });
-
-    // Function to handle Remove button click
-    function rebindRemoveButton() {
-      $('.btn-muted').off('click').on('click', function () {
-        // Get the parent list item (the entry to be moved)
-        var entry = $(this).closest('.list-group-item');
-
-        // Remove the check icon and revert the text to 'text-primary'
-        entry.find('.checked-recon').remove();
-        entry.find('#doc-id').removeClass('text-teal').addClass('text-primary');
-
-        // Determine where the entry originally came from (Exact Matches or Multiple Transactions)
-        if (entry.hasClass('exact-match')) {
-          entry.find('.btn-muted').replaceWith('<button class="btn btn-sm-new-variation btn-primary" type="button">Match</button>'); // Change the button to "Match"
-          $('#possible-exact-section .accordion-body').append(entry); // Move it back to Exact Matches
-        } else if (entry.hasClass('multiple-match')) {
-          entry.find('.btn-muted').replaceWith('<button class="btn btn-sm-new-variation btn-outline-primary" type="button">Select</button>'); // Change the button to "Select"
-          $('#match-multiple-section').append(entry); // Move it back to Multiple Transactions
-        }
-
-        // Re-bind the Match/Select buttons after moving back
-        rebindMatchSelectButtons();
-      });
-    }
-
-    // Function to re-bind Match and Select buttons after moving back
-    function rebindMatchSelectButtons() {
-      $('.btn-primary, .btn-outline-primary').off('click').on('click', function () {
-        var entry = $(this).closest('.list-group-item');
-
-        // Add the check icon and change the text to 'text-teal'
-        if (!entry.find('.checked-recon').length) {
-          entry.find('.col-auto').first().prepend('<span class="checked-recon"><i class="ti ti-check"></i></span>');
-        }
-        entry.find('#doc-id').removeClass('text-primary').addClass('text-teal');
-
-        // Move it to the Reconciled Entries section
-        entry.find('.btn-primary, .btn-outline-primary').replaceWith('<button class="btn btn-sm-new-variation btn-muted" type="button">Remove</button>'); // Change button to "Remove"
-        
-        $('#reconciled-section').append(entry); // Append to Reconciled Entries
-
-        // Re-bind the Remove button functionality for newly appended item
-        rebindRemoveButton();
-      });
-    }
-
-    // Initial binding for Remove button in the Reconciled section
-    rebindRemoveButton();
-  });
-</script-->
-<!--script>
-  $(document).ready(function () {
-    // When the Match or Select button is clicked
-    $('.btn-primary, .btn-outline-primary').click(function () {
-      // Get the parent list item (the entry to be moved)
-      var entry = $(this).closest('.list-group-item');
-
-      // Add the check icon and change the text to 'text-teal'
-      if (!entry.find('.checkmark-container i').length) {
-        entry.find('.checkmark-container').html('<i class="ti ti-check"></i>');
-      }
-      entry.find('#doc-id a').removeClass('text-primary').addClass('text-teal'); // Fix for the text color toggle
-
-      // Move it to the Reconciled Entries section
-      entry.find('.btn-primary, .btn-outline-primary').replaceWith('<button class="btn btn-sm-new-variation btn-muted" type="button">Remove</button>'); // Change button to "Remove"
-      
-      $('#reconciled-section').append(entry); // Append the entry to Reconciled Entries
-
-      // Re-bind the Remove button functionality for newly appended item
-      rebindRemoveButton();
-    });
-
-    // Function to handle Remove button click
-    function rebindRemoveButton() {
-      $('.btn-muted').off('click').on('click', function () {
-        // Get the parent list item (the entry to be moved)
-        var entry = $(this).closest('.list-group-item');
-
-        // Remove the check icon and revert the text to 'text-primary'
-        entry.find('.checkmark-container').empty(); // Remove checkmark
-        entry.find('#doc-id a').removeClass('text-teal').addClass('text-primary'); // Fix for the text color toggle
-
-        // Determine where the entry originally came from (Exact Matches or Multiple Transactions)
-        if (entry.hasClass('exact-match')) {
-          entry.find('.btn-muted').replaceWith('<button class="btn btn-sm-new-variation btn-primary" type="button">Match</button>'); // Change the button to "Match"
-          $('#possible-exact-section .accordion-body').append(entry); // Move it back to Exact Matches
-        } else if (entry.hasClass('multiple-match')) {
-          entry.find('.btn-muted').replaceWith('<button class="btn btn-sm-new-variation btn-outline-primary" type="button">Select</button>'); // Change the button to "Select"
-          $('#match-multiple-section').append(entry); // Move it back to Multiple Transactions
-        }
-
-        // Re-bind the Match/Select buttons after moving back
-        rebindMatchSelectButtons();
-      });
-    }
-
-    // Function to re-bind Match and Select buttons after moving back
-    function rebindMatchSelectButtons() {
-      $('.btn-primary, .btn-outline-primary').off('click').on('click', function () {
-        var entry = $(this).closest('.list-group-item');
-
-        // Add the check icon and change the text to 'text-teal'
-        if (!entry.find('.checkmark-container i').length) {
-          entry.find('.checkmark-container').html('<i class="ti ti-check"></i>');
-        }
-        entry.find('#doc-id a').removeClass('text-primary').addClass('text-teal'); // Fix for the text color toggle
-
-        // Move it to the Reconciled Entries section
-        entry.find('.btn-primary, .btn-outline-primary').replaceWith('<button class="btn btn-sm-new-variation btn-muted" type="button">Remove</button>'); // Change button to "Remove"
-        
-        $('#reconciled-section').append(entry); // Append to Reconciled Entries
-
-        // Re-bind the Remove button functionality for newly appended item
-        rebindRemoveButton();
-      });
-    }
-
-    // Initial binding for Remove button in the Reconciled section
-    rebindRemoveButton();
-  });
-</script-->
-
-<!--script type="text/javascript">
-	$(document).ready(function () {
-    // Handle Match or Select button clicks
-    $('.btn-primary, .btn-outline-primary').on('click', function () {
-        let listItem = $(this).closest('.list-group-item');
-
-        // Move the item to the Reconciled Entries section
-        $('#reconciled-section').append(listItem);
-
-        // Modify #recon-check-marker to add the checkmark icon
-        let checkMarker = listItem.find('#recon-check-marker');
-        checkMarker.addClass('col-auto d-flex align-items-center');
-        checkMarker.html('<span class="checked-recon"><i class="ti ti-check"></i></span>');
-
-        // Change text-primary to text-teal for the document ID
-        let docId = listItem.find('#doc-id a');
-        docId.removeClass('text-primary').addClass('text-teal');
-
-        // Change button style from Match/Select to Remove
-        $(this).removeClass('btn-primary btn-outline-primary').addClass('btn-muted').text('Remove');
-
-        // Update click event to handle removal
-        $(this).off('click').on('click', function () {
-            handleRemove(listItem);
-        });
-    });
-
-    // Handle Remove button click
-    function handleRemove(listItem) {
-        // Move the item back to its original section (either Exact Matches or Multiple Matches)
-        if (listItem.hasClass('exact-match')) {
-            $('#possible-exact-section .accordion-body').append(listItem);
-        } else if (listItem.hasClass('multiple-match')) {
-            $('#match-multiple-section').append(listItem);
-        }
-
-        // Remove the checkmark icon from #recon-check-marker
-        let checkMarker = listItem.find('#recon-check-marker');
-        checkMarker.removeClass('col-auto d-flex align-items-center');
-        checkMarker.empty(); // Remove the checkmark content
-
-        // Revert the text-teal back to text-primary for the document ID
-        let docId = listItem.find('#doc-id a');
-        docId.removeClass('text-teal').addClass('text-primary');
-
-        // Change button style back to Match/Select
-        let button = listItem.find('.btn-muted');
-        if (listItem.hasClass('exact-match')) {
-            button.removeClass('btn-muted').addClass('btn-primary').text('Match');
-        } else if (listItem.hasClass('multiple-match')) {
-            button.removeClass('btn-muted').addClass('btn-outline-primary').text('Select');
-        }
-
-        // Rebind the click event for the Match/Select button
-        button.off('click').on('click', function () {
-            let newListItem = $(this).closest('.list-group-item');
-            $('#reconciled-section').append(newListItem);
-            handleMatch(newListItem);
-        });
-    }
-
-    // Handle Match/Select to Reconciled Entries
-    function handleMatch(listItem) {
-        // Modify #recon-check-marker to add the checkmark icon
-        let checkMarker = listItem.find('#recon-check-marker');
-        checkMarker.addClass('col-auto d-flex align-items-center');
-        checkMarker.html('<span class="checked-recon"><i class="ti ti-check"></i></span>');
-
-        // Change text-primary to text-teal for the document ID
-        let docId = listItem.find('#doc-id a');
-        docId.removeClass('text-primary').addClass('text-teal');
-
-        // Change button style from Match/Select to Remove
-        let button = listItem.find('.btn-primary, .btn-outline-primary');
-        button.removeClass('btn-primary btn-outline-primary').addClass('btn-muted').text('Remove');
-
-        // Update click event to handle removal
-        button.off('click').on('click', function () {
-            handleRemove(listItem);
-        });
-    }
-});
-
-</script-->
 <script type="text/javascript">
-$(document).ready(function () {
+	// Handle the reconciliation interactivity in the recon details section
+	$(document).ready(function () {
     // Show no-entry-marker initially
     $('#no-entry-marker').show();
 
@@ -2245,121 +1962,10 @@ $(document).ready(function () {
             $('#no-entry-marker').show();  // Show marker if no reconciled entries exist
         }
     }
-});
-
+	});
 </script>
-<!--script type="text/javascript">
-$(document).ready(function () {
-    // Show no-entry-marker initially
-    $('#no-entry-marker').show();
-
-    // Handle Match button clicks
-    $('.btn-match').on('click', function () {
-        let listItem = $(this).closest('.list-group-item');
-
-        // Move the item to the Reconciled Entries section
-        $('#reconciled-section').append(listItem);
-
-        // Modify #recon-check-marker to add the checkmark icon
-        let checkMarker = listItem.find('#recon-check-marker');
-        checkMarker.addClass('col-auto d-flex align-items-center');
-        checkMarker.html('<span class="checked-recon"><i class="ti ti-check"></i></span>');
-
-        // Change the #recon-doc-id text color to text-teal
-        let docId = listItem.find('#recon-doc-id');
-        docId.addClass('text-teal');
-
-        // Change button style from Match to Remove
-        $(this).removeClass('btn-primary').addClass('btn-muted btn-remove').text('Remove');
-
-        // Update click event to handle removal
-        $(this).off('click').on('click', function () {
-            handleRemove(listItem);
-        });
-
-        // Hide no-entry-marker since we added an item
-        checkReconciledEntries();
-    });
-
-    // Handle Select button clicks
-    $('.btn-select').on('click', function () {
-        let listItem = $(this).closest('.list-group-item');
-
-        // Move the item to the Reconciled Entries section
-        $('#reconciled-section').append(listItem);
-
-        // Modify #recon-check-marker to add the checkmark icon
-        let checkMarker = listItem.find('#recon-check-marker');
-        checkMarker.addClass('col-auto d-flex align-items-center');
-        checkMarker.html('<span class="checked-recon"><i class="ti ti-check"></i></span>');
-
-        // Change the #recon-doc-id text color to text-teal
-        let docId = listItem.find('#recon-doc-id');
-        docId.addClass('text-teal');
-
-        // Change button style from Select to Remove
-        $(this).removeClass('btn-outline-primary').addClass('btn-muted btn-remove').text('Remove');
-
-        // Update click event to handle removal
-        $(this).off('click').on('click', function () {
-            handleRemove(listItem);
-        });
-
-        // Hide no-entry-marker since we added an item
-        checkReconciledEntries();
-    });
-
-    // Handle Remove button click
-    function handleRemove(listItem) {
-        // Move the item back to its original section (either Exact Matches or Multiple Matches)
-        if (listItem.hasClass('exact-match')) {
-            $('#possible-exact-section .accordion-body').append(listItem);
-        } else if (listItem.hasClass('multiple-match')) {
-            $('#match-multiple-section').append(listItem);
-        }
-
-        // Remove the checkmark icon from #recon-check-marker
-        let checkMarker = listItem.find('#recon-check-marker');
-        checkMarker.removeClass('col-auto d-flex align-items-center');
-        checkMarker.empty(); // Remove the checkmark content
-
-        // Revert the #recon-doc-id text color by removing text-teal class
-        let docId = listItem.find('#recon-doc-id');
-        docId.removeClass('text-teal');
-
-        // Change button style back to Match/Select
-        let button = listItem.find('.btn-remove');
-        if (listItem.hasClass('exact-match')) {
-            button.removeClass('btn-muted btn-remove').addClass('btn-primary').text('Match');
-        } else if (listItem.hasClass('multiple-match')) {
-            button.removeClass('btn-muted btn-remove').addClass('btn-outline-primary').text('Select');
-        }
-
-        // Rebind the click event for the Match/Select button
-        button.off('click').on('click', function () {
-            if ($(this).hasClass('btn-primary')) {
-                $('.btn-match').trigger('click'); // Trigger match logic if it has btn-primary class
-            } else if ($(this).hasClass('btn-outline-primary')) {
-                $('.btn-select').trigger('click'); // Trigger select logic if it has btn-outline-primary class
-            }
-        });
-
-        // Check if the reconciled section is empty and show no-entry-marker if needed
-        checkReconciledEntries();
-    }
-
-    // Function to check if there are reconciled entries
-    function checkReconciledEntries() {
-        if ($('#reconciled-section .list-group-item').length > 0) {
-            $('#no-entry-marker').hide();  // Hide marker if we have entries
-        } else {
-            $('#no-entry-marker').show();  // Show marker if no reconciled entries exist
-        }
-    }
-});
-
-</script-->
 <script>
+	// Opens the Bank Statement Modal onclick to avoid conflict with tooltip
 	$(document).ready(function () {
 	  $('#btn-showBankStmts').on('click', function() {
       $('#mdl-bs-files').modal('show');
@@ -2367,6 +1973,7 @@ $(document).ready(function () {
   });
 </script>
 <script type="text/javascript">
+	// Date Range 
   $(function() {
     @if(emptyFlag(request()->daterange))
       momentStart = moment().subtract(3, 'months').endOf('month');
@@ -2394,6 +2001,7 @@ $(document).ready(function () {
   });
 </script>
 <script>
+	// Handle the modal-footer: #edit-recon-buttons to just show in the Recon Details tab on edit mode
 	$(document).ready(function() {
     // Monitor tab switching
     $('a[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
@@ -2410,7 +2018,6 @@ $(document).ready(function () {
             $('#edit-recon-buttons').addClass('d-none');
         }
     });
-});
-
+	});
 </script>
 @endsection

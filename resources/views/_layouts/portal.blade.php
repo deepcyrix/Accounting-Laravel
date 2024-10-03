@@ -81,7 +81,7 @@
         @include('_partials.alert-overlay')
 
         @include('_layouts.sections.menu.portal-menu')
-        @include('_layouts.sections.breadcrumb.arrow')
+        @include('_layouts.sections.page-header.title-header-actions')
 
         {{-- @if(!empty($breadcrumbs))
           @include('_layouts.sections.breadcrumb.arrow')
