@@ -3,11 +3,11 @@
     @if(!empty($advanceEntry->paymentRequest->cashVouchers->count()))
     {{-- @if($advanceEntry->paymentRequest->cashVoucher) --}}
       @include('_partials.displays.span-check', ['log' => 'Related Cash Voucher exists'])
-      @if($advanceEntry->paymentRequest->cashVouchers->every(fn($cashVoucher) => $cashVoucher->status == 'approved'))
+      @if($advanceEntry->paymentRequest->cashVouchers->contains(fn($cashVoucher) => $cashVoucher->status != 'approved'))
       {{-- @if($advanceEntry->paymentRequest->cashVoucher->status == 'approved') --}}
-        @include('_partials.displays.span-check', ['log' => 'Related Cash Voucher is closed'])
-      @else
         @include('_partials.displays.span-x', ['log' => 'Related Cash Voucher is not closed'])
+      @else
+        @include('_partials.displays.span-check', ['log' => 'Related Cash Voucher is closed'])
       @endif
     @else
       @include('_partials.displays.span-x', ['log' => 'Related Cash Voucher does not exist'])
@@ -16,7 +16,7 @@
   @case('chv')
     @if(!empty($advanceEntry->paymentRequest->checkVouchers->count()))
       @include('_partials.displays.span-check', ['log' => 'Related Check Voucher exists'])
-      @if($advanceEntry->paymentRequest->checkVouchers->every(fn($checkVoucher) => $checkVoucher->status != 'approved'))
+      @if($advanceEntry->paymentRequest->checkVouchers->contains(fn($checkVoucher) => $checkVoucher->status != 'approved'))
       {{-- @if($advanceEntry->paymentRequest->checkVoucher->status == 'approved') --}}
         @include('_partials.displays.span-x', ['log' => 'Related Check Voucher is not closed'])
       @else

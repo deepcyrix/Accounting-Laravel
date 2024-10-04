@@ -561,10 +561,10 @@
                     @if(!empty($pr->cashVouchers->count()))
                       @include('_partials.displays.span-check', ['log' => 'Related Cash Voucher exists'])
                       {{-- Check if every related cash voucher has a status of 'closed' --}}
-                      @if($pr->cashVouchers->every(fn($cashVoucher) => $cashVoucher->status == 'approved'))
-                        @include('_partials.displays.span-check', ['log' => 'Related Cash Voucher is closed'])
-                      @else
+                      @if($pr->cashVouchers->contains(fn($cashVoucher) => $cashVoucher->status != 'approved'))
                         @include('_partials.displays.span-x', ['log' => 'Related Cash Voucher is not closed'])
+                      @else
+                        @include('_partials.displays.span-check', ['log' => 'Related Cash Voucher is closed'])
                       @endif
                     @else
                       @include('_partials.displays.span-x', ['log' => 'Related Cash Voucher does not exist'])
@@ -574,7 +574,7 @@
                     @if(!empty($pr->checkVouchers->count()))
                       @include('_partials.displays.span-check', ['log' => 'Related Check Voucher exists'])
                       {{-- Check if every related cash voucher has a status of 'closed' --}}
-                      @if($pr->checkVouchers->every(fn($checkVoucher) => $checkVoucher->status != 'approved'))
+                      @if($pr->checkVouchers->contains(fn($checkVoucher) => $checkVoucher->status != 'approved'))
                         @include('_partials.displays.span-x', ['log' => 'Related Check Voucher is not closed'])
                       @else
                         @include('_partials.displays.span-check', ['log' => 'Related Check Voucher is closed'])
