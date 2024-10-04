@@ -11,49 +11,49 @@
       ])
     {{-- @endcan --}}
 
-    @can('list projects')
+    {{-- @can('list projects') --}}
       @include('_partials.sidemenu-item', [
         'route' => 'portal.master-lists.projects',
         'label' => 'Projects',
         'description' => 'List of all the organizations project',
         'icon' => 'checklist'
       ])
-    @endcan
+    {{-- @endcan --}}
 
-    @can('list product-items')
+    {{-- @can('list product-items') --}}
       @include('_partials.sidemenu-item', [
         'route' => 'portal.master-lists.product-items',
         'label' => 'Product Items',
         'description' => 'List of all the product items',
         'icon' => 'dice'
       ])
-    @endcan
+    {{-- @endcan --}}
 
-    @can('list service-items')
+    {{-- @can('list service-items') --}}
       @include('_partials.sidemenu-item', [
         'route' => 'portal.master-lists.service-items',
         'label' => 'Service Items',
         'description' => 'List of all the service items',
         'icon' => 'dice'
       ])
-    @endcan
+    {{-- @endcan --}}
 
-    @can('list vendors')
+    {{-- @can('list vendors') --}}
       @include('_partials.sidemenu-item', [
         'route' => 'portal.master-lists.vendors',
         'label' => 'Vendors',
         'description' => 'List of all the vendors',
         'icon' => 'building-store'
       ])
-    @endcan
+    {{-- @endcan --}}
 
-    @can('list approvers')
+    {{-- @can('list approvers') --}}
       @include('_partials.sidemenu-item', [
         'route' => 'portal.master-lists.approvers',
         'label' => 'Approvers',
         'description' => 'List of all the document approvers',
         'icon' => 'signature'
       ])
-    @endcan
+    {{-- @endcan --}}
   </div>
 </div>
