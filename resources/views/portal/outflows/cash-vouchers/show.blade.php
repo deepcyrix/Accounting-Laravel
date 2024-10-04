@@ -157,13 +157,14 @@
 
         @if($voucher->status == 'submitted')
           @include('_partials.forms.file-upload', [
-            'url' => (! $voucher->hasFormFile()) ? route(userside(). '.cash-vouchers.upload', $cipher) : null,
+            // 'url' => (! $voucher->hasFormFile()) ? route(userside(). '.cash-vouchers.upload', $cipher) : null,
             'entity' => 'Cash Voucher',
             'approveUrl' => route(userSide().'.cash-vouchers.approve', $cipher),
           ])
         @endif
 
-        @if($voucher->payment_request_id)
+        {{-- @if($voucher->payment_request_id) --}}
+        @if ($voucher->paymentRequests->count() > 0)
           @if($voucher->paymentRequest?->type == 'ca')
             @include('_particles.related-ca', [
               'side' => 'portal',
@@ -177,22 +178,28 @@
               'pca' => $voucher->paymentRequest?->projectCashAdvance
             ])
           @endif
-
           @include('_particles.related-prf', [
             'side' => 'portal',
-            'pr' => $voucher->paymentRequest
+            'prs' => $voucher->paymentRequests
           ])
         @else
           @if($voucher->status == 'uploaded' || $voucher->status == 'approved')
-            @include('_partials.forms.prf-create', [
+            {{-- @include('_partials.forms.prf-create', [
               'side' => 'portal',
               'entry' => $voucher,
               'model_type' => encrypt("CashVoucher")
+            ]) --}}
+            @include('_partials.forms.prf-attach', [
+              'side' => 'portal',
+              'entry' => $voucher,
+              'mop' => 'Cash Payment',
+              'model_type' => encrypt("CashVoucher"),
+              'paymentRequests' => $paymentRequests,
             ])
           @endif
         @endif
 
-        @if($voucher->status == 'uploaded' && $voucher->paymentRequest)
+        @if($voucher->status == 'uploaded' && $voucher->paymentRequests->count() > 0)
             @include('_partials.forms.approve-entry', [
               'url' => route('portal.cash-vouchers.close', $cipher)
             ])

@@ -529,6 +529,21 @@
       @include('_partials.info-alert')
     </div>
       <div class="col-md-6 col-lg-12">
+        @if($currentStatus->name == 'Closed')
+          @if ($pr->review_notes === "Closed Variance" && $currentStatus->remarks === "Closed Variance")
+            <div class="card border-0 mb-3">
+              <div class="card-body row m-1">
+                <div class="fs-3 text-primary">
+                  {{ $pr->review_notes }}
+                </div>
+                <span class="text-warning">
+                  <i class="ti ti-alert-triangle me-1"></i>
+                  Variance on the Total Amount Requested and the Voucher's Total Amount
+                </span>
+              </div>
+            </div>
+          @endif
+        @endif
         @if($currentStatus->name == 'Draft')
           @include('_particles.cta-draft', [
             'edit_url' => route('portal.payment-requests.edit', $cipher),
@@ -543,9 +558,10 @@
               <label class="form-label">For PRF Closing Requirements</label>
                 @switch($pr->mop)
                   @case('cav')
-                    @if($pr->cashVoucher)
+                    @if(!empty($pr->cashVouchers->count()))
                       @include('_partials.displays.span-check', ['log' => 'Related Cash Voucher exists'])
-                      @if($pr->cashVoucher?->status != 'uploaded')
+                      {{-- Check if every related cash voucher has a status of 'closed' --}}
+                      @if($pr->cashVouchers->every(fn($cashVoucher) => $cashVoucher->status == 'approved'))
                         @include('_partials.displays.span-check', ['log' => 'Related Cash Voucher is closed'])
                       @else
                         @include('_partials.displays.span-x', ['log' => 'Related Cash Voucher is not closed'])
@@ -555,9 +571,10 @@
                     @endif
                     @break
                   @case('chv')
-                    @if($pr->checkVoucher)
+                    @if(!empty($pr->checkVouchers->count()))
                       @include('_partials.displays.span-check', ['log' => 'Related Check Voucher exists'])
-                      @if($pr->checkVoucher->status != 'approved')
+                      {{-- Check if every related cash voucher has a status of 'closed' --}}
+                      @if($pr->checkVouchers->every(fn($checkVoucher) => $checkVoucher->status != 'approved'))
                         @include('_partials.displays.span-x', ['log' => 'Related Check Voucher is not closed'])
                       @else
                         @include('_partials.displays.span-check', ['log' => 'Related Check Voucher is closed'])
@@ -567,9 +584,10 @@
                     @endif
                     @break
                   @case('pcv')
-                    @if($pr->pettyCashVoucher)
+                    @if(!empty($pr->pettyCashVouchers->count()))
                       @include('_partials.displays.span-check', ['log' => 'Related Petty Cash Voucher exists'])
-                      @if($pr->pettyCashVoucher?->status != 'approved')
+                      {{-- Check if every related cash voucher has a status of 'closed' --}}
+                      @if($pr->pettyCashVouchers->contains(fn($pettyCashVoucher) => $pettyCashVoucher->status != 'approved'))
                         @include('_partials.displays.span-x', ['log' => 'Related Petty Cash Voucher is not closed'])
                       @else
                         @include('_partials.displays.span-check', ['log' => 'Related Petty Cash Voucher is closed'])
@@ -579,9 +597,10 @@
                     @endif
                     @break
                   @case('txv')
-                    @if($pr->telexVoucher)
+                    @if(!empty($pr->telexVouchers->count()))
                       @include('_partials.displays.span-check', ['log' => 'Related Telex Voucher exists'])
-                      @if($pr->telexVoucher->status != 'approved')
+                      {{-- Check if every related cash voucher has a status of 'closed' --}}
+                      @if($pr->telexVouchers->contains(fn($telexVoucher) => $telexVoucher->status != 'approved'))
                         @include('_partials.displays.span-x', ['log' => 'Related Telex Voucher is not closed'])
                       @else
                         @include('_partials.displays.span-check', ['log' => 'Related TelexVoucher is closed'])
@@ -597,9 +616,10 @@
                       @include('_partials.displays.span-x', ['log' => 'Bank/Wire Transfer file not found'])
                     @endif
                     @break --}}
-                    @if($pr->disbursementVoucher)
+                    @if(!empty($pr->disbursementVouchers->count()))
                       @include('_partials.displays.span-check', ['log' => 'Related Voucher exists'])
-                      @if($pr->disbursementVoucher->status != 'approved')
+                      {{-- Check if every related voucher has a status of 'closed' --}}
+                      @if($pr->disbursementVouchers->contains(fn($disbursementVoucher) => $disbursementVoucher->status != 'approved'))
                         @include('_partials.displays.span-x', ['log' => 'Related Voucher is not closed'])
                       @else
                         @include('_partials.displays.span-check', ['log' => 'Related Voucher is closed'])
@@ -609,8 +629,8 @@
                     @endif
                     @break
                 @endswitch
-                @if ($pr->relatedVoucher() !== null)
-                  @if ($pr->relatedVoucher()->total_amt != $pr->total_amt)
+                @if (!empty($pr->relatedVoucher()->count()))
+                  @if ($pr->relatedVoucher()->sum('pivot.amount') != $pr->total_amt)
                     <span class="text-warning">
                       <i class="ti ti-alert-triangle me-1"></i>
                       Variance on the Total Amount Requested and the Voucher's Total Amount
@@ -620,14 +640,13 @@
             </div>
           </div>
         @endif
-
         @if($currentStatus->name == 'Approved' && $pr->hasApprovedVoucherFile())
-          @if ($pr->relatedVoucher() !== null)
-            @if ($pr->relatedVoucher()->total_amt === $pr->total_amt)
+          @if (!empty($pr->relatedVoucher()))
+            {{-- @if ($pr->relatedVoucher()->total_amt === $pr->total_amt) --}}
               @include('_partials.forms.approve-entry', [
                 'url' => route('portal.payment-requests.close', $cipher)
               ])
-            @endif
+            {{-- @endif --}}
           @endif
         @endif
         @if($pr->type == 'ca')
@@ -659,12 +678,21 @@
         @endif
         @switch($pr->mop)
           @case('cav')
-            @if($pr->cashVoucher)
+            @if(!empty($pr->cashVouchers->count()))
               @include('_particles.related-voucher', [
                 'entity' => 'Cash Voucher',
-                'url' => route('portal.cash-vouchers.show', encrypt($pr->cashVoucher->code)),
-                'voucher' => $pr->cashVoucher
+                // 'url' => route('portal.cash-vouchers.show', encrypt($pr->cashVoucher->code)),
+                'vouchers' => $pr->cashVouchers
               ])
+              @if ($pr->cashVouchers->sum('pivot.amount') !== floatval($pr->total_amt))
+                @if($currentStatus->name == 'Approved')
+                  @include('_partials.forms.voucher-create', [
+                    'entity' => 'Cash Voucher',
+                    'url' => route('portal.cash-vouchers.create'),
+                    'cipher' => $cipher
+                  ])
+                @endif
+              @endif
             @else
               @if($currentStatus->name == 'Approved')
                 @include('_partials.forms.voucher-create', [
@@ -676,12 +704,21 @@
             @endif
             @break
           @case('chv')
-            @if($pr->checkVoucher)
+            @if(!empty($pr->checkVouchers->count()))
               @include('_particles.related-voucher', [
                 'entity' => 'Check Voucher',
-                'url' => route('portal.check-vouchers.show', encrypt($pr->checkVoucher->code)),
-                'voucher' => $pr->checkVoucher
+                // 'url' => route('portal.check-vouchers.show', encrypt($pr->checkVoucher->code)),
+                'vouchers' => $pr->checkVouchers
               ])
+              @if ($pr->checkVouchers->sum('pivot.amount') !== floatval($pr->total_amt))
+                @if($currentStatus->name == 'Approved')
+                  @include('_partials.forms.voucher-create', [
+                    'entity' => 'Check Voucher',
+                    'url' => route('portal.check-vouchers.create'),
+                    'cipher' => $cipher
+                  ])
+                @endif
+              @endif
             @else
               @if($currentStatus->name == 'Approved')
                 @include('_partials.forms.voucher-create', [
@@ -693,12 +730,21 @@
             @endif
             @break
           @case('pcv')
-            @if($pr->pettyCashVoucher)
+            @if(!empty($pr->pettyCashVouchers->count()))
               @include('_particles.related-voucher', [
                 'entity' => 'Petty Cash Voucher',
-                'url' => route('portal.petty-cash-vouchers.show', encrypt($pr->pettyCashVoucher?->code)),
-                'voucher' => $pr->pettyCashVoucher
+                // 'url' => route('portal.petty-cash-vouchers.show', encrypt($pr->pettyCashVoucher?->code)),
+                'vouchers' => $pr->pettyCashVouchers
               ])
+              @if ($pr->pettyCashVouchers->sum('pivot.amount') !== floatval($pr->total_amt))
+                @if($currentStatus->name == 'Approved')
+                  @include('_partials.forms.voucher-create', [
+                    'entity' => 'Petty Cash Voucher',
+                    'url' => route('portal.petty-cash-vouchers.create'),
+                    'cipher' => $cipher
+                  ])
+                @endif
+              @endif
             @else
               @if($currentStatus->name == 'Approved')
                 @include('_partials.forms.voucher-create', [
@@ -710,12 +756,21 @@
             @endif
             @break
           @case('txv')
-            @if($pr->telexVoucher)
+            @if(!empty($pr->telexVouchers->count()))
               @include('_particles.related-voucher', [
                 'entity' => 'Telex Voucher',
-                'url' => route('portal.telex-vouchers.show', encrypt($pr->telexVoucher?->code)),
-                'voucher' => $pr->telexVoucher
+                // 'url' => route('portal.telex-vouchers.show', encrypt($pr->telexVoucher?->code)),
+                'vouchers' => $pr->telexVouchers
               ])
+              @if ($pr->telexVouchers->sum('pivot.amount') !== floatval($pr->total_amt))
+                @if($currentStatus->name == 'Approved')
+                  @include('_partials.forms.voucher-create', [
+                    'entity' => 'Telex Voucher',
+                    'url' => route('portal.telex-vouchers.create'),
+                    'cipher' => $cipher
+                  ])
+                @endif
+              @endif
             @else
               @if($currentStatus->name == 'Approved')
                 @include('_partials.forms.voucher-create', [
@@ -731,12 +786,21 @@
               @include('_partials.forms.approve-entry', ['url' => route('portal.payment-requests.close', $cipher)])
             @endif
             @break --}}
-            @if($pr->disbursementVoucher)
+            @if(!empty($pr->disbursementVouchers->count()))
               @include('_particles.related-voucher', [
                 'entity' => 'Disbursement Voucher',
-                'url' => route('portal.vouchers.show', encrypt($pr->disbursementVoucher?->code)),
-                'voucher' => $pr->disbursementVoucher
+                // 'url' => route('portal.vouchers.show', encrypt($pr->disbursementVoucher?->code)),
+                'vouchers' => $pr->disbursementVouchers
               ])
+              @if ($pr->disbursementVouchers->sum('pivot.amount') !== floatval($pr->total_amt))
+                @if($currentStatus->name == 'Approved')
+                  @include('_partials.forms.voucher-create', [
+                    'entity' => 'Disbursement Voucher',
+                    'url' => route('portal.vouchers.create'),
+                    'cipher' => $cipher
+                  ])
+                @endif
+              @endif
             @else
               @if($currentStatus->name == 'Approved')
                 @include('_partials.forms.voucher-create', [
@@ -751,17 +815,12 @@
 
         @if($currentStatus->name == 'For Printing')
           @include('_partials.forms.file-upload', [
-            'url' => route('portal.payment-requests.upload', $cipher),
+            // 'url' => route('portal.payment-requests.upload', $cipher),
             'entity' => 'Payment Request',
             'approveUrl' => route('portal.payment-requests.approve', $cipher),
           ])
         @endif
 
-        @if($currentStatus->name == 'Uploaded PDF')
-          @include('_partials.forms.approve-status', [
-            'url' => route('portal.payment-requests.approve', $cipher)
-          ])
-        @endif
 
         @if($currentStatus->name == 'Document Reviewed' && $pr->tax_code_id && $pr->paymentBreakdown?->ewt_status == 'pending')
           <div class="card border-0 mb-3">

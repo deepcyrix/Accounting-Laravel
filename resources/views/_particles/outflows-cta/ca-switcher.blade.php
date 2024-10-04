@@ -1,8 +1,10 @@
 @switch($advanceEntry->paymentRequest->mop)
   @case('cav')
-    @if($advanceEntry->paymentRequest->cashVoucher)
+    @if(!empty($advanceEntry->paymentRequest->cashVouchers->count()))
+    {{-- @if($advanceEntry->paymentRequest->cashVoucher) --}}
       @include('_partials.displays.span-check', ['log' => 'Related Cash Voucher exists'])
-      @if($advanceEntry->paymentRequest->cashVoucher->status == 'approved')
+      @if($advanceEntry->paymentRequest->cashVouchers->every(fn($cashVoucher) => $cashVoucher->status == 'approved'))
+      {{-- @if($advanceEntry->paymentRequest->cashVoucher->status == 'approved') --}}
         @include('_partials.displays.span-check', ['log' => 'Related Cash Voucher is closed'])
       @else
         @include('_partials.displays.span-x', ['log' => 'Related Cash Voucher is not closed'])
@@ -12,34 +14,55 @@
     @endif
     @break
   @case('chv')
-    @if($advanceEntry->paymentRequest->checkVoucher)
+    @if(!empty($advanceEntry->paymentRequest->checkVouchers->count()))
       @include('_partials.displays.span-check', ['log' => 'Related Check Voucher exists'])
-      @if($advanceEntry->paymentRequest->checkVoucher->status == 'approved')
-        @include('_partials.displays.span-check', ['log' => 'Related Check Voucher is closed'])
-      @else
+      @if($advanceEntry->paymentRequest->checkVouchers->every(fn($checkVoucher) => $checkVoucher->status != 'approved'))
+      {{-- @if($advanceEntry->paymentRequest->checkVoucher->status == 'approved') --}}
         @include('_partials.displays.span-x', ['log' => 'Related Check Voucher is not closed'])
+      @else
+        @include('_partials.displays.span-check', ['log' => 'Related Check Voucher is closed'])
       @endif
     @else
       @include('_partials.displays.span-x', ['log' => 'Related Check Voucher does not exist'])
     @endif
     @break
   @case('pcv')
-    @if($advanceEntry->paymentRequest->pettyCashVoucher)
+    @if(!empty($advanceEntry->paymentRequest->pettyCashVouchers->count()))
+    {{-- @if($advanceEntry->paymentRequest->pettyCashVoucher) --}}
       @include('_partials.displays.span-check', ['log' => 'Related Petty Cash Voucher exists'])
-      @if($advanceEntry->paymentRequest->pettyCashVoucher->status == 'approved')
-        @include('_partials.displays.span-check', ['log' => 'Related Petty Cash Voucher is closed'])
-      @else
+      @if($advanceEntry->paymentRequest->pettyCashVouchers->contains(fn($pettyCashVoucher) => $pettyCashVoucher->status != 'approved'))
         @include('_partials.displays.span-x', ['log' => 'Related Petty Cash Voucher is not closed'])
+      @else
+        @include('_partials.displays.span-check', ['log' => 'Related Petty Cash Voucher is closed'])
       @endif
     @else
       @include('_partials.displays.span-x', ['log' => 'Related Petty Cash Voucher does not exist'])
     @endif
     @break
-  @case('wt')
-    @if($advanceEntry->paymentRequest->hasWtFile())
-      @include('_partials.displays.span-check', ['log' => 'Bank/Wire Transfer file exists'])
+  @case('txv')
+    @if(!empty($advanceEntry->paymentRequest->telexVouchers->count()))
+      @include('_partials.displays.span-check', ['log' => 'Related Telex Voucher exists'])
+      {{-- Check if every related cash voucher has a status of 'closed' --}}
+      @if($advanceEntry->paymentRequest->telexVouchers->contains(fn($telexVoucher) => $telexVoucher->status != 'approved'))
+        @include('_partials.displays.span-x', ['log' => 'Related Telex Voucher is not closed'])
+      @else
+        @include('_partials.displays.span-check', ['log' => 'Related TelexVoucher is closed'])
+      @endif
     @else
-      @include('_partials.displays.span-x', ['log' => 'Bank/Wire Transfer file not found'])
+      @include('_partials.displays.span-x', ['log' => 'Related Telex Voucher does not exist'])
     @endif
     @break
+  @case('wt')
+    @if(!empty($advanceEntry->paymentRequest->disbursementVouchers->count()))
+      @include('_partials.displays.span-check', ['log' => 'Related Voucher exists'])
+      {{-- Check if every related voucher has a status of 'closed' --}}
+      @if($advanceEntry->paymentRequest->disbursementVouchers->contains(fn($disbursementVoucher) => $disbursementVoucher->status != 'approved'))
+        @include('_partials.displays.span-x', ['log' => 'Related Voucher is not closed'])
+      @else
+        @include('_partials.displays.span-check', ['log' => 'Related Voucher is closed'])
+      @endif
+    @else
+      @include('_partials.displays.span-x', ['log' => 'Related Voucher does not exist'])
+    @endif
+  @break
 @endswitch

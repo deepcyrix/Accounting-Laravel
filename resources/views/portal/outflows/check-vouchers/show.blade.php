@@ -160,13 +160,13 @@
 
         @if($voucher->status == 'submitted')
           @include('_partials.forms.file-upload', [
-            'url' => (! $voucher->hasFormFile()) ? route(userside(). '.check-vouchers.upload', $cipher) : null,
+            // 'url' => (! $voucher->hasFormFile()) ? route(userside(). '.check-vouchers.upload', $cipher) : null,
             'entity' => 'Check Voucher',
             'approveUrl' => route(userSide().'.check-vouchers.approve', $cipher),
           ])
         @endif
 
-        @if($voucher->payment_request_id)
+        @if ($voucher->paymentRequests->count() > 0)
           @if($voucher->paymentRequest?->type == 'ca')
             @include('_particles.related-ca', [
               'side' => 'portal',
@@ -182,19 +182,21 @@
           @endif
           @include('_particles.related-prf', [
             'side' => 'portal',
-            'pr' => $voucher->paymentRequest
+            'prs' => $voucher->paymentRequests
           ])
         @else
           @if($voucher->status == 'uploaded' || $voucher->status == 'approved')
-            @include('_partials.forms.prf-create', [
+            @include('_partials.forms.prf-attach', [
               'side' => 'portal',
               'entry' => $voucher,
-              'model_type' => encrypt("CheckVoucher")
+              'mop' => 'Check Payment',
+              'model_type' => encrypt("CheckVoucher"),
+              'paymentRequests' => $paymentRequests,
             ])
           @endif
         @endif
 
-        @if($voucher->status == 'uploaded' && $voucher->paymentRequest)
+        @if($voucher->status == 'uploaded' && $voucher->paymentRequests->count() > 0)
             @include('_partials.forms.approve-entry',[
               'url' => route('portal.check-vouchers.close', $cipher)
             ])

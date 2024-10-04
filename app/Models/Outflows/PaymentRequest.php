@@ -126,11 +126,14 @@ class PaymentRequest extends Model
 
     public function hasApprovedVoucherFile()
     {
-        return $this->cashVoucher?->status === 'approved' ||
-            $this->checkVoucher?->status === 'approved' ||
-            $this->pettyCashVoucher?->status === 'approved' ||
-            $this->telexVoucher?->status === 'approved' ||
-            $this->disbursementVoucher?->status === 'approved' ||
+        return
+            $this->cashVouchers->isNotEmpty() && $this->cashVouchers->every(fn($cashVoucher) => $cashVoucher->status == 'approved') ||
+            // $this->cashVoucher?->status === 'approved' ||
+            $this->checkVouchers->isNotEmpty() && $this->checkVouchers->every(fn($checkVoucher) => $checkVoucher->status == 'approved') ||
+            $this->pettyCashVouchers->isNotEmpty() && $this->pettyCashVouchers->every(fn($pettyCashVoucher) => $pettyCashVoucher->status == 'approved') ||
+            $this->telexVouchers->isNotEmpty() && $this->telexVouchers->every(fn($telexVoucher) => $telexVoucher->status === 'approved') ||
+            $this->disbursementVouchers->isNotEmpty() && $this->disbursementVouchers->every(fn($disbursementVoucher) => $disbursementVoucher->status === 'approved') ||
+            // $this->disbursementVouchers->status === 'approved' ||
             $this->hasWtFile();
     }
 
@@ -239,29 +242,29 @@ class PaymentRequest extends Model
         return $this->hasOne(ProjectCashAdvance::class);
     }
 
-    public function cashVoucher()
+    public function cashVouchers()
     {
-        return $this->hasOne(CashVoucher::class);
+        return $this->belongsToMany(CashVoucher::class)->withPivot('amount');
     }
 
-    public function checkVoucher()
+    public function checkVouchers()
     {
-        return $this->hasOne(CheckVoucher::class);
+        return $this->belongsToMany(CheckVoucher::class)->withPivot('amount');
     }
 
-    public function pettyCashVoucher()
+    public function pettyCashVouchers()
     {
-        return $this->hasOne(PettyCashVoucher::class);
+        return $this->belongsToMany(PettyCashVoucher::class)->withPivot('amount');
     }
 
-    public function disbursementVoucher()
+    public function disbursementVouchers()
     {
-        return $this->hasOne(Voucher::class);
+        return $this->belongsToMany(Voucher::class)->withPivot('amount');
     }
 
-    public function telexVoucher()
+    public function telexVouchers()
     {
-        return $this->hasOne(TelexVoucher::class);
+        return $this->belongsToMany(TelexVoucher::class)->withPivot('amount');
     }
 
     public function project()
@@ -287,21 +290,23 @@ class PaymentRequest extends Model
     public function relatedVoucher()
     {
         $relationships = [
-            'checkVoucher',
-            'cashVoucher',
-            'pettyCashVoucher',
-            'telexVoucher',
-            'disbursementVoucher'
+            'checkVouchers',
+            'cashVouchers',
+            'pettyCashVouchers',
+            'telexVouchers',
+            'disbursementVouchers'
             // Add other child models here
         ];
 
         foreach ($relationships as $relationship) {
-            if ($this->relationLoaded($relationship) && $this->$relationship) {
-                return $this->$relationship;
+            $relationshipData = $this->$relationship;  // This will trigger lazy loading if not eager-loaded
+        
+            if ($relationshipData && $relationshipData->isNotEmpty()) {
+                return $relationshipData;
             }
         }
 
-        return null;
+        return collect([]);
     }
 
     public static function boot()

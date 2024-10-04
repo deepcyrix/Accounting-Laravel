@@ -15,6 +15,7 @@ use App\Models\Outflows\PaymentRequest;
 use App\Models\User;
 use App\Models\Vendor;
 use App\Notifications\StatusChangedNotification;
+use App\Rules\DecryptAndCheckIfExists;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
@@ -35,6 +36,8 @@ class BaseVoucherController extends Controller
 
     protected $ucModuleSingle;
 
+    protected $mop; // Mode Of Payment
+
     protected function setModuleName($kbModulePlural)
     {
         $classPrefix = 'App\Models\Outflows\\';
@@ -46,6 +49,23 @@ class BaseVoucherController extends Controller
             kebabToPascal($this->kbModulePlural).'StoreRequest';
         $this->ucModulePlural = ucwords(kebabToWords($this->kbModulePlural));
         $this->ucModuleSingle = singularize($this->ucModulePlural);
+        
+        switch ($this->ucModuleSingle) {
+            case "Check Voucher":
+                $this->mop = 'chv';
+                break;
+            case "Petty Cash Voucher":
+                $this->mop = "pcv";
+                break;
+            case "Telex Voucher":
+                $this->mop = "txv";
+                break;
+            case "Voucher":
+                $this->mop = "wt";
+                break;
+            default:
+                $this->mop = "cav";
+        }
     }
 
     private function getReturnPath($redirect, $isView = false)
@@ -161,14 +181,14 @@ class BaseVoucherController extends Controller
     {
         session()->forget('voucherType');
         session(['voucherType' => $this->kbModulePlural]);
-        $request->validate((new $this->moduleRequestClass())->rules(), (new $this->moduleRequestClass())->messages());
+        $request->validate((new $this->moduleRequestClass())->rules($request), (new $this->moduleRequestClass())->messages());
         $this->authorize('create', $this->moduleClass);
         DB::beginTransaction();
         try {
             $organization = $this->getOrganization();
             $voucher = new $this->moduleClass();
 
-            $voucher->payment_request_id = $request->prid ?? null;
+            // $voucher->payment_request_id = $request->prid ?? null;
 
             $voucher->organization_id = $organization->id;
             $voucher->creator_id = auser()->id;
@@ -220,6 +240,10 @@ class BaseVoucherController extends Controller
             $voucher->status = $request->status;
             $voucher->save();
             createSignatories($voucher, $request);
+
+            if ($request->prid) {
+                $voucher->paymentRequests()->attach($request->prid, ['amount' => $voucher->total_amt]);
+            }
 
             $voucherField = $this->getVoucherField();
             $count = count($request->cv_item_group);
@@ -358,7 +382,7 @@ class BaseVoucherController extends Controller
     {
         session()->forget('voucherType');
         session(['voucherType' => $this->kbModulePlural]);
-        $request->validate((new $this->moduleRequestClass())->rules(), (new $this->moduleRequestClass())->messages());
+        $request->validate((new $this->moduleRequestClass())->rules($request), (new $this->moduleRequestClass())->messages());
         DB::beginTransaction();
         try {
             $organization = $this->getOrganization();
@@ -517,7 +541,19 @@ class BaseVoucherController extends Controller
                 ['name' => "$this->ucModuleSingle Entry details"],
             ];
 
-            $paymentRequests = PaymentRequest::organizationWide()->get();
+            $paymentRequests = PaymentRequest::organizationWide()
+                ->where('mop', $this->mop)
+                ->whereHas('statusFlags', function ($q) {
+                    $q->whereIn('name', ['Approved'])
+                        ->where('id', function ($q) {
+                            $q->selectRaw('MAX(id)')
+                                ->from('status_flags')
+                                ->whereColumn('flaggable_id', 'payment_requests.id')
+                                ->where('status_flags.flaggable_type', 'App\Models\Outflows\PaymentRequest');
+                        });
+                })
+                ->orderBy('created_at','desc')
+                ->get();
             if ($voucher->signatories->count() > 0) {
                 $signatories = $voucher->signatories->sortBy('level');
             } else {
@@ -567,52 +603,6 @@ class BaseVoucherController extends Controller
         return redirect()
             ->route($this->getReturnPath('index'))
             ->withSuccess("$this->ucModuleSingle entry deleted!");
-    }
-
-    public function upload(Request $request, $cipher)
-    {
-        $request->validate([
-            'entity_upload_file' => 'sometimes|required|file|max:5120|mimes:pdf',
-        ]);
-
-        $voucher = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
-        if ($voucher) {
-            $uuid = Str::uuid();
-            $obfusedEntryCode = obfuscate($voucher->code);
-            if (request()->hasFile('entity_upload_file')) {
-                $voucher->uploaded_date = date('Y-m-d H:i:s');
-                $cvff = $voucher->attachments()->whereType('ff')->first();
-                if ($cvff && sftpFileExists($cvff->attachment)) {
-                    deleteSftpFile($cvff->attachment);
-                }
-                $file = request()->file('entity_upload_file');
-                $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
-                $filename = obfuscate($voucher->organization->code)."/$this->kbModulePlural/$obfusedEntryCode/ff/".$basicName;
-                $path = $filename;
-                storeSftpFile($path, $file);
-
-                $media = new MediaFile([
-                    'name' => $basicName,
-                    'uuid' => $uuid,
-                    'attachment' => $path,
-                    'type' => 'ff',
-                    'creator_id' => auser()->id,
-                ]);
-                $voucher->attachments()->save($media);
-                tracelog($voucher, 'uploaded');
-            } else {
-                // If the request doesn't have a file only update the status
-                $voucher->status = 'uploaded';
-                tracelog($voucher, 'mark as approved', 1);
-            }
-            $voucher->save();
-
-            Notification::send($voucher->creator, new StatusChangedNotification($voucher));
-        }
-
-        return redirect()
-            ->route($this->getReturnPath('show'), $cipher)
-            ->withSuccess("$this->ucModuleSingle form file has been uploaded.");
     }
 
     public function approve($cipher)
@@ -773,5 +763,33 @@ class BaseVoucherController extends Controller
         return redirect()
             ->route($this->getReturnPath('archives'))
             ->withSuccess('Selected entries have been restored!');
+    }
+
+    public function attachPrf(Request $request, $cipher) 
+    {
+        $request->validate([
+            'payment_request' => [
+                'required',
+                new DecryptAndCheckIfExists('payment_requests', 'code', 'Payment request not found.')
+            ]
+        ]);
+        
+        $voucher = $this->moduleClass::organizationWide()
+                ->whereCode(decrypt($cipher))
+                ->lockForUpdate()->firstOrFail();
+
+        $paymentRequest = PaymentRequest::whereCode(decrypt($request->payment_request))->firstOrFail();
+
+        $remaining_balance = $paymentRequest->total_amt - $paymentRequest->relatedVoucher()->sum('pivot.amount');
+        if ($voucher->total_amt > $remaining_balance) {
+            return redirect()
+                ->route($this->getReturnPath('show'), $cipher)
+                ->withWarning("$this->ucModuleSingle amount exceeded the Remaining amount to be vouchered.");
+        }
+        $voucher->paymentRequests()->attach($paymentRequest->id, ['amount' => $voucher->total_amt]);
+
+        return redirect()
+            ->route($this->getReturnPath('show'), $cipher)
+            ->withSuccess("$this->ucModuleSingle entry has been attached to a Payment Request.");
     }
 }

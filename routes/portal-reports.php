@@ -18,6 +18,7 @@ Route::group([
     // Route::view('/cashflow-summary', 'reports.cashflow-summary.index')->name('cashflow-summary');
     Route::controller(CashflowSummaryController::class)
         ->prefix('cashflow')
+        ->middleware('comingsoon')
         ->group(function () {
             Route::get('/summary', 'index')->name('cashflow-summary');
             Route::get('/projects', 'projects')->name('cashflow-projects');
@@ -25,7 +26,7 @@ Route::group([
         });
 
     Route::controller(RollingCashController::class)
-        // ->middleware('comingsoon')
+        ->middleware('comingsoon')
         ->prefix('rolling-cashflow')
         ->name('reports.')
         ->group(function () {
@@ -35,7 +36,7 @@ Route::group([
         });
 
     Route::controller(CashPositionController::class)
-        // ->middleware('comingsoon')
+        ->middleware('comingsoon')
         ->prefix('cash-positions')
         ->name('cash-positions.')
         ->group(function () {

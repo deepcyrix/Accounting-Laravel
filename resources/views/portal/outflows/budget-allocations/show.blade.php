@@ -143,7 +143,7 @@
 
         @if($allocation->status == 'active')
           @include('_partials.forms.file-upload', [
-            'url' => route('portal.budget-allocations.upload', $cipher),
+            // 'url' => route('portal.budget-allocations.upload', $cipher),
             'entity' => 'Budget Allocation',
             'approveUrl' => route(userSide().'.budget-allocations.approve', $cipher),
           ])

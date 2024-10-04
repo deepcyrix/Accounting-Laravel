@@ -344,7 +344,7 @@
         @if($advanceEntry->payment_request_id)
           @include('_particles.related-prf', [
             'side' => 'portal',
-            'pr' => $advanceEntry->paymentRequest
+            'prs' => collect([$advanceEntry->paymentRequest])
           ])
         @else
           @if($advanceEntry->status == 'uploaded')
@@ -358,7 +358,7 @@
 
         @if($advanceEntry->status == 'submitted')
           @include('_partials.forms.file-upload', [
-            'url' => route('portal.cash-advances.upload', $cipher),
+            // 'url' => route('portal.cash-advances.upload', $cipher),
             'entity' => 'Cash Advance',
             'approveUrl' => route('portal.cash-advances.approve', $cipher),
           ])

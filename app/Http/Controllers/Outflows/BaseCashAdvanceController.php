@@ -462,60 +462,6 @@ class BaseCashAdvanceController extends Controller
             ->withSuccess("$this->ucModuleSingle Entry has been submitted for printing.");
     }
 
-    public function upload(Request $request, $cipher)
-    {
-        $request->validate([
-            'entity_upload_file' => 'required|file|max:5120|mimes:pdf',
-        ]);
-
-        DB::beginTransaction();
-        try {
-            $advanceEntry = $this->moduleClass::whereCode(decrypt($cipher))
-                ->lockForUpdate()->firstOrFail();
-            if ($advanceEntry) {
-                $advanceEntry->status = 'uploaded';
-                $advanceEntry->uploaded_date = date('Y-m-d H:i:s');
-
-                $uuid = Str::uuid();
-                $obfusedEntryCode = obfuscate($advanceEntry->code);
-                if (request()->hasFile('entity_upload_file')) {
-                    $caff = $advanceEntry->attachments()->whereType('ff')->first();
-                    if ($caff && sftpFileExists($caff->attachment)) {
-                        deleteSftpFile($caff->attachment);
-                    }
-                    $file = request()->file('entity_upload_file');
-                    $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
-                    $filename = obfuscate($advanceEntry->organization->code)."/$this->kbModulePlural/$obfusedEntryCode/ff/".$basicName;
-                    $path = $filename;
-                    storeSftpFile($path, $file);
-
-                    $media = new MediaFile([
-                        'name' => $basicName,
-                        'uuid' => $uuid,
-                        'attachment' => $path,
-                        'type' => 'ff',
-                        'creator_id' => auser()->id,
-                    ]);
-                    $advanceEntry->attachments()->save($media);
-                }
-                $advanceEntry->save();
-                DB::commit();
-                tracelog($advanceEntry, 'uploaded');
-                Notification::send($advanceEntry->creator, new StatusChangedNotification($advanceEntry));
-            }
-
-            return redirect()
-                ->route($this->getReturnPath('show'), $cipher)
-                ->withSuccess("$this->ucModuleSingle form file has been uploaded.");
-        } catch (\Exception $e) {
-            DB::rollback();
-
-            return redirect()
-                ->route($this->getReturnPath('index'))
-                ->withDanger('Something went wrong. Please try again.'.$e->getMessage());
-        }
-    }
-
     public function liquidize($cipher)
     {
         $organization = $this->getOrganization();
@@ -571,6 +517,7 @@ class BaseCashAdvanceController extends Controller
         $advanceEntry = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
         if ($advanceEntry) {
             $advanceEntry->status = 'uploaded';
+            $advanceEntry->uploaded_date = date('Y-m-d H:i:s');
             $advanceEntry->save();
             $advanceEntry->approved(); // Fire event approved for Observer class
             Notification::send($advanceEntry->creator, new StatusChangedNotification($advanceEntry));

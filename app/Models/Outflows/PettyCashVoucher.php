@@ -159,9 +159,9 @@ class PettyCashVoucher extends Model
         return $this->belongsTo(Vendor::class, 'payee_id');
     }
 
-    public function paymentRequest()
+    public function paymentRequests()
     {
-        return $this->belongsTo(PaymentRequest::class);
+        return $this->belongsToMany(PaymentRequest::class)->withPivot('amount');
     }
 
     public function pettyCashItems()

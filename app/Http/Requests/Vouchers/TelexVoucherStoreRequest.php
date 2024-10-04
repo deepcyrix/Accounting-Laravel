@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Vouchers;
 
 use App\Models\DisbursementSetting;
+use App\Rules\TotalAmountExceedsBalance;
 use Illuminate\Foundation\Http\FormRequest;
 
 class TelexVoucherStoreRequest extends FormRequest
@@ -22,7 +23,7 @@ class TelexVoucherStoreRequest extends FormRequest
      *
      * @return array<string, mixed>
      */
-    public function rules()
+    public function rules($request)
     {
         $voucherType = session('voucherType');
         $maxAmounts = [
@@ -45,7 +46,12 @@ class TelexVoucherStoreRequest extends FormRequest
             'vendor_id' => 'required|exists:vendors,id',
             'status' => 'required|in:draft,submitted,reviewed,approved',
             'address' => 'nullable|max:255|string',
-            'total_amt' => 'required|regex:/^\d+(\.\d{1,2})?$/|lte:' . $maxDisbursementAmt,
+            'total_amt' => [
+                'required',
+                'regex:/^\d+(\.\d{1,2})?$/',
+                'lte:' . $maxDisbursementAmt,
+                new TotalAmountExceedsBalance($request) // Custom rule added here
+            ],
             'receiver' => 'required|max:255|string',
             'tax_code_id' => 'nullable|exists:tax_codes,id',
             'cv_item_group' => 'required|array|min:1',

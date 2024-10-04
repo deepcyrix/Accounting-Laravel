@@ -359,7 +359,6 @@ class PaymentRequestController extends Controller
             $statuses = [
                 'Draft' => 'Draft',
                 'For Printing' => 'For Approval',
-                'Uploaded PDF' => 'Uploaded PDF',
                 'Approved' => 'Approved',
                 'Closed' => 'Closed',
             ];
@@ -445,39 +444,6 @@ class PaymentRequestController extends Controller
         } else {
             return redirect()
                 ->back()
-                ->withDanger('Invalid action..');
-        }
-    }
-
-    //////////////////////////////////////
-    //DIFFERENT EDIT THAT RETAINS STATUS//
-    //////////////////////////////////////
-    public function editx(Request $request, $cipher)
-    {
-        $organization = $this->getOrganization();
-        $breadcrumbs = [
-            ['link' => '/', 'name' => 'Home'],
-            ['name' => 'Documents'],
-            ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
-            ['name' => "Edit $this->ucModuleSingle Entry for $organization->name"],
-        ];
-
-        $pr = $this->moduleClass::organizationWide()
-            ->whereCode(decrypt($cipher))->first();
-        $this->authorize('update', $pr, $this->moduleClass);
-
-        $taxCodes = TaxCode::all();
-        $cashAdvances = CashAdvance::organizationWide()
-            ->whereStatus('uploaded')->get();
-        $projectCashAdvances = ProjectCashAdvance::organizationWide()
-            ->whereStatus('uploaded')->get();
-        if ($pr && $pr->organization_id == auser()->active_organization_id) {
-            return view(
-                $this->getReturnPath('editx', 1),
-                compact('breadcrumbs', 'organization', 'pr', 'cashAdvances', 'projectCashAdvances', 'taxCodes')
-            );
-        } else {
-            return redirect()->back()
                 ->withDanger('Invalid action..');
         }
     }
@@ -626,131 +592,6 @@ class PaymentRequestController extends Controller
         }
     }
 
-    //////////////////////////////////////
-    //DIFFERENT EDIT THAT RETAINS STATUS//
-    //////////////////////////////////////
-    public function updatex(PrfStoreRequest $request, $cipher)
-    {
-        DB::beginTransaction();
-        try {
-            $organization = $this->getOrganization();
-            $pr = $this->moduleClass::organizationWide()
-                ->where('code', decrypt($cipher))
-                ->lockForUpdate()->first();
-            $this->authorize('update', $pr, $this->moduleClass);
-            $pr->organization_id = $organization->id;
-            $pr->creator_id = auser()->id;
-            $pr->request_date = $request->request_date;
-            $pr->mop = $request->mop;
-            $pr->type = $request->request_type;
-            $pr->req_payment_date = $request->req_payment_date;
-            $pr->instructions = $request->instructions;
-            $pr->payee_id = $request->vendor_id;
-            $pr->tax_code_id = $request->tax_code_id;
-            $pr->project_id = $request->project_id;
-            $pr->save();
-            createSignatories($pr, $request);
-
-            switch ($request->request_type) {
-                case 'ca':
-                    $advanceEntry = CashAdvance::find($request->cash_advance_id);
-                    $advanceEntry->payment_request_id = $pr->id;
-                    $advanceEntry->save();
-
-                    $pr->total_amt = $advanceEntry->budget_amt;
-                    $pr->purpose = $advanceEntry->purpose;
-                    $pr->requestor = $advanceEntry->requestor;
-                    $pr->save();
-
-                    tracelog($pr, 'created from cash advance');
-                    tracelog($advanceEntry, 'inked with payment request');
-                    break;
-                case 'pca':
-                    $advanceEntry = ProjectCashAdvance::find($request->project_cash_advance_id);
-                    $advanceEntry->payment_request_id = $pr->id;
-                    $advanceEntry->save();
-
-                    $pr->total_amt = $advanceEntry->budget_amt;
-                    $pr->purpose = $advanceEntry->purpose;
-                    $pr->requestor = $advanceEntry->requestor;
-                    $pr->save();
-
-                    tracelog($pr, 'created from project cash advance');
-                    tracelog($advanceEntry, 'linked with payment request');
-                    break;
-                default:
-                    $pr->requestor = $request->requestor;
-                    $pr->purpose = $request->purpose;
-                    $pr->total_amt = $request->total_amt_breakdown_inp;
-                    $pr->save();
-
-                    if ($request->request_type == 'ip') {
-                        tracelog($pr, 'created from invoice payment');
-                    }
-
-                    if ($request->mop == 'wt') {
-                        tracelog($pr, 'created from wire transfer');
-                    }
-
-                    // Get the IDs of the PaymentRequestItem that are included in the request
-                    $particularIds = collect($request->pr_item_group)
-                        ->pluck('particular_id')
-                        ->filter();
-
-                    // Delete the PaymentRequestItem that are not in the request
-                    PaymentRequestItem::where('payment_request_id', $pr->id)
-                        ->whereNotIn('id', $particularIds)
-                        ->delete();
-                    $count = count($request->pr_item_group);
-                    for ($i = 0; $i < $count; $i++) {
-                        $pri = PaymentRequestItem::updateOrCreate(
-                            ['id' => $request->pr_item_group[$i]['particular_id'] ?? ''],
-                            [
-                                'organization_id' => $organization->id,
-                                'payment_request_id' => $pr->id,
-                                'name' => $request->pr_item_group[$i]['expense_item'],
-                                'amt' => $request->pr_item_group[$i]['expense_item_amt'],
-                                'purpose' => $request->pr_item_group[$i]['expense_item_purpose'],
-                            ]
-                        );
-
-                        $strFile = 'pr_item_group.'.$i.'.expense_item_file';
-                        $uuid = Str::uuid();
-                        $obfusedEntryCode = obfuscate($pr->code);
-                        $pri->save();
-                        if ($request->has($strFile)) {
-                            $file = request()->file($strFile);
-                            $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
-                            $filename = obfuscate($pr->organization->code)."/payment-request-items/$obfusedEntryCode/sf/".$basicName;
-                            $path = $filename;
-                            storeSftpFile($path, $file);
-
-                            $media = new MediaFile([
-                                'name' => $basicName,
-                                'uuid' => $uuid,
-                                'attachment' => $path,
-                                'type' => 'ff',
-                                'creator_id' => auser()->id,
-                            ]);
-                            $pri->attachments()->save($media);
-                        }
-                    }
-                    break;
-            }
-            DB::commit();
-
-            return redirect()
-                ->route($this->getReturnPath('show'), encrypt($pr->code))
-                ->withSuccess("Successfully updated the $this->ucModuleSingle entry");
-        } catch (\Exception $e) {
-            DB::rollback();
-
-            return redirect()
-                ->route($this->getReturnPath('index'))
-                ->withDanger('Something went wrong. Please try again.'.$e->getMessage());
-        }
-    }
-
     public function submit($cipher)
     {
         $pr = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
@@ -770,61 +611,6 @@ class PaymentRequestController extends Controller
             ->withSuccess("$this->ucModuleSingle Entry has been submitted for printing.");
     }
 
-    public function upload(Request $request, $cipher)
-    {
-        $request->validate([
-            'entity_upload_file' => 'required|file|max:5120|mimes:pdf',
-        ]);
-
-        DB::beginTransaction();
-        try {
-            $pr = $this->moduleClass::whereCode(decrypt($cipher))
-                ->lockForUpdate()->firstOrFail();
-            if ($pr) {
-                $uuid = Str::uuid();
-                $obfusedEntryCode = obfuscate($pr->code);
-                if (request()->hasFile('entity_upload_file')) {
-                    $prff = $pr->attachments()->whereType('ff')->first();
-                    if ($prff && sftpFileExists($prff->attachment)) {
-                        deleteSftpFile($prff->attachment);
-                    }
-                    $file = request()->file('entity_upload_file');
-                    $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
-                    $filename = obfuscate($pr->organization->code)."/payment-requests/$obfusedEntryCode/ff/".$basicName;
-                    $path = $filename;
-                    storeSftpFile($path, $file);
-
-                    $media = new MediaFile([
-                        'name' => $basicName,
-                        'uuid' => $uuid,
-                        'attachment' => $path,
-                        'type' => 'ff',
-                        'creator_id' => auser()->id,
-                    ]);
-                    $pr->attachments()->save($media);
-                }
-                $pr->save();
-                DB::commit();
-
-                $status = new StatusFlag([
-                    'name' => 'Uploaded PDF',
-                ]);
-                $pr->statusFlags()->save($status);
-                tracelog($pr, 'uploaded with form pdf');
-                Notification::send($pr->creator, new StatusChangedNotification($pr));
-            }
-
-            return redirect()
-                ->route($this->getReturnPath('show'), $cipher)
-                ->withSuccess("$this->ucModuleSingle form file has been uploaded.");
-        } catch (\Exception $e) {
-            DB::rollback();
-
-            return redirect()
-                ->route($this->getReturnPath('index'))
-                ->withDanger('Something went wrong. Please try again.'.$e->getMessage());
-        }
-    }
 
     public function uploadwt(Request $request, $cipher)
     {
@@ -960,9 +746,16 @@ class PaymentRequestController extends Controller
         $verb = 'closed';
         $pr = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
         if ($pr) {
+            $remarks = null;
+            if ($pr->relatedVoucher()->sum('pivot.amount') !== $pr->total_amt){
+                $remarks = "Closed Variance";
+            }
             $status = new StatusFlag([
                 'name' => ucfirst($verb),
+                'remarks' => $remarks
             ]);
+            $pr->review_notes = $remarks;
+            $pr->save();
             $pr->statusFlags()->save($status);
             tracelog($pr, $verb);
             Notification::send($pr->creator, new StatusChangedNotification($pr));

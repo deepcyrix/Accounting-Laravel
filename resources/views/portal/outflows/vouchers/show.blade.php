@@ -157,13 +157,13 @@
 
         @if($voucher->status == 'submitted')
           @include('_partials.forms.file-upload', [
-            'url' => (! $voucher->hasFormFile()) ? route(userside(). '.vouchers.upload', $cipher) : null,
+            // 'url' => (! $voucher->hasFormFile()) ? route(userside(). '.vouchers.upload', $cipher) : null,
             'entity' => 'Disbursement Voucher',
             'approveUrl' => route(userSide().'.vouchers.approve', $cipher),
           ])
         @endif
 
-        @if($voucher->payment_request_id)
+        @if (!empty($voucher->paymentRequests()))
           @if($voucher->paymentRequest?->type == 'ca')
             @include('_particles.related-ca', [
               'side' => 'portal',
@@ -180,7 +180,7 @@
 
           @include('_particles.related-prf', [
             'side' => 'portal',
-            'pr' => $voucher->paymentRequest
+            'prs' => $voucher->paymentRequests
           ])
         @else
           @if($voucher->status == 'uploaded' || $voucher->status == 'approved')
@@ -192,7 +192,7 @@
           @endif
         @endif
 
-        @if($voucher->status == 'uploaded' && $voucher->paymentRequest)
+        @if($voucher->status == 'uploaded' && $voucher->paymentRequests)
             @include('_partials.forms.approve-entry', [
               'url' => route('portal.vouchers.close', $cipher)
             ])

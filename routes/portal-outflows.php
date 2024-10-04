@@ -25,7 +25,7 @@ Route::group([
         ->name('budget-allocations.')
         ->group(function () {
             Route::post('{cipher}/submit', 'submit')->name('submit');
-            Route::post('{cipher}/upload', 'upload')->name('upload');
+            // Route::post('{cipher}/upload', 'upload')->name('upload');
             Route::post('{cipher}/approve', 'approve')->name('approve');
 
             Route::get('/create/{type}', 'create')
@@ -53,7 +53,7 @@ Route::group([
         ->group(function () {
             Route::post('batch-delete', 'batchDelete')->name('batchDelete');
             Route::post('{cipher}/submit', 'submit')->name('submit');
-            Route::post('{cipher}/upload', 'upload')->name('upload');
+            // Route::post('{cipher}/upload', 'upload')->name('upload');
             Route::post('{cipher}/approve', 'approve')->name('approve');
             Route::post('{cipher}/close', 'close')->name('close');
             Route::get('{uuid}/attachment', 'retrieve')->name('retrieve');
@@ -84,7 +84,7 @@ Route::group([
             Route::post('batch-delete', 'batchDelete')->name('batchDelete');
             Route::post('{cipher}/link', 'link')->name('link');
             Route::post('{cipher}/submit', 'submit')->name('submit');
-            Route::post('{cipher}/upload', 'upload')->name('upload');
+            // Route::post('{cipher}/upload', 'upload')->name('upload');
             Route::post('{cipher}/approve', 'approve')->name('approve');
             Route::post('{cipher}/close', 'close')->name('close');
             // Route::get('{uuid}/attachment', [ProjectCashAdvanceController::class, 'retrieve'])->name('retrieve');
@@ -110,7 +110,7 @@ Route::group([
         ->group(function () {
             Route::post('batch-delete', 'batchDelete')->name('batchDelete');
             Route::post('{cipher}/submit', 'submit')->name('submit');
-            Route::post('{cipher}/upload', 'upload')->name('upload');
+            // Route::post('{cipher}/upload', 'upload')->name('upload');
             Route::post('/{cipher}/uploadwt', 'uploadwt')->name('uploadwt');
             Route::post('{cipher}/approve', 'approve')->name('approve');
             Route::post('{cipher}/close', 'close')->name('close');
@@ -134,7 +134,7 @@ Route::group([
         ->name('cash-vouchers.')
         ->group(function () {
             Route::post('batch-delete', 'batchDelete')->name('batchDelete');
-            Route::post('{cipher}/upload', 'upload')->name('upload');
+            Route::post('{cipher}/attach-payment-request', 'attachPrf')->name('attachPrf');
             Route::post('{cipher}/approve', 'approve')->name('approve');
             Route::post('{cipher}/close', 'close')->name('close');
             Route::post('{cipher}/submit', 'submit')->name('submit');
@@ -153,7 +153,7 @@ Route::group([
         ->name('vouchers.')
         ->group(function () {
             Route::post('batch-delete', 'batchDelete')->name('batchDelete');
-            Route::post('{cipher}/upload', 'upload')->name('upload');
+            Route::post('{cipher}/attach-payment-request', 'attachPrf')->name('attachPrf');
             Route::post('{cipher}/approve', 'approve')->name('approve');
             Route::post('{cipher}/close', 'close')->name('close');
             Route::post('{cipher}/submit', 'submit')->name('submit');
@@ -172,7 +172,7 @@ Route::group([
         ->name('telex-vouchers.')
         ->group(function () {
             Route::post('batch-delete', 'batchDelete')->name('batchDelete');
-            Route::post('{cipher}/upload', 'upload')->name('upload');
+            Route::post('{cipher}/attach-payment-request', 'attachPrf')->name('attachPrf');
             Route::post('{cipher}/approve', 'approve')->name('approve');
             Route::post('{cipher}/close', 'close')->name('close');
             Route::post('{cipher}/submit', 'submit')->name('submit');
@@ -191,7 +191,7 @@ Route::group([
         ->name('check-vouchers.')
         ->group(function () {
             Route::post('batch-delete', 'batchDelete')->name('batchDelete');
-            Route::post('{cipher}/upload', 'upload')->name('upload');
+            Route::post('{cipher}/attach-payment-request', 'attachPrf')->name('attachPrf');
             Route::post('{cipher}/approve', 'approve')->name('approve');
             Route::post('{cipher}/close', 'close')->name('close');
             Route::post('{cipher}/submit', 'submit')->name('submit');
@@ -210,7 +210,7 @@ Route::group([
         ->name('petty-cash-vouchers.')
         ->group(function () {
             Route::post('batch-delete', 'batchDelete')->name('batchDelete');
-            Route::post('{cipher}/upload', 'upload')->name('upload');
+            Route::post('{cipher}/attach-payment-request', 'attachPrf')->name('attachPrf');
             Route::post('{cipher}/approve', 'approve')->name('approve');
             Route::post('{cipher}/close', 'close')->name('close');
             Route::post('{cipher}/submit', 'submit')->name('submit');

@@ -144,9 +144,9 @@ class TelexVoucher extends Model
         return $this->hasMany(TelexItem::class);
     }
 
-    public function paymentRequest()
+    public function paymentRequests()
     {
-        return $this->belongsTo(PaymentRequest::class);
+        return $this->belongsToMany(PaymentRequest::class)->withPivot('amount');
     }
 
     public function attachments()
