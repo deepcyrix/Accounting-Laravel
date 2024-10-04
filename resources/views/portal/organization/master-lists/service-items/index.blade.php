@@ -41,7 +41,7 @@
       </div>
       <div class="col d-flex flex-column mb-4">
         <div class="card-body">
-          @cannot('service-items')
+          @cannot('list service-items')
             <div id="error-section">
               <div class="empty">
                 <div class="mb-4">
@@ -54,7 +54,7 @@
               </div>
             </div>
           @endcannot
-          @can('service-items')
+          @can('list service-items')
           {{-- <h2 class="mt-1 mb-4">Service Items</h2> --}}
           <div class="row mb-3">
             <div class="col-4">
