@@ -126,6 +126,7 @@ Route::group([
 
     Route::controller(MasterListController::class)->prefix('master-lists')
         ->name('master-lists.')->group(function () {
+            Route::get('/masterlists', 'index')->name('index');
             Route::get('/approvers', 'approvers')->name('approvers');
             Route::get('/customers', 'customers')->name('customers');
             Route::get('/projects', 'projects')->name('projects');

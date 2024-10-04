@@ -47,6 +47,11 @@ class MasterListController extends Controller
         return "$userside.$moduleGroup.$redirect";
     }
 
+    public function index(Request $request)
+    {
+        return view('portal.organization.master-lists.index');
+    }
+
     public function approvers(Request $request)
     {
         $this->authorize('view-any', Approver::class);

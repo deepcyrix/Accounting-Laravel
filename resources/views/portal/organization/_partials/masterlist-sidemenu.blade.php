@@ -2,12 +2,14 @@
   <h4 class="subheader d-none d-md-block">Settings</h4>
   <div class="list-group list-group-transparent">
 
-    @include('_partials.sidemenu-item', [
-      'route' => 'portal.master-lists.customers',
-      'label' => 'Customers',
-      'description' => 'List of all the organizations customer',
-      'icon' => 'users'
-    ])
+    @can('list customers')
+      @include('_partials.sidemenu-item', [
+        'route' => 'portal.customers.index',
+        'label' => 'Customers',
+        'description' => 'List of all the organizations customer',
+        'icon' => 'users'
+      ])
+    @endcan
 
     @can('list projects')
       @include('_partials.sidemenu-item', [
