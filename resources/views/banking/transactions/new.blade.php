@@ -1030,7 +1030,10 @@
 			              {{-- <label class="text-green form-label col-3 col-form-label required">Deposit</label> --}}
 			              <div class="col">
 		                  <div class="input-group input-group-flat">
-			                	<input type="text" class="form-control editable-field" placeholder="Withdrawal" readonly>
+		                  	{{-- If withdrawal --}}
+			                	<input type="text" class="form-control editable-field text-pink fw-bold" value="10,000" placeholder="Withdrawal" readonly>
+			                	{{-- If depost --}}
+			                	{{-- <input type="text" class="form-control editable-field text-green fw-bold" value="10,000" placeholder="Deposit" readonly> --}}
 		                    <span class="input-group-text">
 		                      <a class="copy-button link-secondary text-decoration-none cursor-pointer" title="Copy" data-bs-toggle="tooltip" data-bs-placement="top">
 		                      	<i class="ti ti-files fs-3"></i>
@@ -1043,7 +1046,7 @@
 			              <label class="form-label col-3 col-form-label required">Running Balance</label>
 			              <div class="col">
 		                  <div class="input-group input-group-flat">
-			                	<input type="text" class="form-control editable-field" placeholder="Running Balance"readonly> 
+			                	<input type="text" class="form-control editable-field" value="108,000,000.00" placeholder="Running Balance"readonly> 
 		                    <span class="input-group-text">
 		                      <a class="copy-button link-secondary text-decoration-none cursor-pointer" title="Copy" data-bs-toggle="tooltip" data-bs-placement="top">
 		                      	<i class="ti ti-files fs-3"></i>
@@ -1829,11 +1832,11 @@
 		// Toggling of View & Edit States of Bank Reconciliation
 		$(document).ready(function() {
 		  // Handle the Edit Button click
-		  $('#btn-edit-bankrecon').on('click', function() {
-		    $('#view-recon-section').addClass('d-none');
-		    $('#edit-recon-buttons').removeClass('d-none');
+		  // $('#btn-edit-bankrecon').on('click', function() {
+		  //   $('#view-recon-section').addClass('d-none');
+		  //   $('#edit-recon-buttons').removeClass('d-none');
 
-		  });
+		  // });
 		  // Handle the Cancel Button click
 		  $('.btn-cancel-bankrecon').on('click', function() {
         $('#mdl-recon-mismatch').modal('show');
@@ -1843,20 +1846,43 @@
 		  $('#btn-confirmed-cancelrecon').on('click', function() {
 		  	location.reload(); 
 		  });
-		  // Handle the Unreconciled Links from the main table Recon Status Column
-		  $('.unrecon-entry-link').on('click', function() {
-        $('#mdl-banktrans-info').modal('show');
-		    $('#edit-recon-section').removeClass('d-none');
-		    $('#view-recon-section').addClass('d-none');
-      	$('a[href="#tab-recon"]').tab('show');
-      });
-		  // Handle the Reconciled Links from the main table Recon Status Column
-		  $('.recon-entry-link').on('click', function() {
-        $('#mdl-banktrans-info').modal('show');
-		    $('#edit-recon-section').addClass('d-none');
-		    $('#view-recon-section').removeClass('d-none');
-      	$('a[href="#tab-recon"]').tab('show');
-      });
+		  // // Handle the Unreconciled Links from the main table Recon Status Column
+		  // $('.unrecon-entry-link').on('click', function() {
+    //     $('#mdl-banktrans-info').modal('show');
+		  //   $('#edit-recon-section').removeClass('d-none');
+		  //   $('#view-recon-section').addClass('d-none');
+    //   	$('a[href="#tab-recon"]').tab('show');
+		  //   $('#edit-recon-buttons').removeClass('d-none');
+    //   });
+		  // // Handle the Reconciled Links from the main table Recon Status Column
+		  // $('.recon-entry-link').on('click', function() {
+    //     $('#mdl-banktrans-info').modal('show');
+		  //   $('#edit-recon-section').addClass('d-none');
+		  //   $('#view-recon-section').removeClass('d-none');
+    //   	$('a[href="#tab-recon"]').tab('show');
+		  //   $('#edit-recon-buttons').addClass('d-none');
+    //   });
+
+    // Handle the Unreconciled Links from the main table Recon Status Column
+// $('.unrecon-entry-link').on('click', function() {
+//     $('#mdl-banktrans-info').modal('show');
+//     $('#edit-recon-section').removeClass('d-none'); // Show edit mode
+//     $('#view-recon-section').addClass('d-none');    // Hide view mode
+//     $('a[href="#tab-recon"]').tab('show');          // Switch to Recon tab
+    
+//     manageReconButtons(); // Ensure the buttons are shown or hidden correctly
+// });
+
+// // Handle the Reconciled Links from the main table Recon Status Column
+// $('.recon-entry-link').on('click', function() {
+//     $('#mdl-banktrans-info').modal('show');
+//     $('#edit-recon-section').addClass('d-none');    // Hide edit mode
+//     $('#view-recon-section').removeClass('d-none'); // Show view mode
+//     $('a[href="#tab-recon"]').tab('show');          // Switch to Recon tab
+    
+//     manageReconButtons(); // Ensure the buttons are shown or hidden correctly
+// });
+
 		});
 	</script>
 <script type="text/javascript">
@@ -2000,7 +2026,7 @@
     });
   });
 </script>
-<script>
+<!--script>
 	// Handle the modal-footer: #edit-recon-buttons to just show in the Recon Details tab on edit mode
 	$(document).ready(function() {
     // Monitor tab switching
@@ -2019,5 +2045,66 @@
         }
     });
 	});
+</script-->
+<script type="text/javascript">
+$(document).ready(function() {
+    // Handle the tabs and edit/view sections visibility
+    $('a[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
+        var activeTab = $(e.target).attr('href'); // Get the active tab's href attribute
+        
+        // Check if we are in the Recon Details tab
+        if (activeTab === '#tab-recon') {
+            console.log("Switched to Recon Details tab");
+            
+            // If the Edit section is visible, show the edit buttons
+            if ($('#edit-recon-section').is(':visible')) {
+                $('#edit-recon-buttons').removeClass('d-none');
+            } else {
+                // If view mode is active, ensure edit buttons are hidden
+                $('#edit-recon-buttons').addClass('d-none');
+            }
+        } else {
+            // For all other tabs, hide the edit buttons
+            console.log("Switched to another tab, hiding edit-recon-buttons");
+            $('#edit-recon-buttons').addClass('d-none');
+        }
+    });
+
+    // Handle the click event for the Edit button in Recon Details
+    $('#btn-edit-bankrecon').on('click', function() {
+        console.log("#btn-edit-bankrecon clicked - switching to edit mode");
+        
+        // Show edit mode (edit-recon-section) and hide view mode (view-recon-section)
+        $('#edit-recon-section').removeClass('d-none');
+        $('#view-recon-section').addClass('d-none');
+        
+        // Ensure the Recon Details tab is active
+        $('a[href="#tab-recon"]').tab('show');
+        
+        // Show the edit buttons now that we're in edit mode
+        $('#edit-recon-buttons').removeClass('d-none');
+    });
+
+    // Handle the click event for the Unreconciled Links
+    $('.unrecon-entry-link').on('click', function() {
+        console.log("Unreconciled entry clicked - opening in edit mode");
+        $('#mdl-banktrans-info').modal('show');
+        $('#edit-recon-section').removeClass('d-none');
+        $('#view-recon-section').addClass('d-none');
+        $('a[href="#tab-recon"]').tab('show');
+        $('#edit-recon-buttons').removeClass('d-none');
+    });
+
+    // Handle the click event for the Reconciled Links
+    $('.recon-entry-link').on('click', function() {
+        console.log("Reconciled entry clicked - opening in view mode");
+        $('#mdl-banktrans-info').modal('show');
+        $('#edit-recon-section').addClass('d-none');
+        $('#view-recon-section').removeClass('d-none');
+        $('a[href="#tab-recon"]').tab('show');
+        $('#edit-recon-buttons').addClass('d-none');
+    });
+});
+
 </script>
 @endsection
