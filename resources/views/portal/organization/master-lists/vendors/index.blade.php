@@ -161,14 +161,14 @@
 @section('modals')
 @include('_partials.modals.vendor-create')
 @include('_partials.modals.batch-delete', ['url' => route('portal.vendors.batchDelete')])
-@include('_partials.modals.export', ['url' => route('portal.master-lists.vendors-xlsx')])
+@include('_partials.modals.export', ['url' => route('portal.vendors.export')])
 @include('_partials.modals.delete', ['entity' => 'Vendor'])
 <input type="hidden" id="hidden-region">
 <input type="hidden" id="hidden-city">
 
 <div class="modal modal-blur fade" id="entity-import" tabindex="-1" role="dialog" aria-hidden="true">
   <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
-    <form id="batch-approve-form" action="{{ route('portal.master-lists.import-vendor') }}" method="POST" enctype="multipart/form-data">
+    <form id="batch-approve-form" action="{{ route('portal.vendors.import') }}" method="POST" enctype="multipart/form-data">
     @csrf
       <div class="modal-content">
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>

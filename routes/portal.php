@@ -4,24 +4,21 @@ use App\Http\Controllers\Core\AddressController;
 use App\Http\Controllers\Core\CustomerController;
 use App\Http\Controllers\Core\MediaController;
 use App\Http\Controllers\Core\ProjectController;
-use App\Http\Controllers\Core\VendorController as CoreVendorController;
+use App\Http\Controllers\Core\VendorController;
 use App\Http\Controllers\Portal\HomeController;
 use App\Http\Controllers\Portal\Organization\ApproverController;
 use App\Http\Controllers\Portal\Organization\BankSettingsController;
 use App\Http\Controllers\Portal\Organization\ContractFileController;
 use App\Http\Controllers\Portal\Organization\ContractTermController;
 use App\Http\Controllers\Portal\Organization\ConversionRateController;
-// use App\Http\Controllers\Portal\Organization\CustomerController;
 use App\Http\Controllers\Portal\Organization\DisbursementSettingsController;
 use App\Http\Controllers\Portal\Organization\InvitationController;
-use App\Http\Controllers\Portal\Organization\MasterListController;
 use App\Http\Controllers\Portal\Organization\PaymentTermController;
 use App\Http\Controllers\Portal\Organization\ProductItemController;
 use App\Http\Controllers\Portal\Organization\ProfileController;
 use App\Http\Controllers\Portal\Organization\ServiceBreakdownController;
 use App\Http\Controllers\Portal\Organization\ServiceItemController;
 use App\Http\Controllers\Portal\Organization\SettingsController;
-use App\Http\Controllers\Portal\Organization\VendorController;
 use App\Http\Controllers\Portal\OrganizationController;
 use App\Http\Controllers\Portal\OrganizationLogController;
 use App\Http\Controllers\Portal\OrganizationRoleController;
@@ -123,19 +120,6 @@ Route::group([
     Route::view('tags-playground', 'deep.categories-tagging.tag-playground')->name('tag.playground');
     Route::view('prf-print', 'portal.outflows.payment-requests.print')->name('prf.print');
 
-
-    Route::controller(MasterListController::class)->prefix('master-lists')
-        ->name('master-lists.')->group(function () {
-            // Route::get('/approvers', 'approvers')->name('approvers');
-            // Route::get('/customers', 'customers')->name('customers');
-            Route::get('/vendors', 'vendors')->name('vendors');
-
-            // Route::post('/import', 'import')->name('import');
-            Route::post('/import/vendors', 'importVendor')->name('import-vendor');
-
-            // Route::post('/reports/customers-xlsx', 'generateCustomers')->name('customers-xlsx');
-            Route::post('/reports/vendors-xlsx', 'generateVendors')->name('vendors-xlsx');
-        });
     Route::resource('approvers', ApproverController::class)
         ->only(['index', 'store', 'edit', 'update', 'destroy']);
     Route::controller(ApproverController::class)->prefix('approvers')
@@ -149,20 +133,14 @@ Route::group([
             Route::get('/vendors/{id}', 'show')->name('show');
             Route::post('/deactivate/{cipher}', 'deactivate')->name('deactivate');
             Route::post('/activate/{cipher}', 'activate')->name('activate');
-        });
-
-    Route::controller(CoreVendorController::class)
-        ->prefix('vendors')
-        ->name('vendors.')
-        ->group(function () {
-            Route::post('/batch-delete', 'batchDelete')->name('batchDelete');
             Route::get('/fetch', 'fetch')->name('fetch');
             Route::post('/ajaxStore', 'ajaxStore')->name('ajaxStore');
             Route::post('/ajaxUpdate', 'ajaxUpdate')->name('ajaxUpdate');
             Route::post('/export', 'export')->name('export');
             Route::post('/import', 'import')->name('import');
         });
-    Route::resource('/vendors', CoreVendorController::class)->except(['create', 'show']);
+
+    Route::resource('/vendors', VendorController::class)->except(['create']);
 
     Route::controller(ProductItemController::class)->prefix('product-items')
         ->name('product-items.')->group(function () {
@@ -204,12 +182,6 @@ Route::group([
         Route::controller(ApproverController::class)->prefix('approvers')
             ->name('approvers.')->group(function () {
                 Route::post('/batch-delete', 'batchDelete')->name('batchDelete');
-            });
-        Route::controller(VendorController::class)->prefix('vendors')
-            ->name('vendors.')->group(function () {
-                Route::delete('/vendors/delete/{id}', 'destroy')->name('destroy-vendor');
-                Route::post('/batch-delete', 'batchDelete')->name('batchDelete');
-                Route::get('/vendors/{id}', 'show')->name('show');
             });
 
     Route::controller(CustomerController::class)

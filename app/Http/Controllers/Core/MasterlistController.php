@@ -390,10 +390,12 @@ class MasterlistController extends Controller
      */
     public function destroy($id)
     {
-        $this->moduleClass::find($id)->delete();
+        $entity = $this->moduleClass::findOrFail($id);
+        $this->authorize('delete', $entity, $this->moduleClass);
+        $entity->delete();
 
         return redirect()
-            ->route($this->getReturnPath('index'))
+            ->route($this->getReturnPath($this->kbModulePlural, 1))
             ->withSuccess("Successfully deleted $this->ucModuleSingle");
     }
 

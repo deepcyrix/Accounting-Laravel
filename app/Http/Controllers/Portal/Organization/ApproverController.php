@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Portal\Organization;
 
+use App\Http\Controllers\Core\MasterlistController;
 use App\Http\Requests\BulkActionsRequest;
 use App\Models\Approver;
 use DB;

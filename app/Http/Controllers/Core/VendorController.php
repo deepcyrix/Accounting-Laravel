@@ -3,14 +3,124 @@
 namespace App\Http\Controllers\Core;
 
 use App\Exports\Masterlist\VendorExport;
+use App\Http\Requests\BulkActionsRequest;
 use App\Http\Requests\Core\ExportRequest;
+use App\Imports\VendorImport;
 use App\Jobs\ProcessExport;
+use App\Jobs\ProcessImport;
+use App\Models\Activity;
+use App\Models\Vendor;
+use Illuminate\Http\Request;
 
 class VendorController extends MasterlistController
 {
     public function __construct()
     {
         $this->setModuleName('vendors');
+    }
+
+    public function index(Request $request)
+    {
+        // $this->authorize('view-any', Vendor::class);
+        $organization = auser()->organization;
+        $breadcrumbs = [
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Master List'],
+            ['name' => $organization->name],
+        ];
+
+        $search = $request->get('search', '');
+        $vendors = Vendor::organizationWide()
+            ->sortable()
+            // ->whereNull('project_id')
+            ->search($search)
+            ->paginate(50);
+
+        setPermissionsTeamId($organization->id);
+        if ($request->ajax()) {
+            return view('portal.organization.master-lists.vendors.table', compact('vendors'));
+        }
+
+        return view(
+            'portal.organization.master-lists.vendors.index',
+            compact(
+                'breadcrumbs',
+                'organization',
+                'vendors'
+            )
+        );
+    }
+
+    public function show(Request $request, $cipher)
+    {
+        $organization = auser()->organization;
+        $decipher = decrypt($cipher);
+        $vendor = Vendor::where('code', $decipher)->first();
+        $this->authorize('view', $vendor, Vendor::class);
+
+        $paymentRequests = $vendor->paymentRequests()->paginate(10);
+
+        $breadcrumbs = [
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Master List'],
+            ['name' => $organization->name],
+            ['link' => route('portal.master-lists.vendors'), 'name' => 'Vendors'],
+            ['name' => $vendor->entry],
+        ];
+
+        $activities = Activity::where('subject_type', 'App\Models\Vendor')
+                ->where('subject_id', $vendor->id)
+                ->orderBy('created_at','desc')
+                ->get();
+
+        return view('portal.organization.master-lists.vendors.show', compact(
+            'breadcrumbs',
+            'organization',
+            'cipher',
+            'vendor',
+            'paymentRequests',
+            'activities'
+        ));
+    }
+
+    public function batchDelete(BulkActionsRequest $request)
+    {
+        $this->authorize('delete-any', Vendor::class);
+        $bulkids = explode(',', $request->bulkids);
+        $lists = Vendor::find($bulkids);
+        foreach ($lists as $entry) {
+            $entry->delete();
+        }
+
+        return redirect()
+            // ->route($this->getReturnPath('index'))
+            ->route('portal.vendors.index')
+            ->withSuccess('Selected entries have been deleted!');
+    }
+
+    public function import(Request $request)
+    {
+        $request->validate([
+            'importfile' => 'required|file|mimes:xlsx,xls|max:30720', //30MB max size
+        ]);
+
+        if ($request->hasFile('importfile')) {
+            $file = $request->file('importfile')->storePublicly('imports/temp', 'local_public');
+            $organization = auser()->organization;
+            $creator = auser()->id;
+
+            ProcessImport::dispatch(new VendorImport($organization, $creator), $file, auth()->user(), 'local_public')
+                ->onConnection('redis')
+                ->onQueue('import');
+        } else {
+            return redirect()
+                ->route('portal.vendors.index')
+                ->withWarning('No Selected File');
+        }
+
+        return redirect()
+            ->route('portal.vendors.index')
+            ->withSuccess('Vendor data has been imported! Existing entries were updated!');
     }
 
     public function export(ExportRequest $request)
@@ -22,6 +132,7 @@ class VendorController extends MasterlistController
             ->onQueue('export');
 
         return redirect()
-            ->route('core.vendors.index');
+            ->route('portal.vendors.index')
+            ->withInfo('Your Export has begun and will processed in background.');
     }
 }

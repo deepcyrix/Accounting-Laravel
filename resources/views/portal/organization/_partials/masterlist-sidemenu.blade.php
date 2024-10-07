@@ -40,7 +40,7 @@
 
     {{-- @can('list vendors') --}}
       @include('_partials.sidemenu-item', [
-        'route' => 'portal.master-lists.vendors',
+        'route' => 'portal.vendors.index',
         'label' => 'Vendors',
         'description' => 'List of all the vendors',
         'icon' => 'building-store'
