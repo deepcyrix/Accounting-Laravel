@@ -126,11 +126,11 @@ Route::group([
 
     Route::controller(MasterListController::class)->prefix('master-lists')
         ->name('master-lists.')->group(function () {
-            Route::get('/approvers', 'approvers')->name('approvers');
+            // Route::get('/approvers', 'approvers')->name('approvers');
             Route::get('/customers', 'customers')->name('customers');
             Route::get('/projects', 'projects')->name('projects');
-            Route::get('/product-items', 'productItems')->name('product-items');
-            Route::get('/service-items', 'serviceItems')->name('service-items');
+            // Route::get('/product-items', 'productItems')->name('product-items');
+            // Route::get('/service-items', 'serviceItems')->name('service-items');
             Route::get('/vendors', 'vendors')->name('vendors');
 
             Route::post('/import', 'import')->name('import');
@@ -140,7 +140,7 @@ Route::group([
             Route::post('/reports/vendors-xlsx', 'generateVendors')->name('vendors-xlsx');
         });
     Route::resource('approvers', ApproverController::class)
-        ->only(['store', 'edit', 'update', 'destroy']);
+        ->only(['index', 'store', 'edit', 'update', 'destroy']);
     Route::controller(ApproverController::class)->prefix('approvers')
         ->name('approvers.')->group(function () {
             Route::post('/batch-delete', 'batchDelete')->name('batchDelete');
@@ -172,14 +172,14 @@ Route::group([
             Route::post('batch-delete', 'batchDelete')->name('batchDelete');
         });
     Route::resource('product-items', ProductItemController::class)
-        ->only(['store', 'edit', 'update', 'destroy']);
+        ->only(['index', 'store', 'edit', 'update', 'destroy']);
 
     Route::controller(ServiceItemController::class)->prefix('service-items')
         ->name('service-items.')->group(function () {
             Route::post('batch-delete', 'batchDelete')->name('batchDelete');
         });
     Route::resource('service-items', ServiceItemController::class)
-        ->only(['store', 'edit', 'update', 'destroy']);
+        ->only(['index', 'store', 'edit', 'update', 'destroy']);
         //Multiple Upload
         Route::get('/media-files/{folder}/{model}/{id}', [MediaController::class, 'index'])->name('media-files.index');
         Route::post('/media-files/multiple/store/{folder}/{model}/{id}', [MediaController::class, 'multipleStore'])->name('media-files.multipleStore');
@@ -202,21 +202,6 @@ Route::group([
         Route::view('prf-print', 'portal.outflows.payment-requests.print')->name('prf.print');
 
 
-        Route::controller(MasterListController::class)->prefix('master-lists')
-            ->name('master-lists.')->group(function () {
-                Route::get('/approvers', 'approvers')->name('approvers');
-                Route::get('/customers', 'customers')->name('customers');
-                Route::get('/projects', 'projects')->name('projects');
-                Route::get('/product-items', 'productItems')->name('product-items');
-                Route::get('/service-items', 'serviceItems')->name('service-items');
-                Route::get('/vendors', 'vendors')->name('vendors');
-
-                Route::post('/import', 'import')->name('import');
-                Route::post('/import/vendors', 'importVendor')->name('import-vendor');
-
-                Route::post('/reports/customers-xlsx', 'generateCustomers')->name('customers-xlsx');
-                Route::post('/reports/vendors-xlsx', 'generateVendors')->name('vendors-xlsx');
-            });
         Route::resource('approvers', ApproverController::class)
             ->only(['store', 'edit', 'update', 'destroy']);
         Route::controller(ApproverController::class)->prefix('approvers')

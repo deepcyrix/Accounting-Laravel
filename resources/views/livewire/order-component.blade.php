@@ -10,7 +10,7 @@
             <i class="ti ti-plus"></i> New Order Item
           </a>
           @can('list product-items')
-            <a class="btn btn-sm-new-variation btn-outline-primary" href="{{ route(userside(). '.master-lists.product-items') }}" target="_blank">Manage Product Items
+            <a class="btn btn-sm-new-variation btn-outline-primary" href="{{ route(userside(). '.product-items.index') }}" target="_blank">Manage Product Items
             </a>
           @endcan
         </div>

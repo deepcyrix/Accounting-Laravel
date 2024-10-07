@@ -40,7 +40,7 @@ class ServiceBreakdownController extends Controller
         $serviceItem = ServiceItem::find($id);
         if (! $serviceItem) {
             return redirect()
-                ->route('portal.master-lists.service-items')
+                ->route('portal.service-items.index')
                 ->withDanger('Service Item not found!');
         }
 
@@ -57,7 +57,7 @@ class ServiceBreakdownController extends Controller
         $serviceItem->save();
 
         return redirect()
-            ->route('portal.master-lists.service-items')
+            ->route('portal.service-items.index')
             ->withSuccess('Service Item updated successfully!');
     }
 
@@ -65,7 +65,7 @@ class ServiceBreakdownController extends Controller
     {
         $si = ServiceItem::findOrFail($id)->delete();
 
-        return redirect()->route('portal.master-lists.service-items')
+        return redirect()->route('portal.service-items.index')
             ->with('success', 'Successfully deleted service item');
     }
 
@@ -78,7 +78,7 @@ class ServiceBreakdownController extends Controller
             $serviceItem->delete();
         }
 
-        return redirect()->route('portal.master-lists.service-items')
+        return redirect()->route('portal.service-items.index')
             ->withSuccess('Selected entries have been deleted!');
     }
 }

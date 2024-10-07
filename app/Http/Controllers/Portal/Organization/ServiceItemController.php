@@ -6,13 +6,54 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\BulkActionsRequest;
 use App\Http\Requests\ServiceItemStoreRequest;
 use App\Http\Requests\ServiceItemUpdateRequest;
+use App\Models\Activity;
 use App\Models\Inflows\ServiceItem;
 use App\Models\Project;
 use Exception;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class ServiceItemController extends Controller
 {
+
+    public function index(Request $request)
+    {
+        // $this->authorize('view-any', ServiceItem::class);
+        $organization = auser()->organization;
+        $breadcrumbs = [
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Master List'],
+            ['name' => $organization->name],
+        ];
+
+        $search = $request->get('search', '');
+        $serviceItems = ServiceItem::organizationWide()
+            ->sortable()
+            ->whereNull('project_id')
+            ->search($search)
+            ->paginate(50);
+
+        setPermissionsTeamId($organization->id);
+        if ($request->ajax()) {
+            return view('portal.organization.master-lists.service-items.table', compact('serviceItems'));
+        }
+
+        $activities = Activity::organizationWide()
+            ->where('subject_type', ServiceItem::class)
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        return view(
+            'portal.organization.master-lists.service-items.index',
+            compact(
+                'breadcrumbs',
+                'organization',
+                'serviceItems',
+                'activities',
+            )
+        );
+    }
+
     public function store(ServiceItemStoreRequest $request)
     {
         DB::beginTransaction();
@@ -52,7 +93,7 @@ class ServiceItemController extends Controller
                     ->withSuccess('Service Item and Breakdowns saved successfully!');
             } else {
                 return redirect()
-                    ->route('portal.master-lists.service-items')
+                    ->route('portal.service-items.index')
                     ->withSuccess('Service Item and Breakdowns saved successfully!');
             }
         } catch (Exception $e) {
@@ -64,7 +105,7 @@ class ServiceItemController extends Controller
                     ->withDanger('Service Item not saved..');
             } else {
                 return redirect()
-                    ->route('portal.master-lists.service-items')
+                    ->route('portal.service-items.index')
                     ->withDanger('Service Item not saved..');
             }
         }
@@ -82,7 +123,7 @@ class ServiceItemController extends Controller
         $serviceItem = ServiceItem::find($id);
         if (! $serviceItem) {
             return redirect()
-                ->route('portal.master-lists.service-items')
+                ->route('portal.service-items.index')
                 ->withDanger('Service Item not found!');
         }
 
@@ -121,7 +162,7 @@ class ServiceItemController extends Controller
                     ->withSuccess('Service Item and Breakdowns saved successfully!');
             } else {
                 return redirect()
-                    ->route('portal.master-lists.service-items')
+                    ->route('portal.service-items.index')
                     ->withSuccess('Service Item and Breakdowns saved successfully!');
             }
         } catch (Exception $e) {
@@ -134,7 +175,7 @@ class ServiceItemController extends Controller
                     ->withDanger('Service Item not saved..');
             } else {
                 return redirect()
-                    ->route('portal.master-lists.service-items')
+                    ->route('portal.service-items.index')
                     ->withDanger('Service Item not saved..');
             }
         }
@@ -147,7 +188,7 @@ class ServiceItemController extends Controller
         $si->breakdowns()->delete();
         $si->delete();
 
-        return redirect()->back(fallback: route('portal.master-lists.service-items'))
+        return redirect()->back(fallback: route('portal.service-items.index'))
             ->with('success', 'Successfully deleted service item');
     }
 
@@ -160,7 +201,7 @@ class ServiceItemController extends Controller
             $serviceItem->delete();
         }
 
-        return redirect()->route('portal.master-lists.service-items')
+        return redirect()->route('portal.service-items.index')
             ->withSuccess('Selected entries have been deleted!');
     }
 }

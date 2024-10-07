@@ -47,37 +47,6 @@ class MasterListController extends Controller
         return "$userside.$moduleGroup.$redirect";
     }
 
-    public function approvers(Request $request)
-    {
-        // $this->authorize('view-any', Approver::class);
-        $organization = auser()->organization;
-        $breadcrumbs = [
-            ['link' => '/', 'name' => 'Home'],
-            ['name' => 'Master List'],
-            ['name' => $organization->name],
-        ];
-
-        $search = $request->get('search', '');
-        $approvers = Approver::organizationWide()
-            ->sortable()
-            ->search($search)
-            ->paginate(50);
-
-        setPermissionsTeamId($organization->id);
-        if ($request->ajax()) {
-            return view('portal.organization.master-lists.approvers.table', compact('approvers'));
-        }
-
-        return view(
-            'portal.organization.master-lists.approvers.index',
-            compact(
-                'breadcrumbs',
-                'organization',
-                'approvers'
-            )
-        );
-    }
-
     public function customers(Request $request)
     {
         // $this->authorize('view-any', Customer::class);
@@ -148,79 +117,9 @@ class MasterListController extends Controller
 
     public function productItems(Request $request)
     {
-        // $this->authorize('view-any', ProductItem::class);
-        $organization = auser()->organization;
-        $breadcrumbs = [
-            ['link' => '/', 'name' => 'Home'],
-            ['name' => 'Master List'],
-            ['name' => $organization->name],
-        ];
-
-        $search = $request->get('search', '');
-        $productItems = ProductItem::organizationWide()
-            ->sortable()
-            ->whereNull('project_id')
-            ->search($search)
-            ->paginate(50);
-
-        setPermissionsTeamId($organization->id);
-        if ($request->ajax()) {
-            return view('portal.organization.master-lists.product-items.table', compact('productItems'));
-        }
-
-        $activities = Activity::organizationWide()
-            ->where('subject_type', ProductItem::class)
-            ->orderBy('created_at', 'desc')
-            ->get();
-
-        return view(
-            'portal.organization.master-lists.product-items.index',
-            compact(
-                'breadcrumbs',
-                'organization',
-                'productItems',
-                'activities'
-            )
-        );
+        
     }
 
-    public function serviceItems(Request $request)
-    {
-        // $this->authorize('view-any', ServiceItem::class);
-        $organization = auser()->organization;
-        $breadcrumbs = [
-            ['link' => '/', 'name' => 'Home'],
-            ['name' => 'Master List'],
-            ['name' => $organization->name],
-        ];
-
-        $search = $request->get('search', '');
-        $serviceItems = ServiceItem::organizationWide()
-            ->sortable()
-            ->whereNull('project_id')
-            ->search($search)
-            ->paginate(50);
-
-        setPermissionsTeamId($organization->id);
-        if ($request->ajax()) {
-            return view('portal.organization.master-lists.service-items.table', compact('serviceItems'));
-        }
-
-        $activities = Activity::organizationWide()
-            ->where('subject_type', ServiceItem::class)
-            ->orderBy('created_at', 'desc')
-            ->get();
-
-        return view(
-            'portal.organization.master-lists.service-items.index',
-            compact(
-                'breadcrumbs',
-                'organization',
-                'serviceItems',
-                'activities',
-            )
-        );
-    }
 
     public function vendors(Request $request)
     {

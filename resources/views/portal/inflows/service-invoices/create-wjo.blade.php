@@ -202,7 +202,7 @@
               <div class="row">
                 <div class="col-12">
                   <button type="button" class="btn btn-primary me-1" data-bind='click: addLine'>Add Item</button>
-                  <a href="{{ route('portal.master-lists.service-items') }}" target="_blank">
+                  <a href="{{ route('portal.service-items.index') }}" target="_blank">
                     <i class="ti ti-external-link"></i> Manage Service Items
                   </a>
                 </div>

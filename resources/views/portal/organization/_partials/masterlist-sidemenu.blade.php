@@ -22,7 +22,7 @@
 
     {{-- @can('list product-items') --}}
       @include('_partials.sidemenu-item', [
-        'route' => 'portal.master-lists.product-items',
+        'route' => 'portal.product-items.index',
         'label' => 'Product Items',
         'description' => 'List of all the product items',
         'icon' => 'dice'
@@ -31,7 +31,7 @@
 
     {{-- @can('list service-items') --}}
       @include('_partials.sidemenu-item', [
-        'route' => 'portal.master-lists.service-items',
+        'route' => 'portal.service-items.index',
         'label' => 'Service Items',
         'description' => 'List of all the service items',
         'icon' => 'dice'
@@ -49,7 +49,7 @@
 
     {{-- @can('list approvers') --}}
       @include('_partials.sidemenu-item', [
-        'route' => 'portal.master-lists.approvers',
+        'route' => 'portal.approvers.index',
         'label' => 'Approvers',
         'description' => 'List of all the document approvers',
         'icon' => 'signature'
