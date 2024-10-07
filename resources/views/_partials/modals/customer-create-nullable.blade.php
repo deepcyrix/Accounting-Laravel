@@ -211,7 +211,7 @@ legend {
           customer_id: customer_id,
         })).done(function (data) {
           if(data?.duplicate == false) {
-            $('#create-customer-form').submit();
+            // $('#create-customer-form').submit();
           } else {
             if(confirm('Duplicate data found, do you want to continue?')) {
               $('#create-customer-form').submit();

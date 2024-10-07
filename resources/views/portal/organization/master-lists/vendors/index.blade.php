@@ -35,6 +35,20 @@
       </div>
       <div class="col d-flex flex-column mb-4">
         <div class="card-body">
+          @cannot('list vendors')
+            <div id="error-section">
+              <div class="empty">
+                <div class="mb-4">
+                  <img src="{{ asset('doi/images/illustrations/403.png') }}" height="128" alt="Restricted Access">
+                </div>
+                <p class="empty-title">Access Denied</p>
+                <p class="empty-subtitle text-muted">
+                    Your account has restricted access to this page. <br>Please contact your organization admin or customer support for assistance.
+                </p>
+              </div>
+            </div>
+          @endcannot
+          @can('list vendors')
           {{-- <h2 class="mt-1 mb-4">Customers</h2> --}}
           <div class="row mb-3">
             <div class="col-4">
@@ -136,6 +150,7 @@
           <div id="tag_container">
             @include('portal.organization.master-lists.vendors.table')
           </div>
+          @endcan
         </div>
       </div>
     </div>
