@@ -3,6 +3,7 @@
 use App\Http\Controllers\Core\AddressController;
 use App\Http\Controllers\Core\CustomerController as CoreCustomerController;
 use App\Http\Controllers\Core\MediaController;
+use App\Http\Controllers\Core\ProjectController;
 use App\Http\Controllers\Core\VendorController as CoreVendorController;
 use App\Http\Controllers\Portal\HomeController;
 use App\Http\Controllers\Portal\Organization\ApproverController;
@@ -17,7 +18,6 @@ use App\Http\Controllers\Portal\Organization\MasterListController;
 use App\Http\Controllers\Portal\Organization\PaymentTermController;
 use App\Http\Controllers\Portal\Organization\ProductItemController;
 use App\Http\Controllers\Portal\Organization\ProfileController;
-use App\Http\Controllers\Portal\Organization\ProjectController;
 use App\Http\Controllers\Portal\Organization\ServiceBreakdownController;
 use App\Http\Controllers\Portal\Organization\ServiceItemController;
 use App\Http\Controllers\Portal\Organization\SettingsController;
@@ -128,9 +128,6 @@ Route::group([
         ->name('master-lists.')->group(function () {
             // Route::get('/approvers', 'approvers')->name('approvers');
             Route::get('/customers', 'customers')->name('customers');
-            Route::get('/projects', 'projects')->name('projects');
-            // Route::get('/product-items', 'productItems')->name('product-items');
-            // Route::get('/service-items', 'serviceItems')->name('service-items');
             Route::get('/vendors', 'vendors')->name('vendors');
 
             Route::post('/import', 'import')->name('import');
@@ -246,6 +243,8 @@ Route::group([
             Route::post('batch-delete', 'batchDelete')->name('batchDelete');
             Route::post('/deactivate/{cipher}', 'deactivate')->name('deactivate');
             Route::post('/activate/{cipher}', 'activate')->name('activate');
+            Route::post('ajaxStore', 'ajaxStore')->name('ajaxStore');
+            Route::post('ajaxUpdate', 'ajaxUpdate')->name('ajaxUpdate');
         });
     Route::resource('projects', ProjectController::class);
 

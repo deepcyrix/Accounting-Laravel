@@ -13,7 +13,7 @@
         <h5 class="modal-title" id="project-title">Create Project</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
-      <form class="needs-validation" data-ajax="true" novalidate id="project-create-form" method="POST" enctype="multipart/form-data" action="{{ route('core.projects.ajaxStore') }}">
+      <form class="needs-validation" data-ajax="true" novalidate id="project-create-form" method="POST" enctype="multipart/form-data" action="{{ route('portal.projects.ajaxStore') }}">
         @csrf
         <div class="modal-body pb-0">
           <div class="row">

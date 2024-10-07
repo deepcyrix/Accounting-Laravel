@@ -169,7 +169,7 @@
       $('#project-request').remove()
       $('#project-id').remove()
       $('#project-create-form')[0].reset();
-      $('#project-create-form').attr('action', route('core.projects.ajaxStore'));
+      $('#project-create-form').attr('action', route('portal.projects.ajaxStore'));
     })
 
     $('#project-edit').on('click', function () {
@@ -183,7 +183,7 @@
       })
       $('#project-submit-btn').html('Update Project')
       $('#project-title').html('Update Project')
-      $('#project-create-form').attr('action', route('core.projects.ajaxUpdate'));
+      $('#project-create-form').attr('action', route('portal.projects.ajaxUpdate'));
 
       $('<input>').attr({
         type: 'hidden',

@@ -109,7 +109,7 @@
       $('#project-request').remove()
       $('#project-id').remove()
       $('#project-create-form')[0].reset();
-      $('#project-create-form').attr('action', route('core.projects.ajaxStore'));
+      $('#project-create-form').attr('action', route('portal.projects.ajaxStore'));
     })
 
     $('#project-create-form').submit(function(event) {

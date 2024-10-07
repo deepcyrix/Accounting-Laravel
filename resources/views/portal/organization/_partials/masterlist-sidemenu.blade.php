@@ -13,7 +13,7 @@
 
     {{-- @can('list projects') --}}
       @include('_partials.sidemenu-item', [
-        'route' => 'portal.master-lists.projects',
+        'route' => 'portal.projects.index',
         'label' => 'Projects',
         'description' => 'List of all the organizations project',
         'icon' => 'checklist'

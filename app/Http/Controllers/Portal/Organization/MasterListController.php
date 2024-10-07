@@ -84,42 +84,7 @@ class MasterListController extends Controller
 
     public function projects(Request $request)
     {
-        // $this->authorize('view-any', Project::class);
-        $organization = auser()->organization;
-        $breadcrumbs = [
-            ['link' => '/', 'name' => 'Home'],
-            ['name' => 'Master List'],
-            ['name' => $organization->name],
-        ];
-
-        //$customerIds = $organization->customers->pluck('id');
-        $search = $request->get('search', '');
-
-        $projects = Project::organizationWide()
-            ->sortable()
-            ->search($search)
-            ->paginate(50);
-
-        setPermissionsTeamId($organization->id);
-        if ($request->ajax()) {
-            return view('portal.organization.master-lists.projects.table', compact('projects'));
-        }
-
-        return view(
-            'portal.organization.master-lists.projects.index',
-            compact(
-                'breadcrumbs',
-                'organization',
-                'projects'
-            )
-        );
     }
-
-    public function productItems(Request $request)
-    {
-        
-    }
-
 
     public function vendors(Request $request)
     {
