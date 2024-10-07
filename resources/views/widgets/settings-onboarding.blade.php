@@ -94,7 +94,7 @@
 <!-- ============= Setup Masterlist Process ============-->
   @if(!$step3)
   {{-- Initial Step Start --}}
-    <a href="{{ route('portal.master-lists.customers') }}" class="text-decoration-none">
+    <a href="{{ route('portal.customers.index') }}" class="text-decoration-none">
       <div class="card mb-2 ">
         <div class="card-body">
           <div class="d-flex align-items-center">

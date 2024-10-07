@@ -6,13 +6,53 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\BulkActionsRequest;
 use App\Http\Requests\ProductItemStoreRequest;
 use App\Http\Requests\ProductItemUpdateRequest;
+use App\Models\Activity;
 use App\Models\Inflows\ProductItem;
 use App\Models\Project;
 use Exception;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class ProductItemController extends Controller
 {
+    public function index(Request $request)
+    {
+        // $this->authorize('view-any', ProductItem::class);
+        $organization = auser()->organization;
+        $breadcrumbs = [
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Master List'],
+            ['name' => $organization->name],
+        ];
+
+        $search = $request->get('search', '');
+        $productItems = ProductItem::organizationWide()
+            ->sortable()
+            ->whereNull('project_id')
+            ->search($search)
+            ->paginate(50);
+
+        setPermissionsTeamId($organization->id);
+        if ($request->ajax()) {
+            return view('portal.organization.master-lists.product-items.table', compact('productItems'));
+        }
+
+        $activities = Activity::organizationWide()
+            ->where('subject_type', ProductItem::class)
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        return view(
+            'portal.organization.master-lists.product-items.index',
+            compact(
+                'breadcrumbs',
+                'organization',
+                'productItems',
+                'activities'
+            )
+        );
+    }
+
     public function store(ProductItemStoreRequest $request)
     {
         DB::beginTransaction();
@@ -52,7 +92,7 @@ class ProductItemController extends Controller
                     ->withSuccess('Product Item and Breakdowns saved successfully!');
             } else {
                 return redirect()
-                    ->route('portal.master-lists.product-items')
+                    ->route('portal.product-items.index')
                     ->withSuccess('Product Item and Breakdowns saved successfully!');
             }
         } catch (Exception $e) {
@@ -64,7 +104,7 @@ class ProductItemController extends Controller
                     ->withDanger('Product Item not saved..');
             } else {
                 return redirect()
-                    ->route('portal.master-lists.product-items')
+                    ->route('portal.product-items.index')
                     ->withDanger('Product Item not saved..');
             }
         }
@@ -83,7 +123,7 @@ class ProductItemController extends Controller
         $productItem = ProductItem::find($id);
         if (! $productItem) {
             return redirect()
-                ->route('portal.master-lists.product-items')
+                ->route('portal.product-items.index')
                 ->withDanger('Product Item not found!');
         }
 
@@ -122,7 +162,7 @@ class ProductItemController extends Controller
                     ->withSuccess('Product Item and Breakdowns saved successfully!');
             } else {
                 return redirect()
-                    ->route('portal.master-lists.product-items')
+                    ->route('portal.product-items.index')
                     ->withSuccess('Product Item and Breakdowns saved successfully!');
             }
         } catch (Exception $e) {
@@ -135,7 +175,7 @@ class ProductItemController extends Controller
                     ->withDanger('Product Item not saved..');
             } else {
                 return redirect()
-                    ->route('portal.master-lists.product-items')
+                    ->route('portal.product-items.index')
                     ->withDanger('Product Item not saved..');
             }
         }
@@ -148,7 +188,7 @@ class ProductItemController extends Controller
         $si->breakdowns()->delete();
         $si->delete();
 
-        return redirect()->back(fallback: route('portal.master-lists.product-items'))
+        return redirect()->back(fallback: route('portal.product-items.index'))
             ->with('success', 'Successfully deleted product item');
     }
 
@@ -161,7 +201,7 @@ class ProductItemController extends Controller
             $productItem->delete();
         }
 
-        return redirect()->route('portal.master-lists.product-items')
+        return redirect()->route('portal.product-items.index')
             ->withSuccess('Selected entries have been deleted!');
     }
 }

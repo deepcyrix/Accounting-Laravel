@@ -273,7 +273,7 @@
                 <div class="col-12">
                   <button type="button" class="btn btn-primary me-1" data-bind='click: addLine' data-cy="add-item-btn">Add Item</button>
                   @can('list product-items')
-                  <a href="{{ route('portal.master-lists.product-items') }}" target="_blank">
+                  <a href="{{ route('portal.product-items.index') }}" target="_blank">
                     <i class="ti ti-external-link"></i> Manage Product Items
                   </a>
                   @endcan

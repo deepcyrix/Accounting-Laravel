@@ -163,14 +163,14 @@
 @section('modals')
 @include('_partials.modals.batch-delete', ['url' => route(userSide().'.customers.batchDelete')])
 @include('_partials.modals.delete', ['entity' => 'Customer'])
-@include('_partials.modals.export', ['url' => route('portal.master-lists.customers-xlsx')])
+@include('_partials.modals.export', ['url' => route('portal.customers.export')])
 @include('_partials.modals.customer-create-nullable')
 <input type="hidden" id="hidden-region">
 <input type="hidden" id="hidden-city">
 
 <div class="modal modal-blur fade" id="entity-import" tabindex="-1" role="dialog" aria-hidden="true">
   <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
-    <form id="batch-approve-form" action="{{ route('portal.master-lists.import') }}" method="POST" enctype="multipart/form-data">
+    <form id="batch-approve-form" action="{{ route('portal.customers.import') }}" method="POST" enctype="multipart/form-data">
     @csrf
       <div class="modal-content">
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>

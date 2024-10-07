@@ -171,8 +171,8 @@ Route::group(['prefix' => 'core', 'middleware' => ['auth', 'verified'], 'as' => 
             Route::post('multiple/email/store/{folder}/{model}/{id}', 'multipleEmailStore')->name('multipleEmailStore');
         });
 
-    Route::post('projects/ajaxStore', [ProjectController::class, 'ajaxStore'])->name('projects.ajaxStore');
-    Route::post('projects/ajaxUpdate', [ProjectController::class, 'ajaxUpdate'])->name('projects.ajaxUpdate');
+    // Route::post('projects/ajaxStore', [ProjectController::class, 'ajaxStore'])->name('projects.ajaxStore');
+    // Route::post('projects/ajaxUpdate', [ProjectController::class, 'ajaxUpdate'])->name('projects.ajaxUpdate');
 
     Route::post('/conversion-rates/batch-delete', [ConversionRateController::class, 'batchDelete'])->name('conversion-rates.batchDelete');
     Route::resource('/conversion-rates', ConversionRateController::class)->except(['create', 'show']);

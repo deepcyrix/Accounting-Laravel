@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Portal\Organization;
 
+use App\Http\Controllers\Core\MasterlistController;
 use App\Http\Requests\BulkActionsRequest;
 use App\Models\Approver;
 use DB;
@@ -12,6 +13,37 @@ class ApproverController extends MasterListController
     public function __construct()
     {
         $this->setModuleName('approvers');
+    }
+
+    public function index(Request $request) 
+    {
+        // $this->authorize('view-any', Approver::class);
+        $organization = auser()->organization;
+        $breadcrumbs = [
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Master List'],
+            ['name' => $organization->name],
+        ];
+
+        $search = $request->get('search', '');
+        $approvers = Approver::organizationWide()
+            ->sortable()
+            ->search($search)
+            ->paginate(50);
+
+        setPermissionsTeamId($organization->id);
+        if ($request->ajax()) {
+            return view('portal.organization.master-lists.approvers.table', compact('approvers'));
+        }
+
+        return view(
+            'portal.organization.master-lists.approvers.index',
+            compact(
+                'breadcrumbs',
+                'organization',
+                'approvers'
+            )
+        );
     }
 
     public function store(Request $request)
@@ -37,13 +69,13 @@ class ApproverController extends MasterListController
             }
 
             return redirect()
-                ->route('portal.master-lists.approvers')
+                ->route('portal.approvers.index')
                 ->withSuccess('Approver saved successfully!');
         } catch (\Throwable $e) {
             DB::rollBack();
 
             return redirect()
-                ->route('portal.master-lists.approvers')
+                ->route('portal.approvers.index')
                 ->withDanger('Approver not saved..');
         }
     }
@@ -59,7 +91,7 @@ class ApproverController extends MasterListController
             ['link' => '/', 'name' => 'Home'],
             ['name' => 'Master List'],
             ['name' => $organization->name],
-            ['link' => route('portal.master-lists.approvers'), 'name' => 'Approvers'],
+            ['link' => route('portal.approvers.index'), 'name' => 'Approvers'],
             ['name' => $approver->entry],
         ];
 
@@ -98,13 +130,13 @@ class ApproverController extends MasterListController
             DB::commit();
 
             return redirect()
-                ->route('portal.master-lists.approvers')
+                ->route('portal.approvers.index')
                 ->withSuccess('Approver saved successfully!');
         } catch (\Throwable $e) {
             DB::rollBack();
 
             return redirect()
-                ->route('portal.master-lists.approvers')
+                ->route('portal.approvers.index')
                 ->withDanger('Approver not saved..');
         }
     }
@@ -119,7 +151,7 @@ class ApproverController extends MasterListController
         }
 
         return redirect()
-            ->route('portal.master-lists.approvers')
+            ->route('portal.approvers.index')
             ->withSuccess('Selected entries have been deleted!');
     }
 }

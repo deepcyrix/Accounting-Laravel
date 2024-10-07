@@ -40,7 +40,7 @@ class ProductBreakdownController extends Controller
         $productItem = ProductItem::find($id);
         if (! $productItem) {
             return redirect()
-                ->route('portal.master-lists.product-items')
+                ->route('portal.product-items.index')
                 ->withDanger('Product Item not found!');
         }
 
@@ -57,7 +57,7 @@ class ProductBreakdownController extends Controller
         $productItem->save();
 
         return redirect()
-            ->route('portal.master-lists.product-items')
+            ->route('portal.product-items.index')
             ->withSuccess('Product Item updated successfully!');
     }
 
@@ -65,7 +65,7 @@ class ProductBreakdownController extends Controller
     {
         $si = ProductItem::findOrFail($id)->delete();
 
-        return redirect()->route('portal.master-lists.product-items')
+        return redirect()->route('portal.product-items.index')
             ->with('success', 'Successfully deleted product item');
     }
 
@@ -78,7 +78,7 @@ class ProductBreakdownController extends Controller
             $productItem->delete();
         }
 
-        return redirect()->route('portal.master-lists.product-items')
+        return redirect()->route('portal.product-items.index')
             ->withSuccess('Selected entries have been deleted!');
     }
 }

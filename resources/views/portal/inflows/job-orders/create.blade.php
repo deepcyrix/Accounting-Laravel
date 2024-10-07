@@ -92,7 +92,7 @@
                   <div class="col"></div>
                   <div class="col-10">
                     <button class="btn btn-sm-new-variation btn-outline-primary me-2" type="button" data-bind='click: addLine'><i class="ti ti-plus"></i> New Order Item</button>
-                    <a class="btn btn-sm-new-variation btn-outline-primary" href="{{ route(userside(). '.master-lists.service-items') }}" target="_blank">Manage Service Items
+                    <a class="btn btn-sm-new-variation btn-outline-primary" href="{{ route(userside(). '.service-items.index') }}" target="_blank">Manage Service Items
                     </a>
                     <div class="card-table table-responsive">
                       <table class="table">

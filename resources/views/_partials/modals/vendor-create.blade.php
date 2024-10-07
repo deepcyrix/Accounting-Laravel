@@ -172,7 +172,7 @@ legend {
           vendor_id: vendor_id,
         })).done(function (data) {
           if(data?.duplicate == false) {
-            $('#create-vendor-form').submit();
+            // $('#create-vendor-form').submit();
           } else {
             if(confirm('Duplicate data found, do you want to continue?')) {
               $('#create-vendor-form').submit();
