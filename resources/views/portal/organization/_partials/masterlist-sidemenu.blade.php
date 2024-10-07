@@ -4,7 +4,7 @@
 
     {{-- @can('list customers') --}}
       @include('_partials.sidemenu-item', [
-        'route' => 'portal.master-lists.customers',
+        'route' => 'portal.customers.index',
         'label' => 'Customers',
         'description' => 'List of all the organizations customer',
         'icon' => 'users'

@@ -1,7 +1,7 @@
 <?php
 
 use App\Http\Controllers\Core\AddressController;
-use App\Http\Controllers\Core\CustomerController as CoreCustomerController;
+use App\Http\Controllers\Core\CustomerController;
 use App\Http\Controllers\Core\MediaController;
 use App\Http\Controllers\Core\ProjectController;
 use App\Http\Controllers\Core\VendorController as CoreVendorController;
@@ -11,7 +11,7 @@ use App\Http\Controllers\Portal\Organization\BankSettingsController;
 use App\Http\Controllers\Portal\Organization\ContractFileController;
 use App\Http\Controllers\Portal\Organization\ContractTermController;
 use App\Http\Controllers\Portal\Organization\ConversionRateController;
-use App\Http\Controllers\Portal\Organization\CustomerController;
+// use App\Http\Controllers\Portal\Organization\CustomerController;
 use App\Http\Controllers\Portal\Organization\DisbursementSettingsController;
 use App\Http\Controllers\Portal\Organization\InvitationController;
 use App\Http\Controllers\Portal\Organization\MasterListController;
@@ -127,13 +127,13 @@ Route::group([
     Route::controller(MasterListController::class)->prefix('master-lists')
         ->name('master-lists.')->group(function () {
             // Route::get('/approvers', 'approvers')->name('approvers');
-            Route::get('/customers', 'customers')->name('customers');
+            // Route::get('/customers', 'customers')->name('customers');
             Route::get('/vendors', 'vendors')->name('vendors');
 
-            Route::post('/import', 'import')->name('import');
+            // Route::post('/import', 'import')->name('import');
             Route::post('/import/vendors', 'importVendor')->name('import-vendor');
 
-            Route::post('/reports/customers-xlsx', 'generateCustomers')->name('customers-xlsx');
+            // Route::post('/reports/customers-xlsx', 'generateCustomers')->name('customers-xlsx');
             Route::post('/reports/vendors-xlsx', 'generateVendors')->name('vendors-xlsx');
         });
     Route::resource('approvers', ApproverController::class)
@@ -212,14 +212,7 @@ Route::group([
                 Route::get('/vendors/{id}', 'show')->name('show');
             });
 
-    Route::controller(CustomerController::class)->prefix('customers')
-        ->name('customers.')->group(function () {
-            Route::post('batch-delete', 'batchDelete')->name('batchDelete');
-            Route::post('/deactivate/{cipher}', 'deactivate')->name('deactivate');
-            Route::post('/activate/{cipher}', 'activate')->name('activate');
-        });
-
-    Route::controller(CoreCustomerController::class)
+    Route::controller(CustomerController::class)
         ->prefix('customers')
         ->name('customers.')
         ->group(function () {
@@ -229,10 +222,10 @@ Route::group([
             Route::post('/ajaxUpdate', 'ajaxUpdate')->name('ajaxUpdate');
             Route::post('/import', 'import')->name('import');
             Route::post('/export', 'export')->name('export');
+            Route::post('/deactivate/{cipher}', 'deactivate')->name('deactivate');
+            Route::post('/activate/{cipher}', 'activate')->name('activate');
         });
-    Route::resource('/customers', CoreCustomerController::class)->except(['show', 'create', 'destroy']);
-
-    Route::resource('customers', CustomerController::class)->only(['show', 'destroy']);
+    Route::resource('customers', CustomerController::class)->only(['index', 'show', 'destroy', 'create']);
 
     Route::controller(ProjectController::class)
         ->prefix('projects')

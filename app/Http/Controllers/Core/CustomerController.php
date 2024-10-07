@@ -3,14 +3,111 @@
 namespace App\Http\Controllers\Core;
 
 use App\Exports\Masterlist\CustomerExport;
+use App\Http\Requests\BulkActionsRequest;
 use App\Http\Requests\Core\ExportRequest;
+use App\Imports\CustomerImport;
 use App\Jobs\ProcessExport;
+use App\Jobs\ProcessImport;
+use App\Models\Activity;
+use App\Models\Customer;
+use App\Models\PaymentTerm;
+use Illuminate\Http\Request;
 
 class CustomerController extends MasterlistController
 {
     public function __construct()
     {
         $this->setModuleName('customers');
+    }
+
+    public function index(Request $request)
+    {
+        // $this->authorize('view-any', Customer::class);
+        $organization = auser()->organization;
+        $breadcrumbs = [
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Master List'],
+            ['name' => $organization->name],
+        ];
+
+        $search = $request->get('search', '');
+        $customers = Customer::organizationWide()
+            ->sortable()
+            ->search($search)
+            ->orderBy('id','desc')
+            ->paginate(50);
+
+        $terms = PaymentTerm::organizationWide()->get();
+
+        setPermissionsTeamId($organization->id);
+        if ($request->ajax()) {
+            return view('portal.organization.master-lists.customers.table', compact('customers'));
+        }
+
+        return view(
+            'portal.organization.master-lists.customers.index',
+            compact(
+                'breadcrumbs',
+                'organization',
+                'customers',
+                'terms'
+            )
+        );
+    }
+
+    public function show(Request $request, $cipher)
+    {
+        $organization = auser()->organization;
+        $decipher = decrypt($cipher);
+        $customer = Customer::where('code', $decipher)->with('invoices')->first();
+        $this->authorize('view', $customer, Customer::class);
+        $invoices = $customer->invoices()->paginate(10);
+
+        $invoices->setCollection($invoices->groupBy('project'));
+        $breadcrumbs = [
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Master List'],
+            ['name' => $organization->name],
+            ['link' => route('portal.customers.index'), 'name' => 'Customers'],
+            ['name' => $customer->entry],
+        ];
+
+        $activities = Activity::where('subject_type', 'App\Models\Customer')
+                ->where('subject_id', $customer->id)
+                ->orderBy('created_at','desc')
+                ->get();
+
+        return view('portal.organization.master-lists.customers.show', compact(
+            'breadcrumbs',
+            'organization',
+            'cipher',
+            'customer',
+            'invoices',
+            'activities'
+        ));
+    }
+
+    public function destroy($id)
+    {
+        $customer = Customer::findOrFail($id);
+        $this->authorize('delete', $customer, Customer::class);
+        $customer->delete();
+
+        return redirect()->route('portal.customers.index')->with('success', 'Successfully Deleted Customer');
+    }
+
+    public function batchDelete(BulkActionsRequest $request)
+    {
+        $this->authorize('delete-any', Customer::class);
+        $bulkids = explode(',', $request->bulkids);
+        $customers = Customer::find($bulkids);
+
+        foreach ($customers as $customer) {
+            $customer->delete();
+        }
+
+        return redirect()->route('portal.customers.index')
+            ->with('success', 'Selected entries have been deleted!');
     }
 
     public function export(ExportRequest $request)
@@ -22,6 +119,33 @@ class CustomerController extends MasterlistController
             ->onQueue('export');
 
         return redirect()
-            ->route(userSide().'.customers.index');
+            ->route(userSide().'.customers.index')
+            ->withInfo('Your Export has begun and will processed in background.');
+    }
+
+    public function import(Request $request)
+    {
+        $request->validate([
+            'importfile' => 'required|file|mimes:xlsx,xls|max:30720', //30MB max size
+        ]);
+
+        if ($request->hasFile('importfile')) {
+            $file = $request->file('importfile')->storePublicly('imports/temp', 'local_public');
+            $organization = auser()->organization;
+            $creator = auser()->id;
+
+            ProcessImport::dispatch(new CustomerImport($organization, $creator), $file, auth()->user(), 'local_public')
+                ->onConnection('redis')
+                ->onQueue('import');
+        } else {
+            return redirect()
+                ->route('portal.customers.index')
+                ->withWarning('No Selected File');
+        }
+
+        return redirect()
+            ->route('portal.customers.index')
+            // ->withSuccess('Customer data has been imported! Existing entries were updated!');
+            ->withInfo('Your Import has begun and will processed in background.');
     }
 }

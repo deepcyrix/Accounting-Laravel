@@ -29,7 +29,11 @@ class MasterlistController extends Controller
 
     private function getReturnPath($redirect)
     {
-        return "core.$this->kbModulePlural.$redirect";
+        $side = 'portal';
+        if (userSide() == 'deep') {
+            $side = 'core';
+        }
+        return "$side.$this->kbModulePlural.$redirect";
     }
 
     private function getEntryField()
@@ -405,6 +409,46 @@ class MasterlistController extends Controller
             ->back()
             // ->route($this->getReturnPath('index'))
             ->withSuccess('Selected entries have been deleted!');
+    }
+
+    public function deactivate(Request $request, $cipher)
+    {
+        $entity = $this->moduleClass::findOrFail(decrypt($cipher));
+        $this->authorize('delete', $entity, $this->moduleClass);
+        if ($entity->is_active) {
+            $entity->is_active = 0;
+        }
+        $entity->save();
+        activity()
+            ->performedOn($entity)
+            ->useLog($entity->getTable())
+            ->causedBy(auser())
+            ->event('deactivated')
+            ->log("deactivated");
+
+        return redirect()
+            ->route($this->getReturnPath('index'))
+            ->withSuccess("Successfully deactivated $this->ucModuleSingle");
+    }
+
+    public function activate(Request $request, $cipher)
+    {
+        $entity = $this->moduleClass::findOrFail(decrypt($cipher));
+        $this->authorize('delete', $entity, $this->moduleClass);
+        if (! $entity->is_active) {
+            $entity->is_active = 1;
+        }
+        $entity->save();
+        activity()
+            ->performedOn($entity)
+            ->useLog($entity->getTable())
+            ->causedBy(auser())
+            ->event('activated')
+            ->log("activated");
+
+        return redirect()
+            ->route($this->getReturnPath('index'))
+            ->withSuccess("Successfully activated $this->ucModuleSingle");
     }
 
 }

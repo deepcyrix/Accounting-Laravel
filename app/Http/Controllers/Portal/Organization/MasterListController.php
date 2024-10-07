@@ -47,45 +47,6 @@ class MasterListController extends Controller
         return "$userside.$moduleGroup.$redirect";
     }
 
-    public function customers(Request $request)
-    {
-        // $this->authorize('view-any', Customer::class);
-        $organization = auser()->organization;
-        $breadcrumbs = [
-            ['link' => '/', 'name' => 'Home'],
-            ['name' => 'Master List'],
-            ['name' => $organization->name],
-        ];
-
-        $search = $request->get('search', '');
-        $customers = Customer::organizationWide()
-            ->sortable()
-            ->search($search)
-            ->orderBy('id','desc')
-            ->paginate(50);
-
-        $terms = PaymentTerm::organizationWide()->get();
-
-        setPermissionsTeamId($organization->id);
-        if ($request->ajax()) {
-            return view('portal.organization.master-lists.customers.table', compact('customers'));
-        }
-
-        return view(
-            'portal.organization.master-lists.customers.index',
-            compact(
-                'breadcrumbs',
-                'organization',
-                'customers',
-                'terms'
-            )
-        );
-    }
-
-    public function projects(Request $request)
-    {
-    }
-
     public function vendors(Request $request)
     {
         // $this->authorize('view-any', Vendor::class);
@@ -135,31 +96,6 @@ class MasterListController extends Controller
             ->withSuccess("Successfully deleted $this->ucModuleSingle");
     }
 
-    public function import(Request $request)
-    {
-        $request->validate([
-            'importfile' => 'required|file|mimes:xlsx,xls|max:30720', //30MB max size
-        ]);
-
-        if ($request->hasFile('importfile')) {
-            $file = $request->file('importfile')->storePublicly('imports/temp', 'local_public');
-            $organization = auser()->organization;
-            $creator = auser()->id;
-
-            ProcessImport::dispatch(new CustomerImport($organization, $creator), $file, auth()->user(), 'local_public')
-                ->onConnection('redis')
-                ->onQueue('import');
-        } else {
-            return redirect()
-                ->route('portal.master-lists.customers')
-                ->withWarning('No Selected File');
-        }
-
-        return redirect()
-            ->route('portal.master-lists.customers')
-            // ->withSuccess('Customer data has been imported! Existing entries were updated!');
-            ->withInfo('Your Import has begun and will processed in background.');
-    }
 
     public function importVendor(Request $request)
     {
@@ -186,20 +122,6 @@ class MasterListController extends Controller
             ->withSuccess('Vendor data has been imported! Existing entries were updated!');
     }
 
-    public function generateCustomers(ExportRequest $request)
-    {
-        // $this->authorize('export', $this->getCategoryPolicy());
-        $organization = auser()->organization;
-
-        ProcessExport::dispatch(new CustomerExport($organization->id), $request->file_name, auth()->user(), 'local_public')
-            ->onConnection('redis')
-            ->onQueue('export');
-
-        return redirect()
-            ->route('portal.master-lists.customers')
-            ->withInfo('Your Export has begun and will processed in background.');
-    }
-
     public function generateVendors(ExportRequest $request)
     {
         $organization = auser()->organization;
@@ -213,43 +135,4 @@ class MasterListController extends Controller
             ->withInfo('Your Export has begun and will processed in background.');
     }
 
-    public function deactivate(Request $request, $cipher)
-    {
-        $entity = $this->moduleClass::findOrFail(decrypt($cipher));
-        $this->authorize('delete', $entity, $this->moduleClass);
-        if ($entity->is_active) {
-            $entity->is_active = 0;
-        }
-        $entity->save();
-        activity()
-            ->performedOn($entity)
-            ->useLog($entity->getTable())
-            ->causedBy(auser())
-            ->event('deactivated')
-            ->log("deactivated");
-
-        return redirect()
-            ->route($this->getReturnPath($this->kbModulePlural, 1))
-            ->withSuccess("Successfully deactivated $this->ucModuleSingle");
-    }
-
-    public function activate(Request $request, $cipher)
-    {
-        $entity = $this->moduleClass::findOrFail(decrypt($cipher));
-        $this->authorize('delete', $entity, $this->moduleClass);
-        if (! $entity->is_active) {
-            $entity->is_active = 1;
-        }
-        $entity->save();
-        activity()
-            ->performedOn($entity)
-            ->useLog($entity->getTable())
-            ->causedBy(auser())
-            ->event('activated')
-            ->log("activated");
-
-        return redirect()
-            ->route($this->getReturnPath($this->kbModulePlural, 1))
-            ->withSuccess("Successfully activated $this->ucModuleSingle");
-    }
 }
