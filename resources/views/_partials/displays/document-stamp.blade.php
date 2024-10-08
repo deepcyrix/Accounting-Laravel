@@ -1,31 +1,63 @@
-<section id="doc-stamp" class="mt-4">
-  @if($entity->approvers)
-    @foreach($entity->approvers as $approver)
-      <div class="container mt-3 d-flex justify-content-end">
-        <div class="border border-primary rounded p-2 text-center" style="width: 180px;">
-          <div class="mb-1">
-            <p class="font-italic h4">APPROVED</p>
+@push('styles')
+{{-- Waterfall font--}}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Waterfall&display=swap" rel="stylesheet">
+{{-- Martian Mono font --}}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Martian+Mono:wght@100..800&display=swap" rel="stylesheet">
+
+  <style>
+    .title-approve {
+      background: #fff;
+      margin-bottom: -10px;
+      z-index: 999 !important;
+      opacity: 1.0;
+    }
+    .approval-body { padding: 8px 13px; }
+    .sign-name {
+      font-family: "Waterfall", cursive;
+      font-size: 2.5em;
+      font-weight: 200;
+    }
+    .sign-line {
+      border-top: 1px solid black;
+      margin-top: -7px;
+      margin-left: 22px;
+      padding-bottom: 12px;
+    }
+    .approval-id {
+      font-family: "Martian Mono", monospace;
+      font-size: 1em;
+      font-weight: 400;
+    }  
+  </style>
+@endpush
+
+<section id="doc-stamp" class="mt-5 px-5">     
+  <div class="mt-5">
+    <div class="row d-flex justify-content-between">
+      @if($entity->approvers)
+        @foreach($entity->approvers as $approver)
+          <div class="col-auto mb-4">
+            <div class="title-approve text-center fw-bold"><span class="bg-white p-2">APPROVED</span></div>
+            <div class="approval-body">
+              <div><span class="fw-bold">By: </span> 
+                <span class="sign-name">{{ $approver->creator?->full_name }}</span>
+              </div>
+              <div class="sign-line"></div>
+              <div><span class="fw-bold">Position: </span> CEO/President</div>
+              <div><span class="fw-bold">ID: </span>
+                <span class="approval-id"> {{ $approver->code }}</span>
+              </div>
+              <div><span class="fw-bold">Date: </span>
+                {{ date('M d, Y H:i A', strtotime($approver->date_approved)) }}
+              </div>
+            </div>
           </div>
-          <div class="mb-1">
-            <p class="font-italic h6">Approved By:</p>
-            <p class="font-weight-bold" style="font-family: 'Comic Sans MS', cursive; font-size: 16px;">
-              {{ $approver->creator?->full_name }}
-            </p>
-          </div>
-          <div class="mt-1">
-            <p class="font-italic h6">Approved On:</p>
-            <p class="text-muted small">
-              {{ date('M d, Y H:i A', strtotime($approver->date_approved)) }}
-            </p>
-          </div>
-          <div class="mt-1">
-            <p class="font-italic h6">Approval ID:</p>
-            <p class="text-muted small font-weight-bold">
-              {{ $approver->code }}
-            </p>
-          </div>
-        </div>
-      </div>
-    @endforeach
-  @endif
+        @endforeach
+      @endif
+    </div>
+  </div>
 </section>
