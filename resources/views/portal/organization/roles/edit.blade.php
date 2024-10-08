@@ -39,74 +39,97 @@
             <div class="row">
               <div class="row">
                 <div class="col-md-6">
-                  <ul class="list-group">
-                    @foreach($firstHalfModules as $module)
-                      <li class="list-group-item">
-                        <div class="checkbox">
-                          <input type="checkbox" id="module" class="form-check-input module-chk">
-                          <a data-bs-toggle="collapse" href=".verbs{{ kebize($module->name) }}">
-                            <label>{{ kebabToWords($module->name) }}</label>
-                          </a>
+                  @foreach($firstHalfModules as $module)
+                    <div class="accordion-item">
+                      <h3 class="accordion-header" id="heading-2">
+                        <div class="d-flex align-items-center">
+                          <div class="me-3 ms-2 d-flex align-items-center">
+                            <input type="checkbox" id="module" class="form-check-input module-chk">
+                          </div>
+                          <div class="flex-grow-1">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" 
+                            data-bs-target="#collapse-{{ kebize($module->name) }}" aria-expanded="false">
+                              <div class="p-3 text-primary">
+                                {{ kebabToWords($module->name) }}
+                              </div>
+                            </button>
+                          </div>
                         </div>
+                      </h3>                      
+                      <div id="collapse-{{ kebize($module->name) }}" class="accordion-collapse collapse" data-bs-parent="#accordion-example">
                         @php
                           $safePermissions = getSafePermissions($module);
                           $permissionChunks = array_chunk($safePermissions, 3);
                         @endphp
-                        @foreach($permissionChunks as $chunk)
-                        <div class="row">
-                          @foreach($chunk as $permission)
-                          <div class="col-md-4">
-                            <ul class="list-group-flush collapse verbs{{ kebize($module->name) }}">
-                              <li class="list-group-item">
-                                <div class="checkbox">
-                                  <input type="checkbox" id="{{ $module->name . '.' .$permission }}" name="permissions[]" value="{{ $permission . ' ' . kebize($module->name) }}" class="form-check-input"
-                                  @checked(in_array(getPermissionId($permission . ' ' .kebize($module->name)), $rolePermissions))>
-                                  <label for="{{ $module->name . '.' .$permission }}">{{ $permission }}</label>
+                        <div class="accordion-body pt-0">
+                          @foreach($permissionChunks as $chunk)
+                            <div class="row">
+                              @foreach($chunk as $permission)
+                                <div class="col-md-4">
+                                  <ul class="list-group-flush">
+                                    <li class="list-group-item bg-white">
+                                      <div class="checkbox">
+                                        <input type="checkbox" id="{{ $module->name . '.' .$permission }}" name="permissions[]" value="{{ $permission . ' ' . kebize($module->name) }}" class="form-check-input"
+                                        @checked(in_array(getPermissionId($permission . ' ' .kebize($module->name)), $rolePermissions))>
+                                        <label for="{{ $module->name . '.' .$permission }}">{{ $permission }}</label>
+                                      </div>
+                                    </li>
+                                  </ul>
                                 </div>
-                              </li>
-                            </ul>
-                          </div>
+                              @endforeach
+                            </div>
                           @endforeach
                         </div>
-                        @endforeach
-                      </li>
-                    @endforeach
-                  </ul>
+                      </div>
+                    </div>
+                  @endforeach
                 </div>
+
                 <div class="col-md-6">
-                  <ul class="list-group">
-                    @foreach($secondHalfModules as $module)
-                      <li class="list-group-item">
-                        <div class="checkbox">
-                          <input type="checkbox" id="module" class="form-check-input module-chk">
-                          <a data-bs-toggle="collapse" href=".verbs{{ $module->name }}">
-                            <label>{{ kebabToWords($module->name) }}</label>
-                          </a>
+                  @foreach($secondHalfModules as $module)
+                    <div class="accordion-item">
+                      <h3 class="accordion-header" id="heading-2">
+                        <div class="d-flex align-items-center">
+                          <div class="me-3 ms-2 d-flex align-items-center">
+                            <input type="checkbox" id="module" class="form-check-input module-chk">
+                          </div>
+                          <div class="flex-grow-1">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" 
+                            data-bs-target="#collapse-{{ kebize($module->name) }}" aria-expanded="false">
+                              <div class="p-3 text-primary">
+                                {{ kebabToWords($module->name) }}
+                              </div>
+                            </button>
+                          </div>
                         </div>
+                      </h3>                      
+                      <div id="collapse-{{ kebize($module->name) }}" class="accordion-collapse collapse" data-bs-parent="#accordion-example">
                         @php
                           $safePermissions = getSafePermissions($module);
                           $permissionChunks = array_chunk($safePermissions, 3);
                         @endphp
-                        @foreach($permissionChunks as $chunk)
-                        <div class="row">
-                          @foreach($chunk as $permission)
-                          <div class="col-md-4">
-                            <ul class="list-group-flush collapse verbs{{ kebize($module->name) }}">
-                              <li class="list-group-item">
-                                <div class="checkbox">
-                                  <input type="checkbox" id="{{ $module->name . '.' .$permission }}" name="permissions[]" value="{{ $permission . ' ' . kebize($module->name) }}" class="form-check-input"
-                                  @checked(in_array(getPermissionId($permission . ' ' .kebize($module->name)), $rolePermissions))>
-                                  <label for="{{ $module->name . '.' .$permission }}">{{ $permission }}</label>
+                        <div class="accordion-body pt-0">
+                          @foreach($permissionChunks as $chunk)
+                            <div class="row">
+                              @foreach($chunk as $permission)
+                                <div class="col-md-4">
+                                  <ul class="list-group-flush">
+                                    <li class="list-group-item bg-white">
+                                      <div class="checkbox">
+                                        <input type="checkbox" id="{{ $module->name . '.' .$permission }}" name="permissions[]" value="{{ $permission . ' ' . kebize($module->name) }}" class="form-check-input"
+                                        @checked(in_array(getPermissionId($permission . ' ' .kebize($module->name)), $rolePermissions))>
+                                        <label for="{{ $module->name . '.' .$permission }}">{{ $permission }}</label>
+                                      </div>
+                                    </li>
+                                  </ul>
                                 </div>
-                              </li>
-                            </ul>
-                          </div>
+                              @endforeach
+                            </div>
                           @endforeach
                         </div>
-                        @endforeach
-                      </li>
-                    @endforeach
-                  </ul>
+                      </div>
+                    </div>
+                  @endforeach
                 </div>
               </div>
 
@@ -131,10 +154,19 @@
 @section('page-scripts')
 @include('_partials.checkbox-js')
 <script type="text/javascript">
+  $(document).ready(function() {
+    $('.module-chk').on('click', function() {
+      // Find all checkboxes within the same accordion item
+      let accordionItem = $(this).closest('.accordion-item');
+      accordionItem.find('.form-check-input').not(this).prop('checked', this.checked);
+    });
+  });
+</script>
+{{-- <script type="text/javascript">
   $('.module-chk').on('click', function() {
     $(this).closest('li').find(':checkbox').prop('checked', this.checked);
   });
-</script>
+</script> --}}
 <script>
   $(".permission_select").select2({
     dropdownAutoWidth: true,
@@ -143,52 +175,37 @@
   });
 </script>
 <script>
-  document.addEventListener("DOMContentLoaded", function() {
-    // Get the "Select All" checkbox
-    var selectAllCheckbox = document.getElementById("select-all");
-
-    // Get all the checkboxes in the list
-    var checkboxes = document.querySelectorAll(".form-check-input");
-
-    // Add event listener to the "Select All" checkbox
-    selectAllCheckbox.addEventListener("change", function() {
-      var isChecked = selectAllCheckbox.checked;
-
-      // Set the checked state of all checkboxes in the list
-      checkboxes.forEach(function(checkbox) {
-        checkbox.checked = isChecked;
-      });
-    });
-  });
-
-  document.addEventListener("DOMContentLoaded", function () {
-    var expandCollapseAllCheckbox = document.getElementById("expand-collapse-all");
-    var collapseElements = document.querySelectorAll('.collapse');
-
-    // Set all elements to be expanded by default
-    collapseElements.forEach(function (element) {
-      element.classList.add('show');
-      element.classList.remove('collapse');
+  $(document).ready(function() {
+    // Select All functionality
+    $('#select-all').on('change', function() {
+      const isChecked = $(this).is(':checked');
+      $('input[type="checkbox"]').prop('checked', isChecked);
+      $('#expand-collapse-all').prop('checked', false);
     });
 
-    // Change the checkbox label to "Collapse All" since all elements are expanded by default
-    expandCollapseAllCheckbox.nextElementSibling.innerText = "Collapse All";
-
-    expandCollapseAllCheckbox.addEventListener("change", function () {
-      if (expandCollapseAllCheckbox.checked) {
-        collapseElements.forEach(function (element) {
-          element.classList.add('collapse');
-          element.classList.remove('show');
-        });
-        expandCollapseAllCheckbox.nextElementSibling.innerText = "Expand All";
+    $('#expand-collapse-all').on('change', function() {
+      const isChecked = $(this).is(':checked');
+      
+      if (isChecked) {
+        $('.accordion-collapse').collapse('show');
       } else {
-        collapseElements.forEach(function (element) {
-          element.classList.add('show');
-          element.classList.remove('collapse');
-        });
-        expandCollapseAllCheckbox.nextElementSibling.innerText = "Collapse All";
+        $('.accordion-collapse').collapse('hide');
       }
     });
+
+    $('.module-chk').on('change', function() {
+      if (!$(this).is(':checked')) {
+        $('#select-all').prop('checked', false);
+      }
+    });
+
+    $('input[name="permissions[]"]').on('change', function() {
+      if (!$(this).is(':checked')) {
+        $('#select-all').prop('checked', false);
+      }
+    });
+    $('#expand-collapse-all').prop('checked', true); // Check "Expand All" checkbox
+    $('.accordion-collapse').collapse('show');
   });
 </script>
 @endsection
