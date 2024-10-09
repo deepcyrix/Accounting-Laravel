@@ -12,6 +12,7 @@ use App\Models\MediaFile;
 use App\Models\Organization;
 use App\Models\Project;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Str;
 
 class ProjectController extends Controller
@@ -30,10 +31,25 @@ class ProjectController extends Controller
         //$customerIds = $organization->customers->pluck('id');
         $search = $request->get('search', '');
 
-        $projects = Project::organizationWide()
+        $collectionProjects = Project::organizationWide()
             ->sortable()
             ->search($search)
-            ->paginate(50);
+            ->get()
+            ->sortByDesc(function($project) {
+                // Ensures the data ending with 00000 is first
+                return Str::endsWith($project->code, '00000') ? 1 : 0;
+            });
+            // ->paginate(50);
+        //Converts the Collection into paginated
+        $currentPage = LengthAwarePaginator::resolveCurrentPage();
+        $perPage = 50; // Items per page
+        $projects = new LengthAwarePaginator(
+            $collectionProjects->forPage($currentPage, $perPage), // Get items for current page
+            $collectionProjects->count(), // Total items
+            $perPage, // Items per page
+            $currentPage, // Current page
+            ['path' => LengthAwarePaginator::resolveCurrentPath()] // Pagination path
+        );
 
         setPermissionsTeamId($organization->id);
         if ($request->ajax()) {
@@ -422,5 +438,36 @@ class ProjectController extends Controller
             'message' => 'Project updated successfully',
             'project' => $project,
         ]);
+    }
+
+    public function createDefaultProject(Request $request)
+    {
+        $this->authorize('create', Project::class);
+
+        $hasExistingCode = Project::organizationWide()
+            ->where('code', 'LIKE', '%00000')
+            ->exists();
+
+        if ($hasExistingCode) {
+            return redirect()
+                ->route('portal.projects.index')
+                ->withErrors("Cannot create a new internal project. An internal project is already exists.");
+        }
+
+        $project = new Project();
+        $project->name = auser()->organization->name;
+        $project->remarks = "For internal transaction purposes";
+        $project->organization_id = auser() ? auser()->active_organization_id : 1;
+
+        //Code generation
+        $baseCode = "PRJ".date('ymd');
+        $code = $baseCode.generateShortUUID().str_pad(0, 5, '0', STR_PAD_LEFT);
+        $project->code = $code;
+
+        $project->saveQuietly();
+
+        return redirect()
+            ->route('portal.projects.index')
+            ->withSuccess("Project has been added.");
     }
 }
