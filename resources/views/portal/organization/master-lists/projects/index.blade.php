@@ -314,18 +314,20 @@
   $(document).on('click', '.project-edit', function () {
       var id = $(this).data('id');
       var cipher = $(this).data('cipher');
-      $.get(route('project.fetch', id), function (data) {
-        if(data.project.customer_id){
+      $("#vendor_id").val(null).trigger('change');
+      $.get(route('portal.projects.edit', id), function (data) {
+        if(data.customer){
           $('#type').val('customer').trigger('change');
-          $('#customer_id').val(data.project.customer_id).trigger('change');
+          $('#customer_id').val(data.customer.id).trigger('change');
         }
 
-        if(data.project.vendor_id){
-          $('#type').val('vendor').trigger('change');
-          $('#vendor_id').val(data.project.vendor_id).trigger('change');
+        if(data.vendors){
+          $.each(data.vendors, function(index,vendor){
+            $("#vendor_id option[value='"+ vendor.id +"']").prop("selected", true).trigger('change');
+          });
         }
-        $('#project-name').val(data.project.name)
-        $('#remarks').val(data.project.remarks)
+        $('#project-name').val(data.name)
+        $('#remarks').val(data.remarks)
       })
       $('#project-submit-btn').html('Update Project')
       $('#project-title').html('Update Project')
