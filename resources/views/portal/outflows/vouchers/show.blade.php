@@ -156,11 +156,22 @@
         @endif
 
         @if($voucher->status == 'submitted')
-          @include('_partials.forms.file-upload', [
-            // 'url' => (! $voucher->hasFormFile()) ? route(userside(). '.vouchers.upload', $cipher) : null,
-            'entity' => 'Disbursement Voucher',
-            'approveUrl' => route(userSide().'.vouchers.approve', $cipher),
-          ])
+          @can('approver vouchers')
+            @include('_partials.forms.file-upload', [
+              // 'url' => (! $voucher->hasFormFile()) ? route(userside(). '.vouchers.upload', $cipher) : null,
+              'entity' => 'Disbursement Voucher',
+              'approveUrl' => route(userSide().'.vouchers.approve', $cipher),
+            ])
+          @endcan
+          @cannot('approver vouchers')
+            <div class="card border-0 mb-3">
+              <div class="card-body row m-1">
+                <div class="fs-3 text-primary">
+                  Please wait for this document to be approved.
+                </div>
+              </div>
+            </div>
+          @endcannot
         @endif
 
         @if (!empty($voucher->paymentRequests()))

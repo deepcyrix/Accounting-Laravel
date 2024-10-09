@@ -109,4 +109,9 @@ class CashVoucherPolicy
     {
         return $user->hasPermissionTo('batch-permanent-delete cash-vouchers');
     }
+
+    public function approve(User $user)
+    {
+        return $user->hasPermissionTo('approver cash-vouchers');
+    }
 }

@@ -350,6 +350,7 @@ class BudgetAllocationController extends Controller
     {
         $verb = 'approved';
         $ba = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
+        $this->authorize('approve', $this->moduleClass);
         if ($ba) {
             $ba->status = 'processed';
             $ba->processed_date = date('Y-m-d H:i:s');

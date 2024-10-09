@@ -54,7 +54,12 @@ class UpdateUserProfileInformation implements UpdatesUserProfileInformation
         $user->save();
 
         if ($input['bio']) {
-            UserPosition::create([
+            UserPosition::updateOrCreate(
+                [
+                    'user_id' => $user->id,
+                    'organization_id' => $user->active_organization_id,
+                ],
+            [
                 'user_id' => $user->id,
                 'organization_id' => $user->active_organization_id,
                 'position' => $input['bio'],

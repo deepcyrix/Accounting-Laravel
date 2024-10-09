@@ -17,9 +17,15 @@ class MorphObserver
      */
     public function approved(Model $model)
     {
+        $user = auser();
+        $position = $user->userPosition?->select('position')->where('organization_id', $model->organization->id)
+            ->where('user_id', $user->id)
+            ->first()
+            ->position;
         $approver = new Approvable([
             'date_approved' => Carbon::now()->format('Y-m-d H:i:s'),
-            'creator_id' => auser()->id,
+            'position' => $position ?? null,
+            'creator_id' => $user->id,
             'organization_id' => $model->organization->id
         ]);
 

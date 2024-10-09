@@ -114,4 +114,9 @@ class PaymentRequestPolicy
     {
         return $user->hasPermissionTo('batch-permanent-delete payment-requests');
     }
+
+    public function approve(User $user)
+    {
+        return $user->hasPermissionTo('approver payment-requests');
+    }
 }

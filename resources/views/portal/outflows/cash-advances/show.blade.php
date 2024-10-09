@@ -357,11 +357,22 @@
         @endif
 
         @if($advanceEntry->status == 'submitted')
-          @include('_partials.forms.file-upload', [
-            // 'url' => route('portal.cash-advances.upload', $cipher),
-            'entity' => 'Cash Advance',
-            'approveUrl' => route('portal.cash-advances.approve', $cipher),
-          ])
+          @can('approver cash-advances')
+            @include('_partials.forms.file-upload', [
+              // 'url' => route('portal.cash-advances.upload', $cipher),
+              'entity' => 'Cash Advance',
+              'approveUrl' => route('portal.cash-advances.approve', $cipher),
+            ])
+          @endcan
+          @cannot('approver cash-advances')
+            <div class="card border-0 mb-3">
+              <div class="card-body row m-1">
+                <div class="fs-3 text-primary">
+                  Please wait for this document to be approved.
+                </div>
+              </div>
+            </div>
+          @endcannot
         @endif
 
         @if($advanceEntry->liquidations()->whereNotNull('actual_amt')->count() > 0)

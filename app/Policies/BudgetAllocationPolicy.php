@@ -109,4 +109,9 @@ class BudgetAllocationPolicy
     {
         return $user->hasPermissionTo('batch-permanent-delete budget-allocations');
     }
+
+    public function approve(User $user)
+    {
+        return $user->hasPermissionTo('approver budget-allocations');
+    }
 }

@@ -20,6 +20,10 @@ class Approvable extends Model
     protected $fillable = [
         'organization_id',
         'code',
+        'first_name',
+        'last_name',
+        'position',
+        'remarks',
         'creator_id',
         'date_approved',
         'approvable_type',

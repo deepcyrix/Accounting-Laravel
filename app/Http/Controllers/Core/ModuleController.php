@@ -84,7 +84,7 @@ class ModuleController extends Controller
         //$permissions = Permission::select('id')->where('name', 'LIKE', '%' . $module->name . '%')->get();
         $pluralized = Str::plural(Str::lower(Str::replace(' ', '', $module->name)));
         $permissions = Permission::select('id')->where('name', 'LIKE', '%'.$pluralized.'%')->pluck('id');
-        Permission::whereIn('id', $permissions)->delete();
+        // Permission::whereIn('id', $permissions)->delete();
         app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
 
         $module->verbs()->detach();

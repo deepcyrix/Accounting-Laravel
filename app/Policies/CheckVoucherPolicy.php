@@ -109,4 +109,9 @@ class CheckVoucherPolicy
     {
         return $user->hasPermissionTo('batch-permanent-delete check-vouchers');
     }
+
+    public function approve(User $user)
+    {
+        return $user->hasPermissionTo('approver check-vouchers');
+    }
 }

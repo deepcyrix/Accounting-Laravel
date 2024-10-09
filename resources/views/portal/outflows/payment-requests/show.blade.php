@@ -814,11 +814,22 @@
         @endswitch
 
         @if($currentStatus->name == 'For Printing')
-          @include('_partials.forms.file-upload', [
-            // 'url' => route('portal.payment-requests.upload', $cipher),
-            'entity' => 'Payment Request',
-            'approveUrl' => route('portal.payment-requests.approve', $cipher),
-          ])
+          @can('approver payment-requests')
+            @include('_partials.forms.file-upload', [
+              // 'url' => route('portal.payment-requests.upload', $cipher),
+              'entity' => 'Payment Request',
+              'approveUrl' => route('portal.payment-requests.approve', $cipher),
+            ])
+          @endcan
+          @cannot('approver payment-requests')
+            <div class="card border-0 mb-3">
+              <div class="card-body row m-1">
+                <div class="fs-3 text-primary">
+                  Please wait for this document to be approved.
+                </div>
+              </div>
+            </div>
+          @endcannot
         @endif
 
 
