@@ -232,6 +232,11 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasMany(Feedback::class);
     }
 
+    public function userPosition()
+    {
+        return $this->hasOne(UserPosition::class);
+    }
+
 
     /**
      * Custom Activity Log for each Columns

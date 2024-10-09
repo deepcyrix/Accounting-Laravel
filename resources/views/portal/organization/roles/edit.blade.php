@@ -69,6 +69,7 @@
                                   <ul class="list-group-flush">
                                     <li class="list-group-item bg-white">
                                       <div class="checkbox">
+                                        <input type="hidden" value="{{ $permission . ' ' . kebize($module->name) }}" name="safePermissions[]">
                                         <input type="checkbox" id="{{ $module->name . '.' .$permission }}" name="permissions[]" value="{{ $permission . ' ' . kebize($module->name) }}" class="form-check-input"
                                         @checked(in_array(getPermissionId($permission . ' ' .kebize($module->name)), $rolePermissions))>
                                         <label for="{{ $module->name . '.' .$permission }}">{{ $permission }}</label>
@@ -116,6 +117,7 @@
                                   <ul class="list-group-flush">
                                     <li class="list-group-item bg-white">
                                       <div class="checkbox">
+                                        <input type="hidden" value="{{ $permission . ' ' . kebize($module->name) }}" name="safePermissions[]">
                                         <input type="checkbox" id="{{ $module->name . '.' .$permission }}" name="permissions[]" value="{{ $permission . ' ' . kebize($module->name) }}" class="form-check-input"
                                         @checked(in_array(getPermissionId($permission . ' ' .kebize($module->name)), $rolePermissions))>
                                         <label for="{{ $module->name . '.' .$permission }}">{{ $permission }}</label>

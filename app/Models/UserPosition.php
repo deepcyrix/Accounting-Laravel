@@ -11,6 +11,8 @@ class UserPosition extends Model
     use HasFactory;
     use OrganizationTrait;
 
+    protected $connection = 'mysql';
+
     protected $fillable = [
         'user_id', 'organization_id', 'position',
     ];

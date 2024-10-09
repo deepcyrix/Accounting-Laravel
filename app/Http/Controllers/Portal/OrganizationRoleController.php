@@ -118,11 +118,13 @@ class OrganizationRoleController extends Controller
         $original = $role->getOriginal();
         $originalPermissions = $role->permissions->pluck('name')->toArray();
 
+        $role->revokePermissionTo($request->safePermissions);
 
         $role->name = $request->role;
         $role->save();
 
-        $role->syncPermissions($request->permissions);
+        $role->givePermissionTo($request->permissions);
+        // $role->syncPermissions($request->permissions);
         app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
         $role->updateColumns($original, $originalPermissions);
 
