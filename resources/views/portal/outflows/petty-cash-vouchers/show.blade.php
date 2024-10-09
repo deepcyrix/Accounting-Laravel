@@ -237,11 +237,22 @@
         @endif
 
         @if($voucher->status == 'submitted')
-          @include('_partials.forms.file-upload', [
-            // 'url' => (! $voucher->hasFormFile()) ? route(userside(). '.petty-cash-vouchers.upload', $cipher) : null,
-            'entity' => 'Petty Cash Voucher',
-            'approveUrl' => route(userSide().'.petty-cash-vouchers.approve', $cipher),
-          ])
+          @can('approver petty-cash-vouchers')
+            @include('_partials.forms.file-upload', [
+              // 'url' => (! $voucher->hasFormFile()) ? route(userside(). '.petty-cash-vouchers.upload', $cipher) : null,
+              'entity' => 'Petty Cash Voucher',
+              'approveUrl' => route(userSide().'.petty-cash-vouchers.approve', $cipher),
+            ])
+          @endcan
+          @cannot('approver petty-cash-vouchers')
+            <div class="card border-0 mb-3">
+              <div class="card-body row m-1">
+                <div class="fs-3 text-primary">
+                  Please wait for this document to be approved.
+                </div>
+              </div>
+            </div>
+          @endcannot
         @endif
 
         @if ($voucher->paymentRequests->count() > 0)

@@ -109,4 +109,9 @@ class TelexVoucherPolicy
     {
         return $user->hasPermissionTo('batch-permanent-delete telex-vouchers');
     }
+
+    public function approve(User $user)
+    {
+        return $user->hasPermissionTo('approver telex-vouchers');
+    }
 }

@@ -609,6 +609,7 @@ class BaseVoucherController extends Controller
     {
         $verb = 'approved';
         $voucher = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
+        $this->authorize('approve', $this->moduleClass);
         if ($voucher) {
             $voucher->status = 'uploaded';
             $voucher->save();

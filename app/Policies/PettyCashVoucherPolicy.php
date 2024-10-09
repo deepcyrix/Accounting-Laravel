@@ -109,4 +109,9 @@ class PettyCashVoucherPolicy
     {
         return $user->hasPermissionTo('batch-permanent-delete petty-cash-vouchers');
     }
+
+    public function approve(User $user)
+    {
+        return $user->hasPermissionTo('approver petty-cash-vouchers');
+    }
 }

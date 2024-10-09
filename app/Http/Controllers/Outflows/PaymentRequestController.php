@@ -727,6 +727,7 @@ class PaymentRequestController extends Controller
     {
         $verb = 'approved';
         $pr = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
+        $this->authorize('approve', $this->moduleClass);
         if ($pr) {
             $status = new StatusFlag([
                 'name' => ucfirst($verb),

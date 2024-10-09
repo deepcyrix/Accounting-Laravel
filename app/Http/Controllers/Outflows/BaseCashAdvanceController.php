@@ -515,6 +515,7 @@ class BaseCashAdvanceController extends Controller
     {
         $verb = 'approved';
         $advanceEntry = $this->moduleClass::whereCode(decrypt($cipher))->firstOrFail();
+        $this->authorize('approve', $this->moduleClass);
         if ($advanceEntry) {
             $advanceEntry->status = 'uploaded';
             $advanceEntry->uploaded_date = date('Y-m-d H:i:s');

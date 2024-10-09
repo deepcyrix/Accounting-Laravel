@@ -109,4 +109,9 @@ class ProjectCashAdvancePolicy
     {
         return $user->hasPermissionTo('batch-permanent-delete project-cash-advances');
     }
+
+    public function approve(User $user)
+    {
+        return $user->hasPermissionTo('approver project-cash-advances');
+    }
 }

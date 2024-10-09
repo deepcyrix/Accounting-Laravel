@@ -142,11 +142,22 @@
       <div class="col-md-6 col-lg-12">
 
         @if($allocation->status == 'active')
-          @include('_partials.forms.file-upload', [
-            // 'url' => route('portal.budget-allocations.upload', $cipher),
-            'entity' => 'Budget Allocation',
-            'approveUrl' => route(userSide().'.budget-allocations.approve', $cipher),
-          ])
+          @can('approver budget-allocations')
+            @include('_partials.forms.file-upload', [
+              // 'url' => route('portal.budget-allocations.upload', $cipher),
+              'entity' => 'Budget Allocation',
+              'approveUrl' => route(userSide().'.budget-allocations.approve', $cipher),
+            ])
+          @endcan
+          @cannot('approver budget-allocations')
+            <div class="card border-0 mb-3">
+              <div class="card-body row m-1">
+                <div class="fs-3 text-primary">
+                  Please wait for this document to be approved.
+                </div>
+              </div>
+            </div>
+          @endcannot
         @endif
         @if($allocation->status == 'draft')
           <div class="card border-0 mb-3">

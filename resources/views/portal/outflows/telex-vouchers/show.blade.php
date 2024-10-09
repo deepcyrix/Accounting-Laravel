@@ -156,11 +156,22 @@
         @endif
 
         @if($voucher->status == 'submitted')
-          @include('_partials.forms.file-upload', [
-            // 'url' => (! $voucher->hasFormFile()) ? route(userside(). '.telex-vouchers.upload', $cipher) : null,
-            'entity' => 'Telex Voucher',
-            'approveUrl' => route(userSide().'.telex-vouchers.approve', $cipher),
-          ])
+          @can('approver telex-vouchers')
+            @include('_partials.forms.file-upload', [
+              // 'url' => (! $voucher->hasFormFile()) ? route(userside(). '.telex-vouchers.upload', $cipher) : null,
+              'entity' => 'Telex Voucher',
+              'approveUrl' => route(userSide().'.telex-vouchers.approve', $cipher),
+            ])
+          @endcan
+          @cannot('approver telex-vouchers')
+            <div class="card border-0 mb-3">
+              <div class="card-body row m-1">
+                <div class="fs-3 text-primary">
+                  Please wait for this document to be approved.
+                </div>
+              </div>
+            </div>
+          @endcannot
         @endif
 
         @if ($voucher->paymentRequests->count() > 0)
