@@ -316,7 +316,7 @@ class ProjectController extends Controller
      */
     public function edit($id)
     {
-        $si = Project::find($id);
+        $si = Project::with(['customer','vendors'])->find($id);
 
         return response()->json($si);
     }
