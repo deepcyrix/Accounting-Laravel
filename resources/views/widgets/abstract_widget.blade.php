@@ -7,7 +7,7 @@
         </div>
         <div class="col ps-1">
           <div class="subheader">{{ $item['header'] }}</div>
-          <div class="fw-bold fs-3">{{ $item['content'] }}</div>
+          <div class="fw-bold fs-4">{{ $item['content'] }}</div>
           <div class="text-muted fs-5">{{ $item['subheader'] }}</div>
         </div>
       </div>
