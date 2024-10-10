@@ -58,7 +58,7 @@
               <div class="d-flex align-items-center">
                 @can('create projects')
                   @php
-                    $hasInternalProject = App\Models\Project::where('code', 'like', '%00000')->exists();
+                    $hasInternalProject = App\Models\Project::organizationWide()->where('code', 'like', '%00000')->exists();
                   @endphp
                   @if (!$hasInternalProject)
                     <form action="{{ route('portal.projects.createDefaultProject') }}" method="POST" enctype="multipart/form-data">

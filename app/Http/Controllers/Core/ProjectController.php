@@ -457,6 +457,7 @@ class ProjectController extends Controller
         $project = new Project();
         $project->name = auser()->organization->name;
         $project->remarks = "For internal transaction purposes";
+        $project->status = "in-progress";
         $project->organization_id = auser() ? auser()->active_organization_id : 1;
 
         //Code generation
