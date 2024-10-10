@@ -1,6 +1,6 @@
 @extends('_layouts.portal')
 
-@section('title', 'Fund Transactions')
+@section('title', 'Cash On Hand Transactions')
 
 
 @section('vendor-styles')
@@ -120,12 +120,12 @@
 	        <div class="col w-100">
 	          <div class="input-group input-group-flat">
 	           	<select id="select-bank-acc" class="tblr-input-round" name="bank-account"  style="height:90px !important">
-				        <option value="1">General Fund</option>
-				        <option value="2">Miscellaneous Purchases</option>
-				        <option value="3">Visayas Petty Cash</option>
-				        <option value="3">Visayas Revolving Fund</option>
-				        <option value="4">Mindanao Petty Cash</option>
-				        <option value="4">Mindanao Revolving Fund</option>
+				        <option value="1">Revolving Fund - General Fund</option>
+				        <option value="2">Revolving Fund - Miscellaneous Purchases</option>
+				        <option value="3">Petty Cash - Visayas</option>
+				        <option value="3">Revolving Fund - Visayas</option>
+				        <option value="4">Petty Cash - Mindanao</option>
+				        <option value="4">Revolving Fund - Mindanao</option>
 				      </select>
 	          </div>
 	        </div>
@@ -177,8 +177,8 @@
 						        <th class="show-default bg-white text-primary">Date</th>
 						        <th class="show-default bg-white text-primary">Description</th>
 						        <th class="show-default bg-white text-primary">Reference ID</th>
-						        <th class="show-default text-end bg-white text-primary ">Withdrawal</th>
-						        <th class="show-default text-end bg-white text-primary ">Deposit</th>
+						        <th class="show-default text-end bg-white text-primary ">Expenses</th>
+						        <th class="show-default text-end bg-white text-primary ">Replenishment</th>
 						        <th class="show-default text-end bg-white text-primary ">Running Balance</th>
 						        <th class="show-default bg-white text-primary">Remarks</th>
 						        <th class="show-default bg-white text-primary">Data Source</th>
@@ -302,7 +302,7 @@
 					    		<td class="show-default text-end">8,000,000.00</td>
 					    		<td class="show-default" class="show-default"></td>
 					    		<td class="show-default">Imported</td>
-					    		<td class="show-default"><a href="#" class="unrecon-entry-link text-yellow fw-500">Unreconciled</a></td>
+					    		<td class="show-default"><a href="#" class="unrecon-entry-link text-muted fw-500">Reference</a></td>
 					    		<td class="show-all d-none text-end"></td>
 					    		<td class="show-all d-none text-end">10,509.00</td>
 					    		<td class="show-all d-none text-end"></td>
@@ -335,7 +335,7 @@
 					    		<td class="show-default text-end">8,000,000.00</td>
 					    		<td class="show-default"></td>
 					    		<td class="show-default">Imported</td>
-					    		<td class="show-default"><a href="#" class="recon-entry-link text-green fw-500">Reconciled</a></td>
+					    		<td class="show-default"><a href="#" class="recon-entry-link text-muted fw-500">Reference</a></td>
 					    		<td class="show-all d-none text-end">10,000.00</td>
 					    		<td class="show-all d-none text-end"></td>
 					    		<td class="show-all d-none text-end"></td>
@@ -452,8 +452,8 @@
 					        <th class="show-default bg-white text-primary">Date</th>
 					        <th class="show-default bg-white text-primary">Description</th>
 					        <th class="show-default bg-white text-primary">Reference ID</th>
-					        <th class="show-default text-end bg-white text-primary ">Withdrawal</th>
-					        <th class="show-default text-end bg-white text-primary ">Deposit</th>
+					        <th class="show-default text-end bg-white text-primary ">Expenses</th>
+					        <th class="show-default text-end bg-white text-primary ">Replenishment</th>
 					        <th class="show-default text-end bg-white text-primary ">Running Balance</th>
 					        <th class="show-default bg-white text-primary">Remarks</th>
 					        <th class="show-default bg-white text-primary">Data Source</th>
@@ -552,8 +552,8 @@
 					        <th class="show-default bg-white text-primary">Date</th>
 					        <th class="show-default bg-white text-primary">Description</th>
 					        <th class="show-default bg-white text-primary">Reference ID</th>
-					        <th class="show-default text-end bg-white text-primary ">Withdrawal</th>
-					        <th class="show-default text-end bg-white text-primary ">Deposit</th>
+					        <th class="show-default text-end bg-white text-primary ">Expenses</th>
+					        <th class="show-default text-end bg-white text-primary ">Replenishment</th>
 					        <th class="show-default bg-white text-primary">Remarks</th>
 					        <th class="show-default bg-white text-primary">Data Source</th>
 					        <th class="show-default bg-white text-primary">Recon Status</th>
