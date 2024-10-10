@@ -1,8 +1,12 @@
 @push('styles')
 {{-- Waterfall font--}}
+{{-- <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Waterfall&display=swap" rel="stylesheet"> --}}
+{{-- Comforter --}}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Waterfall&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Comforter&display=swap" rel="stylesheet">
 {{-- Martian Mono font --}}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,8 +21,8 @@
     }
     .approval-body { padding: 8px 13px; }
     .sign-name {
-      font-family: "Waterfall", cursive;
-      font-size: 2.5em;
+      font-family: "Comforter", cursive;
+      font-size: 2.45em;
       font-weight: 200;
     }
     .sign-line {
@@ -52,7 +56,7 @@
                   {{ $approver->position }}
                 </div>
               @endif
-              <div><span class="fw-bold">ID: </span>
+              <div><span class="fw-bold"> Approval ID: </span>
                 <span class="approval-id"> {{ $approver->code }}</span>
               </div>
               <div><span class="fw-bold">Date: </span>
