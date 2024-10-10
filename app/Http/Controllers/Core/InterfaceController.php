@@ -36,6 +36,7 @@ use App\Models\Vendor;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 
@@ -164,10 +165,25 @@ class InterfaceController extends Controller
         if ($customerId != 'undefined') {
             $options = Project::organizationWide()
                 ->where('is_active', true)
-                ->customerWide($customerId)->get();
+                ->customerWide($customerId)
+                ->orWhere(function($query){
+                    $query->organizationWide();
+                    $query->where('code', 'LIKE', '%00000%');
+                })
+                ->get()
+                ->sortByDesc(function($project) {
+                    // Ensures the data ending with 00000 is first
+                    return Str::endsWith($project->code, '00000') ? 1 : 0;
+                });
         } else {
             //filter out vendors
-            $options = Project::organizationWide()->where('is_active', true)->get();
+            $options = Project::organizationWide()
+                ->where('is_active', true)
+                ->get()
+                ->sortByDesc(function($project) {
+                    // Ensures the data ending with 00000 is first
+                    return Str::endsWith($project->code, '00000') ? 1 : 0;
+                });
         }
 
         $formattedOptions = [];
@@ -185,10 +201,28 @@ class InterfaceController extends Controller
     {
         if ($vendorId != null) {
             $options = Project::organizationWide()
-                ->vendorWide($vendorId)->get();
+                ->select(['id','name','code'])
+                ->where('is_active', true)
+                ->vendorWide($vendorId)
+                ->orWhere(function($query){
+                    $query->organizationWide();
+                    $query->where('code', 'LIKE', '%00000%');
+                })
+                ->get()
+                ->sortByDesc(function($project) {
+                    // Ensures the data ending with 00000 is first
+                    return Str::endsWith($project->code, '00000') ? 1 : 0;
+                });
         } else {
             //filter out customers
-            $options = Project::organizationWide()->get();
+            $options = Project::organizationWide()
+                ->select(['id','name','code'])
+                ->where('is_active', true)
+                ->get()
+                ->sortByDesc(function($project) {
+                    // Ensures the data ending with 00000 is first
+                    return Str::endsWith($project->code, '00000') ? 1 : 0;
+                });
                 // ->where('customer_id', null)->get();
         }
 

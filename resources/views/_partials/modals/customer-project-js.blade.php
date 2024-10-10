@@ -210,14 +210,14 @@
     }).then(function (response) {
       var customer_id = response.project.customer_id;
       var drop_customer_id = $('#customer-select').val();
-      if(customer_id != null || drop_customer_id != customer_id) {
-        if(customer_id != null){
-          setDefaultCustomer(customer_id);
-        }
-        else{
-          $('#customer-select').val(null).trigger('change');
-        }
-      }
+      // if(customer_id != null || drop_customer_id != customer_id) {
+      //   if(customer_id != null){
+      //     setDefaultCustomer(customer_id);
+      //   }
+      //   else{
+      //     $('#customer-select').val(null).trigger('change');
+      //   }
+      // }
       if ($('.serviceselect').length > 0 && progress !== undefined ) {
         getServiceItems(response.project.id);
       }
