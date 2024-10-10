@@ -57,6 +57,17 @@
             <div class="col-auto ms-auto">
               <div class="d-flex align-items-center">
                 @can('create projects')
+                  @php
+                    $hasInternalProject = App\Models\Project::organizationWide()->where('code', 'like', '%00000')->exists();
+                  @endphp
+                  @if (!$hasInternalProject)
+                    <form action="{{ route('portal.projects.createDefaultProject') }}" method="POST" enctype="multipart/form-data">
+                      @csrf
+                      <button class="btn btn-outline-primary me-2">
+                        Create a Internal Project
+                      </button>
+                    </form>
+                  @endif
                   <a class="store-project btn btn-primary store-record me-2" id="project-create" data-bs-toggle="modal" data-bs-target="#project-create-modal">
                     <i class="ti ti-plus icon"></i>
                     New

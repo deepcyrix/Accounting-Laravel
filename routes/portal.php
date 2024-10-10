@@ -210,6 +210,7 @@ Route::group([
             Route::post('/activate/{cipher}', 'activate')->name('activate');
             Route::post('ajaxStore', 'ajaxStore')->name('ajaxStore');
             Route::post('ajaxUpdate', 'ajaxUpdate')->name('ajaxUpdate');
+            Route::post('create-default/project', 'createDefaultProject')->name('createDefaultProject');
         });
     Route::resource('projects', ProjectController::class);
 
