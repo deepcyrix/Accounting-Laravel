@@ -80,7 +80,6 @@
                   <input type="text" step="0.01" id="vat-out-dis" class="maskedInput form-control" placeholder="VAT Output" data-hidden-input="vat_output">
                   <input type="hidden" id="vat_output" name="vat_output" />
                 </div>
-                @if($acct->isForeign())
                 <div class="mb-3">
                   <label class="form-label">Conversion Rate</label>
                   <input type="text" step="0.01" id="conversion-rate-field" class="maskedInput form-control" placeholder="Conversion Rate" data-hidden-input="conversion_rate">
@@ -124,50 +123,7 @@
                   <textarea class="form-control" id="doc-remarks-field" name="remarks" rows="2" placeholder="Remarks"></textarea>
                 </div>
                 {{-- !! Note !!: These fields needs to be removed in the bank transaction creation process --}}
-                <!--div class="mb-3">
-                  <label class="form-label">Related Document Type</label>
-                  <select class="form-select" id="related-select" name="transaction_type">
-                    <option value="">Choose...</option>
-                    <option value="Invoice">Invoice</option>
-                    <option value="OtherInflow">OtherInflow</option>
-                    <option value="PaymentRequest">Payment Request</option>
-                    <option value="BudgetAllocation">Budget Allocation</option>
-                  </select>
-                  @include('_partials.validation', [
-                    'invalid' => 'select related module type'
-                  ])
-                </div>
-                <div class="mb-3">
-                  <label class="form-label">Related Document No.</label>
-                  <select class="form-select select-code" id="related-code" name="transaction_code">
-                  </select>
-                  @include('_partials.validation', [
-                    'invalid' => 'select related module no.'
-                  ])
-                </div>
-                <div class="mb-3">
-                  <label class="form-label">Related Document Type</label>
-                  <select class="form-select" id="related-select" name="transaction_type">
-                    <option value="">Choose...</option>
-                    <option value="Invoice">Invoice</option>
-                    <option value="OtherInflow">OtherInflow</option>
-                    <option value="PaymentRequest">Payment Request</option>
-                    <option value="BudgetAllocation">Budget Allocation</option>
-                  </select>
-                  @include('_partials.validation', [
-                    'invalid' => 'select related module type'
-                  ])
-                </div>
-                <div class="mb-3">
-                  <label class="form-label">Related Document No.</label>
-                  <select class="form-select select-code" id="related-code" name="transaction_code">
-                  </select>
-                  @include('_partials.validation', [
-                    'invalid' => 'select related module no.'
-                  ])
-                </div-->
                 {{-- End of code block that needs to be removed --}}
-                @endif
               </div>
               <div class="modal-footer p-0">
                 <button type="button" class="btn btn-light flex-grow-1 me-2"  data-bs-dismiss="modal">

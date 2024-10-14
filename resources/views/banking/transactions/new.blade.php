@@ -921,7 +921,7 @@
 {{-- Import Modal End --}}
 
 {{-- Manual Entry Modal Start  --}}
-  {{-- @include('banking.transactions.addBankTransModal') --}}
+  @include('banking.transactions.addBankTransModal')
 {{-- Manual Entry Modal End  --}}
 
 {{-- Bank Transaction Info Modal Start  --}}

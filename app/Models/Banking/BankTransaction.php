@@ -83,11 +83,6 @@ class BankTransaction extends Model
         return encrypt($this->code);
     }
 
-    public function transactionable()
-    {
-        return $this->morphTo();
-    }
-
     public function getTransactionableCodeAttribute()
     {
         $modelClass = $this->transactionable_type;
@@ -100,6 +95,11 @@ class BankTransaction extends Model
         }
 
         return null;
+    }
+
+    public function transactionable()
+    {
+        return $this->morphTo();
     }
 
     public function getModuleNameAttribute()
@@ -128,17 +128,6 @@ class BankTransaction extends Model
         return $bx > 0;
     }
 
-    public function confirmedBeb()
-    {
-        $bx = BankBalance::accountWide($this->bank_account_id)
-            ->where('date', $this->date)
-            ->orderBy('status', 'desc')
-            ->latest()
-            ->first();
-
-        return $bx && $bx->status === 'confirmed';
-    }
-
     public function hasBankStatementFile()
     {
         $bs = BankStatement::accountWide($this->bank_account_id)
@@ -158,40 +147,41 @@ class BankTransaction extends Model
         return $this->attachments()->whereType('ff')->first()?->uuid;
     }
 
-    public function getPreviousBalanceAttribute()
-    {
-        return $this->getPreviousBalance(
-            $this->date, 
-            $this->bank_account_id, 
-            $this->level, 
-            $this->id,
-            $this->organization_id
-        );
-    }
+    // public function getPreviousBalanceAttribute()
+    // {
+    //     return $this->getPreviousBalance(
+    //         $this->date, 
+    //         $this->bank_account_id, 
+    //         $this->level, 
+    //         $this->id,
+    //         $this->organization_id
+    //     );
+    // }
 
-    public function getPreviousBalance($date, $bankAccountId, $level, $currentTransactionId,$organization)
-    {
-        // Get the beginning balance for the bank account
-        $beginning = BankBalance::accountWide($bankAccountId)->where('organization_id', $organization)->where('status', 'beginning')->value('balance');
+    // public function getPreviousBalance($date, $bankAccountId, $level, $currentTransactionId,$organization)
+    // {
+    //     // Get the beginning balance for the bank account
+    //     $beginning = BankBalance::accountWide($bankAccountId)->where('organization_id', $organization)->where('status', 'beginning')->value('balance');
 
-        // Get the previous transaction for the same bank account and date
-        $previousTransaction = self::where('bank_account_id', $bankAccountId)
-            ->where('organization_id', $organization)
-            ->where(function ($query) use ($date, $level) {
-                $query->where('date', '<', $date)
-                    ->orWhere(function ($subQuery) use ($date, $level) {
-                        $subQuery->where('date', $date)
-                            ->where('level', '<', $level);
-                    });
-            })
-            ->orderBy('date', 'desc')
-            ->orderBy('level', 'desc')
-            ->value('balance');
+    //     // Get the previous transaction for the same bank account and date
+    //     $previousTransaction = self::where('bank_account_id', $bankAccountId)
+    //         ->where('organization_id', $organization)
+    //         ->where(function ($query) use ($date, $level) {
+    //             $query->where('date', '<', $date)
+    //                 ->orWhere(function ($subQuery) use ($date, $level) {
+    //                     $subQuery->where('date', $date)
+    //                         ->where('level', '<', $level);
+    //                 });
+    //         })
+    //         ->orderBy('date', 'desc')
+    //         ->orderBy('level', 'desc')
+    //         ->value('balance');
 
-        // If there is a previous transaction, return its balance; otherwise, return the beginning balance
-        return $previousTransaction !== null ? $previousTransaction : $beginning;
-    }
+    //     // If there is a previous transaction, return its balance; otherwise, return the beginning balance
+    //     return $previousTransaction !== null ? $previousTransaction : $beginning;
+    // }
 
+    // BELONGSTO RELATIONSHIPS START
     public function organization()
     {
         return $this->belongsTo(Organization::class);
@@ -201,6 +191,13 @@ class BankTransaction extends Model
     {
         return $this->belongsTo(BankAccount::class);
     }
+
+    public function creator()
+    {
+        return $this->belongsTo(User::class, 'creator_id');
+    }
+
+    // BELONGSTO RELATIONSHIPS END
 
     public function attachments()
     {
@@ -232,11 +229,6 @@ class BankTransaction extends Model
         return (bool) $this->deposit;
     }
 
-    public function creator()
-    {
-        return $this->belongsTo(User::class, 'creator_id');
-    }
-
     public static function boot()
     {
         parent::boot();
@@ -244,22 +236,22 @@ class BankTransaction extends Model
         static::deleting(function ($model) {
             $model->attachments()->delete();
 
-            $runningEntry = BankBalance::accountWide($model->bankAccount?->id)
-                ->dateWide($model->date) //get runing entry by date
-                ->whereStatus('running')->latest()->first();
+            // $runningEntry = BankBalance::accountWide($model->bankAccount?->id)
+            //     ->dateWide($model->date) //get runing entry by date
+            //     ->whereStatus('running')->latest()->first();
 
-            $replaceBalance = self::where('date', $model->date)
-                ->where('bank_account_id', $model->bank_account_id)
-                ->where('id', '!=', $model->id)
-                ->latest()
-                ->first();
+            // $replaceBalance = self::where('date', $model->date)
+            //     ->where('bank_account_id', $model->bank_account_id)
+            //     ->where('id', '!=', $model->id)
+            //     ->latest()
+            //     ->first();
 
-            $runningEntry->balance = $replaceBalance->balance ?? 0;
-            $runningEntry->save();
+            // $runningEntry->balance = $replaceBalance->balance ?? 0;
+            // $runningEntry->save();
 
-            if ($runningEntry->balance == 0) {
-                $runningEntry->delete();
-            }
+            // if ($runningEntry->balance == 0) {
+            //     $runningEntry->delete();
+            // }
         });
 
         static::creating(function ($model) {

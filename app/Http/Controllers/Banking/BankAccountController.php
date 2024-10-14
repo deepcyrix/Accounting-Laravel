@@ -114,14 +114,9 @@ class BankAccountController extends Controller
         $ba->account_type_id = $request->account_type_id;
         $ba->currency_id = $request->currency_id;
         $ba->currency_code = $currency?->iso_code;
+        $ba->opening_balance = $request->balance;
+        $ba->opening_date = $request->date;
         $ba->save();
-
-        if ($request->balance && $request->balance > 0) {
-            $bb = $ba->beginning_entry;
-            $bb->date = $request->date;
-            $bb->balance = $request->balance;
-            $bb->save();
-        }
 
         return redirect()->route(userside().'.bank-accounts.index')
             ->withSuccess('Successfully Updated Bank Account');
@@ -141,10 +136,10 @@ class BankAccountController extends Controller
     {
         $ba = BankAccount::find($id);
         $account_number = decrypt($ba->account_number);
-        $bbalance = $ba->beginning_entry->balance ?? 0;
+        // $bbalance = $ba->beginning_entry->balance ?? 0;
         // $bbdate = $ba->beginning_entry->date;
 
-        return response()->json([$ba, $account_number, $bbalance]);
+        return response()->json([$ba, $account_number]);
     }
 
     public function fetchStatement($id, $date)

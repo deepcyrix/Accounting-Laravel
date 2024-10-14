@@ -53,25 +53,11 @@ class BankTransactionController extends Controller
         $bankAcctId = $bankAcct->id;
         $year = $request->query('year') ?? date('Y');
 
-        session()->forget(['bank_account_id', 'xyear']);
+        session()->forget(['bank_account_id']);
         session()->put('bank_account_id', $bankAcctId);
-        session()->put('xyear', $year);
-
-        $acctDate = null;
-        $acctBalance = null;
-        if ($bankAcct) {
-            $acctDate = $bankAcct->beginning_entry?->date;
-            $acctBalance = $bankAcct->beginning_entry?->balance;
-
-            if ($bankAcct->balances && $bankAcct->balances->count() > 1) {
-                $acctDate = $bankAcct->latest_entry?->date;
-                $acctBalance = $bankAcct->latest_entry?->balance;
-            }
-        }
 
         $bankAccounts = BankAccount::organizationWide()
             ->with([
-                'balances',
                 'creator',
                 'accountType',
                 'bank',
@@ -83,7 +69,7 @@ class BankTransactionController extends Controller
         $perPage = $request->get('perPage', 20);
         $transactions = BankTransaction::query()
             ->with([
-                'bankAccount.balances',
+                'bankAccount',
                 'creator',
                 'transactionable'
             ])
@@ -108,8 +94,16 @@ class BankTransactionController extends Controller
         }
 
         return view(
-            'banking.transactions.index',
-            compact('breadcrumbs', 'organization', 'bankAccounts', 'bankAcct', 'acctDate', 'acctBalance', 'year', 'transactions', 'conversionRate')
+            'banking.transactions.new',
+            compact(
+                'breadcrumbs', 
+                'organization', 
+                'bankAccounts', 
+                'bankAcct', 
+                'year', 
+                'transactions', 
+                'conversionRate'
+            )
         );
     }
 
