@@ -89,7 +89,7 @@ class ServiceInvoice extends AbstractBaseWidget
             [
                 'icon' => 'ti-alert-circle',
                 'iconbg' => 'bg-warning-lt',
-                'header' => 'Tax Certificate Receivable',
+                'header' => 'Tax Cert Receivable',
                 'content' => $this->formatNumber($receiveAmt),
                 'subheader' => "{$receiveCount} entries",
                 'url' => appendQueryParams(['status' => 'Tax certificate receivable', 'is_tax_cert' => 'yes']),
