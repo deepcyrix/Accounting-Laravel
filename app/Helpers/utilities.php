@@ -1,6 +1,5 @@
 <?php
 
-use App\Models\Banking\BankBalance;
 use App\Models\Banking\BankStatement;
 use App\Models\Permission;
 use App\Models\Signatory;
@@ -99,14 +98,6 @@ function generateModelCode($model, string $prefix, bool $hasSoftDelete = false, 
     return $code;
 }
 
-/**
- * @param  string  $date
- * @return bool
- */
-function hasBankBalance($date)
-{
-    return BankBalance::where('date', $date)->exists();
-}
 
 /**
  * @param  string  $date

@@ -497,9 +497,9 @@ class InterfaceController extends Controller
             $type = false;
         }
         if (! $transaction) {
-            $transaction = BankBalance::accountWide($bank_account_id)
-                ->whereStatus('beginning')
-                ->first();
+            // $transaction = BankBalance::accountWide($bank_account_id)
+            //     ->whereStatus('beginning')
+            //     ->first();
         }
 
         return response()->json([

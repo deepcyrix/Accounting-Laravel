@@ -202,11 +202,6 @@ class BankTransaction extends Model
         return $this->belongsTo(BankAccount::class);
     }
 
-    public function transactionStatus()
-    {
-        return $this->belongsTo(TransactionStatus::class);
-    }
-
     public function attachments()
     {
         return $this->morphMany(MediaFile::class, 'mediable');

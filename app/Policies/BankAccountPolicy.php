@@ -34,6 +34,11 @@ class BankAccountPolicy
         return $user->hasPermissionTo('delete bank-accounts');
     }
 
+    public function archive(User $user)
+    {
+        return $user->hasPermissionTo('delete bank-accounts');
+    }
+
     public function forceDelete(User $user): bool
     {
         return $user->hasPermissionTo('permanent-delete bank-accounts');

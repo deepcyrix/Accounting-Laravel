@@ -35,6 +35,8 @@ class BankAccount extends Model
         'routing_number',
         'is_active',
         'status',
+        'opening_balance',
+        'opening_date',
     ];
 
     protected $searchableFields = ['*'];
@@ -69,40 +71,40 @@ class BankAccount extends Model
         return $this->currency_id !== 111; //PH Peso
     }
 
-    public function hasBeginningEntry()
-    {
-        return $this->balances()
-            ->where('status', 'beginning')
-            ->latest('date')
-            ->exists() ? true : false;
-    }
+    // public function hasBeginningEntry()
+    // {
+    //     return $this->balances()
+    //         ->where('status', 'beginning')
+    //         ->latest('date')
+    //         ->exists() ? true : false;
+    // }
 
-    public function getBeginningEntryAttribute()
-    {
-        return $this->balances()->beginning()->first();
-    }
+    // public function getBeginningEntryAttribute()
+    // {
+    //     return $this->balances()->beginning()->first();
+    // }
 
-    public function getCurrentBalanceAttribute()
-    {
-        return $this->balances()->confirmed()->first()?->balance
-            ?? $this->balances()->running()->first()?->balance
-            ?? $this->balances()->beginning()->first()?->balance;
-    }
+    // public function getCurrentBalanceAttribute()
+    // {
+    //     return $this->balances()->confirmed()->first()?->balance
+    //         ?? $this->balances()->running()->first()?->balance
+    //         ?? $this->balances()->beginning()->first()?->balance;
+    // }
 
-    public function hasConfirmedEntry()
-    {
-        return $this->balances()->confirmed()->first();
-    }
+    // public function hasConfirmedEntry()
+    // {
+    //     return $this->balances()->confirmed()->first();
+    // }
 
-    public function getLatestEntryAttribute()
-    {
-        return $this->balances()->latest('date')->orderBy('status', 'desc')->first();
-    }
+    // public function getLatestEntryAttribute()
+    // {
+    //     return $this->balances()->latest('date')->orderBy('status', 'desc')->first();
+    // }
 
-    public function getLatestTransactionEntryAttribute()
-    {
-        return $this->transactions()->latest('created_at')->first();
-    }
+    // public function getLatestTransactionEntryAttribute()
+    // {
+    //     return $this->transactions()->latest('created_at')->first();
+    // }
 
     public function organization()
     {
@@ -124,10 +126,10 @@ class BankAccount extends Model
         return $this->belongsTo(Bank::class);
     }
 
-    public function balances()
-    {
-        return $this->hasMany(BankBalance::class);
-    }
+    // public function balances()
+    // {
+    //     return $this->hasMany(BankBalance::class);
+    // }
 
     public function transactions()
     {
@@ -171,7 +173,7 @@ class BankAccount extends Model
         static::deleting(function ($model) {});
 
         static::forceDeleted(function ($model) {
-            $model->balances()?->delete();
+            // $model->balances()?->delete();
             $model->transactions()?->delete();
             $model->bankStatements()?->delete();
         });
