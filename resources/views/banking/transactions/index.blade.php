@@ -389,8 +389,12 @@
                     'invalid' => 'enter description'
                   ])
                 </div>
+                <div class="mb-3">
+                  <label class="form-label">Reference ID</label>
+                  <input type="text" class="form-control" id="reference-field" name="reference" placeholder="Reference ID">
+                </div>
                 <div class="mb-3" id="withdrawal-div" style="display: none;">
-                  <label class="form-label required">Withdrawal</label>
+                  <label class="form-label text-pink required">Withdrawal</label>
                   <input type="text" id="withdrawal-field" step="0.01" data-bind='value: withdrawal' class="maskedInput form-control" placeholder="Withdrawal" data-hidden-input="amount_withdrawal" required>
                   <input type="hidden" id="amount_withdrawal" name="withdrawal" />
                   @include('_partials.validation', [
@@ -398,7 +402,7 @@
                   ])
                 </div>
                 <div class="mb-3" id="deposit-div" style="display: none;">
-                  <label class="form-label required">Deposit</label>
+                  <label class="form-label text-green required">Deposit</label>
                   <input type="text" id="deposit-field" step="0.01" data-bind='value: deposit' class="maskedInput form-control" placeholder="Deposit" data-hidden-input="amount_deposit" required>
                   <input type="hidden" id="amount_deposit" name="deposit" />
                   @include('_partials.validation', [
@@ -406,11 +410,90 @@
                   ])
                 </div>
                 <div class="mb-3">
-                  <label class="form-label required">Balance</label>
+                  <label class="form-label required">Running Balance</label>
                   <input type="text" step="0.01" id="balance-field" class="maskedInput form-control" placeholder="Balance" data-hidden-input="amount_balance" required>
                   <input type="hidden" id="amount_balance" name="balance" data-bind='value: balance' />
                   @include('_partials.validation', [
                     'invalid' => 'enter balance'
+                  ])
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Remarks</label>
+                  <textarea class="form-control" id="remarks-field" name="remarks" rows="2" placeholder="Remarks"></textarea>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">VAT Input</label>
+                  <input type="text" step="0.01" id="vat-in-dis" class="maskedInput form-control" placeholder="VAT Input" data-hidden-input="vat_input">
+                  <input type="hidden" id="vat_input" name="vat_input" />
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">VAT Output</label>
+                  <input type="text" step="0.01" id="vat-out-dis" class="maskedInput form-control" placeholder="VAT Output" data-hidden-input="vat_output">
+                  <input type="hidden" id="vat_output" name="vat_output" />
+                </div>
+                @if($acct->isForeign())
+                <div class="mb-3">
+                  <label class="form-label">Conversion Rate</label>
+                  <input type="text" step="0.01" id="conversion-rate-field" class="maskedInput form-control" placeholder="Conversion Rate" data-hidden-input="conversion_rate">
+                  <input type="hidden" id="conversion_rate" name="conversion_rate" />
+                  @include('_partials.validation', [
+                    'invalid' => 'enter conversion rate'
+                  ])
+                </div>
+                <hr />
+                <div class="mb-3">
+                  <label class="form-label">Source Document</label>
+                    <input type="file" class="form-control" name="source_doc[]" multiple max="5" accept="image/png, image/jpeg, .pdf">
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Statement Date</label>
+                  <div class="row mx-1">
+                      <input type="date" class="form-control
+                      @error('date') is-invalid @enderror"
+                      name="date"
+                      id="date"
+                      required value="{{ date('Y-m-d') }}"
+                      data-bind='value: date'>
+                      @include('_partials.validation', [
+                        'invalid' => 'enter date'
+                      ])
+                  </div>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Reference</label>
+                  <input type="text" class="form-control" id="doc-reference-field" name="reference" placeholder="Reference">
+                </div>
+                <div class="mb-3">
+                  <label class="form-label required">Description</label>
+                  <textarea class="form-control" id="doc-description-field" name="desc" rows="2" placeholder="Description" required></textarea>
+                  @include('_partials.validation', [
+                    'invalid' => 'enter description'
+                  ])
+                </div>
+                <div class="mb-4">
+                  <label class="form-label">Remarks</label>
+                  <textarea class="form-control" id="doc-remarks-field" name="remarks" rows="2" placeholder="Remarks"></textarea>
+                </div>
+                {{-- !! Note !!: These fields needs to be removed in the bank transaction creation process --}}
+                <!--div class="mb-3">
+                  <label class="form-label">Related Document Type</label>
+                  <select class="form-select" id="related-select" name="transaction_type">
+                    <option value="">Choose...</option>
+                    <option value="Invoice">Invoice</option>
+                    <option value="OtherInflow">OtherInflow</option>
+                    <option value="PaymentRequest">Payment Request</option>
+                    <option value="BudgetAllocation">Budget Allocation</option>
+                  </select>
+                  @include('_partials.validation', [
+                    'invalid' => 'select related module type'
+                  ])
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Related Document No.</label>
+                  <select class="form-select select-code" id="related-code" name="transaction_code">
+                  </select>
+                  @include('_partials.validation', [
+                    'invalid' => 'select related module no.'
                   ])
                 </div>
                 <div class="mb-3">
@@ -433,38 +516,8 @@
                   @include('_partials.validation', [
                     'invalid' => 'select related module no.'
                   ])
-                </div>
-                <div class="mb-3">
-                  <label class="form-label">Remarks</label>
-                  <textarea class="form-control" id="remarks-field" name="remarks" rows="2" placeholder="Remarks"></textarea>
-                </div>
-                <div class="mb-3">
-                  <label class="form-label">Reference ID</label>
-                  <input type="text" class="form-control" id="reference-field" name="reference" placeholder="Reference ID">
-                </div>
-                <div class="mb-3">
-                  <label class="form-label">Source Document</label>
-                    <input type="file" class="form-control" name="source_doc[]" multiple max="5" accept="image/png, image/jpeg, .pdf">
-                </div>
-                <div class="mb-3">
-                  <label class="form-label">VAT Input</label>
-                  <input type="text" step="0.01" id="vat-in-dis" class="maskedInput form-control" placeholder="VAT Input" data-hidden-input="vat_input">
-                  <input type="hidden" id="vat_input" name="vat_input" />
-                </div>
-                <div class="mb-3">
-                  <label class="form-label">VAT Output</label>
-                  <input type="text" step="0.01" id="vat-out-dis" class="maskedInput form-control" placeholder="VAT Output" data-hidden-input="vat_output">
-                  <input type="hidden" id="vat_output" name="vat_output" />
-                </div>
-                @if($acct->isForeign())
-                <div class="mb-5">
-                  <label class="form-label">Conversion Rate</label>
-                  <input type="text" step="0.01" id="conversion-rate-field" class="maskedInput form-control" placeholder="Conversion Rate" data-hidden-input="conversion_rate">
-                  <input type="hidden" id="conversion_rate" name="conversion_rate" />
-                  @include('_partials.validation', [
-                    'invalid' => 'enter conversion rate'
-                  ])
-                </div>
+                </div-->
+                {{-- End of code block that needs to be removed --}}
                 @endif
               </div>
               <div class="modal-footer p-0">
@@ -789,7 +842,7 @@
         width: '100%',
         dropdownParent: $('#addBankTrans')
       });
-  });
+    });
   </script>
   <script type="text/javascript">
     $(document).on('click', '#filter-btn', function () {
