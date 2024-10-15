@@ -94,15 +94,6 @@ class PaymentRequest extends Model
 
     protected $observables = ['approved'];
 
-    public function moneyable()
-    {
-        return $this->morphOne(Money::class, 'moneyable');
-    }
-
-    public function bankTransaction()
-    {
-        return $this->morphOne(BankTransaction::class, 'transactionable');
-    }
 
     public function hasFormFile()
     {
@@ -197,11 +188,6 @@ class PaymentRequest extends Model
         return $this->belongsTo(Organization::class);
     }
 
-    public function signatories()
-    {
-        return $this->morphMany(Signatory::class, 'signatoryable');
-    }
-
     public function paymentRequestItems()
     {
         return $this->hasMany(PaymentRequestItem::class);
@@ -210,11 +196,6 @@ class PaymentRequest extends Model
     public function paymentBreakdown()
     {
         return $this->hasOne(PaymentBreakdown::class);
-    }
-
-    public function statusFlags(): MorphMany
-    {
-        return $this->morphMany(StatusFlag::class, 'flaggable');
     }
 
     public function currentStatus()
@@ -272,6 +253,29 @@ class PaymentRequest extends Model
         return $this->belongsTo(Project::class);
     }
 
+    // MORPH RELATIONSHIPS START
+    public function moneyable()
+    {
+        return $this->morphOne(Money::class, 'moneyable');
+    }
+
+    public function bankTransactions()
+    {
+        return $this->morphToMany(BankTransaction::class, 'transactable')
+                    ->withPivot('code', 'amount') // Add pivot columns
+                    ->withTimestamps();
+    }
+
+    public function statusFlags(): MorphMany
+    {
+        return $this->morphMany(StatusFlag::class, 'flaggable');
+    }
+
+    public function signatories()
+    {
+        return $this->morphMany(Signatory::class, 'signatoryable');
+    }
+
     public function attachments()
     {
         return $this->morphMany(MediaFile::class, 'mediable');
@@ -281,6 +285,8 @@ class PaymentRequest extends Model
     {
         return $this->morphMany(Approvable::class, 'approvable');
     }
+
+     // MORPH RELATIONSHIPS END
 
     public function approved()
     {

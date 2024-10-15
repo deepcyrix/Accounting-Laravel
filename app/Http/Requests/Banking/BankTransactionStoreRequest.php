@@ -16,6 +16,23 @@ class BankTransactionStoreRequest extends FormRequest
         return true;
     }
 
+    protected function prepareForValidation()
+    {
+        $this->merge([
+            'deposit' => $this->parseMoney($this->input('deposit')),
+            'withdrawal' => $this->parseMoney($this->input('withdrawal')),
+            'balance' => $this->parseMoney($this->input('balance')),
+            'vat_output' => $this->parseMoney($this->input('vat_output')),
+            'vat_input' => $this->parseMoney($this->input('vat_input')),
+        ]);
+    }
+
+    private function parseMoney($value)
+    {
+        // Remove commas and convert to float
+        return $value ? floatval(str_replace(',', '', $value)) : null;
+    }
+
     /**
      * Get the validation rules that apply to the request.
      *
@@ -25,8 +42,8 @@ class BankTransactionStoreRequest extends FormRequest
     {
         return [
             'txntype' => ['required', 'in:withdrawal,deposit'],
-            'date' => ['required', 'date'],
-            'desc' => ['required', 'max:255', 'string'],
+            'transaction_date' => ['required', 'date'],
+            'description' => ['required', 'max:255', 'string'],
             'withdrawal' => ['nullable', 'required_if:txntype,withdrawal', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/', 'max:999999999999999.99'],
             'deposit' => ['nullable', 'required_if:txntype,deposit', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/', 'max:999999999999999.99'],
             'vat_output' => ['nullable', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/', 'max:999999999999999.99'],
@@ -45,8 +62,8 @@ class BankTransactionStoreRequest extends FormRequest
     public function messages()
     {
         return [
-            'desc.required' => 'Description is required.',
-            'desc.max' => 'Description has reach the maximum characters.',
+            'description.required' => 'Description is required.',
+            'description.max' => 'Description has reach the maximum characters.',
             'withdrawal.required_if' => 'Withdrawal field is required',
             'withdrawal.regex' => 'Withdrawal invalid format. (use XX.XX format)',
             'withdrawal.max' => 'Withdrawal must not exceed hundred trillion digits.',

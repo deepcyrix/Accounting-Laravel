@@ -94,7 +94,7 @@ class BankTransactionController extends Controller
         }
 
         return view(
-            'banking.transactions.new',
+            'banking.transactions.new-index',
             compact(
                 'breadcrumbs', 
                 'organization', 
@@ -109,112 +109,80 @@ class BankTransactionController extends Controller
 
     public function store(BankTransactionStoreRequest $request)
     {
+        $this->authorize('create', BankTransaction::class);
         $validated = $request->validated();
         $organization = auser()->organization;
-        $bankAcctId = $request->bank_account_id;
+        $bankAcct = BankAccount::findOrFail($request->bank_account_id);
+        
+        $runningEntry = BankTransaction::accountWide($bankAcct->id)
+            ->dateWide($request->transaction_date)
+            ->latest()
+            ->first();
 
-        $beginningEntry = BankBalance::accountWide($bankAcctId)->whereStatus('beginning')->first();
-        $runningEntry = BankBalance::accountWide($bankAcctId)
-            ->dateWide($request->date) //get runing entry by date
-            ->whereStatus('running')->latest()->first();
-        $confirmedEntry = BankBalance::accountWide($bankAcctId)
-            ->dateWide($request->date) //get runing entry by date
-            ->whereStatus('confirmed')->latest()->first();
+        $requestDate = Carbon::parse($request->transaction_date);
+        $beginningDate = Carbon::parse($bankAcct->opening_date);
 
-        $requestDate = Carbon::parse($request->date);
-        if ($confirmedEntry) {
-            //case: balance for date has been confirmed, abort new transaction entry for this date
+        //case: request date should be greater than or equal to beginning balance date
+        if ($beginningDate > $requestDate) {
             return redirect()
                 ->back()
-                ->withDanger('Cannot create entry when entered date has confirmed balance already.');
+                ->withDanger('Cannot create entry when entered date is less than beginning balance date');
         }
 
-        if ($beginningEntry) {
-            $beginningDate = Carbon::parse($beginningEntry->date);
-            //case: request date should be greater than or equal to beginning balance date
-            if ($beginningDate > $requestDate) {
+        //case: transaction type is withdrawal
+        if ($request->txntype == 'withdrawal') {
+            $latestEntry = BankTransaction::accountWide($bankAcct->id)
+                ->latestDateWide($request->transaction_date) //get runing entry by date
+                ->latest()
+                ->first();
+            if ($latestEntry?->balance < $request->withdrawal) {
                 return redirect()
                     ->back()
-                    ->withDanger('Cannot create entry when entered date is less than beginning balance date');
+                    ->withDanger('Cannot create withdraw entry when entry balance will result negative');
             }
-            //case: transaction type is withdrawal
-            if ($request->txntype == 'withdrawal') {
-                if (! $runningEntry) {
-                    $latestEntry = BankBalance::accountWide($bankAcctId)
-                        ->latestDateWide($request->date) //get runing entry by date
-                        ->latest()->first();
-                    if ($latestEntry?->balance < $request->withdrawal) {
-                        return redirect()
-                            ->back()
-                            ->withDanger('Cannot create withdraw entry when entry balance will result negative');
-                    }
-                } else {
-                    // case: if request date is equal to running entry and current running entry is not zero
-                    if ($request->date == $runningEntry->date && $runningEntry->balance < $request->withdrawal) {
-                        return redirect()
-                            ->back()
-                            ->withDanger('Cannot create withdraw entry when entry balance is negative');
-                    }
-                }
+            // case: if request date is equal to running entry and current running entry is not zero
+            if ($requestDate == $runningEntry->date && $runningEntry->balance < $request->withdrawal){
+                return redirect()
+                    ->back()
+                    ->withDanger('Cannot create withdraw entry when entry balance is negative');
             }
-            //case: create first running entry when there is none
-            if (! $runningEntry) {
-                BankBalance::create([
-                    'organization_id' => $organization->id,
-                    'bank_account_id' => $bankAcctId,
-                    'date' => $request->date,
-                    'balance' => $request->balance,
-                    'status' => 'running',
-                    'remarks' => 'Running Balance',
-                ]);
-            }
-
-            if ($runningEntry) {
-                //case: transaction type is withdrawal and balance is zero
-                if ($request->txntype == 'withdrawal' && $runningEntry->balance == 0) {
-                    return redirect()
-                        ->back()
-                        ->withDanger('Cannot create withdraw entry when running balance is 0.00');
-                }
-                //case: when there is latest running entry, update it
-                $runningEntry->balance = $request->balance;
-                $runningEntry->save();
-            }
-        } else {
-            return redirect()
-                ->back()
-                ->withDanger('Cannot create entry when beginning balance date is invalid.');
-        }
-
-        if($request->transaction_type) {
-            $moduleMap = [
-                'Invoice' => 'App\\Models\\Inflows\\Invoice',
-                'OtherInflow' => 'App\\Models\\Inflows\\OtherInflow',
-                'PaymentRequest' => 'App\\Models\\Outflows\\PaymentRequest',
-                'BudgetAllocation' => 'App\\Models\\Outflows\\BudgetAllocation',
-            ];
-
-            if (!array_key_exists($request->transaction_type, $moduleMap)) {
-                return redirect()->back()->withErrors([
-                    'transaction_type' => 'Invalid module type selected.'
-                ]);
-            }
-
-            $modelClass = $moduleMap[$request->transaction_type];
-            $relatedModel = $modelClass::where('code', $request->transaction_code)->first();
-            if (!$relatedModel) {
-                return redirect()->back()
-                    ->withErrors([
-                        'transaction_code' => 'No such ID found in the selected module.'
-                    ]);
+            //case: transaction type is withdrawal and balance is zero
+            if ($runningEntry->balance == 0) {
+                return redirect()
+                    ->back()
+                    ->withDanger('Cannot create withdraw entry when running balance is 0.00');
             }
         }
+
+        // if($request->transaction_type) {
+        //     $moduleMap = [
+        //         'Invoice' => 'App\\Models\\Inflows\\Invoice',
+        //         'OtherInflow' => 'App\\Models\\Inflows\\OtherInflow',
+        //         'PaymentRequest' => 'App\\Models\\Outflows\\PaymentRequest',
+        //         'BudgetAllocation' => 'App\\Models\\Outflows\\BudgetAllocation',
+        //     ];
+
+        //     if (!array_key_exists($request->transaction_type, $moduleMap)) {
+        //         return redirect()->back()->withErrors([
+        //             'transaction_type' => 'Invalid module type selected.'
+        //         ]);
+        //     }
+
+        //     $modelClass = $moduleMap[$request->transaction_type];
+        //     $relatedModel = $modelClass::where('code', $request->transaction_code)->first();
+        //     if (!$relatedModel) {
+        //         return redirect()->back()
+        //             ->withErrors([
+        //                 'transaction_code' => 'No such ID found in the selected module.'
+        //             ]);
+        //     }
+        // }
 
         $bt = new BankTransaction();
         $bt->organization_id = auser()->active_organization_id;
-        $bt->bank_account_id = $bankAcctId;
-        $bt->date = $request->date;
-        $bt->desc = $request->desc;
+        $bt->bank_account_id = $bankAcct->id;
+        $bt->date = $request->transaction_date;
+        $bt->desc = $request->description;
         $bt->withdrawal = $request->withdrawal;
         $bt->deposit = $request->deposit;
         $bt->vat_input = $request->vat_input;
@@ -223,44 +191,42 @@ class BankTransactionController extends Controller
         $bt->balance = $request->balance;
         $bt->reference = $request->reference;
         $bt->creator_id = auser()->id;
-        $bt->transactionable_type = $modelClass ?? null;
-        $bt->transactionable_id = $relatedModel?->id ?? null;
         $bt->save();
 
-        if (request()->hasFile('source_doc')) {
-            foreach ($request->file('source_doc') as $file) {
-                $uuid = Str::uuid();
-                $btsd = $bt->attachments()->whereType('ff')->first();
-                if ($btsd && sftpFileExists($btsd->attachment)) {
-                    deleteSftpFile($btsd->attachment);
-                }
-                $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
-                $filename = obfuscate($organization->code).'/bank-sources/ff/'.$basicName;
-                $path = $filename;
-                storeSftpFile($path, $file);
+        // if (request()->hasFile('source_doc')) {
+        //     foreach ($request->file('source_doc') as $file) {
+        //         $uuid = Str::uuid();
+        //         $btsd = $bt->attachments()->whereType('ff')->first();
+        //         if ($btsd && sftpFileExists($btsd->attachment)) {
+        //             deleteSftpFile($btsd->attachment);
+        //         }
+        //         $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
+        //         $filename = obfuscate($organization->code).'/bank-sources/ff/'.$basicName;
+        //         $path = $filename;
+        //         storeSftpFile($path, $file);
 
-                $media = new MediaFile([
-                    'name' => $basicName,
-                    'uuid' => $uuid,
-                    'attachment' => $path,
-                    'type' => 'ff',
-                    'creator_id' => auser()->id,
-                ]);
-                $bt->source_doc = $path;
-                $bt->save();
-                $bt->attachments()->save($media);
-            }
-        }
+        //         $media = new MediaFile([
+        //             'name' => $basicName,
+        //             'uuid' => $uuid,
+        //             'attachment' => $path,
+        //             'type' => 'ff',
+        //             'creator_id' => auser()->id,
+        //         ]);
+        //         $bt->source_doc = $path;
+        //         $bt->save();
+        //         $bt->attachments()->save($media);
+        //     }
+        // }
 
-        if ($request->conversion_rate) {
-            ConversionRate::query()->updateOrCreate(
-                ['date' => $bt->formattedDate],
-                ['amount' => $request->conversion_rate]
-            );
-        }
+        // if ($request->conversion_rate) {
+        //     ConversionRate::query()->updateOrCreate(
+        //         ['date' => $bt->formattedDate],
+        //         ['amount' => $request->conversion_rate]
+        //     );
+        // }
 
         return redirect()->back()
-            ->withSuccess('Successfully Created Bank Transaction and updated bank balance for '.date('F j, Y', strtotime($request->date)));
+            ->withSuccess('Successfully Created Bank Transaction and updated bank balance for '.date('F j, Y', strtotime($request->transaction_date)));
     }
 
     public function edit($cipher)

@@ -141,9 +141,11 @@ class OtherInflow extends Model
         return $this->morphOne(Money::class, 'moneyable');
     }
 
-    public function bankTransaction()
+    public function bankTransactions()
     {
-        return $this->morphOne(BankTransaction::class, 'transactionable');
+        return $this->morphToMany(BankTransaction::class, 'transactable')
+                    ->withPivot('code', 'amount') // Add pivot columns
+                    ->withTimestamps();
     }
 
     public function hasFormFile()
