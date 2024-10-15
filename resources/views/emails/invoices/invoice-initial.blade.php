@@ -147,30 +147,7 @@
     .theme-dark .btn.bg-bordered:hover .btn-span {
         color: #fff !important;
     }
-    .wel-msg{
-        font-size: 36px;
-        font-weight: 500;
-        text-align: center;
-        color: #1C3664;
-    }
-    .email-img{
-      background-size: contain;
-      background-repeat: no-repeat;
-      background-position: center;
-      width: 230px;
-      height: 250px;
-      display: block;
-    }
-
-    .msg{
-        font-size: 14px;
-        font-weight: 500;
-        color: #1B3564;
-        margin-top:1.3em;
-    }
     .msg-2{
-        /* width: 362px;
-        height: 50px; */
         font-size: 14px;
         font-weight: 500;
         color: #1B3564;
@@ -178,20 +155,20 @@
     }
 
     .attribution a {
-      float: right;
-      padding: 5px 15px 0 0;
-      font-size: 11px;
-      color: #9db2c7;
+        float: right;
+        padding: 5px 15px 0 0;
+        font-size: 11px;
+        color: #9db2c7;
     }
-    .content {
-          padding: 40px 48px;
-    }
+    /*.content {
+        padding: 40px 48px;
+    }*/
     a.email-link-btn {
-      background-color: #2487C8;
-      color: #fff;
-      padding: 7px 25px;
-      border-radius: 8px;
-      text-decoration: none;
+        background-color: #2487C8;
+        color: #fff;
+        padding: 7px 25px;
+        border-radius: 8px;
+        text-decoration: none;
     }
     a.email-link-btn:hover {
       background-color: #0073bf;
@@ -318,15 +295,6 @@
     .contact-info td {
       vertical-align: top;
     }
-   /* .invoice-summary {
-        border-collapse: collapse;
-        border: 2px solid black; 
-    }
-
-    .invoice-summary td, .invoice-summary th {
-        border: none; 
-    }*/
-    
   </style>
 </head>
 
@@ -348,7 +316,7 @@
                             <td style="font-family: Open Sans, -apple-system, BlinkMacSystemFont, Roboto, Helvetica Neue, Helvetica, Arial, sans-serif;">
                                 <table cellpadding="0" cellspacing="0" style="font-family: Open Sans, -apple-system, BlinkMacSystemFont, Roboto, Helvetica Neue, Helvetica, Arial, sans-serif; border-collapse: collapse; width: 100%;">
                                     <tr>
-                                        <td class="content" align="left" style="padding-top: 25px; padding-bottom: 0px;">
+                                        <td {{-- class="content" --}} align="left" style="/*padding-top: 25px; padding-bottom: 0px;*/ padding: 25px 48px 0 48px !important">
                                             {{-- Client's Organization Logo img here --}}
                                           @if($organization->logo)
                                             <img src="{{ getSftpStaticFile($organization->logo) }}" alt="org-logo" height="35px">
@@ -358,7 +326,7 @@
                                         </td>
                                     </tr>
                                     <tr>
-                                        <td class="content pb-2" style="padding-top:30px; padding-bottom:10px;">
+                                        <td class="{{-- content --}} pb-2" style="padding:30px 48px 10px 48px !important;">
                                             <table class="row" cellspacing="0" cellpadding="0">
                                             <tr>
                                                 <td class="col msg-2" align="left">
@@ -408,8 +376,7 @@
 
                                                   
                                                 <p align="center" style="margin-top:20px; margin-bottom: 0px">
-                                                  {{-- <a href="#" class="email-link-btn">View Invoice</a> --}}
-                                                  <a href="{{ route("portal.{$type_url}.document", encrypt($invoice->code)) }}" class="email-link-btn">View Invoice</a>
+                                                  <a href="{{ route("portal.{$type_url}.document", encrypt($invoice->code)) }}" class="email-link-btn" style="background-color: #2487C8 !important; color: #fff !important; padding: 7px 25px !important; border-radius: 8px !important; text-decoration: none !important;">View Invoice</a>
                                                 </p>
                                                 </td>
                                             </tr>

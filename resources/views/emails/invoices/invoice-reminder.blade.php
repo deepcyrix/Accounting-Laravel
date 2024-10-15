@@ -183,16 +183,16 @@
       font-size: 11px;
       color: #9db2c7;
     }
-    .content {
+    /*.content {
           padding: 40px 48px;
-    }
-    a.email-link-btn {
+    }*/
+    /*a.email-link-btn {
       background-color: #2487C8;
       color: #fff;
       padding: 7px 25px;
       border-radius: 8px;
       text-decoration: none;
-    }
+    }*/
     a.email-link-btn:hover {
       background-color: #0073bf;
     }
@@ -348,7 +348,7 @@
                             <td style="font-family: Open Sans, -apple-system, BlinkMacSystemFont, Roboto, Helvetica Neue, Helvetica, Arial, sans-serif;">
                                 <table cellpadding="0" cellspacing="0" style="font-family: Open Sans, -apple-system, BlinkMacSystemFont, Roboto, Helvetica Neue, Helvetica, Arial, sans-serif; border-collapse: collapse; width: 100%;">
                                     <tr>
-                                        <td class="content" align="left" style="padding-top: 25px; padding-bottom: 0px;">
+                                        <td class="content" align="left" style="padding: 25px 48px 0 48px !important;">
                                             {{-- Client's Organization Logo img here --}}
                                             @if($organization->logo)
                                               <img src="{{ getSftpStaticFile($organization->logo) }}" alt="org-logo" height="35px">
@@ -358,7 +358,7 @@
                                         </td>
                                     </tr>
                                     <tr>
-                                        <td class="content pb-2" style="padding-top:30px; padding-bottom:10px;">
+                                        <td class="content pb-2" style="padding:30px 48px 10px 48px !important;">
                                             <table class="row" cellspacing="0" cellpadding="0">
                                             <tr>
                                                 <td class="col msg-2" align="left">
@@ -421,8 +421,7 @@
                                                         </tr>
                                                     </table>
                                                 <p align="center" style="margin-top:20px; margin-bottom: 0px">
-                                                  {{-- <a href="#" class="email-link-btn">View Invoice</a> --}}
-                                                  <a href="{{ route("portal.{$type_url}.document", encrypt($invoice->code)) }}" class="email-link-btn">View Invoice</a>
+                                                  <a href="{{ route("portal.{$type_url}.document", encrypt($invoice->code)) }}" class="email-link-btn" style="background-color: #2487C8 !important; color: #fff !important; padding: 7px 25px !important; border-radius: 8px !important; text-decoration: none !important;">View Invoice</a>
                                                 </p>
                                                 </td>
                                             </tr>
