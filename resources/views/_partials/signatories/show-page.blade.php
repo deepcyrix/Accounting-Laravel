@@ -4,7 +4,7 @@
 
 <!------------------------------- Output Section ----------------------------->
 <section class="signatories-output mt-4 mb-3">
-  <div class="row d-flex justify-content-center text-center">
+  <div class="row {{-- d-flex justify-content-center --}} text-center">
     @foreach($entry->signatories as $signatory)
     <div class="signatory-entry col-4">
       <div class="sign-title">{{ $signatory->title }}</div>
