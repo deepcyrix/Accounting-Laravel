@@ -161,21 +161,12 @@
       height: 250px;
       display: block;
     }
-
-    .msg{
+    /*.msg-2{
         font-size: 14px;
         font-weight: 500;
         color: #1B3564;
         margin-top:1.3em;
-    }
-    .msg-2{
-        /* width: 362px;
-        height: 50px; */
-        font-size: 14px;
-        font-weight: 500;
-        color: #1B3564;
-        margin-top:1.3em;
-    }
+    }*/
 
     .attribution a {
       float: right;
@@ -183,16 +174,16 @@
       font-size: 11px;
       color: #9db2c7;
     }
-    .content {
-          padding: 40px 48px;
-    }
-    a.email-link-btn {
+    /*.content {
+        padding: 40px 48px;
+    }*/
+    /*a.email-link-btn {
       background-color: #2487C8;
       color: #fff;
       padding: 7px 25px;
       border-radius: 8px;
       text-decoration: none;
-    }
+    }*/
     a.email-link-btn:hover {
       background-color: #0073bf;
     }
@@ -302,7 +293,7 @@
       }
       
     }
-    .alert {
+    /*.alert {
         display: flex;
         align-items: center;
         border: 1px solid #e6e7e9; 
@@ -327,7 +318,7 @@
     }
     .alert p {
         margin: 0;
-    }
+    }*/
     
   </style>
 </head>
@@ -350,7 +341,7 @@
                             <td style="font-family: Open Sans, -apple-system, BlinkMacSystemFont, Roboto, Helvetica Neue, Helvetica, Arial, sans-serif;">
                                 <table cellpadding="0" cellspacing="0" style="font-family: Open Sans, -apple-system, BlinkMacSystemFont, Roboto, Helvetica Neue, Helvetica, Arial, sans-serif; border-collapse: collapse; width: 100%;">
                                     <tr>
-                                        <td class="content" align="left" style="padding-top: 25px; padding-bottom: 0px;">
+                                        <td class="content" align="left" style="padding: 25px 48px 0 48px !important;">
                                             {{-- Client's Organization Logo img here --}}
                                             @if($organization->logo)
                                               <img src="{{ getSftpStaticFile($organization->logo) }}" alt="org-logo" height="35px">
@@ -360,10 +351,10 @@
                                         </td>
                                     </tr>
                                     <tr>
-                                        <td class="content pb-2" style="padding-top:30px; padding-bottom:10px;">
+                                        <td class="content pb-2" style="padding:30px 48px 10px 48px !important;">
                                             <table class="row" cellspacing="0" cellpadding="0">
                                             <tr>
-                                                <td class="col msg-2" align="left">
+                                                <td class="col msg-2" align="left" style="font-size: 14px; font-weight: 500; color: #1B3564; margin-top:1.3em;">
                                                   <h3>Dear {{ $invoice->customer?->entry ?? 'Valued Customer' }},</h3>
                                                   @php
                                                     $type = 'Sales Invoice';
@@ -422,11 +413,11 @@
                                                         </tr>
                                                         <tr>
                                                             <td colspan="2">
-                                                                <div class="alert">
-                                                                    <span class="alert-icon">
+                                                                <div class="alert" style="display: flex !important;align-items: center !important; border: 1px solid #e6e7e9 !important; border-left: 4px solid #ffb70c !important; background-color: #fff !important; padding: 10px 15px !important; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1) !important ; border-radius: 4px !important; max-width: 500px !important; margin: 8px 0px !important;">
+                                                                    <span class="alert-icon" style="font-size: 24px !important; margin-right: 10px !important; color: #ffb70c !important;">
                                                                         <svg  xmlns="http://www.w3.org/2000/svg"  width="24"  height="24"  viewBox="0 0 24 24"  fill="none"  stroke="currentColor"  stroke-width="2"  stroke-linecap="round"  stroke-linejoin="round"  class="icon icon-tabler icons-tabler-outline icon-tabler-file-alert"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z" /><path d="M12 17l.01 0" /><path d="M12 11l0 3" /></svg>
                                                                     </span>
-                                                                    <p>Pending Tax Certificate (2307) File</p>
+                                                                    <p style="margin: 0;">Pending Tax Certificate (2307) File</p>
                                                                 </div>
 
                                                             </td>
@@ -435,8 +426,7 @@
                                                     </table>
                                                   
                                                 <p align="center" style="margin-top:20px; margin-bottom: 0px">
-                                                  {{-- <a href="#" class="email-link-btn">View Invoice</a> --}}
-                                                  <a href="{{ route("portal.{$type_url}.document", encrypt($invoice->code)) }}" class="email-link-btn">View Invoice</a>
+                                                  <a href="{{ route("portal.{$type_url}.document", encrypt($invoice->code)) }}" class="email-link-btn" style="background-color: #2487C8 !important; color: #fff !important; padding: 7px 25px !important; border-radius: 8px !important; text-decoration: none !important;">View Invoice</a>
                                                 </p>
                                                 </td>
                                             </tr>
