@@ -27,7 +27,7 @@
       <div class="row">
         <div class="col-12 text-center px-2">
           @include('_partials.steps', ['statuses' => $statuses, 'model' => $invoice])
-        </div>
+        </div> 
       </div>
       <!-- /statuses -->
       <div id="salesinvoice-doc" class="doc-preview card border-0 mb-3">

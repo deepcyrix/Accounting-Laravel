@@ -5,7 +5,7 @@
 @section('vendor-styles')
 @endsection
 
-@section('page-styles')
+@section('page-styles') 
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/timeline.css') }}">
 <link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
@@ -51,15 +51,10 @@
         </div>
         <!-- /statuses -->
         <div class="card card-lg">
-          <div class="card-body scroll  p-3" id="form-printable">
+          <div class="card-body scroll p-3" id="form-printable">
             @include('_partials.displays.org-info', ['organization' => $organization])
-            <div class="row d-flex justify-content-end">
-              <div class="col-lg-4 col-md-4 col-sm-12 col-4">
-                <h1>CASH VOUCHER</h1>
-              </div>
-            </div>
-            <div class="row d-flex justify-content-between mb-3">
-              <div class="col-lg-4 col-md-4 col-sm-12 col-4 d-flex flex-row">
+            <div class="row">
+              <div class="col-8 mt-3">
                 <div class="d-flex">
                   <div class="d-flex flex-column">
                     <label class="form-label">Paid to:</label>
@@ -71,20 +66,23 @@
                   </div>
                 </div>
               </div>
-              <div class="col-lg-4 col-md-4 col-sm-12 col-4">
-                <div class="d-flex">
-                  <div class="d-flex flex-column">
-                    <label class="form-label">No.</label>
-                    <label class="form-label">Date: </label>
+              <div class="col-4">
+                <h1>CASH VOUCHER</h1>
+                <div class="form-group row">
+                  <label class="form-label col-2">No.:</label>
+                  <div class="col">
+                    <strong>{{ $voucher->code }}</strong>
                   </div>
-                  <div class="d-flex flex-column ms-2">
-                    <label class="form-label"><strong>{{ $voucher->code }}</strong></label>
-                    <label class="form-label"><strong>{{ date('M d, Y', strtotime($voucher->date)) }}</strong></label>
+                </div>
+                <div class="form-group mb-3 row">
+                  <label class="form-label col col-2">Date: </label>
+                  <div class="col">
+                    <strong>{{ date('M d, Y', strtotime($voucher->date)) }}</strong>
                   </div>
                 </div>
               </div>
             </div>
-            <table class="table table-bordered table-hover">
+            <table id="doc-items-list" class="table table-bordered table-hover">
               <thead>
                 <tr>
                   <th class="col-md-8" >Particulars:</th>
