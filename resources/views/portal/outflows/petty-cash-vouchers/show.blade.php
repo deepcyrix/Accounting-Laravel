@@ -61,7 +61,7 @@
           <div class="card-body p-3" id="form-printable">
             <div class="row d-flex justify-content-between">
               @include('_partials.displays.org-info', ['organization' => $organization])
-              <div class="col-lg-6 col-md-4 col order-2 my-auto">
+              <div class="col-7 mt-3">
                 <div class="d-flex">
                   <label class="form-label ms-2 me-3">To:</label>
                   <div class="col">
@@ -72,23 +72,23 @@
                   </div>
                 </div>
               </div>
-              <div class="col-lg-4 col-md-4 col order-last my-auto">
-                <h1 class="text-center">PETTY CASH VOUCHER</h1>
+              <div class="col-5">
+                <h1>PETTY CASH VOUCHER</h1>
                 <div class="form-group row">
-                  <label class="form-label col-2 ms-2">No.</label>
+                  <label class="form-label col-2">No.</label>
                   <div class="col">
                     <b>{{ $voucher->code }}</b>
                   </div>
                 </div>
                 <div class="form-group row">
-                  <label class="form-label col-2 ms-2">Date: </label>
+                  <label class="form-label col-2">Date: </label>
                   <div class="col">
                     <strong>{{ date('M d, Y', strtotime($voucher->date)) }}</strong>
                   </div>
                 </div>
               </div>
             </div>
-            <table class="table table-bordered table-hover">
+            <table id="doc-items-list" class="table table-bordered table-hover">
               <thead>
                 <tr>
                   <th class="col-md-1">Item ID:</th>

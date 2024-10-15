@@ -3,7 +3,7 @@
 @section('title', 'Check Voucher Details')
 
 @section('vendor-styles')
-@endsection
+@endsection 
 
 @section('page-styles')
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/timeline.css') }}">
@@ -60,7 +60,7 @@
                     <div class="d-flex">
                       <label class="form-label ms-2 me-3">Payee:</label>
                       <div class="col">
-                        <strong>{{ strtoupper($voucher->payee?->entry) }}</strong>
+                        <strong>{{ $voucher->payee?->entry }}</strong>
                         <label class="form-label">
                           {{ $voucher->payee?->primaryAddress()?->entry_display }}
                         </label>
@@ -70,7 +70,7 @@
                 </div>
               </div>
               <div class="col-4">
-                <h2 class="text-uppercase">Check Voucher</h2>
+                <h1>CHECK VOUCHER</h1>
                 <div class="form-group row">
                   <label class="form-label col-2">No.:</label>
                   <div class="col">
@@ -85,7 +85,7 @@
                 </div>
               </div>
             </div>
-            <table class="table table-bordered table-hover">
+            <table id="doc-items-list" class="table table-bordered table-hover">
               <thead>
                 <tr>
                   <th class="col-md-8">Particulars:</th>

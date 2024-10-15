@@ -15,6 +15,13 @@
   .alert-container .alert{
     width: 100%;
   }
+  h1.doc-title {
+    font-weight: 800;
+  }
+  #doc-code {
+    font-size: 1.2em;
+    font-weight: 500;
+  }
 </style>
 @endsection
 
@@ -22,27 +29,13 @@
   <div class="container-fluid px-4">
     <div class="row">
       <div class="col-lg-9 mb-3">
-        <div class="card card-lg">
+        <div class="card card-lg"> 
           <div class="card-body p-3" id="form-printable">
             @include('_partials.displays.org-info', ['organization' => $organization])
-            <div class="row">
-              <div class="col-3">
-              </div>
-              <div class="col-6 text-center">
-                <h1 style="font-weight:800">OTHER INFLOW</h1>
-              </div>
-              <div class="col-3">
-              </div>
-            </div>
-            <div class="row">
-              <div class="col-4">
-              </div>
-              <div class="col-4">
-              </div>
-              <div class="col-4 text-right">
-                 <strong class="trlabel">OT No. {{ $ot->code }}</strong>
-              </div>
-            </div>
+            <section id="doc-header" class="text-center pb-3">
+              <h1 class="doc-title">OTHER INFLOW</h1>
+              <div id="doc-code"><strong>OT No. <u>{{ $ot->code }}</u></strong></div>
+            </section>
             <div class="row mb-3">
               <div class="col-1"></div>
               <div class="col-10">
@@ -89,21 +82,21 @@
                           <div class="row">
                             <div class="col-6 fw-bold">Item</div>
                             <div class="col-3 fw-bold">SD ID</div>
-                            <div class="col-3 fw-bold text-end">Amount</div>
+                            <div class="col-3 fw-bold text-end pe-3">Amount</div>
                           </div>
                           <hr class="m-0 mt-0">
                           @foreach($ot->items as $pri)
-                            <div class="row">
+                            <div class="row me-1">
                               <div class="col-6">{{ $pri->inflow_item }}</div>
                               <div class="col-3">SD{{ $pri->code }}</div>
                               <div class="col-3 text-end">{{ monefy($pri->expected_amt, getDocSymbol($pri)) }}</div>
                             </div>
                           @endforeach
                           <hr class="m-0 mt-0">
-                          <div class="row">
+                          <div class="row me-1 my-1">
                             {{-- <div class="col-6"></div> --}}
                             <div class="col-9 fw-bold text-end">Total Amount Requested:</div>
-                            <div class="col-3 text-end" style="border-bottom-style: double;">
+                            <div class="col-3 fw-bold text-end" style="border-bottom-style: double;">
                               {{ monefy($ot->total_expected_amt, getDocSymbol($ot)) }}
                             </div>
                           </div>

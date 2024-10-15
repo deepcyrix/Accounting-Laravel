@@ -1,4 +1,4 @@
-<div class="invoice-to px-4">
+<div class="col-5 invoice-to px-4">
   <p id="customer-name" class="fw-bold mb-1">{{ $customer?->entry }}</p>
   <div class="mb-1">
     @if($customer?->billingAddress())
