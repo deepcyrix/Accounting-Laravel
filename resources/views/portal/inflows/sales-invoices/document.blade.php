@@ -20,7 +20,7 @@
 @endsection
 
 @section('content')
-<div class="container-fluid px-4">
+<div class="   px-md-4">
   <div class="row">
     <div class="col-md-12 col-lg-9 mb-3">
       <!-- statuses -->
@@ -107,16 +107,14 @@
             </div>
           </section>
 
-          <section id="payment-info">
-            <div class="d-flex justify-content-between">
-              <div id="doc-notes" class="mt-5 ps-3 pe-4">
-                <p>
-                  @include('_partials.forms.fields.sanitized-tags', ['content' => $invoice->public_notes])
-                </p>
+          <section id ="payment-info">
+            <div class="row d-flex justify-content-md-between">
+              <div id="doc-notes" class="col-12 col-md-6 order-3 order-md-1 mt-md-5 ps-md-3 pe-md-4">
+                @include('_partials.forms.fields.sanitized-tags', ['content' => $invoice->public_notes])
               </div>
-
-              <div id="total-breakdown" class="ms-auto pt-4 px-2">
-                <table id="breakdowns" class="table text-end ps-5 mb-5">
+              <hr class="order-2 d-md-none" />
+              <div id="total-breakdown" class="col-12 col-md-6 order-1 order-md-2 pt-2 pt-md-4 px-md-2 ps-md-4">
+                <table id="breakdowns" class="table text-end ps-md-5 mb-4 mb-md-5">
                   <tbody>
                     <tr>
                       <td>Subtotal Amount:</td>
@@ -168,10 +166,10 @@
                       <td>{{ monefy($invoice->total_lewt, getDocSymbol($invoice)) }}</td>
                     </tr>
                     @endif
-                    <tr><td class="pt-5"></td></tr>
+                    <tr><td class="pt-4 pt-md-5"></td></tr>
                     <tr>
-                        <td>Paid to Date:</td>
-                      <td>{{ monefy($invoice->ptd ?? 0, getDocSymbol($invoice)) }}</td>
+                      <td>Paid to Date:</td>
+                    <td>{{ monefy($invoice->ptd ?? 0, getDocSymbol($invoice)) }}</td>
                     </tr>
                     <tr>
                       <td>Balance:</td>
@@ -184,7 +182,7 @@
           </section>
         </div>
       </div>
-      @include('_partials.displays.private-notes')
+      {{-- @include('_partials.displays.private-notes') --}}
     </div>
 
     <div class="col-md-12 col-lg-3">
@@ -201,25 +199,23 @@
         @endif --}}
 
         <div class="col-md-6 col-lg-12">
+          @include('_particles.print-doc')
 
-        @include('_particles.print-doc')
+          {{-- !! This is the payment instruction view output !! --}}
+          @if (isset($organization->invoiceEmailSetting->instruction))
+            @include('_partials.components.payment-instruct')
+          @endif
 
-        {{-- !! This is the payment instruction view output !! --}}
-        @if (isset($organization->invoiceEmailSetting->instruction))
-          @include('_partials.components.payment-instruct')
-        @endif
-
-        @include('_partials.displays.collection-log', [
-          'histories' => $invoice->histories,
-          'entity' => $invoice,
-          'module' => 'sales-invoices'
-        ])
-
+          @include('_partials.displays.collection-log', [
+            'histories' => $invoice->histories,
+            'entity' => $invoice,
+            'module' => 'sales-invoices'
+          ])
 
         {{-- @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Sales Invoice']) --}}
+        </div>
       </div>
     </div>
-  </div>
   </div>
 </div>
 @endsection

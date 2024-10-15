@@ -77,7 +77,7 @@
   <body data-framework="laravel">
     <div class="page content-tblr">
       <div class="overlay"></div>
-      <div id="content" class="page-wrapper">
+      <div {{-- id="content"  --}}class="page-wrapper pe-sm-0">
         @include('_partials.alert-overlay')
 
         {{-- @include('_layouts.sections.menu.portal-menu') --}}
