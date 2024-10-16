@@ -4,6 +4,7 @@
 
 @section('page-styles')
 <meta name="csrf-token" content="{{ csrf_token() }}">
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/components/table-scroll.css')}}">
 <style type="text/css">
   .dtheader {
     background: #fff !important; color: #1ea1f1 !important; /*206bc4*/
