@@ -1,25 +1,5 @@
-<style>
-  .fixed-col table {
-    width: 100%;
-    border-collapse: separate;
-    border-spacing: 0;
-  }
-  th:nth-child(1),
-  td:nth-child(1) {
-    position: -webkit-sticky;
-    position: sticky;
-    left: 0;
-    z-index: 10;
-    border-right: 0px solid #ccd6e6;
-    color: #2487c8;
-    font-weight: normal;
-    background: white;
-    box-shadow: rgba(17, 17, 26, 0.1) 1px 0px 5px;
-    padding-right: 2em;
-  }
-</style>
 <div class="card">
-  <div class="fixed-col table-responsive">
+  <div class="table-responsive">
     <table class="table table-vcenter card-table">
       <thead>
         <tr>

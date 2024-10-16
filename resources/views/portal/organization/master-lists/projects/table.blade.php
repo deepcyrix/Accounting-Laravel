@@ -1,10 +1,9 @@
 <div class="card">
-  <div class="table-responsive">
+  <div class="table-responsive table-scroll">
     <table class="table card-table table-vcenter text-nowrap datatable">
       <thead>
         <tr>
-          <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
-          <th class="dtheader">@sortablelink('code')</th>
+          <th class="dtheader"><input class="form-check-input align-middle checkAll me-3 my-0" type="checkbox" aria-label="Select all records">@sortablelink('code')</th>
           <th class="dtheader">@sortablelink('name', 'Project Name')</th>
           <th class="dtheader text-end">@sortablelink('currency')</th>
           <th class="dtheader text-end">@sortablelink('amount', 'Contract Price')</th>
@@ -20,9 +19,8 @@
       <tbody id="entitybody">
         @forelse ($projects as $record)
         <tr>
-          <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $record->id }}">
-          </td>
           <td>
+            <input class="form-check-input align-middle me-3 my-0" type="checkbox" aria-label="Select row" value="{{ $record->id }}">
             <a href="{{ route('portal.projects.show', encrypt($record->code)) }}">
               {{ $record->code }}
             </a>

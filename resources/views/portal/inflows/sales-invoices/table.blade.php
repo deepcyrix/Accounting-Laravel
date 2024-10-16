@@ -1,10 +1,9 @@
 <div class="card">
-  <div class="table-responsive">
+  <div class="table-responsive table-scroll">
     <table class="table card-table table-vcenter text-nowrap datatable">
       <thead>
         <tr>
-          <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
-          <th class="dtheader">@sortablelink('code','INVID')</th>
+          <th class="dtheader"><input class="form-check-input align-middle checkAll me-3 my-0" type="checkbox" aria-label="Select all records">@sortablelink('code','INVID')</th>
           <th class="dtheader">Status</th>
           <th class="dtheader">@sortablelink('customer_id','Customer')</th>
           <th class="dtheader text-end">@sortablelink('currency')</th>
@@ -21,8 +20,8 @@
       <tbody id="entitybody">
         @forelse ($invoices as $item)
         <tr data-cy="sales-invoice-entries">
-          <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $item->id }}"></td>
           <td class="text-primary">
+            <input class="form-check-input align-middle me-3 my-0" type="checkbox" aria-label="Select row" value="{{ $item->id }}">
             @if($item->deleted_at)
             {{ $item->code }}
             @else
