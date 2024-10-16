@@ -50,7 +50,7 @@ class ProgressBillingInvoice extends AbstractBaseWidget
                 'url' => appendQueryParams(['status' => null, 'is_tax_cert' => null]),
             ],
             [
-                'icon' => 'ti-file-description',
+                'icon' => 'ti-edit',
                 'iconbg' => 'bg-muted-lt',
                 'header' => 'Draft',
                 'content' => $this->formatNumber($draftAmt),
@@ -82,7 +82,7 @@ class ProgressBillingInvoice extends AbstractBaseWidget
                 'url' => appendQueryParams(['status' => 'Fully collected', 'is_tax_cert' => 'no']),
             ],
             [
-                'icon' => 'ti-alert-circle',
+                'icon' => 'ti-file-certificate',
                 'iconbg' => 'bg-warning-lt',
                 'header' => 'Tax Cert Receivable',
                 'content' => $this->formatNumber($receiveAmt),

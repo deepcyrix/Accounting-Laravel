@@ -64,7 +64,7 @@
               <div class="col-auto ms-auto">
                 <div class="btn-list">
                   <a href="{{ route('portal.organization.roles.create') }}" class="btn btn-primary">
-                    <i class="ti ti-plus me-2"></i>New
+                    <i class="ti ti-plus icon me-2"></i>New
                   </a>
                   @if ($activities->count() > 0)
                     <a href="" class="btn btn-outline-primary mb-1" data-bs-toggle="modal" data-bs-target="#mdl-roleLog"><i class="ti ti-list-details icon"></i> <span>Show Logs</span></a>

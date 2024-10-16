@@ -23,7 +23,7 @@
         'route' => 'portal.organization.payment-terms.index',
         'label' => 'Payment Terms',
         'description' => 'Payment Terms',
-        'icon' => 'receipt'
+        'icon' => 'calendar'
       ])
     @endcan
     @can('view organizations')
@@ -31,7 +31,7 @@
         'route' => 'portal.organization.disbursement-settings.index',
         'label' => 'Disbursement Settings',
         'description' => 'Disbursement Settings',
-        'icon' => 'receipt'
+        'icon' => 'cash-register'
       ])
     @endcan
     @can('view organizations')
@@ -78,7 +78,7 @@
       'route' => 'portal.organization.roles.index',
       'label' => 'Roles',
       'description' => 'Manage all organization roles',
-      'icon' => 'scale'
+      'icon' => 'user-square'
     ])
     @endcan
   </div>

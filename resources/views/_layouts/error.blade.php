@@ -19,7 +19,7 @@
     <link href="{{ asset ('css/tabler-vendors.min.css')}}" rel="stylesheet"/>
     <link href="{{ asset ('css/demo.min.css')}}" rel="stylesheet"/>
     {{-- <link rel="stylesheet" href="https://unpkg.com/@tabler/icons@latest/iconfont/tabler-icons.min.css"> --}}
-    <link rel="stylesheet" href="{{ asset('assets/icons/tabler-icons-2.45.0/webfont/tabler-icons.min.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/icons/tabler-icons-3.16.0/webfont/tabler-icons.min.css') }}">
   </head>
   <body  class=" border-top-wide border-primary d-flex flex-column">
     <div class="page page-center">

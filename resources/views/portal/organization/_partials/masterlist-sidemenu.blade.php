@@ -16,7 +16,7 @@
         'route' => 'portal.projects.index',
         'label' => 'Projects',
         'description' => 'List of all the organizations project',
-        'icon' => 'checklist'
+        'icon' => 'briefcase'
       ])
     {{-- @endcan --}}
 
@@ -25,7 +25,7 @@
         'route' => 'portal.product-items.index',
         'label' => 'Product Items',
         'description' => 'List of all the product items',
-        'icon' => 'dice'
+        'icon' => 'package'
       ])
     {{-- @endcan --}}
 
@@ -34,7 +34,7 @@
         'route' => 'portal.service-items.index',
         'label' => 'Service Items',
         'description' => 'List of all the service items',
-        'icon' => 'dice'
+        'icon' => 'heart-handshake'
       ])
     {{-- @endcan --}}
 
@@ -52,7 +52,7 @@
         'route' => 'portal.approvers.index',
         'label' => 'Approvers',
         'description' => 'List of all the document approvers',
-        'icon' => 'signature'
+        'icon' => 'rubber-stamp'
       ])
     {{-- @endcan --}}
   </div>

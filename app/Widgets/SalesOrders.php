@@ -47,7 +47,7 @@ class SalesOrders extends AbstractBaseWidget
                 'url' => appendQueryParams(['status' => null]),
             ],
             [
-                'icon' => 'ti-file-description',
+                'icon' => 'ti-edit',
                 'iconbg' => 'bg-muted-lt',
                 'header' => 'Draft',
                 'content' => $this->formatNumber($draftAmt),
