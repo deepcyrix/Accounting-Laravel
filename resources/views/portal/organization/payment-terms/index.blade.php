@@ -28,7 +28,7 @@
                 <div class="btn-list">
                   <a data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd"
                     href="#" class="btn btn-primary store-record">
-                      <i class="ti ti-plus me-2"></i>
+                      <i class="ti ti-plus icon me-2"></i>
                     New
                   </a>
                   @if ($activities->count() > 0)

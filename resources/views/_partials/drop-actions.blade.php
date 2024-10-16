@@ -1,6 +1,6 @@
 <div class="dropdown">
   <button class="btn btn-outline-primary dropdown-toggle" data-bs-boundary="viewport" data-bs-toggle="dropdown">
-    <i class="ti ti-command me-1 icon"></i> Bulk Actions
+    <i class="ti ti-copy-check me-2 icon"></i> Bulk Actions
   </button>
   <div class="dropdown-menu dropdown-menu-end">
     <a class="dropdown-item" data-bs-target="#batch-delete" data-bs-toggle="modal">

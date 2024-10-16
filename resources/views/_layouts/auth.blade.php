@@ -17,7 +17,7 @@
   <!-- CSS files -->
   <link href="{{asset('css/tabler.min.css')}}" rel="stylesheet"/>
   <link href="{{asset('css/demo.min.css')}}" rel="stylesheet"/>
-  <link rel="stylesheet" href="{{ asset('assets/icons/tabler-icons-2.20.0/webfont/tabler-icons.min.css') }}">
+  <link rel="stylesheet" href="{{ asset('assets/icons/tabler-icons-3.16.0/webfont/tabler-icons.min.css') }}">
   </head>
   <body  class=" border-top-wide border-primary d-flex flex-column">
     <div class="page page-center">

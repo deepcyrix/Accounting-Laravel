@@ -9,9 +9,9 @@
           @endphp
           @if($mstat->count())
             <span href="#" class="step-item {{ $currentStatus == $status? 'active':'' }}" data-bs-toggle="tooltip" title="{{ $mstat->first()->created_at->format('M d, Y h:i A') }}">
-              @if($currentStatus == $status)
+              {{-- @if($currentStatus == $status)
                 <i class="ti ti-confetti icon"></i>
-              @endif
+              @endif --}}
                {{ ucwords($status) }}
             </span>
           @else

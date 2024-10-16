@@ -25,7 +25,7 @@
     <a href="{{ route('portal.organization.index') }}" class="dropdown-item {{ activeMenu('account.profile') }}"><i class="ti ti-settings me-1"></i>Manage Organization</a>
   @endcan
   @canany(['list customers', 'list projects', 'list product-items', 'list service-items', 'list vendors', 'list approvers'])
-    <a href="{{ route('portal.customers.index') }}" class="dropdown-item {{ activeMenu('portal.customers.index') }}"><i class="ti ti-hierarchy me-1"></i>Manage Masterlist</a>
+    <a href="{{ route('portal.customers.index') }}" class="dropdown-item {{ activeMenu('portal.customers.index') }}"><i class="ti ti-list-details me-1"></i>Manage Masterlist</a>
   @endcanany
   @if(auser()->organizations()->count() > 1)
     <div class="dropdown-divider mt-0"></div>
