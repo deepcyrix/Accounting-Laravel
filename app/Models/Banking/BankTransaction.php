@@ -39,8 +39,8 @@ class BankTransaction extends Model
         'bank_account_id',
         'source_doc',
         'creator_id',
-        'transactionable_type',
-        'transactionable_id',
+        'data_source',
+        'recon_status',
     ];
 
     protected $searchableFields = ['*'];
@@ -59,6 +59,7 @@ class BankTransaction extends Model
         'reference',
         'bank_account_id',
         'source_doc',
+        'conversion_rate',
     ];
 
     protected $table = 'bank_transactions';

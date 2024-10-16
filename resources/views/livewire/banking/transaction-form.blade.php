@@ -1,5 +1,6 @@
 <div>
-  <div class="modal modal-right large fade" id="addBankTrans" tabindex="-1" role="dialog" aria-hidden="true">
+  <div class="modal modal-right large fade" id="addBankTrans" tabindex="-1" role="dialog" aria-hidden="true"
+    wire:ignore>
     <div class="modal-dialog">
       <div class="modal-content">
         <div class="modal-header">
@@ -26,7 +27,9 @@
                     @error('date') is-invalid @enderror"
                     name="transaction_date"
                     id="date"
-                    required value="{{ date('Y-m-d') }}"
+                    required 
+                    value="{{ date('Y-m-d') }}"
+                    wire:model.blur='transaction_date'
                     {{-- data-bind='value: date' --}}
                     >
                     @include('_partials.validation', [
@@ -55,6 +58,7 @@
                         name="withdrawal"
                         maxlength="26"
                         required
+                        wire:model.blur="withdrawal"
                       >
                   @include('_partials.validation', [
                     'invalid' => 'enter amount to withdraw'
@@ -70,6 +74,7 @@
                         name="deposit"
                         maxlength="26"
                         required
+                        wire:model.blur="deposit"
                       >
                   @include('_partials.validation', [
                     'invalid' => 'enter amount to deposit'
@@ -85,6 +90,7 @@
                         name="balance"
                         maxlength="26"
                         required
+                        wire:model.blur="running_balance"
                       >
                 @include('_partials.validation', [
                   'invalid' => 'enter balance'
@@ -136,13 +142,13 @@
                 <input type="file" class="form-control" name="source_doc" accept="image/png, image/jpeg, .pdf">
               </div>
               <div class="mb-3">
-                <label class="form-label">Statement Date</label>
+                <label class="form-label" id="statement_date_label">Statement Date</label>
                 <div class="row mx-1">
                     <input type="date" class="form-control
                     @error('date') is-invalid @enderror"
                     name="statement_date"
                     id="statement_date"
-                    required value="{{ date('Y-m-d') }}"
+                    
                     {{-- data-bind='value: date' --}}
                     >
                     @include('_partials.validation', [
@@ -152,18 +158,18 @@
               </div>
               <div class="mb-3">
                 <label class="form-label">Reference</label>
-                <input type="text" class="form-control" id="doc-reference-field" name="reference" placeholder="Reference">
+                <input type="text" class="form-control" id="doc-reference-field" name="statement_reference" placeholder="Reference">
               </div>
               <div class="mb-3">
-                <label class="form-label required">Description</label>
-                <textarea class="form-control" id="doc-description-field" name="desc" rows="2" placeholder="Description" required></textarea>
+                <label class="form-label" id="statement_description_label">Description</label>
+                <textarea class="form-control" id="doc-description-field" name="statement_description" rows="2" placeholder="Description"></textarea>
                 @include('_partials.validation', [
                   'invalid' => 'enter description'
                 ])
               </div>
               <div class="mb-4">
                 <label class="form-label">Remarks</label>
-                <textarea class="form-control" id="doc-remarks-field" name="remarks" rows="2" placeholder="Remarks"></textarea>
+                <textarea class="form-control" id="doc-remarks-field" name="statment_remarks" rows="2" placeholder="Remarks"></textarea>
               </div>
               {{-- !! Note !!: These fields needs to be removed in the bank transaction creation process --}}
               {{-- End of code block that needs to be removed --}}
@@ -230,7 +236,46 @@
       $('#amount_balance').val('');
       $('#related-select').val('').trigger('change');
       $('#related-code').val('').trigger('change');
+      Livewire.dispatch('reset');
       // $('#conversion-rate-field').val('').trigger('input');
+    });
+  </script>
+
+  <script>
+    $(document).ready(function() {
+      // When the source document changes
+      $('input[name="source_doc"]').on('change', function() {
+          var sourceDoc = $(this).val();
+
+          if (sourceDoc) {
+              $('textarea[name="statement_description"]').attr('required', true);
+              $('#statement_description_label').addClass('required');
+
+              $('input[name="statement_date"]').attr('required', true);
+              $('#statement_date_label').addClass('required');
+          } else {
+              $('textarea[name="statement_description"]').removeAttr('required');
+              $('#statement_description_label').removeClass('required');
+
+              $('input[name="statement_date"]').removeAttr('required');
+              $('#statement_date_label').removeClass('required');
+          }
+      });
+    });
+  </script>
+
+  <script>
+    document.addEventListener('livewire:init', function () {
+        Livewire.on('input_event', function() {
+            let inputField = document.getElementById('balance-field');
+            // Set a timeout to ensure the value is fully populated
+            setTimeout(() => {
+                inputField.dispatchEvent(new Event('input', {
+                    bubbles: true,
+                    cancelable: true,
+                }));
+            }, 400);
+        });
     });
   </script>
 @endpush

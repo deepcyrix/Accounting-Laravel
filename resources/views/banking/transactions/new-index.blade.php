@@ -84,12 +84,16 @@
 		<div class="row d-flex align-items-end mb-3">
 			<h4 class="col text-muted mb-0">Unreconciled Inflows & Outflows:</h4>
 			<div class="col-3">
-	      <select id="select-bank-acc" class="tblr-input-round" name="bank-account">
-	        <option value="1">ADB *****3844 Savings Account</option>
-	        <option value="2">BPI *****3849 Savings Account</option>
-	        <option value="3">BPI *****6444 Savings Account</option>
-	        <option value="4">PSB *****0000 Checking Account</option>
-	      </select>
+        <form id="select-bank-account-form" action="" method="GET">
+          @csrf
+          <select id="select-bank-acc" class="tblr-input-round" name="bank-account">
+            @foreach($bankAccounts as $acct)
+              <option data-filter="{{$acct->bank_filter}}" value="{{ encrypt($acct->id) }}" {{ $acct->id == $bankAcct->id? 'selected':'' }}>
+                {{ $acct->bank_filter }}
+              </option>
+            @endforeach
+          </select>
+        </form>
 	    </div>
 	  </div>
 		<div class="row pt-0 mt-0">
@@ -1454,6 +1458,11 @@
   		dropdownAutoWidth: true,
     	width: '100%'
     });
+    $('#select-bank-acc').on('change', function (data) {
+      var cipher = $('#select-bank-acc').find(":selected").val();
+      $('#select-bank-account-form').attr('action', route('{{ userside() }}' + '.bank-transactions.index', cipher))
+      $('#select-bank-account-form').submit()
+    })
   </script>
 	<script type="text/javascript">
 		// Toggling of Show All/Show Default Views

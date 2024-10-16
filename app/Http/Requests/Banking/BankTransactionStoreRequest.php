@@ -50,12 +50,16 @@ class BankTransactionStoreRequest extends FormRequest
             'vat_input' => ['nullable', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/', 'max:999999999999999.99'],
             'remarks' => ['nullable', 'max:255', 'string'],
             'reference' => ['nullable', 'max:255', 'string'],
-            'source_doc' => ['array', 'max:5'],
-            'source_doc.*' => ['nullable', 'file', 'mimes:jpeg,png,gif,pdf,doc,docx'],
+            // 'source_doc' => ['array', 'max:5'],
+            // 'source_doc.*' => ['nullable', 'file', 'mimes:jpeg,png,gif,pdf,doc,docx'],
+            // 'source_doc' => ['nullable', 'file', 'mimes:png,jpg,jpeg,gif,pdf,doc,docx'],
             'balance' => ['required', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/', 'max:999999999999999.99'],
             'bank_account_id' => ['required', 'exists:bank_accounts,id'],
-            'transaction_type' => 'nullable|in:Invoice,OtherInflow,PaymentRequest,BudgetAllocation',
-            'transaction_code' => 'nullable|required_with:transaction_type|string'
+            'statement_date' => ['nullable', 'required_with:source_doc', 'date'],
+            'statement_description' => ['nullable', 'required_with:source_doc', 'string', 'max:255'],
+            'source_doc' => ['nullable', 'file', 'mimes:png,jpg,jpeg,gif,pdf,doc,docx'],
+            'statement_reference' => ['nullable', 'string', 'max:255'],
+            'statement_remarks' => ['nullable', 'string', 'max:255']
         ];
     }
 
@@ -79,9 +83,12 @@ class BankTransactionStoreRequest extends FormRequest
             'remarks.max' => 'Remarks has reach the maximum characters.',
             'bank_account_id.required' => 'Bank account is required.',
             'bank_account_id.exists' => 'Bank account does not exists.',
-            'transaction_type.in' => 'Related Document Type Invalid type is selected.',
-            'transaction_code.required_with' => 'Related Document No. is required when Related Document Type is present.',
-            'transaction_code.string' => 'Related Document No. must be a string',
+            'source_doc.file' => 'Source Document invalid file uploaded',
+            'source_doc.mimes' => 'Source Document has an invalid file format. Accepted formats are: png, jpg, jpeg, gif, pdf, doc, docx.',
+            'statement_date.required_with' => 'Statement Date is required when a source document is provided.',
+            'statement_description.required_with' => 'Description is required when a source document is provided.',
+            'statement_reference.max' => 'Reference must not exceed 255 characters.',
+            'statement_remarks.max' => 'Remarks must not exceed 255 characters.',
         ];
     }
 }
