@@ -94,12 +94,12 @@ class Detailed implements FromView, ShouldAutoSize, WithColumnFormatting
             // ->search($search)
             ->get();
 
-        $taxCred = $invoiceRep->where('inv_date', '<=', $reportDate->copy()->toDateString())->sum('ewt');
-        $gross_amount = $invoiceRep->where('inv_date', '<=', $reportDate->copy()->toDateString())->sum('total');
+        $taxCred = $invoiceRep->where('inv_date', '<=', $reportDate->copy())->sum('ewt');
+        $gross_amount = $invoiceRep->where('inv_date', '<=', $reportDate->copy())->sum('total');
         // $unpaid_amount = $gross_amount - $invoiceRep->sum('ptd');
-        $unpaid_amount = $gross_amount - $invoiceRep->where('inv_date', '<=', $reportDate->copy()->toDateString())
+        $unpaid_amount = $gross_amount - $invoiceRep->where('inv_date', '<=', $reportDate->copy())
         ->flatMap(function ($invoice) use($reportDate){
-            return $invoice->histories->where('date', '<=', $reportDate->copy()->toDateString())->pluck('pivot.amount');
+            return $invoice->histories->where('date', '<=', $reportDate->copy())->pluck('pivot.amount');
         })->sum();
         $unpaid_amount = $unpaid_amount > 0 ? max($unpaid_amount, 1) : 0;
 
@@ -110,8 +110,8 @@ class Detailed implements FromView, ShouldAutoSize, WithColumnFormatting
         $ninetyDaysAgo = $reportDate->copy()->subDays(90);
 
         $current = $invoiceRep
-            ->where('inv_date', '<=', $reportDate->copy()->toDateString())
-            ->where('due_date', '>=', $reportDate->copy()->toDateString())
+            ->where('inv_date', '<=', $reportDate->copy())
+            ->where('due_date', '>=', $reportDate->copy())
             ->map(function ($item) use($reportDate) {
                 return $item->total - $item->histories->where('date', '<=', $reportDate->copy()->toDateString())->pluck('pivot.amount')->sum();
             })
