@@ -17,57 +17,57 @@
           @php
             $reportDate = dateParse(request()->reportDate);
             $currentx = $item->invoices
-              ->where('inv_date', '<=', $reportDate->copy()->toDateString())
-              ->where('due_date', '>=', $reportDate->copy()->toDateString())
+              ->where('inv_date', '<=', $reportDate->copy())
+              ->where('due_date', '>=', $reportDate->copy())
               ->map(function ($item) use($reportDate) {
-                $amount = $item->total - $item->histories->where('date', '<=', $reportDate->copy()->toDateString())->pluck('pivot.amount')->sum();
+                $amount = $item->total - $item->histories->where('date', '<=', $reportDate->copy())->pluck('pivot.amount')->sum();
 
                 return $amount;
               })
               ->sum();
             $days30 = $item->invoices
-                      ->where('inv_date', '<=', $reportDate->copy()->toDateString())
-                      ->where('due_date', '<=', $reportDate->copy()->subDays(1)->toDateString())
-                      ->where('due_date', '>=', $reportDate->copy()->subDays(30)->toDateString())
+                      ->where('inv_date', '<=', $reportDate->copy())
+                      ->where('due_date', '<=', $reportDate->copy()->subDays(1))
+                      ->where('due_date', '>=', $reportDate->copy()->subDays(30))
                       ->map(function ($item) use($reportDate) {
-                        $amount = $item->total - $item->histories->where('date', '<=', $reportDate->copy()->toDateString())->pluck('pivot.amount')->sum();
+                        $amount = $item->total - $item->histories->where('date', '<=', $reportDate->copy())->pluck('pivot.amount')->sum();
 
                         return $amount;
                       })
                       ->sum();
             $days60 = $item->invoices
-                      ->where('inv_date', '<=', $reportDate->copy()->toDateString())
-                      ->where('due_date', '<', $reportDate->copy()->subDays(30)->toDateString())
-                      ->where('due_date', '>=', $reportDate->copy()->subDays(60)->toDateString())
+                      ->where('inv_date', '<=', $reportDate->copy())
+                      ->where('due_date', '<', $reportDate->copy()->subDays(30))
+                      ->where('due_date', '>=', $reportDate->copy()->subDays(60))
                       ->map(function ($item) use($reportDate) {
-                        $amount = $item->total - $item->histories->where('date', '<=', $reportDate->copy()->toDateString())->pluck('pivot.amount')->sum();
+                        $amount = $item->total - $item->histories->where('date', '<=', $reportDate->copy())->pluck('pivot.amount')->sum();
 
                         return $amount;
                       })
                       ->sum();
             $days90 = $item->invoices
-                      ->where('inv_date', '<=', $reportDate->copy()->toDateString())
-                      ->where('due_date', '<', $reportDate->copy()->subDays(60)->toDateString())
-                      ->where('due_date', '>=', $reportDate->copy()->subDays(90)->toDateString())
+                      ->where('inv_date', '<=', $reportDate->copy())
+                      ->where('due_date', '<', $reportDate->copy()->subDays(60))
+                      ->where('due_date', '>=', $reportDate->copy()->subDays(90))
                       ->map(function ($item) use($reportDate) {
-                        $amount = $item->total - $item->histories->where('date', '<=', $reportDate->copy()->toDateString())->pluck('pivot.amount')->sum();
+                        $amount = $item->total - $item->histories->where('date', '<=', $reportDate->copy())->pluck('pivot.amount')->sum();
 
                         return $amount;
                       })
                       ->sum();
             $over90 = $item->invoices
-                      ->where('inv_date', '<=', $reportDate->copy()->toDateString())
-                      ->where('due_date', '<', $reportDate->copy()->subDays(90)->toDateString())
+                      ->where('inv_date', '<=', $reportDate->copy())
+                      ->where('due_date', '<', $reportDate->copy()->subDays(90))
                       ->map(function ($item) use($reportDate) {
-                        $amount = $item->total - $item->histories->where('date', '<=', $reportDate->copy()->toDateString())->pluck('pivot.amount')->sum();
+                        $amount = $item->total - $item->histories->where('date', '<=', $reportDate->copy())->pluck('pivot.amount')->sum();
 
                         return $amount;
                       })
                       ->sum();
             $grandTotal = $item->invoices
-              ->where('inv_date', '<=', $reportDate->copy()->toDateString())
+              ->where('inv_date', '<=', $reportDate->copy())
               ->map(function ($item) use($reportDate) {
-                $amount = $item->total - $item->histories->where('date', '<=', $reportDate->copy()->toDateString())->pluck('pivot.amount')->sum();
+                $amount = $item->total - $item->histories->where('date', '<=', $reportDate->copy())->pluck('pivot.amount')->sum();
 
                 return $amount;
               })->sum();

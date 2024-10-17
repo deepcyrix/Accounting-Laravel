@@ -59,7 +59,7 @@ class PerCustomer implements FromView, ShouldAutoSize, WithColumnFormatting
                             $q->where('name', 'Fully collected');
                         });
                     });
-                    $query->where('inv_date', '<=', $reportDate->copy()->toDateString());
+                    $query->where('inv_date', '<=', $reportDate->copy());
                     $query->orderBy('due_date');
                 },
             ])
@@ -83,7 +83,7 @@ class PerCustomer implements FromView, ShouldAutoSize, WithColumnFormatting
                         $q->where('name', 'Fully collected');
                     });
                 });
-                $query->where('inv_date', '<=', $reportDate->copy()->toDateString());
+                $query->where('inv_date', '<=', $reportDate->copy());
                 $query->orderBy('due_date');
             })
             ->get();
@@ -124,16 +124,16 @@ class PerCustomer implements FromView, ShouldAutoSize, WithColumnFormatting
         $ninetyDaysAgo = $reportDate->copy()->subDays(90);
 
         $current = $invoiceRep
-            ->where('inv_date', '<=', $reportDate->copy()->toDateString())
-            ->where('due_date', '>=', $reportDate->copy()->toDateString())
+            ->where('inv_date', '<=', $reportDate->copy())
+            ->where('due_date', '>=', $reportDate->copy())
             ->map(function ($item) {
                 return $item->total - $item->histories->pluck('pivot.amount')->sum();
             })
             ->sum();
         $less_thirty = $invoiceRep
-            ->where('inv_date', '<=', $reportDate->copy()->toDateString())
-            ->where('due_date', '<=', $oneDayAgo->toDateString())
-            ->where('due_date', '>=', $thirtyDaysAgo->toDateString())
+            ->where('inv_date', '<=', $reportDate->copy())
+            ->where('due_date', '<=', $oneDayAgo)
+            ->where('due_date', '>=', $thirtyDaysAgo)
             ->map(function ($item) {
                 $amount = $item->total - $item->histories->pluck('pivot.amount')->sum();
 
@@ -141,9 +141,9 @@ class PerCustomer implements FromView, ShouldAutoSize, WithColumnFormatting
             })
             ->sum();
         $thirty_sixty = $invoiceRep
-            ->where('inv_date', '<=', $reportDate->copy()->toDateString())
-            ->where('due_date', '<', $thirtyDaysAgo->toDateString())
-            ->where('due_date', '>=', $sixtyDaysAgo->toDateString())
+            ->where('inv_date', '<=', $reportDate->copy())
+            ->where('due_date', '<', $thirtyDaysAgo)
+            ->where('due_date', '>=', $sixtyDaysAgo)
             ->map(function ($item) {
                 $amount = $item->total - $item->histories->pluck('pivot.amount')->sum();
 
@@ -151,9 +151,9 @@ class PerCustomer implements FromView, ShouldAutoSize, WithColumnFormatting
             })
             ->sum();
         $sixty_ninety = $invoiceRep
-            ->where('inv_date', '<=', $reportDate->copy()->toDateString())
-            ->where('due_date', '<', $sixtyDaysAgo->toDateString())
-            ->where('due_date', '>=', $ninetyDaysAgo->toDateString())
+            ->where('inv_date', '<=', $reportDate->copy())
+            ->where('due_date', '<', $sixtyDaysAgo)
+            ->where('due_date', '>=', $ninetyDaysAgo)
             ->map(function ($item) {
                 $amount = $item->total - $item->histories->pluck('pivot.amount')->sum();
 
@@ -161,8 +161,8 @@ class PerCustomer implements FromView, ShouldAutoSize, WithColumnFormatting
             })
             ->sum();
         $more_ninety = $invoiceRep
-            ->where('inv_date', '<=', $reportDate->copy()->toDateString())
-            ->where('due_date', '<', $ninetyDaysAgo->toDateString())
+            ->where('inv_date', '<=', $reportDate->copy())
+            ->where('due_date', '<', $ninetyDaysAgo)
             ->map(function ($item) {
                 $amount = $item->total - $item->histories->pluck('pivot.amount')->sum();
 
@@ -171,7 +171,7 @@ class PerCustomer implements FromView, ShouldAutoSize, WithColumnFormatting
             ->sum();
 
         $grand_total = $invoiceRep
-            ->where('inv_date', '<=', $reportDate->copy()->toDateString())
+            ->where('inv_date', '<=', $reportDate->copy())
             ->map(function ($item) {
                 $amount = $item->total - $item->histories->pluck('pivot.amount')->sum();
 
