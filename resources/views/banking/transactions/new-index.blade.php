@@ -419,7 +419,8 @@
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <div class="modal-body p-0">
-	        <ul class="nav nav-tabs-primary tabs-line px-2" data-bs-toggle="tabs">
+          @livewire('banking.transaction-details-header')
+	        {{-- <ul class="nav nav-tabs-primary tabs-line px-2" data-bs-toggle="tabs">
 						<li class="nav-item ">
 							<a href="#tab-tranx" class="nav-link active" data-bs-toggle="tab">Transaction Details </a>
 						</li>
@@ -429,28 +430,14 @@
 						<li class="nav-item">
 							<a href="#tab-logs" class="nav-link" data-bs-toggle="tab">Activity Logs</a>
 						</li>
-					</ul>
-					<div class="card-body p-0">
-						<div class="tab-content">
-							<div class="tab-pane active show p-3 bg-white" id="tab-tranx">
-								<div class="d-flex align-items-center border-bottom mb-3">
-									<h4 class="card-title">Bank Transaction Entry</h4>
-									<div class="ms-auto mb-3">
-		              	<button id="edit-bank-entry" class="btn btn-sm-new-variation px-2 me-1" type="button">
-		                  <i class="ti ti-edit fs-4 me-1 pe-0"></i> Edit
-		                </button>
-		              	<button id="btn-delete-bankentry" class="btn btn-sm-new-variation btn-danger px-2" type="button">
-		                  <i class="ti ti-trash fs-4 me-1 pe-0"></i> Delete
-		                </button>
-		              	<button id="" class="cancel-edit btn btn-sm-new-variation px-2 me-1 d-none" type="button">Cancel Edit</button>
-		              	<button id="btn-save-bankentry" class="btn btn-sm-new-variation btn-primary px-2 me-1 d-none" type="button">
-		                  <i class="ti ti-check fs-4 me-1 pe-0"></i> Save
-		                </button>
-		              </div>
-		            </div>
+					</ul> --}}
+					{{-- <div class="card-body p-0">
+						<div class="tab-content"> --}}
+							{{-- <div class="tab-pane active show p-3 bg-white" id="tab-tranx"> --}}
 
-    			{{--=================== FORM START ===================--}}
-			          <form>
+    			      {{--=================== FORM START ===================--}}
+                {{-- @livewire('banking.transaction-details-form') --}}
+			          <!-- <form>
 			            <div class="form-group mb-3 row d-flex align-items-center">
 			              <label class="form-label col-5 col-form-label">Bank Transaction Code</label>
 			              <div class="col">
@@ -700,11 +687,12 @@
 				            <a class="cancel-edit btn flex-grow-1 ms-auto">Cancel Edit</a>
 				            <button id="form-submit-btn" class="btn btn-primary flex-grow-1 me-auto" type="submit">Save</button>
 		          		</div>
-			          </form>
-    			{{--=================== FORM END ===================--}}
-							</div>
-							<div class="tab-pane" id="tab-recon">
-								<div id="view-recon-section" class="px-3 m-1">
+			          </form> -->
+    			      {{--=================== FORM END ===================--}}
+							{{-- </div> --}}
+							{{-- <div class="tab-pane" id="tab-recon"> --}}
+                {{-- @livewire('banking.transaction-recon-details') --}}
+								{{-- <div id="view-recon-section" class="px-3 m-1">
 									<div class="d-flex align-item-center pt-2">
 										<h4 class="card-title">Reconciled Transactions</h4>
 										<div class="ms-auto">
@@ -900,28 +888,14 @@
 				            <a class="btn-cancel-bankrecon btn btn-outline-red flex-grow-1 ms-auto">Cancel Edit</a>
 				            <button id="form-submit-btn" class="btn btn-primary flex-grow-1 me-auto" type="submit">Save</button>
 		          		</div>
-								</div>
-							</div>
-							<div class="tab-pane p-3" id="tab-logs">
+								</div> --}}
+							{{-- </div> --}}
+							{{-- <div class="tab-pane p-3" id="tab-logs">
 								<h4 class="card-title">Activity Logs</h4>
-								{{-- Insert here activity logs  --}}
-							</div>
-						</div>
-					</div>
+							</div> --}}
+						{{-- </div>
+					</div> --}}
 	      </div>
-        <div id="edit-recon-buttons" class="modal-footer border-top pt-2 d-none">
-          <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Confirm Recon</button>
-          <button type="button" class="btn btn-red btn-cancel-bankrecon">Cancel</button>
-          {{-- Use this class if the amount is 0.00 meaning entries completely matched the transaction amount being reconciled --}}
-          <div class="ms-auto fs-3">
-          	Pending: <span class="text-green fw-bold">₱ 0.00</span>
-          </div>
-
-          {{-- Used this class if there is still pending amount --}}
-          <!--div class="ms-auto fs-3">
-          	Pending: <span class="text-orange fw-bold">₱ 10,000.00</span>
-          </div-->
-        </div>
       </div>
     </div>
   </div>
@@ -1483,65 +1457,6 @@
 		});
 	</script>
 	<script type="text/javascript">
-		// Toggling of View & Edit States of Bank Transaction Info
-		$(document).ready(function() {
-		  // Handle the Edit Button click
-		  $('#edit-bank-entry').on('click', function() {
-		    // Toggle Transaction Date Input (from readonly to editable)
-		    $('.editable-field').prop('readonly', false); // Make input editable
-		    // Hide the Copy Button in Edit Mode
-		    $('.copy-button').addClass('d-none');
-		    // Show the Remove File Button (Initially Hidden)
-		    $('#btn-remove-file').removeClass('d-none');
-		    // Show the Save/Cancel Buttons
-		    $('#edit-buttons').removeClass('d-none');
-		    // Hide the Edit Button itself
-		    $(this).addClass('d-none');
-		    // Show the Cancel Edit Button
-		    $('.cancel-edit').removeClass('d-none');
-		    // Hide the Delete Button
-		    $('#btn-delete-bankentry').addClass('d-none');
-		    // Show the Save Button
-		    $('#btn-save-bankentry').removeClass('d-none');
-		  });
-
-		  // Handle the Cancel Button click
-		  $('.cancel-edit').on('click', function() {
-		    // Revert Transaction Date to Readonly
-		    $('.editable-field').prop('readonly', true); // Make input readonly again
-		    // Show the Copy Button in View Mode
-		    $('.copy-button').removeClass('d-none');
-		    // Hide the Remove File Button
-		    $('#btn-remove-file').addClass('d-none');
-		    // Show the Source Document Section
-		    $('#view-file-section').removeClass('d-none');
-		    // Hide the File Upload Section
-		    $('#file-upload-section').addClass('d-none');
-		    // Hide the Save/Cancel Buttons
-		    $('#edit-buttons').addClass('d-none');
-		    // Show the Edit Button again
-		    $('#edit-bank-entry').removeClass('d-none');
-		    // Hide the Cancel Edit Button
-		    $('.cancel-edit').addClass('d-none');
-		    // Show the Delete Button
-		    $('#btn-delete-bankentry').removeClass('d-none');
-		    // Hide the Save Button
-		    $('#btn-save-bankentry').addClass('d-none');
-		  });
-
-		  // Handle the Remove File Button click
-		  $('#btn-remove-file a').on('click', function(e) {
-		    e.preventDefault();
-		    // Hide the Source Document Section
-		    $('#view-file-section').addClass('d-none');
-		    // Show the File Upload Section
-		    $('#file-upload-section').removeClass('d-none');
-		    // Show the Remove File button
-		    $('#btn-remove-file').addClass('d-none');
-		  });
-		});
-	</script>
-	<script type="text/javascript">
 		// Toggling of View & Edit States of Bank Reconciliation
 		$(document).ready(function() {
 		  // Handle the Edit Button click
@@ -1799,24 +1714,24 @@ $(document).ready(function() {
     });
 
     // Handle the click event for the Unreconciled Links
-    $('.unrecon-entry-link').on('click', function() {
-        console.log("Unreconciled entry clicked - opening in edit mode");
-        $('#mdl-banktrans-info').modal('show');
-        $('#edit-recon-section').removeClass('d-none');
-        $('#view-recon-section').addClass('d-none');
-        $('a[href="#tab-recon"]').tab('show');
-        $('#edit-recon-buttons').removeClass('d-none');
-    });
+    // $('.unrecon-entry-link').on('click', function() {
+    //     console.log("Unreconciled entry clicked - opening in edit mode");
+    //     $('#mdl-banktrans-info').modal('show');
+    //     $('#edit-recon-section').removeClass('d-none');
+    //     $('#view-recon-section').addClass('d-none');
+    //     $('a[href="#tab-recon"]').tab('show');
+    //     $('#edit-recon-buttons').removeClass('d-none');
+    // });
 
-    // Handle the click event for the Reconciled Links
-    $('.recon-entry-link').on('click', function() {
-        console.log("Reconciled entry clicked - opening in view mode");
-        $('#mdl-banktrans-info').modal('show');
-        $('#edit-recon-section').addClass('d-none');
-        $('#view-recon-section').removeClass('d-none');
-        $('a[href="#tab-recon"]').tab('show');
-        $('#edit-recon-buttons').addClass('d-none');
-    });
+    // // Handle the click event for the Reconciled Links
+    // $('.recon-entry-link').on('click', function() {
+    //     console.log("Reconciled entry clicked - opening in view mode");
+    //     $('#mdl-banktrans-info').modal('show');
+    //     $('#edit-recon-section').addClass('d-none');
+    //     $('#view-recon-section').removeClass('d-none');
+    //     $('a[href="#tab-recon"]').tab('show');
+    //     $('#edit-recon-buttons').addClass('d-none');
+    // });
 });
 
 </script>

@@ -31,7 +31,9 @@
             @foreach ($items as $item)
               <tr>
                 {{-- Checkbox --}}
-                <td class="show-default"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all record"></td>
+                <td class="show-default">
+                  <input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all record">
+                </td>
                 {{-- Bank Code --}}
                 <td class="show-all d-none">
                   <a href="#">
@@ -45,7 +47,11 @@
                 </td>
                 {{-- Description --}}
                 <td class="show-default">
-                  <a class="cursor-pointer" data-bs-toggle="modal" data-bs-target="#mdl-banktrans-info">
+                  <a class="cursor-pointer" 
+                    data-bs-toggle="modal" 
+                    data-bs-target="#mdl-banktrans-info"
+                    onclick="Livewire.dispatch('setTransactionDetailsFormTab', {cipher: '{{ encrypt($item->code) }}'} )"
+                  >
                     {{ $item->desc }}
                   </a>
                 </td>
@@ -85,7 +91,12 @@
                 {{-- Recon Status --}}
                 <td class="show-default">
                   @if ($item->recon_status == 'unreconciled')
-                    <a href="#" class="unrecon-entry-link text-yellow fw-500">
+                    <a href="#" 
+                    class="unrecon-entry-link text-yellow fw-500"
+                    data-bs-toggle="modal" 
+                    data-bs-target="#mdl-banktrans-info"
+                    onclick="Livewire.dispatch('setTransactionReconDetailsTab')"
+                    >
                       Unreconciled
                     </a>
                   @elseif ($item->recon_status == 'reconciled')
