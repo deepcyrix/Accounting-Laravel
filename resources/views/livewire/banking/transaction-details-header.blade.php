@@ -33,7 +33,7 @@
   <div class="card-body p-0">
     <div class="tab-content">
       <div class="tab-pane {{ $activeTab == 'transaction_details_form_tab' ? 'active' : '' }} p-3 bg-white" id="tab-tranx">
-        @livewire('banking.transaction-details-form')
+        @livewire('banking.transaction-details-form', ['bankAcct' => $bankAcct])
       </div>
       <div class="tab-pane {{ $activeTab == 'transaction_recon_details_tab' ? 'active' : '' }}" id="tab-recon">
         @livewire('banking.transaction-recon-details')

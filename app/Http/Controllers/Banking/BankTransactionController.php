@@ -176,7 +176,7 @@ class BankTransactionController extends Controller
         if (request()->hasFile('source_doc')) {
             $bs = new BankStatement();
             $bs->date = $request->statement_date;
-            $bs->ref = $request->statement_ref;
+            $bs->ref = $request->statement_reference;
             $bs->description = $request->statement_description;
             $bs->remarks = $request->statement_remarks;
             $bs->bank_account_id = $bankAcct->id;

@@ -140,39 +140,40 @@ class BankTransaction extends Model
         return $this->attachments()->whereType('ff')->first()?->uuid;
     }
 
-    // public function getPreviousBalanceAttribute()
-    // {
-    //     return $this->getPreviousBalance(
-    //         $this->date, 
-    //         $this->bank_account_id, 
-    //         $this->level, 
-    //         $this->id,
-    //         $this->organization_id
-    //     );
-    // }
+    public function getPreviousBalanceAttribute()
+    {
+        return $this->getPreviousBalance(
+            $this->date, 
+            $this->bank_account_id, 
+            $this->level, 
+            $this->id,
+            $this->organization_id
+        );
+    }
 
-    // public function getPreviousBalance($date, $bankAccountId, $level, $currentTransactionId,$organization)
-    // {
-    //     // Get the beginning balance for the bank account
-    //     $beginning = BankBalance::accountWide($bankAccountId)->where('organization_id', $organization)->where('status', 'beginning')->value('balance');
+    public function getPreviousBalance($date, $bankAccountId, $level, $currentTransactionId,$organization)
+    {
+        // Get the beginning balance for the bank account
+        // $beginning = BankBalance::accountWide($bankAccountId)->where('organization_id', $organization)->where('status', 'beginning')->value('balance');
+        $beginning = $this->bankAccount->opening_balance;
 
-    //     // Get the previous transaction for the same bank account and date
-    //     $previousTransaction = self::where('bank_account_id', $bankAccountId)
-    //         ->where('organization_id', $organization)
-    //         ->where(function ($query) use ($date, $level) {
-    //             $query->where('date', '<', $date)
-    //                 ->orWhere(function ($subQuery) use ($date, $level) {
-    //                     $subQuery->where('date', $date)
-    //                         ->where('level', '<', $level);
-    //                 });
-    //         })
-    //         ->orderBy('date', 'desc')
-    //         ->orderBy('level', 'desc')
-    //         ->value('balance');
+        // Get the previous transaction for the same bank account and date
+        $previousTransaction = self::where('bank_account_id', $bankAccountId)
+            ->where('organization_id', $organization)
+            ->where(function ($query) use ($date, $level) {
+                $query->where('date', '<', $date)
+                    ->orWhere(function ($subQuery) use ($date, $level) {
+                        $subQuery->where('date', $date)
+                            ->where('level', '<', $level);
+                    });
+            })
+            ->orderBy('date', 'desc')
+            ->orderBy('level', 'desc')
+            ->value('balance');
 
-    //     // If there is a previous transaction, return its balance; otherwise, return the beginning balance
-    //     return $previousTransaction !== null ? $previousTransaction : $beginning;
-    // }
+        // If there is a previous transaction, return its balance; otherwise, return the beginning balance
+        return $previousTransaction !== null ? $previousTransaction : $beginning;
+    }
 
     // HASMANY RELATIONSHIPS START
         public function bankStatements()

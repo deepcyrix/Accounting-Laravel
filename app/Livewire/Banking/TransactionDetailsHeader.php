@@ -11,10 +11,17 @@ class TransactionDetailsHeader extends Component
 
     public $cipher;
 
+    public $bankAcct;
+
     protected $listeners = [
         'setTransactionDetailsFormTab' => 'setTransactionDetailsFormTab',
         'setTransactionReconDetailsTab' => 'setTransactionReconDetailsTab',
     ];
+
+    public function mount($bankAcct)
+    {
+        $this->bankAcct = $bankAcct;
+    }
 
     public function setTransactionDetailsFormTab($cipher = null)
     {

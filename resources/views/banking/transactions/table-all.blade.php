@@ -57,7 +57,7 @@
                 </td>
                 {{-- Reference ID --}}
                 <td class="show-default">
-                  {{ $item->remarks }}
+                  {{ $item->reference }}
                 </td>
                 {{-- Withdrawal --}}
                 <td class="show-default text-end">

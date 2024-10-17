@@ -414,12 +414,15 @@
         <div class="modal-header">
         	<div>
         		<h5 class="modal-title" id="addBankTransLabel">Bank Transaction Details</h5>
-		      	<div>ADB *****3844 Savings Account</div>
+		      	<div>
+              {{-- ADB *****3844 Savings Account --}}
+              {{ $bankAcct->bank_filter }}
+            </div>
 		      </div>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <div class="modal-body p-0">
-          @livewire('banking.transaction-details-header')
+          @livewire('banking.transaction-details-header', ['bankAcct' => $bankAcct])
 	        {{-- <ul class="nav nav-tabs-primary tabs-line px-2" data-bs-toggle="tabs">
 						<li class="nav-item ">
 							<a href="#tab-tranx" class="nav-link active" data-bs-toggle="tab">Transaction Details </a>

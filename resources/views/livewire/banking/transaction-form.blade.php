@@ -169,7 +169,7 @@
               </div>
               <div class="mb-4">
                 <label class="form-label">Remarks</label>
-                <textarea class="form-control" id="doc-remarks-field" name="statment_remarks" rows="2" placeholder="Remarks"></textarea>
+                <textarea class="form-control" id="doc-remarks-field" name="statement_remarks" rows="2" placeholder="Remarks"></textarea>
               </div>
               {{-- !! Note !!: These fields needs to be removed in the bank transaction creation process --}}
               {{-- End of code block that needs to be removed --}}
