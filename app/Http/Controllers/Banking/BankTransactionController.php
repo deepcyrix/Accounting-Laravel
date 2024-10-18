@@ -222,81 +222,73 @@ class BankTransactionController extends Controller
         $validated = $request->validated();
         $organization = auser()->organization;
         $decipher = decrypt($cipher);
+        $bankAcct = BankAccount::findOrFail($request->bank_account_id);
         $bt = BankTransaction::organizationWide()->where('code', $decipher)->first();
-        $confirmedEntry = BankBalance::accountWide($bt->bankAccount->id)
-            ->dateWide($bt->date) //get runing entry by date
-            ->whereStatus('confirmed')->latest()->first();
-        if ($confirmedEntry) {
-            return redirect()
-                // ->route(userside() . '.bank-transactions.index')
-                ->back()
-                ->withWarning('Cannot Update Transaction when confirmed');
-        }
 
         $bt->update($validated);
 
-        if($request->transaction_type) {
-            $moduleMap = [
-                'Invoice' => 'App\\Models\\Inflows\\Invoice',
-                'OtherInflow' => 'App\\Models\\Inflows\\OtherInflow',
-                'PaymentRequest' => 'App\\Models\\Outflows\\PaymentRequest',
-                'BudgetAllocation' => 'App\\Models\\Outflows\\BudgetAllocation',
-            ];
-
-            if (!array_key_exists($request->transaction_type, $moduleMap)) {
-                return redirect()->back()->withErrors([
-                    'transaction_type' => 'Invalid module type selected.'
-                ]);
+        $bs = $bt->bankStatements->first();
+        if (request()->hasFile('source_doc') && $bs) {
+            $file = $request->file('source_doc');
+            $uuid = Str::uuid();
+            $btsd = $bs->attachments()->whereType('ff')->first();
+            if ($btsd && sftpFileExists($btsd->attachment)) {
+                deleteSftpFile($btsd->attachment);
+                $bs->attachments()->delete();
             }
+            $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
+            $fileName = obfuscate($organization->code). '/bank-sources/ff/'. $basicName;
+            $path = $fileName;
+            storeSftpFile($path, $file);
 
-            $modelClass = $moduleMap[$request->transaction_type];
-            $relatedModel = $modelClass::where('code', $request->transaction_code)->first();
-            if (!$relatedModel) {
-                return redirect()->back()
-                    ->withErrors([
-                        'transaction_code' => 'No such ID found in the selected module.'
-                    ]);
-            }
+            $media = new MediaFile([
+                'name' => $basicName,
+                'uuid' => $uuid,
+                'attachment' => $path,
+                'type' => 'ff',
+                'creator_id' => auser()->id,
+            ]);
+            $bs->attachments()->save($media);
+        }
+        else if (request()->hasFile('source_doc')){
+            $bs = new BankStatement();
+            $bs->date = $request->statement_date;
+            $bs->ref = $request->statement_reference;
+            $bs->description = $request->statement_description;
+            $bs->remarks = $request->statement_remarks;
+            $bs->bank_account_id = $bankAcct->id;
+            $bs->bank_transaction_id = $bt->id;
+            $bs->save();
 
-            $bt->transactionable_type = $modelClass ?? null;
-            $bt->transactionable_id = $relatedModel?->id ?? null;
-            $bt->save();
+            $file = $request->file('source_doc');
+            $uuid = Str::uuid();
+            // $btsd = $bt->attachments()->whereType('ff')->first();
+            //         if ($btsd && sftpFileExists($btsd->attachment)) {
+            //             deleteSftpFile($btsd->attachment);
+            //         }
+            $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
+            $fileName = obfuscate($organization->code). '/bank-sources/ff/'. $basicName;
+            $path = $fileName;
+            storeSftpFile($path, $file);
+
+            $media = new MediaFile([
+                'name' => $basicName,
+                'uuid' => $uuid,
+                'attachment' => $path,
+                'type' => 'ff',
+                'creator_id' => auser()->id,
+            ]);
+            $bs->attachments()->save($media);
         }
 
-        if (request()->hasFile('source_doc')) {
-            foreach ($request->file('source_doc') as $file) {
-                $uuid = Str::uuid();
-                $btsd = $bt->attachments()->whereType('ff')->first();
-                if ($btsd && sftpFileExists($btsd->attachment)) {
-                    deleteSftpFile($btsd->attachment);
-                }
-                $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
-                $filename = obfuscate($organization->code).'/bank-sources/ff/'.$basicName;
-                $path = $filename;
-                storeSftpFile($path, $file);
-
-                $media = new MediaFile([
-                    'name' => $basicName,
-                    'uuid' => $uuid,
-                    'attachment' => $path,
-                    'type' => 'ff',
-                    'creator_id' => auser()->id,
-                ]);
-                $bt->source_doc = $path;
-                $bt->attachments()->save($media);
-            }
-        }
-
-        $bb = BankBalance::accountWide($request->bank_account_id)
-            ->dateWide($request->date)->latest()->first();
-        $bb->balance = $request->balance;
-        $bb->save();
-
-        if ($request->conversion_rate) {
-            ConversionRate::query()->updateOrCreate(
-                ['date' => $bt->formattedDate],
-                ['amount' => $request->conversion_rate]
-            );
+        if ($bs) {
+            $bs->date = $request->statement_date;
+            $bs->ref = $request->statement_reference;
+            $bs->description = $request->statement_description;
+            $bs->remarks = $request->statement_remarks;
+            $bs->bank_account_id = $bankAcct->id;
+            $bs->bank_transaction_id = $bt->id;
+            $bs->save();
         }
 
         return redirect()

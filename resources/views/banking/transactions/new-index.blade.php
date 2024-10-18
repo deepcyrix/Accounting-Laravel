@@ -235,6 +235,8 @@
 
 @section('modals')
 
+@include('_partials.modals.delete', ['entity' => 'Bank Transaction'])
+
 {{-- Record Opening Balance Modal Start  --}}
 	<div class="modal fade mt-5" id="mdl-openbal" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog">

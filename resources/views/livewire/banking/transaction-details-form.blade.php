@@ -10,9 +10,11 @@
           >
             <i class="ti ti-edit fs-4 me-1 pe-0"></i> Edit
           </button>
-          <button id="btn-delete-bankentry" class="btn btn-sm-new-variation btn-danger px-2" type="button">
-            <i class="ti ti-trash fs-4 me-1 pe-0"></i> Delete
-          </button>
+          @if($bank_transaction)
+            <button id="btn-delete-bankentry" class="btn btn-sm-new-variation btn-danger px-2" type="button" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route(userside(). '.bank-transactions.destroy', $bank_transaction?->id)}}">
+              <i class="ti ti-trash fs-4 me-1 pe-0"></i> Delete
+            </button>
+          @endif
         @endif
 
         @if ($state == 'edit')
@@ -26,8 +28,22 @@
         @endif
       </div>
     </div>
-    <form action="" class="needs-validation" novalidate id="update-form" method="POST" enctype="multipart/form-data">
+    <form action="{{ route(userSide(). '.bank-transactions.update', encrypt($bank_transaction?->code)) }}" class="needs-validation" novalidate id="update-form" method="POST" enctype="multipart/form-data">
       @csrf
+      @method('PATCH')
+      @php
+        $type = 'deposit';
+        if ($bank_transaction?->deposit > 0)
+        {
+          $type = 'deposit';
+        }
+        if ($bank_transaction?->withdrawal > 0)
+        {
+          $type = 'withdrawal';
+        }
+      @endphp
+      <input type="hidden" name="txntype" id="txntype" value="{{ $type }}">
+      <input type="hidden" name="bank_account_id" id="account_id" value="{{ $bankAcct->id }}">
       <div class="form-group mb-3 row d-flex align-items-center">
         <label class="form-label col-5 col-form-label">Bank Transaction Code</label>
         <div class="col">
@@ -58,7 +74,7 @@
         <label class="form-label col-3 col-form-label required">Description</label>
         <div class="col">
           <div class="input-group input-group-flat">
-            <textarea class="form-control editable-field" id="description-field" name="description" rows="2" placeholder="Description" {{ $state == 'readonly' ? 'readonly' : '' }} required>{{ $bank_transaction?->desc }}</textarea>
+            <textarea wire:model.blur="description" class="form-control editable-field" id="description-field" name="description" rows="2" placeholder="Description" {{ $state == 'readonly' ? 'readonly' : '' }} required>{{ $bank_transaction?->desc }}</textarea>
             @include('_partials.validation', [
               'invalid' => 'enter description'
             ])
@@ -74,7 +90,13 @@
         <label class="form-label col-3 col-form-label">Reference ID</label>
         <div class="col">
           <div class="input-group input-group-flat">
-            <input type="text" class="form-control editable-field" placeholder="Reference ID" value="{{ $bank_transaction?->reference }}" {{ $state == 'readonly' ? 'readonly' : '' }}>
+            <input type="text" 
+              class="form-control editable-field" 
+              placeholder="Reference ID" 
+              {{-- value="{{ $bank_transaction?->reference }}"  --}}
+              {{ $state == 'readonly' ? 'readonly' : '' }}
+              wire:model.blur="reference"
+              >
             <span class="input-group-text">
               <a class="copy-button link-secondary text-decoration-none cursor-pointer" title="Copy" data-bs-toggle="tooltip" data-bs-placement="top">
                 <i class="ti ti-files fs-3"></i>
@@ -91,14 +113,14 @@
               <input type="text" 
                 x-mask:dynamic="$money($input)"
                 class="form-control editable-field text-pink fw-bold" 
-                value="{{ format2Dec($bank_transaction->withdrawal) }}" 
+                {{-- value="{{ format2Dec($bank_transaction->withdrawal) }}"  --}}
                 placeholder="Withdrawal" 
                 name="withdrawal"
                 maxlength="26"
                 {{ $state == 'readonly' ? 'readonly' : '' }}
                 required
                 onblur="dispatchUpdateWithdrawal(this.value)"
-                {{-- wire:model.blur="withdrawal" --}}
+                wire:model.blur="withdrawal"
                 >
               @include('_partials.validation', [
                   'invalid' => 'enter amount to withdraw'
@@ -118,7 +140,7 @@
               <input type="text" 
                 x-mask:dynamic="$money($input)"
                 class="form-control editable-field text-green fw-bold" 
-                value="{{ format2Dec($bank_transaction->deposit) }}" 
+                {{-- value="{{ format2Dec($bank_transaction->deposit) }}"  --}}
                 placeholder="Deposit" 
                 name="deposit"
                 id="deposit-field"
@@ -126,7 +148,7 @@
                 {{ $state == 'readonly' ? 'readonly' : '' }}
                 required
                 onblur="dispatchUpdateDeposit(this.value)"
-                {{-- wire:model.blur="deposit" --}}
+                wire:model.blur="deposit"
                 >
               @include('_partials.validation', [
                 'invalid' => 'enter amount to deposit'
@@ -147,7 +169,7 @@
             <input type="text" 
               x-mask:dynamic="$money($input)"
               class="form-control editable-field" 
-              value="{{ format2Dec($bank_transaction?->balance) }}" 
+              {{-- value="{{ format2Dec($bank_transaction?->balance) }}"  --}}
               placeholder="Running Balance"
               id="balance-field"
               name="balance"
@@ -171,7 +193,7 @@
         <label class="form-label col-3 col-form-label">Remarks</label>
         <div class="col">
           <div class="input-group input-group-flat">
-            <textarea class="form-control editable-field" id="remarks-field" name="remarks" rows="2" placeholder="Remarks" {{ $state == 'readonly' ? 'readonly' : '' }}>{{ $bank_transaction?->remarks }}</textarea>
+            <textarea wire:model.blur="remarks" class="form-control editable-field" id="remarks-field" name="remarks" rows="2" placeholder="Remarks" {{ $state == 'readonly' ? 'readonly' : '' }}>{{ $bank_transaction?->remarks }}</textarea>
             <span class="input-group-text">
               <a class="copy-button link-secondary text-decoration-none cursor-pointer" title="Copy" data-bs-toggle="tooltip" data-bs-placement="top">
                 <i class="ti ti-files fs-3"></i>
@@ -210,9 +232,17 @@
         <label class="form-label col-3 col-form-label">VAT Input</label>
         <div class="col">
           <div class="input-group input-group-flat">
-            <input type="text" step="0.01" id="vat-in-dis" class="maskedInput form-control editable-field" placeholder="VAT Input"
-            data-hidden-input="vat_input" value="{{ $bank_transaction?->vat_output ? format2Dec($bank_transaction?->vat_input) : '' }}" {{ $state == 'readonly' ? 'readonly' : '' }}>
-            <input type="hidden" id="vat_input" name="vat_input"/>
+            <input type="text" 
+              x-mask:dynamic="$money($input)"
+              step="0.01" 
+              id="vat-in-dis" 
+              class="maskedInput form-control editable-field" 
+              placeholder="VAT Input"
+              name="vat_input"
+              {{-- value="{{ $bank_transaction?->vat_input !== null ? format2Dec($bank_transaction?->vat_input) : '' }}"  --}}
+              {{ $state == 'readonly' ? 'readonly' : '' }}
+              wire:model.blur="vat_input"
+              >
             <span class="input-group-text">
               <a class="copy-button link-secondary text-decoration-none cursor-pointer" title="Copy" data-bs-toggle="tooltip" data-bs-placement="top">
                 <i class="ti ti-files fs-3"></i>
@@ -225,11 +255,14 @@
         <label class="form-label col-3 col-form-label">VAT Output</label>
         <div class="col">
           <div class="input-group input-group-flat">
-            <input type="text" step="0.01" id="vat-out-dis" class="maskedInput form-control editable-field"
-            placeholder="VAT Output" data-hidden-input="vat_output" {{ $state == 'readonly' ? 'readonly' : '' }}
-            value="{{ $bank_transaction?->vat_output !== null ? format2Dec($bank_transaction?->vat_output) : '' }}"
+            <input type="text" step="0.01" id="vat-out-dis" 
+              class="maskedInput form-control editable-field"
+              placeholder="VAT Output" 
+              name="vat_output"
+              {{ $state == 'readonly' ? 'readonly' : '' }}
+              {{-- value="{{ $bank_transaction?->vat_output !== null ? format2Dec($bank_transaction?->vat_output) : '' }}" --}}
+              wire:model.blur="vat_output"
             >
-            <input type="hidden" id="vat_output" name="vat_output" />
             <span class="input-group-text">
               <a class="copy-button link-secondary text-decoration-none cursor-pointer" title="Copy" data-bs-toggle="tooltip" data-bs-placement="top">
                 <i class="ti ti-files fs-3"></i>
@@ -242,8 +275,13 @@
         <label class="form-label col-3 col-form-label">Conversion Rate</label>
         <div class="col">
           <div class="input-group input-group-flat">
-            <input type="text" class="form-control editable-field" placeholder="Conversion Rate" {{ $state == 'readonly' ? 'readonly' : '' }}
-            value="{{ $bank_transaction?->vat_output !== null ? format2Dec($bank_transaction?->conversion_rate) : '' }}"
+            <input type="text" 
+              class="form-control editable-field" 
+              name="conversion_rate"
+              placeholder="Conversion Rate" 
+              {{ $state == 'readonly' ? 'readonly' : '' }}
+              {{-- value="{{ $bank_transaction?->vat_output !== null ? format2Dec($bank_transaction?->conversion_rate) : '' }}" --}}
+              wire:model.blur="conversion_rate"
             >
             @include('_partials.validation', [
                   'invalid' => 'enter conversion rate'
@@ -282,44 +320,67 @@
         {{-- Attachment file entry start --}}
         <div class="row d-flex align-items-center mb-3">
           @if ($statement?->attachments()->count() > 0)
-            <div id="view-file-section" class="col-9 ms-3 p-0">
-              <a id="source-doc" href="{{ route('portal.media-files.retrieve', $statement?->attachments()->first()->uuid) }}" target="_blank" class="card-link card card-sm">
-                <div class="card-body bg-primary-lt p-2">
-                  <div class="row align-items-center">
-                    <div class="col-auto">
-                      <span class="avatar avatar-sm bg-primary-lt"><i class="ti ti-paperclip icon"></i></span>
-                    </div>
-                    <div class="d-flex col ps-1">
-                      <div class="">
-                        <div class="fw-bold text-muted fs-4">Bank Statement</div>
-                        <div class="text-primary fs-5">
-                          {{-- some_sample_filename.pdf --}}
-                          {{ $statement?->attachments()->first()->name }}
+            @if ($file_state == 'retain')
+              <div id="view-file-section" class="col-9 ms-3 p-0">
+                <a id="source-doc" href="{{ route('portal.media-files.retrieve', $statement?->attachments()->first()->uuid) }}" target="_blank" class="card-link card card-sm">
+                  <div class="card-body bg-primary-lt p-2">
+                    <div class="row align-items-center">
+                      <div class="col-auto">
+                        <span class="avatar avatar-sm bg-primary-lt"><i class="ti ti-paperclip icon"></i></span>
+                      </div>
+                      <div class="d-flex col ps-1">
+                        <div class="">
+                          <div class="fw-bold text-muted fs-4">Bank Statement</div>
+                          <div class="text-primary fs-5">
+                            {{-- some_sample_filename.pdf --}}
+                            {{ $statement?->attachments()->first()->name }}
+                          </div>
                         </div>
                       </div>
                     </div>
                   </div>
+                </a>
+              </div>
+            @endif
+            @if ($state == 'edit')
+              @if ($file_state == 'retain')
+                <div class="col-auto" id="btn-remove-file">
+                  <a class="btn btn-outline-google btn-icon border-0 cursor-pointer" 
+                    aria-label="remove-file" 
+                    title="Replace File" 
+                    data-bs-toggle="tooltip"
+                    data-bs-placement="top"
+                    onclick="Livewire.dispatch('replaceFile')"
+                    >
+                    <i class="ti ti-repeat icon"></i>
+                  </a>
                 </div>
-              </a>
-            </div>
-            <div class="col-auto d-none" id="btn-remove-file">
-              <a class="btn btn-outline-google btn-icon border-0 cursor-pointer" aria-label="remove-file" title="Remove File" data-bs-toggle="tooltip" data-bs-placement="top">
-                <i class="ti ti-trash icon"></i>
-              </a>
+              @endif
+              @if ($file_state == 'replace')
+                <div id="file-upload-section" class="col-9 ms-2 pe-0">
+                  <input type="file" class="form-control" name="source_doc" accept="image/png, image/jpeg, .pdf"/>
+                </div>
+              @endif
+            @endif
+          @endif
+          @if ($statement?->attachments()->count() == 0 && $state == 'edit')
+            <div id="file-upload-section" class="col-9 ms-2 pe-0">
+              <input type="file" class="form-control" name="source_doc" accept="image/png, image/jpeg, .pdf"/>
             </div>
           @endif
-          <div id="file-upload-section" class="col-9 ms-2 pe-0 d-none">
-            <input type="file" class="form-control" />
-          </div>
         </div>
         {{-- Attachment file entry end --}}
         <div class="form-group mb-3 row">
           <label class="form-label col-3 col-form-label" id="statement_date_label">Statement Date</label>
           <div class="col">
             <div class="input-group input-group-flat">
-                <input type="date" class="form-control editable-field" placeholder="Statement Date" {{ $state == 'readonly' ? 'readonly' : '' }}
-                name="statement_date"
-                value="{{ $statement?->date !== null ? date('Y-m-d', strtotime($statement?->date)) : '' }}">
+                <input type="date" 
+                  class="form-control editable-field" 
+                  placeholder="Statement Date" {{ $state == 'readonly' ? 'readonly' : '' }}
+                  name="statement_date"
+                  value="{{ $statement?->date !== null ? date('Y-m-d', strtotime($statement?->date)) : '' }}"
+                  wire:model.blur="statement_date"
+                >
               <span class="input-group-text">
                 <a class="copy-button link-secondary text-decoration-none cursor-pointer" title="Copy" data-bs-toggle="tooltip" data-bs-placement="top">
                   <i class="ti ti-files fs-3"></i>
@@ -332,9 +393,13 @@
           <label class="form-label col-3 col-form-label">Reference</label>
           <div class="col">
             <div class="input-group input-group-flat">
-              <input type="text" class="form-control editable-field" placeholder="Reference" {{ $state == 'readonly' ? 'readonly' : '' }}
-              name="statement_reference"
-              value="{{ $statement?->ref }}">
+              <input type="text" 
+                class="form-control editable-field" 
+                placeholder="Reference" {{ $state == 'readonly' ? 'readonly' : '' }}
+                name="statement_reference"
+                value="{{ $statement?->ref }}"
+                wire:model.blur="statement_reference"
+              >
               <span class="input-group-text">
                 <a class="copy-button link-secondary text-decoration-none cursor-pointer" title="Copy" data-bs-toggle="tooltip" data-bs-placement="top">
                   <i class="ti ti-files fs-3"></i>
@@ -347,7 +412,7 @@
           <label class="form-label col-3 col-form-label"id="statement_description_label">Description</label>
           <div class="col">
             <div class="input-group input-group-flat">
-              <textarea class="form-control editable-field" id="statement-description-field" name="statement_description" rows="2" placeholder="Description" {{ $state == 'readonly' ? 'readonly' : '' }}>{{ $statement?->description }}</textarea>
+              <textarea wire:model.blur="statement_description" class="form-control editable-field" id="statement-description-field" name="statement_description" rows="2" placeholder="Description" {{ $state == 'readonly' ? 'readonly' : '' }}>{{ $statement?->description }}</textarea>
               <span class="input-group-text">
                 <a class="copy-button link-secondary text-decoration-none cursor-pointer" title="Copy" data-bs-toggle="tooltip" data-bs-placement="top">
                   <i class="ti ti-files fs-3"></i>
@@ -360,7 +425,7 @@
           <label class="form-label col-3 col-form-label">Remarks</label>
           <div class="col">
             <div class="input-group input-group-flat">
-              <textarea class="form-control editable-field" id="statement-remarks-field" name="statement_remarks" rows="2" placeholder="Remarks" {{ $state == 'readonly' ? 'readonly' : '' }}>{{ $statement?->remarks }}</textarea>
+              <textarea wire:model.blur="statement_remarks" class="form-control editable-field" id="statement-remarks-field" name="statement_remarks" rows="2" placeholder="Remarks" {{ $state == 'readonly' ? 'readonly' : '' }}>{{ $statement?->remarks }}</textarea>
               <span class="input-group-text">
                 <a class="copy-button link-secondary text-decoration-none cursor-pointer" title="Copy" data-bs-toggle="tooltip" data-bs-placement="top">
                   <i class="ti ti-files fs-3"></i>
@@ -372,7 +437,10 @@
       </div>
       @if ($state == 'edit')
         <div id="edit-buttons" class="modal-footer mb-3">
-          <a class="cancel-edit btn flex-grow-1 ms-auto">Cancel Edit</a>
+          <a class="cancel-edit btn flex-grow-1 ms-auto"
+            onclick="Livewire.dispatch('readMode')">
+            Cancel Edit
+          </a>
           <button id="form-submit-btn" class="btn btn-primary flex-grow-1 me-auto" type="submit">Save</button>
         </div>
       @endif
@@ -381,8 +449,8 @@
 </div>
 
 @push('scripts')
-  {{-- <script type="text/javascript">
-
+  <script type="text/javascript">
+    $(document).ready(function() {
       // Handle the Remove File Button click
       $('#btn-remove-file a').on('click', function(e) {
         e.preventDefault();
@@ -394,7 +462,7 @@
         $('#btn-remove-file').addClass('d-none');
       });
     });
-  </script> --}}
+  </script>
   <script>
     $(document).ready(function() {
       // When the source document changes

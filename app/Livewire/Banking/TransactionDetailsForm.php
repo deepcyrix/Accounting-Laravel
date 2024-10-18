@@ -9,11 +9,33 @@ class TransactionDetailsForm extends Component
 {
     public $cipher;
 
-    public $state;
+    public $state; //Edit or Read mode
+
+    public $file_state = 'retain'; //Replace or Retain mode
 
     public $bankAcct;
 
     public $bank_transaction;
+
+    public $description;
+    
+    public $reference;
+
+    public $remarks;
+
+    public $vat_input;
+
+    public $vat_output;
+
+    public $conversion_rate;
+
+    public $statement_date;
+
+    public $statement_reference;
+
+    public $statement_description;
+
+    public $statement_remarks;
 
     public $deposit;
 
@@ -25,6 +47,7 @@ class TransactionDetailsForm extends Component
 
     protected $listeners = [
         'setCipher',
+        'replaceFile' => 'replaceFile',
         'editMode' => 'editMode',
         'readMode' => 'readMode',
         'updateDeposit' => 'updateDeposit',
@@ -40,6 +63,12 @@ class TransactionDetailsForm extends Component
     public function setCipher($cipher)
     {
         $this->cipher = $cipher;
+        $this->state = 'readonly';
+    }
+
+    public function replaceFile()
+    {
+        $this->file_state = 'replace';
     }
 
     public function editMode()
@@ -54,12 +83,14 @@ class TransactionDetailsForm extends Component
 
     public function updateDeposit($value)
     {
+        $this->deposit = $value;
         $this->updateRunningBalance(deposit: $value);
         $this->dispatch('input_event');
     }
 
     public function updateWithdrawal($value)
     {
+        $this->withdrawal = $value;
         $this->updateRunningBalance(withdrawal: $value);
         $this->dispatch('input_event');
     }
@@ -114,13 +145,6 @@ class TransactionDetailsForm extends Component
         return $formatted_value;
     }
 
-    public function resetAmounts()
-    {
-        // $this->transaction_date = Carbon::now()->format('Y-m-d');
-        // $this->running_balance = null;
-        // $this->deposit = null;
-        // $this->withdrawal = null;
-    }
 
     public function render()
     {
@@ -133,7 +157,27 @@ class TransactionDetailsForm extends Component
                     ->first();
                 $this->transaction_date = $this->bank_transaction->date;
                 if ($this->state == 'readonly'){
-                    $this->running_balance = $this->bank_transaction->balance;
+                    $this->running_balance = format2Dec($this->bank_transaction->balance);
+                    $this->deposit = format2Dec($this->bank_transaction->deposit);
+                    $this->withdrawal = format2Dec($this->bank_transaction->withdrawal);
+
+                    //Other inputs
+                    $this->description = $this->bank_transaction->desc;
+                    $this->reference = $this->bank_transaction->reference;
+                    $this->remarks = $this->bank_transaction->remarks;
+                    $this->vat_input = $this->bank_transaction->vat_input !== null ? format2Dec($this->bank_transaction->vat_input) : null;
+                    $this->vat_output = $this->bank_transaction->vat_output !== null ? format2Dec($this->bank_transaction->vat_output) : null;
+                    $this->conversion_rate = $this->bank_transaction->conversion_rate !== null ? format2Dec($this->bank_transaction->conversion_rate) : null;
+
+                    //Statements
+                    if ($this->bank_transaction->bankStatements->count() > 0) {
+                        $statement = $this->bank_transaction->bankStatements->first();
+                        $this->statement_date = $statement->date;
+                        $this->statement_reference = $statement->ref;
+                        $this->statement_description = $statement->description;
+                        $this->statement_remarks = $statement->remarks;
+                    }
+                    
                 }
             } catch (\Exception $e) {
                 // Handle decryption failure or any other errors gracefully
@@ -141,6 +185,7 @@ class TransactionDetailsForm extends Component
             }
         }
 
+        $this->dispatch('input_event');
         return view(
             'livewire.banking.transaction-details-form', 
             [
