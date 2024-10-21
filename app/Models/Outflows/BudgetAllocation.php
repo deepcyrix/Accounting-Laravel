@@ -2,6 +2,7 @@
 
 namespace App\Models\Outflows;
 
+use App\Contracts\ReconTransactionDetails;
 use App\Models\Approvable;
 use App\Models\MediaFile;
 use App\Models\Money;
@@ -21,7 +22,7 @@ use Kyslik\ColumnSortable\Sortable;
 use stdClass;
 use Illuminate\Support\Facades\DB;
 
-class BudgetAllocation extends Model
+class BudgetAllocation extends Model implements ReconTransactionDetails
 {
     use HasFactory;
     use OrganizationTrait;
@@ -171,6 +172,28 @@ class BudgetAllocation extends Model
     {
         $this->fireModelEvent('approved');
     }
+
+    /**
+     * RECON TRANSACTION INTERFACE CLASSES START
+     */
+    public function getCode() {
+        return $this->code;
+    }
+
+    public function getAmount() {
+        return $this->total_amt;
+    }
+
+    public function getDetails() {
+        return [
+            'project' => $this->project->name ?? 'N/A',
+            'vendor' => $this->payee->entry ?? 'N/A',
+            'purpose' => $this->purpose ?? 'N/A',
+        ];
+    }
+    /**
+     * RECON TRANSACTION INTERFACE CLASSES END
+     */
 
     public static function boot()
     {

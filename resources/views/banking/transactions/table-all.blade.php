@@ -95,7 +95,7 @@
                     class="unrecon-entry-link text-yellow fw-500"
                     data-bs-toggle="modal" 
                     data-bs-target="#mdl-banktrans-info"
-                    onclick="Livewire.dispatch('setTransactionReconDetailsTab')"
+                    onclick="Livewire.dispatch('setTransactionReconDetailsTab', {cipher: '{{ encrypt($item->code) }}'} )"
                     >
                       Unreconciled
                     </a>

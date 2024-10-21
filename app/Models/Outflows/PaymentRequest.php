@@ -2,6 +2,7 @@
 
 namespace App\Models\Outflows;
 
+use App\Contracts\ReconTransactionDetails;
 use App\Models\Approvable;
 use App\Models\MediaFile;
 use App\Models\Money;
@@ -30,7 +31,7 @@ use Illuminate\Support\Facades\DB;
  * @property \App\Models\Outflows\TelexVoucher|null $telexVoucher
  * @property \App\Models\Outflows\Voucher|null $disbursementVoucher
  */
-class PaymentRequest extends Model
+class PaymentRequest extends Model implements ReconTransactionDetails
 {
     use HasFactory;
     use OrganizationTrait;
@@ -314,6 +315,28 @@ class PaymentRequest extends Model
 
         return collect([]);
     }
+
+    /**
+     * RECON TRANSACTION INTERFACE CLASSES START
+     */
+    public function getCode() {
+        return $this->code;
+    }
+
+    public function getAmount() {
+        return $this->total_amt;
+    }
+
+    public function getDetails() {
+        return [
+            'project' => $this->project->name ?? 'N/A',
+            'vendor' => $this->payee->entry ?? 'N/A',
+            'purpose' => $this->purpose ?? 'N/A',
+        ];
+    }
+    /**
+     * RECON TRANSACTION INTERFACE CLASSES END
+     */
 
     public static function boot()
     {

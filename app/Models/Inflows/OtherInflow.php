@@ -2,6 +2,7 @@
 
 namespace App\Models\Inflows;
 
+use App\Contracts\ReconTransactionDetails;
 use App\Models\Customer;
 use App\Models\MediaFile;
 use App\Models\Money;
@@ -20,7 +21,7 @@ use Kyslik\ColumnSortable\Sortable;
 use stdClass;
 use Illuminate\Support\Facades\DB;
 
-class OtherInflow extends Model
+class OtherInflow extends Model implements ReconTransactionDetails
 {
     use HasFactory;
     use OrganizationTrait;
@@ -214,6 +215,28 @@ class OtherInflow extends Model
         $this->fireModelEvent('submitted');
     }
     /**End Custom Events here */
+
+    /**
+     * RECON TRANSACTION INTERFACE CLASSES START
+     */
+    public function getCode() {
+        return $this->code;
+    }
+
+    public function getAmount() {
+        return $this->total_expected_amt;
+    }
+
+    public function getDetails() {
+        return [
+            'project' => $this->project->name ?? 'N/A',
+            'customer' => $this->customer->entry ?? 'N/A',
+            'description' => $this->description ?? 'N/A',
+        ];
+    }
+    /**
+     * RECON TRANSACTION INTERFACE CLASSES END
+     */
 
     public static function boot()
     {

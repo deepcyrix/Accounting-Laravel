@@ -34,6 +34,7 @@ class TransactionDetailsHeader extends Component
     {
         $this->activeTab = 'transaction_recon_details_tab';
         $this->cipher = $cipher;
+        $this->dispatch('setCipher', $cipher);
     }
 
     public function render()

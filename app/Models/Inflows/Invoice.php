@@ -2,6 +2,7 @@
 
 namespace App\Models\Inflows;
 
+use App\Contracts\ReconTransactionDetails;
 use App\Models\Customer;
 use App\Models\MediaFile;
 use App\Models\Money;
@@ -25,7 +26,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Kyslik\ColumnSortable\Sortable;
 use Illuminate\Support\Facades\DB;
 
-class Invoice extends Model
+class Invoice extends Model implements ReconTransactionDetails
 {
     use HasFactory, OrganizationTrait, Searchable, SoftDeletes, Sortable, StatusSortable;
 
@@ -246,6 +247,32 @@ class Invoice extends Model
             // default => InvoicePolicy::class,
         };
     }
+
+    /**
+     * RECON TRANSACTION INTERFACE CLASSES START
+     */
+    public function getCode() {
+        return $this->code;
+    }
+
+    public function getAmount() {
+        $amount = $this->total;
+        if ($this->tax_code_id) {
+            $amount = $this->total_lewt;
+        }
+        return $amount;
+    }
+
+    public function getDetails() {
+        return [
+            'project' => $this->project->name ?? 'N/A',
+            'customer' => $this->customer->entry ?? 'N/A',
+            // 'purpose' => $this->purpose ?? 'N/A',
+        ];
+    }
+    /**
+     * RECON TRANSACTION INTERFACE CLASSES END
+     */
 
     public static function boot()
     {
