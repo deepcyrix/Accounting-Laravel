@@ -342,206 +342,120 @@ class BankTransactionController extends Controller
             ->withSuccess('Selected entries have been deleted!');
     }
 
-    //For Removal
-    public function fetchDayTransactions($acct, $date)
+    public function reconciled(Request $request, $cipher = null)
     {
-        $transactions = BankTransaction::organizationWide()
-            ->accountWide($acct)->dateWide($date)
-            ->with('bankAccount', 'bankAccount.currency')
-            ->select(['bank_account_id', 'code', 'balance', 'date', 'level'])->get();
+        $selectedReconcileds = explode(',', $request->selectedReconcileds);
+        $bankTransaction = BankTransaction::where('code',decrypt($cipher))->firstOrFail();
 
-        return response()->json([
-            'transactions' => $transactions,
-            'currency' => $transactions[0]->bankAccount?->currency->symbol,
-        ]);
-    }
+        // Get currently attached
+        $currentInvoiceCodes = $bankTransaction->invoices()->pluck('invoices.code')->toArray();
+        $currentOtherInflowCodes = $bankTransaction->otherInflows()->pluck('other_inflows.code')->toArray();
 
+        $currentPaymentRequestCodes = $bankTransaction->paymentRequests()->pluck('payment_requests.code')->toArray();
+        $currentBudgetAllocationCodes = $bankTransaction->budgetAllocations()->pluck('budget_allocations.code')->toArray();
 
-    //For removal
-    public function uploadStatement(Request $request, $id)
-    {
-        $this->authorize('update', BankTransaction::class);
-
-        $request->validate([
-            'entity_upload_file' => 'required|file|max:5120|mimes:jpg,jpeg,png,pdf,docs,txt',
-        ]);
-
-        DB::beginTransaction();
-        try {
-            $group = date('Y-m-d', strtotime($request->group_date));
-            $bt = BankTransaction::where('bank_account_id', $id)
-                ->where('date', $group)
-                ->lockForUpdate()
-                ->firstOrFail();
-
-            if ($bt) {
-                $uuid = Str::uuid();
-                $bs = new BankStatement();
-                $bs->date = $group;
-                $bs->ref = $request->ref;
-                $bs->description = $request->description;
-                $bs->remarks = $request->remarks;
-                $bs->bank_account_id = $id;
-                $bs->save();
-
-                if (request()->hasFile('entity_upload_file')) {
-                    $file = request()->file('entity_upload_file');
-                    $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
-                    $filename = obfuscate($bt->organization->code).'/bank-statements/sf/'.$basicName;
-                    $path = $filename;
-                    storeSftpFile($path, $file);
-
-                    $media = new MediaFile([
-                        'name' => $basicName,
-                        'uuid' => $uuid,
-                        'attachment' => $path,
-                        'type' => 'sf',
-                        'creator_id' => auser()->id,
-                    ]);
-                    $bs->attachments()->save($media);
-                }
-                DB::commit();
-
-                return response()->json(['status' => 'success']);
-            }
-        } catch (\Exception $e) {
-            DB::rollback();
-
-            return response()->json($e);
-        }
-    }
-
-    //For removal
-    public function multipleUpload(Request $request, $id)
-    {
-        $this->authorize('import', BankTransaction::class);
-
-        $request->validate([
-            'entity_upload_file' => 'required|file|max:5120|mimes:pdf,jpg,jpeg,png',
-        ]);
-
-        DB::beginTransaction();
-        try {
-            $ranges = explode(' - ', $request->group_date2);
-            $startdate = Carbon::createFromFormat('m/d/Y', $ranges[0]);
-            $enddate = Carbon::createFromFormat('m/d/Y', $ranges[1]);
-
-            $bts = BankTransaction::where('bank_account_id', $id)
-                ->whereBetween('date', [$startdate->startOfDay(), $enddate->endOfDay()])
-                ->get()
-                ->groupBy(function ($statement) {
-                    return Carbon::parse($statement->date)->format('Y-m-d');
-                });
-
-            foreach ($bts as $key => $rows) {
-                if ($rows->first()->hasBankStatement()) {
-                    continue;
-                }
-
-                $uuid = Str::uuid();
-                $bs = new BankStatement();
-                $bs->date = $key;
-                $bs->ref = $request->ref2;
-                $bs->description = $request->description2;
-                $bs->remarks = $request->remarks2;
-                $bs->bank_account_id = $id;
-                $bs->save();
-                if (request()->hasFile('entity_upload_file')) {
-                    $file = request()->file('entity_upload_file');
-                    $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
-                    $filename = obfuscate($rows->first()->organization->code).'/bank-statements/sf/'.$basicName;
-                    $path = $filename;
-                    storeSftpFile($path, $file);
-                    $media = new MediaFile([
-                        'name' => $basicName,
-                        'uuid' => $uuid,
-                        'attachment' => $path,
-                        'type' => 'sf',
-                        'creator_id' => auser()->id,
-                    ]);
-                    $bs->attachments()->save($media);
-                }
-            }
-            DB::commit();
-
-            return response()->json(['status' => 'success']);
-        } catch (\Exception $e) {
-            DB::rollback();
-
-            return response()->json($e->getMessage());
-        }
-    }
-
-    //For removal
-    public function fetchBalanceHistory(Request $request)
-    {
-        $balances = BankBalance::accountWide($request->bank_account_id)
-            ->get()
-            ->groupBy(function ($balance) {
-                return $balance->date;
-            })->reverse();
-
-        $list = [];
-        foreach ($balances as $key => $records) {
-            foreach ($records as $record) {
-                $list[$key][] = [
-                    'date' => $record->date,
-                    'balance' => $record->balance,
-                    'status' => $record->status,
-                    'currency' => $record->bankAccount?->currency_code,
-                ];
+        // Detach invoices that are not in selectedReconcileds
+        $invoicesToDetach = array_diff($currentInvoiceCodes, $selectedReconcileds);
+        foreach ($invoicesToDetach as $code) {
+            $invoiceDetach = Invoice::where('code', $code)->first();
+            if ($invoiceDetach) {
+                $bankTransaction->invoices()->detach($invoiceDetach->id);
             }
         }
-        $grouped = collect($list);
 
-        return response()->json(['grouped' => $grouped]);
-    }
-
-    //For removal
-    public function fetchBankStatement(Request $request)
-    {
-        $xyear = $request->input('xyear');
-        $statements = BankStatement::where('bank_account_id', $request->bank_account_id)
-            ->whereHas('attachments')
-            ->whereYear('date', $xyear)
-            ->with('attachments')
-            ->get()
-            ->groupBy(function ($statement) {
-                return $statement->date;
-            });
-
-        $list = [];
-        foreach ($statements as $key => $records) {
-            foreach ($records as $record) {
-                foreach ($record->attachments as $media) {
-                    $list[$key][] = [
-                        'filename' => $media->name,
-                        'uuid' => $media->uuid,
-                    ];
-                }
+        // Detach other inflows that are not in selectedReconcileds
+        $otherInflowsToDetach = array_diff($currentOtherInflowCodes, $selectedReconcileds);
+        foreach ($otherInflowsToDetach as $code) {
+            $otherInflowDetach = OtherInflow::where('code', $code)->first();
+            if ($otherInflowDetach) {
+                $bankTransaction->otherInflows()->detach($otherInflowDetach->id);
             }
         }
-        $grouped = collect($list);
 
-        return response()->json(['grouped' => $grouped]);
-    }
-
-    //For removal
-    public function bankStatementDestroy($id)
-    {
-        $bankStatement = BankStatement::query()->with('attachments')->findOrFail($id);
-        if ($bankStatement->attachments->count() > 1) {
-            $bankStatement->attachments->map(function (MediaFile $file) {
-                deleteSftpFile($file->attachment);
-            });
-
-            $bankStatement->attachments()->delete();
+        $paymentRequestsToDetach = array_diff($currentPaymentRequestCodes, $selectedReconcileds);
+        foreach ($paymentRequestsToDetach as $code) {
+            $paymentRequestDetach = PaymentRequest::where('code', $code)->first();
+            if ($paymentRequestDetach) {
+                $bankTransaction->paymentRequests()->detach($paymentRequestDetach->id);
+            }
         }
-        $bankStatement->delete();
+
+        $budgetAllocationToDetach = array_diff($currentBudgetAllocationCodes, $selectedReconcileds);
+        foreach ($budgetAllocationToDetach as $code) {
+            $budgetAllocationDetach = BudgetAllocation::where('code', $code)->first();
+            if ($budgetAllocationDetach) {
+                $bankTransaction->paymentRequests()->detach($budgetAllocationDetach->id);
+            }
+        }
+
+        foreach ($selectedReconcileds as $code) {
+            // Inflow Models Start
+            if ($bankTransaction->deposit > 0) {
+                $invoice = Invoice::
+                    organizationWide()
+                    ->where('code', $code)
+                    ->first();
+                if ($invoice) {
+                    $bankTransaction->invoices()->attach(
+                        $invoice, 
+                        [
+                            'code' => Str::uuid(),
+                            'amount' => $invoice->getAmount()
+                        ]
+                    );
+                }
+                $otherInflow = OtherInflow::organizationWide()
+                    ->where('code', $code)
+                    ->first();
+                if ($otherInflow) {
+                    $bankTransaction->otherInflows()->attach(
+                        $otherInflow,
+                        [
+                            'code' => Str::uuid(),
+                            'amount' => $otherInflow->getAmount()
+                        ]
+                    );
+                }
+            }
+            
+            // Inflow Models End
+
+            // Outflow Models Start
+            if ($bankTransaction->withdrawal > 0) {
+                $paymentRequest = PaymentRequest::organizationWide()
+                    ->where('code', $code)
+                    ->first();
+                if ($paymentRequest) {
+                    $bankTransaction->paymentRequests()->attach(
+                        $paymentRequest,
+                        [
+                            'code' => Str::uuid(),
+                            'amount' => $paymentRequest->getAmount()
+                        ]
+                    );
+                }
+                $budgetAllocation = BudgetAllocation::organizationWide()
+                    ->where('code', $code)
+                    ->first();
+                if ($budgetAllocation) {
+                    $bankTransaction->budgetAllocations()->attach(
+                        $budgetAllocation,
+                        [
+                            'code' => Str::uuid(),
+                            'amount' => $budgetAllocation->getAmount()
+                        ]
+                    );
+                }
+            }
+            // Outflow Models End
+        }
+        $bankTransaction->recon_status = 'reconciled';
+        $bankTransaction->save();
 
         return redirect()
             ->back()
-            ->withSuccess('Remove bank statement successfully');
+            // ->route(userside() . '.bank-transactions.index')
+            ->withSuccess('Bank Transaction has been successfully reconciled!');
     }
 
     public function import(Request $request)

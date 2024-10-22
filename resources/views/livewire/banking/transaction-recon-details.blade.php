@@ -61,18 +61,18 @@
                 <div class="text-body d-block fw-500 fs-3">
                   @php
                     $label = 'Deposit';
-                    $amount = 0;
+                    $unrecon_amount = 0;
                     if ($bank_transaction->deposit > 0 ){
                       $label = 'Deposit';
-                      $amount = $bank_transaction?->deposit;
+                      $unrecon_amount = $bank_transaction?->deposit;
                     }
                     else if ($bank_transaction->withdrawal > 0){
                       $label = 'Withdrawal';
-                      $amount = $bank_transaction?->withdrawal;
+                      $unrecon_amount = $bank_transaction?->withdrawal;
                     }
                   @endphp
                   <span class="text-yellow">{{ $label }} Amount</span> 
-                  - ₱ {{ format2Dec($amount) }}
+                  - ₱ {{ format2Dec($unrecon_amount) }}
                   <a href="#" class="text-decoration-none" data-bs-toggle="tooltip" data-bs-placement="top" title="" data-bs-original-title="Copy Amount">
                     <i class="ti ti-copy"></i>
                   </a>
@@ -172,8 +172,8 @@
           @endif
           <div class="ms-auto fs-3">
             Amount: 
-            <span class="{{ $bank_transaction?->recon_status == 'reconckled' ? 'text-green' : 'text-yellow' }} fw-bold">
-              ₱ 10,000.00
+            <span class="{{ $bank_transaction?->recon_status == 'reconciled' ? 'text-green' : 'text-yellow' }} fw-bold">
+              ₱ {{ format2Dec($reconcileds->sum('amount')) }}
             </span>
           </div>
         </div>
@@ -181,9 +181,15 @@
           <div class="list-group-item mb-3">
             <div class="row">
               <div class="col text-truncate">
-                <span class="text-body d-block fw-500 fs-3"><a href="#" target="_blank" class="text-teal">PR240322000001</a> - ₱10,000.00</span>
-                <div class="text-muted text-truncate mt-n1">Project: Truxton Property Management</div>
-                <div class="text-muted text-truncate mt-n1">Purpose: Scaffolding</div>
+                <span class="text-body d-block fw-500 fs-3">
+                  <a href="#" target="_blank" class="text-teal">
+                    {{ $reconciled['code'] }}
+                  </a> 
+                  - ₱{{ format2Dec($reconciled['amount']) }}
+                </span>
+                @foreach ($reconciled['details'] as $key => $value)
+                  <div class="text-muted text-truncate mt-n1">{{ ucfirst($key) }}: {{ $value }}</div>
+                @endforeach
               </div>
             </div>
           </div>
@@ -230,20 +236,42 @@
                     </span>
                   </form>
                 </div>
-                <div class="list-group-item exact-match border-top">
-                  <div class="row">
-                    <div id="recon-check-marker"></div>
-                    <div class="col text-truncate">
-                      <span href="#" class="text-body d-block fw-500 fs-3"><a href="#" target="_blank" id="recon-doc-id">BA240315000052</a> - ₱10,000.00</span>
-                      <div class="text-muted text-truncate mt-n1">Project: Scarlett</div>
-                      <div class="text-muted text-truncate mt-n1">Purpose: Employee's Bonuses</div>
-                    </div>
-                    <div class="col-auto align-self-center">
-                      <button class="btn btn-sm-new-variation btn-match btn-primary" type="button">
-                        Match
-                      </button>
+                @forelse ($matchTransactions as $transaction)
+                  <div class="list-group-item exact-match border-top">
+                    <div class="row">
+                      <div id="recon-check-marker"></div>
+                      <div class="col text-truncate">
+                        <span href="#" class="text-body d-block fw-500 fs-3">
+                          {{-- Code and amount --}}
+                          <a href="#" target="_blank" id="recon-doc-id">
+                            {{-- {{ $transaction->code }} --}}
+                            {{ $transaction['code'] }}
+                          </a> 
+                          - ₱{{ format2Dec($transaction['amount']) }}
+                        </span>
+                        @foreach ($transaction['details'] as $key => $value)
+                          <div class="text-muted text-truncate mt-n1">{{ ucfirst($key) }}: {{ $value }}</div>
+                        @endforeach
+                      </div>
+                      <div class="col-auto align-self-center">
+                        <button class="btn btn-sm-new-variation btn-match btn-primary" type="button"
+                        wire:click.prevent="selectReconcile('{{ $transaction['code'] }}')">
+                          Match
+                        </button>
+                      </div>
                     </div>
                   </div>
+                @empty
+                  <div id="no-entry-marker" class="list-group-item bg-teal-lt">
+                    <div class="row text-center text-muted">
+                      <div class="fw-bold">No entries found... </div>
+                      {{-- <div><u>Match</u> or <u>Select</u> from the items below to reconcile this transaction.</div> --}}
+                    </div>
+                  </div>
+                @endforelse
+                {{-- Pagination Links --}}
+                <div class="mt-3">
+                  {{ $transactions->links() }} {{-- This will render pagination controls --}}
                 </div>
               </div>
             </div>
@@ -287,7 +315,7 @@
                 </span>
                 {{-- Transaction Detatils Start --}}
                 @foreach ($transaction['details'] as $key => $value)
-                    <div class="text-muted text-truncate mt-n1">{{ ucfirst($key) }}: {{ $value }}</div>
+                  <div class="text-muted text-truncate mt-n1">{{ ucfirst($key) }}: {{ $value }}</div>
                 @endforeach
                 {{-- <div class="text-muted text-truncate mt-n1">
                   Project: PR1J
@@ -322,7 +350,15 @@
 
   @if ($state == 'edit')
     <div id="edit-recon-buttons" class="modal-footer border-top pt-2">
-      <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Confirm Recon</button>
+      <button type="button" class="btn btn-primary" 
+        {{-- wire:click="confirmReconciliation" --}}
+        data-bs-toggle="modal"
+        data-bs-target="#mdl-recon-confirm"
+        data-url="{{ route(userSide(). '.bank-transactions.reconciled', ['cipher' => encrypt($bank_transaction?->code)] ) }}"
+        data-sample="{{ json_encode($selectedReconcileds) }}"
+      >
+        Confirm Recon
+      </button>
       <button type="button" class="btn btn-red btn-cancel-bankrecon"
       data-bs-toggle="modal" data-bs-target="#mdl-recon-cancel">
         Cancel
@@ -332,10 +368,21 @@
         Pending: <span class="text-green fw-bold">₱ 0.00</span>
       </div> --}}
 
-      {{-- Used this class if there is still pending amount --}}
+      @php
+        $colorClass = 'text-orange';
+        if ($amount > 0) {
+          $colorClass = 'text-orange';
+        }
+        else if ($amount == 0) {
+          $colorClass = 'text-green';
+        }
+        else {
+          $colorClass = 'text-pink';
+        }
+      @endphp
       <div class="ms-auto fs-3">
         Pending: 
-        <span class="text-orange fw-bold">
+        <span class="{{ $colorClass }} fw-bold">
           ₱ {{ format2Dec($amount) }}
         </span>
       </div>
@@ -345,6 +392,48 @@
 </div>
 
 @push('modals-push')
+{{-- Alert Confirm Modal: Modal for alerting users for Confirming the balances in Reconciliation --}}
+  <div class="modal modal-blur fade" id="mdl-recon-confirm" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+      <div class="modal-content">
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <div class="modal-status bg-primary"></div>
+        <div class="modal-body text-center py-4">
+          <svg xmlns="http://www.w3.org/2000/svg" class="icon mb-2 text-primary icon-lg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 9v2m0 4v.01" /><path d="M5 19h14a2 2 0 0 0 1.84 -2.75l-7.1 -12.25a2 2 0 0 0 -3.5 0l-7.1 12.25a2 2 0 0 0 1.75 2.75" /></svg>
+          <h3>Confirm Reconciliation</h3>
+          <div class="text-muted">
+            <p>You are about to reconcile the selected transactions. Please confirm that the transactions are correct and ready for reconciliation.</p>
+            <p><b>Note:</b> Once confirmed, these transactions will be marked as reconciled and no further changes can be made.</p>
+          </div>
+          {{ $state }}
+        </div>
+        <div class="modal-footer">
+          <div class="w-100">
+            <div class="row">
+              <div class="col"><a href="#" class="btn w-100" data-bs-toggle="modal" data-bs-target="#mdl-banktrans-info">
+                Go Back
+              </a>
+              </div>
+              <div class="col">
+                <form action="" class="confirm-form" method="POST" enctype="multipart/form-data">
+                  @csrf
+                  <input type="hidden" name="selectedReconcileds" id="selectedReconcileds">
+                  <button class="btn btn-primary w-100" type="submit">
+                    Confirm Reconciliation
+                  </button>
+                </form>
+                {{-- <a id="btn-confirmed-cancelrecon" href="#" class="btn btn-danger w-100">
+                  Cancel Reconciliation
+                </a> --}}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{{-- Alert Confirm Modal End --}}
+
 {{-- Alert Mismatch Modal: Modal for alerting users for Mismatch Balances in Reconciliation --}}
 	<div class="modal modal-blur fade" id="mdl-recon-mismatch" tabindex="-1" role="dialog" aria-hidden="true">
 	  <div class="modal-dialog modal-dialog-centered" role="document">
@@ -418,174 +507,33 @@
 @endpush
 
 @push('scripts')
-  {{-- <script type="text/javascript">
-    // Toggling of View & Edit States of Bank Reconciliation
-    $(document).ready(function() {
-      // Handle the Edit Button click
-      // $('#btn-edit-bankrecon').on('click', function() {
-      //   $('#view-recon-section').addClass('d-none');
-      //   $('#edit-recon-buttons').removeClass('d-none');
-
-      // });
-      // Handle the Cancel Button click
-      $('.btn-cancel-bankrecon').on('click', function() {
-        $('#mdl-recon-mismatch').modal('show');
-        $('#mdl-banktrans-info').modal('hide');
-      });
-      // Reloads the page to refresh the modal once edit recon is cancelled
-      $('#btn-confirmed-cancelrecon').on('click', function() {
-        location.reload(); 
-      });
-      // // Handle the Unreconciled Links from the main table Recon Status Column
-      // $('.unrecon-entry-link').on('click', function() {
-    //     $('#mdl-banktrans-info').modal('show');
-      //   $('#edit-recon-section').removeClass('d-none');
-      //   $('#view-recon-section').addClass('d-none');
-    //   	$('a[href="#tab-recon"]').tab('show');
-      //   $('#edit-recon-buttons').removeClass('d-none');
-    //   });
-      // // Handle the Reconciled Links from the main table Recon Status Column
-      // $('.recon-entry-link').on('click', function() {
-    //     $('#mdl-banktrans-info').modal('show');
-      //   $('#edit-recon-section').addClass('d-none');
-      //   $('#view-recon-section').removeClass('d-none');
-    //   	$('a[href="#tab-recon"]').tab('show');
-      //   $('#edit-recon-buttons').addClass('d-none');
-    //   });
-
-    // Handle the Unreconciled Links from the main table Recon Status Column
-    // $('.unrecon-entry-link').on('click', function() {
-    //     $('#mdl-banktrans-info').modal('show');
-    //     $('#edit-recon-section').removeClass('d-none'); // Show edit mode
-    //     $('#view-recon-section').addClass('d-none');    // Hide view mode
-    //     $('a[href="#tab-recon"]').tab('show');          // Switch to Recon tab
-      
-    //     manageReconButtons(); // Ensure the buttons are shown or hidden correctly
-    // });
-
-    // // Handle the Reconciled Links from the main table Recon Status Column
-    // $('.recon-entry-link').on('click', function() {
-    //     $('#mdl-banktrans-info').modal('show');
-    //     $('#edit-recon-section').addClass('d-none');    // Hide edit mode
-    //     $('#view-recon-section').removeClass('d-none'); // Show view mode
-    //     $('a[href="#tab-recon"]').tab('show');          // Switch to Recon tab
-      
-    //     manageReconButtons(); // Ensure the buttons are shown or hidden correctly
-    // });
-
+<script type="text/javascript">
+  $('#mdl-recon-confirm').on('show.bs.modal', function(e) {
+    var link = $(e.relatedTarget),
+      url = link.data('url'),
+      datas = link.data('sample')
+      modal = $(this);
+    console.log(link.data('sample'));
+    var codes = [];
+    $.each(datas, function(index,value){
+      codes.push(value.code);
     });
-  </script>
-  <script type="text/javascript">
-    // Handle the reconciliation interactivity in the recon details section
-    $(document).ready(function () {
-      // Show no-entry-marker initially
-      $('#no-entry-marker').show();
-
-      // Handle Match or Select button clicks
-      $('.btn-match, .btn-select').on('click', function () {
-          let listItem = $(this).closest('.list-group-item');
-
-          // Move the item to the Reconciled Entries section
-          $('#reconciled-section').append(listItem);
-
-          // Modify #recon-check-marker to add the checkmark icon
-          let checkMarker = listItem.find('#recon-check-marker');
-          checkMarker.addClass('col-auto d-flex align-items-center');
-          checkMarker.html('<span class="checked-recon"><i class="ti ti-check"></i></span>');
-
-          // Change the #recon-doc-id text color to text-teal
-          let docId = listItem.find('#recon-doc-id');
-          docId.addClass('text-teal');
-
-          // Change button style from Match/Select to Remove
-          $(this).removeClass('btn-primary btn-outline-primary').addClass('btn-muted').text('Remove');
-
-          // Update click event to handle removal
-          $(this).off('click').on('click', function () {
-              handleRemove(listItem);
-          });
-
-          // Hide no-entry-marker since we added an item
-          checkReconciledEntries();
-      });
-
-      // Handle Remove button click
-      function handleRemove(listItem) {
-          // Move the item back to its original section (either Exact Matches or Multiple Matches)
-          if (listItem.hasClass('exact-match')) {
-              $('#possible-exact-section .accordion-body').append(listItem);
-          } else if (listItem.hasClass('multiple-match')) {
-              $('#match-multiple-section').append(listItem);
-          }
-
-          // Remove the checkmark icon from #recon-check-marker
-          let checkMarker = listItem.find('#recon-check-marker');
-          checkMarker.removeClass('col-auto d-flex align-items-center');
-          checkMarker.empty(); // Remove the checkmark content
-
-          // Revert the #recon-doc-id text color by removing text-teal class
-          let docId = listItem.find('#recon-doc-id');
-          docId.removeClass('text-teal');
-
-          // Change button style back to Match/Select
-          let button = listItem.find('.btn-muted');
-          if (listItem.hasClass('exact-match')) {
-              button.removeClass('btn-muted').addClass('btn-primary').text('Match');
-          } else if (listItem.hasClass('multiple-match')) {
-              button.removeClass('btn-muted').addClass('btn-outline-primary').text('Select');
-          }
-
-          // Rebind the click event for the Match/Select button
-          button.off('click').on('click', function () {
-              let newListItem = $(this).closest('.list-group-item');
-              $('#reconciled-section').append(newListItem);
-              handleMatch(newListItem);
-          });
-
-          // Check if the reconciled section is empty and show no-entry-marker if needed
-          checkReconciledEntries();
-      }
-
-      // Handle Match/Select to Reconciled Entries
-      function handleMatch(listItem) {
-          // Modify #recon-check-marker to add the checkmark icon
-          let checkMarker = listItem.find('#recon-check-marker');
-          checkMarker.addClass('col-auto d-flex align-items-center');
-          checkMarker.html('<span class="checked-recon"><i class="ti ti-check"></i></span>');
-
-          // Change the #recon-doc-id text color to text-teal
-          let docId = listItem.find('#recon-doc-id');
-          docId.addClass('text-teal');
-
-          // Change button style from Match/Select to Remove
-          let button = listItem.find('.btn-primary, .btn-outline-primary');
-          button.removeClass('btn-primary btn-outline-primary').addClass('btn-muted').text('Remove');
-
-          // Update click event to handle removal
-          button.off('click').on('click', function () {
-              handleRemove(listItem);
-          });
-
-          // Hide no-entry-marker since we added an item
-          checkReconciledEntries();
-      }
-
-      // Function to check if there are reconciled entries
-      function checkReconciledEntries() {
-          if ($('#reconciled-section .list-group-item').length > 1) {
-              $('#no-entry-marker').hide();  // Hide marker if we have entries
-          } else {
-              $('#no-entry-marker').show();  // Show marker if no reconciled entries exist
-          }
-      }
-    });
-  </script>
-  <script>
-  // Opens the Bank Statement Modal onclick to avoid conflict with tooltip
-  $(document).ready(function () {
-    $('#btn-showBankStmts').on('click', function() {
-      $('#mdl-bs-files').modal('show');
-    });
+    console.log(codes);
+    $('.confirm-form').attr('action', url);
+    $('#selectedReconcileds').val(codes)
   });
-  </script> --}}
+</script>
+
+<script>
+  // Listen for Livewire events and toggle the modals
+  // window.addEventListener('show-confirm-modal', function () {
+  //     var confirmModal = new bootstrap.Modal(document.getElementById('mdl-recon-confirm'));
+  //     confirmModal.show();
+  // });
+
+  // window.addEventListener('show-mismatch-modal', function () {
+  //     var mismatchModal = new bootstrap.Modal(document.getElementById('mdl-recon-mismatch'));
+  //     mismatchModal.show();
+  // });
+</script>
 @endpush

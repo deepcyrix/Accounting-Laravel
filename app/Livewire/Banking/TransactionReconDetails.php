@@ -33,12 +33,15 @@ class TransactionReconDetails extends Component
 
     public $mergedTransactions;
 
+    public $mergeMatchTransactions;
+
     public $amount;
 
     protected $listeners = [
         'setCipher',
         'editMode' => 'editMode',
         'readMode' => 'readMode',
+        'confirmReconciliation' => 'confirmReconciliation',
     ];
 
     public function mount($bankAcct)
@@ -47,12 +50,14 @@ class TransactionReconDetails extends Component
         $this->state = 'readonly';
         $this->selectedReconcileds = collect();
         $this->mergedTransactions = collect();
+        $this->mergeMatchTransactions = collect();
     }
 
     public function setCipher($cipher)
     {
         $this->cipher = $cipher;
         $this->state = 'readonly';
+        $this->selectedReconcileds = collect();
     }
 
     public function editMode()
@@ -63,6 +68,7 @@ class TransactionReconDetails extends Component
     public function readMode()
     {
         $this->state = 'readonly';
+        $this->selectedReconcileds = collect();
     }
 
     public function removeReconcile($code)
@@ -81,7 +87,26 @@ class TransactionReconDetails extends Component
     public function selectReconcile($code)
     {
         $selected = $this->mergedTransactions->where('code', $code)->first();
-        $this->selectedReconcileds->push($selected);
+        if ($selected){
+            $this->selectedReconcileds->push($selected);
+        }
+        
+        //From Match entries
+        $selectedMatch = $this->mergeMatchTransactions->where('code', $code)->first();
+        if ($selectedMatch){
+            
+            $this->selectedReconcileds->push($selectedMatch);
+        }
+    }
+
+    public function confirmReconciliation()
+    {
+        // Validate if the amount is not equal to zero
+        if ($this->amount != 0) {
+            $this->dispatch('show-mismatch-modal');
+        } else {
+            $this->dispatch('show-confirm-modal');
+        }
     }
 
     public function render()
@@ -110,13 +135,22 @@ class TransactionReconDetails extends Component
                         ->merge($this->bank_transaction->paymentRequests)
                         ->merge($this->bank_transaction->budgetAllocations)
                         ->merge($this->bank_transaction->invoices)
-                        ->merge($this->bank_transaction->otherInflows);
+                        ->merge($this->bank_transaction->otherInflows)
+                        ->map(function($transaction) {
+                            return [
+                                'code' => $transaction->getCode(),
+                                'amount' => $transaction->getAmount(),
+                                'details' => $transaction->getDetails(),
+                            ];
+                        });
+                }
+                if ($this->bank_transaction && $this->state == 'readonly') {
+                    $this->selectedReconcileds = $this->selectedReconcileds
+                        ->merge($reconcileds);
                 }
 
                 if ($this->bank_transaction && $this->state == 'edit') {
-                    $this->selectedReconcileds = $this->selectedReconcileds
-                        ->merge($reconcileds);
-                        
+
                     // Inflow Models Start
                     if ($this->bank_transaction->deposit > 0) {
                         $this->amount = $this->bank_transaction->deposit;
@@ -125,6 +159,13 @@ class TransactionReconDetails extends Component
                         $invoices = Invoice::
                             search($this->searchTransactions)
                             ->organizationWide()
+                            ->where(function ($query) {
+                                $query->doesntHave('bankTransactions') // Exclude those that have bank transactions
+                                    ->orWhereHas('bankTransactions', function ($subQuery) {
+                                        // Include if related to the current bank transaction
+                                        $subQuery->where('bank_transactions.id', $this->bank_transaction->id);
+                                    });
+                            })
                             ->where(function ($query) use ($balance) {
                                 $query->where('total', '<=', $balance);
                                 
@@ -145,6 +186,14 @@ class TransactionReconDetails extends Component
                             ->get();
                         $otherInflows = OtherInflow::organizationWide()
                             ->search($this->searchTransactions)
+                            ->where(function ($query) {
+                                $query->doesntHave('bankTransactions') // Exclude those that have bank transactions
+                                    ->orWhereHas('bankTransactions', function ($subQuery) {
+                                        // Include if related to the current bank transaction
+                                        $subQuery->where('bank_transactions.id', $this->bank_transaction->id);
+                                    });
+                            })
+                            // ->doesntHave('bankTransactions')
                             ->where('total_expected_amt', '<=', $this->bank_transaction->deposit)
                             ->where('status', 'received')
                             ->get();
@@ -157,6 +206,14 @@ class TransactionReconDetails extends Component
                         $this->amount = $this->bank_transaction->withdrawal;
                         $paymentRequests = PaymentRequest::organizationWide()
                             ->search($this->searchTransactions)
+                            ->where(function ($query) {
+                                $query->doesntHave('bankTransactions') // Exclude those that have bank transactions
+                                    ->orWhereHas('bankTransactions', function ($subQuery) {
+                                        // Include if related to the current bank transaction
+                                        $subQuery->where('bank_transactions.id', $this->bank_transaction->id);
+                                    });
+                            })
+                            ->where('total_amt', '<=', $this->bank_transaction->withdrawal)
                             ->whereHas('statusFlags', function ($q) {
                                 $q->whereIn('name', ['Approved', 'Closed'])
                                     ->where('id', function ($q) {
@@ -168,6 +225,14 @@ class TransactionReconDetails extends Component
                             })->get();
                         $budgetAllocations = BudgetAllocation::organizationWide()
                             ->search($this->searchTransactions)
+                            ->where(function ($query) {
+                                $query->doesntHave('bankTransactions') // Exclude those that have bank transactions
+                                    ->orWhereHas('bankTransactions', function ($subQuery) {
+                                        // Include if related to the current bank transaction
+                                        $subQuery->where('bank_transactions.id', $this->bank_transaction->id);
+                                    });
+                            })
+                            ->where('total_amt', '<=', $this->bank_transaction->withdrawal)
                             ->whereIn('status', ['processed'])
                             ->get();
                     }
@@ -176,8 +241,6 @@ class TransactionReconDetails extends Component
                     //Merge all data here
                     $this->mergedTransactions = $transactions
                         ->merge($invoices)
-                        // ->merge($serviceInvoices)
-                        // ->merge($progressBillingInvoices)
                         ->merge($otherInflows)
                         ->merge($paymentRequests)
                         ->merge($budgetAllocations)
@@ -191,7 +254,32 @@ class TransactionReconDetails extends Component
                         ->reject(function($transaction) {
                             return $this->selectedReconcileds->contains('code', $transaction['code']);
                         })
+                        ->reject(function($transaction){
+                            return $transaction['amount'] == $this->bank_transaction->deposit || $transaction['amount'] == $this->bank_transaction->withdrawal;
+                        })
                         ->sortByDesc('amount');
+
+                    // All the Equal Match data here
+                    $this->mergeMatchTransactions = $transactions
+                        ->merge($invoices)
+                        ->merge($otherInflows)
+                        ->merge($paymentRequests)
+                        ->merge($budgetAllocations)
+                        ->map(function($transaction) {
+                            return [
+                                'code' => $transaction->getCode(),
+                                'amount' => $transaction->getAmount(),
+                                'details' => $transaction->getDetails(),
+                            ];
+                        })
+                        ->reject(function($transaction) {
+                            return $this->selectedReconcileds->contains('code', $transaction['code']);
+                        })
+                        ->reject(function($transaction){
+                            return $transaction['amount'] < $this->bank_transaction->deposit || $transaction['amount'] < $this->bank_transaction->withdrawal;
+                        })
+                        ->sortByDesc('amount');
+                    $this->amount -= $this->selectedReconcileds->sum('amount');
                 }
             }
             catch (\Exception $e) {
@@ -215,11 +303,22 @@ class TransactionReconDetails extends Component
             ['path' => LengthAwarePaginator::resolveCurrentPath()]
         );
 
+        // 2nd paginator
+        $currentMatchItems = $this->mergeMatchTransactions->slice(($currentPage - 1) * $perPage, $perPage)->all();
+        $matchTransactions = new LengthAwarePaginator(
+            $currentMatchItems,
+            $this->mergeMatchTransactions->count(),
+            $perPage,
+            $currentPage,
+            ['path' => LengthAwarePaginator::resolveCurrentPath()]
+        );
+
         return view(
             'livewire.banking.transaction-recon-details',
             [
                 'reconcileds' => $reconcileds,
-                'transactions' => $transactions
+                'transactions' => $transactions,
+                'matchTransactions' => $matchTransactions
             ]
         );
     }

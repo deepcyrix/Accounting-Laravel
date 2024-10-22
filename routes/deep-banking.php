@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Controllers\Banking\BalanceController;
+// use App\Http\Controllers\Banking\BalanceController;
 use App\Http\Controllers\Banking\BankAccountController;
 use App\Http\Controllers\Banking\BankTransactionController;
 use Illuminate\Support\Facades\Route;
@@ -24,13 +24,13 @@ Route::group([
         });
     Route::resource('bank-accounts', BankAccountController::class)->except(['create', 'show']);
 
-    Route::controller(BalanceController::class)->prefix('bank-balances')
-        ->name('bank-balances.')->group(function () {
-            Route::get('{cipher}/balance-history', 'index')->name('index');
-            Route::get('{id}', 'show')->name('show');
-            Route::patch('{id}/balance-history', 'update')->name('update');
-            Route::post('{cipher}/balance-sync', 'sync')->name('sync');
-        });
+    // Route::controller(BalanceController::class)->prefix('bank-balances')
+    //     ->name('bank-balances.')->group(function () {
+    //         Route::get('{cipher}/balance-history', 'index')->name('index');
+    //         Route::get('{id}', 'show')->name('show');
+    //         Route::patch('{id}/balance-history', 'update')->name('update');
+    //         Route::post('{cipher}/balance-sync', 'sync')->name('sync');
+    //     });
 
     Route::controller(BankTransactionController::class)->prefix('bank-transactions')
         ->name('bank-transactions.')->group(function () {
