@@ -40,7 +40,10 @@
             <div>
               <div class="text-muted fs-6">Bank Recon ID:</div>
               <div id="id-bank-recon">
-                <a class="fs-3 text-teal fw-500">PNB0958J00001</a>
+                <a class="fs-3 text-teal fw-500">
+                  {{-- PNB0958J00001 --}}
+                  {{ $bank_transaction?->bankRecon->code }}
+                </a>
                 <span class=""></span>
               </div>
             </div>
@@ -48,13 +51,9 @@
           </div>
         </div>
       </div>
-    {{-- RECONCILED STATUS END --}}
-    @endif
-    @if ($bank_transaction?->recon_status == 'unreconciled')
-    {{-- UNRECONCILED STATUS START --}}
-      <div class="bankdetails-section bg-yellow-lt p-3 border-bottom">
-        <h4 class="fw-500 text-black">Bank Transaction for Reconciliation</h4>
-        <div class="list-group-item bg-yellow-lt">
+      <div class="bankdetails-section bg-green-lt p-3 border-bottom">
+        <h4 class="fw-500 text-black">Bank Transaction Reconciled</h4>
+        <div class="list-group-item bg-green-lt">
           <div class="row">
             <div class="col text-truncate">
               <div class="d-flex">
@@ -71,8 +70,8 @@
                       $unrecon_amount = $bank_transaction?->withdrawal;
                     }
                   @endphp
-                  <span class="text-yellow">{{ $label }} Amount</span> 
-                  - ₱ {{ format2Dec($unrecon_amount) }}
+                  <span class="text-green">{{ $label }} Amount</span> 
+                  <i class="ti ti-arrow-right"></i>  ₱ {{ format2Dec($unrecon_amount) }}
                   <a href="#" class="text-decoration-none" data-bs-toggle="tooltip" data-bs-placement="top" title="" data-bs-original-title="Copy Amount">
                     <i class="ti ti-copy"></i>
                   </a>
@@ -106,7 +105,65 @@
           </div>
         </div>
       </div>
-      {{-- UNRECONCILED STATUS END --}}
+    {{-- RECONCILED STATUS END --}}
+    @endif
+    @if ($bank_transaction?->recon_status == 'unreconciled')
+    {{-- UNRECONCILED STATUS START --}}
+      <div class="bankdetails-section bg-yellow-lt p-3 border-bottom">
+        <h4 class="fw-500 text-black">Bank Transaction for Reconciliation</h4>
+        <div class="list-group-item bg-yellow-lt">
+          <div class="row">
+            <div class="col text-truncate">
+              <div class="d-flex">
+                <div class="text-body d-block fw-500 fs-3">
+                  @php
+                    $label = 'Deposit';
+                    $unrecon_amount = 0;
+                    if ($bank_transaction->deposit > 0 ){
+                      $label = 'Deposit';
+                      $unrecon_amount = $bank_transaction?->deposit;
+                    }
+                    else if ($bank_transaction->withdrawal > 0){
+                      $label = 'Withdrawal';
+                      $unrecon_amount = $bank_transaction?->withdrawal;
+                    }
+                  @endphp
+                  <span class="text-yellow">{{ $label }} Amount</span> 
+                  <i class="ti ti-arrow-right"></i> ₱ {{ format2Dec($unrecon_amount) }}
+                  <a href="#" class="text-decoration-none" data-bs-toggle="tooltip" data-bs-placement="top" title="" data-bs-original-title="Copy Amount">
+                    <i class="ti ti-copy"></i>
+                  </a>
+                </div>
+                <div class="ms-auto text-muted">{{ date('M d, Y', strtotime($bank_transaction?->date)) }}</div>
+              </div>
+              <div class="text-muted text-truncate mt-n1">
+                Reference ID: 
+                <span class="badge badge-pill bg-dark-lt fw-normal fs-5">
+                  {{ $bank_transaction?->reference }}
+                </span> 
+                <a href="#" class="text-decoration-none" data-bs-toggle="tooltip" data-bs-placement="top" title="" data-bs-original-title="Copy Reference ID">
+                  <i class="ti ti-copy"></i>
+                </a>
+              </div>
+              <div class="text-muted text-truncate mt-n1">
+                Description: 
+                {{ $bank_transaction?->desc }}
+                <a href="#" class="text-decoration-none" data-bs-toggle="tooltip" data-bs-placement="top" title="" data-bs-original-title="Copy Description">
+                  <i class="ti ti-copy"></i>
+                </a>
+              </div>
+              <div class="text-muted text-truncate mt-n1">
+                Remarks: 
+                {{ $bank_transaction?->remarks }}
+                <a href="#" class="text-decoration-none" data-bs-toggle="tooltip" data-bs-placement="top" title="" data-bs-original-title="Copy Remarks">
+                  <i class="ti ti-copy"></i>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    {{-- UNRECONCILED STATUS END --}}
     @endif
   </div>
   {{-- HEADER TITLE END--}}
@@ -127,9 +184,15 @@
                     {{-- {{ $transaction->code }} --}}
                     {{ $selectedReconciled['code'] }}
                   </a> 
-                  - ₱
+                  <i class="ti ti-arrow-right"></i> ₱
                   {{ format2Dec($selectedReconciled['amount']) }}
                 </span>
+                <div class="text-green mt-n1">
+                  Amount Allocated: {{ format2Dec($selectedReconciled['allocated_amount']) }}
+                </div>
+                <div class="text-yellow mt-n1">
+                  Outstanding Amount: {{ format2Dec($selectedReconciled['outstanding_balance']) }}
+                </div>
                 {{-- Transaction Detatils Start --}}
                 @foreach ($selectedReconciled['details'] as $key => $value)
                   <div class="text-muted text-truncate mt-n1">{{ ucfirst($key) }}: {{ $value }}</div>
@@ -171,9 +234,9 @@
             </div>
           @endif
           <div class="ms-auto fs-3">
-            Amount: 
+            Allocated Amount: 
             <span class="{{ $bank_transaction?->recon_status == 'reconciled' ? 'text-green' : 'text-yellow' }} fw-bold">
-              ₱ {{ format2Dec($reconcileds->sum('amount')) }}
+              ₱ {{ format2Dec($reconcileds->sum('allocated_amount')) }}
             </span>
           </div>
         </div>
@@ -185,7 +248,7 @@
                   <a href="#" target="_blank" class="text-teal">
                     {{ $reconciled['code'] }}
                   </a> 
-                  - ₱{{ format2Dec($reconciled['amount']) }}
+                  <i class="ti ti-arrow-right"></i> ₱{{ format2Dec($reconciled['amount']) }}
                 </span>
                 @foreach ($reconciled['details'] as $key => $value)
                   <div class="text-muted text-truncate mt-n1">{{ ucfirst($key) }}: {{ $value }}</div>
@@ -229,7 +292,8 @@
                 <div class="search-categories mb-3">
                   <form id="search-model" >
                     <span class="input-icon">
-                      <input id="indexSearch" type="text" class="form-control form-control" placeholder="Search" name="search" value="{{ request()->search ?? '' }}">
+                      <input id="indexSearch" type="text" class="form-control form-control" placeholder="Search" name="search" value="{{ request()->search ?? '' }}"
+                      wire:model.live="searchMatchTransactions">
                       <span class="input-icon-addon me-3">
                         <i class="ti ti-search icon"></i>
                       </span>
@@ -247,7 +311,7 @@
                             {{-- {{ $transaction->code }} --}}
                             {{ $transaction['code'] }}
                           </a> 
-                          - ₱{{ format2Dec($transaction['amount']) }}
+                          <i class="ti ti-arrow-right"></i> ₱{{ format2Dec($transaction['amount']) }}
                         </span>
                         @foreach ($transaction['details'] as $key => $value)
                           <div class="text-muted text-truncate mt-n1">{{ ucfirst($key) }}: {{ $value }}</div>
@@ -255,7 +319,8 @@
                       </div>
                       <div class="col-auto align-self-center">
                         <button class="btn btn-sm-new-variation btn-match btn-primary" type="button"
-                        wire:click.prevent="selectReconcile('{{ $transaction['code'] }}')">
+                        wire:click.prevent="selectReconcile('{{ $transaction['code'] }}')"
+                        {{ $amount == 0 ? 'disabled' : '' }}>
                           Match
                         </button>
                       </div>
@@ -271,7 +336,7 @@
                 @endforelse
                 {{-- Pagination Links --}}
                 <div class="mt-3">
-                  {{ $transactions->links() }} {{-- This will render pagination controls --}}
+                  {{ $matchTransactions->links() }} {{-- This will render pagination controls --}}
                 </div>
               </div>
             </div>
@@ -311,7 +376,7 @@
                     {{-- {{ $transaction->code }} --}}
                     {{ $transaction['code'] }}
                   </a> 
-                  - ₱{{ format2Dec($transaction['amount']) }}
+                  <i class="ti ti-arrow-right"></i> ₱{{ format2Dec($transaction['amount']) }}
                 </span>
                 {{-- Transaction Detatils Start --}}
                 @foreach ($transaction['details'] as $key => $value)
@@ -326,7 +391,8 @@
               </div>
               <div class="col-auto align-self-center">
                 <button class="btn btn-sm-new-variation btn-outline-primary btn-select" type="button"
-                wire:click.prevent="selectReconcile('{{ $transaction['code'] }}')">
+                wire:click.prevent="selectReconcile('{{ $transaction['code'] }}')"
+                {{ $amount == 0 ? 'disabled' : '' }}>
                   Select
                 </button>
               </div>
@@ -351,11 +417,10 @@
   @if ($state == 'edit')
     <div id="edit-recon-buttons" class="modal-footer border-top pt-2">
       <button type="button" class="btn btn-primary" 
-        {{-- wire:click="confirmReconciliation" --}}
-        data-bs-toggle="modal"
-        data-bs-target="#mdl-recon-confirm"
-        data-url="{{ route(userSide(). '.bank-transactions.reconciled', ['cipher' => encrypt($bank_transaction?->code)] ) }}"
-        data-sample="{{ json_encode($selectedReconcileds) }}"
+        wire:click.prevent="confirmReconciliation(
+          @js(route(userSide().'.bank-transactions.reconciled', ['cipher' => encrypt($bank_transaction?->code)])),
+          {{ json_encode($selectedReconcileds) }}
+        )"
       >
         Confirm Recon
       </button>
@@ -381,10 +446,14 @@
         }
       @endphp
       <div class="ms-auto fs-3">
-        Pending: 
-        <span class="{{ $colorClass }} fw-bold">
-          ₱ {{ format2Dec($amount) }}
-        </span>
+        <p>
+          For Allocation Amount: 
+        </p>
+        <p>
+          <span class="{{ $colorClass }} fw-bold">
+            ₱ {{ format2Dec($amount) }}
+          </span>
+        </p>
       </div>
     </div>
   @endif
@@ -405,7 +474,6 @@
             <p>You are about to reconcile the selected transactions. Please confirm that the transactions are correct and ready for reconciliation.</p>
             <p><b>Note:</b> Once confirmed, these transactions will be marked as reconciled and no further changes can be made.</p>
           </div>
-          {{ $state }}
         </div>
         <div class="modal-footer">
           <div class="w-100">
@@ -507,33 +575,45 @@
 @endpush
 
 @push('scripts')
-<script type="text/javascript">
+{{-- <script type="text/javascript">
   $('#mdl-recon-confirm').on('show.bs.modal', function(e) {
     var link = $(e.relatedTarget),
       url = link.data('url'),
-      datas = link.data('sample')
+      datas = link.data('selected_recons')
       modal = $(this);
-    console.log(link.data('sample'));
     var codes = [];
     $.each(datas, function(index,value){
       codes.push(value.code);
     });
-    console.log(codes);
     $('.confirm-form').attr('action', url);
     $('#selectedReconcileds').val(codes)
   });
-</script>
+</script> --}}
 
 <script>
   // Listen for Livewire events and toggle the modals
-  // window.addEventListener('show-confirm-modal', function () {
-  //     var confirmModal = new bootstrap.Modal(document.getElementById('mdl-recon-confirm'));
-  //     confirmModal.show();
-  // });
+  document.addEventListener('livewire:init', function () {
+      // var confirmModal = new bootstrap.Modal(document.getElementById('mdl-recon-confirm'));
+      Livewire.on('show-confirm-modal', function (index) {
+        var confirmModal = $('#mdl-recon-confirm');
+        $('#mdl-banktrans-info').modal('hide');
+        confirmModal.modal('show');
 
-  // window.addEventListener('show-mismatch-modal', function () {
-  //     var mismatchModal = new bootstrap.Modal(document.getElementById('mdl-recon-mismatch'));
-  //     mismatchModal.show();
-  // });
+        var codes = JSON.stringify(index.params.datas);
+        // $.each(index.params.datas, function(index,value){
+        //   codes.push(value);
+        // });
+        $('.confirm-form').attr('action', index.params.url);
+        $('#selectedReconcileds').val(codes)
+      });
+      
+  });
+
+  window.addEventListener('show-mismatch-modal', function (e) {
+      // var mismatchModal = new bootstrap.Modal(document.getElementById('mdl-recon-mismatch'));
+      var mismatchModal = $('#mdl-recon-mismatch');
+      $('#mdl-banktrans-info').modal('hide');
+      mismatchModal.modal('show');
+  });
 </script>
 @endpush

@@ -100,7 +100,11 @@
                       Unreconciled
                     </a>
                   @elseif ($item->recon_status == 'reconciled')
-                    <a href="#" class="recon-entry-link text-green fw-500">
+                    <a href="#" class="recon-entry-link text-green fw-500"
+                    data-bs-toggle="modal" 
+                    data-bs-target="#mdl-banktrans-info"
+                    onclick="Livewire.dispatch('setTransactionReconDetailsTab', {cipher: '{{ encrypt($item->code) }}'} )"
+                    >
                       Reconciled
                     </a>
                   @endif

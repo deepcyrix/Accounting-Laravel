@@ -16,6 +16,7 @@ use App\Jobs\ProcessExport;
 use App\Jobs\ProcessImport;
 use App\Models\Banking\BankAccount;
 use App\Models\Banking\BankBalance;
+use App\Models\Banking\BankRecon;
 use App\Models\Banking\BankStatement;
 use App\Models\Banking\BankTransaction;
 use App\Models\ConversionRate;
@@ -344,9 +345,24 @@ class BankTransactionController extends Controller
 
     public function reconciled(Request $request, $cipher = null)
     {
-        $selectedReconcileds = explode(',', $request->selectedReconcileds);
+        
+        $selectedReconcileds = json_decode($request->selectedReconcileds);
         $bankTransaction = BankTransaction::where('code',decrypt($cipher))->firstOrFail();
+        $bankRecon = $bankTransaction->bankRecon;
 
+        if (empty($bankRecon)) {
+            $bankRecon = new BankRecon();
+            $bankRecon->bank_account_id = $bankTransaction->bankAccount->id;
+            $bankRecon->organization_id = $bankTransaction->organization_id;
+            $bankRecon->save();
+        }
+        $bankTransaction->bank_recon_id = $bankRecon->id;
+        $bankTransaction->saveQuietly();
+
+        $selectedCodes = [];
+        foreach ($selectedReconcileds as $reconciled) {
+            $selectedCodes[] = $reconciled->code;
+        }
         // Get currently attached
         $currentInvoiceCodes = $bankTransaction->invoices()->pluck('invoices.code')->toArray();
         $currentOtherInflowCodes = $bankTransaction->otherInflows()->pluck('other_inflows.code')->toArray();
@@ -355,7 +371,7 @@ class BankTransactionController extends Controller
         $currentBudgetAllocationCodes = $bankTransaction->budgetAllocations()->pluck('budget_allocations.code')->toArray();
 
         // Detach invoices that are not in selectedReconcileds
-        $invoicesToDetach = array_diff($currentInvoiceCodes, $selectedReconcileds);
+        $invoicesToDetach = array_diff($currentInvoiceCodes, $selectedCodes);
         foreach ($invoicesToDetach as $code) {
             $invoiceDetach = Invoice::where('code', $code)->first();
             if ($invoiceDetach) {
@@ -364,7 +380,7 @@ class BankTransactionController extends Controller
         }
 
         // Detach other inflows that are not in selectedReconcileds
-        $otherInflowsToDetach = array_diff($currentOtherInflowCodes, $selectedReconcileds);
+        $otherInflowsToDetach = array_diff($currentOtherInflowCodes, $selectedCodes);
         foreach ($otherInflowsToDetach as $code) {
             $otherInflowDetach = OtherInflow::where('code', $code)->first();
             if ($otherInflowDetach) {
@@ -372,7 +388,8 @@ class BankTransactionController extends Controller
             }
         }
 
-        $paymentRequestsToDetach = array_diff($currentPaymentRequestCodes, $selectedReconcileds);
+        // Detach payment requests that are not in selectedReconcileds
+        $paymentRequestsToDetach = array_diff($currentPaymentRequestCodes, $selectedCodes);
         foreach ($paymentRequestsToDetach as $code) {
             $paymentRequestDetach = PaymentRequest::where('code', $code)->first();
             if ($paymentRequestDetach) {
@@ -380,7 +397,8 @@ class BankTransactionController extends Controller
             }
         }
 
-        $budgetAllocationToDetach = array_diff($currentBudgetAllocationCodes, $selectedReconcileds);
+        // Detach budget allocations that are not in selectedReconcileds
+        $budgetAllocationToDetach = array_diff($currentBudgetAllocationCodes, $selectedCodes);
         foreach ($budgetAllocationToDetach as $code) {
             $budgetAllocationDetach = BudgetAllocation::where('code', $code)->first();
             if ($budgetAllocationDetach) {
@@ -388,31 +406,31 @@ class BankTransactionController extends Controller
             }
         }
 
-        foreach ($selectedReconcileds as $code) {
+        foreach ($selectedReconcileds as $reconciled) {
             // Inflow Models Start
             if ($bankTransaction->deposit > 0) {
                 $invoice = Invoice::
                     organizationWide()
-                    ->where('code', $code)
+                    ->where('code', $reconciled->code)
                     ->first();
                 if ($invoice) {
                     $bankTransaction->invoices()->attach(
                         $invoice, 
                         [
-                            'code' => Str::uuid(),
-                            'amount' => $invoice->getAmount()
+                            'outstanding_amount' => $reconciled->outstanding_balance,
+                            'allocated_amount' => $reconciled->allocated_amount
                         ]
                     );
                 }
                 $otherInflow = OtherInflow::organizationWide()
-                    ->where('code', $code)
+                    ->where('code', $reconciled->code)
                     ->first();
                 if ($otherInflow) {
                     $bankTransaction->otherInflows()->attach(
                         $otherInflow,
                         [
-                            'code' => Str::uuid(),
-                            'amount' => $otherInflow->getAmount()
+                            'outstanding_amount' => $reconciled->outstanding_balance,
+                            'allocated_amount' => $reconciled->allocated_amount
                         ]
                     );
                 }
@@ -423,26 +441,26 @@ class BankTransactionController extends Controller
             // Outflow Models Start
             if ($bankTransaction->withdrawal > 0) {
                 $paymentRequest = PaymentRequest::organizationWide()
-                    ->where('code', $code)
+                    ->where('code', $reconciled->code)
                     ->first();
                 if ($paymentRequest) {
                     $bankTransaction->paymentRequests()->attach(
                         $paymentRequest,
                         [
-                            'code' => Str::uuid(),
-                            'amount' => $paymentRequest->getAmount()
+                            'outstanding_amount' => $reconciled->outstanding_balance,
+                            'allocated_amount' => $reconciled->allocated_amount
                         ]
                     );
                 }
                 $budgetAllocation = BudgetAllocation::organizationWide()
-                    ->where('code', $code)
+                    ->where('code', $reconciled->code)
                     ->first();
                 if ($budgetAllocation) {
                     $bankTransaction->budgetAllocations()->attach(
                         $budgetAllocation,
                         [
-                            'code' => Str::uuid(),
-                            'amount' => $budgetAllocation->getAmount()
+                            'outstanding_amount' => $reconciled->outstanding_balance,
+                            'allocated_amount' => $reconciled->allocated_amount
                         ]
                     );
                 }

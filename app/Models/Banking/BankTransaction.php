@@ -41,6 +41,7 @@ class BankTransaction extends Model
         'creator_id',
         'data_source',
         'recon_status',
+        'bank_recon_id',
     ];
 
     protected $searchableFields = ['*'];
@@ -207,31 +208,36 @@ class BankTransaction extends Model
         return $this->morphMany(MediaFile::class, 'mediable');
     }
 
+    public function bankRecon()
+    {
+        return $this->belongsTo(BankRecon::class, 'bank_recon_id');
+    }
+
     public function paymentRequests()
     {
         return $this->morphedByMany(PaymentRequest::class, 'transactable')
-                    ->withPivot('code', 'amount')
+                    ->withPivot('outstanding_amount', 'allocated_amount')
                     ->withTimestamps();
     }
 
     public function budgetAllocations()
     {
         return $this->morphedByMany(BudgetAllocation::class, 'transactable')
-                    ->withPivot('code', 'amount')
+                    ->withPivot('outstanding_amount', 'allocated_amount')
                     ->withTimestamps();
     }
 
     public function invoices()
     {
         return $this->morphedByMany(Invoice::class, 'transactable')
-                    ->withPivot('code', 'amount')
+                    ->withPivot('outstanding_amount', 'allocated_amount')
                     ->withTimestamps();
     }
 
     public function otherInflows()
     {
         return $this->morphedByMany(OtherInflow::class, 'transactable')
-                    ->withPivot('code', 'amount')
+                    ->withPivot('outstanding_amount', 'allocated_amount')
                     ->withTimestamps();
     }
 

@@ -17,8 +17,9 @@ return new class extends Migration
                 ->constrained('bank_transactions')
                 ->onDelete('cascade'); // BankTransaction foreign key
             $table->morphs('transactable');
-            $table->string('code')->unique()->index(); // Pivot column for code
-            $table->decimal('amount', 20, 2)->nullable(); 
+            // $table->string('code')->unique()->index(); // Pivot column for code
+            $table->decimal('outstanding_amount', 20, 2)->nullable();
+            $table->decimal('allocated_amount', 20, 2)->nullable(); 
             $table->timestamps();
         });
     }

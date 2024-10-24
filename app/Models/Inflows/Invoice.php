@@ -107,7 +107,7 @@ class Invoice extends Model implements ReconTransactionDetails
     public function bankTransactions()
     {
         return $this->morphToMany(BankTransaction::class, 'transactable')
-                    ->withPivot('code', 'amount') // Add pivot columns
+                    ->withPivot('outstanding_amount', 'allocated_amount') // Add pivot columns
                     ->withTimestamps();
     }
 

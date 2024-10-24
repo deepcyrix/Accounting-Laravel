@@ -145,7 +145,7 @@ class OtherInflow extends Model implements ReconTransactionDetails
     public function bankTransactions()
     {
         return $this->morphToMany(BankTransaction::class, 'transactable')
-                    ->withPivot('code', 'amount') // Add pivot columns
+                    ->withPivot('outstanding_amount', 'allocated_amount')// Add pivot columns
                     ->withTimestamps();
     }
 
@@ -233,6 +233,11 @@ class OtherInflow extends Model implements ReconTransactionDetails
             'customer' => $this->customer->entry ?? 'N/A',
             'description' => $this->description ?? 'N/A',
         ];
+    }
+
+    public function getAllocatedAmount() 
+    {
+        return $this->bankTransactions();
     }
     /**
      * RECON TRANSACTION INTERFACE CLASSES END

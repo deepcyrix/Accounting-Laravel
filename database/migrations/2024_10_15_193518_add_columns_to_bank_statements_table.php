@@ -26,7 +26,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('bank_statements', function (Blueprint $table) {
-            $table->dropColumn('bank_transaction_id');
+            $table->dropForeign(['bank_transaction_id']);
         });
     }
 };
