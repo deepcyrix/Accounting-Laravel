@@ -7,4 +7,7 @@ interface ReconTransactionDetails
     public function getCode();
     public function getAmount();
     public function getDetails();
+
+    public function getOutstandingAmount();
+    public function getAllocatedAmount();
 }

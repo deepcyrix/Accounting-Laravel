@@ -96,7 +96,8 @@
         </form>
 	    </div>
 	  </div>
-		<div class="row pt-0 mt-0">
+    @widget('bank_transaction')
+		{{-- <div class="row pt-0 mt-0">
 			<div class="col-sm-6 col-lg-2 mb-2" id="card-widget">
 			  <a href="#" target="_blank" class="card-link card card-sm border-0 p-0">
 			    <div class="card-body p-2">
@@ -194,7 +195,7 @@
 			    </div>
 			  </a>
 			</div>
-		</div>
+		</div> --}}
 		<div class="row mb-2">
 			<ul id="bank-views" class="col nav nav-tabs px-1 pt-1" data-bs-toggle="tabs">
 				<li class="nav-item ">
@@ -213,9 +214,9 @@
         </div>
       </div>
 			<div class="col-auto d-flex align-items-end pe-0">
-				<button class="btn btn-sm-new-variation btn-outline-primary" type="button"  data-bs-toggle="modal" data-bs-target="#mdl-recon-multiple">
+				{{-- <button class="btn btn-sm-new-variation btn-outline-primary" type="button"  data-bs-toggle="modal" data-bs-target="#mdl-recon-multiple">
 	        <i class="ti ti-list-check icon me-1"></i>Recon Multiple
-	      </button>
+	      </button> --}}
 	    </div>
 			<div class="col-auto d-flex align-items-end">
 				{{-- Show All Button: To show all the table columns --}}
@@ -517,7 +518,7 @@
 
 {{-- Sample Recon Multiple Modal Start  --}}
 {{-- Note: This is only just to show the sample output if the recon multiple is selected. Kindly delete once you get the flow/process. Thanks so much!!  --}}
-	<div class="modal modal-right large fade" id="mdl-recon-multiple" tabindex="-1" role="dialog" aria-hidden="true">
+	<!-- <div class="modal modal-right large fade" id="mdl-recon-multiple" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header">
@@ -727,7 +728,7 @@
         </div>
       </div>
     </div>
-  </div>
+  </div> -->
 {{-- Sample Recon Multiple Modal End  --}}
 
 @endsection

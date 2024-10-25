@@ -191,6 +191,13 @@ class BudgetAllocation extends Model implements ReconTransactionDetails
             'purpose' => $this->purpose ?? 'N/A',
         ];
     }
+    public function getOutstandingAmount() {
+        return $this->bankTransactions->sum('pivot.outstanding_amount');
+    }
+
+    public function getAllocatedAmount() {
+        return $this->bankTransactions->sum('pivot.allocated_amount');
+    }
     /**
      * RECON TRANSACTION INTERFACE CLASSES END
      */
