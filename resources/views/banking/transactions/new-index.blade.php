@@ -97,113 +97,27 @@
 	    </div>
 	  </div>
     @widget('bank_transaction')
-		{{-- <div class="row pt-0 mt-0">
-			<div class="col-sm-6 col-lg-2 mb-2" id="card-widget">
-			  <a href="#" target="_blank" class="card-link card card-sm border-0 p-0">
-			    <div class="card-body p-2">
-			      <div class="row align-items-center">
-			        <div class="col-auto">
-			          <span class="avatar avatar-xs fs-3 bg-teal-lt"><i class="ti ti-file-dollar"></i></span>
-			        </div>
-			        <div class="col ps-1">
-			          <div class="subheader">Sales Invoice</div>
-			          <div class="fw-bold fs-4">153,020,000.00</div>
-			          <div class="text-muted fs-5">120 entries</div>
-			        </div>
-			      </div>
-			    </div>
-			  </a>
-			</div>
-			<div class="col-sm-6 col-lg-2 mb-2" id="card-widget">
-			  <a href="#" target="_blank" class="card-link card card-sm border-0 p-0">
-			    <div class="card-body p-2">
-			      <div class="row align-items-center">
-			        <div class="col-auto">
-			          <span class="avatar avatar-xs fs-3 bg-teal-lt"><i class="ti ti-heart-handshake"></i></span>
-			        </div>
-			        <div class="col ps-1">
-			          <div class="subheader">Service Invoice</div>
-			          <div class="fw-bold fs-4">153,020,000.00</div>
-			          <div class="text-muted fs-5">120 entries</div>
-			        </div>
-			      </div>
-			    </div>
-			  </a>
-			</div>
-			<div class="col-sm-6 col-lg-2 mb-2" id="card-widget">
-			  <a href="#" target="_blank" class="card-link card card-sm border-0 p-0">
-			    <div class="card-body p-2">
-			      <div class="row align-items-center">
-			        <div class="col-auto">
-			          <span class="avatar avatar-xs fs-3 bg-teal-lt"><i class="ti ti-file-time"></i></span>
-			        </div>
-			        <div class="col ps-1">
-			          <div class="subheader">Progress Billing</div>
-			          <div class="fw-bold fs-4">153,020,000.00</div>
-			          <div class="text-muted fs-5">120 entries</div>
-			        </div>
-			      </div>
-			    </div>
-			  </a>
-			</div>
-			<div class="col-sm-6 col-lg-2 mb-2" id="card-widget">
-			  <a href="#" target="_blank" class="card-link card card-sm border-0 p-0">
-			    <div class="card-body p-2">
-			      <div class="row align-items-center">
-			        <div class="col-auto">
-			          <span class="avatar avatar-xs fs-3 bg-teal-lt"><i class="ti ti-file-info"></i></span>
-			        </div>
-			        <div class="col ps-1">
-			          <div class="subheader">Other Inflow</div>
-			          <div class="fw-bold fs-4">153,020,000.00</div>
-			          <div class="text-muted fs-5">120 entries</div>
-			        </div>
-			      </div>
-			    </div>
-			  </a>
-			</div>
-			<div class="col-sm-6 col-lg-2 mb-2" id="card-widget">
-			  <a href="#" target="_blank" class="card-link card card-sm border-0 p-0">
-			    <div class="card-body p-2">
-			      <div class="row align-items-center">
-			        <div class="col-auto">
-			          <span class="avatar avatar-xs fs-3 bg-pink-lt"><i class="ti ti-file-like"></i></span>
-			        </div>
-			        <div class="col ps-1">
-			          <div class="subheader">Payment Request</div>
-			          <div class="fw-bold fs-4">153,020,000.00</div>
-			          <div class="text-muted fs-5">120 entries</div>
-			        </div>
-			      </div>
-			    </div>
-			  </a>
-			</div>
-
-			<div class="col-sm-6 col-lg-2 mb-2" id="card-widget">
-			  <a href="#" target="_blank" class="card-link card card-sm border-0 p-0">
-			    <div class="card-body p-2">
-			      <div class="row align-items-center">
-			        <div class="col-auto">
-			          <span class="avatar avatar-xs fs-3 bg-pink-lt"><i class="ti ti-file-report"></i></span>
-			        </div>
-			        <div class="col ps-1">
-			          <div class="subheader">Budget Allocation</div>
-			          <div class="fw-bold fs-4">153,020,000.00</div>
-			          <div class="text-muted fs-5">120 entries</div>
-			        </div>
-			      </div>
-			    </div>
-			  </a>
-			</div>
-		</div> --}}
 		<div class="row mb-2">
 			<ul id="bank-views" class="col nav nav-tabs px-1 pt-1" data-bs-toggle="tabs">
 				<li class="nav-item ">
-					<a href="#tab-all-tranx" class="nav-link active" data-bs-toggle="tab">All Transactions</a>
+					{{-- <a href="#tab-all-tranx" class="nav-link active" data-bs-toggle="tab">All Transactions</a> --}}
+          <a href="{{ request()->fullUrlWithQuery(['tab' => 'allTransactions']) }}" 
+            class="nav-link {{ request()->get('tab') !== 'unreconciledTransactions' ? 'active' : '' }}"
+          >
+            All Transactions
+          </a>
 				</li>
 				<li class="nav-item">
-					<a href="#tab-unrecon-tranx" class="nav-link" data-bs-toggle="tab">Unreconciled Transactions<span class="badge badge-pill badge-link bg-yellow ms-2">4</span></a>
-				</li>
+					{{-- <a href="#tab-unrecon-tranx" class="nav-link" data-bs-toggle="tab">Unreconciled Transactions<span class="badge badge-pill badge-link bg-yellow ms-2">4</span></a> --}}
+          <a href="{{ request()->fullUrlWithQuery(['tab' => 'unreconciledTransactions']) }}" 
+            class="nav-link {{ request()->get('tab') === 'unreconciledTransactions' ? 'active' : '' }}"
+          >
+            Unreconciled Transactions
+            <span class="badge badge-pill badge-link bg-yellow ms-2">
+              {{ $unreconciledTransactionCount }}
+            </span>
+          </a>
+        </li>
 			</ul>
 			<div class="col-auto d-flex align-items-end pe-0">
         <div class="input-icon">

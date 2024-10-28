@@ -1,4 +1,4 @@
-<div class="tab-pane active" id="tab-all-tranx">
+<div class="tab-pane {{ request()->get('tab') !== 'unreconciledTransactions' ? 'active' : '' }}" id="tab-all-tranx">
   <div class="card mb-3">
     <div class="table-responsive">
       <table class="table table-vcenter card-table text-nowrap">

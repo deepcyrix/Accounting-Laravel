@@ -68,7 +68,7 @@ class BankTransactionController extends Controller
 
         $search = $request->get('search', '');
         $perPage = $request->get('perPage', 15);
-        $transactions = BankTransaction::query()
+        $transactionsQuery = BankTransaction::query()
             ->with([
                 'bankAccount',
                 'creator',
@@ -77,6 +77,13 @@ class BankTransactionController extends Controller
             ->organizationWide()
             ->whereBankAccountId($bankAcctId)
             ->whereYear('date', $year)
+            // Tab Change
+            // ->when($request->get('tab', function($query) use($request){
+            //     if ($request->get('tab') == 'unreconciledTransactions'){
+            //         $query->where('recon_status', 'unreconciled');
+            //     } 
+            // }))
+            //Date Range Filter
             ->when($request->get('startDate') && $request->get('endDate'), function ($q) use ($request) {
                 $startDate = Carbon::parse($request->get('startDate'))->format('Y-m-d');
                 $endDate = Carbon::parse($request->get('endDate'))->format('Y-m-d');
@@ -84,12 +91,20 @@ class BankTransactionController extends Controller
             })
             ->search($search)
             ->orderBy('date', 'desc')
-            ->orderBy('level', 'desc')
-            ->paginate($perPage)
-            ->withQueryString();
+            ->orderBy('level', 'desc');
+            // ->paginate($perPage)
+            // ->withQueryString();
+        $transactions = $transactionsQuery->paginate($perPage);
         $transactions->setCollection($transactions->groupBy('viewDate'));
+
+        //Total Counter
+        $latestRunningBalance = $transactionsQuery->first()?->balance ?? $bankAcct->opening_balance;
+        $bankInflowsTotal = $transactionsQuery->sum('deposit');
+        $bankOutflowsTotal = $transactionsQuery->sum('withdrawal');
+
         $conversionRate = ConversionRate::query()->where('date', '=', date('Y-m-d'))->first()?->amount;
 
+        $unreconciledTransactionCount = $transactionsQuery->where('recon_status', 'unreconciled')->count();
         if ($request->ajax()) {
             return view('banking.transactions.table-all', ['transactions' => $transactions]);
         }
@@ -103,7 +118,12 @@ class BankTransactionController extends Controller
                 'bankAcct', 
                 'year', 
                 'transactions', 
+                'unreconciledTransactionCount',
+                'transactionsQuery',
                 'conversionRate',
+                'latestRunningBalance',
+                'bankInflowsTotal',
+                'bankOutflowsTotal',
             )
         );
     }
@@ -226,7 +246,17 @@ class BankTransactionController extends Controller
         $bankAcct = BankAccount::findOrFail($request->bank_account_id);
         $bt = BankTransaction::organizationWide()->where('code', $decipher)->first();
 
-        $bt->update($validated);
+        // $bt->update($validated);
+        $bt->desc = $request->description;
+        $bt->withdrawal = $request->withdrawal;
+        $bt->deposit = $request->deposit;
+        $bt->vat_input = $request->vat_input;
+        $bt->vat_output = $request->vat_output;
+        $bt->remarks = $request->remarks;
+        $bt->balance = $request->balance;
+        $bt->reference = $request->reference;
+        $bt->conversion_rate = $request->conversion_rate;
+        $bt->save();
 
         $bs = $bt->bankStatements->first();
         if (request()->hasFile('source_doc') && $bs) {
