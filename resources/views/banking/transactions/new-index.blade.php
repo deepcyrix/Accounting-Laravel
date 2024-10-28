@@ -61,9 +61,11 @@
           </a>
         </div>
       </div>
-      <a id="btn-showBankStmts"  class="btn btn-outline-primary" data-bs-toggle="tooltip" data-bs-placement="top" title="Show Bank Statement Files">
-        <i class="ti ti-paperclip icon mx-0"></i>
-      </a> 
+      <span data-bs-toggle="modal" data-bs-target="#mdl-bs-files">
+        <a id="btn-showBankStmts"  class="btn btn-outline-primary" data-bs-toggle="tooltip" data-bs-placement="top" title="Show Bank Statement Files">
+          <i class="ti ti-paperclip icon mx-0"></i>
+        </a> 
+      </span>
       <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon mx-0"></i>
       </a>   
       <a id="archive-btn" href="{{ route('portal.sales-invoices.archives') }}" class="btn btn-outline-primary" data-bs-toggle="tooltip" data-bs-placement="left" title="Go to Archived List">
@@ -357,68 +359,9 @@
         </div>
         <div class="modal-body">
           <div class="scroll-track-visible">      
-	        	<div class="row d-flex align-items-center mb-3">
-	        	{{-- One file entry code block start --}}
-						  <div id="bs-item" class="col-9 ms-3 mb-2 p-0">
-						  	<a id="bs-file" href="#" target="_blank" class="card-link card card-sm">
-							    <div class="card-body p-2">
-							      <div class="row align-items-center">
-							        <div class="col-auto">
-							          <span class="avatar avatar-sm bg-primary-lt"><i class="ti ti-paperclip icon"></i></span>
-							        </div>
-							        <div class="d-flex col ps-1">
-							          <div class="">
-								          <div class="fw-bold text-muted fs-4">Sep 25, 2024</div>
-								          <div class="text-primary fs-5">some_sample_filename.pdf</div>
-								          <div class="text-muted fs-6 mt-1">This is a sample description</div>
-								        </div>
-							        </div>
-							      </div>
-							    </div>
-							  </a>
-							</div>
-	        	{{-- One file entry code block end --}}
-	        	{{-- One file entry code block start --}}
-						  <div id="bs-item" class="col-9 ms-3 mb-2 p-0">
-						  	<a id="bs-file" href="#" target="_blank" class="card-link card card-sm">
-							    <div class="card-body p-2">
-							      <div class="row align-items-center">
-							        <div class="col-auto">
-							          <span class="avatar avatar-sm bg-primary-lt"><i class="ti ti-paperclip icon"></i></span>
-							        </div>
-							        <div class="d-flex col ps-1">
-							          <div class="">
-								          <div class="fw-bold text-muted fs-4">Sep 25, 2024</div>
-								          <div class="text-primary fs-5">some_sample_filename.pdf</div>
-								          <div class="text-muted fs-6 mt-1">This is a sample description</div>
-								        </div>
-							        </div>
-							      </div>
-							    </div>
-							  </a>
-							</div>
-	        	{{-- One file entry code block end --}}
-	        	{{-- One file entry code block start --}}
-						  <div id="bs-item" class="col-9 ms-3 mb-2 p-0">
-						  	<a id="bs-file" href="#" target="_blank" class="card-link card card-sm">
-							    <div class="card-body p-2">
-							      <div class="row align-items-center">
-							        <div class="col-auto">
-							          <span class="avatar avatar-sm bg-primary-lt"><i class="ti ti-paperclip icon"></i></span>
-							        </div>
-							        <div class="d-flex col ps-1">
-							          <div class="">
-								          <div class="fw-bold text-muted fs-4">Sep 25, 2024</div>
-								          <div class="text-primary fs-5">some_sample_filename.pdf</div>
-								          <div class="text-muted fs-6 mt-1">This is a sample description</div>
-								        </div>
-							        </div>
-							      </div>
-							    </div>
-							  </a>
-							</div>
-	        	{{-- One file entry code block end --}}
-						</div>
+            <div class="row d-flex align-items-center mb-3">
+              @livewire('banking.bank-statement-modal.modal', [$bankAcct])
+            </div>
           </div>
         </div>
         <div class="modal-footer">
