@@ -35,15 +35,16 @@ Route::group([
         ->name('bank-transactions.')
         ->group(function () {
             Route::get('/{cipher?}', 'index')->name('index');
-            // Route::get('confirm/{account}/fetch/{date}/daytransactions', 'fetchDayTransactions')->name('fetchDayTransactions');
+            //Deletion
+            Route::get('/{cipher?}/archives', [BankTransactionController::class, 'archives'])->name('archives');
+            Route::get('restore/{id}/{cipher?}', 'restore')->name('restore');
+            Route::delete('force-delete/{id}/{cipher?}', 'forceDelete')->name('forceDelete');
+            Route::post('batch-delete', 'batchDelete')->name('batchDelete');
+
+            //Import/Export
             Route::post('import', 'import')->name('import');
             Route::post('exports', 'export')->name('export');
-            // Route::post('upload/multiple/{id}', 'multipleUpload')->name('multipleUpload');
-            // Route::post('upload/{id}', 'uploadStatement')->name('uploadStatement');
-            // Route::post('upload/fetch/statement', 'fetchBankStatement')->name('fetchBankStatement');
-            Route::post('batch-delete', 'batchDelete')->name('batchDelete');
-            // Route::delete('statements/{id}', 'bankStatementDestroy')->name('bankStatementDestroy');
-
+            
             Route::post('/reconciled/{cipher?}', 'reconciled')->name('reconciled');
         });
     Route::resource('bank-transactions', BankTransactionController::class)->except(['index', 'create']);

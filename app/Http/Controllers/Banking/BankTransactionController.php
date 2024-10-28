@@ -77,12 +77,6 @@ class BankTransactionController extends Controller
             ->organizationWide()
             ->whereBankAccountId($bankAcctId)
             ->whereYear('date', $year)
-            // Tab Change
-            // ->when($request->get('tab', function($query) use($request){
-            //     if ($request->get('tab') == 'unreconciledTransactions'){
-            //         $query->where('recon_status', 'unreconciled');
-            //     } 
-            // }))
             //Date Range Filter
             ->when($request->get('startDate') && $request->get('endDate'), function ($q) use ($request) {
                 $startDate = Carbon::parse($request->get('startDate'))->format('Y-m-d');
@@ -94,17 +88,23 @@ class BankTransactionController extends Controller
             ->orderBy('level', 'desc');
             // ->paginate($perPage)
             // ->withQueryString();
-        $transactions = $transactionsQuery->paginate($perPage);
-        $transactions->setCollection($transactions->groupBy('viewDate'));
-
+        
+        $unreconciledTransactionCount = (clone $transactionsQuery)->where('recon_status', 'unreconciled')->count();
         //Total Counter
         $latestRunningBalance = $transactionsQuery->first()?->balance ?? $bankAcct->opening_balance;
         $bankInflowsTotal = $transactionsQuery->sum('deposit');
         $bankOutflowsTotal = $transactionsQuery->sum('withdrawal');
 
+        if ($request->get('tab') == 'unreconciledTransactions') {
+            $transactionsQuery = $transactionsQuery->where('recon_status', 'unreconciled');
+        }
+
         $conversionRate = ConversionRate::query()->where('date', '=', date('Y-m-d'))->first()?->amount;
 
-        $unreconciledTransactionCount = $transactionsQuery->where('recon_status', 'unreconciled')->count();
+        $transactions = $transactionsQuery->paginate($perPage);
+        $transactions->setCollection($transactions->groupBy('viewDate'));
+
+        
         if ($request->ajax()) {
             return view('banking.transactions.table-all', ['transactions' => $transactions]);
         }
@@ -371,6 +371,99 @@ class BankTransactionController extends Controller
             ->back()
             // ->route(userside() . '.bank-transactions.index')
             ->withSuccess('Selected entries have been deleted!');
+    }
+
+    public function archives(Request $request, $cipher = null) 
+    {
+        $this->authorize('archive', BankTransaction::class);
+        $organization = auser()->organization;
+        if ($cipher != null) {
+            $bankAcct = BankAccount::findOrFail(decrypt($cipher));
+        } else {
+            $bankAcct = BankAccount::organizationWide()->active()->latest()->first();
+        }
+        $breadcrumbs = [
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Documents'],
+            ['link' => route(userSide().'.bank-transactions.index', encrypt($bankAcct->id)), 'name' => 'Bank Transactions'],
+            ['name' => "Bank Transactions Archives for $bankAcct->bank_filter"],
+        ];
+
+        $search = $request->get('search', '');
+        $perPage = $request->get('perPage', 15);
+        $transactionsQuery = BankTransaction::
+            onlyTrashed()
+            ->with([
+                'bankAccount',
+                'creator',
+                'transactionable'
+            ])
+            ->organizationWide()
+            ->whereBankAccountId($bankAcct->id)
+            // ->whereYear('date', $year)
+            //Date Range Filter
+            ->when($request->get('startDate') && $request->get('endDate'), function ($q) use ($request) {
+                $startDate = Carbon::parse($request->get('startDate'))->format('Y-m-d');
+                $endDate = Carbon::parse($request->get('endDate'))->format('Y-m-d');
+                $q->whereBetween('date', [$startDate, $endDate]);
+            })
+            ->search($search)
+            ->orderBy('date', 'desc')
+            ->orderBy('level', 'desc');
+            
+        $transactions = $transactionsQuery->paginate($perPage);
+        $transactions->setCollection($transactions->groupBy('viewDate'));
+        if ($request->ajax()) {
+            return view('banking.transactions.table-archives', ['transactions' => $transactions]);
+        }
+
+        return view(
+            'banking.transactions.archives',
+            compact(
+                'breadcrumbs', 
+                'transactions',
+                'bankAcct',
+                )
+        );
+    }
+
+    public function forceDelete($id, $cipher = null)
+    {
+        if ($cipher != null) {
+            $bankAcct = BankAccount::findOrFail(decrypt($cipher));
+        } else {
+            $bankAcct = BankAccount::organizationWide()->active()->latest()->first();
+        }
+
+        $transaction = BankTransaction::organizationWide()
+            ->withTrashed()
+            ->where('id', $id)->firstOrFail();
+        $this->authorize('force-delete', $transaction, BankTransaction::class);
+
+        $transaction->forceDelete();
+
+        return redirect()
+            ->route(userSide().'.bank-transactions.archives', $cipher)
+            ->withSuccess("Bank Transaction entry deleted!");
+    }
+
+    public function restore($id, $cipher = null)
+    {
+        if ($cipher != null) {
+            $bankAcct = BankAccount::findOrFail(decrypt($cipher));
+        } else {
+            $bankAcct = BankAccount::organizationWide()->active()->latest()->first();
+        }
+
+        $transaction = BankTransaction::organizationWide()->withTrashed()->findOrFail($id);
+        $this->authorize('restore', $transaction, BankTransaction::class);
+        
+        $transaction->restore();
+        tracelog($transaction, 'restored');
+
+        return redirect()
+            ->route(userSide().'.bank-transactions.archives' ,$cipher)
+            ->withSuccess("Bank Transaction entry has been restored successfully!");
     }
 
     public function reconciled(Request $request, $cipher = null)

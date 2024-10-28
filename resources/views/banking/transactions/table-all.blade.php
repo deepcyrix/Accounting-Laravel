@@ -211,7 +211,7 @@
       </table>
     </div>
     <div class="card-footer align-items-center py-1 bg-transparent px-3">
-      {!! $transactions->render() !!}
+      {!! $transactions->appends(request()->input())->render() !!}
     </div>
   </div>
 </div>

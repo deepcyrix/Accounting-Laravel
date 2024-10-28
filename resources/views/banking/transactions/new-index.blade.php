@@ -25,7 +25,7 @@
 		font-weight: 800;
 	}
 	.fs-autogen { font-size: 1.12em; }
-	.icon-copy { 
+	.icon-copy {
 		font-size:1.3em;
 		font-weight: 200 !important;
 	}
@@ -45,14 +45,14 @@
           <i class="ti ti-plus icon"></i> Add Transaction
         </button>
         <div class="dropdown-menu dropdown-menu-end">
-          <a href="#" class="dropdown-item store-record" data-bs-toggle="modal" data-bs-target="#addBankTrans" 
+          <a href="#" class="dropdown-item store-record" data-bs-toggle="modal" data-bs-target="#addBankTrans"
             onclick="toggleDeposit()"
             {{-- onclick="Livewire.dispatch('toggleDeposit')" --}}
           >
             <i class="ti ti-code-plus fs-2 me-2"></i> Deposit
             {{-- Old #addBankTrans modal is included in the modal section of this page but commented out. Kindly watch out for the notes indicated in that modal --}}
           </a>
-          <a href="#" class="dropdown-item store-record" data-bs-toggle="modal" data-bs-target="#addBankTrans" 
+          <a href="#" class="dropdown-item store-record" data-bs-toggle="modal" data-bs-target="#addBankTrans"
             onclick="toggleWithdrawal()"
             {{-- onclick="Livewire.dispatch('toggleWithdrawal')" --}}
             >
@@ -64,11 +64,11 @@
       <span data-bs-toggle="modal" data-bs-target="#mdl-bs-files">
         <a id="btn-showBankStmts"  class="btn btn-outline-primary" data-bs-toggle="tooltip" data-bs-placement="top" title="Show Bank Statement Files">
           <i class="ti ti-paperclip icon mx-0"></i>
-        </a> 
+        </a>
       </span>
       <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon mx-0"></i>
-      </a>   
-      <a id="archive-btn" href="{{ route('portal.sales-invoices.archives') }}" class="btn btn-outline-primary" data-bs-toggle="tooltip" data-bs-placement="left" title="Go to Archived List">
+      </a>
+      <a id="archive-btn" href="{{ route(userside().'.bank-transactions.archives', encrypt($bankAcct->id)) }}" class="btn btn-outline-primary" data-bs-toggle="tooltip" data-bs-placement="left" title="Go to Archived List">
         <i class="ti ti-archive icon mx-0"></i>
       </a>
     </div>
@@ -103,7 +103,7 @@
 			<ul id="bank-views" class="col nav nav-tabs px-1 pt-1" data-bs-toggle="tabs">
 				<li class="nav-item ">
 					{{-- <a href="#tab-all-tranx" class="nav-link active" data-bs-toggle="tab">All Transactions</a> --}}
-          <a href="{{ request()->fullUrlWithQuery(['tab' => 'allTransactions']) }}" 
+          <a href="{{ request()->fullUrlWithQuery(['tab' => 'allTransactions']) }}"
             class="nav-link {{ request()->get('tab') !== 'unreconciledTransactions' ? 'active' : '' }}"
           >
             All Transactions
@@ -111,7 +111,7 @@
 				</li>
 				<li class="nav-item">
 					{{-- <a href="#tab-unrecon-tranx" class="nav-link" data-bs-toggle="tab">Unreconciled Transactions<span class="badge badge-pill badge-link bg-yellow ms-2">4</span></a> --}}
-          <a href="{{ request()->fullUrlWithQuery(['tab' => 'unreconciledTransactions']) }}" 
+          <a href="{{ request()->fullUrlWithQuery(['tab' => 'unreconciledTransactions']) }}"
             class="nav-link {{ request()->get('tab') === 'unreconciledTransactions' ? 'active' : '' }}"
           >
             Unreconciled Transactions
@@ -358,7 +358,7 @@
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <div class="modal-body">
-          <div class="scroll-track-visible">      
+          <div class="scroll-track-visible">
             <div class="row d-flex align-items-center mb-3">
               @livewire('banking.bank-statement-modal.modal', [$bankAcct])
             </div>
@@ -748,7 +748,7 @@
 	          Generate
 	      </button>
 	    </div>
-	</form>	
+	</form>
   {{--=================== FORM END ===================--}}
   </div>
 
@@ -771,6 +771,7 @@
 @section('page-scripts')
   @include('_partials.validation-js')
   @include('_partials.checkbox-js')
+  {{-- @include('_partials.tables.ajax-table-js') --}}
   @include('_partials.modals.batch-delete-js')
   @include('_partials.modals.delete-js')
   @include('_partials.jshelpers.currency-format-js')
@@ -814,9 +815,9 @@
 	    });
 		});
 	</script>
-	
+
 <script type="text/javascript">
-	// Date Range 
+	// Date Range
   $(function() {
     @if(emptyFlag(request()->daterange))
       momentStart = moment().subtract(3, 'months').endOf('month');
@@ -852,7 +853,7 @@
 
         // If switched to Recon Details tab, show footer
         if (activeTab === '#tab-recon') {
-            if ($('#edit-recon-section').is(':visible')) { 
+            if ($('#edit-recon-section').is(':visible')) {
                 // Only show the footer if in edit mode
                 $('#edit-recon-buttons').removeClass('d-none');
             }

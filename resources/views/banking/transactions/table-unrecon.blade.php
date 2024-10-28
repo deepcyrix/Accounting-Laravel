@@ -79,12 +79,7 @@
           </tr>
         </thead>
         <tbody id="entitybody">
-          @php
-            $unreconciled_transactions = $transactions->filter(function ($transaction) {
-                return $transaction[0]->recon_status === 'unreconciled';
-              });
-          @endphp
-          @forelse ($unreconciled_transactions as $date => $items)
+          @forelse ($transactions as $date => $items)
             @foreach ($items as $item)
               <tr>
                 {{-- Checkbox --}}
@@ -266,6 +261,9 @@
           @endif
         </tbody>
       </table>
+    </div>
+    <div class="card-footer align-items-center py-1 bg-transparent px-3">
+      {!! $transactions->appends(request()->input())->links() !!}
     </div>
   </div>
 </div>
