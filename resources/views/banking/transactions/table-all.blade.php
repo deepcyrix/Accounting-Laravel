@@ -32,7 +32,7 @@
               <tr>
                 {{-- Checkbox --}}
                 <td class="show-default">
-                  <input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all record">
+                  <input class="form-check-input align-middle m-0" style="margin-right: 12px" type="checkbox" aria-label="Select row" value="{{ $item->id }}">
                 </td>
                 {{-- Bank Code --}}
                 <td class="show-all d-none">

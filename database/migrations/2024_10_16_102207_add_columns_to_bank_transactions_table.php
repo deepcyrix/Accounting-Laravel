@@ -35,7 +35,7 @@ return new class extends Migration
             }
             
             if (Schema::hasColumn('bank_transactions', 'data_source')) {
-                // $table->dropColumn('data_source');
+                $table->dropColumn('data_source');
             }
             
             if (Schema::hasColumn('bank_transactions', 'conversion_rate')) {
@@ -43,7 +43,7 @@ return new class extends Migration
             }
             
             if (Schema::hasColumn('bank_transactions', 'bank_recon_id')) {
-                // $table->dropForeign(['bank_recon_id']);
+                $table->dropForeign(['bank_recon_id']);
             }
             if (Schema::hasColumn('bank_transactions', 'deleted_at')) {
                 $table->dropSoftDeletes();

@@ -30,6 +30,7 @@ class BankTransactionController extends Controller
 {
     public function index(Request $request, $cipher = null)
     {
+        // dd($request->input());
         $this->authorize('view-any', BankTransaction::class);
         $organization = auser()->organization;
         if ($cipher != null) {
@@ -52,7 +53,7 @@ class BankTransactionController extends Controller
         ];
 
         $bankAcctId = $bankAcct->id;
-        $year = $request->query('year') ?? date('Y');
+        // $year = $request->query('year') ?? date('Y');
 
         session()->forget(['bank_account_id']);
         session()->put('bank_account_id', $bankAcctId);
@@ -68,6 +69,14 @@ class BankTransactionController extends Controller
 
         $search = $request->get('search', '');
         $perPage = $request->get('perPage', 15);
+        $daterange = $request->get('daterange');
+        if ($request->has('daterange')) {
+            $ranges = explode(' - ', $request->daterange);
+            $request->merge([
+                'startDate' => Carbon::createFromFormat('m/d/Y', $ranges[0]),
+                'endDate' => Carbon::createFromFormat('m/d/Y', $ranges[1])
+            ]);
+        }
         $transactionsQuery = BankTransaction::query()
             ->with([
                 'bankAccount',
@@ -76,12 +85,57 @@ class BankTransactionController extends Controller
             ])
             ->organizationWide()
             ->whereBankAccountId($bankAcctId)
-            ->whereYear('date', $year)
+            // ->whereYear('date', $year)
             //Date Range Filter
             ->when($request->get('startDate') && $request->get('endDate'), function ($q) use ($request) {
                 $startDate = Carbon::parse($request->get('startDate'))->format('Y-m-d');
                 $endDate = Carbon::parse($request->get('endDate'))->format('Y-m-d');
                 $q->whereBetween('date', [$startDate, $endDate]);
+            })
+            // Transaction type Filter
+            ->when($request->get('transaction_type'), function ($query) use ($request){
+                if ($request->get('transaction_type') == 'withdrawal') {
+                    $query->where('withdrawal', '!=', null);
+                } else if ($request->get('transaction_type') == 'deposit'){
+                    $query->where('deposit', '!=', null);
+                }
+            })
+            // Transaction Min and Max
+            ->when($request->get('trans-amt-min') || $request->get('trans-amt-max'), function ($query) use ($request) {
+                $min = $this->parseMoney($request->get('trans-amt-min'));
+                $max = $this->parseMoney($request->get('trans-amt-max'));
+                
+                if ($min && $max) {
+                    $query->whereBetween('balance', [$min, $max]);
+                } elseif ($min) {
+                    $query->where('balance', '>=', $min);
+                } elseif ($max) {
+                    $query->where('balance', '<=', $max);
+                }
+            })
+            // Data Source Filter
+            ->when($request->get('data_source'), function($query) use ($request){
+                $query->where('data_source', $request->get('data_source'));
+            })
+            // Recon Status Filter
+            ->when($request->get('recon_status'), function($query) use ($request){
+                $query->where('recon_status', $request->get('recon_status'));
+            })
+            // With Remarks Filter
+            ->when($request->get('with_remarks'), function($query) use ($request) {
+                $query->where('remarks', '!=', null);
+            })
+            ->when($request->get('with_vatIn'), function($query) use ($request) {
+                $query->where('vat_input', '!=', null);
+            })
+            ->when($request->get('with_vatOut'), function($query) use ($request) {
+                $query->where('vat_output', '!=', null);
+            })
+            ->when($request->get('with_conversion'), function($query) use ($request) {
+                $query->where('conversion_rate', '!=', null);
+            })
+            ->when($request->get('with_sourceDoc'), function($query) use ($request) {
+                $query->whereHas('bankStatements');
             })
             ->search($search)
             ->orderBy('date', 'desc')
@@ -116,7 +170,6 @@ class BankTransactionController extends Controller
                 'organization', 
                 'bankAccounts', 
                 'bankAcct', 
-                'year', 
                 'transactions', 
                 'unreconciledTransactionCount',
                 'transactionsQuery',
@@ -126,6 +179,12 @@ class BankTransactionController extends Controller
                 'bankOutflowsTotal',
             )
         );
+    }
+
+    private function parseMoney($value)
+    {
+        // Remove commas and convert to float
+        return $value ? floatval(str_replace(',', '', $value)) : null;
     }
 
     public function store(BankTransactionStoreRequest $request)

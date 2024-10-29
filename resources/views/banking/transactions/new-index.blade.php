@@ -122,12 +122,18 @@
         </li>
 			</ul>
 			<div class="col-auto d-flex align-items-end pe-0">
+        {{-- @include('_partials.forms.search') --}}
+        <form id="search-model" class="m-0"
+          >
         <div class="input-icon">
-          <input type="text" class="form-control" placeholder="Search" style="height: 30px">
+          <input type="text" id="indexSearch" class="form-control" name="search" placeholder="Search" style="height: 30px" 
+            value="{{ request()->merge(request()->input())->search ?? '' }}"
+          >
           <span class="input-icon-addon">
             <i class="ti ti-search icon"></i>
           </span>
         </div>
+        </form>
       </div>
 			<div class="col-auto d-flex align-items-end pe-0">
 				{{-- <button class="btn btn-sm-new-variation btn-outline-primary" type="button"  data-bs-toggle="modal" data-bs-target="#mdl-recon-multiple">
@@ -598,7 +604,7 @@
   </div>
   <div class="offcanvas-body">
   {{--=================== FORM START ===================--}}
-  <form action="{{-- {{ $route }} --}}" method="GET">
+  <form action="{{ route( userside() .'.bank-transactions.index', encrypt($bankAcct->id)) }}" method="GET">
   	@csrf
 	  	<div class="alert alert-important bg-warning-lt alert-dismissible" role="alert">
 	      <div class="d-flex">
@@ -621,10 +627,16 @@
 	    </div>
 	    <div class="mb-3">
 	      <label class="form-label">Transaction Type</label>
-	      <select id="" name="trans_type" class="form-select">
-	        <option value="all">All</option>
-	        <option value="deposit">Deposit</option>
-	        <option value="withdrawal">Withdrawal</option>
+	      <select id="" name="transaction_type" class="form-select">
+	        <option value="" {{ request()->get('transaction_type') === null ? 'selected' : '' }}>All</option>
+	        <option value="deposit"
+          {{ request()->get('transaction_type') === 'deposit' ? 'selected' : '' }}>
+            Deposit
+          </option>
+	        <option value="withdrawal"
+          {{ request()->get('transaction_type') === 'withdrawal' ? 'selected' : '' }}>
+            Withdrawal
+          </option>
 	      </select>
 	    </div>
 	    <div class="mb-3">
@@ -632,15 +644,15 @@
 	      <div class="row px-2">
 	      	<div class="col">
 			      <label class="text-muted fs-5">Min</label>
-	      		<input id="" type="text" name="trans-amt-min" class="form-control">
+	      		<input type="text" id="trans-amt-min" name="trans-amt-min" class="form-control maskedInput">
 	      	</div>
 	      	<div class="col">
 			      <label class="text-muted fs-5">Max</label>
-	      		<input id="" type="text" name="trans-amt-max" class="form-control">
+	      		<input type="text" id="trans-amt-max" name="trans-amt-max" class="form-control maskedInput">
 	      	</div>
 			  </div>
 	    </div>
-	    <div class="mb-3">
+	    {{-- <div class="mb-3">
 	      <label class="form-label">Description</label>
 	  		<input id="" type="text" name="bank_desc" class="form-control">
 	  	</div>
@@ -651,21 +663,33 @@
 	    <div class="mb-3">
 	      <label class="form-label">Remarks</label>
 	  		<input id="" type="text" name="bank_remarks" class="form-control">
-	  	</div>
+	  	</div> --}}
 	    <div class="mb-3">
 	      <label class="form-label">Data Source</label>
 	      <select id="" name="data_source" class="form-select">
-	        <option value="all">All</option>
-	        <option value="deposit">Import</option>
-	        <option value="withdrawal">Manual Input</option>
+	        <option value="" {{ request()->get('data_source') === null ? 'selected' : '' }}>All</option>
+	        <option value="import"
+          {{ request()->get('data_source') === 'import' ? 'selected' : '' }}>
+            Import
+			    </option>
+	        <option value="manual"
+          {{ request()->get('data_source') === 'manual' ? 'selected' : '' }}>
+            Manual Input
+          </option>
 	      </select>
 	    </div>
 	    <div class="mb-3">
 	      <label class="form-label">Recon Status</label>
-	      <select id="" name="status" class="form-select">
-	        <option value="all">All</option>
-	        <option value="deposit">Reconciled</option>
-	        <option value="withdrawal">Unreconciled</option>
+	      <select id="" name="recon_status" class="form-select">
+	        <option value="" {{ request()->get('recon_status') === null ? 'selected' : '' }}>All</option>
+	        <option value="reconciled"
+          {{ request()->get('recon_status') === 'reconciled' ? 'selected' : '' }}>
+            Reconciled
+          </option>
+	        <option value="unreconciled"
+          {{ request()->get('recon_status') === 'unreconciled' ? 'selected' : '' }}>
+            Unreconciled
+          </option>
 	      </select>
 	    </div>
 	    <hr />
@@ -673,11 +697,13 @@
 	      <div class="form-label">With Remarks</div>
 	      <div class="ps-3">
 	        <label class="form-check form-check-inline">
-	          <input class="form-check-input" type="radio" name="with_remarks">
+	          <input class="form-check-input" type="radio" name="with_remarks" value="yes"
+			      {{ request()->get('with_remarks') !== null ? 'checked' : '' }}>
 	          <span class="form-check-label">Yes</span>
 	        </label>
 	        <label class="form-check form-check-inline">
-	          <input class="form-check-input" type="radio" name="with_remarks">
+	          <input class="form-check-input" type="radio" name="with_remarks" value=""
+			      {{ request()->get('with_remarks') === null ? 'checked' : '' }}>
 	          <span class="form-check-label">None</span>
 	        </label>
 	      </div>
@@ -686,11 +712,13 @@
 	      <div class="form-label">With VAT Input</div>
 	      <div class="ps-3">
 	        <label class="form-check form-check-inline">
-	          <input class="form-check-input" type="radio" name="with_vatIn">
+	          <input class="form-check-input" type="radio" name="with_vatIn"
+			      {{ request()->get('with_vatIn') !== null ? 'checked' : '' }}>
 	          <span class="form-check-label">Yes</span>
 	        </label>
 	        <label class="form-check form-check-inline">
-	          <input class="form-check-input" type="radio" name="with_vatIn">
+	          <input class="form-check-input" type="radio" name="with_vatIn" value=""
+			      {{ request()->get('with_vatIn') === null ? 'checked' : '' }}>
 	          <span class="form-check-label">None</span>
 	        </label>
 	      </div>
@@ -699,11 +727,13 @@
 	      <div class="form-label">With VAT Output</div>
 	      <div class="ps-3">
 	        <label class="form-check form-check-inline">
-	          <input class="form-check-input" type="radio" name="with_vatOut">
+	          <input class="form-check-input" type="radio" name="with_vatOut"
+			      {{ request()->get('with_vatOut') !== null ? 'checked' : '' }}>
 	          <span class="form-check-label">Yes</span>
 	        </label>
 	        <label class="form-check form-check-inline">
-	          <input class="form-check-input" type="radio" name="with_vatOut">
+	          <input class="form-check-input" type="radio" name="with_vatOut" value=""
+			      {{ request()->get('with_vatOut') === null ? 'checked' : '' }}>
 	          <span class="form-check-label">None</span>
 	        </label>
 	      </div>
@@ -712,11 +742,13 @@
 	      <div class="form-label">With Conversion Rate</div>
 	      <div class="ps-3">
 	        <label class="form-check form-check-inline">
-	          <input class="form-check-input" type="radio" name="with_conversion">
+	          <input class="form-check-input" type="radio" name="with_conversion"
+			      {{ request()->get('with_conversion') !== null ? 'checked' : '' }}>
 	          <span class="form-check-label">Yes</span>
 	        </label>
 	        <label class="form-check form-check-inline">
-	          <input class="form-check-input" type="radio" name="with_conversion">
+	          <input class="form-check-input" type="radio" name="with_conversion" value=""
+			      {{ request()->get('with_conversion') === null ? 'checked' : '' }}>
 	          <span class="form-check-label">None</span>
 	        </label>
 	      </div>
@@ -726,11 +758,13 @@
 	      <div class="ps-3">
 	        </label>
 	        <label class="form-check form-check-inline">
-	          <input class="form-check-input" type="radio" name="with_sourceDoc">
+	          <input class="form-check-input" type="radio" name="with_sourceDoc" value="yes"
+			      {{ request()->get('with_sourceDoc') !== null ? 'checked' : '' }}>
 	          <span class="form-check-label">Yes</span>
 	        </label>
 	        <label class="form-check form-check-inline">
-	          <input class="form-check-input" type="radio" name="with_sourceDocs">
+	          <input class="form-check-input" type="radio" name="with_sourceDoc" value=""
+			      {{ request()->get('with_sourceDoc') === null ? 'checked' : '' }}>
 	          <span class="form-check-label">None</span>
 	        </label>
 	      </div>
@@ -823,8 +857,8 @@
       momentStart = moment().subtract(3, 'months').endOf('month');
       momentEnd = moment().endOf('month');
     @else
-      momentStart = moment('{{ session()->get('startdate') }}').format('MM/DD/YYYY hh:mm:ss');
-      momentEnd = moment('{{ session()->get('enddate') }}').format('MM/DD/YYYY hh:mm:ss');
+      momentStart = moment('{{ request()->get('startDate') }}').format('MM/DD/YYYY hh:mm:ss');
+      momentEnd = moment('{{ request()->get('endDate') }}').format('MM/DD/YYYY hh:mm:ss');
     @endif
     $('.floating-daterange').daterangepicker({
       ranges: {
@@ -837,7 +871,10 @@
       },
       alwaysShowCalendars: true,
       startDate: moment(momentStart, "MM/DD/YYYY hh:mm:ss"),
-      endDate: moment(momentEnd, "MM/DD/YYYY hh:mm:ss")
+      endDate: moment(momentEnd, "MM/DD/YYYY hh:mm:ss"),
+      maxSpan: {
+        "days": 730
+      },
     },
     function(start, end, label) {
       // add functions here to retrieve start and end dates
