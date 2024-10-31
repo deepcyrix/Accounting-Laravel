@@ -229,10 +229,21 @@ class OtherInflow extends Model implements ReconTransactionDetails
 
     public function getDetails() {
         return [
+            'url' => route(userSide().".other-inflows.show", encrypt($this->code)),
             'project' => $this->project->name ?? 'N/A',
             'customer' => $this->customer->entry ?? 'N/A',
             'description' => $this->description ?? 'N/A',
         ];
+    }
+
+    public function getBankTransactions()
+    {
+        return $this->bankTransactions()
+                ->select('bank_transactions.id', 'bank_transactions.balance', 'bank_account_id','deposit','withdrawal','date', 'desc', 'reference', 'remarks') // Adjust columns as needed
+                ->with(['bankAccount' => function ($query) {
+                    // $query->select('id'); // Specify columns for bankAccount here
+                }])
+                ->get()->toArray();
     }
 
     public function getOutstandingAmount() {

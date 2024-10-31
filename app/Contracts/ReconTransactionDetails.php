@@ -10,4 +10,6 @@ interface ReconTransactionDetails
 
     public function getOutstandingAmount();
     public function getAllocatedAmount();
+
+    public function getBankTransactions();
 }

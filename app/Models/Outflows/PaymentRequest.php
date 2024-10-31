@@ -329,11 +329,23 @@ class PaymentRequest extends Model implements ReconTransactionDetails
 
     public function getDetails() {
         return [
+            'url' => route(userSide().".payment-requests.show", encrypt($this->code)),
             'project' => $this->project->name ?? 'N/A',
             'vendor' => $this->payee->entry ?? 'N/A',
             'purpose' => $this->purpose ?? 'N/A',
         ];
     }
+
+    public function getBankTransactions()
+    {
+        return $this->bankTransactions()
+                ->select('bank_transactions.id', 'bank_transactions.balance', 'bank_account_id','deposit','withdrawal','date', 'desc', 'reference', 'remarks') // Adjust columns as needed
+                ->with(['bankAccount' => function ($query) {
+                    // $query->select('id'); // Specify columns for bankAccount here
+                }])
+                ->get()->toArray();
+    }
+
     public function getOutstandingAmount() {
         return $this->bankTransactions->sum('pivot.outstanding_amount');
     }

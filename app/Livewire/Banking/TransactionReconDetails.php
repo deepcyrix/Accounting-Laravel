@@ -33,11 +33,15 @@ class TransactionReconDetails extends Component
 
     public $searchMatchTransactions;
 
+    public $searchPartialTransactions;
+
     public $selectedReconcileds;
 
     public $mergedTransactions;
 
     public $mergeMatchTransactions;
+
+    public $partialTransactions;
 
     public $amount;
 
@@ -55,6 +59,7 @@ class TransactionReconDetails extends Component
         $this->selectedReconcileds = collect();
         $this->mergedTransactions = collect();
         $this->mergeMatchTransactions = collect();
+        $this->partialTransactions = collect();
         $this->reconcileds = collect();
     }
 
@@ -98,6 +103,7 @@ class TransactionReconDetails extends Component
                         'details' => $transaction->getDetails(),
                         'allocated_amount' => $pivot->pivot->allocated_amount,
                         'outstanding_balance' => $pivot->pivot->outstanding_amount,
+                        'bank_transactions' => $transaction->getBankTransactions(),
                     ];
                 });
         }
@@ -145,11 +151,19 @@ class TransactionReconDetails extends Component
         $reallocatedAmounts = [];
 
         // Sort the selected reconcileds by code or any other criteria
-        $this->selectedReconcileds = $this->selectedReconcileds->sortBy('code');
+        // $this->selectedReconcileds = $this->selectedReconcileds->sortBy('code');
 
         foreach ($this->selectedReconcileds as $reconciled) {
+            $totalAllocatedAmount = collect($reconciled['bank_transactions'])
+                ->sum(function ($transaction) {
+                    return $transaction['pivot']['allocated_amount'];
+                });
+            
+            $partialAmount = floatval($reconciled['amount']) - $totalAllocatedAmount;
             $allocatedAmount = min($totalAmount, floatval($reconciled['amount']));
-            $reconciled['outstanding_balance'] = floatval($reconciled['amount']) - $allocatedAmount;
+            $partialAllocatedAmount = $allocatedAmount + $totalAllocatedAmount;
+
+            $reconciled['outstanding_balance'] = floatval($reconciled['amount']) - $partialAllocatedAmount;
             $reconciled['allocated_amount'] = $allocatedAmount;
             $reallocatedAmounts[] = $reconciled;
             $totalAmount -= $allocatedAmount;
@@ -199,6 +213,29 @@ class TransactionReconDetails extends Component
                 $this->amount = 0;
             }
         }
+
+        $selectedPartial = $this->partialTransactions->where('code', $code)->first();
+        if ($selectedPartial){
+            $totalAllocatedAmount = collect($selectedPartial['bank_transactions'])
+                ->sum(function ($transaction) {
+                    return $transaction['pivot']['allocated_amount'];
+                });
+            $partialAmount = floatval($selectedPartial['amount']) - $totalAllocatedAmount;
+            $allocatedAmount = min(floatval($partialAmount), $this->amount);
+            $partialAllocatedAmount = $allocatedAmount + $totalAllocatedAmount;
+
+            $outstandingBalance = floatval($selectedPartial['amount']) - $partialAllocatedAmount;
+            $computation = [
+                'outstanding_balance' => $outstandingBalance,
+                'allocated_amount' => $allocatedAmount,
+            ];
+            $selectedMerge = array_merge($selectedPartial, $computation);
+            $this->selectedReconcileds->push($selectedMerge);
+            $this->amount -= $allocatedAmount;
+            if ($this->amount < 0) {
+                $this->amount = 0;
+            }
+        }
     }
 
     public function confirmReconciliation($url, $datas)
@@ -227,121 +264,25 @@ class TransactionReconDetails extends Component
         // $reconcileds = collect();
         $transactions = collect();
 
-        // Inflow Models
-        $invoices = collect();
-        $otherInflows = collect();
-
-        // Outflow Models
-        $paymentRequests = collect();
-        $budgetAllocations = collect();
 
         if ($this->cipher) {
             try {
-                
 
                 if ($this->bank_transaction && $this->state == 'edit') {
 
-                    // Inflow Models Start
-                    if ($this->bank_transaction->deposit > 0) {
-                        // $this->amount = $this->bank_transaction->deposit;
-
-                        $balance = $this->bank_transaction->deposit;
-                        $invoices = Invoice::
-                            organizationWide()
-                            ->search($this->searchTransactions)
-                            ->where(function ($query) {
-                                $query->doesntHave('bankTransactions') // Exclude those that have bank transactions
-                                    ->orWhereHas('bankTransactions', function ($subQuery) {
-                                        // Include if related to the current bank transaction
-                                        $subQuery->where('bank_transactions.id', $this->bank_transaction->id);
-                                    });
-                            })
-                            // Filtering less than the bank transaction
-                            // ->where(function ($query) use ($balance) {
-                            //     $query->where('total', '<=', $balance);
-
-                            //     $query->orWhere(function ($q) use ($balance) {
-                            //         $q->whereNotNull('tax_code_id')
-                            //             ->where('total_lewt', '<=', $balance);
-                            //     });
-                            // })
-                            ->whereHas('statusFlags', function ($q) {
-                                $q->whereIn('name', ['Fully collected', 'Tax certificate on-hand'])
-                                    ->where('id', function ($q) {
-                                        $q->selectRaw('MAX(id)')
-                                            ->from('status_flags')
-                                            ->whereColumn('flaggable_id', 'invoices.id')
-                                            ->where('status_flags.flaggable_type', 'App\Models\Inflows\Invoice');
-                                    });
-                            })
-                            ->get();
-                        $otherInflows = OtherInflow::organizationWide()
-                            ->search($this->searchTransactions)
-                            ->where(function ($query) {
-                                $query->doesntHave('bankTransactions') // Exclude those that have bank transactions
-                                    ->orWhereHas('bankTransactions', function ($subQuery) {
-                                        // Include if related to the current bank transaction
-                                        $subQuery->where('bank_transactions.id', $this->bank_transaction->id);
-                                    });
-                            })
-                            // Filtering less than the bank transaction
-                            // ->where('total_expected_amt', '<=', $this->bank_transaction->deposit)
-                            ->where('status', 'received')
-                            ->get();
-                    }
-
-                    // Inflow Models End
-
-                    // Outflow Models Start
-                    if ($this->bank_transaction->withdrawal > 0) {
-                        // $this->amount = $this->bank_transaction->withdrawal;
-                        $paymentRequests = PaymentRequest::organizationWide()
-                            // ->search($this->searchTransactions)
-                            ->where(function ($query) {
-                                $query->doesntHave('bankTransactions') // Exclude those that have bank transactions
-                                    ->orWhereHas('bankTransactions', function ($subQuery) {
-                                        // Include if related to the current bank transaction
-                                        $subQuery->where('bank_transactions.id', $this->bank_transaction->id);
-                                    });
-                            })
-                            // Filtering less than the bank transaction
-                            // ->where('total_amt', '<=', $this->bank_transaction->withdrawal)
-                            ->whereHas('statusFlags', function ($q) {
-                                $q->whereIn('name', ['Approved', 'Closed'])
-                                    ->where('id', function ($q) {
-                                        $q->selectRaw('MAX(id)')
-                                            ->from('status_flags')
-                                            ->whereColumn('flaggable_id', 'payment_requests.id')
-                                            ->where('status_flags.flaggable_type', 'App\Models\Outflows\PaymentRequest');
-                                    });
-                            })->get();
-                        $budgetAllocations = BudgetAllocation::organizationWide()
-                            // ->search($this->searchTransactions)
-                            ->where(function ($query) {
-                                $query->doesntHave('bankTransactions') // Exclude those that have bank transactions
-                                    ->orWhereHas('bankTransactions', function ($subQuery) {
-                                        // Include if related to the current bank transaction
-                                        $subQuery->where('bank_transactions.id', $this->bank_transaction->id);
-                                    });
-                            })
-                            // Filtering less than the bank transaction
-                            // ->where('total_amt', '<=', $this->bank_transaction->withdrawal)
-                            ->whereIn('status', ['processed'])
-                            ->get();
-                    }
-                    // Outflow Models End
-
                     //Merge all data here
-                    $this->mergedTransactions = $transactions
-                        ->merge($invoices)
-                        ->merge($otherInflows)
-                        ->merge($paymentRequests)
-                        ->merge($budgetAllocations)
+                    $this->mergedTransactions =
+                        $transactions
+                        ->merge($this->invoiceNoBanksQuery($this->searchTransactions))
+                        ->merge($this->otherInflowNoBanksQuery($this->searchTransactions))
+                        ->merge($this->paymentRequestNoBanksQuery($this->searchTransactions))
+                        ->merge($this->budgetAllocationNoBanksQuery($this->searchTransactions))
                         ->map(function($transaction) {
                             return [
                                 'code' => $transaction->getCode(),
                                 'amount' => $transaction->getAmount(),
                                 'details' => $transaction->getDetails(),
+                                'bank_transactions' => $transaction->getBankTransactions(),
                             ];
                         })
                         ->reject(function($transaction) {
@@ -352,17 +293,20 @@ class TransactionReconDetails extends Component
                         })
                         ->sortByDesc('amount');
 
+
                     // All the Equal Match data here
-                    $this->mergeMatchTransactions = $transactions
-                        ->merge($invoices)
-                        ->merge($otherInflows)
-                        ->merge($paymentRequests)
-                        ->merge($budgetAllocations)
+                    $this->mergeMatchTransactions =
+                        $transactions
+                        ->merge($this->invoiceNoBanksQuery($this->searchMatchTransactions))
+                        ->merge($this->otherInflowNoBanksQuery($this->searchMatchTransactions))
+                        ->merge($this->paymentRequestNoBanksQuery($this->searchMatchTransactions))
+                        ->merge($this->budgetAllocationNoBanksQuery($this->searchMatchTransactions))
                         ->map(function($transaction) {
                             return [
                                 'code' => $transaction->getCode(),
                                 'amount' => $transaction->getAmount(),
                                 'details' => $transaction->getDetails(),
+                                'bank_transactions' => $transaction->getBankTransactions(),
                             ];
                         })
                         ->reject(function($transaction) {
@@ -372,6 +316,24 @@ class TransactionReconDetails extends Component
                             // Reject transactions where the amount is not equal to the deposit or withdrawal amount
                             return $transaction['amount'] !== $this->bank_transaction->deposit
                                 && $transaction['amount'] !== $this->bank_transaction->withdrawal;
+                        })
+                        ->sortByDesc('amount');
+
+                    $this->partialTransactions = $transactions
+                        ->merge($this->invoiceQuery($this->searchPartialTransactions))
+                        ->merge($this->otherInflowQuery($this->searchPartialTransactions))
+                        ->merge($this->paymentRequestQuery($this->searchPartialTransactions))
+                        ->merge($this->budgetAllocationQuery($this->searchPartialTransactions))
+                        ->map(function($transaction) {
+                            return [
+                                'code' => $transaction->getCode(),
+                                'amount' => $transaction->getAmount(),
+                                'details' => $transaction->getDetails(),
+                                'bank_transactions' => $transaction->getBankTransactions(),
+                            ];
+                        })
+                        ->reject(function($transaction) {
+                            return $this->selectedReconcileds->contains('code', $transaction['code']);
                         })
                         ->sortByDesc('amount');
                 }
@@ -390,12 +352,18 @@ class TransactionReconDetails extends Component
         $matchTransactionsPage = $this->pageMatchTransactions();
         $matchTransactions = $this->paginateCollection(collection: $this->mergeMatchTransactions, currentPage: $matchTransactionsPage, perPage: 10, pageName: 'matchTransactionsPage');
 
+
+        // third paginator (for $partialReconTransactions)
+        $partialTransactionsPage = $this->pagePartialTransactions();
+        $partialReconTransactions = $this->paginateCollection(collection: $this->partialTransactions, currentPage: $partialTransactionsPage, perPage: 10, pageName: 'partialTransactionsPage');
+
         return view(
             'livewire.banking.transaction-recon-details',
             [
                 'reconcileds' => $this->reconcileds,
                 'transactions' => $transactions,
-                'matchTransactions' => $matchTransactions
+                'matchTransactions' => $matchTransactions,
+                'partialReconTransactions' => $partialReconTransactions,
             ]
         );
     }
@@ -408,6 +376,11 @@ class TransactionReconDetails extends Component
     public function pageMatchTransactions()
     {
         return LengthAwarePaginator::resolveCurrentPage('matchTransactionsPage');
+    }
+
+    public function pagePartialTransactions()
+    {
+        return LengthAwarePaginator::resolveCurrentPage('partialTransactionsPage');
     }
 
     protected function paginateCollection($collection, $currentPage, $perPage = 10, $pageName)
@@ -423,5 +396,216 @@ class TransactionReconDetails extends Component
             $currentPage,
             ['path' => LengthAwarePaginator::resolveCurrentPath(), 'pageName' => $pageName]
         );
+    }
+
+    protected function invoiceNoBanksQuery($search)
+    {
+        if ($this->bank_transaction->deposit > 0) {
+            return
+                Invoice::
+                    organizationWide()
+                    ->search($search)
+                    ->where(function ($query) {
+                        $query->doesntHave('bankTransactions');
+                    })
+                    // Filtering less than the bank transaction
+                    // ->where(function ($query) use ($balance) {
+                    //     $query->where('total', '<=', $balance);
+
+                    //     $query->orWhere(function ($q) use ($balance) {
+                    //         $q->whereNotNull('tax_code_id')
+                    //             ->where('total_lewt', '<=', $balance);
+                    //     });
+                    // })
+                    ->whereHas('statusFlags', function ($q) {
+                        $q->whereIn('name', ['Fully collected', 'Tax certificate on-hand'])
+                            ->where('id', function ($q) {
+                                $q->selectRaw('MAX(id)')
+                                    ->from('status_flags')
+                                    ->whereColumn('flaggable_id', 'invoices.id')
+                                    ->where('status_flags.flaggable_type', 'App\Models\Inflows\Invoice');
+                            });
+                    })
+                    ->get();
+        }
+        else {
+            return collect();
+        }
+    }
+
+    protected function otherInflowNoBanksQuery($search)
+    {
+        if ($this->bank_transaction->deposit > 0) {
+            return 
+                OtherInflow::organizationWide()
+                    ->search($search)
+                    ->where(function ($query) {
+                        $query->doesntHave('bankTransactions');
+                    })
+                    // Filtering less than the bank transaction
+                    // ->where('total_expected_amt', '<=', $this->bank_transaction->deposit)
+                    ->where('status', 'received')
+                    ->get();
+        }
+        else {
+            return collect();
+        }
+    }
+
+    protected function paymentRequestNoBanksQuery($search)
+    {
+        if ($this->bank_transaction->withdrawal > 0) {
+            return
+                PaymentRequest::organizationWide()
+                    ->search($search)
+                    ->where(function ($query) {
+                        $query->doesntHave('bankTransactions');
+                    })
+                    // Filtering less than the bank transaction
+                    // ->where('total_amt', '<=', $this->bank_transaction->withdrawal)
+                    ->whereHas('statusFlags', function ($q) {
+                        $q->whereIn('name', ['Approved', 'Closed'])
+                            ->where('id', function ($q) {
+                                $q->selectRaw('MAX(id)')
+                                    ->from('status_flags')
+                                    ->whereColumn('flaggable_id', 'payment_requests.id')
+                                    ->where('status_flags.flaggable_type', 'App\Models\Outflows\PaymentRequest');
+                            });
+                    })
+                    ->get();
+        }
+        else {
+            return collect();
+        }
+    }
+
+    protected function budgetAllocationNoBanksQuery($search)
+    {
+        if ($this->bank_transaction->withdrawal > 0) {
+            return 
+                BudgetAllocation::organizationWide()
+                    ->search($search)
+                    ->where(function ($query) {
+                        $query->doesntHave('bankTransactions');
+                    })
+                    // Filtering less than the bank transaction
+                    // ->where('total_amt', '<=', $this->bank_transaction->withdrawal)
+                    ->whereIn('status', ['processed'])
+                    ->get();
+        }
+        else {
+            return collect();
+        }
+    }
+
+    protected function invoiceQuery($search)
+    {
+        if ($this->bank_transaction->deposit > 0) {
+            return
+                Invoice::
+                    organizationWide()
+                    ->search($search)
+                    ->whereHas('bankTransactions')
+                    ->orWhereHas('bankTransactions', function ($subQuery) {
+                        // Include if related to the current bank transaction
+                        $subQuery->where('bank_transactions.id', $this->bank_transaction->id);
+                    })
+                    ->whereHas('statusFlags', function ($q) {
+                        $q->whereIn('name', ['Fully collected', 'Tax certificate on-hand'])
+                            ->where('id', function ($q) {
+                                $q->selectRaw('MAX(id)')
+                                    ->from('status_flags')
+                                    ->whereColumn('flaggable_id', 'invoices.id')
+                                    ->where('status_flags.flaggable_type', 'App\Models\Inflows\Invoice');
+                            });
+                    })
+                    ->get()
+                    ->filter(function($query){
+                        return $query->bankTransactions->sum('pivot.allocated_amount') !== floatval($query->getAmount());
+                    });
+        }
+        else {
+            return collect();
+        }
+    }
+
+    protected function otherInflowQuery($search)
+    {
+        if ($this->bank_transaction->deposit > 0) {
+            return 
+                OtherInflow::organizationWide()
+                    ->search($search)
+                    ->whereHas('bankTransactions')
+                    ->orWhereHas('bankTransactions', function ($subQuery) {
+                        // Include if related to the current bank transaction
+                        $subQuery->where('bank_transactions.id', $this->bank_transaction->id);
+                    })
+                    // Filtering less than the bank transaction
+                    // ->where('total_expected_amt', '<=', $this->bank_transaction->deposit)
+                    ->where('status', 'received')
+                    ->get()
+                    ->filter(function($query){
+                        return $query->bankTransactions->sum('pivot.allocated_amount') !== floatval($query->getAmount());
+                    });
+        }
+        else {
+            return collect();
+        }
+    }
+
+    protected function paymentRequestQuery($search)
+    {
+        if ($this->bank_transaction->withdrawal > 0) {
+            return
+                PaymentRequest::organizationWide()
+                    ->search($search)
+                    ->whereHas('bankTransactions')
+                    ->orWhereHas('bankTransactions', function ($subQuery) {
+                        // Include if related to the current bank transaction
+                        $subQuery->where('bank_transactions.id', $this->bank_transaction->id);
+                    })
+                    // Filtering less than the bank transaction
+                    // ->where('total_amt', '<=', $this->bank_transaction->withdrawal)
+                    ->whereHas('statusFlags', function ($q) {
+                        $q->whereIn('name', ['Approved', 'Closed'])
+                            ->where('id', function ($q) {
+                                $q->selectRaw('MAX(id)')
+                                    ->from('status_flags')
+                                    ->whereColumn('flaggable_id', 'payment_requests.id')
+                                    ->where('status_flags.flaggable_type', 'App\Models\Outflows\PaymentRequest');
+                            });
+                    })
+                    ->get()
+                    ->filter(function($query){
+                        return $query->bankTransactions->sum('pivot.allocated_amount') !== floatval($query->getAmount());
+                    });
+        }
+        else {
+            return collect();
+        }
+    }
+
+    protected function budgetAllocationQuery($search)
+    {
+        if ($this->bank_transaction->withdrawal > 0) {
+            return 
+                BudgetAllocation::organizationWide()
+                    ->search($search)
+                    ->whereHas('bankTransactions')
+                    ->orWhereHas('bankTransactions', function ($subQuery) {
+                        // Include if related to the current bank transaction
+                        $subQuery->where('bank_transactions.id', $this->bank_transaction->id);
+                    })
+                    // Filtering less than the bank transaction
+                    // ->where('total_amt', '<=', $this->bank_transaction->withdrawal)
+                    ->whereIn('status', ['processed'])
+                    ->get()
+                    ->filter(function($query){
+                        return $query->bankTransactions->sum('pivot.allocated_amount') !== floatval($query->getAmount());
+                    });
+        }
+        else {
+            return collect();
+        }
     }
 }

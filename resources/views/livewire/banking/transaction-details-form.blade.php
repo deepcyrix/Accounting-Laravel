@@ -11,7 +11,15 @@
             <i class="ti ti-edit fs-4 me-1 pe-0"></i> Edit
           </button>
           @if($bank_transaction)
-            <button id="btn-delete-bankentry" class="btn btn-sm-new-variation btn-danger px-2" type="button" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route(userside(). '.bank-transactions.destroy', $bank_transaction?->id)}}">
+            <button id="btn-delete-bankentry" class="btn btn-sm-new-variation btn-danger px-2" type="button"
+            @if($bank_transaction?->recon_status == 'reconciled')
+            disabled
+            @else
+            data-bs-toggle="modal" 
+            data-bs-target="#entity-delete" 
+            data-url="{{ route(userside(). '.bank-transactions.destroy', $bank_transaction?->id)}}"
+            @endif
+            >
               <i class="ti ti-trash fs-4 me-1 pe-0"></i> Delete
             </button>
           @endif
@@ -118,6 +126,9 @@
                 name="withdrawal"
                 maxlength="26"
                 {{ $state == 'readonly' ? 'readonly' : '' }}
+                @if ($bank_transaction?->recon_status == 'reconciled')
+                  readonly
+                @endif
                 required
                 onblur="dispatchUpdateWithdrawal(this.value)"
                 wire:model.blur="withdrawal"
@@ -146,6 +157,9 @@
                 id="deposit-field"
                 maxlength="26"
                 {{ $state == 'readonly' ? 'readonly' : '' }}
+                @if ($bank_transaction?->recon_status == 'reconciled')
+                  readonly
+                @endif
                 required
                 onblur="dispatchUpdateDeposit(this.value)"
                 wire:model.blur="deposit"
@@ -174,6 +188,9 @@
               id="balance-field"
               name="balance"
               maxlength="26"
+              @if ($bank_transaction?->recon_status == 'reconciled')
+                readonly
+              @endif
               {{ $state == 'readonly' ? 'readonly' : '' }}
               {{-- onblur="Livewire.dispatch('updateRunningBalance')" --}}
               wire:model.blur="running_balance"
