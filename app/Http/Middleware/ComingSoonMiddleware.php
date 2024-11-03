@@ -22,7 +22,12 @@ class ComingSoonMiddleware
                 'deep.cjc.corpuz@gmail.com',
                 'c.corpuz@deepofficegroup.com',
             ];
-            if (Auth::check() && Auth::user()->hasRole(['Administrator']) || in_array(Auth::user()->email, $allowedUsers)) {
+            $allowedOrganization = explode(',', env('ALLOWED_ORGANIZATIONS', []));
+            if (
+                Auth::check() && Auth::user()->hasRole(['Administrator']) || 
+                in_array(Auth::user()->email, $allowedUsers) ||
+                in_array(Auth::user()->organization->name, $allowedOrganization)
+            ) {
                 return $next($request);
             }
 
