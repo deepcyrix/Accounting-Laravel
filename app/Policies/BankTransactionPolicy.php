@@ -29,6 +29,11 @@ class BankTransactionPolicy
         return $user->hasPermissionTo('update bank-transactions');
     }
 
+    public function archive(User $user)
+    {
+        return $user->hasPermissionTo('delete bank-transactions');
+    }
+
     public function delete(User $user): bool
     {
         return $user->hasPermissionTo('delete bank-transactions');

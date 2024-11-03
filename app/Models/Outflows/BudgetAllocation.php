@@ -2,6 +2,7 @@
 
 namespace App\Models\Outflows;
 
+use App\Contracts\ReconTransactionDetails;
 use App\Models\Approvable;
 use App\Models\MediaFile;
 use App\Models\Money;
@@ -21,7 +22,7 @@ use Kyslik\ColumnSortable\Sortable;
 use stdClass;
 use Illuminate\Support\Facades\DB;
 
-class BudgetAllocation extends Model
+class BudgetAllocation extends Model implements ReconTransactionDetails
 {
     use HasFactory;
     use OrganizationTrait;
@@ -88,9 +89,11 @@ class BudgetAllocation extends Model
         return $this->morphOne(Money::class, 'moneyable');
     }
 
-    public function bankTransaction()
+    public function bankTransactions()
     {
-        return $this->morphOne(BankTransaction::class, 'transactionable');
+        return $this->morphToMany(BankTransaction::class, 'transactable')
+                    ->withPivot('outstanding_amount', 'allocated_amount') // Add pivot columns
+                    ->withTimestamps();
     }
 
     public function hasFormFile()
@@ -169,6 +172,47 @@ class BudgetAllocation extends Model
     {
         $this->fireModelEvent('approved');
     }
+
+    /**
+     * RECON TRANSACTION INTERFACE CLASSES START
+     */
+    public function getCode() {
+        return $this->code;
+    }
+
+    public function getAmount() {
+        return $this->total_amt;
+    }
+
+    public function getDetails() {
+        return [
+            'url' => route(userSide().".budget-allocations.show", encrypt($this->code)),
+            'project' => $this->project->name ?? 'N/A',
+            'vendor' => $this->payee->entry ?? 'N/A',
+            'purpose' => $this->purpose ?? 'N/A',
+        ];
+    }
+
+    public function getBankTransactions()
+    {
+        return $this->bankTransactions()
+                ->select('bank_transactions.id', 'bank_transactions.balance', 'bank_account_id','deposit','withdrawal','date', 'desc', 'reference', 'remarks') // Adjust columns as needed
+                ->with(['bankAccount' => function ($query) {
+                    // $query->select('id'); // Specify columns for bankAccount here
+                }])
+                ->get()->toArray();
+    }
+
+    public function getOutstandingAmount() {
+        return $this->bankTransactions->sum('pivot.outstanding_amount');
+    }
+
+    public function getAllocatedAmount() {
+        return $this->bankTransactions->sum('pivot.allocated_amount');
+    }
+    /**
+     * RECON TRANSACTION INTERFACE CLASSES END
+     */
 
     public static function boot()
     {

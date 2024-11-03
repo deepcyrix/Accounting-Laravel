@@ -27,6 +27,10 @@
       @canAny(['batch-delete bank-accounts', 'export bank-accounts'])
         @include('_partials.drop-actions', ['xlxs' => '#entity-export'])
       @endcan
+      <a id="archive-btn" href="{{ route(userSide().'.bank-accounts.archives') }}" 
+      class="btn btn-outline-primary" data-bs-toggle="tooltip" data-bs-placement="left" title="Go to Archived List">
+        <i class="ti ti-archive icon mx-0"></i>
+      </a>
     </div>
   </div>
 @endsection
@@ -50,7 +54,7 @@
 @endsection
 
 @section('offcanvas')
-<div class="modal modal-right fade" id="entity-add" tabindex="-1" role="dialog" aria-hidden="true">
+  <div class="modal modal-right fade" id="entity-add" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog">
       <div class="modal-content">
         <div class="modal-header">
@@ -254,8 +258,8 @@
       offcanvas.find('#account_label').val(data[0].label);
       offcanvas.find('#account_type_id').val(data[0].account_type_id).trigger('change');
       offcanvas.find('#currency_id').val(data[0].currency_id).trigger('change');
-      offcanvas.find('#bb_date').val(data[3]);
-      offcanvas.find('#bb_balance').val(data[2]);
+      offcanvas.find('#bb_date').val(data[0].opening_date);
+      offcanvas.find('#bb_balance').val(data[0].opening_balance).trigger('input');
       offcanvas.find('#form-submit-btn').text('Update');
     });
   });

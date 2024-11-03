@@ -35,6 +35,8 @@ class BankAccount extends Model
         'routing_number',
         'is_active',
         'status',
+        'opening_balance',
+        'opening_date',
     ];
 
     protected $searchableFields = ['*'];
@@ -54,6 +56,10 @@ class BankAccount extends Model
 
     protected $table = 'bank_accounts';
 
+    protected $appends = [
+        'bank_filter', 
+    ];
+
     public function getAccountCodeAttribute()
     {
         return $this->bank ? $this->bank?->alias : ''.substr(decrypt($this->account_number), -4).$this->iso_code.str_pad($this->id, 7, '0', STR_PAD_LEFT);
@@ -67,41 +73,6 @@ class BankAccount extends Model
     public function isForeign()
     {
         return $this->currency_id !== 111; //PH Peso
-    }
-
-    public function hasBeginningEntry()
-    {
-        return $this->balances()
-            ->where('status', 'beginning')
-            ->latest('date')
-            ->exists() ? true : false;
-    }
-
-    public function getBeginningEntryAttribute()
-    {
-        return $this->balances()->beginning()->first();
-    }
-
-    public function getCurrentBalanceAttribute()
-    {
-        return $this->balances()->confirmed()->first()?->balance
-            ?? $this->balances()->running()->first()?->balance
-            ?? $this->balances()->beginning()->first()?->balance;
-    }
-
-    public function hasConfirmedEntry()
-    {
-        return $this->balances()->confirmed()->first();
-    }
-
-    public function getLatestEntryAttribute()
-    {
-        return $this->balances()->latest('date')->orderBy('status', 'desc')->first();
-    }
-
-    public function getLatestTransactionEntryAttribute()
-    {
-        return $this->transactions()->latest('created_at')->first();
     }
 
     public function organization()
@@ -124,10 +95,10 @@ class BankAccount extends Model
         return $this->belongsTo(Bank::class);
     }
 
-    public function balances()
-    {
-        return $this->hasMany(BankBalance::class);
-    }
+    // public function balances()
+    // {
+    //     return $this->hasMany(BankBalance::class);
+    // }
 
     public function transactions()
     {
@@ -171,7 +142,7 @@ class BankAccount extends Model
         static::deleting(function ($model) {});
 
         static::forceDeleted(function ($model) {
-            $model->balances()?->delete();
+            // $model->balances()?->delete();
             $model->transactions()?->delete();
             $model->bankStatements()?->delete();
         });

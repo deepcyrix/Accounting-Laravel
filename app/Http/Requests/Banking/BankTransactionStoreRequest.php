@@ -16,6 +16,23 @@ class BankTransactionStoreRequest extends FormRequest
         return true;
     }
 
+    protected function prepareForValidation()
+    {
+        $this->merge([
+            'deposit' => $this->parseMoney($this->input('deposit')),
+            'withdrawal' => $this->parseMoney($this->input('withdrawal')),
+            'balance' => $this->parseMoney($this->input('balance')),
+            'vat_output' => $this->parseMoney($this->input('vat_output')),
+            'vat_input' => $this->parseMoney($this->input('vat_input')),
+        ]);
+    }
+
+    private function parseMoney($value)
+    {
+        // Remove commas and convert to float
+        return $value ? floatval(str_replace(',', '', $value)) : null;
+    }
+
     /**
      * Get the validation rules that apply to the request.
      *
@@ -25,28 +42,32 @@ class BankTransactionStoreRequest extends FormRequest
     {
         return [
             'txntype' => ['required', 'in:withdrawal,deposit'],
-            'date' => ['required', 'date'],
-            'desc' => ['required', 'max:255', 'string'],
+            'transaction_date' => ['required', 'date'],
+            'description' => ['required', 'max:255', 'string'],
             'withdrawal' => ['nullable', 'required_if:txntype,withdrawal', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/', 'max:999999999999999.99'],
             'deposit' => ['nullable', 'required_if:txntype,deposit', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/', 'max:999999999999999.99'],
             'vat_output' => ['nullable', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/', 'max:999999999999999.99'],
             'vat_input' => ['nullable', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/', 'max:999999999999999.99'],
             'remarks' => ['nullable', 'max:255', 'string'],
             'reference' => ['nullable', 'max:255', 'string'],
-            'source_doc' => ['array', 'max:5'],
-            'source_doc.*' => ['nullable', 'file', 'mimes:jpeg,png,gif,pdf,doc,docx'],
+            // 'source_doc' => ['array', 'max:5'],
+            // 'source_doc.*' => ['nullable', 'file', 'mimes:jpeg,png,gif,pdf,doc,docx'],
+            // 'source_doc' => ['nullable', 'file', 'mimes:png,jpg,jpeg,gif,pdf,doc,docx'],
             'balance' => ['required', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/', 'max:999999999999999.99'],
             'bank_account_id' => ['required', 'exists:bank_accounts,id'],
-            'transaction_type' => 'nullable|in:Invoice,OtherInflow,PaymentRequest,BudgetAllocation',
-            'transaction_code' => 'nullable|required_with:transaction_type|string'
+            'statement_date' => ['nullable', 'required_with:source_doc', 'date'],
+            'statement_description' => ['nullable', 'required_with:source_doc', 'string', 'max:255'],
+            'source_doc' => ['nullable', 'file', 'mimes:png,jpg,jpeg,gif,pdf,doc,docx'],
+            'statement_reference' => ['nullable', 'string', 'max:255'],
+            'statement_remarks' => ['nullable', 'string', 'max:255']
         ];
     }
 
     public function messages()
     {
         return [
-            'desc.required' => 'Description is required.',
-            'desc.max' => 'Description has reach the maximum characters.',
+            'description.required' => 'Description is required.',
+            'description.max' => 'Description has reach the maximum characters.',
             'withdrawal.required_if' => 'Withdrawal field is required',
             'withdrawal.regex' => 'Withdrawal invalid format. (use XX.XX format)',
             'withdrawal.max' => 'Withdrawal must not exceed hundred trillion digits.',
@@ -62,9 +83,12 @@ class BankTransactionStoreRequest extends FormRequest
             'remarks.max' => 'Remarks has reach the maximum characters.',
             'bank_account_id.required' => 'Bank account is required.',
             'bank_account_id.exists' => 'Bank account does not exists.',
-            'transaction_type.in' => 'Related Document Type Invalid type is selected.',
-            'transaction_code.required_with' => 'Related Document No. is required when Related Document Type is present.',
-            'transaction_code.string' => 'Related Document No. must be a string',
+            'source_doc.file' => 'Source Document invalid file uploaded',
+            'source_doc.mimes' => 'Source Document has an invalid file format. Accepted formats are: png, jpg, jpeg, gif, pdf, doc, docx.',
+            'statement_date.required_with' => 'Statement Date is required when a source document is provided.',
+            'statement_description.required_with' => 'Description is required when a source document is provided.',
+            'statement_reference.max' => 'Reference must not exceed 255 characters.',
+            'statement_remarks.max' => 'Remarks must not exceed 255 characters.',
         ];
     }
 }

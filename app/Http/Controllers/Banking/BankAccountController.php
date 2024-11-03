@@ -48,7 +48,7 @@ class BankAccountController extends Controller
             ->with([
                 'creator',
                 'currency',
-                'balances',
+                // 'balances',
                 'accountType',
             ])
             ->search($search)
@@ -83,19 +83,10 @@ class BankAccountController extends Controller
             'account_type_id' => $request->account_type_id,
             'currency_id' => $request->currency_id,
             'currency_code' => $currency?->iso_code,
+            'opening_balance' => $request->balance,
+            'opening_date' => $request->date ?? date('Y-m-d'),
             'creator_id' => auser()->id,
         ]);
-
-        BankBalance::accountWide($ba->id)
-            ->whereRemarks('beginning balance')
-            ->firstOrCreate([
-                'organization_id' => $organization->id,
-                'bank_account_id' => $ba->id,
-                'date' => $request->date ?? date('Y-m-d'),
-                'balance' => $request->balance ?? 0,
-                'status' => 'beginning',
-                'remarks' => 'beginning balance',
-            ]);
 
         /**
          * Pass an Array value of permissions.
@@ -123,14 +114,9 @@ class BankAccountController extends Controller
         $ba->account_type_id = $request->account_type_id;
         $ba->currency_id = $request->currency_id;
         $ba->currency_code = $currency?->iso_code;
+        $ba->opening_balance = $request->balance;
+        $ba->opening_date = $request->date;
         $ba->save();
-
-        if ($request->balance && $request->balance > 0) {
-            $bb = $ba->beginning_entry;
-            $bb->date = $request->date;
-            $bb->balance = $request->balance;
-            $bb->save();
-        }
 
         return redirect()->route(userside().'.bank-accounts.index')
             ->withSuccess('Successfully Updated Bank Account');
@@ -150,103 +136,10 @@ class BankAccountController extends Controller
     {
         $ba = BankAccount::find($id);
         $account_number = decrypt($ba->account_number);
-        $bbalance = $ba->beginning_entry->balance ?? 0;
-        $bbdate = $ba->beginning_entry->date;
+        // $bbalance = $ba->beginning_entry->balance ?? 0;
+        // $bbdate = $ba->beginning_entry->date;
 
-        return response()->json([$ba, $account_number, $bbalance, $bbdate]);
-    }
-
-    public function confirm(Request $request)
-    {
-        $request->validate([
-            'beb_date' => 'required|date:Y-m-d',
-            'bank_account_id' => 'required|numeric|exists:bank_accounts,id',
-            'trans_code' => 'required|alpha_num',
-        ]);
-
-        $requestDate = $request->beb_date;
-        if (! ymdDateFormat($requestDate)) {
-            $requestDate = Carbon::createFromFormat('d-M-y', $requestDate)->format('Y-m-d');
-        }
-        $bankAccountId = $request->bank_account_id;
-
-        $bankAccount = BankAccount::find($bankAccountId);
-        $balanceEntry = BankBalance::accountWide($bankAccountId)
-            ->dateWide($requestDate)->whereStatus('running')->first();
-        $latestTransaction = BankTransaction::where('code', $request->trans_code)->first();
-        if (! $latestTransaction) {
-            $latestTransaction = BankTransaction::accountWide($bankAccountId)
-                ->dateWide($requestDate)->latest()->first();
-        }
-
-        if ($balanceEntry) {
-            BankBalance::create([
-                'organization_id' => $bankAccount->organization_id,
-                'balance' => $latestTransaction->balance,
-                'date' => $requestDate,
-                'bank_account_id' => $bankAccountId,
-                'status' => 'confirmed',
-                'remarks' => $latestTransaction->code,
-            ]);
-        } else {
-            return response()->json(['type' => 'error', 'msg' => 'Balance entry not found.']);
-        }
-
-        $dateFormatted = Carbon::parse($requestDate)->format('M d, Y');
-
-        return response()->json([
-            'type' => 'success',
-            'msg' => 'Bank Ending Balance for '.$dateFormatted.' has been confirmed with amount, '.$bankAccount->currency->symbol.$balanceEntry->balance,
-        ]);
-    }
-
-    public function unconfirm(Request $request)
-    {
-        $request->validate([
-            'beb_date' => 'required|date:Y-m-d',
-            'bank_account_id' => 'required|numeric|exists:bank_accounts,id',
-        ]);
-
-        $date = $request->beb_date;
-        $bankAccountId = $request->bank_account_id;
-
-        $bankAccount = BankAccount::find($bankAccountId);
-        $balanceEntry = BankBalance::accountWide($bankAccountId)
-            ->dateWide($date)->whereStatus('confirmed')->first();
-        if ($balanceEntry) {
-            $balanceEntry->delete();
-        } else {
-            return response()->json(['type' => 'error', 'msg' => 'Balance entry not found.']);
-        }
-
-        $dateFormatted = Carbon::parse($date)->format('M d, Y');
-
-        return response()->json([
-            'type' => 'success',
-            'msg' => 'Bank Ending Balance for '.$dateFormatted.' with amount, '.$bankAccount->currency->symbol.$balanceEntry->balance.' has been unconfirmed.',
-        ]);
-    }
-
-    public function fetchBalance($id)
-    {
-        $bankAccountData = BankAccount::where('id', $id)->first();
-
-        $bb = $bankAccountData->latest_entry?->balance ?? '0.00';
-        $currency = $bankAccountData->currency;
-
-        return response()->json([$bb, $currency]);
-    }
-
-    public function fetchDateBalance($id, $date)
-    {
-        $date = Carbon::parse($date)->format('Y-m-d');
-        $ba = BankAccount::find($id);
-        $bb = BankBalance::accountWide($ba->id)
-            ->dateWide($date)
-            ->confirmed()
-            ->first();
-
-        return response()->json($bb);
+        return response()->json([$ba, $account_number]);
     }
 
     public function fetchStatement($id, $date)
@@ -273,6 +166,73 @@ class BankAccountController extends Controller
 
         return redirect()->route(userside().'.bank-accounts.index')
             ->withSuccess('Selected entries have been deleted!');
+    }
+
+    public function archives(Request $request)
+    {
+        $this->authorize('archive', BankAccount::class);
+        $organization = auser()->organization;
+        $breadcrumbs = [
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Documents'],
+            ['link' => route(userSide().'.bank-accounts.index'), 'name' => 'Bank Accounts'],
+            ['name' => "Bank Account Archives for $organization->name"],
+        ];
+        $listedStatus = listStatuses('bank-accounts', null);
+
+        $search = $request->get('search', '');
+        $status = $request->get('status', '');
+
+        $bankAccounts = BankAccount::organizationWide()
+            ->onlyTrashed()
+            ->with([
+                'creator',
+                'currency',
+                // 'balances',
+                'accountType',
+            ])
+            ->search($search)
+            ->sortable()
+            ->statusSort($status, $listedStatus)
+            ->latest()
+            ->paginate(50)
+            ->withQueryString();
+
+            if ($request->ajax()) {
+                return view('banking.accounts.table', compact('bankAccounts'));
+            }
+    
+            return view(
+                'banking.accounts.archives',
+                compact('breadcrumbs', 'bankAccounts')
+            );
+    }
+
+    public function forceDelete($id)
+    {
+        $voucher = BankAccount::organizationWide()
+            ->withTrashed()
+            ->where('id', $id)->firstOrFail();
+        $this->authorize('force-delete', $voucher, BankAccount::class);
+
+        $voucher->forceDelete();
+
+        return redirect()
+            ->route(userSide().'.bank-accounts.archives')
+            ->withSuccess("Bank Account entry deleted!");
+    }
+
+    public function restore($id)
+    {
+        $voucher = BankAccount::organizationWide()->withTrashed()->findOrFail($id);
+        $this->authorize('restore', $voucher, BankAccount::class);
+        
+        $voucher->restore();
+        tracelog($voucher, 'restored');
+
+        return redirect()
+            ->route(userSide().'.bank-accounts.archives')
+            ->withSuccess("BankAccount entry has been restored successfully!");
     }
 
     public function activate($cipher)
@@ -319,7 +279,7 @@ class BankAccountController extends Controller
         // $this->authorize('export', $this->getCategoryPolicy());
         $organization = auser()->organization;
 
-        ProcessExport::dispatch(new BankAccountExport($organization->id), $request->file_name, auth()->user(), 'local_public')
+        ProcessExport::dispatch(new BankAccountExport($organization->id), $request->file_name, auser(), 'local_public')
             ->onConnection('redis')
             ->onQueue('export');
 

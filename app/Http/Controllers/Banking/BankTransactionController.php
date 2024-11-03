@@ -16,6 +16,7 @@ use App\Jobs\ProcessExport;
 use App\Jobs\ProcessImport;
 use App\Models\Banking\BankAccount;
 use App\Models\Banking\BankBalance;
+use App\Models\Banking\BankRecon;
 use App\Models\Banking\BankStatement;
 use App\Models\Banking\BankTransaction;
 use App\Models\ConversionRate;
@@ -29,6 +30,7 @@ class BankTransactionController extends Controller
 {
     public function index(Request $request, $cipher = null)
     {
+        // dd($request->input());
         $this->authorize('view-any', BankTransaction::class);
         $organization = auser()->organization;
         if ($cipher != null) {
@@ -51,27 +53,13 @@ class BankTransactionController extends Controller
         ];
 
         $bankAcctId = $bankAcct->id;
-        $year = $request->query('year') ?? date('Y');
+        // $year = $request->query('year') ?? date('Y');
 
-        session()->forget(['bank_account_id', 'xyear']);
+        session()->forget(['bank_account_id']);
         session()->put('bank_account_id', $bankAcctId);
-        session()->put('xyear', $year);
-
-        $acctDate = null;
-        $acctBalance = null;
-        if ($bankAcct) {
-            $acctDate = $bankAcct->beginning_entry?->date;
-            $acctBalance = $bankAcct->beginning_entry?->balance;
-
-            if ($bankAcct->balances && $bankAcct->balances->count() > 1) {
-                $acctDate = $bankAcct->latest_entry?->date;
-                $acctBalance = $bankAcct->latest_entry?->balance;
-            }
-        }
 
         $bankAccounts = BankAccount::organizationWide()
             ->with([
-                'balances',
                 'creator',
                 'accountType',
                 'bank',
@@ -80,147 +68,180 @@ class BankTransactionController extends Controller
             ->get();
 
         $search = $request->get('search', '');
-        $perPage = $request->get('perPage', 20);
-        $transactions = BankTransaction::query()
+        $perPage = $request->get('perPage', 15);
+        $daterange = $request->get('daterange');
+        if ($request->has('daterange')) {
+            $ranges = explode(' - ', $request->daterange);
+            $request->merge([
+                'startDate' => Carbon::createFromFormat('m/d/Y', $ranges[0]),
+                'endDate' => Carbon::createFromFormat('m/d/Y', $ranges[1])
+            ]);
+        }
+        $transactionsQuery = BankTransaction::query()
             ->with([
-                'bankAccount.balances',
+                'bankAccount',
                 'creator',
                 'transactionable'
             ])
             ->organizationWide()
             ->whereBankAccountId($bankAcctId)
-            ->whereYear('date', $year)
+            // ->whereYear('date', $year)
+            //Date Range Filter
             ->when($request->get('startDate') && $request->get('endDate'), function ($q) use ($request) {
                 $startDate = Carbon::parse($request->get('startDate'))->format('Y-m-d');
                 $endDate = Carbon::parse($request->get('endDate'))->format('Y-m-d');
                 $q->whereBetween('date', [$startDate, $endDate]);
             })
+            // Transaction type Filter
+            ->when($request->get('transaction_type'), function ($query) use ($request){
+                if ($request->get('transaction_type') == 'withdrawal') {
+                    $query->where('withdrawal', '!=', null);
+                } else if ($request->get('transaction_type') == 'deposit'){
+                    $query->where('deposit', '!=', null);
+                }
+            })
+            // Transaction Min and Max
+            ->when($request->get('trans-amt-min') || $request->get('trans-amt-max'), function ($query) use ($request) {
+                $min = $this->parseMoney($request->get('trans-amt-min'));
+                $max = $this->parseMoney($request->get('trans-amt-max'));
+                
+                if ($min && $max) {
+                    $query->whereBetween('balance', [$min, $max]);
+                } elseif ($min) {
+                    $query->where('balance', '>=', $min);
+                } elseif ($max) {
+                    $query->where('balance', '<=', $max);
+                }
+            })
+            // Data Source Filter
+            ->when($request->get('data_source'), function($query) use ($request){
+                $query->where('data_source', $request->get('data_source'));
+            })
+            // Recon Status Filter
+            ->when($request->get('recon_status'), function($query) use ($request){
+                $query->where('recon_status', $request->get('recon_status'));
+            })
+            // With Remarks Filter
+            ->when($request->get('with_remarks'), function($query) use ($request) {
+                $query->where('remarks', '!=', null);
+            })
+            ->when($request->get('with_vatIn'), function($query) use ($request) {
+                $query->where('vat_input', '!=', null);
+            })
+            ->when($request->get('with_vatOut'), function($query) use ($request) {
+                $query->where('vat_output', '!=', null);
+            })
+            ->when($request->get('with_conversion'), function($query) use ($request) {
+                $query->where('conversion_rate', '!=', null);
+            })
+            ->when($request->get('with_sourceDoc'), function($query) use ($request) {
+                $query->whereHas('bankStatements');
+            })
             ->search($search)
-            ->orderBy('date', 'asc')
-            ->orderBy('level', 'desc')
-            ->paginate($perPage)
-            ->withQueryString();
-        $transactions->setCollection($transactions->groupBy('viewDate'));
+            ->orderBy('date', 'desc')
+            ->orderBy('level', 'desc');
+            // ->paginate($perPage)
+            // ->withQueryString();
+        
+        $unreconciledTransactionCount = (clone $transactionsQuery)->where('recon_status', 'unreconciled')->count();
+        //Total Counter
+        $latestRunningBalance = $transactionsQuery->first()?->balance ?? $bankAcct->opening_balance;
+        $bankInflowsTotal = $transactionsQuery->sum('deposit');
+        $bankOutflowsTotal = $transactionsQuery->sum('withdrawal');
+
+        if ($request->get('tab') == 'unreconciledTransactions') {
+            $transactionsQuery = $transactionsQuery->where('recon_status', 'unreconciled');
+        }
+
         $conversionRate = ConversionRate::query()->where('date', '=', date('Y-m-d'))->first()?->amount;
 
+        $transactions = $transactionsQuery->paginate($perPage);
+        $transactions->setCollection($transactions->groupBy('viewDate'));
+
+        
         if ($request->ajax()) {
-            return view('banking.transactions.table', ['transactions' => $transactions]);
+            return view('banking.transactions.table-all', ['transactions' => $transactions]);
         }
 
         return view(
-            'banking.transactions.index',
-            compact('breadcrumbs', 'organization', 'bankAccounts', 'bankAcct', 'acctDate', 'acctBalance', 'year', 'transactions', 'conversionRate')
+            'banking.transactions.new-index',
+            compact(
+                'breadcrumbs', 
+                'organization', 
+                'bankAccounts', 
+                'bankAcct', 
+                'transactions', 
+                'unreconciledTransactionCount',
+                'transactionsQuery',
+                'conversionRate',
+                'latestRunningBalance',
+                'bankInflowsTotal',
+                'bankOutflowsTotal',
+            )
         );
+    }
+
+    private function parseMoney($value)
+    {
+        // Remove commas and convert to float
+        return $value ? floatval(str_replace(',', '', $value)) : null;
     }
 
     public function store(BankTransactionStoreRequest $request)
     {
+        $this->authorize('create', BankTransaction::class);
         $validated = $request->validated();
         $organization = auser()->organization;
-        $bankAcctId = $request->bank_account_id;
+        $bankAcct = BankAccount::findOrFail($request->bank_account_id);
+        
+        $runningEntry = BankTransaction::accountWide($bankAcct->id)
+            ->dateWide($request->transaction_date)
+            ->latest()
+            ->first();
 
-        $beginningEntry = BankBalance::accountWide($bankAcctId)->whereStatus('beginning')->first();
-        $runningEntry = BankBalance::accountWide($bankAcctId)
-            ->dateWide($request->date) //get runing entry by date
-            ->whereStatus('running')->latest()->first();
-        $confirmedEntry = BankBalance::accountWide($bankAcctId)
-            ->dateWide($request->date) //get runing entry by date
-            ->whereStatus('confirmed')->latest()->first();
+        $requestDate = Carbon::parse($request->transaction_date);
+        $beginningDate = Carbon::parse($bankAcct->opening_date);
 
-        $requestDate = Carbon::parse($request->date);
-        if ($confirmedEntry) {
-            //case: balance for date has been confirmed, abort new transaction entry for this date
+        //case: request date should be greater than or equal to beginning balance date
+        if ($beginningDate > $requestDate) {
             return redirect()
                 ->back()
-                ->withDanger('Cannot create entry when entered date has confirmed balance already.');
+                ->withDanger('Cannot create entry when entered date is less than beginning balance date');
         }
 
-        if ($beginningEntry) {
-            $beginningDate = Carbon::parse($beginningEntry->date);
-            //case: request date should be greater than or equal to beginning balance date
-            if ($beginningDate > $requestDate) {
+        //case: transaction type is withdrawal
+        if ($request->txntype == 'withdrawal') {
+            $latestEntry = BankTransaction::accountWide($bankAcct->id)
+                ->latestDateWide($request->transaction_date) //get runing entry by date
+                ->latest()
+                ->first();
+            if ($latestEntry?->balance < $request->withdrawal) {
                 return redirect()
                     ->back()
-                    ->withDanger('Cannot create entry when entered date is less than beginning balance date');
+                    ->withDanger('Cannot create withdraw entry when entry balance will result negative');
             }
-            //case: transaction type is withdrawal
-            if ($request->txntype == 'withdrawal') {
-                if (! $runningEntry) {
-                    $latestEntry = BankBalance::accountWide($bankAcctId)
-                        ->latestDateWide($request->date) //get runing entry by date
-                        ->latest()->first();
-                    if ($latestEntry?->balance < $request->withdrawal) {
-                        return redirect()
-                            ->back()
-                            ->withDanger('Cannot create withdraw entry when entry balance will result negative');
-                    }
-                } else {
-                    // case: if request date is equal to running entry and current running entry is not zero
-                    if ($request->date == $runningEntry->date && $runningEntry->balance < $request->withdrawal) {
-                        return redirect()
-                            ->back()
-                            ->withDanger('Cannot create withdraw entry when entry balance is negative');
-                    }
-                }
-            }
-            //case: create first running entry when there is none
-            if (! $runningEntry) {
-                BankBalance::create([
-                    'organization_id' => $organization->id,
-                    'bank_account_id' => $bankAcctId,
-                    'date' => $request->date,
-                    'balance' => $request->balance,
-                    'status' => 'running',
-                    'remarks' => 'Running Balance',
-                ]);
-            }
-
             if ($runningEntry) {
+                // case: if request date is equal to running entry and current running entry is not zero
+                if ($requestDate == $runningEntry->date && $runningEntry->balance < $request->withdrawal){
+                    return redirect()
+                        ->back()
+                        ->withDanger('Cannot create withdraw entry when entry balance is negative');
+                }
                 //case: transaction type is withdrawal and balance is zero
-                if ($request->txntype == 'withdrawal' && $runningEntry->balance == 0) {
+                if ($runningEntry->balance == 0) {
                     return redirect()
                         ->back()
                         ->withDanger('Cannot create withdraw entry when running balance is 0.00');
                 }
-                //case: when there is latest running entry, update it
-                $runningEntry->balance = $request->balance;
-                $runningEntry->save();
             }
-        } else {
-            return redirect()
-                ->back()
-                ->withDanger('Cannot create entry when beginning balance date is invalid.');
-        }
-
-        if($request->transaction_type) {
-            $moduleMap = [
-                'Invoice' => 'App\\Models\\Inflows\\Invoice',
-                'OtherInflow' => 'App\\Models\\Inflows\\OtherInflow',
-                'PaymentRequest' => 'App\\Models\\Outflows\\PaymentRequest',
-                'BudgetAllocation' => 'App\\Models\\Outflows\\BudgetAllocation',
-            ];
-
-            if (!array_key_exists($request->transaction_type, $moduleMap)) {
-                return redirect()->back()->withErrors([
-                    'transaction_type' => 'Invalid module type selected.'
-                ]);
-            }
-
-            $modelClass = $moduleMap[$request->transaction_type];
-            $relatedModel = $modelClass::where('code', $request->transaction_code)->first();
-            if (!$relatedModel) {
-                return redirect()->back()
-                    ->withErrors([
-                        'transaction_code' => 'No such ID found in the selected module.'
-                    ]);
-            }
+            
         }
 
         $bt = new BankTransaction();
         $bt->organization_id = auser()->active_organization_id;
-        $bt->bank_account_id = $bankAcctId;
-        $bt->date = $request->date;
-        $bt->desc = $request->desc;
+        $bt->bank_account_id = $bankAcct->id;
+        $bt->date = $request->transaction_date;
+        $bt->desc = $request->description;
         $bt->withdrawal = $request->withdrawal;
         $bt->deposit = $request->deposit;
         $bt->vat_input = $request->vat_input;
@@ -228,45 +249,43 @@ class BankTransactionController extends Controller
         $bt->remarks = $request->remarks;
         $bt->balance = $request->balance;
         $bt->reference = $request->reference;
+        $bt->conversion_rate = $request->conversion_rate;
         $bt->creator_id = auser()->id;
-        $bt->transactionable_type = $modelClass ?? null;
-        $bt->transactionable_id = $relatedModel?->id ?? null;
         $bt->save();
 
         if (request()->hasFile('source_doc')) {
-            foreach ($request->file('source_doc') as $file) {
-                $uuid = Str::uuid();
-                $btsd = $bt->attachments()->whereType('ff')->first();
-                if ($btsd && sftpFileExists($btsd->attachment)) {
-                    deleteSftpFile($btsd->attachment);
-                }
-                $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
-                $filename = obfuscate($organization->code).'/bank-sources/ff/'.$basicName;
-                $path = $filename;
-                storeSftpFile($path, $file);
+            $bs = new BankStatement();
+            $bs->date = $request->statement_date;
+            $bs->ref = $request->statement_reference;
+            $bs->description = $request->statement_description;
+            $bs->remarks = $request->statement_remarks;
+            $bs->bank_account_id = $bankAcct->id;
+            $bs->bank_transaction_id = $bt->id;
+            $bs->save();
 
-                $media = new MediaFile([
-                    'name' => $basicName,
-                    'uuid' => $uuid,
-                    'attachment' => $path,
-                    'type' => 'ff',
-                    'creator_id' => auser()->id,
-                ]);
-                $bt->source_doc = $path;
-                $bt->save();
-                $bt->attachments()->save($media);
-            }
-        }
+            $file = $request->file('source_doc');
+            $uuid = Str::uuid();
+            // $btsd = $bt->attachments()->whereType('ff')->first();
+            //         if ($btsd && sftpFileExists($btsd->attachment)) {
+            //             deleteSftpFile($btsd->attachment);
+            //         }
+            $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
+            $fileName = obfuscate($organization->code). '/bank-sources/ff/'. $basicName;
+            $path = $fileName;
+            storeSftpFile($path, $file);
 
-        if ($request->conversion_rate) {
-            ConversionRate::query()->updateOrCreate(
-                ['date' => $bt->formattedDate],
-                ['amount' => $request->conversion_rate]
-            );
+            $media = new MediaFile([
+                'name' => $basicName,
+                'uuid' => $uuid,
+                'attachment' => $path,
+                'type' => 'ff',
+                'creator_id' => auser()->id,
+            ]);
+            $bs->attachments()->save($media);
         }
 
         return redirect()->back()
-            ->withSuccess('Successfully Created Bank Transaction and updated bank balance for '.date('F j, Y', strtotime($request->date)));
+            ->withSuccess('Successfully Created Bank Transaction and updated bank balance for '.date('F j, Y', strtotime($request->transaction_date)));
     }
 
     public function edit($cipher)
@@ -283,81 +302,83 @@ class BankTransactionController extends Controller
         $validated = $request->validated();
         $organization = auser()->organization;
         $decipher = decrypt($cipher);
+        $bankAcct = BankAccount::findOrFail($request->bank_account_id);
         $bt = BankTransaction::organizationWide()->where('code', $decipher)->first();
-        $confirmedEntry = BankBalance::accountWide($bt->bankAccount->id)
-            ->dateWide($bt->date) //get runing entry by date
-            ->whereStatus('confirmed')->latest()->first();
-        if ($confirmedEntry) {
-            return redirect()
-                // ->route(userside() . '.bank-transactions.index')
-                ->back()
-                ->withWarning('Cannot Update Transaction when confirmed');
+
+        // $bt->update($validated);
+        $bt->desc = $request->description;
+        $bt->withdrawal = $request->withdrawal;
+        $bt->deposit = $request->deposit;
+        $bt->vat_input = $request->vat_input;
+        $bt->vat_output = $request->vat_output;
+        $bt->remarks = $request->remarks;
+        $bt->balance = $request->balance;
+        $bt->reference = $request->reference;
+        $bt->conversion_rate = $request->conversion_rate;
+        $bt->save();
+
+        $bs = $bt->bankStatements->first();
+        if (request()->hasFile('source_doc') && $bs) {
+            $file = $request->file('source_doc');
+            $uuid = Str::uuid();
+            $btsd = $bs->attachments()->whereType('ff')->first();
+            if ($btsd && sftpFileExists($btsd->attachment)) {
+                deleteSftpFile($btsd->attachment);
+                $bs->attachments()->delete();
+            }
+            $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
+            $fileName = obfuscate($organization->code). '/bank-sources/ff/'. $basicName;
+            $path = $fileName;
+            storeSftpFile($path, $file);
+
+            $media = new MediaFile([
+                'name' => $basicName,
+                'uuid' => $uuid,
+                'attachment' => $path,
+                'type' => 'ff',
+                'creator_id' => auser()->id,
+            ]);
+            $bs->attachments()->save($media);
+        }
+        else if (request()->hasFile('source_doc')){
+            $bs = new BankStatement();
+            $bs->date = $request->statement_date;
+            $bs->ref = $request->statement_reference;
+            $bs->description = $request->statement_description;
+            $bs->remarks = $request->statement_remarks;
+            $bs->bank_account_id = $bankAcct->id;
+            $bs->bank_transaction_id = $bt->id;
+            $bs->save();
+
+            $file = $request->file('source_doc');
+            $uuid = Str::uuid();
+            // $btsd = $bt->attachments()->whereType('ff')->first();
+            //         if ($btsd && sftpFileExists($btsd->attachment)) {
+            //             deleteSftpFile($btsd->attachment);
+            //         }
+            $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
+            $fileName = obfuscate($organization->code). '/bank-sources/ff/'. $basicName;
+            $path = $fileName;
+            storeSftpFile($path, $file);
+
+            $media = new MediaFile([
+                'name' => $basicName,
+                'uuid' => $uuid,
+                'attachment' => $path,
+                'type' => 'ff',
+                'creator_id' => auser()->id,
+            ]);
+            $bs->attachments()->save($media);
         }
 
-        $bt->update($validated);
-
-        if($request->transaction_type) {
-            $moduleMap = [
-                'Invoice' => 'App\\Models\\Inflows\\Invoice',
-                'OtherInflow' => 'App\\Models\\Inflows\\OtherInflow',
-                'PaymentRequest' => 'App\\Models\\Outflows\\PaymentRequest',
-                'BudgetAllocation' => 'App\\Models\\Outflows\\BudgetAllocation',
-            ];
-
-            if (!array_key_exists($request->transaction_type, $moduleMap)) {
-                return redirect()->back()->withErrors([
-                    'transaction_type' => 'Invalid module type selected.'
-                ]);
-            }
-
-            $modelClass = $moduleMap[$request->transaction_type];
-            $relatedModel = $modelClass::where('code', $request->transaction_code)->first();
-            if (!$relatedModel) {
-                return redirect()->back()
-                    ->withErrors([
-                        'transaction_code' => 'No such ID found in the selected module.'
-                    ]);
-            }
-
-            $bt->transactionable_type = $modelClass ?? null;
-            $bt->transactionable_id = $relatedModel?->id ?? null;
-            $bt->save();
-        }
-
-        if (request()->hasFile('source_doc')) {
-            foreach ($request->file('source_doc') as $file) {
-                $uuid = Str::uuid();
-                $btsd = $bt->attachments()->whereType('ff')->first();
-                if ($btsd && sftpFileExists($btsd->attachment)) {
-                    deleteSftpFile($btsd->attachment);
-                }
-                $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
-                $filename = obfuscate($organization->code).'/bank-sources/ff/'.$basicName;
-                $path = $filename;
-                storeSftpFile($path, $file);
-
-                $media = new MediaFile([
-                    'name' => $basicName,
-                    'uuid' => $uuid,
-                    'attachment' => $path,
-                    'type' => 'ff',
-                    'creator_id' => auser()->id,
-                ]);
-                $bt->source_doc = $path;
-                $bt->attachments()->save($media);
-            }
-        }
-
-        $bb = BankBalance::accountWide($request->bank_account_id)
-            ->dateWide($request->date)->latest()->first();
-        $bb->balance = $request->balance;
-        $bb->save();
-
-        if ($request->conversion_rate) {
-            ConversionRate::query()->updateOrCreate(
-                ['date' => $bt->formattedDate],
-                ['amount' => $request->conversion_rate]
-            );
+        if ($bs) {
+            $bs->date = $request->statement_date;
+            $bs->ref = $request->statement_reference;
+            $bs->description = $request->statement_description;
+            $bs->remarks = $request->statement_remarks;
+            $bs->bank_account_id = $bankAcct->id;
+            $bs->bank_transaction_id = $bt->id;
+            $bs->save();
         }
 
         return redirect()
@@ -411,199 +432,230 @@ class BankTransactionController extends Controller
             ->withSuccess('Selected entries have been deleted!');
     }
 
-    public function fetchDayTransactions($acct, $date)
+    public function archives(Request $request, $cipher = null) 
     {
-        $transactions = BankTransaction::organizationWide()
-            ->accountWide($acct)->dateWide($date)
-            ->with('bankAccount', 'bankAccount.currency')
-            ->select(['bank_account_id', 'code', 'balance', 'date', 'level'])->get();
-
-        return response()->json([
-            'transactions' => $transactions,
-            'currency' => $transactions[0]->bankAccount?->currency->symbol,
-        ]);
-    }
-
-    public function uploadStatement(Request $request, $id)
-    {
-        $this->authorize('update', BankTransaction::class);
-
-        $request->validate([
-            'entity_upload_file' => 'required|file|max:5120|mimes:jpg,jpeg,png,pdf,docs,txt',
-        ]);
-
-        DB::beginTransaction();
-        try {
-            $group = date('Y-m-d', strtotime($request->group_date));
-            $bt = BankTransaction::where('bank_account_id', $id)
-                ->where('date', $group)
-                ->lockForUpdate()
-                ->firstOrFail();
-
-            if ($bt) {
-                $uuid = Str::uuid();
-                $bs = new BankStatement();
-                $bs->date = $group;
-                $bs->ref = $request->ref;
-                $bs->description = $request->description;
-                $bs->remarks = $request->remarks;
-                $bs->bank_account_id = $id;
-                $bs->save();
-
-                if (request()->hasFile('entity_upload_file')) {
-                    $file = request()->file('entity_upload_file');
-                    $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
-                    $filename = obfuscate($bt->organization->code).'/bank-statements/sf/'.$basicName;
-                    $path = $filename;
-                    storeSftpFile($path, $file);
-
-                    $media = new MediaFile([
-                        'name' => $basicName,
-                        'uuid' => $uuid,
-                        'attachment' => $path,
-                        'type' => 'sf',
-                        'creator_id' => auser()->id,
-                    ]);
-                    $bs->attachments()->save($media);
-                }
-                DB::commit();
-
-                return response()->json(['status' => 'success']);
-            }
-        } catch (\Exception $e) {
-            DB::rollback();
-
-            return response()->json($e);
+        $this->authorize('archive', BankTransaction::class);
+        $organization = auser()->organization;
+        if ($cipher != null) {
+            $bankAcct = BankAccount::findOrFail(decrypt($cipher));
+        } else {
+            $bankAcct = BankAccount::organizationWide()->active()->latest()->first();
         }
-    }
+        $breadcrumbs = [
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Documents'],
+            ['link' => route(userSide().'.bank-transactions.index', encrypt($bankAcct->id)), 'name' => 'Bank Transactions'],
+            ['name' => "Bank Transactions Archives for $bankAcct->bank_filter"],
+        ];
 
-    public function multipleUpload(Request $request, $id)
-    {
-        $this->authorize('import', BankTransaction::class);
-
-        $request->validate([
-            'entity_upload_file' => 'required|file|max:5120|mimes:pdf,jpg,jpeg,png',
-        ]);
-
-        DB::beginTransaction();
-        try {
-            $ranges = explode(' - ', $request->group_date2);
-            $startdate = Carbon::createFromFormat('m/d/Y', $ranges[0]);
-            $enddate = Carbon::createFromFormat('m/d/Y', $ranges[1]);
-
-            $bts = BankTransaction::where('bank_account_id', $id)
-                ->whereBetween('date', [$startdate->startOfDay(), $enddate->endOfDay()])
-                ->get()
-                ->groupBy(function ($statement) {
-                    return Carbon::parse($statement->date)->format('Y-m-d');
-                });
-
-            foreach ($bts as $key => $rows) {
-                if ($rows->first()->hasBankStatement()) {
-                    continue;
-                }
-
-                $uuid = Str::uuid();
-                $bs = new BankStatement();
-                $bs->date = $key;
-                $bs->ref = $request->ref2;
-                $bs->description = $request->description2;
-                $bs->remarks = $request->remarks2;
-                $bs->bank_account_id = $id;
-                $bs->save();
-                if (request()->hasFile('entity_upload_file')) {
-                    $file = request()->file('entity_upload_file');
-                    $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
-                    $filename = obfuscate($rows->first()->organization->code).'/bank-statements/sf/'.$basicName;
-                    $path = $filename;
-                    storeSftpFile($path, $file);
-                    $media = new MediaFile([
-                        'name' => $basicName,
-                        'uuid' => $uuid,
-                        'attachment' => $path,
-                        'type' => 'sf',
-                        'creator_id' => auser()->id,
-                    ]);
-                    $bs->attachments()->save($media);
-                }
-            }
-            DB::commit();
-
-            return response()->json(['status' => 'success']);
-        } catch (\Exception $e) {
-            DB::rollback();
-
-            return response()->json($e->getMessage());
+        $search = $request->get('search', '');
+        $perPage = $request->get('perPage', 15);
+        $transactionsQuery = BankTransaction::
+            onlyTrashed()
+            ->with([
+                'bankAccount',
+                'creator',
+                'transactionable'
+            ])
+            ->organizationWide()
+            ->whereBankAccountId($bankAcct->id)
+            // ->whereYear('date', $year)
+            //Date Range Filter
+            ->when($request->get('startDate') && $request->get('endDate'), function ($q) use ($request) {
+                $startDate = Carbon::parse($request->get('startDate'))->format('Y-m-d');
+                $endDate = Carbon::parse($request->get('endDate'))->format('Y-m-d');
+                $q->whereBetween('date', [$startDate, $endDate]);
+            })
+            ->search($search)
+            ->orderBy('date', 'desc')
+            ->orderBy('level', 'desc');
+            
+        $transactions = $transactionsQuery->paginate($perPage);
+        $transactions->setCollection($transactions->groupBy('viewDate'));
+        if ($request->ajax()) {
+            return view('banking.transactions.table-archives', ['transactions' => $transactions]);
         }
+
+        return view(
+            'banking.transactions.archives',
+            compact(
+                'breadcrumbs', 
+                'transactions',
+                'bankAcct',
+                )
+        );
     }
 
-    public function fetchBalanceHistory(Request $request)
+    public function forceDelete($id, $cipher = null)
     {
-        $balances = BankBalance::accountWide($request->bank_account_id)
-            ->get()
-            ->groupBy(function ($balance) {
-                return $balance->date;
-            })->reverse();
+        if ($cipher != null) {
+            $bankAcct = BankAccount::findOrFail(decrypt($cipher));
+        } else {
+            $bankAcct = BankAccount::organizationWide()->active()->latest()->first();
+        }
 
-        $list = [];
-        foreach ($balances as $key => $records) {
-            foreach ($records as $record) {
-                $list[$key][] = [
-                    'date' => $record->date,
-                    'balance' => $record->balance,
-                    'status' => $record->status,
-                    'currency' => $record->bankAccount?->currency_code,
-                ];
+        $transaction = BankTransaction::organizationWide()
+            ->withTrashed()
+            ->where('id', $id)->firstOrFail();
+        $this->authorize('force-delete', $transaction, BankTransaction::class);
+
+        $transaction->forceDelete();
+
+        return redirect()
+            ->route(userSide().'.bank-transactions.archives', $cipher)
+            ->withSuccess("Bank Transaction entry deleted!");
+    }
+
+    public function restore($id, $cipher = null)
+    {
+        if ($cipher != null) {
+            $bankAcct = BankAccount::findOrFail(decrypt($cipher));
+        } else {
+            $bankAcct = BankAccount::organizationWide()->active()->latest()->first();
+        }
+
+        $transaction = BankTransaction::organizationWide()->withTrashed()->findOrFail($id);
+        $this->authorize('restore', $transaction, BankTransaction::class);
+        
+        $transaction->restore();
+        tracelog($transaction, 'restored');
+
+        return redirect()
+            ->route(userSide().'.bank-transactions.archives' ,$cipher)
+            ->withSuccess("Bank Transaction entry has been restored successfully!");
+    }
+
+    public function reconciled(Request $request, $cipher = null)
+    {
+        
+        $selectedReconcileds = json_decode($request->selectedReconcileds);
+        $bankTransaction = BankTransaction::where('code',decrypt($cipher))->firstOrFail();
+        $bankRecon = $bankTransaction->bankRecon;
+
+        if (empty($bankRecon)) {
+            $bankRecon = new BankRecon();
+            $bankRecon->bank_account_id = $bankTransaction->bankAccount->id;
+            $bankRecon->organization_id = $bankTransaction->organization_id;
+            $bankRecon->save();
+        }
+        $bankTransaction->bank_recon_id = $bankRecon->id;
+        $bankTransaction->saveQuietly();
+
+        $selectedCodes = [];
+        foreach ($selectedReconcileds as $reconciled) {
+            $selectedCodes[] = $reconciled->code;
+        }
+        // Get currently attached
+        $currentInvoiceCodes = $bankTransaction->invoices()->pluck('invoices.code')->toArray();
+        $currentOtherInflowCodes = $bankTransaction->otherInflows()->pluck('other_inflows.code')->toArray();
+
+        $currentPaymentRequestCodes = $bankTransaction->paymentRequests()->pluck('payment_requests.code')->toArray();
+        $currentBudgetAllocationCodes = $bankTransaction->budgetAllocations()->pluck('budget_allocations.code')->toArray();
+
+        // Detach invoices that are not in selectedReconcileds
+        $invoicesToDetach = array_diff($currentInvoiceCodes, $selectedCodes);
+        foreach ($invoicesToDetach as $code) {
+            $invoiceDetach = Invoice::where('code', $code)->first();
+            if ($invoiceDetach) {
+                $bankTransaction->invoices()->detach($invoiceDetach->id);
             }
         }
-        $grouped = collect($list);
 
-        return response()->json(['grouped' => $grouped]);
-    }
-
-    public function fetchBankStatement(Request $request)
-    {
-        $xyear = $request->input('xyear');
-        $statements = BankStatement::where('bank_account_id', $request->bank_account_id)
-            ->whereHas('attachments')
-            ->whereYear('date', $xyear)
-            ->with('attachments')
-            ->get()
-            ->groupBy(function ($statement) {
-                return $statement->date;
-            });
-
-        $list = [];
-        foreach ($statements as $key => $records) {
-            foreach ($records as $record) {
-                foreach ($record->attachments as $media) {
-                    $list[$key][] = [
-                        'filename' => $media->name,
-                        'uuid' => $media->uuid,
-                    ];
-                }
+        // Detach other inflows that are not in selectedReconcileds
+        $otherInflowsToDetach = array_diff($currentOtherInflowCodes, $selectedCodes);
+        foreach ($otherInflowsToDetach as $code) {
+            $otherInflowDetach = OtherInflow::where('code', $code)->first();
+            if ($otherInflowDetach) {
+                $bankTransaction->otherInflows()->detach($otherInflowDetach->id);
             }
         }
-        $grouped = collect($list);
 
-        return response()->json(['grouped' => $grouped]);
-    }
-
-    public function bankStatementDestroy($id)
-    {
-        $bankStatement = BankStatement::query()->with('attachments')->findOrFail($id);
-        if ($bankStatement->attachments->count() > 1) {
-            $bankStatement->attachments->map(function (MediaFile $file) {
-                deleteSftpFile($file->attachment);
-            });
-
-            $bankStatement->attachments()->delete();
+        // Detach payment requests that are not in selectedReconcileds
+        $paymentRequestsToDetach = array_diff($currentPaymentRequestCodes, $selectedCodes);
+        foreach ($paymentRequestsToDetach as $code) {
+            $paymentRequestDetach = PaymentRequest::where('code', $code)->first();
+            if ($paymentRequestDetach) {
+                $bankTransaction->paymentRequests()->detach($paymentRequestDetach->id);
+            }
         }
-        $bankStatement->delete();
+
+        // Detach budget allocations that are not in selectedReconcileds
+        $budgetAllocationToDetach = array_diff($currentBudgetAllocationCodes, $selectedCodes);
+        foreach ($budgetAllocationToDetach as $code) {
+            $budgetAllocationDetach = BudgetAllocation::where('code', $code)->first();
+            if ($budgetAllocationDetach) {
+                $bankTransaction->paymentRequests()->detach($budgetAllocationDetach->id);
+            }
+        }
+
+        foreach ($selectedReconcileds as $reconciled) {
+            // Inflow Models Start
+            if ($bankTransaction->deposit > 0) {
+                $invoice = Invoice::
+                    organizationWide()
+                    ->where('code', $reconciled->code)
+                    ->first();
+                if ($invoice) {
+                    $bankTransaction->invoices()->attach(
+                        $invoice, 
+                        [
+                            'outstanding_amount' => $reconciled->outstanding_balance,
+                            'allocated_amount' => $reconciled->allocated_amount
+                        ]
+                    );
+                }
+                $otherInflow = OtherInflow::organizationWide()
+                    ->where('code', $reconciled->code)
+                    ->first();
+                if ($otherInflow) {
+                    $bankTransaction->otherInflows()->attach(
+                        $otherInflow,
+                        [
+                            'outstanding_amount' => $reconciled->outstanding_balance,
+                            'allocated_amount' => $reconciled->allocated_amount
+                        ]
+                    );
+                }
+            }
+            
+            // Inflow Models End
+
+            // Outflow Models Start
+            if ($bankTransaction->withdrawal > 0) {
+                $paymentRequest = PaymentRequest::organizationWide()
+                    ->where('code', $reconciled->code)
+                    ->first();
+                if ($paymentRequest) {
+                    $bankTransaction->paymentRequests()->attach(
+                        $paymentRequest,
+                        [
+                            'outstanding_amount' => $reconciled->outstanding_balance,
+                            'allocated_amount' => $reconciled->allocated_amount
+                        ]
+                    );
+                }
+                $budgetAllocation = BudgetAllocation::organizationWide()
+                    ->where('code', $reconciled->code)
+                    ->first();
+                if ($budgetAllocation) {
+                    $bankTransaction->budgetAllocations()->attach(
+                        $budgetAllocation,
+                        [
+                            'outstanding_amount' => $reconciled->outstanding_balance,
+                            'allocated_amount' => $reconciled->allocated_amount
+                        ]
+                    );
+                }
+            }
+            // Outflow Models End
+        }
+        $bankTransaction->recon_status = 'reconciled';
+        $bankTransaction->save();
 
         return redirect()
             ->back()
-            ->withSuccess('Remove bank statement successfully');
+            // ->route(userside() . '.bank-transactions.index')
+            ->withSuccess('Bank Transaction has been successfully reconciled!');
     }
 
     public function import(Request $request)

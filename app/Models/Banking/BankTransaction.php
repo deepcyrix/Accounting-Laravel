@@ -2,13 +2,18 @@
 
 namespace App\Models\Banking;
 
+use App\Models\Inflows\Invoice;
+use App\Models\Inflows\OtherInflow;
 use App\Models\MediaFile;
 use App\Models\Organization;
+use App\Models\Outflows\BudgetAllocation;
+use App\Models\Outflows\PaymentRequest;
 use App\Models\Scopes\OrganizationTrait;
 use App\Models\Scopes\Searchable;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Kyslik\ColumnSortable\Sortable;
 use Illuminate\Support\Facades\DB;
 
@@ -18,6 +23,7 @@ class BankTransaction extends Model
     use OrganizationTrait;
     use Searchable;
     use Sortable;
+    use SoftDeletes;
 
     protected $fillable = [
         'organization_id',
@@ -35,8 +41,9 @@ class BankTransaction extends Model
         'bank_account_id',
         'source_doc',
         'creator_id',
-        'transactionable_type',
-        'transactionable_id',
+        'data_source',
+        'recon_status',
+        'bank_recon_id',
     ];
 
     protected $searchableFields = ['*'];
@@ -55,6 +62,7 @@ class BankTransaction extends Model
         'reference',
         'bank_account_id',
         'source_doc',
+        'conversion_rate',
     ];
 
     protected $table = 'bank_transactions';
@@ -64,14 +72,16 @@ class BankTransaction extends Model
     ];
 
     protected $appends = [
-        'formattedDate', 'vaultInCode', 'viewDate', 'previousBalance',
-        'transactionable_code', 'module_name'
+        // 'formattedDate', 
+        'vaultInCode', 
+        'viewDate',
+        'module_name'
     ];
 
-    public function getFormattedDateAttribute()
-    {
-        return date('Y-m-d', strtotime($this->date));
-    }
+    // public function getFormattedDateAttribute()
+    // {
+    //     return date('Y-m-d', strtotime($this->date));
+    // }
 
     public function getViewDateAttribute()
     {
@@ -86,20 +96,6 @@ class BankTransaction extends Model
     public function transactionable()
     {
         return $this->morphTo();
-    }
-
-    public function getTransactionableCodeAttribute()
-    {
-        $modelClass = $this->transactionable_type;
-
-        if ($modelClass) {
-            $relatedModel = (new $modelClass)->find($this->transactionable_id);
-            if ($relatedModel) {
-                return $relatedModel->code;
-            }
-        }
-
-        return null;
     }
 
     public function getModuleNameAttribute()
@@ -119,34 +115,23 @@ class BankTransaction extends Model
         return $this->transactionable()->exists();
     }
 
-    public function hasBankStatement()
-    {
-        $bx = BankStatement::accountWide($this->bank_account_id)
-            ->dateWide($this->date)
-            ->count();
+    // public function hasBankStatement()
+    // {
+    //     $bx = BankStatement::accountWide($this->bank_account_id)
+    //         ->dateWide($this->date)
+    //         ->count();
 
-        return $bx > 0;
-    }
+    //     return $bx > 0;
+    // }
 
-    public function confirmedBeb()
-    {
-        $bx = BankBalance::accountWide($this->bank_account_id)
-            ->where('date', $this->date)
-            ->orderBy('status', 'desc')
-            ->latest()
-            ->first();
+    // public function hasBankStatementFile()
+    // {
+    //     $bs = BankStatement::accountWide($this->bank_account_id)
+    //         ->dateWide($this->date)
+    //         ->first();
 
-        return $bx && $bx->status === 'confirmed';
-    }
-
-    public function hasBankStatementFile()
-    {
-        $bs = BankStatement::accountWide($this->bank_account_id)
-            ->dateWide($this->date)
-            ->first();
-
-        return $bs?->attachments?->first();
-    }
+    //     return $bs?->attachments?->first();
+    // }
 
     public function hasSourceDoc()
     {
@@ -172,7 +157,8 @@ class BankTransaction extends Model
     public function getPreviousBalance($date, $bankAccountId, $level, $currentTransactionId,$organization)
     {
         // Get the beginning balance for the bank account
-        $beginning = BankBalance::accountWide($bankAccountId)->where('organization_id', $organization)->where('status', 'beginning')->value('balance');
+        // $beginning = BankBalance::accountWide($bankAccountId)->where('organization_id', $organization)->where('status', 'beginning')->value('balance');
+        $beginning = $this->bankAccount->opening_balance;
 
         // Get the previous transaction for the same bank account and date
         $previousTransaction = self::where('bank_account_id', $bankAccountId)
@@ -192,6 +178,14 @@ class BankTransaction extends Model
         return $previousTransaction !== null ? $previousTransaction : $beginning;
     }
 
+    // HASMANY RELATIONSHIPS START
+        public function bankStatements()
+        {
+            return $this->hasMany(BankStatement::class);
+        }
+    // HASMANY RELATIONSHIPS END
+    
+    // BELONGSTO RELATIONSHIPS START
     public function organization()
     {
         return $this->belongsTo(Organization::class);
@@ -202,15 +196,54 @@ class BankTransaction extends Model
         return $this->belongsTo(BankAccount::class);
     }
 
-    public function transactionStatus()
+    public function creator()
     {
-        return $this->belongsTo(TransactionStatus::class);
+        return $this->belongsTo(User::class, 'creator_id');
     }
 
+    // BELONGSTO RELATIONSHIPS END
+
+
+    // MORPH RELATIONSHIPS START
     public function attachments()
     {
         return $this->morphMany(MediaFile::class, 'mediable');
     }
+
+    public function bankRecon()
+    {
+        return $this->belongsTo(BankRecon::class, 'bank_recon_id');
+    }
+
+    public function paymentRequests()
+    {
+        return $this->morphedByMany(PaymentRequest::class, 'transactable')
+                    ->withPivot('outstanding_amount', 'allocated_amount')
+                    ->withTimestamps();
+    }
+
+    public function budgetAllocations()
+    {
+        return $this->morphedByMany(BudgetAllocation::class, 'transactable')
+                    ->withPivot('outstanding_amount', 'allocated_amount')
+                    ->withTimestamps();
+    }
+
+    public function invoices()
+    {
+        return $this->morphedByMany(Invoice::class, 'transactable')
+                    ->withPivot('outstanding_amount', 'allocated_amount')
+                    ->withTimestamps();
+    }
+
+    public function otherInflows()
+    {
+        return $this->morphedByMany(OtherInflow::class, 'transactable')
+                    ->withPivot('outstanding_amount', 'allocated_amount')
+                    ->withTimestamps();
+    }
+
+    // MORPH RELATIONSHIPS END
 
     public function scopeTodate($query, $date)
     {
@@ -220,6 +253,11 @@ class BankTransaction extends Model
     public function scopeDateWide($query, $date)
     {
         return $query->where('date', $date);
+    }
+
+    public function scopeLatestDateWide($query, $date)
+    {
+        return $query->where('date', '<=', $date);
     }
 
     public function scopeAccountWide($query, $acctId)
@@ -237,11 +275,6 @@ class BankTransaction extends Model
         return (bool) $this->deposit;
     }
 
-    public function creator()
-    {
-        return $this->belongsTo(User::class, 'creator_id');
-    }
-
     public static function boot()
     {
         parent::boot();
@@ -249,22 +282,6 @@ class BankTransaction extends Model
         static::deleting(function ($model) {
             $model->attachments()->delete();
 
-            $runningEntry = BankBalance::accountWide($model->bankAccount?->id)
-                ->dateWide($model->date) //get runing entry by date
-                ->whereStatus('running')->latest()->first();
-
-            $replaceBalance = self::where('date', $model->date)
-                ->where('bank_account_id', $model->bank_account_id)
-                ->where('id', '!=', $model->id)
-                ->latest()
-                ->first();
-
-            $runningEntry->balance = $replaceBalance->balance ?? 0;
-            $runningEntry->save();
-
-            if ($runningEntry->balance == 0) {
-                $runningEntry->delete();
-            }
         });
 
         static::creating(function ($model) {

@@ -2,6 +2,7 @@
 
 namespace App\Models\Outflows;
 
+use App\Contracts\ReconTransactionDetails;
 use App\Models\Approvable;
 use App\Models\MediaFile;
 use App\Models\Money;
@@ -30,7 +31,7 @@ use Illuminate\Support\Facades\DB;
  * @property \App\Models\Outflows\TelexVoucher|null $telexVoucher
  * @property \App\Models\Outflows\Voucher|null $disbursementVoucher
  */
-class PaymentRequest extends Model
+class PaymentRequest extends Model implements ReconTransactionDetails
 {
     use HasFactory;
     use OrganizationTrait;
@@ -94,15 +95,6 @@ class PaymentRequest extends Model
 
     protected $observables = ['approved'];
 
-    public function moneyable()
-    {
-        return $this->morphOne(Money::class, 'moneyable');
-    }
-
-    public function bankTransaction()
-    {
-        return $this->morphOne(BankTransaction::class, 'transactionable');
-    }
 
     public function hasFormFile()
     {
@@ -197,11 +189,6 @@ class PaymentRequest extends Model
         return $this->belongsTo(Organization::class);
     }
 
-    public function signatories()
-    {
-        return $this->morphMany(Signatory::class, 'signatoryable');
-    }
-
     public function paymentRequestItems()
     {
         return $this->hasMany(PaymentRequestItem::class);
@@ -210,11 +197,6 @@ class PaymentRequest extends Model
     public function paymentBreakdown()
     {
         return $this->hasOne(PaymentBreakdown::class);
-    }
-
-    public function statusFlags(): MorphMany
-    {
-        return $this->morphMany(StatusFlag::class, 'flaggable');
     }
 
     public function currentStatus()
@@ -272,6 +254,29 @@ class PaymentRequest extends Model
         return $this->belongsTo(Project::class);
     }
 
+    // MORPH RELATIONSHIPS START
+    public function moneyable()
+    {
+        return $this->morphOne(Money::class, 'moneyable');
+    }
+
+    public function bankTransactions()
+    {
+        return $this->morphToMany(BankTransaction::class, 'transactable')
+                    ->withPivot('outstanding_amount', 'allocated_amount') // Add pivot columns
+                    ->withTimestamps();
+    }
+
+    public function statusFlags(): MorphMany
+    {
+        return $this->morphMany(StatusFlag::class, 'flaggable');
+    }
+
+    public function signatories()
+    {
+        return $this->morphMany(Signatory::class, 'signatoryable');
+    }
+
     public function attachments()
     {
         return $this->morphMany(MediaFile::class, 'mediable');
@@ -281,6 +286,8 @@ class PaymentRequest extends Model
     {
         return $this->morphMany(Approvable::class, 'approvable');
     }
+
+     // MORPH RELATIONSHIPS END
 
     public function approved()
     {
@@ -308,6 +315,47 @@ class PaymentRequest extends Model
 
         return collect([]);
     }
+
+    /**
+     * RECON TRANSACTION INTERFACE CLASSES START
+     */
+    public function getCode() {
+        return $this->code;
+    }
+
+    public function getAmount() {
+        return $this->total_amt;
+    }
+
+    public function getDetails() {
+        return [
+            'url' => route(userSide().".payment-requests.show", encrypt($this->code)),
+            'project' => $this->project->name ?? 'N/A',
+            'vendor' => $this->payee->entry ?? 'N/A',
+            'purpose' => $this->purpose ?? 'N/A',
+        ];
+    }
+
+    public function getBankTransactions()
+    {
+        return $this->bankTransactions()
+                ->select('bank_transactions.id', 'bank_transactions.balance', 'bank_account_id','deposit','withdrawal','date', 'desc', 'reference', 'remarks') // Adjust columns as needed
+                ->with(['bankAccount' => function ($query) {
+                    // $query->select('id'); // Specify columns for bankAccount here
+                }])
+                ->get()->toArray();
+    }
+
+    public function getOutstandingAmount() {
+        return $this->bankTransactions->sum('pivot.outstanding_amount');
+    }
+
+    public function getAllocatedAmount() {
+        return $this->bankTransactions->sum('pivot.allocated_amount');
+    }
+    /**
+     * RECON TRANSACTION INTERFACE CLASSES END
+     */
 
     public static function boot()
     {

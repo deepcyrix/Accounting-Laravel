@@ -16,11 +16,17 @@ class BankStatement extends Model
         'description',
         'remarks',
         'bank_account_id',
+        'bank_transaction_id',
     ];
 
     public function bankAccount()
     {
         return $this->belongsTo(BankAccount::class, 'bank_account_id');
+    }
+
+    public function bankTransaction()
+    {
+        return $this->belongsTo(BankTransaction::class, 'bank_transaction_id');
     }
 
     public function attachments()
