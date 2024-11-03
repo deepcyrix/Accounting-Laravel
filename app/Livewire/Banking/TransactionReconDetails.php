@@ -6,7 +6,11 @@ use App\Models\Banking\BankTransaction;
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\OtherInflow;
 use App\Models\Outflows\BudgetAllocation;
+use App\Models\Outflows\CashVoucher;
+use App\Models\Outflows\CheckVoucher;
 use App\Models\Outflows\PaymentRequest;
+use App\Models\Outflows\TelexVoucher;
+use App\Models\Outflows\Voucher;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Livewire\Component;
 use Livewire\WithoutUrlPagination;
@@ -276,6 +280,10 @@ class TransactionReconDetails extends Component
                         ->merge($this->invoiceNoBanksQuery($this->searchTransactions))
                         ->merge($this->otherInflowNoBanksQuery($this->searchTransactions))
                         ->merge($this->paymentRequestNoBanksQuery($this->searchTransactions))
+                        ->merge($this->cashVoucherNoBanksQuery($this->searchTransactions))
+                        ->merge($this->checkVoucherNoBanksQuery($this->searchTransactions))
+                        ->merge($this->telexVoucherNoBanksQuery($this->searchTransactions))
+                        ->merge($this->disbursementVoucherNoBanksQuery($this->searchTransactions))
                         ->merge($this->budgetAllocationNoBanksQuery($this->searchTransactions))
                         ->map(function($transaction) {
                             return [
@@ -300,6 +308,10 @@ class TransactionReconDetails extends Component
                         ->merge($this->invoiceNoBanksQuery($this->searchMatchTransactions))
                         ->merge($this->otherInflowNoBanksQuery($this->searchMatchTransactions))
                         ->merge($this->paymentRequestNoBanksQuery($this->searchMatchTransactions))
+                        ->merge($this->cashVoucherNoBanksQuery($this->searchMatchTransactions))
+                        ->merge($this->checkVoucherNoBanksQuery($this->searchMatchTransactions))
+                        ->merge($this->telexVoucherNoBanksQuery($this->searchMatchTransactions))
+                        ->merge($this->disbursementVoucherNoBanksQuery($this->searchMatchTransactions))
                         ->merge($this->budgetAllocationNoBanksQuery($this->searchMatchTransactions))
                         ->map(function($transaction) {
                             return [
@@ -461,6 +473,7 @@ class TransactionReconDetails extends Component
                     ->where(function ($query) {
                         $query->doesntHave('bankTransactions');
                     })
+                    // ->with(['checkVouchers', 'cashVouchers', 'telexVouchers','disburmentVouchers'])
                     // Filtering less than the bank transaction
                     // ->where('total_amt', '<=', $this->bank_transaction->withdrawal)
                     ->whereHas('statusFlags', function ($q) {
@@ -473,6 +486,82 @@ class TransactionReconDetails extends Component
                             });
                     })
                     ->get();
+        }
+        else {
+            return collect();
+        }
+    }
+
+    protected function cashVoucherNoBanksQuery($search)
+    {
+        if ($this->bank_transaction->withdrawal > 0) {
+            return
+                CashVoucher::organizationWide()
+                    ->search($search)
+                    ->where(function($query){
+                        $query->doesntHave('bankTransactions');
+                        $query->doesntHave('paymentRequests');
+                    })
+                    ->whereIn('status', ['uploaded', 'approved'])
+                    ->get();
+                    ;
+        }
+        else {
+            return collect();
+        }
+    }
+
+    protected function checkVoucherNoBanksQuery($search)
+    {
+        if ($this->bank_transaction->withdrawal > 0) {
+            return
+                CheckVoucher::organizationWide()
+                    ->search($search)
+                    ->where(function($query){
+                        $query->doesntHave('bankTransactions');
+                        $query->doesntHave('paymentRequests');
+                    })
+                    ->whereIn('status', ['uploaded', 'approved'])
+                    ->get();
+                    ;
+        }
+        else {
+            return collect();
+        }
+    }
+
+    protected function telexVoucherNoBanksQuery($search)
+    {
+        if ($this->bank_transaction->withdrawal > 0) {
+            return
+                TelexVoucher::organizationWide()
+                    ->search($search)
+                    ->where(function($query){
+                        $query->doesntHave('bankTransactions');
+                        $query->doesntHave('paymentRequests');
+                    })
+                    ->whereIn('status', ['uploaded', 'approved'])
+                    ->get();
+                    ;
+        }
+        else {
+            return collect();
+        }
+    }
+
+    protected function disbursementVoucherNoBanksQuery($search)
+    {
+        if ($this->bank_transaction->withdrawal > 0) {
+            return
+                Voucher::organizationWide()
+                    ->search($search)
+                    ->where(function($query){
+                        $query->doesntHave('bankTransactions');
+                        $query->doesntHave('paymentRequests');
+                    })
+                    ->whereIn('status', ['uploaded', 'approved'])
+                    ->get();
+                    ;
         }
         else {
             return collect();
