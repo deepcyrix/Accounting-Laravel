@@ -466,7 +466,11 @@
           <div class="row">
             <input type="hidden" name="cipher" value="{{ $cipher }}">
             <input type="hidden" name="inv_type" value="{{ $module }}">
-            <input type="hidden" id="balance" value="{{ $invoice->total ?? 0 }}">
+            @if($invoice->tax_code_id)
+              <input type="hidden" id="balance" value="{{ $invoice->total_lewt ?? 0 }}">
+            @else
+              <input type="hidden" id="balance" value="{{ $invoice->total ?? 0 }}">
+            @endif
             <input type="hidden" id="ptd" value="0.00">
             <div class="mb-3">
               <label class="form-label required">Collection Date</label>
