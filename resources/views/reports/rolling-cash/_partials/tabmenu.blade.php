@@ -4,7 +4,7 @@
       Consolidated
     </a>
   </li>
-  <li class="nav-item">
+  {{-- <li class="nav-item">
     <a href="{{ route('portal.reports.rolling-projects') }}" id="tab-conso-id" class="nav-link nav-link-title {{ $type == 'projects'? 'active':'' }}">
       All Projects
     </a>
@@ -13,7 +13,7 @@
     <a href="{{ route('portal.reports.rolling-detailed') }}" id="tab-per-project-id" class="nav-link nav-link-title {{ $type == 'detailed'? 'active':'' }}">
       Per Project
     </a>
-  </li>
+  </li> --}}
 </ul>
 
 <div class="tab-content">
@@ -22,7 +22,7 @@
       @include('reports.rolling-cash.conso')
     @endif
   </div>
-  <div class="tab-pane {{ $type == 'projects'? 'active show':'' }}" id="tab-all-proj">
+  {{-- <div class="tab-pane {{ $type == 'projects'? 'active show':'' }}" id="tab-all-proj">
     @if($type == 'projects')
       @include('reports.rolling-cash.all-projects')
     @endif
@@ -31,5 +31,5 @@
     @if($type == 'detailed')
     @include('reports.rolling-cash.per-project')
     @endif
-  </div>
+  </div> --}}
 </div>

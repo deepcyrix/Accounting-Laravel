@@ -23,8 +23,8 @@
       </div>
     </div>
     {{-- @if(request()->perspective != 'p1') --}}
-    <div class="col-auto ps-2">
-      <div id="select-view_bank-view" 
+    {{-- <div class="col-auto ps-2">
+      <div id="select-view_bank-view"
         class="input-group mb-2 {{ request()->perspective == 'p1' ? '' : (!request()->perspective ? '' : 'd-none') }}"
       >
         <span class="input-group-text">
@@ -44,7 +44,7 @@
           @endforeach
         </select>
       </div>
-    </div>
+    </div> --}}
     {{-- @endif --}}
     <div class="col-auto ps-2">
       <div class="input-group mb-2">
@@ -119,7 +119,26 @@
                     </tr>
                   </thead>
                   <tbody>
-                    @foreach($bankBalances->pluck('bank_account_id')->unique() as $bb)
+                    @forelse ($bankAccounts as $bankAccount)
+                      <tr>
+                        <th class="text-primary fw-normal">
+                          <a target="_blank" href="#">
+                            {{ $bankAccount->bank_filter }}
+                            {{-- Sample Bank Account --}}
+                          </a>
+                        </th>
+                        @foreach($rangeBefore as $date)
+                          <td class="text-end">
+                            {{ format2Dec($bankAccount->getPreviousBalanceAttribute($date)) }}
+                          </td>
+                        @endforeach
+                      </tr>
+                    @empty
+                      <tr>
+                        <td colspan="7" class="no-entries-print text-muted text-center">No entries to show</td>
+                      </tr>
+                    @endforelse
+                    {{-- @foreach($bankBalances->pluck('bank_account_id')->unique() as $bb)
                       @php
                         $ba = App\Models\Banking\BankAccount::find($bb);
                       @endphp
@@ -135,7 +154,7 @@
                         </td>
                       @endforeach
                     </tr>
-                    @endforeach
+                    @endforeach --}}
                   </tbody>
 
                   <tbody class="summary">
@@ -144,9 +163,12 @@
                       @foreach($rangeBefore as $date)
                         @php
                           $balanceSum = 0;
-                          foreach ($bankAccounts as $account){
-                            $balanceSum += $account->balances()->where('date','<=', $date)->latest('date')->first()?->balance;
+                          foreach ($bankAccounts as $account) {
+                            $balanceSum += $account->getPreviousBalanceAttribute($date);
                           }
+                          // foreach ($bankAccounts as $account){
+                          //   $balanceSum += $account->balances()->where('date','<=', $date)->latest('date')->first()?->balance;
+                          // }
                         @endphp
                         <td class="text-end">{{ decimy($balanceSum) }}</td>
                       @endforeach
@@ -472,7 +494,7 @@
                 <tr>
                   <td>{{ $ba->project?->name }}</td>
                   <td>{{ $ba->payee?->entry }}</td>
-                  
+
                   <td>
                   <ul style="list-style-type: circle;">
                   @foreach($ba->allocationItems as $ai)
@@ -637,7 +659,27 @@
               </tr>
             </thead>
             <tbody>
-            @forelse($bankBalances->pluck('bank_account_id')->unique() as $bb)
+              @forelse ($bankAccounts as $bankAccount)
+                <tr>
+                  <th class="text-primary fw-normal">
+                    <a target="_blank" href="{{ route(userside(). '.bank-transactions.index', encrypt($bankAccount->id)) }}">
+                      {{ $bankAccount->bank_filter }}
+                      {{-- Sample Bank Account --}}
+                    </a>
+                  </th>
+                  @foreach($rangeBefore as $date)
+                    <td class="text-end">
+                      {{ format2Dec($bankAccount->getPreviousBalanceAttribute($date)) }}
+                    </td>
+                  @endforeach
+                </tr>
+              @empty
+                <tr>
+                  <td colspan="7" class="no-entries-print text-muted text-center">No entries to show</td>
+                </tr>
+              @endforelse
+              
+            {{-- @forelse($bankBalances->pluck('bank_account_id')->unique() as $bb)
               @php
                 $ba = App\Models\Banking\BankAccount::find($bb);
               @endphp
@@ -659,7 +701,7 @@
               <tr>
                 <td colspan="7" class="no-entries-print text-muted text-center">No entries to show</td>
               </tr>
-            @endforelse
+            @endforelse --}}
             </tbody>
             <tfoot class="ar-totals-footer text-end">
               <tr class="">
@@ -669,9 +711,12 @@
                 @foreach($rangeBefore as $date)
                   @php
                     $balanceSum = 0;
-                    foreach ($bankAccounts as $account){
-                      $balanceSum += $account->balances()->where('date','<=', $date)->latest('date')->first()?->balance;
+                    foreach ($bankAccounts as $account) {
+                      $balanceSum += $account->getPreviousBalanceAttribute($date);
                     }
+                    // foreach ($bankAccounts as $account){
+                    //   $balanceSum += $account->balances()->where('date','<=', $date)->latest('date')->first()?->balance;
+                    // }
                   @endphp
                   <td class="text-end ar-total">
                     {{ decimy($balanceSum) }}

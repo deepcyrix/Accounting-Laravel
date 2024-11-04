@@ -9,6 +9,7 @@ use App\Models\Scopes\OrganizationTrait;
 use App\Models\Scopes\Searchable;
 use App\Models\Scopes\StatusSortable;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -58,6 +59,7 @@ class BankAccount extends Model
 
     protected $appends = [
         'bank_filter', 
+        'previous_balance',
     ];
 
     public function getAccountCodeAttribute()
@@ -68,6 +70,34 @@ class BankAccount extends Model
     public function getBankFilterAttribute()
     {
         return $this->bank?->alias.' *****'.substr(decrypt($this->account_number), -4).' '.$this->accountType?->name;
+    }
+
+    public function getPreviousBalanceAttribute($date = null) 
+    {
+        $running_balance = 0;
+        if ($date === null) {
+            $date = Carbon::now()->format('Y-m-d');
+        }
+        else {
+            $date = Carbon::parse($date);
+        }
+        
+    // Try to find a transaction for the exact date
+    $transaction = $this->transactions()
+        ->where('date', '<=', $date)
+        ->orderBy('date', 'desc')
+        ->orderBy('level', 'desc')  // Assuming level indicates transaction priority
+        ->first();
+
+    // Use balance from the found transaction, or fallback to the latest balance before that date
+    if ($transaction) {
+        $running_balance = $transaction->balance;
+    } elseif ($this->opening_date <= $date) {
+        // Use the opening balance if no transactions exist for or before this date
+        $running_balance = $this->opening_balance;
+    }
+
+    return $running_balance;
     }
 
     public function isForeign()
