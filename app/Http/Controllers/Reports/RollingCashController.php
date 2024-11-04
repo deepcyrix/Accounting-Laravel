@@ -47,28 +47,29 @@ class RollingCashController extends Controller
         $latestDate = max($latestBankDate, $pivotDate);
 
         $bankAccounts = BankAccount::organizationWide()->get();
-        $bankBalances = BankBalance::organizationWide()
-            ->where(function ($query) use ($rangeBefore, $latestDate) {
-                $query->whereIn('date', $rangeBefore)
-                    ->orWhere('date', '<', $latestDate);
-            })
-            ->when($bankStatus === 'confirmed', function ($query) use ($bankStatus) {
-                $query->where('status', $bankStatus);
-            })
-            ->orderBy('date', 'asc')
-            ->get();
+        // $bankBalances = BankBalance::organizationWide()
+        //     ->where(function ($query) use ($rangeBefore, $latestDate) {
+        //         $query->whereIn('date', $rangeBefore)
+        //             ->orWhere('date', '<', $latestDate);
+        //     })
+        //     ->when($bankStatus === 'confirmed', function ($query) use ($bankStatus) {
+        //         $query->where('status', $bankStatus);
+        //     })
+        //     ->orderBy('date', 'asc')
+        //     ->get();
 
         $balanceSum = 0;
         if(request()->perspective !== 'p3'){
             foreach ($bankAccounts as $account) {
-                $latestBalance = $account->balances()
-                    ->where('date', '<=', $latestDate)
-                    ->latest('date')
-                    ->first();
+                $balanceSum += $account->getPreviousBalanceAttribute($latestDate);
+            //     $latestBalance = $account->balances()
+            //         ->where('date', '<=', $latestDate)
+            //         ->latest('date')
+            //         ->first();
     
-                if ($latestBalance) {
-                    $balanceSum += $latestBalance->balance;
-                }
+            //     if ($latestBalance) {
+            //         $balanceSum += $latestBalance->balance;
+            //     }
             }
         }
 
@@ -333,7 +334,7 @@ class RollingCashController extends Controller
             'rangeFromNow',
             'title',
             'organization',
-            'bankBalances',
+            // 'bankBalances',
             'invoices',
             'invoiceTotals',
             'invoicesQuery',

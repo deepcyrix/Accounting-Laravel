@@ -75,11 +75,11 @@ class CashflowSummaryController extends Controller
 
             $preloadPaymentRequests = PaymentRequest::organizationWide()
                 ->with([
-                    'checkVoucher',
-                    'cashVoucher',
-                    'pettyCashVoucher',
-                    'telexVoucher',
-                    'disbursementVoucher'
+                    'checkVouchers',
+                    'cashVouchers',
+                    'pettyCashVouchers',
+                    'telexVouchers',
+                    'disbursementVouchers'
                 ])
                 ->whereHas('statusFlags', function ($q) {
                     $q->whereIn('name', ['Closed'])
@@ -95,11 +95,11 @@ class CashflowSummaryController extends Controller
             $paymentRequests = collect([]);
             foreach ($preloadPaymentRequests as $paymentRequest) {
                 $voucher = $paymentRequest->relatedVoucher();
-                if ($voucher && $voucher->approved_date) {
-                    if (in_array($voucher->approved_date->format('Y-m-d'), $dateRanges)) {
-                        $paymentRequests->push($voucher);
-                    }
-                }
+                // if ($voucher && $voucher->approved_date) {
+                //     if (in_array($voucher->approved_date->format('Y-m-d'), $dateRanges)) {
+                //         $paymentRequests->push($voucher);
+                //     }
+                // }
             }
 
             // Preload BankTransaction data for the date ranges
@@ -323,11 +323,11 @@ class CashflowSummaryController extends Controller
                 $query->organizationWide();
             })
             ->with([
-                'checkVoucher',
-                'cashVoucher',
-                'pettyCashVoucher',
-                'telexVoucher',
-                'disbursementVoucher'
+                'checkVouchers',
+                'cashVouchers',
+                'pettyCashVouchers',
+                'telexVouchers',
+                'disbursementVouchers'
             ])
             ->whereHas('statusFlags', function ($q) {
                 $q->whereIn('name', ['Closed'])
@@ -353,12 +353,20 @@ class CashflowSummaryController extends Controller
 
             $paymentRequests = collect([]);
             foreach ($projectPaymentRequests as $key => $paymentRequest) {
-                $voucher = $paymentRequest->relatedVoucher();
-                if ($voucher && $voucher->approved_date) {
-                    if (in_array($voucher->approved_date->format('Y-m-d'), $dateRanges)) {
-                        $paymentRequests->push($voucher);
+                $vouchers = $paymentRequest->relatedVoucher();
+                // dd($voucher->count());
+                if ($vouchers->count() > 0) {
+                    foreach ($vouchers as $voucher) {
+                        if (in_array($voucher->approved_date->format('Y-m-d'), $dateRanges)) {
+                            $paymentRequests->push($voucher);
+                        }
                     }
                 }
+                // if ($voucher && $voucher->approved_date) {
+                //     if (in_array($voucher->approved_date->format('Y-m-d'), $dateRanges)) {
+                //         $paymentRequests->push($voucher);
+                //     }
+                // }
             }
 
             $ch[$project->id] = $project->invoices->flatMap(function ($invoice) use ($startDate, $endDate) {
