@@ -114,7 +114,7 @@
             Cash Position Summary
           </a>
         </li>
-        <li class="nav-item">
+        {{-- <li class="nav-item">
           <a href="{{ route('portal.cash-positions.perbank') }}" id="tab-per-bank-id" class="nav-link nav-link-title {{ $type == 'perbank'? 'active':'' }}">
             Per Bank
           </a>
@@ -123,7 +123,7 @@
           <a href="{{ route('portal.cash-positions.allbanks') }}" id="tab-allbanks-id" class="nav-link nav-link-title {{ $type == 'allbanks'? 'active':'' }}">
             Consolidated
           </a>
-        </li>
+        </li> --}}
       </ul>
       
       <div class="tab-content">
@@ -132,7 +132,7 @@
             @include('reports.cash-position.summary')
           @endif
         </div>
-        <div class="tab-pane {{ $type == 'allbanks'? 'active show':'' }}" id="tab-per-proj">
+        {{-- <div class="tab-pane {{ $type == 'allbanks'? 'active show':'' }}" id="tab-per-proj">
           @if($type == 'allbanks')
           @include('reports.cash-position.allbanks')
           @endif
@@ -141,7 +141,7 @@
           @if($type == 'perbank')
           @include('reports.cash-position.perbank')
           @endif
-        </div>
+        </div> --}}
       </div>
       
     </div>
