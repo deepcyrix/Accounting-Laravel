@@ -351,7 +351,7 @@
 
 
   $(document).on('click', '.store-customer', function () {
-    var url = route('{{ userSide() }}' + '.customers.store');
+    var url = route('{{ userSide() }}' + '.customers.ajaxStore');
     var modal = $('#modal-create');
     var form = $('#create-customer-form');
     form[0].reset();
@@ -359,6 +359,7 @@
     form.find('input[name=_method]').val('POST');
     modal.find('.modal-title').text('Create Customer with Address');
     modal.find('#form-submit-btn').text('Create Customer');
+
     modal.find('#customer-type').val('ind').trigger('change');
 
     //Clears out the whole inputs in the form
