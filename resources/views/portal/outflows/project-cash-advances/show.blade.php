@@ -90,7 +90,7 @@
                   </div>
             </section>
 
-            @if($advanceEntry->liquidations()->count() > 0 && $advanceEntry->status != 'liquidated')
+            @if($advanceEntry->projectBudgetItems()->count() > 0 && $advanceEntry->status != 'liquidated')
               <section id="doc-title">
                 <h1 class="text-center">BUDGET BREAKDOWN</h1>
               </section>
@@ -107,7 +107,7 @@
                       </tr>
                     </thead>
                     <tbody>
-                      @forelse($advanceEntry->liquidations as $lq)
+                      @forelse($advanceEntry->projectBudgetItems as $lq)
                       <tr>
                         <td class="p-2">SD{{ $lq->code }}</td>
                         <td class="p-2">{{ $lq->budget_item }}</td>
@@ -117,6 +117,14 @@
                       @empty
                       <tr><td colspan="4" class="text-center">No budget breakdown</td></tr>
                       @endforelse
+                      @if ($advanceEntry->projectBudgetItems->count() > 0)
+                        <tr>
+                          <td class="p-2" colspan="2"><b>Total</b></td>
+                          <td class="p-2 text-center" colspan="2">
+                            <b>{{ format2Dec($advanceEntry->projectBudgetItems->sum('budget_amt')) }}</b>
+                          </td>
+                        </tr>
+                      @endif
                     </tbody>
                   </table>
                 </div>
@@ -230,7 +238,7 @@
                     <div class="col-1"></div>
                     <div class="col-10">
                     @foreach($advanceEntry->liquidations as $lq)
-                      @if(!is_null($lq->attachments()->count() > 0))
+                      @if($lq->attachments()->count() > 0)
                       <h3>
                         {{ $advanceEntry->code }}.{{ $advanceEntry->liquidations()->count() > 0? 'LQ'.$advanceEntry->code:'' }}.SD{{ $lq->code }}
                         <small class="no-print">
@@ -383,18 +391,30 @@
               @include('_partials.forms.cash-end', ['ca' => $advanceEntry, 'type' => 'pca' , 'side' => 'portal'])
             @endif
 
-            @if($advanceEntry->status == 'uploaded')
+            {{-- @if($advanceEntry->status == 'uploaded') --}}
                 @if($advanceEntry->paymentRequest && $advanceEntry->paymentRequest->status == 'Closed')
+                @if($advanceEntry->status == 'uploaded' || $advanceEntry->status == 'liquidated')
                   <div class="card border-0 mb-3">
                     <div class="card-body row m-1">
                       <div class="d-grid gap-2">
-                        <a id="attach-liquidation-link" href="{{ route('portal.project-cash-advances.liquidize', $cipher) }}" class="btn btn-outline-primary mb-1"><i class="ti ti-layout-grid-add icon"></i> <span>{{ $advanceEntry->status == 'liquidated'? 'Edit':'Attach' }} Liquidation</span>
+                        @php
+                          $liquidation_url = route('portal.project-cash-advances.liquidize', $cipher);
+                          if ($advanceEntry->status == 'liquidated') {
+                            $liquidation_url = route('portal.project-liquidations.edit', $cipher);
+                          }
+                        @endphp
+                        <a id="attach-liquidation-link" href="{{ $liquidation_url }}" class="btn btn-outline-primary mb-1">
+                          <i class="ti ti-layout-grid-add icon"></i> 
+                          <span>
+                            {{ $advanceEntry->status == 'liquidated'? 'Edit':'Attach' }} Liquidation
+                          </span>
                         </a>
                       </div>
                     </div>
                   </div>
                 @endif
-            @endif
+                @endif
+            {{-- @endif --}}
 
             @include('_partials.multiple-uploads', [
               'folder' => 'Outflows',

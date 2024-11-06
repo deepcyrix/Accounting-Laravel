@@ -329,10 +329,10 @@
       var form = $('#cv-form').find('[data-repeater-list="cv_item_group"]');
       form.find('[data-repeater-item]').remove();
       var prItems = [];
-      @if($pr->type == 'ca' && $pr->cashAdvance->liquidations->count() > 0)
-          prItems = @json($pr->cashAdvance->liquidations);
-      @elseif($pr->type == 'pca' && $pr->projectCashAdvance->liquidations->count() > 0)
-          prItems = @json($pr->projectCashAdvance->liquidations);
+      @if($pr->type == 'ca' && $pr->cashAdvance->cashAdvanceBudgetItems->count() > 0)
+          prItems = @json($pr->cashAdvance->cashAdvanceBudgetItems);
+      @elseif($pr->type == 'pca' && $pr->projectCashAdvance->projectBudgetItems->count() > 0)
+          prItems = @json($pr->projectCashAdvance->projectBudgetItems);
       @else
           prItems = @json($pr->paymentRequestItems);
       @endif

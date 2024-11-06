@@ -174,12 +174,12 @@
       </div>
 
       <div class="col-lg-3">
-<div class="alert-container d-flex justify-content-end p-0" id="alert-con">
-  @include('_partials.error-alert')
-  @include('_partials.warning-alert')
-  @include('_partials.danger-alert')
-  @include('_partials.info-alert')
-</div>
+        <div class="alert-container d-flex justify-content-end p-0" id="alert-con">
+          @include('_partials.error-alert')
+          @include('_partials.warning-alert')
+          @include('_partials.danger-alert')
+          @include('_partials.info-alert')
+        </div>
 
         @include('_partials.form-group-buttons', [
           'submitText' => 'Save for Printing',
@@ -191,7 +191,7 @@
 @endsection
 
 @section('modals')
-@include('_partials.modals.repeater-delete')
+  @include('_partials.modals.repeater-delete')
   @include('_partials.modals.confirm', [
     'modalId' => 'modal-remove-repeater-item',
     'modalTitle' => 'You are about to remove this signatory',
@@ -233,6 +233,8 @@
     $(".lqitem-repeater").repeater({
       isFirstItemUndeletable: false,
       show: function () {
+        $(this).find('.lq_budget_amtx').val(''); // Clear the visible input field
+        $(this).find('.lq_budget_amt').val('');  // Clear the hidden input field
         $(this).slideDown();
       },
       hide: function(deleteElement) {

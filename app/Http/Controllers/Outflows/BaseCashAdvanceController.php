@@ -12,8 +12,10 @@ use App\Jobs\ProcessExport;
 use App\Models\Activity;
 use App\Models\DefaultSignatory;
 use App\Models\MediaFile;
+use App\Models\Outflows\CashAdvanceBudgetItem;
 use App\Models\Outflows\Liquidation;
 use App\Models\Outflows\PaymentRequest;
+use App\Models\Outflows\ProjectBudgetItem;
 use App\Models\Outflows\ProjectLiquidation;
 use App\Models\Project;
 use App\Notifications\StatusChangedNotification;
@@ -42,8 +44,8 @@ class BaseCashAdvanceController extends Controller
     protected function setModuleName($kbModulePlural)
     {
         $subModuleMap = [
-            'cash-advances' => Liquidation::class,
-            'project-cash-advances' => ProjectLiquidation::class,
+            'cash-advances' => CashAdvanceBudgetItem::class,
+            'project-cash-advances' => ProjectBudgetItem::class,
         ];
 
         $quickModuleMap = [

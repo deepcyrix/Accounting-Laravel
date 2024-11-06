@@ -151,6 +151,11 @@ class CashAdvance extends Model
         return $this->hasMany(Liquidation::class);
     }
 
+    public function cashAdvanceBudgetItems()
+    {
+        return $this->hasMany(CashAdvanceBudgetItem::class);
+    }
+
     public function paymentRequest()
     {
         return $this->belongsTo(PaymentRequest::class);
