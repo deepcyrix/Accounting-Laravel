@@ -391,18 +391,30 @@
               @include('_partials.forms.cash-end', ['ca' => $advanceEntry, 'type' => 'pca' , 'side' => 'portal'])
             @endif
 
-            @if($advanceEntry->status == 'uploaded')
+            {{-- @if($advanceEntry->status == 'uploaded') --}}
                 @if($advanceEntry->paymentRequest && $advanceEntry->paymentRequest->status == 'Closed')
+                @if($advanceEntry->status == 'uploaded' || $advanceEntry->status == 'liquidated')
                   <div class="card border-0 mb-3">
                     <div class="card-body row m-1">
                       <div class="d-grid gap-2">
-                        <a id="attach-liquidation-link" href="{{ route('portal.project-cash-advances.liquidize', $cipher) }}" class="btn btn-outline-primary mb-1"><i class="ti ti-layout-grid-add icon"></i> <span>{{ $advanceEntry->status == 'liquidated'? 'Edit':'Attach' }} Liquidation</span>
+                        @php
+                          $liquidation_url = route('portal.project-cash-advances.liquidize', $cipher);
+                          if ($advanceEntry->status == 'liquidated') {
+                            $liquidation_url = route('portal.project-liquidations.edit', $cipher);
+                          }
+                        @endphp
+                        <a id="attach-liquidation-link" href="{{ $liquidation_url }}" class="btn btn-outline-primary mb-1">
+                          <i class="ti ti-layout-grid-add icon"></i> 
+                          <span>
+                            {{ $advanceEntry->status == 'liquidated'? 'Edit':'Attach' }} Liquidation
+                          </span>
                         </a>
                       </div>
                     </div>
                   </div>
                 @endif
-            @endif
+                @endif
+            {{-- @endif --}}
 
             @include('_partials.multiple-uploads', [
               'folder' => 'Outflows',

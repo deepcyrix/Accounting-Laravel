@@ -72,7 +72,7 @@ Route::group([
     Route::resource('cash-advances', CashAdvanceController::class);
 
     Route::get('/liquidations/{uuid}/attachment', [LiquidationController::class, 'retrieve'])->name('liquidations.retrieve');
-    Route::resource('liquidations', LiquidationController::class)->only(['index', 'store', 'retrieve']);
+    Route::resource('liquidations', LiquidationController::class)->only(['index', 'store', 'edit','update', 'retrieve']);
 
     Route::resource('cash-returns', CashReturnController::class)->only(['store']);
     Route::resource('reimbursements', ReimbursementController::class)->only(['store']);
@@ -102,7 +102,7 @@ Route::group([
     Route::resource('project-cash-advances', ProjectCashAdvanceController::class);
 
     Route::get('/project-liquidations/{uuid}/attachment', [ProjectLiquidationController::class, 'retrieve'])->name('project-liquidations.retrieve');
-    Route::resource('project-liquidations', ProjectLiquidationController::class)->only(['index', 'store', 'retrieve']);
+    Route::resource('project-liquidations', ProjectLiquidationController::class)->only(['index', 'store', 'edit','update', 'retrieve']);
 
     Route::controller(PaymentRequestController::class)
         ->prefix('payment-requests')
