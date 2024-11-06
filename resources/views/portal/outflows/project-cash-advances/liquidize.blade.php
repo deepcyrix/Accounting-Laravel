@@ -184,7 +184,7 @@
                                   <button class="btn btn-sm-new-variation btn-outline-primary" type="button" data-repeater-create><i class="ti ti-code-plus me-1"></i>Add Liquidation Item</button>
                                 </div>
                               </div>
-                              <div class="row mb-1 template-row repeater" data-repeater-item style="display:none;">
+                              {{-- <div class="row mb-1 template-row repeater" data-repeater-item style="display:none;">
                                 <hr class="mb-1 mt-1">
                                 <div class="col-md-11 col-11">
                                   <div class="row mb-1">
@@ -293,15 +293,15 @@
                                     <i class="ti ti-trash icon"></i>
                                   </button>
                                 </div>
-                              </div>
-                              @forelse($advanceEntry->liquidations as $lq)
+                              </div> --}}
+                              @forelse($advanceEntry->projectBudgetItems as $lq)
                               <div class="row repeater" data-repeater-item>
                                 <input type="hidden" name="lq_id" value="{{ $lq->id }}">
                                 <div class="col-md-11 col-11">
                                   <div class="row mb-1">
                                     <div class="col-3">
                                       <div class="form-floating mb-3">
-                                        <input type="text" class="form-control lq_budget_item @error('lq_budget_item') is-invalid @enderror" name="lq_item_group[{{ $loop->iteration }}][lq_budget_item]" value="{{ $lq->budget_item }}" autocomplete="off" readonly>
+                                        <input type="text" class="form-control lq_budget_item @error('lq_budget_item') is-invalid @enderror" name="lq_item_group[{{ $loop->iteration }}][lq_budget_item]" value="{{ $lq->budget_item }}" autocomplete="off">
                                         <label for="lq_budget_item" class="form-label required">Budget Item</label>
                                         @error('lq_budget_item')
                                             <span class="invalid-feedback" role="alert">
@@ -312,7 +312,7 @@
                                     </div>
                                     <div class="col-6">
                                       <div class="form-floating mb-3">
-                                        <input type="text" class="form-control lq_purpose @error('lq_purpose') is-invalid @enderror" name="lq_item_group[{{ $loop->iteration }}][lq_purpose]" value="{{ $lq->purpose }}" autocomplete="off" readonly>
+                                        <input type="text" class="form-control lq_purpose @error('lq_purpose') is-invalid @enderror" name="lq_item_group[{{ $loop->iteration }}][lq_purpose]" value="{{ $lq->purpose }}" autocomplete="off">
                                         <label for="lq_purpose" class="form-label required">Purpose</label>
                                         @error('lq_purpose')
                                             <span class="invalid-feedback" role="alert">
@@ -339,7 +339,7 @@
                                         <span class="input-icon-addon mt-3" style="width:10px;">
                                             {{ getCurrencySymbol() }}
                                           </span>
-                                        <input type="text" class="maskedInput form-control lq_budget_amtx @error('lq_budget_amt') is-invalid @enderror" data-hidden-input="lq_budget_amt" value="{{ $lq->budget_amt }}" autocomplete="off" readonly>
+                                        <input type="text" class="maskedInput form-control lq_budget_amtx @error('lq_budget_amt') is-invalid @enderror" data-hidden-input="lq_budget_amt" value="{{ $lq->budget_amt }}" autocomplete="off">
                                         <input type="hidden" id="lq_budget_amt" name="lq_item_group[{{ $loop->iteration }}][lq_budget_amt]" class="lq_budget_amt" />
                                         <label for="lq_budget_amt" class="form-label required">Budget Amount</label>
                                         @error('lq_budget_amt')
@@ -533,7 +533,7 @@
                               <input type="hidden" name="form_budget_amt" id="form_budget_amt" value="{{ $advanceEntry->budget_amt ?? 0 }}">
                               {{-- <input type="hidden" name="checker_budget" id="checker_budget" value="{{ $advanceEntry->budget_amt ?? 0 }}"> --}}
                               <strong>Total Budget Amount:</strong>
-                              <strong id="ca_budget_breakdown"><span class="text-success me-1">&nbsp;{{ monefy($advanceEntry->liquidations()->count() > 0 ? $advanceEntry->budget_amt : 0, getDocSymbol($advanceEntry)) }}</span><i class="ti ti-checks text-success"></i></strong>
+                              <strong id="ca_budget_breakdown"><span class="text-success me-1">&nbsp;{{ monefy($advanceEntry->projectBudgetItems()->count() > 0 ? $advanceEntry->budget_amt : 0, getDocSymbol($advanceEntry)) }}</span><i class="ti ti-checks text-success"></i></strong>
                               <strong>Total Actual Amount:</strong>
                               <strong id="ca_amt_breakdown"><span class="text-success me-1">&nbsp;{{ monefy($advanceEntry->actual_amt, getDocSymbol($advanceEntry)) }}</span><i class="ti ti-checks text-success"></i></strong>
                               <small id="ca_amt_msg"></small>
@@ -672,7 +672,7 @@
       var totalBudget = {{ $advanceEntry->budget_amt }};
       var total = $('#ca_budget_amt').val();
       //remove repeater template row
-      $('.lqitem-repeater [data-repeater-item]:first :input').prop('disabled', true);
+      // $('.lqitem-repeater [data-repeater-item]:first :input').prop('disabled', true);
 
       if(totalActual < 0){
         flashAlert('Budget amount must be greater than zero.');
@@ -822,7 +822,7 @@
     `;
   }
 
-  @if(($lqCount = $advanceEntry->liquidations->count()) > 0 && $lqCount < count(old('lq_item_group', [])))
+  @if(($lqCount = $advanceEntry->projectBudgetItems->count()) > 0 && $lqCount < count(old('lq_item_group', [])))
     var form = $('#lq-form').find('[data-repeater-list="lq_item_group"]');
     @foreach (old('lq_item_group') as $key => $group)
       @if($loop->iteration <= $lqCount)
@@ -842,7 +842,7 @@
         '{{ $group['lq_ref'] }}'
       ))
     @endforeach
-  @elseif($advanceEntry->liquidations->count() == 0)
+  @elseif($advanceEntry->projectBudgetItems->count() == 0)
     var form = $('#lq-form').find('[data-repeater-list="lq_item_group"]');
     form.find('[data-repeater-item]:visible').remove();
     @foreach (old('lq_item_group') as $key => $group)

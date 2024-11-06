@@ -167,6 +167,11 @@ class ProjectCashAdvance extends Model
         return $this->hasMany(ProjectLiquidation::class);
     }
 
+    public function projectBudgetItems()
+    {
+        return $this->hasMany(ProjectBudgetItem::class);
+    }
+
     public function paymentRequest()
     {
         return $this->belongsTo(PaymentRequest::class);

@@ -187,7 +187,7 @@
                               </thead>
                               <tbody>
                                 @isset($pr->cashAdvance)
-                                  @forelse($pr->cashAdvance->liquidations as $lq)
+                                  @forelse($pr->cashAdvance->cashAdvanceBudgetItems as $lq)
                                   <tr>
                                     <td>SD{{ $lq->code }}</td>
                                     <td>{{ $lq->budget_item }}</td>

@@ -118,7 +118,7 @@
                                     </div>
                                   </div>
                                   <div class="col-md-1 col-1">
-                                    <button class="btn btn-icon btn-ghost-danger pr-item-delete" type="button" data-bs-toggle="modal" data-bs-target="#pr-item-delete-modal" data-repeater-delete>
+                                    <button class="btn btn-icon btn-ghost-danger pr-item-delete" type="button" data-bs-toggle="modal" data-bs-target="#modal-repeater-delete" data-repeater-delete>
                                       <i class="ti ti-trash icon"></i>
                                     </button>
                                   </div>
@@ -185,7 +185,7 @@
 @endsection
 
 @section('modals')
-@include('_partials.modals.repeater-delete')
+  @include('_partials.modals.repeater-delete')
   @include('_partials.modals.confirm', [
     'modalId' => 'modal-remove-repeater-item',
     'modalTitle' => 'You are about to remove this signatory',
@@ -227,12 +227,14 @@
     $(".lqitem-repeater").repeater({
       isFirstItemUndeletable: false,
       show: function () {
+        $(this).find('.lq_budget_amtx').val(''); // Clear the visible input field
+        $(this).find('.lq_budget_amt').val('');  // Clear the hidden input field
         $(this).slideDown();
       },
       hide: function(deleteElement) {
         document.getElementById('repeater-delete').addEventListener('click', function(){
           deleteElement();
-          $( ".lq_budget_amt" ).trigger( "change" );
+          $( ".lq_budget_amtx" ).trigger( "change" );
         })
       }
     });

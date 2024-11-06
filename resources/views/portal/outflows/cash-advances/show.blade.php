@@ -86,7 +86,7 @@
             </div>
           </section>
 
-          @if($advanceEntry->liquidations()->count() > 0 && $advanceEntry->status != 'liquidated')
+          @if($advanceEntry->cashAdvanceBudgetItems->count() > 0 && $advanceEntry->status != 'liquidated')
           <section id="doc-title">
             <h1 class="text-center">BUDGET BREAKDOWN</h1>
           </section>
@@ -103,16 +103,24 @@
                   </tr>
                 </thead>
                 <tbody>
-                  @forelse($advanceEntry->liquidations as $lq)
+                  @forelse($advanceEntry->cashAdvanceBudgetItems as $item)
                   <tr>
-                    <td class="p-2">SD{{ $lq->code }}</td>
-                    <td class="p-2">{{ $lq->budget_item }}</td>
-                    <td class="p-2 text-center">{{ monefy($lq->budget_amt, getDocSymbol($lq)) }}</td>
-                    <td class="p-2">{{ $lq->purpose }}</td>
+                    <td class="p-2">SD{{ $item->code }}</td>
+                    <td class="p-2">{{ $item->budget_item }}</td>
+                    <td class="p-2 text-center">{{ monefy($item->budget_amt, getDocSymbol($item)) }}</td>
+                    <td class="p-2">{{ $item->purpose }}</td>
                   </tr>
                   @empty
                   <tr><td colspan="4" class="text-center">No budget breakdown</td></tr>
                   @endforelse
+                  @if ($advanceEntry->cashAdvanceBudgetItems->count() > 0)
+                    <tr>
+                      <td class="p-2" colspan="2"><b>Total</b></td>
+                      <td class="p-2 text-center" colspan="2">
+                        <b>{{ format2Dec($advanceEntry->cashAdvanceBudgetItems->sum('budget_amt')) }}</b>
+                      </td>
+                    </tr>
+                  @endif
                 </tbody>
               </table>
             </div>
@@ -226,7 +234,7 @@
                   <div class="col-1"></div>
                   <div class="col-10">
                   @foreach($advanceEntry->liquidations as $lq)
-                    @if(!is_null($lq->attachments()->count() > 0))
+                    @if($lq->attachments()->count() > 0)
                       <h3>
                         {{ $advanceEntry->code }}.{{ $advanceEntry->liquidations()->count() > 0? 'LQ'.$advanceEntry->code:'' }}.SD{{ $lq->code }}
                         <small class="no-print">
