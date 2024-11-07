@@ -29,6 +29,7 @@ class CashReturnStoreRequest extends FormRequest
             'cash_returned' => 'required|regex:/^\d+(\.\d{1,2})?$/|max:999999999999999.99',
             'receiver' => 'required|string',
             'returned_date' => 'required|date',
+            'attachment' => 'required|file|mimes:jpg,jpeg,png,pdf,doc,docx,txt',
         ];
 
         return $rules;
@@ -45,6 +46,8 @@ class CashReturnStoreRequest extends FormRequest
             'receiver.string' => 'Receiver must be string.',
             'returned_date.required' => 'Return Date is required',
             'returned_date.date' => 'Return Date invalid format. (MM/DD/YYYY)',
+            'attachment.mimes' => 'The file must be a JPG, JPEG, PDF, DOCS or PNG file.',
+            'attachment.required' => 'The file is required',
         ];
 
         return $messages;

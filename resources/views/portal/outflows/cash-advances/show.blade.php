@@ -206,6 +206,52 @@
                         <dd class="col-sm-8">{{ date('M d, Y', strtotime($advanceEntry->reimbursement->reimbursed_date)) }}</dd>
                         <dt class="col-sm-4 trline">Variance</dt>
                         <dd class="col-sm-8">{{ monefy(abs($advanceEntry->reimbursement?->variance_value), getDocSymbol($advanceEntry->reimbursement)) }}</dd>
+                        <dt class="col-sm-4 trline">Proof of Reimbursement</dt>
+                        <dd class="col-sm-8">
+                          @if($advanceEntry->reimbursement->attachments()->count() > 0)
+                            <h3>
+                              {{ $advanceEntry->reimbursement->code }}
+                              <small class="no-print">
+                                <a class="me-1 repd-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-replacepd" data-uuid="{{ $advanceEntry->reimbursement->attachments()->first()?->uuid }}"><i class="ti ti-refresh text-danger" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Reupload"></i>
+                                </a>
+                                <a class="me-1 rename-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#atmt-rename" 
+                                data-url="{{ route('portal.media-files.rename', $advanceEntry->reimbursement->attachments()->first()?->uuid) }}" 
+                                data-filename="{{ $advanceEntry->reimbursement->attachments()->first()?->name }}">
+                                  <i class="ti ti-edit text-danger" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Rename Filename"></i>
+                                </a>
+                              </small>
+                            </h3>
+                            @foreach($advanceEntry->reimbursement->attachments as $atmt)
+                              @php
+                                $extension = pathinfo($atmt->attachment, PATHINFO_EXTENSION);
+                                $isImage = in_array($extension, ['jpeg', 'jpg', 'png', 'gif']);
+                                $isDocument = in_array($extension, ['pdf', 'doc', 'docx', 'txt']);
+                              @endphp
+                              <form action="{{ route('portal.media-files.replacepd', $atmt->uuid) }}" method="POST" enctype="multipart/form-data" id="replacementpd-form-{{ $atmt->uuid }}" style="display:none;">
+                                @csrf
+                                <input type="file" name="replacementFile" accept=".docx, .pdf, .png, .jpg" id="file-inputpd-{{ $atmt->uuid }}" style="display: none;" required>
+                                <input type="hidden" name="modelFolder" value="Outflows">
+                                <input type="hidden" name="modelClass" value="{{ class_basename($advanceEntry->reimbursement) }}">
+                                <input type="hidden" name="modelCode" value="{{ encrypt($advanceEntry->reimbursement->code) }}">
+                              </form>
+                              @if ($isImage)
+                                @php
+                                  $hasImage = true;
+                                @endphp
+                                <div class="item">
+                                  <a href="{{ route('portal.media-files.retrieve', $atmt->uuid) }}" class="imageLink">
+                                    <i class="ti ti-external-link icon me-1"></i>View {{ $atmt->name }}
+                                  </a>
+                                  <img class="image" src="{{ route('portal.media-files.retrieveImg', $atmt->uuid) }}" style="display: none;" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="{{ $atmt->name }}">
+                              </div>
+                              @elseif ($isDocument)
+                                <a href="{{ route('portal.media-files.retrieve', $atmt->uuid) }}">
+                                  <i class="ti ti-external-link icon me-1"></i>View {{$atmt->name}}
+                                </a>
+                              @endif
+                            @endforeach
+                          @endif
+                        </dd>
                       @else
                         <dt class="col-sm-4 trline">Cash Returned</dt>
                         <dd class="col-sm-8">{{ monefy($advanceEntry->cashReturn?->cash_returned, getDocSymbol($advanceEntry->cashReturn)) }}</dd>
@@ -215,6 +261,49 @@
                         <dd class="col-sm-8">{{ date('M d, Y', strtotime($advanceEntry->cashReturn->returned_date)) }}</dd>
                         <dt class="col-sm-4 trline">Variance</dt>
                         <dd class="col-sm-8">{{ monefy(abs($advanceEntry->cashReturn?->variance_value), getDocSymbol($advanceEntry->cashReturn)) }}</dd>
+                        <dt class="col-sm-4 trline">Proof of Cash Return</dt>
+                        <dd class="col-sm-8">
+                          @if($advanceEntry->cashReturn->attachments()->count() > 0)
+                            <h3>
+                              {{ $advanceEntry->cashReturn->code }}
+                              <small class="no-print">
+                                <a class="me-1 repd-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-replacepd" data-uuid="{{ $advanceEntry->cashReturn->attachments()->first()?->uuid }}"><i class="ti ti-refresh text-danger" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Reupload"></i>
+                                </a>
+                                <a class="me-1 rename-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#atmt-rename" data-url="{{ route('portal.media-files.rename', $advanceEntry->cashReturn->attachments()->first()?->uuid) }}" data-filename="{{ $advanceEntry->cashReturn->attachments()->first()?->name }}"><i class="ti ti-edit text-danger" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Rename Filename"></i>
+                                </a>
+                              </small>
+                            </h3>
+                            @foreach($advanceEntry->cashReturn->attachments as $atmt)
+                              @php
+                                $extension = pathinfo($atmt->attachment, PATHINFO_EXTENSION);
+                                $isImage = in_array($extension, ['jpeg', 'jpg', 'png', 'gif']);
+                                $isDocument = in_array($extension, ['pdf', 'doc', 'docx', 'txt']);
+                              @endphp
+                              <form action="{{ route('portal.media-files.replacepd', $atmt->uuid) }}" method="POST" enctype="multipart/form-data" id="replacementpd-form-{{ $atmt->uuid }}" style="display:none;">
+                                @csrf
+                                <input type="file" name="replacementFile" accept=".docx, .pdf, .png, .jpg" id="file-inputpd-{{ $atmt->uuid }}" style="display: none;" required>
+                                <input type="hidden" name="modelFolder" value="Outflows">
+                                <input type="hidden" name="modelClass" value="{{ class_basename($advanceEntry->cashReturn) }}">
+                                <input type="hidden" name="modelCode" value="{{ encrypt($advanceEntry->cashReturn->code) }}">
+                              </form>
+                              @if ($isImage)
+                                @php
+                                  $hasImage = true;
+                                @endphp
+                                <div class="item">
+                                  <a href="{{ route('portal.media-files.retrieve', $atmt->uuid) }}" class="imageLink">
+                                    <i class="ti ti-external-link icon me-1"></i>View {{ $atmt->name }}
+                                  </a>
+                                  <img class="image" src="{{ route('portal.media-files.retrieveImg', $atmt->uuid) }}" style="display: none;" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="{{ $atmt->name }}">
+                              </div>
+                              @elseif ($isDocument)
+                                <a href="{{ route('portal.media-files.retrieve', $atmt->uuid) }}">
+                                  <i class="ti ti-external-link icon me-1"></i>View {{$atmt->name}}
+                                </a>
+                              @endif
+                            @endforeach
+                          @endif
+                        </dd>
                       @endif
                     </dl>
                   </div>
@@ -390,24 +479,26 @@
         {{-- @if($advanceEntry->status == 'uploaded') --}}
             @if($advanceEntry->paymentRequest && $advanceEntry->paymentRequest->status == 'Closed')
             @if($advanceEntry->status == 'uploaded' || $advanceEntry->status == 'liquidated')
-              <div class="card border-0 mb-3">
-                <div class="card-body row m-1">
-                  <div class="d-grid gap-2">
-                    @php
-                      $liquidation_url = route('portal.cash-advances.liquidize', $cipher);
-                      if ($advanceEntry->status == 'liquidated') {
-                        $liquidation_url = route('portal.liquidations.edit', $cipher);
-                      }
-                    @endphp
-                    <a id="attach-liquidation-link" href="{{ $liquidation_url }}" class="btn btn-outline-primary mb-1">
-                      <i class="ti ti-layout-grid-add icon"></i> 
-                      <span>
-                        {{ $advanceEntry->status == 'liquidated'? 'Edit':'Attach' }} Liquidation
-                      </span>
-                    </a>
-                  </div>
+            @if(empty($advanceEntry->reimbursement) && empty($advanceEntry->cashReturn))
+            <div class="card border-0 mb-3">
+              <div class="card-body row m-1">
+                <div class="d-grid gap-2">
+                  @php
+                    $liquidation_url = route('portal.cash-advances.liquidize', $cipher);
+                    if ($advanceEntry->status == 'liquidated') {
+                      $liquidation_url = route('portal.liquidations.edit', $cipher);
+                    }
+                  @endphp
+                  <a id="attach-liquidation-link" href="{{ $liquidation_url }}" class="btn btn-outline-primary mb-1">
+                    <i class="ti ti-layout-grid-add icon"></i> 
+                    <span>
+                      {{ $advanceEntry->status == 'liquidated'? 'Edit':'Attach' }} Liquidation
+                    </span>
+                  </a>
                 </div>
               </div>
+            </div>
+            @endif
             @endif
             @endif
         {{-- @endif --}}
