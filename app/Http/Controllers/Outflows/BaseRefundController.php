@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Outflows;
 
 use App\Http\Controllers\Controller;
+use App\Models\MediaFile;
 use App\Models\Outflows\CashAdvance;
 use App\Models\Outflows\ProjectCashAdvance;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 class BaseRefundController extends Controller
 {
@@ -93,6 +95,35 @@ class BaseRefundController extends Controller
 
             $entry->organization_id = $advanceEntry->organization_id;
             $entry->save();
+
+            $uuid = Str::uuid();
+            $obfusedEntryCode = obfuscate($advanceEntry->code);
+            if ($request->has('attachment')) {
+                if ($request->hasFile('attachment')) {
+                    foreach ($entry->attachments()->whereType('sf')->get() as $lqsf) {
+                        if ($lqsf && sftpFileExists($lqsf->attachment)) {
+                            $lqsf->delete();
+                            deleteSftpFile($lqsf->attachment);
+                        }
+                    }
+
+                    $file = request()->file('attachment');
+                    $basicName = filePrefix($uuid).$file->getClientOriginalExtension();
+                    $filename = obfuscate($advanceEntry->organization->code)."/$this->kbModulePlural/$obfusedEntryCode/sf/".$basicName;
+                    $path = $filename;
+                    storeSftpFile($path, $file);
+
+                    $media = new MediaFile([
+                        'name' => $basicName,
+                        'uuid' => $uuid,
+                        'attachment' => $path,
+                        'type' => 'sf',
+                        'creator_id' => auser()->id,
+                    ]);
+                    $entry->attachments()->save($media);
+                }
+            }
+
             $advanceEntry->status = 'liquidated';
             $advanceEntry->save();
             tracelog($entry, 'added');

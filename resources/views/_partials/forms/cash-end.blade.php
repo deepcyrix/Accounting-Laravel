@@ -5,7 +5,7 @@
             <div class="card-body row m-1">
           <!-- reimbursement form here -->
           <!-- code, caid, type, cash reimbursed, reimbursed by, reimbursed date, variance, variance value -->
-          <form class="mt-1" action="{{ route($side .'.reimbursements.store') }}" method="POST">
+          <form class="mt-1" action="{{ route($side .'.reimbursements.store') }}" method="POST" enctype="multipart/form-data">
             @csrf
             <input type="hidden" name="cacode" value="{{ $advanceEntry->code }}">
             <input type="hidden" name="type" value="{{ isset($type) ? $type : 'ca' }}" readonly>
@@ -38,6 +38,15 @@
               </span>
             @enderror
 
+            <label class="form-label">Proof of Reimbursement <x-req /></label>
+            <input type="file" class="form-control @error('atttachment') is-invalid @enderror" name="attachment" required
+            accept="image/png, image/jpeg, .pdf, .docx">
+            @error('attachment')
+              <span class="invalid-feedback" role="alert">
+                <strong>{{ $message }}</strong>
+              </span>
+            @enderror
+
             <div class="d-grid gap-2 mt-2">
               <button type="submit" id="cash-rei-btn" class="btn btn-primary mb-1"><i class="ti ti-send icon"></i> <span>Submit Reimbursement</span></button>
             </div>
@@ -47,7 +56,7 @@
         @elseif($advanceEntry->variance_value > 0)
           <div class="card border-0 mb-3">
             <div class="card-body row m-1">
-          <form class="mt-1" action="{{ route($side .'.cash-returns.store') }}" method="POST">
+          <form class="mt-1" action="{{ route($side .'.cash-returns.store') }}" method="POST" enctype="multipart/form-data">
             @csrf
             <input type="hidden" name="cacode" value="{{ $advanceEntry->code }}">
             <input type="hidden" name="type" value="{{ isset($type) ? $type : 'ca' }}" readonly>
@@ -73,8 +82,17 @@
             @enderror
 
             <label class="form-label">Cash Return Date <x-req /></label>
-            <input type="date" class="form-control @error('returned_date') is-invalid @enderror" name="returned_date" required value="{{ date('Y-m-d') }}">
+            <input type="date" class="form-control @error('returned_date') is-invalid @enderror mb-2" name="returned_date" required value="{{ date('Y-m-d') }}">
             @error('returned_date')
+              <span class="invalid-feedback" role="alert">
+                <strong>{{ $message }}</strong>
+              </span>
+            @enderror
+
+            <label class="form-label">Proof of Cash Return <x-req /></label>
+            <input type="file" class="form-control @error('attachment') is-invalid @enderror mb-2" name="attachment" required
+            accept="image/png, image/jpeg, .pdf, .docx">
+            @error('attachment')
               <span class="invalid-feedback" role="alert">
                 <strong>{{ $message }}</strong>
               </span>
