@@ -193,7 +193,7 @@ legend {
 <script>
   $(document).ready(function() {
     $("#create-customer-form").one('submit', function(event) {
-      event.preventDefault();
+      // event.preventDefault();
 
       let firstName = $('#first_name').val();
       let middleName = $('#middle_name').val();

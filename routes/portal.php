@@ -197,7 +197,7 @@ Route::group([
             Route::post('/deactivate/{cipher}', 'deactivate')->name('deactivate');
             Route::post('/activate/{cipher}', 'activate')->name('activate');
         });
-    Route::resource('customers', CustomerController::class)->only(['index', 'show', 'destroy', 'create']);
+    Route::resource('customers', CustomerController::class)->only(['index', 'store', 'show', 'destroy', 'create', 'update']);
 
     Route::controller(ProjectController::class)
         ->prefix('projects')

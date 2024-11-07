@@ -351,7 +351,7 @@
 
 
   $(document).on('click', '.store-customer', function () {
-    var url = route('{{ userSide() }}' + '.customers.ajaxStore');
+    var url = route('{{ userSide() }}' + '.customers.store');
     var modal = $('#modal-create');
     var form = $('#create-customer-form');
     form[0].reset();
