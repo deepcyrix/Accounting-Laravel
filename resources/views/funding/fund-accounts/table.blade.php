@@ -36,8 +36,11 @@
           <th class="dtheader">@sortablelink('custodian_id','Custodian') </th>
           <th class="dtheader">@sortablelink('category')</th>
           <th class="dtheader">@sortablelink('purpose','Purpose')</th>
+          <th class="dtheader text-end">Current Balance</th>
+          <th class="dtheader">@sortablelink('replenishment_threshold','Replenishment Threshold')</th>
+          <th class="dtheader">@sortablelink('max_limit','Maximum Limit')</th>
+          <th class="dtheader">Balance Status</th>
           <th class="dtheader text-center">@sortablelink('currency_id', 'Currency')</th>
-          <th class="dtheader text-end">Balance</th>
           <th class="dtheader">@sortablelink('created_at', 'Created At')</th>
           <th class="dtheader">Created By</th>
           <th class="dtheader text-end">Actions</th>
@@ -66,8 +69,23 @@
             @endswitch
           </td>
           <td>{{ $record->purpose }}</td>
+          <td class="text-end"><a href="{{ route(userside(). '.fund-transactions.index', encrypt($record->id)) }}">{{-- {{ decimy($record->latest_entry?->balance) }} --}}25,000.00 {{-- <i class="ti ti-trending-down text-red"></i> --}} {{-- <i class="ti ti-alert-triangle text-yellow"></i> --}} {{-- <i class="ti ti-checks text-green"></i> --}} <i class="ti ti-trending-up text-orange"></i> </a></td>
+          <td class="text-end">{{-- {{ decimy($record->latest_entry?->balance) }} --}} 5,000.00</td>
+          <td class="text-end">{{-- {{ decimy($record->latest_entry?->balance) }} --}} 20,000.00</td>
+          <td class="text-center w-100">
+            <div class="d-flex align-items-center" style="width:120px" data-bs-toggle="popover" data-bs-placement="top" data-bs-content="Select the exact match if available." data-bs-html="true" data-bs-trigger="hover focus">
+              {{-- <div>Conversion rate</div> --}}
+              <div class="progress progress-sm">
+                <div class="progress-bar bg-orange" style="width: 125%" role="progressbar" aria-valuenow=40 aria-valuemin="0" aria-valuemax="100">
+                  <span class="visually-hidden">60% Current Amount</span>
+                </div>
+              </div>
+              <div class="ms-2 fs-5 text-orange">
+                125%
+              </div>
+            </div>
+          </td>
           <td style="max-width: 300px;" class="text-center">{{ $record->currency->name }}</td>
-          <td class="text-end"><a href="{{ route(userside(). '.fund-transactions.index', encrypt($record->id)) }}">{{ decimy($record->latest_entry?->balance) }}</a></td>
           <td>{{ date('M j, Y h:i A', strtotime($record->created_at)) }}</td>
           <td>{{ $record->creator?->full_name }}</td>
           <td class="text-end">

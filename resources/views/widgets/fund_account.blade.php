@@ -3,6 +3,7 @@
   @foreach ($layouts as $layout)
     @include('widgets.abstract_widget', ['item' => $layout])
   @endforeach
+  <div class="legend-popup"></div>
 </div>
 
 @push('scripts')
