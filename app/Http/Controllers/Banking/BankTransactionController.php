@@ -4,6 +4,10 @@ namespace App\Http\Controllers\Banking;
 
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\OtherInflow;
+use App\Models\Outflows\CashVoucher;
+use App\Models\Outflows\CheckVoucher;
+use App\Models\Outflows\TelexVoucher;
+use App\Models\Outflows\Voucher;
 use App\Models\Outflows\PaymentRequest;
 use App\Models\Outflows\BudgetAllocation;
 use App\Exports\Banking\BankTransactionExport;
@@ -552,6 +556,11 @@ class BankTransactionController extends Controller
         $currentPaymentRequestCodes = $bankTransaction->paymentRequests()->pluck('payment_requests.code')->toArray();
         $currentBudgetAllocationCodes = $bankTransaction->budgetAllocations()->pluck('budget_allocations.code')->toArray();
 
+        $currentCashVoucherCodes = $bankTransaction->cashVouchers()->pluck('cash_vouchers.code')->toArray();
+        $currentCheckVoucherCodes = $bankTransaction->checkVouchers()->pluck('check_vouchers.code')->toArray();
+        $currentTelexVoucherCodes = $bankTransaction->telexVouchers()->pluck('telex_vouchers.code')->toArray();
+        $currentDisbursementCodes = $bankTransaction->disbursementVouchers()->pluck('vouchers.code')->toArray();
+
         // Detach invoices that are not in selectedReconcileds
         $invoicesToDetach = array_diff($currentInvoiceCodes, $selectedCodes);
         foreach ($invoicesToDetach as $code) {
@@ -585,6 +594,42 @@ class BankTransactionController extends Controller
             $budgetAllocationDetach = BudgetAllocation::where('code', $code)->first();
             if ($budgetAllocationDetach) {
                 $bankTransaction->paymentRequests()->detach($budgetAllocationDetach->id);
+            }
+        }
+
+        // Detach cash vouchers that are not in selectedReconcileds
+        $cashVouchersToDetach = array_diff($currentCashVoucherCodes, $selectedCodes);
+        foreach ($cashVouchersToDetach as $code) {
+            $cashVoucherDetach = CashVoucher::where('code', $code)->first();
+            if ($cashVoucherDetach) {
+                $bankTransaction->cashVouchers()->detach($cashVoucherDetach->id);
+            }
+        }
+
+        // Detach check vouchers that are not in selectedReconcileds
+        $checkVouchersToDetach = array_diff($currentCheckVoucherCodes, $selectedCodes);
+        foreach ($checkVouchersToDetach as $code) {
+            $checkVoucherDetach = CheckVoucher::where('code', $code)->first();
+            if ($checkVoucherDetach) {
+                $bankTransaction->checkVouchers()->detach($checkVoucherDetach->id);
+            }
+        }
+
+        // Detach telex vouchers that are not in selectedReconcileds
+        $telexVouchersToDetach = array_diff($currentTelexVoucherCodes, $selectedCodes);
+        foreach ($telexVouchersToDetach as $code) {
+            $telexVoucherDetach = TelexVoucher::where('code', $code)->first();
+            if ($telexVoucherDetach) {
+                $bankTransaction->telexVouchers()->detach($telexVoucherDetach->id);
+            }
+        }
+
+        // Detach disbursement vouchers that are not in selectedReconcileds
+        $disbursementVouchersToDetach = array_diff($currentDisbursementCodes, $selectedCodes);
+        foreach ($disbursementVouchersToDetach as $code) {
+            $disbursementVoucherDetach = Voucher::where('code', $code)->first();
+            if ($disbursementVoucherDetach) {
+                $bankTransaction->disbursementVouchers()->detach($disbursementVoucherDetach->id);
             }
         }
 
@@ -623,9 +668,33 @@ class BankTransactionController extends Controller
             // Outflow Models Start
             if ($bankTransaction->withdrawal > 0) {
                 $paymentRequest = PaymentRequest::organizationWide()
+                    ->with([
+                        'cashVouchers',
+                        'checkVouchers',
+                        'telexVouchers',
+                        'disbursementVouchers'
+                    ])
                     ->where('code', $reconciled->code)
                     ->first();
                 if ($paymentRequest) {
+                    foreach ($paymentRequest->relatedVoucher() as $voucher){
+                        $allocatedAmount = min($reconciled->allocated_amount, floatval($voucher->getAmount()));
+
+                        $totalAllocatedAmount = $voucher->bankTransactions()->get()->sum(function ($transaction){
+                            return $transaction->pivot->allocated_amount;
+                        });
+                        $allocatedAmount = min($reconciled->allocated_amount, floatval($voucher->getAmount()));
+                        $partialAllocatedAmount = $allocatedAmount + $totalAllocatedAmount;
+                        $outstandingBalance = $voucher->getAmount() - $partialAllocatedAmount;
+
+                        $voucher->bankTransactions()->attach(
+                            $bankTransaction,
+                            [
+                                'outstanding_amount' => $outstandingBalance,
+                                'allocated_amount' => $allocatedAmount
+                            ]
+                        );
+                    }
                     $bankTransaction->paymentRequests()->attach(
                         $paymentRequest,
                         [
@@ -640,6 +709,58 @@ class BankTransactionController extends Controller
                 if ($budgetAllocation) {
                     $bankTransaction->budgetAllocations()->attach(
                         $budgetAllocation,
+                        [
+                            'outstanding_amount' => $reconciled->outstanding_balance,
+                            'allocated_amount' => $reconciled->allocated_amount
+                        ]
+                    );
+                }
+
+                $cashVoucher = CashVoucher::organizationWide()
+                    ->where('code', $reconciled->code)
+                    ->first();
+                if ($cashVoucher) {
+                    $bankTransaction->cashVouchers()->attach(
+                        $cashVoucher,
+                        [
+                            'outstanding_amount' => $reconciled->outstanding_balance,
+                            'allocated_amount' => $reconciled->allocated_amount
+                        ]
+                    );
+                }
+
+                $checkVoucher = CheckVoucher::organizationWide()
+                    ->where('code', $reconciled->code)
+                    ->first();
+                if ($checkVoucher) {
+                    $bankTransaction->checkVouchers()->attach(
+                        $checkVoucher,
+                        [
+                            'outstanding_amount' => $reconciled->outstanding_balance,
+                            'allocated_amount' => $reconciled->allocated_amount
+                        ]
+                    );
+                }
+
+                $telexVoucher = TelexVoucher::organizationWide()
+                    ->where('code', $reconciled->code)
+                    ->first();
+                if ($telexVoucher) {
+                    $bankTransaction->telexVouchers()->attach(
+                        $telexVoucher,
+                        [
+                            'outstanding_amount' => $reconciled->outstanding_balance,
+                            'allocated_amount' => $reconciled->allocated_amount
+                        ]
+                    );
+                }
+
+                $disbursementVoucher = Voucher::organizationWide()
+                    ->where('code', $reconciled->code)
+                    ->first();
+                if ($disbursementVoucher) {
+                    $bankTransaction->disbursementVouchers()->attach(
+                        $disbursementVoucher,
                         [
                             'outstanding_amount' => $reconciled->outstanding_balance,
                             'allocated_amount' => $reconciled->allocated_amount

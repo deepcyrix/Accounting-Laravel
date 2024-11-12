@@ -7,7 +7,11 @@ use App\Models\Inflows\OtherInflow;
 use App\Models\MediaFile;
 use App\Models\Organization;
 use App\Models\Outflows\BudgetAllocation;
+use App\Models\Outflows\CashVoucher;
+use App\Models\Outflows\CheckVoucher;
 use App\Models\Outflows\PaymentRequest;
+use App\Models\Outflows\TelexVoucher;
+use App\Models\Outflows\Voucher;
 use App\Models\Scopes\OrganizationTrait;
 use App\Models\Scopes\Searchable;
 use App\Models\User;
@@ -218,6 +222,34 @@ class BankTransaction extends Model
     public function paymentRequests()
     {
         return $this->morphedByMany(PaymentRequest::class, 'transactable')
+                    ->withPivot('outstanding_amount', 'allocated_amount')
+                    ->withTimestamps();
+    }
+
+    public function cashVouchers()
+    {
+        return $this->morphedByMany(CashVoucher::class, 'transactable')
+                    ->withPivot('outstanding_amount', 'allocated_amount')
+                    ->withTimestamps();
+    }
+
+    public function checkVouchers()
+    {
+        return $this->morphedByMany(CheckVoucher::class, 'transactable')
+                    ->withPivot('outstanding_amount', 'allocated_amount')
+                    ->withTimestamps();
+    }
+
+    public function telexVouchers()
+    {
+        return $this->morphedByMany(TelexVoucher::class, 'transactable')
+                    ->withPivot('outstanding_amount', 'allocated_amount')
+                    ->withTimestamps();
+    }
+
+    public function disbursementVouchers()
+    {
+        return $this->morphedByMany(Voucher::class, 'transactable')
                     ->withPivot('outstanding_amount', 'allocated_amount')
                     ->withTimestamps();
     }

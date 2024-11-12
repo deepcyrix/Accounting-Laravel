@@ -2,7 +2,9 @@
 
 namespace App\Models\Outflows;
 
+use App\Contracts\ReconTransactionDetails;
 use App\Models\Approvable;
+use App\Models\Banking\BankTransaction;
 use App\Models\MediaFile;
 use App\Models\Money;
 use App\Models\Organization;
@@ -20,7 +22,7 @@ use Kyslik\ColumnSortable\Sortable;
 use stdClass;
 use Illuminate\Support\Facades\DB;
 
-class CashVoucher extends Model
+class CashVoucher extends Model implements ReconTransactionDetails
 {
     use HasFactory;
     use OrganizationTrait;
@@ -173,6 +175,13 @@ class CashVoucher extends Model
         return $this->morphMany(MediaFile::class, 'mediable');
     }
 
+    public function bankTransactions()
+    {
+        return $this->morphToMany(BankTransaction::class, 'transactable')
+                    ->withPivot('outstanding_amount', 'allocated_amount') // Add pivot columns
+                    ->withTimestamps();
+    }
+
     public function approvers()
     {
         return $this->morphMany(Approvable::class, 'approvable');
@@ -192,6 +201,51 @@ class CashVoucher extends Model
 
         return $pr > 0 ? true : false;
     }
+
+    /**
+     * RECON TRANSACTION INTERFACE CLASSES START
+     */
+    public function getCode() {
+        return $this->code;
+    }
+
+    public function getAmount() {
+        return $this->total_amt;
+    }
+
+    public function getDetails() {
+        return [
+            'url' => route(userSide().".cash-vouchers.show", encrypt($this->code)),
+            'project' => $this->project->name ?? 'N/A',
+            'vendor' => $this->payee->entry ?? 'N/A',
+        ];
+    }
+
+    public function getBankTransactions()
+    {
+        return $this->bankTransactions()
+                ->select('bank_transactions.id', 'bank_transactions.balance', 'bank_account_id','deposit','withdrawal','date', 'desc', 'reference', 'remarks') // Adjust columns as needed
+                ->with(['bankAccount' => function ($query) {
+                    // $query->select('id'); // Specify columns for bankAccount here
+                }])
+                ->get()->toArray();
+    }
+
+    public function getVouchers()
+    {
+        return [];
+    }
+
+    public function getOutstandingAmount() {
+        return $this->bankTransactions->sum('pivot.outstanding_amount');
+    }
+
+    public function getAllocatedAmount() {
+        return $this->bankTransactions->sum('pivot.allocated_amount');
+    }
+    /**
+     * RECON TRANSACTION INTERFACE CLASSES END
+     */
 
     public static function boot()
     {

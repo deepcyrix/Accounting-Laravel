@@ -227,13 +227,19 @@ class OtherInflow extends Model implements ReconTransactionDetails
         return $this->total_expected_amt;
     }
 
-    public function getDetails() {
+    public function getDetails() 
+    {
         return [
             'url' => route(userSide().".other-inflows.show", encrypt($this->code)),
             'project' => $this->project->name ?? 'N/A',
             'customer' => $this->customer->entry ?? 'N/A',
             'description' => $this->description ?? 'N/A',
         ];
+    }
+
+    public function getVouchers()
+    {
+        return [];
     }
 
     public function getBankTransactions()

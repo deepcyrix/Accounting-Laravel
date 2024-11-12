@@ -200,6 +200,12 @@
                   @endif
                   <div class="text-muted text-truncate mt-n1">{{ ucfirst($key) }}: {{ $value }}</div>
                 @endforeach
+                @if ($selectedReconciled['vouchers'])
+                  <div class="badge badge-pill bg-green d-inline-flex align-items-center mr-2 mb-2 mt-3">
+                    <i class="ti ti-circle-check icon me-2"></i>
+                      <span>Related Vouchers:</span>
+                  </div>
+                @endif
               </div>
               <div class="col-auto align-self-center">
                 <button class="btn btn-sm-new-variation btn-muted btn-select" type="button"
@@ -208,8 +214,42 @@
                 </button>
               </div>
 
-              {{-- Breakdown of Bank Transactions --}}
-              @foreach ($selectedReconciled['bank_transactions'] as $bankTransaction)
+              {{-- Related Vouchers Start --}}
+              @foreach ($selectedReconciled['vouchers'] as $voucher)
+                <div class="card bg-green-lt mt-2">
+                  <div class="card-body ">
+                    <div class="row">
+                      <div class="col text-truncate">
+                        <span href="#" class="text-body d-block fw-500 fs-3">
+                          {{-- Code and amount --}}
+                          <a href="#" id="recon-doc-id">
+                            {{-- {{ $transaction->code }} --}}
+                            {{ $voucher['code'] }}
+                          </a> 
+                          <i class="ti ti-arrow-right"></i> ₱{{ format2Dec($voucher['amount']) }}
+                        </span>
+                        {{-- Transaction Detatils Start --}}
+                        @foreach ($voucher['details'] as $key => $value)
+                          @if ($key === 'url')
+                            @continue
+                          @endif
+                          <div class="text-muted text-truncate mt-n1">{{ ucfirst($key) }}: {{ $value }}</div>
+                        @endforeach
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              @endforeach
+              {{-- Related Vouchers End --}}
+            </div>
+            <div class="row mt-2">
+              <div class="col">
+                <div class="badge badge-pill bg-yellow d-inline-flex align-items-center mr-2 mb-2">
+                  <i class="ti ti-circle-check icon me-2"></i>
+                    <span>Reconciled Bank Transactions:</span>
+                </div>
+                {{-- Breakdown of Bank Transactions Start--}}
+                @foreach ($selectedReconciled['bank_transactions'] as $bankTransaction)
                 <div class="card bg-green-lt mt-2">
                   <div class="card-body ">
                     <div class="row">
@@ -254,7 +294,9 @@
                     </div>
                   </div>
                 </div>
-              @endforeach
+                @endforeach
+                {{-- Breakdown of Bank Transactions End --}}
+              </div>
             </div>
           </div>
         @empty
@@ -315,6 +357,47 @@
                     <div class="text-end">Outstanding Amount: <span class="text-yellow fw-bold">₱ {{ format2Dec($reconciled['outstanding_balance']) }}</span></div>
                   </div>
                 </div>
+              </div>
+            </div>
+            <div class="row mb-2">
+              <div class="col">
+                @if ($reconciled['vouchers'])
+                  <div class="badge badge-pill bg-green d-inline-flex align-items-center mr-2 mb-2 mt-3">
+                    <i class="ti ti-circle-check icon me-2"></i>
+                      <span>Related Vouchers:</span>
+                  </div>
+                @endif
+                {{-- Related Vouchers Start --}}
+                @foreach ($reconciled['vouchers'] as $voucher)
+                  <div class="card bg-green-lt mt-2">
+                    <div class="card-body ">
+                      <div class="row">
+                        <div class="col text-truncate">
+                          <span href="#" class="text-body d-block fw-500 fs-3">
+                            {{-- Code and amount --}}
+                            <a href="#" id="recon-doc-id">
+                              {{-- {{ $transaction->code }} --}}
+                              {{ $voucher['code'] }}
+                            </a> 
+                            <i class="ti ti-arrow-right"></i> ₱{{ format2Dec($voucher['amount']) }}
+                          </span>
+                          {{-- Transaction Detatils Start --}}
+                          @foreach ($voucher['details'] as $key => $value)
+                            @if ($key === 'url')
+                              @continue
+                            @endif
+                            <div class="text-muted text-truncate mt-n1">{{ ucfirst($key) }}: {{ $value }}</div>
+                          @endforeach
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                @endforeach
+                {{-- Related Vouchers End --}}
+              </div>
+            </div>
+            <div class="row">
+              <div class="col">
                 <div class="badge badge-pill bg-yellow d-inline-flex align-items-center mr-2 mb-2">
                   <i class="ti ti-circle-check icon me-2"></i>
                     <span>Reconciled Bank Transactions:</span>
@@ -442,6 +525,43 @@
                         </button>
                       </div>
                     </div>
+                    <div class="row mb-2">
+                      <div class="col">
+                        @if ($transaction['vouchers'])
+                          <div class="badge badge-pill bg-green d-inline-flex align-items-center mr-2 mb-2 mt-3">
+                            <i class="ti ti-circle-check icon me-2"></i>
+                              <span>Related Vouchers:</span>
+                          </div>
+                        @endif
+                        {{-- Related Vouchers Start --}}
+                        @foreach ($transaction['vouchers'] as $voucher)
+                          <div class="card bg-green-lt mt-2">
+                            <div class="card-body ">
+                              <div class="row">
+                                <div class="col text-truncate">
+                                  <span href="#" class="text-body d-block fw-500 fs-3">
+                                    {{-- Code and amount --}}
+                                    <a href="#" id="recon-doc-id">
+                                      {{-- {{ $transaction->code }} --}}
+                                      {{ $voucher['code'] }}
+                                    </a> 
+                                    <i class="ti ti-arrow-right"></i> ₱{{ format2Dec($voucher['amount']) }}
+                                  </span>
+                                  {{-- Transaction Detatils Start --}}
+                                  @foreach ($voucher['details'] as $key => $value)
+                                    @if ($key === 'url')
+                                      @continue
+                                    @endif
+                                    <div class="text-muted text-truncate mt-n1">{{ ucfirst($key) }}: {{ $value }}</div>
+                                  @endforeach
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        @endforeach
+                        {{-- Related Vouchers End --}}
+                      </div>
+                    </div>
                   </div>
                 @empty
                   <div id="no-entry-marker" class="list-group-item bg-teal-lt">
@@ -505,12 +625,12 @@
                   @endif
                   <div class="text-muted text-truncate mt-n1">{{ ucfirst($key) }}: {{ $value }}</div>
                 @endforeach
-                {{-- <div class="text-muted text-truncate mt-n1">
-                  Project: PR1J
-                </div>
-                <div class="text-muted text-truncate mt-n1">Vendor: Scarlet Reyes</div>
-                <div class="text-muted text-truncate mt-n1">Purpose: Sample purpose stated here</div> --}}
-                {{-- Transaction Detatils End --}}
+                @if ($transaction['vouchers'])
+                  <div class="badge badge-pill bg-green d-inline-flex align-items-center mr-2 mb-2 mt-3">
+                    <i class="ti ti-circle-check icon me-2"></i>
+                      <span>Related Vouchers:</span>
+                  </div>
+                @endif
               </div>
               <div class="col-auto align-self-center">
                 <button class="btn btn-sm-new-variation btn-outline-primary btn-select" type="button"
@@ -519,6 +639,33 @@
                   Select
                 </button>
               </div>
+              {{-- Related Vouchers Start --}}
+              @foreach ($transaction['vouchers'] as $voucher)
+                <div class="card bg-green-lt mt-2">
+                  <div class="card-body ">
+                    <div class="row">
+                      <div class="col text-truncate">
+                        <span href="#" class="text-body d-block fw-500 fs-3">
+                          {{-- Code and amount --}}
+                          <a href="#" id="recon-doc-id">
+                            {{-- {{ $transaction->code }} --}}
+                            {{ $voucher['code'] }}
+                          </a> 
+                          <i class="ti ti-arrow-right"></i> ₱{{ format2Dec($voucher['amount']) }}
+                        </span>
+                        {{-- Transaction Detatils Start --}}
+                        @foreach ($voucher['details'] as $key => $value)
+                          @if ($key === 'url')
+                            @continue
+                          @endif
+                          <div class="text-muted text-truncate mt-n1">{{ ucfirst($key) }}: {{ $value }}</div>
+                        @endforeach
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              @endforeach
+              {{-- Related Vouchers End --}}
             </div>
           </div>
         @empty
@@ -607,64 +754,107 @@
                   </div>
                 </div>
               </div>
-              <div class="badge badge-pill bg-yellow d-inline-flex align-items-center mr-2 mb-2">
-                <i class="ti ti-circle-check icon me-2"></i>
-                  <span>Reconciled Bank Transactions:</span>
-              </div>
-              {{-- Breakdown of Bank Transactions --}}
-              @foreach ($partialReconTransaction['bank_transactions'] as $bankTransaction)
-                <div class="card bg-yellow-lt mt-2">
-                  <div class="card-body ">
-                    <div class="row">
-                      <div class="col">
-                          <div class="text-body fw-500 d-block">{{ $bankTransaction['bank_account']['bank_filter'] }}</div>
-                        <div class="d-flex">
-                          <div class="text-body d-block fw-500 fs-3">
-                            @php
-                              $label = 'Deposit';
-                              $bank_balance = 0;
-                              if ($bankTransaction['deposit'] > 0 ){
-                                $label = 'Deposit';
-                                $bank_balance = $bankTransaction['deposit'];
-                              }
-                              else if ($bankTransaction['withdrawal'] > 0){
-                                $label = 'Withdrawal';
-                                $bank_balance = $bankTransaction['withdrawal'];
-                              }
-                            @endphp
-                            <span class="text-yellow">{{ $label }} Amount</span> 
-                            <i class="ti ti-arrow-right"></i>  ₱ {{ format2Dec($bank_balance) }}
-                          </div>
-                          <div class="ms-auto text-muted">{{ date('M d, Y', strtotime($bankTransaction['date'])) }}</div>
+              
+            </div>
+            <div class="row mb-2">
+              <div class="col">
+                @if ($partialReconTransaction['vouchers'])
+                  <div class="badge badge-pill bg-green d-inline-flex align-items-center mr-2 mb-2 mt-3">
+                    <i class="ti ti-circle-check icon me-2"></i>
+                      <span>Related Vouchers:</span>
+                  </div>
+                @endif
+                {{-- Related Vouchers Start --}}
+                @foreach ($partialReconTransaction['vouchers'] as $voucher)
+                  <div class="card bg-green-lt mt-2">
+                    <div class="card-body ">
+                      <div class="row">
+                        <div class="col text-truncate">
+                          <span href="#" class="text-body d-block fw-500 fs-3">
+                            {{-- Code and amount --}}
+                            <a href="#" id="recon-doc-id">
+                              {{-- {{ $transaction->code }} --}}
+                              {{ $voucher['code'] }}
+                            </a> 
+                            <i class="ti ti-arrow-right"></i> ₱{{ format2Dec($voucher['amount']) }}
+                          </span>
+                          {{-- Transaction Detatils Start --}}
+                          @foreach ($voucher['details'] as $key => $value)
+                            @if ($key === 'url')
+                              @continue
+                            @endif
+                            <div class="text-muted text-truncate mt-n1">{{ ucfirst($key) }}: {{ $value }}</div>
+                          @endforeach
                         </div>
-                        <div class="text-yellow mt-n1">
-                          Amount Allocated: {{ format2Dec($bankTransaction['pivot']['allocated_amount']) }}
-                        </div>
-                        <div class="text-muted text-truncate mt-n1">Reference ID: 
-                          <span class="badge badge-pill bg-dark-lt fw-normal fs-5">
-                            {{ $bankTransaction['reference'] }}
-                          </span> 
-                        </div>
-                        <div class="text-muted text-truncate mt-n1">
-                          Description: 
-                          {{ $bankTransaction['desc'] }}
-                        </div>
-                        <div class="text-muted text-truncate mt-n1">
-                          Remarks: 
-                          {{ $bankTransaction['remarks'] }}
-                        </div>
-                        @if ($bankTransaction['id'] == $bank_transaction->id)
-                          <div class="text-danger">
-                            <b>Warning:</b> This reconciled Bank Transaction is about to be <b>detach</b> upon confirmation.
-                          </div>
-                        @endif
-                        
-                          
                       </div>
                     </div>
                   </div>
+                @endforeach
+                {{-- Related Vouchers End --}}
+              </div>
+            </div>
+            <div class="row">
+              <div class="col">
+                <div class="badge badge-pill bg-yellow d-inline-flex align-items-center mr-2 mb-2">
+                  <i class="ti ti-circle-check icon me-2"></i>
+                    <span>Reconciled Bank Transactions:</span>
                 </div>
-              @endforeach
+                {{-- Breakdown of Bank Transactions Start --}}
+                @foreach ($partialReconTransaction['bank_transactions'] as $bankTransaction)
+                  <div class="card bg-yellow-lt mt-2">
+                    <div class="card-body ">
+                      <div class="row">
+                        <div class="col">
+                            <div class="text-body fw-500 d-block">{{ $bankTransaction['bank_account']['bank_filter'] }}</div>
+                          <div class="d-flex">
+                            <div class="text-body d-block fw-500 fs-3">
+                              @php
+                                $label = 'Deposit';
+                                $bank_balance = 0;
+                                if ($bankTransaction['deposit'] > 0 ){
+                                  $label = 'Deposit';
+                                  $bank_balance = $bankTransaction['deposit'];
+                                }
+                                else if ($bankTransaction['withdrawal'] > 0){
+                                  $label = 'Withdrawal';
+                                  $bank_balance = $bankTransaction['withdrawal'];
+                                }
+                              @endphp
+                              <span class="text-yellow">{{ $label }} Amount</span> 
+                              <i class="ti ti-arrow-right"></i>  ₱ {{ format2Dec($bank_balance) }}
+                            </div>
+                            <div class="ms-auto text-muted">{{ date('M d, Y', strtotime($bankTransaction['date'])) }}</div>
+                          </div>
+                          <div class="text-yellow mt-n1">
+                            Amount Allocated: {{ format2Dec($bankTransaction['pivot']['allocated_amount']) }}
+                          </div>
+                          <div class="text-muted text-truncate mt-n1">Reference ID: 
+                            <span class="badge badge-pill bg-dark-lt fw-normal fs-5">
+                              {{ $bankTransaction['reference'] }}
+                            </span> 
+                          </div>
+                          <div class="text-muted text-truncate mt-n1">
+                            Description: 
+                            {{ $bankTransaction['desc'] }}
+                          </div>
+                          <div class="text-muted text-truncate mt-n1">
+                            Remarks: 
+                            {{ $bankTransaction['remarks'] }}
+                          </div>
+                          @if ($bankTransaction['id'] == $bank_transaction->id)
+                            <div class="text-danger">
+                              <b>Warning:</b> This reconciled Bank Transaction is about to be <b>detach</b> upon confirmation.
+                            </div>
+                          @endif
+                          
+                            
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                @endforeach
+                {{-- Breakdown of Bank Transactions End --}}
+              </div>
             </div>
           </div>
         @empty
