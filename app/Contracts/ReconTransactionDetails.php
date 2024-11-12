@@ -12,4 +12,6 @@ interface ReconTransactionDetails
     public function getAllocatedAmount();
 
     public function getBankTransactions();
+
+    public function getVouchers();
 }

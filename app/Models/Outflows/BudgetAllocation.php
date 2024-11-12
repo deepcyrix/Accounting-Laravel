@@ -184,13 +184,19 @@ class BudgetAllocation extends Model implements ReconTransactionDetails
         return $this->total_amt;
     }
 
-    public function getDetails() {
+    public function getDetails() 
+    {
         return [
             'url' => route(userSide().".budget-allocations.show", encrypt($this->code)),
             'project' => $this->project->name ?? 'N/A',
             'vendor' => $this->payee->entry ?? 'N/A',
             'purpose' => $this->purpose ?? 'N/A',
         ];
+    }
+
+    public function getVouchers()
+    {
+        return [];
     }
 
     public function getBankTransactions()

@@ -278,6 +278,11 @@ class Invoice extends Model implements ReconTransactionDetails
         ];
     }
 
+    public function getVouchers()
+    {
+        return [];
+    }
+
     public function getBankTransactions()
     {
         return $this->bankTransactions()

@@ -203,13 +203,18 @@ class Voucher extends Model implements ReconTransactionDetails
         return $this->total_amt;
     }
 
-    public function getDetails() {
+    public function getDetails() 
+    {
         return [
-            'url' => route(userSide().".payment-requests.show", encrypt($this->code)),
+            'url' => route(userSide().".vouchers.show", encrypt($this->code)),
             'project' => $this->project->name ?? 'N/A',
             'vendor' => $this->payee->entry ?? 'N/A',
-            'purpose' => $this->purpose ?? 'N/A',
         ];
+    }
+
+    public function getVouchers()
+    {
+        return [];
     }
 
     public function getBankTransactions()

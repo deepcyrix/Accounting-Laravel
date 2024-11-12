@@ -327,13 +327,35 @@ class PaymentRequest extends Model implements ReconTransactionDetails
         return $this->total_amt;
     }
 
-    public function getDetails() {
+    public function getDetails() 
+    {
         return [
             'url' => route(userSide().".payment-requests.show", encrypt($this->code)),
             'project' => $this->project->name ?? 'N/A',
             'vendor' => $this->payee->entry ?? 'N/A',
             'purpose' => $this->purpose ?? 'N/A',
         ];
+    }
+
+    public function getVouchers()
+    {
+        if ($this->relatedVoucher()->count() > 0){
+            return $this->relatedVoucher()
+                ->map(function($voucher){
+                    return [
+                        'code' => $voucher->code,
+                        'amount' => $voucher->total_amt,
+                        'details' => [
+                            'project' => $voucher->project->name ?? 'N/A',
+                            'vendor' => $voucher->payee->entry ?? 'N/A',
+                        ],
+                    ];
+                })
+                ;
+        }
+        else {
+            return [];
+        }
     }
 
     public function getBankTransactions()

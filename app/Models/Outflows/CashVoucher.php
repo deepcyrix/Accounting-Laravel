@@ -215,10 +215,9 @@ class CashVoucher extends Model implements ReconTransactionDetails
 
     public function getDetails() {
         return [
-            'url' => route(userSide().".payment-requests.show", encrypt($this->code)),
+            'url' => route(userSide().".cash-vouchers.show", encrypt($this->code)),
             'project' => $this->project->name ?? 'N/A',
             'vendor' => $this->payee->entry ?? 'N/A',
-            'purpose' => $this->purpose ?? 'N/A',
         ];
     }
 
@@ -230,6 +229,11 @@ class CashVoucher extends Model implements ReconTransactionDetails
                     // $query->select('id'); // Specify columns for bankAccount here
                 }])
                 ->get()->toArray();
+    }
+
+    public function getVouchers()
+    {
+        return [];
     }
 
     public function getOutstandingAmount() {
