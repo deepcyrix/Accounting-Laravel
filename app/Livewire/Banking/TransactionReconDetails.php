@@ -106,6 +106,13 @@ class TransactionReconDetails extends Component
                 ->map(function($transaction) {
                     $pivot = $transaction->bankTransactions->where('code', $this->bank_transaction->code)->first();
 
+                    $totalAllocatedAmount = $transaction->bankTransactions->sum(function ($value){
+                        return $value->pivot->allocated_amount;
+                    });
+
+                    $partialAllocatedAmount = $totalAllocatedAmount;
+                    $outstandingBalance = $transaction->getAmount() - $partialAllocatedAmount;
+
                     if ($transaction->paymentRequests?->count() > 0) {
                         return false;
                     }
@@ -114,7 +121,8 @@ class TransactionReconDetails extends Component
                         'amount' => $transaction->getAmount(),
                         'details' => $transaction->getDetails(),
                         'allocated_amount' => $pivot->pivot->allocated_amount,
-                        'outstanding_balance' => $pivot->pivot->outstanding_amount,
+                        // 'outstanding_balance' => $pivot->pivot->outstanding_amount,
+                        'outstanding_balance' => $outstandingBalance,
                         'bank_transactions' => $transaction->getBankTransactions(),
                         'vouchers' => $transaction->getVouchers(),
                     ];
@@ -162,35 +170,46 @@ class TransactionReconDetails extends Component
 
     public function reallocateAmounts($allocatedAmount = 0)
     {
+        // Only reallocate the amount removed instead of summing all allocated amounts
+        $remainingAmount = $allocatedAmount;
         $this->amount += $allocatedAmount + $this->selectedReconcileds->sum('allocated_amount');
-        $totalAmount = $this->amount;
         $reallocatedAmounts = [];
-
-        // Sort the selected reconcileds by code or any other criteria
-        // $this->selectedReconcileds = $this->selectedReconcileds->sortBy('code');
-
+    
         foreach ($this->selectedReconcileds as $reconciled) {
+            $currentAllocatedAmount = $reconciled['allocated_amount'];
             $totalAllocatedAmount = collect($reconciled['bank_transactions'])
                 ->sum(function ($transaction) {
                     return $transaction['pivot']['allocated_amount'];
                 });
-            
-            $partialAmount = floatval($reconciled['amount']) - $totalAllocatedAmount;
-            $allocatedAmount = min($totalAmount, floatval($reconciled['amount']));
-            $partialAllocatedAmount = $allocatedAmount + $totalAllocatedAmount;
+            // Preserve the existing allocated amount if it meets or exceeds requirements
+            if ($remainingAmount > 0 && $reconciled['outstanding_balance'] > 0) {
+                $additionalAmount = min($remainingAmount, $reconciled['outstanding_balance']);
+                $currentAllocatedAmount += $additionalAmount;
+                $remainingAmount -= $additionalAmount;
+                $totalAllocatedAmount -= $currentAllocatedAmount;
+            }
 
-            $reconciled['outstanding_balance'] = floatval($reconciled['amount']) - $partialAllocatedAmount;
-            $reconciled['allocated_amount'] = $allocatedAmount;
+            // Update outstanding balance and allocated amount
+            $reconciled['allocated_amount'] = $currentAllocatedAmount;
+            $reconciled['outstanding_balance'] = $reconciled['amount'] - $totalAllocatedAmount;
+    
             $reallocatedAmounts[] = $reconciled;
-            $totalAmount -= $allocatedAmount;
-            $this->amount -= $allocatedAmount;
-            if ($this->amount < 0) {
-                $this->amount = 0;
+    
+            // If no remaining amount needs to be allocated, break out of the loop
+            if ($remainingAmount <= 0) {
+                break;
             }
         }
-
+    
         $this->selectedReconcileds = collect($reallocatedAmounts);
+        $this->amount -= $this->selectedReconcileds->sum('allocated_amount');
+    
+        // Ensure that the remaining amount is zero or positive
+        if ($this->amount < 0) {
+            $this->amount = 0;
+        }
     }
+
 
     public function selectReconcile($code)
     {
@@ -234,7 +253,10 @@ class TransactionReconDetails extends Component
         if ($selectedPartial){
             $totalAllocatedAmount = collect($selectedPartial['bank_transactions'])
                 ->sum(function ($transaction) {
-                    return $transaction['pivot']['allocated_amount'];
+                    if ($transaction['id'] != $this->bank_transaction->id) {
+                        return $transaction['pivot']['allocated_amount'];
+                    }
+                    return 0;
                 });
             $partialAmount = floatval($selectedPartial['amount']) - $totalAllocatedAmount;
             $allocatedAmount = min(floatval($partialAmount), $this->amount);
