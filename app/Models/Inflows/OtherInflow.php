@@ -224,7 +224,7 @@ class OtherInflow extends Model implements ReconTransactionDetails
     }
 
     public function getAmount() {
-        return $this->total_expected_amt;
+        return floatval($this->total_expected_amt);
     }
 
     public function getDetails() 

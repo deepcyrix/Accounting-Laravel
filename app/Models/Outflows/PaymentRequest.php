@@ -324,7 +324,7 @@ class PaymentRequest extends Model implements ReconTransactionDetails
     }
 
     public function getAmount() {
-        return $this->total_amt;
+        return floatval($this->total_amt);
     }
 
     public function getDetails() 

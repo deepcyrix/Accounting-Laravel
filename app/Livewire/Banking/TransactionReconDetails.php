@@ -347,7 +347,7 @@ class TransactionReconDetails extends Component
                             return $this->selectedReconcileds->contains('code', $transaction['code']);
                         })
                         ->reject(function($transaction){
-                            return $transaction['amount'] == $this->bank_transaction->deposit || $transaction['amount'] == $this->bank_transaction->withdrawal;
+                            return $transaction['amount'] == floatval($this->bank_transaction->deposit) || $transaction['amount'] == floatval($this->bank_transaction->withdrawal);
                         })
                         ->sortByDesc('amount');
 
@@ -377,8 +377,8 @@ class TransactionReconDetails extends Component
                         })
                         ->reject(function($transaction) {
                             // Reject transactions where the amount is not equal to the deposit or withdrawal amount
-                            return $transaction['amount'] !== $this->bank_transaction->deposit
-                                && $transaction['amount'] !== $this->bank_transaction->withdrawal;
+                            return $transaction['amount'] !== floatval($this->bank_transaction->deposit)
+                                && $transaction['amount'] !== floatval($this->bank_transaction->withdrawal);
                         })
                         ->sortByDesc('amount');
 

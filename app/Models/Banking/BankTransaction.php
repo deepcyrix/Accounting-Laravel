@@ -73,6 +73,9 @@ class BankTransaction extends Model
 
     protected $casts = [
         'date' => 'date',
+        'deposit' => 'float',
+        'witdrawal' => 'float',
+        'balance' => 'float',
     ];
 
     protected $appends = [

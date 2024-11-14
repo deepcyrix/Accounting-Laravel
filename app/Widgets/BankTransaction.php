@@ -59,7 +59,7 @@ class BankTransaction extends AbstractBaseWidget
             });
         $serviceInvoiceCount = $serviceFiltered
             ->count();
-        $serviceInvoiceTotal = $serviceFiltered->sum('amount') - $salesFiltered->sum('allocated_amount');
+        $serviceInvoiceTotal = $serviceFiltered->sum('amount') - $serviceFiltered->sum('allocated_amount');
 
         $progressBillingInvoiceQuery = $this->queryInvoice(['Fully collected', 'Tax certificate on-hand'], 'progress-billing');
         $progressBillingFiltered = $progressBillingInvoiceQuery
@@ -218,7 +218,7 @@ class BankTransaction extends AbstractBaseWidget
         
         return PaymentRequest::organizationWide()
             ->whereHas('statusFlags', function ($q) use ($statusName, $model) {
-            $q->where('name', $statusName)
+            $q->whereIn('name', $statusName)
                 ->where('id', function ($q) use($model) {
                     $q->selectRaw('MAX(id)')
                         ->from('status_flags')

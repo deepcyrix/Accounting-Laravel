@@ -260,7 +260,7 @@ class Invoice extends Model implements ReconTransactionDetails
         if ($this->tax_code_id) {
             $amount = $this->total_lewt;
         }
-        return $amount;
+        return floatval($amount);
     }
 
     public function getDetails() 
