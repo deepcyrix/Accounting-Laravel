@@ -273,55 +273,30 @@ class CashflowSummaryController extends Controller
         ];
 
         $type = 'projects';
-
         $request->merge([
             'date_view' => $request?->date_view ?? 1
         ]);
 
-        if ($request->period_range) {
-            $periodRange = $request->period_range;
-            $dateRange = explode(' - ', $periodRange);
-
-            if (! $dateRange[1]) {
-                session()->flash('error', 'Invalid date range!'.json_encode($dateRange));
-            } else {
-                $request->merge([
-                    'start_date' => $dateRange[0],
-                    'end_date' => $dateRange[1],
-                ]);
-                $request->validate([
-                    'start_date' => 'required|date_format:m/d/Y|before_or_equal:end_date',
-                    'end_date' => 'required|date_format:m/d/Y|after_or_equal:start_date',
-                ]);
-            }
-        }
+        //Date range filter
         if($request->report_date) {
             $request->merge([
                 'end_date' => $request->report_date
             ]);
         }
-
         $startDate = date('Y-m-d', strtotime($request->start_date ?? '-12 months'));
         $endDate = date('Y-m-d', strtotime($request->end_date ?? 'now'));
         $dateRanges = generateDateRange($startDate, $endDate);
 
-        $projects = Project::organizationWide()->get();
-        // $invoices = Invoice::organizationWide()
-        //     ->with(['histories'])
-        //     ->whereHas('histories', function ($query) use ($dateRanges) {
-        //         $query->whereIn('date', $dateRanges);
-        //     })->get();
-
-        $otherInflows = OtherInflow::whereHas('project', function ($query) {
-            $query->organizationWide();
-            })
-            ->whereNotNull('received_date')
-            ->whereIn('received_date', $dateRanges)
+        $projects = Project::organizationWide()
+            ->with([
+                'invoices',
+                'otherInflows',
+                'paymentRequests',
+            ])
             ->get();
-
-        $preloadPaymentRequests = PaymentRequest::whereHas('project', function ($query) {
-                $query->organizationWide();
-            })
+        $preloadPaymentRequests = PaymentRequest::
+            organizationWide()
+            ->whereHas('project')
             ->with([
                 'checkVouchers',
                 'cashVouchers',
@@ -338,23 +313,24 @@ class CashflowSummaryController extends Controller
                             ->where('status_flags.flaggable_type', 'App\Models\Outflows\PaymentRequest');
                     });
             })
-            ->whereIn('req_payment_date', $dateRanges)
-            ->get();
+            ->whereBetween('request_date', [$startDate, $endDate])
+            ->get()
+            ;
         
-        $ch = [];
-        // $cwt = [];
-        $ot = [];
-        $totalCash = [];
-        $totalCh = [];
+
+        $actual_invoice_collections = [];
+        $actual_other_inflows = [];
+        $actual_cash_inflows = [];
+        $actual_disbursements = [];
+        $net_cash_flow = [];
 
         foreach ($projects as $project) {
-            $projectOtherInflows = $otherInflows->where('project_id', $project->id);
             $projectPaymentRequests = $preloadPaymentRequests->where('project_id', $project->id);
-
             $paymentRequests = collect([]);
+
             foreach ($projectPaymentRequests as $key => $paymentRequest) {
                 $vouchers = $paymentRequest->relatedVoucher();
-                // dd($voucher->count());
+
                 if ($vouchers->count() > 0) {
                     foreach ($vouchers as $voucher) {
                         if (in_array($voucher->approved_date->format('Y-m-d'), $dateRanges)) {
@@ -362,54 +338,42 @@ class CashflowSummaryController extends Controller
                         }
                     }
                 }
-                // if ($voucher && $voucher->approved_date) {
-                //     if (in_array($voucher->approved_date->format('Y-m-d'), $dateRanges)) {
-                //         $paymentRequests->push($voucher);
-                //     }
-                // }
             }
 
-            $ch[$project->id] = $project->invoices->flatMap(function ($invoice) use ($startDate, $endDate) {
+            $actual_invoice_collections[$project->id] = $project->invoices->flatMap(function ($invoice) use ($startDate, $endDate) {
                 return $invoice->histories
                     // ->whereBetween('date', [$startDate, $endDate])
                     ->pluck('amount');
             })->sum();
-            // $cwt[$project->id] = $project->invoices->filter(function ($invoice) {
-            //     return $invoice->statusFlags->contains('name', 'Tax certificate on-hand');
-            // })->sum('ewt');
-
-            $ot[$project->id] = $projectOtherInflows->sum('total_expected_amt');
-            $totalCash[$project->id] = $ch[$project->id] + $ot[$project->id];
-            $disbursements[$project->id] = $paymentRequests->sum('total_amt');
-            $net[$project->id] = $totalCash[$project->id] - $disbursements[$project->id];
+            $actual_other_inflows[$project->id] = $project->otherInflows->sum('total_expected_amt');
+            $actual_cash_inflows[$project->id] = $actual_invoice_collections[$project->id] + $actual_other_inflows[$project->id];
+            $actual_disbursements[$project->id] = $paymentRequests->sum('total_amt');
+            $net_cash_flow[$project->id] = $actual_cash_inflows[$project->id] - $actual_disbursements[$project->id];
         }
 
-        $sumColl = array_sum($ch);
-        // $sumCwt = array_sum($cwt);
-        $sumOth = array_sum($ot);
-        $sumCash = array_sum($totalCash);
-        $sumDisb = array_sum($disbursements);
-        $sumNet = array_sum($net);
+        $sumActualInvoiceCollections = array_sum($actual_invoice_collections);
+        $sumActualOtherInflow = array_sum($actual_other_inflows);
+        $sumActualCashInflow = array_sum($actual_cash_inflows);
+        $sumActualDisbursements = array_sum($actual_disbursements);
+        $sumNetCashFlow = array_sum($net_cash_flow);
 
-        return view('reports.cashflow-summary.index', compact(
-            'organization',
-            'breadcrumbs',
-            'type',
-            'endDate',
-            'projects',
-            'ch',
-            // 'cwt',
-            'ot',
-            'totalCash',
-            'disbursements',
-            'net',
-            'sumColl',
-            // 'sumCwt',
-            'sumOth',
-            'sumCash',
-            'sumDisb',
-            'sumNet'
-        ));
+        return view('reports.cashflow-summary.index', [
+            'organization' => $organization,
+            'breadcrumbs' => $breadcrumbs,
+            'type' => $type, 
+            'projects' => $projects,
+            'endDate' => $endDate,
+            'actual_invoice_collections' => $actual_invoice_collections,
+            'actual_other_inflows' => $actual_other_inflows,
+            'actual_cash_inflows' => $actual_cash_inflows,
+            'actual_disbursements' => $actual_disbursements,
+            'net_cash_flow' => $net_cash_flow,
+            'sumActualInvoiceCollections' => $sumActualInvoiceCollections,
+            'sumActualOtherInflow' => $sumActualOtherInflow,
+            'sumActualCashInflow' => $sumActualCashInflow,
+            'sumActualDisbursements' => $sumActualDisbursements,
+            'sumNetCashFlow' => $sumNetCashFlow,
+        ]);
     }
 
     public function detailed(Request $request)
