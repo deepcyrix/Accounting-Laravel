@@ -1,6 +1,6 @@
 @extends('_layouts.portal')
 
-@section('title', 'Cash On Hand Transactions')
+@section('title', 'Fund Transactions')
 
 
 @section('vendor-styles')
@@ -138,7 +138,7 @@
 					<a href="#tab-all-tranx" class="nav-link active" data-bs-toggle="tab">All Transactions</a>
 				</li>
 				<li class="nav-item">
-					<a href="#tab-unrecon-tranx" class="nav-link" data-bs-toggle="tab">Unreconciled Transactions<span class="badge badge-pill badge-link bg-yellow ms-2">4</span></a>
+					<a href="#tab-unrecon-tranx" class="nav-link" data-bs-toggle="tab">Unreconciled Transactions<span class="badge badge-pill badge-link bg-yellow ms-2">3</span></a>
 				</li>
 			</ul>
 			<div class="col-auto d-flex align-items-end pe-0">
@@ -302,7 +302,7 @@
 					    		<td class="show-default text-end">8,000,000.00</td>
 					    		<td class="show-default" class="show-default"></td>
 					    		<td class="show-default">Imported</td>
-					    		<td class="show-default"><a href="#" class="unrecon-entry-link text-muted fw-500">Reference</a></td>
+					    		<td class="show-default"><a href="#" class="unrecon-entry-link text-primary fw-500">Referenced</a></td>
 					    		<td class="show-all d-none text-end"></td>
 					    		<td class="show-all d-none text-end">10,509.00</td>
 					    		<td class="show-all d-none text-end"></td>
@@ -502,7 +502,7 @@
 					          <span class="avatar avatar-xs fs-3 bg-primary-lt"><i class="ti ti-building-bank"></i></span>
 					        </div>
 					        <div class="col ps-1">
-					          <div class="subheader">Bank Running Balance</div>
+					          <div class="subheader">Fund Running Balance</div>
 					          <div class="fw-bold fs-4">306,040,000.00</div>
 					        </div>
 					      </div>
@@ -517,7 +517,7 @@
 					          <span class="avatar avatar-xs fs-3 bg-teal-lt"><i class="ti ti-file-import"></i></span>
 					        </div>
 					        <div class="col ps-1">
-					          <div class="subheader">Bank Inflows</div>
+					          <div class="subheader">Fund Inflows</div>
 					          <div class="fw-bold fs-4">153,020,000.00</div>
 					        </div>
 					      </div>
@@ -532,7 +532,7 @@
 					          <span class="avatar avatar-xs fs-3 bg-pink-lt"><i class="ti ti-file-export"></i></span>
 					        </div>
 					        <div class="col ps-1">
-					          <div class="subheader">Bank Outflows</div>
+					          <div class="subheader">Fund Outflows</div>
 					          <div class="fw-bold fs-4">153,020,000.00</div>
 					        </div>
 					      </div>
@@ -650,38 +650,6 @@
 					    		</td>
 					    		<td class="show-all d-none">Mar 2, 2024 02:13 AM</td>
 					    		<td class="show-all d-none">Axllan Benedick Nuevo</td>
-					    		<td class="show-all d-none">
-					    			<span class="text-nowrap">
-				              <a class="me-1 edit-record ">
-				                <i class="ti ti-edit"></i>
-				              </a>
-				              <a class="delete-record me-1 text-hover text-decoration-none cursor-pointer" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url=""><i class="ti ti-trash"></i></a>
-				              <a class="px-0 py-2 text-decoration-none cursor-pointer" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
-					              <i class="ti ti-dots-vertical"></i>
-					            </a>
-				            </span>
-				          </td>
-					    	</tr>
-					    	<tr>
-					    		<td class="show-default"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all record"></td>
-					    		<td class="show-all d-none"><a href="">QCRB3901USD0000004</a></td>
-					    		<td class="show-default">Sep 24, 2024</td>
-					    		<td class="show-default"><a class="cursor-pointer" data-bs-toggle="modal" data-bs-target="#mdl-banktrans-info">Payment: Truxton Property Management</a></td>
-					    		<td class="show-default"></td>
-					    		<td class="show-default text-end"></td>
-					    		<td class="show-default text-end">1,509,000.00</td>
-					    		<td class="show-default" class="show-default"></td>
-					    		<td class="show-default">Imported</td>
-					    		<td class="show-default"><a href="#" class="unrecon-entry-link text-yellow fw-500">Unreconciled</a></td>
-					    		<td class="show-all d-none text-end"></td>
-					    		<td class="show-all d-none text-end">10,509.00</td>
-					    		<td class="show-all d-none text-end"></td>
-					    		<td class="show-all d-none">
-					    			<a href="#" class="badge badge-link bg-muted-lt text-decoration-none fw-normal fs-4">	
-					    				<i class="ti ti-paperclip"></i> 1
-					    			</a></td>
-					    		<td class="show-all d-none">Mar 2, 2024 02:13 AM</td>
-					    		<td class="show-all d-none">Bethy Mae Badiola</td>
 					    		<td class="show-all d-none">
 					    			<span class="text-nowrap">
 				              <a class="me-1 edit-record ">
