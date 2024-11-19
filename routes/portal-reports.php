@@ -20,10 +20,8 @@ Route::group([
         ->prefix('cashflow')
         ->middleware('comingsoon')
         ->group(function () {
-            // Route::get('/summary', 'index')->name('cashflow-summary');
-            // Route::get('/projects', 'projects')->name('cashflow-projects');
-            //TEMPORARY ROUTE
-            Route::get('/projects', 'projects')->name('cashflow-summary');
+            Route::get('/summary', 'index')->name('cashflow-summary');
+            Route::get('/projects', 'projects')->name('cashflow-projects');
             Route::get('/detailed', 'detailed')->name('cashflow-detailed');
         });
 
