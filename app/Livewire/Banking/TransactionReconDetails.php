@@ -144,6 +144,11 @@ class TransactionReconDetails extends Component
     public function editMode()
     {
         $this->state = 'edit';
+        $this->setForAllocationAmount();
+        $this->amount -= $this->selectedReconcileds->sum('amount');
+        if ($this->amount < 0) {
+            $this->amount = 0;
+        }
     }
 
     public function readMode()
@@ -423,7 +428,7 @@ class TransactionReconDetails extends Component
 
         // third paginator (for $partialReconTransactions)
         $partialTransactionsPage = $this->pagePartialTransactions();
-        $partialReconTransactions = $this->paginateCollection(collection: $this->partialTransactions, currentPage: $partialTransactionsPage, perPage: 10, pageName: 'partialTransactionsPage');
+        $partialReconTransactions = $this->paginateCollection(collection: $this->partialTransactions, currentPage: $partialTransactionsPage, perPage: 1, pageName: 'partialTransactionsPage');
 
         return view(
             'livewire.banking.transaction-recon-details',
@@ -711,37 +716,6 @@ class TransactionReconDetails extends Component
     protected function paymentRequestQuery($search)
     {
         if ($this->bank_transaction->withdrawal > 0) {
-            // dump(
-            //     PaymentRequest::organizationWide()
-            //         ->with(['payee','project'])
-            //         ->search($search)
-            //         ->whereHas('bankTransactions')
-            //         ->orWhereHas('bankTransactions', function ($subQuery) {
-            //             // Include if related to the current bank transaction
-            //             $subQuery->where('bank_transactions.id', $this->bank_transaction->id);
-            //         })
-            //         // Filtering less than the bank transaction
-            //         // ->where('total_amt', '<=', $this->bank_transaction->withdrawal)
-            //         ->whereHas('statusFlags', function ($q) {
-            //             $q->whereIn('name', ['Approved', 'Closed'])
-            //                 ->where('id', function ($q) {
-            //                     $q->selectRaw('MAX(id)')
-            //                         ->from('status_flags')
-            //                         ->whereColumn('flaggable_id', 'payment_requests.id')
-            //                         ->where('status_flags.flaggable_type', 'App\Models\Outflows\PaymentRequest');
-            //                 });
-            //         })
-            //         ->get()
-            //         ->filter(function($query){
-            //             $bankTransactionIds = $query->bankTransactions->pluck('id')->toArray();
-            //             $isCurrentBankTransaction = in_array($this->bank_transaction->id, $bankTransactionIds);
-            //             if ($isCurrentBankTransaction === true){
-            //                 dump('trigger');
-            //                 return true;
-            //             }
-            //             return $query->bankTransactions->sum('pivot.allocated_amount') !== floatval($query->getAmount());
-            //         })
-            // );
             return
                 PaymentRequest::organizationWide()
                     ->with(['payee','project'])
