@@ -242,7 +242,21 @@ class BaseVoucherController extends Controller
             createSignatories($voucher, $request);
 
             if ($request->prid) {
+                $paymentRequest = PaymentRequest::findOrFail($request->prid);
                 $voucher->paymentRequests()->attach($request->prid, ['amount' => $voucher->total_amt]);
+                if ($paymentRequest->bankTransactions->count() > 0) {
+                    foreach ($paymentRequest->bankTransactions as $bankTransaction) {
+                        $allocatedAmount = min($bankTransaction->pivot->allocated_amount, floatval($voucher->getAmount()));
+
+                        $voucher->bankTransactions()->attach(
+                            $bankTransaction,
+                            [
+                                'outstanding_amount' => $bankTransaction->pivot->outstanding_amount,
+                                'allocated_amount' => $allocatedAmount
+                            ]
+                        );
+                    }
+                }
             }
 
             $voucherField = $this->getVoucherField();
@@ -776,6 +790,7 @@ class BaseVoucherController extends Controller
         ]);
         
         $voucher = $this->moduleClass::organizationWide()
+                ->with('bankTransactions')
                 ->whereCode(decrypt($cipher))
                 ->lockForUpdate()->firstOrFail();
 
@@ -786,6 +801,17 @@ class BaseVoucherController extends Controller
             return redirect()
                 ->route($this->getReturnPath('show'), $cipher)
                 ->withWarning("$this->ucModuleSingle amount exceeded the Remaining amount to be vouchered.");
+        }
+        if ($voucher->bankTransactions->count() > 0) {
+            foreach ($voucher->bankTransactions as $bankTransaction) {
+                $paymentRequest->bankTransactions()->attach(
+                    $bankTransaction,
+                    [
+                        'outstanding_amount' => $bankTransaction->pivot->outstanding_amount,
+                        'allocated_amount' => $bankTransaction->pivot->allocated_amount
+                    ]
+                );
+            }
         }
         $voucher->paymentRequests()->attach($paymentRequest->id, ['amount' => $voucher->total_amt]);
 

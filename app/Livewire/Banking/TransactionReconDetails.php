@@ -428,7 +428,7 @@ class TransactionReconDetails extends Component
 
         // third paginator (for $partialReconTransactions)
         $partialTransactionsPage = $this->pagePartialTransactions();
-        $partialReconTransactions = $this->paginateCollection(collection: $this->partialTransactions, currentPage: $partialTransactionsPage, perPage: 1, pageName: 'partialTransactionsPage');
+        $partialReconTransactions = $this->paginateCollection(collection: $this->partialTransactions, currentPage: $partialTransactionsPage, perPage: 10, pageName: 'partialTransactionsPage');
 
         return view(
             'livewire.banking.transaction-recon-details',
