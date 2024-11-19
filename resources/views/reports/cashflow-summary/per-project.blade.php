@@ -94,19 +94,23 @@
           <tr>
             <th class="text-start fw-normal ps-4"><a href="#sched-1">Actual Invoice Collections (Schedule 1)</a></th>
             @foreach($dateRanges as $date)
-              <td>{{ numReport($ch[$date]) }}</td>
+              <td>{{ numReport($actual_invoice_collections[$date]) }}</td>
             @endforeach
           </tr>
           <tr>
             <th class="text-start fw-normal ps-4"><a href="#sched-2">Actual Other Inflows (Schedule 2)</a></th>
             @foreach($dateRanges as $date)
-              <td>{{ numReport($ot[$date]) }}</td>
+              <td>
+                {{ numReport($actual_other_inflows[$date]) }}
+              </td>
             @endforeach
           </tr>
           <tr class="sub-total-print" style="border-top: 2px solid #8cb3cc;">
             <th class="text-primary text-start ps-4">Actual Cash Inflows</th>
             @foreach($dateRanges as $date)
-              <td>{{ numReport($totalCash[$date]) }}</td>
+              <td>
+                {{ numReport($sumActualInflows[$date]) }}
+              </td>
             @endforeach
           </tr>
           <tr class="sublabel text-start">
@@ -116,9 +120,11 @@
             <th class="text-primary text-start ps-4"><a href="#sched-3">Actual Disbursements (Schedule 3)</a></th>
             @foreach($dateRanges as $date)
               @if($disbursements[$date] > 0)
-              <td>({{ numReport($disbursements[$date]) }})</td>
+                <td>
+                  ({{ numReport($disbursements[$date]) }})
+                </td>
               @else
-              <td></td>
+                <td></td>
               @endif
             @endforeach
           </tr>
@@ -140,8 +146,8 @@
             </th>
             @foreach($dateRanges as $index => $date)
               @php
-                $currentNet = $net[$date];
-                $previousNet = $index > 0 ? $net[$dateRanges[$index - 1]] : null;
+                $currentNet = $net_cash_flow[$date];
+                $previousNet = $index > 0 ? $net_cash_flow[$dateRanges[$index - 1]] : null;
                 $isPositive = $currentNet > 0;
                 $isIncrease = $index == 0 || ($index > 0 && $currentNet > $previousNet);
                 $textClass = $isPositive ? ($isPositive ? 'text-green' : 'text-pink') : 'text-yellow';
@@ -184,25 +190,25 @@
         </thead>
         <tbody>
           @forelse($invoices as $invoice)
-            @forelse($invoice->histories as $coll)
+            @forelse($invoice['histories'] as $collection)
               <tr>
-                <td>{{ $invoice->customer?->entry }}</td>
+                <td>{{ $invoice['customer'] }}</td>
                 <td>
                   @php
                     $invlink = 'portal.sales-invoices.show';
-                    if($invoice->category == 'service'){
+                    if($invoice['category'] == 'service'){
                       $invlink = 'portal.service-invoices.show';
                     }
-                    if($invoice->category == 'progress-billing'){
+                    if($invoice['category'] == 'progress-billing'){
                       $invlink = 'portal.progress-billing-invoices.show';
                     }
                   @endphp
-                  <a class="show-record" href="{{ route($invlink,encrypt($invoice->code)) }}">{{ $invoice->code }}</a>
+                  <a class="show-record" href="{{ route($invlink,encrypt($invoice['code'])) }}">{{ $invoice['code'] }}</a>
                 </td>
-                <td>{{ $invoice->invoiceItems()->first()?->description }}</td>
-                <td>{{ kebabToWords($invoice->category) }}</td>
-                <td>{{ date('M d, Y', strtotime($coll->date)) }}</td>
-                <td class="text-end">{{ numReport($coll->amount) }}</td>
+                <td>{{ $invoice['description'] }}</td>
+                <td>{{ kebabToWords($invoice['category']) }}</td>
+                <td>{{ date('M d, Y', strtotime($collection['date'])) }}</td>
+                <td class="text-end">{{ numReport($collection['amount']) }}</td>
               </tr>
               @empty
               <tr>
@@ -218,7 +224,9 @@
         <tfoot class="ar-totals-footer text-end">
           <tr>
             <td colspan="5" class="subheader fs-5 text-end"><span class="pe-4">Total </span></td>
-            <td colspan="2" class="ar-total fw-bold">{{ numReport(array_sum($ch)) }}</td>
+            <td colspan="2" class="ar-total fw-bold">
+              {{ numReport(array_sum($actual_invoice_collections)) }}
+            </td>
           </tr>
         </tfoot>
       </table>
@@ -292,7 +300,6 @@
       <table id="tbl-exp-otherInf" class="table card-table vcenter">
         <thead>
           <tr>
-            {{-- <th class="dtheader">Project/Client Name</th> --}}
             <th class="dtheader">Customer</th>
             <th class="dtheader">Particulars</th>
             <th class="dtheader">Desc/Purpose</th>
@@ -301,7 +308,7 @@
           </tr>
         </thead>
         <tbody>
-          @forelse($otherInflows as $inflow)
+          @forelse($preloadOtherInflows as $inflow)
           <tr>
             <td>{{ $inflow->customer?->entry }}</td>
             <td>
@@ -322,7 +329,7 @@
         <tfoot class="ar-totals-footer text-end">
           <tr>
             <td colspan="4" class="subheader fs-5 text-end"><span class="pe-4">Total </span></td>
-            <td colspan="2" class="ar-total fw-bold ms-auto">{{ numReport($otherInflows->sum('total_expected_amt')) }}</td>
+            <td colspan="2" class="ar-total fw-bold ms-auto">{{ numReport($preloadOtherInflows->sum('total_expected_amt')) }}</td>
           </tr>
         </tfoot>
       </table>
@@ -338,7 +345,6 @@
       <table class="table card-table vcenter">
         <thead>
           <tr>
-            {{-- <th class="dtheader">Project/Client Name</th> --}}
             <th class="dtheader">Payee</th>
             <th class="dtheader">PRF#</th>
             <th class="dtheader">Desc/Purpose</th>
@@ -350,8 +356,8 @@
           @forelse($paymentRequests as $prf)
           <tr>
             <td>{{ $prf->payee?->entry }}</td>
-            <td>{{ $prf->paymentRequest->code }}</td>
-            <td>{{ $prf->paymentRequest->purpose }}</td>
+            <td>{{ $prf->code }}</td>
+            <td>{{ $prf->paymentRequests->first()->purpose }}</td>
             <td>{{ date('M d, Y', strtotime($prf->approved_date)) }}</td>
             <td class="text-end">{{ numReport($prf->total_amt) }}</td>
           </tr>

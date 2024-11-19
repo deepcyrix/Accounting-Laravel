@@ -8,11 +8,11 @@
           <span class="subheader">Date View:</span>
         </span>
         <select class="sel-view tblr-input-round w-sel-view-allp" name="date_view">
-          <option value="1"
+          <option value="as_of_date"
           {{ request()->report_date !== null ? 'selected' : '' }}>
             As of Date
           </option>
-          <option value="2"
+          <option value="custom_date_range"
           {{ request()->period_range !== null ? 'selected' : '' }}>
             Custom Date Range
           </option>
@@ -21,12 +21,12 @@
     </div>
     {{-- As of Date --}}
     <div class="col-auto ps-2">
-      <div id="as-of-date" class="input-icon range-date" style="display: {{ request()->date_view != 1 ? 'none' : 'block' }};">
+      <div id="as-of-date" class="input-icon range-date" style="display: {{ request()->date_view != 'as_of_date' ? 'none' : 'block' }};">
         <span class="input-icon-addon">
          <i class="ti ti-calendar"></i>
         </span>
         <input type="text" name="report_date" class="form-control" value="{{ request()->report_date ?? date('m/d/Y') }}"
-        {{ request()->date_view != 1 ? 'disabled' : '' }}/>
+        {{ request()->date_view != 'as_of_date' ? 'disabled' : '' }}/>
       </div>
     </div>
     {{-- Custom Date Range --}}

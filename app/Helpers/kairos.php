@@ -673,6 +673,23 @@ function generateDateRange($startDate, $endDate)
     return $dateRange;
 }
 
+function getValidDailyFromRange($startDate, $endDate)
+{
+    $validDays = [];
+    $startDate = Carbon::parse($startDate)->startOfDay(); // Start from the beginning of the week
+    $endDate = Carbon::parse($endDate)->endOfDay();
+
+    while ($startDate->lte($endDate)) {
+        $validDays[] = [
+            'start_date' => $startDate->copy()->toDateString(),
+            'end_date' => $startDate->copy()->endOfDay()->toDateString(), // End of the week (Friday)
+        ];
+        $startDate->addDay(); // Move to the next day
+    }
+
+    return $validDays;
+}
+
 function getValidWeeksFromRange($startDate, $endDate)
 {
     $validWeeks = [];

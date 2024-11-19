@@ -9,9 +9,9 @@
         <select class="sel-view tblr-input-round w-sel-view" name="perspective">
           @php
             $perspectives = [
-              'p1' => 'Inflow & Outflow',
-              'p2' => 'Excluding VAT',
-              'p3' => 'with Cash Balance Beginning & Ending'
+              'inflows_and_outflow_perspective' => 'Inflow & Outflow',
+              'excluding_vat_perspective' => 'Excluding VAT',
+              'with_cash_balance_perspective' => 'with Cash Balance Beginning & Ending'
             ];
             $selected = request()->perspective;
           @endphp
@@ -22,7 +22,7 @@
         </select>
       </div>
     </div>
-    <div class="col-auto ps-2" id="bank-options">
+    {{-- <div class="col-auto ps-2" id="bank-options">
       <div id="select-view" class="input-group mb-2">
         <span class="input-group-text">
           <span class="subheader">Bank Balance:</span>
@@ -41,7 +41,7 @@
           @endforeach
         </select>
       </div>
-    </div>
+    </div> --}}
     <div class="col-auto ps-2">
       <div class="input-group mb-2">
         <span class="input-group-text">
@@ -73,327 +73,136 @@
     </div>
   </div>
 </form>
+
 <div id="rcff-report-table" class="row">
   <div class="col-lg-12">
-    @switch(request()->perspective)
-      @case('p2')
-        <div class="pb-2"><h3 class="fw-normal">Cash Flow Summary (Excluding VAT)</h3></div>
-        <div class="card mb-4">
-          <div class="table-responsive">
-            <table id="tbl-rolling-cf" class="table card-table table-vcenter text-nowrap">
-              <thead style="background-color: white">
-                <tr class="text-end">
-                  <th class="dtheader"></th>
-                  @php
-                    $headerFormats = [
-                      'daily' => 'M d',
-                      'weekly' => 'M d',
-                      'monthly' => 'M Y',
-                      'quarterly' => 'M Y',
-                      'annually' => 'Y'
-                  ];
-                  @endphp
-                  @foreach($dateRanges as $date)
-                    <th class="dtheader">{{ date($headerFormats[$period] ?? 'M d', strtotime($date)) }}</th>
-                  @endforeach
-                </tr>
-              </thead>
-              <tbody class="text-end">
-                <tr>
-                  <th class="text-primary text-start fw-normal"> Actual Invoice Collections</th>
-                  @foreach($dateRanges as $date)
-                    <td>{{ numReport($ch[$date]) }}</td>
-                  @endforeach
-                </tr>
-                <tr>
-                  <th class="text-primary text-start fw-normal">Actual Other Inflows</th>
-                  @foreach($dateRanges as $date)
-                    <td>{{ numReport($ot[$date]) }}</td>
-                  @endforeach
-                </tr>
-                <tr class="sub-total-print" style="border-top: 2px solid #8cb3cc;">
-                  <th class="text-primary text-start">Actual Cash Inflows</th>
-                  @foreach($dateRanges as $date)
-                    <td>{{ numReport($totalCash[$date]) }}</td>
-                  @endforeach
-                <tr class="sublabel text-start">
-                  <th colspan="12" class="pb-1"><span class="fw-normal text-muted small"><i>Less</i></span></th>
-                </tr>
-                <tr>
-                  <th class="text-primary text-start">Actual Disbursements</th>
-                  @foreach($dateRanges as $date)
-                    @if($disbursements[$date] > 0)
+    <div class="d-flex mb-3">
+      <h3 class="fw-normal">Cash Flow Summary (Inflow & Outflow)</h3>
+    </div>
+    <div class="card mb-4">
+      <div class="table-responsive">
+        <table id="tbl-rolling-cf" class="table card-table table-vcenter text-nowrap">
+          <thead style="background-color: white">
+            <tr class="text-end">
+              <th class="dtheader"></th>
+              @php
+                $headerFormats = [
+                  'daily' => 'M d',
+                  'weekly' => 'M d',
+                  'monthly' => 'M Y',
+                  'quarterly' => 'M Y',
+                  'annually' => 'Y'
+              ];
+              @endphp
+              @foreach($dateRanges as $date)
+                <th class="dtheader">
+                  {{ date($headerFormats[$period], strtotime($date)) }}
+                </th>
+              @endforeach
+            </tr>
+          </thead>
+          <tbody class="text-end">
+            {{-- Beginning Cash Balance Start --}}
+            @if (request()->perspective == 'with_cash_balance_perspective')
+              <tr class="text-primary fw-500">
+                <th class="text-start">Cash Balance Beginning</i></th>
+                @foreach($dateRanges as $date)
+                  <td>{{ numReport($beginnings[$date]) }}</td>
+                @endforeach
+              </tr>
+              <tr class="sublabel text-start">
+                <th class="pb-1"><span class="fw-normal text-muted small"><i>Additions to Cash</i></span></th>
+                @foreach($dateRanges as $date)
+                  <td></td>
+                @endforeach
+              </tr>
+            @endif
+            {{-- Beginning Cash Balance End --}}
+            <tr>
+              <th class="text-primary text-start fw-normal"> Actual Invoice Collections</th>
+              @foreach($dateRanges as $date)
+                <td>{{ numReport($actual_invoice_collection[$date]) }}</td>
+              @endforeach
+            </tr>
+            <tr>
+              <th class="text-primary text-start fw-normal">Actual Other Inflows</th>
+              @foreach($dateRanges as $date)
+                <td>{{ numReport($actual_other_inflows[$date]) }}</td>
+              @endforeach
+            </tr>
+            <tr class="sub-total-print" style="border-top: 2px solid #8cb3cc;">
+              <th class="text-primary text-start">Actual Cash Inflows</th>
+              @foreach($dateRanges as $date)
+                <td>{{ numReport($sumActualInflows[$date]) }}</td>
+              @endforeach
+              <tr class="sublabel text-start">
+                <th colspan="12" class="pb-1"><span class="fw-normal text-muted small pb-0"><i>Less</i></span></th>
+              </tr>
+              <tr>
+                <th class="text-primary text-start">Actual Disbursements</th>
+                @foreach($dateRanges as $date)
+                  @if($disbursements[$date] > 0)
                     <td>({{ numReport($disbursements[$date]) }})</td>
-                    @else
+                  @else
                     <td></td>
-                    @endif
-                  @endforeach
-                </tr>
+                  @endif
+                @endforeach
+              </tr>
+              @if(request()->perspective == 'excluding_vat_perspective')
                 <tr>
                   <th class="text-primary text-start">VAT Collections</th>
                   @foreach($dateRanges as $date)
-                    @if($vr[$date] > 0)
-                    <td>({{ numReport($vr[$date]) }})</td>
+                    @if($vat_collections[$date] > 0)
+                      <td>({{ numReport($vat_collections[$date]) }})</td>
                     @else
-                    <td></td>
+                      <td></td>
                     @endif
                   @endforeach
                 </tr>
-              </tbody>
-              <tfoot class="ar-totals-footer text-end">
-                <tr>
-                  <th class="subheader text-start py-2" style="font-size:0.95em">
-                    Net Cash Flow Available for Working Capital <br />
-                    <span class="text-green">Increase </span>/<span class="text-pink"> Decrease</span>
-                  </th>
-                  @foreach($dateRanges as $index => $date)
-                    @php
-                      $currentNet = $net[$date];
-                      $previousNet = $index > 0 ? $net[$dateRanges[$index - 1]] : null;
-                      $isPositive = $currentNet > 0;
-                      $isIncrease = $previousNet === null || $currentNet >= $previousNet;
-                      $textClass = $isPositive ? ($isIncrease ? 'text-green' : 'text-pink') : ($currentNet == 0 ? 'text-yellow' : 'text-pink');
-                    @endphp
+              @endif
+            </tr>
+          </tbody>
+          <tfoot class="ar-totals-footer text-end">
+            <tr>
+              <th class="subheader fs-5 text-start">
+                Net Cash Flow <span class="text-green">Increase </span>/<span class="text-pink"> Decrease</span>
+              </th>
+              @foreach($dateRanges as $index => $date)
+                @php
+                  $currentNet = $net_cash_flow[$date];
+                  $previousNet = $index > 0 ? $net_cash_flow[$dateRanges[$index - 1]] : null;
+                  $isPositive = $currentNet > 0;
+                  $isIncrease = $previousNet === null || $currentNet >= $previousNet;
+                  $textClass = $isPositive ? ($isIncrease ? 'text-green' : 'text-pink') : ($currentNet == 0 ? 'text-yellow' : 'text-pink');
+                @endphp
 
-                    <td class="ar-total fw-bold">
-                      <span class="{{ $textClass }}">
-                        @if($isPositive)
-                          {{ $isPositive ? numReport($currentNet) : '(' . numReport($currentNet) . ')' }}
-                        @else
-                          {{ numReport($currentNet) }}
-                        @endif
-                      </span>
-                    </td>
-                  @endforeach
-                </tr>
-              </tfoot>
-            </table>
-          </div>
-        </div>
-      @break
-      @case('p3')
-        <div><h3 class="fw-normal">Cash Flow Summary (with Cash Balance Beginning & Ending)</h3></div>
-        <div class="card mb-4">
-          <div class="table-responsive">
-            <table id="tbl-rolling-cf" class="table card-table table-vcenter text-nowrap">
-              <thead style="background-color: white">
-                <tr class="text-end">
-                  <th class="dtheader"></th>
-                  @php
-                    $headerFormats = [
-                      'daily' => 'M d',
-                      'weekly' => 'M d',
-                      'monthly' => 'M Y',
-                      'quarterly' => 'M Y',
-                      'annually' => 'Y'
-                  ];
-                  @endphp
-                  @foreach($dateRanges as $date)
-                    <th class="dtheader">{{ date($headerFormats[$period] ?? 'M d', strtotime($date)) }}</th>
-                  @endforeach
-                </tr>
-              </thead>
-              <tbody class="text-end">
-                <tr class="text-primary fw-500">
-                  <th class="text-start">Cash Balance Beginning</i></th>
-                  @foreach($dateRanges as $date)
-                    <td>{{ numReport($beginnings[$date]) }}</td>
-                  @endforeach
-                </tr>
-                <tr class="sublabel text-start">
-                  <th colspan="8" class="pb-1"><span class="fw-normal text-muted small"><i>Additions to Cash</i></span></th>
-                </tr>
-                <tr>
-                  <th class="text-primary text-start fw-normal"> Actual Invoice Collections</th>
-                  @foreach($dateRanges as $date)
-                    <td>{{ numReport($ch[$date]) }}</td>
-                  @endforeach
-                </tr>
-                <tr>
-                  <th class="text-primary text-start fw-normal">Actual Other Inflows</th>
-                  @foreach($dateRanges as $date)
-                    <td>{{ numReport($ot[$date]) }}</td>
-                  @endforeach
-                </tr>
-                <tr class="sub-total-print" style="border-top: 2px solid #8cb3cc;">
-                  <th class="text-primary text-start">Actual Cash Inflows</th>
-                  @foreach($dateRanges as $date)
-                    <td>{{ numReport($totalCash[$date]) }}</td>
-                  @endforeach
-                <tr class="sublabel text-start">
-                  <th colspan="12" class="pb-1"><span class="fw-normal text-muted small pb-0"><i>Less</i></span></th>
-                </tr>
-                <tr>
-                  <th class="text-primary text-start">Actual Disbursements</th>
-                  @foreach($dateRanges as $date)
-                    @if($disbursements[$date] > 0)
-                    <td>({{ numReport($disbursements[$date]) }})</td>
+                <td class="ar-total fw-bold">
+                  <span class="{{ $textClass }}">
+                    @if($isPositive)
+                      {{ $isPositive ? numReport($currentNet) : '(' . numReport($currentNet) . ')' }}
                     @else
-                    <td></td>
+                      {{ numReport($currentNet) }}
                     @endif
-                  @endforeach
-                </tr>
-                </tr>
-              </tbody>
-              <tbody class="text-end">
-                <tr>
-                  <th class="subheader fs-5 text-start">
-                    Net Cash Flow <span class="text-green">Increase </span>/<span class="text-pink"> Decrease</span>
-                  </th>
-                  @foreach($dateRanges as $index => $date)
-                    @php
-                      $currentNet = $net[$date];
-                      $previousNet = $index > 0 ? $net[$dateRanges[$index - 1]] : null;
-                      $isPositive = $currentNet > 0;
-                      $isIncrease = $previousNet === null || $currentNet >= $previousNet;
-                      $textClass = $isPositive ? ($isIncrease ? 'text-green' : 'text-pink') : ($currentNet == 0 ? 'text-yellow' : 'text-pink');
-                    @endphp
-
-                    <td class="ar-total fw-bold">
-                      <span class="{{ $textClass }}">
-                        @if($isPositive)
-                          {{ $isPositive ? numReport($currentNet) : '(' . numReport($currentNet) . ')' }}
-                        @else
-                          {{ numReport($currentNet) }}
-                        @endif
-                      </span>
-                    </td>
-                  @endforeach
-                  {{-- @foreach($dateRanges as $index => $date)
-                    <td class="ar-total fw-bold">
-                        @if($net[$date] > 0)
-                          <span class="{{ ($index == 0 || ($index > 0 && $net[$date] > $net[$dateRanges[$index - 1]])) ? 'text-green' : 'text-pink' }}">
-                              {{ numReport($net[$date]) }}
-                          </span>
-                        @else
-                          <span class="text-yellow">
-                            {{ numReport($net[$date]) }}
-                        </span>
-                        @endif
-                    </td>
-                  @endforeach --}}
-                </tr>
-              </tbody>
-              <tfoot>
-                <tr class="text-primary fw-500">
-                  <th class="text-start">Cash Balance Ending</i></th>
-                  @foreach($dateRanges as $date)
-                    <td class="text-end">{{ numReport($endings[$date]) }}</td>
-                  @endforeach
-                </tr>
-              </tfoot>
-            </table>
-          </div>
-        </div>
-      @break
-      @default
-        <div class="d-flex mb-3">
-          <h3 class="fw-normal">Cash Flow Summary (Inflow & Outflow)</h3>
-        </div>
-        <div class="card mb-4">
-          <div class="table-responsive">
-            <table id="tbl-rolling-cf" class="table card-table table-vcenter text-nowrap">
-              <thead style="background-color: white">
-                <tr class="text-end">
-                  <th class="dtheader"></th>
-                  @php
-                    $headerFormats = [
-                      'daily' => 'M d',
-                      'weekly' => 'M d',
-                      'monthly' => 'M Y',
-                      'quarterly' => 'M Y',
-                      'annually' => 'Y'
-                  ];
-                  @endphp
-                  @foreach($dateRanges as $date)
-                    <th class="dtheader">{{ date($headerFormats[$period], strtotime($date)) }}</th>
-                  @endforeach
-                </tr>
-              </thead>
-              <tbody class="text-end">
-                <tr>
-                  <th class="text-primary text-start fw-normal"> Actual Invoice Collections</th>
-                  @foreach($dateRanges as $date)
-                    <td>{{ numReport($ch[$date]) }}</td>
-                  @endforeach
-                </tr>
-                <tr>
-                  <th class="text-primary text-start fw-normal">Actual Other Inflows</th>
-                  @foreach($dateRanges as $date)
-                    <td>{{ numReport($ot[$date]) }}</td>
-                  @endforeach
-                </tr>
-                <tr class="sub-total-print" style="border-top: 2px solid #8cb3cc;">
-                  <th class="text-primary text-start">Actual Cash Inflows</th>
-                  @foreach($dateRanges as $date)
-                    <td>{{ numReport($totalCash[$date]) }}</td>
-                  @endforeach
-                <tr class="sublabel text-start">
-                  <th colspan="12" class="pb-1"><span class="fw-normal text-muted small pb-0"><i>Less</i></span></th>
-                </tr>
-                <tr>
-                  <th class="text-primary text-start">Actual Disbursements</th>
-                  @foreach($dateRanges as $date)
-                    @if($disbursements[$date] > 0)
-                    <td>({{ numReport($disbursements[$date]) }})</td>
-                    @else
-                    <td></td>
-                    @endif
-                  @endforeach
-                </tr>
-                </tr>
-              </tbody>
-              <tfoot class="ar-totals-footer text-end">
-                <tr>
-                  <th class="subheader fs-5 text-start">
-                    Net Cash Flow <span class="text-green">Increase </span>/<span class="text-pink"> Decrease</span>
-                  </th>
-                  @foreach($dateRanges as $index => $date)
-                    @php
-                      $currentNet = $net[$date];
-                      $previousNet = $index > 0 ? $net[$dateRanges[$index - 1]] : null;
-                      $isPositive = $currentNet > 0;
-                      $isIncrease = $previousNet === null || $currentNet >= $previousNet;
-                      $textClass = $isPositive ? ($isIncrease ? 'text-green' : 'text-pink') : ($currentNet == 0 ? 'text-yellow' : 'text-pink');
-                    @endphp
-
-                    <td class="ar-total fw-bold">
-                      <span class="{{ $textClass }}">
-                        @if($isPositive)
-                          {{ $isPositive ? numReport($currentNet) : '(' . numReport($currentNet) . ')' }}
-                        @else
-                          {{ numReport($currentNet) }}
-                        @endif
-                      </span>
-                    </td>
-                  @endforeach
-                </tr>
-              </tfoot>
-            </table>
-          </div>
-        </div>
-      @break
-    @endswitch
+                  </span>
+                </td>
+              @endforeach
+            </tr>
+            {{-- Ending Balance Start --}}
+            @if (request()->perspective == 'with_cash_balance_perspective')
+              <tr class="text-primary fw-500">
+                <th class="text-start">Cash Balance Ending</i></th>
+                @foreach($dateRanges as $date)
+                  <td class="text-end">{{ numReport($endings[$date]) }}</td>
+                @endforeach
+              </tr>
+            @endif
+            {{-- Ending Balance End --}}
+          </tfoot>
+        </table>
+      </div>
+    </div>
   </div>
 </div>
 
 @push('scripts')
-<script>
-  $(document).ready(function() {
-    function toggleBankOptions() {
-      if ($('select[name="perspective"]').val() === 'p3') {
-        $('#bank-options').show();
-      } else {
-        $('#bank-options').hide();
-      }
-    }
-
-    // Initial check on page load
-    toggleBankOptions();
-
-    $('select[name="perspective"]').change(function() {
-      toggleBankOptions();
-    });
-  });
-</script>
 @endpush
