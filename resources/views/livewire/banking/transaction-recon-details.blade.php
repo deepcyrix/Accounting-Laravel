@@ -177,22 +177,16 @@
           <div class="list-group-item multiple-match border-top">
             <div class="row">
               <div id="recon-check-marker"></div>
-              <div class="col text-truncate">
+              <div class="col">
                 <span href="#" class="text-body d-block fw-500 fs-3">
                   {{-- Code and amount --}}
                   <a href="{{ $selectedReconciled['details']['url'] }}" target="_blank" id="recon-doc-id">
                     {{-- {{ $transaction->code }} --}}
                     {{ $selectedReconciled['code'] }}
                   </a> 
-                  {{-- <i class="ti ti-arrow-right"></i> --}}-  ₱
+                  - ₱
                   {{ format2Dec($selectedReconciled['amount']) }}
                 </span>
-                <div class="text-green mt-n1">
-                  Amount Allocated: {{ format2Dec($selectedReconciled['allocated_amount']) }}
-                </div>
-                <div class="text-yellow mt-n1">
-                  Outstanding Amount: {{ format2Dec($selectedReconciled['outstanding_balance']) }}
-                </div>
                 {{-- Transaction Detatils Start --}}
                 @foreach ($selectedReconciled['details'] as $key => $value)
                   @if ($key === 'url')
@@ -200,12 +194,6 @@
                   @endif
                   <div class="text-muted text-truncate mt-n1">{{ ucfirst($key) }}: {{ $value }}</div>
                 @endforeach
-                @if ($selectedReconciled['vouchers'])
-                  <div class="badge badge-pill bg-green d-inline-flex align-items-center mr-2 mb-2 mt-3">
-                    <i class="ti ti-circle-check icon me-2"></i>
-                      <span>Related Vouchers:</span>
-                  </div>
-                @endif
               </div>
               <div class="col-auto align-self-center">
                 <button class="btn btn-sm-new-variation btn-muted btn-select" type="button"
@@ -213,92 +201,128 @@
                   Remove
                 </button>
               </div>
+              <div class="ms-auto text-body text-end">
+                <div>
+                  Amount Allocated: <span class="text-green fw-bold">{{ format2Dec($selectedReconciled['allocated_amount']) }}</span>
+                </div>
+                <div>
+                  Outstanding Amount: <span class="text-yellow fw-bold">{{ format2Dec($selectedReconciled['outstanding_balance']) }}</span>
+                </div>
+              </div>
 
-              {{-- Related Vouchers Start --}}
-              @foreach ($selectedReconciled['vouchers'] as $voucher)
-                <div class="card bg-green-lt mt-2">
-                  <div class="card-body ">
-                    <div class="row">
-                      <div class="col text-truncate">
-                        <span href="#" class="text-body d-block fw-500 fs-3">
-                          {{-- Code and amount --}}
-                          <a href="#" id="recon-doc-id">
-                            {{-- {{ $transaction->code }} --}}
-                            {{ $voucher['code'] }}
-                          </a> 
-                          {{-- <i class="ti ti-arrow-right"></i> --}}- ₱{{ format2Dec($voucher['amount']) }}
-                        </span>
-                        {{-- Transaction Detatils Start --}}
-                        @foreach ($voucher['details'] as $key => $value)
-                          @if ($key === 'url')
-                            @continue
-                          @endif
-                          <div class="text-muted text-truncate mt-n1">{{ ucfirst($key) }}: {{ $value }}</div>
+              <div class="row mb-1">
+                <div class="accordion p-0">
+                  <div class="accordion-item border-0">
+                    <h2 class="accordion-header" id="heading-recon-relVouchers">
+                      <button class="accordion-button ps-2 p-0" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-recon-relVouchers" aria-expanded="true">
+                        @if ($selectedReconciled['vouchers'])
+                          <div class="badge badge-pill bg-azure d-inline-flex align-items-center">
+                            <i class="ti ti-circle-check icon me-2"></i>
+                              <span>Related Vouchers:</span>
+                          </div>
+                        @endif
+                      </button>
+                    </h2>
+                    <div id="collapse-recon-relVouchers" class="accordion-collapse collapse show">
+                      <div class="accordion-body ps-3 pt-0 px-0">
+                        @foreach ($selectedReconciled['vouchers'] as $voucher)
+                          <div class="card bg-azure-lt mt-2">
+                            <div class="card-body">
+                              <div class="row">
+                                <div class="col text-truncate">
+                                  <span href="#" class="text-body d-block fw-500 fs-3">
+                                    {{-- Code and amount --}}
+                                    <a href="#" id="recon-doc-id">
+                                      {{-- {{ $transaction->code }} --}}
+                                      {{ $voucher['code'] }}
+                                    </a> 
+                                    {{-- <i class="ti ti-arrow-right"></i> --}}- ₱{{ format2Dec($voucher['amount']) }}
+                                  </span>
+                                  {{-- Transaction Detatils Start --}}
+                                  @foreach ($voucher['details'] as $key => $value)
+                                    @if ($key === 'url')
+                                      @continue
+                                    @endif
+                                    <div class="text-muted">{{ ucfirst($key) }}: {{ $value }}</div>
+                                  @endforeach
+                                </div>
+                              </div>
+                            </div>
+                          </div>
                         @endforeach
                       </div>
                     </div>
                   </div>
                 </div>
-              @endforeach
-              {{-- Related Vouchers End --}}
-            </div>
-            <div class="row mt-2">
-              <div class="col">
-                <div class="badge badge-pill bg-yellow d-inline-flex align-items-center mr-2 mb-2">
-                  <i class="ti ti-circle-check icon me-2"></i>
-                    <span>Reconciled Bank Transactions:</span>
-                </div>
-                {{-- Breakdown of Bank Transactions Start--}}
-                @foreach ($selectedReconciled['bank_transactions'] as $bankTransaction)
-                <div class="card bg-green-lt mt-2">
-                  <div class="card-body ">
-                    <div class="row">
-                      <div class="col">
-                          <div class="text-body fw-500 d-block">{{ $bankTransaction['bank_account']['bank_filter'] }}</div>
-                        <div class="d-flex">
-                          <div class="text-body d-block fw-500 fs-3">
-                            @php
-                              $label = 'Deposit';
-                              $bank_balance = 0;
-                              if ($bankTransaction['deposit'] > 0 ){
-                                $label = 'Deposit';
-                                $bank_balance = $bankTransaction['deposit'];
-                              }
-                              else if ($bankTransaction['withdrawal'] > 0){
-                                $label = 'Withdrawal';
-                                $bank_balance = $bankTransaction['withdrawal'];
-                              }
-                            @endphp
-                            <span class="text-green">{{ $label }} Amount</span> 
-                            {{-- <i class="ti ti-arrow-right"></i> --}} - ₱ {{ format2Dec($bank_balance) }}
+              </div>
+              
+              <div class="row">
+                <div class="accordion p-0">
+                  <div class="accordion-item border-0">
+                    <h2 class="accordion-header" id="heading-recon-reconBank">
+                      <button class="accordion-button ps-2 p-0" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-recon-reconBank" aria-expanded="true">
+                        <div class="badge badge-pill bg-green d-inline-flex align-items-center mr-2 {{-- mb-2 --}}">
+                          <i class="ti ti-circle-check icon me-2"></i>
+                            <span>Reconciled Bank Transactions:</span>
+                        </div>
+                      </button>
+                    </h2>
+                    <div id="collapse-recon-reconBank" class="accordion-collapse collapse show">
+                      <div class="accordion-body ps-3 pt-0 px-0">
+                        {{-- Breakdown of Bank Transactions Start --}}
+                          @foreach ($selectedReconciled['bank_transactions'] as $bankTransaction)
+                          <div class="card bg-green-lt mt-2">
+                            <div class="card-body ">
+                              <div class="row">
+                                <div class="col">
+                                    <div class="text-body fw-500 d-block">{{ $bankTransaction['bank_account']['bank_filter'] }}</div>
+                                  <div class="d-flex">
+                                    <div class="text-body d-block fw-500 fs-3">
+                                      @php
+                                        $label = 'Deposit';
+                                        $bank_balance = 0;
+                                        if ($bankTransaction['deposit'] > 0 ){
+                                          $label = 'Deposit';
+                                          $bank_balance = $bankTransaction['deposit'];
+                                        }
+                                        else if ($bankTransaction['withdrawal'] > 0){
+                                          $label = 'Withdrawal';
+                                          $bank_balance = $bankTransaction['withdrawal'];
+                                        }
+                                      @endphp
+                                      <span class="text-green">{{ $label }} Amount</span> 
+                                      - ₱ {{ format2Dec($bank_balance) }}
+                                    </div>
+                                    <div class="ms-auto text-muted">{{ date('M d, Y', strtotime($bankTransaction['date'])) }}</div>
+                                  </div>
+                                  <div class="text-green mt-n1">
+                                    Amount Allocated: {{ format2Dec($bankTransaction['pivot']['allocated_amount']) }}
+                                  </div>
+                                  <div class="text-muted text-truncate mt-n1">Reference ID: 
+                                    <span class="badge badge-pill bg-dark-lt fw-normal fs-5">
+                                      {{ $bankTransaction['reference'] }}
+                                    </span> 
+                                  </div>
+                                  <div class="text-muted text-truncate mt-n1">
+                                    Description: 
+                                    {{ $bankTransaction['desc'] }}
+                                  </div>
+                                  <div class="text-muted text-truncate mt-n1">
+                                    Remarks: 
+                                    {{ $bankTransaction['remarks'] }}
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
                           </div>
-                          <div class="ms-auto text-muted">{{ date('M d, Y', strtotime($bankTransaction['date'])) }}</div>
-                        </div>
-                        <div class="text-green mt-n1">
-                          Amount Allocated: {{ format2Dec($bankTransaction['pivot']['allocated_amount']) }}
-                        </div>
-                        <div class="text-muted text-truncate mt-n1">Reference ID: 
-                          <span class="badge badge-pill bg-dark-lt fw-normal fs-5">
-                            {{ $bankTransaction['reference'] }}
-                          </span> 
-                        </div>
-                        <div class="text-muted text-truncate mt-n1">
-                          Description: 
-                          {{ $bankTransaction['desc'] }}
-                        </div>
-                        <div class="text-muted text-truncate mt-n1">
-                          Remarks: 
-                          {{ $bankTransaction['remarks'] }}
-                        </div>
+                          @endforeach
+                        {{-- Breakdown of Bank Transactions End --}}
                       </div>
                     </div>
                   </div>
                 </div>
-                @endforeach
-                {{-- Breakdown of Bank Transactions End --}}
               </div>
             </div>
-          </div>
         @empty
           <div id="no-entry-marker" class="list-group-item bg-teal-lt">
             <div class="row text-center text-muted">
@@ -719,21 +743,21 @@
           <div class="list-group-item bg-yellow-lt multiple-match border-top">
             <div class="row">
               <div id="recon-check-marker"></div>
-              <div class="col text-truncate">
+              <div class="col">
                 <span href="#" class="text-body d-block fw-500 fs-3">
                   {{-- Code and amount --}}
                   <a href="{{ $partialReconTransaction['details']['url'] }}" target="_blank" id="recon-doc-id">
                     {{-- {{ $transaction->code }} --}}
                     {{ $partialReconTransaction['code'] }}
                   </a> 
-                  {{-- <i class="ti ti-arrow-right"></i> --}} - ₱{{ format2Dec($partialReconTransaction['amount']) }}
+                  - ₱{{ format2Dec($partialReconTransaction['amount']) }}
                 </span>
                 {{-- Transaction Detatils Start --}}
                 @foreach ($partialReconTransaction['details'] as $key => $value)
                   @if ($key === 'url')
                     @continue
                   @endif
-                  <div class="text-muted text-truncate mt-n1">{{ ucfirst($key) }}: {{ $value }}</div>
+                  <div class="text-muted">{{ ucfirst($key) }}: {{ $value }}</div>
                 @endforeach
               </div>
 
@@ -745,7 +769,7 @@
                 </button>
               </div>
 
-              <div section="recon-stats" class="d-flex pt-2">
+              <div section="recon-stats" class="d-flex">
                 <div class="ms-auto {{-- fs-3 --}} text-body text-end">
                   @php
                     $totalAllocatedAmount = collect($partialReconTransaction['bank_transactions'])
@@ -762,7 +786,6 @@
                   </div>
                 </div>
               </div>
-              
             </div>
             <div class="row mb-1">
               <div class="accordion p-0">
