@@ -18,7 +18,7 @@
 		background: var(--tblr-teal);
 		padding: 2px 3px 0px 3px;
 		border-radius: 20px;
-	}
+	} 
 	.checked-recon > i {
 		font-size: 1.11em;
 		color: white;
@@ -32,7 +32,13 @@
 	#mdl-banktrans-info .list-group-item {
 		background: transparent !important;
 	}
-
+	.fixed-footer {
+	  position: sticky;
+	  bottom: 0;
+	  background-color: #fff; /* Match the modal's background */
+	  z-index: 10; /* Ensure it stays above scrolling content */
+	  border-top: 2px solid #ddd;
+	}
 </style>
 @endsection
 
@@ -901,4 +907,24 @@
     });
 	});
 </script-->
+<script>
+  function initializePopovers() {
+      var popoverTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="popover"]'));
+      var popoverList = popoverTriggerList.map(function (popoverTriggerEl) {
+          return new bootstrap.Popover(popoverTriggerEl);
+      });
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+      initializePopovers(); // Initialize on page load
+  });
+
+  document.addEventListener('livewire:load', function () {
+      initializePopovers(); // Initialize after Livewire loads
+  });
+
+  document.addEventListener('livewire:update', function () {
+      initializePopovers(); // Reinitialize after Livewire updates
+  });
+</script>
 @endsection

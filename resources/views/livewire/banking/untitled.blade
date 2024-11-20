@@ -1,15 +1,14 @@
 
+          @if ($transaction['vouchers'])
             <div class="row mb-1">
               <div class="accordion p-0">
                 <div class="accordion-item border-0">
                   <h2 class="accordion-header" id="heading-relVouchers">
-                    <button class="accordion-button ps-2 p-0" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-relVouchers" aria-expanded="true" style="justify-content:start;padding-right:10px">
-                      @if ($partialReconTransaction['vouchers'])
-                        <div class="badge badge-pill bg-azure d-inline-flex align-items-center mr-2 {{-- mb-2 mt-3 --}}">
-                          <i class="ti ti-files icon me-2"></i>
-                            <span>Related Vouchers:</span>
-                        </div>
-                      @endif
+                    <button class="accordion-button ps-2 p-0" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-relVouchers" aria-expanded="true">
+                      <div class="badge badge-pill bg-azure d-inline-flex align-items-center ">
+                        <i class="ti ti-files icon me-2"></i>
+                          <span>Related Vouchers:</span>
+                      </div>
                     </button>
                   </h2>
                   <div id="collapse-relVouchers" class="accordion-collapse collapse">
@@ -21,7 +20,8 @@
                 </div>
               </div>
             </div>
-            
+          @endif
+
             <div class="row">
               <div class="accordion p-0">
                 <div class="accordion-item border-0">
