@@ -38,7 +38,7 @@
       <div id="content" class="page-wrapper">
         @include('_layouts.sections.menu.deep-horizontal')
         @if(!empty($breadcrumbs))
-          @include('_layouts.sections.breadcrumb.arrow')
+          @include('_layouts.sections.page-header.title-header-actions')
         @else
           @include('_layouts.sections.page-title.container-fluid-header')
         @endif
