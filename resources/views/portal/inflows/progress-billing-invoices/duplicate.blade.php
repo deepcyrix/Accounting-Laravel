@@ -1044,7 +1044,7 @@
       }
     }
 
-    self.submitForm = function() {
+    self.emailSentForm = function() {
       var errorMessages = self.errors().map(function(error) {
         return error['messages'];
       });
