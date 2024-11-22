@@ -118,7 +118,9 @@
             <select id="mod-select" class="form-select modselect" name="document_type" required>
               <option value="">None</option>
               @foreach($modules as $module)
-                <option value="{{ $module }}">{{ kebabToWords($module) }}</option>
+                <option value="{{ \Illuminate\Support\Str::kebab(\Illuminate\Support\Str::plural($module->name)) }}">
+                    {{ \Illuminate\Support\Str::plural(ucwords($module->name)) }}
+                </option>
               @endforeach
             </select>
             @include('_partials.validation', [
