@@ -1042,7 +1042,7 @@ var ItemTotal = function() {
             }
           });
           self.invStatus('direct');
-          document.getElementById('invoice-form').dispatchEvent(new Event('submit'));
+          // document.getElementById('invoice-form').dispatchEvent(new Event('submit'));
         } else {
           self.flashAlert(`${uniqueMessages}, Please check your submission.`);
         }
