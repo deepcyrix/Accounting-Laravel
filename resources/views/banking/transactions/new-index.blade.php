@@ -91,17 +91,20 @@
     </div>
 		<div class="row d-flex align-items-end mb-3">
 			<h4 class="col text-muted mb-0">Unreconciled Inflows & Outflows:</h4>
-			<div class="col-3">
-        <form id="select-bank-account-form" action="" method="GET">
-          @csrf
-          <select id="select-bank-acc" class="tblr-input-round" name="bank-account">
-            @foreach($bankAccounts as $acct)
-              <option data-filter="{{$acct->bank_filter}}" value="{{ encrypt($acct->id) }}" {{ $acct->id == $bankAcct->id? 'selected':'' }}>
-                {{ $acct->bank_filter }}
-              </option>
-            @endforeach
-          </select>
-        </form>
+			<div class="col row d-flex justify-content-end align-items-center">
+				<label class="col-auto subheader text-end">Select Bank Account: </label>
+				<div class="col-6">
+	        <form id="select-bank-account-form" action="" method="GET">
+	          @csrf
+	          <select id="select-bank-acc" class="tblr-input-round" name="bank-account">
+	            @foreach($bankAccounts as $acct)
+	              <option data-filter="{{$acct->bank_filter}}" value="{{ encrypt($acct->id) }}" {{ $acct->id == $bankAcct->id? 'selected':'' }}>
+	                {{ $acct->bank_filter }}
+	              </option>
+	            @endforeach
+	          </select>
+	        </form>
+	      </div>
 	    </div>
 	  </div>
     @widget('bank_transaction')
