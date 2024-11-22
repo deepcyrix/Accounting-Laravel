@@ -64,7 +64,7 @@
                   {{ $item->withdrawal !== null ? format2Dec($item->withdrawal) : '' }}
                 </td>
                 {{-- Deposit --}}
-                <td class="show-default">
+                <td class="show-default text-end">
                   {{ $item->deposit !== null ? format2Dec($item->deposit) : '' }}
                 </td>
                 {{-- Running Balance --}}
