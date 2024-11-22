@@ -114,8 +114,8 @@
 			    </div>
 			  </a>
 			</div>
-			<div class="col-4 ms-auto">
-				<div class="form-group mb-3 row d-flex align-items-center">
+			<div class="col-4 ms-auto pt-0 mt-0">
+				<div class="form-group mb-3 row pt-0 mt-0{{--  d-flex align-items-center --}}">
 	        <label class="col-auto subheader text-end">Select<br /> Fund Account</label>
 	        <div class="col w-100">
 	          <div class="input-group input-group-flat">

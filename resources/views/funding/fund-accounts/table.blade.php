@@ -69,20 +69,65 @@
             @endswitch
           </td>
           <td>{{ $record->purpose }}</td>
-          <td class="text-end"><a href="{{ route(userside(). '.fund-transactions.index', encrypt($record->id)) }}">{{-- {{ decimy($record->latest_entry?->balance) }} --}}25,000.00 {{-- <i class="ti ti-trending-down text-red"></i> --}} {{-- <i class="ti ti-alert-triangle text-yellow"></i> --}} {{-- <i class="ti ti-checks text-green"></i> --}} <i class="ti ti-trending-up text-orange"></i> </a></td>
-          <td class="text-end">{{-- {{ decimy($record->latest_entry?->balance) }} --}} 5,000.00</td>
-          <td class="text-end">{{-- {{ decimy($record->latest_entry?->balance) }} --}} 20,000.00</td>
+          {{-- !! Current balance - just added indicator icons --}}
+          <td class="text-end"><a href="{{ route(userside(). '.fund-transactions.index', encrypt($record->id)) }}">{{ decimy($record->latest_entry?->balance) }} 
+            {{-- if balance status is 'Needs Replenishment': --}}
+              <i class="ti ti-trending-down text-red"></i>          
+            {{-- if balance status is 'Approaching Threshold': --}} 
+              {{-- <i class="ti ti-alert-triangle text-yellow"></i> --}}        
+            {{-- if balance status is 'Good Levels': --}}  
+              {{-- <i class="ti ti-checks text-green"></i>  --}}        
+            {{-- if balance status is 'Exceeded Limit': --}} 
+              {{-- <i class="ti ti-trending-up text-orange"></i> --}}
+            </a>
+          </td>
+          {{-- !! Add Here: 'Replenishment Threshold' column --}}
+          <td class="text-end">20,000.00</td>
+          {{-- !! Add Here: 'Maximum Limit' column --}}
+          <td class="text-end">20,000.00</td>
+          {{-- !! Add this: 'Balance Status' --}}
           <td class="text-center w-100">
-            <div class="d-flex align-items-center" style="width:120px" data-bs-toggle="popover" data-bs-placement="top" data-bs-content="Select the exact match if available." data-bs-html="true" data-bs-trigger="hover focus">
-              {{-- <div>Conversion rate</div> --}}
+            <div class="d-flex align-items-center" style="width:120px">
+            {{-- Needs Replenishment Progress Bar start --}}
               <div class="progress progress-sm">
-                <div class="progress-bar bg-orange" style="width: 125%" role="progressbar" aria-valuenow=40 aria-valuemin="0" aria-valuemax="100">
-                  <span class="visually-hidden">60% Current Amount</span>
+                <div class="progress-bar bg-red" style="width: 5%" role="progressbar" aria-valuenow=5 aria-valuemin="0" aria-valuemax="100">
+                  <span class="visually-hidden">5% Current Amount</span>
+                </div>
+              </div>
+              <div class="ms-2 fs-5 text-red">
+                5%
+              </div>
+            {{-- Needs Replenishment Progress Bar end --}}
+            {{-- Approaching Threshold Progress Bar start --}}
+              {{-- <div class="progress progress-sm">
+                <div class="progress-bar bg-yellow" style="width: 11%" role="progressbar" aria-valuenow=11 aria-valuemin="0" aria-valuemax="100">
+                  <span class="visually-hidden">11% Current Amount</span>
+                </div>
+              </div>
+              <div class="ms-2 fs-5 text-yellow">
+                11%
+              </div> --}}
+            {{-- Approaching Threshold Progress Bar end --}}
+            {{-- Good Levels Progress Bar start --}}
+              {{-- <div class="progress progress-sm">
+                <div class="progress-bar bg-green" style="width: 50%" role="progressbar" aria-valuenow=50 aria-valuemin="0" aria-valuemax="100">
+                  <span class="visually-hidden">50% Current Amount</span>
+                </div>
+              </div>
+              <div class="ms-2 fs-5 text-green">
+                50%
+              </div> --}}
+            {{-- Good Levels Progress Bar end --}}
+            {{-- Exceed Limit Progress Bar start --}}
+             {{--  <div class="progress progress-sm">
+                <div class="progress-bar bg-orange" style="width: 125%" role="progressbar" aria-valuenow=125 aria-valuemin="0" aria-valuemax="100">
+                  <span class="visually-hidden">125% Current Amount</span>
                 </div>
               </div>
               <div class="ms-2 fs-5 text-orange">
                 125%
-              </div>
+              </div> --}}
+            {{-- Exceed Limit Progress Bar end --}}
             </div>
           </td>
           <td style="max-width: 300px;" class="text-center">{{ $record->currency->name }}</td>
