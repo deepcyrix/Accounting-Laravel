@@ -6,16 +6,16 @@
 	    font-size:1.13em;
 	  }
 	  #iframe-preview1 {
-	    width: 100%; 
-	    height: 750px; 
+	    width: 100%;
+	    height: 750px;
 	  }
 	  #iframe-preview2 {
-	    width: 100%; 
-	    height: 770px; 
+	    width: 100%;
+	    height: 770px;
 	  }
 	  #iframe-preview3 {
-	    width: 100%; 
-	    height: 880px; 
+	    width: 100%;
+	    height: 880px;
 	  }
 	  /* Apply red border when invalid for select2 */
 	  .is-invalid-sel2 + .select2-container .select2-selection--multiple {
@@ -30,7 +30,7 @@
 	    position: absolute;
 	    margin: auto;
 	    top: 50%;
-	    right: 8px; 
+	    right: 8px;
 	    transform: translateY(-50%);
 	    color: #d63939;
 	    font-size: 1.1rem;
@@ -72,7 +72,7 @@
               <div class="send-to col ps-3 pe-1">
                 <select class="to-email tblr-input-round @error('recipient_email')
                   'is-invalid is-invalid-sel2'
-                @enderror" 
+                @enderror"
                 name="recipient_email[]" multiple="multiple" required>
                 </select>
                 <small id="key-email" class="form-hint"></small>
@@ -87,7 +87,7 @@
                 <a href="#" class="btn btn-ghost-muted px-2">Bcc</a>
               </div>
             </div>
-            <!--{{-- ~~~~~~~~~~~~~~~~~~~~ sample error message only for select2 ~~~~~~~~~~~~~~~~~~~~ 
+            <!--{{-- ~~~~~~~~~~~~~~~~~~~~ sample error message only for select2 ~~~~~~~~~~~~~~~~~~~~
                   NOTE: add the "is-invalid" and "is-invalid-sel2" classes to the select2 field plus the invalid-feedback div for the validation message/s --}}
 
             <p class="text-muted mb-0">Sample validation error state: </p> {{-- !! Please delete after !! --}}
@@ -149,7 +149,7 @@
                 </label>
               </div>
 
-              
+
               <div id="preview-container">
                 <div id="preview1" class="email-preview">
                     <p class="px-2 mb-1 text-muted"><span class="fw-500">Note:</span> This template is for informing clients about their new invoice.</p>
@@ -169,7 +169,7 @@
         </div>
         <div class="modal-footer border-top">
           <button id="btn-close-send" type="button" class="btn mt-3" data-bs-toggle="modal" data-bs-target="#modal-cancel">Cancel</button>
-          <button data-bind='click: submitForm' id="submit-btn" type="button" class="btn btn-primary px-4 mt-3 submit-btnx"><i class="ti ti-send icon"></i> Send to Client</button>
+          <button data-bind='click: emailSentForm' id="submit-btn" type="button" class="btn btn-primary px-4 mt-3 submit-btnx"><i class="ti ti-send icon"></i> Send to Client</button>
         </div>
       </form>
   {{-- ================================== FORM END ================================== --}}
@@ -223,7 +223,7 @@
 	      // Hiding the dropdown options if there are (zero) or no options
 	    }).on('select2:open', function() {
 	      var resultsContainer = $('.select2-results__options');
-	      
+
 	      // Use a MutationObserver to detect changes in the results list
 	      var observer = new MutationObserver(function(mutationsList, observer) {
 	          mutationsList.forEach(function(mutation) {
@@ -289,7 +289,7 @@
 	        }
 	      }, 100); // Slight delay to allow class removal
 	    });
-	  }); 
+	  });
 	</script>
 	{{-- Toggle of template options and showing and hiding of email preview --}}
 	<script>
@@ -405,7 +405,7 @@
         e.preventDefault();
         // $('#invoice-form').on('submit', function (e) {
           // e.preventDefault();
-    
+
           // Collect form data
           var formDataArray = {
             recipient_email: $('select[name="recipient_email[]"]').val(),
@@ -417,7 +417,7 @@
             subject: $('input[name="subject"]').val(),
             template_option: $('input[name="template_option"]:checked').val()
           };
-    
+
           // Create and append hidden inputs dynamically
           $.each(formDataArray, function (name, values) {
             $.each(values, function(index, value){
@@ -444,5 +444,5 @@
       });
     });
   </script>
-  
+
 @endpush

@@ -234,7 +234,7 @@
                 <div class="col-md-6 d-flex justify-content-end">
                   <div class="invoice-calculations ms-5">
                     <div class="d-flex justify-content-between mb-2">
-                      <input type="hidden" name="invStatus" data-bind='value: invStatus'>
+                      <input type="hidden" name="invStatus" id="invStatus" data-bind='value: invStatus'>
                       <input type="hidden" name="invLines" data-bind='value: invItems' required>
                       <input type="hidden" name="subtotal" id="subtotal" data-bind='value: grandSubtotal()' required>
                       <span class="w-px-100">Subtotal Amount</span>
@@ -1038,6 +1038,23 @@
         }
         else {
           self.flashAlert(`${uniqueMessages}, Please check your submission`);
+        }
+      } else {
+        self.flashAlertZero();
+      }
+    }
+
+    self.submitForm = function() {
+      var errorMessages = self.errors().map(function(error) {
+        return error['messages'];
+      });
+      var uniqueMessages = [...new Set(errorMessages.flat())];
+      if(self.grandTotal() > 0){
+        if (self.errors().every(function(value) { return value['length'] === 0 })) {
+          self.invStatus('direct');
+          document.getElementById('invoice-form').dispatchEvent(new Event('submit'));
+        } else {
+          self.flashAlert(`${uniqueMessages}, Please check your submission.`, 'warning');
         }
       } else {
         self.flashAlertZero();
