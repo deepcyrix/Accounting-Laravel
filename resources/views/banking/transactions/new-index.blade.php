@@ -18,7 +18,7 @@
 		background: var(--tblr-teal);
 		padding: 2px 3px 0px 3px;
 		border-radius: 20px;
-	}
+	} 
 	.checked-recon > i {
 		font-size: 1.11em;
 		color: white;
@@ -32,7 +32,13 @@
 	#mdl-banktrans-info .list-group-item {
 		background: transparent !important;
 	}
-
+	.fixed-footer {
+	  position: sticky;
+	  bottom: 0;
+	  background-color: #fff; /* Match the modal's background */
+	  z-index: 10; /* Ensure it stays above scrolling content */
+	  border-top: 2px solid #ddd;
+	}
 </style>
 @endsection
 
@@ -85,17 +91,20 @@
     </div>
 		<div class="row d-flex align-items-end mb-3">
 			<h4 class="col text-muted mb-0">Unreconciled Inflows & Outflows:</h4>
-			<div class="col-3">
-        <form id="select-bank-account-form" action="" method="GET">
-          @csrf
-          <select id="select-bank-acc" class="tblr-input-round" name="bank-account">
-            @foreach($bankAccounts as $acct)
-              <option data-filter="{{$acct->bank_filter}}" value="{{ encrypt($acct->id) }}" {{ $acct->id == $bankAcct->id? 'selected':'' }}>
-                {{ $acct->bank_filter }}
-              </option>
-            @endforeach
-          </select>
-        </form>
+			<div class="col row d-flex justify-content-end align-items-center">
+				<label class="col-auto subheader text-end">Select Bank Account: </label>
+				<div class="col-6">
+	        <form id="select-bank-account-form" action="" method="GET">
+	          @csrf
+	          <select id="select-bank-acc" class="tblr-input-round" name="bank-account">
+	            @foreach($bankAccounts as $acct)
+	              <option data-filter="{{$acct->bank_filter}}" value="{{ encrypt($acct->id) }}" {{ $acct->id == $bankAcct->id? 'selected':'' }}>
+	                {{ $acct->bank_filter }}
+	              </option>
+	            @endforeach
+	          </select>
+	        </form>
+	      </div>
 	    </div>
 	  </div>
     @widget('bank_transaction')
@@ -901,4 +910,24 @@
     });
 	});
 </script-->
+<script>
+  function initializePopovers() {
+      var popoverTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="popover"]'));
+      var popoverList = popoverTriggerList.map(function (popoverTriggerEl) {
+          return new bootstrap.Popover(popoverTriggerEl);
+      });
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+      initializePopovers(); // Initialize on page load
+  });
+
+  document.addEventListener('livewire:load', function () {
+      initializePopovers(); // Initialize after Livewire loads
+  });
+
+  document.addEventListener('livewire:update', function () {
+      initializePopovers(); // Reinitialize after Livewire updates
+  });
+</script>
 @endsection

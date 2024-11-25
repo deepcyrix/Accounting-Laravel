@@ -146,7 +146,7 @@ class BankTransaction extends AbstractBaseWidget
             ],
             // Progress Billing Invoice
             [
-                'icon' => 'ti-heart-handshake',
+                'icon' => 'ti-file-time',
                 'iconbg' => 'bg-teal-lt',
                 'header' => 'Progress Billing Invoice',
                 'content' => $this->formatNumber($progressBillingInvoiceTotal),
@@ -155,7 +155,7 @@ class BankTransaction extends AbstractBaseWidget
             ],
             // Other Inflow
             [
-                'icon' => 'ti-heart-handshake',
+                'icon' => 'ti-file-info',
                 'iconbg' => 'bg-teal-lt',
                 'header' => 'Other Inflow',
                 'content' => $this->formatNumber($otherInflowTotal),
@@ -173,7 +173,7 @@ class BankTransaction extends AbstractBaseWidget
             ],
             // Budget Allocation
             [
-                'icon' => 'ti-file-like',
+                'icon' => 'ti-file-report',
                 'iconbg' => 'bg-pink-lt',
                 'header' => 'Budget Allocation',
                 'content' => $this->formatNumber($budgetAllocationTotal),

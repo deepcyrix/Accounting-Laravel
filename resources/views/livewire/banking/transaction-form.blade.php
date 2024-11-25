@@ -1,5 +1,4 @@
-<div>
-  <div class="modal modal-right large fade" id="addBankTrans" tabindex="-1" role="dialog" aria-hidden="true"
+<div class="modal modal-right large fade" id="addBankTrans" tabindex="-1" role="dialog" aria-hidden="true"
     wire:ignore>
     <div class="modal-dialog">
       <div class="modal-content">
@@ -187,7 +186,7 @@
       </div>
     </div>
   </div>
-</div>
+
 
 @push('scripts')
   <script>

@@ -1,0 +1,112 @@
+
+          @if ($transaction['vouchers'])
+            <div class="row mb-1">
+              <div class="accordion p-0">
+                <div class="accordion-item border-0">
+                  <h2 class="accordion-header" id="heading-relVouchers">
+                    <button class="accordion-button ps-2 p-0" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-relVouchers" aria-expanded="true">
+                      <div class="badge badge-pill bg-azure d-inline-flex align-items-center ">
+                        <i class="ti ti-files icon me-2"></i>
+                          <span>Related Vouchers:</span>
+                      </div>
+                    </button>
+                  </h2>
+                  <div id="collapse-relVouchers" class="accordion-collapse collapse">
+                    <div class="accordion-body pt-0 px-3">
+                      {{-- Related Vouchers Start --}}
+                      @foreach ($partialReconTransaction['vouchers'] as $voucher)
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          @endif
+
+            <div class="row">
+              <div class="accordion p-0">
+                <div class="accordion-item border-0">
+                  <h2 class="accordion-header" id="heading-reconBank">
+                    <button class="accordion-button ps-2 p-0" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-reconBank" aria-expanded="true">
+                      <div class="badge badge-pill bg-green d-inline-flex align-items-center mr-2 {{-- mb-2 --}}">
+                        <i class="ti ti-circle-check icon me-2"></i>
+                          <span>Reconciled Bank Transactions:</span>
+                      </div>
+                    </button>
+                  </h2>
+                  <div id="collapse-reconBank" class="accordion-collapse collapse">
+                    <div class="accordion-body pt-0 px-3">
+                      {{-- Breakdown of Bank Transactions Start --}}
+                      @foreach ($partialReconTransaction['bank_transactions'] as $bankTransaction)
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+
+            <div class="row mb-1">
+              <div class="accordion p-0">
+                <div class="accordion-item border-0">
+                  <h2 class="accordion-header" id="heading-relVouchers">
+                    <button class="accordion-button ps-2 p-0" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-relVouchers" aria-expanded="true">
+                      @if ($partialReconTransaction['vouchers'])
+                        <div class="badge badge-pill bg-azure d-inline-flex align-items-center mr-2 {{-- mb-2 mt-3 --}}">
+                          <i class="ti ti-files icon me-2"></i>
+                            <span>Related Vouchers:</span>
+                        </div>
+                      @endif
+                    </button>
+                  </h2>
+                  <div id="collapse-relVouchers" class="accordion-collapse collapse">
+                    <div class="accordion-body pt-0 px-3">
+                      {{-- Related Vouchers Start --}}
+                      @foreach ($partialReconTransaction['vouchers'] as $voucher)
+                        <div class="card bg-azure-lt mt-2">
+                          <div class="card-body ">
+                            <div class="row">
+                              <div class="col text-truncate">
+                                <span href="#" class="text-body d-block fw-500 fs-3">
+                                  {{-- Code and amount --}}
+                                  <a href="#" id="recon-doc-id">
+                                    {{-- {{ $transaction->code }} --}}
+                                    {{ $voucher['code'] }}
+                                  </a> 
+                                  {{-- <i class="ti ti-arrow-right"></i> --}} - ₱{{ format2Dec($voucher['amount']) }}
+                                </span>
+                                {{-- Transaction Detatils Start --}}
+                                @foreach ($voucher['details'] as $key => $value)
+                                  @if ($key === 'url')
+                                    @continue
+                                  @endif
+                                  <div class="text-muted text-truncate mt-n1">{{ ucfirst($key) }}: {{ $value }}</div>
+                                @endforeach
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      @endforeach
+                      {{-- Related Vouchers End --}}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+
+              <div section="recon-stats" class="d-flex">
+                <div class="ms-auto {{-- fs-3 --}} text-body text-end">
+                  @php
+                    $totalAllocatedAmount = collect($partialReconTransaction['bank_transactions'])
+                      ->sum(function ($partialReconTransaction) {
+                          return $partialReconTransaction['pivot']['allocated_amount'];
+                      });
+                    $totalOutstandingAmount = floatval($partialReconTransaction['amount']) - $totalAllocatedAmount;
+                  @endphp 
+                  <div>Amount Allocated: 
+                    <span class="text-green fw-bold">₱ {{ format2Dec($totalAllocatedAmount) }}</span>
+                  </div>
+                  <div class="text-end">Outstanding Amount: 
+                    <span class="text-yellow fw-bold">₱ {{ format2Dec($totalOutstandingAmount) }}</span>
+                  </div>
+                </div>
+              </div>
