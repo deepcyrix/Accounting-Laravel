@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Models\User;
 use App\Policies\AgingReportPolicy;
+use App\Policies\ApAgingReportPolicy;
 use App\Policies\ArcReportPolicy;
 use App\Policies\CashPositionPolicy;
 use App\Policies\JobOrderPolicy;
@@ -33,6 +34,7 @@ class AuthServiceProvider extends ServiceProvider
         CashPositionPolicy::class => CashPositionPolicy::class,
         RollingCashPolicy::class => RollingCashPolicy::class,
         AgingReportPolicy::class => AgingReportPolicy::class,
+        ApAgingReportPolicy::class => ApAgingReportPolicy::class,
         ArcReportPolicy::class => ArcReportPolicy::class,
         OverpaymentPolicy::class => OverpaymentPolicy::class,
     ];

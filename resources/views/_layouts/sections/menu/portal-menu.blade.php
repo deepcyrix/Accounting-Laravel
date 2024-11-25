@@ -212,7 +212,10 @@
             </a>
             <div class="dropdown-menu" data-bs-popper="static">
               <a class="dropdown-item {{ activeMenu('portal.aging-reports.index') }}" href="{{ route('portal.aging-reports.index') }}">
-                <span class="nav-link-title">Aging Report</span>
+                <span class="nav-link-title">AR Aging Report</span>
+              </a>
+              <a class="dropdown-item {{ activeMenu('portal.accounts-payable-aging-reports.index') }}" href="{{ route('portal.accounts-payable-aging-reports.index') }}">
+                <span class="nav-link-title">AP Aging Report</span>
               </a>
               <a class="dropdown-item {{ activeMenu('portal.arc-reports.index') }}" href="{{ route('portal.arc-reports.index') }}">
                 <span class="nav-link-title">ARC Report</span>

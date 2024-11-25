@@ -189,7 +189,7 @@ class AgingReportController extends Controller
         $breadcrumbs = [
             ['link' => '/', 'name' => 'Home'],
             ['name' => 'Reports'],
-            ['name' => 'Detailed Aging Report for '.$organization->name],
+            ['name' => 'Per Customer Aging Report for '.$organization->name],
         ];
 
         $search = $request->get('search', '');
