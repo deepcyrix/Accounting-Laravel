@@ -41,7 +41,10 @@
               @method('PATCH')
               <div class="row px-3">
                 <div class="col-6 form-group mb-2">
-                  <div class="form-label">Cash Voucher</div>
+                  <label class="form-label">
+                    Cash Voucher
+                    <span class="form-help" data-bs-toggle="popover" data-bs-placement="top" data-bs-content="Leave this field blank if you do not wish to specify a threshold." data-bs-html="true" data-bs-trigger="hover focus">?</span>
+                  </label>
                   <input type="hidden" name="cav_type" value="cav">
                   <input class="maskedInput form-control" data-hidden-input="cash-max-amount" max="100" min="0" value="{{ $cavAmount }}" placeholder="Max Amount" />
                   <input type="hidden" id="cash-max-amount" name="cav_amount" value={{ $cavAmount }} />
@@ -50,7 +53,10 @@
                   ])
                 </div>
                 <div class="col-6 form-group mb-2">
-                  <div class="form-label">Check Voucher</div>
+                  <label class="form-label">
+                    Check Voucher
+                    <span class="form-help" data-bs-toggle="popover" data-bs-placement="top" data-bs-content="Leave this field blank if you do not wish to specify a threshold." data-bs-html="true" data-bs-trigger="hover focus">?</span>
+                  </label>
                   <input type="hidden" name="chv_type" value="chv">
                   <input class="maskedInput form-control" data-hidden-input="check-max-amount" max="100" min="0" value="{{ $chvAmount }}" placeholder="Max Amount" />
                   <input type="hidden" id="check-max-amount" name="chv_amount" value="{{ $chvAmount }}" />
@@ -59,7 +65,10 @@
                   ])
                 </div>
                 <div class="col-6 form-group mb-2">
-                  <div class="form-label">Petty Cash Voucher</div>
+                  <label class="form-label">
+                    Petty Cash Voucher
+                    <span class="form-help" data-bs-toggle="popover" data-bs-placement="top" data-bs-content="Leave this field blank if you do not wish to specify a threshold." data-bs-html="true" data-bs-trigger="hover focus">?</span>
+                  </label>
                   <input type="hidden" name="pcv_type" value="pcv">
                   <input class="maskedInput form-control" data-hidden-input="pcash-max-amount" max="100" min="0" value="{{ $pcvAmount }}" placeholder="Max Amount" />
                   <input type="hidden" id="pcash-max-amount" name="pcv_amount" value="{{ $pcvAmount }}" />
@@ -68,7 +77,10 @@
                   ])
                 </div>
                 <div class="col-6 form-group mb-2">
-                  <div class="form-label">Telex Voucher</div>
+                  <label class="form-label">
+                    Telex Voucher
+                    <span class="form-help" data-bs-toggle="popover" data-bs-placement="top" data-bs-content="Leave this field blank if you do not wish to specify a threshold." data-bs-html="true" data-bs-trigger="hover focus">?</span>
+                  </label>
                   <input type="hidden" name="txv_type" value="txv">
                   <input class="maskedInput form-control" data-hidden-input="telex-max-amount" max="100" min="0" value="{{ $txvAmount }}" placeholder="Max Amount" />
                   <input type="hidden" id="telex-max-amount" name="txv_amount" value="{{ $txvAmount }}" />
@@ -77,7 +89,10 @@
                   ])
                 </div>
                 <div class="col-6 form-group mb-2">
-                  <div class="form-label">Disbursement Voucher</div>
+                  <label class="form-label">
+                    Disbursement Voucher
+                    <span class="form-help" data-bs-toggle="popover" data-bs-placement="top" data-bs-content="Leave this field blank if you do not wish to specify a threshold." data-bs-html="true" data-bs-trigger="hover focus">?</span>
+                  </label>
                   <input type="hidden" name="dbv_type" value="dbv">
                   <input class="maskedInput form-control" data-hidden-input="disb-max-amount" max="100" min="0" value="{{ $dbvAmount }}" placeholder="Max Amount" />
                   <input type="hidden" id="disb-max-amount" name="dbv_amount" value="{{ $dbvAmount }}" />

@@ -39,7 +39,7 @@ class PettyCashVoucherStoreRequest extends FormRequest
                 ->where('type', 'dbv')->first()?->amount,
         ];
         $maxDisbursementAmt = $maxAmounts[$voucherType] ?? 999999999999999.99;
-        session()->forget('voucherType');
+        // session()->forget('voucherType');
         $rules = [
             'prid' => 'nullable|exists:payment_requests,id',
             'request_date' => 'required|date',
@@ -64,6 +64,21 @@ class PettyCashVoucherStoreRequest extends FormRequest
 
     public function messages()
     {
+        $voucherType = session('voucherType');
+        $maxAmounts = [
+            'cash-vouchers' => DisbursementSetting::organizationWide()
+                ->where('type', 'cav')->first()?->amount,
+            'check-vouchers' => DisbursementSetting::organizationWide()
+                ->where('type', 'chv')->first()?->amount,
+            'petty-cash-vouchers' => DisbursementSetting::organizationWide()
+                ->where('type', 'pcv')->first()?->amount,
+            'telex-vouchers' => DisbursementSetting::organizationWide()
+                ->where('type', 'txv')->first()?->amount,
+            'vouchers' => DisbursementSetting::organizationWide()
+                ->where('type', 'dbv')->first()?->amount,
+        ];
+        $maxDisbursementAmt = format2Dec($maxAmounts[$voucherType]) ?? format2Dec(999999999999999.99);
+        // session()->forget('voucherType');
         $messages = [
             'prid.exists' => 'Payment Request does not exists.',
             'request_date.required' => 'Request Date is required.',
@@ -75,6 +90,7 @@ class PettyCashVoucherStoreRequest extends FormRequest
             'total_amt.required' => 'Total Amount is required',
             'total_amt.regex' => 'Total Amount invalid format. (use XX.XX format)',
             'total_amt.max' => 'Total Amount must not exceed hundred trillion digits.',
+            'total_amt.lte' => "Invalid, total amount must be less than or equal to the maximum disbursement amount: $maxDisbursementAmt",
 
             'cv_item_group.required' => 'At least 1 breakdown item is required.',
             'cv_item_group.min' => 'At least 1 breakdown item is required.',
