@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Portal\Organization;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\DisbursementSettingUpdateRequest;
 use App\Models\DisbursementSetting;
 use Illuminate\Http\Request;
 
@@ -31,20 +32,8 @@ class DisbursementSettingsController extends Controller
         return view('portal.organization.disbursement-settings', compact('breadcrumbs', 'cavAmount', 'chvAmount', 'pcvAmount', 'txvAmount', 'dbvAmount'));
     }
 
-    public function update(Request $request)
+    public function update(DisbursementSettingUpdateRequest $request)
     {
-        $request->validate([
-            'cav_type' => 'nullable|string',
-            'chv_type' => 'nullable|string',
-            'pcv_type' => 'nullable|string',
-            'txv_type' => 'nullable|string',
-            'dbv_type' => 'nullable|string',
-            'cav_amount' => 'nullable|numeric|regex:/^\d+(\.\d{1,2})?$/',
-            'chv_amount' => 'nullable|numeric|regex:/^\d+(\.\d{1,2})?$/',
-            'pcv_amount' => 'nullable|numeric|regex:/^\d+(\.\d{1,2})?$/',
-            'txv_amount' => 'nullable|numeric|regex:/^\d+(\.\d{1,2})?$/',
-            'dbv_amount' => 'nullable|numeric|regex:/^\d+(\.\d{1,2})?$/',
-        ]);
 
         $types = ['cav', 'chv', 'pcv', 'txv', 'dbv'];
 
@@ -55,7 +44,7 @@ class DisbursementSettingsController extends Controller
             $typeValue = $request->input($typeField);
             $amountValue = $request->input($amountField);
 
-            if ($typeValue !== null && $amountValue !== null) {
+            if ($typeValue !== null) {
                 $disbursement = DisbursementSetting::organizationWide()
                     ->where('type', $typeValue)->first();
 

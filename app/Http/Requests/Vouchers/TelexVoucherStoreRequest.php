@@ -39,7 +39,7 @@ class TelexVoucherStoreRequest extends FormRequest
                 ->where('type', 'dbv')->first()?->amount,
         ];
         $maxDisbursementAmt = $maxAmounts[$voucherType] ?? 999999999999999.99;
-        session()->forget('voucherType');
+        // session()->forget('voucherType');
         $rules = [
             'prid' => 'nullable|exists:payment_requests,id',
             'request_date' => 'required|date',
@@ -65,6 +65,22 @@ class TelexVoucherStoreRequest extends FormRequest
 
     public function messages()
     {
+        $voucherType = session('voucherType');
+        $maxAmounts = [
+            'cash-vouchers' => DisbursementSetting::organizationWide()
+                ->where('type', 'cav')->first()?->amount,
+            'check-vouchers' => DisbursementSetting::organizationWide()
+                ->where('type', 'chv')->first()?->amount,
+            'petty-cash-vouchers' => DisbursementSetting::organizationWide()
+                ->where('type', 'pcv')->first()?->amount,
+            'telex-vouchers' => DisbursementSetting::organizationWide()
+                ->where('type', 'txv')->first()?->amount,
+            'vouchers' => DisbursementSetting::organizationWide()
+                ->where('type', 'dbv')->first()?->amount,
+        ];
+        $maxDisbursementAmt = format2Dec($maxAmounts[$voucherType]) ?? format2Dec(999999999999999.99);
+        // session()->forget('voucherType');
+
         $messages = [
             'prid.exists' => 'Payment Request does not exists.',
             'request_date.required' => 'Request Date is required.',
@@ -76,6 +92,7 @@ class TelexVoucherStoreRequest extends FormRequest
             'approver_id.required_if' => 'Approver field is required when submitting for approval.',
             'total_amt.regex' => 'Received payment format is not valid',
             'total_amt.max' => 'Received must not exceed hundred trillion digits.',
+            'total_amt.lte' => "Invalid, total amount must be less than or equal to the maximum disbursement amount: $maxDisbursementAmt",
             'receiver.max' => 'Receiver has reached the maximum character.',
             'receiver.required' => 'Receiver is required.',
             'tax_code_id.exists' => 'Tax Code does not exists.',
