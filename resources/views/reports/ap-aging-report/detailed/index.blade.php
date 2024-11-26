@@ -77,7 +77,7 @@
 @endsection
 
 @section('modals')
-  {{-- @include('_partials.modals.export', ['url' => route(userside(). '.aging-reports.export-detailed')]) --}}
+  @include('_partials.modals.export', ['url' => route(userside(). '.accounts-payable-aging-reports.export-detailed')])
 @endsection
 
 @section('vendor-scripts')

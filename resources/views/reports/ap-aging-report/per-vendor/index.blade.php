@@ -32,7 +32,7 @@
         <i class="ti ti-report icon"></i> Generate
       </button>
     </div>
-    <div class="ps-2">
+    {{-- <div class="ps-2">
       <button id="btn-print" class="btn btn-outline-primary">
         <span id="button-text">
           <i class="ti ti-printer icon"></i>
@@ -40,7 +40,7 @@
         </span>
         <div id="spinner" class="spinner-border text-white text-center" role="status" style="display: none;"></div>
       </button>
-    </div>
+    </div> --}}
   </form>
   <div class="ps-2">
     {{-- <button onclick="exportToExcel()" class="btn btn-outline-info" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Export table to excel">
@@ -85,7 +85,7 @@
 @endsection
 
 @section('modals')
-  {{-- @include('_partials.modals.export', ['url' => route(userside(). '.aging-reports.export-per-customer')]) --}}
+  @include('_partials.modals.export', ['url' => route(userside(). '.accounts-payable-aging-reports.export-per-vendor')])
 @endsection
 
 @section('vendor-scripts')

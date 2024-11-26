@@ -2,7 +2,10 @@
 
 namespace App\Http\Controllers\Reports;
 
+use App\Exports\Reports\ApAging\Detailed;
+use App\Exports\Reports\ApAging\PerVendor;
 use App\Http\Controllers\Controller;
+use App\Jobs\ProcessExport;
 use App\Models\Outflows\PaymentRequest;
 use App\Models\Vendor;
 use App\Policies\ApAgingReportPolicy;
@@ -324,5 +327,39 @@ class ApAgingReportController extends Controller
             'reportDate',
             'grand_total'
         ));
+    }
+
+    public function exportDetailed(Request $request)
+    {
+        $request->validate([
+            'file_name' => 'required|string|max:255', // Define the validation rule
+        ]);
+        $organization = auser()->organization;
+        $user = auser();
+        $reportDate = session()->get('reportDate');
+
+        ProcessExport::dispatch(new Detailed($organization->id, $reportDate), $request->file_name, $user, 'local_public')
+            ->onConnection('redis')
+            ->onQueue('export');
+
+        return redirect()->route('portal.accounts-payable-aging-reports.detailedReport')
+            ->withInfo('Your Export has begun and will processed in background.');
+    }
+
+    public function exportPerVendor(Request $request)
+    {
+        $request->validate([
+            'file_name' => 'required|string|max:255', // Define the validation rule
+        ]);
+        $organization = auser()->organization;
+        $user = auser();
+        $reportDate = session()->get('reportDate');
+
+        ProcessExport::dispatch(new PerVendor($organization->id, $reportDate), $request->file_name, $user, 'local_public')
+            ->onConnection('redis')
+            ->onQueue('export');
+
+        return redirect()->route('portal.accounts-payable-aging-reports.perVendor')
+            ->withInfo('Your Export has begun and will processed in background.');
     }
 }
