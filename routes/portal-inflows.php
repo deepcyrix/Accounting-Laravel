@@ -45,8 +45,8 @@ Route::group([
             Route::post('batch-restore', 'batchRestore')->name('batchRestore');
             Route::post('/import', 'import')->name('import');
             Route::post('export', 'export')->name('export');
-            Route::get('{cipher}/download-pdf', 'downloadPdf')->name('downloadPdf'); //
-            // Route::post('generate-pdf', 'generate-pdf')->name('generate-pdf');
+            Route::get('{cipher}/download-pdf', 'downloadPdf')->name('downloadPdf');
+            Route::get('{cipher}/print-pdf', 'printPdf')->name('printPdf');
         });
     Route::resource('sales-orders', SalesOrderController::class);
 

@@ -638,46 +638,79 @@ class BaseOrderController extends Controller
         $decipher = decrypt($cipher);
         $order = $this->moduleClass::whereCode($decipher)->with('statusFlags')->first();
 
-        if ($order->signatories->count() > 0) {
-            $signatories = $order->signatories->sortBy('level');
-        } else {
-            $signatories = DefaultSignatory::organizationWide()
-                ->where('document_type', $this->kbModulePlural)->get()->sortBy('level');
+        // if ($order->signatories->count() > 0) {
+        //     $signatories = $order->signatories->sortBy('level');
+        // } else {
+        //     $signatories = DefaultSignatory::organizationWide()
+        //         ->where('document_type', $this->kbModulePlural)->get()->sortBy('level');
+        // }
+
+        // // Render the shared document view
+        // $html = view('portal.inflows.sales-orders.pdf', compact('organization', 'order', 'cipher', 'signatories'))->render();
+
+        $pdfPath = storage_path("app/public/{$order->code}.pdf");
+
+        // Check if the PDF already exists
+        if (!file_exists($pdfPath)) {
+            $html = view('portal.inflows.sales-orders.pdf', compact('organization', 'order', 'cipher'))->render();
+
+            // Generate the PDF
+            Browsershot::html($html)
+                ->format('A4')
+                ->showBackground()
+                ->margins(10, 10, 10, 10)
+                ->save($pdfPath);
         }
 
-        // Render the shared document view
-        $html = view('portal.inflows.sales-orders.pdf', compact('organization', 'order', 'cipher', 'signatories'))->render();
-
-        // Define the PDF path
-        $pdfPath = storage_path("app/public/{$order->id}.pdf");
-
-        // Generate the PDF
-        Browsershot::html($html)
-            ->format('A4') // Set the format to A4
-            ->showBackground() // Ensure background colors are included    
-            ->margins(10, 10, 10, 10) // Margins: top, right, bottom, left (in millimeters)
-            ->save($pdfPath);
-       
-       
-// Schedule file deletion after the script ends
-register_shutdown_function(function () use ($pdfPath) {
-    if (file_exists($pdfPath)) {
-        unlink($pdfPath);
+        // Return the cached file
+        return response()->download($pdfPath)->deleteFileAfterSend(true);
     }
-});
 
-// Read the PDF content
-$pdfContent = file_get_contents($pdfPath);
+        public function printPdf($cipher)
+        {
+            $organization = $this->getOrganization();
+            $decipher = decrypt($cipher);
+            $order = $this->moduleClass::whereCode($decipher)->with('statusFlags')->first();
 
-// Return the PDF as an inline response
-return response($pdfContent, 200, [
-    'Content-Type' => 'application/pdf',
-    'Content-Disposition' => 'inline; filename="' . $order->id . '.pdf"',
-]);
+            // Render the shared document view
+            $html = view('portal.inflows.sales-orders.pdf', compact('organization', 'order', 'cipher'))->render();
 
-        // Return the PDF as a response
-        // return response()->download($pdfPath)->deleteFileAfterSend(true);
-        // return view('portal.inflows.sales-orders.pdf', compact('organization', 'order', 'cipher', 'signatories'));
+            $pdfPath = storage_path("app/public/{$order->code}.pdf");
+
+            // Check if the PDF already exists
+            if (!file_exists($pdfPath)) {
+                $html = view('portal.inflows.sales-orders.pdf', compact('organization', 'order', 'cipher'))->render();
+
+                // Generate the PDF
+                Browsershot::html($html)
+                    ->format('A4')
+                    ->showBackground()
+                    ->margins(10, 10, 10, 10)
+                    ->save($pdfPath);
+            }
+
+              // Create public URL for PDF
+            $pdfUrl = asset("storage/{$order->code}.pdf");
+
+            // Render intermediate print view
+            return view('_partials.functions.pdf-print', compact('pdfUrl')); 
+
+            // Schedule file deletion after the script ends
+            // register_shutdown_function(function () use ($pdfPath) {
+            //     if (file_exists($pdfPath)) {
+            //         unlink($pdfPath);
+            //     }
+            // });
+
+        // // Read the PDF content
+        // $pdfContent = file_get_contents($pdfPath);
+
+        // // Return the PDF as an inline response
+        // return response($pdfContent, 200, [
+        //     'Content-Type' => 'application/pdf',
+        //     'Content-Disposition' => 'inline; filename="' . $order->code . '.pdf"',
+        // ]);
+
     }
 
 }

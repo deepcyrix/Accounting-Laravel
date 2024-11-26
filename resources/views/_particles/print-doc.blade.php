@@ -14,24 +14,18 @@
             </button>
           @endif
         @endif
-        <a href="{{ route('portal.sales-orders.downloadPdf', $cipher) }}{{-- {{ route('portal.reports.conso-pdf') }} --}}" class="btn btn-primary">
-          <i class="ti ti-download icon"></i> Download PDF
-          <div id="spinner" class="spinner-border text-white text-center" role="status" style="display: none;"></div>
+        <a href="{{ route('portal.sales-orders.downloadPdf', $cipher) }}" class="btn btn-primary">
+          <span id="button-text">
+            <i class="ti ti-download icon"></i> Download PDF
+          </span>
+          <div id="spinner" class="spinner-border spinner-loader text-white text-center" role="status" style="display: none;"></div>
         </a>
-        {{-- <button id="btn-downloadPdf" class="btn btn-outline-primary">
+        <a href="{{ route('portal.sales-orders.printPdf', $cipher) }}" target="_blank" class="btn btn-outline-primary">
           <span id="button-text">
-            <i class="ti ti-download icon"></i>
-            Download PDF
+            <i class="ti ti-printer icon"></i> Print Document
           </span>
-          <div id="spinner" class="spinner-border text-white text-center" role="status" style="display: none;"></div>
-        </button> --}}
-        <button id="btn-print" class="btn btn-outline-primary">
-          <span id="button-text">
-            <i class="ti ti-printer icon"></i>
-            Print Document
-          </span>
-          <div id="spinner" class="spinner-border text-white text-center" role="status" style="display: none;"></div>
-        </button>
+          <div id="spinner" class="spinner-border spinner-loader text-white text-center" role="status" style="display: none;"></div>
+        </a>
       </div>
     </div>
   </div>
