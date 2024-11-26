@@ -14,6 +14,17 @@
             </button>
           @endif
         @endif
+        <a href="{{ route('portal.sales-orders.downloadPdf', $cipher) }}{{-- {{ route('portal.reports.conso-pdf') }} --}}" class="btn btn-primary">
+          <i class="ti ti-download icon"></i> Download PDF
+          <div id="spinner" class="spinner-border text-white text-center" role="status" style="display: none;"></div>
+        </a>
+        {{-- <button id="btn-downloadPdf" class="btn btn-outline-primary">
+          <span id="button-text">
+            <i class="ti ti-download icon"></i>
+            Download PDF
+          </span>
+          <div id="spinner" class="spinner-border text-white text-center" role="status" style="display: none;"></div>
+        </button> --}}
         <button id="btn-print" class="btn btn-outline-primary">
           <span id="button-text">
             <i class="ti ti-printer icon"></i>

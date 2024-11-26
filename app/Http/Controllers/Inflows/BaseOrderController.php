@@ -27,6 +27,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
+use Spatie\Browsershot\Browsershot;
 
 class BaseOrderController extends Controller
 {
@@ -596,7 +597,7 @@ class BaseOrderController extends Controller
                 $order->attachments()->save($media);
             }
             tracelog($order, 'uploaded with form file');
-        }
+        } 
     }
 
     public function removeItem($id)
@@ -630,4 +631,53 @@ class BaseOrderController extends Controller
             ->route($this->getReturnPath('index'))
             ->withInfo('Your Export has begun and will processed in background.');
     }
+
+    public function downloadPdf(Request $request, $cipher)
+    {
+        $organization = $this->getOrganization();
+        $decipher = decrypt($cipher);
+        $order = $this->moduleClass::whereCode($decipher)->with('statusFlags')->first();
+
+        if ($order->signatories->count() > 0) {
+            $signatories = $order->signatories->sortBy('level');
+        } else {
+            $signatories = DefaultSignatory::organizationWide()
+                ->where('document_type', $this->kbModulePlural)->get()->sortBy('level');
+        }
+
+        // Render the shared document view
+        $html = view('portal.inflows.sales-orders.pdf', compact('organization', 'order', 'cipher', 'signatories'))->render();
+
+        // Define the PDF path
+        $pdfPath = storage_path("app/public/{$order->id}.pdf");
+
+        // Generate the PDF
+        Browsershot::html($html)
+            ->format('A4') // Set the format to A4
+            ->showBackground() // Ensure background colors are included    
+            ->margins(10, 10, 10, 10) // Margins: top, right, bottom, left (in millimeters)
+            ->save($pdfPath);
+       
+       
+// Schedule file deletion after the script ends
+register_shutdown_function(function () use ($pdfPath) {
+    if (file_exists($pdfPath)) {
+        unlink($pdfPath);
+    }
+});
+
+// Read the PDF content
+$pdfContent = file_get_contents($pdfPath);
+
+// Return the PDF as an inline response
+return response($pdfContent, 200, [
+    'Content-Type' => 'application/pdf',
+    'Content-Disposition' => 'inline; filename="' . $order->id . '.pdf"',
+]);
+
+        // Return the PDF as a response
+        // return response()->download($pdfPath)->deleteFileAfterSend(true);
+        // return view('portal.inflows.sales-orders.pdf', compact('organization', 'order', 'cipher', 'signatories'));
+    }
+
 }
