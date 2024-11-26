@@ -25,20 +25,17 @@ class BankTransactionExport implements WithMultipleSheets
 
     public function sheets(): array
     {
-        $sheets = [];
-
-        $sheets['Bank Transactions'] = new BankTransactionPerEntry(
+        return [
+            'Bank Transactions' => new BankTransactionPerEntry(
             $this->bank_account_id,
             $this->organization_id,
-            $this->xyear,
-        );
-
-        $sheets['Bank Recons Entries'] = new BankTransactionPerRecon(
-            $this->bank_account_id,
-            $this->organization_id,
-            $this->xyear,
-        );
-
-        return $sheets;
+                $this->xyear,
+            ),
+            'Bank Recons Entries' => new BankTransactionPerRecon(
+                $this->bank_account_id,
+                $this->organization_id,
+                $this->xyear,
+            ),
+        ];
     }
 }

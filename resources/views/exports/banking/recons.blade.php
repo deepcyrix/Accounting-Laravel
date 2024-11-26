@@ -50,7 +50,15 @@
           </td>
           {{-- Outstanding Amount --}}
           <td>
-            {{ $entry->pivot->outstanding_amount }}
+            @php
+              $totalAllocatedAmount = $entry->bankTransactions->sum(function ($value){
+                  return $value->pivot->allocated_amount;
+              });
+              $partialAllocatedAmount = $totalAllocatedAmount;
+              $outstandingBalance = $entry->getAmount() - $partialAllocatedAmount;
+            @endphp
+            {{-- {{ $entry->pivot->outstanding_amount }} --}}
+            {{ $outstandingBalance }}
           </td>
         </tr>
       @endforeach

@@ -9,9 +9,10 @@ use Maatwebsite\Excel\Concerns\Exportable;
 use Maatwebsite\Excel\Concerns\FromView;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithColumnFormatting;
+use Maatwebsite\Excel\Concerns\WithTitle;
 use PhpOffice\PhpSpreadsheet\Style\NumberFormat;
 
-class BankTransactionPerEntry implements FromView, ShouldAutoSize, WithColumnFormatting
+class BankTransactionPerEntry implements FromView, ShouldAutoSize, WithColumnFormatting, WithTitle
 {
     public $bank_account_id;
 
@@ -25,6 +26,12 @@ class BankTransactionPerEntry implements FromView, ShouldAutoSize, WithColumnFor
         $this->organization_id = $organization_id;
         $this->xyear = $xyear ?? Carbon::now()->year;
     }
+
+    public function title(): string
+    {
+        return "Bank Transactions";
+    }
+
 
     public function view(): View
     {
