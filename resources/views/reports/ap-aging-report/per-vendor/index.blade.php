@@ -1,6 +1,6 @@
 @extends('_layouts.'.userside())
 
-@section('title', $organization->name. ' Aging Report')
+@section('title', $organization->name. ' Account Payables Aging Report')
 
 @section('page-styles')
 <meta name="csrf-token" content="{{ csrf_token() }}">
