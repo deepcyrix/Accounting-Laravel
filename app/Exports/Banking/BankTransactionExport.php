@@ -2,16 +2,11 @@
 
 namespace App\Exports\Banking;
 
-use App\Models\Banking\BankTransaction;
 use Carbon\Carbon;
-use Illuminate\Contracts\View\View;
 use Maatwebsite\Excel\Concerns\Exportable;
-use Maatwebsite\Excel\Concerns\FromView;
-use Maatwebsite\Excel\Concerns\ShouldAutoSize;
-use Maatwebsite\Excel\Concerns\WithColumnFormatting;
-use PhpOffice\PhpSpreadsheet\Style\NumberFormat;
+use Maatwebsite\Excel\Concerns\WithMultipleSheets;
 
-class BankTransactionExport implements FromView, ShouldAutoSize, WithColumnFormatting
+class BankTransactionExport implements WithMultipleSheets
 {
     use Exportable;
 
@@ -28,32 +23,19 @@ class BankTransactionExport implements FromView, ShouldAutoSize, WithColumnForma
         $this->xyear = $xyear ?? Carbon::now()->year;
     }
 
-    public function view(): View
-    {
-        $rows = collect();
-        $query = BankTransaction::query()
-            ->where('organization_id', $this->organization_id)
-            ->where('bank_account_id', $this->bank_account_id)
-            ->whereYear('date', $this->xyear)
-            ->orderBy('date', 'asc')
-            ->orderBy('level', 'asc')
-            ->with('bankAccount');
-
-        $query->chunk(1000, function ($results) use ($rows) {
-            foreach ($results as $row) {
-                $rows->push($row);
-            }
-        });
-
-        return view('exports.banking.transactions', ['rows' => $rows]);
-    }
-
-    public function columnFormats(): array
+    public function sheets(): array
     {
         return [
-            'E' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Withdrawal Column e.g 12,000.00
-            'F' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Deposit Column e.g 12,000.00
-            'K' => NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1, // Balance Column e.g 12,000.00
+            'Bank Transactions' => new BankTransactionPerEntry(
+            $this->bank_account_id,
+            $this->organization_id,
+                $this->xyear,
+            ),
+            'Bank Recons Entries' => new BankTransactionPerRecon(
+                $this->bank_account_id,
+                $this->organization_id,
+                $this->xyear,
+            ),
         ];
     }
 }
