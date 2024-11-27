@@ -104,7 +104,7 @@
                       <td class="text-end">
                         {{ monefy($invoice->project?->amount, getDocSymbol($invoice->project)) }}
                       </td>
-                      <td class="text-center">{{ $contractTerm?->term }} {{ $invi->qty }}%</td>
+                      <td class="text-center">{{ $contractTerm?->term }} {{ $contractTerm?->percentage }}%</td>
                       <td class="text-end">{{ monefy($invi->subtotal, getDocSymbol($invi)) }}</td>
                     </tr>
                   @endforeach
